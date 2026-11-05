@@ -50,5 +50,50 @@ class ApplicationIntentBindingTests(unittest.TestCase):
         )
 
 
-if __name__ == "__main__":
+
+    def test_resolves_explicit_focus_application(self):
+        from agent.computer_use.application_intent import requested_focus_application, proposal_matches_focus_intent
+        prompt = "User: focus TextEdit"
+        self.assertEqual(requested_focus_application(prompt), "textedit")
+        self.assertTrue(proposal_matches_focus_intent(prompt, "TextEdit"))
+
+    def test_resolves_persian_focus_application(self):
+        from agent.computer_use.application_intent import proposal_matches_focus_intent, requested_focus_application
+        prompt = "User: برنامه ماشین حساب را فعال کن"
+        self.assertEqual(requested_focus_application(prompt), "calculator")
+        self.assertTrue(proposal_matches_focus_intent(prompt, "Calculator"))
+
+    def test_focus_does_not_accept_launch_or_observation_intent(self):
+        from agent.computer_use.application_intent import proposal_matches_focus_intent
+        self.assertFalse(proposal_matches_focus_intent("User: open TextEdit", "TextEdit"))
+        self.assertFalse(proposal_matches_focus_intent("User: inspect TextEdit UI", "TextEdit"))
+
+    def test_focus_rejects_mismatched_and_ambiguous_targets(self):
+        from agent.computer_use.application_intent import proposal_matches_focus_intent
+        self.assertFalse(proposal_matches_focus_intent("User: focus TextEdit", "Calculator"))
+        self.assertFalse(proposal_matches_focus_intent("User: focus TextEdit and Calculator", "TextEdit"))
+
+    def test_resolves_explicit_observation_application(self):
+        from agent.computer_use.application_intent import proposal_matches_observation_intent, requested_observation_application
+        prompt = "User: read the text in TextEdit"
+        self.assertEqual(requested_observation_application(prompt), "textedit")
+        self.assertTrue(proposal_matches_observation_intent(prompt, "com.apple.TextEdit"))
+
+    def test_resolves_persian_observation_application(self):
+        from agent.computer_use.application_intent import proposal_matches_observation_intent, requested_observation_application
+        prompt = "User: متن برنامه TextEdit را بخوان"
+        self.assertEqual(requested_observation_application(prompt), "textedit")
+        self.assertTrue(proposal_matches_observation_intent(prompt, "com.apple.TextEdit"))
+
+    def test_observation_rejects_wrong_bundle_and_untrusted_window_selector(self):
+        from agent.computer_use.application_intent import proposal_matches_observation_intent
+        prompt = "User: inspect TextEdit UI"
+        self.assertFalse(proposal_matches_observation_intent(prompt, "com.apple.calculator"))
+        self.assertFalse(proposal_matches_observation_intent(prompt, "com.apple.TextEdit", "some-window"))
+
+    def test_observation_rejects_focus_or_launch_intent(self):
+        from agent.computer_use.application_intent import proposal_matches_observation_intent
+        self.assertFalse(proposal_matches_observation_intent("User: focus TextEdit", "com.apple.TextEdit"))
+        self.assertFalse(proposal_matches_observation_intent("User: open TextEdit", "com.apple.TextEdit"))
+\n\nif __name__ == "__main__":
     unittest.main()
