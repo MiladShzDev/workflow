@@ -1,3 +1,11 @@
+## 2026-11-05 — ADR-073 macOS TCC entitlement alignment (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Debug/Profile and Release now declare sandboxed Apple Events automation entitlement; removed the Debug-only temporary exception. Added Flutter manifest regression coverage for both configurations.
+- Source audit found the macOS app still uses `com.example.desktop` and project ad-hoc signing configuration. These are not accepted production TCC identity evidence. The Accessibility Swift helper checks `AXIsProcessTrusted()` and fails unavailable when permission is absent, but no app-owned TCC onboarding/preflight is established.
+- Updated the macOS TCC runbook with signed-bundle inspection and identity requirements. No local Flutter test, macOS build, codesign inspection, TCC grant or live OS action was run. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
+
+---
+
 ## 2026-11-05 — ADR-073 Chat Composer persistence and robust GGUF action extraction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Computer Use Composer mode now remains enabled after sending a turn and is cleared only by an explicit user toggle or conversation reset. The previous send handler forcibly set the mode to false, matching the user's report that the control switched itself off.
