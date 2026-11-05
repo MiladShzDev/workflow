@@ -82,11 +82,17 @@ func result(
 ) -> [String: Any] {
     let processMatches = NSRunningApplication.runningApplications(withBundleIdentifier: applicationID)
     let process = processMatches.count == 1 ? processMatches.first : nil
-    let processID: Any = process.map { Int($0.processIdentifier) } ?? NSNull()
+    let processID: Any
     let processInstanceID: Any
-    if let process, let launchDate = process.launchDate {
-        processInstanceID = "\(process.processIdentifier):\(Int64(launchDate.timeIntervalSince1970 * 1000))"
+    if let process {
+        processID = Int(process.processIdentifier)
+        if let launchDate = process.launchDate {
+            processInstanceID = "\(process.processIdentifier):\(Int64(launchDate.timeIntervalSince1970 * 1000))"
+        } else {
+            processInstanceID = NSNull()
+        }
     } else {
+        processID = NSNull()
         processInstanceID = NSNull()
     }
     return [
