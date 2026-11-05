@@ -1,3 +1,11 @@
+## 2026-11-05 — ADR-075 Batch 2B local Backend validation PASS (DEVELOPER-REPORTED)
+
+- Developer-reported validation at exact implementation checkout `62a0473a11f8a6d6d9fa663a87bb207afcc0d639`: focused capability/evidence/macOS adapter/AgentContainer suites **83/83 OK**; full Backend discovery **2,464 tests OK, 11 skipped, 0 failures/errors**; compileall succeeded and `git diff --check` was clean.
+- Evidence is user-provided terminal output, not independently re-executed in this update. Runtime artifacts under `backend/data/` were preserved; execution gate was reported `unset`.
+- This is local Backend validation only. Live macOS/TCC, packaged-app identity and ADR-073 E2E acceptance remain open; no execution gate is enabled. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2B trusted capability registration and evidence integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Added a Backend-owned registry for exact trusted adapter instances and immutable capability declarations. Duplicate/changed declarations and unknown operation/target pairs fail closed.
