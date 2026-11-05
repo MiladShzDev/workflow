@@ -11,14 +11,6 @@
 
 ---
 
-- Source/test tip: `80f942389bf8f340af27ab7e58d3bddf02a676cb` on `main`.
-- Added `agent.computer_use.evidence.EvidenceEnvelope`, schema v1, with request ownership, source adapter/category, target identity, locator, timezone-aware observation time, opaque content reference, SHA-256 digest, text-only MIME, completeness and trust classification.
-- Added tests for immutability, canonical serialization, supported local source families, invalid schema/enums/identities/locators/references/timestamps/digests/MIME types, and package export.
-- Kept `ComputerUseDataEnvelope` (text payload transfer) and `ObservationSnapshotRegistry` (request-scoped UI metadata store) distinct and unchanged. No snapshot integration, digest recomputation, adapter attestation, approval binding, freshness enforcement, routing, lifecycle or dispatch path was added.
-- Developer-reported local validation from `backend/`: **93/93 focused tests passed**, `python -m compileall agent api tests` completed without errors, and `git diff --check` completed with no output/errors. Exact command and evidence scope are recorded in this entry.
-- This closes focused local Python validation only; live macOS/TCC, Swift type-check, App Build, full Backend suite and ADR-073 end-to-end acceptance remain unverified. All Computer Use execution gates remain disabled.
-- Evidence provenance: developer-provided terminal output in the conversation dated 2026-11-05.
-
 ---
 
 ## 2026-11-05 — ADR-075 Batch 1A capability/result contract validation (DEVELOPER-REPORTED PASS)
