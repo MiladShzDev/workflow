@@ -55,7 +55,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             request_state_getter=lambda _request_id: {"status": "running", "computer_use_enabled": True},
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
-            target_revalidator=lambda _action, _parameters, _timeout: True,
+            target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
             enabled=True,
         )
 
@@ -109,7 +109,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             request_state_getter=lambda _request_id: {"status": "running", "computer_use_enabled": False},
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
-            target_revalidator=lambda _action, _parameters, _timeout: True,
+            target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
             enabled=True,
         )
         result = disabled_request.execute(self._request())
@@ -153,7 +153,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             request_state_getter=lambda _request_id: {"status": "running", "computer_use_enabled": True},
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
-            target_revalidator=lambda _action, _parameters, _timeout: False,
+            target_revalidator=lambda _request_id, _action, _parameters, _timeout: False,
             enabled=True,
         )
         result = use_case.execute(self._request())
@@ -175,7 +175,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             request_state_getter=lambda _request_id: {"status": "completed", "computer_use_enabled": True},
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
-            target_revalidator=lambda _action, _parameters, _timeout: True,
+            target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
             enabled=True,
         )
 
@@ -202,7 +202,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             request_state_getter=lambda _request_id: {"status": "running", "computer_use_enabled": True},
             conversation_id_for_request=lambda _request_id: "b" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
-            target_revalidator=lambda _action, _parameters, _timeout: True,
+            target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
             enabled=True,
         )
         result = mismatched.execute(self._request())
@@ -236,7 +236,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             request_state_getter=lambda _request_id: {"status": "cancelled", "computer_use_enabled": True},
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
-            target_revalidator=lambda _action, _parameters, _timeout: True,
+            target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
             enabled=True,
         )
         result = cancelled.execute(self._request())
@@ -253,7 +253,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             request_state_getter=lambda _request_id: next(states),
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (False, None),
-            target_revalidator=lambda _action, _parameters, _timeout: True,
+            target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
             enabled=True,
         )
         result = guarded.execute(self._request())
@@ -319,7 +319,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             request_state_getter=manager.get,
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=request_admission or manager.run_if_computer_use_active,
-            target_revalidator=lambda _action, _parameters, _timeout: True,
+            target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
             enabled=True,
         )
 
@@ -461,7 +461,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             request_state_getter=restored_manager.get,
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=restored_manager.run_if_computer_use_active,
-            target_revalidator=lambda _action, _parameters, _timeout: True,
+            target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
             enabled=True,
         )
         replay = recovered_use_case.execute(self._request())
