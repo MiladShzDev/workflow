@@ -1,9 +1,10 @@
-## 2026-11-05 — ADR-075 Batch 1A: shared capability and result contracts
+## 2026-11-05 — ADR-075 Batch 1A: shared capability and result contracts (FOCUSED LOCAL VALIDATION PASS)
 
 - Added declarative `CapabilityDescriptor` and structural `ComputerUseCapabilityAdapter` Protocol for trusted local adapters. The protocol exposes capability metadata only and does not add an execution/dispatch entrypoint.
-- Added a normalized result taxonomy distinguishing verified/unverified success, unsupported/unavailable, policy/request rejection, cancellation, timeout, failure and unknown outcome.
+- Added a normalized result taxonomy distinguishing verified/unverified success, unsupported/unavailable, policy/request rejection, cancellation, timeout, failure and unknown outcome. Only independently verified success reports `succeeded=true`.
 - Added focused contract tests and package exports. Existing ActionProtocol → ActionValidator → ActionExecutor and approval boundaries are unchanged.
-- Local developer validation is pending; no test pass or macOS operation is claimed. No execution gate or action allowlist changed.
+- Developer-reported local validation from `backend/`: **64/64 focused tests passed**, `python -m compileall agent api tests` completed cleanly, and `git diff --check` was clean. Evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+- This is focused Python validation only; no live macOS operation, App Build, Debug TCC acceptance or ADR-073 end-to-end acceptance is claimed. No execution gate or action allowlist changed.
 
 ---
 
