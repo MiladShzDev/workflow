@@ -1,3 +1,33 @@
+## ADR-074 — Bind Computer Use application launches to user intent
+
+**Date:** 2026-11-06  
+**Status:** SOURCE UPDATED; LOCAL VALIDATION PENDING; ADR-073 ACCEPTANCE OPEN  
+**Related:** ADR-069, ADR-073; `backend/agent/computer_use/application_intent.py`, `backend/api/computer_use_approvals.py`
+
+### Context
+
+A model-generated `launch_application` proposal can be structurally valid and still name an application different from the user's request. The macOS adapter verifies the application it was given, but that check alone does not prove that the application matches the original request. A reported Persian request to open Calculator resulted in a TextEdit launch proposal.
+
+### Decision
+
+1. The registered Desktop request prompt, not model-authored proposal metadata, is the source of user intent.
+2. At Backend proposal admission, every `launch_application` proposal must be bound to the latest explicit User turn stored with that request.
+3. The initial deterministic resolver recognizes bounded English and Persian launch forms and normalizes the supported Persian Calculator alias to the canonical Calculator target.
+4. The proposed application must match the resolved target after conservative normalization. A missing, ambiguous, unsupported or conflicting intent is rejected; no default application, model-selected fallback or automatic substitution is permitted.
+5. The guard is enforced in the authenticated Backend proposal route, not only in the Flutter prompt, so direct API callers cannot bypass it.
+6. The model prompt must explicitly preserve the exact application requested and must not treat examples as defaults.
+7. This implementation covers application-launch target binding only. Other Computer Use actions require their own action-specific intent/parameter binding before they can be considered semantically verified. Structural ActionProtocol validation, immutable approval, execution gates and independent result verification remain mandatory.
+8. Do not enable Computer Use execution as a consequence of this source change. ADR-073 Debug TCC and end-to-end acceptance remain separate gates.
+
+### Consequences
+
+- A proposal to launch TextEdit for a Calculator request is rejected before persistence and cannot reach approval or execution.
+- An explicit Calculator request can admit a matching Calculator proposal.
+- Ambiguous or unrecognized launch requests fail closed and require clarification rather than a guessed application.
+- Local Backend tests and Debug model-backed acceptance are pending. This ADR records a source change, not a successful live OS action.
+
+---
+
 ## 2026-11-05 — ADR-073 focused-window observation hardening (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - The macOS `OBSERVE_UI_TEXT` helper now selects only the target app's `AXFocusedWindow`, requires that app to be the current frontmost process, and rejects missing, ambiguous or non-matching window identities.
