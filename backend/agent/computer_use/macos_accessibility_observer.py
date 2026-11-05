@@ -108,15 +108,21 @@ class MacOSAccessibilityObserver:
             raise RuntimeError("macOS Accessibility observer returned an invalid result shape")
         if raw["application_id"] != application_id:
             raise RuntimeError("macOS Accessibility observer returned a mismatched application identity")
+        try:
+            status = TextObservationStatus(raw["status"])
+        except (TypeError, ValueError) as exc:
+            raise RuntimeError("macOS Accessibility observer returned an invalid status") from exc
         observed_window = raw["window_id"]
-        if not isinstance(observed_window, str) or not observed_window or observed_window != observed_window.strip():
-            raise RuntimeError("macOS Accessibility observer did not identify a unique focused window")
-        if window_id is not None and observed_window != window_id:
+        if status in {TextObservationStatus.COMPLETE, TextObservationStatus.TRUNCATED}:
+            if not isinstance(observed_window, str) or not observed_window or observed_window != observed_window.strip():
+                raise RuntimeError("macOS Accessibility observer did not identify a unique focused window")
+            if window_id is not None and observed_window != window_id:
+                raise RuntimeError("macOS Accessibility observer returned a mismatched focused window identity")
+        elif window_id is not None and observed_window not in (None, window_id):
             raise RuntimeError("macOS Accessibility observer returned a mismatched focused window identity")
         try:
             if not isinstance(raw["elements"], list):
                 raise ValueError("elements must be a list")
-            status = TextObservationStatus(raw["status"])
             elements = tuple(
                 ObservedUIElement(
                     element_id=item["element_id"],
