@@ -1,3 +1,12 @@
+## 2026-11-05 — ADR-075 Batch 2B local Backend validation PASS (DEVELOPER-REPORTED)
+
+- Exact local checkout confirmed by developer: `62a0473a11f8a6d6d9fa663a87bb207afcc0d639`.
+- Developer-reported local validation: focused Batch 2B suites **83/83 OK**; full Backend suite **2,464 tests OK, 11 skipped**; compileall success; `git diff --check` clean. Evidence provenance and scope are recorded in `docs/history/VALIDATION_LOG.md`.
+- Runtime state under `backend/data/` remains modified/untracked locally and was preserved. `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED=unset`.
+- Batch 2B local Backend validation is complete; live macOS/TCC, packaged-app identity and ADR-073 E2E acceptance remain pending. ADR-075 remains PARTIAL / IN PROGRESS; do not enable execution gates.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2B source implementation (LOCAL VALIDATION PENDING)
 
 - Added trusted Backend capability registration and request-scoped evidence-byte integration for the existing macOS Accessibility text observation source.
