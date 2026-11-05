@@ -524,6 +524,18 @@ class TerminalProcessIntegrationTests(unittest.TestCase):
 
 
 class MacOSAccessibilityActionTests(unittest.TestCase):
+
+    def test_accessibility_observer_marks_only_unique_ax_identifiers_actionable(self):
+        helper = Path(__file__).parents[1] / "agent" / "computer_use" / "macos_accessibility_observer.swift"
+        source = helper.read_text(encoding="utf-8")
+        self.assertIn('"process_id": processID', source)
+        self.assertIn('"process_instance_id": processInstanceID', source)
+        self.assertIn('"ax_identifier": identifier.isEmpty ? NSNull() : identifier as Any', source)
+        self.assertIn('identifierCounts[identifier] == 1', source)
+        self.assertIn('elements[index]["identity_stable"] = true', source)
+        self.assertIn('elements[index]["identity_stable"] = false', source)
+        self.assertIn('elements[index]["element_id"] = fallback', source)
+
     def test_text_observation_proposal_requires_bundle_identifier(self):
         adapter = MacOSComputerAdapter()
         request = ComputerUseRequest(ComputerUseAction.OBSERVE_UI_TEXT, {})
