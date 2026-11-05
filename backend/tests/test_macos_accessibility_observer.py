@@ -71,6 +71,26 @@ class MacOSAccessibilityObserverTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "unique focused window"):
                 observer.observe(application_id="com.apple.TextEdit")
 
+    def test_unavailable_without_focused_window_remains_an_unavailable_result(self):
+        manager = Mock()
+        output = {
+            "status": "unavailable",
+            "application_id": "com.apple.TextEdit",
+            "window_id": None,
+            "observed_at": "2026-11-05T12:00:00Z",
+            "text": "",
+            "elements": [],
+        }
+        manager.run.return_value = ProcessResult(
+            True, "Process completed successfully", json.dumps(output), "", 0
+        )
+        observer = MacOSAccessibilityObserver(manager)
+        with patch("agent.computer_use.macos_accessibility_observer.platform.system", return_value="Darwin"):
+            result = observer.observe(application_id="com.apple.TextEdit")
+        self.assertEqual(result["status"], "unavailable")
+        self.assertIsNone(result["window_id"])
+        self.assertEqual(result["elements"], [])
+
     def test_observe_rejects_requested_window_when_helper_reports_another_focus(self):
         manager = Mock()
         manager.run.return_value = ProcessResult(
