@@ -198,7 +198,7 @@ async def create_proposal(payload: ProposalRequest):
             provider_id=payload.provider_id,
             model_id=payload.model_id,
             action=action.value,
-            parameters=payload.parameters,
+            parameters=dict(canonical.parameters["parameters"]),
             timeout_seconds=payload.timeout_seconds,
             destructive=destructive,
             idempotency_key=payload.idempotency_key,
