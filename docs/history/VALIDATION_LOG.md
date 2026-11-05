@@ -539,3 +539,12 @@
 - This is evidence for live TextEdit Accessibility observation and the focused observer/freshness regressions only. It does not validate downstream proposal approval, CLICK/TYPE_TEXT/PRESS_KEY dispatch, action outcome verification, packaged-app TCC behavior, or ADR-073 end-to-end acceptance. No UI action was dispatched by this smoke test.
 - The accompanying `git status --short --branch` reported `main...origin/main`; existing modified/untracked `backend/data/` artifacts remain local and must be preserved, not staged or cleaned.
 - Only the unittest command is evidenced in this run; compileall and diff-check were not reported. Keep all Computer Use execution gates disabled. ADR-075 remains PARTIAL / IN PROGRESS and ADR-073 acceptance remains open.
+
+
+## 2026-11-05 — ADR-075 Batch 2A validation report (DEVELOPER-REPORTED; BLOCKED)
+
+- Developer ran focused Batch 2A unittest command: import failed because `application_intent.py` compiled an invalid `_CONTROL_OR_PATH` regular expression (`re.PatternError: unterminated character set`). Focused tests did not execute.
+- Developer ran `python -m compileall agent api tests`; no compile errors were shown. This does not validate runtime regex compilation.
+- Developer ran `git diff --check` against Batch base; it reported trailing whitespace in newly added ADR/action-intent contract lines.
+- Developer ran full Backend discovery: 2398 tests, **FAILED** with 3 failures, 10 errors and 11 skipped. The invalid regex caused multiple import/startup errors. Additional failures were reported in `test_pointer_action_reports_helper_completion_not_visual_verification` and `test_click_uses_osascript_without_shell`; these require separate triage after the import blocker is fixed.
+- Follow-up source fix: corrected the regex character class, added a regression for backslash-containing application paths, and normalized trailing whitespace in affected documentation. Local revalidation is pending; no PASS is claimed. Keep the execution gate unset.
