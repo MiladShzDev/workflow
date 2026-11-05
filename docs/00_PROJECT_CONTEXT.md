@@ -3809,3 +3809,11 @@ The macOS adapter's supported-capability regression fixture now includes the alr
 - Developer-reported local Backend results: **82/82 targeted tests PASS** for application-intent, approval API and macOS adapter suites; `python -m compileall agent api tests` and `git diff --check` completed without reported errors.
 - Validation was performed with Computer Use execution disabled. This is targeted evidence for `FOCUS_APPLICATION` and `OBSERVE_UI_TEXT` only; ADR-075 remains in progress pending the other action-specific intent bindings, immutable approval binding/digest and dispatch-time revalidation. Full ADR-073/product acceptance is not implied.
 - Canonical evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-05 — ADR-075 OBSERVE_UI_TEXT snapshot integration (LOCAL VALIDATION PENDING)
+
+- Shared request-scoped Snapshot Registry is now composed in AgentContainer and connected to successful macOS `OBSERVE_UI_TEXT` execution. The Backend returns an opaque `observation_ref` bound to the current request/app/focused window.
+- Observation elements now include optional AX bounds and explicit editability. Missing geometry stays unknown; secure text fields remain redacted. Registry retains bounded element metadata, not the full observed text.
+- Source tests cover enriched observer metadata and registry handoff, but no local Python tests, compileall, diff check, Swift type-check or live macOS observation has been run for this slice.
+- `OBSERVE_UI_TEXT` is not universal. Use separate workspace/filesystem, terminal/process, IDE and browser adapters for project files, test execution/results, IDE diagnostics and website DOM content. See ADR-075 and the Computer Use contracts. Keep all execution gates disabled.
