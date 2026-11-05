@@ -533,6 +533,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
                     "computer_use_enabled": True,
                     "provider": self.payload["provider_id"],
                     "computer_use_model_id": self.payload["model_id"],
+                    "prompt": "User: focus TextEdit",
                 },
                 {
                     "request_id": self.payload["request_id"],
