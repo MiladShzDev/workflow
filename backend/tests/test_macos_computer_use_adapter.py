@@ -176,7 +176,7 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
                 5,
             )
         self.assertFalse(result.success)
-        self.assertIn("did not confirm the target process identity", result.message)
+        self.assertIn("did not confirm target and payload length", result.message)
 
     def test_type_text_uses_managed_layout_independent_unicode_helper(self):
         text = "سلام 👋 e\u0301"
