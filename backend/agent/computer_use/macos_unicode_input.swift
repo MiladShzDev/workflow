@@ -11,9 +11,15 @@ let input = FileHandle.standardInput.readDataToEndOfFile()
 guard !input.isEmpty, input.count <= 32_768,
       let object = try? JSONSerialization.jsonObject(with: input),
       let payload = object as? [String: Any],
-      Set(payload.keys) == Set(["target_application", "text"]),
+      Set(payload.keys) == Set([
+          "target_application", "text", "expected_process_id", "expected_process_instance_id"
+      ]),
       let targetApplication = payload["target_application"] as? String,
       let text = payload["text"] as? String,
+      let expectedProcessID = payload["expected_process_id"] as? Int,
+      let expectedProcessInstanceID = payload["expected_process_instance_id"] as? String,
+      expectedProcessID > 0,
+      expectedProcessInstanceID.hasPrefix("\(expectedProcessID):"),
       !text.isEmpty,
       text.utf8.count <= 16_384 else {
     fail("invalid_or_oversized_unicode_input")
@@ -64,10 +70,16 @@ guard scriptError == nil else {
 }
 let targetPID = pid_t(resolvedPID.int32Value)
 guard targetPID > 0,
+      targetPID == pid_t(expectedProcessID),
       let application = NSRunningApplication(processIdentifier: targetPID),
       !application.isTerminated,
-      NSWorkspace.shared.frontmostApplication?.processIdentifier == targetPID else {
-    fail("target_application_is_not_frontmost", code: 4)
+      NSWorkspace.shared.frontmostApplication?.processIdentifier == targetPID,
+      let launchDate = application.launchDate else {
+    fail("target_application_is_not_the_approved_process_instance", code: 4)
+}
+let actualProcessInstanceID = "\(targetPID):\(Int64(launchDate.timeIntervalSince1970 * 1000))"
+guard actualProcessInstanceID == expectedProcessInstanceID else {
+    fail("target_application_process_instance_changed", code: 4)
 }
 
 // A frontmost process is not necessarily ready to receive text. Require a
