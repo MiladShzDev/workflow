@@ -1,3 +1,12 @@
+## 2026-11-05 — ADR-075 Batch 2C workspace evidence adapter (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Branch: `feature/adr-075-batch-2c-workspace-evidence`; parent main after Batch 2B validation documentation.
+- Added bounded read-only project-workspace text-file and one-level directory evidence acquisition using the existing trusted capability/evidence registry. Adapter is registered in `AgentContainer`; no Action dispatch or mutation path was added.
+- Exact scope, audit findings, limits and acceptance criteria: `docs/protocols/COMPUTER_USE_WORKSPACE_EVIDENCE_ADAPTER.md`. Source files and tests are committed on the feature branch; local validation is pending and no PASS is claimed.
+- Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset; preserve all local `backend/data/` artifacts. Batch 2C is not closed; ADR-075 remains PARTIAL / IN PROGRESS.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2B local Backend validation PASS (DEVELOPER-REPORTED)
 
 - Exact local checkout confirmed by developer: `62a0473a11f8a6d6d9fa663a87bb207afcc0d639`.
