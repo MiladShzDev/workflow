@@ -306,6 +306,11 @@ class WorkspaceEvidenceAdapter:
             entries: list[dict[str, str]] = []
             with os.scandir(directory_fd) as iterator:
                 for entry in iterator:
+                    # The root-level .myagent directory stores Agent-owned
+                    # workspace identity metadata, not user workspace content.
+                    # Never expose it through filesystem evidence.
+                    if not parts and entry.name == ".myagent":
+                        continue
                     if len(entries) >= self.MAX_DIRECTORY_ENTRIES:
                         raise ValueError("workspace directory exceeds the entry limit")
                     if entry.is_symlink():
