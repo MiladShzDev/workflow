@@ -1,15 +1,13 @@
-## 2026-11-05 — ADR-075 Batch 1C UI Observation Binding and Dispatch-time Freshness (FOCUSED LOCAL VALIDATION PASS; REAL MACOS/TCC ACCEPTANCE OPEN)
+## 2026-11-05 — ADR-075 Batch 1C CLOSED: UI Observation Binding and Dispatch-time Freshness
 
-- macOS Accessibility observations now carry PID/process-instance identity and stable AXIdentifier metadata. Missing or duplicate AX identifiers remain displayable but are not actionable.
-- Added frozen `ObservationTargetBinding` and request-owned registry binding across observation reference, application, focused window, element and process instance.
-- Follow-up correction on `main`: proposal key-shape validation precedes target-value validation, malformed Unicode-helper receipts use a consistent fail-closed confirmation error, and the bounded TYPE_TEXT fixture uses the canonical Batch 1C binding fields. Local validation remains pending.
-- CLICK/TYPE_TEXT proposal admission now requires the exact binding. The canonical parameter object is persisted by the existing approval store and covered by its existing digest.
-- Execution revalidates the exact live target before ActionExecutor; the trusted adapter repeats the check immediately before input. Stale/expired/truncated/ambiguous targets fail closed. CLICK rechecks current bounds/enabled state; TYPE_TEXT rechecks current focus/editability.
-- Focused regression tests were added/updated. Developer-reported local validation: 150 tests ran, OK, 0 failures/errors, 1 opt-in real Accessibility smoke skipped; compileall, scoped/current diff checks and Swift type-check succeeded. Live macOS/TCC and ADR-073 acceptance remain open. Keep all Computer Use execution gates disabled.
-- Contract: `docs/protocols/COMPUTER_USE_UI_OBSERVATION_BINDING.md`; validation record: `docs/history/VALIDATION_LOG.md`.
+- Batch 1C implementation and focused acceptance criteria are complete: request-owned Accessibility snapshot/target binding, exact app/window/process/element identity, canonical approval-digest binding, and pre-dispatch plus trusted-adapter freshness revalidation for CLICK/TYPE_TEXT.
+- Developer-reported local validation: six focused Backend modules **150 tests, 0 failures/errors**; `python -m compileall agent api tests`, scoped/current `git diff --check`, and Swift Accessibility observer type-check succeeded.
+- The separately enabled live TextEdit Accessibility observation smoke passed **14/14 tests**, including the real text-only observation test; no image/screenshot payload or UI action dispatch occurred.
+- Explicit limitations: a narrow OS-level TOCTOU interval remains; TYPE_TEXT has no verified postcondition without a separate approved read-back. This smoke does not establish click/type action success, packaged-app TCC identity or ADR-073 E2E acceptance.
+- Batch 1C is closed. ADR-075 overall remains PARTIAL / IN PROGRESS; ADR-073 acceptance remains OPEN. All Computer Use execution gates remain disabled.
+- Contract: `docs/protocols/COMPUTER_USE_UI_OBSERVATION_BINDING.md`; evidence: `docs/history/VALIDATION_LOG.md`.
 
 ---
-
 ## 2026-11-05 — ADR-075 Batch 1B Evidence Envelope (FOCUSED LOCAL VALIDATION PASS)
 
 - Added immutable schema-v1 `EvidenceEnvelope` for normalized provenance across local Accessibility, Workspace/filesystem, process/terminal, IDE and local-application evidence.
