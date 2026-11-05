@@ -1,3 +1,10 @@
+## 2026-11-04 — Task admission diagnostics and macOS execution gate audit
+
+- Task API validation failures now expose stable `error_code` values and Desktop TaskService logs the code. Source commits: `696acb705379d9f57107064cb3ef6e74a77b3220`, `23931f10a1899221e27df3e932a421a826550613`, `efc6d3ac00d6cfdce9c8e0184b461a9358240514`.
+- `TASK SEND/QUEUED` logs originate in the generic Task API path; Local Ollama Computer Use Chat uses the native-inference route and must be diagnosed separately.
+- Local Ollama request registration exists in RequestStateManager. Approved OS execution remains disabled pending local tests, packaged macOS/TCC and real Ollama action acceptance. Debug and Release Apple Events entitlements differ; actual TCC responsible-process identity is not yet validated.
+- Latest source changes have not been locally validated. Preserve both execution gates as disabled.
+
 ## 2026-11-04 — ADR-073 Flutter regression revalidation (DEVELOPER-REPORTED PASS; OS ACCEPTANCE OPEN)
 
 - Latest local evidence after fast-forward pull to `4fd25fcf17e7733dec93362e270e71b942d8d6e7`: focused `conversation_timeline_test.dart` **9/9 PASS**, full Flutter suite **455/455 PASS**.
