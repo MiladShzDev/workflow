@@ -1,3 +1,12 @@
+## 2026-11-05 — ADR-075 snapshot registry foundation (LOCAL VALIDATION PENDING)
+
+- Added `ObservationSnapshotRegistry` for short-lived, request-owned Accessibility snapshots. Opaque references are bound to exact application/window identity; records expire after 30 seconds by default, capacity is bounded, and request-scoped revocation/cleanup is supported.
+- Registry stores bounded element metadata only, not full observed text. Focused unit tests are committed but local validation is pending.
+- This is not yet integrated with OBSERVE_UI_TEXT, proposal admission, approval display or dispatch-time revalidation. CLICK and TYPE_TEXT implementation remains open. Keep all Computer Use execution gates disabled.
+- See ADR-075 and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-05 — ADR-075 slice B: focus/observe admission source updated (LOCAL VALIDATION PENDING)
 
 - Added Backend semantic intent admission for `FOCUS_APPLICATION` and `OBSERVE_UI_TEXT`, using the latest registered User turn and exact normalized application target.
