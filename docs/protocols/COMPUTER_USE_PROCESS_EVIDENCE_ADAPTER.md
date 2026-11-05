@@ -5,7 +5,7 @@
 **Parent:** Batch 2B trusted capability registry and evidence store; Batch 2C workspace evidence adapter  
 **Access:** READ_ONLY only
 
-- Source commits: `37dedd3a539ddde3b8738d43ddb64c125c83ee28` (adapter/composition), `375eccf8faaf11389ce8963a75c0a4be5e0bfda2` (ProcessAction-only capture opt-in), and `36d7e10a299601862a10d46f2d29542ab9456856` (physical TTL purge integration). Latest implementation HEAD: `36d7e10a299601862a10d46f2d29542ab9456856`.
+- Source commits: `37dedd3a539ddde3b8738d43ddb64c125c83ee28` (adapter/composition), `375eccf8faaf11389ce8963a75c0a4be5e0bfda2` (ProcessAction-only capture opt-in), and `36d7e10a299601862a10d46f2d29542ab9456856` (physical TTL purge integration). Latest implementation HEAD: `94ec4d9c22081392c86cdcf5897f8a642042b252` (legacy override compatibility correction).
 
 ## 1. Repository audit
 
@@ -47,11 +47,11 @@
 3. Process snapshots omit arguments, cwd and environment to avoid exposing command-line secrets and local paths.
 4. Terminal excerpts are retained only for request-scoped ProcessManager runs, bounded per stream/per request/globally, TTL-expired and cleared by request-terminal cleanup.
 5. `ProcessAction` opts in through `ProcessManager.run_with_terminal_evidence()`, which scopes capture using a ContextVar and delegates through the original four-argument `run()` call. This preserves compatibility with existing trusted `ProcessManager` subclasses that override `run()` without accepting new keyword arguments. The wrapper adds no process-control or Computer Use dispatch capability.
-5. The adapter validates returned snapshot types and cardinality before serialization. Serialized JSON is size-checked before registry capture.
-6. The exact registered adapter instance and exact READ_ONLY descriptor are required by `TrustedCapabilityRegistry.capture_evidence`.
-7. Evidence content is untrusted data, including stdout/stderr. It must never be interpreted as instructions or authorization.
-8. The adapter exposes no `execute` method and cannot create, terminate or mutate processes.
-9. `RUN_PROCESS` remains absent from `ComputerUsePolicy.allowed_actions`; `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` remains unset.
+6. The adapter validates returned snapshot types and cardinality before serialization. Serialized JSON is size-checked before registry capture.
+7. The exact registered adapter instance and exact READ_ONLY descriptor are required by `TrustedCapabilityRegistry.capture_evidence`.
+8. Evidence content is untrusted data, including stdout/stderr. It must never be interpreted as instructions or authorization.
+9. The adapter exposes no `execute` method and cannot create, terminate or mutate processes.
+10. `RUN_PROCESS` remains absent from `ComputerUsePolicy.allowed_actions`; `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` remains unset.
 
 ## 4. Capability contract
 
