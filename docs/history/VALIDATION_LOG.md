@@ -1,3 +1,13 @@
+## 2026-11-05 — GGUF Desktop generation و readiness نهایی (DEVELOPER-REPORTED PASS)
+
+- توسعه‌دهنده گزارش کرد Backend را با `bash backend/scripts/run_local_backend.sh` اجرا کرده و status پیش از inference شامل `BUNDLED_RUNTIME_VERIFIED`، `signature_verified=true`، `artifact_digest_verified=true` و `generation_enabled=true` بوده است.
+- در Desktop، مدل `dolphin3.gguf` prompt «Hello. Reply with exactly: GGUF runtime is working.» را با پاسخ دقیق «GGUF runtime is working.» اجرا کرده است.
+- پس از generation، status مجدداً گزارش شد: `verified_for_generation=true` و `ready_for_generation=true`. همچنین `runtime.supported=true`، `bundled_runtime_verified=true`، `setup_required=false`، target برابر `darwin/arm64` و Metal پشتیبانی‌شده بود.
+- این شواهد developer-reported و حاصل اجرای محلی روی Apple M4 هستند؛ دستیار تست را در محیط مک اجرا نکرده است. این نتیجه end-to-end smoke test مسیر Backend launcher → bundle verification → Desktop GGUF Chat → non-empty generation → readiness ثبت‌شده را تأیید می‌کند.
+- دامنهٔ این PASS فقط GGUF Chat با app bundle و مدل آزمایش‌شده است؛ full Backend/Flutter suites و Release packaging acceptance از این شاهد نتیجه نمی‌شوند. Computer Use همچنان مستقل و غیرفعال است؛ `enabled=false` و `execution_enabled=false` حفظ شوند.
+
+---
+
 ## 2026-11-05 — اصلاح مسیر اجرای دستی Backend برای GGUF Runtime (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - بررسی status نشان داد `RUNTIME_NOT_INSTALLED` از نبودن قابلیت Metal یا کمبود storage ناشی نیست؛ `RuntimeRegistry` فقط executable صریح، pointer مدیریت‌شده یا executable داخل app bundle معرفی‌شده با `MYAGENT_APP_BUNDLE_PATH` را می‌پذیرد.
