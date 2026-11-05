@@ -36,7 +36,7 @@ class PointerKeyboardBoundaryTests(unittest.TestCase):
         adapter = _RecordingAdapter()
         boundary = PointerKeyboardBoundary(adapter)
         with self.assertRaises(ValueError):
-            boundary.execute(PointerKeyboardRequest("type_text", {"text": "x" * 4097, "target_application": "TextEdit", "expected_pid": 4321, "expected_process_instance_id": "4321:1793872800000" }), 5)
+            boundary.execute(PointerKeyboardRequest("type_text", {"text": "x" * 4097, "target_application": "TextEdit", "expected_pid": 4321, "expected_process_instance_id": "4321:1793872800000", "expected_ax_identifier": "field-1" }), 5)
         self.assertEqual(adapter.calls, [])
 
     def test_key_allowlist_is_enforced(self):
@@ -86,7 +86,7 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
             "agent.computer_use.macos_adapter.MacOSPointerKeyboardAdapter.execute"
         ) as execute:
             execute.return_value = 4321
-            result = adapter.execute(ComputerUseAction.CLICK, {"x": 12, "y": 34, "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000"}, 5)
+            result = adapter.execute(ComputerUseAction.CLICK, {"x": 12, "y": 34, "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000", "element_id": "field-1"}, 5)
         self.assertTrue(result.success)
         execute.assert_called_once()
 
@@ -96,7 +96,7 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
             "agent.computer_use.macos_adapter.MacOSPointerKeyboardAdapter.execute"
         ) as execute:
             execute.return_value = 4321
-            result = adapter.execute(ComputerUseAction.TYPE_TEXT, {"text": "hello", "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000"}, 5)
+            result = adapter.execute(ComputerUseAction.TYPE_TEXT, {"text": "hello", "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000", "element_id": "field-1"}, 5)
         self.assertFalse(result.success)
         self.assertEqual(result.data["verification"]["status"], "dispatch_unverified")
         self.assertIn("separate OBSERVE_UI_TEXT proposal", result.message)
@@ -129,7 +129,7 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
             "agent.computer_use.macos_adapter.MacOSPointerKeyboardAdapter.execute"
         ) as execute:
             execute.return_value = 4321
-            result = adapter.execute(ComputerUseAction.PRESS_KEY, {"key": "return", "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000"}, 5)
+            result = adapter.execute(ComputerUseAction.PRESS_KEY, {"key": "return", "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000", "element_id": "field-1"}, 5)
         self.assertTrue(result.success)
         execute.assert_called_once()
 
@@ -139,7 +139,7 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
             "agent.computer_use.macos_adapter.subprocess.run", return_value=completed
         ) as run:
-            result = adapter.execute(ComputerUseAction.CLICK, {"x": 1, "y": 2, "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000"}, 5)
+            result = adapter.execute(ComputerUseAction.CLICK, {"x": 1, "y": 2, "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000", "element_id": "field-1"}, 5)
         self.assertTrue(result.success)
         self.assertEqual(run.call_args.args[0][:2], ["osascript", "-e"])
         self.assertFalse(run.call_args.kwargs["shell"])
@@ -159,7 +159,7 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
             result = adapter.execute(
                 ComputerUseAction.TYPE_TEXT,
-                {"text": "must not reach Terminal", "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000"},
+                {"text": "must not reach Terminal", "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000", "element_id": "field-1"},
                 5,
             )
         self.assertFalse(result.success)
@@ -172,7 +172,7 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
             result = adapter.execute(
                 ComputerUseAction.TYPE_TEXT,
-                {"text": "hello", "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000"},
+                {"text": "hello", "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000", "element_id": "field-1"},
                 5,
             )
         self.assertFalse(result.success)
@@ -194,7 +194,7 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
             result = adapter.execute(
                 ComputerUseAction.TYPE_TEXT,
-                {"text": text, "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000"},
+                {"text": text, "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000", "element_id": "field-1"},
                 5,
             )
 
@@ -267,7 +267,7 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
             result = adapter.execute(
                 ComputerUseAction.TYPE_TEXT,
-                {"text": "hello", "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000"},
+                {"text": "hello", "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000", "element_id": "field-1"},
                 5,
             )
 
@@ -284,7 +284,7 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
             result = adapter.execute(
                 ComputerUseAction.TYPE_TEXT,
-                {"text": "مرحبا", "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000"},
+                {"text": "مرحبا", "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000", "element_id": "field-1"},
                 5,
             )
 
@@ -310,7 +310,7 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         token = ProcessManager.set_request_id("request-pointer-1")
         try:
             with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
-                result = adapter.execute(ComputerUseAction.CLICK, {"x": 12, "y": 34, "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000"}, 5)
+                result = adapter.execute(ComputerUseAction.CLICK, {"x": 12, "y": 34, "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000", "element_id": "field-1"}, 5)
         finally:
             ProcessManager.reset_request_id(token)
 
@@ -333,7 +333,7 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         )
         adapter = MacOSComputerAdapter(process_manager=manager)
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
-            result = adapter.execute(ComputerUseAction.CLICK, {"x": 12, "y": 34, "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000"}, 5)
+            result = adapter.execute(ComputerUseAction.CLICK, {"x": 12, "y": 34, "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000", "element_id": "field-1"}, 5)
 
         self.assertFalse(result.success)
         self.assertTrue(result.cancelled)
@@ -427,7 +427,7 @@ class MacOSProposalValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "valid Unicode"):
             ComputerUseRequest(
                 ComputerUseAction.TYPE_TEXT,
-                {"text": "\ud800", "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000"},
+                {"text": "\ud800", "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000", "element_id": "field-1"},
             )
 
     def test_input_proposal_requires_explicit_target_application(self):
