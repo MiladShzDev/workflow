@@ -1,3 +1,11 @@
+## 2026-11-05 — GGUF Computer Use structured-output prompt correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Live Debug testing showed Dolphin GGUF returned explanatory prose and a pseudo-action instead of the typed `computer_use_action` JSON; it also copied system instructions instead of the exact user-requested text. Desktop correctly failed closed and created no proposal.
+- Strengthened the Chat-side Computer Use prompt with an explicit JSON-only schema, exact action examples and a rule preserving user-requested text. No parser permissiveness or execution-boundary changes were made.
+- Flutter focused validation and repeat model-backed Debug testing remain pending. ADR-073 E2E is not accepted; continue to keep the safety gates governed by the current acceptance status.
+
+---
+
 ## 2026-11-05 — ADR-073 Debug macOS TCC acceptance scope and manifest test (DEVELOPER-REPORTED PASS)
 
 - User clarified Computer Use macOS acceptance must target the source checkout running with `cd desktop && flutter run -d macos`; Release/package build and distribution signing are explicitly out of scope.
