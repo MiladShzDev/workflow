@@ -1,14 +1,11 @@
-## 2026-11-05 — ADR-075 Batch 1A source update (LOCAL VALIDATION PENDING)
+## 2026-11-05 — ADR-075 Batch 1A capability/result contract validation (DEVELOPER-REPORTED PASS)
 
-- Code source tip after Batch 1A implementation: `0cacd36d885b89c091baf32296f497bc64535f7b` (main).
-- Added `agent.computer_use.capability` with validated immutable capability descriptors and a read-only structural adapter Protocol; added `agent.computer_use.results` with typed verified/unverified and failure outcome statuses. The result's `succeeded` property is true only for independently verified success; unverified dispatch is exposed separately as `completed`.
-- Added `tests.test_computer_use_capability_contracts` covering descriptor validation/canonicalization, structural Protocol shape, verified-vs-unverified semantics, non-success outcomes and result-data isolation.
-- Updated package exports. No adapter dispatch, registry, routing, Evidence envelope, lifecycle, policy integration or execution gate was added.
-- Required local validation from the developer's macOS checkout, working directory `backend/`:
-  - `python -m unittest tests.test_computer_use_capability_contracts tests.test_action_protocol tests.test_macos_computer_use_adapter -v`
-  - `python -m compileall agent api tests`
-  - `git diff --check`
-- **Status: PENDING.** These commands have not been run in the developer's local checkout and no output has been supplied. GitHub source writes are not validation evidence. No macOS operation or App Build was run; all Computer Use execution gates remain disabled.
+- Validated source tip: `0cacd36d885b89c091baf32296f497bc64535f7b` on `main` (the Capability Contracts, Result Taxonomy and contract-test source revision).
+- From the developer's macOS checkout, working directory `backend/`, the developer reported running `python -m unittest tests.test_computer_use_capability_contracts tests.test_action_protocol tests.test_macos_computer_use_adapter -v`: **64 tests passed, 0 failures/errors**.
+- Developer-reported `python -m compileall agent api tests`: completed without errors.
+- Developer-reported `git diff --check`: completed with no output/errors.
+- This closes the requested local Python contract/regression validation for Batch 1A. It does not establish live macOS UI/Accessibility/Automation behavior, Swift type-check, Debug TCC acceptance, full Backend suite acceptance or ADR-073 end-to-end acceptance. No OS operation or App Build was reported. Keep all Computer Use execution gates disabled.
+- Evidence provenance: developer-provided terminal output in the conversation dated 2026-11-05.
 
 ---
 
