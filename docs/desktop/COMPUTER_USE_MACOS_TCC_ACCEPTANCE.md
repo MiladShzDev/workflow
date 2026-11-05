@@ -1,3 +1,5 @@
+> **2026-11-05 — Apple Events entitlement alignment (SOURCE UPDATED; LOCAL VALIDATION PENDING):** Debug/Profile and Release now declare the sandboxed `com.apple.security.automation.apple-events=true` entitlement alongside the existing `NSAppleEventsUsageDescription`; the Debug-only temporary Apple Events exception has been removed. A Flutter manifest regression now checks both configurations. This is a declaration fix only: it does not grant TCC consent, prove the responsible process identity, or establish Accessibility permission. The current project config still uses the placeholder bundle identifier `com.example.desktop`; the Xcode project also contains ad-hoc signing configuration (`CODE_SIGN_IDENTITY = "-"`). A stable production bundle identifier and Developer ID signing identity must be supplied/confirmed before TCC identity acceptance. Do not enable execution.
+>
 > **2026-11-04 — Batch 5 source/validation update:** Screenshot/window capture routes and capture-service composition are retired; the text-only Accessibility observer remains. The legacy `READ_SCREEN` action is rejected. Focused Backend validation at `cad6f5d5d646b3a9f161a6ce6384a70196ad3775` is developer-reported as 100 passed / 2 skipped, with compileall and diff-check clean. This does not establish packaged-app TCC acceptance. Keep both Computer Use feature gates disabled.
 
 > **2026-11-04 — Batch 4 source update / targeted observer validation:** The source now contains a real macOS Accessibility text-observation path via `OBSERVE_UI_TEXT`; the local developer reports the focused observer suite passed (5 passed, 1 opt-in skipped), and the separate opt-in TextEdit smoke run passed 6/6. This does not establish packaged-app TCC acceptance. Verify Accessibility permission with the actual signed Debug app/Backend and target process during the packaged macOS acceptance steps below. Screen Recording remains outside the text-only observation path. Full macOS build/TCC and end-to-end acceptance remain pending; feature gates stay disabled.
@@ -15,6 +17,10 @@ Computer Use controls applications and the operating system locally. The selecte
 Local Accessibility/UI Automation/OCR may inspect the UI. The result returned to the model must be bounded, sanitized text/structured text. If a UI cannot be observed textually, the operation must return an explicit unsupported/unavailable result; it must not fall back to a screenshot.
 
 ## Permission principles
+
+- **Current source finding:** the app currently uses `com.example.desktop` as its bundle identifier. Treat this as a development placeholder, not an accepted production TCC identity. The project contains ad-hoc signing configuration; do not claim stable TCC identity across rebuilds until the actual Developer ID/team signing identity and designated requirement are selected and inspected. Do not guess a production bundle identifier or signing team.
+- **Automation entitlement:** both Debug/Profile and Release now declare `com.apple.security.automation.apple-events=true` with the existing `NSAppleEventsUsageDescription`. The previous Debug temporary exception was removed. This only declares the sandbox capability; the user must still grant Automation consent to the signed app in macOS Privacy & Security.
+- **Accessibility runtime:** the Swift observer calls `AXIsProcessTrusted()` and returns an unavailable observation when trust is absent. This is fail-closed, but the current source does not provide a native app-owned Accessibility preflight/onboarding flow. Confirm which signed process appears in Accessibility settings; do not assume that granting permission to Terminal, Python, or a transient Swift helper authorizes the packaged app.
 
 - **Automation / Apple Events:** required only for the actual automation APIs used by the final adapter (for example System Events via Apple Events). Verify the responsible signed app and declared usage description.
 - **Accessibility:** required only if the final implementation uses macOS Accessibility APIs and macOS requests/grants that permission. Verify the actual responsible app and target process behavior.
@@ -50,6 +56,25 @@ From the repository's established working directories, run the focused tests for
 Then run the relevant full Backend and Flutter suites, formatters, analyzers, compile checks and `git diff --check`. Do not infer success from CI alone.
 
 ### 2. Build and inspect the actual Debug app bundle
+
+Before building, select the canonical reverse-DNS bundle identifier and the Developer ID signing identity/team for the distribution channel. The current placeholder `com.example.desktop` and ad-hoc signing are not accepted evidence of a stable TCC identity. Keep the same bundle identifier and signing requirement across Debug/Profile/Release variants intended to share TCC consent. Do not change the bundle ID speculatively: it must be owned by the developer account and aligned with provisioning/distribution.
+
+After build, capture these outputs from the exact .app that will be tested:
+
+```bash
+/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' \
+  "build/macos/Build/Products/Debug/desktop.app/Contents/Info.plist"
+codesign -dv --verbose=4 \
+  "build/macos/Build/Products/Debug/desktop.app" 2>&1
+codesign -dr - \
+  "build/macos/Build/Products/Debug/desktop.app" 2>&1
+codesign -d --entitlements :- \
+  "build/macos/Build/Products/Debug/desktop.app" 2>&1
+codesign --verify --deep --strict --verbose=2 \
+  "build/macos/Build/Products/Debug/desktop.app"
+```
+
+Repeat for Release. Record `Identifier`, `TeamIdentifier`, designated requirement and effective entitlements. A source plist alone is not proof of the signed bundle's effective entitlements.
 
 Build the macOS Debug app using the project's current documented command. Inspect the built bundle's Info.plist and signed entitlements, not only source files. Confirm:
 - App Sandbox remains enabled where required.
