@@ -471,8 +471,8 @@ class MacOSObservationFreshnessTests(unittest.TestCase):
             "process_id": 4321,
             "process_instance_id": "4321:1793872800000",
             "target_application": "TextEdit",
-            "x": 15,
-            "y": 25,
+            "x": 60,
+            "y": 40,
         }
 
     def test_click_revalidation_uses_exact_bound_element_and_process(self):
