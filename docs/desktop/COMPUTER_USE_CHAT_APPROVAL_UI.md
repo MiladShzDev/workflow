@@ -1,3 +1,11 @@
+## 2026-11-06 — Launch target fidelity
+
+- The Chat prompt now requires `launch_application.parameters.application` to name the exact application in the latest user request; examples are schema illustrations only and must never become defaults.
+- Backend proposal admission independently checks the target against the registered request. The UI prompt is not a security or semantic authorization boundary.
+- This does not enable execution or establish full semantic matching for non-launch actions.
+
+---
+
 ## ADR-073 text-only presentation alignment — 2026-11-04
 
 - Proposal execution details are rendered as text only. The Chat card no longer decodes or displays image/Base64 observations.
