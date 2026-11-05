@@ -56,6 +56,10 @@ class ObservationTargetBinding:
     observed_at: str
     role: str
     ax_identifier: str
+    enabled: bool | None
+    focused: bool | None
+    editable: bool | None
+    bounds: dict[str, float] | None
 
 
 @dataclass(frozen=True)
@@ -285,6 +289,10 @@ class ObservationSnapshotRegistry:
             observed_at=snapshot.observed_at,
             role=element.role,
             ax_identifier=element.ax_identifier,
+            enabled=element.enabled,
+            focused=element.focused,
+            editable=element.editable,
+            bounds=dict(element.bounds) if element.bounds is not None else None,
         )
 
     def revoke(self, observation_ref: str, *, request_id: str) -> bool:
