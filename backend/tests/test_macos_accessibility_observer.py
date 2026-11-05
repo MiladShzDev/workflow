@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 import os
 import platform
 import subprocess
@@ -82,7 +83,7 @@ class MacOSAccessibilityObserverTests(unittest.TestCase):
 
     def test_swift_helper_requires_frontmost_focused_window_and_rechecks_after_read(self):
         helper = (
-            __import__("pathlib").Path(__file__).parents[1]
+            Path(__file__).parents[1]
             / "agent" / "computer_use" / "macos_accessibility_observer.swift"
         ).read_text(encoding="utf-8")
         self.assertIn("kAXFocusedWindowAttribute", helper)
