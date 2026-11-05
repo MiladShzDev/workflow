@@ -349,7 +349,7 @@ void main() {
     final plain = jsonEncode(action);
     expect(NativeInferenceService.extractComputerUseAction(plain), action);
     expect(
-      NativeInferenceService.extractComputerUseAction('Here is the proposal:\\n```json\\n$plain\\n```'),
+      NativeInferenceService.extractComputerUseAction('Here is the proposal:\n```json\n$plain\n```'),
       action,
     );
     expect(NativeInferenceService.extractComputerUseAction('ordinary assistant response'), isNull);
@@ -419,7 +419,7 @@ void main() {
       modelKind: 'gguf',
       model: '',
       modelPath: '/app/models/dolphin3.gguf',
-      prompt: 'hello\\n\\nComputer Use is enabled with a text-only boundary.',
+      prompt: 'hello\n\nComputer Use is enabled with a text-only boundary.',
       computerUseEnabled: true,
       providerId: 'provider-gguf',
       conversationId: 'c' * 32,
