@@ -2,6 +2,7 @@
 
 - macOS Accessibility observations now carry PID/process-instance identity and stable AXIdentifier metadata. Missing or duplicate AX identifiers remain displayable but are not actionable.
 - Added frozen `ObservationTargetBinding` and request-owned registry binding across observation reference, application, focused window, element and process instance.
+- Follow-up correction on `main`: proposal key-shape validation precedes target-value validation, malformed Unicode-helper receipts use a consistent fail-closed confirmation error, and the bounded TYPE_TEXT fixture uses the canonical Batch 1C binding fields. Local validation remains pending.
 - CLICK/TYPE_TEXT proposal admission now requires the exact binding. The canonical parameter object is persisted by the existing approval store and covered by its existing digest.
 - Execution revalidates the exact live target before ActionExecutor; the trusted adapter repeats the check immediately before input. Stale/expired/truncated/ambiguous targets fail closed. CLICK rechecks current bounds/enabled state; TYPE_TEXT rechecks current focus/editability.
 - Focused regression tests were added/updated. Local validation is pending; no test, compile, Swift type-check, live macOS/TCC or ADR-073 acceptance is claimed. Keep all Computer Use execution gates disabled.
