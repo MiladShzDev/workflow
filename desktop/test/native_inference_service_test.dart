@@ -339,6 +339,53 @@ void main() {
     expect(result['response'], 'local answer');
   });
 
+  test('routes a selected GGUF Chat model to the GGUF inference endpoint', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/native-inference/gguf/generate');
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(body['model_path'], '/app/models/dolphin3.gguf');
+      expect(body['prompt'], 'hello from chat');
+      expect(body['request_id'], 'local-gguf-chat-1');
+      expect(body['computer_use_enabled'], isFalse);
+      return http.Response(jsonEncode({
+        'status': 'completed',
+        'model_path': '/app/models/dolphin3.gguf',
+        'response': 'GGUF chat response',
+        'generation_enabled': true,
+        'model_loaded': true,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+
+    final result = await NativeInferenceService.generateForLocalChat(
+      modelKind: 'gguf',
+      model: '',
+      modelPath: '/app/models/dolphin3.gguf',
+      prompt: 'hello from chat',
+      requestId: 'local-gguf-chat-1',
+      client: client,
+    );
+    expect(result['response'], 'GGUF chat response');
+  });
+
+  test('does not route GGUF Computer Use or disclosures to the Ollama endpoint', () async {
+    final client = MockClient((_) async => fail('Unsupported GGUF Computer Use must not reach inference.'));
+    await expectLater(
+      NativeInferenceService.generateForLocalChat(
+        modelKind: 'gguf',
+        model: '',
+        modelPath: '/app/models/dolphin3.gguf',
+        prompt: 'hello',
+        computerUseEnabled: true,
+        providerId: 'provider-gguf',
+        conversationId: 'c' * 32,
+        requestId: 'local-gguf-cu-1',
+        client: client,
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+  });
+
   test('sends a local GGUF prompt and validates the generated response envelope', () async {
     final client = MockClient((request) async {
       expect(request.method, 'POST');
