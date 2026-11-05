@@ -1,3 +1,12 @@
+## 2026-11-05 — GGUF Computer Use malformed action response and prompt correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Developer-reported live Debug response from `dolphin3-ollama.gguf` did not contain the typed `computer_use_action` JSON. The model emitted free-form prose and a pseudo-action, and incorrectly substituted system boundary instructions for the user's requested TextEdit content.
+- Desktop correctly rejected the response: no structured proposal was created and no OS action was executed. This is a model-output/format adherence failure, not an OS dispatch failure.
+- Updated `desktop/lib/main.dart` to provide a strict JSON-only action schema and exact examples for `type_text`, `launch_application`, and `observe_ui_text`; explicitly prohibits copying policy instructions into the requested text.
+- Parser and Backend security boundaries remain unchanged. Flutter focused tests, formatting/analyzer and repeat live GGUF Debug validation are pending. This is not an end-to-end PASS.
+
+---
+
 ## 2026-11-05 — ADR-073 Debug macOS entitlement manifest validation (DEVELOPER-REPORTED PASS)
 
 - Command: `cd desktop && flutter test test/macos_permission_manifest_test.dart`.
