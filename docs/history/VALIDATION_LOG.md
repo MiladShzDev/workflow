@@ -1,3 +1,13 @@
+## 2026-11-05 — Native GGUF Computer Use service regression (DEVELOPER-REPORTED PASS; LIVE E2E OPEN)
+
+- Developer ran from `desktop/`: `flutter test test/native_inference_service_test.dart` — **34/34 tests passed** (`All tests passed!`).
+- This validates the focused Flutter service tests for native GGUF Computer Use routing, request identity/envelope validation and fail-closed GGUF text-file disclosure.
+- It does **not** prove a real GGUF model produced a Computer Use proposal, Backend proposal admission, user approval, macOS Accessibility/Automation permissions, OS Action dispatch or post-action verification.
+- Source tip tested by the developer: `88d7a2a0f223348b1ab31588b7107d7c301f81df` (fast-forward pull from `c2b28936`).
+- Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset for the next proposal-only smoke test. Enable OS execution only after reviewing the exact macOS permission and disposable-target test procedure.
+
+---
+
 ## 2026-11-05 — ADR-073 native GGUF Computer Use Chat wiring (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Removed the Desktop Chat preflight rejection for local providers configured with `model_kind=gguf`. GGUF Computer Use prompts now include the same text-only instruction boundary as other supported local inference.
