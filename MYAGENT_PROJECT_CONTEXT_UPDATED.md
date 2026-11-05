@@ -6943,3 +6943,11 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - `python -m compileall agent api tests` and `git diff --check` completed without reported errors.
 - `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` was unset. This is targeted validation of FOCUS_APPLICATION and OBSERVE_UI_TEXT only; ADR-075 remains in progress and no live Computer Use or full ADR-073 acceptance is claimed.
 - Full evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-05 — ADR-075 OBSERVE_UI_TEXT snapshot integration (LOCAL VALIDATION PENDING)
+
+- Connected successful macOS Accessibility observations to the shared request-scoped Snapshot Registry. The result returns an opaque `observation_ref` bound to the active request and exact app/focused window.
+- Added optional AX geometry (`bounds`) and explicit `editable` metadata. Missing geometry is unknown, never guessed; secure fields remain redacted/non-editable. Snapshot storage remains bounded, in-memory and short-lived.
+- Added tests for observer schema, geometry/editability and adapter handoff; local Python/Swift validation remains pending.
+- Architecture clarification: `OBSERVE_UI_TEXT` is not the universal evidence API. IDE, filesystem/workspace, terminal/process and browser sources need dedicated adapters and a common provenance-bearing evidence contract. Keep Computer Use gates disabled.
