@@ -1,6 +1,6 @@
 ## 2026-11-05 — ADR-075 slice B source update (LOCAL VALIDATION PENDING)
 
-- Source tip after this slice: `PENDING_FINAL_COMMIT_SHA` (main).
+- Source tip after this slice: `039b21f9f040fec698c258fa1a37b5ec4f672140` (main).
 - Added deterministic latest-User-turn intent resolution for `FOCUS_APPLICATION` and `OBSERVE_UI_TEXT`, with authenticated Backend admission guards before approval persistence.
 - Added resolver tests for English/Persian positive cases, action-verb mismatch, target mismatch, ambiguity and untrusted observation window selectors; added API tests for matching admission, mismatch rejection and no approval persistence.
 - Validation commands required from `backend/` on the developer's macOS checkout:
