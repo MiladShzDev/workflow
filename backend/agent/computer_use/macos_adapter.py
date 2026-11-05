@@ -347,6 +347,10 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 else {"key", "target_application"}
             )
             expected = input_fields | binding_fields if operation in {"click", "type_text"} else input_fields
+            try:
+                PointerKeyboardBoundary._validate_target_application(parameters)
+            except (TypeError, ValueError) as exc:
+                return str(exc)
             if set(parameters) != expected:
                 return "Computer-use parameters contain unexpected or missing fields"
             try:
