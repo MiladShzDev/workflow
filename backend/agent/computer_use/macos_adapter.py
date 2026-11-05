@@ -346,6 +346,10 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 return "Computer-use parameters contain unexpected or missing fields"
             try:
                 input_parameters = {key: parameters[key] for key in input_fields}
+                if operation in {"click", "type_text"}:
+                    input_parameters["expected_pid"] = parameters["process_id"]
+                if operation == "type_text":
+                    input_parameters["expected_process_instance_id"] = parameters["process_instance_id"]
                 PointerKeyboardBoundary.validate_request(
                     PointerKeyboardRequest(operation, input_parameters), request.timeout_seconds
                 )
@@ -513,7 +517,13 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                                 else {"text", "target_application"} if operation == "type_text"
                                 else {"key", "target_application"}
                             )
-                        },
+                        } | (
+                            {"expected_pid": parameters["process_id"]}
+                            if operation in {"click", "type_text"} else {}
+                        ) | (
+                            {"expected_process_instance_id": parameters["process_instance_id"]}
+                            if operation == "type_text" else {}
+                        ),
                     ),
                     timeout_seconds,
                 )
