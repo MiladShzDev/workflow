@@ -1,3 +1,13 @@
+## 2026-11-05 — ADR-075 Batch 2A (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added latest-User-turn semantic binding for PRESS_KEY (one existing allowlisted key + exact target app) and IMPORT_PAYLOAD (explicit import intent + exact target app).
+- IMPORT_PAYLOAD admission verifies request ownership, AGENT_TO_COMPUTER direction, exact destination/MIME/SHA-256 and actual bytes through the existing integrity-checking payload store. Trusted source identity is added to canonical approved parameters and rechecked by the macOS transfer boundary.
+- Reuses the existing approval store/digest and canonical ActionExecutor path. No new router, approval store, payload store or execution path; no action allowlist or execution-gate change.
+- Added focused unit/API/transfer/integration regressions and the contract at docs/protocols/COMPUTER_USE_ACTION_INTENT_BINDING.md.
+- **LOCAL VALIDATION NOT RUN.** Developer must run the commands in the contract from backend/, report exact outputs and then run the full Backend suite. ADR-075 remains PARTIAL / IN PROGRESS. Distinct second-confirmation UI for context-sensitive keys remains open. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 1C CLOSED: UI Observation Binding and Dispatch-time Freshness (FOCUSED VALIDATION + LIVE TEXTEDIT OBSERVATION PASS)
 
 - Extended macOS Accessibility observation metadata with PID/process-instance identity and explicit AXIdentifier uniqueness. Missing/duplicate identifiers remain displayable but non-actionable.
