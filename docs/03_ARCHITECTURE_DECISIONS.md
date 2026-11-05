@@ -1,7 +1,7 @@
 ## ADR-074 — Bind Computer Use application launches to user intent
 
 **Date:** 2026-11-06  
-**Status:** SOURCE UPDATED; LOCAL VALIDATION PENDING; ADR-073 ACCEPTANCE OPEN  
+**Status:** SOURCE UPDATED; FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED); ADR-073 ACCEPTANCE OPEN  
 **Related:** ADR-069, ADR-073; `backend/agent/computer_use/application_intent.py`, `backend/api/computer_use_approvals.py`
 
 ### Context
@@ -24,8 +24,8 @@ A model-generated `launch_application` proposal can be structurally valid and st
 - A proposal to launch TextEdit for a Calculator request is rejected before persistence and cannot reach approval or execution.
 - An explicit Calculator request can admit a matching Calculator proposal.
 - Ambiguous or unrecognized launch requests fail closed and require clarification rather than a guessed application.
-- Local Backend tests and Debug model-backed acceptance are pending. This ADR records a source change, not a successful live OS action.
-- The first developer-reported focused API run exposed an `UnboundLocalError` in the guard's proposal-parameter lookup. The lookup was corrected to use the validated `payload.parameters` (`4c3c111406302c4301bf5abdc45a4ec2c6497514`); post-fix focused tests remain pending.
+- Developer-reported focused local validation at source tip `1b378b4bc1eb75af7754a984f0e0e784aa4152fd`: 29/29 tests passed across the resolver and approval API suites; `python -m compileall agent api tests` completed without errors. Exact commands and evidence provenance are recorded in `docs/history/VALIDATION_LOG.md` and `docs/history/ADR-074_FOCUSED_VALIDATION_2026-11-06.md`.
+- The first focused API run exposed an `UnboundLocalError` in the guard's proposal-parameter lookup. The lookup was corrected to use validated `payload.parameters` (`4c3c111406302c4301bf5abdc45a4ec2c6497514`) and the focused suites were rerun successfully. This is focused source validation, not a successful live OS action; Debug model-backed acceptance, TCC and ADR-073 end-to-end acceptance remain open.
 
 ---
 
