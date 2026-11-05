@@ -1,3 +1,15 @@
+## 2026-11-05 — ADR-075 Batch 2D full-suite regression follow-up (SOURCE CORRECTED; REVALIDATION PENDING)
+
+- Developer-reported checkout: `a3124433e967b732edcc36e3126260c7d70e437d`. Focused Batch 2D suite: **70 tests, OK**; `python -m compileall agent api tests` completed; `git diff --check` reported no issues.
+- Developer-reported full Backend discovery: **2,487 tests, FAILED** with 8 failures, 3 errors and 11 skipped. Reported symptoms included ProcessAction E2E results missing `return_code`/`cancelled`, process cancellation/failure contracts, simulated `KeyboardInterrupt` not being raised, and revised-execution/replan tests ending blocked or lacking a durable PAUSED checkpoint.
+- Source inspection identified a concrete compatibility regression: ProcessAction passed the new `capture_terminal_evidence=True` keyword to `ProcessManager.run()`; existing subclasses overriding the established four-positional-argument method rejected the keyword before their implementation ran. This explains the ProcessAction E2E and crash-injection symptoms and can cascade into replan/checkpoint assertions; it does not yet prove every reported failure has the same root cause.
+- Corrected on `main`: `ProcessManager.run_with_terminal_evidence()` scopes explicit capture through a ContextVar and delegates using the original four-argument `run()` contract. ProcessAction uses this trusted wrapper; base ProcessManager consumes the scoped opt-in. Added a legacy-signature override regression. This does not add process-control or Computer Use RUN_PROCESS permission.
+- Correction commits: `27e145fa1c2996dae85169df043d4fdcfc911619`, `b88edeb7b5eb45d2b01a8b70d1d24fcb954ccdea`, `94ec4d9c22081392c86cdcf5897f8a642042b252`.
+- **Revalidation required on the resulting main HEAD:** rerun focused Batch 2D suites, compileall, diff-check, then full Backend discovery. No PASS is claimed for the correction or full suite. If any replan/checkpoint failures remain after the signature fix, diagnose them independently.
+- Preserve all `backend/data/` artifacts. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and `RUN_PROCESS` denied.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2D Process / Terminal Evidence Adapter (LOCAL VALIDATION PENDING)
 
 - Source implementation committed directly to `main`; local validation has not yet been supplied.
