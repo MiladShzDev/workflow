@@ -7,6 +7,8 @@
 
 ---
 
+- Latest developer-reported focused run: 48 tests, one failure because root directory evidence exposed Agent-owned `.myagent` metadata. The adapter now excludes this reserved root entry and a regression assertion was added; latest local revalidation is pending. No PASS claimed.
+
 ## 2026-11-05 — ADR-075 Batch 2B local Backend validation PASS (DEVELOPER-REPORTED)
 
 - Exact local checkout confirmed by developer: `62a0473a11f8a6d6d9fa663a87bb207afcc0d639`.
