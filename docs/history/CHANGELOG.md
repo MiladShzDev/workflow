@@ -1,3 +1,9 @@
+## 2026-11-05 — ADR-075 slice B: focus and text-observation intent admission
+
+- Added explicit latest-User-turn semantic guards for `FOCUS_APPLICATION` and `OBSERVE_UI_TEXT` at the authenticated Backend proposal boundary.
+- Focus requires an exact application match and a focus-specific verb. Observation requires an explicit read/inspect/observe request and a recognized bundle ID; model-supplied window selectors fail closed.
+- Added resolver and proposal API regression tests. Local validation is pending; no runtime execution gate or action allowlist was changed.
+
 ## 2026-11-05 — ADR-075 action-specific Computer Use intent validation design
 
 - Audited the current effective Computer Use action allowlist, macOS adapter validation/dispatch paths, request admission, approval persistence and execution outcome reporting.
