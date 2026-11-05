@@ -1,3 +1,12 @@
+## 2026-11-05 — Strengthen GGUF Computer Use structured-output prompt (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- The live Dolphin GGUF smoke returned prose and a fabricated `action type: type_text` sketch instead of the required `computer_use_action` JSON; it also copied the system boundary instructions into the proposed text rather than preserving the user's requested content.
+- Strengthened the Debug Chat prompt with an explicit JSON-only schema, concrete `type_text` and `launch_application` shapes, and an explicit instruction that user-requested text is authoritative and must never be replaced with policy/system instructions.
+- The response parser remains strict: prose or pseudo-actions are not converted into executable proposals. This prompt change does not bypass Backend validation, explicit approval, or execution gates.
+- Local Flutter tests, formatter/analyzer and another model-backed Debug run are pending. No successful proposal or OS action is claimed.
+
+---
+
 ## 2026-11-05 — ADR-073 Chat Composer persistence and robust GGUF action extraction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Computer Use Composer mode now remains enabled after sending a turn and is cleared only by an explicit user toggle or conversation reset. The previous send handler forcibly set the mode to false, matching the user's report that the control switched itself off.
