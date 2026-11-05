@@ -188,12 +188,14 @@ class MacOSAccessibilityObserverFreshnessTests(unittest.TestCase):
             "process_instance_id": "4321:1793872800000",
             "ax_identifier": "save-button",
             "role": "AXButton",
+            "label": "Save",
         })()
         self.element = {
             "element_id": "save-button",
             "ax_identifier": "save-button",
             "identity_stable": True,
             "role": "AXButton",
+            "label": "Save",
             "enabled": True,
             "focused": False,
             "editable": False,
