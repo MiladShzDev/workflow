@@ -1,9 +1,8 @@
-## 2026-11-06 — Computer Use application-launch intent guard
+## 2026-11-06 — ADR-074 focused launch-intent validation revalidated
 
-- Added a deterministic Backend admission guard binding `launch_application` proposals to the latest registered User turn. Persian Calculator aliases resolve to Calculator; mismatches, ambiguous requests and path substitutions fail closed before proposal persistence.
-- Strengthened the Desktop model prompt to prohibit example/default app substitution.
-- Added focused resolver and proposal API regressions. Local validation is pending; Computer Use execution remains disabled and ADR-073 acceptance remains open.
-- A developer-reported focused run exposed an `UnboundLocalError` in the launch guard before its request object was constructed. Corrected the parameter lookup in `backend/api/computer_use_approvals.py` (`4c3c111406302c4301bf5abdc45a4ec2c6497514`); post-fix local revalidation is pending.
+- Developer-reported local validation at source tip `1b378b4bc1eb75af7754a984f0e0e784aa4152fd`: **29/29 focused Backend tests passed** across the application-intent resolver and approval API suites.
+- Developer-reported `python -m compileall agent api tests` completed without errors.
+- Evidence and provenance are recorded in `docs/history/ADR-074_FOCUSED_VALIDATION_2026-11-06.md`. This is focused regression validation only; full Backend, live macOS/TCC and ADR-073 end-to-end acceptance remain open. Computer Use execution gates remain disabled.
 
 ---
 
