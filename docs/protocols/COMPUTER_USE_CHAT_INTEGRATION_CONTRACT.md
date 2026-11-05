@@ -1,3 +1,12 @@
+## ADR-075 Batch 2A — action intent binding (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- PRESS_KEY proposals must match one explicit allowlisted key and exact target application in the latest Backend-registered User turn. Shortcut combinations and ambiguous/mismatched requests fail closed.
+- IMPORT_PAYLOAD proposals must match explicit import intent and exact target; Backend verifies request ownership, egress direction, MIME, digest and actual bytes, then binds the trusted envelope source identity into the existing approval digest. Trusted macOS transfer rechecks that source identity.
+- Detailed contract and local validation commands: docs/protocols/COMPUTER_USE_ACTION_INTENT_BINDING.md.
+- Existing per-action approval and ActionProtocol → ActionValidator → ActionExecutor path remain canonical. No execution gate is enabled. Distinct second-confirmation UI for context-sensitive keys remains open.
+
+---
+
 ## 2026-11-05 — ADR-075 implementation slice B (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - `FOCUS_APPLICATION` proposal admission now requires an explicit focus/bring-to-front intent in the latest registered User turn and an exact normalized application match. Launch/observe intent cannot authorize focus.
