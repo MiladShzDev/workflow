@@ -55,6 +55,16 @@ class ObservationSnapshotRegistryTests(unittest.TestCase):
         now[0] = 105.0
         self.assertIsNone(registry.get(reference, request_id="request-1"))
 
+    def test_unsupported_schema_and_naive_timestamp_are_rejected(self):
+        registry = ObservationSnapshotRegistry()
+        with self.assertRaisesRegex(ValueError, "schema version"):
+            registry.register(request_id="request-1", observation=_observation(schema_version=2))
+        with self.assertRaisesRegex(ValueError, "timezone"):
+            registry.register(
+                request_id="request-1",
+                observation=_observation(observed_at="2026-11-05T10:00:00"),
+            )
+
     def test_non_success_observation_cannot_be_registered(self):
         registry = ObservationSnapshotRegistry()
         with self.assertRaisesRegex(ValueError, "complete or truncated"):
