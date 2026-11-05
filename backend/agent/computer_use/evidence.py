@@ -19,7 +19,7 @@ _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
 class EvidenceSourceKind(str, Enum):
-    """Trusted local acquisition boundary that produced the evidence."""
+    """Acquisition boundary category that produced the evidence."""
 
     MACOS_ACCESSIBILITY = "macos_accessibility"
     WORKSPACE_FILESYSTEM = "workspace_filesystem"
