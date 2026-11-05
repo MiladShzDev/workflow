@@ -1,7 +1,7 @@
 ## ADR-075 — Action-specific semantic intent binding for Computer Use
 
 **Date:** 2026-11-05  
-**Status:** PARTIAL SOURCE IMPLEMENTATION (FOCUS_APPLICATION + OBSERVE_UI_TEXT ADMISSION); LOCAL VALIDATION PENDING; ADR-073 ACCEPTANCE OPEN  
+**Status:** PARTIAL SOURCE IMPLEMENTATION (FOCUS_APPLICATION + OBSERVE_UI_TEXT ADMISSION; REQUEST-SCOPED SNAPSHOT REGISTRY); LOCAL VALIDATION PENDING; ADR-073 ACCEPTANCE OPEN  
 **Related:** ADR-073, ADR-074; `backend/agent/computer_use/`, `backend/api/computer_use_approvals.py`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
 
 ### Context
@@ -63,6 +63,14 @@ C. Design the observation-to-element identity contract, then implement `CLICK` a
 D. Implement `PRESS_KEY` intent/risk classification and `IMPORT_PAYLOAD` source/destination binding.  
 E. Add immutable approval persistence/digest and pre-dispatch revalidation, then run focused and regression suites.  
 F. Only after separate ADR-073 Debug/TCC and real outcome acceptance may any execution gate be reconsidered. This ADR does not authorize that change.
+
+### Snapshot registry implementation slice (SOURCE COMMITTED; INTEGRATION AND LOCAL VALIDATION PENDING)
+
+- Added `ObservationSnapshotRegistry` with a 30-second default TTL, bounded in-memory capacity, cryptographically random opaque references, request ownership, exact application/window scope checks, owner-scoped revocation and request cleanup.
+- The registry accepts only schema-version-1 `complete` or `truncated` observations with a unique focused-window identity and a bounded, non-empty element list. Duplicate element IDs, malformed element metadata, invalid timestamps and unsupported observation states fail closed.
+- Stored records retain only application/window identity, observation timestamp and bounded element metadata; the observation's full text is deliberately not retained. Snapshot data is process-local and is not written to disk.
+- Added unit tests for request isolation, scope mismatch, TTL expiry, bounded-capacity eviction, invalid status/schema/timestamp/element metadata, duplicate IDs, revocation and request cleanup.
+- This is the registry foundation only. It is not yet wired to `OBSERVE_UI_TEXT`, request terminal lifecycle, proposal admission, approval display or pre-dispatch revalidation. No `CLICK` or `TYPE_TEXT` proposal is authorized by this slice. Local tests/compile checks have not been run; do not claim PASS.
 
 ## ADR-074 — Bind Computer Use application launches to user intent
 
