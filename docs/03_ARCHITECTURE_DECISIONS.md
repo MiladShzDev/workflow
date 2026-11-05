@@ -1,7 +1,7 @@
 ## ADR-075 — Action-specific semantic intent binding for Computer Use
 
 **Date:** 2026-11-05  
-**Status:** PARTIAL SOURCE IMPLEMENTATION (FOCUS_APPLICATION + OBSERVE_UI_TEXT ADMISSION; PROCESS-AWARE UI OBSERVATION BINDING; LIVE CLICK/TYPE_TEXT TARGET REVALIDATION); BATCH 1A FOCUSED LOCAL VALIDATION PASS; BATCH 1B FOCUSED LOCAL VALIDATION PASS; BATCH 1C FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED); REAL MACOS/TCC ACCEPTANCE OPEN; ADR-073 ACCEPTANCE OPEN  
+**Status:** PARTIAL SOURCE IMPLEMENTATION (BATCH 1A–1C CLOSED; BATCH 2A PRESS_KEY + IMPORT_PAYLOAD SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING); REAL MACOS/TCC ACCEPTANCE OPEN; ADR-073 ACCEPTANCE OPEN  
 **Related:** ADR-073, ADR-074; `backend/agent/computer_use/`, `backend/api/computer_use_approvals.py`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
 
 ### Context
@@ -61,9 +61,19 @@ A. Define the versioned intent-binding model and deterministic result taxonomy w
 B. **Source implemented; local validation pending:** deterministic `FOCUS_APPLICATION` and `OBSERVE_UI_TEXT` admission guards. Focus requires an explicit focus verb and exact normalized app target. Observation requires an explicit read/inspect/observe verb and a recognized exact bundle-ID mapping; model-supplied `window_id` is rejected until trusted fresh discovery evidence can be bound. The existing observer remains responsible for selecting/rechecking the unique focused window.  
 C. **Source implemented in Batch 1C; local validation pending:** process-aware observation-to-element binding, exact request/app/window/element identity, stable AXIdentifier policy, approval-digest binding and dispatch-time live target revalidation for CLICK/TYPE_TEXT. This does not close postcondition verification or ADR-073 acceptance.
 - Batch 1C regression correction on `main`: validate the exact parameter-key set before validating `target_application`; normalize malformed Unicode-helper receipts to the same fail-closed target/payload-length confirmation error; update the bounded TYPE_TEXT fixture to use only the canonical process/observation binding fields. Developer-reported focused local validation: 150 tests ran, OK, 0 failures/errors, 1 opt-in real Accessibility smoke skipped; compileall, diff checks and Swift type-check succeeded. Real macOS/TCC and ADR-073 acceptance remain open.  
-D. Implement `PRESS_KEY` intent/risk classification and `IMPORT_PAYLOAD` source/destination binding.  
+D. **Batch 2A source implemented; local validation pending:** bind PRESS_KEY to one explicit allowlisted key and exact application in the latest User turn; bind IMPORT_PAYLOAD to explicit import intent, request-owned payload bytes, direction, digest, MIME, trusted source and exact destination. Source identity is included in the existing approval digest and rechecked by the trusted transfer boundary. Distinct second-confirmation UI for context-sensitive keys remains open; every action still requires the existing per-action approval.  
 E. **Existing approval digest reused and Batch 1C source implemented; local validation pending:** the canonical proposal parameters include the observation/process/element binding, and pre-dispatch revalidation runs before ActionExecutor. Do not create a second approval digest/store.  
 F. Only after separate ADR-073 Debug/TCC and real outcome acceptance may any execution gate be reconsidered. This ADR does not authorize that change.
+
+### ADR-075 Batch 2A — PRESS_KEY / IMPORT_PAYLOAD (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added deterministic latest-User-turn resolvers for a single allowlisted PRESS_KEY key plus exact target application, and for explicit import/open-into intent plus target application. Shortcut combinations, ambiguous instructions and mismatched targets fail closed.
+- The authenticated proposal route now performs these checks before approval persistence. Key spelling is normalized before the existing approval digest is created.
+- IMPORT_PAYLOAD admission now requires the request-owned payload store record, AGENT_TO_COMPUTER direction, exact destination, supported textual MIME, lowercase SHA-256, and integrity-checked actual bytes. The trusted envelope's source identity is injected into canonical approved parameters and covered by the existing digest.
+- The macOS adapter and existing transfer boundary recheck the approved source identity before staging/dispatch. No new transfer store, approval store, router or execution path was introduced. A successful open dispatch remains unverified.
+- Added resolver, proposal API, payload transfer and canonical execution-path regression coverage.
+- LOCAL VALIDATION NOT RUN BY THE IMPLEMENTATION SESSION. Batch status remains source implemented / validation pending. The local commands are in docs/protocols/COMPUTER_USE_ACTION_INTENT_BINDING.md and must be run by the developer.
+- Context-sensitive keys still use the existing per-action approval. A distinct second-confirmation UI is not implemented by this batch and remains an explicit acceptance limitation. Keep all Computer Use execution gates disabled.
 
 ### Snapshot registry + enriched macOS observation slice (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
