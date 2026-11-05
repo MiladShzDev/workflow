@@ -538,7 +538,8 @@ class _AgentShellState extends State<AgentShell> {
     }
     setState(() {
       conversationStarted = true;
-      _computerUseEnabled = false;
+      // Computer Use is a persistent Composer mode. Keep it enabled across
+      // turns until the user explicitly turns it off.
       _pendingComputerUseTextFile = null;
     });
     controller.clear();
@@ -841,10 +842,12 @@ class _AgentShellState extends State<AgentShell> {
       );
       if (!mounted || activeRequestId != requestId) return;
       var responseText = result['response'] as String;
-      if (computerUseEnabled && conversationId != null && responseText.trimLeft().startsWith('{')) {
-        try {
-          final decoded = jsonDecode(responseText);
-          if (decoded is Map<String, dynamic> && decoded['type'] == 'computer_use_action' && decoded['action'] is String && decoded['parameters'] is Map) {
+      if (computerUseEnabled && conversationId != null) {
+        final decoded = NativeInferenceService.extractComputerUseAction(responseText);
+        if (decoded == null) {
+          responseText = 'حالت Computer Use فعال بود، اما مدل پیشنهاد ساختاریافته‌ای تولید نکرد. هیچ اقدامی اجرا نشد.\\n\\nپاسخ مدل:\\n$responseText';
+        } else {
+          try {
             final proposal = await NativeInferenceService.createComputerUseProposal(
               conversationId: conversationId, requestId: requestId, providerId: providerId, modelId: modelId,
               action: decoded['action'] as String,
@@ -852,12 +855,13 @@ class _AgentShellState extends State<AgentShell> {
               timeoutSeconds: decoded['timeout_seconds'] is int ? decoded['timeout_seconds'] as int : 30,
               idempotencyKey: '$requestId-action-1',
             );
+            if (!mounted || activeRequestId != requestId) return;
             setState(() => computerUseProposals = [...computerUseProposals.where((item) => item['proposal_id'] != proposal['proposal_id']), proposal]);
             responseText = 'یک اقدام پیشنهادی برای بررسی و تأیید مستقل شما ثبت شد. هیچ اقدامی روی سیستم اجرا نشده است.';
+          } catch (error) {
+            debugPrint('COMPUTER USE PROPOSAL REJECTED: $error');
+            responseText = 'پیشنهاد اقدام قابل پذیرش نبود و هیچ اقدامی اجرا نشد. علت: $error\\n\\nپاسخ مدل: $responseText';
           }
-        } catch (error) {
-          debugPrint('COMPUTER USE PROPOSAL REJECTED: $error');
-          responseText = 'پیشنهاد اقدام قابل پذیرش نبود و هیچ اقدامی اجرا نشد. پاسخ مدل: $responseText';
         }
       }
       setState(() => conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': responseText}]);
