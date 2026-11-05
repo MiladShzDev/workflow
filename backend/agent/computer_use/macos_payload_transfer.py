@@ -108,8 +108,8 @@ class MacOSPayloadTransfer:
         expected_sha256: str,
         expected_media_type: str,
         target_application: str,
-        expected_source: str | None = None,
         timeout_seconds: int,
+        expected_source: str | None = None,
     ) -> MacOSPayloadTransferResult:
         """Stage and dispatch an already-approved payload; never verifies UI state."""
         if platform.system() != "Darwin":
