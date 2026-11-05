@@ -1,3 +1,12 @@
+## 2026-11-05 — ADR-075 Batch 1A: shared capability and result contracts
+
+- Added declarative `CapabilityDescriptor` and structural `ComputerUseCapabilityAdapter` Protocol for trusted local adapters. The protocol exposes capability metadata only and does not add an execution/dispatch entrypoint.
+- Added a normalized result taxonomy distinguishing verified/unverified success, unsupported/unavailable, policy/request rejection, cancellation, timeout, failure and unknown outcome.
+- Added focused contract tests and package exports. Existing ActionProtocol → ActionValidator → ActionExecutor and approval boundaries are unchanged.
+- Local developer validation is pending; no test pass or macOS operation is claimed. No execution gate or action allowlist changed.
+
+---
+
 ## 2026-11-05 — ADR-075 slice B: focus and text-observation intent admission
 
 - Added explicit latest-User-turn semantic guards for `FOCUS_APPLICATION` and `OBSERVE_UI_TEXT` at the authenticated Backend proposal boundary.
