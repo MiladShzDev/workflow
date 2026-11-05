@@ -1,8 +1,8 @@
-## 2026-11-06 — Computer Use launch intent binding (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-11-06 — Computer Use launch intent binding (FOCUSED LOCAL VALIDATION PASS; ADR-073 ACCEPTANCE OPEN)
 
-- Backend now checks every `launch_application` proposal against the latest explicit User turn registered for that request. Persian `ماشین حساب` / `حسابگر` resolve to Calculator; mismatched, ambiguous and path-based targets fail closed before proposal persistence.
-- Desktop model prompt forbids substituting example/default apps. Added resolver and API regression tests; local validation is pending.
-- The first developer-reported focused run found and isolated an `UnboundLocalError` in the API guard; fixed the proposal parameter lookup in commit `4c3c111406302c4301bf5abdc45a4ec2c6497514`. Post-fix local regression rerun is pending.
+- Backend checks every `launch_application` proposal against the latest explicit User turn registered for that request. Persian `ماشین حساب` / `حسابگر` resolve to Calculator; mismatched, ambiguous and path-based targets fail closed before proposal persistence.
+- Desktop model prompt forbids substituting example/default apps. Developer-reported post-fix local validation at source tip `1b378b4bc1eb75af7754a984f0e0e784aa4152fd`: **29/29 focused resolver and approval API tests passed**; `python -m compileall agent api tests` completed without errors.
+- The initial API regression run exposed an `UnboundLocalError`; the proposal parameter lookup was corrected in commit `4c3c111406302c4301bf5abdc45a4ec2c6497514` and the focused suites then passed. Evidence provenance is recorded in `docs/history/VALIDATION_LOG.md` and `docs/history/ADR-074_FOCUSED_VALIDATION_2026-11-06.md`.
 - Scope currently covers application-launch target binding only. Other actions require their own semantic intent checks. Computer Use execution gates remain disabled; ADR-073 Debug TCC and live E2E acceptance remain open.
 - Details: ADR-074, Computer Use Backend/Chat contracts and `docs/history/VALIDATION_LOG.md`.
 
