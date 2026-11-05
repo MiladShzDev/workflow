@@ -210,3 +210,11 @@
 - Added a bounded, thread-safe in-memory registry for validated Accessibility observations with opaque request-owned references, exact application/window scoping, TTL expiry, capacity eviction, revocation and request cleanup.
 - Snapshot retention is minimized to element metadata; full observed text is not retained. Added focused unit coverage. Local validation and integration with OBSERVE_UI_TEXT/proposal admission remain pending.
 - Source commits: `9663727d1c353887977e3c658122ad66313d9bb8`, `e74ded5e87fed939e3c7246e5154f6171ea93840`, `37f4d83eb4cdf8fd6a138906c93d51555a3ff465`, `19cc3301df0cec8f5039f1ec7e8e0c96829d9612`.
+
+
+## 2026-11-05 — ADR-075 OBSERVE_UI_TEXT snapshot integration and AX metadata
+
+- Connected successful macOS Accessibility observations to the shared request-scoped Snapshot Registry. The result includes an opaque request-owned `observation_ref`.
+- Added optional AX bounds and explicit editability metadata to observation elements. Geometry is emitted only when Accessibility returns valid AXPosition/AXSize; missing values are not guessed. Secure fields remain redacted.
+- Added regression coverage for the enriched contract and registry handoff. Local Python/Swift validation remains pending; Computer Use execution gates are unchanged.
+- Documented source-specific evidence adapters for workspace/filesystem, terminal/process, IDE and browser collection. `OBSERVE_UI_TEXT` remains a UI Accessibility source, not a universal data API.
