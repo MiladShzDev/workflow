@@ -1,3 +1,12 @@
+## 2026-11-05 — ADR-075 Batch 2A PRESS_KEY ambiguous-target follow-up (LOCAL REVALIDATION PENDING)
+
+- Developer-reported focused validation at `eff62aa934ba66c40aed27ce407cc1f2dcf1a0c1` found 125/126 tests passing; the single failure exposed acceptance of a multi-application target phrase for PRESS_KEY.
+- Resolver now rejects conjunction/list-separated target phrases before normalization; regression coverage and protocol documentation are updated. Implementation and evidence details: `docs/history/CHANGELOG.md` and `docs/history/VALIDATION_LOG.md`.
+- Follow-up commits: `1560e1c2069674275f4b41e774692958ccd0f3a0`, `318313dc75c15a8a4cb4c58c1acfa8c73124de04`, `fbe57f3c2a1d21e46a63b7bc21eccaf363a21dc6`.
+- **LOCAL REVALIDATION PENDING.** ADR-075 Batch 2A remains open; keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2A (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Added latest-User-turn semantic binding for PRESS_KEY (one existing allowlisted key + exact target app) and IMPORT_PAYLOAD (explicit import intent + exact target app).
