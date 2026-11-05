@@ -1,3 +1,11 @@
+## 2026-11-05 — ADR-075 Batch 2C macOS workspace-root alias correction
+
+- Developer-reported focused tests exposed four errors because standard macOS `/var` ancestor aliasing was incorrectly treated as a symlinked workspace root.
+- The adapter now canonicalizes trusted ancestor aliases before descriptor pinning, while still rejecting a workspace root that is itself a symlink. Added a regression for the latter.
+- Commits: `0614aa2dac7886e115e9f6b22022718a42c59779`, `1df0075791229a411b9b77b34b6f7c5ac9f57ebe`. Local revalidation is pending; no PASS is claimed.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2C workspace evidence adapter (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 - Added trusted, read-only `WorkspaceEvidenceAdapter` for explicit project/workspace-scoped bounded UTF-8 file evidence and non-recursive directory listing. Reuses `TrustedCapabilityRegistry` and `EvidenceEnvelope`; registered in `AgentContainer` beside macOS Accessibility.
