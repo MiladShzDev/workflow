@@ -13,6 +13,11 @@ class ApplicationIntentBindingTests(unittest.TestCase):
         self.assertEqual(requested_application(prompt), "calculator")
         self.assertTrue(proposal_matches_launch_intent(prompt, "Calculator"))
 
+    def test_resolves_user_reported_persian_calculator_spelling(self):
+        prompt = "User: ماشین جساب را باز کن"
+        self.assertEqual(requested_application(prompt), "calculator")
+        self.assertFalse(proposal_matches_launch_intent(prompt, "TextEdit"))
+
     def test_rejects_textedit_for_persian_calculator_request(self):
         prompt = "User: ماشین حساب را باز کن"
         self.assertFalse(proposal_matches_launch_intent(prompt, "TextEdit"))
