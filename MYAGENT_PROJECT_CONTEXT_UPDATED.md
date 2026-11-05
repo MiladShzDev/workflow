@@ -1,3 +1,14 @@
+## 2026-11-05 — ADR-075 Batch 1B shared Evidence Envelope (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added the shared immutable schema-v1 `EvidenceEnvelope` and focused contract tests for local evidence provenance: request/source/target identity, locator, source timestamp, content reference/digest, text MIME, completeness and trust classification.
+- All referenced content remains untrusted. The DTO validates metadata only; it does not fetch/verify bytes, establish freshness, authorize Actions or expose execution.
+- Existing payload-transfer `ComputerUseDataEnvelope` and request-scoped UI `ObservationSnapshotRegistry` remain separate and unchanged. No runtime integration, approval binding, routing, lifecycle or dispatch change was made.
+- Local validation is pending. Run the exact focused commands in `docs/history/VALIDATION_LOG.md` from `backend/`; do not treat GitHub source commits as test evidence.
+- No Browser adapter, App Build, macOS operation or execution-gate change. All Computer Use execution gates remain disabled.
+- Contract: `docs/protocols/COMPUTER_USE_EVIDENCE_CONTRACT.md`.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 1A capability/result contracts (FOCUSED LOCAL VALIDATION PASS)
 
 - Added immutable capability descriptors, a declaration-only structural adapter capability Protocol, and a typed result taxonomy distinguishing verified from unverified success.
