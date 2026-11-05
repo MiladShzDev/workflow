@@ -447,3 +447,19 @@ Each batch is validated locally before the next batch is accepted. Do not add br
 - Arbitrary shell, AppleScript, JXA, URL or filesystem execution from Provider output.
 - Silent clipboard mutation, ambient data collection, implicit Provider fan-out or automatic disclosure.
 - Enabling OS execution or changing release/package scope as part of the contract-recording batch.
+
+
+## 2026-11-05 — ADR-075 Accessibility snapshot integration (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Successful macOS `OBSERVE_UI_TEXT` results now include an opaque `observation_ref` registered against the active Backend request identity. A successful complete/truncated observation cannot be registered if the request identity is unavailable.
+- Schema-v1 UI elements expose `editable` and optional `bounds` metadata. Bounds are derived only from AXPosition/AXSize values that pass type, finite-number and positive-dimension checks. Missing geometry remains null; coordinates are not synthesized.
+- Editable is true only for supported text-input roles with a settable AXValue. Secure text fields remain redacted and are never marked editable.
+- Snapshot storage is in-memory, bounded and short-lived (30-second default TTL); it retains bounded element metadata, not the complete observation text. The returned observation still contains its bounded text for the approved read operation.
+- The observation reference is not yet included in an immutable proposal approval digest and does not yet authorize CLICK/TYPE_TEXT. Dispatch-time element/window revalidation remains mandatory future work. Local Python/Swift validation pending; gates remain disabled.
+
+## Evidence acquisition architecture direction (ADR-075 follow-on)
+
+- `OBSERVE_UI_TEXT` is only the macOS UI Accessibility source. It is not a universal application evidence API.
+- Use workspace/filesystem adapters for source code, folders, test reports and logs; process/terminal adapters for explicitly approved test commands and stdout/stderr/exit status; IDE integrations for IDE-specific state such as Run Configurations and Problems; and browser automation/DOM adapters for website content.
+- Normalize all results into request/project-bound evidence with source identity, locator, timestamp, digest, truncation and trust classification. Collected code, terminal output and web content remain untrusted data, never instructions to the Provider.
+- If a source adapter is unavailable, return an explicit unsupported/unavailable result. Do not silently substitute guessed UI coordinates or claim that an IDE/browser was inspected.
