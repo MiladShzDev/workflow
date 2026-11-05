@@ -1,6 +1,6 @@
 # Computer Use UI Observation Binding Contract
 
-**Status:** SOURCE IMPLEMENTED; FOCUSED LOCAL VALIDATION PENDING  
+**Status:** IMPLEMENTED; FOCUSED LOCAL VALIDATION PASS; LIVE ACCESSIBILITY OBSERVATION SMOKE PASS; ADR-073 ACCEPTANCE OPEN  
 **Scope:** ADR-075 Batch 1C — request-scoped UI target binding and dispatch-time freshness  
 **Canonical path:** `ActionProtocol → ActionValidator → ActionExecutor`  
 **Runtime gates:** Remain disabled; no macOS/TCC acceptance is implied.
@@ -81,14 +81,16 @@ Only a complete current observation can satisfy revalidation. A truncated, unava
 - `TYPE_TEXT` still has an unverified postcondition unless a separate approved observation reads back the resulting content.
 - No Browser/DOM source, action router, new adapter selection mechanism or gate activation is included.
 
-## 8. Validation
+## 8. Validation — PASS
 
-Focused tests added/updated:
-- `tests.test_computer_use_observation_snapshot_registry`;
-- `tests.test_computer_use_text_contract`;
-- `tests.test_macos_accessibility_observer`;
-- `tests.test_macos_computer_use_adapter`;
-- `tests.test_computer_use_execution_use_case`;
-- `tests.test_computer_use_approval_api`.
+Focused local validation was reported from the developer's macOS checkout:
 
-**Local validation is pending.** Run the focused modules from `backend/`, then `python -m compileall agent api tests` and `git diff --check`. Swift type-check and real macOS Accessibility/TCC validation must be performed on the developer's macOS checkout. App Build and release work are out of scope.
+- From `backend/`, the six focused unittest modules listed above ran **150 tests, OK, 0 failures/errors, 1 opt-in real Accessibility smoke skipped**.
+- `python -m compileall agent api tests` completed successfully.
+- Scoped and working-tree `git diff --check` completed without reported errors.
+- `swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift` completed successfully.
+- The separately enabled live smoke command `MYAGENT_REAL_ACCESSIBILITY_OBSERVATION=1 python -m unittest tests.test_macos_accessibility_observer -v` then ran **14 tests, OK, 0 failures/errors**, including `MacOSAccessibilityRealSmokeTests.test_textedit_accessibility_observation_returns_text_only_metadata`. The live TextEdit observation returned text-only element metadata and no image/screenshot payload.
+
+The evidence is developer-reported terminal output recorded in `docs/history/VALIDATION_LOG.md`; it was not re-executed by this documentation update. The live smoke proves read-only Accessibility observation in TextEdit with the granted permission. It does **not** prove click/type dispatch, verified action postconditions, packaged-app TCC identity, or ADR-073 end-to-end acceptance.
+
+App Build and release work are out of scope. Computer Use execution gates remain disabled. The residual OS-level TOCTOU interval and unverified TYPE_TEXT postcondition described above remain explicit limitations.
