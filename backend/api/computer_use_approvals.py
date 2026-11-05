@@ -7,7 +7,7 @@ from agent.computer_use.approval_store import ApprovalConflict, ApprovalNotFound
 from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
-from agent.computer_use.application_intent import ( 
+from agent.computer_use.application_intent import (
     proposal_matches_focus_intent,
     proposal_matches_launch_intent,
     proposal_matches_observation_intent,
