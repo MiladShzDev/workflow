@@ -1,3 +1,13 @@
+## 2026-11-05 — ADR-075 Batch 2C reserved workspace metadata listing correction (LOCAL REVALIDATION PENDING)
+
+- Developer-reported focused run against `f720b7aae62f00b46c777e68546d9553160f77fd`: **48 tests, 1 failure**. The only failure was `test_lists_one_level_as_bounded_json_evidence`; the root listing included the Agent-owned `.myagent` metadata directory in addition to user workspace entries.
+- Corrected `WorkspaceEvidenceAdapter.list_directory` on `main` to omit the reserved root-level `.myagent` entry. Added an explicit assertion that this metadata directory is not exposed in evidence.
+- Correction commits: `cea1caa22d38db9b81f95841cf5c9eec3860074d` (adapter), `971da9018ee53afe9b905e2fb2a7cbad25f900f2` (regression test).
+- The developer has not rerun tests against the corrected HEAD. No PASS is claimed; compileall, diff-check and full Backend discovery remain pending.
+- Preserve all `backend/data/` artifacts and keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2C macOS workspace-root alias correction (LOCAL REVALIDATION PENDING)
 
 - Developer-reported focused run from `backend/`: **47 tests, 4 errors** (43 passed, 4 errors, 0 failures). All four errors shared one root cause: the adapter rejected the trusted macOS `/var` ancestor alias (resolved by macOS to `/private/var`) while validating the WorkspaceManager-provided temporary workspace root. The failure occurred before file/listing behavior was exercised.
