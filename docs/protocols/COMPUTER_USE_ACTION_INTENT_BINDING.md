@@ -1,9 +1,9 @@
 # Computer Use Action Intent Binding Contract
 
-**Status:** BATCH 2A SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING  
-**Scope:** ADR-075 Batch 2A — PRESS_KEY and IMPORT_PAYLOAD proposal admission  
-**Canonical execution path:** ActionProtocol → ActionValidator → ActionExecutor → ComputerUseEngine → trusted macOS adapter  
-**Approval:** Existing ComputerUseApprovalStore and its canonical parameter digest; no parallel approval path  
+**Status:** BATCH 2A SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING
+**Scope:** ADR-075 Batch 2A — PRESS_KEY and IMPORT_PAYLOAD proposal admission
+**Canonical execution path:** ActionProtocol → ActionValidator → ActionExecutor → ComputerUseEngine → trusted macOS adapter
+**Approval:** Existing ComputerUseApprovalStore and its canonical parameter digest; no parallel approval path
 **Runtime gates:** Unchanged and disabled unless separately configured under the existing operator-only gate
 
 ## 1. Trust boundary
