@@ -87,6 +87,7 @@ from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
 from agent.computer_use.execution_use_case import ComputerUseExecutionUseCase
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
+from agent.computer_use.workspace_evidence_adapter import WorkspaceEvidenceAdapter
 from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
 from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
 from agent.computer_use.payload_store import ComputerUsePayloadStore
@@ -232,6 +233,13 @@ class AgentContainer:
             observation_registry=self.computer_use_observation_registry,
         )
         self.computer_use_capability_registry = self.computer_use_adapter.capability_registry
+        self.computer_use_workspace_evidence_adapter = WorkspaceEvidenceAdapter(
+            self.workspace_manager,
+            self.computer_use_capability_registry,
+        )
+        self.computer_use_capability_registry.register(
+            self.computer_use_workspace_evidence_adapter
+        )
         self.computer_use_engine = ComputerUseEngine(
             self.computer_use_adapter,
             ComputerUsePolicy(
