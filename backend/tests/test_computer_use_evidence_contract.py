@@ -7,6 +7,7 @@ from agent.computer_use.evidence import (
     EvidenceSourceKind,
     EvidenceTrustClass,
 )
+from agent.computer_use import EvidenceEnvelope as ExportedEvidenceEnvelope
 
 
 def _envelope(**overrides):
@@ -35,6 +36,9 @@ class EvidenceEnvelopeContractTests(unittest.TestCase):
         self.assertEqual(envelope.source_kind, EvidenceSourceKind.MACOS_ACCESSIBILITY)
         self.assertEqual(envelope.target_id, "com.apple.TextEdit")
         self.assertEqual(envelope.trust_class, EvidenceTrustClass.LOCAL_SOURCE_UNTRUSTED_CONTENT)
+
+    def test_evidence_envelope_is_exported_from_package(self):
+        self.assertIs(ExportedEvidenceEnvelope, EvidenceEnvelope)
 
     def test_envelope_is_immutable(self):
         envelope = _envelope()
