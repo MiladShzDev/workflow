@@ -3793,3 +3793,10 @@ The macOS adapter's supported-capability regression fixture now includes the alr
 - Regression tests were added for lifecycle transitions, interrupted-request recovery, cleanup failure, request isolation and TTL retry. **No tests/compile/diff checks have been run for this branch yet.**
 - Status: terminal source-payload cleanup = SOURCE UPDATED / VALIDATION PENDING; CU-BD-03B overall = PARTIAL / NOT ACCEPTED. Computer Use flags remain `enabled=False` and `execution_enabled=False`.
 - Exact local validation commands and scope: `docs/history/VALIDATION_LOG.md`; domain rules: `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`.
+
+
+## 2026-11-05 — ADR-075 focus and observation intent guards validated
+
+- Developer-reported local Backend results: **82/82 targeted tests PASS** for application-intent, approval API and macOS adapter suites; `python -m compileall agent api tests` and `git diff --check` completed without reported errors.
+- Validation was performed with Computer Use execution disabled. This is targeted evidence for `FOCUS_APPLICATION` and `OBSERVE_UI_TEXT` only; ADR-075 remains in progress pending the other action-specific intent bindings, immutable approval binding/digest and dispatch-time revalidation. Full ADR-073/product acceptance is not implied.
+- Canonical evidence: `docs/history/VALIDATION_LOG.md`.
