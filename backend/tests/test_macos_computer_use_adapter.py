@@ -222,6 +222,7 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
             json.loads(payload)["expected_process_instance_id"],
             "4321:1793872800000",
         )
+        self.assertEqual(json.loads(payload)["expected_ax_identifier"], "field-1")
         self.assertEqual(result.data["verification"]["target_pid"], 4321)
         self.assertEqual(
             result.data["verification"]["method"],
@@ -255,6 +256,8 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         self.assertIn("unicodeString: buffer.baseAddress!", source)
         self.assertIn("expected_process_instance_id", source)
         self.assertIn("actualProcessInstanceID == expectedProcessInstanceID", source)
+        self.assertIn("expected_ax_identifier", source)
+        self.assertIn("focusedIdentifier == expectedAXIdentifier", source)
         self.assertNotIn("CGEventKeyboardSetUnicodeString(", source)
 
     def test_unicode_helper_rejects_unconfirmed_payload_length(self):
