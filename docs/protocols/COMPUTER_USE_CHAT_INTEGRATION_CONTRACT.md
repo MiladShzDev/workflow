@@ -2,7 +2,7 @@
 
 - `OBSERVE_UI_TEXT` is a separate read-only Action and must be proposed and approved independently; it is never an implicit verification side effect of `TYPE_TEXT`.
 - macOS observation is scoped to the unique `AXFocusedWindow` of the target app only when that app is frontmost. An omitted window selector means the focused window, not all app windows.
-- An explicit window identifier/title must resolve uniquely to that same focused window. Missing or ambiguous identity fails closed.
+- An explicit window identifier/title must resolve uniquely to that same focused window. Missing or ambiguous identity fails closed for successful observations; explicit `unsupported`/`unavailable` results may omit a window identity and must contain no UI text/elements.
 - The helper rechecks frontmost-app and focused-window identity after reading. Focus drift returns `unavailable` without returning partial UI text. The Backend also rejects successful helper payloads without a non-empty focused-window identity.
 - Local validation of this source correction is pending. Computer Use execution gates remain disabled.
 
