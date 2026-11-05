@@ -39,6 +39,7 @@ class ObservationSnapshot:
     window_id: str
     observed_at: str
     elements: tuple[SnapshotElement, ...]
+    status: str
     process_id: int | None = None
     process_instance_id: str | None = None
 
@@ -69,6 +70,7 @@ class _StoredSnapshot:
     application_id: str
     window_id: str
     observed_at: str
+    status: str
     elements_json: str
     process_id: int | None
     process_instance_id: str | None
@@ -206,6 +208,7 @@ class ObservationSnapshotRegistry:
                 application_id=application_id,
                 window_id=window_id,
                 observed_at=observed_at,
+                status=status,
                 elements_json=elements_json,
                 process_id=process_id,
                 process_instance_id=process_instance_id,
@@ -244,6 +247,7 @@ class ObservationSnapshotRegistry:
                 window_id=stored.window_id,
                 observed_at=stored.observed_at,
                 elements=elements,
+                status=stored.status,
                 process_id=stored.process_id,
                 process_instance_id=stored.process_instance_id,
             )
@@ -268,7 +272,12 @@ class ObservationSnapshotRegistry:
             application_id=application_id,
             window_id=window_id,
         )
-        if snapshot is None or snapshot.process_id is None or snapshot.process_instance_id is None:
+        if (
+            snapshot is None
+            or snapshot.status != "complete"
+            or snapshot.process_id is None
+            or snapshot.process_instance_id is None
+        ):
             return None
         matches = [item for item in snapshot.elements if item.element_id == element_id]
         if len(matches) != 1:
