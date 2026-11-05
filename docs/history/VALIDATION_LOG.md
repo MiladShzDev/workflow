@@ -1,14 +1,23 @@
-## 2026-11-05 — ADR-075 Batch 1B shared Evidence Envelope (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-05 — ADR-075 Batch 1B shared Evidence Envelope (DEVELOPER-REPORTED LOCAL VALIDATION PASS)
+
+- Validated source/test tip: `743d9f6e51f9703365c7519ca7b28f9692ac3a5a` on `main` (Batch 1B source and focused regression suite).
+- From the developer's macOS checkout, working directory `backend/`, the developer reported running the five focused unittest modules listed below: **93 tests passed, 0 failures/errors**.
+- `python -m compileall agent api tests` completed without errors.
+- `git diff --check` completed with no output/errors.
+- Focused unittest command:
+  `python -m unittest tests.test_computer_use_evidence_contract tests.test_computer_use_capability_contracts tests.test_computer_use_observation_snapshot_registry tests.test_computer_use_text_contract tests.test_macos_computer_use_adapter -v`
+- This closes Batch 1B's requested focused local Python contract/regression validation. It does not establish live macOS UI/Accessibility/Automation behavior, TCC acceptance, Swift type-check, App Build, full Backend suite acceptance or ADR-073 end-to-end acceptance. No OS operation or App Build was reported. All Computer Use execution gates remain disabled.
+- Evidence provenance: developer-provided terminal output in the conversation dated 2026-11-05.
+
+---
 
 - Source/test tip: `80f942389bf8f340af27ab7e58d3bddf02a676cb` on `main`.
 - Added `agent.computer_use.evidence.EvidenceEnvelope`, schema v1, with request ownership, source adapter/category, target identity, locator, timezone-aware observation time, opaque content reference, SHA-256 digest, text-only MIME, completeness and trust classification.
 - Added tests for immutability, canonical serialization, supported local source families, invalid schema/enums/identities/locators/references/timestamps/digests/MIME types, and package export.
 - Kept `ComputerUseDataEnvelope` (text payload transfer) and `ObservationSnapshotRegistry` (request-scoped UI metadata store) distinct and unchanged. No snapshot integration, digest recomputation, adapter attestation, approval binding, freshness enforcement, routing, lifecycle or dispatch path was added.
-- Required local validation from the developer's macOS checkout, working directory `backend/`:
-  - `python -m unittest tests.test_computer_use_evidence_contract tests.test_computer_use_capability_contracts tests.test_computer_use_observation_snapshot_registry tests.test_computer_use_text_contract tests.test_macos_computer_use_adapter -v`
-  - `python -m compileall agent api tests`
-  - `git diff --check`
-- **Status: PENDING.** No local test/compile output has been supplied for Batch 1B. No macOS operation, Swift type-check or App Build was run. All Computer Use execution gates remain disabled.
+- Developer-reported local validation from `backend/`: **93/93 focused tests passed**, `python -m compileall agent api tests` completed without errors, and `git diff --check` completed with no output/errors. Exact command and evidence scope are recorded in this entry.
+- This closes focused local Python validation only; live macOS/TCC, Swift type-check, App Build, full Backend suite and ADR-073 end-to-end acceptance remain unverified. All Computer Use execution gates remain disabled.
+- Evidence provenance: developer-provided terminal output in the conversation dated 2026-11-05.
 
 ---
 
