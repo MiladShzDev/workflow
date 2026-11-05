@@ -307,12 +307,22 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 ComputerUseAction.TYPE_TEXT: "type_text",
                 ComputerUseAction.PRESS_KEY: "press_key",
             }[request.action]
-            expected = ({"x", "y", "target_application"} if operation == "click" else {"text", "target_application"} if operation == "type_text" else {"key", "target_application"})
+            binding_fields = {
+                "observation_ref", "application_id", "window_id", "element_id",
+                "process_id", "process_instance_id",
+            }
+            input_fields = (
+                {"x", "y", "target_application"} if operation == "click"
+                else {"text", "target_application"} if operation == "type_text"
+                else {"key", "target_application"}
+            )
+            expected = input_fields | binding_fields if operation in {"click", "type_text"} else input_fields
             if set(parameters) != expected:
                 return "Computer-use parameters contain unexpected or missing fields"
             try:
+                input_parameters = {key: parameters[key] for key in input_fields}
                 PointerKeyboardBoundary.validate_request(
-                    PointerKeyboardRequest(operation, parameters), request.timeout_seconds
+                    PointerKeyboardRequest(operation, input_parameters), request.timeout_seconds
                 )
             except (TypeError, ValueError) as exc:
                 return str(exc)
@@ -458,7 +468,17 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 target_pid = PointerKeyboardBoundary(
                     MacOSPointerKeyboardAdapter(self._process_manager)
                 ).execute(
-                    PointerKeyboardRequest(operation, parameters),
+                    PointerKeyboardRequest(
+                        operation,
+                        {
+                            key: value for key, value in parameters.items()
+                            if key in (
+                                {"x", "y", "target_application"} if operation == "click"
+                                else {"text", "target_application"} if operation == "type_text"
+                                else {"key", "target_application"}
+                            )
+                        },
+                    ),
                     timeout_seconds,
                 )
             except _MacOSOperationCancelled as exc:
