@@ -828,12 +828,24 @@ class _AgentShellState extends State<AgentShell> {
     }
     if (!mounted) return;
     try {
-      final result = await NativeInferenceService.generateWithLocalOllama(
+      final modelKind = configuration['model_kind']?.toString() ?? 'ollama';
+      final isGguf = modelKind == 'gguf';
+      if (isGguf && (computerUseEnabled || textFile != null)) {
+        throw StateError(
+          'GGUF Chat currently supports text inference only; select Local Ollama for Computer Use.',
+        );
+      }
+      final result = await NativeInferenceService.generateForLocalChat(
+        modelKind: modelKind,
         model: configuration['model_id']?.toString() ?? '',
-        prompt: promptWithContext + computerUsePrompt,
+        modelPath: configuration['model_path']?.toString() ?? '',
+        prompt: promptWithContext + (isGguf ? '' : computerUsePrompt),
         computerUseEnabled: computerUseEnabled,
-        providerId: providerId, conversationId: conversationId, requestId: requestId,
-        disclosureId: disclosureId, disclosureDigest: disclosureDigest,
+        providerId: providerId,
+        conversationId: conversationId,
+        requestId: requestId,
+        disclosureId: disclosureId,
+        disclosureDigest: disclosureDigest,
       );
       if (!mounted || activeRequestId != requestId) return;
       var responseText = result['response'] as String;
