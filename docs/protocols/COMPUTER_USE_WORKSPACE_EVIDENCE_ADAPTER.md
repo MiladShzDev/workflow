@@ -1,7 +1,7 @@
 # ADR-075 Batch 2C — Workspace / Filesystem Evidence Adapter
 
 **Status:** SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING  
-**Branch:** `feature/adr-075-batch-2c-workspace-evidence`  
+**Branch:** `main`  
 **Parent:** Batch 2B trusted capability registry and evidence store  
 **Access:** READ_ONLY only
 
@@ -33,7 +33,7 @@ Existing capability/evidence contracts:
 1. Active workspace and project workspace are not interchangeable. Evidence reads must require an explicit existing `project_id` + `workspace_id` and resolve them through `get_project_workspace`; no provider-controlled absolute root.
 2. The general FileSystemManager is unsuitable for direct reuse because it exposes mutation and unbounded read/search APIs. The adapter will implement a narrow descriptor-based read path.
 3. Path-based `is_symlink` checks alone are vulnerable to TOCTOU. Open each directory component relative to a pinned directory descriptor with `O_DIRECTORY|O_NOFOLLOW`; open the final entry with `O_NOFOLLOW`, then validate with `fstat`.
-4. Reject absolute paths, parent traversal, empty paths, NUL/control characters, symlinks, non-regular files and special files. Never follow symlinks, including the workspace root or any descendant.
+4. Reject absolute paths, parent traversal, empty paths, NUL/control characters, a symlink at the workspace root, symlinks in descendants, non-regular files and special files. Trusted OS aliases in ancestor components (for example macOS `/var` → `/private/var`) are canonicalized before descriptor pinning; the canonical workspace root and all descendants are then opened with no-follow semantics.
 5. Bind every acquisition to exact project/workspace identity and request ID. Workspace identity must be revalidated for each acquisition; evidence references remain request-owned through the existing registry.
 6. File content is untrusted. Only strict UTF-8 text in the existing MIME allowlist is eligible. Invalid UTF-8 and unsupported/binary content fail closed; no lossy decoding.
 7. Bound file bytes before and during reading; do not read the full file before enforcing the limit. Bound directory entries and serialized listing bytes. Do not implement recursive search in this batch.
@@ -76,7 +76,7 @@ Existing capability/evidence contracts:
 
 - [ ] Only Backend-created exact adapter instance is registered; provider/model claims cannot register or select it.
 - [ ] Every operation requires normalized request ID, project ID, workspace ID and relative locator.
-- [ ] Missing project, workspace mismatch, invalid workspace metadata or symlinked workspace root fail closed.
+- [ ] Missing project, workspace mismatch, invalid workspace metadata or a workspace root that is itself a symlink fail closed; trusted OS ancestor aliases are canonicalized before descriptor-relative pinning.
 - [ ] Absolute paths, `..`, NUL/control characters, symlinks in any component, symlink final entry and special files are rejected.
 - [ ] Descriptor-relative traversal uses `O_NOFOLLOW` where supported; unsupported platform primitives fail closed rather than falling back to unsafe path reads.
 - [ ] File reads enforce regular-file type and byte limit from descriptor metadata and while streaming; UTF-8 decoding is strict.
@@ -110,4 +110,4 @@ No validation is claimed until the developer runs these commands on the resultin
 
 ## 8. Source implementation note
 
-The first source slice adds `WorkspaceEvidenceAdapter` with bounded strict-UTF-8 file reads and one-level JSON directory listings. It uses descriptor-relative `O_NOFOLLOW` traversal from the filesystem anchor, explicit project/workspace identity, and the existing registry. `AgentContainer` registers the adapter beside macOS Accessibility. Focused validation remains pending; no PASS is claimed.
+The source slice adds `WorkspaceEvidenceAdapter` with bounded strict-UTF-8 file reads and one-level JSON directory listings. It canonicalizes trusted OS path aliases in ancestor components (required for standard macOS paths such as `/var/folders`), rejects a symlink at the workspace root, then pins the canonical root and descendants with descriptor-relative `O_NOFOLLOW` traversal. It retains explicit project/workspace identity and the existing registry. A developer-reported focused run exposed four errors caused by rejecting the macOS `/var` alias; the correction is committed on `main`, with local revalidation pending. No PASS is claimed.
