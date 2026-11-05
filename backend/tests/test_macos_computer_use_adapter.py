@@ -404,6 +404,102 @@ class MacOSProposalValidationTests(unittest.TestCase):
         self.assertEqual(self.adapter.validate_proposal_request(request), "Image-valued READ_SCREEN is retired; use OBSERVE_UI_TEXT")
 
 
+class MacOSObservationFreshnessTests(unittest.TestCase):
+    def setUp(self):
+        self.adapter = MacOSComputerAdapter()
+        self.observation = {
+            "schema_version": 1,
+            "status": "complete",
+            "application_id": "com.apple.TextEdit",
+            "window_id": "Document",
+            "observed_at": "2026-11-05T10:00:00+00:00",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+            "text": "Save",
+            "elements": [{
+                "element_id": "save-button",
+                "ax_identifier": "save-button",
+                "identity_stable": True,
+                "role": "AXButton",
+                "label": "Save",
+                "value": "",
+                "enabled": True,
+                "focused": False,
+                "editable": False,
+                "bounds": {"x": 10, "y": 20, "width": 100, "height": 40},
+            }],
+        }
+        self.reference = self.adapter._observation_registry.register(
+            request_id="request-1",
+            observation=self.observation,
+        )
+        self.parameters = {
+            "observation_ref": self.reference,
+            "application_id": "com.apple.TextEdit",
+            "window_id": "Document",
+            "element_id": "save-button",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+            "target_application": "TextEdit",
+            "x": 15,
+            "y": 25,
+        }
+
+    def test_click_revalidation_uses_exact_bound_element_and_process(self):
+        with patch(
+            "agent.computer_use.macos_adapter.MacOSAccessibilityObserver.revalidate_target",
+            return_value=True,
+        ) as revalidate:
+            self.assertTrue(self.adapter.revalidate_observation_target(
+                "request-1", ComputerUseAction.CLICK, self.parameters, 5
+            ))
+        binding = revalidate.call_args.args[0]
+        self.assertEqual(binding.element_id, "save-button")
+        self.assertEqual(binding.process_id, 4321)
+
+    def test_process_instance_mismatch_fails_before_live_revalidation(self):
+        parameters = dict(self.parameters, process_instance_id="4321:other-launch")
+        with patch(
+            "agent.computer_use.macos_adapter.MacOSAccessibilityObserver.revalidate_target",
+            return_value=True,
+        ) as revalidate:
+            self.assertFalse(self.adapter.revalidate_observation_target(
+                "request-1", ComputerUseAction.CLICK, parameters, 5
+            ))
+        revalidate.assert_not_called()
+
+    def test_type_text_requires_the_same_element_to_be_focused_and_editable(self):
+        text_element = dict(
+            self.observation["elements"][0],
+            role="AXTextArea",
+            focused=True,
+            editable=True,
+        )
+        reference = self.adapter._observation_registry.register(
+            request_id="request-1",
+            observation=dict(self.observation, elements=[text_element]),
+        )
+        parameters = {
+            "observation_ref": reference,
+            "application_id": "com.apple.TextEdit",
+            "window_id": "Document",
+            "element_id": "save-button",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+            "target_application": "TextEdit",
+            "text": "approved text",
+        }
+        with patch(
+            "agent.computer_use.macos_adapter.MacOSAccessibilityObserver.revalidate_target",
+            return_value=True,
+        ) as revalidate:
+            self.assertTrue(self.adapter.revalidate_observation_target(
+                "request-1", ComputerUseAction.TYPE_TEXT, parameters, 5
+            ))
+        revalidate.assert_called_once()
+
+
+
 if __name__ == "__main__":
     unittest.main()
 
