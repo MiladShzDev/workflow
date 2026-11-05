@@ -11,6 +11,7 @@ import json
 import secrets
 import threading
 import time
+from datetime import datetime
 from typing import Any, Callable
 
 
@@ -75,6 +76,8 @@ class ObservationSnapshotRegistry:
             raise ValueError("a valid owning request_id is required")
         if not isinstance(observation, dict):
             raise ValueError("observation must be an object")
+        if observation.get("schema_version") != 1:
+            raise ValueError("unsupported observation schema version")
         status = observation.get("status")
         if status not in {"complete", "truncated"}:
             raise ValueError("only complete or truncated observations can be registered")
@@ -83,6 +86,12 @@ class ObservationSnapshotRegistry:
         observed_at = observation.get("observed_at")
         if not isinstance(observed_at, str) or not observed_at or len(observed_at) > 64:
             raise ValueError("observation timestamp is invalid")
+        try:
+            parsed_timestamp = datetime.fromisoformat(observed_at.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ValueError("observation timestamp must be ISO-8601") from exc
+        if parsed_timestamp.tzinfo is None or parsed_timestamp.utcoffset() is None:
+            raise ValueError("observation timestamp must include a timezone")
         elements = observation.get("elements")
         if not isinstance(elements, list) or not elements or len(elements) > 256:
             raise ValueError("observation elements must be a non-empty bounded list")
