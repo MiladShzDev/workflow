@@ -225,13 +225,15 @@ class AgentContainer:
             self.provider_credential_resolver,
         )
 
+        self.computer_use_adapter = MacOSComputerAdapter(
+            process_manager=self.process_manager,
+            workspace_manager=self.workspace_manager,
+            payload_transfer=self.computer_use_payload_transfer,
+            observation_registry=self.computer_use_observation_registry,
+        )
+        self.computer_use_capability_registry = self.computer_use_adapter.capability_registry
         self.computer_use_engine = ComputerUseEngine(
-            MacOSComputerAdapter(
-                process_manager=self.process_manager,
-                workspace_manager=self.workspace_manager,
-                payload_transfer=self.computer_use_payload_transfer,
-                observation_registry=self.computer_use_observation_registry,
-            ),
+            self.computer_use_adapter,
             ComputerUsePolicy(
                 # Keep the effective policy aligned with the currently approved
                 # non-destructive Chat capability surface. CLOSE_APPLICATION
@@ -517,6 +519,9 @@ class AgentContainer:
         signal, request termination is not a safe point to delete that copy.
         """
         self.computer_use_disclosure_store.cancel_unconsumed_for_request(request_id)
+        capability_registry = getattr(self, "computer_use_capability_registry", None)
+        if capability_registry is not None:
+            capability_registry.clear_request(request_id)
         return self.computer_use_payload_store.cleanup_request(request_id)
 
     def cleanup_expired_computer_use_payloads(self) -> tuple[int, int]:

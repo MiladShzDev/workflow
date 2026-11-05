@@ -1,7 +1,7 @@
 ## ADR-075 — Action-specific semantic intent binding for Computer Use
 
 **Date:** 2026-11-05
-**Status:** PARTIAL IMPLEMENTATION (BATCH 1A–1C CLOSED; BATCH 2A IMPLEMENTATION + LOCAL REGRESSION VALIDATION COMPLETE, DEVELOPER-REPORTED); REAL MACOS/TCC ACCEPTANCE OPEN; ADR-073 ACCEPTANCE OPEN
+**Status:** PARTIAL IMPLEMENTATION (BATCH 1A–1C CLOSED; BATCH 2A COMPLETE; BATCH 2B SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING); REAL MACOS/TCC ACCEPTANCE OPEN; ADR-073 ACCEPTANCE OPEN
 **Related:** ADR-073, ADR-074; `backend/agent/computer_use/`, `backend/api/computer_use_approvals.py`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
 
 ### Context
@@ -74,6 +74,14 @@ F. Only after separate ADR-073 Debug/TCC and real outcome acceptance may any exe
 - Added resolver, proposal API, payload transfer and canonical execution-path regression coverage.
 - Developer-reported local validation: the focused Batch 2A suite passed 126/126; `python -m compileall agent api tests` and `git diff --check` completed cleanly; after the unrelated CLICK fixture correction, the focused macOS adapter/verification/input suite passed 59/59; full Backend discovery then passed **2,457 tests, 11 skipped, 0 failures/errors** in 14.933s. The full-suite output did not include the local HEAD SHA or skipped-test reasons. Detailed evidence is in `docs/history/VALIDATION_LOG.md`.
 - Context-sensitive Return/Enter/Delete/Backspace are denied before persistence because the distinct second-confirmation UI is not implemented. This is a deliberate fail-closed limitation; accepted keys still require the existing per-action approval. Keep all Computer Use execution gates disabled.
+
+### ADR-075 Batch 2B — trusted capability registration and evidence integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added TrustedCapabilityRegistry, retaining exact adapter object identity and immutable capability declarations supplied by trusted Backend code. Duplicate registrations, duplicate capability IDs, changed descriptors and unresolved operation/target combinations fail closed.
+- Evidence capture requires the exact registered adapter and an exact READ_ONLY capability/operation/target match. The registry stores bounded request-owned bytes under opaque references, computes SHA-256 over exact bytes, verifies the digest again on read, expires records and supports request cleanup.
+- The macOS Accessibility adapter declares ui.accessibility / observe_ui_text / application as read-only. Successful observations attach a schema-v1 EvidenceEnvelope; the existing ObservationSnapshotRegistry remains separate and continues to own actionable UI target bindings.
+- Provider/model claims cannot register adapters or establish source trust. Evidence content remains untrusted. No filesystem, terminal/process, IDE or local-application adapter is added in this batch. Browser/DOM remains excluded.
+- No Action allowlist, approval store/digest, ActionExecutor path or execution gate is changed. Focused/full Backend validation is pending. Contract: docs/protocols/COMPUTER_USE_CAPABILITY_REGISTRATION.md. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset.
 
 ### Snapshot registry + enriched macOS observation slice (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 

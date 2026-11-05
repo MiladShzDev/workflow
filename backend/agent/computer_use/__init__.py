@@ -1,4 +1,5 @@
 from agent.computer_use.adapter import ComputerUseAdapter, UnsupportedPlatformAdapter
+from agent.computer_use.capability_registry import TrustedCapabilityRegistration, TrustedCapabilityRegistry
 from agent.computer_use.capability import (
     CapabilityAccessMode,
     CapabilityDescriptor,
@@ -46,6 +47,8 @@ __all__ = [
     "CapabilityAccessMode",
     "CapabilityDescriptor",
     "ComputerUseCapabilityAdapter",
+    "TrustedCapabilityRegistration",
+    "TrustedCapabilityRegistry",
     "CapabilityResult",
     "CapabilityResultStatus",
     "ObservationSnapshotRegistry",

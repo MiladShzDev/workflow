@@ -1,3 +1,13 @@
+## 2026-11-05 — ADR-075 Batch 2B trusted capability registration and evidence integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added a Backend-owned registry for exact trusted adapter instances and immutable capability declarations. Duplicate/changed declarations and unknown operation/target pairs fail closed.
+- Added request-scoped, bounded evidence-byte storage with opaque references, read-only source binding, SHA-256 computation and read-time digest verification, TTL expiry and request cleanup.
+- Registered the macOS Accessibility adapter's read-only text-observation capability and attached schema-v1 evidence provenance to successful observations. Existing UI observation snapshots remain a distinct actionable-target registry.
+- Provider/model claims cannot establish trusted adapter identity. Evidence content remains untrusted. No new dispatch path, Action policy, approval store/digest or execution gate was introduced.
+- Focused/full Backend validation has not been run in this implementation session; no PASS is claimed. See docs/history/VALIDATION_LOG.md and docs/protocols/COMPUTER_USE_CAPABILITY_REGISTRATION.md.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2A local validation completed
 
 - Developer-reported full Backend suite: **2,457 tests, OK, 11 skipped, 0 failures/errors** (14.933s) using `python -m unittest discover -s tests -v` from `backend/`.

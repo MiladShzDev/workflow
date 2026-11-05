@@ -1,3 +1,13 @@
+## 2026-11-05 — ADR-075 Batch 2B trusted capability registration and evidence integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Source adds TrustedCapabilityRegistry for exact Backend-registered adapter object identity and immutable capability declarations; exact operation/target resolution; read-only evidence admission; bounded request-owned byte storage; SHA-256 computation and read-time verification; TTL expiry and request cleanup.
+- The trusted macOS Accessibility adapter declares one read-only observation capability and attaches an EvidenceEnvelope to successful observations. Existing ObservationSnapshotRegistry remains separate.
+- Added focused positive/negative tests for registration, duplicate declarations, Provider-like spoofing, read-only enforcement, digest identity, request isolation, expiry and cleanup.
+- Required developer-local validation from backend/: focused registry/capability/evidence/macOS adapter/AgentContainer suites; python -m compileall agent api tests; git diff --check; then python -m unittest discover -s tests -v.
+- NOT RUN BY THIS IMPLEMENTATION SESSION. No test count, compile PASS, diff-check PASS, live macOS/TCC acceptance or ADR-073 acceptance is claimed. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset and preserve local backend/data/ artifacts.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2A full Backend regression validation PASS (DEVELOPER-REPORTED)
 
 - Developer-reported local full Backend discovery from `backend/`: `python -m unittest discover -s tests -v` completed with **2,457 tests, OK, 11 skipped, 0 failures/errors** in 14.933s.

@@ -1,3 +1,12 @@
+## ADR-075 Batch 2B — trusted capability registration and evidence integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Backend composition registers the concrete macOS Accessibility adapter instance and its immutable read-only ui.accessibility / observe_ui_text / application descriptor. Provider/model capability declarations are never registration inputs.
+- The trusted registry binds evidence provenance to the exact registered adapter and read-only operation/target declaration. It stores exact bounded bytes, computes and rechecks SHA-256, enforces request ownership/expiry and clears evidence on request termination.
+- Evidence content remains untrusted; envelope metadata is not authorization or a dispatch instruction. Existing ActionProtocol, ActionValidator, approval, ActionExecutor and execution gates are unchanged.
+- Detailed contract: docs/protocols/COMPUTER_USE_CAPABILITY_REGISTRATION.md. Local validation pending; keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset.
+
+---
+
 ## ADR-075 Batch 2A — action intent binding (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - PRESS_KEY proposals must match one explicit allowlisted key and exact target application in the latest Backend-registered User turn. Shortcut combinations and ambiguous/mismatched requests fail closed.

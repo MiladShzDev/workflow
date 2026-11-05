@@ -9,6 +9,9 @@ from pathlib import Path
 from typing import Any
 
 from agent.computer_use.adapter import ComputerUseAdapter
+from agent.computer_use.capability import CapabilityAccessMode, CapabilityDescriptor
+from agent.computer_use.capability_registry import TrustedCapabilityRegistry
+from agent.computer_use.evidence import EvidenceCompleteness, EvidenceSourceKind
 from agent.computer_use.input import PointerKeyboardAdapter, PointerKeyboardBoundary, PointerKeyboardRequest
 from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
 from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
@@ -254,12 +257,31 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         self._terminal_boundary = None
         if process_manager is not None and workspace_manager is not None:
             self._terminal_boundary = TerminalProcessBoundary(process_manager, workspace_manager)
+        self._capability_registry = TrustedCapabilityRegistry((self,))
 
     def cancel(self, request_id: str) -> bool:
         self._observation_registry.clear_request(request_id)
+        self._capability_registry.clear_request(request_id)
         if self._process_manager is None:
             return False
         return self._process_manager.cancel(request_id) > 0
+
+    @property
+    def adapter_id(self) -> str:
+        return "macos.accessibility"
+
+    @property
+    def capabilities(self) -> tuple[CapabilityDescriptor, ...]:
+        return (CapabilityDescriptor(
+            capability_id="ui.accessibility",
+            operations=("observe_ui_text",),
+            target_kinds=("application",),
+            access_mode=CapabilityAccessMode.READ_ONLY,
+        ),)
+
+    @property
+    def capability_registry(self) -> TrustedCapabilityRegistry:
+        return self._capability_registry
 
     @property
     def platform(self) -> str:
@@ -458,6 +480,21 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                         observation=observation,
                     )
                     observation["observation_ref"] = observation_ref
+                    import json
+                    evidence_bytes = json.dumps(
+                        observation, ensure_ascii=False, separators=(",", ":")
+                    ).encode("utf-8")
+                    envelope = self._capability_registry.capture_evidence(
+                        self, capability_id="ui.accessibility",
+                        operation="observe_ui_text", request_id=request_id,
+                        source_kind=EvidenceSourceKind.MACOS_ACCESSIBILITY,
+                        target_kind="application", target_id=observation["application_id"],
+                        locator=f"focused-window:{observation['window_id']}",
+                        observed_at=observation["observed_at"], content=evidence_bytes,
+                        content_type="application/json",
+                        completeness=(EvidenceCompleteness.COMPLETE if observation["status"] == "complete" else EvidenceCompleteness.TRUNCATED),
+                    )
+                    observation["evidence"] = envelope.to_dict()
                 return ComputerUseResult(True, "macOS UI text observation completed", observation)
             except (OSError, RuntimeError, TypeError, ValueError) as exc:
                 return ComputerUseResult(False, str(exc))

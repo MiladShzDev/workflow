@@ -1,3 +1,12 @@
+## 2026-11-05 — ADR-075 Batch 2B source implementation (LOCAL VALIDATION PENDING)
+
+- Added trusted Backend capability registration and request-scoped evidence-byte integration for the existing macOS Accessibility text observation source.
+- Provider/model claims cannot register or attest adapters. Evidence bytes are bounded, request-owned, hashed and read-time verified; all content remains untrusted. No new dispatch path, action policy or execution gate.
+- Focused and full Backend validation have not yet been run. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset and preserve local backend/data/ artifacts.
+- Contract and required commands: docs/protocols/COMPUTER_USE_CAPABILITY_REGISTRATION.md; evidence status: docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2A FULL BACKEND VALIDATION PASS (DEVELOPER-REPORTED)
 
 - Developer-reported local Backend discovery: **2,457 tests, OK, 11 skipped, 0 failures/errors** in 14.933s (`python -m unittest discover -s tests -v`, from `backend/`).
