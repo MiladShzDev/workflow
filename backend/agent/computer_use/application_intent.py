@@ -10,29 +10,29 @@ import re
 
 
 _ENGLISH_LAUNCH = re.compile(
-    r"(?:please\\s+)?(?:open|launch|start)\\s+(?:the\\s+)?(.+?)"
-    r"(?:\\s+(?:app|application))?[.!?؟]*",
+    r"(?:please\s+)?(?:open|launch|start)\s+(?:the\s+)?(.+?)"
+    r"(?:\s+(?:app|application))?[.!?؟]*",
     re.IGNORECASE,
 )
 _PERSIAN_LAUNCH = re.compile(
-    r"(?:لطفاً\\s+)?(?:برنامه\\s+)?(.+?)\\s+(?:را|رو)\\s+(?:باز|اجرا)\\s+کن[.!؟]*"
+    r"(?:لطفاً\s+)?(?:برنامه\s+)?(.+?)\s+(?:را|رو)\s+(?:باز|اجرا)\s+کن[.!؟]*"
 )
 _USER_TURN = re.compile(
-    r"(?:^|\\n)User:\\s*(.*?)(?=\\n\\n(?:Assistant|User):|\\Z)",
+    r"(?:^|\n)User:\s*(.*?)(?=\n\n(?:Assistant|User):|\Z)",
     re.DOTALL,
 )
-_CONTROL_OR_PATH = re.compile(r"[\\x00-\\x1f/\\\\]")
+_CONTROL_OR_PATH = re.compile(r"[\x00-\x1f/\\]")
 
 
 def _normalize_name(value: str) -> str | None:
     if not isinstance(value, str):
         return None
-    name = value.strip().strip(" \\t\\r\\n.,،؛:!?؟\\\"'“”")
+    name = value.strip().strip(" \t\r\n.,،؛:!?؟\"'“”")
     if name.lower().endswith(".app"):
         name = name[:-4].strip()
     if not name or len(name) > 128 or _CONTROL_OR_PATH.search(name):
         return None
-    name = " ".join(name.replace("ي", "ی").replace("ك", "ک").replace("\\u200c", " ").casefold().split())
+    name = " ".join(name.replace("ي", "ی").replace("ك", "ک").replace("\u200c", " ").casefold().split())
     aliases = {
         "ماشین حساب": "calculator",
         "حسابگر": "calculator",
@@ -51,7 +51,7 @@ def latest_user_turn(request_prompt: str) -> str | None:
     if not matches:
         return None
     message = matches[-1].group(1)
-    for marker in ("\\n\\nCOMPUTER USE OUTPUT CONTRACT", "\\n\\nCOMPUTER USE"):
+    for marker in ("\n\nCOMPUTER USE OUTPUT CONTRACT", "\n\nCOMPUTER USE"):
         if marker in message:
             message = message.split(marker, 1)[0]
     return message.strip() or None
@@ -69,7 +69,7 @@ def requested_application(request_prompt: str) -> str | None:
     if match is None:
         return None
     target = match.group(1).strip()
-    target = re.sub(r"\\s+(?:app|application)$", "", target, flags=re.IGNORECASE)
+    target = re.sub(r"\s+(?:app|application)$", "", target, flags=re.IGNORECASE)
     return _normalize_name(target)
 
 
