@@ -193,3 +193,6 @@
 - Applied the formatter-only line wrapping in `desktop/lib/main.dart` to canonical `main` (commit `c7b676fcf4250c63238bc6347d37f03eb70114db`). No runtime behavior changed.
 - Local validation reported `dart format lib/main.dart` with **0 changed**; the remaining local diff was the same formatting adjustment now present upstream.
 - Preserved all generated and modified `backend/data/` files; no runtime/test data was removed or staged.
+
+### Fixed
+- Corrected a literal escaped-newline token in the ADR-075 application-intent test module that prevented Python from importing the test file. No runtime behavior or Computer Use execution gate changed; local validation remains pending.
