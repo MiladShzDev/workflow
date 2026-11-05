@@ -1,3 +1,17 @@
+## 2026-11-05 — مسیر اجرای Backend توسعه با Runtime داخل app bundle
+
+در اجرای دستی Backend با `uvicorn main:app`، متغیر `MYAGENT_APP_BUNDLE_PATH` به‌صورت خودکار از محیط Flutter به پردازش مستقل ترمینال منتقل نمی‌شود. در این حالت `RuntimeRegistry` عمداً فقط مسیر صریح یا runtime فعال‌شده در storage را بررسی می‌کند و ممکن است `RUNTIME_NOT_INSTALLED` برگرداند، حتی اگر یک candidate محلی قبلاً با موفقیت مستقیماً اجرا شده باشد.
+
+برای جلوگیری از تکرار این خطا، پس از ساخت Debug app با payload کامل، Backend توسعه را از ریشهٔ repository با اسکریپت زیر اجرا کنید:
+
+```bash
+bash backend/scripts/run_local_backend.sh
+```
+
+اسکریپت مسیر Debug و سپس Release را فقط در محل‌های استاندارد build بررسی می‌کند؛ در صورت نیاز می‌توان مسیر دقیق را با `MYAGENT_APP_BUNDLE_PATH=/absolute/path/to/desktop.app` تعیین کرد. اسکریپت وجود `llama-cli`، candidate metadata و staged inventory را بررسی می‌کند و همان app bundle را به Backend معرفی می‌کند. سپس verifier اصلی API همچنان SHA-256، revision، معماری و امضاهای app و executable را مستقلاً کنترل می‌کند. این اسکریپت Runtime نمی‌سازد، دانلود نمی‌کند، نصب نمی‌کند و readiness را دور نمی‌زند.
+
+اگر اسکریپت اعلام کرد payload وجود ندارد، مسیر staging/build باید بررسی شود؛ فایل مدل GGUF را حذف یا دوباره دانلود نکنید. این launcher فقط مسیر صحیح Backend توسعه را برقرار می‌کند و جایگزین تست واقعی generation نیست.
+
 ## 2026-10-27 — Bundle-to-GGUF prompt path wired; target-Mac validation required
 
 - Added a macOS-only verifier for the staged llama.cpp payload: app-bundle path, pinned source revision metadata, inventory path/size/SHA-256, nested and outer code signatures, symlink/path containment, and arm64 architecture.
