@@ -1,3 +1,17 @@
+## 2026-11-05 — ADR-075 Batch 1B shared Evidence Envelope (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Source/test tip: `80f942389bf8f340af27ab7e58d3bddf02a676cb` on `main`.
+- Added `agent.computer_use.evidence.EvidenceEnvelope`, schema v1, with request ownership, source adapter/category, target identity, locator, timezone-aware observation time, opaque content reference, SHA-256 digest, text-only MIME, completeness and trust classification.
+- Added tests for immutability, canonical serialization, supported local source families, invalid schema/enums/identities/locators/references/timestamps/digests/MIME types, and package export.
+- Kept `ComputerUseDataEnvelope` (text payload transfer) and `ObservationSnapshotRegistry` (request-scoped UI metadata store) distinct and unchanged. No snapshot integration, digest recomputation, adapter attestation, approval binding, freshness enforcement, routing, lifecycle or dispatch path was added.
+- Required local validation from the developer's macOS checkout, working directory `backend/`:
+  - `python -m unittest tests.test_computer_use_evidence_contract tests.test_computer_use_observation_snapshot_registry tests.test_computer_use_text_contract -v`
+  - `python -m compileall agent api tests`
+  - `git diff --check`
+- **Status: PENDING.** No local test/compile output has been supplied for Batch 1B. No macOS operation, Swift type-check or App Build was run. All Computer Use execution gates remain disabled.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 1A capability/result contract validation (DEVELOPER-REPORTED PASS)
 
 - Validated source tip: `0cacd36d885b89c091baf32296f497bc64535f7b` on `main` (the Capability Contracts, Result Taxonomy and contract-test source revision).
