@@ -1,3 +1,11 @@
+## 2026-11-06 — Computer Use application-launch intent guard
+
+- Added a deterministic Backend admission guard binding `launch_application` proposals to the latest registered User turn. Persian Calculator aliases resolve to Calculator; mismatches, ambiguous requests and path substitutions fail closed before proposal persistence.
+- Strengthened the Desktop model prompt to prohibit example/default app substitution.
+- Added focused resolver and proposal API regressions. Local validation is pending; Computer Use execution remains disabled and ADR-073 acceptance remains open.
+
+---
+
 ## 2026-11-05 — ADR-073 focused-window observation hardening
 
 - macOS `OBSERVE_UI_TEXT` now reads only the unique focused window of the frontmost target app, rejects ambiguous/mismatched window identities and rechecks focus after traversal.
