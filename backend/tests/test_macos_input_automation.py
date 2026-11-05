@@ -34,11 +34,22 @@ class MacOSInputAutomationTests(unittest.TestCase):
     def test_click_uses_osascript_without_shell(self, _system, run):
         run.return_value.returncode = 0
         run.return_value.stdout = "12345\n"
-        result = self.adapter.execute(
-            ComputerUseAction.CLICK,
-            {"x": 10, "y": 20, "target_application": "Finder"},
-            5,
-        )
+        parameters = {
+            "x": 10,
+            "y": 20,
+            "target_application": "Finder",
+            "observation_ref": "o" * 43,
+            "application_id": "com.apple.finder",
+            "window_id": "Desktop",
+            "element_id": "icon-1",
+            "process_id": 12345,
+            "process_instance_id": "12345:1793872800000",
+        }
+        with patch(
+            "agent.computer_use.macos_adapter.ProcessManager.current_request_id",
+            return_value="request-1",
+        ), patch.object(self.adapter, "revalidate_observation_target", return_value=True):
+            result = self.adapter.execute(ComputerUseAction.CLICK, parameters, 5)
         self.assertTrue(result.success)
         args, kwargs = run.call_args
         self.assertEqual(args[0][0], "osascript")
