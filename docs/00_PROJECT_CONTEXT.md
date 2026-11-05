@@ -8,6 +8,7 @@
 - Contract: `docs/protocols/COMPUTER_USE_UI_OBSERVATION_BINDING.md`; evidence: `docs/history/VALIDATION_LOG.md`.
 
 ---
+
 ## 2026-11-05 — ADR-075 Batch 1B Evidence Envelope (FOCUSED LOCAL VALIDATION PASS)
 
 - Added immutable schema-v1 `EvidenceEnvelope` for normalized provenance across local Accessibility, Workspace/filesystem, process/terminal, IDE and local-application evidence.
