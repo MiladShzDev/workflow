@@ -46,6 +46,52 @@ class MacOSAccessibilityObserverTests(unittest.TestCase):
         payload = json.loads(manager.run.call_args.kwargs["input_data"])
         self.assertEqual(payload["application_id"], "com.apple.TextEdit")
 
+    def test_observe_without_requested_window_returns_focused_window_identity(self):
+        manager = Mock()
+        manager.run.return_value = ProcessResult(
+            True, "Process completed successfully", self._output(), "", 0
+        )
+        observer = MacOSAccessibilityObserver(manager)
+        with patch("agent.computer_use.macos_accessibility_observer.platform.system", return_value="Darwin"):
+            result = observer.observe(application_id="com.apple.TextEdit")
+        self.assertEqual(result["window_id"], "Document")
+        payload = json.loads(manager.run.call_args.kwargs["input_data"])
+        self.assertIsNone(payload["window_id"])
+
+    def test_observe_rejects_missing_focused_window_identity(self):
+        manager = Mock()
+        output = json.loads(self._output())
+        output["window_id"] = None
+        manager.run.return_value = ProcessResult(
+            True, "Process completed successfully", json.dumps(output), "", 0
+        )
+        observer = MacOSAccessibilityObserver(manager)
+        with patch("agent.computer_use.macos_accessibility_observer.platform.system", return_value="Darwin"):
+            with self.assertRaisesRegex(RuntimeError, "unique focused window"):
+                observer.observe(application_id="com.apple.TextEdit")
+
+    def test_observe_rejects_requested_window_when_helper_reports_another_focus(self):
+        manager = Mock()
+        manager.run.return_value = ProcessResult(
+            True, "Process completed successfully", self._output(), "", 0
+        )
+        observer = MacOSAccessibilityObserver(manager)
+        with patch("agent.computer_use.macos_accessibility_observer.platform.system", return_value="Darwin"):
+            with self.assertRaisesRegex(RuntimeError, "mismatched focused window"):
+                observer.observe(application_id="com.apple.TextEdit", window_id="Another Document")
+
+    def test_swift_helper_requires_frontmost_focused_window_and_rechecks_after_read(self):
+        helper = (
+            __import__("pathlib").Path(__file__).parents[1]
+            / "agent" / "computer_use" / "macos_accessibility_observer.swift"
+        ).read_text(encoding="utf-8")
+        self.assertIn("kAXFocusedWindowAttribute", helper)
+        self.assertIn("NSWorkspace.shared.frontmostApplication?.processIdentifier == runningApp.processIdentifier", helper)
+        self.assertIn("CFEqual($0, focusedWindow)", helper)
+        self.assertIn("focusedWindowAfterRaw", helper)
+        self.assertIn("CFEqual(unsafeBitCast(focusedWindowAfterRaw, to: AXUIElement.self), focusedWindow)", helper)
+        self.assertIn("stableIDMatches.count == 1", helper)
+
     def test_non_macos_host_fails_closed(self):
         observer = MacOSAccessibilityObserver()
         with patch("agent.computer_use.macos_accessibility_observer.platform.system", return_value="Linux"):
