@@ -1,3 +1,13 @@
+## 2026-11-05 — ADR-073 focused-window observation hardening (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- The macOS `OBSERVE_UI_TEXT` helper now selects only the target app's `AXFocusedWindow`, requires that app to be the current frontmost process, and rejects missing, ambiguous or non-matching window identities.
+- It rechecks both frontmost application and focused-window identity after traversal; if focus changes during observation, it returns `unavailable` without exposing the partial read.
+- An omitted `window_id` means observe the unique focused window, not every window. A supplied identifier/title must uniquely resolve to that same focused window.
+- The Python boundary now requires a non-empty observed focused-window identity. Added mocked boundary regressions and Swift source assertions. Local macOS Python/Swift validation is pending; no real OS observation was run.
+- This is a read-only observer correctness change. It does not authorize or execute any other Action; each `OBSERVE_UI_TEXT` remains a separate proposal requiring its own approval. Keep Computer Use gates disabled.
+
+---
+
 ## 2026-11-05 — ADR-073 execution opt-in focused local validation (DEVELOPER-REPORTED PASS)
 
 - `python -m unittest tests.test_computer_use_execution_config tests.test_computer_use_execution_use_case tests.test_computer_use_approval_api -v`: **40 tests passed, 0 failures** (4 execution-config, 16 execution-use-case, 20 approval API).
