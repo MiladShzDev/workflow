@@ -35,6 +35,7 @@ def _normalize_name(value: str) -> str | None:
     name = " ".join(name.replace("ي", "ی").replace("ك", "ک").replace("\u200c", " ").casefold().split())
     aliases = {
         "ماشین حساب": "calculator",
+        "ماشین جساب": "calculator",
         "حسابگر": "calculator",
         "calculator": "calculator",
         "textedit": "textedit",
