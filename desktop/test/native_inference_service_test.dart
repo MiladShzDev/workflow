@@ -339,6 +339,23 @@ void main() {
     expect(result['response'], 'local answer');
   });
 
+  test('extracts typed Computer Use JSON from plain, fenced, and explanatory model text', () {
+    const action = {
+      'type': 'computer_use_action',
+      'action': 'launch_application',
+      'parameters': {'application': 'TextEdit'},
+      'timeout_seconds': 30,
+    };
+    final plain = jsonEncode(action);
+    expect(NativeInferenceService.extractComputerUseAction(plain), action);
+    expect(
+      NativeInferenceService.extractComputerUseAction('Here is the proposal:\\n```json\\n$plain\\n```'),
+      action,
+    );
+    expect(NativeInferenceService.extractComputerUseAction('ordinary assistant response'), isNull);
+    expect(NativeInferenceService.extractComputerUseAction('{"type":"other"}'), isNull);
+  });
+
   test('routes a selected GGUF Chat model to the GGUF inference endpoint', () async {
     final client = MockClient((request) async {
       expect(request.method, 'POST');
