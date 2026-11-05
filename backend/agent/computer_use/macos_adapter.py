@@ -250,12 +250,14 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             return self._payload_transfer is not None
         return action in self._SUPPORTED
 
-    def revalidate_observation_target(self, action, parameters: dict[str, Any], timeout_seconds: int) -> bool:
+    def revalidate_observation_target(
+        self, request_id: str, action, parameters: dict[str, Any], timeout_seconds: int
+    ) -> bool:
         """Fail closed unless the approved element still exists in the same live UI scope."""
-        if not isinstance(parameters, dict):
-            return False
-        request_id = ProcessManager.current_request_id()
-        if not isinstance(request_id, str) or not request_id:
+        if (
+            not isinstance(request_id, str) or not request_id
+            or not isinstance(parameters, dict)
+        ):
             return False
         binding = self._observation_registry.bind_target(
             parameters.get("observation_ref"),
