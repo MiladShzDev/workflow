@@ -138,6 +138,15 @@ class ApplicationIntentBindingTests(unittest.TestCase):
         self.assertFalse(proposal_matches_import_intent(prompt, "Preview"))
         self.assertIsNone(requested_import_application("User: open TextEdit"))
         self.assertIsNone(requested_import_application("User: import this"))
+    def test_context_sensitive_keys_require_stronger_confirmation(self):
+        from agent.computer_use.application_intent import press_key_requires_stronger_confirmation
+        for key in ("return", "enter", "delete", "backspace"):
+            with self.subTest(key=key):
+                self.assertTrue(press_key_requires_stronger_confirmation(key))
+        for key in ("tab", "escape", "space", "left"):
+            with self.subTest(key=key):
+                self.assertFalse(press_key_requires_stronger_confirmation(key))
+
 
 if __name__ == "__main__":
     unittest.main()
