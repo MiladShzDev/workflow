@@ -1009,6 +1009,16 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
             payload_store.close()
 
+    def test_context_sensitive_press_key_is_denied_until_separate_confirmation_exists(self):
+        response = self._post_intent_bound_action(
+            "press_key",
+            {"key": "Delete", "target_application": "TextEdit"},
+            "User: press Delete in TextEdit",
+        )
+        self.assertEqual(response.json()["status"], "denied")
+        self.assertEqual(response.json()["reason"], "press_key_requires_separate_confirmation")
+        self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
+
 
 if __name__ == "__main__":
     unittest.main()
