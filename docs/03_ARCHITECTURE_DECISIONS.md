@@ -1,7 +1,7 @@
 ## ADR-075 — Action-specific semantic intent binding for Computer Use
 
 **Date:** 2026-11-05  
-**Status:** DESIGN PROPOSED; IMPLEMENTATION NOT STARTED; ADR-073 ACCEPTANCE OPEN  
+**Status:** PARTIAL SOURCE IMPLEMENTATION (FOCUS_APPLICATION + OBSERVE_UI_TEXT ADMISSION); LOCAL VALIDATION PENDING; ADR-073 ACCEPTANCE OPEN  
 **Related:** ADR-073, ADR-074; `backend/agent/computer_use/`, `backend/api/computer_use_approvals.py`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
 
 ### Context
@@ -33,6 +33,14 @@ The remaining actions have structural parameter validation and trusted adapter b
 8. Keep retired `READ_SCREEN` rejected and all other unsupported enum actions fail-closed. No action may be enabled merely because an adapter method exists.
 9. Ambiguous or unsupported natural-language requests must return a clarification-required denial before approval persistence. One user request may not be expanded into multiple side effects without separately proposed and approved Actions.
 
+### Initial implementation slice (source committed; local validation pending)
+
+- Added deterministic focus and observation intent resolvers in `backend/agent/computer_use/application_intent.py`. Both use only the latest registered User turn and fail closed on absent, mismatched or ambiguous intent.
+- Enforced the guards in the authenticated proposal-admission route before approval persistence. `FOCUS_APPLICATION` cannot be authorized by a launch or observation request. `OBSERVE_UI_TEXT` recognizes explicit read/inspect/observe requests and exact supported bundle mappings (`com.apple.textedit`, `com.apple.calculator`, `com.apple.finder`, `com.apple.safari`).
+- A model-supplied `window_id` is rejected because the current proposal contract has no trusted observation-reference field to prove its provenance. With no selector, the existing macOS observer continues to select and recheck the unique focused window.
+- Added resolver and API admission regressions, including no-persistence assertions for rejected proposals.
+- This slice does not implement the ADR-075 immutable intent-binding record/digest or pre-dispatch revalidation. It does not change the effective action allowlist or execution gate. Local validation is pending; no live macOS action is claimed.
+
 ### Validation design
 
 - Resolver unit tests: exact positive matches; verb/action mismatch; target mismatch; ambiguous/multiple targets; unsupported aliases; path/control-character injection; Persian normalization; latest User turn wins; previous-turn and model-metadata injection do not alter intent.
@@ -50,7 +58,7 @@ This decision makes semantic intent a first-class admission boundary instead of 
 ### Implementation sequence
 
 A. Define the versioned intent-binding model and deterministic result taxonomy without changing the effective action allowlist.  
-B. Implement and test `FOCUS_APPLICATION` and `OBSERVE_UI_TEXT` bindings, reusing trusted application identity and focused-window evidence.  
+B. **Source implemented; local validation pending:** deterministic `FOCUS_APPLICATION` and `OBSERVE_UI_TEXT` admission guards. Focus requires an explicit focus verb and exact normalized app target. Observation requires an explicit read/inspect/observe verb and a recognized exact bundle-ID mapping; model-supplied `window_id` is rejected until trusted fresh discovery evidence can be bound. The existing observer remains responsible for selecting/rechecking the unique focused window.  
 C. Design the observation-to-element identity contract, then implement `CLICK` and `TYPE_TEXT` bindings with stale-snapshot rejection and exact-content approval.  
 D. Implement `PRESS_KEY` intent/risk classification and `IMPORT_PAYLOAD` source/destination binding.  
 E. Add immutable approval persistence/digest and pre-dispatch revalidation, then run focused and regression suites.  
