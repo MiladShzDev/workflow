@@ -103,7 +103,8 @@ class MacOSAccessibilityObserver:
         except (TypeError, json.JSONDecodeError) as exc:
             raise RuntimeError("macOS Accessibility observer returned invalid JSON") from exc
         if not isinstance(raw, dict) or set(raw) != {
-            "schema_version", "status", "application_id", "window_id", "observed_at", "text", "elements"
+            "schema_version", "status", "application_id", "window_id", "observed_at",
+            "process_id", "process_instance_id", "text", "elements"
         } or raw.get("schema_version") != 1:
             raise RuntimeError("macOS Accessibility observer returned an invalid result shape")
         if raw["application_id"] != application_id:
