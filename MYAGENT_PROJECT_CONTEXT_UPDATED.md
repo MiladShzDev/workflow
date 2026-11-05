@@ -6995,3 +6995,10 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - Added optional AX geometry (`bounds`) and explicit `editable` metadata. Missing geometry is unknown, never guessed; secure fields remain redacted/non-editable. Snapshot storage remains bounded, in-memory and short-lived.
 - Added tests for observer schema, geometry/editability and adapter handoff; local Python/Swift validation remains pending.
 - Architecture clarification (superseded by the 2026-11-05 ADR-075 scope decision): `OBSERVE_UI_TEXT` is not the universal local evidence API. IDE, filesystem/workspace, terminal/process and local-application sources need dedicated adapters and a common provenance-bearing evidence contract. Browser and website information remain outside Computer Use and belong to Web Search. Keep Computer Use gates disabled.
+
+
+## 2026-11-05 — ADR-075 live macOS Accessibility smoke
+
+- Developer-reported opt-in TextEdit smoke: **14/14 observer tests PASS**, including live macOS Accessibility observation; 0 failures/errors (2.084s). Text-only observation returned at least one element; no image/screenshot payload was produced.
+- This validates the TextEdit observer smoke only. No UI action dispatch, approval-to-dispatch path, packaged-app TCC acceptance or ADR-073 E2E acceptance is implied. Computer Use execution gates remain disabled.
+- Exact evidence and command: `docs/history/VALIDATION_LOG.md`. Preserve local `backend/data/` artifacts.
