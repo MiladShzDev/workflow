@@ -25,6 +25,7 @@ A model-generated `launch_application` proposal can be structurally valid and st
 - An explicit Calculator request can admit a matching Calculator proposal.
 - Ambiguous or unrecognized launch requests fail closed and require clarification rather than a guessed application.
 - Local Backend tests and Debug model-backed acceptance are pending. This ADR records a source change, not a successful live OS action.
+- The first developer-reported focused API run exposed an `UnboundLocalError` in the guard's proposal-parameter lookup. The lookup was corrected to use the validated `payload.parameters` (`4c3c111406302c4301bf5abdc45a4ec2c6497514`); post-fix focused tests remain pending.
 
 ---
 
