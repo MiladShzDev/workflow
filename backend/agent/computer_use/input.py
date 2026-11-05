@@ -68,10 +68,16 @@ class PointerKeyboardBoundary:
             cls._validate_coordinates(parameters)
         elif request.operation == "type_text":
             cls._validate_target_application(parameters)
-            if set(parameters) != {"text", "target_application", "expected_pid", "expected_process_instance_id"}:
+            if set(parameters) != {
+                "text", "target_application", "expected_pid",
+                "expected_process_instance_id", "expected_ax_identifier",
+            }:
                 raise ValueError("Pointer/keyboard parameters contain unexpected or missing fields")
             cls._validate_expected_pid(parameters)
             instance_id = parameters.get("expected_process_instance_id")
+            ax_identifier = parameters.get("expected_ax_identifier")
+            if not isinstance(ax_identifier, str) or not ax_identifier or ax_identifier != ax_identifier.strip():
+                raise ValueError("A valid expected AX element identifier is required")
             if not isinstance(instance_id, str) or not instance_id.startswith(f"{parameters['expected_pid']}:"):
                 raise ValueError("A valid expected process-instance identity is required")
             text = parameters.get("text")
