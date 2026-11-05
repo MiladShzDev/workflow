@@ -1,6 +1,6 @@
 # Computer Use UI Observation Binding Contract
 
-**Status:** IMPLEMENTED; FOCUSED LOCAL VALIDATION PASS; LIVE ACCESSIBILITY OBSERVATION SMOKE PASS; ADR-073 ACCEPTANCE OPEN  
+**Status:** BATCH 1C CLOSED; IMPLEMENTED; FOCUSED LOCAL VALIDATION PASS; LIVE ACCESSIBILITY OBSERVATION SMOKE PASS; ADR-073 ACCEPTANCE OPEN  
 **Scope:** ADR-075 Batch 1C — request-scoped UI target binding and dispatch-time freshness  
 **Canonical path:** `ActionProtocol → ActionValidator → ActionExecutor`  
 **Runtime gates:** Remain disabled; no macOS/TCC acceptance is implied.
