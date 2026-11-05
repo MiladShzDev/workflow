@@ -1,0 +1,94 @@
+# Computer Use UI Observation Binding Contract
+
+**Status:** SOURCE IMPLEMENTED; FOCUSED LOCAL VALIDATION PENDING  
+**Scope:** ADR-075 Batch 1C — request-scoped UI target binding and dispatch-time freshness  
+**Canonical path:** `ActionProtocol → ActionValidator → ActionExecutor`  
+**Runtime gates:** Remain disabled; no macOS/TCC acceptance is implied.
+
+## 1. Purpose
+
+A UI element observed earlier is not automatically a valid target at dispatch time. Batch 1C binds a proposed `CLICK` or `TYPE_TEXT` action to one request-owned Accessibility observation, one exact application/window, one process instance and one uniquely addressable AX element. The Backend re-observes the live UI before dispatch and rejects stale or ambiguous targets.
+
+This contract does not implement a new execution route, adapter router, Browser/Web capability, or approval store. It reuses `ObservationSnapshotRegistry`, the existing `ComputerUseApprovalStore.digest_payload`, and the canonical Action execution path.
+
+## 2. Observation provenance
+
+A successful macOS Accessibility observation now carries:
+
+- `application_id`: exact bundle identifier;
+- `window_id`: unique focused-window identity;
+- `process_id`: positive OS PID;
+- `process_instance_id`: PID plus the process launch timestamp in milliseconds;
+- `observed_at`: timezone-aware observation timestamp;
+- element `ax_identifier` and `identity_stable` metadata.
+
+The process-instance discriminator prevents a restarted application that reuses a PID from inheriting an earlier binding. If the OS does not provide a launch date, the observation can still be displayed, but it cannot produce an actionable target binding.
+
+## 3. Element identity policy
+
+- Only a non-empty, unique Accessibility `AXIdentifier` is actionable.
+- Elements without an `AXIdentifier` retain a path-derived display ID, but `identity_stable=false`; they cannot be bound to a mutating action.
+- Duplicate `AXIdentifier` values are ambiguous. The observer gives each duplicate a path-derived display ID and marks each non-actionable; it does not discard the entire textual observation.
+- The registry rejects duplicate element IDs and `bind_target` independently requires one matching element and one unique AX identifier.
+- A changed/missing identifier, changed role, duplicate match, different process instance, different focused window or expired snapshot fails closed.
+
+AX identifiers are application-provided locators, not globally durable OS object identities. Re-observation and exact uniqueness checks are mandatory; an AX identifier alone is never treated as proof of freshness.
+
+## 4. Immutable target binding
+
+`ObservationTargetBinding` is a frozen Backend value containing:
+
+- `request_id`;
+- `observation_ref`;
+- `application_id` and `window_id`;
+- `element_id` and `ax_identifier`;
+- `process_id` and `process_instance_id`;
+- source observation time and element role;
+- observed enabled/focused/editable state and immutable geometry metadata.
+
+`ObservationSnapshotRegistry.bind_target(...)` resolves only a non-expired snapshot owned by the exact request and matching the exact app/window scope. It refuses snapshots without complete process identity and refuses path-only or ambiguous elements.
+
+## 5. Proposal and approval binding
+
+For `CLICK` and `TYPE_TEXT`, the proposal parameters must include the observation reference, exact application/window/element identity and process identity in addition to the action input.
+
+Admission checks:
+- `CLICK`: the element was enabled and the approved coordinate lies inside its observed bounds.
+- `TYPE_TEXT`: the element was focused, editable and has an allowed editable AX role.
+- both actions: the registry resolves the binding under the current request ID and the submitted PID/instance identity matches the registry.
+
+The API persists the canonical normalized parameter object, including every binding field, through the existing `ComputerUseApprovalStore`. The existing digest therefore covers the exact observation reference and target identity. No second digest or approval store is introduced.
+
+## 6. Dispatch-time freshness
+
+After the durable approval claim and final request/conversation/gate checks, `ComputerUseExecutionUseCase` invokes the trusted target-revalidator before constructing and dispatching the canonical `ActionRequest`. A missing callback, exception, stale snapshot or failed revalidation finishes the claim as a pre-dispatch failure and does not call `ActionExecutor`.
+
+The macOS adapter also enforces the same target binding at its trusted input boundary, preventing direct adapter use without a current request-owned binding. It re-observes the exact focused window and requires:
+- same app bundle, PID and process-instance discriminator;
+- same focused window;
+- exactly one current element with the same AX identifier, element ID and role;
+- for `CLICK`, the element is still enabled and the approved coordinate remains inside its current bounds;
+- for `TYPE_TEXT`, the same element is still focused and editable with an allowed AX role.
+
+Only a complete current observation can satisfy revalidation. A truncated, unavailable or unsupported re-observation is not sufficient.
+
+## 7. Security and limitations
+
+- All UI text and labels remain untrusted content; this contract only establishes target provenance and freshness.
+- No model-supplied field can grant permission, change the owning request or upgrade an adapter.
+- No fallback to coordinates without a binding, path-derived IDs, a different window, another process instance or another element is allowed for `CLICK`/`TYPE_TEXT`.
+- The check narrows the time-of-check/time-of-use interval but cannot make Accessibility observation and OS input atomic. The adapter performs a second check immediately before invoking the OS helper; a residual OS scheduling race remains.
+- `TYPE_TEXT` still has an unverified postcondition unless a separate approved observation reads back the resulting content.
+- No Browser/DOM source, action router, new adapter selection mechanism or gate activation is included.
+
+## 8. Validation
+
+Focused tests added/updated:
+- `tests.test_computer_use_observation_snapshot_registry`;
+- `tests.test_computer_use_text_contract`;
+- `tests.test_macos_accessibility_observer`;
+- `tests.test_macos_computer_use_adapter`;
+- `tests.test_computer_use_execution_use_case`;
+- `tests.test_computer_use_approval_api`.
+
+**Local validation is pending.** Run the focused modules from `backend/`, then `python -m compileall agent api tests` and `git diff --check`. Swift type-check and real macOS Accessibility/TCC validation must be performed on the developer's macOS checkout. App Build and release work are out of scope.
