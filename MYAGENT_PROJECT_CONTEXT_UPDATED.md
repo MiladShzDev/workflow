@@ -1,3 +1,13 @@
+## 2026-11-05 — ADR-075 local Computer Use architecture boundary (DESIGN RECORDED; IMPLEMENTATION PENDING)
+
+- Computer Use is the local macOS system/application capability layer for Providers: specialized UI Accessibility, workspace/filesystem, process/terminal, IDE and local-application adapters share intent, policy, approval, lifecycle, provenance and verification boundaries.
+- Browser control, website interaction, DOM/accessibility extraction and web research are explicitly excluded. The separate Web Search subsystem owns website information retrieval; ADR-075 defines no Browser adapter.
+- OBSERVE_UI_TEXT is one bounded focused-window UI source, not a universal application evidence API. The shared evidence envelope and deterministic adapter routing are design requirements, not implemented capabilities.
+- Documentation-only decision. No runtime behavior, action allowlist or execution gate changed; local validation and ADR-073 Debug/TCC acceptance remain pending.
+- See ADR-075, docs/02_SYSTEM_ARCHITECTURE.md, and the Computer Use contracts.
+
+---
+
 ## 2026-11-05 — ADR-075 snapshot registry foundation (LOCAL VALIDATION PENDING)
 
 - Added `ObservationSnapshotRegistry` for short-lived, request-owned Accessibility snapshots. Opaque references are bound to exact application/window identity; records expire after 30 seconds by default, capacity is bounded, and request-scoped revocation/cleanup is supported.
