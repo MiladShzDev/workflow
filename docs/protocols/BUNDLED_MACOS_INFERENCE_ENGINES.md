@@ -1,3 +1,12 @@
+## 2026-11-05 — GGUF Chat generation و readiness نهایی روی Apple M4
+
+- توسعه‌دهنده اجرای Backend از طریق `backend/scripts/run_local_backend.sh` را گزارش کرد. status API runtime داخل app bundle را با `BUNDLED_RUNTIME_VERIFIED`، امضای معتبر و artifact digest تأییدشده شناسایی کرد.
+- مدل `dolphin3.gguf` از Desktop پاسخ غیرخالی دقیق `GGUF runtime is working.` را تولید کرد.
+- status پس از generation شامل `verified_for_generation=true` و `ready_for_generation=true` بود؛ target برابر `darwin/arm64`، Metal پشتیبانی‌شده و `setup_required=false` گزارش شد.
+- این developer-reported smoke test مسیر launcher، bundle verification و GGUF Chat generation را برای app bundle آزمایش‌شده تأیید می‌کند. این شاهد به معنی پذیرش Release package یا تمام engineهای تعریف‌شده در این سند نیست. Computer Use و disclosure خارج از محدودهٔ GGUF Chat هستند و gateهای آن‌ها تغییر نمی‌کنند.
+
+---
+
 ## 2026-11-05 — مسیر اجرای Backend توسعه با Runtime داخل app bundle
 
 در اجرای دستی Backend با `uvicorn main:app`، متغیر `MYAGENT_APP_BUNDLE_PATH` به‌صورت خودکار از محیط Flutter به پردازش مستقل ترمینال منتقل نمی‌شود. در این حالت `RuntimeRegistry` عمداً فقط مسیر صریح یا runtime فعال‌شده در storage را بررسی می‌کند و ممکن است `RUNTIME_NOT_INSTALLED` برگرداند، حتی اگر یک candidate محلی قبلاً با موفقیت مستقیماً اجرا شده باشد.
