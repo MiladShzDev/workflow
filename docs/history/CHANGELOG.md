@@ -218,3 +218,11 @@
 - Added optional AX bounds and explicit editability metadata to observation elements. Geometry is emitted only when Accessibility returns valid AXPosition/AXSize; missing values are not guessed. Secure fields remain redacted.
 - Added regression coverage for the enriched contract and registry handoff. Local Python/Swift validation remains pending; Computer Use execution gates are unchanged.
 - Documented source-specific evidence adapters for workspace/filesystem, terminal/process, IDE and browser collection. `OBSERVE_UI_TEXT` remains a UI Accessibility source, not a universal data API.
+
+
+## 2026-11-05 — ADR-075 local system-control and evidence architecture boundary
+
+- Expanded ADR-075 from action-specific semantic binding into the target local Computer Use capability architecture for macOS and installed applications.
+- Defined specialized local adapters for macOS Accessibility/UI, workspace/filesystem, process/terminal, IDE-specific state and stable local application APIs, all behind shared intent, policy, approval, lifecycle, evidence provenance and outcome verification.
+- Explicitly excluded browser control, website interaction, DOM/accessibility extraction and web research. These remain owned by the separate Web Search subsystem; no Browser adapter is in ADR-075.
+- Updated System Architecture, Backend bidirectional contract, Chat integration contract and project context. This is documentation/design only; no runtime code, action allowlist, execution gate or local validation status changed.
