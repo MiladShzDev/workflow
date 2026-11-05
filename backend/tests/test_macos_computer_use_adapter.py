@@ -445,12 +445,16 @@ class MacOSAccessibilityActionTests(unittest.TestCase):
             "schema_version": 1,
             "status": "complete",
             "application_id": "com.apple.TextEdit",
-            "window_id": None,
+            "window_id": "Document",
             "observed_at": "2026-11-04T12:00:00Z",
             "text": "Document",
-            "elements": [],
+            "elements": [{
+                "element_id": "field-1", "role": "AXTextArea", "label": "Document",
+                "value": "hello", "enabled": True, "focused": True, "editable": True,
+                "bounds": {"x": 10.0, "y": 20.0, "width": 300.0, "height": 200.0},
+            }],
         }
-        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch("agent.computer_use.macos_adapter.ProcessManager.current_request_id", return_value="request-1"), patch(
             "agent.computer_use.macos_adapter.MacOSAccessibilityObserver.observe",
             return_value=observation,
         ) as observe:
@@ -461,5 +465,13 @@ class MacOSAccessibilityActionTests(unittest.TestCase):
             )
         self.assertTrue(result.success)
         self.assertEqual(result.data["text"], "Document")
+        self.assertTrue(result.data["observation_ref"])
         self.assertNotIn("image_base64", result.data)
+        snapshot = adapter._observation_registry.get(
+            result.data["observation_ref"], request_id="request-1",
+            application_id="com.apple.TextEdit", window_id="Document",
+        )
+        self.assertIsNotNone(snapshot)
+        self.assertTrue(snapshot.elements[0].editable)
+        self.assertEqual(snapshot.elements[0].bounds["x"], 10.0)
         self.assertEqual(observe.call_args.kwargs["timeout_seconds"], 7)
