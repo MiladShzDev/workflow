@@ -1,3 +1,17 @@
+## 2026-11-06 — Computer Use launch intent binding (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added `backend/agent/computer_use/application_intent.py` to extract the latest registered User turn, recognize explicit English/Persian application-launch commands, normalize Calculator aliases, and compare the proposed application target.
+- `backend/api/computer_use_approvals.py` now rejects mismatched or unresolved `launch_application` proposals before creating a durable approval record.
+- Added resolver regressions and API regressions for Persian Calculator → Calculator acceptance, Persian Calculator → TextEdit rejection, latest-turn selection, ambiguous-intent rejection and path substitution rejection. Updated the Desktop prompt to prohibit app substitution.
+- **Commands:** not run in this environment.  
+  **Required local command:** `cd backend && python -m unittest tests.test_computer_use_application_intent tests.test_computer_use_approval_api -v`  
+  **Additional check:** `cd backend && python -m compileall agent api tests`  
+  **Result:** no local evidence available.  
+  **Status:** PENDING — do not mark PASS until the developer runs the commands on macOS and reports the actual output.
+- No OS action was executed. `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` remains unset; ADR-073 end-to-end acceptance remains open.
+
+---
+
 ## 2026-11-05 — ADR-073 focused-window observer hardening (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Updated `backend/agent/computer_use/macos_accessibility_observer.swift` to require the target app to be frontmost, obtain only `kAXFocusedWindowAttribute`, verify that the focused AX element belongs to the app's window list, and reject ambiguous identifier/title matches.
