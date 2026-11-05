@@ -1,3 +1,17 @@
+## 2026-11-05 — ADR-075 Batch 1A source update (LOCAL VALIDATION PENDING)
+
+- Code source tip after Batch 1A implementation: `008cd60d539de5266f9d04bf9b7c46338b76d91a` (main).
+- Added `agent.computer_use.capability` with validated immutable capability descriptors and a read-only structural adapter Protocol; added `agent.computer_use.results` with typed verified/unverified and failure outcome statuses.
+- Added `tests.test_computer_use_capability_contracts` covering descriptor validation/canonicalization, structural Protocol shape, verified-vs-unverified semantics, non-success outcomes and result-data isolation.
+- Updated package exports. No adapter dispatch, registry, routing, Evidence envelope, lifecycle, policy integration or execution gate was added.
+- Required local validation from the developer's macOS checkout, working directory `backend/`:
+  - `python -m unittest tests.test_computer_use_capability_contracts tests.test_action_protocol tests.test_macos_computer_use_adapter -v`
+  - `python -m compileall agent api tests`
+  - `git diff --check`
+- **Status: PENDING.** These commands have not been run in the developer's local checkout and no output has been supplied. GitHub source writes are not validation evidence. No macOS operation or App Build was run; all Computer Use execution gates remain disabled.
+
+---
+
 ## 2026-11-05 — ADR-075 slice B source update (LOCAL VALIDATION PENDING)
 
 - Source tip after this slice: `039b21f9f040fec698c258fa1a37b5ec4f672140` (main).
