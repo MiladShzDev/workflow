@@ -313,8 +313,10 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 or not isinstance(bounds, dict)
                 or isinstance(x, bool) or not isinstance(x, (int, float))
                 or isinstance(y, bool) or not isinstance(y, (int, float))
-                or x != bounds.get("x", float("inf")) + bounds.get("width", 0) / 2
-                or y != bounds.get("y", float("inf")) + bounds.get("height", 0) / 2
+                or type(x) is not int
+                or type(y) is not int
+                or x != round(bounds.get("x", float("inf")) + bounds.get("width", 0) / 2)
+                or y != round(bounds.get("y", float("inf")) + bounds.get("height", 0) / 2)
             ):
                 return False
         elif (
