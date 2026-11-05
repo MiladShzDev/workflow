@@ -249,6 +249,50 @@ class NativeInferenceService {
     }
   }
 
+  /// Routes a Local Chat turn to the runtime matching the selected model kind.
+  /// GGUF generation is intentionally text-only; Computer Use remains Ollama-only.
+  static Future<Map<String, dynamic>> generateForLocalChat({
+    required String modelKind,
+    required String model,
+    required String modelPath,
+    required String prompt,
+    bool computerUseEnabled = false,
+    String? providerId,
+    String? conversationId,
+    String? requestId,
+    String? disclosureId,
+    String? disclosureDigest,
+    http.Client? client,
+  }) {
+    if (modelKind == 'gguf') {
+      if (computerUseEnabled || disclosureId != null || disclosureDigest != null) {
+        throw ArgumentError(
+          'GGUF Chat currently supports text inference only; Computer Use and text disclosures require Local Ollama.',
+        );
+      }
+      return generateWithLocalGGUF(
+        modelPath: modelPath,
+        prompt: prompt,
+        requestId: requestId,
+        client: client,
+      );
+    }
+    if (modelKind == 'ollama') {
+      return generateWithLocalOllama(
+        model: model,
+        prompt: prompt,
+        computerUseEnabled: computerUseEnabled,
+        providerId: providerId,
+        conversationId: conversationId,
+        requestId: requestId,
+        disclosureId: disclosureId,
+        disclosureDigest: disclosureDigest,
+        client: client,
+      );
+    }
+    throw ArgumentError('Unsupported Local Chat model kind.');
+  }
+
   static Future<Map<String, dynamic>> reviewHuggingFaceArtifact({
     required String repoId,
     required String revision,
