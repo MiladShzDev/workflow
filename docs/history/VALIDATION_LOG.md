@@ -1,3 +1,15 @@
+## 2026-11-05 — ADR-075 macOS CLICK fixture follow-up validation PASS (DEVELOPER-REPORTED)
+
+- Developer pulled `main` at `27d638557610e0d7135a574230970e94f933928d`.
+- Both previously failing tests passed independently:
+  - `test_pointer_action_reports_helper_completion_not_visual_verification`: **1/1 PASS**.
+  - `test_click_uses_osascript_without_shell`: **1/1 PASS**.
+- Developer then ran the focused macOS adapter/verification/input suites: **59 tests, OK**, 0 failures/errors (0.023s).
+- This confirms the corrected test fixtures exercise the intended helper-completion and non-shell osascript paths with the required approved observation binding. It does not establish full Backend regression status or real UI action outcome verification.
+- Full Backend discovery has not yet been rerun against this source tip. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and all Computer Use execution gates disabled; preserve local `backend/data/` artifacts.
+
+---
+
 ## 2026-11-05 — ADR-075 macOS pointer regression fixture alignment (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
 
 - Developer-reported full Backend discovery at source tip `44616cc6bdfa7a0c149081ce2bf585b1d95d8015`: **2,457 tests, 2 failures, 11 skipped**. Both failures were independently reproduced:
