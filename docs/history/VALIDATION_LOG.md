@@ -1,3 +1,13 @@
+## 2026-11-05 — ADR-073 controlled execution opt-in and local validation
+
+- Developer-reported Backend validation: **36/36** focused execution-use-case and approval API tests passed; `python -m compileall agent api tests` completed cleanly.
+- Developer-reported Flutter validation after the synchronous GGUF negative-path test correction: `flutter test test/native_inference_service_test.dart` — **33/33 PASS**.
+- Earlier Flutter analyzer result remains 16 info-level lints and no warnings/errors; `git diff --check` was clean before the final test correction.
+- Added a strict macOS-only operator opt-in setting, `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED=true`, for the execution use-case composition. It defaults off, rejects non-macOS and truthy alternatives, and is not remotely mutable. This is source implementation only; local tests for the new config helper are pending.
+- **NOT ACCEPTED / DO NOT ENABLE:** packaged signed app Accessibility/Automation TCC identity and permission-denied behavior, real Local Ollama → proposal → explicit per-Action approval → OS dispatch → text-only result/status verification, cancellation/timeout/restart scenarios and full regression suites remain outstanding. Leave the setting unset.
+
+---
+
 ## 2026-11-05 — Developer local validation report for execution-gate contract slice
 
 - Backend focused validation: `python -m unittest tests.test_computer_use_execution_use_case tests.test_computer_use_approval_api -v` — **36 tests passed, 0 failures**.

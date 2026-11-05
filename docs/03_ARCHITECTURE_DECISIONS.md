@@ -1,3 +1,5 @@
+> **2026-11-05 — ADR-073 controlled execution opt-in (SOURCE UPDATED; LOCAL VALIDATION PENDING):** The API's execution composition now reads a dedicated `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED=true` operator setting through a strict helper. The setting is effective only on macOS; unset, malformed/truthy-alternative values and non-macOS platforms remain disabled. It is deliberately not a remote API toggle. Keep it unset until packaged-app Accessibility/Automation TCC and local end-to-end acceptance pass. This does not assert TCC readiness or authorize arbitrary actions.
+
 ## ADR-073 — Text-Only Computer Use Interaction Boundary
 
 **Date:** 2026-11-04  

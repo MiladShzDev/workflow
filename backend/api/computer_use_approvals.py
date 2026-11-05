@@ -8,6 +8,7 @@ from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
 from agent.computer_use.execution_models import ComputerUseExecutionRequest
+from agent.computer_use.execution_config import computer_use_execution_enabled
 from starlette.concurrency import run_in_threadpool
 from core.agent_container import container
 from api.conversations import store as conversation_store
@@ -19,11 +20,12 @@ router = APIRouter(
     dependencies=[Depends(require_local_desktop_client)],
 )
 approval_store = ComputerUseApprovalStore()
-# Deliberately disabled until local macOS cancellation and permission tests pass.
+# Default-off, macOS-only operator opt-in. This switch must remain unset
+# until packaged-app TCC and local end-to-end acceptance prerequisites pass.
 execution_use_case = container.build_computer_use_execution_use_case(
     approval_store=approval_store,
     conversation_id_for_request=conversation_store.find_request_conversation,
-    enabled=False,
+    enabled=computer_use_execution_enabled(),
 )
 
 
