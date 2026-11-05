@@ -224,6 +224,7 @@ func walk(_ node: AXUIElement, _ path: String, _ depth: Int) {
     if !role.isEmpty || !title.isEmpty || !label.isEmpty || !value.isEmpty {
         elements.append([
             "element_id": clean(elementID, limit: 256),
+            "fallback_element_id": clean(path, limit: 256),
             "ax_identifier": identifier.isEmpty ? NSNull() : identifier as Any,
             "identity_stable": false,
             "role": role.isEmpty ? "unknown" : role,
@@ -273,9 +274,15 @@ for index in elements.indices {
           !identifier.isEmpty,
           identifierCounts[identifier] == 1 else {
         elements[index]["identity_stable"] = false
+        if let fallback = elements[index]["fallback_element_id"] as? String {
+            elements[index]["element_id"] = fallback
+        }
+        elements[index].removeValue(forKey: "fallback_element_id")
         continue
     }
+    elements[index]["element_id"] = identifier
     elements[index]["identity_stable"] = true
+    elements[index].removeValue(forKey: "fallback_element_id")
 }
 
 var rawFocusedWindowAfter: CFTypeRef?
