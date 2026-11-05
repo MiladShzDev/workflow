@@ -1,3 +1,5 @@
+> **2026-11-05 — Debug-only scope correction:** User clarified that the target is the source checkout running via `flutter run -d macos`; Release/package build and codesign acceptance are out of scope. Debug starts the Backend as a separate source process, so TCC responsible-process identity must be established from the actual privacy prompts and process chain. The Flutter manifest test was developer-reported **1/1 PASS**; this validates source declarations only, not TCC grants or real OS execution.
+>
 > **2026-11-05 — Apple Events entitlement alignment (SOURCE UPDATED; LOCAL VALIDATION PENDING):** Debug/Profile and Release now declare the sandboxed `com.apple.security.automation.apple-events=true` entitlement alongside the existing `NSAppleEventsUsageDescription`; the Debug-only temporary Apple Events exception has been removed. A Flutter manifest regression now checks both configurations. This is a declaration fix only: it does not grant TCC consent, prove the responsible process identity, or establish Accessibility permission. The current project config still uses the placeholder bundle identifier `com.example.desktop`; the Xcode project also contains ad-hoc signing configuration (`CODE_SIGN_IDENTITY = "-"`). A stable production bundle identifier and Developer ID signing identity must be supplied/confirmed before TCC identity acceptance. Do not enable execution.
 >
 > **2026-11-04 — Batch 5 source/validation update:** Screenshot/window capture routes and capture-service composition are retired; the text-only Accessibility observer remains. The legacy `READ_SCREEN` action is rejected. Focused Backend validation at `cad6f5d5d646b3a9f161a6ce6384a70196ad3775` is developer-reported as 100 passed / 2 skipped, with compileall and diff-check clean. This does not establish packaged-app TCC acceptance. Keep both Computer Use feature gates disabled.
@@ -38,9 +40,9 @@ The source migration must first be complete:
 - Process actions remain disabled unless their executable/argument allowlist and resource boundaries have passed review.
 - Backend execution flags remain disabled until this runbook and all other acceptance gates pass.
 
-## Local validation sequence
+## Local Debug validation sequence (authoritative target)
 
-Run on the macOS development machine and preserve complete output.
+**Scope restriction:** Computer Use acceptance is performed only while running the source checkout with `cd desktop && flutter run -d macos`. Do not make Release builds, distribute an app bundle, or treat `flutter build macos` / codesign inspection as a prerequisite or acceptance target for this work. Flutter's Debug runner is launched by `flutter run`; the relevant identity is the actual running Debug process and its runtime bundle metadata. Preserve complete output.
 
 ### 1. Static and automated checks
 
@@ -84,7 +86,7 @@ Build the macOS Debug app using the project's current documented command. Inspec
 
 ### 3. TCC and real application-control acceptance
 
-1. Launch the built Debug app and the corresponding Backend using the established startup procedure.
+1. Launch MyAgent from the source checkout with `cd desktop && flutter run -d macos`; start the source Backend using the established Debug procedure.
 2. Start a Chat request with Computer Use enabled and exactly one selected Provider/model.
 3. Discover running applications/windows using textual metadata.
 4. Exercise a harmless launch/focus operation against an explicitly selected test application.
@@ -98,7 +100,7 @@ Build the macOS Debug app using the project's current documented command. Inspec
 ### 4. Evidence to return
 
 Provide:
-- macOS version, app bundle identifier and build configuration;
+- macOS version, live Debug process PID/path and runtime bundle identifier;
 - exact commands and complete output for focused tests, full relevant suites, formatter/analyzer/compile/diff checks and macOS build;
 - inspected Info.plist and signed-entitlement summary;
 - which Automation/Accessibility prompts appeared and the responsible app shown in System Settings;
@@ -111,4 +113,4 @@ Do not include private screen content, credentials, tokens or sensitive applicat
 
 ## Acceptance status
 
-This runbook does not claim the target source implementation exists or has passed. The previous image capture/Ollama vision procedure is obsolete for Computer Use. Feature gates must remain `enabled=False` and `execution_enabled=False` until source migration, local automated validation, macOS build/TCC and real application-control acceptance are complete.
+This runbook does not claim the target source implementation exists or has passed. The previous image capture/Ollama vision procedure is obsolete for Computer Use. Acceptance is Debug-only via `flutter run -d macos`; Release/package builds are explicitly out of scope. Feature gates must remain `enabled=False` and `execution_enabled=False` until source migration, local automated validation, live Debug TCC and real application-control acceptance are complete.
