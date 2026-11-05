@@ -281,3 +281,10 @@
 - Developer-reported local smoke from `backend/`: **14/14 tests PASS**, including the opt-in live TextEdit Accessibility observation (not skipped); 0 failures/errors, 2.084s.
 - The smoke confirmed a live text-only Accessibility result with at least one element and no image/screenshot payload. It did not dispatch UI actions or establish Computer Use/ADR-073 end-to-end acceptance.
 - Detailed command, evidence and scope limits: `docs/history/VALIDATION_LOG.md`. Execution gates remain disabled; preserve all local `backend/data/` artifacts.
+
+
+## 2026-11-05 — ADR-075 stale macOS CLICK regression fixtures aligned
+
+- Full Backend validation reported 2 failures among 2,457 tests. Source review traced both to old CLICK test fixtures that omitted the now-required approved Accessibility observation/process binding and request context; the adapter correctly failed closed before helper dispatch.
+- Updated the two test fixtures to supply bound target metadata, request identity and a mocked successful dispatch-time freshness check. Production behavior and security boundaries are unchanged.
+- Commits: `6b422f37a842a865a9d7e570078b702e2e718e9b`, `55c2ed2ba46518426a0183eba7a3adbf29bb5a94`. Local revalidation pending; no PASS claimed.
