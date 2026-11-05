@@ -11,6 +11,7 @@ from typing import Any
 from agent.computer_use.adapter import ComputerUseAdapter
 from agent.computer_use.input import PointerKeyboardAdapter, PointerKeyboardBoundary, PointerKeyboardRequest
 from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
+from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
 from agent.computer_use.models import ComputerUseAction, ComputerUseResult
 from agent.computer_use.data_envelope import COMPUTER_USE_TEXT_MIME_TYPES
 from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
@@ -224,9 +225,10 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         }
     )
 
-    def __init__(self, process_manager=None, workspace_manager=None, payload_transfer: MacOSPayloadTransfer | None = None):
+    def __init__(self, process_manager=None, workspace_manager=None, payload_transfer: MacOSPayloadTransfer | None = None, observation_registry: ObservationSnapshotRegistry | None = None):
         self._process_manager = process_manager
         self._payload_transfer = payload_transfer
+        self._observation_registry = observation_registry or ObservationSnapshotRegistry()
         self._terminal_boundary = None
         if process_manager is not None and workspace_manager is not None:
             self._terminal_boundary = TerminalProcessBoundary(process_manager, workspace_manager)
@@ -332,6 +334,15 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                     window_id=parameters.get("window_id"),
                     timeout_seconds=timeout_seconds,
                 )
+                if observation.get("status") in {"complete", "truncated"}:
+                    request_id = ProcessManager.current_request_id()
+                    if not isinstance(request_id, str) or not request_id:
+                        return ComputerUseResult(False, "Owning request identity is unavailable; observation snapshot was not registered")
+                    observation_ref = self._observation_registry.register(
+                        request_id=request_id,
+                        observation=observation,
+                    )
+                    observation["observation_ref"] = observation_ref
                 return ComputerUseResult(True, "macOS UI text observation completed", observation)
             except (OSError, RuntimeError, TypeError, ValueError) as exc:
                 return ComputerUseResult(False, str(exc))
