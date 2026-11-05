@@ -1,3 +1,14 @@
+## 2026-11-06 — Application-launch intent binding (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- The authenticated proposal API now validates `launch_application` against the latest explicit User turn in the registered RequestState prompt before creating an approval record.
+- English launch forms and Persian launch forms (`برنامه X را باز کن` / `X رو باز کن`) are recognized. Persian `ماشین حساب` and `حسابگر` normalize to the canonical Calculator target; app-name comparison is conservative and case/spacing insensitive.
+- A proposal naming a different application, a path-based target, or a target that cannot be resolved from an explicit launch request is rejected before persistence. The model cannot provide its own intent claim to bypass this check.
+- Flutter's Computer Use prompt also prohibits substituting an example/default application.
+- This source slice covers `launch_application` only. Other actions still require their own semantic intent/parameter binding; this change does not establish full Computer Use intent fidelity or ADR-073 acceptance.
+- Focused Backend regression tests were added but have not been run locally. Keep `enabled=False` and `execution_enabled=False`.
+
+---
+
 > **2026-11-05 — ADR-073 focused-window observer hardening (SOURCE UPDATED; LOCAL VALIDATION PENDING):** macOS `OBSERVE_UI_TEXT` now reads only `AXFocusedWindow` for the unique frontmost target application. Omitting `window_id` no longer means traversing all windows; it selects the focused window and returns its unique identifier/title. A supplied identifier/title must uniquely match that same focused window. The helper rechecks frontmost app and focused-window identity after traversal and returns `unavailable` without partial text if focus changed. Missing/ambiguous identity fails closed for successful observations; explicit `unsupported`/`unavailable` results may omit a focused-window identity but must contain no UI text/elements. Python validates that every successful observation includes a non-empty focused-window identity. Added mocked regressions and Swift source assertions; local Python/Swift validation remains pending. This read-only Action still requires its own separate proposal and approval. Keep execution gates disabled.
 
 > **2026-11-04 — ADR-073 Batch 6 ingress bound:** User-selected text-file ingress is capped at 64 KiB end-to-end. Desktop, Backend staging and Local Ollama disclosure release must enforce the same limit; reject oversized records before the durable one-time release claim. This bound is distinct from broader internal payload-store quotas.
