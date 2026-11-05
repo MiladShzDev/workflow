@@ -21,22 +21,24 @@ void main() {
     for (final entitlements in [debugEntitlements, releaseEntitlements]) {
       expect(
         entitlements,
-        contains('<key>com.apple.security.app-sandbox</key>'),
+        matches(
+          RegExp(
+            r'<key>com.apple.security.app-sandbox</key>\s*<true/>',
+          ),
+        ),
       );
       expect(
         entitlements,
-        contains('<key>com.apple.security.automation.apple-events</key>'),
+        matches(
+          RegExp(
+            r'<key>com.apple.security.automation.apple-events</key>\s*<true/>',
+          ),
+        ),
       );
-      expect(entitlements, contains('<true/>'));
       expect(
         entitlements,
         isNot(contains('com.apple.security.temporary-exception.apple-events')),
       );
     }
-
-    expect(
-      debugEntitlements,
-      isNot(contains('com.apple.security.temporary-exception.apple-events')),
-    );
   });
 }
