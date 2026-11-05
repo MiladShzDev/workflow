@@ -230,9 +230,9 @@ class WorkspaceEvidenceAdapter:
         root, target_id = self._workspace_root(project_id, workspace_id)
         root_fd = self._open_workspace_root(root)
         parent_fd = -1
-        self._verify_pinned_workspace_identity(root_fd, project_id, workspace_id)
         file_fd = -1
         try:
+            self._verify_pinned_workspace_identity(root_fd, project_id, workspace_id)
             parent_fd = self._open_directory_chain(root_fd, parts[:-1])
             file_fd = os.open(parts[-1], self._FILE_FLAGS, dir_fd=parent_fd)
             info = os.fstat(file_fd)
@@ -294,8 +294,8 @@ class WorkspaceEvidenceAdapter:
         root, target_id = self._workspace_root(project_id, workspace_id)
         root_fd = self._open_workspace_root(root)
         directory_fd = -1
-        self._verify_pinned_workspace_identity(root_fd, project_id, workspace_id)
         try:
+            self._verify_pinned_workspace_identity(root_fd, project_id, workspace_id)
             directory_fd = self._open_directory_chain(root_fd, parts)
             entries: list[dict[str, str]] = []
             with os.scandir(directory_fd) as iterator:
