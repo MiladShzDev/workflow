@@ -5,6 +5,8 @@
 **Parent:** Batch 2B trusted capability registry and evidence store; Batch 2C workspace evidence adapter  
 **Access:** READ_ONLY only
 
+- Source commits: `37dedd3a539ddde3b8738d43ddb64c125c83ee28` (adapter/composition) and `375eccf8faaf11389ce8963a75c0a4be5e0bfda2` (explicit ProcessAction opt-in and output-retention scope). Latest implementation HEAD: `375eccf8faaf11389ce8963a75c0a4be5e0bfda2`.
+
 ## 1. Repository audit
 
 - `ProcessManager` is the existing trusted process authority. It starts non-shell child processes with bounded concurrency, timeout, output and cancellation, and tracks active children by request identity.
