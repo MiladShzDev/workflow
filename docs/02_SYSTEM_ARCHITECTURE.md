@@ -478,6 +478,17 @@ The target OSes are Windows and macOS. Resource planning must account for model 
 - Canonical contract: `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`; ADR-069 remains the architecture decision.
 
 
+
+## 2026-11-05 — ADR-075 Batch 1C: UI Observation Binding and Dispatch-time Freshness
+
+The macOS Accessibility observer now carries process PID plus a launch-time process-instance discriminator and explicit per-element AXIdentifier stability metadata. A unique AXIdentifier is required for actionable binding; path-derived IDs are display-only, and duplicate identifiers remain visible but non-actionable. The request-scoped registry produces a frozen `ObservationTargetBinding` only when request ownership, observation TTL, exact application/window scope and process identity all match.
+
+CLICK and TYPE_TEXT proposals now include the exact observation and target identity in their canonical approved parameters. Admission requires an enabled element and in-bounds coordinate for CLICK, or a focused/editable AX text element for TYPE_TEXT. The existing approval digest covers these parameters. The execution use case revalidates the target immediately before ActionExecutor; the trusted macOS adapter repeats live re-observation and verifies the same process instance, focused window, unique AX identifier, element ID and role. Current bounds/enabled state and current focus/editability are checked per action.
+
+Stale, expired, truncated, unavailable, missing, changed or ambiguous targets fail closed. This narrows but cannot eliminate the OS-level TOCTOU interval. TYPE_TEXT remains postcondition-unverified until a separate approved read-back. The canonical execution path is unchanged; no Browser/DOM, adapter router or gate activation is introduced.
+
+**Status:** SOURCE UPDATED; FOCUSED LOCAL VALIDATION PENDING. See `docs/protocols/COMPUTER_USE_UI_OBSERVATION_BINDING.md`. Live macOS/TCC, Swift type-check, App Build and ADR-073 acceptance remain unverified.
+
 # ADR-075 — Local Computer Use capability boundary (2026-11-05)
 
 Computer Use is the local macOS operating-system and installed-application capability layer used by Providers for approved actions and local evidence collection. A shared capability router selects declared source-specific adapters under common request identity, semantic intent, policy, approval, cancellation, provenance and postcondition-verification contracts.
