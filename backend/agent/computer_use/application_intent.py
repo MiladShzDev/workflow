@@ -143,3 +143,103 @@ def proposal_matches_observation_intent(request_prompt: str, proposed_applicatio
     actual = _BUNDLE_TO_NAME.get(proposed_application_id.strip().casefold())
     return expected is not None and actual is not None and expected == actual
 
+
+
+# PRESS_KEY is intentionally narrower than a general keyboard/shortcut API.
+# These values mirror PointerKeyboardBoundary's existing allowlist.
+_ALLOWED_PRESS_KEYS = frozenset({
+    "return", "enter", "tab", "escape", "esc", "space", "delete",
+    "backspace", "up", "down", "left", "right", "home", "end",
+    "pageup", "pagedown",
+})
+_KEY_ALIASES = {
+    "page up": "pageup",
+    "page down": "pagedown",
+    "esc": "escape",
+}
+
+
+def _normalize_key(value: str) -> str | None:
+    if not isinstance(value, str):
+        return None
+    key = " ".join(value.strip().casefold().split())
+    key = _KEY_ALIASES.get(key, key)
+    return key if key in _ALLOWED_PRESS_KEYS else None
+
+
+_PRESS_ENGLISH = re.compile(
+    r"(?:please\\s+)?press\\s+(?:the\\s+)?"
+    r"(return|enter|tab|escape|esc|space|delete|backspace|up|down|left|right|home|end|page\\s+up|page\\s+down)"
+    r"\\s+(?:key\\s+)?(?:in|on)\\s+(?:the\\s+)?(.+?)"
+    r"(?:\\s+(?:app|application))?[.!?]*",
+    re.IGNORECASE,
+)
+_PRESS_PERSIAN = re.compile(
+    r"(?:کلید\\s+)?(return|enter|tab|escape|esc|space|delete|backspace|up|down|left|right|home|end|page\\s+up|page\\s+down)"
+    r"\\s+را\\s+در\\s+(.+?)\\s+فشار\\s+بده[.!؟]*",
+    re.IGNORECASE,
+)
+
+
+def requested_press_key_intent(request_prompt: str) -> tuple[str, str] | None:
+    """Resolve one explicit, single-key request and its exact target application."""
+    message = latest_user_turn(request_prompt)
+    if message is None:
+        return None
+    normalized = " ".join(message.split())
+    match = _PRESS_ENGLISH.fullmatch(normalized)
+    if match is None:
+        match = _PRESS_PERSIAN.fullmatch(normalized)
+    if match is None:
+        return None
+    key = _normalize_key(match.group(1))
+    target = _normalize_name(match.group(2))
+    if key is None or target is None:
+        return None
+    return key, target
+
+
+def proposal_matches_press_key_intent(
+    request_prompt: str, proposed_key: str, proposed_application: str
+) -> bool:
+    expected = requested_press_key_intent(request_prompt)
+    actual_key = _normalize_key(proposed_key)
+    actual_application = _normalize_name(proposed_application)
+    return (
+        expected is not None
+        and actual_key is not None
+        and actual_application is not None
+        and expected == (actual_key, actual_application)
+    )
+
+
+_IMPORT_ENGLISH = re.compile(
+    r"(?:please\\s+)?(?:import|open|send|put|write|paste)\\s+"
+    r"(?:this|the\\s+(?:text|content|file|payload))\\s+"
+    r"(?:into|in)\\s+(?:the\\s+)?(.+?)"
+    r"(?:\\s+(?:app|application))?[.!?]*",
+    re.IGNORECASE,
+)
+_IMPORT_PERSIAN = re.compile(
+    r"(?:این|محتوا|متن|فایل)\\s+را\\s+در\\s+(.+?)\\s+(?:وارد|باز|قرار)\\s+کن[.!؟]*",
+)
+
+
+def requested_import_application(request_prompt: str) -> str | None:
+    """Resolve an explicit import/open-into request; generic launch intent is insufficient."""
+    message = latest_user_turn(request_prompt)
+    if message is None:
+        return None
+    normalized = " ".join(message.split())
+    match = _IMPORT_ENGLISH.fullmatch(normalized)
+    if match is None:
+        match = _IMPORT_PERSIAN.fullmatch(normalized)
+    if match is None:
+        return None
+    return _normalize_name(match.group(1))
+
+
+def proposal_matches_import_intent(request_prompt: str, proposed_application: str) -> bool:
+    expected = requested_import_application(request_prompt)
+    actual = _normalize_name(proposed_application)
+    return expected is not None and actual is not None and expected == actual
