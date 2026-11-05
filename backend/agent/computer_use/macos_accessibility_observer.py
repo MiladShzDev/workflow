@@ -16,7 +16,7 @@ from agent.process_manager import ProcessManager
 
 
 class MacOSAccessibilityObserver:
-    """Extract textual AX metadata from one running application; never captures pixels."""
+    """Extract bounded AX text from one uniquely identified, frontmost focused window."""
 
     def __init__(self, process_manager: ProcessManager | None = None):
         self._process_manager = process_manager
@@ -108,8 +108,11 @@ class MacOSAccessibilityObserver:
             raise RuntimeError("macOS Accessibility observer returned an invalid result shape")
         if raw["application_id"] != application_id:
             raise RuntimeError("macOS Accessibility observer returned a mismatched application identity")
-        if window_id is not None and raw["window_id"] != window_id:
-            raise RuntimeError("macOS Accessibility observer returned a mismatched window identity")
+        observed_window = raw["window_id"]
+        if not isinstance(observed_window, str) or not observed_window or observed_window != observed_window.strip():
+            raise RuntimeError("macOS Accessibility observer did not identify a unique focused window")
+        if window_id is not None and observed_window != window_id:
+            raise RuntimeError("macOS Accessibility observer returned a mismatched focused window identity")
         try:
             if not isinstance(raw["elements"], list):
                 raise ValueError("elements must be a list")
