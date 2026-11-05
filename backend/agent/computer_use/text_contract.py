@@ -143,6 +143,8 @@ class ObservedUIElement:
     value: str = ""
     enabled: bool | None = None
     focused: bool | None = None
+    editable: bool | None = None
+    bounds: dict[str, float] | None = None
 
     def __post_init__(self) -> None:
         _validate_identifier("element_id", self.element_id)
@@ -153,6 +155,16 @@ class ObservedUIElement:
             raise ValueError("enabled must be a boolean or null")
         if self.focused is not None and type(self.focused) is not bool:
             raise ValueError("focused must be a boolean or null")
+        if self.editable is not None and type(self.editable) is not bool:
+            raise ValueError("editable must be a boolean or null")
+        if self.bounds is not None:
+            if not isinstance(self.bounds, dict) or set(self.bounds) != {"x", "y", "width", "height"}:
+                raise ValueError("bounds must contain x, y, width and height")
+            for key, number in self.bounds.items():
+                if isinstance(number, bool) or not isinstance(number, (int, float)) or not math.isfinite(number):
+                    raise ValueError("bounds coordinates must be finite numbers")
+            if self.bounds["width"] <= 0 or self.bounds["height"] <= 0:
+                raise ValueError("bounds dimensions must be positive")
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -162,6 +174,8 @@ class ObservedUIElement:
             "value": self.value,
             "enabled": self.enabled,
             "focused": self.focused,
+            "editable": self.editable,
+            "bounds": self.bounds,
         }
 
 
