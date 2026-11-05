@@ -470,3 +470,14 @@ The target OSes are Windows and macOS. Resource planning must account for model 
 - Source commits: `23b067ff9c05fc674fbabde8779f21a8476ef2e9`, `df5f98c31e9091646a8f221d6a2e275945d9bd1b`, `1f0a57093fef914576a402b7402434914eec6c35`, `2341dab6445b64a898639da041158c14c5736f63`, `b2f226278f933f5f69cda0f17ff213844501a39e`, `b1c58f824d18afbee9d98b26cda6852c47766435`, `fa73d95ba32843f28b1a4890e6838f8181bec095`, `1af590883ff0c06e6fc087afcdec5b50f47f3a96`, `f6d4b9703abb5f9ecd642af95df8278155f83ee5`, `557f29f1f1a0284853cbeb97ebb35f2898d50fff`, `223c9e36903e06b14d9996d43acfcd44a8d94582`.
 - Local validation: NOT RUN. Focused Backend/Flutter tests, full suites, analyzer, macOS build and explicit Workspace Computer Use regression checks remain required. No PASS is claimed.
 - Canonical contract: `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`; ADR-069 remains the architecture decision.
+
+
+# ADR-075 — Local Computer Use capability boundary (2026-11-05)
+
+Computer Use is the local macOS operating-system and installed-application capability layer used by Providers for approved actions and local evidence collection. A shared capability router selects declared source-specific adapters under common request identity, semantic intent, policy, approval, cancellation, provenance and postcondition-verification contracts.
+
+Local adapter families: macOS Accessibility/UI; workspace/filesystem; process/terminal; IDE-specific integration; and stable application-specific local APIs. OBSERVE_UI_TEXT is one bounded, focused-window Accessibility source, not a universal application-data interface. Evidence is normalized with request and target identity, source/locator, timestamp, content reference/digest, completeness and trust classification. Collected content remains untrusted data.
+
+**Web boundary:** browser control, website interaction, DOM/accessibility extraction, page reading and web research are expressly excluded from Computer Use. They remain owned by the separate Web Search subsystem. No browser adapter is part of ADR-075. A future change requires a separate ADR and ownership review.
+
+Filesystem, process and UI mutations remain distinct from read/evidence capabilities and must pass the existing ActionProtocol → ActionValidator → ActionExecutor boundary, exact User-intent binding, approvals, least-privilege checks, live preconditions and action-specific outcome verification. This architecture note does not add runtime capabilities, expand the allowlist or enable any Computer Use gate; local validation and ADR-073 Debug/TCC acceptance remain pending.
