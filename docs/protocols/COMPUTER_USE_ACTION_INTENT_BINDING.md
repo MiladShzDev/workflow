@@ -18,7 +18,7 @@ A mismatch, missing intent, ambiguous phrase, unsupported key, foreign/expired p
 - The latest User turn must explicitly name exactly one key and one target application (English and the bounded Persian form are supported).
 - The proposal key and target application must match that turn. The canonical key spelling is normalized before approval persistence and therefore included in the existing approval digest.
 - Shortcut combinations, implicit sequences, missing target applications and ambiguous/multi-target instructions are rejected. No key is inferred from screen content.
-- Every action continues to require its own explicit approval. The current Desktop approval surface has not yet been extended with a distinct second confirmation control for context-sensitive keys such as Return/Enter/Delete/Backspace. Until that UI contract is implemented and validated, this batch does not claim a stronger-than-standard confirmation flow for those keys.
+- Every accepted key action continues to require its own explicit approval. Return/Enter/Delete/Backspace are classified as context-sensitive and denied before approval persistence until the Desktop approval surface provides a distinct second-confirmation control. This is fail-closed behavior, not an implicit approval.
 
 ## 3. IMPORT_PAYLOAD
 
