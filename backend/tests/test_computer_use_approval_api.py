@@ -6,6 +6,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from agent.computer_use.approval_store import ComputerUseApprovalStore
+from agent.computer_use.data_envelope import ComputerUseDataDirection, ComputerUseDataSensitivity
+from agent.computer_use.payload_store import ComputerUsePayloadStore
 from api import computer_use_approvals as approval_api
 from api import local_client_auth
 from api import task as task_api
@@ -850,6 +852,116 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         )
         self.assertEqual(denied.json()["status"], "denied")
         self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
+
+
+    def test_press_key_proposal_requires_exact_user_key_and_target(self):
+        response = self._post_intent_bound_action(
+            "press_key",
+            {"key": "TAB", "target_application": "TextEdit"},
+            "User: press Tab in TextEdit",
+        )
+        self.assertEqual(response.status_code, 201)
+        proposal = response.json()["proposal"]
+        self.assertEqual(proposal["parameters"]["key"], "tab")
+        self.assertEqual(proposal["parameters"]["target_application"], "TextEdit")
+        self.assertEqual(proposal["status"], "pending_approval")
+
+    def test_press_key_mismatch_is_rejected_before_approval_persistence(self):
+        response = self._post_intent_bound_action(
+            "press_key",
+            {"key": "return", "target_application": "TextEdit"},
+            "User: press Tab in TextEdit",
+        )
+        self.assertEqual(response.json()["status"], "denied")
+        self.assertEqual(
+            response.json()["reason"],
+            "press_key_does_not_match_explicit_user_intent",
+        )
+        self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
+
+    def test_import_payload_binds_request_destination_digest_and_source(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            payload_store = ComputerUsePayloadStore(temp_dir)
+            data = b"approved text payload"
+            envelope = payload_store.stage(
+                data=data,
+                direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
+                media_type="text/plain",
+                source="provider-local:model.gguf",
+                destination="TextEdit",
+                request_id=self.payload["request_id"],
+                sensitivity=ComputerUseDataSensitivity.CONFIDENTIAL,
+            )
+            params = {
+                "payload_ref": envelope.payload_ref,
+                "sha256": envelope.sha256,
+                "media_type": envelope.media_type,
+                "target_application": "TextEdit",
+            }
+            with patch.object(approval_api.container, "computer_use_payload_store", payload_store):
+                response = self._post_intent_bound_action(
+                    "import_payload", params, "User: import this into TextEdit"
+                )
+            self.assertEqual(response.status_code, 201)
+            approved_parameters = response.json()["proposal"]["parameters"]
+            self.assertEqual(approved_parameters["payload_source"], "provider-local:model.gguf")
+            self.assertEqual(approved_parameters["sha256"], envelope.sha256)
+            payload_store.close()
+
+    def test_import_payload_rejects_digest_or_target_mismatch_before_persistence(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            payload_store = ComputerUsePayloadStore(temp_dir)
+            envelope = payload_store.stage(
+                data=b"approved text payload",
+                direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
+                media_type="text/plain",
+                source="provider-local:model.gguf",
+                destination="TextEdit",
+                request_id=self.payload["request_id"],
+            )
+            bad_digest = {
+                "payload_ref": envelope.payload_ref,
+                "sha256": "0" * 64,
+                "media_type": "text/plain",
+                "target_application": "TextEdit",
+            }
+            wrong_target = dict(bad_digest, sha256=envelope.sha256, target_application="Preview")
+            with patch.object(approval_api.container, "computer_use_payload_store", payload_store):
+                digest_response = self._post_intent_bound_action(
+                    "import_payload", bad_digest, "User: import this into TextEdit"
+                )
+                target_response = self._post_intent_bound_action(
+                    "import_payload", wrong_target, "User: import this into Preview"
+                )
+            self.assertEqual(digest_response.json()["status"], "denied")
+            self.assertEqual(target_response.json()["status"], "denied")
+            self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
+            payload_store.close()
+
+    def test_import_payload_rejects_foreign_request_reference(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            payload_store = ComputerUsePayloadStore(temp_dir)
+            envelope = payload_store.stage(
+                data=b"approved text payload",
+                direction=ComputerUseDataDirection.AGENT_TO_COMPUTER,
+                media_type="text/plain",
+                source="provider-local:model.gguf",
+                destination="TextEdit",
+                request_id="another-request",
+            )
+            params = {
+                "payload_ref": envelope.payload_ref,
+                "sha256": envelope.sha256,
+                "media_type": envelope.media_type,
+                "target_application": "TextEdit",
+            }
+            with patch.object(approval_api.container, "computer_use_payload_store", payload_store):
+                response = self._post_intent_bound_action(
+                    "import_payload", params, "User: import this into TextEdit"
+                )
+            self.assertEqual(response.json()["status"], "denied")
+            self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
+            payload_store.close()
 
 
 if __name__ == "__main__":
