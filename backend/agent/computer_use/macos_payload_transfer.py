@@ -129,6 +129,7 @@ class MacOSPayloadTransfer:
         if expected_source is not None and (
             not isinstance(expected_source, str) or not expected_source.strip()
             or len(expected_source) > 256
+            or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in expected_source)
         ):
             return MacOSPayloadTransferResult(False, "An approved payload source identity is required")
 
