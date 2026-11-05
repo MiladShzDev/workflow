@@ -1,6 +1,6 @@
 # Computer Use Action Intent Binding Contract
 
-**Status:** BATCH 2A SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING
+**Status:** BATCH 2A IMPLEMENTATION + LOCAL REGRESSION VALIDATION COMPLETE (DEVELOPER-REPORTED); ADR-075 OVERALL PARTIAL / IN PROGRESS
 **Scope:** ADR-075 Batch 2A — PRESS_KEY and IMPORT_PAYLOAD proposal admission
 **Canonical execution path:** ActionProtocol → ActionValidator → ActionExecutor → ComputerUseEngine → trusted macOS adapter
 **Approval:** Existing ComputerUseApprovalStore and its canonical parameter digest; no parallel approval path
@@ -54,4 +54,4 @@ Run from backend/ on the developer's local macOS checkout:
 
     git diff --check
 
-Batch 2A remains SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING until the developer reports exact command output, exit codes and test counts. Then run the full Backend regression suite. Do not enable MYAGENT_COMPUTER_USE_EXECUTION_ENABLED; no live OS action is required for this proposal-admission batch.
+Batch 2A local validation is complete based on developer-reported evidence: the focused suite passed 126/126, compileall and diff-check completed cleanly, the post-fixture-fix macOS focused suite passed 59/59, and full Backend discovery passed 2,457 tests with 11 skipped and no failures/errors (14.933s). The full-suite summary did not include the local HEAD SHA or skipped-test reasons. This closes Batch 2A source/regression validation only; it does not close ADR-075, establish live macOS/TCC or ADR-073 acceptance, or verify the IMPORT_PAYLOAD application-side postcondition. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset; no live OS action is required for this proposal-admission batch.
