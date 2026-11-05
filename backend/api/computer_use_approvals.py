@@ -16,6 +16,7 @@ from agent.computer_use.application_intent import (
     proposal_matches_import_intent,
     proposal_matches_press_key_intent,
     requested_press_key_intent,
+    press_key_requires_stronger_confirmation,
     proposal_matches_focus_intent,
     proposal_matches_launch_intent,
     proposal_matches_observation_intent,
@@ -217,8 +218,17 @@ async def create_proposal(payload: ProposalRequest):
                 "status": "denied",
                 "reason": "press_key_does_not_match_explicit_user_intent",
             }
+        # High-impact keys remain unavailable until a distinct second-confirmation
+        # control is implemented in the Desktop approval surface.
+        intent_key = requested_press_key_intent(registered_prompt)[0]
+        if press_key_requires_stronger_confirmation(intent_key):
+            return {
+                "success": False,
+                "status": "denied",
+                "reason": "press_key_requires_separate_confirmation",
+            }
         # Store the intent resolver's canonical spelling in the immutable digest.
-        canonical_parameters["key"] = requested_press_key_intent(registered_prompt)[0]
+        canonical_parameters["key"] = intent_key
     if action is ComputerUseAction.IMPORT_PAYLOAD:
         payload_source, payload_error = _validate_payload_import_binding(
             payload.request_id, registered_prompt, canonical_parameters
