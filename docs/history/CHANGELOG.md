@@ -1,3 +1,11 @@
+## 2026-11-05 — ADR-075 Batch 2C workspace listing metadata boundary
+
+- Root-level `.myagent` Agent-owned identity metadata is now excluded from read-only workspace directory evidence.
+- Added an explicit regression assertion. Developer-reported focused run before this correction had 48 tests with one failure; revalidation is pending.
+- Commits: `cea1caa22d38db9b81f95841cf5c9eec3860074d`, `971da9018ee53afe9b905e2fb2a7cbad25f900f2`.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2C macOS workspace-root alias correction
 
 - Developer-reported focused tests exposed four errors because standard macOS `/var` ancestor aliasing was incorrectly treated as a symlinked workspace root.
