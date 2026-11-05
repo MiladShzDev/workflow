@@ -74,6 +74,24 @@ class WorkspaceEvidenceAdapterTests(unittest.TestCase):
             with self.subTest(path=path), self.assertRaises(ValueError):
                 self._read(path)
 
+    def test_rejects_workspace_root_that_is_itself_a_symlink(self):
+        from dataclasses import replace
+
+        alias_root = self.project.root_path.parent / "workspace-alias"
+        alias_root.symlink_to(self.project.root_path, target_is_directory=True)
+        symlinked_project = replace(self.project, root_path=alias_root)
+        with patch.object(
+            self.workspace_manager,
+            "get_project_workspace",
+            return_value=symlinked_project,
+        ):
+            with self.assertRaises(ValueError):
+                self.adapter.list_directory(
+                    request_id="request-1",
+                    project_id="project-1",
+                    workspace_id="workspace-1",
+                )
+
     def test_rejects_symlink_in_path_and_symlink_final_file(self):
         outside = Path(self.temp.name) / "outside"
         outside.mkdir()
