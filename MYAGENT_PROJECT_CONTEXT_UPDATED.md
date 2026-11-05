@@ -1,3 +1,11 @@
+## 2026-11-05 — ADR-073 Chat Composer persistence and robust GGUF action extraction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Computer Use Composer mode now remains enabled after sending a turn and is cleared only by an explicit user toggle or conversation reset. The previous send handler forcibly set the mode to false, matching the user's report that the control switched itself off.
+- Chat response handling now extracts a typed `computer_use_action` JSON object even when the model surrounds it with a Markdown fence or short explanatory text. Non-action responses in Computer Use mode are explicitly identified as having produced no proposal; Backend protocol validation and explicit approval remain mandatory.
+- Added focused parser regressions for plain JSON, fenced JSON, explanatory wrappers and unrelated output. Local Flutter validation and macOS Chat E2E remain pending; no execution gate was enabled.
+
+---
+
 ## 2026-11-05 — ADR-073 native GGUF Computer Use Chat wiring (FOCUSED FLUTTER SERVICE VALIDATION PASS; LIVE E2E OPEN)
 
 - Removed the Desktop Chat preflight rejection for local providers configured with `model_kind=gguf`. GGUF Computer Use prompts now include the same text-only instruction boundary as other supported local inference.
