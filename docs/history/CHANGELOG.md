@@ -1,3 +1,11 @@
+## 2026-11-05 — ADR-075 Batch 2C workspace evidence adapter local validation
+
+- Developer-reported local validation at checkout `9ac5afae35b9c414b6ac35128b242af329f3dbde`: focused suite **48/48 OK**; full Backend suite **2,476 tests OK, 11 skipped**; `compileall` succeeded and `git diff --check` was clean.
+- This supersedes the earlier Batch 2C validation-pending entries for the same source state. Evidence is developer-supplied terminal output; no independent execution is claimed.
+- Batch 2C Backend implementation/regression validation is complete. Live macOS/TCC and ADR-073 end-to-end acceptance remain separate/open; Computer Use execution gates remain disabled. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2C workspace listing metadata boundary
 
 - Root-level `.myagent` Agent-owned identity metadata is now excluded from read-only workspace directory evidence.
