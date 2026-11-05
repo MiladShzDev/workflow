@@ -446,9 +446,15 @@ class MacOSObservationFreshnessTests(unittest.TestCase):
         }
 
     def test_click_revalidation_uses_exact_bound_element_and_process(self):
+        fresh_element = {
+            "element_id": "save-button", "ax_identifier": "save-button",
+            "identity_stable": True, "role": "AXButton", "enabled": True,
+            "focused": False, "editable": False,
+            "bounds": {"x": 10, "y": 20, "width": 100, "height": 40},
+        }
         with patch(
             "agent.computer_use.macos_adapter.MacOSAccessibilityObserver.revalidate_target",
-            return_value=True,
+            return_value=fresh_element,
         ) as revalidate:
             self.assertTrue(self.adapter.revalidate_observation_target(
                 "request-1", ComputerUseAction.CLICK, self.parameters, 5
@@ -489,9 +495,15 @@ class MacOSObservationFreshnessTests(unittest.TestCase):
             "target_application": "TextEdit",
             "text": "approved text",
         }
+        fresh_element = {
+            "element_id": "save-button", "ax_identifier": "save-button",
+            "identity_stable": True, "role": "AXTextArea", "enabled": True,
+            "focused": True, "editable": True,
+            "bounds": {"x": 10, "y": 20, "width": 100, "height": 40},
+        }
         with patch(
             "agent.computer_use.macos_adapter.MacOSAccessibilityObserver.revalidate_target",
-            return_value=True,
+            return_value=fresh_element,
         ) as revalidate:
             self.assertTrue(self.adapter.revalidate_observation_target(
                 "request-1", ComputerUseAction.TYPE_TEXT, parameters, 5
