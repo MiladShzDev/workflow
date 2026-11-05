@@ -1,3 +1,9 @@
+## 2026-11-05 — ADR-073 macOS Automation entitlement alignment
+
+- Aligned Debug/Profile and Release with the sandboxed `com.apple.security.automation.apple-events=true` entitlement and removed the Debug-only temporary Apple Events exception.
+- Added manifest regression coverage for both build configurations and documented unresolved TCC identity acceptance: placeholder bundle ID and ad-hoc signing are not accepted production identity evidence.
+- Local Flutter/macOS build, signed-entitlement inspection, Accessibility/Automation TCC and live OS execution remain pending. Execution gate stays off.
+
 ## 2026-11-04 — Task admission diagnostics and macOS execution gate audit
 
 - Task API validation failures now include stable error codes; Desktop TaskService logs the code alongside the generic status without logging prompt text. Added a regression assertion for the Computer Use single-provider admission rule.
