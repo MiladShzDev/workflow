@@ -59,6 +59,9 @@ class ProcessManager:
     MAX_TERMINAL_RESULTS_TOTAL = 128
     TERMINAL_RESULTS_TTL_SECONDS = 120.0
     _request_id = contextvars.ContextVar("myagent_process_request_id", default=None)
+    _capture_terminal_evidence = contextvars.ContextVar(
+        "myagent_capture_terminal_evidence", default=False
+    )
 
     def __init__(self, max_concurrent: int = MAX_CONCURRENT_PROCESSES):
         if not isinstance(max_concurrent, int) or isinstance(max_concurrent, bool) or max_concurrent <= 0 or max_concurrent > self.MAX_CONCURRENT_PROCESSES:
@@ -86,6 +89,22 @@ class ProcessManager:
     def current_request_id(cls) -> str | None:
         return cls._request_id.get()
 
+    def run_with_terminal_evidence(
+        self,
+        executable: str,
+        arguments: list[str],
+        cwd: Path,
+        timeout: int,
+    ) -> ProcessResult:
+        """Run through the legacy-compatible method while opting into bounded evidence capture."""
+        token = self._capture_terminal_evidence.set(True)
+        try:
+            # Deliberately use the original four-argument call contract. Existing
+            # ProcessManager subclasses may override run() without keyword support.
+            return self.run(executable, arguments, cwd, timeout)
+        finally:
+            self._capture_terminal_evidence.reset(token)
+
     def run(
         self,
         executable: str,
@@ -106,6 +125,9 @@ class ProcessManager:
             return self._failure("Process input must be bytes within the configured size limit")
         if type(capture_terminal_evidence) is not bool:
             return self._failure("capture_terminal_evidence must be a boolean")
+        capture_terminal_evidence = (
+            capture_terminal_evidence or self._capture_terminal_evidence.get()
+        )
         if not isinstance(cwd, Path) or not cwd.is_absolute() or not cwd.exists() or not cwd.is_dir():
             return self._failure("Process working directory is invalid")
         if not isinstance(timeout, int) or isinstance(timeout, bool) or timeout <= 0 or timeout > self.MAX_TIMEOUT_SECONDS:
