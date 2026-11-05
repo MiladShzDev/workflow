@@ -5,7 +5,7 @@
 - Added tests for immutability, canonical serialization, supported local source families, invalid schema/enums/identities/locators/references/timestamps/digests/MIME types, and package export.
 - Kept `ComputerUseDataEnvelope` (text payload transfer) and `ObservationSnapshotRegistry` (request-scoped UI metadata store) distinct and unchanged. No snapshot integration, digest recomputation, adapter attestation, approval binding, freshness enforcement, routing, lifecycle or dispatch path was added.
 - Required local validation from the developer's macOS checkout, working directory `backend/`:
-  - `python -m unittest tests.test_computer_use_evidence_contract tests.test_computer_use_observation_snapshot_registry tests.test_computer_use_text_contract -v`
+  - `python -m unittest tests.test_computer_use_evidence_contract tests.test_computer_use_capability_contracts tests.test_computer_use_observation_snapshot_registry tests.test_computer_use_text_contract tests.test_macos_computer_use_adapter -v`
   - `python -m compileall agent api tests`
   - `git diff --check`
 - **Status: PENDING.** No local test/compile output has been supplied for Batch 1B. No macOS operation, Swift type-check or App Build was run. All Computer Use execution gates remain disabled.
