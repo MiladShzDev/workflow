@@ -53,7 +53,7 @@ AX identifiers are application-provided locators, not globally durable OS object
 For `CLICK` and `TYPE_TEXT`, the proposal parameters must include the observation reference, exact application/window/element identity and process identity in addition to the action input.
 
 Admission checks:
-- `CLICK`: the element was enabled and the approved coordinate lies inside its observed bounds.
+- `CLICK`: the element was enabled and the approved coordinate is exactly the center derived from its observed bounds.
 - `TYPE_TEXT`: the element was focused, editable and has an allowed editable AX role.
 - both actions: the registry resolves the binding under the current request ID and the submitted PID/instance identity matches the registry.
 
@@ -63,11 +63,11 @@ The API persists the canonical normalized parameter object, including every bind
 
 After the durable approval claim and final request/conversation/gate checks, `ComputerUseExecutionUseCase` invokes the trusted target-revalidator before constructing and dispatching the canonical `ActionRequest`. A missing callback, exception, stale snapshot or failed revalidation finishes the claim as a pre-dispatch failure and does not call `ActionExecutor`.
 
-The macOS adapter also enforces the same target binding at its trusted input boundary, preventing direct adapter use without a current request-owned binding. It re-observes the exact focused window and requires:
+The macOS adapter also enforces the same target binding at its trusted input boundary, preventing direct adapter use without a current request-owned binding. The original snapshot must be complete (not truncated) to prove AXIdentifier uniqueness. It re-observes the exact focused window and requires:
 - same app bundle, PID and process-instance discriminator;
 - same focused window;
 - exactly one current element with the same AX identifier, element ID and role;
-- for `CLICK`, the element is still enabled and the approved coordinate remains inside its current bounds;
+- for `CLICK`, the element is still enabled and the approved center coordinate is still exactly derived from its current bounds;
 - for `TYPE_TEXT`, the same element is still focused and editable with an allowed AX role.
 
 Only a complete current observation can satisfy revalidation. A truncated, unavailable or unsupported re-observation is not sufficient.
@@ -77,7 +77,7 @@ Only a complete current observation can satisfy revalidation. A truncated, unava
 - All UI text and labels remain untrusted content; this contract only establishes target provenance and freshness.
 - No model-supplied field can grant permission, change the owning request or upgrade an adapter.
 - No fallback to coordinates without a binding, path-derived IDs, a different window, another process instance or another element is allowed for `CLICK`/`TYPE_TEXT`.
-- The check narrows the time-of-check/time-of-use interval but cannot make Accessibility observation and OS input atomic. The adapter performs a second check immediately before invoking the OS helper; a residual OS scheduling race remains.
+- The check narrows the time-of-check/time-of-use interval but cannot make Accessibility observation and OS input atomic. The adapter performs a second check immediately before invoking the OS helper and compares the helper-reported PID with the approved PID; a residual OS scheduling race remains.
 - `TYPE_TEXT` still has an unverified postcondition unless a separate approved observation reads back the resulting content.
 - No Browser/DOM source, action router, new adapter selection mechanism or gate activation is included.
 
