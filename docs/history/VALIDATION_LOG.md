@@ -1,3 +1,15 @@
+## 2026-11-05 — ADR-075 slice B source update (LOCAL VALIDATION PENDING)
+
+- Source tip after this slice: `PENDING_FINAL_COMMIT_SHA` (main).
+- Added deterministic latest-User-turn intent resolution for `FOCUS_APPLICATION` and `OBSERVE_UI_TEXT`, with authenticated Backend admission guards before approval persistence.
+- Added resolver tests for English/Persian positive cases, action-verb mismatch, target mismatch, ambiguity and untrusted observation window selectors; added API tests for matching admission, mismatch rejection and no approval persistence.
+- Validation commands required from `backend/` on the developer's macOS checkout:
+  - `python -m unittest tests.test_computer_use_application_intent tests.test_computer_use_approval_api tests.test_macos_computer_use_adapter -v`
+  - `python -m compileall agent api tests`
+- **Status: PENDING.** No local test/compile evidence has been supplied for this source tip. No macOS operation was executed. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset; do not run a build or enable the execution gate.
+
+---
+
 ## 2026-11-06 — ADR-074 focused launch-intent regression revalidation (DEVELOPER-REPORTED PASS)
 
 - Validated source tip: `1b378b4bc1eb75af7754a984f0e0e784aa4152fd` on `main`, containing the proposal-parameter lookup correction from `4c3c111406302c4301bf5abdc45a4ec2c6497514`.
