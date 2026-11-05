@@ -70,6 +70,15 @@ class PointerKeyboardBoundaryTests(unittest.TestCase):
 
 
 class MacOSComputerAdapterInputTests(unittest.TestCase):
+    def setUp(self):
+        patcher = patch.object(
+            MacOSComputerAdapter,
+            "revalidate_observation_target",
+            return_value=True,
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_click_is_routed_through_input_boundary(self):
         adapter = MacOSComputerAdapter()
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
