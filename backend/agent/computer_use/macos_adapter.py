@@ -399,7 +399,11 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 return "Trusted macOS payload transfer is not configured"
             if not isinstance(parameters.get("payload_ref"), str) or not parameters["payload_ref"]:
                 return "A valid opaque payload reference is required"
-            if not isinstance(parameters.get("sha256"), str) or len(parameters["sha256"]) != 64:
+            if (
+                not isinstance(parameters.get("sha256"), str)
+                or len(parameters["sha256"]) != 64
+                or any(char not in "0123456789abcdef" for char in parameters["sha256"])
+            ):
                 return "A valid approved payload digest is required"
             if not isinstance(parameters.get("media_type"), str) or not isinstance(parameters.get("target_application"), str):
                 return "Approved payload MIME and target application are required"
