@@ -1,3 +1,11 @@
+## 2026-11-05 — اصلاح مسیر اجرای دستی Backend برای GGUF Runtime (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- بررسی status نشان داد `RUNTIME_NOT_INSTALLED` از نبودن قابلیت Metal یا کمبود storage ناشی نیست؛ `RuntimeRegistry` فقط executable صریح، pointer مدیریت‌شده یا executable داخل app bundle معرفی‌شده با `MYAGENT_APP_BUNDLE_PATH` را می‌پذیرد.
+- در اجرای دستی `uvicorn main:app` از ترمینال، متغیر محیطی app bundle که `AppDelegate` هنگام اجرای Backend بسته‌بندی‌شده تنظیم می‌کند، به پردازش مستقل منتقل نمی‌شود. در نتیجه Runtime محلیِ موجود در app bundle برای registry نامرئی می‌ماند و status می‌تواند `RUNTIME_NOT_INSTALLED` گزارش کند.
+- شواهد پروژه همچنین ثبت می‌کند که در 2026-11-02 candidate قفل‌شدهٔ llama.cpp روی Apple M4 مدل Dolphin GGUF را بارگذاری کرده و متن تولید کرده است؛ این شاهد candidate مستقیم است، نه اثبات packaged-app acceptance.
+- اسکریپت `backend/scripts/run_local_backend.sh` اضافه شد: app bundle استاندارد Debug/Release را فقط در صورت وجود executable و هر دو metadata/inventory انتخاب می‌کند، یا مسیر absolute صریح را می‌پذیرد؛ سپس `MYAGENT_APP_BUNDLE_PATH` را برای Backend تنظیم می‌کند. هیچ دانلود/نصب یا bypass اعتبارسنجی انجام نمی‌دهد.
+- **LOCAL VALIDATION NOT RUN:** اسکریپت، تست‌های Backend، build/staging/signing مک و generation واقعی پس از این تغییر باید روی مک توسعه‌دهنده اجرا شوند. تا دریافت این شواهد، Native Inference همچنان NOT ACCEPTED و readiness باید fail-closed بماند.
+
 ## 2026-11-04 — Local Chat GGUF inference routing defect (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Root cause: `_sendLocalPrompt` derived the correct GGUF filename for request identity but unconditionally called `generateWithLocalOllama` using `configuration.model_id`. A managed GGUF provider has `model_path`, not an Ollama `model_id`, so the Desktop client rejected the empty model before making an inference request.
