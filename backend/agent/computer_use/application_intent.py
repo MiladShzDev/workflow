@@ -78,3 +78,68 @@ def proposal_matches_launch_intent(request_prompt: str, proposed_application: st
     expected = requested_application(request_prompt)
     actual = _normalize_name(proposed_application)
     return expected is not None and actual is not None and expected == actual
+
+_FOCUS_ENGLISH = (
+    re.compile(r"(?:please\\s+)?focus\\s+(?:the\\s+)?(.+?)(?:\\s+(?:app|application))?[.!?]*", re.IGNORECASE),
+    re.compile(r"(?:please\\s+)?bring\\s+(?:the\\s+)?(.+?)(?:\\s+(?:app|application))?\\s+to\\s+the\\s+front[.!?]*", re.IGNORECASE),
+)
+_FOCUS_PERSIAN = (
+    re.compile(r"(?:برنامه\\s+)?(.+?)\\s+را\\s+(?:فعال|فوکوس)\\s+کن[.!؟]*"),
+    re.compile(r"(?:برنامه\\s+)?(.+?)\\s+را\\s+بیار\\s+جلو[.!؟]*"),
+    re.compile(r"پنجره\\s+(.+?)\\s+را\\s+بیار\\s+جلو[.!؟]*"),
+)
+_OBSERVE_ENGLISH = (
+    re.compile(r"(?:please\\s+)?(?:read|inspect|observe)\\s+(?:the\\s+)?(?:ui\\s+text|text|ui)\\s+(?:in|of)\\s+(?:the\\s+)?(.+?)(?:\\s+(?:app|application))?[.!?]*", re.IGNORECASE),
+    re.compile(r"(?:please\\s+)?(?:inspect|observe)\\s+(?:the\\s+)?(.+?)(?:\\s+(?:app|application))?\\s+ui[.!?]*", re.IGNORECASE),
+)
+_OBSERVE_PERSIAN = (
+    re.compile(r"(?:متن|محتوای)\\s+(?:پنجره\\s+)?(.+?)\\s+را\\s+بخوان[.!؟]*"),
+    re.compile(r"(?:رابط\\s+کاربری|صفحه|پنجره)\\s+(.+?)\\s+را\\s+(?:مشاهده|بررسی)\\s+کن[.!؟]*"),
+)
+_BUNDLE_TO_NAME = {
+    "com.apple.textedit": "textedit",
+    "com.apple.calculator": "calculator",
+    "com.apple.finder": "finder",
+    "com.apple.safari": "safari",
+}
+
+
+def _explicit_target(request_prompt: str, patterns: tuple[re.Pattern, ...]) -> str | None:
+    message = latest_user_turn(request_prompt)
+    if message is None:
+        return None
+    normalized = " ".join(message.split())
+    matches = [pattern.fullmatch(normalized) for pattern in patterns]
+    matched = [match.group(1).strip() for match in matches if match is not None]
+    if len(matched) != 1:
+        return None
+    return _normalize_name(matched[0])
+
+
+def requested_focus_application(request_prompt: str) -> str | None:
+    """Resolve only an explicit focus/bring-to-front command."""
+    return _explicit_target(request_prompt, _FOCUS_ENGLISH + _FOCUS_PERSIAN)
+
+
+def proposal_matches_focus_intent(request_prompt: str, proposed_application: str) -> bool:
+    expected = requested_focus_application(request_prompt)
+    actual = _normalize_name(proposed_application)
+    return expected is not None and actual is not None and expected == actual
+
+
+def requested_observation_application(request_prompt: str) -> str | None:
+    """Resolve only an explicit read/inspect/observe request for one application."""
+    return _explicit_target(request_prompt, _OBSERVE_ENGLISH + _OBSERVE_PERSIAN)
+
+
+def proposal_matches_observation_intent(request_prompt: str, proposed_application_id: str, window_id=None) -> bool:
+    # Model-supplied window selectors are not trusted discovery evidence. The
+    # observer itself selects and verifies the unique focused window.
+    if window_id is not None:
+        return False
+    expected = requested_observation_application(request_prompt)
+    if not isinstance(proposed_application_id, str):
+        return False
+    actual = _BUNDLE_TO_NAME.get(proposed_application_id.strip().casefold())
+    return expected is not None and actual is not None and expected == actual
+
