@@ -64,7 +64,7 @@ void main() async {
           child: Padding(
             padding: const EdgeInsets.all(32),
             child: SelectableText(
-              'MyAgent backend could not start.\\n\\n$message\\n\\nError code: ${backendResult.code}',
+              'MyAgent backend could not start.\n\n$message\n\nError code: ${backendResult.code}',
               textAlign: TextAlign.center,
             ),
           ),
@@ -845,7 +845,7 @@ class _AgentShellState extends State<AgentShell> {
       if (computerUseEnabled && conversationId != null) {
         final decoded = NativeInferenceService.extractComputerUseAction(responseText);
         if (decoded == null) {
-          responseText = 'حالت Computer Use فعال بود، اما مدل پیشنهاد ساختاریافته‌ای تولید نکرد. هیچ اقدامی اجرا نشد.\\n\\nپاسخ مدل:\\n$responseText';
+          responseText = 'حالت Computer Use فعال بود، اما مدل پیشنهاد ساختاریافته‌ای تولید نکرد. هیچ اقدامی اجرا نشد.\n\nپاسخ مدل:\n$responseText';
         } else {
           try {
             final proposal = await NativeInferenceService.createComputerUseProposal(
@@ -860,7 +860,7 @@ class _AgentShellState extends State<AgentShell> {
             responseText = 'یک اقدام پیشنهادی برای بررسی و تأیید مستقل شما ثبت شد. هیچ اقدامی روی سیستم اجرا نشده است.';
           } catch (error) {
             debugPrint('COMPUTER USE PROPOSAL REJECTED: $error');
-            responseText = 'پیشنهاد اقدام قابل پذیرش نبود و هیچ اقدامی اجرا نشد. علت: $error\\n\\nپاسخ مدل: $responseText';
+            responseText = 'پیشنهاد اقدام قابل پذیرش نبود و هیچ اقدامی اجرا نشد. علت: $error\n\nپاسخ مدل: $responseText';
           }
         }
       }
