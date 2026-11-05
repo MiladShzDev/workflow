@@ -60,7 +60,12 @@ class CapabilityResult:
 
     @property
     def succeeded(self) -> bool:
-        """Whether the operation reports a success outcome, verified or not."""
+        """Whether an independently verified postcondition was achieved."""
+        return self.status is CapabilityResultStatus.SUCCEEDED_VERIFIED
+
+    @property
+    def completed(self) -> bool:
+        """Whether execution returned a determinate success-class outcome."""
         return self.status in {
             CapabilityResultStatus.SUCCEEDED_VERIFIED,
             CapabilityResultStatus.SUCCEEDED_UNVERIFIED,
@@ -69,4 +74,4 @@ class CapabilityResult:
     @property
     def verified(self) -> bool:
         """Whether an independent postcondition was verified."""
-        return self.status is CapabilityResultStatus.SUCCEEDED_VERIFIED
+        return self.succeeded
