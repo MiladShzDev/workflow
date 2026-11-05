@@ -29,7 +29,7 @@ The Backend now defines a shared, declarative capability surface for trusted loc
 
 This batch is contract-only. It does not implement adapter registration, routing, Evidence envelopes, lifecycle/cancellation orchestration, policy evaluation or new dispatch paths. All executable Actions continue through `ActionProtocol → ActionValidator → ActionExecutor` and existing approval controls. The separate Web Search boundary remains responsible for web content; no Browser adapter is introduced.
 
-Contract tests: `tests.test_computer_use_capability_contracts`. Local developer validation is pending; do not treat source creation or GitHub commits as test evidence.
+Contract tests: `tests.test_computer_use_capability_contracts`. Developer-reported focused local validation: 64/64 tests passed, `python -m compileall agent api tests` completed cleanly, and `git diff --check` was clean. Evidence and scope limitations are recorded in `docs/history/VALIDATION_LOG.md`; this is not live macOS/ADR-073 acceptance.
 
 ---
 
