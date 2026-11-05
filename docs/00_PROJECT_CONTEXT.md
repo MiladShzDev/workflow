@@ -1,3 +1,11 @@
+## 2026-11-05 — ADR-073 macOS TCC entitlement alignment (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Debug/Profile and Release declare the sandboxed Apple Events automation entitlement; Debug temporary exception removed. Flutter manifest regression added for both configurations.
+- macOS acceptance remains blocked on a stable owned bundle identifier and Developer ID signing identity, signed-bundle verification, Accessibility/Automation TCC grants, and real disposable-target end-to-end verification. Current bundle ID is `com.example.desktop`; do not treat ad-hoc signing as stable TCC identity.
+- No local/macOS validation has been run for this source update. Keep execution opt-in unset. Runbook: `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`.
+
+---
+
 ## 2026-11-04 — ADR-073 Batch 6 focused Flutter validation (PARTIAL)
 
 - Developer-reported `dart format lib/main.dart` completed.
