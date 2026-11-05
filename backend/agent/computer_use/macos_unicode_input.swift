@@ -83,9 +83,11 @@ guard AXUIElementCopyAttributeValue(
     kAXFocusedUIElementAttribute as CFString,
     &focusedElementRaw
 ) == .success,
-      let focusedElement = focusedElementRaw as? AXUIElement else {
+      let focusedElementRaw,
+      CFGetTypeID(focusedElementRaw) == AXUIElementGetTypeID() else {
     fail("target_application_has_no_focused_ui_element", code: 8)
 }
+let focusedElement = unsafeBitCast(focusedElementRaw, to: AXUIElement.self)
 var focusedRoleRaw: CFTypeRef?
 guard AXUIElementCopyAttributeValue(
     focusedElement,
