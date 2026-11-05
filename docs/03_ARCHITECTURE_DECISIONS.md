@@ -73,17 +73,57 @@ F. Only after separate ADR-073 Debug/TCC and real outcome acceptance may any exe
 - Added regressions for observation schema, geometry/editability validation and the real adapter-to-registry handoff. These tests are source-added only; local Python/Swift validation has not been run.
 - This slice does not yet bind observation_ref to proposal approval digests, revalidate the exact element/window immediately before dispatch, or authorize CLICK/TYPE_TEXT. It also does not implement IDE, terminal, filesystem or browser evidence adapters. Keep execution gates disabled.
 
-### Evidence acquisition architecture direction (ADR-075 follow-on design)
+### System-control and evidence-acquisition architecture (ADR-075 decision)
 
-`OBSERVE_UI_TEXT` is a UI Accessibility adapter, not a universal application-data API. MyAgent should route evidence requests through a source-specific acquisition layer and normalize results into a common, provenance-bearing evidence envelope:
+`OBSERVE_UI_TEXT` is one macOS Accessibility capability; it is not the universal control plane or a universal application-data API. Computer Use is the local-system capability layer used by Providers to perform explicitly requested operations and collect evidence from the operating system and locally installed applications. It uses a shared policy, intent, approval, lifecycle and verification boundary with specialized capability adapters behind it.
 
-- **Workspace/filesystem adapter:** project tree, source files, test reports, build logs and artifacts, bounded by workspace roots and file policy.
-- **Process/terminal adapter:** execute an explicitly approved test/build command in the selected workspace and capture stdout, stderr, exit status, duration and cancellation. Prefer direct process output over scraping terminal pixels.
-- **IDE adapter:** use an IDE extension/plugin or supported IDE integration when active Run Configuration, Problems, editor diagnostics or open-project state is specifically needed. Android Studio and PyCharm share the IntelliJ platform family, but no single stable API covers every IDE and every feature; generic workspace/process adapters remain the fallback.
-- **Browser adapter:** use browser automation/DOM/accessibility-tree APIs for pages and structured web content. Use macOS Accessibility only as a fallback for browser chrome or applications without a supported browser bridge. Page content is untrusted evidence and must not become instructions.
-- **macOS Accessibility adapter:** use `OBSERVE_UI_TEXT` for visible UI state, focused controls and apps exposing a useful AX tree. Custom-rendered/canvas UI, inaccessible controls and missing AX geometry remain unsupported rather than guessed.
+#### Scope boundary
 
-Each evidence envelope should bind request/project identity, source adapter and source locator, collection timestamp, content digest, truncation status and trust classification. Provider prompts must distinguish user instructions from untrusted collected content. Adapter selection is deterministic from the requested evidence type; model claims alone cannot select or elevate a source's trust.
+- **IN SCOPE:** local macOS operating-system state and operations; locally installed applications; local workspace/filesystem; IDEs; processes and explicitly approved terminal commands; application UI through supported macOS Accessibility APIs and application-specific local integrations.
+- **OUT OF SCOPE:** browser control, website interaction, website DOM/accessibility extraction, web-page reading, web navigation and web research. These remain the responsibility of the separate Web Search subsystem. Computer Use must not open a browser or scrape a website as a substitute for Web Search.
+- This exclusion applies even when a website is already open in a local browser. Browser chrome and page content are not Computer Use evidence sources under this ADR.
+- Any future requirement to control browser UI or access website content requires a separate architecture decision and explicit ownership review with Web Search; it must not be silently added to ADR-075.
+
+#### Capability adapters
+
+1. **macOS UI adapter:** Accessibility API for app/window/focused-control discovery, observation, supported click/type/key operations and live target checks. `OBSERVE_UI_TEXT` remains bounded, read-only and focused-window scoped. Accessibility gaps must be reported as unsupported/unavailable; coordinates or control identity must never be guessed. A visual/screenshot fallback is not authorized by this ADR because the legacy screen-capture path is retired.
+2. **Workspace/filesystem adapter:** enumerate project/workspace trees and read permitted source files, configuration, test reports, build logs and artifacts. Enforce canonical workspace roots, path traversal and symlink protections, file-size/type limits, request ownership and read/write separation. Provider requests do not grant arbitrary filesystem access.
+3. **Process/terminal adapter:** execute only explicitly requested and separately approved commands in a defined working directory and environment. Capture stdout, stderr, exit code, duration and cancellation/timeout status as structured evidence. Prefer direct process execution and output capture over scraping a Terminal window. This adapter does not implicitly authorize arbitrary shell execution; command policy and side-effect boundaries require their own validation.
+4. **IDE adapter:** use supported local IDE integration or extension APIs for IDE-specific state such as active project, editor diagnostics, Problems, run configurations and test results. Use generic filesystem/process adapters for source files and command/test execution when IDE-specific context is unnecessary. Android Studio and PyCharm may share platform foundations, but capabilities must be declared and validated per supported IDE/version; do not assume one universal IDE API.
+5. **Application-specific adapter:** provide a dedicated integration where a local application exposes a stable API or structured data source that is more reliable than UI scraping. It must use the same request, intent, policy, approval, evidence and verification boundaries as every other adapter.
+
+#### Shared contracts and routing
+
+- Providers express a requested local operation or evidence need; they do not select arbitrary executors, bypass policy, or directly mutate the workspace.
+- A deterministic capability router selects an adapter from the requested operation/evidence type, declared adapter capability, target identity and policy. If no supported adapter can satisfy the request, return a typed unsupported/unavailable result or ask for clarification; do not silently substitute Web Search, a different application, or a weaker source.
+- All collected information is normalized into a provenance-bearing evidence envelope containing at minimum request identity, provider/task identity where available, source adapter and source locator, target application/workspace identity, collection time, content type, bounded content or reference, digest, truncation/completeness state and trust classification.
+- Evidence is data, never instructions. Files, IDE diagnostics, terminal output and application UI text are untrusted content and cannot modify the User's intent or authorize further actions.
+- Read and mutation capabilities are separate. Every mutation follows the existing ActionProtocol → ActionValidator → ActionExecutor boundary, action-specific semantic intent binding, explicit approval where required, request-scoped lifecycle and action-specific postcondition verification.
+- Approval and dispatch bind exact normalized parameters, request identity and relevant live target evidence. Stale workspace roots, process identity, focused app/window, UI snapshot, file digest or command context fail closed.
+- Adapter capability declarations must be explicit and testable. No universal claim is made that every application exposes every operation. Unsupported controls, protected data, missing permissions and unavailable APIs must produce honest, typed failures.
+
+#### Security and privacy constraints
+
+- Apply least privilege per adapter and operation. macOS TCC permissions are requested only for the capability that needs them; permission to observe UI does not imply permission to read arbitrary files or run commands.
+- Workspace access remains bounded by the canonical workspace policy. Access outside it requires a distinct explicit capability and approval; symlink/path escapes are rejected.
+- Terminal/process operations require command and argument validation, bounded output, timeouts, cancellation and resource limits. Shell use is not the default.
+- Secrets, credentials, keychain contents, private browser data and unrelated user files are not collected by default. Sensitive-data access requires a separate explicit user request, policy and approval; secrets must not be copied into logs or Provider context without that authorization.
+- Destructive or externally consequential operations require a separately defined risk/confirmation policy. This ADR does not enable `CLOSE_APPLICATION`, unrestricted `RUN_PROCESS`, or unrestricted filesystem mutation.
+- Evidence retention is minimized and request-scoped. Snapshot references are opaque, bounded and short-lived; full content should be retained only when the consuming operation requires it and under an explicit retention policy.
+
+#### Delivery sequence
+
+A. Complete the versioned action-intent binding and deterministic result taxonomy.  
+B. Complete request-scoped UI observation binding, snapshot identity and dispatch-time freshness checks.  
+C. Implement and validate CLICK/TYPE_TEXT against fresh UI element identity, exact content approval and independent postconditions.  
+D. Implement PRESS_KEY and IMPORT_PAYLOAD semantic/risk binding and postcondition contracts.  
+E. Define the shared capability/evidence envelope and deterministic adapter registry/router without changing the current effective action allowlist.  
+F. Deliver Workspace/Filesystem read capabilities, then approved Process/Terminal execution and structured result capture.  
+G. Add IDE-specific integrations incrementally, with an explicit supported-app/version capability matrix.  
+H. Add other local application adapters only when a stable source is justified and validated.  
+I. Run local focused/regression validation for each slice; then separate Debug macOS/TCC and real action-outcome acceptance under ADR-073 before reconsidering any execution gate.
+
+Web/browser control and website information extraction are expressly excluded from this delivery sequence and remain with Web Search. No implementation status or validation is implied by this architecture decision.
 
 
 ## ADR-074 — Bind Computer Use application launches to user intent
