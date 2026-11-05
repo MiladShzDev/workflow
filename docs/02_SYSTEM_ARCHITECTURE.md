@@ -50,6 +50,12 @@ Selected Provider / Model
 - Process execution is a separately constrained capability; adapter support does not imply policy authorization. No unrestricted shell.
 - Workspace mutation remains outside Provider authority and must continue through the canonical Local Agent execution boundary.
 
+## Shared local evidence provenance
+
+Local evidence metadata uses the versioned `EvidenceEnvelope` contract (`docs/protocols/COMPUTER_USE_EVIDENCE_CONTRACT.md`). Each envelope carries the owning request, source adapter/category, exact target, source locator, source timestamp, opaque content reference and digest, text-only content type, completeness and trust classification. The envelope is a metadata DTO: it does not fetch or verify bytes, establish freshness, or authorize actions. Referenced UI, filesystem, terminal, IDE and application content remains untrusted data.
+
+The existing `ComputerUseDataEnvelope` describes text payload transfer and remains separate. The request-scoped UI `ObservationSnapshotRegistry` also remains a distinct store; integration between snapshot records and the shared envelope, approval digest binding and pre-dispatch freshness checks are future slices, not completed by the DTO alone.
+
 ## Reuse versus migration
 
 **Retain and reuse:** ActionProtocol, ActionValidator/ComputerUsePolicy, ActionExecutor/ActionRegistry, ComputerUseEngine, trusted adapter boundary, app/window discovery metadata, durable approval store/digest, Desktop authentication, request/provider/model identity binding, execution coordinator, cancellation/timeout/terminal fencing, status UI and existing tests where compatible.
