@@ -1,3 +1,14 @@
+## 2026-11-05 — Developer local validation report for execution-gate contract slice
+
+- Backend focused validation: `python -m unittest tests.test_computer_use_execution_use_case tests.test_computer_use_approval_api -v` — **36 tests passed, 0 failures**.
+- Backend syntax validation: `python -m compileall agent api tests` — completed without reported errors.
+- Flutter focused validation: `flutter test test/native_inference_service_test.dart` — **32 passed, 1 failed**. The failing GGUF negative-path test exposed a test assertion mismatch: `generateForLocalChat` rejects unsupported GGUF Computer Use synchronously before returning a Future, while the test used `expectLater(Future, ...)`. Source implementation still rejects GGUF Computer Use and disclosures; test assertion is being corrected to assert the synchronous throw. Re-run required after correction.
+- Flutter analysis: 16 info-level lints, no warning/error reported.
+- `git diff --check`: clean.
+- macOS packaged TCC and live Local Ollama → proposal → approval → execute → independent verification remain untested; execution gate remains disabled.
+
+---
+
 ## 2026-11-05 — ADR-073 execution-gate reporting alignment (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Backend exposes the composed `ComputerUseExecutionUseCase.enabled` gate as a read-only property. Proposal, decision, list, execute and execution-status responses derive their `execution_enabled` field from that single runtime source rather than duplicated hard-coded values.

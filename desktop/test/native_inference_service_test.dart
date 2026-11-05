@@ -370,8 +370,8 @@ void main() {
 
   test('does not route GGUF Computer Use or disclosures to the Ollama endpoint', () async {
     final client = MockClient((_) async => fail('Unsupported GGUF Computer Use must not reach inference.'));
-    await expectLater(
-      NativeInferenceService.generateForLocalChat(
+    expect(
+      () => NativeInferenceService.generateForLocalChat(
         modelKind: 'gguf',
         model: '',
         modelPath: '/app/models/dolphin3.gguf',
