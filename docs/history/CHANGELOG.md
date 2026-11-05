@@ -1,3 +1,14 @@
+## 2026-11-05 — ADR-075 Batch 1C: UI Observation Binding and Dispatch-time Freshness (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Extended macOS Accessibility observation metadata with PID/process-instance identity and explicit AXIdentifier uniqueness. Missing/duplicate identifiers remain displayable but non-actionable.
+- Added frozen `ObservationTargetBinding` and registry resolution requiring exact request, app, focused window, process instance and unique stable element identity.
+- CLICK/TYPE_TEXT proposal admission now requires observation/target binding fields and validates the approved coordinate or focused editable element against the snapshot. Canonical parameters—including the binding—are persisted through the existing approval digest.
+- Added pre-ActionExecutor live target revalidation and a second trusted adapter-boundary check. Fresh process/window/element identity, current bounds/enabled state and current focus/editability are checked; stale/ambiguous targets fail closed.
+- Added/updated focused Backend regressions. Local tests, compileall, diff check, Swift type-check and live macOS/TCC validation remain pending; no PASS is claimed. No execution gate was enabled.
+- Contract: `docs/protocols/COMPUTER_USE_UI_OBSERVATION_BINDING.md`.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 1B: shared Evidence Envelope / provenance contract
 
 - Added immutable schema-v1 `EvidenceEnvelope` for request, source, target, locator, timestamp, content reference/digest, text MIME, completeness and trust provenance.
