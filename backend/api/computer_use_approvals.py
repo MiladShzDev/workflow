@@ -7,6 +7,7 @@ from agent.computer_use.approval_store import ApprovalConflict, ApprovalNotFound
 from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
+from agent.computer_use.application_intent import proposal_matches_launch_intent
 from agent.computer_use.execution_models import ComputerUseExecutionRequest
 from agent.computer_use.execution_config import computer_use_execution_enabled
 from starlette.concurrency import run_in_threadpool
@@ -100,6 +101,15 @@ async def create_proposal(payload: ProposalRequest):
         action = ComputerUseAction(canonical.parameters["action"])
     except (IndexError, KeyError, TypeError, ValueError):
         return {"success": False, "status": "unsupported_action"}
+    if action is ComputerUseAction.LAUNCH_APPLICATION:
+        registered_prompt = request_state.get("prompt")
+        proposed_application = request.parameters.get("application")
+        if not proposal_matches_launch_intent(registered_prompt, proposed_application):
+            return {
+                "success": False,
+                "status": "denied",
+                "reason": "launch_target_does_not_match_explicit_user_intent",
+            }
     destructive = action is ComputerUseAction.CLOSE_APPLICATION
     request = ComputerUseRequest(
         action=action,
