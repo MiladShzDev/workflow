@@ -1,3 +1,61 @@
+## ADR-075 — Action-specific semantic intent binding for Computer Use
+
+**Date:** 2026-11-05  
+**Status:** DESIGN PROPOSED; IMPLEMENTATION NOT STARTED; ADR-073 ACCEPTANCE OPEN  
+**Related:** ADR-073, ADR-074; `backend/agent/computer_use/`, `backend/api/computer_use_approvals.py`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
+
+### Context
+
+ADR-074 closes one concrete semantic mismatch: a `launch_application` proposal must match the latest explicit User turn registered for the request. Repository review confirms that this is currently the only action-specific natural-language intent guard. The effective Chat policy currently admits `LAUNCH_APPLICATION`, `FOCUS_APPLICATION`, `OBSERVE_UI_TEXT`, `CLICK`, `TYPE_TEXT`, `PRESS_KEY` and `IMPORT_PAYLOAD`. The macOS adapter also contains implementation paths for `CLOSE_APPLICATION` and `RUN_PROCESS`, but the effective policy excludes them. Other enum values are unsupported or retired.
+
+The remaining actions have structural parameter validation and trusted adapter boundaries, but those controls do not prove that the proposed target, text, UI element, key, observation scope or payload destination matches the user's request. Examples include a valid click coordinate unrelated to the requested button, valid text that differs from the requested text, or a valid application identifier for an application the user did not ask to inspect.
+
+### Decision
+
+1. The latest User turn stored in the registered Backend request remains the authoritative intent source. Model-authored intent descriptions, confidence scores, action labels, examples and proposal metadata are never evidence of user intent.
+2. Introduce an action-specific, deterministic admission contract. Each validator returns one of: `MATCH` (with normalized target and evidence), `MISMATCH`, `AMBIGUOUS`, or `UNSUPPORTED`. Only `MATCH` may proceed to structural validation and durable proposal creation. No fuzzy target substitution, guessed defaults or inferred user consent.
+3. Bind the exact normalized action parameters to the intent evidence and request identity. Persist a versioned, Backend-generated intent-binding record with the proposal and include its digest in the immutable approval identity. The approval UI must display the exact action, target, content/element and scope that will be used. Any change requires a new proposal and approval.
+4. Recheck request identity, binding version/digest, and relevant live target preconditions immediately before dispatch. A stale UI observation, changed foreground application, changed focused window, or changed target identity invalidates the action rather than silently retargeting it.
+5. Treat execution verification as a separate contract. A helper dispatch receipt is not proof of a user-visible effect. Only an independent, action-appropriate postcondition check may produce a verified success. Unsupported, unavailable, mismatched or ambiguous verification must remain unconfirmed/unknown; never retry an unknown side effect automatically.
+6. Apply these action-specific rules to the current effective allowlist:
+
+| Action | Required semantic binding before proposal |
+|---|---|
+| `LAUNCH_APPLICATION` | Explicit launch verb and exact canonical application target; retain ADR-074 behavior. |
+| `FOCUS_APPLICATION` | Explicit focus/bring-to-front intent and exact application target. A launch request is not interchangeable with focus. |
+| `OBSERVE_UI_TEXT` | Explicit inspect/read/observe intent and exact application identity. Scope only to the unique focused window; a requested window selector must originate from trusted, current discovery/observation evidence and match that window. Observation remains read-only and bounded. |
+| `CLICK` | Exact application plus a fresh observation reference and stable element identity for the requested control. Coordinates must be derived from that same current element/snapshot. Coordinate-only model guesses are rejected unless the user explicitly supplied coordinates and the UI clearly presents those coordinates for approval. |
+| `TYPE_TEXT` | Exact application and focused editable element bound to fresh observation evidence. User-provided literal text must match exactly. Model-composed text must be shown in full in the approval UI and explicitly approved as that exact content; it must never be represented as text authored by the user. |
+| `PRESS_KEY` | Exact application and explicitly requested key/shortcut, with a defined key allowlist. Context-sensitive or potentially destructive keys (including delete/backspace/return) require explicit intent and stronger confirmation; no inferred key or implicit key sequence. |
+| `IMPORT_PAYLOAD` | Exact request-owned payload reference, digest, MIME type, source and destination application; user must explicitly request the transfer/open operation. Approval displays the content identity and destination. Opening a file is not proof that the target imported or processed it. |
+
+7. Keep `CLOSE_APPLICATION` and `RUN_PROCESS` excluded from the effective policy. `CLOSE_APPLICATION` needs a separate explicit close/quit intent, destructive confirmation and unsaved-work protection design. `RUN_PROCESS` needs a separate command-template/argument policy and a demonstrated safe effect boundary; an executable allowlist alone is insufficient. Do not enable either action as part of this ADR.
+8. Keep retired `READ_SCREEN` rejected and all other unsupported enum actions fail-closed. No action may be enabled merely because an adapter method exists.
+9. Ambiguous or unsupported natural-language requests must return a clarification-required denial before approval persistence. One user request may not be expanded into multiple side effects without separately proposed and approved Actions.
+
+### Validation design
+
+- Resolver unit tests: exact positive matches; verb/action mismatch; target mismatch; ambiguous/multiple targets; unsupported aliases; path/control-character injection; Persian normalization; latest User turn wins; previous-turn and model-metadata injection do not alter intent.
+- Per-action admission tests: exact parameter binding; missing/extra fields; target mismatch; altered text; wrong key; foreign/stale element identity; stale observation; wrong application/window; payload owner/digest/MIME/destination mismatch; no approval record on rejection.
+- Approval-integrity tests: intent-binding version/evidence is Backend-generated, persisted, included in digest and immutable after approval; tampering invalidates execution.
+- Pre-dispatch tests: changed request state, app process, frontmost app, focused window, UI snapshot or payload identity fails closed before dispatch.
+- Outcome tests: dispatch receipt alone never becomes verified success; each action has a specific independent postcondition; unavailable/mismatched verification remains unconfirmed/unknown; unknown outcomes are never retried.
+- Regression tests: existing request/provider/model binding, cancellation races, one-proposal/one-execution, idempotency, timeout, terminal fencing, text-only payload rules and default-off execution gate remain intact.
+- Local validation is required on the developer's macOS checkout. Targeted Backend tests and compile checks precede broader regression; real OS acceptance is a separate Debug-only gate and is not part of this design-only ADR.
+
+### Consequences
+
+This decision makes semantic intent a first-class admission boundary instead of relying on prompts or structural schemas. It requires a versioned binding record, approval UI transparency, fresh target evidence for UI actions, and action-specific postcondition contracts. Implementation must be delivered in bounded slices; no blanket validator or permissive natural-language parser is approved.
+
+### Implementation sequence
+
+A. Define the versioned intent-binding model and deterministic result taxonomy without changing the effective action allowlist.  
+B. Implement and test `FOCUS_APPLICATION` and `OBSERVE_UI_TEXT` bindings, reusing trusted application identity and focused-window evidence.  
+C. Design the observation-to-element identity contract, then implement `CLICK` and `TYPE_TEXT` bindings with stale-snapshot rejection and exact-content approval.  
+D. Implement `PRESS_KEY` intent/risk classification and `IMPORT_PAYLOAD` source/destination binding.  
+E. Add immutable approval persistence/digest and pre-dispatch revalidation, then run focused and regression suites.  
+F. Only after separate ADR-073 Debug/TCC and real outcome acceptance may any execution gate be reconsidered. This ADR does not authorize that change.
+
 ## ADR-074 — Bind Computer Use application launches to user intent
 
 **Date:** 2026-11-06  
