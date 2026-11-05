@@ -195,6 +195,34 @@ class ObservationSnapshotRegistryTests(unittest.TestCase):
         self.assertIsNone(registry.bind_target(duplicate_ref, **arguments))
 
 
+
+    def test_bind_target_requires_explicit_application_window_and_element(self):
+        registry = ObservationSnapshotRegistry()
+        observation = _observation(
+            process_id=4321,
+            process_instance_id="4321:1793872800000",
+            elements=[dict(
+                _observation()["elements"][0],
+                ax_identifier="save-button",
+                identity_stable=True,
+            )],
+        )
+        reference = registry.register(request_id="request-1", observation=observation)
+        self.assertIsNone(registry.bind_target(
+            reference,
+            request_id="request-1",
+            application_id=None,
+            window_id="window-1",
+            element_id="element-1",
+        ))
+        self.assertIsNone(registry.bind_target(
+            reference,
+            request_id="request-1",
+            application_id="com.apple.TextEdit",
+            window_id=None,
+            element_id="element-1",
+        ))
+
     def test_truncated_snapshot_cannot_produce_actionable_binding(self):
         registry = ObservationSnapshotRegistry()
         observation = _observation(
