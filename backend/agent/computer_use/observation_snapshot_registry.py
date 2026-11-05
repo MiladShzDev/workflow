@@ -132,6 +132,8 @@ class ObservationSnapshotRegistry:
             process_instance_id = self._identifier(process_instance_id, "process_instance_id")
         if (process_id is None) != (process_instance_id is None):
             raise ValueError("observation process identity must be complete")
+        if process_id is not None and not process_instance_id.startswith(f"{process_id}:"):
+            raise ValueError("observation process-instance identity does not match its PID")
         elements = observation.get("elements")
         if not isinstance(elements, list) or not elements or len(elements) > 256:
             raise ValueError("observation elements must be a non-empty bounded list")
