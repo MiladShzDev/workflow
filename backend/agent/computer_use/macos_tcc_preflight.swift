@@ -4,7 +4,10 @@ import Foundation
 
 func executablePath(for pid: pid_t) -> String? {
     var buffer = [CChar](repeating: 0, count: Int(PROC_PIDPATHINFO_MAXSIZE))
-    let length = proc_pidpath(pid, &buffer, UInt32(buffer.count))
+    let length = buffer.withUnsafeMutableBufferPointer { pointer -> Int32 in
+        guard let baseAddress = pointer.baseAddress else { return 0 }
+        return proc_pidpath(pid, baseAddress, UInt32(pointer.count))
+    }
     guard length > 0 else { return nil }
     return String(cString: buffer)
 }
