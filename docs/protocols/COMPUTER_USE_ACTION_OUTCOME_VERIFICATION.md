@@ -67,9 +67,11 @@ No retry or second dispatch is permitted after an uncertain result. The approval
 
 ## 5. Composition and current limitations
 
-The execution use case accepts an optional ActionOutcomeVerificationService, whose verifier and capability registry must be injected by trusted Backend composition. No verifier is configured by default in the current composition. Therefore a successful dispatch currently remains UNVERIFIED; this is intentional fail-closed behavior.
+The execution use case accepts an optional ActionOutcomeVerificationService, whose verifier and capability registry must be injected by trusted Backend composition. In addition, the existing macOS adapter has a narrow trusted local post-action state receipt for LAUNCH_APPLICATION (process exists) and FOCUS_APPLICATION (process is frontmost). The use case accepts only the exact source/action/application/request binding, expected property/value and fresh timestamp from that receipt. This does not generalize to other actions.
 
-This batch establishes the typed verification boundary and execution-result integration. It does not claim that a concrete macOS Accessibility, IDE, Workspace or local-application verifier is already configured, nor that every listed postcondition has a production matcher. Such matchers must be implemented against a reviewed source, exact target binding and action-specific deterministic semantics before that action can return VERIFIED.
+No generic verifier is configured by default. For CLICK, TYPE_TEXT, PRESS_KEY and IMPORT_PAYLOAD, dispatch success remains UNVERIFIED unless a reviewed action-specific verifier is injected. The macOS input helper's completion and IMPORT_PAYLOAD open dispatch are not postcondition proof.
+
+This batch establishes the typed verification boundary and execution-result integration. It reuses the existing macOS System Events process-state check only for launch/focus. It does not claim that concrete Accessibility, IDE, Workspace or local-application postcondition matchers are configured, nor that every listed postcondition has a production matcher. Such matchers must be implemented against a reviewed source, exact target binding and action-specific deterministic semantics before that action can return VERIFIED.
 
 No new Action dispatcher, approval mechanism, mutation path, provider trust, browser/DOM source, process launch or execution-gate enablement is introduced. Existing ActionExecutor remains the only dispatch path.
 
