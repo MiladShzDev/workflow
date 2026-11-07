@@ -1,3 +1,27 @@
+## 2026-11-07 — ADR-075 Batch 2F validation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Branch: `main`. Adapter, fake-bridge tests, AgentContainer registration, package exports and protocol are committed. Exact source commits are recorded in `MYAGENT_PROJECT_CONTEXT_UPDATED.md`.
+- Not run in this environment: focused unittest suite, `python -m compileall agent api tests`, `git diff --check` and full Backend discovery. GitHub Actions is not treated as local validation evidence.
+- Required commands from `backend/`:
+  ```bash
+  python -m unittest tests.test_computer_use_local_application_integration_adapter tests.test_computer_use_capability_registry tests.test_computer_use_capability_contracts tests.test_computer_use_evidence_contract tests.test_agent_container_computer_use_composition -v
+  python -m compileall agent api tests
+  git diff --check
+  python -m unittest discover -s tests -v
+  ```
+- Record exact `git rev-parse HEAD`, command output, test counts, skipped tests and duration after local execution. **Status: SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING; not PASS.**
+- No concrete app-specific bridge, local IPC transport, live app API or macOS/TCC acceptance was implemented or exercised. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset, `RUN_PROCESS` / `CLOSE_APPLICATION` denied, `READ_SCREEN` retired, and preserve all local `backend/data/` artifacts.
+
+---
+
+## 2026-11-07 — ADR-075 Batch 2E local validation PASS (DEVELOPER-REPORTED)
+
+- Exact local checkout: `c5cf202b2c97a965e40fe30daf38290c5ea9a2cb`.
+- Focused command covering IDE adapter, capability registry/contracts, evidence contract and AgentContainer composition: **50 tests, OK**. Full Backend discovery: **2,500 tests, OK (11 skipped)**. `python -m compileall agent api tests` completed successfully; `git diff --check` was clean.
+- Evidence was supplied by the developer; commands were not independently executed in this environment. No vendor IDE bridge or live IDE acceptance is implied.
+
+---
+
 ### Batch 2E source hardening record
 
 - Source follow-up commits: `235c6c2c1411cea5d72184fc75c9ae82d91df7bf` (bind evidence to discovered bridge identity), `d9d276eba3deadc00e86e149c9445c9ab1543144` (validate injected bridge methods), and `7b52342363a213829ef39b6fd83e62df9806731d` (malformed schema regression tests).
@@ -5,7 +29,7 @@
 
 ---
 
-## 2026-11-07 — ADR-075 Batch 2E validation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-07 — ADR-075 Batch 2E validation (LOCAL VALIDATION PASS, DEVELOPER-REPORTED)
 
 - Branch: `main`. Implementation and documentation commits are recorded in Git history; current source includes `IDEIntegrationAdapter`, generic Bridge schema-v1 validation, trusted composition registration, fake-bridge tests and the protocol/ADR updates.
 - **Not run in this environment:** focused unittest suite, full Backend discovery, `python -m compileall agent api tests`, and `git diff --check`. GitHub Actions is not treated as local validation evidence.
