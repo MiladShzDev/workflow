@@ -90,6 +90,6 @@ python -m compileall agent api tests
 git diff --check
 ```
 
-Developer-reported local validation: focused suite 72 tests OK; compileall completed; full Backend suite 2,525 tests OK (11 skipped). The first diff-check reported trailing whitespace in this protocol's metadata lines; those spaces were removed in a follow-up main commit. Rerun diff-check after pulling the follow-up. The tested local HEAD SHA was not included, so validation evidence is recorded as developer-reported without an asserted tested SHA in docs/history/VALIDATION_LOG.md.
+Developer-reported local validation: focused suite 72 tests OK; `python -m compileall agent api tests` completed; full Backend suite 2,525 tests OK (11 skipped). The initial diff-check found trailing whitespace in this protocol's metadata lines; those spaces were removed on `main`. After pulling through `44ecb5dc1ec8a68d70542a8d266dd388d53dcfaf`, the developer reran `git diff 5a657d80ac97e3b201cae127a59442e29f46a0ed..HEAD --check` and reported no output. The test/compile checkout SHA was not supplied, so it is not inferred from later documentation-only commits. See `docs/history/VALIDATION_LOG.md` for evidence and scope.
 
 Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset; RUN_PROCESS and CLOSE_APPLICATION remain disabled; READ_SCREEN remains retired; Browser/DOM remains out of scope.
