@@ -1,7 +1,7 @@
 ## ADR-075 — Action-specific semantic intent binding for Computer Use
 
 **Date:** 2026-11-05
-**Status:** PARTIAL IMPLEMENTATION (BATCH 1A–1C CLOSED; BATCH 2A COMPLETE; BATCH 2B LOCAL BACKEND VALIDATION PASS (DEVELOPER-REPORTED)); REAL MACOS/TCC ACCEPTANCE OPEN; ADR-073 ACCEPTANCE OPEN
+**Status:** PARTIAL IMPLEMENTATION (BATCHES 1A–1C AND 2A–2D IMPLEMENTED; BATCH 2E SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING); REAL MACOS/TCC ACCEPTANCE OPEN; ADR-073 ACCEPTANCE OPEN
 **Related:** ADR-073, ADR-074; `backend/agent/computer_use/`, `backend/api/computer_use_approvals.py`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
 
 ### Context
@@ -2558,3 +2558,14 @@ This ADR records the product direction and implementation plan only. It does **n
 - Evidence acquisition requires explicit project/workspace identity, revalidates the persisted workspace identity per call, canonicalizes trusted OS aliases in ancestor path components (for example macOS `/var` → `/private/var`), rejects a symlink at the workspace root itself, then pins the canonical root and descendant directory descriptors with `O_DIRECTORY|O_NOFOLLOW`; rejects traversal/descendant symlinks/special files, strictly validates UTF-8 and enforces 256 KiB file, 256-entry directory and 64 KiB listing bounds. It captures exact bytes through the existing request-owned evidence store; content remains untrusted.
 - No recursive search, active-workspace access, mutation, ActionProtocol/approval/ActionExecutor changes or execution-gate change. Browser/DOM, terminal/process, IDE and local-application adapters remain excluded.
 - Added focused tests for capability shape, evidence ownership/digest, directory listing, traversal, symlinks, invalid UTF-8, size limits, special files and identity. A developer-reported initial focused run found four errors caused by rejecting the macOS `/var` ancestor alias; source and regression corrections are now committed on `main`. **Local revalidation pending; no PASS claimed.** Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve `backend/data/` artifacts. Contract and acceptance criteria: `docs/protocols/COMPUTER_USE_WORKSPACE_EVIDENCE_ADAPTER.md`.
+
+
+### ADR-075 Batch 2E — IDE Integration Framework & Generic Adapter Contract (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- The product does not require the user to choose one IDE and does not attempt to ship a Backend adapter for every IDE. The canonical integration point is a generic versioned local IDE Bridge contract. Product-specific extensions/bridges may implement that contract and advertise only the capabilities supported by their exact IDE/version.
+- Added `IDEBridgeClient` and `IDEIntegrationAdapter` in `backend/agent/computer_use/ide_integration_adapter.py`. The adapter exposes a fixed allowlist of read-only project state, open files, active editor, diagnostics, Problems, run configurations and test results operations.
+- Added strict schema-v1 discovery and collection validation: exact field sets, supported versions, capability allowlist, exact request/project/workspace/application/operation identity, completeness taxonomy, JSON-object payload and 256 KiB serialized evidence limit. Missing bridge and unsupported capabilities fail closed.
+- The exact generic facade is registered by trusted `AgentContainer` composition and uses the existing `TrustedCapabilityRegistry` / `EvidenceEnvelope`. Bridge content is `LOCAL_SOURCE_UNTRUSTED_CONTENT`; request ownership, digest, TTL and read-time verification remain owned by the existing registry.
+- No vendor extension, transport listener, arbitrary extension loader, process launch, IDE mutation, Action dispatch, approval or execution-gate change is introduced. A real IDE is unavailable until a trusted local bridge client is injected by a separately reviewed Desktop/extension integration. LSP is an optional future bridge implementation detail, not a universal replacement for IDE-specific state.
+- Added fake-bridge tests for capability negotiation, unavailable bridge, successful request-bound capture, identity mismatch, unsupported operations, oversize payload and untrusted evidence; added exact AgentContainer registration coverage.
+- Protocol: `docs/protocols/COMPUTER_USE_IDE_INTEGRATION_ADAPTER.md`. Local focused/full Backend tests, compileall and diff-check have not been executed here; no PASS is claimed. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and `RUN_PROCESS` denied.
