@@ -1,3 +1,13 @@
+## 2026-11-07 — ADR-075 Batch 2E generic IDE integration framework (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Branch: `main`. Implemented a generic IDE integration facade and versioned local Bridge contract; no specific IDE is required and no universal per-product Backend adapter catalogue is assumed.
+- Trusted Backend composition registers the exact `IDEIntegrationAdapter`. An optional trusted local bridge advertises product/version-specific read-only capabilities; absent bridge or unsupported capability reports unavailable.
+- Schema-v1 discovery/collection validates the allowlist, exact request/project/workspace/application/operation identity, completeness and a 256 KiB serialized evidence ceiling. Evidence is request-owned through the existing registry and remains untrusted.
+- Fake-bridge and composition tests were added. Contract: `docs/protocols/COMPUTER_USE_IDE_INTEGRATION_ADAPTER.md`; architecture decision: ADR-075 in `docs/03_ARCHITECTURE_DECISIONS.md`.
+- Focused/full Backend tests, compileall and diff-check have **not** been run locally for this source state. Status is **SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING**, not PASS. Preserve `backend/data/`; keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and `RUN_PROCESS` denied.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2D legacy ProcessManager override compatibility (REVALIDATION PENDING)
 
 - Developer validation at `a3124433e967b732edcc36e3126260c7d70e437d`: focused Batch 2D **70/70 OK**, compileall and diff-check clean; full Backend suite **2,487 tests with 8 failures, 3 errors, 11 skipped**.
