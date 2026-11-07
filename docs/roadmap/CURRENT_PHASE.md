@@ -1349,3 +1349,9 @@ The developer reran `python -m unittest discover -s tests -v` from `backend/`: *
 The developer ran `dart format lib/main.dart` from `desktop/` and reported **0 changed**. The supplied diff showed only the formatter line-wrap adjustment for the fallback backend startup error string. That exact formatting-only change is now on `main` in commit `c7b676fcf4250c63238bc6347d37f03eb70114db`. No runtime behavior changed.
 
 The developer's local status also shows extensive modified/untracked `backend/data/` runtime/test artifacts. Preserve them; do not clean/reset or stage them wholesale. Remaining Batch 6 validation includes Flutter analyzer follow-up, packaged macOS/TCC checks and live Local Ollama E2E. Computer Use feature gates remain disabled.
+
+## 2026-11-07 — ADR-075 Batch 2H Swift preflight build/invocation PASS (DEVELOPER-REPORTED; LIVE TCC OPEN)
+
+- At checkout 80f283fda75940afe8fc1c71d78dccf0f4a8e062, developer reported successful swiftc -typecheck, direct Swift helper execution and Python wrapper execution.
+- Both no-prompt invocations returned schema-valid JSON with accessibility_trusted=false and automation_status=not_checked. This is not evidence of granted Accessibility or Automation permission.
+- Next: explicit opt-in Accessibility prompt, inspect responsible app identity in macOS System Settings, then rerun no-prompt diagnostic. Actual Automation operation and ADR-073 E2E remain open. Keep execution gate unset.
