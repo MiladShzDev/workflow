@@ -8,8 +8,9 @@ from __future__ import annotations
 import hashlib
 import re
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from enum import Enum
+from typing import Callable
 
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -102,6 +103,8 @@ class ActionOutcomeAttestation:
             raise ValueError("parameters_sha256 must be a lowercase SHA-256 digest")
         if not _IDENTIFIER.fullmatch(self.source_adapter_id):
             raise ValueError("source_adapter_id is invalid")
+        if not _IDENTIFIER.fullmatch(self.capability_id) or not _IDENTIFIER.fullmatch(self.operation):
+            raise ValueError("capability_id and operation must be normalized identifiers")
         if "/" in self.evidence_ref or "\\" in self.evidence_ref:
             raise ValueError("evidence_ref must be opaque")
         if not _SHA256.fullmatch(self.evidence_sha256):
@@ -146,15 +149,18 @@ class ActionOutcomeVerificationService:
     completeness, provenance class, and the digest of the request-owned bytes.
     """
 
-    def __init__(self, verifier, capability_registry):
+    def __init__(self, verifier, capability_registry, *, clock: Callable[[], datetime] | None = None):
         if not callable(getattr(verifier, "verify", None)):
             raise TypeError("verifier must expose verify(request)")
         if not callable(getattr(capability_registry, "resolve", None)) or not callable(
             getattr(capability_registry, "read_evidence", None)
         ):
             raise TypeError("capability_registry must expose resolve and read_evidence")
+        if clock is not None and not callable(clock):
+            raise TypeError("clock must be callable")
         self._verifier = verifier
         self._capability_registry = capability_registry
+        self._clock = clock or (lambda: datetime.now(timezone.utc))
 
     def verify(self, request: ActionOutcomeVerificationRequest) -> ActionOutcomeVerificationResult:
         if not isinstance(request, ActionOutcomeVerificationRequest):
@@ -216,8 +222,15 @@ class ActionOutcomeVerificationService:
         try:
             observed_at = _parse_timestamp(attestation.observed_at)
             dispatched_at = _parse_timestamp(request.dispatched_at)
+            now = self._clock()
+            if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
+                raise ValueError("clock must return a timezone-aware datetime")
             if observed_at <= dispatched_at:
                 raise ValueError("evidence predates dispatch")
+            if observed_at > now + timedelta(seconds=2):
+                raise ValueError("evidence timestamp is in the future")
+            if now - observed_at > timedelta(seconds=30):
+                raise ValueError("evidence is stale")
             content = self._capability_registry.read_evidence(
                 request_id=request.request_id,
                 content_ref=attestation.evidence_ref,
