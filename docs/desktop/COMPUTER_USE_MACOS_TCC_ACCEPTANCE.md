@@ -8,8 +8,8 @@
 
 # Computer Use macOS text-only acceptance runbook
 
-**Architecture:** ADR-073 — Text-Only Computer Use Interaction Boundary  
-**Status:** Batch 2H implementation in progress; source-level TCC preflight diagnostics added; local Backend validation and live Debug TCC / ADR-073 E2E acceptance pending.  
+**Architecture:** ADR-073 — Text-Only Computer Use Interaction Boundary
+**Status:** Batch 2H implementation in progress; source-level TCC preflight diagnostics added; local Backend validation and live Debug TCC / ADR-073 E2E acceptance pending.
 **Important:** this runbook replaces the prior screenshot/Screen Recording/Local Ollama vision acceptance sequence.
 
 ## Scope and security boundary
