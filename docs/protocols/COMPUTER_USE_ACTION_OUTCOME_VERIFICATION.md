@@ -1,9 +1,9 @@
 # Computer Use Action Outcome Verification Contract
 
-**Status:** SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING  
-**Scope:** ADR-075 Batch 2G — Action Outcome Verification  
-**Canonical dispatch path:** ActionProtocol → ActionValidator → ActionExecutor → ComputerUseEngine → trusted local adapter  
-**Default behavior:** Fail closed; dispatch success is not outcome verification  
+**Status:** SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING
+**Scope:** ADR-075 Batch 2G — Action Outcome Verification
+**Canonical dispatch path:** ActionProtocol → ActionValidator → ActionExecutor → ComputerUseEngine → trusted local adapter
+**Default behavior:** Fail closed; dispatch success is not outcome verification
 **Execution gate:** Unchanged and disabled
 
 ## 1. Purpose
