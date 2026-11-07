@@ -762,3 +762,11 @@
 - TCC interpretation: Accessibility status is for the helper process only; parent metadata is diagnostic, not proof of macOS responsible-code identity. Apple Events is intentionally not probed. Verify the actual prompt and responsible app in System Settings.
 - No Action policy, execution path, bundle identifier, entitlement, TCC database, feature flag or execution gate was changed. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve `backend/data/`.
 - **Status: Batch 2H PARTIAL / IN PROGRESS; local repository validation and live macOS/ADR-073 acceptance pending.**
+
+## 2026-11-07 — ADR-075 Batch 2H Swift TCC helper compile failure and source correction (DEVELOPER-REPORTED FAILURE; RETEST PENDING)
+
+- Developer-reported local commands at checkout `0fcd9ef10f4a9608954e52cf54df79f8c272e030`: `python -m unittest tests.test_macos_tcc_preflight -v` — **9 tests OK**; `python -m compileall agent api tests` — completed successfully; `git diff 248e0368847de5f712d85451dc0ddd9fd4298252..HEAD --check` — no output.
+- Developer-reported `swiftc -typecheck` and direct `swift` execution both failed because `NSRunningApplication` was not in scope and `PROC_PIDPATHINFO_MAXSIZE` is an unavailable C macro in Swift.
+- Corrected `backend/agent/computer_use/macos_tcc_preflight.swift`: imported AppKit for `NSRunningApplication`; replaced the unavailable macro with a fixed 4,096-byte buffer for `proc_pidpath`. Source fix commit: `9f0fb750dbb35922e1db66d66d91116a5f13549e`.
+- Updated runbook/contract with direct Swift checks. Required developer retest on the updated main checkout: `/usr/bin/swiftc -typecheck agent/computer_use/macos_tcc_preflight.swift`, then `/usr/bin/swift agent/computer_use/macos_tcc_preflight.swift`, then `python -m agent.computer_use.macos_tcc_preflight`.
+- **No PASS is claimed for the Swift fix yet.** Live Accessibility/Automation TCC and ADR-073 E2E acceptance remain open. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve `backend/data/`.
