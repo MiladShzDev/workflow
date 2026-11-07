@@ -411,4 +411,5 @@
 - Added fail-closed evidence validation through the existing TrustedCapabilityRegistry: READ_ONLY registered source, request ownership, complete provenance, SHA-256 read-back verification and bounded freshness.
 - Integrated verification after canonical ActionExecutor dispatch. Dispatch success without a verifier is now UNVERIFIED rather than SUCCEEDED; confirmed postcondition miss is FAILED. No retry is introduced.
 - Added focused verification tests and execution-use-case regression coverage. Local tests/compileall/diff-check have not yet been run; no PASS is claimed.
+- Reused the macOS adapter's existing System Events post-action check as a narrowly bound local receipt for LAUNCH_APPLICATION and FOCUS_APPLICATION only; helper completion for CLICK/TYPE_TEXT/PRESS_KEY and payload-open dispatch remain unverified.
 - Contract: docs/protocols/COMPUTER_USE_ACTION_OUTCOME_VERIFICATION.md. Execution gate remains unset.
