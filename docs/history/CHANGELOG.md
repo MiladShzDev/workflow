@@ -413,3 +413,9 @@
 - Added focused verification tests and execution-use-case regression coverage. Developer-reported local validation: focused 72 tests OK; full Backend 2,525 tests OK (11 skipped); compileall successful; after pulling `main` through `44ecb5dc1ec8a68d70542a8d266dd388d53dcfaf`, the scoped diff-check completed with no output. Exact source SHA for tests/compile was not supplied. Backend Batch 2G validation is complete; live macOS/TCC and ADR-073 E2E remain open.
 - Reused the macOS adapter's existing System Events post-action check as a narrowly bound local receipt for LAUNCH_APPLICATION and FOCUS_APPLICATION only; helper completion for CLICK/TYPE_TEXT/PRESS_KEY and payload-open dispatch remain unverified.
 - Contract: docs/protocols/COMPUTER_USE_ACTION_OUTCOME_VERIFICATION.md. Execution gate remains unset.
+
+## 2026-11-07 — ADR-075 Batch 2H initial TCC preflight implementation
+
+- Added a read-only-by-default macOS Accessibility trust probe and strict Python CLI wrapper, with explicit opt-in for the OS permission prompt.
+- Added regression tests for the preflight contract and documented its limitations: helper-process trust only, parent process metadata is not responsible-code proof, Apple Events remains unprobed.
+- Local repository validation, Swift type-check, live Debug TCC and ADR-073 E2E remain pending. This is a partial implementation slice, not Batch 2H acceptance. Execution gate remains unset.
