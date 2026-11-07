@@ -90,7 +90,7 @@ def inspect_macos_tcc(
         raise RuntimeError("macOS TCC preflight returned invalid JSON") from exc
     if not isinstance(payload, dict) or set(payload) != _EXPECTED_FIELDS:
         raise RuntimeError("macOS TCC preflight returned an invalid result shape")
-    if payload.get("schema_version") != 1:
+    if type(payload.get("schema_version")) is not int or payload["schema_version"] != 1:
         raise RuntimeError("macOS TCC preflight returned an unsupported schema version")
 
     for name in ("pid", "parent_pid"):
