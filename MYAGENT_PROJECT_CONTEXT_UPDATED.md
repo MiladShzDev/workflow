@@ -7128,3 +7128,12 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 ### Batch 2D validation correction (2026-11-05)
 - Developer-reported focused validation at `72daecb4958c278fb1b047dbb78b6ced530dc7d8`: 70 tests, 4 errors, all caused by missing `time` import in ProcessManager TTL cleanup.
 - Added the missing `time` import on `main`; no behavior/policy change intended. Revalidation on resulting HEAD is pending; do not claim PASS.
+
+
+## 2026-11-07 — ADR-075 Batch 2G Action Outcome Verification (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added the post-dispatch outcome verification contract and integrated it into the existing ActionExecutor-only path. Dispatch/ActionResult success is no longer sufficient for SUCCEEDED.
+- The verifier binds request, execution, action, exact application target, approved parameter digest and allowlisted action-specific postcondition. Evidence must come from an exact registered READ_ONLY capability and pass request ownership, completeness, provenance, digest and freshness checks.
+- Confirmed postcondition = SUCCEEDED; confirmed postcondition miss = FAILED; absent/invalid proof = UNVERIFIED; ambiguous dispatch = UNKNOWN. Uncertain outcomes remain non-replayable.
+- No concrete action-specific verifier is composed by default, so successful dispatch currently remains UNVERIFIED until a reviewed verifier is injected. This batch does not enable execution.
+- Protocol: docs/protocols/COMPUTER_USE_ACTION_OUTCOME_VERIFICATION.md. Local focused/full validation, compileall and diff-check are pending; no PASS claimed. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset; preserve backend/data/.
