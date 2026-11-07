@@ -1,4 +1,4 @@
-> **2026-11-05 — Debug-only scope correction:** User clarified that the target is the source checkout running via `flutter run -d macos`; Release/package build and codesign acceptance are out of scope. Debug starts the Backend as a separate source process, so TCC responsible-process identity must be established from the actual privacy prompts and process chain. The Flutter manifest test was developer-reported **1/1 PASS**; this validates source declarations only, not TCC grants or real OS execution.
+undefined> **2026-11-05 — Debug-only scope correction:** User clarified that the target is the source checkout running via `flutter run -d macos`; Release/package build and codesign acceptance are out of scope. Debug starts the Backend as a separate source process, so TCC responsible-process identity must be established from the actual privacy prompts and process chain. The Flutter manifest test was developer-reported **1/1 PASS**; this validates source declarations only, not TCC grants or real OS execution.
 >
 > **2026-11-05 — Apple Events entitlement alignment (SOURCE UPDATED; LOCAL VALIDATION PENDING):** Debug/Profile and Release now declare the sandboxed `com.apple.security.automation.apple-events=true` entitlement alongside the existing `NSAppleEventsUsageDescription`; the Debug-only temporary Apple Events exception has been removed. A Flutter manifest regression now checks both configurations. This is a declaration fix only: it does not grant TCC consent, prove the responsible process identity, or establish Accessibility permission. The current project config still uses the placeholder bundle identifier `com.example.desktop`; the Xcode project also contains ad-hoc signing configuration (`CODE_SIGN_IDENTITY = "-"`). A stable production bundle identifier and Developer ID signing identity must be supplied/confirmed before TCC identity acceptance. Do not enable execution.
 >
@@ -97,7 +97,7 @@ Before the interactive checks, type-check and run the Swift helper, then run the
 python -m agent.computer_use.macos_tcc_preflight
 ```
 
-It reports Accessibility trust for its Swift helper process and its parent process identity. It deliberately reports `automation_status: not_checked`: Apple Events permission is target-specific and must be verified against the actual System Events interaction and the responsible app shown by macOS. Only when intentionally requesting the macOS Accessibility prompt, run:
+It reports Accessibility trust for its Swift helper process and diagnostic parent-process metadata. A `true` result proves trust only for the helper's process context; parent metadata is not proof of macOS responsible-code attribution. If invoked through Python, the parent may be Python.app rather than MyAgent. It deliberately reports `automation_status: not_checked`: Apple Events permission is target-specific and must be verified against the actual System Events interaction and the responsible app shown by macOS. Do not treat helper trust as acceptance of the packaged Debug app. Only when intentionally requesting the macOS Accessibility prompt, run:
 
 ```bash
 python -m agent.computer_use.macos_tcc_preflight --request-accessibility
@@ -105,10 +105,10 @@ python -m agent.computer_use.macos_tcc_preflight --request-accessibility
 
 This option is interactive and must be invoked only by a developer/user deliberately initiating permission setup. It is not called automatically by Chat, Provider output, Backend request handling or an Action.
 
-1. Launch MyAgent from the source checkout with `cd desktop && flutter run -d macos`; start the source Backend using the established Debug procedure.
+1. Inspect the actual Debug app bundle identifier, TeamIdentifier, designated requirement and effective entitlements using the commands above. Then launch MyAgent from the source checkout with `cd desktop && flutter run -d macos`; start the source Backend using the established Debug procedure.
 2. Start a Chat request with Computer Use enabled and exactly one selected Provider/model.
 3. Discover running applications/windows using textual metadata.
-4. Exercise a harmless launch/focus operation against an explicitly selected test application.
+4. Exercise a harmless, explicitly approved launch/focus operation against an explicitly selected test application; record the exact macOS TCC responsible app/prompt and whether Automation permission is requested.
 5. Exercise click, key and Unicode text input against a disposable test document; verify the actual visible effect independently.
 6. Exercise text observation. Confirm the model-facing result contains only bounded textual/structured-text data and no screenshot, image bytes, Base64 media or binary reference.
 7. If Accessibility/Automation permission is denied or revoked, confirm the operation fails closed with an actionable error and does not switch to screenshot capture or another Provider.
