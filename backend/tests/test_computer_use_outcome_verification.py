@@ -46,6 +46,7 @@ def _request(**changes):
         "action": "type_text",
         "target_kind": "application",
         "target_id": "com.apple.TextEdit",
+        "postcondition_id": "focused_text_contains_expected",
         "dispatched_at": "2026-11-07T10:00:00+00:00",
         "parameters_sha256": "a" * 64,
     }
@@ -141,6 +142,10 @@ class ActionOutcomeVerificationTests(unittest.TestCase):
         missing = ActionOutcomeVerificationService(_Verifier(None), self.registry).verify(_request())
         self.assertEqual(failed.status, ActionOutcomeVerificationStatus.UNVERIFIED)
         self.assertEqual(missing.status, ActionOutcomeVerificationStatus.UNVERIFIED)
+
+    def test_postcondition_is_allowlisted_for_the_exact_action(self):
+        with self.assertRaises(ValueError):
+            _request(action="click")
 
     def test_invalid_naive_timestamps_are_rejected(self):
         with self.assertRaises(ValueError):
