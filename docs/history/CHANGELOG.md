@@ -403,3 +403,12 @@
 - Full Backend discovery remains to be rerun. No execution gate was enabled. See `docs/history/VALIDATION_LOG.md`.
 
 - Fixed Batch 2D ProcessManager TTL cleanup runtime error by importing `time` for monotonic expiry checks; local revalidation pending.
+
+
+## 2026-11-07 — ADR-075 Batch 2G Action Outcome Verification (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added typed action-outcome verification requests and immutable trusted attestations, including exact request/execution/action/target/approved-parameter/postcondition binding.
+- Added fail-closed evidence validation through the existing TrustedCapabilityRegistry: READ_ONLY registered source, request ownership, complete provenance, SHA-256 read-back verification and bounded freshness.
+- Integrated verification after canonical ActionExecutor dispatch. Dispatch success without a verifier is now UNVERIFIED rather than SUCCEEDED; confirmed postcondition miss is FAILED. No retry is introduced.
+- Added focused verification tests and execution-use-case regression coverage. Local tests/compileall/diff-check have not yet been run; no PASS is claimed.
+- Contract: docs/protocols/COMPUTER_USE_ACTION_OUTCOME_VERIFICATION.md. Execution gate remains unset.
