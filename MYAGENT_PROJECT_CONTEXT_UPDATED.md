@@ -1,8 +1,8 @@
-## 2026-11-07 — ADR-075 Batch 2F generic local application integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-07 — ADR-075 Batch 2F generic local application integration (IMPLEMENTED; LOCAL VALIDATION PASS, DEVELOPER-REPORTED)
 
 - Source commits: `98a7ebc2f149edd61aa1c40054d9372801bf82a9` (generic adapter), `751c467f95b25c77886a95f6e8c56e437a127d8a` (focused tests), `eab8457cda4594b6e1ab316e0becca676e33f309` (test entrypoint correction), `eac3ea3ad8b235575b6498ad7bb6898e438ca1c8` (exports), `de4ba62e7ac61eb92c91ee3c81e9afbcdb0a8fb4` (AgentContainer registration), `5dd3b130b0d566310e7725644e72d8436def52c8` (composition regression), and `c38431d2546bccdb89b13e9f66c7faef350b6b6d` (protocol).
 - Generic READ_ONLY local application bridge facade, strict schema-v1 capability negotiation, exact request/application/version binding, bounded JSON evidence, and trusted composition are committed directly to `main`. No application bridge is bundled, auto-discovered or configured by default.
-- Local focused/full Backend tests, compileall and diff-check remain pending. No PASS is claimed. No UI scraping, application mutation, action dispatch, approval or execution-gate change. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset, `RUN_PROCESS` / `CLOSE_APPLICATION` disabled, `READ_SCREEN` retired, and preserve local `backend/data/` artifacts.
+- Developer-reported validation at exact HEAD `ec9c3c7e106c7cdeb6e1f3d3f87aedd0a3c874fa`: focused 49 tests OK; full Backend 2,510 tests OK (11 skipped); compileall successful; diff-check clean. See `docs/history/VALIDATION_LOG.md`. No UI scraping, application mutation, action dispatch, approval or execution-gate change. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset, `RUN_PROCESS` / `CLOSE_APPLICATION` disabled, `READ_SCREEN` retired, and preserve local `backend/data/` artifacts.
 - Contract: `docs/protocols/COMPUTER_USE_LOCAL_APPLICATION_INTEGRATION_ADAPTER.md`.
 
 ---
