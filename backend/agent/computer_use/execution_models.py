@@ -20,6 +20,8 @@ class ComputerUseExecutionStatus(str, Enum):
     CANCELLED = "cancelled"
     CONFLICT = "conflict"
     SUCCEEDED = "succeeded"
+    FAILED = "failed"
+    UNVERIFIED = "unverified"
     UNKNOWN = "unknown"
 
 
