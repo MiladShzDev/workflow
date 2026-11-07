@@ -80,6 +80,13 @@ class MacOSTCCPreflightTests(unittest.TestCase):
                 preflight.inspect_macos_tcc(runner=self._runner(payload))
 
     @patch.object(preflight.platform, "system", return_value="Darwin")
+    def test_missing_helper_process_path_fails_closed(self, _platform):
+        payload = dict(self.payload, process_path=None)
+        with patch.object(preflight, "_SWIFT", self.swift_runtime):
+            with self.assertRaisesRegex(RuntimeError, "could not identify its helper process path"):
+                preflight.inspect_macos_tcc(runner=self._runner(payload))
+
+    @patch.object(preflight.platform, "system", return_value="Darwin")
     def test_prompt_mismatch_fails_closed(self, _platform):
         with patch.object(preflight, "_SWIFT", self.swift_runtime):
             with self.assertRaisesRegex(RuntimeError, "inconsistent permission metadata"):
