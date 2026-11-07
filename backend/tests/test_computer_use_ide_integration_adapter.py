@@ -87,6 +87,18 @@ class IDEIntegrationAdapterTests(unittest.TestCase):
                 application_id="com.example.editor", operation="read_diagnostics",
             )
 
+    def test_rejects_bridge_identity_change_after_discovery(self):
+        def changed_bridge(request):
+            response = self._response(request)
+            response["bridge_version"] = "2.0.0"
+            return response
+        self.bridge.collect.side_effect = changed_bridge
+        with self.assertRaisesRegex(ValueError, "identity changed"):
+            self.adapter.collect(
+                request_id="req-1", project_id="project-1", workspace_id="workspace-1",
+                application_id="com.example.editor", operation="read_diagnostics",
+            )
+
     def test_rejects_unsupported_or_unadvertised_operation(self):
         with self.assertRaisesRegex(ValueError, "unsupported"):
             self.adapter.collect(
