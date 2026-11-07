@@ -1,7 +1,15 @@
 ## ADR-075 — Action-specific semantic intent binding for Computer Use
 
 **Date:** 2026-11-05
-**Status:** PARTIAL IMPLEMENTATION (BATCHES 1A–1C AND 2A–2E IMPLEMENTED AND LOCALLY VALIDATED BY DEVELOPER; BATCH 2F IMPLEMENTED AND LOCALLY VALIDATED BY DEVELOPER); REAL MACOS/TCC ACCEPTANCE OPEN; ADR-073 ACCEPTANCE OPEN
+**Status:** PARTIAL IMPLEMENTATION (BATCHES 1A–1C AND 2A–2F IMPLEMENTED AND LOCALLY VALIDATED BY DEVELOPER; BATCH 2G BACKEND IMPLEMENTATION/LOCAL VALIDATION COMPLETE, DEVELOPER-REPORTED; BATCH 2H TCC PREFLIGHT DIAGNOSTIC IMPLEMENTED, LOCAL VALIDATION PENDING); LIVE macOS/TCC AND ADR-073 E2E ACCEPTANCE OPEN
+
+### Batch 2H — macOS TCC preflight diagnostic (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added a developer-invoked Swift Accessibility trust probe and strict Python wrapper. The default invocation is read-only and never prompts; an explicit `--request-accessibility` option is required before macOS may display the Accessibility permission prompt.
+- The result is bound to the helper process PID/path and reports parent process metadata for correlation. It does not claim that the helper, Backend, Flutter app or packaged app share a TCC identity.
+- Apple Events permission is deliberately reported as `not_checked`; it must be validated against the exact System Events interaction and the responsible app shown by macOS. No TCC database modification, automatic permission request, app entitlement change, Action allowlist change or execution-gate change is included.
+- Contract: `docs/backend/COMPUTER_USE_MACOS_TCC_PREFLIGHT.md`; acceptance procedure: `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`.
+- This is only the first Batch 2H implementation slice. Local repository tests, Swift type-check, live Debug TCC and ADR-073 E2E acceptance remain pending.
 **Related:** ADR-073, ADR-074; `backend/agent/computer_use/`, `backend/api/computer_use_approvals.py`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
 
 ### Context
