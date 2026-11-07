@@ -419,3 +419,9 @@
 - Added a read-only-by-default macOS Accessibility trust probe and strict Python CLI wrapper, with explicit opt-in for the OS permission prompt.
 - Added regression tests for the preflight contract and documented its limitations: helper-process trust only, parent process metadata is not responsible-code proof, Apple Events remains unprobed.
 - Local repository validation, Swift type-check, live Debug TCC and ADR-073 E2E remain pending. This is a partial implementation slice, not Batch 2H acceptance. Execution gate remains unset.
+
+## 2026-11-07 — ADR-075 Batch 2H Swift TCC preflight compile fix and local invocation PASS (DEVELOPER-REPORTED)
+
+- Fixed the Swift helper's AppKit import and unavailable process-path C macro in 9f0fb750dbb35922e1db66d66d91116a5f13549e.
+- Developer-reported swiftc -typecheck, direct Swift helper invocation, and Python wrapper invocation all completed successfully after pulling 80f283fda75940afe8fc1c71d78dccf0f4a8e062.
+- Current helper trust result is accessibility_trusted=false; no prompt was requested. Automation remains deliberately not_checked. Live TCC and ADR-073 E2E acceptance remain open; execution gate stays unset.
