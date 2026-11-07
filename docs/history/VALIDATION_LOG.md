@@ -740,3 +740,15 @@
 - The focused Batch 2D command ran 70 tests and failed with 4 errors. All four errors share one root cause: `ProcessManager._purge_terminal_results_locked()` calls `time.monotonic()`, but `backend/agent/process_manager.py` did not import `time`. The failing cases were physical TTL purge, request-scoped result retention/cleanup, per-stream truncation, and default no-retention behavior.
 - Source correction: add the missing standard-library `time` import. This is a direct runtime fix; no process execution policy, allowlist, capture opt-in, retention limits, or evidence contract is changed.
 - Focused tests, compileall, diff-check and full Backend discovery must be rerun on the corrected commit. No PASS is claimed. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
+
+
+## 2026-11-07 — ADR-075 Batch 2G source implementation (LOCAL VALIDATION PENDING)
+
+- Added backend/agent/computer_use/outcome_verification.py and integrated the verification boundary into backend/agent/computer_use/execution_use_case.py. Added typed terminal statuses in execution_models.py.
+- Added backend/tests/test_computer_use_outcome_verification.py and updated backend/tests/test_computer_use_execution_use_case.py to assert dispatch-only success is UNVERIFIED and to cover an injected trusted verifier path.
+- Validation has **not** been run in the developer's local checkout as part of this implementation session. No PASS is claimed. Required commands from backend/:
+  - python -m unittest tests.test_computer_use_outcome_verification tests.test_computer_use_execution_use_case tests.test_computer_use_execution_orchestration tests.test_computer_use_approval_store tests.test_computer_use_evidence_contract tests.test_computer_use_capability_registry -v
+  - python -m compileall agent api tests
+  - git diff --check
+  - After focused validation, run full Backend unittest discovery and report exact test count, skips, elapsed time and local HEAD SHA.
+- This validation entry records pending work only. No local evidence, full-suite result, macOS/TCC acceptance or ADR-073 E2E acceptance is implied. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset.
