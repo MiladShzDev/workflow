@@ -9,7 +9,7 @@
 # Computer Use macOS text-only acceptance runbook
 
 **Architecture:** ADR-073 — Text-Only Computer Use Interaction Boundary  
-**Status:** target runbook; screenshot/capture retirement and targeted Backend checks complete; packaged macOS/TCC acceptance pending.  
+**Status:** Batch 2H implementation in progress; source-level TCC preflight diagnostics added; local Backend validation and live Debug TCC / ADR-073 E2E acceptance pending.  
 **Important:** this runbook replaces the prior screenshot/Screen Recording/Local Ollama vision acceptance sequence.
 
 ## Scope and security boundary
@@ -22,7 +22,7 @@ Local Accessibility/UI Automation/OCR may inspect the UI. The result returned to
 
 - **Current source finding:** the app currently uses `com.example.desktop` as its bundle identifier. Treat this as a development placeholder, not an accepted production TCC identity. The project contains ad-hoc signing configuration; do not claim stable TCC identity across rebuilds until the actual Developer ID/team signing identity and designated requirement are selected and inspected. Do not guess a production bundle identifier or signing team.
 - **Automation entitlement:** both Debug/Profile and Release now declare `com.apple.security.automation.apple-events=true` with the existing `NSAppleEventsUsageDescription`. The previous Debug temporary exception was removed. This only declares the sandbox capability; the user must still grant Automation consent to the signed app in macOS Privacy & Security.
-- **Accessibility runtime:** the Swift observer calls `AXIsProcessTrusted()` and returns an unavailable observation when trust is absent. This is fail-closed, but the current source does not provide a native app-owned Accessibility preflight/onboarding flow. Confirm which signed process appears in Accessibility settings; do not assume that granting permission to Terminal, Python, or a transient Swift helper authorizes the packaged app.
+- **Accessibility runtime:** the Swift observer calls `AXIsProcessTrusted()` and returns an unavailable observation when trust is absent. Batch 2H adds a read-only diagnostic helper at `backend/agent/computer_use/macos_tcc_preflight.swift`, exposed through `python -m agent.computer_use.macos_tcc_preflight`. By default it does not prompt. The explicit `--request-accessibility` option asks macOS to display the Accessibility prompt. The result reports the helper PID/path and parent PID/path so the live process chain can be correlated with the actual TCC prompt. It does not grant permission, alter TCC databases, or prove which signed app macOS treats as responsible; confirm the exact app shown in System Settings.
 
 - **Automation / Apple Events:** required only for the actual automation APIs used by the final adapter (for example System Events via Apple Events). Verify the responsible signed app and declared usage description.
 - **Accessibility:** required only if the final implementation uses macOS Accessibility APIs and macOS requests/grants that permission. Verify the actual responsible app and target process behavior.
@@ -86,6 +86,20 @@ Build the macOS Debug app using the project's current documented command. Inspec
 
 ### 3. TCC and real application-control acceptance
 
+Before the interactive checks, run the new read-only helper from `backend/` in the same launch context used for the source Backend:
+
+```bash
+python -m agent.computer_use.macos_tcc_preflight
+```
+
+It reports Accessibility trust for its Swift helper process and its parent process identity. It deliberately reports `automation_status: not_checked`: Apple Events permission is target-specific and must be verified against the actual System Events interaction and the responsible app shown by macOS. Only when intentionally requesting the macOS Accessibility prompt, run:
+
+```bash
+python -m agent.computer_use.macos_tcc_preflight --request-accessibility
+```
+
+This option is interactive and must be invoked only by a developer/user deliberately initiating permission setup. It is not called automatically by Chat, Provider output, Backend request handling or an Action.
+
 1. Launch MyAgent from the source checkout with `cd desktop && flutter run -d macos`; start the source Backend using the established Debug procedure.
 2. Start a Chat request with Computer Use enabled and exactly one selected Provider/model.
 3. Discover running applications/windows using textual metadata.
@@ -113,4 +127,4 @@ Do not include private screen content, credentials, tokens or sensitive applicat
 
 ## Acceptance status
 
-This runbook does not claim the target source implementation exists or has passed. The previous image capture/Ollama vision procedure is obsolete for Computer Use. Acceptance is Debug-only via `flutter run -d macos`; Release/package builds are explicitly out of scope. Feature gates must remain `enabled=False` and `execution_enabled=False` until source migration, local automated validation, live Debug TCC and real application-control acceptance are complete.
+The previous image capture/Ollama vision procedure is obsolete for Computer Use. Acceptance is Debug-only via `flutter run -d macos`; Release/package builds are explicitly out of scope. The Batch 2H preflight helper is diagnostic-only and does not complete acceptance. Feature gates must remain `enabled=False` and `execution_enabled=False` until local automated validation, live Debug TCC and real application-control / ADR-073 E2E acceptance are complete.
