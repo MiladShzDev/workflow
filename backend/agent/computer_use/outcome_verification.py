@@ -9,13 +9,14 @@ import hashlib
 import re
 from dataclasses import dataclass
 from datetime import datetime
+from enum import Enum
 
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _IDENTIFIER = re.compile(r"^[a-z][a-z0-9_.-]{0,63}$")
 
 
-class ActionOutcomeVerificationStatus(str):
+class ActionOutcomeVerificationStatus(str, Enum):
     VERIFIED = "verified"
     FAILED = "failed"
     UNVERIFIED = "unverified"
