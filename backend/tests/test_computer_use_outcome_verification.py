@@ -1,0 +1,153 @@
+import hashlib
+import unittest
+from types import SimpleNamespace
+
+from agent.computer_use.outcome_verification import (
+    ActionOutcomeAttestation,
+    ActionOutcomeVerificationRequest,
+    ActionOutcomeVerificationService,
+    ActionOutcomeVerificationStatus,
+)
+
+
+class _Registry:
+    def __init__(self, content=b'{"postcondition":true}', *, adapter_id="ui.accessibility"):
+        self.content = content
+        self.adapter_id = adapter_id
+
+    def resolve(self, capability_id, *, operation, target_kind, read_only=True):
+        if capability_id != "ui.accessibility" or operation != "observe_ui_text" or target_kind != "application" or read_only is not True:
+            return None
+        return SimpleNamespace(adapter_id=self.adapter_id)
+
+    def read_evidence(self, *, request_id, content_ref):
+        if request_id != "request-1" or content_ref != "evidence-1":
+            return None
+        return self.content
+
+
+class _Verifier:
+    def __init__(self, attestation=None, *, error=None):
+        self.attestation = attestation
+        self.error = error
+        self.requests = []
+
+    def verify(self, request):
+        self.requests.append(request)
+        if self.error:
+            raise self.error
+        return self.attestation
+
+
+def _request(**changes):
+    values = {
+        "request_id": "request-1",
+        "execution_id": "execution-1",
+        "action": "type_text",
+        "target_kind": "application",
+        "target_id": "com.apple.TextEdit",
+        "dispatched_at": "2026-11-07T10:00:00+00:00",
+        "parameters_sha256": "a" * 64,
+    }
+    values.update(changes)
+    return ActionOutcomeVerificationRequest(**values)
+
+
+def _attestation(content, **changes):
+    values = {
+        "request_id": "request-1",
+        "execution_id": "execution-1",
+        "action": "type_text",
+        "target_kind": "application",
+        "target_id": "com.apple.TextEdit",
+        "parameters_sha256": "a" * 64,
+        "source_adapter_id": "ui.accessibility",
+        "capability_id": "ui.accessibility",
+        "operation": "observe_ui_text",
+        "evidence_ref": "evidence-1",
+        "evidence_sha256": hashlib.sha256(content).hexdigest(),
+        "observed_at": "2026-11-07T10:00:01+00:00",
+        "completeness": "complete",
+        "trust_class": "local_source_untrusted_content",
+        "postcondition_id": "focused_text_contains_expected",
+        "postcondition_matched": True,
+    }
+    values.update(changes)
+    return ActionOutcomeAttestation(**values)
+
+
+class ActionOutcomeVerificationTests(unittest.TestCase):
+    def setUp(self):
+        self.content = b'{"postcondition":true}'
+        self.registry = _Registry(self.content)
+        self.attestation = _attestation(self.content)
+        self.verifier = _Verifier(self.attestation)
+        self.service = ActionOutcomeVerificationService(self.verifier, self.registry)
+
+    def test_verified_requires_exact_request_action_target_and_parameter_binding(self):
+        result = self.service.verify(_request())
+        self.assertEqual(result.status, ActionOutcomeVerificationStatus.VERIFIED)
+        self.assertEqual(result.result_code, "action_outcome_verified")
+        self.assertEqual(self.verifier.requests, [_request()])
+
+    def test_identity_mismatch_is_unverified(self):
+        result = self.service.verify(_request(target_id="com.apple.Other"))
+        self.assertEqual(result.status, ActionOutcomeVerificationStatus.UNVERIFIED)
+        self.assertEqual(result.result_code, "outcome_attestation_identity_mismatch")
+
+    def test_parameter_digest_mismatch_is_unverified(self):
+        result = self.service.verify(_request(parameters_sha256="b" * 64))
+        self.assertEqual(result.status, ActionOutcomeVerificationStatus.UNVERIFIED)
+
+    def test_unregistered_source_is_unverified(self):
+        registry = _Registry(self.content, adapter_id="foreign.adapter")
+        service = ActionOutcomeVerificationService(self.verifier, registry)
+        result = service.verify(_request())
+        self.assertEqual(result.result_code, "outcome_evidence_source_not_trusted_registered")
+
+    def test_partial_or_truncated_evidence_is_unverified(self):
+        attestation = _attestation(self.content, completeness="partial")
+        result = ActionOutcomeVerificationService(_Verifier(attestation), self.registry).verify(_request())
+        self.assertEqual(result.result_code, "outcome_evidence_incomplete")
+
+    def test_unverified_provenance_is_unverified(self):
+        attestation = _attestation(self.content, trust_class="unverified_source_untrusted_content")
+        result = ActionOutcomeVerificationService(_Verifier(attestation), self.registry).verify(_request())
+        self.assertEqual(result.result_code, "outcome_evidence_source_unverified")
+
+    def test_stale_evidence_is_unverified(self):
+        attestation = _attestation(self.content, observed_at="2026-11-07T09:59:59+00:00")
+        result = ActionOutcomeVerificationService(_Verifier(attestation), self.registry).verify(_request())
+        self.assertEqual(result.result_code, "outcome_evidence_invalid_or_stale")
+
+    def test_digest_mismatch_is_unverified(self):
+        attestation = _attestation(self.content, evidence_sha256="b" * 64)
+        result = ActionOutcomeVerificationService(_Verifier(attestation), self.registry).verify(_request())
+        self.assertEqual(result.result_code, "outcome_evidence_invalid_or_stale")
+
+    def test_missing_evidence_is_unverified(self):
+        registry = _Registry(None)
+        result = ActionOutcomeVerificationService(self.verifier, registry).verify(_request())
+        self.assertEqual(result.result_code, "outcome_evidence_invalid_or_stale")
+
+    def test_confirmed_postcondition_miss_is_failed(self):
+        attestation = _attestation(self.content, postcondition_matched=False)
+        result = ActionOutcomeVerificationService(_Verifier(attestation), self.registry).verify(_request())
+        self.assertEqual(result.status, ActionOutcomeVerificationStatus.FAILED)
+        self.assertEqual(result.result_code, "action_postcondition_not_met")
+
+    def test_verifier_exception_or_missing_attestation_is_unverified(self):
+        failed = ActionOutcomeVerificationService(_Verifier(error=OSError()), self.registry).verify(_request())
+        missing = ActionOutcomeVerificationService(_Verifier(None), self.registry).verify(_request())
+        self.assertEqual(failed.status, ActionOutcomeVerificationStatus.UNVERIFIED)
+        self.assertEqual(missing.status, ActionOutcomeVerificationStatus.UNVERIFIED)
+
+    def test_invalid_naive_timestamps_are_rejected(self):
+        with self.assertRaises(ValueError):
+            _request(dispatched_at="2026-11-07T10:00:00")
+        with self.assertRaises(ValueError):
+            _attestation(self.content, observed_at="2026-11-07T10:00:01")
+
+
+if __name__ == "__main__":
+    unittest.main()
