@@ -75,6 +75,21 @@ class IDEIntegrationAdapterTests(unittest.TestCase):
         self.assertEqual(sent["workspace_id"], "workspace-1")
         self.assertEqual(sent["application_id"], "com.example.editor")
 
+    def test_rejects_malformed_collection_schema(self):
+        self.bridge.collect.side_effect = lambda request: {
+            **self._response(request), "unexpected": "field"
+        }
+        with self.assertRaisesRegex(ValueError, "fields"):
+            self.adapter.collect(
+                request_id="req-1", project_id="project-1", workspace_id="workspace-1",
+                application_id="com.example.editor", operation="read_diagnostics",
+            )
+
+    def test_rejects_unsupported_discovery_schema_version(self):
+        self.bridge.discover.return_value["schema_version"] = 2
+        with self.assertRaisesRegex(ValueError, "discovery schema"):
+            self.adapter.discover()
+
     def test_rejects_identity_mismatch(self):
         def wrong_identity(request):
             response = self._response(request)
