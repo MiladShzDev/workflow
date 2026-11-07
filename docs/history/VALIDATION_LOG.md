@@ -1,3 +1,19 @@
+## 2026-11-07 — ADR-075 Batch 2E validation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Branch: `main`. Implementation and documentation commits are recorded in Git history; current source includes `IDEIntegrationAdapter`, generic Bridge schema-v1 validation, trusted composition registration, fake-bridge tests and the protocol/ADR updates.
+- **Not run in this environment:** focused unittest suite, full Backend discovery, `python -m compileall agent api tests`, and `git diff --check`. GitHub Actions is not treated as local validation evidence.
+- Required local commands from `backend/`:
+  ```bash
+  python -m unittest tests.test_computer_use_ide_integration_adapter tests.test_computer_use_capability_registry tests.test_computer_use_capability_contracts tests.test_computer_use_evidence_contract tests.test_agent_container_computer_use_composition -v
+  python -m compileall agent api tests
+  git diff --check
+  python -m unittest discover -s tests -v
+  ```
+- Record exact `git rev-parse HEAD`, command output, test counts, skipped tests and duration after local execution. **Status: SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING; not PASS.**
+- No vendor IDE extension or real IDE Bridge transport was installed or exercised. No live IDE/TCC or ADR-073 E2E acceptance is claimed. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset, `RUN_PROCESS` denied, and preserve all local `backend/data/` artifacts.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2D full-suite regression follow-up (SOURCE CORRECTED; REVALIDATION PENDING)
 
 - Developer-reported checkout: `a3124433e967b732edcc36e3126260c7d70e437d`. Focused Batch 2D suite: **70 tests, OK**; `python -m compileall agent api tests` completed; `git diff --check` reported no issues.
