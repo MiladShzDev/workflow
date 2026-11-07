@@ -55,6 +55,7 @@ class ActionOutcomeAttestation:
     action: str
     target_kind: str
     target_id: str
+    parameters_sha256: str
     source_adapter_id: str
     capability_id: str
     operation: str
@@ -81,6 +82,8 @@ class ActionOutcomeAttestation:
         ):
             if not isinstance(value, str) or not value or value != value.strip() or len(value) > maximum:
                 raise ValueError(f"{name} must be normalized bounded text")
+        if not _SHA256.fullmatch(self.parameters_sha256):
+            raise ValueError("parameters_sha256 must be a lowercase SHA-256 digest")
         if not _IDENTIFIER.fullmatch(self.source_adapter_id):
             raise ValueError("source_adapter_id is invalid")
         if "/" in self.evidence_ref or "\\" in self.evidence_ref:
@@ -161,7 +164,7 @@ class ActionOutcomeVerificationService:
             attestation.request_id, attestation.execution_id, attestation.action,
             attestation.target_kind, attestation.target_id,
         )
-        if actual != expected:
+        if actual != expected or attestation.parameters_sha256 != request.parameters_sha256:
             return ActionOutcomeVerificationResult(
                 ActionOutcomeVerificationStatus.UNVERIFIED,
                 "outcome_attestation_identity_mismatch",
