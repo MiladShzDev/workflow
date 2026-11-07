@@ -3913,3 +3913,10 @@ The macOS adapter's supported-capability regression fixture now includes the alr
 - Both helper and wrapper returned valid output with accessibility_trusted=false, prompt_requested=false, automation_status=not_checked. This confirms helper build/invocation only; Accessibility trust has not been granted/confirmed and Automation was not probed.
 - Next explicit opt-in: python -m agent.computer_use.macos_tcc_preflight --request-accessibility, followed by review of macOS's responsible-app prompt/System Settings and a default no-prompt recheck. Live Automation and ADR-073 E2E acceptance remain open.
 - Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset and preserve backend/data/. Evidence: docs/history/VALIDATION_LOG.md.
+
+## 2026-11-07 — ADR-075 Batch 2H Accessibility helper trust (DEVELOPER-REPORTED; APP ATTRIBUTION OPEN)
+
+- Developer-reported opt-in preflight returned `accessibility_trusted=true`; subsequent default no-prompt preflight remained true. Earlier opt-in attempt returned false before the later successful result.
+- The preflight process is `swift-frontend`, launched by the Python 3.14 `Python.app`; `parent_bundle_identifier` is null. This helper-only signal is not proof that MyAgent Debug is the responsible TCC client or that its packaged identity has Accessibility consent.
+- Automation remains `not_checked`. Next: inspect actual Debug app bundle identity/signing/entitlements and exercise a harmless explicitly approved launch/focus operation from that app, observing macOS's exact responsible-app prompt. Batch 2H and ADR-073 E2E remain open.
+- Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve `backend/data/`. Evidence: `docs/history/VALIDATION_LOG.md`.
