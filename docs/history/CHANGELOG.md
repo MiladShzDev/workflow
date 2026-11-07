@@ -1,3 +1,13 @@
+## 2026-11-07 — ADR-075 Batch 2E generic IDE integration framework (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added a product-independent, versioned IDE Bridge contract and trusted `IDEIntegrationAdapter` facade. Users do not select one IDE; optional vendor/family extensions implement the shared local contract and advertise only their supported IDE/version capabilities.
+- Read-only operation allowlist: project state, open files, active editor, diagnostics, Problems, run configurations and test results. Discovery and collection are strict schema-v1; request/project/workspace/application/operation identity is checked; serialized evidence is capped at 256 KiB.
+- The exact facade is registered in `AgentContainer` and reuses `TrustedCapabilityRegistry` / `EvidenceEnvelope`. No bridge is bundled or auto-loaded; absent bridge/capability is explicitly unavailable. Bridge output remains untrusted.
+- Added fake-bridge unit tests and exact composition coverage. No IDE mutation, process launch, Action/approval/dispatch or execution-gate changes. `RUN_PROCESS` remains denied; `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` remains unset.
+- Contract: `docs/protocols/COMPUTER_USE_IDE_INTEGRATION_ADAPTER.md`. Focused/full local tests, compileall and diff-check are pending; no PASS is claimed.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 2D ProcessAction legacy override compatibility
 
 - Replaced the new keyword-argument opt-in at the ProcessAction call site with `ProcessManager.run_with_terminal_evidence()`.
