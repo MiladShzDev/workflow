@@ -3882,3 +3882,13 @@ The macOS adapter's supported-capability regression fixture now includes the alr
 - Developer-reported opt-in TextEdit smoke: **14/14 observer tests PASS**, including live macOS Accessibility observation; 0 failures/errors (2.084s). Text-only observation returned at least one element; no image/screenshot payload was produced.
 - This validates the TextEdit observer smoke only. No UI action dispatch, approval-to-dispatch path, packaged-app TCC acceptance or ADR-073 E2E acceptance is implied. Computer Use execution gates remain disabled.
 - Exact evidence and command: `docs/history/VALIDATION_LOG.md`. Preserve local `backend/data/` artifacts.
+
+
+
+## 2026-11-07 — ADR-075 Batch 2G Action Outcome Verification (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Integrated a fail-closed postcondition verification stage after the existing ActionExecutor dispatch. Adapter success/dispatch completion alone no longer produces SUCCEEDED.
+- Added exact request/execution/action/application/approved-parameter/postcondition binding, trusted READ_ONLY capability resolution, request-owned evidence read-back, digest recomputation and bounded evidence freshness checks.
+- Outcomes are distinct: SUCCEEDED only for a verified postcondition, FAILED for a complete exact observation proving the postcondition false, UNVERIFIED when proof is missing/invalid, and UNKNOWN for ambiguous dispatch/worker outcomes. All uncertain outcomes remain non-replayable.
+- No concrete verifier is composed by default; therefore dispatch-success remains UNVERIFIED until an action-specific trusted verifier is implemented and injected. No execution gate or action allowlist was expanded.
+- Contract: docs/protocols/COMPUTER_USE_ACTION_OUTCOME_VERIFICATION.md. Focused/local validation pending; no PASS claimed. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset and preserve backend/data/.
