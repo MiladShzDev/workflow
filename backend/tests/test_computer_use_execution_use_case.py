@@ -147,9 +147,9 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             "confirmation_required": False,
         })
         self.assertIsInstance(result.execution_id, str)
-        self.assertEqual(result.result_data, {"sensitive": "not returned"})
+        self.assertIsNone(result.result_data)
         persisted = self.store.get(self.proposal["proposal_id"])
-        self.assertEqual(persisted["execution_result_data"], {"sensitive": "not returned"})
+        self.assertIsNone(persisted["execution_result_data"])
 
 
     def test_stale_ui_target_is_rejected_before_action_executor(self):
