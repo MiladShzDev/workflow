@@ -1,3 +1,10 @@
+### Batch 2E source hardening record
+
+- Source follow-up commits: `235c6c2c1411cea5d72184fc75c9ae82d91df7bf` (bind evidence to discovered bridge identity), `d9d276eba3deadc00e86e149c9445c9ab1543144` (validate injected bridge methods), and `7b52342363a213829ef39b6fd83e62df9806731d` (malformed schema regression tests).
+- These are source/test changes only. No local execution is evidenced; all Batch 2E test/compile/diff/full-suite checks remain **PENDING**.
+
+---
+
 ## 2026-11-07 — ADR-075 Batch 2E validation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Branch: `main`. Implementation and documentation commits are recorded in Git history; current source includes `IDEIntegrationAdapter`, generic Bridge schema-v1 validation, trusted composition registration, fake-bridge tests and the protocol/ADR updates.
