@@ -2579,3 +2579,15 @@ This ADR records the product direction and implementation plan only. It does **n
 - AgentContainer registers the exact facade, but no bridge is configured or auto-loaded by default. Applications without a reviewed trusted bridge remain unavailable. A real app-specific bridge/IPC transport is a separate future integration and acceptance task.
 - No UI scraping, screen capture, process launch/control, terminal, browser/DOM, application mutation, Action dispatch, approval, ActionExecutor or execution-gate changes. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset, `RUN_PROCESS` and `CLOSE_APPLICATION` disabled, and `READ_SCREEN` retired.
 - Protocol: `docs/protocols/COMPUTER_USE_LOCAL_APPLICATION_INTEGRATION_ADAPTER.md`. Focused/full local tests, compileall and diff-check are pending developer execution; no PASS is claimed.
+
+
+
+### ADR-075 Batch 2G — Action Outcome Verification (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added a fail-closed, typed postcondition verification contract and integrated it after the existing canonical ActionExecutor dispatch. An ActionResult.success flag or dispatch receipt no longer promotes an action to SUCCEEDED.
+- Verification requests bind request ID, durable execution ID, canonical action, exact application target, action-specific allowlisted postcondition ID, dispatch timestamp and SHA-256 of approved parameters. Attestations must match all bindings.
+- Verification service requires a READ_ONLY capability resolved from the exact trusted TrustedCapabilityRegistry adapter, complete evidence, trusted local acquisition provenance, request-owned evidence bytes, recomputed SHA-256, and a fresh timezone-aware observation strictly after dispatch (30-second maximum age; 2-second future clock tolerance).
+- Confirmed postcondition yields SUCCEEDED; a complete exact observation showing the postcondition false yields FAILED; missing/ambiguous/stale/untrusted/incomplete evidence or absent verifier yields UNVERIFIED/unknown. Uncertain execution remains non-replayable.
+- Current AgentContainer does not compose a concrete action-specific outcome verifier. Thus all dispatch-success cases remain UNVERIFIED by default until a reviewed verifier/matcher is composed. The action postcondition map is a verification allowlist, not an execution allowlist.
+- No new dispatch/approval/mutation path, Provider trust, Browser/DOM source, or execution-gate change. ActionExecutor remains the sole dispatch path. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset; RUN_PROCESS/CLOSE_APPLICATION remain disabled; READ_SCREEN remains retired.
+- Protocol: docs/protocols/COMPUTER_USE_ACTION_OUTCOME_VERIFICATION.md. Focused tests added, but local test execution, compileall and diff-check are pending developer validation; no PASS is claimed.
