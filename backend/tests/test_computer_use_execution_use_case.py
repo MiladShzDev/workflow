@@ -194,6 +194,64 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         self.assertEqual(computer_request.action.value, "click")
         self.assertEqual(computer_request.parameters, self.proposal["parameters"])
 
+    def test_trusted_macos_launch_receipt_verifies_exact_postcondition(self):
+        proposal = self.store.create(
+            request_id="request-1",
+            conversation_id="a" * 32,
+            provider_id="provider-1",
+            model_id="model-1",
+            action="launch_application",
+            parameters={"application": "TextEdit"},
+            timeout_seconds=2,
+            destructive=False,
+            idempotency_key="request-1-launch-1",
+        )
+        self.store.decide(
+            proposal["proposal_id"],
+            decision="approved",
+            expected_digest=proposal["digest"],
+        )
+
+        def verified_dispatch(action_request):
+            return ActionResult(True, "verified", {
+                "verification": {
+                    "status": "verified",
+                    "method": "system_events_process_state",
+                    "source_adapter_id": "macos.accessibility",
+                    "action": "launch_application",
+                    "application": "TextEdit",
+                    "request_id": action_request.request_id,
+                    "observed_at": datetime.now(timezone.utc).isoformat(),
+                    "property": "running",
+                    "expected": "true",
+                    "actual": "true",
+                },
+            })
+
+        self.executor.execute.side_effect = verified_dispatch
+        use_case = ComputerUseExecutionUseCase(
+            approval_store=self.store,
+            action_executor=self.executor,
+            coordinator=self.coordinator,
+            request_state_getter=lambda _request_id: {"status": "running", "computer_use_enabled": True},
+            conversation_id_for_request=lambda _request_id: "a" * 32,
+            request_admission=lambda _request_id, operation: (True, operation()),
+            enabled=True,
+        )
+        request = ComputerUseExecutionRequest(
+            proposal_id=proposal["proposal_id"],
+            expected_digest=proposal["digest"],
+            request_id="request-1",
+            conversation_id="a" * 32,
+            provider_id="provider-1",
+            model_id="model-1",
+        )
+
+        result = use_case.execute(request)
+        self.assertEqual(result.status, ComputerUseExecutionStatus.SUCCEEDED)
+        self.assertEqual(result.result_code, "action_outcome_verified")
+        self.assertEqual(self.store.get(proposal["proposal_id"])["status"], "succeeded")
+
     def test_trusted_postcondition_attestation_is_required_for_succeeded(self):
         evidence = b'{"observed":"expected"}'
 
