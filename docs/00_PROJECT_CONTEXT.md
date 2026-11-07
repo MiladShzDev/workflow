@@ -3900,3 +3900,9 @@ The macOS adapter's supported-capability regression fixture now includes the alr
 - Focused test source added. Isolated copied Python harness passed 9 tests in the tool sandbox, but repository-local tests, Swift type-check and live macOS validation remain pending.
 - Canonical contract: `docs/backend/COMPUTER_USE_MACOS_TCC_PREFLIGHT.md`; acceptance runbook: `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`.
 - Batch 2H remains open for local validation, live Debug TCC, real approved application-control and ADR-073 E2E acceptance. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve `backend/data/`.
+
+## 2026-11-07 — ADR-075 Batch 2H Swift helper correction (RETEST PENDING)
+
+- Developer-reported Python focused tests passed 9/9 and compileall/diff-check completed at checkout `0fcd9ef10f4a9608954e52cf54df79f8c272e030`.
+- Developer-reported Swift compile failed: missing AppKit import for `NSRunningApplication`, and `PROC_PIDPATHINFO_MAXSIZE` is unavailable to Swift. Fixed source by importing AppKit and using a bounded 4,096-byte `proc_pidpath` buffer; commit `9f0fb750dbb35922e1db66d66d91116a5f13549e`.
+- Retest `swiftc -typecheck` and direct helper execution on updated main is pending. TCC/Automation and ADR-073 E2E remain open. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
