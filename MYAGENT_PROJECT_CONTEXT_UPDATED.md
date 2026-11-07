@@ -1,4 +1,13 @@
-## 2026-11-07 — ADR-075 Batch 2E generic IDE integration framework (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-07 — ADR-075 Batch 2F generic local application integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Source commits: `98a7ebc2f149edd61aa1c40054d9372801bf82a9` (generic adapter), `751c467f95b25c77886a95f6e8c56e437a127d8a` (focused tests), `eab8457cda4594b6e1ab316e0becca676e33f309` (test entrypoint correction), `eac3ea3ad8b235575b6498ad7bb6898e438ca1c8` (exports), `de4ba62e7ac61eb92c91ee3c81e9afbcdb0a8fb4` (AgentContainer registration), `5dd3b130b0d566310e7725644e72d8436def52c8` (composition regression), and `c38431d2546bccdb89b13e9f66c7faef350b6b6d` (protocol).
+- Generic READ_ONLY local application bridge facade, strict schema-v1 capability negotiation, exact request/application/version binding, bounded JSON evidence, and trusted composition are committed directly to `main`. No application bridge is bundled, auto-discovered or configured by default.
+- Local focused/full Backend tests, compileall and diff-check remain pending. No PASS is claimed. No UI scraping, application mutation, action dispatch, approval or execution-gate change. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset, `RUN_PROCESS` / `CLOSE_APPLICATION` disabled, `READ_SCREEN` retired, and preserve local `backend/data/` artifacts.
+- Contract: `docs/protocols/COMPUTER_USE_LOCAL_APPLICATION_INTEGRATION_ADAPTER.md`.
+
+---
+
+## 2026-11-07 — ADR-075 Batch 2E generic IDE integration framework (IMPLEMENTED; LOCAL VALIDATION PASS, DEVELOPER-REPORTED)
 
 - Source/test commits: `629f323ca15ce8da58c5e11e343db5de001b6344` (adapter, fake bridge tests and protocol), `9b46c371f1ed72456e7c0f3ed9ca7c3adcd080f9` (trusted AgentContainer registration), `9709b819370d953cf3d38371cfb4e9387f1f79c6` (package exports), `ccdcb4abf7c076b764d873147529f2128b9432c1` (composition regression), `235c6c2c1411cea5d72184fc75c9ae82d91df7bf` / `d9d276eba3deadc00e86e149c9445c9ab1543144` / `7b52342363a213829ef39b6fd83e62df9806731d` (identity/schema hardening and tests).
 - Generic Bridge architecture, strict schema-v1 discovery/collection, trusted facade registration, bounded evidence, untrusted classification and protocol/ADR updates are committed directly to `main`. No vendor bridge is installed; actual IDE-specific runtime integration remains a future extension/client deliverable.
