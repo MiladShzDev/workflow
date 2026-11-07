@@ -1,0 +1,202 @@
+"""Fail-closed, request-bound postcondition verification for Computer Use.
+
+The verifier is injected only by trusted Backend composition. Provider output and
+Action dispatch receipts are never accepted as verification evidence.
+"""
+from __future__ import annotations
+
+import hashlib
+import re
+from dataclasses import dataclass
+from datetime import datetime
+
+
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_IDENTIFIER = re.compile(r"^[a-z][a-z0-9_.-]{0,63}$")
+
+
+class ActionOutcomeVerificationStatus(str):
+    VERIFIED = "verified"
+    FAILED = "failed"
+    UNVERIFIED = "unverified"
+
+
+@dataclass(frozen=True, slots=True)
+class ActionOutcomeVerificationRequest:
+    request_id: str
+    execution_id: str
+    action: str
+    target_kind: str
+    target_id: str
+    dispatched_at: str
+    parameters_sha256: str
+
+    def __post_init__(self) -> None:
+        for name, value, maximum in (
+            ("request_id", self.request_id, 256),
+            ("execution_id", self.execution_id, 64),
+            ("action", self.action, 64),
+            ("target_kind", self.target_kind, 64),
+            ("target_id", self.target_id, 256),
+        ):
+            if not isinstance(value, str) or not value or value != value.strip() or len(value) > maximum:
+                raise ValueError(f"{name} must be normalized bounded text")
+        if not _SHA256.fullmatch(self.parameters_sha256):
+            raise ValueError("parameters_sha256 must be a lowercase SHA-256 digest")
+        _parse_timestamp(self.dispatched_at)
+
+
+@dataclass(frozen=True, slots=True)
+class ActionOutcomeAttestation:
+    """Trusted verifier output; evidence content itself remains untrusted."""
+    request_id: str
+    execution_id: str
+    action: str
+    target_kind: str
+    target_id: str
+    source_adapter_id: str
+    evidence_ref: str
+    evidence_sha256: str
+    observed_at: str
+    completeness: str
+    trust_class: str
+    postcondition_id: str
+    postcondition_matched: bool
+
+    def __post_init__(self) -> None:
+        for name, value, maximum in (
+            ("request_id", self.request_id, 256),
+            ("execution_id", self.execution_id, 64),
+            ("action", self.action, 64),
+            ("target_kind", self.target_kind, 64),
+            ("target_id", self.target_id, 256),
+            ("source_adapter_id", self.source_adapter_id, 64),
+            ("evidence_ref", self.evidence_ref, 256),
+            ("postcondition_id", self.postcondition_id, 128),
+        ):
+            if not isinstance(value, str) or not value or value != value.strip() or len(value) > maximum:
+                raise ValueError(f"{name} must be normalized bounded text")
+        if not _IDENTIFIER.fullmatch(self.source_adapter_id):
+            raise ValueError("source_adapter_id is invalid")
+        if "/" in self.evidence_ref or "\\" in self.evidence_ref:
+            raise ValueError("evidence_ref must be opaque")
+        if not _SHA256.fullmatch(self.evidence_sha256):
+            raise ValueError("evidence_sha256 must be a lowercase SHA-256 digest")
+        _parse_timestamp(self.observed_at)
+        if self.completeness not in {"complete", "partial", "truncated"}:
+            raise ValueError("invalid evidence completeness")
+        if self.trust_class not in {
+            "local_source_untrusted_content",
+            "unverified_source_untrusted_content",
+        }:
+            raise ValueError("invalid evidence trust class")
+        if type(self.postcondition_matched) is not bool:
+            raise ValueError("postcondition_matched must be a boolean")
+
+
+@dataclass(frozen=True, slots=True)
+class ActionOutcomeVerificationResult:
+    status: str
+    result_code: str
+    attestation: ActionOutcomeAttestation | None = None
+
+
+def _parse_timestamp(value: str) -> datetime:
+    if not isinstance(value, str):
+        raise ValueError("timestamp must be text")
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError("timestamp must be ISO-8601") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError("timestamp must include a timezone")
+    return parsed
+
+
+class ActionOutcomeVerificationService:
+    """Validate a trusted adapter's deterministic postcondition attestation.
+
+    verifier and evidence_reader are trusted Backend dependencies. The verifier
+    must acquire fresh, exact-target evidence and evaluate an action-specific
+    postcondition; this service independently checks identity, freshness,
+    completeness, provenance class, and the digest of the request-owned bytes.
+    """
+
+    def __init__(self, verifier, evidence_reader):
+        if not callable(getattr(verifier, "verify", None)):
+            raise TypeError("verifier must expose verify(request)")
+        if not callable(evidence_reader):
+            raise TypeError("evidence_reader must be callable")
+        self._verifier = verifier
+        self._evidence_reader = evidence_reader
+
+    def verify(self, request: ActionOutcomeVerificationRequest) -> ActionOutcomeVerificationResult:
+        if not isinstance(request, ActionOutcomeVerificationRequest):
+            raise TypeError("request must be ActionOutcomeVerificationRequest")
+        try:
+            attestation = self._verifier.verify(request)
+        except Exception:
+            return ActionOutcomeVerificationResult(
+                ActionOutcomeVerificationStatus.UNVERIFIED,
+                "outcome_verifier_unavailable",
+            )
+        if not isinstance(attestation, ActionOutcomeAttestation):
+            return ActionOutcomeVerificationResult(
+                ActionOutcomeVerificationStatus.UNVERIFIED,
+                "outcome_attestation_missing_or_invalid",
+            )
+
+        expected = (
+            request.request_id, request.execution_id, request.action,
+            request.target_kind, request.target_id,
+        )
+        actual = (
+            attestation.request_id, attestation.execution_id, attestation.action,
+            attestation.target_kind, attestation.target_id,
+        )
+        if actual != expected:
+            return ActionOutcomeVerificationResult(
+                ActionOutcomeVerificationStatus.UNVERIFIED,
+                "outcome_attestation_identity_mismatch",
+            )
+        if attestation.completeness != "complete":
+            return ActionOutcomeVerificationResult(
+                ActionOutcomeVerificationStatus.UNVERIFIED,
+                "outcome_evidence_incomplete",
+                attestation,
+            )
+        if attestation.trust_class != "local_source_untrusted_content":
+            return ActionOutcomeVerificationResult(
+                ActionOutcomeVerificationStatus.UNVERIFIED,
+                "outcome_evidence_source_unverified",
+                attestation,
+            )
+        try:
+            observed_at = _parse_timestamp(attestation.observed_at)
+            dispatched_at = _parse_timestamp(request.dispatched_at)
+            if observed_at <= dispatched_at:
+                raise ValueError("evidence predates dispatch")
+            content = self._evidence_reader(request.request_id, attestation.evidence_ref)
+            if not isinstance(content, bytes) or not content:
+                raise ValueError("evidence is unavailable")
+            digest = hashlib.sha256(content).hexdigest()
+            if digest != attestation.evidence_sha256:
+                raise ValueError("evidence digest mismatch")
+        except Exception:
+            return ActionOutcomeVerificationResult(
+                ActionOutcomeVerificationStatus.UNVERIFIED,
+                "outcome_evidence_invalid_or_stale",
+                attestation,
+            )
+
+        if attestation.postcondition_matched is True:
+            return ActionOutcomeVerificationResult(
+                ActionOutcomeVerificationStatus.VERIFIED,
+                "action_outcome_verified",
+                attestation,
+            )
+        return ActionOutcomeVerificationResult(
+            ActionOutcomeVerificationStatus.FAILED,
+            "action_postcondition_not_met",
+            attestation,
+        )
