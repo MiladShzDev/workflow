@@ -90,6 +90,7 @@ from agent.computer_use.macos_adapter import MacOSComputerAdapter
 from agent.computer_use.workspace_evidence_adapter import WorkspaceEvidenceAdapter
 from agent.computer_use.process_evidence_adapter import ProcessEvidenceAdapter
 from agent.computer_use.ide_integration_adapter import IDEIntegrationAdapter
+from agent.computer_use.local_application_integration_adapter import LocalApplicationIntegrationAdapter
 from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
 from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
 from agent.computer_use.payload_store import ComputerUsePayloadStore
@@ -256,6 +257,14 @@ class AgentContainer:
         )
         self.computer_use_capability_registry.register(
             self.computer_use_ide_integration_adapter
+        )
+        # App-specific bridges are injected only by trusted composition.
+        # No application bridge is bundled or auto-discovered by default.
+        self.computer_use_local_application_adapter = LocalApplicationIntegrationAdapter(
+            self.computer_use_capability_registry
+        )
+        self.computer_use_capability_registry.register(
+            self.computer_use_local_application_adapter
         )
         self.computer_use_engine = ComputerUseEngine(
             self.computer_use_adapter,
