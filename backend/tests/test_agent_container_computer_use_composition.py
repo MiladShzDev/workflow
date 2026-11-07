@@ -58,6 +58,24 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
             container.computer_use_engine._policy.allowed_actions,
         )
 
+    def test_container_registers_generic_read_only_local_application_adapter(self):
+        from agent.computer_use.capability import CapabilityAccessMode
+
+        adapter = container.computer_use_local_application_adapter
+        registration = container.computer_use_capability_registry.resolve(
+            "local_application.read_only",
+            operation="read_application_state",
+            target_kind="application",
+            read_only=True,
+        )
+
+        self.assertIsNotNone(registration)
+        self.assertIs(registration.adapter, adapter)
+        self.assertEqual(registration.adapter_id, "local_application.integration")
+        self.assertEqual(registration.capability.access_mode, CapabilityAccessMode.READ_ONLY)
+        self.assertFalse(hasattr(adapter, "execute"))
+        self.assertFalse(adapter.discover()["available"])
+
     def test_container_registers_generic_read_only_ide_adapter(self):
         from agent.computer_use.capability import CapabilityAccessMode
 
