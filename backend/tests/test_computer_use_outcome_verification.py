@@ -127,12 +127,12 @@ class ActionOutcomeVerificationTests(unittest.TestCase):
 
     def test_stale_evidence_is_unverified(self):
         attestation = _attestation(self.content, observed_at="2026-11-07T09:59:59+00:00")
-        result = ActionOutcomeVerificationService(_Verifier(attestation), self.registry).verify(_request())
+        result = _service(_Verifier(attestation), self.registry).verify(_request())
         self.assertEqual(result.result_code, "outcome_evidence_invalid_or_stale")
 
     def test_digest_mismatch_is_unverified(self):
         attestation = _attestation(self.content, evidence_sha256="b" * 64)
-        result = ActionOutcomeVerificationService(_Verifier(attestation), self.registry).verify(_request())
+        result = _service(_Verifier(attestation), self.registry).verify(_request())
         self.assertEqual(result.result_code, "outcome_evidence_invalid_or_stale")
 
     def test_missing_evidence_is_unverified(self):
@@ -142,7 +142,7 @@ class ActionOutcomeVerificationTests(unittest.TestCase):
 
     def test_confirmed_postcondition_miss_is_failed(self):
         attestation = _attestation(self.content, postcondition_matched=False)
-        result = ActionOutcomeVerificationService(_Verifier(attestation), self.registry).verify(_request())
+        result = _service(_Verifier(attestation), self.registry).verify(_request())
         self.assertEqual(result.status, ActionOutcomeVerificationStatus.FAILED)
         self.assertEqual(result.result_code, "action_postcondition_not_met")
 
