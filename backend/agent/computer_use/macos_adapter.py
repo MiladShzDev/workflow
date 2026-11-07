@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import platform
 import subprocess
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -741,6 +742,10 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             {"verification": {
                 "status": "verified" if verified else "mismatch",
                 "method": "system_events_process_state",
+                "action": action.value,
+                "application": application,
+                "request_id": ProcessManager.current_request_id(),
+                "observed_at": datetime.now(timezone.utc).isoformat(),
                 "property": property_name,
                 "expected": expected,
                 "actual": actual[:32],
