@@ -425,3 +425,9 @@
 - Fixed the Swift helper's AppKit import and unavailable process-path C macro in 9f0fb750dbb35922e1db66d66d91116a5f13549e.
 - Developer-reported swiftc -typecheck, direct Swift helper invocation, and Python wrapper invocation all completed successfully after pulling 80f283fda75940afe8fc1c71d78dccf0f4a8e062.
 - Current helper trust result is accessibility_trusted=false; no prompt was requested. Automation remains deliberately not_checked. Live TCC and ADR-073 E2E acceptance remain open; execution gate stays unset.
+
+## 2026-11-07 — ADR-075 Batch 2H Accessibility helper trust observed (DEVELOPER-REPORTED)
+
+- After an explicit opt-in prompt request, the helper reported `accessibility_trusted=true`; a subsequent default no-prompt check remained true.
+- The result is scoped to the Swift helper process. Parent metadata identifies Python.app and has no parent bundle identifier; this does not prove MyAgent Debug responsible-process attribution or packaged-app TCC acceptance.
+- Automation remains `not_checked`; real app-control and ADR-073 E2E acceptance remain open. Execution gate remains unset.
