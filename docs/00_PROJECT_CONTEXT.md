@@ -3906,3 +3906,10 @@ The macOS adapter's supported-capability regression fixture now includes the alr
 - Developer-reported Python focused tests passed 9/9 and compileall/diff-check completed at checkout `0fcd9ef10f4a9608954e52cf54df79f8c272e030`.
 - Developer-reported Swift compile failed: missing AppKit import for `NSRunningApplication`, and `PROC_PIDPATHINFO_MAXSIZE` is unavailable to Swift. Fixed source by importing AppKit and using a bounded 4,096-byte `proc_pidpath` buffer; commit `9f0fb750dbb35922e1db66d66d91116a5f13549e`.
 - Retest `swiftc -typecheck` and direct helper execution on updated main is pending. TCC/Automation and ADR-073 E2E remain open. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
+
+## 2026-11-07 — ADR-075 Batch 2H Swift preflight validation (DEVELOPER-REPORTED PASS; TCC ACCEPTANCE OPEN)
+
+- At checkout 80f283fda75940afe8fc1c71d78dccf0f4a8e062, developer reported /usr/bin/swiftc -typecheck agent/computer_use/macos_tcc_preflight.swift, direct /usr/bin/swift agent/computer_use/macos_tcc_preflight.swift, and python -m agent.computer_use.macos_tcc_preflight all exited successfully.
+- Both helper and wrapper returned valid output with accessibility_trusted=false, prompt_requested=false, automation_status=not_checked. This confirms helper build/invocation only; Accessibility trust has not been granted/confirmed and Automation was not probed.
+- Next explicit opt-in: python -m agent.computer_use.macos_tcc_preflight --request-accessibility, followed by review of macOS's responsible-app prompt/System Settings and a default no-prompt recheck. Live Automation and ADR-073 E2E acceptance remain open.
+- Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset and preserve backend/data/. Evidence: docs/history/VALIDATION_LOG.md.
