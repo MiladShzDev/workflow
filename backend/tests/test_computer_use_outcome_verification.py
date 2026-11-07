@@ -1,5 +1,6 @@
 import hashlib
 import unittest
+from datetime import datetime, timezone
 from types import SimpleNamespace
 
 from agent.computer_use.outcome_verification import (
@@ -37,6 +38,14 @@ class _Verifier:
         if self.error:
             raise self.error
         return self.attestation
+
+
+def _service(verifier, registry):
+    return ActionOutcomeVerificationService(
+        verifier,
+        registry,
+        clock=lambda: datetime.fromisoformat("2026-11-07T10:00:02+00:00"),
+    )
 
 
 def _request(**changes):
@@ -83,7 +92,7 @@ class ActionOutcomeVerificationTests(unittest.TestCase):
         self.registry = _Registry(self.content)
         self.attestation = _attestation(self.content)
         self.verifier = _Verifier(self.attestation)
-        self.service = ActionOutcomeVerificationService(self.verifier, self.registry)
+        self.service = _service(self.verifier, self.registry)
 
     def test_verified_requires_exact_request_action_target_and_parameter_binding(self):
         result = self.service.verify(_request())
@@ -102,13 +111,13 @@ class ActionOutcomeVerificationTests(unittest.TestCase):
 
     def test_unregistered_source_is_unverified(self):
         registry = _Registry(self.content, adapter_id="foreign.adapter")
-        service = ActionOutcomeVerificationService(self.verifier, registry)
+        service = _service(self.verifier, registry)
         result = service.verify(_request())
         self.assertEqual(result.result_code, "outcome_evidence_source_not_trusted_registered")
 
     def test_partial_or_truncated_evidence_is_unverified(self):
         attestation = _attestation(self.content, completeness="partial")
-        result = ActionOutcomeVerificationService(_Verifier(attestation), self.registry).verify(_request())
+        result = _service(_Verifier(attestation), self.registry).verify(_request())
         self.assertEqual(result.result_code, "outcome_evidence_incomplete")
 
     def test_unverified_provenance_is_unverified(self):
@@ -138,8 +147,8 @@ class ActionOutcomeVerificationTests(unittest.TestCase):
         self.assertEqual(result.result_code, "action_postcondition_not_met")
 
     def test_verifier_exception_or_missing_attestation_is_unverified(self):
-        failed = ActionOutcomeVerificationService(_Verifier(error=OSError()), self.registry).verify(_request())
-        missing = ActionOutcomeVerificationService(_Verifier(None), self.registry).verify(_request())
+        failed = _service(_Verifier(error=OSError()), self.registry).verify(_request())
+        missing = _service(_Verifier(None), self.registry).verify(_request())
         self.assertEqual(failed.status, ActionOutcomeVerificationStatus.UNVERIFIED)
         self.assertEqual(missing.status, ActionOutcomeVerificationStatus.UNVERIFIED)
 
