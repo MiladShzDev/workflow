@@ -7130,7 +7130,7 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - Added the missing `time` import on `main`; no behavior/policy change intended. Revalidation on resulting HEAD is pending; do not claim PASS.
 
 
-## 2026-11-07 — ADR-075 Batch 2G Action Outcome Verification (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-07 — ADR-075 Batch 2G Action Outcome Verification (BACKEND IMPLEMENTATION AND LOCAL VALIDATION COMPLETE; DEVELOPER-REPORTED)
 
 - Added the post-dispatch outcome verification contract and integrated it into the existing ActionExecutor-only path. Dispatch/ActionResult success is no longer sufficient for SUCCEEDED.
 - The verifier binds request, execution, action, exact application target, approved parameter digest and allowlisted action-specific postcondition. Evidence must come from an exact registered READ_ONLY capability and pass request ownership, completeness, provenance, digest and freshness checks.
