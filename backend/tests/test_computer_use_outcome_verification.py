@@ -1,6 +1,6 @@
 import hashlib
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime
 from types import SimpleNamespace
 
 from agent.computer_use.outcome_verification import (
@@ -122,7 +122,7 @@ class ActionOutcomeVerificationTests(unittest.TestCase):
 
     def test_unverified_provenance_is_unverified(self):
         attestation = _attestation(self.content, trust_class="unverified_source_untrusted_content")
-        result = ActionOutcomeVerificationService(_Verifier(attestation), self.registry).verify(_request())
+        result = _service(_Verifier(attestation), self.registry).verify(_request())
         self.assertEqual(result.result_code, "outcome_evidence_source_unverified")
 
     def test_stale_evidence_is_unverified(self):
@@ -137,7 +137,7 @@ class ActionOutcomeVerificationTests(unittest.TestCase):
 
     def test_missing_evidence_is_unverified(self):
         registry = _Registry(None)
-        result = ActionOutcomeVerificationService(self.verifier, registry).verify(_request())
+        result = _service(self.verifier, registry).verify(_request())
         self.assertEqual(result.result_code, "outcome_evidence_invalid_or_stale")
 
     def test_confirmed_postcondition_miss_is_failed(self):
