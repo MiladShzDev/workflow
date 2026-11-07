@@ -80,6 +80,13 @@ class MacOSTCCPreflightTests(unittest.TestCase):
                 preflight.inspect_macos_tcc(runner=self._runner(payload))
 
     @patch.object(preflight.platform, "system", return_value="Darwin")
+    def test_boolean_schema_version_is_rejected(self, _platform):
+        payload = dict(self.payload, schema_version=True)
+        with patch.object(preflight, "_SWIFT", self.swift_runtime):
+            with self.assertRaisesRegex(RuntimeError, "unsupported schema version"):
+                preflight.inspect_macos_tcc(runner=self._runner(payload))
+
+    @patch.object(preflight.platform, "system", return_value="Darwin")
     def test_missing_helper_process_path_fails_closed(self, _platform):
         payload = dict(self.payload, process_path=None)
         with patch.object(preflight, "_SWIFT", self.swift_runtime):
