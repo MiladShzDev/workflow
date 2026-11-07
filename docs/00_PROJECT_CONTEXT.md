@@ -1,10 +1,8 @@
 ## 2026-11-07 — ADR-075 Batch 2E generic IDE integration framework (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
-- Added a product-independent, versioned IDE Bridge contract and trusted `IDEIntegrationAdapter`; users are not required to select a specific IDE and the Backend does not maintain an adapter for every IDE product.
-- Optional trusted local bridges advertise product/version-specific read-only capabilities. The Backend validates discovery/collection schema, operation allowlist, exact request/project/workspace/application identity and stable IDE/bridge version identity; serialized evidence is capped at 256 KiB.
-- Exact adapter instance is registered by `AgentContainer` and reuses the existing trusted evidence registry. No bridge is installed by default; missing bridge/capability is explicitly unavailable. All IDE evidence remains untrusted.
-- Fake-bridge and composition tests added. Local focused/full Backend tests, compileall and diff-check remain pending. No IDE mutation, process launch, Action dispatch, or execution-gate change.
-- Contract: `docs/protocols/COMPUTER_USE_IDE_INTEGRATION_ADAPTER.md`. ADR-075 remains IN PROGRESS; keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and `RUN_PROCESS` denied.
+- Source/test commits: `629f323ca15ce8da58c5e11e343db5de001b6344` (adapter, fake bridge tests and protocol), `9b46c371f1ed72456e7c0f3ed9ca7c3adcd080f9` (trusted AgentContainer registration), `9709b819370d953cf3d38371cfb4e9387f1f79c6` (package exports), `ccdcb4abf7c076b764d873147529f2128b9432c1` (composition regression), `235c6c2c1411cea5d72184fc75c9ae82d91df7bf` / `d9d276eba3deadc00e86e149c9445c9ab1543144` / `7b52342363a213829ef39b6fd83e62df9806731d` (identity/schema hardening and tests).
+- Generic Bridge architecture, strict schema-v1 discovery/collection, trusted facade registration, bounded evidence, untrusted classification and protocol/ADR updates are committed directly to `main`. No vendor bridge is installed; actual IDE-specific runtime integration remains a future extension/client deliverable.
+- Local focused/full Backend tests, compileall and diff-check are **not run** and remain pending. No PASS is claimed.
 
 ---
 
