@@ -1,4 +1,4 @@
-## 2026-11-07 — ADR-075 Batch 2H TCC preflight (SOURCE FIXED; SWIFT REVALIDATION PENDING)
+## 2026-11-07 — ADR-075 Batch 2H TCC preflight (HELPER BUILD/ACCESSIBILITY TRUST PASS; ACTUAL DEBUG APP ACCEPTANCE OPEN)
 
 - Added a macOS Swift Accessibility trust preflight helper and a strict Python CLI wrapper. Default mode is read-only/no-prompt; the prompt option requires explicit `--request-accessibility`.
 - Reports helper and parent process identity for TCC correlation; does not claim responsible-code identity or Automation permission. Apple Events remains `not_checked`.
