@@ -65,7 +65,10 @@ class IDEIntegrationAdapter:
     ) -> None:
         if not isinstance(registry, TrustedCapabilityRegistry):
             raise TypeError("registry must be a TrustedCapabilityRegistry")
-        if bridge_client is not None and not isinstance(bridge_client, IDEBridgeClient):
+        if bridge_client is not None and not all(
+            callable(getattr(bridge_client, method, None))
+            for method in ("discover", "collect")
+        ):
             raise TypeError("bridge_client must implement the trusted IDE bridge contract")
         self._registry = registry
         self._bridge = bridge_client
