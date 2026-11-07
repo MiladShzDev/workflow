@@ -1,6 +1,9 @@
+import hashlib
 import tempfile
 import threading
 import unittest
+from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from agent.actions.models import ActionResult
@@ -15,6 +18,10 @@ from agent.computer_use.execution_models import (
     ComputerUseExecutionStatus,
 )
 from agent.computer_use.execution_use_case import ComputerUseExecutionUseCase
+from agent.computer_use.outcome_verification import (
+    ActionOutcomeAttestation,
+    ActionOutcomeVerificationService,
+)
 from agent.core.request_state import RequestStateManager
 from agent.storage.request_store import RequestStore
 
@@ -186,6 +193,69 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         computer_request = engine.execute.call_args.args[0]
         self.assertEqual(computer_request.action.value, "click")
         self.assertEqual(computer_request.parameters, self.proposal["parameters"])
+
+    def test_trusted_postcondition_attestation_is_required_for_succeeded(self):
+        evidence = b'{"observed":"expected"}'
+
+        class Registry:
+            def resolve(self, capability_id, *, operation, target_kind, read_only=True):
+                if (capability_id, operation, target_kind, read_only) != (
+                    "ui.accessibility", "observe_ui_text", "application", True
+                ):
+                    return None
+                return SimpleNamespace(adapter_id="ui.accessibility")
+
+            def read_evidence(self, *, request_id, content_ref):
+                if (request_id, content_ref) != ("request-1", "evidence-1"):
+                    return None
+                return evidence
+
+        class Verifier:
+            def verify(self, verification_request):
+                observed = (
+                    datetime.fromisoformat(
+                        verification_request.dispatched_at
+                    ) + timedelta(seconds=1)
+                ).isoformat()
+                return ActionOutcomeAttestation(
+                    request_id=verification_request.request_id,
+                    execution_id=verification_request.execution_id,
+                    action=verification_request.action,
+                    target_kind=verification_request.target_kind,
+                    target_id=verification_request.target_id,
+                    parameters_sha256=verification_request.parameters_sha256,
+                    source_adapter_id="ui.accessibility",
+                    capability_id="ui.accessibility",
+                    operation="observe_ui_text",
+                    evidence_ref="evidence-1",
+                    evidence_sha256=hashlib.sha256(evidence).hexdigest(),
+                    observed_at=observed,
+                    completeness="complete",
+                    trust_class="local_source_untrusted_content",
+                    postcondition_id=verification_request.postcondition_id,
+                    postcondition_matched=True,
+                )
+
+        service = ActionOutcomeVerificationService(Verifier(), Registry())
+        verified_use_case = ComputerUseExecutionUseCase(
+            approval_store=self.store,
+            action_executor=self.executor,
+            coordinator=self.coordinator,
+            request_state_getter=lambda _request_id: {"status": "running", "computer_use_enabled": True},
+            conversation_id_for_request=lambda _request_id: "a" * 32,
+            request_admission=lambda _request_id, operation: (True, operation()),
+            target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
+            outcome_verification_service=service,
+            enabled=True,
+        )
+
+        result = verified_use_case.execute(self._request())
+        self.assertEqual(result.status, ComputerUseExecutionStatus.SUCCEEDED)
+        self.assertEqual(result.result_code, "action_outcome_verified")
+        self.assertEqual(
+            self.store.get(self.proposal["proposal_id"])["status"],
+            "succeeded",
+        )
 
     def test_replay_does_not_dispatch_twice(self):
         first = self.use_case.execute(self._request())
