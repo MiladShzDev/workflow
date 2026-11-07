@@ -1,4 +1,14 @@
-## 2026-11-07 — ADR-075 Batch 2F validation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-07 — ADR-075 Batch 2F local validation PASS (DEVELOPER-REPORTED)
+
+- Exact local checkout and reported `git rev-parse HEAD`: `ec9c3c7e106c7cdeb6e1f3d3f87aedd0a3c874fa` on `main`.
+- Focused command covering the local application adapter, capability registry/contracts, evidence contract and AgentContainer composition: **49 tests in 0.004s — OK**.
+- `python -m compileall agent api tests`: completed successfully.
+- `git diff --check`: completed with no reported errors/output.
+- Full Backend discovery: **2,510 tests in 12.868s — OK (skipped=11)**.
+- The developer supplied the terminal output in conversation; these commands were not independently executed in this environment. **Status: LOCAL VALIDATION PASS (DEVELOPER-REPORTED)**.
+- This validates the generic Backend facade and fake-bridge contract only. No concrete app-specific bridge, IPC transport, live application API or macOS/TCC acceptance was implemented or exercised. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset, `RUN_PROCESS` / `CLOSE_APPLICATION` denied, `READ_SCREEN` retired, and preserve all local `backend/data/` artifacts.
+
+---
 
 - Branch: `main`. Adapter, fake-bridge tests, AgentContainer registration, package exports and protocol are committed. Exact source commits are recorded in `MYAGENT_PROJECT_CONTEXT_UPDATED.md`.
 - Not run in this environment: focused unittest suite, `python -m compileall agent api tests`, `git diff --check` and full Backend discovery. GitHub Actions is not treated as local validation evidence.
