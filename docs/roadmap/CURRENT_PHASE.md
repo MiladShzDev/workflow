@@ -1,11 +1,11 @@
-## 2026-11-07 — ADR-075 Batch 2H initial implementation slice (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-07 — ADR-075 Batch 2H TCC preflight (SOURCE FIXED; SWIFT REVALIDATION PENDING)
 
 - Added a macOS Swift Accessibility trust preflight helper and a strict Python CLI wrapper. Default mode is read-only/no-prompt; the prompt option requires explicit `--request-accessibility`.
 - Reports helper and parent process identity for TCC correlation; does not claim responsible-code identity or Automation permission. Apple Events remains `not_checked`.
 - Added focused regression tests for platform gating, explicit prompt binding, strict schema/process identity, helper failure and timeout.
 - Contract: `docs/backend/COMPUTER_USE_MACOS_TCC_PREFLIGHT.md`; live acceptance remains in `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`.
-- Source commits: `4271cdb1b9f90ea10d0beac11c6c0274eb73e513` (Swift helper), `8435846404180ca4d9cf12d673b2e741d78ad648` (Python wrapper), `4b3a4bb2ce88adc3764c2e0936baeba10b79bdaf` (tests), `a18f582b6efcc425435cd917d487ffa1d2dfcc38` (acceptance runbook), `93dbc7016b35528948f568e49fc19070da64676f` (contract), `16a5a5100a4c83783259bc34b180ba21fde656b1` (ADR status).
-- Isolated validation in the tool sandbox: copied Python module/test harness `py_compile` succeeded and **8/8 contract tests passed**. This is not a run of the repository test file, not a Swift type-check, and not macOS/TCC evidence. Developer local validation is still required.
+- Source commits: `4271cdb1b9f90ea10d0beac11c6c0274eb73e513` (initial Swift helper), `9f0fb750dbb35922e1db66d66d91116a5f13549e` (AppKit and fixed process-path buffer), `8435846404180ca4d9cf12d673b2e741d78ad648` (Python wrapper), `4b3a4bb2ce88adc3764c2e0936baeba10b79bdaf` (tests), `a18f582b6efcc425435cd917d487ffa1d2dfcc38` (acceptance runbook), `93dbc7016b35528948f568e49fc19070da64676f` (contract), `16a5a5100a4c83783259bc34b180ba21fde656b1` (ADR status).
+- Developer-reported local validation at checkout `0fcd9ef10f4a9608954e52cf54df79f8c272e030`: focused Python tests **9/9 PASS**, `compileall` PASS, diff-check PASS. Swift validation exposed two compile errors (`NSRunningApplication` import and unavailable `PROC_PIDPATHINFO_MAXSIZE` macro); both are fixed in `9f0fb750dbb35922e1db66d66d91116a5f13549e`. Retest `swiftc -typecheck` and direct helper execution is pending.
 - **Status: Batch 2H PARTIAL / IN PROGRESS.** Live Debug TCC, real action/approval E2E, and ADR-073 acceptance remain open. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset; preserve `backend/data/`.
 
 ---
