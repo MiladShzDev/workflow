@@ -10,7 +10,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from enum import Enum
-from typing import Callable
+from typing import Callable, Protocol
 
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -138,6 +138,16 @@ def _parse_timestamp(value: str) -> datetime:
     if parsed.tzinfo is None or parsed.utcoffset() is None:
         raise ValueError("timestamp must include a timezone")
     return parsed
+
+
+class ActionOutcomeVerifier(Protocol):
+    """Trusted Backend verifier for one action-specific postcondition."""
+
+    def verify(
+        self,
+        request: ActionOutcomeVerificationRequest,
+    ) -> ActionOutcomeAttestation | None:
+        ...
 
 
 class ActionOutcomeVerificationService:
