@@ -150,5 +150,5 @@ class LocalApplicationIntegrationAdapterTests(unittest.TestCase):
             self.adapter.discover()
 
 
-if __ (name__ == "__main__"):
+if __name__ == "__main__":
     unittest.main()
