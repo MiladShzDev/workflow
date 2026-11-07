@@ -1,3 +1,12 @@
+## 2026-11-07 — ADR-075 Batch 2F generic local application integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added a generic `LocalApplicationBridgeClient` / `LocalApplicationIntegrationAdapter` for stable app-specific structured APIs. The facade exposes a fixed read-only operation vocabulary and negotiates exact per-application/version capabilities; it does not claim a universal application API.
+- Schema-v1 discovery/collection validates exact fields, request/application/operation identity, bridge/application version continuity, completeness and strict JSON serialization. Evidence is capped at 256 KiB and captured through the existing request-owned registry as `LOCAL_APPLICATION_API` / `LOCAL_SOURCE_UNTRUSTED_CONTENT`.
+- Registered the exact adapter in AgentContainer; no bridge is configured or auto-loaded by default. Added fake-bridge tests and exact composition coverage. No application mutation, UI scraping, process launch/control, Action/approval/dispatch or execution-gate change.
+- Contract: `docs/protocols/COMPUTER_USE_LOCAL_APPLICATION_INTEGRATION_ADAPTER.md`. Local validation is pending; no PASS is claimed.
+
+---
+
 ## Batch 2E implementation hardening
 
 - Collection now rejects IDE/bridge ID or version drift between capability discovery and evidence acquisition. Constructor validates the injected trusted bridge's callable contract without requiring a concrete vendor SDK.
@@ -5,7 +14,7 @@
 
 ---
 
-## 2026-11-07 — ADR-075 Batch 2E generic IDE integration framework (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-07 — ADR-075 Batch 2E generic IDE integration framework (IMPLEMENTED; LOCAL VALIDATION PASS, DEVELOPER-REPORTED)
 
 - Added a product-independent, versioned IDE Bridge contract and trusted `IDEIntegrationAdapter` facade. Users do not select one IDE; optional vendor/family extensions implement the shared local contract and advertise only their supported IDE/version capabilities.
 - Read-only operation allowlist: project state, open files, active editor, diagnostics, Problems, run configurations and test results. Discovery and collection are strict schema-v1; request/project/workspace/application/operation identity is checked; serialized evidence is capped at 256 KiB.
