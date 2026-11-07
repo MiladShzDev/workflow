@@ -1,3 +1,13 @@
+## 2026-11-07 — ADR-075 Batch 2E generic IDE integration framework (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added a product-independent, versioned IDE Bridge contract and trusted `IDEIntegrationAdapter`; users are not required to select a specific IDE and the Backend does not maintain an adapter for every IDE product.
+- Optional trusted local bridges advertise product/version-specific read-only capabilities. The Backend validates discovery/collection schema, operation allowlist, exact request/project/workspace/application identity and stable IDE/bridge version identity; serialized evidence is capped at 256 KiB.
+- Exact adapter instance is registered by `AgentContainer` and reuses the existing trusted evidence registry. No bridge is installed by default; missing bridge/capability is explicitly unavailable. All IDE evidence remains untrusted.
+- Fake-bridge and composition tests added. Local focused/full Backend tests, compileall and diff-check remain pending. No IDE mutation, process launch, Action dispatch, or execution-gate change.
+- Contract: `docs/protocols/COMPUTER_USE_IDE_INTEGRATION_ADAPTER.md`. ADR-075 remains IN PROGRESS; keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and `RUN_PROCESS` denied.
+
+---
+
 ## 2026-11-05 — ADR-075 Batch 1C CLOSED: UI Observation Binding and Dispatch-time Freshness
 
 - Batch 1C implementation and focused acceptance criteria are complete: request-owned Accessibility snapshot/target binding, exact app/window/process/element identity, canonical approval-digest binding, and pre-dispatch plus trusted-adapter freshness revalidation for CLICK/TYPE_TEXT.
