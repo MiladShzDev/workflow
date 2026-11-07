@@ -742,13 +742,11 @@
 - Focused tests, compileall, diff-check and full Backend discovery must be rerun on the corrected commit. No PASS is claimed. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
 
 
-## 2026-11-07 — ADR-075 Batch 2G source implementation (LOCAL VALIDATION PENDING)
+## 2026-11-07 — ADR-075 Batch 2G local validation (DEVELOPER-REPORTED; DOCUMENTATION CHECK NEEDS RERUN)
 
-- Added backend/agent/computer_use/outcome_verification.py and integrated the verification boundary into backend/agent/computer_use/execution_use_case.py. Added typed terminal statuses in execution_models.py.
-- Added backend/tests/test_computer_use_outcome_verification.py and updated backend/tests/test_computer_use_execution_use_case.py to assert dispatch-only success is UNVERIFIED and to cover an injected trusted verifier path.
-- Validation has **not** been run in the developer's local checkout as part of this implementation session. No PASS is claimed. Required commands from backend/:
-  - python -m unittest tests.test_computer_use_outcome_verification tests.test_computer_use_execution_use_case tests.test_computer_use_execution_orchestration tests.test_computer_use_approval_store tests.test_computer_use_evidence_contract tests.test_computer_use_capability_registry -v
-  - python -m compileall agent api tests
-  - git diff --check
-  - After focused validation, run full Backend unittest discovery and report exact test count, skips, elapsed time and local HEAD SHA.
-- This validation entry records pending work only. No local evidence, full-suite result, macOS/TCC acceptance or ADR-073 E2E acceptance is implied. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset.
+- Developer-reported focused command from backend/: `python -m unittest tests.test_computer_use_outcome_verification tests.test_computer_use_execution_use_case tests.test_computer_use_execution_orchestration tests.test_computer_use_approval_store tests.test_computer_use_evidence_contract tests.test_computer_use_capability_registry -v` — **72 tests in 2.096s, OK**.
+- Developer-reported `python -m compileall agent api tests` completed successfully.
+- Developer-reported full Backend discovery: **2,525 tests in 13.565s — OK (skipped=11)**.
+- The reported `git diff 5a657d80ac97e3b201cae127a59442e29f46a0ed..HEAD --check` identified trailing whitespace in lines 3–6 of `docs/protocols/COMPUTER_USE_ACTION_OUTCOME_VERIFICATION.md`. The whitespace was removed on main in follow-up commit `e32f02ebc844a680d716772fc62d9fc90dfabf63`; rerun the same diff-check locally after pulling that commit.
+- The developer did not include `git rev-parse HEAD`; exact tested source SHA is therefore not asserted here. Test and compile results are developer-reported and were not independently executed in this environment.
+- **Status: FOCUSED + FULL BACKEND + COMPILE PASS (DEVELOPER-REPORTED); DIFF-CHECK PENDING RERUN.** This does not establish live macOS/TCC acceptance or ADR-073 E2E acceptance. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
