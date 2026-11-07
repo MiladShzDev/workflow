@@ -1,3 +1,10 @@
+## Batch 2E implementation hardening
+
+- Collection now rejects IDE/bridge ID or version drift between capability discovery and evidence acquisition. Constructor validates the injected trusted bridge's callable contract without requiring a concrete vendor SDK.
+- Added regressions for bridge identity drift and malformed/unsupported schema versions. Local validation remains pending.
+
+---
+
 ## 2026-11-07 — ADR-075 Batch 2E generic IDE integration framework (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Added a product-independent, versioned IDE Bridge contract and trusted `IDEIntegrationAdapter` facade. Users do not select one IDE; optional vendor/family extensions implement the shared local contract and advertise only their supported IDE/version capabilities.
