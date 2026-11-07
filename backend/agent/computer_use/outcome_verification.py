@@ -56,6 +56,8 @@ class ActionOutcomeAttestation:
     target_kind: str
     target_id: str
     source_adapter_id: str
+    capability_id: str
+    operation: str
     evidence_ref: str
     evidence_sha256: str
     observed_at: str
@@ -72,6 +74,8 @@ class ActionOutcomeAttestation:
             ("target_kind", self.target_kind, 64),
             ("target_id", self.target_id, 256),
             ("source_adapter_id", self.source_adapter_id, 64),
+            ("capability_id", self.capability_id, 64),
+            ("operation", self.operation, 64),
             ("evidence_ref", self.evidence_ref, 256),
             ("postcondition_id", self.postcondition_id, 128),
         ):
@@ -123,13 +127,15 @@ class ActionOutcomeVerificationService:
     completeness, provenance class, and the digest of the request-owned bytes.
     """
 
-    def __init__(self, verifier, evidence_reader):
+    def __init__(self, verifier, capability_registry):
         if not callable(getattr(verifier, "verify", None)):
             raise TypeError("verifier must expose verify(request)")
-        if not callable(evidence_reader):
-            raise TypeError("evidence_reader must be callable")
+        if not callable(getattr(capability_registry, "resolve", None)) or not callable(
+            getattr(capability_registry, "read_evidence", None)
+        ):
+            raise TypeError("capability_registry must expose resolve and read_evidence")
         self._verifier = verifier
-        self._evidence_reader = evidence_reader
+        self._capability_registry = capability_registry
 
     def verify(self, request: ActionOutcomeVerificationRequest) -> ActionOutcomeVerificationResult:
         if not isinstance(request, ActionOutcomeVerificationRequest):
@@ -160,6 +166,18 @@ class ActionOutcomeVerificationService:
                 ActionOutcomeVerificationStatus.UNVERIFIED,
                 "outcome_attestation_identity_mismatch",
             )
+        registration = self._capability_registry.resolve(
+            attestation.capability_id,
+            operation=attestation.operation,
+            target_kind=attestation.target_kind,
+            read_only=True,
+        )
+        if registration is None or registration.adapter_id != attestation.source_adapter_id:
+            return ActionOutcomeVerificationResult(
+                ActionOutcomeVerificationStatus.UNVERIFIED,
+                "outcome_evidence_source_not_trusted_registered",
+                attestation,
+            )
         if attestation.completeness != "complete":
             return ActionOutcomeVerificationResult(
                 ActionOutcomeVerificationStatus.UNVERIFIED,
@@ -177,7 +195,10 @@ class ActionOutcomeVerificationService:
             dispatched_at = _parse_timestamp(request.dispatched_at)
             if observed_at <= dispatched_at:
                 raise ValueError("evidence predates dispatch")
-            content = self._evidence_reader(request.request_id, attestation.evidence_ref)
+            content = self._capability_registry.read_evidence(
+                request_id=request.request_id,
+                content_ref=attestation.evidence_ref,
+            )
             if not isinstance(content, bytes) or not content:
                 raise ValueError("evidence is unavailable")
             digest = hashlib.sha256(content).hexdigest()
