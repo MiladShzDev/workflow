@@ -186,8 +186,14 @@ class IDEIntegrationAdapter:
         if any(response.get(key) != value for key, value in expected.items()):
             raise ValueError("IDE bridge response identity does not match the request")
         ide_id = self._application_id(response["ide_id"])
-        self._version(response["ide_version"], "ide_version")
-        self._version(response["bridge_version"], "bridge_version")
+        ide_version = self._version(response["ide_version"], "ide_version")
+        bridge_version = self._version(response["bridge_version"], "bridge_version")
+        if (
+            ide_id != discovery["ide_id"]
+            or ide_version != discovery["ide_version"]
+            or bridge_version != discovery["bridge_version"]
+        ):
+            raise ValueError("IDE bridge identity changed after capability discovery")
         try:
             completeness = EvidenceCompleteness(response["completeness"])
         except (TypeError, ValueError) as exc:
