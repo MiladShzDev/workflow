@@ -1,9 +1,9 @@
-## 2026-11-07 — ADR-075 Batch 2F generic local application integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-07 — ADR-075 Batch 2F generic local application integration (IMPLEMENTED; LOCAL VALIDATION PASS, DEVELOPER-REPORTED)
 
 - Added a generic read-only `LocalApplicationIntegrationAdapter` / `LocalApplicationBridgeClient` facade for trusted app-specific structured APIs. Fixed schema-v1 operations: application state, open documents, active document and document metadata; per-app capability negotiation and exact application/request/version binding.
 - The exact adapter is registered by AgentContainer and reuses the existing capability/evidence registry. No bridge is configured or auto-loaded by default; unsupported apps fail closed. Evidence is bounded to 256 KiB, request-owned, digest-verified and untrusted.
 - No app-specific IPC client, UI scraping, application mutation, process/terminal execution, Action/approval/dispatch change or execution-gate change. Contract: `docs/protocols/COMPUTER_USE_LOCAL_APPLICATION_INTEGRATION_ADAPTER.md`.
-- Focused tests, compileall, diff-check and full Backend suite are pending local execution. No PASS is claimed. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve `backend/data/`.
+- Developer-reported validation at exact HEAD `ec9c3c7e106c7cdeb6e1f3d3f87aedd0a3c874fa`: focused suite 49 tests OK; full Backend suite 2,510 tests OK (11 skipped); compileall completed and diff-check was clean. Details: `docs/history/VALIDATION_LOG.md`. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve `backend/data/`.
 
 ---
 
