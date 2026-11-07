@@ -3885,7 +3885,7 @@ The macOS adapter's supported-capability regression fixture now includes the alr
 
 
 
-## 2026-11-07 — ADR-075 Batch 2G Action Outcome Verification (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-07 — ADR-075 Batch 2G Action Outcome Verification (BACKEND IMPLEMENTATION AND LOCAL VALIDATION COMPLETE; DEVELOPER-REPORTED)
 
 - Integrated a fail-closed postcondition verification stage after the existing ActionExecutor dispatch. Adapter success/dispatch completion alone no longer produces SUCCEEDED.
 - Added exact request/execution/action/application/approved-parameter/postcondition binding, trusted READ_ONLY capability resolution, request-owned evidence read-back, digest recomputation and bounded evidence freshness checks.
