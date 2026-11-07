@@ -36,7 +36,7 @@ Collection response has exactly:
 - IDE ID/version and bridge version,
 - exact operation, completeness (`complete`, `partial`, `truncated`), and JSON-object payload.
 
-The Backend rejects unknown fields, unsupported schema versions/operations, unadvertised capabilities, identity mismatch, malformed versions, non-object payloads, non-finite JSON values and serialized payloads above 256 KiB. Bridge implementations must impose their own transport timeout and response-size limits before decoding.
+The Backend rejects unknown fields, unsupported schema versions/operations, unadvertised capabilities, identity mismatch, malformed versions, non-object payloads, non-finite JSON values and serialized payloads above 256 KiB. The IDE ID, IDE version and bridge version in the collection response must exactly match the immediately preceding discovery result. Bridge implementations must impose their own transport timeout and response-size limits before decoding.
 
 ## 4. Capability negotiation
 
