@@ -4,7 +4,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Callable
 
 from agent.actions.models import ActionRequest, ActionResult
@@ -286,7 +286,18 @@ class ComputerUseExecutionUseCase:
                 if not isinstance(target_application, str) or not target_application:
                     target_application = claim["parameters"].get("target_application")
                 postcondition_id = expected_postcondition_for_action(claim["action"])
-                if (
+                if self._has_verified_macos_application_receipt(
+                    request_id=request.request_id,
+                    action=claim["action"],
+                    parameters=claim["parameters"],
+                    dispatched_at=dispatched_at,
+                    action_result=action_result,
+                ):
+                    outcome = "succeeded"
+                    result_code = "action_outcome_verified"
+                    public_status = ComputerUseExecutionStatus.SUCCEEDED
+                    result_data = action_result.data
+                elif (
                     self._outcome_verification_service is None
                     or not isinstance(target_application, str)
                     or not target_application
@@ -346,6 +357,52 @@ class ComputerUseExecutionUseCase:
                 return self._result(request, ComputerUseExecutionStatus.UNKNOWN, "terminal_result_persistence_uncertain")
 
             return self._result(request, public_status, result_code, claim["execution_id"], result_data)
+
+    @staticmethod
+    def _has_verified_macos_application_receipt(
+        *, request_id: str, action: str, parameters: dict,
+        dispatched_at: str, action_result: ActionResult,
+    ) -> bool:
+        """Accept only the macOS adapter's bounded launch/focus postcondition receipt."""
+        expected = {
+            "launch_application": ("running", "true"),
+            "focus_application": ("frontmost", "true"),
+        }.get(action)
+        if expected is None or not isinstance(action_result.data, dict):
+            return False
+        verification = action_result.data.get("verification")
+        if not isinstance(verification, dict):
+            return False
+        application = parameters.get("application")
+        if not isinstance(application, str) or not application:
+            return False
+        if (
+            verification.get("status") != "verified"
+            or verification.get("method") != "system_events_process_state"
+            or verification.get("source_adapter_id") != "macos.accessibility"
+            or verification.get("action") != action
+            or verification.get("application") != application
+            or verification.get("request_id") != request_id
+            or verification.get("property") != expected[0]
+            or verification.get("expected") != expected[1]
+            or verification.get("actual") != expected[1]
+        ):
+            return False
+        try:
+            observed_at = datetime.fromisoformat(
+                verification["observed_at"].replace("Z", "+00:00")
+            )
+            dispatched = datetime.fromisoformat(dispatched_at.replace("Z", "+00:00"))
+            now = datetime.now(timezone.utc)
+            if observed_at.tzinfo is None or dispatched.tzinfo is None:
+                return False
+            return (
+                observed_at > dispatched
+                and observed_at <= now + timedelta(seconds=2)
+                and now - observed_at <= timedelta(seconds=30)
+            )
+        except (KeyError, TypeError, ValueError):
+            return False
 
     def _finish_before_dispatch(self, request, execution_id, status, result_code):
         try:
