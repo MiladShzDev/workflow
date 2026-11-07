@@ -86,7 +86,12 @@ Build the macOS Debug app using the project's current documented command. Inspec
 
 ### 3. TCC and real application-control acceptance
 
-Before the interactive checks, run the new read-only helper from `backend/` in the same launch context used for the source Backend:
+Before the interactive checks, type-check and run the Swift helper, then run the Python wrapper from `backend/` in the same launch context used for the source Backend:
+
+```bash
+/usr/bin/swiftc -typecheck agent/computer_use/macos_tcc_preflight.swift
+/usr/bin/swift agent/computer_use/macos_tcc_preflight.swift
+```
 
 ```bash
 python -m agent.computer_use.macos_tcc_preflight
