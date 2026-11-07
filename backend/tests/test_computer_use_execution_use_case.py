@@ -119,9 +119,9 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
 
     def test_executes_exactly_one_server_reconstructed_action(self):
         result = self.use_case.execute(self._request())
-        self.assertEqual(result.status, ComputerUseExecutionStatus.SUCCEEDED)
-        self.assertEqual(result.result_code, "action_succeeded")
-        self.assertEqual(self.store.get(self.proposal["proposal_id"])["status"], "succeeded")
+        self.assertEqual(result.status, ComputerUseExecutionStatus.UNVERIFIED)
+        self.assertEqual(result.result_code, "action_dispatch_succeeded_outcome_unverified")
+        self.assertEqual(self.store.get(self.proposal["proposal_id"])["status"], "unknown")
         self.executor.execute.assert_called_once()
         action = self.executor.execute.call_args.args[0]
         self.assertEqual(action.name, "computer_use")
@@ -181,7 +181,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
 
         result = use_case.execute(self._request())
 
-        self.assertEqual(result.status, ComputerUseExecutionStatus.SUCCEEDED)
+        self.assertEqual(result.status, ComputerUseExecutionStatus.UNVERIFIED)
         engine.execute.assert_called_once()
         computer_request = engine.execute.call_args.args[0]
         self.assertEqual(computer_request.action.value, "click")
@@ -190,7 +190,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
     def test_replay_does_not_dispatch_twice(self):
         first = self.use_case.execute(self._request())
         second = self.use_case.execute(self._request())
-        self.assertEqual(first.status, ComputerUseExecutionStatus.SUCCEEDED)
+        self.assertEqual(first.status, ComputerUseExecutionStatus.UNVERIFIED)
         self.assertEqual(second.status, ComputerUseExecutionStatus.CONFLICT)
         self.executor.execute.assert_called_once()
 
@@ -385,7 +385,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         self.assertFalse(cancellation_thread.is_alive())
         self.assertEqual(
             execution_result["result"].status,
-            ComputerUseExecutionStatus.SUCCEEDED,
+            ComputerUseExecutionStatus.UNVERIFIED,
         )
         self.assertIs(cancellation_result["result"], False)
         self.assertIs(
