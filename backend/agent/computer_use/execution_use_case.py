@@ -18,6 +18,7 @@ from agent.computer_use.outcome_verification import (
     ActionOutcomeVerificationRequest,
     ActionOutcomeVerificationService,
     ActionOutcomeVerificationStatus,
+    expected_postcondition_for_action,
 )
 from agent.computer_use.execution_models import (
     ComputerUseExecutionRequest,
@@ -282,10 +283,12 @@ class ComputerUseExecutionUseCase:
             # can promote the terminal result to SUCCEEDED.
             if dispatch_status == "completed" and isinstance(action_result, ActionResult) and action_result.success is True:
                 target_application = claim["parameters"].get("target_application")
+                postcondition_id = expected_postcondition_for_action(claim["action"])
                 if (
                     self._outcome_verification_service is None
                     or not isinstance(target_application, str)
                     or not target_application
+                    or postcondition_id is None
                 ):
                     result_code = "action_dispatch_succeeded_outcome_unverified"
                     public_status = ComputerUseExecutionStatus.UNVERIFIED
@@ -303,6 +306,7 @@ class ComputerUseExecutionUseCase:
                             action=claim["action"],
                             target_kind="application",
                             target_id=target_application,
+                            postcondition_id=postcondition_id,
                             dispatched_at=dispatched_at,
                             parameters_sha256=parameters_sha256,
                         )
