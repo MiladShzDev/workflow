@@ -14,6 +14,18 @@ from enum import Enum
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _IDENTIFIER = re.compile(r"^[a-z][a-z0-9_.-]{0,63}$")
+_ACTION_POSTCONDITIONS = {
+    "launch_application": "application_running",
+    "focus_application": "application_focused",
+    "click": "target_control_state_changed",
+    "type_text": "focused_text_contains_expected",
+    "press_key": "key_effect_observed",
+    "import_payload": "target_document_contains_payload",
+}
+
+
+def expected_postcondition_for_action(action: str) -> str | None:
+    return _ACTION_POSTCONDITIONS.get(action) if isinstance(action, str) else None
 
 
 class ActionOutcomeVerificationStatus(str, Enum):
@@ -29,6 +41,7 @@ class ActionOutcomeVerificationRequest:
     action: str
     target_kind: str
     target_id: str
+    postcondition_id: str
     dispatched_at: str
     parameters_sha256: str
 
@@ -39,9 +52,12 @@ class ActionOutcomeVerificationRequest:
             ("action", self.action, 64),
             ("target_kind", self.target_kind, 64),
             ("target_id", self.target_id, 256),
+            ("postcondition_id", self.postcondition_id, 128),
         ):
             if not isinstance(value, str) or not value or value != value.strip() or len(value) > maximum:
                 raise ValueError(f"{name} must be normalized bounded text")
+        if _ACTION_POSTCONDITIONS.get(self.action) != self.postcondition_id:
+            raise ValueError("postcondition_id is not allowlisted for this action")
         if not _SHA256.fullmatch(self.parameters_sha256):
             raise ValueError("parameters_sha256 must be a lowercase SHA-256 digest")
         _parse_timestamp(self.dispatched_at)
@@ -164,7 +180,11 @@ class ActionOutcomeVerificationService:
             attestation.request_id, attestation.execution_id, attestation.action,
             attestation.target_kind, attestation.target_id,
         )
-        if actual != expected or attestation.parameters_sha256 != request.parameters_sha256:
+        if (
+            actual != expected
+            or attestation.parameters_sha256 != request.parameters_sha256
+            or attestation.postcondition_id != request.postcondition_id
+        ):
             return ActionOutcomeVerificationResult(
                 ActionOutcomeVerificationStatus.UNVERIFIED,
                 "outcome_attestation_identity_mismatch",
