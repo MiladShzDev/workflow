@@ -742,6 +742,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             {"verification": {
                 "status": "verified" if verified else "mismatch",
                 "method": "system_events_process_state",
+                "source_adapter_id": "macos.accessibility",
                 "action": action.value,
                 "application": application,
                 "request_id": ProcessManager.current_request_id(),
