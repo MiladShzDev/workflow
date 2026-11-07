@@ -1,6 +1,6 @@
 # Computer Use Action Outcome Verification Contract
 
-**Status:** SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING
+**Status:** SOURCE IMPLEMENTED; FOCUSED AND FULL BACKEND VALIDATION PASS (DEVELOPER-REPORTED); DIFF-CHECK RERUN PENDING
 **Scope:** ADR-075 Batch 2G — Action Outcome Verification
 **Canonical dispatch path:** ActionProtocol → ActionValidator → ActionExecutor → ComputerUseEngine → trusted local adapter
 **Default behavior:** Fail closed; dispatch success is not outcome verification
@@ -90,6 +90,6 @@ python -m compileall agent api tests
 git diff --check
 ```
 
-**Local validation pending.** No test PASS is claimed by this source change. After focused validation, run full Backend discovery and record the exact local HEAD SHA and output in docs/history/VALIDATION_LOG.md.
+Developer-reported local validation: focused suite 72 tests OK; compileall completed; full Backend suite 2,525 tests OK (11 skipped). The first diff-check reported trailing whitespace in this protocol's metadata lines; those spaces were removed in a follow-up main commit. Rerun diff-check after pulling the follow-up. The tested local HEAD SHA was not included, so validation evidence is recorded as developer-reported without an asserted tested SHA in docs/history/VALIDATION_LOG.md.
 
 Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset; RUN_PROCESS and CLOSE_APPLICATION remain disabled; READ_SCREEN remains retired; Browser/DOM remains out of scope.
