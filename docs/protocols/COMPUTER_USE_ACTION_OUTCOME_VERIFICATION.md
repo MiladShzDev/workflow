@@ -1,6 +1,6 @@
 # Computer Use Action Outcome Verification Contract
 
-**Status:** SOURCE IMPLEMENTED; FOCUSED AND FULL BACKEND VALIDATION PASS (DEVELOPER-REPORTED); DIFF-CHECK RERUN PENDING
+**Status:** BACKEND IMPLEMENTATION AND LOCAL VALIDATION COMPLETE (DEVELOPER-REPORTED); LIVE macOS/TCC AND ADR-073 E2E ACCEPTANCE OPEN
 **Scope:** ADR-075 Batch 2G — Action Outcome Verification
 **Canonical dispatch path:** ActionProtocol → ActionValidator → ActionExecutor → ComputerUseEngine → trusted local adapter
 **Default behavior:** Fail closed; dispatch success is not outcome verification
