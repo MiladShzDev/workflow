@@ -282,7 +282,9 @@ class ComputerUseExecutionUseCase:
             # postcondition evidence. Only a trusted, request-owned verifier
             # can promote the terminal result to SUCCEEDED.
             if dispatch_status == "completed" and isinstance(action_result, ActionResult) and action_result.success is True:
-                target_application = claim["parameters"].get("target_application")
+                target_application = claim["parameters"].get("application_id")
+                if not isinstance(target_application, str) or not target_application:
+                    target_application = claim["parameters"].get("target_application")
                 postcondition_id = expected_postcondition_for_action(claim["action"])
                 if (
                     self._outcome_verification_service is None
