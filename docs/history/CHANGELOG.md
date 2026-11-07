@@ -405,7 +405,7 @@
 - Fixed Batch 2D ProcessManager TTL cleanup runtime error by importing `time` for monotonic expiry checks; local revalidation pending.
 
 
-## 2026-11-07 — ADR-075 Batch 2G Action Outcome Verification (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-07 — ADR-075 Batch 2G Action Outcome Verification (BACKEND IMPLEMENTATION AND LOCAL VALIDATION COMPLETE; DEVELOPER-REPORTED)
 
 - Added typed action-outcome verification requests and immutable trusted attestations, including exact request/execution/action/target/approved-parameter/postcondition binding.
 - Added fail-closed evidence validation through the existing TrustedCapabilityRegistry: READ_ONLY registered source, request ownership, complete provenance, SHA-256 read-back verification and bounded freshness.
