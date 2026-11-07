@@ -44,6 +44,7 @@ from agent.computer_use.local_application_integration_adapter import (
 from agent.computer_use.outcome_verification import (
     ActionOutcomeAttestation,
     ActionOutcomeVerificationRequest,
+    ActionOutcomeVerifier,
     ActionOutcomeVerificationResult,
     ActionOutcomeVerificationService,
     ActionOutcomeVerificationStatus,
@@ -69,6 +70,7 @@ __all__ = [
     "ObservationTargetBinding",
     "ActionOutcomeAttestation",
     "ActionOutcomeVerificationRequest",
+    "ActionOutcomeVerifier",
     "ActionOutcomeVerificationResult",
     "ActionOutcomeVerificationService",
     "ActionOutcomeVerificationStatus",
