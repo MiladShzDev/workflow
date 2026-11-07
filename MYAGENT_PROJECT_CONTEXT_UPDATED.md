@@ -1,10 +1,8 @@
 ## 2026-11-07 — ADR-075 Batch 2E generic IDE integration framework (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
-- Branch: `main`. Implemented a generic IDE integration facade and versioned local Bridge contract; no specific IDE is required and no universal per-product Backend adapter catalogue is assumed.
-- Trusted Backend composition registers the exact `IDEIntegrationAdapter`. An optional trusted local bridge advertises product/version-specific read-only capabilities; absent bridge or unsupported capability reports unavailable.
-- Schema-v1 discovery/collection validates the allowlist, exact request/project/workspace/application/operation identity, completeness and a 256 KiB serialized evidence ceiling. Evidence is request-owned through the existing registry and remains untrusted.
-- Fake-bridge and composition tests were added. Contract: `docs/protocols/COMPUTER_USE_IDE_INTEGRATION_ADAPTER.md`; architecture decision: ADR-075 in `docs/03_ARCHITECTURE_DECISIONS.md`.
-- Focused/full Backend tests, compileall and diff-check have **not** been run locally for this source state. Status is **SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING**, not PASS. Preserve `backend/data/`; keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and `RUN_PROCESS` denied.
+- Source/test commits: `629f323ca15ce8da58c5e11e343db5de001b6344` (adapter, fake bridge tests and protocol), `9b46c371f1ed72456e7c0f3ed9ca7c3adcd080f9` (trusted AgentContainer registration), `9709b819370d953cf3d38371cfb4e9387f1f79c6` (package exports), `ccdcb4abf7c076b764d873147529f2128b9432c1` (composition regression), `235c6c2c1411cea5d72184fc75c9ae82d91df7bf` / `d9d276eba3deadc00e86e149c9445c9ab1543144` / `7b52342363a213829ef39b6fd83e62df9806731d` (identity/schema hardening and tests).
+- Generic Bridge architecture, strict schema-v1 discovery/collection, trusted facade registration, bounded evidence, untrusted classification and protocol/ADR updates are committed directly to `main`. No vendor bridge is installed; actual IDE-specific runtime integration remains a future extension/client deliverable.
+- Local focused/full Backend tests, compileall and diff-check are **not run** and remain pending. No PASS is claimed.
 
 ---
 
