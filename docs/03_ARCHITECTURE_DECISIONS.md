@@ -1,7 +1,7 @@
 ## ADR-075 — Action-specific semantic intent binding for Computer Use
 
 **Date:** 2026-11-05
-**Status:** PARTIAL IMPLEMENTATION (BATCHES 1A–1C AND 2A–2D IMPLEMENTED; BATCH 2E SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING); REAL MACOS/TCC ACCEPTANCE OPEN; ADR-073 ACCEPTANCE OPEN
+**Status:** PARTIAL IMPLEMENTATION (BATCHES 1A–1C AND 2A–2E IMPLEMENTED AND LOCALLY VALIDATED BY DEVELOPER; BATCH 2F SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING); REAL MACOS/TCC ACCEPTANCE OPEN; ADR-073 ACCEPTANCE OPEN
 **Related:** ADR-073, ADR-074; `backend/agent/computer_use/`, `backend/api/computer_use_approvals.py`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
 
 ### Context
@@ -2569,3 +2569,13 @@ This ADR records the product direction and implementation plan only. It does **n
 - No vendor extension, transport listener, arbitrary extension loader, process launch, IDE mutation, Action dispatch, approval or execution-gate change is introduced. A real IDE is unavailable until a trusted local bridge client is injected by a separately reviewed Desktop/extension integration. LSP is an optional future bridge implementation detail, not a universal replacement for IDE-specific state.
 - Added fake-bridge tests for capability negotiation, unavailable bridge, successful request-bound capture, identity mismatch, unsupported operations, oversize payload and untrusted evidence; added exact AgentContainer registration coverage.
 - Protocol: `docs/protocols/COMPUTER_USE_IDE_INTEGRATION_ADAPTER.md`. Local focused/full Backend tests, compileall and diff-check have not been executed here; no PASS is claimed. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and `RUN_PROCESS` denied.
+
+
+### ADR-075 Batch 2F — Generic Local Application Integration Framework (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added `LocalApplicationBridgeClient` and `LocalApplicationIntegrationAdapter` as a generic Backend facade for app-specific stable local APIs/structured bridges. The product does not require selecting one application or shipping one Backend adapter per application.
+- The fixed READ_ONLY capability `local_application.read_only` exposes only `read_application_state`, `read_open_documents`, `read_active_document` and `read_document_metadata`. Each trusted bridge advertises only supported operations for its exact application/version.
+- Schema-v1 discovery and collection enforce exact field sets, application/request/operation identity, exact application and bridge version continuity, completeness, JSON-object payloads, finite JSON values and a 256 KiB serialized evidence cap. Evidence uses `LOCAL_APPLICATION_API`, the existing request-owned `TrustedCapabilityRegistry` and `EvidenceEnvelope`; content remains untrusted.
+- AgentContainer registers the exact facade, but no bridge is configured or auto-loaded by default. Applications without a reviewed trusted bridge remain unavailable. A real app-specific bridge/IPC transport is a separate future integration and acceptance task.
+- No UI scraping, screen capture, process launch/control, terminal, browser/DOM, application mutation, Action dispatch, approval, ActionExecutor or execution-gate changes. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset, `RUN_PROCESS` and `CLOSE_APPLICATION` disabled, and `READ_SCREEN` retired.
+- Protocol: `docs/protocols/COMPUTER_USE_LOCAL_APPLICATION_INTEGRATION_ADAPTER.md`. Focused/full local tests, compileall and diff-check are pending developer execution; no PASS is claimed.
