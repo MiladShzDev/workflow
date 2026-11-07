@@ -96,11 +96,18 @@ def inspect_macos_tcc(
     for name in ("pid", "parent_pid"):
         if type(payload.get(name)) is not int or payload[name] <= 0:
             raise RuntimeError("macOS TCC preflight returned an invalid process identity")
-    for name in ("process_path", "parent_process_path"):
-        if payload.get(name) is not None and (
-            not isinstance(payload[name], str) or not payload[name] or len(payload[name]) > 4096
-        ):
-            raise RuntimeError("macOS TCC preflight returned an invalid process path")
+    if (
+        not isinstance(payload.get("process_path"), str)
+        or not payload["process_path"]
+        or len(payload["process_path"]) > 4096
+    ):
+        raise RuntimeError("macOS TCC preflight could not identify its helper process path")
+    if payload.get("parent_process_path") is not None and (
+        not isinstance(payload["parent_process_path"], str)
+        or not payload["parent_process_path"]
+        or len(payload["parent_process_path"]) > 4096
+    ):
+        raise RuntimeError("macOS TCC preflight returned an invalid parent process path")
     bundle_id = payload.get("parent_bundle_identifier")
     if bundle_id is not None and (
         not isinstance(bundle_id, str) or not bundle_id or len(bundle_id) > 256
