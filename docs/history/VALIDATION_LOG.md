@@ -770,3 +770,13 @@
 - Corrected `backend/agent/computer_use/macos_tcc_preflight.swift`: imported AppKit for `NSRunningApplication`; replaced the unavailable macro with a fixed 4,096-byte buffer for `proc_pidpath`. Source fix commit: `9f0fb750dbb35922e1db66d66d91116a5f13549e`.
 - Updated runbook/contract with direct Swift checks. Required developer retest on the updated main checkout: `/usr/bin/swiftc -typecheck agent/computer_use/macos_tcc_preflight.swift`, then `/usr/bin/swift agent/computer_use/macos_tcc_preflight.swift`, then `python -m agent.computer_use.macos_tcc_preflight`.
 - **No PASS is claimed for the Swift fix yet.** Live Accessibility/Automation TCC and ADR-073 E2E acceptance remain open. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve `backend/data/`.
+
+## 2026-11-07 — ADR-075 Batch 2H Swift preflight build and invocation PASS (DEVELOPER-REPORTED)
+
+- Developer pulled main from 0fcd9ef10f4a9608954e52cf54df79f8c272e030 to 80f283fda75940afe8fc1c71d78dccf0f4a8e062 (fast-forward).
+- /usr/bin/swiftc -typecheck agent/computer_use/macos_tcc_preflight.swift — exit 0; no diagnostics.
+- /usr/bin/swift agent/computer_use/macos_tcc_preflight.swift — exit 0; valid schema-v1 JSON. Reported accessibility_trusted=false, prompt_requested=false, automation_status=not_checked; helper PID/path and parent metadata were present.
+- python -m agent.computer_use.macos_tcc_preflight — exit 0; wrapper accepted the result and emitted expected validated JSON. It also reported accessibility_trusted=false, prompt_requested=false, automation_status=not_checked.
+- Interpretation: Swift type-check, direct helper invocation, and Python wrapper invocation are PASS based on developer-reported local evidence. Accessibility is not currently trusted for the helper; this no-prompt diagnostic did not request permission. automation_status=not_checked is intentional and is not evidence of Automation permission.
+- Next explicit opt-in diagnostic, only when the developer intends macOS to display the Accessibility prompt: python -m agent.computer_use.macos_tcc_preflight --request-accessibility. Review the responsible application shown by macOS; grant only if the identity is expected. Then rerun the default no-prompt command to record resulting trust state.
+- Live responsible-process/TCC verification, actual Automation operation, real approved action/approval E2E, and ADR-073 acceptance remain OPEN. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset; preserve backend/data/.
