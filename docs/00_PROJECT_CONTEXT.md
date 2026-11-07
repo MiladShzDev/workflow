@@ -9,16 +9,9 @@
 
 ## 2026-11-07 — ADR-075 Batch 2E generic IDE integration framework (IMPLEMENTED; LOCAL VALIDATION PASS, DEVELOPER-REPORTED)
 
-- Exact developer-reported checkout: `c5cf202b2c97a965e40fe30daf38290c5ea9a2cb`. Focused suite: 50 tests OK; full Backend suite: 2,500 tests OK (11 skipped); compileall and diff-check completed successfully.
-- The generic IDE bridge/facade is trusted-registered; no vendor IDE bridge is installed. Real IDE extension transport and IDE-specific runtime acceptance remain future work. Evidence: `docs/history/VALIDATION_LOG.md`.
-
----
-
-## 2026-11-07 — ADR-075 Batch 2E generic IDE integration framework (IMPLEMENTED; LOCAL VALIDATION PASS, DEVELOPER-REPORTED)
-
 - Source/test commits: `629f323ca15ce8da58c5e11e343db5de001b6344` (adapter, fake bridge tests and protocol), `9b46c371f1ed72456e7c0f3ed9ca7c3adcd080f9` (trusted AgentContainer registration), `9709b819370d953cf3d38371cfb4e9387f1f79c6` (package exports), `ccdcb4abf7c076b764d873147529f2128b9432c1` (composition regression), `235c6c2c1411cea5d72184fc75c9ae82d91df7bf` / `d9d276eba3deadc00e86e149c9445c9ab1543144` / `7b52342363a213829ef39b6fd83e62df9806731d` (identity/schema hardening and tests).
 - Generic Bridge architecture, strict schema-v1 discovery/collection, trusted facade registration, bounded evidence, untrusted classification and protocol/ADR updates are committed directly to `main`. No vendor bridge is installed; actual IDE-specific runtime integration remains a future extension/client deliverable.
-- Local focused/full Backend tests, compileall and diff-check are **not run** and remain pending. No PASS is claimed.
+- Developer-reported local validation at exact checkout `c5cf202b2c97a965e40fe30daf38290c5ea9a2cb`: focused suite 50 tests OK; full Backend suite 2,500 tests OK (11 skipped); compileall and diff-check clean. Evidence is recorded in `docs/history/VALIDATION_LOG.md`.
 
 ---
 
@@ -550,7 +543,7 @@
 - Canonical CU-04C design: `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`; roadmap: `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`.
 - Hard constraints: one approved proposal authorizes exactly one Action; reconstruct execution input server-side; claim before side effects; route through ActionExecutor → ComputerUseEngine → trusted adapter; never replay an unknown outcome; do not reuse multi-step workflow orchestration; preserve single-process store constraint until storage is made cross-process safe.
 
-## 2026-10-31 — CU-04B local Desktop authentication (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-10-31 — CU-04B local Desktop authentication (IMPLEMENTED; LOCAL VALIDATION PASS, DEVELOPER-REPORTED)
 
 - Added a Backend dependency for the Computer Use proposal API requiring a 256-bit Bearer token from `MYAGENT_LOCAL_CLIENT_TOKEN`; missing server configuration fails with 503 and missing/incorrect credentials fail with 401 using constant-time comparison.
 - Packaged macOS AppDelegate provisions a fresh per-launch cryptographic token and shares it only with its child Backend and owning Flutter engine over the private MethodChannel. Debug mode requires the same exported token in both manually started processes.
