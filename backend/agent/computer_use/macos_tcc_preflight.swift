@@ -1,9 +1,12 @@
+import AppKit
 import ApplicationServices
 import Darwin
 import Foundation
 
 func executablePath(for pid: pid_t) -> String? {
-    var buffer = [CChar](repeating: 0, count: Int(PROC_PIDPATHINFO_MAXSIZE))
+    // proc_pidpath's size macro is a C macro unavailable to Swift; 4 KiB
+    // safely exceeds the macOS PROC_PIDPATHINFO_MAXSIZE bound.
+    var buffer = [CChar](repeating: 0, count: 4_096)
     let length = buffer.withUnsafeMutableBufferPointer { pointer -> Int32 in
         guard let baseAddress = pointer.baseAddress else { return 0 }
         return proc_pidpath(pid, baseAddress, UInt32(pointer.count))
