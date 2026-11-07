@@ -26,6 +26,15 @@ python -m agent.computer_use.macos_tcc_preflight --request-accessibility
 
 The prompt option is opt-in, is never called by Chat or Provider output, and does not modify TCC databases. Granting a permission remains a user-controlled System Settings action.
 
+## Build requirements
+
+The helper imports AppKit for `NSRunningApplication` and uses a fixed 4,096-byte buffer for `proc_pidpath`; the C macro `PROC_PIDPATHINFO_MAXSIZE` is unavailable to Swift as an importable constant. Validate the helper on macOS with:
+
+```bash
+/usr/bin/swiftc -typecheck agent/computer_use/macos_tcc_preflight.swift
+/usr/bin/swift agent/computer_use/macos_tcc_preflight.swift
+```
+
 ## Output contract
 
 Schema version 1 reports:
