@@ -41,6 +41,13 @@ from agent.computer_use.local_application_integration_adapter import (
     LocalApplicationBridgeClient,
     LocalApplicationIntegrationAdapter,
 )
+from agent.computer_use.outcome_verification import (
+    ActionOutcomeAttestation,
+    ActionOutcomeVerificationRequest,
+    ActionOutcomeVerificationResult,
+    ActionOutcomeVerificationService,
+    ActionOutcomeVerificationStatus,
+)
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy, ComputerUseRequest, ComputerUseResult
 from agent.computer_use.text_contract import (
     ObservedUIElement,
@@ -60,6 +67,11 @@ __all__ = [
     "CapabilityResultStatus",
     "ObservationSnapshotRegistry",
     "ObservationTargetBinding",
+    "ActionOutcomeAttestation",
+    "ActionOutcomeVerificationRequest",
+    "ActionOutcomeVerificationResult",
+    "ActionOutcomeVerificationService",
+    "ActionOutcomeVerificationStatus",
     "ComputerUseAction",
     "ComputerUseAdapter",
     "ComputerUseEngine",
