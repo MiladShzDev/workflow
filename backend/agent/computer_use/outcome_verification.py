@@ -195,12 +195,15 @@ class ActionOutcomeVerificationService:
                 ActionOutcomeVerificationStatus.UNVERIFIED,
                 "outcome_attestation_identity_mismatch",
             )
-        registration = self._capability_registry.resolve(
-            attestation.capability_id,
-            operation=attestation.operation,
-            target_kind=attestation.target_kind,
-            read_only=True,
-        )
+        try:
+            registration = self._capability_registry.resolve(
+                attestation.capability_id,
+                operation=attestation.operation,
+                target_kind=attestation.target_kind,
+                read_only=True,
+            )
+        except Exception:
+            registration = None
         if registration is None or registration.adapter_id != attestation.source_adapter_id:
             return ActionOutcomeVerificationResult(
                 ActionOutcomeVerificationStatus.UNVERIFIED,
