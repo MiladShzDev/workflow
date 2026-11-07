@@ -1,9 +1,9 @@
-## 2026-11-07 — ADR-075 Batch 2F generic local application integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-07 — ADR-075 Batch 2F generic local application integration (IMPLEMENTED; LOCAL VALIDATION PASS, DEVELOPER-REPORTED)
 
 - Added a generic `LocalApplicationBridgeClient` / `LocalApplicationIntegrationAdapter` for stable app-specific structured APIs. The facade exposes a fixed read-only operation vocabulary and negotiates exact per-application/version capabilities; it does not claim a universal application API.
 - Schema-v1 discovery/collection validates exact fields, request/application/operation identity, bridge/application version continuity, completeness and strict JSON serialization. Evidence is capped at 256 KiB and captured through the existing request-owned registry as `LOCAL_APPLICATION_API` / `LOCAL_SOURCE_UNTRUSTED_CONTENT`.
 - Registered the exact adapter in AgentContainer; no bridge is configured or auto-loaded by default. Added fake-bridge tests and exact composition coverage. No application mutation, UI scraping, process launch/control, Action/approval/dispatch or execution-gate change.
-- Contract: `docs/protocols/COMPUTER_USE_LOCAL_APPLICATION_INTEGRATION_ADAPTER.md`. Local validation is pending; no PASS is claimed.
+- Contract: `docs/protocols/COMPUTER_USE_LOCAL_APPLICATION_INTEGRATION_ADAPTER.md`. Developer-reported validation at exact HEAD `ec9c3c7e106c7cdeb6e1f3d3f87aedd0a3c874fa`: focused 49 tests OK; full Backend 2,510 tests OK (11 skipped); compileall successful; diff-check clean. Evidence is recorded in `docs/history/VALIDATION_LOG.md`.
 
 ---
 
