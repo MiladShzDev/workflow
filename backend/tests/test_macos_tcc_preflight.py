@@ -2,7 +2,7 @@ import json
 import subprocess
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from agent.computer_use import macos_tcc_preflight as preflight
 
@@ -21,6 +21,7 @@ class MacOSTCCPreflightTests(unittest.TestCase):
             "prompt_requested": False,
             "automation_status": "not_checked",
         }
+        self.swift_runtime = SimpleNamespace(is_file=lambda: True)
 
     def _runner(self, payload=None, returncode=0):
         output = json.dumps(self.payload if payload is None else payload)
@@ -29,15 +30,16 @@ class MacOSTCCPreflightTests(unittest.TestCase):
         )
 
     @patch.object(preflight.platform, "system", return_value="Darwin")
-    @patch.object(preflight._SWIFT, "is_file", return_value=True)
-    def test_status_check_never_requests_permission_prompt(self, _swift, _platform):
+    def test_status_check_never_requests_permission_prompt(self, _platform):
         calls = []
+        base_runner = self._runner()
 
         def runner(command, **kwargs):
             calls.append((command, kwargs))
-            return self._runner() (command, **kwargs)
+            return base_runner(command, **kwargs)
 
-        result = preflight.inspect_macos_tcc(runner=runner)
+        with patch.object(preflight, "_SWIFT", self.swift_runtime):
+            result = preflight.inspect_macos_tcc(runner=runner)
 
         self.assertFalse(result.accessibility_trusted)
         self.assertFalse(result.prompt_requested)
@@ -46,8 +48,7 @@ class MacOSTCCPreflightTests(unittest.TestCase):
         self.assertFalse(calls[0][1]["shell"])
 
     @patch.object(preflight.platform, "system", return_value="Darwin")
-    @patch.object(preflight._SWIFT, "is_file", return_value=True)
-    def test_permission_prompt_requires_explicit_opt_in(self, _swift, _platform):
+    def test_permission_prompt_requires_explicit_opt_in(self, _platform):
         payload = dict(self.payload, prompt_requested=True)
         calls = []
 
@@ -55,52 +56,53 @@ class MacOSTCCPreflightTests(unittest.TestCase):
             calls.append(command)
             return SimpleNamespace(returncode=0, stdout=json.dumps(payload), stderr="")
 
-        result = preflight.inspect_macos_tcc(
-            request_accessibility_prompt=True, runner=runner
-        )
+        with patch.object(preflight, "_SWIFT", self.swift_runtime):
+            result = preflight.inspect_macos_tcc(
+                request_accessibility_prompt=True, runner=runner
+            )
 
         self.assertTrue(result.prompt_requested)
         self.assertIn("--request-accessibility", calls[0])
 
     @patch.object(preflight.platform, "system", return_value="Linux")
     def test_non_macos_host_is_rejected_without_running_helper(self, _platform):
-        runner = unittest.mock.Mock()
+        runner = Mock()
         with self.assertRaisesRegex(RuntimeError, "only on macOS"):
             preflight.inspect_macos_tcc(runner=runner)
         runner.assert_not_called()
 
     @patch.object(preflight.platform, "system", return_value="Darwin")
-    @patch.object(preflight._SWIFT, "is_file", return_value=True)
-    def test_invalid_result_shape_fails_closed(self, _swift, _platform):
+    def test_invalid_result_shape_fails_closed(self, _platform):
         payload = dict(self.payload)
         payload["unexpected"] = True
-        with self.assertRaisesRegex(RuntimeError, "invalid result shape"):
-            preflight.inspect_macos_tcc(runner=self._runner(payload))
+        with patch.object(preflight, "_SWIFT", self.swift_runtime):
+            with self.assertRaisesRegex(RuntimeError, "invalid result shape"):
+                preflight.inspect_macos_tcc(runner=self._runner(payload))
 
     @patch.object(preflight.platform, "system", return_value="Darwin")
-    @patch.object(preflight._SWIFT, "is_file", return_value=True)
-    def test_prompt_mismatch_fails_closed(self, _swift, _platform):
-        with self.assertRaisesRegex(RuntimeError, "inconsistent permission metadata"):
-            preflight.inspect_macos_tcc(
-                request_accessibility_prompt=True, runner=self._runner()
-            )
+    def test_prompt_mismatch_fails_closed(self, _platform):
+        with patch.object(preflight, "_SWIFT", self.swift_runtime):
+            with self.assertRaisesRegex(RuntimeError, "inconsistent permission metadata"):
+                preflight.inspect_macos_tcc(
+                    request_accessibility_prompt=True, runner=self._runner()
+                )
 
     @patch.object(preflight.platform, "system", return_value="Darwin")
-    @patch.object(preflight._SWIFT, "is_file", return_value=True)
-    def test_nonzero_helper_exit_is_not_reported_as_permission_denial(self, _swift, _platform):
+    def test_nonzero_helper_exit_is_not_reported_as_permission_denial(self, _platform):
         runner = lambda *args, **kwargs: SimpleNamespace(
             returncode=1, stdout="", stderr="private diagnostic"
         )
-        with self.assertRaisesRegex(RuntimeError, "helper failed"):
-            preflight.inspect_macos_tcc(runner=runner)
+        with patch.object(preflight, "_SWIFT", self.swift_runtime):
+            with self.assertRaisesRegex(RuntimeError, "helper failed"):
+                preflight.inspect_macos_tcc(runner=runner)
 
     @patch.object(preflight.platform, "system", return_value="Darwin")
-    @patch.object(preflight._SWIFT, "is_file", return_value=True)
-    def test_timeout_is_reported(self, _swift, _platform):
+    def test_timeout_is_reported(self, _platform):
         def runner(*args, **kwargs):
             raise subprocess.TimeoutExpired(args[0], kwargs["timeout"])
-        with self.assertRaisesRegex(RuntimeError, "timed out"):
-            preflight.inspect_macos_tcc(runner=runner)
+        with patch.object(preflight, "_SWIFT", self.swift_runtime):
+            with self.assertRaisesRegex(RuntimeError, "timed out"):
+                preflight.inspect_macos_tcc(runner=runner)
 
 
 if __name__ == "__main__":
