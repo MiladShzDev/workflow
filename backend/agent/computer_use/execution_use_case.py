@@ -1,7 +1,10 @@
 """Trusted, one-approved-proposal/one-Action execution use case."""
 from __future__ import annotations
 
+import hashlib
 import hmac
+import json
+from datetime import datetime, timezone
 from typing import Callable
 
 from agent.actions.models import ActionRequest, ActionResult
@@ -11,6 +14,11 @@ from agent.computer_use.approval_store import (
     ComputerUseApprovalStore,
 )
 from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
+from agent.computer_use.outcome_verification import (
+    ActionOutcomeVerificationRequest,
+    ActionOutcomeVerificationService,
+    ActionOutcomeVerificationStatus,
+)
 from agent.computer_use.execution_models import (
     ComputerUseExecutionRequest,
     ComputerUseExecutionResult,
@@ -35,6 +43,7 @@ class ComputerUseExecutionUseCase:
         conversation_id_for_request: Callable[[str], str | None],
         request_admission: Callable[[str, Callable[[], object]], tuple[bool, object]],
         target_revalidator: Callable[[str, str, dict, int], bool] | None = None,
+        outcome_verification_service: ActionOutcomeVerificationService | None = None,
         enabled: bool = False,
     ):
         if not callable(request_state_getter):
@@ -45,6 +54,10 @@ class ComputerUseExecutionUseCase:
             raise TypeError("request_admission must be callable")
         if target_revalidator is not None and not callable(target_revalidator):
             raise TypeError("target_revalidator must be callable")
+        if outcome_verification_service is not None and not isinstance(
+            outcome_verification_service, ActionOutcomeVerificationService
+        ):
+            raise TypeError("outcome_verification_service must be an ActionOutcomeVerificationService")
         if type(enabled) is not bool:
             raise TypeError("enabled must be a boolean")
         self._approval_store = approval_store
@@ -54,6 +67,7 @@ class ComputerUseExecutionUseCase:
         self._conversation_id_for_request = conversation_id_for_request
         self._request_admission = request_admission
         self._target_revalidator = target_revalidator
+        self._outcome_verification_service = outcome_verification_service
         self._enabled = enabled
 
     @property
@@ -247,30 +261,72 @@ class ComputerUseExecutionUseCase:
                     "confirmation_required": claim["destructive"],
                 },
             )
+            dispatched_at = datetime.now(timezone.utc).isoformat()
             dispatch_status, action_result = lease.dispatch(
                 lambda: self._action_executor.execute(action_request),
                 timeout_seconds=claim["timeout_seconds"],
             )
 
-            if dispatch_status == "completed" and isinstance(action_result, ActionResult) and action_result.success is True:
-                outcome = "succeeded"
-                result_code = "action_succeeded"
-                public_status = ComputerUseExecutionStatus.SUCCEEDED
-            else:
-                # A false result/exception/timeout does not prove that the OS
-                # adapter produced no side effect. Preserve uncertainty.
-                outcome = "unknown"
-                result_code = {
-                    "timed_out": "execution_timeout_outcome_unknown",
-                    "dispatch_failed": "dispatch_failed_before_worker_start",
-                    "worker_failed": "worker_exception_outcome_unknown",
-                    "completed": "action_result_unconfirmed",
-                }.get(dispatch_status, "execution_outcome_unknown")
-                public_status = ComputerUseExecutionStatus.UNKNOWN
-
+            outcome = "unknown"
+            result_code = {
+                "timed_out": "execution_timeout_outcome_unknown",
+                "dispatch_failed": "dispatch_failed_before_worker_start",
+                "worker_failed": "worker_exception_outcome_unknown",
+                "completed": "action_result_unconfirmed",
+            }.get(dispatch_status, "execution_outcome_unknown")
+            public_status = ComputerUseExecutionStatus.UNKNOWN
             result_data = None
-            if outcome == "succeeded" and isinstance(action_result, ActionResult):
-                result_data = action_result.data
+
+            # ActionResult.success and adapter dispatch receipts are not
+            # postcondition evidence. Only a trusted, request-owned verifier
+            # can promote the terminal result to SUCCEEDED.
+            if dispatch_status == "completed" and isinstance(action_result, ActionResult) and action_result.success is True:
+                target_application = claim["parameters"].get("target_application")
+                if (
+                    self._outcome_verification_service is None
+                    or not isinstance(target_application, str)
+                    or not target_application
+                ):
+                    result_code = "action_dispatch_succeeded_outcome_unverified"
+                    public_status = ComputerUseExecutionStatus.UNVERIFIED
+                else:
+                    try:
+                        parameters_sha256 = hashlib.sha256(
+                            json.dumps(
+                                claim["parameters"], ensure_ascii=False,
+                                sort_keys=True, separators=(",", ":"), allow_nan=False,
+                            ).encode("utf-8")
+                        ).hexdigest()
+                        verification_request = ActionOutcomeVerificationRequest(
+                            request_id=request.request_id,
+                            execution_id=claim["execution_id"],
+                            action=claim["action"],
+                            target_kind="application",
+                            target_id=target_application,
+                            dispatched_at=dispatched_at,
+                            parameters_sha256=parameters_sha256,
+                        )
+                        verification = self._outcome_verification_service.verify(
+                            verification_request
+                        )
+                    except Exception:
+                        verification = None
+
+                    if verification is None:
+                        result_code = "action_outcome_verification_unavailable"
+                        public_status = ComputerUseExecutionStatus.UNVERIFIED
+                    elif verification.status is ActionOutcomeVerificationStatus.VERIFIED:
+                        outcome = "succeeded"
+                        result_code = verification.result_code
+                        public_status = ComputerUseExecutionStatus.SUCCEEDED
+                        result_data = action_result.data
+                    elif verification.status is ActionOutcomeVerificationStatus.FAILED:
+                        outcome = "failed"
+                        result_code = verification.result_code
+                        public_status = ComputerUseExecutionStatus.FAILED
+                    else:
+                        result_code = verification.result_code
+                        public_status = ComputerUseExecutionStatus.UNVERIFIED
 
             try:
                 self._approval_store.finish_execution(
