@@ -7142,6 +7142,6 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 
 - Added the developer-invoked macOS TCC preflight diagnostic and strict output contract. Default mode is read-only/no-prompt; Accessibility prompt requires an explicit CLI flag. Apple Events permission is intentionally not checked.
 - The probe reports the Swift helper PID/path and parent process metadata; it does not establish macOS responsible-code identity or grant permission.
-- Focused test source added. Isolated copied Python harness passed 8 tests in the tool sandbox, but repository-local tests, Swift type-check and live macOS validation remain pending.
+- Focused test source added. Isolated copied Python harness passed 9 tests in the tool sandbox, but repository-local tests, Swift type-check and live macOS validation remain pending.
 - Canonical contract: `docs/backend/COMPUTER_USE_MACOS_TCC_PREFLIGHT.md`; acceptance runbook: `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`.
 - Batch 2H remains open for local validation, live Debug TCC, real approved application-control and ADR-073 E2E acceptance. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve `backend/data/`.
