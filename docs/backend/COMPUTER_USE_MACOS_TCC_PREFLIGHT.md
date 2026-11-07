@@ -1,6 +1,6 @@
 # macOS Computer Use TCC Preflight Diagnostic
 
-**Status:** Batch 2H implementation slice; local repository validation and live macOS acceptance pending.
+**Status:** Swift type-check and helper/wrapper invocation PASS (developer-reported); live macOS TCC acceptance pending.
 
 ## Purpose
 
@@ -58,7 +58,7 @@ Python validates the exact JSON field set, schema version, process identity, bou
 
 ## Validation and acceptance boundary
 
-Focused Python tests cover platform gating, default no-prompt behavior, explicit prompt binding, strict output shape, process identity, helper failure and timeout handling. Those tests require local execution from the source checkout.
+Developer-reported local validation: focused Python tests 9/9 PASS, compileall PASS, swiftc -typecheck PASS, direct Swift helper invocation PASS, and Python wrapper invocation PASS. The observed trust result was accessibility_trusted=false with no prompt requested; this is not a permission grant. Full evidence is recorded in docs/history/VALIDATION_LOG.md.
 
 A passing preflight is only diagnostic evidence. Batch 2H remains open until the developer records local Backend/Flutter validation, live Debug TCC prompt/responsible-process evidence, harmless real application-control checks, approval/rejection and cancellation/timeout behavior, and the ADR-073 end-to-end evidence described in `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`.
 
