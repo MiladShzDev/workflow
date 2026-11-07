@@ -3892,3 +3892,11 @@ The macOS adapter's supported-capability regression fixture now includes the alr
 - Outcomes are distinct: SUCCEEDED only for a verified postcondition, FAILED for a complete exact observation proving the postcondition false, UNVERIFIED when proof is missing/invalid, and UNKNOWN for ambiguous dispatch/worker outcomes. All uncertain outcomes remain non-replayable.
 - The existing macOS System Events post-action state check is accepted only for exact LAUNCH_APPLICATION (process exists) and FOCUS_APPLICATION (frontmost) receipts. No generic verifier is composed by default; CLICK, TYPE_TEXT, PRESS_KEY and IMPORT_PAYLOAD remain UNVERIFIED after dispatch until an action-specific trusted verifier is implemented and injected. No execution gate or action allowlist was expanded.
 - Contract: docs/protocols/COMPUTER_USE_ACTION_OUTCOME_VERIFICATION.md. Developer-reported focused suite (72), full Backend suite (2,525; 11 skipped), compileall and post-pull scoped diff-check are PASS. Exact source SHA for tests/compile was not supplied. Backend Batch 2G validation is complete; live macOS/TCC and ADR-073 E2E remain open. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset and preserve backend/data/.
+
+## 2026-11-07 — ADR-075 Batch 2H initial implementation (PARTIAL / LOCAL VALIDATION PENDING)
+
+- Added the developer-invoked macOS TCC preflight diagnostic and strict output contract. Default mode is read-only/no-prompt; Accessibility prompt requires an explicit CLI flag. Apple Events permission is intentionally not checked.
+- The probe reports the Swift helper PID/path and parent process metadata; it does not establish macOS responsible-code identity or grant permission.
+- Focused test source added. Isolated copied Python harness passed 8 tests in the tool sandbox, but repository-local tests, Swift type-check and live macOS validation remain pending.
+- Canonical contract: `docs/backend/COMPUTER_USE_MACOS_TCC_PREFLIGHT.md`; acceptance runbook: `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`.
+- Batch 2H remains open for local validation, live Debug TCC, real approved application-control and ADR-073 E2E acceptance. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve `backend/data/`.
