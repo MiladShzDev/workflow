@@ -1,4 +1,20 @@
-## 2026-11-07 — ADR-075 Batch 2E generic IDE integration framework (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-07 — ADR-075 Batch 2F generic local application integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added a generic read-only `LocalApplicationIntegrationAdapter` / `LocalApplicationBridgeClient` facade for trusted app-specific structured APIs. Fixed schema-v1 operations: application state, open documents, active document and document metadata; per-app capability negotiation and exact application/request/version binding.
+- The exact adapter is registered by AgentContainer and reuses the existing capability/evidence registry. No bridge is configured or auto-loaded by default; unsupported apps fail closed. Evidence is bounded to 256 KiB, request-owned, digest-verified and untrusted.
+- No app-specific IPC client, UI scraping, application mutation, process/terminal execution, Action/approval/dispatch change or execution-gate change. Contract: `docs/protocols/COMPUTER_USE_LOCAL_APPLICATION_INTEGRATION_ADAPTER.md`.
+- Focused tests, compileall, diff-check and full Backend suite are pending local execution. No PASS is claimed. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve `backend/data/`.
+
+---
+
+## 2026-11-07 — ADR-075 Batch 2E generic IDE integration framework (IMPLEMENTED; LOCAL VALIDATION PASS, DEVELOPER-REPORTED)
+
+- Exact developer-reported checkout: `c5cf202b2c97a965e40fe30daf38290c5ea9a2cb`. Focused suite: 50 tests OK; full Backend suite: 2,500 tests OK (11 skipped); compileall and diff-check completed successfully.
+- The generic IDE bridge/facade is trusted-registered; no vendor IDE bridge is installed. Real IDE extension transport and IDE-specific runtime acceptance remain future work. Evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
+## 2026-11-07 — ADR-075 Batch 2E generic IDE integration framework (IMPLEMENTED; LOCAL VALIDATION PASS, DEVELOPER-REPORTED)
 
 - Source/test commits: `629f323ca15ce8da58c5e11e343db5de001b6344` (adapter, fake bridge tests and protocol), `9b46c371f1ed72456e7c0f3ed9ca7c3adcd080f9` (trusted AgentContainer registration), `9709b819370d953cf3d38371cfb4e9387f1f79c6` (package exports), `ccdcb4abf7c076b764d873147529f2128b9432c1` (composition regression), `235c6c2c1411cea5d72184fc75c9ae82d91df7bf` / `d9d276eba3deadc00e86e149c9445c9ab1543144` / `7b52342363a213829ef39b6fd83e62df9806731d` (identity/schema hardening and tests).
 - Generic Bridge architecture, strict schema-v1 discovery/collection, trusted facade registration, bounded evidence, untrusted classification and protocol/ADR updates are committed directly to `main`. No vendor bridge is installed; actual IDE-specific runtime integration remains a future extension/client deliverable.
