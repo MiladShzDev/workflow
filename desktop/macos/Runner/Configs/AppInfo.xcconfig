@@ -10,5 +10,9 @@ PRODUCT_NAME = desktop
 // The application's bundle identifier
 PRODUCT_BUNDLE_IDENTIFIER = dev.miladshz.myagent
 
+// Keep the Debug signing identity configurable. The default remains ad-hoc;
+// use a persistent locally trusted code-signing identity to improve TCC continuity.
+MYAGENT_MACOS_SIGNING_IDENTITY = -
+
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2026 com.example. All rights reserved.
