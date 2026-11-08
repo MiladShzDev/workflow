@@ -44,6 +44,44 @@ void main() {
     expect(requestCalled, isTrue);
   });
 
+  test('requests Automation with the fixed native method and reports grant', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'requestAutomationAuthorization');
+      return {'status': 'authorized'};
+    });
+
+    expect(
+      await MacOSAccessibilityPermissionService.requestAutomationAccess(),
+      'authorized',
+    );
+  });
+
+  test('preserves denied Automation result from macOS', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      return {'status': 'denied'};
+    });
+
+    expect(
+      await MacOSAccessibilityPermissionService.requestAutomationAccess(),
+      'denied',
+    );
+  });
+
+  test('rejects malformed Automation bridge responses', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async => {'status': 'maybe'});
+
+    await expectLater(
+      MacOSAccessibilityPermissionService.requestAutomationAccess(),
+      throwsPlatformException,
+    );
+  });
+
   test('does not expose macOS Accessibility APIs on other platforms', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
 
