@@ -1,6 +1,7 @@
 import Cocoa
 import FlutterMacOS
 import Security
+import ApplicationServices
 
 @main
 class AppDelegate: FlutterAppDelegate {
@@ -32,6 +33,20 @@ class AppDelegate: FlutterAppDelegate {
       }
       if call.method == "getAppBundlePath" {
         result(Bundle.main.bundleURL.path)
+        return
+      }
+      if call.method == "getAccessibilityAuthorizationStatus" {
+        result(AXIsProcessTrusted())
+        return
+      }
+      if call.method == "requestAccessibilityAuthorization" {
+        // This is invoked only after an explicit user action in MyAgent Settings.
+        // TCC consent remains a macOS decision; a false result means the user
+        // must complete the system prompt/settings step and then refresh status.
+        let options = [
+          kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true
+        ] as CFDictionary
+        result(AXIsProcessTrustedWithOptions(options))
         return
       }
       guard call.method == "startBackend" else {
