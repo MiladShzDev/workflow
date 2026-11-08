@@ -49,6 +49,33 @@ class AppDelegate: FlutterAppDelegate {
         result(AXIsProcessTrustedWithOptions(options))
         return
       }
+      if call.method == "requestAutomationAuthorization" {
+        // A fixed, read-only Apple Event is sent only after an explicit user action.
+        // Never accept script text or target identifiers from Flutter/provider input.
+        guard let script = NSAppleScript(
+          source: #"tell application id "com.apple.systemevents" to get name"#
+        ) else {
+          result(["status": "error"])
+          return
+        }
+        var executionError: NSDictionary?
+        let response = script.executeAndReturnError(&executionError)
+        if let executionError {
+          let errorNumber = executionError[NSAppleScript.errorNumber] as? Int
+          if errorNumber == -1743 {
+            result(["status": "denied"])
+          } else if errorNumber == -600 || errorNumber == -10814 {
+            result(["status": "unavailable"])
+          } else {
+            result(["status": "error"])
+          }
+          return
+        }
+        result(response.stringValue == "System Events"
+          ? ["status": "authorized"]
+          : ["status": "error"])
+        return
+      }
       guard call.method == "startBackend" else {
         result(FlutterMethodNotImplemented)
         return
