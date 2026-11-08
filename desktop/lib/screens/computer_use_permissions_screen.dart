@@ -15,6 +15,8 @@ class _ComputerUsePermissionsScreenState
     extends State<ComputerUsePermissionsScreen> {
   bool _loading = true;
   bool _requesting = false;
+  bool _automationRequesting = false;
+  String? _automationStatus;
   bool? _trusted;
   String? _message;
   String? _error;
@@ -73,6 +75,26 @@ class _ComputerUsePermissionsScreenState
       setState(() => _error = error.toString());
     } finally {
       if (mounted) setState(() => _requesting = false);
+    }
+  }
+
+  Future<void> _requestAutomationAccess() async {
+    if (_automationRequesting) return;
+    setState(() {
+      _automationRequesting = true;
+      _error = null;
+      _automationStatus = null;
+    });
+    try {
+      final status =
+          await MacOSAccessibilityPermissionService.requestAutomationAccess();
+      if (!mounted) return;
+      setState(() => _automationStatus = status);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _automationRequesting = false);
     }
   }
 
@@ -167,6 +189,54 @@ class _ComputerUsePermissionsScreenState
                       ),
                     ],
                     const SizedBox(height: 20),
+                    const Divider(height: 30),
+                    const Text(
+                      'macOS Automation',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'When you select the button, MyAgent sends one read-only Apple Event to System Events to read its application name. macOS may show its native Automation consent prompt. No click, keystroke, or other application change is performed.',
+                      style: TextStyle(
+                        color: MyAgentTokens.textSecondary,
+                        height: 1.45,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      switch (_automationStatus) {
+                        'authorized' => 'Automation access confirmed: System Events responded.',
+                        'denied' => 'Automation access was denied by macOS. Review Privacy & Security → Automation.',
+                        'unavailable' => 'System Events is unavailable. No permission result was established.',
+                        'error' => 'The read-only Automation check failed. No permission result was established.',
+                        _ => 'Automation status has not been checked.',
+                      },
+                      style: const TextStyle(
+                        color: MyAgentTokens.textSecondary,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    FilledButton.icon(
+                      onPressed: _automationRequesting || _loading
+                          ? null
+                          : _requestAutomationAccess,
+                      icon: _automationRequesting
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.security_rounded),
+                      label: Text(
+                        _automationRequesting
+                            ? 'Checking…'
+                            : 'Request Automation access',
+                      ),
+                    ),
                     Wrap(
                       spacing: 10,
                       runSpacing: 10,
