@@ -61,7 +61,7 @@ class AppDelegate: FlutterAppDelegate {
         var executionError: NSDictionary?
         let response = script.executeAndReturnError(&executionError)
         if let executionError {
-          let errorNumber = executionError[NSAppleScript.errorNumber] as? Int
+          let errorNumber = executionError["NSAppleScriptErrorNumber"] as? Int
           if errorNumber == -1743 {
             result(["status": "denied"])
           } else if errorNumber == -600 || errorNumber == -10814 {
