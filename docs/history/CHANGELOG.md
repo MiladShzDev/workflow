@@ -1,3 +1,15 @@
+## 2026-11-08 — MyAgent Debug TCC identity and in-app Accessibility request (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Changed the macOS app Bundle ID from `com.example.desktop` to `dev.miladshz.myagent`; aligned all RunnerTests bundle identifiers.
+- Made the Runner signing identity configurable through `MYAGENT_MACOS_SIGNING_IDENTITY`; default remains ad-hoc (`-`) to support local Debug without Developer ID. Ad-hoc designated requirements can remain CDHash-specific, so this does not guarantee TCC continuity across rebuilt binaries. A persistent local code-signing identity must be installed and selected separately for stronger continuity.
+- Added native Flutter bridge methods for Accessibility status and an explicit user-triggered `AXIsProcessTrustedWithOptions` prompt. Added a Settings screen to request access and refresh status. macOS retains final consent authority.
+- Reviewed existing entitlements: App Sandbox remains enabled; Debug/Profile retain JIT, user-selected file read/write, network client/server and Apple Events; Release retains its existing smaller set. No broad filesystem, Screen Recording, or Accessibility entitlement was added. Accessibility authorization is TCC consent, not a code-signing entitlement.
+- Added Flutter regression tests for bundle/signing manifest and the native permission service. Tests/analyzer/format/macOS build and live TCC behavior have **not** been run in this environment.
+- Next local gate: run focused Flutter tests, `dart format`, `flutter analyze`, then launch `flutter run -d macos`, open Settings → Computer Use Permissions, explicitly request access, complete the macOS system prompt and refresh. Verify which process macOS attributes; the source Backend is external in Debug and may require separate TCC attribution.
+- No Backend Action dispatch, approval, policy or execution-gate change. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset; `RUN_PROCESS` / `CLOSE_APPLICATION` remain disabled and `READ_SCREEN` retired.
+
+---
+
 ## 2026-11-07 — ADR-075 Batch 2F generic local application integration (IMPLEMENTED; LOCAL VALIDATION PASS, DEVELOPER-REPORTED)
 
 - Added a generic `LocalApplicationBridgeClient` / `LocalApplicationIntegrationAdapter` for stable app-specific structured APIs. The facade exposes a fixed read-only operation vocabulary and negotiates exact per-application/version capabilities; it does not claim a universal application API.
