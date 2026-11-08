@@ -78,7 +78,7 @@ void main() {
 
     await expectLater(
       MacOSAccessibilityPermissionService.requestAutomationAccess(),
-      throwsPlatformException,
+      throwsA(isA<PlatformException>()),
     );
   });
 
