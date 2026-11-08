@@ -801,3 +801,11 @@
 - `automation_status=not_checked` on every run. No Apple Events/Automation permission or actual target-specific System Events interaction has been tested.
 - Next acceptance step: launch the actual MyAgent macOS Debug app and source Backend using the documented procedure; inspect its bundle identifier, TeamIdentifier, designated requirement and entitlements; perform a harmless explicitly approved launch/focus operation against a test application and observe the exact macOS TCC prompt/attributed responsible app. Do not infer packaged-app consent from this helper-only result.
 - Batch 2H and ADR-073 E2E remain OPEN. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve `backend/data/`.
+
+## 2026-11-08 — ADR-075 Batch 2H explicit Automation permission probe (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added a native MyAgent-only MethodChannel operation invoked exclusively by the Settings button. It executes one fixed, read-only Apple Event: ask System Events for its application name. No user/provider-supplied script, target, or event data is accepted; no shell/osascript process is spawned.
+- Native results are constrained to authorized (exact System Events response), denied (Apple Event not permitted, -1743), unavailable (target resolution/launch errors -600/-10814), or error. Flutter validates the result schema and renders the status. It does not claim authorization based on entitlement or a passive check.
+- Added Flutter service tests for authorized, denied, malformed responses. Source and docs are committed directly to main; repository-local Dart tests/analyzer, macOS Swift build, live Automation prompt/decision and TCC responsible-process attribution have not yet been run for this change.
+- Batch scope: native Apple Events probe + Flutter permission UI/service + focused service tests + TCC runbook/context. Acceptance requires the developer to pull main, run focused Flutter tests/analyzer, launch cd desktop && flutter run -d macos, click Request Automation access, and report the exact native result and whether MyAgent appears under Privacy & Security → Automation.
+- No change to Backend action dispatch, approvals, ActionExecutor, ActionValidator, or feature gates. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset; preserve backend/data/. Batch 2H and ADR-073 E2E remain OPEN.
