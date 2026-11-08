@@ -443,3 +443,10 @@
 - After an explicit opt-in prompt request, the helper reported `accessibility_trusted=true`; a subsequent default no-prompt check remained true.
 - The result is scoped to the Swift helper process. Parent metadata identifies Python.app and has no parent bundle identifier; this does not prove MyAgent Debug responsible-process attribution or packaged-app TCC acceptance.
 - Automation remains `not_checked`; real app-control and ADR-073 E2E acceptance remain open. Execution gate remains unset.
+
+## 2026-11-08 — ADR-075 Batch 2H user-triggered macOS Automation probe (SOURCE UPDATED; VALIDATION PENDING)
+
+- Added a narrow native bridge operation that sends one fixed, read-only Apple Event from MyAgent to System Events to read the application's name. It is invoked only by an explicit Settings button; no automatic prompt, arbitrary AppleScript, shell subprocess, target-app action or mutation is exposed.
+- Added typed Flutter service handling, visible status mapping, in-flight protection and focused tests for authorized/denied/malformed native responses.
+- The result distinguishes successful System Events response, macOS denial (-1743), unavailable target (-600/-10814), and generic failure. A successful probe is limited to this one System Events read and current app identity.
+- Local Flutter tests/analyzer, native macOS build, live TCC prompt/Automation attribution and ADR-073 E2E are pending developer validation. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset.
