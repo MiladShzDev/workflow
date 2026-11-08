@@ -1,3 +1,14 @@
+## 2026-11-08 — macOS Debug TCC identity and Accessibility request (IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Canonical macOS Debug Bundle ID: `dev.miladshz.myagent`; RunnerTests ID aligned.
+- Runner code-sign identity is configurable through `MYAGENT_MACOS_SIGNING_IDENTITY`; default ad-hoc `-` keeps local Debug independent of Developer ID. Ad-hoc CDHash identity is not guaranteed stable across changed builds; persistent local signing identity is needed for stronger TCC continuity.
+- Settings → Computer Use Permissions now calls the native Accessibility trust check and requests the macOS prompt only after explicit user interaction. Consent remains controlled by macOS.
+- Existing App Sandbox and Apple Events declarations retained; no Accessibility entitlement or broad filesystem permission added. Automation TCC is not yet requested/accepted by this UI.
+- Flutter tests, analyzer, formatter, actual Debug launch and live TCC attribution remain pending local developer validation. See `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md` and `docs/history/VALIDATION_LOG.md`.
+- Execution gate remains unset; do not enable Computer Use execution.
+
+---
+
 ## 2026-11-07 — ADR-075 Batch 2F generic local application integration (IMPLEMENTED; LOCAL VALIDATION PASS, DEVELOPER-REPORTED)
 
 - Source commits: `98a7ebc2f149edd61aa1c40054d9372801bf82a9` (generic adapter), `751c467f95b25c77886a95f6e8c56e437a127d8a` (focused tests), `eab8457cda4594b6e1ab316e0becca676e33f309` (test entrypoint correction), `eac3ea3ad8b235575b6498ad7bb6898e438ca1c8` (exports), `de4ba62e7ac61eb92c91ee3c81e9afbcdb0a8fb4` (AgentContainer registration), `5dd3b130b0d566310e7725644e72d8436def52c8` (composition regression), and `c38431d2546bccdb89b13e9f66c7faef350b6b6d` (protocol).
