@@ -132,6 +132,20 @@ Provide:
 
 Do not include private screen content, credentials, tokens or sensitive application data.
 
+## Explicit Automation permission probe (Debug, user initiated)
+
+The Computer Use Permissions screen exposes a separate **Request Automation access** control. It is not a passive status query: selecting it sends exactly one fixed, read-only Apple Event from the MyAgent Runner process to the System Events application, requesting only its application name. The script is hard-coded in AppDelegate.swift; Flutter/provider input cannot supply AppleScript, an application identifier, or an event payload.
+
+Expected result mapping:
+- **authorized**: System Events returned the exact application name. This proves the tested Apple Event succeeded for the current MyAgent process identity.
+- **denied**: macOS returned Apple Event not permitted (-1743); review the MyAgent entry under Privacy & Security → Automation.
+- **unavailable**: System Events could not be resolved/launched (-600 or -10814); this is not a grant.
+- **error**: any other script construction, execution, or response mismatch; this is not a grant.
+
+The control is disabled while the request is in flight. No Apple Event is sent at app startup, on screen load, during refresh, or from Backend/provider/action execution. There is no arbitrary script bridge, shell/osascript subprocess, UI interaction, or mutation. The operation may cause macOS to display its native Automation prompt. The result is not persisted as a durable grant: re-run the explicit check after changing the TCC decision or rebuilding the app.
+
+This probe establishes only the harmless System Events name-read operation. It does not prove authorization for other target applications, Accessibility trust, actual computer-control actions, or ADR-073 E2E acceptance. Ad-hoc Debug signing may change TCC identity across rebuilds.
+
 ## Acceptance status
 
 The previous image capture/Ollama vision procedure is obsolete for Computer Use. Acceptance is Debug-only via `flutter run -d macos`; Release/package builds are explicitly out of scope. The Batch 2H preflight helper is diagnostic-only and does not complete acceptance. Feature gates must remain `enabled=False` and `execution_enabled=False` until local automated validation, live Debug TCC and real application-control / ADR-073 E2E acceptance are complete.
