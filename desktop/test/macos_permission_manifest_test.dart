@@ -6,9 +6,11 @@ void main() {
   test('uses the canonical MyAgent bundle identifier and configurable local signing', () {
     final appConfig = File('macos/Runner/Configs/AppInfo.xcconfig').readAsStringSync();
     final project = File('macos/Runner.xcodeproj/project.pbxproj').readAsStringSync();
+    final infoPlist = File('macos/Runner/Info.plist').readAsStringSync();
 
     expect(appConfig, contains('PRODUCT_BUNDLE_IDENTIFIER = dev.miladshz.myagent'));
     expect(appConfig, contains('MYAGENT_MACOS_SIGNING_IDENTITY = -'));
+    expect(infoPlist, contains('<key>CFBundleDisplayName</key>\n\t<string>MyAgent</string>'));
     expect(project, contains('CODE_SIGN_IDENTITY = "$(MYAGENT_MACOS_SIGNING_IDENTITY)"'));
     expect(project, isNot(contains('com.example.desktop')));
   });
