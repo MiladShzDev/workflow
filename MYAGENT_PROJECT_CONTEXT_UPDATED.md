@@ -7176,3 +7176,9 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - The preflight process is `swift-frontend`, launched by the Python 3.14 `Python.app`; `parent_bundle_identifier` is null. This helper-only signal is not proof that MyAgent Debug is the responsible TCC client or that its packaged identity has Accessibility consent.
 - Automation remains `not_checked`. Next: inspect actual Debug app bundle identity/signing/entitlements and exercise a harmless explicitly approved launch/focus operation from that app, observing macOS's exact responsible-app prompt. Batch 2H and ADR-073 E2E remain open.
 - Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve `backend/data/`. Evidence: `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-08 — ADR-075 Batch 2H explicit Automation permission probe (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added a MyAgent Settings action that performs one fixed, read-only Apple Event to System Events (get name) from the native Runner process. This is a user-triggered TCC probe only; no arbitrary AppleScript, provider-controlled target/event, shell subprocess, automatic prompt, or application mutation is exposed.
+- Flutter reports authorized only when System Events returns its exact application name; denied, unavailable, and error remain distinct non-granted outcomes. Focused Flutter tests were added but not yet run locally; native macOS build and live Automation TCC attribution remain pending.
+- Batch 2H and ADR-073 E2E acceptance remain OPEN. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset and preserve backend/data/. Canonical runbook and evidence: docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md, docs/history/VALIDATION_LOG.md.
