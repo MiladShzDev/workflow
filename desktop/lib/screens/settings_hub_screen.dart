@@ -4,6 +4,7 @@ import '../design_system/myagent_components.dart';
 import '../design_system/myagent_tokens.dart';
 import '../services/workspace_service.dart';
 import 'native_inference_screen.dart';
+import 'computer_use_permissions_screen.dart';
 import 'provider_panel.dart';
 
 class SettingsHubScreen extends StatelessWidget {
@@ -22,7 +23,7 @@ class SettingsHubScreen extends StatelessWidget {
         body: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth.clamp(300.0, 440.0).toDouble();
-            final height = constraints.maxHeight.clamp(390.0, 520.0).toDouble();
+            final height = constraints.maxHeight.clamp(390.0, 610.0).toDouble();
             return Center(
               child: SizedBox(
                 width: width,
@@ -73,6 +74,16 @@ class SettingsHubScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 13),
+                      const SizedBox(height: 13),
+                      _SettingsTile(
+                        icon: Icons.accessibility_new_rounded,
+                        title: 'Computer Use Permissions',
+                        subtitle: 'Review macOS Accessibility access',
+                        color: const Color(0xFFB39DDB),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const ComputerUsePermissionsScreen()),
+                        ),
+                      ),
                       _SettingsTile(
                         icon: Icons.folder_special_rounded,
                         title: 'Workspace Location',
