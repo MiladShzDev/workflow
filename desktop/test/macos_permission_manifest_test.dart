@@ -3,6 +3,16 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('uses the canonical MyAgent bundle identifier and configurable local signing', () {
+    final appConfig = File('macos/Runner/Configs/AppInfo.xcconfig').readAsStringSync();
+    final project = File('macos/Runner.xcodeproj/project.pbxproj').readAsStringSync();
+
+    expect(appConfig, contains('PRODUCT_BUNDLE_IDENTIFIER = dev.miladshz.myagent'));
+    expect(appConfig, contains('MYAGENT_MACOS_SIGNING_IDENTITY = -'));
+    expect(project, contains('CODE_SIGN_IDENTITY = "$(MYAGENT_MACOS_SIGNING_IDENTITY)"'));
+    expect(project, isNot(contains('com.example.desktop')));
+  });
+
   test('Debug and Release declare sandboxed System Events automation', () {
     final infoPlist = File('macos/Runner/Info.plist').readAsStringSync();
     final debugEntitlements =
