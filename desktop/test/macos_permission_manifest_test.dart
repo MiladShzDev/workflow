@@ -11,7 +11,7 @@ void main() {
     expect(appConfig, contains('PRODUCT_BUNDLE_IDENTIFIER = dev.miladshz.myagent'));
     expect(appConfig, contains('MYAGENT_MACOS_SIGNING_IDENTITY = -'));
     expect(infoPlist, contains('<key>CFBundleDisplayName</key>\n\t<string>MyAgent</string>'));
-    expect(project, contains('CODE_SIGN_IDENTITY = "$(MYAGENT_MACOS_SIGNING_IDENTITY)"'));
+    expect(project, contains('CODE_SIGN_IDENTITY = "\$(MYAGENT_MACOS_SIGNING_IDENTITY)"'));
     expect(project, isNot(contains('com.example.desktop')));
   });
 
