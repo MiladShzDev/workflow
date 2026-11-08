@@ -3931,3 +3931,9 @@ The macOS adapter's supported-capability regression fixture now includes the alr
 - The preflight process is `swift-frontend`, launched by the Python 3.14 `Python.app`; `parent_bundle_identifier` is null. This helper-only signal is not proof that MyAgent Debug is the responsible TCC client or that its packaged identity has Accessibility consent.
 - Automation remains `not_checked`. Next: inspect actual Debug app bundle identity/signing/entitlements and exercise a harmless explicitly approved launch/focus operation from that app, observing macOS's exact responsible-app prompt. Batch 2H and ADR-073 E2E remain open.
 - Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve `backend/data/`. Evidence: `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-08 — ADR-075 Batch 2H explicit Automation TCC probe (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Computer Use Permissions now offers a user-triggered Automation check. The native Runner sends only a fixed, read-only Apple Event to System Events to read its application name; no arbitrary script/input or subprocess path exists.
+- Result states are authorized only on the exact System Events response, denied for Apple Event not permitted, unavailable for target resolution/launch errors, and error otherwise. The UI does not infer a grant from entitlements or bundle metadata.
+- Focused Flutter tests and macOS build/live TCC validation for this increment remain pending. Batch 2H and ADR-073 E2E remain open; MYAGENT_COMPUTER_USE_EXECUTION_ENABLED stays unset. See docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md and docs/history/VALIDATION_LOG.md.
