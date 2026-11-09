@@ -1,6 +1,7 @@
 ## 2026-11-09 — Deterministic compound Chat continuation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Fixed the Desktop continuation path for supported compound launch-and-interact requests: after the launch Action reaches a durable succeeded/unverified terminal result, Flutter creates the next observe_ui_text proposal directly for the exact supported application bundle ID instead of asking the model to reinterpret the original request and potentially repeat launch_application.
+- Launch-only requests now close their Computer Use session after the single launch result instead of being re-sent to the model. Unsupported app mappings or observation-proposal failures also close the session fail-closed; no duplicate launch is attempted.
 - The observation remains a separate proposal with its own immutable digest and explicit user approval. Backend request-intent validation, observation provenance, element binding, ActionProtocol/ActionExecutor and execution gates remain authoritative.
 - After a successful observation, the next model turn receives a stage-specific continuation instruction to use only request-owned observation evidence and the exact requested interaction. Unverified actions are never replayed; they require a fresh read-only observation.
 - Added Flutter unit coverage for Persian compound-intent detection, supported application mapping and continuation instructions.
