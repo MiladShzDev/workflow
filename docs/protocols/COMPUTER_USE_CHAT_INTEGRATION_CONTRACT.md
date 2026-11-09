@@ -8,6 +8,7 @@ For supported compound launch-and-interact requests, Desktop now advances the wo
 4. Only a successful, trusted, request-owned observation is returned to the Local model. The next inference turn is instructed not to relaunch/reobserve and to use only the exact observed element/process bindings for the requested interaction.
 5. If the app has no supported bundle mapping or Backend rejects the observation intent, no mutation is attempted and the failure is surfaced. No fallback screenshot, shell command or unapproved action is allowed.
 
+6. Launch-only requests close the idle Computer Use session after the one launch result. They are never sent back to the model to regenerate the same launch proposal. Unsupported application mappings and observation-proposal failures also close the session without a fallback action.
 This closes the known client-side loop in which the original user prompt was resent after launch and the model could emit launch_application again. Backend intent binding and all existing approval/execution boundaries remain authoritative. Local Flutter validation and live Debug macOS acceptance are pending; execution remains default-off.
 
 ---
