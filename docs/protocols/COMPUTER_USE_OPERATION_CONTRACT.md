@@ -239,3 +239,19 @@ A session can return to planning after an Operation reaches a verified terminal 
 - Repeating the same finalization is idempotent. A different verifier/evidence reference or condition set cannot replace an existing terminal attestation. Succeeded Operations are immutable; no Action can be admitted afterward.
 - The finalization method is an internal Backend boundary, not a Provider/client endpoint. No caller may construct or submit a success attestation from Provider output. The evidence reference must originate from a trusted local Operation-level verifier.
 - Request/Operation scope may be released only after the terminal Operation record is durably persisted. If release persistence fails, retain the binding and fail closed.
+
+
+## 11. Current Backend descriptor-builder slice — application Actions only
+
+The first internal trusted builder implementation is intentionally limited to `LAUNCH_APPLICATION` and `FOCUS_APPLICATION`. It re-normalizes the supplied `ActionRequest` through ActionProtocol and derives descriptor metadata only from the closed Backend catalogue.
+
+For this limited slice:
+
+- `scope.application_targets` MUST contain the exact application string in the canonical `parameters.application`; no case folding, alias expansion or inferred bundle-ID substitution is performed at this boundary.
+- `scope.allowed_action_types` and `scope.allowed_effects` MUST contain the catalogue's exact Action type and effect.
+- `intent.success_conditions` MUST contain the exact catalogue postcondition identifier: `application_running` for launch or `application_focused` for focus. Human-readable claims or dispatch receipts do not substitute for this identifier or for later independent evidence.
+- The Backend derives an opaque `target_binding_ref` as a SHA-256 reference bound to the Operation ID, Action type and exact approved application string. This reference binds the approved logical application target; it is not an OS process identity or a postcondition attestation.
+- `content_binding_ref` is null. The Backend supplies the precondition identifiers and the single catalogue postcondition; Provider-supplied descriptor fields are rejected.
+- The builder requires the durable Operation record to be approved and digest-valid, the current effective policy fingerprint to match, the trusted request/conversation/provider/model identity to match, the request to remain in `awaiting_computer_use`, and the existing explicit latest-user-intent guard to pass.
+
+This builder is an internal pure validation/derivation boundary only. It does not persist or dispatch. The future authenticated admission endpoint MUST call it using the trusted Operation store and Backend conversation/request state, then call the durable Action ledger admission method while holding the existing RequestStateManager Computer Use admission/cancellation fence. Do not expose client-supplied descriptors or bypass the fence. All other Action types remain unmapped until their target/content binding and independent verifier semantics are implemented.
