@@ -1,3 +1,33 @@
+## 2026-11-09 — macOS adapter focused-test fixture correction (SOURCE UPDATED; LOCAL RETEST PENDING)
+
+**Batch scope:** Correct four legacy TYPE_TEXT adapter unit-test fixtures after the focused local run exposed that they stopped at the new request-owned observation-binding guard. Production validation and security behavior are unchanged.
+
+**Dependencies / contracts reviewed:** MacOSComputerAdapter._expected_text_target_parameters(), ObservationSnapshotRegistry.bind_target(), COMPUTER_USE_UI_OBSERVATION_BINDING.md, and the macOS Unicode helper boundary.
+
+**Observed developer-reported evidence before correction:** The focused command ran 143 tests with 4 failures and 1 opt-in real Accessibility smoke skipped. All four failures returned "UI text target is not uniquely bound to the request observation" before the tests reached their intended helper outcomes:
+- test_non_frontmost_target_fails_closed
+- test_missing_target_pid_fails_closed
+- test_unicode_helper_rejects_unconfirmed_payload_length
+- test_unicode_helper_cancellation_is_reported
+
+**Root cause:** These four adapter tests supplied only legacy element/process fields and did not provide a request-owned Observation Registry binding. The adapter correctly rejected them before invoking the native helper. The production fail-closed check is intentional and was not weakened.
+
+**Correction on main:** Updated only backend/tests/test_macos_computer_use_adapter.py. The four tests now inject trusted text-target metadata at the adapter-to-input boundary, while the existing test-class setup continues to isolate dispatch-time revalidation. This lets each test exercise its actual concern (frontmost rejection, missing helper PID confirmation, payload-length confirmation, and cancellation) without bypassing or modifying production checks. Separate registry and freshness tests continue to cover real request-owned binding and live revalidation.
+
+**Acceptance / changed files:** backend/tests/test_macos_computer_use_adapter.py. No production source, API contract, action allowlist, approval flow, or execution gate changed.
+
+**Local retest required from backend/:**
+```bash
+python -m unittest tests.test_macos_computer_use_adapter -v
+python -m unittest tests.test_computer_use_observation_snapshot_registry tests.test_macos_accessibility_observer tests.test_macos_computer_use_adapter tests.test_computer_use_approval_store tests.test_computer_use_approval_api -v
+python -m compileall agent api tests
+git diff --check
+```
+
+**Status:** Source/test fixture correction committed; local retest is PENDING. The earlier four failures are not marked PASS. If focused tests pass, run the full Backend suite and the separately gated real macOS Debug TextEdit acceptance. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset and preserve local backend/data/.
+
+---
+
 ## 2026-11-09 — Computer Use duplicate-launch suppression and focused text-target fallback (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Batch scope:** Backend launch proposal lifecycle and macOS Accessibility-to-Unicode `TYPE_TEXT` target identity. The batch does not enable Computer Use execution.
