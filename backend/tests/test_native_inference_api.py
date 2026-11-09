@@ -216,6 +216,41 @@ class LocalComputerUseRequestRegistrationTests(unittest.TestCase):
         )
 
 
+class LocalComputerUseMultiStepLifecycleTests(unittest.TestCase):
+    def test_successful_local_computer_use_inference_returns_to_awaiting_state(self):
+        import asyncio
+        from unittest.mock import Mock, call
+        from api import native_inference
+        from agent.inference.request_cancellation import local_inference_cancellations
+
+        manager = Mock()
+        manager.get.side_effect = [
+            {"status": "queued", "computer_use_enabled": True},
+            {"status": "running", "computer_use_enabled": True},
+        ]
+        manager.update_status.return_value = True
+
+        async def operation():
+            return {"status": "completed", "response": "model output"}
+
+        async def run():
+            with patch("core.agent_container.container.request_manager", manager), patch.object(
+                local_inference_cancellations, "register", return_value=True
+            ), patch.object(local_inference_cancellations, "unregister"):
+                return await native_inference._run_registered_local_inference(
+                    "local-request-multistep", operation,
+                )
+
+        result = asyncio.run(run())
+
+        self.assertEqual(result["status"], "completed")
+        manager.update_status.assert_has_calls([
+            call("local-request-multistep", "running"),
+            call("local-request-multistep", "awaiting_computer_use"),
+        ])
+        self.assertEqual(manager.update_status.call_count, 2)
+
+
 class NativeInferenceGenerationGateTests(unittest.TestCase):
     def test_gguf_generation_is_blocked_until_bundled_runtime_verification(self):
         from agent.inference.gguf_inference import GGUFInferenceService
