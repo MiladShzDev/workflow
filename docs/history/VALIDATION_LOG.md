@@ -1024,3 +1024,15 @@ git diff --check
 - Failure 2, `test_approved_payload_uses_canonical_action_path_and_remains_unverified`: its injected parent-request fixture reported `running`, but the current execution lifecycle requires `awaiting_computer_use` before admission. Updated the fixture to the active Computer Use session state; production admission checks remain unchanged.
 - Source commit: `dbe94e98238dcada7d77c23833605931da9dded0`. Fixture commit: `d20b0c7141f772ba85f6b316cea7c7ab11505ad3`.
 - Required retest: run the two focused modules first, then the full Backend discovery suite, compileall and diff-check on the corrected checkout. **Post-fix local validation is pending; no PASS is claimed for either corrected test or the full Backend suite.** Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve all local `backend/data/` artifacts.
+
+## 2026-11-09 — Full Backend regression suite PASS after approval projection and fixture corrections
+
+- **Batch scope:** ADR-075 Backend regression validation after the approval-store public projection correction and canonical payload parent-request fixture alignment. No production policy, action allowlist, execution gate, or runtime behavior was changed in this validation batch.
+- **Dependencies / acceptance:** corrected source and regression fixtures already committed on `main`; local Backend virtual environment; acceptance requires full unittest discovery, successful bytecode compilation and clean Git whitespace validation.
+- **Files under test:** Backend source and tests at the developer's local checkout. This documentation-only record changes no implementation files.
+- **Developer-reported full suite:** from `backend/`, `python -m unittest discover -s tests -v` — **2,557 tests in 13.522s; OK (skipped=11)**; zero failures/errors.
+- **Earlier focused evidence on the same correction sequence:** `python -m unittest tests.test_macos_computer_use_adapter -v` — 48 tests OK; integrated observation registry / Accessibility observer / macOS adapter / approval store / approval API command — 143 tests OK (skipped=1).
+- **Static / repository checks:** from `backend/`, `python -m compileall -q .` completed without output/errors; after returning to repository root, `git diff --check` completed without output/errors.
+- **Tested source SHA:** not included in the developer's full-suite terminal output; the exact checkout SHA used for the 2,557-test run is therefore **not independently established** and is not inferred. The documentation baseline immediately before this record was `2e5bf19180dc930b8e3174fb3916b8ddce210276`.
+- **Evidence provenance:** developer-reported local terminal output; tests and commands were not executed by the documentation agent.
+- **Status:** **PASS — full Backend regression suite and reported compile/diff checks.** This does not establish live macOS TCC acceptance, approved UI action E2E, or ADR-073/ADR-075 overall acceptance. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset; keep `RUN_PROCESS` disabled; preserve all local `backend/data/` artifacts.
