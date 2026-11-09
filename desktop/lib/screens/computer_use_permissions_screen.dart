@@ -135,8 +135,9 @@ class _ComputerUsePermissionsScreenState
           backgroundColor: Colors.transparent,
           elevation: 0,
         ),
-        body: Center(
-          child: ConstrainedBox(
+        body: SingleChildScrollView(
+          child: Center(
+            child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 620),
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -347,6 +348,7 @@ class _ComputerUsePermissionsScreenState
                 ),
               ),
             ),
+          ),
           ),
         ),
       );
