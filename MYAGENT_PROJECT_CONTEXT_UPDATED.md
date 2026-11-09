@@ -7285,3 +7285,10 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - Failure 2, `test_approved_payload_uses_canonical_action_path_and_remains_unverified`: its injected parent-request fixture reported `running`, but the current execution lifecycle requires `awaiting_computer_use` before admission. Updated the fixture to the active Computer Use session state; production admission checks remain unchanged.
 - Source commit: `dbe94e98238dcada7d77c23833605931da9dded0`. Fixture commit: `d20b0c7141f772ba85f6b316cea7c7ab11505ad3`.
 - Required retest: run the two focused modules first, then the full Backend discovery suite, compileall and diff-check on the corrected checkout. **Post-fix local validation is pending; no PASS is claimed for either corrected test or the full Backend suite.** Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve all local `backend/data/` artifacts.
+
+## 2026-11-09 — Full Backend regression validation PASS
+
+- Developer-reported local full Backend suite: **2,557 tests in 13.522s; OK (11 skipped)** using `python -m unittest discover -s tests -v` from `backend/`.
+- Focused Computer Use validation also passed: 143 integrated tests (one optional macOS smoke skipped) and 48 macOS adapter tests. `python -m compileall -q .` and repository-root `git diff --check` completed without reported errors.
+- The exact checkout SHA for the full suite was not supplied; it is not inferred. Detailed evidence is in `docs/history/VALIDATION_LOG.md`.
+- This is Backend regression acceptance only. ADR-075 Batch 2H live Debug TCC/application-control and ADR-073 E2E remain open. Keep the Computer Use execution gate unset/off, keep `RUN_PROCESS` disabled, and preserve local `backend/data/`.
