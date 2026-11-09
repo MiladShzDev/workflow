@@ -559,6 +559,45 @@ class MacOSObservationFreshnessTests(unittest.TestCase):
             ))
         revalidate.assert_not_called()
 
+    def test_type_text_accepts_unique_focused_path_without_ax_identifier(self):
+        text_element = {
+            "element_id": "window.0.1.2",
+            "role": "AXTextArea",
+            "label": "",
+            "value": "",
+            "enabled": True,
+            "focused": True,
+            "editable": True,
+            "bounds": None,
+            "ax_identifier": None,
+            "identity_stable": False,
+        }
+        reference = self.adapter._observation_registry.register(
+            request_id="request-1",
+            observation=dict(self.observation, elements=[text_element]),
+        )
+        parameters = {
+            "observation_ref": reference,
+            "application_id": "com.apple.TextEdit",
+            "window_id": "Document",
+            "element_id": "window.0.1.2",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+            "target_application": "TextEdit",
+            "text": "approved text",
+        }
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
+            "agent.computer_use.macos_adapter.ProcessManager.current_request_id",
+            return_value="request-1",
+        ), patch(
+            "agent.computer_use.macos_adapter.MacOSAccessibilityObserver.revalidate_target",
+            return_value=text_element,
+        ) as revalidate:
+            self.assertTrue(self.adapter.revalidate_observation_target(
+                "request-1", ComputerUseAction.TYPE_TEXT, parameters, 5
+            ))
+        revalidate.assert_called_once()
+
     def test_type_text_requires_the_same_element_to_be_focused_and_editable(self):
         text_element = dict(
             self.observation["elements"][0],
