@@ -64,7 +64,6 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
             target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
-            enabled=True,
         )
 
     def tearDown(self):
