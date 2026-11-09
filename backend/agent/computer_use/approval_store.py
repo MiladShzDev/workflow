@@ -408,6 +408,32 @@ class ComputerUseApprovalStore:
             self._write_operation(record)
             return self._public_operation(record)
 
+    def cancel_unconsumed_operations_for_request(self, request_id: str) -> int:
+        """Cancel pending/approved Operations without dispatching or claiming rollback."""
+        if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 256:
+            raise ValueError("request_id must be a non-empty bounded string")
+        cancelled = 0
+        with self._lock:
+            for path in self.operations_path.glob("*.json"):
+                try:
+                    record = json.loads(path.read_text(encoding="utf-8"))
+                    self._validate_operation_record(record, path.stem)
+                except (OSError, ValueError, TypeError, json.JSONDecodeError):
+                    continue
+                if (
+                    record.get("request_id") != request_id
+                    or record.get("status") not in {"awaiting_user_approval", "approved"}
+                ):
+                    continue
+                if self._expire_operation(record):
+                    self._write_operation(record)
+                    continue
+                record["status"] = "cancelled"
+                record["decision_at"] = _stamp(_now())
+                self._write_operation(record)
+                cancelled += 1
+        return cancelled
+
     def get_operation(self, operation_id: str) -> dict[str, Any] | None:
         self._validate_opaque_id(operation_id, "operation_id")
         with self._lock:

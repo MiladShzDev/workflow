@@ -4,6 +4,7 @@ import json
 import os
 import sys
 import tempfile
+import uuid
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
@@ -106,19 +107,81 @@ class WorkspaceManager:
             pass
         return cls.default_workspace_path()
 
+    def _read_workspace_config(self) -> dict:
+        config_path = self.default_config_path()
+        try:
+            value = json.loads(config_path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return {}
+        except (OSError, ValueError) as exc:
+            raise ValueError("Workspace configuration is unreadable") from exc
+        if not isinstance(value, dict):
+            raise ValueError("Workspace configuration must be an object")
+        return value
+
     def _persist_default_workspace(self) -> None:
         config_path = self.default_config_path()
         config_path.parent.mkdir(parents=True, exist_ok=True)
-        config_path.write_text(
-            json.dumps(
-                {
-                    "default_workspace": str(self._default_workspace),
-                    "active_workspace": str(self._workspace) if self._workspace is not None else None,
-                },
-                indent=2,
-            ) + "\n",
-            encoding="utf-8",
-        )
+        config = self._read_workspace_config()
+        config.update({
+            "default_workspace": str(self._default_workspace),
+            "active_workspace": str(self._workspace) if self._workspace is not None else None,
+        })
+        fd, temporary = tempfile.mkstemp(prefix=".workspace-", suffix=".tmp", dir=config_path.parent)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                json.dump(config, stream, ensure_ascii=False, sort_keys=True, indent=2)
+                stream.write("\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, config_path)
+        finally:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
+
+    def get_workspace_identity(self) -> str:
+        """Return a Backend-owned UUID persisted for the canonical active workspace path.
+
+        The identity survives process restarts and workspace selection changes.
+        Moving a workspace to a new path intentionally creates a new identity; this
+        path binding invalidates prior scope instead of silently inheriting it.
+        """
+        root = self.get_workspace().expanduser().resolve(strict=True)
+        if not root.is_dir() or root.is_symlink():
+            raise ValueError("Active workspace root is not a trusted directory")
+        key = str(root)
+        config = self._read_workspace_config()
+        identities = config.get("workspace_identities", {})
+        if not isinstance(identities, dict):
+            raise ValueError("Workspace identity registry is invalid")
+        existing = identities.get(key)
+        if existing is not None:
+            if (
+                not isinstance(existing, str)
+                or len(existing) != 32
+                or any(character not in "0123456789abcdef" for character in existing)
+            ):
+                raise ValueError("Persisted workspace identity is invalid")
+            return existing
+        identity = uuid.uuid4().hex
+        identities[key] = identity
+        if len(identities) > 256:
+            raise ValueError("Workspace identity registry capacity has been reached")
+        config["workspace_identities"] = identities
+        config_path = self.default_config_path()
+        config_path.parent.mkdir(parents=True, exist_ok=True)
+        fd, temporary = tempfile.mkstemp(prefix=".workspace-", suffix=".tmp", dir=config_path.parent)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                json.dump(config, stream, ensure_ascii=False, sort_keys=True, indent=2)
+                stream.write("\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, config_path)
+        finally:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
+        return identity
 
     @staticmethod
     def _is_trusted_platform_alias(path: Path) -> bool:

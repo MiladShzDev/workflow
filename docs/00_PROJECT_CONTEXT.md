@@ -4129,3 +4129,8 @@ The macOS adapter's supported-capability regression fixture now includes the alr
 - `execution_enabled` is the composed platform/runtime gate, not a per-request or per-proposal eligibility indicator. macOS reports the gate as enabled even when a request is cancelled or an individual execution result is disabled.
 - Updated the three stale approval API test expectations and clarified the execute endpoint docstring. No approval, cancellation, request identity, intent binding or Action validation control was removed.
 - Source commits: `51c1c14126ed4b7f411e2bf9a994e7ba3bfec220`, `45119e6e04f839a68c8c94bb27669f8cacc967ce`. Local retest pending.
+
+
+## 2026-11-09 — Batch 1B Backend foundation (PARTIAL / VALIDATION PENDING)
+
+B1B has a first Backend source slice: persistent Backend-owned Workspace UUID, deterministic effective ComputerUsePolicy fingerprint, and authenticated Operation create/list/get/decision endpoints. Both identity values are bound into the canonical Operation digest. Requested Action scope is checked against the effective policy/capability allowlist. Completing an idle Computer Use session cancels pending Operations. Regression tests were added but NOT RUN. Durable Action-ledger admission and Operation-level request/cancellation fencing remain open; B1B is not accepted. Keep execution gates unchanged/default-off.

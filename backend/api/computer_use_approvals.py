@@ -10,6 +10,7 @@ from agent.computer_use.approval_store import ApprovalConflict, ApprovalNotFound
 from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
+from agent.computer_use.operation_models import ComputerUseOperation, OperationValidationError
 from agent.computer_use.data_envelope import ComputerUseDataDirection
 from agent.computer_use.payload_store import PayloadAccessDenied, PayloadNotFound
 from agent.computer_use.application_intent import (
@@ -166,6 +167,7 @@ async def complete_computer_use_session(request_id: str, payload: SessionComplet
     if not container.request_manager.complete_computer_use_session(request_id):
         return {"success": False, "status": "session_not_idle"}
     approval_store.cancel_unconsumed_for_request(request_id)
+    approval_store.cancel_unconsumed_operations_for_request(request_id)
     return {"success": True, "status": "completed"}
 
 
@@ -186,6 +188,132 @@ class DecisionRequest(BaseModel):
     conversation_id: str = Field(min_length=32, max_length=32)
     digest: str = Field(min_length=64, max_length=64)
     decision: str = Field(pattern="^(approved|rejected)$")
+
+
+class OperationProposalRequest(BaseModel):
+    schema_version: int = Field(default=1, strict=True)
+    conversation_id: str = Field(min_length=32, max_length=32)
+    request_id: str = Field(min_length=1, max_length=256)
+    proposal: dict
+    idempotency_key: str = Field(min_length=1, max_length=128)
+
+
+class OperationDecisionRequest(BaseModel):
+    conversation_id: str = Field(min_length=32, max_length=32)
+    approval_id: str = Field(min_length=32, max_length=32)
+    digest: str = Field(min_length=64, max_length=64)
+    decision: str = Field(pattern="^(approved|rejected)$")
+
+
+@router.post("/operations")
+async def create_operation(payload: OperationProposalRequest):
+    """Create a canonical Operation using only trusted Backend identity and policy."""
+    if payload.schema_version != 1:
+        return {"success": False, "status": "unsupported_schema"}
+    try:
+        conversation = conversation_store.get(payload.conversation_id)
+    except ValueError:
+        return {"success": False, "status": "invalid_conversation_id"}
+    if conversation is None:
+        return {"success": False, "status": "not_found"}
+    if conversation_store.find_request_conversation(payload.request_id) != payload.conversation_id:
+        return {"success": False, "status": "request_conversation_mismatch"}
+    request_state = container.request_manager.get(payload.request_id)
+    if (
+        not isinstance(request_state, dict)
+        or request_state.get("computer_use_enabled") is not True
+        or request_state.get("status") != "awaiting_computer_use"
+    ):
+        return {"success": False, "status": "computer_use_session_not_active"}
+    provider_id = request_state.get("provider")
+    model_id = request_state.get("computer_use_model_id")
+    if not isinstance(provider_id, str) or not provider_id.strip() or not isinstance(model_id, str) or not model_id.strip():
+        return {"success": False, "status": "request_destination_invalid"}
+    try:
+        operation = ComputerUseOperation.from_proposal(
+            payload.proposal,
+            request_id=payload.request_id,
+            conversation_id=payload.conversation_id,
+            provider_id=provider_id,
+            model_id=model_id,
+            workspace_root_id=container.workspace_manager.get_workspace_identity(),
+            policy_version=container.computer_use_engine.policy_version,
+        )
+        requested_actions = set(operation.to_dict()["scope"]["allowed_action_types"])
+        if not requested_actions.issubset(container.computer_use_engine.allowed_operation_action_types):
+            return {"success": False, "status": "operation_action_scope_exceeds_effective_policy"}
+        record = await run_in_threadpool(
+            approval_store.create_operation, operation, idempotency_key=payload.idempotency_key
+        )
+    except (OperationValidationError, ValueError, OSError) as exc:
+        return {"success": False, "status": "invalid_operation", "message": str(exc)}
+    return {"success": True, "operation": record, "execution_enabled": _execution_enabled()}
+
+
+@router.get("/operations")
+async def list_operations(conversation_id: str):
+    try:
+        conversation = conversation_store.get(conversation_id)
+    except ValueError:
+        return {"success": False, "status": "invalid_request"}
+    if conversation is None:
+        return {"success": False, "status": "not_found"}
+    return {
+        "success": True,
+        "operations": await run_in_threadpool(approval_store.list_operations_for_conversation, conversation_id),
+        "execution_enabled": _execution_enabled(),
+    }
+
+
+@router.get("/operations/{operation_id}")
+async def get_operation(operation_id: str, conversation_id: str):
+    try:
+        record = await run_in_threadpool(approval_store.get_operation, operation_id)
+    except ValueError:
+        return {"success": False, "status": "invalid_request"}
+    if record is None:
+        return {"success": False, "status": "not_found"}
+    if record.get("conversation_id") != conversation_id:
+        return {"success": False, "status": "conversation_mismatch"}
+    if conversation_store.find_request_conversation(record["request_id"]) != conversation_id:
+        return {"success": False, "status": "request_conversation_mismatch"}
+    return {"success": True, "operation": record, "execution_enabled": _execution_enabled()}
+
+
+@router.post("/operations/{operation_id}/decision")
+async def decide_operation(operation_id: str, payload: OperationDecisionRequest):
+    try:
+        existing = await run_in_threadpool(approval_store.get_operation, operation_id)
+    except ValueError:
+        return {"success": False, "status": "invalid_request"}
+    if existing is None:
+        return {"success": False, "status": "not_found"}
+    if existing.get("conversation_id") != payload.conversation_id:
+        return {"success": False, "status": "conversation_mismatch"}
+    if conversation_store.find_request_conversation(existing["request_id"]) != payload.conversation_id:
+        return {"success": False, "status": "request_conversation_mismatch"}
+    request_state = container.request_manager.get(existing["request_id"])
+    if not isinstance(request_state, dict) or request_state.get("status") != "awaiting_computer_use":
+        if isinstance(request_state, dict) and request_state.get("status") == "cancelled":
+            await run_in_threadpool(approval_store.cancel_unconsumed_operations_for_request, existing["request_id"])
+        return {"success": False, "status": "computer_use_session_not_active"}
+    try:
+        record = await run_in_threadpool(
+            approval_store.decide_operation,
+            operation_id,
+            approval_id=payload.approval_id,
+            decision=payload.decision,
+            expected_digest=payload.digest,
+            request_id=existing["request_id"],
+            conversation_id=payload.conversation_id,
+        )
+    except ApprovalNotFound:
+        return {"success": False, "status": "not_found"}
+    except ApprovalConflict as exc:
+        return {"success": False, "status": "conflict", "message": str(exc)}
+    except ValueError as exc:
+        return {"success": False, "status": "invalid_request", "message": str(exc)}
+    return {"success": True, "operation": record, "execution_enabled": _execution_enabled()}
 
 
 @router.post("/proposals")

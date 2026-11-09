@@ -7407,3 +7407,13 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - Updated three stale API regression expectations and the execute endpoint docstring; production execution policy and approval flow were not weakened by this correction.
 - Source commits: `51c1c14126ed4b7f411e2bf9a994e7ba3bfec220` (API contract wording), `45119e6e04f839a68c8c94bb27669f8cacc967ce` (regression assertions).
 - Developer-reported integrated discovery before correction: 406 tests, 3 failures, 1 skipped; all three failures were stale `execution_enabled=False` assertions. Corrected local retest is pending.
+
+
+## 2026-11-09 — B1B trusted identity and API foundation (PARTIAL; VALIDATION PENDING)
+
+- Backend Workspace identity is generated as an opaque UUID and persisted in the existing user workspace configuration, keyed by canonical workspace path. It survives process restarts and workspace selection changes; a path move creates a new identity and invalidates prior Operation scope.
+- ComputerUsePolicy exposes a deterministic fingerprint over all declared policy fields. ComputerUseEngine's effective policy version also binds trusted adapter platform and supported Action capabilities. The resulting version is included in Operation canonical digest generation.
+- Added authenticated Operation create/list/get/decision API routes. Backend derives request/conversation/Provider/model identity from trusted request state and injects Workspace identity and effective policy version. Requested Action scope is checked against effective policy/capabilities.
+- Completing an idle Computer Use session cancels unconsumed Operation records.
+- Added Workspace identity and policy fingerprint regression tests; NOT RUN. No PASS claim.
+- B1B remains partial until durable constituent Action admission, Operation-level cancellation/admission fencing and concurrency/recovery validation are implemented. Legacy per-Action API and execution gate remain unchanged.

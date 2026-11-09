@@ -1333,3 +1333,13 @@ git diff --check
 - **Source commits:** API wording `51c1c14126ed4b7f411e2bf9a994e7ba3bfec220`; regression tests `45119e6e04f839a68c8c94bb27669f8cacc967ce`.
 - **Validation:** corrected local focused API suite, integrated Computer Use discovery, compileall and diff-check are **NOT RUN / PENDING**. No PASS is claimed.
 - **Status:** SOURCE UPDATED; LOCAL VALIDATION PENDING. Preserve all local `backend/data/` artifacts.
+
+
+## 2026-11-09 — B1B trusted identity and Operation API foundation
+
+- **Scope:** Backend Workspace identity persistence, effective ComputerUsePolicy fingerprint, Operation create/list/get/decision API foundation and pending Operation cancellation on idle session completion.
+- **Source:** `backend/agent/workspace.py`, `backend/agent/computer_use/models.py`, `backend/agent/computer_use/engine.py`, `backend/agent/computer_use/approval_store.py`, `backend/api/computer_use_approvals.py`.
+- **Tests added:** `backend/tests/test_workspace_manager_defaults.py` (Workspace identity restart/selection persistence); `backend/tests/test_computer_use_policy_fingerprint.py` (determinism and field sensitivity).
+- **Execution:** tests and validation commands NOT RUN by standing user instruction. No PASS/FAIL evidence is asserted.
+- **Unfinished:** Operation Action-ledger admission API and atomic Operation-level request/cancellation fence remain outside this source slice.
+- **Status:** SOURCE UPDATED — LOCAL VALIDATION PENDING; B1B PARTIAL. Execution gate unchanged.

@@ -682,3 +682,13 @@
 - Updated three approval API regression tests to expect macOS default-on `execution_enabled=true` while preserving the distinction between platform capability and per-request cancellation/approval/execution result.
 - No production approval, cancellation, intent-binding, Action validation or execution-admission guard was removed.
 - Commits: `51c1c14126ed4b7f411e2bf9a994e7ba3bfec220`, `45119e6e04f839a68c8c94bb27669f8cacc967ce`.
+
+
+## 2026-11-09 — B1B trusted Workspace identity and effective policy fingerprint (SOURCE UPDATED; VALIDATION PENDING)
+
+- Added Backend-owned Workspace UUID persistence in the existing user workspace configuration, keyed by canonical active workspace path. IDs survive restarts; moving the directory changes identity and invalidates prior Operation scope.
+- Added deterministic ComputerUsePolicy fingerprinting over all declared policy fields, plus an effective engine policy version that includes the trusted adapter platform and supported Action surface.
+- Added authenticated Operation create/list/get/decision API routes. The Backend derives request, conversation, Provider/model, Workspace identity and policy version; requested Action scope is checked against effective policy/capabilities.
+- Completing an idle Computer Use session now cancels unconsumed Operation records as well as legacy proposals.
+- Added Workspace identity persistence and policy fingerprint regression tests. Tests were not run; no PASS is claimed.
+- B1B remains PARTIAL: durable Action admission ledger/API and Operation-level request/cancellation fence are still outstanding. Legacy per-Action routes and execution gate remain unchanged.

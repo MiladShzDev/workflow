@@ -1385,3 +1385,7 @@ The developer's local status also shows extensive modified/untracked `backend/da
 - At checkout 80f283fda75940afe8fc1c71d78dccf0f4a8e062, developer reported successful swiftc -typecheck, direct Swift helper execution and Python wrapper execution.
 - Both no-prompt invocations returned schema-valid JSON with accessibility_trusted=false and automation_status=not_checked. This is not evidence of granted Accessibility or Automation permission.
 - Next: explicit opt-in Accessibility prompt, inspect responsible app identity in macOS System Settings, then rerun no-prompt diagnostic. Actual Automation operation and ADR-073 E2E remain open. Keep execution gate unset.
+
+## 2026-11-09 — Batch 1B Backend foundation (PARTIAL / LOCAL VALIDATION PENDING)
+
+Backend now derives a persistent Workspace UUID from its own workspace configuration and binds a deterministic effective ComputerUsePolicy fingerprint (policy fields + adapter platform/capability surface) into new Operation digests. Authenticated create/list/get/decision Operation routes are added beside the legacy per-Action API. Requested Action scope is checked against effective policy/capabilities; pending Operations are cancelled when an idle Computer Use session is completed. Regression tests were added but NOT RUN. Durable Action-ledger admission and Operation-level request/cancellation fencing remain open; B1B is not accepted. Keep Computer Use execution disabled/default-off.

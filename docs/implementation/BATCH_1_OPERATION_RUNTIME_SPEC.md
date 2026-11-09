@@ -1,7 +1,7 @@
 # Batch 1 — Operation Runtime & Approval: Source-Grounded Implementation Specification
 
 **Specification ID:** `CU-B1-OPERATION-RUNTIME`  
-**Status:** B1A SOURCE UPDATED — LOCAL VALIDATION NOT RUN; B1B–B1D NOT STARTED  
+**Status:** B1A SOURCE UPDATED — LOCAL VALIDATION NOT RUN; B1B PARTIAL — LOCAL VALIDATION NOT RUN; B1C–B1D NOT STARTED  
 **Repository / branch:** `MiladShzDev/workflow` / `main`  
 **Inspected baseline HEAD:** `7b4d840bc8798084480aa8682b6ad66bbe3be24b`  
 **Project Rules SHA:** `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`  
@@ -269,3 +269,16 @@ Non-goals: no Execution Gate activation; no RUN_PROCESS/CLOSE_APPLICATION enable
 - Added validation inside _read_operation itself, making the filesystem lookup boundary defensive for all callers.
 - Added a focused regression test asserting malformed IDs are rejected before lookup.
 - Tests NOT RUN by instruction. B1A remains SOURCE UPDATED — VALIDATION PENDING; no acceptance/PASS claim.
+
+
+### B1B prerequisite and API foundation — 2026-11-09
+
+- **Scope:** establish Backend-owned persistent Workspace identity and deterministic effective ComputerUsePolicy fingerprint; bind both into the existing canonical Operation envelope/digest; add authenticated Backend Operation create/list/get/decision routes alongside legacy per-Action routes.
+- **Workspace identity:** `WorkspaceManager.get_workspace_identity()` stores a generated 128-bit opaque UUID in the existing per-user `workspace.json` registry, keyed by canonical active workspace path. It survives Backend restarts and workspace selection changes. A directory moved to another path intentionally receives a new identity; path changes invalidate old scope rather than silently inheriting it. Config replacement is atomic. The registry is bounded to 256 entries and is Backend-owned.
+- **Policy version:** `ComputerUsePolicy.fingerprint` uses canonical JSON and SHA-256 over every declared policy field with format tag `cup1`. `ComputerUseEngine.policy_version` further binds that fingerprint to the trusted adapter platform and supported Action set (`cuep1`). Client-supplied policy versions are not accepted.
+- **API foundation:** `POST/GET /api/v1/computer-use/operations`, `GET /operations/{operation_id}` and `POST /operations/{operation_id}/decision` are added. Request→conversation and Provider/model bindings are resolved from trusted Backend state; Workspace identity and policy version are injected by Backend. Requested Action scope is checked against the effective policy/capability allowlist.
+- **Cancellation:** completing an idle Computer Use session now cancels unconsumed Operation records as well as legacy proposals. Cancellation is a state transition only; it does not claim rollback.
+- **Files:** `backend/agent/workspace.py`, `backend/agent/computer_use/models.py`, `backend/agent/computer_use/engine.py`, `backend/agent/computer_use/approval_store.py`, `backend/api/computer_use_approvals.py`, `backend/tests/test_workspace_manager_defaults.py`, `backend/tests/test_computer_use_policy_fingerprint.py`.
+- **Still open in B1B:** durable Action-ledger admission methods/API, atomic Operation-level request/cancellation admission fence, request/Operation ownership reconciliation, and corresponding API/admission concurrency tests. The existing per-Action request fence is not treated as an Operation admission fence.
+- **Acceptance:** not claimed. Tests NOT RUN by standing instruction; no local validation evidence.
+- **Status:** B1B PARTIAL — SOURCE UPDATED / VALIDATION PENDING. Execution gate remains unchanged/default-off.

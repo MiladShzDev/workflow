@@ -1,3 +1,5 @@
+import hashlib
+import json
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
@@ -69,6 +71,19 @@ class ComputerUsePolicy:
     allow_destructive: bool = False
     require_confirmation_for_destructive: bool = True
     max_timeout_seconds: int = 120
+
+    @property
+    def fingerprint(self) -> str:
+        """Deterministic version of every declared policy constraint (format v1)."""
+        payload = {
+            "format": "myagent.computer-use-policy-fingerprint.v1",
+            "allowed_actions": sorted(action.value for action in self.allowed_actions),
+            "allow_destructive": self.allow_destructive,
+            "require_confirmation_for_destructive": self.require_confirmation_for_destructive,
+            "max_timeout_seconds": self.max_timeout_seconds,
+        }
+        canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+        return "cup1:" + hashlib.sha256(canonical).hexdigest()
 
     def validate(self, request: ComputerUseRequest) -> str | None:
         if request.action is ComputerUseAction.READ_SCREEN:

@@ -1,5 +1,8 @@
+import hashlib
+import json
+
 from agent.computer_use.adapter import ComputerUseAdapter
-from agent.computer_use.models import ComputerUsePolicy, ComputerUseRequest, ComputerUseResult
+from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy, ComputerUseRequest, ComputerUseResult
 
 
 class ComputerUseEngine:
@@ -12,6 +15,29 @@ class ComputerUseEngine:
     @property
     def platform(self) -> str:
         return self._adapter.platform
+
+    @property
+    def allowed_operation_action_types(self) -> frozenset[str]:
+        """Action enum names admitted by both policy and trusted platform adapter."""
+        return frozenset(
+            action.name for action in ComputerUseAction
+            if action in self._policy.allowed_actions and self._adapter.supports(action)
+        )
+
+    @property
+    def policy_version(self) -> str:
+        """Fingerprint policy plus the trusted adapter's effective platform surface."""
+        capabilities = sorted(
+            action.value for action in ComputerUseAction if self._adapter.supports(action)
+        )
+        payload = {
+            "format": "myagent.computer-use-effective-policy.v1",
+            "policy_fingerprint": self._policy.fingerprint,
+            "platform": self._adapter.platform,
+            "supported_actions": capabilities,
+        }
+        canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+        return "cuep1:" + hashlib.sha256(canonical).hexdigest()
 
     def validate_request(self, request: ComputerUseRequest) -> str | None:
         """Validate policy and platform capability without causing side effects."""
