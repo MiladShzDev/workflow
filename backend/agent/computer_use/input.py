@@ -98,7 +98,7 @@ class PointerKeyboardBoundary:
             if ax_identifier:
                 if element_id != ax_identifier:
                     raise ValueError("Stable AX identifier and element identity do not match")
-            elif re.fullmatch(r"window\\.0(?:\\.\\d+){1,32}", element_id) is None:
+            elif re.fullmatch(r"window\.0(?:\.\d+){1,32}", element_id) is None:
                 raise ValueError("A valid focused text-element path is required when AXIdentifier is unavailable")
             text = parameters.get("text")
             if not isinstance(text, str) or not text or len(text) > cls._MAX_TEXT_LENGTH:
