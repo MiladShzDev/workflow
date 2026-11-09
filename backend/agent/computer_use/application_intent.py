@@ -17,6 +17,15 @@ _ENGLISH_LAUNCH = re.compile(
 _PERSIAN_LAUNCH = re.compile(
     r"(?:لطفاً\s+)?(?:برنامه\s+)?(.+?)\s+(?:را|رو)\s+(?:باز|اجرا)\s+کن[.!؟]*"
 )
+_PERSIAN_COMPOUND_LAUNCH = re.compile(
+    r"(?:لطفاً\s+)?(?:برنامه\s+)?(.+?)\s+(?:را|رو)\s+(?:باز|اجرا)\s+کن"
+    r"\s+و\s+.+[.!؟]*"
+)
+_ENGLISH_COMPOUND_LAUNCH = re.compile(
+    r"(?:please\s+)?(?:open|launch|start)\s+(?:the\s+)?(.+?)"
+    r"(?:\s+(?:app|application))?\s+and\s+.+[.!?]*",
+    re.IGNORECASE,
+)
 _USER_TURN = re.compile(
     r"(?:^|\n)User:\s*(.*?)(?=\n\n(?:Assistant|User):|\Z)",
     re.DOTALL,
@@ -67,6 +76,10 @@ def requested_application(request_prompt: str) -> str | None:
     match = _ENGLISH_LAUNCH.fullmatch(normalized_message)
     if match is None:
         match = _PERSIAN_LAUNCH.fullmatch(normalized_message)
+    if match is None:
+        match = _ENGLISH_COMPOUND_LAUNCH.fullmatch(normalized_message)
+    if match is None:
+        match = _PERSIAN_COMPOUND_LAUNCH.fullmatch(normalized_message)
     if match is None:
         return None
     target = match.group(1).strip()
