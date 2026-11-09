@@ -1,3 +1,13 @@
+## 2026-11-09 — Computer Use duplicate-launch suppression and native text-target fallback
+
+- ApprovalStore atomically prevents a second active/completed `launch_application` proposal for the same request; definitive terminal rejection/failure states remain retryable.
+- Accessibility binding supports a restricted exact AX tree-path fallback for `TYPE_TEXT` when a focused editable native text control has no AXIdentifier. The fallback requires a complete request-owned snapshot, a unique focused/editable text element, exact process/window identity and live revalidation in both Backend and the native Unicode helper.
+- `CLICK` continues to require stable AXIdentifier identity. Each action retains its own proposal and approval; no gate or approval behavior is bypassed.
+- Added Backend regression coverage for request-scoped launch de-duplication, text path binding, live revalidation and Unicode helper target metadata.
+- Local Backend validation and live macOS TextEdit E2E acceptance pending.
+
+---
+
 ## 2026-11-09 — Deterministic compound Computer Use continuation
 
 - Desktop now creates a separately approved observe_ui_text proposal directly after a supported compound launch_application step, rather than sending the original launch-and-interact request back to the model before observation.
