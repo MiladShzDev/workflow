@@ -320,6 +320,7 @@ async def create_proposal(payload: ProposalRequest):
             timeout_seconds=payload.timeout_seconds,
             destructive=destructive,
             idempotency_key=payload.idempotency_key,
+            reject_active_duplicate=action is ComputerUseAction.LAUNCH_APPLICATION,
         )
     except ApprovalConflict as exc:
         return {"success": False, "status": "conflict", "message": str(exc)}
