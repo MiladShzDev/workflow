@@ -1,3 +1,14 @@
+## 2026-11-09 — Multi-step Local Chat execution loop (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Local Ollama and bundled GGUF Chat can now continue one Computer Use request through multiple model turns without changing its Backend request identity or original user-intent binding.
+- After each safe terminal Action result, Flutter supplies a bounded action-result context to the same model. Successful `OBSERVE_UI_TEXT` results include the request-owned observation reference, app/window/process identity and selected Accessibility elements; UI text is explicitly marked untrusted and is not persisted as visible conversation content.
+- The model may propose only one next Action. Each proposal retains its own immutable digest and requires independent user approval. The UI does not automatically approve or dispatch the next step.
+- A `TYPE_TEXT` dispatch is still `UNVERIFIED`; the model is asked to obtain a fresh read-only observation, not to repeat typing. A model completion response is presentation only and does not change Backend execution state.
+- Request sessions remain in `awaiting_computer_use` between model/action steps. Explicit completion atomically closes the session, clears request-owned observations/evidence and invalidates unconsumed approvals. Ambiguous dispatch outcomes remain fenced.
+- This change does not enable execution. The default-off macOS execution gate, Accessibility/Automation TCC requirements and live packaged-app acceptance remain unchanged. Local tests, formatter, analyzer and TextEdit E2E validation are pending.
+
+---
+
 ## 2026-11-08 — Chat intent / observation binding correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Root cause found in the Chat integration: the model prompt previously instructed `type_text` with only `target_application` and `text`, while Backend admission requires a request-owned fresh UI observation binding (`observation_ref`, app/window/element identity and process identity). Such proposals were correctly denied as `ui_observation_binding_missing_expired_or_ambiguous`.
@@ -36,7 +47,7 @@ Run from `desktop/`: `dart format lib/services/local_backend_auth.dart lib/servi
 
 ## Scope
 
-The current ADR-073 Chat path supports Local Ollama only. GGUF and Provider/WebView attachment/proposal integration are not connected. The UI is a review surface; OS Action execution remains disabled.
+The current ADR-073 Chat path supports Local Ollama and bundled GGUF. Provider/WebView attachment/proposal integration are not connected. The UI is a review surface; OS Action execution remains disabled.
 
 ## Proposal envelope
 
