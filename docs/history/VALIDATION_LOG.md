@@ -1,3 +1,25 @@
+## 2026-11-09 — CU-REDESIGN-DESIGN-01: Computer Use architecture redesign proposal
+
+**Batch scope:** Repository-grounded design proposal and bounded implementation plan only. No source-code or runtime behavior change.
+
+**Dependencies reviewed:** `MYAGENT_PROJECT_RULES.md`, `MYAGENT_PROJECT_CONTEXT_UPDATED.md`, system architecture, ADR-073/ADR-075, Computer Use architecture, Action intent binding, evidence envelope, observation binding, outcome verification, Chat integration and macOS TCC acceptance runbook.
+
+**Baseline:**
+- Branch: `main`
+- Base HEAD: `0fd37c6acb49d7b33666ff63b6fe4d68cdecc81a`
+- Rules blob SHA: `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`
+- Proposal commit: `666a91c2b9457c695babc2cbf542391d643a796f`
+
+**Design output:** `docs/computer-use/COMPUTER_USE_ARCHITECTURE_REDESIGN_PROPOSAL.md`. The proposal defines dual-modality observation, visual consent/privacy/TCC boundaries, unified evidence metadata, ranked target resolution, CGEvent native input, capability-gated Action catalogue, bounded Human-in-the-Loop session orchestration and batches 0–7.
+
+**Acceptance:** Proposal remains explicitly unaccepted. ADR-073 remains authoritative; no screenshot/image route, new Action, CGEvent helper, approval behavior or execution gate was changed. Batch 0 is defined to resolve the default-off ADR requirement versus current macOS default-on source behavior before any new execution capability.
+
+**Validation:** GitHub source/document inspection and design consistency review only. No local runtime tests, Swift build, Flutter tests, macOS TCC operation or E2E were run; none are claimed.
+
+**Status:** DESIGN PROPOSAL RECORDED; IMPLEMENTATION NOT STARTED; ADR-073 ACCEPTANCE / GATE RECONCILIATION OPEN.
+
+---
+
 ## 2026-11-09 — OBSERVE_UI_TEXT approval-focus correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 **Batch scope:** Remove the contradictory system-frontmost precondition from read-only macOS Accessibility observation so an explicitly approved OBSERVE_UI_TEXT proposal can inspect the selected target while MyAgent owns foreground focus. No input dispatch behavior is changed.
