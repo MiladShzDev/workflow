@@ -147,6 +147,28 @@ class ComputerUseApprovalStore:
                 self._write(record)
             return self._public(record)
 
+    def get_execution_status(self, proposal_id: str) -> dict[str, Any] | None:
+        """Return the narrow execution-status projection, including its opaque claim ID.
+
+        General proposal reads intentionally hide execution_id. This dedicated
+        projection is for the authenticated execution-status endpoint only.
+        """
+        with self._lock:
+            record = self._read(proposal_id)
+            if record is None:
+                return None
+            if self._expire(record):
+                self._write(record)
+            return {
+                "proposal_id": record["proposal_id"],
+                "status": record["status"],
+                "execution_id": record.get("execution_id"),
+                "execution_result_code": record.get("execution_result_code"),
+                "execution_result_data": record.get("execution_result_data"),
+                "execution_started_at": record.get("execution_started_at"),
+                "execution_finished_at": record.get("execution_finished_at"),
+            }
+
     def cancel_unconsumed_for_request(self, request_id: str) -> int:
         """Invalidate unconsumed proposals owned by a cancelled Chat request.
 
