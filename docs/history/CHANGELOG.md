@@ -1,3 +1,11 @@
+## 2026-11-09 — Computer Use adapter regression fixture alignment
+
+- Corrected four macOS adapter unit-test fixtures to supply trusted text-target metadata at the adapter/input boundary, allowing each test to reach its intended frontmost, helper-output, payload-length or cancellation assertion.
+- The production request-owned observation binding, dispatch-time revalidation, native helper checks, approval requirements and execution gates are unchanged.
+- Local focused Backend retest pending; see docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-11-09 — Computer Use duplicate-launch suppression and native text-target fallback
 
 - ApprovalStore atomically prevents a second active/completed `launch_application` proposal for the same request; definitive terminal rejection/failure states remain retryable.
