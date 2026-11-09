@@ -350,7 +350,7 @@ class ExecuteProposalRequest(BaseModel):
 
 @router.post("/proposals/{proposal_id}/execute")
 async def execute_proposal(proposal_id: str, payload: ExecuteProposalRequest):
-    """Attempt one approved execution; runtime remains disabled by default."""
+    """Attempt one approved execution when the composed platform gate is enabled."""
     proposal = approval_store.get(proposal_id)
     if proposal is None:
         return {"success": False, "status": "not_found"}
