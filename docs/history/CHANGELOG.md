@@ -559,3 +559,12 @@
 - The focused 143-test integrated Computer Use suite, 48-test macOS adapter suite, `python -m compileall -q .`, and `git diff --check` were also reported successful.
 - The exact source SHA for the full-suite run was not present in the terminal output and is intentionally not inferred.
 - This is Backend regression evidence only. macOS TCC, live approved UI action, and ADR-073 E2E acceptance remain open. Execution gates remain disabled; `RUN_PROCESS` remains disabled.
+
+
+
+## 2026-11-09 — Approval API execution capability projection alignment
+
+- Clarified the execute endpoint docstring: execution attempts are governed by the composed platform capability gate.
+- Updated three approval API regression tests to expect macOS default-on `execution_enabled=true` while preserving the distinction between platform capability and per-request cancellation/approval/execution result.
+- No production approval, cancellation, intent-binding, Action validation or execution-admission guard was removed.
+- Commits: `51c1c14126ed4b7f411e2bf9a994e7ba3bfec220`, `45119e6e04f839a68c8c94bb27669f8cacc967ce`.
