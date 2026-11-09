@@ -36,7 +36,17 @@ class PointerKeyboardBoundaryTests(unittest.TestCase):
         adapter = _RecordingAdapter()
         boundary = PointerKeyboardBoundary(adapter)
         with self.assertRaises(ValueError):
-            boundary.execute(PointerKeyboardRequest("type_text", {"text": "x" * 4097, "target_application": "TextEdit", "expected_pid": 4321, "expected_process_instance_id": "4321:1793872800000", "expected_ax_identifier": "field-1" }), 5)
+            boundary.execute(PointerKeyboardRequest("type_text", {
+                "text": "x" * 4097,
+                "target_application": "TextEdit",
+                "expected_pid": 4321,
+                "expected_process_instance_id": "4321:1793872800000",
+                "expected_window_id": "Document",
+                "expected_element_id": "field-1",
+                "expected_role": "AXTextArea",
+                "expected_label": "",
+                "expected_ax_identifier": "field-1",
+            }), 5)
         self.assertEqual(adapter.calls, [])
 
     def test_key_allowlist_is_enforced(self):
@@ -94,9 +104,25 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         adapter = MacOSComputerAdapter()
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
             "agent.computer_use.macos_adapter.MacOSPointerKeyboardAdapter.execute"
-        ) as execute:
+        ) as execute, patch.object(
+            adapter,
+            "_expected_text_target_parameters",
+            return_value={
+                "expected_window_id": "Document",
+                "expected_element_id": "field-1",
+                "expected_role": "AXTextArea",
+                "expected_label": "",
+                "expected_ax_identifier": "field-1",
+            },
+        ):
             execute.return_value = 4321
-            result = adapter.execute(ComputerUseAction.TYPE_TEXT, {"text": "hello", "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000", "element_id": "field-1"}, 5)
+            result = adapter.execute(ComputerUseAction.TYPE_TEXT, {
+                "text": "hello",
+                "target_application": "TextEdit",
+                "process_id": 4321,
+                "process_instance_id": "4321:1793872800000",
+                "element_id": "field-1",
+            }, 5)
         self.assertFalse(result.success)
         self.assertEqual(result.data["verification"]["status"], "dispatch_unverified")
         self.assertIn("separate OBSERVE_UI_TEXT proposal", result.message)
