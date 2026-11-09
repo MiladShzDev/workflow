@@ -2624,3 +2624,12 @@ This ADR records the product direction and implementation plan only. It does **n
 - Current AgentContainer does not compose a generic action-specific outcome verifier. CLICK, TYPE_TEXT, PRESS_KEY and IMPORT_PAYLOAD therefore remain UNVERIFIED after dispatch until a reviewed verifier/matcher is composed. The action postcondition map is a verification allowlist, not an execution allowlist.
 - No new dispatch/approval/mutation path, Provider trust, Browser/DOM source, or execution-gate change. ActionExecutor remains the sole dispatch path. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset; RUN_PROCESS/CLOSE_APPLICATION remain disabled; READ_SCREEN remains retired.
 - Protocol: docs/protocols/COMPUTER_USE_ACTION_OUTCOME_VERIFICATION.md. Focused tests added, but local test execution, compileall and diff-check are pending developer validation; no PASS is claimed.
+
+
+
+### ADR-075 amendment — macOS execution capability projection (2026-11-09)
+
+- The approval API's `execution_enabled` response field reflects the composed platform/runtime capability gate. It is not a statement that the current request is active, approved, admitted, or otherwise eligible to execute.
+- On macOS, the default-on platform gate is therefore `true` in API projections for proposal creation, decision and cancellation responses, including a cancelled request. Individual execution still requires the independent request lifecycle, durable per-action approval, identity/intent binding, canonical Action validation and execution admission checks.
+- A typed `disabled` result from a particular execution attempt does not rewrite the composed platform capability flag.
+- This amendment clarifies the existing gate contract; it does not add an execution path or weaken request/action controls. Local regression retest pending.
