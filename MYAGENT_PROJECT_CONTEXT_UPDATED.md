@@ -1,3 +1,10 @@
+## 2026-11-09 — Computer Use Batch 2A: Screen Recording TCC bridge (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added passive Screen Recording status inspection in the actual MyAgent Runner process and an explicit user-triggered macOS permission request in Settings.
+- The OS grant is separate from per-Operation visual consent. No screenshot capture, media transport or Provider image disclosure is enabled. Batch 2 remains IN PROGRESS pending ScreenCaptureKit/evidence implementation and local macOS Debug acceptance.
+
+---
+
 ## 2026-11-09 — Computer Use Batch 1: Operation-level authorization and versioned contracts (ACCEPTED DESIGN; RUNTIME NOT STARTED)
 
 - ADR-076 accepts one approval per bounded `ComputerUseOperation`; necessary in-scope Actions run without repeated task-approval prompts. New independent goals and material changes to target, workspace, path, content, effects or risk require a new Operation approval.
