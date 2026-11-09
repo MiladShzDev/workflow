@@ -1,9 +1,10 @@
-## 2026-11-09 — Computer Use Batch 0 execution-gate containment (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-11-09 — Computer Use Batch 0 execution-gate containment (FOCUSED LOCAL VALIDATION PASS; RUNTIME ACCEPTANCE OPEN)
 
 - ADR-073's accepted default-off execution requirement now controls; the conflicting ADR-075 gate-removal amendment is superseded for the gate only.
 - Runtime execution defaults off on all platforms. A strict exact-value local process opt-in (`MYAGENT_COMPUTER_USE_EXECUTION_ENABLED=true`) is accepted only on macOS and cannot be set through Provider/API input.
 - The use case default is disabled and API status reflects the composed gate. TCC and all request/Action safety controls remain separate; `RUN_PROCESS` and `CLOSE_APPLICATION` remain denied.
-- Backend focused tests and local static/runtime checks are pending. No PASS or ADR-073 E2E acceptance is claimed.
+- Developer-reported local validation after pull to `2c5c41d6f5badeda556d9d177ad4dc4c47e13e60`: 70 focused tests OK; `compileall` and `git diff --check` clean with the opt-in unset.
+- Direct live macOS process-gate probe, TCC attribution and ADR-073 E2E acceptance remain open; no product-level execution acceptance is claimed.
 
 ---
 
