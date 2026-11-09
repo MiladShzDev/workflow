@@ -1,3 +1,11 @@
+## 2026-11-09 — Computer Use operation-level approval design
+
+- Refined the design-only Computer Use redesign proposal to define one approval per bounded user-intended Operation, rather than a separate approval for each implementation-level Action.
+- An approved Operation may contain multiple necessary UI Actions without repeated approval, provided all remain inside the immutable approved target, workspace, content, effect and resource envelope. A new independent goal or material scope expansion requires a new approval.
+- No source code, runtime approval behavior, Action allowlist, TCC permission or execution gate was changed. Formal ADR acceptance and implementation remain pending.
+
+---
+
 ## 2026-11-09 — Computer Use dual-modality architecture redesign proposal
 
 - Added `docs/computer-use/COMPUTER_USE_ARCHITECTURE_REDESIGN_PROPOSAL.md` as a design-only proposal covering dual Accessibility/visual observation, consent and evidence lifecycle, target resolution, CGEvent input, Action catalogue, bounded orchestration and per-Action approval.
