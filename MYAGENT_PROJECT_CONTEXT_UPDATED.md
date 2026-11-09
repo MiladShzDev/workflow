@@ -1,3 +1,11 @@
+## 2026-11-09 — Computer Use adapter regression fixture correction (SOURCE UPDATED; LOCAL RETEST PENDING)
+
+- Four legacy macOS adapter tests lacked request-owned observation binding metadata and failed at the intended production fail-closed guard before exercising their helper-specific assertions.
+- Updated only the test fixtures to inject trusted text-target metadata at the adapter/input boundary. Production binding, live revalidation, native helper behavior, approval boundaries and execution gates are unchanged.
+- Required local focused retest and validation commands are recorded in docs/history/VALIDATION_LOG.md. No PASS is claimed. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset.
+
+---
+
 ## 2026-11-09 — Computer Use launch idempotency and focused text-target binding (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Backend approval persistence now rejects a second active/completed `launch_application` proposal for the same request; a retry remains possible only after a definitive rejected/expired/cancelled/failed terminal proposal. This prevents the model from reopening the same app repeatedly within one request.
