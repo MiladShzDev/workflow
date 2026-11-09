@@ -8,16 +8,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('com.myagent/backend-supervisor');
 
-  tearDown(() async {
+  tearDown(() {
     debugDefaultTargetPlatformOverride = null;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, null);
-    await TestWidgetsFlutterBinding.ensureInitialized()
-        .window
-        .clearPhysicalSizeTestValue();
-    TestWidgetsFlutterBinding.ensureInitialized()
-        .window
-        .clearDevicePixelRatioTestValue();
   });
 
   testWidgets(
