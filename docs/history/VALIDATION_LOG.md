@@ -1045,3 +1045,17 @@ git diff --check
 - **Tested source SHA:** not included in the developer's full-suite terminal output; the exact checkout SHA used for the 2,557-test run is therefore **not independently established** and is not inferred. The documentation baseline immediately before this record was `2e5bf19180dc930b8e3174fb3916b8ddce210276`.
 - **Evidence provenance:** developer-reported local terminal output; tests and commands were not executed by the documentation agent.
 - **Status:** **PASS — full Backend regression suite and reported compile/diff checks.** This does not establish live macOS TCC acceptance, approved UI action E2E, or ADR-073/ADR-075 overall acceptance. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset; keep `RUN_PROCESS` disabled; preserve all local `backend/data/` artifacts.
+
+
+
+## 2026-11-09 — Approval API execution capability projection regression (USER-REPORTED FAIL; SOURCE CORRECTED; RETEST PENDING)
+
+- **Batch scope:** align API regression expectations and contract wording with the macOS default-on platform execution gate. No action allowlist, approval, request lifecycle, identity, intent-binding or execution-admission behavior was changed.
+- **Dependencies:** prior macOS default-on execution gate implementation on `main`; local Backend virtual environment.
+- **Files changed:** `backend/api/computer_use_approvals.py`, `backend/tests/test_computer_use_approval_api.py`, `MYAGENT_PROJECT_CONTEXT_UPDATED.md`, `docs/00_PROJECT_CONTEXT.md`, `docs/03_ARCHITECTURE_DECISIONS.md`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`, `docs/history/CHANGELOG.md`, and this validation log.
+- **Acceptance:** `execution_enabled` consistently denotes the composed platform/runtime gate; API tests distinguish this global capability from an individual request's cancelled/approved state and from the returned execution result.
+- **Developer-reported pre-fix command:** `python -m unittest discover -s tests -p '*computer_use*.py' -v` — 406 tests, 3 failures, 1 skipped. All three failures asserted `execution_enabled=False` in API cases although the macOS composed gate is now true.
+- **Corrections:** changed those three stale assertions to true, renamed the test cases to state the independent semantics, and corrected the execute endpoint docstring. Production behavior is unchanged by this batch.
+- **Source commits:** API wording `51c1c14126ed4b7f411e2bf9a994e7ba3bfec220`; regression tests `45119e6e04f839a68c8c94bb27669f8cacc967ce`.
+- **Validation:** corrected local focused API suite, integrated Computer Use discovery, compileall and diff-check are **NOT RUN / PENDING**. No PASS is claimed.
+- **Status:** SOURCE UPDATED; LOCAL VALIDATION PENDING. Preserve all local `backend/data/` artifacts.
