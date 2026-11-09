@@ -51,6 +51,47 @@ void main() {
       isNull,
     );
   });
+  test('routes compound launch requests through an approved observation step', () {
+    const prompt = 'textedit را باز کن و داخل آن بنویس سلام';
+    expect(
+      NativeInferenceService.isCompoundLaunchInteractionPrompt(prompt),
+      isTrue,
+    );
+    expect(
+      NativeInferenceService.computerUseApplicationId('TextEdit'),
+      'com.apple.textedit',
+    );
+    expect(
+      NativeInferenceService.computerUseApplicationId('unsupported app'),
+      isNull,
+    );
+    expect(
+      NativeInferenceService.isCompoundLaunchInteractionPrompt(
+        'TextEdit را باز کن',
+      ),
+      isFalse,
+    );
+  });
+
+  test('builds stage-specific continuation instructions without replaying actions', () {
+    final observationContinuation =
+        NativeInferenceService.buildComputerUseContinuationPrompt(
+      completedAction: 'observe_ui_text',
+      status: 'succeeded',
+    );
+    expect(observationContinuation, contains('Do not propose launch_application'));
+    expect(observationContinuation, contains('observation_ref'));
+    expect(observationContinuation, contains('AXTextField'));
+
+    final unverifiedContinuation =
+        NativeInferenceService.buildComputerUseContinuationPrompt(
+      completedAction: 'type_text',
+      status: 'unverified',
+    );
+    expect(unverifiedContinuation, contains('Never repeat that Action'));
+    expect(unverifiedContinuation, contains('observe_ui_text'));
+  });
+
   test('returns native inference status when backend contract is valid', () async {
     final client = MockClient((request) async {
       expect(request.method, 'GET');
