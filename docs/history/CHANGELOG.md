@@ -1,7 +1,7 @@
 ## 2026-11-09 — Canonical Computer Use prompt/action schema
 
 - Centralized the Local Chat Computer Use output contract in NativeInferenceService, enumerated canonical action names and specified launch, observation and observation-bound interaction parameter schemas.
-- Explicitly prohibited noncanonical aliases including open_application. Added a regression test asserting canonical names and schema hints. Backend validation remains authoritative; no execution gate or OS dispatch behavior changed.
+- Explicitly prohibited noncanonical aliases including open_application. Added regression tests asserting canonical names, launch/observation/type/click schema hints and alias rejection. Backend validation remains authoritative; no execution gate or OS dispatch behavior changed. Follow-up commits 3476ef741d09b52ba6e3508a5cea4a2e2a379289 and 0b84ce6e2b3f8adc3fd74124f8261228530b3623 make the click target_application field explicit and test it.
 - Local validation pending.
 
 ## 2026-11-09 — Computer Use execution-status projection correction
