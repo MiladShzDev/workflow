@@ -1,3 +1,11 @@
+## 2026-11-09 — Computer Use admission fixture follow-up (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
+
+- The developer-reported focused Backend run found five `CONFLICT` results because test Request fixtures were not in the required `awaiting_computer_use` lifecycle state. The strict production admission contract remains unchanged.
+- Updated only the execution-use-case test fixtures; commit `ddd41dc40a6cc743fdf2d9841e238d7a50633aef`. Backend local revalidation pending. Flutter focused tests were developer-reported 39/39 passing; analyzer reported 17 info-level lints; Backend compileall succeeded.
+- Preserve local runtime data and TCC changes. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
+
+---
+
 ## 2026-11-09 — ADR-075 Chat multi-step integration correction (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Implemented a resumable Local Computer Use request lifecycle: each model turn returns to `awaiting_computer_use`; a later inference step can resume the same immutable request identity and original user-intent prompt while carrying bounded, explicitly untrusted observation context.
