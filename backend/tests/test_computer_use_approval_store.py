@@ -50,6 +50,34 @@ class ComputerUseApprovalStoreTests(unittest.TestCase):
         with self.assertRaises(ApprovalConflict):
             self._create(parameters={"x": 11, "y": 20})
 
+    def test_reject_active_duplicate_prevents_repeated_launch_proposal(self):
+        first = self._create(
+            action="launch_application",
+            parameters={"application": "TextEdit"},
+            reject_active_duplicate=True,
+        )
+        with self.assertRaisesRegex(ApprovalConflict, "already has an active or completed"):
+            self._create(
+                action="launch_application",
+                parameters={"application": "TextEdit"},
+                idempotency_key="turn-1-action-2",
+                reject_active_duplicate=True,
+            )
+        # A rejected proposal is a terminal user decision and may be retried
+        # with a new idempotency key; pending/approved/completed proposals may not.
+        self.store.decide(
+            first["proposal_id"],
+            decision="rejected",
+            expected_digest=first["digest"],
+        )
+        retried = self._create(
+            action="launch_application",
+            parameters={"application": "TextEdit"},
+            idempotency_key="turn-1-action-3",
+            reject_active_duplicate=True,
+        )
+        self.assertNotEqual(first["proposal_id"], retried["proposal_id"])
+
     def test_approval_is_bound_to_exact_digest_and_idempotent(self):
         proposal = self._create()
         approved = self.store.decide(
