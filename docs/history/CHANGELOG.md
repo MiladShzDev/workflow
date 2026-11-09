@@ -1,3 +1,9 @@
+## 2026-11-09 — Deterministic compound Computer Use continuation
+
+- Desktop now creates a separately approved observe_ui_text proposal directly after a supported compound launch_application step, rather than sending the original launch-and-interact request back to the model before observation.
+- Added a bounded application-name-to-bundle-ID mapping for the Backend-supported TextEdit, Calculator, Finder and Safari targets, Persian compound-intent detection, and stage-specific continuation instructions after observation/unverified outcomes.
+- Added Flutter unit tests for routing detection, application mapping and continuation instructions. No action approval, execution gate, TCC permission or adapter policy was bypassed.
+- Local validation pending; MYAGENT_COMPUTER_USE_EXECUTION_ENABLED remains unset.
 ## 2026-11-09 — Canonical Computer Use prompt/action schema
 
 - Centralized the Local Chat Computer Use output contract in NativeInferenceService, enumerated canonical action names and specified launch, observation and observation-bound interaction parameter schemas.
