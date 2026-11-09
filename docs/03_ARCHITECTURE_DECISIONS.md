@@ -1,10 +1,14 @@
-## 2026-11-09 — ADR-075 amendment: remove global execution feature gate
+## 2026-11-09 — ADR-073/ADR-075 execution-gate reconciliation
 
-**Decision:** Remove the `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` environment-variable gate. The Computer Use execution use case defaults to enabled, and the API composition enables it on macOS without requiring an operator environment toggle.
+**Decision:** ADR-073's accepted default-off requirement controls the Computer Use execution gate. The 2026-11-09 ADR-075 amendment that removed the global gate is superseded for this gate only. Execution is disabled by default on every platform. A developer/operator may opt in only on macOS by setting the exact local process environment value `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED=true` before Backend startup. No Provider output, request field or remote API can set or modify this process-level gate.
 
-**Unchanged boundaries:** This amendment does not enable excluded `CLOSE_APPLICATION` / `RUN_PROCESS` actions and does not bypass TCC, independent per-action approval, user-intent binding, request/provider/model identity, immutable proposal digests, ActionProtocol, ActionValidator, live target revalidation, or outcome verification. Platform support remains macOS-only for the native adapter.
+**Context:** ADR-073 explicitly requires `enabled=False` and `execution_enabled=False` until implementation, local regression, macOS permission checks and end-to-end acceptance are completed. The later ADR-075 gate-removal amendment contradicted that accepted requirement while actual Debug TCC attribution and ADR-073 E2E acceptance remained open.
 
-**Validation status:** Source and regression tests updated on `main`. Local Backend validation and live macOS TextEdit E2E acceptance are pending. No PASS is claimed.
+**Rationale:** Fail-closed default behavior is required while the real OS-control path has not passed its acceptance gates. A strict local opt-in preserves controlled developer validation without making Computer Use generally available or allowing a Provider to enable execution.
+
+**Consequences:** `computer_use_execution_enabled()` returns false unless the platform is macOS and the environment value is exactly lowercase `true`; `ComputerUseExecutionUseCase` defaults to disabled; API capability reporting reflects the composed gate. TCC permissions, action policy, request identity, approval, target revalidation and outcome verification remain independent. `RUN_PROCESS` and `CLOSE_APPLICATION` remain denied.
+
+**Status:** SOURCE UPDATED ON `main`; LOCAL VALIDATION PENDING. This reconciliation does not claim TCC or E2E acceptance.
 
 ---
 
