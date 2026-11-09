@@ -1,6 +1,6 @@
 ## 2026-11-09 — ADR-075 Chat multi-step integration correction (SOURCE COMMITTED; VALIDATION PENDING)
 
-- Source/test tip SHA: `68754eb35a2ef5dd728c4b00ec1dc97c836067f1` on `main`. No local checkout of the developer workspace was available in this execution environment; no tests, compileall, Dart formatter, Flutter analyzer, diff-check or macOS runtime tests were executed. **No PASS is claimed.**
+- Source/test tip SHA: `fa36f0aa79fa5f42394b2f9777741a64001948cb` on `main`. No local checkout of the developer workspace was available in this execution environment; no tests, compileall, Dart formatter, Flutter analyzer, diff-check or macOS runtime tests were executed. **No PASS is claimed.**
 - Changed implementation files: `backend/agent/core/request_state.py`, `backend/api/native_inference.py`, `backend/agent/computer_use/execution_use_case.py`, `backend/core/agent_container.py`, `backend/api/computer_use_approvals.py`, `backend/agent/computer_use/approval_store.py`, `desktop/lib/main.dart`, `desktop/lib/services/native_inference_service.dart`.
 - Backend regression coverage added/updated:
   - `tests.test_request_state_persistence`
