@@ -1,3 +1,11 @@
+## 2026-11-09 — Permissions layout regression-test cleanup (SOURCE UPDATED; LOCAL RETEST PENDING)
+
+- Corrected the widget test to restore debugDefaultTargetPlatformOverride inside its test body before Flutter's binding invariant checks.
+- The first developer-reported run exposed a test-harness invariant failure, not a production layout assertion. The focused permission-service suite separately passed 9 tests.
+- The corrected widget test has not yet been rerun locally.
+
+---
+
 ## 2026-11-09 — Computer Use Permissions short-window layout correction (SOURCE UPDATED; LOCAL RETEST PENDING)
 
 - Wrapped the permissions content in a vertical SingleChildScrollView so shorter macOS windows can reach all Accessibility, Screen Recording, Automation and refresh controls without a RenderFlex overflow.
