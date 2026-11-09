@@ -1,3 +1,16 @@
+## 2026-11-09 — Deterministic compound launch → observation handoff (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+For supported compound launch-and-interact requests, Desktop now advances the workflow deterministically after the launch proposal reaches a durable terminal result (succeeded or unverified):
+
+1. Flutter resolves the exact application name through the same narrow supported bundle-ID set used by Backend observation intent binding.
+2. Flutter creates a distinct observe_ui_text proposal bound to the same request, conversation, Provider and model. The idempotency key is request-scoped and stable (<request_id>-observe-1).
+3. The observation is not executed automatically. It appears in the normal proposal review UI and requires its own explicit user approval.
+4. Only a successful, trusted, request-owned observation is returned to the Local model. The next inference turn is instructed not to relaunch/reobserve and to use only the exact observed element/process bindings for the requested interaction.
+5. If the app has no supported bundle mapping or Backend rejects the observation intent, no mutation is attempted and the failure is surfaced. No fallback screenshot, shell command or unapproved action is allowed.
+
+This closes the known client-side loop in which the original user prompt was resent after launch and the model could emit launch_application again. Backend intent binding and all existing approval/execution boundaries remain authoritative. Local Flutter validation and live Debug macOS acceptance are pending; execution remains default-off.
+
+---
 ## 2026-11-09 — Canonical Local Chat Computer Use action schema (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Moved the Desktop Local Chat Computer Use output contract into NativeInferenceService.computerUseOutputContract and replaced the generic action placeholder with the exact supported action vocabulary.
