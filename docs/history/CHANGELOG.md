@@ -542,3 +542,11 @@
 - Failure 2, `test_approved_payload_uses_canonical_action_path_and_remains_unverified`: its injected parent-request fixture reported `running`, but the current execution lifecycle requires `awaiting_computer_use` before admission. Updated the fixture to the active Computer Use session state; production admission checks remain unchanged.
 - Source commit: `dbe94e98238dcada7d77c23833605931da9dded0`. Fixture commit: `d20b0c7141f772ba85f6b316cea7c7ab11505ad3`.
 - Required retest: run the two focused modules first, then the full Backend discovery suite, compileall and diff-check on the corrected checkout. **Post-fix local validation is pending; no PASS is claimed for either corrected test or the full Backend suite.** Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve all local `backend/data/` artifacts.
+
+## 2026-11-09 — Full Backend regression validation after approval lifecycle corrections
+
+- Developer-reported local full Backend discovery now passes: **2,557 tests in 13.522s, 11 skipped, zero failures/errors**.
+- The run follows the approval-store public projection correction and payload fixture lifecycle alignment; the earlier 2,548-test run with two failures is superseded for the corrected checkout.
+- The focused 143-test integrated Computer Use suite, 48-test macOS adapter suite, `python -m compileall -q .`, and `git diff --check` were also reported successful.
+- The exact source SHA for the full-suite run was not present in the terminal output and is intentionally not inferred.
+- This is Backend regression evidence only. macOS TCC, live approved UI action, and ADR-073 E2E acceptance remain open. Execution gates remain disabled; `RUN_PROCESS` remains disabled.
