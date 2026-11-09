@@ -66,24 +66,16 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             return_value=self.conversation_id,
         ), patch.object(
             approval_api.container.request_manager,
-            "get",
-            return_value={
-                "computer_use_enabled": True,
-                "status": "awaiting_computer_use",
-                "computer_use_execution_admitted": False,
-            },
-        ), patch.object(
-            approval_api.container.request_manager,
-            "update_status",
+            "complete_computer_use_session",
             return_value=True,
-        ) as update_status:
+        ) as complete_session:
             response = self.client.post(
                 "/api/v1/computer-use/sessions/local-request-1/complete",
                 json={"conversation_id": self.conversation_id},
             )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"success": True, "status": "completed"})
-        update_status.assert_called_once_with("local-request-1", "completed")
+        complete_session.assert_called_once_with("local-request-1")
 
     def test_complete_session_refuses_to_close_while_an_action_is_admitted(self):
         with patch.object(
@@ -92,23 +84,16 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             return_value=self.conversation_id,
         ), patch.object(
             approval_api.container.request_manager,
-            "get",
-            return_value={
-                "computer_use_enabled": True,
-                "status": "awaiting_computer_use",
-                "computer_use_execution_admitted": True,
-            },
-        ), patch.object(
-            approval_api.container.request_manager,
-            "update_status",
-        ) as update_status:
+            "complete_computer_use_session",
+            return_value=False,
+        ) as complete_session:
             response = self.client.post(
                 "/api/v1/computer-use/sessions/local-request-1/complete",
                 json={"conversation_id": self.conversation_id},
             )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "session_not_idle")
-        update_status.assert_not_called()
+        complete_session.assert_called_once_with("local-request-1")
 
     def test_computer_use_api_rejects_missing_or_invalid_bearer_token(self):
         response = self.unauthenticated_client.get(
