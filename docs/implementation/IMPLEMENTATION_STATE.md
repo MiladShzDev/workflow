@@ -62,7 +62,7 @@ Statuses below are the repository-documented state at the baseline above. Re-che
 | Batch | Scope / dependency | Current status | Exit condition |
 |---|---|---|---|
 | 0 | Execution-gate containment and decision reconciliation; prerequisite to all capability work | **Source updated; focused validation historically developer-reported; product acceptance open.** Default-off is restored. | Gate remains fail-closed by default; focused local evidence and macOS/TCC/E2E acceptance are separately recorded. This does not authorize enabling the gate. |
-| 1 | Operation-level approval, canonical envelope/digest, durable lifecycle, Action admission and Desktop approval integration | **Accepted ADR-076 + v1 contracts only; runtime NOT STARTED.** | Backend persistence/API/admission/execution and Desktop approval UX are integrated; legacy per-Action semantics are not silently promoted; lifecycle/recovery and compatibility tests pass locally. |
+| 1 | Operation-level approval, canonical envelope/digest, durable lifecycle, Action admission and Desktop approval integration | **IN PROGRESS. B1A source committed; local validation NOT RUN. B1B–B1D not started.** | Backend persistence/API/admission/execution and Desktop approval UX are integrated; legacy per-Action semantics are not silently promoted; lifecycle/recovery and compatibility tests pass locally. |
 | 2 | Dual observation: AX + optional local visual capture; depends on Batch 1 contracts and actual app TCC identity | **IN PROGRESS. Batch 2A source added; local acceptance pending. Batch 2B not complete.** | AX-only path remains functional; ScreenCaptureKit capture is explicit-consent + TCC gated; exact evidence is request-owned, digested, bounded and expiring; no Provider media path/log/history disclosure; denial and real capture are locally accepted. |
 | 3 | Semantic/visual target resolution and coordinate transforms; depends on Batches 1 and 2 | **NOT STARTED.** | Exact AX identity preferred; visual target bound to exact capture/window/display; live freshness revalidation; ambiguous/stale targets fail closed; deterministic transform and macOS smoke evidence. |
 | 4 | Fixed-purpose native Swift/Quartz CGEvent input; depends on Batches 1 and 3 | **NOT STARTED.** | Bounded pointer/key events, typed arguments, exact target/focus checks, cancellation/timeout; no shell/arbitrary flags; dispatch receipt separated from verified outcome; local Swift and macOS controlled-app evidence. |
@@ -80,7 +80,7 @@ Statuses below are the repository-documented state at the baseline above. Re-che
 
 **Batch 1 source-grounded specification is now recorded in [BATCH_1_OPERATION_RUNTIME_SPEC.md](BATCH_1_OPERATION_RUNTIME_SPEC.md).** It maps the current per-Action approval path, storage, request fence, API, composition, Desktop proposal UX, source SHAs, migration constraints and acceptance gates.
 
-The next bounded action is **B1A — Domain + durable Operation record**. Before editing, re-fetch Rules/HEAD and verify the storage root plus startup/recovery call chain. Do not start B1B/B1C/B1D until B1A is committed and reviewed.
+B1A is committed as `8da64e15d4d3f645aa009292b4e6df9b84c44c83` (continuity/durability metadata follow-up: `fa3cfeaed1429f24089ae78021566da9e34aac35`). Its source status is SOURCE UPDATED — VALIDATION PENDING. The next bounded action is **B1B — Backend API + request admission**, but do not proceed until the user authorizes local validation or explicitly accepts continuing with validation pending.
 
 The specification requires:
 

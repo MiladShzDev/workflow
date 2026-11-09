@@ -1,3 +1,10 @@
+## 2026-11-09 — Operation Contract implementation status synchronization
+
+- Updated the Contract v1 status from documentation-only/runtime-not-started to implementation-in-progress after B1A source was committed.
+- Clarified that B1A is source-updated but not locally validated; B1B–B1D remain pending. Normative contract semantics are unchanged.
+
+---
+
 ## 2026-11-09 — Computer Use Batch 1A: Operation domain and durable record (SOURCE UPDATED; VALIDATION NOT RUN)
 
 - Added a frozen canonical Operation envelope with strict proposal-field validation, backend-owned request/conversation/provider/model/workspace binding, policy-version-bound SHA-256 digest, bounded scope/content metadata, workspace-relative path checks and explicit prohibition of remote Provider visual disclosure.

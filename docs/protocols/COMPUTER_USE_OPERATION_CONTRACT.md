@@ -2,7 +2,7 @@
 
 **Contract ID:** `myagent.computer_use.operation`
 **Version:** `1.0.0`
-**Status:** ACCEPTED ARCHITECTURE CONTRACT — DOCUMENTATION ONLY; RUNTIME IMPLEMENTATION NOT STARTED
+**Status:** ACCEPTED ARCHITECTURE CONTRACT — RUNTIME IMPLEMENTATION IN PROGRESS (B1A SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 **Decision:** ADR-076
 **Scope:** One Human-in-the-Loop approval for one bounded Computer Use Operation, with multiple validated constituent Actions.
 

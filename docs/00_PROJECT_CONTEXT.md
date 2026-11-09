@@ -1,6 +1,6 @@
-## 2026-11-09 — Computer Use B1A source update (VALIDATION PENDING)
+## 2026-11-09 — Computer Use B1A source update (COMMITTED; VALIDATION PENDING)
 
-- B1A adds the Operation domain model, isolated durable record namespace under the existing approval-store root, exact approval binding, expiry and startup recovery-to-unknown.
+- B1A adds the Operation domain model, isolated durable record namespace under the existing approval-store root, exact approval binding, expiry and startup recovery-to-unknown. Source commit: `8da64e15d4d3f645aa009292b4e6df9b84c44c83`; continuity/durability follow-up: `fa3cfeaed1429f24089ae78021566da9e34aac35`.
 - Legacy per-Action approval remains intact. Focused tests are added but NOT RUN. No runtime execution capability or Provider media path is enabled.
 
 ---

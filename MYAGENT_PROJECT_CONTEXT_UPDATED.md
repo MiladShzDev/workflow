@@ -11,7 +11,7 @@
 
 - Source-grounded Operation Runtime spec: [BATCH_1_OPERATION_RUNTIME_SPEC.md](docs/implementation/BATCH_1_OPERATION_RUNTIME_SPEC.md).
 - Current status and next step: [IMPLEMENTATION_STATE.md](docs/implementation/IMPLEMENTATION_STATE.md).
-- Batch 1 runtime remains NOT STARTED; next bounded slice is B1A. Re-fetch Rules and `main` HEAD before continuing.
+- B1A is committed on `main` (source updated; local validation not run). B1B — Backend API + request admission — is next after B1A review/validation authorization. Re-fetch Rules and `main` HEAD before continuing.
 
 ---
 
@@ -19,7 +19,7 @@
 
 - Durable handoff and batch status: [Computer Use Implementation State](docs/implementation/IMPLEMENTATION_STATE.md).
 - Before continuing Computer Use work, re-fetch Project Rules and `main` HEAD, read that state record, then reconcile it with current contracts, source and local validation evidence. Work directly on `main`; never infer completion from file presence.
-- Current repository-recorded position: Batch 1 contracts accepted but runtime not started; Batch 2 in progress (2A source updated, local validation pending; 2B pending); Batches 3–7 not started. Execution Gate remains default-off; Provider media disclosure remains prohibited.
+- Current repository-recorded position: Batch 1 is in progress (B1A source committed; validation pending; B1B–B1D pending); Batch 2 in progress (2A source updated, local validation pending; 2B pending); Batches 3–7 not started. Execution Gate remains default-off; Provider media disclosure remains prohibited.
 
 ---
 
