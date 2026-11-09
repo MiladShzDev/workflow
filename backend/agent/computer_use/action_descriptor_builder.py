@@ -133,8 +133,8 @@ def build_trusted_operation_action_descriptor(
 
     if not isinstance(operation_record, Mapping) or not isinstance(request_state, Mapping):
         _reject("trusted_context_missing")
-    if operation_record.get("status") != "approved":
-        _reject("operation_not_approved")
+    if operation_record.get("status") not in {"approved", "executing"}:
+        _reject("operation_not_active_for_action_admission")
 
     envelope = operation_record.get("envelope")
     if not isinstance(envelope, Mapping):
