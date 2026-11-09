@@ -139,7 +139,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             action_executor=self.executor,
             coordinator=self.coordinator,
             request_state_getter=lambda _request_id: {
-                "status": "created", "computer_use_enabled": True,
+                "status": "awaiting_computer_use", "computer_use_enabled": True,
             },
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
@@ -248,7 +248,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             action_executor=self.executor,
             coordinator=self.coordinator,
             request_state_getter=lambda _request_id: {
-                "status": "created", "computer_use_enabled": True,
+                "status": "awaiting_computer_use", "computer_use_enabled": True,
             },
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
@@ -627,6 +627,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         )
         self.assertTrue(manager.update_status("request-1", "queued"))
         self.assertTrue(manager.update_status("request-1", "running"))
+        self.assertTrue(manager.update_status("request-1", "awaiting_computer_use"))
         return manager
 
     def _use_case_for_request_manager(self, manager, *, request_admission=None):
