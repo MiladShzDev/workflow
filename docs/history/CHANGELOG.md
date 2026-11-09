@@ -5,7 +5,7 @@
 - Added identity/digest-bound one-time Operation approval, idempotency, expiry and restart recovery that marks in-flight Operation states unknown without replay.
 - Wired Operation recovery into the existing FastAPI startup lifespan beside legacy approval recovery.
 - Added focused contract/store regression tests. **Tests and validation were NOT RUN** per user instruction; no PASS is claimed.
-- Base HEAD: `7b4d840bc8798084480aa8682b6ad66bbe3be24b`. Commit SHA: pending.
+- Base HEAD: `7b4d840bc8798084480aa8682b6ad66bbe3be24b`. Commit: `8da64e15d4d3f645aa009292b4e6df9b84c44c83`.
 
 ---
 

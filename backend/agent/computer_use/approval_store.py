@@ -514,6 +514,16 @@ class ComputerUseApprovalStore:
                 stream.flush()
                 os.fsync(stream.fileno())
             os.replace(temporary, target)
+            # Make the directory-entry replacement durable where directory
+            # fsync is supported; retain fail-safe portability on other hosts.
+            try:
+                directory_fd = os.open(self.operations_path, os.O_RDONLY)
+                try:
+                    os.fsync(directory_fd)
+                finally:
+                    os.close(directory_fd)
+            except OSError:
+                pass
         finally:
             if os.path.exists(temporary):
                 os.unlink(temporary)

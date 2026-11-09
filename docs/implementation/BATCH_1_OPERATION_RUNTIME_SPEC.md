@@ -227,7 +227,7 @@ Non-goals: no Execution Gate activation; no RUN_PROCESS/CLOSE_APPLICATION enable
 - Startup recovery call chain was verified in `backend/main.py`; Operation recovery is added beside legacy recovery.
 - Storage path remains relative (`data/computer_use_approvals`) to Backend process working directory; absolute runtime path was not independently observable from source.
 - Tests/validation: NOT RUN by instruction. No PASS/acceptance claim.
-- Base HEAD: `7b4d840bc8798084480aa8682b6ad66bbe3be24b`. Commit SHA: pending.
+- Base HEAD: `7b4d840bc8798084480aa8682b6ad66bbe3be24b`. Commit: `8da64e15d4d3f645aa009292b4e6df9b84c44c83`.
 
 ## 11. Task record
 
@@ -236,7 +236,7 @@ Non-goals: no Execution Gate activation; no RUN_PROCESS/CLOSE_APPLICATION enable
 - **Runtime code changed:** none.
 - **Tests:** NOT RUN, by instruction.
 - **Batch 1:** specification prepared; runtime NOT STARTED; no acceptance status promoted.
-- **Next bounded action:** re-fetch Rules/HEAD and verify storage-root + startup/recovery details, then implement B1A directly on `main`. B1A must include focused test additions, but tests remain unexecuted unless the user changes that instruction.
+- **Next bounded action:** re-fetch Rules/HEAD and verify storage-root + startup/recovery details, B1A is now committed. Next is B1B (Backend API + request admission), after B1A review and validation authorization. Tests remain unexecuted.
 
 ### Source manifest at inspected HEAD
 

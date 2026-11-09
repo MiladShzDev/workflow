@@ -1,6 +1,6 @@
 ## Computer Use Batch 1A handoff
 
-- B1A source update is recorded in [IMPLEMENTATION_STATE.md](docs/implementation/IMPLEMENTATION_STATE.md).
+- B1A source update is recorded in [IMPLEMENTATION_STATE.md](docs/implementation/IMPLEMENTATION_STATE.md), commit `8da64e15d4d3f645aa009292b4e6df9b84c44c83`.
 - Added canonical Operation envelope + digest, isolated durable Operation records under the existing approval-store root, exact identity-bound approval, expiry and startup recovery-to-unknown.
 - Focused tests added; tests NOT RUN by instruction. Status: SOURCE UPDATED — VALIDATION PENDING. B1B is next after B1A review/commit.
 - Execution Gate remains under existing policy; no OS input, screenshot capture or Provider media disclosure was enabled.

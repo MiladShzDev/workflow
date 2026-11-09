@@ -1,6 +1,6 @@
 ## 2026-11-09 — Batch 1A source update
 
-B1A source now contains the canonical Operation model, isolated durable Operation records in the existing approval-store namespace, identity/digest-bound approval, expiry and startup recovery-to-unknown. Focused tests were added but NOT RUN by instruction. Status: SOURCE UPDATED — VALIDATION PENDING. Next: review/commit B1A, then B1B (API + request admission). Execution gate and OS capabilities remain unchanged.
+B1A source now contains the canonical Operation model, isolated durable Operation records in the existing approval-store namespace, identity/digest-bound approval, expiry and startup recovery-to-unknown. Focused tests were added but NOT RUN by instruction. Status: SOURCE UPDATED — VALIDATION PENDING. B1A commit: `8da64e15d4d3f645aa009292b4e6df9b84c44c83`. Next: B1B (API + request admission), after B1A validation is authorized. Execution gate and OS capabilities remain unchanged.
 
 ---
 

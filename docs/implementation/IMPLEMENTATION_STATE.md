@@ -45,7 +45,7 @@ Read in this order before making implementation changes:
 
 ## 3. Baseline facts at the inspected HEAD
 
-At `c3c3f672c774c8bd795cb166a3041bd0c786389a` on `main`:
+At `7b4d840bc8798084480aa8682b6ad66bbe3be24b` on `main`, immediately before B1A implementation:
 
 - ADR-076 and the v1 Operation and Observation/Target contracts are accepted architecture/design artifacts.
 - [Operation Contract](../protocols/COMPUTER_USE_OPERATION_CONTRACT.md) explicitly states **documentation only; runtime implementation not started**. Existing per-Action approval remains active until a fully integrated Operation path is implemented and locally validated.
@@ -113,13 +113,14 @@ A source-only change is never called validated. A developer-reported result must
 
 ## 7. Current task record
 
-- **Task:** source-grounded Batch 1 Operation Runtime specification.
+- **Task:** B1A Operation domain + durable Operation record.
 - **Specification:** [BATCH_1_OPERATION_RUNTIME_SPEC.md](BATCH_1_OPERATION_RUNTIME_SPEC.md).
-- **Changed runtime code:** none.
-- **Tests/validation commands executed:** none. GitHub source/document inspection only; not runtime validation.
-- **No test suite was run**, per the user's standing instruction.
-- **Batch 1:** specification prepared; runtime NOT STARTED; no acceptance status promoted.
-- **Next action:** re-fetch Rules/HEAD and verify storage-root + startup/recovery details, then implement B1A on `main`.
+- **Runtime code changed:** canonical Operation model, isolated durable records in the existing approval store, exact approval decision, expiry and startup recovery-to-unknown.
+- **Focused tests added:** Operation contract and Operation store regression modules.
+- **Tests/validation commands executed:** none; NOT RUN by user instruction.
+- **Commit:** `8da64e15d4d3f645aa009292b4e6df9b84c44c83`.
+- **Batch 1:** B1A SOURCE UPDATED — VALIDATION PENDING; B1B–B1D NOT STARTED. No acceptance status promoted.
+- **Next action:** B1B — Backend API + request admission, after B1A review/validation authorization.
 
 
 ## 8. B1A implementation handoff — 2026-11-09
@@ -135,4 +136,4 @@ A source-only change is never called validated. A developer-reported result must
 - **Validation:** NOT RUN. No local evidence and no PASS claim.
 - **Storage note:** existing default path is relative to process CWD (`data/computer_use_approvals`); the new namespace reuses the same store root and lock. Absolute runtime location remains environment-dependent.
 - **Status:** SOURCE UPDATED — VALIDATION PENDING. B1B, B1C and B1D remain NOT STARTED.
-- **Commit SHA:** pending.
+- **Commit SHA:** `8da64e15d4d3f645aa009292b4e6df9b84c44c83`.
