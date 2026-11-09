@@ -1,3 +1,14 @@
+## 2026-11-09 — B1B trusted Action descriptor builder
+
+- Source commits: `1ea70eb50c7f6d99ab4657f58aec5d13c6d34baf` (builder) and `ab8b007b5f82ad7114edb54071c7d2d68f5c997c` (tests).
+- Added a fail-closed internal builder for the two catalogue Actions only, with Operation digest/approval, policy fingerprint, request identity/lifecycle, intent, action/effect/target scope and exact postcondition checks.
+- Tests added: `backend/tests/test_computer_use_action_descriptor_builder.py`; **NOT RUN** under the standing user instruction.
+- Compile, formatter, runtime and diff-check commands: **NOT RUN**. No PASS/FAIL evidence is asserted. Static source inspection only.
+- Not integrated with HTTP admission, RequestStateManager admission fence, executor or outcome verifier. Execution gate and denied Actions unchanged.
+- Status: SOURCE UPDATED — LOCAL VALIDATION PENDING; B1B PARTIAL.
+
+---
+
 ## 2026-11-09 — B1B v1 Action descriptor catalogue (LIMITED METADATA SLICE)
 
 **Batch / task:** B1B-DESCRIPTOR-CATALOGUE-01  
