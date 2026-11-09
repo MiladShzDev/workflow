@@ -1,3 +1,12 @@
+## 2026-11-09 — Remove global Computer Use execution opt-in (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Removed the `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` environment-variable requirement. Computer Use execution is now enabled by default on macOS; non-macOS platforms remain unsupported by this macOS execution composition.
+- Changed `ComputerUseExecutionUseCase` to default to enabled when constructed without an explicit override. The API composition uses the platform capability result and no longer depends on an environment flag.
+- This removes the global feature-off switch only. macOS TCC permissions, per-action approval, immutable proposal digest, request/provider/model identity, intent binding, ActionProtocol, ActionValidator, live UI target revalidation and outcome handling remain in force.
+- Updated regression tests to assert macOS default-on behavior and that environment values cannot silently turn it off. Local tests, compileall and live macOS TextEdit E2E remain pending; no PASS is claimed.
+
+---
+
 ## 2026-11-09 — macOS adapter focused-test fixture correction (SOURCE UPDATED; LOCAL RETEST PENDING)
 
 **Batch scope:** Correct four legacy TYPE_TEXT adapter unit-test fixtures after the focused local run exposed that they stopped at the new request-owned observation-binding guard. Production validation and security behavior are unchanged.
