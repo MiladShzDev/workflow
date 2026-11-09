@@ -42,7 +42,6 @@ Otherwise return one safe Action proposal. Never claim an OS action was executed
 ''';
 
   /// Detects the narrow compound launch-and-interact forms accepted by Backend intent binding.
-  /// Detects the narrow compound launch-and-interact forms accepted by Backend intent binding.
   /// This is only a client-side routing hint; Backend intent validation remains authoritative.
   static bool isCompoundLaunchInteractionPrompt(String prompt) {
     final normalized = prompt.trim().replaceAll(RegExp(r'\s+'), ' ');
