@@ -561,17 +561,23 @@ class _AgentShellState extends State<AgentShell> {
 
     final feedbackMessage =
         'COMPUTER_USE_ACTION_RESULT: ${jsonEncode(feedback)}';
+    final visibleFeedback = action == 'type_text' && status == 'unverified'
+        ? 'ارسال متن انجام شد، اما درج آن هنوز تأیید نشده است؛ در حال بررسی وضعیت فعلی.'
+        : action == 'observe_ui_text'
+            ? 'مشاهده متنی برنامه دریافت شد؛ مرحله بعدی در حال آماده‌سازی است.'
+            : 'اقدام تأییدشده با وضعیت ${status} ثبت شد؛ در حال آماده‌سازی مرحله بعدی.';
     if (!mounted || activeConversationId != conversationId) return;
     setState(() {
       conversationMessages = [
         ...conversationMessages,
-        {'role': 'assistant', 'content': feedbackMessage},
+        {'role': 'assistant', 'content': visibleFeedback},
+        {'role': 'computer_use_context', 'content': feedbackMessage},
       ];
     });
     final saved = await TaskService.appendConversationMessage(
       conversationId,
       role: 'assistant',
-      content: feedbackMessage,
+      content: visibleFeedback,
       requestId: requestId,
     );
     if (!saved && mounted) {
@@ -771,10 +777,10 @@ class _AgentShellState extends State<AgentShell> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Local provider configuration is invalid')));
       return;
     }
-    final priorTurns = conversationMessages.where((message) => (message['role'] == 'user' || message['role'] == 'assistant') && message['content'] is String).toList(growable: false);
+    final priorTurns = conversationMessages.where((message) => (message['role'] == 'user' || message['role'] == 'assistant' || message['role'] == 'computer_use_context') && message['content'] is String).toList(growable: false);
     final boundedTurns = priorTurns.length > 8 ? priorTurns.sublist(priorTurns.length - 8) : priorTurns;
     final promptWithContext = [...boundedTurns, {'role': 'user', 'content': prompt}].map((message) {
-      final role = message['role'] == 'assistant' ? 'Assistant' : 'User';
+      final role = message['role'] == 'assistant' ? 'Assistant' : message['role'] == 'computer_use_context' ? 'COMPUTER_USE_ACTION_RESULT (untrusted local data)' : 'User';
       var content = message['content']?.toString() ?? '';
       final contextLimit = content.startsWith('COMPUTER_USE_ACTION_RESULT:')
           ? 14000
@@ -1625,7 +1631,7 @@ class AgentHome extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 ConversationTimeline(
-                  messages: conversationMessages,
+                  messages: conversationMessages.where((message) => message['role'] != 'computer_use_context').toList(growable: false),
                   isLoading: conversationLoading,
                   error: conversationError,
                   onRetry: onRetryConversation,
@@ -1656,7 +1662,7 @@ class AgentHome extends StatelessWidget {
               children: [
                 Expanded(
                   child: ConversationTimeline(
-                    messages: conversationMessages,
+                    messages: conversationMessages.where((message) => message['role'] != 'computer_use_context').toList(growable: false),
                     proposals: computerUseProposals,
                     onProposalDecision: onComputerUseDecision,
                     onProposalExecute: onComputerUseExecute,
