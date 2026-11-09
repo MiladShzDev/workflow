@@ -210,10 +210,18 @@ class ComputerUseExecutionUseCase:
                         terminal_record = self._approval_store.get(request.proposal_id)
                         # Never release next-step admission while the durable
                         # proposal claim is still marked executing.
-                        if (
+                        safe_terminal = (
                             isinstance(terminal_record, dict)
-                            and terminal_record.get("status") != "executing"
-                        ):
+                            and (
+                                terminal_record.get("status") in {"succeeded", "failed"}
+                                or (
+                                    terminal_record.get("status") == "unknown"
+                                    and terminal_record.get("execution_result_code")
+                                    == "action_dispatch_succeeded_outcome_unverified"
+                                )
+                            )
+                        )
+                        if safe_terminal:
                             self._request_admission_release(request.request_id)
                     except Exception:
                         # Keep the request fenced if terminal state or release
