@@ -78,6 +78,27 @@ class ComputerUseApprovalStoreTests(unittest.TestCase):
         )
         self.assertNotEqual(first["proposal_id"], retried["proposal_id"])
 
+    def test_expired_launch_proposal_does_not_block_a_new_attempt(self):
+        first = self._create(
+            action="launch_application",
+            parameters={"application": "TextEdit"},
+            reject_active_duplicate=True,
+        )
+        from agent.computer_use import approval_store as module
+        future = module._now() + timedelta(minutes=2)
+        with patch("agent.computer_use.approval_store._now", return_value=future):
+            retried = self._create(
+                action="launch_application",
+                parameters={"application": "TextEdit"},
+                idempotency_key="retry-after-expiry",
+                reject_active_duplicate=True,
+            )
+        self.assertNotEqual(first["proposal_id"], retried["proposal_id"])
+        self.assertEqual(
+            self.store.get(first["proposal_id"])["status"],
+            "expired",
+        )
+
     def test_approval_is_bound_to_exact_digest_and_idempotent(self):
         proposal = self._create()
         approved = self.store.decide(
