@@ -161,18 +161,8 @@ async def complete_computer_use_session(request_id: str, payload: SessionComplet
         return {"success": False, "status": "invalid_request"}
     if conversation_store.find_request_conversation(request_id) != payload.conversation_id:
         return {"success": False, "status": "conversation_mismatch"}
-    state = container.request_manager.get(request_id)
-    if (
-        not isinstance(state, dict)
-        or state.get("computer_use_enabled") is not True
-        or state.get("status") not in {"awaiting_computer_use", "completed"}
-        or state.get("computer_use_execution_admitted") is True
-    ):
+    if not container.request_manager.complete_computer_use_session(request_id):
         return {"success": False, "status": "session_not_idle"}
-    if state.get("status") == "completed":
-        return {"success": True, "status": "completed"}
-    if not container.request_manager.update_status(request_id, "completed"):
-        return {"success": False, "status": "session_state_conflict"}
     return {"success": True, "status": "completed"}
 
 
