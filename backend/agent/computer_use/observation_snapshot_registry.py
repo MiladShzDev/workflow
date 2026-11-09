@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import json
+import re
 import math
 import secrets
 import threading
@@ -58,7 +59,7 @@ class ObservationTargetBinding:
     observed_at: str
     role: str
     label: str
-    ax_identifier: str
+    ax_identifier: str | None
     enabled: bool | None
     focused: bool | None
     editable: bool | None
@@ -263,11 +264,13 @@ class ObservationSnapshotRegistry:
         application_id: str,
         window_id: str,
         element_id: str,
+        allow_index_path_fallback: bool = False,
     ) -> ObservationTargetBinding | None:
-        """Bind only a unique AXIdentifier-backed element in a live registry entry.
+        """Bind an AXIdentifier target or an explicitly permitted focused text path.
 
-        Index-path fallback IDs remain useful for displaying observations, but are
-        deliberately ineligible for an actionable target binding.
+        Index-path fallback is limited to TYPE_TEXT callers and accepted only
+        for one focused, editable text element in the exact request-owned snapshot.
+        The live target is revalidated again immediately before input dispatch.
         """
         if (
             not isinstance(application_id, str) or not application_id
@@ -292,11 +295,33 @@ class ObservationSnapshotRegistry:
         if len(matches) != 1:
             return None
         element = matches[0]
-        if not element.identity_stable or not element.ax_identifier:
-            return None
-        identifier_matches = [item for item in snapshot.elements if item.ax_identifier == element.ax_identifier]
-        if len(identifier_matches) != 1:
-            return None
+        if element.identity_stable and element.ax_identifier:
+            identifier_matches = [
+                item for item in snapshot.elements
+                if item.ax_identifier == element.ax_identifier
+            ]
+            if len(identifier_matches) != 1:
+                return None
+        else:
+            if (
+                not allow_index_path_fallback
+                or element.identity_stable
+                or element.ax_identifier
+                or re.fullmatch(r"window\.0(?:\.\d+){1,32}", element.element_id) is None
+                or element.role not in {"AXTextField", "AXTextArea"}
+                or element.focused is not True
+                or element.editable is not True
+            ):
+                return None
+            equivalent_targets = [
+                item for item in snapshot.elements
+                if item.role == element.role
+                and item.label == element.label
+                and item.focused is True
+                and item.editable is True
+            ]
+            if len(equivalent_targets) != 1:
+                return None
         return ObservationTargetBinding(
             request_id=snapshot.request_id,
             observation_ref=snapshot.observation_ref,
