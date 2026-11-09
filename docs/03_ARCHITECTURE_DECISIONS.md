@@ -19,6 +19,12 @@ ADR-074 closes one concrete semantic mismatch: a `launch_application` proposal m
 
 The remaining actions have structural parameter validation and trusted adapter boundaries, but those controls do not prove that the proposed target, text, UI element, key, observation scope or payload destination matches the user's request. Examples include a valid click coordinate unrelated to the requested button, valid text that differs from the requested text, or a valid application identifier for an application the user did not ask to inspect.
 
+### 2026-11-09 implementation clarification — launch proposal idempotency
+
+- The approval store enforces at most one active or completed `LAUNCH_APPLICATION` proposal for a registered request under its storage lock. A repeated model proposal with a different idempotency key is rejected before a second approval card can be created.
+- Only a definitive `rejected`, `expired`, `cancelled` or `failed` proposal is retryable. An approved, executing, succeeded, unverified or unknown launch remains non-replayable. Idempotency-key retries return the original proposal.
+- This is a request-scoped lifecycle guard, not an approval bypass; each newly permitted action still requires its own approval. Local regression and E2E validation remain pending.
+
 ### Decision
 
 1. The latest User turn stored in the registered Backend request remains the authoritative intent source. Model-authored intent descriptions, confidence scores, action labels, examples and proposal metadata are never evidence of user intent.
