@@ -1,0 +1,250 @@
+# Batch 1 — Operation Runtime & Approval: Source-Grounded Implementation Specification
+
+**Specification ID:** `CU-B1-OPERATION-RUNTIME`  
+**Status:** SOURCE REVIEW COMPLETE — IMPLEMENTATION NOT STARTED  
+**Repository / branch:** `MiladShzDev/workflow` / `main`  
+**Inspected baseline HEAD:** `93c4f1bab9d258907c6c0597579be45ada99fbe1`  
+**Project Rules SHA:** `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`  
+**Operation Contract SHA:** `204c708b248ab44abbba1e1ac2f782caa25fd158`  
+**Inspection date:** 2026-11-09  
+**Validation:** NOT RUN (source/document inspection only; user instruction is not to run tests).
+
+> Subordinate to ADR-076 and `docs/protocols/COMPUTER_USE_OPERATION_CONTRACT.md`. This spec does not authorize enabling execution or changing the v1 visual-disclosure boundary.
+
+## 1. Objective and boundary
+
+Implement Operation-scoped approval: one explicit human decision authorizes exactly one immutable Backend-canonical Operation envelope. Each constituent Action is admitted against that same envelope without another approval, while remaining subject to policy, identity, target freshness, limits, cancellation, timeout, idempotency and outcome verification.
+
+Batch 1 includes canonical Operation model/digest, durable approval/lifecycle, Action admission ledger, authenticated API, Desktop approval presentation, legacy compatibility and restart/unknown-outcome fencing.
+
+Batch 1 does **not** implement new OS input primitives, screenshot capture, visual target resolution or multi-turn planning/orchestration. Existing dispatch adapters remain unchanged. Batch 6 owns the bounded multi-Action session orchestrator and must consume the Operation/admission interfaces established here.
+
+## 2. Contract requirements
+
+Operation Contract v1 requires:
+- Backend-owned immutable canonical envelope; reject/ignore Provider-supplied IDs, digest, trust, state, workspace identity, limits and consent.
+- Digest over canonical Operation + contract version + policy version.
+- Exact request/conversation/Provider/model binding.
+- Explicit workspace/path/target/effect/Action/content scope and Action-count/deadline limits.
+- One-time approval bound to approval ID, Operation ID, digest, request and conversation.
+- Durable per-Action admission under the parent Operation, without another approval prompt.
+- No admission after rejection, expiry, cancellation, terminal state, scope mismatch, exhausted limits or prior unknown outcome.
+- Unknown side-effect outcome blocks replay and dependent continuation.
+- Verified postconditions—not dispatch receipts—determine Operation success.
+- Legacy per-Action records are never silently promoted. Existing per-Action behavior remains active until the complete Operation path is integrated and locally accepted.
+
+## 3. Current implementation — observed facts
+
+### 3.1 Approval storage
+
+Source: `backend/agent/computer_use/approval_store.py` (SHA `6c86c7ff7cd5f0fd3a9d3530b8aea21578a15316`).
+
+- `ComputerUseApprovalStore` stores one proposal per canonical Action: proposal/action IDs, request/conversation/Provider/model identity, one Action + parameters, timeout, destructive flag, digest, idempotency key and proposal status.
+- `digest_payload` hashes canonical JSON for one Action; `create` creates a TTL-bound pending proposal; `decide` approves/rejects one proposal.
+- `claim_for_execution` atomically claims one approved proposal; `finish_execution` records one terminal outcome; `recover_interrupted_executions` marks in-flight proposal claims unknown and never replays.
+- Persistence is JSON + atomic replacement + process-local RLock; it is explicitly single-process. Schema-v1 validation expects the per-Action record shape.
+
+**Conclusion:** current records cannot represent one approval for multiple ordered Actions, Operation scope/lifecycle or Operation-level recovery. Promoting an old proposal would violate the contract.
+
+### 3.2 Execution path
+
+Sources:
+- `backend/agent/computer_use/execution_models.py` (SHA `87eadd96897329aec85154c858aabfcd68443ca9`)
+- `backend/agent/computer_use/execution_use_case.py` (SHA `fe02f3d50d1a7289c9811c425c1b630886ef916d`)
+- `backend/agent/computer_use/execution_coordinator.py` (SHA `4262ab9294af4cb18129d3dc20e8202e3b3faf4c`)
+
+The use case explicitly implements one approved proposal / one Action. It checks proposal identity/digest, parent request and conversation, claims one proposal under request admission, rechecks cancellation and target freshness, dispatches one Action and persists outcome. Observation output is digest/provenance checked. Mutation success requires a verified receipt/postcondition; dispatch alone is not success. Execution defaults disabled.
+
+**Conclusion:** retain this as the legacy compatibility path. Do not change its semantics by merely changing the request model.
+
+### 3.3 Request lifecycle/concurrency
+
+Source: `backend/agent/core/request_state.py` (SHA `0431a726623ce56043ca89723b1faf0cd4def3ae`).
+
+- `register_local_computer_use_request` binds request to Provider/model and preserves original user prompt separately from follow-up model context.
+- Conversation ownership is resolved through the conversation store, not solely from RequestState.
+- `run_if_computer_use_active` holds a request RLock, validates active state and the `computer_use_execution_admitted` fence, runs a short durable-claim callback and persists the fence. It explicitly must not hold the lock over OS dispatch.
+- `release_computer_use_execution_admission` releases the per-Action fence after a durable terminal result so another separately approved Action may be submitted.
+- Session completion requires idle request state. Restart recovery fails interrupted requests/admitted work closed.
+
+**Conclusion:** reuse the request manager's atomic cancellation/admission boundary, but do not equate its current per-Action fence with Operation approval. Persist Operation ownership and in-flight Action identity separately. Never hold the request lock during OS dispatch.
+
+### 3.4 API
+
+Source: `backend/api/computer_use_approvals.py` (SHA `794602e27680cbcaa1f5cf9d004a26197350054d`).
+
+Router prefix `/api/v1/computer-use`; all routes require local Desktop authentication. Existing routes cover per-Action session completion, proposal create/list, decision, execute, cancel and execution status. Proposal creation validates request/conversation ownership, active request state, Provider/model against trusted request state, ActionProtocol normalization, explicit user intent, target binding and ComputerUseEngine policy. Decision is review-only; execute calls the one-Action use case. Cancellation does not claim rollback and reports unknown where the side effect is uncertain.
+
+**Conclusion:** add versioned Operation endpoints alongside existing routes. Do not reinterpret the legacy `/proposals` wire contract.
+
+### 3.5 Trusted composition and policy
+
+Source: `backend/core/agent_container.py` (SHA `366d38ca04d8145f0e8da1931e91e11d37cd98de`).
+
+The container composes the existing use case with `max_concurrent=1`, `max_pending=0`, RequestStateManager admission/release and adapter target revalidation. Effective policy is an explicit allowlist; destructive actions are disabled and RUN_PROCESS is not allowed. API composition uses the process-level default-off gate.
+
+**Conclusion:** Operation services must be composed by trusted Backend composition. Provider payloads never control the process gate.
+
+### 3.6 Desktop
+
+- `desktop/lib/services/native_inference_service.dart` (SHA `37c3fef5517ec75ed19379be21d6d44f123a7fea`): local output contract asks for one Action proposal and explicitly says each Action needs separate approval. It conflicts with Operation UX and must be versioned/updated only after the Backend schema is fixed.
+- `desktop/lib/widgets/conversation_timeline.dart` (SHA `24bc396ab23135dc668aa67eec984b6ca160d99c`): presentation-only per-Action card with “Approve action” and a separate execute control; it is not a complete Operation preview.
+- `desktop/lib/services/computer_use_ingress_service.dart` (SHA `b84d452194febebbfb4e7d7d3aace2bd013e7dc2`): session ingress, text-file ingress and text disclosure; no Operation proposal/decision/admission API client.
+
+**Open mapping item:** the Desktop host/controller that loads proposal records and supplies ConversationTimeline callbacks was not conclusively identified in this source pass. Trace the actual call site/state owner before UI integration. Do not guess a host file or add a disconnected widget/service.
+
+## 4. Storage and migration decision
+
+**Recommended implementation:** retain one durable Computer Use approval storage subsystem, existing storage root and atomic persistence conventions; add an explicit Operation record namespace and methods under the same store ownership/lock. Do not create a second approval database or migrate legacy records.
+
+- Preserve proposal-v1 methods and persisted file semantics.
+- Store Operation records in a dedicated `operations/` namespace with an independently versioned strict schema.
+- Keep Operation and legacy proposal loaders disjoint; neither record type is parsed or promoted as the other.
+- Share the owning store instance's lock and bounded atomic persistence helper so transitions serialize within the Backend process.
+- If shared lock/persistence cannot be achieved safely without destabilizing legacy storage, stop and document the concrete constraint; a second independently locked JSON store is not an acceptable shortcut.
+- No migration of old per-Action records.
+
+This recommendation follows the current schema and the contract's preference for reuse. Before code changes, verify actual storage path, filesystem guarantees and startup lifecycle.
+
+## 5. Operation record and lifecycle
+
+Canonical payload follows Contract v1. Backend lifecycle/audit metadata may include:
+- opaque Operation/approval IDs, contract/schema and policy versions;
+- immutable canonical Operation payload and SHA-256 digest;
+- request/conversation/Provider/model identities;
+- creation, expiry and deadline timestamps;
+- approval decision/time and lifecycle state;
+- bounded Action ledger: Action ID, sequence, canonical digest, admission state, execution claim, dispatch/verification outcome and timestamps;
+- idempotency key and bounded audit metadata.
+
+Digest covers canonical envelope + contract version + policy version, not mutable lifecycle or decision fields. Backend derives identities and policy-sensitive values from trusted state. Provider conflicts are rejected/ignored before canonicalization.
+
+Lifecycle: `DRAFT → VALIDATING → AWAITING_USER_APPROVAL → APPROVED → EXECUTING → VERIFYING → SUCCEEDED`; terminal alternatives: `REJECTED / EXPIRED / CANCELLED / FAILED / UNKNOWN / NEEDS_RECONCILIATION`.
+
+Invariants:
+- decision is idempotent only for same decision + exact identity/digest; conflicting decision fails;
+- approved Operation cannot be edited; changed scope/content requires a new Operation;
+- Action admission has monotonic sequence, bounded count and unique idempotency key;
+- at most one in-flight Action per Operation in Batch 1;
+- ActionProtocol canonicalization and current policy run for every Action;
+- in-envelope Actions do not trigger another human approval;
+- no admission after expiry, cancellation, terminal state, deadline, count exhaustion or unknown prior outcome;
+- restart during in-flight Action yields UNKNOWN/NEEDS_RECONCILIATION and blocks further admission; never replay;
+- dispatch receipt is not verified success; partial completion is reported accurately.
+
+## 6. API and Desktop contract
+
+Add versioned Operation endpoints alongside legacy routes:
+- create/validate Operation proposal;
+- list/get Operations by conversation;
+- approve/reject exact Operation by approval ID + Operation ID + digest + request/conversation binding;
+- admit/execute a constituent Action under the approved Operation;
+- read Operation/Action status;
+- cancel Operation and stop further scheduling.
+
+All endpoints retain local Desktop authentication. Backend resolves request→conversation ownership and Provider/model identity from trusted state. Client-supplied lifecycle state, policy version, digest, workspace identity or consent is never authoritative.
+
+Desktop requirements:
+- typed authenticated Operation API client + focused tests;
+- versioned local inference schema proposing one bounded Operation;
+- approval card shows complete goal, targets/workspace/path, effects, exact content or visible constraints, Action classes/count, deadline, visual-capture status and material side effects;
+- new UI says “Approve Operation”; legacy Action card remains for legacy records;
+- approval is distinct from execution; unknown/cancellation clearly prohibits replay.
+
+Actual ConversationTimeline host/controller must be found before wiring.
+
+## 7. Source/test file map
+
+### Existing source to preserve/extend
+
+| Path | Batch 1 responsibility |
+|---|---|
+| `backend/agent/computer_use/approval_store.py` | Isolated Operation namespace/methods; preserve proposal-v1; shared lock/persistence. |
+| `backend/agent/computer_use/execution_models.py` | Typed Operation and Action-admission request/result models; retain legacy models. |
+| `backend/agent/computer_use/execution_use_case.py` | Preserve legacy use case; add explicit Operation-aware admission boundary, not a semantic rewrite. |
+| `backend/api/computer_use_approvals.py` | Versioned Operation API and trusted identity/scope validation; legacy routes intact. |
+| `backend/agent/core/request_state.py` | Atomic request/Operation admission and cancellation fence; no lock during dispatch. |
+| `backend/core/agent_container.py` | Trusted Operation composition; gate default-off. |
+| `desktop/lib/services/native_inference_service.dart` | Version/update local model output contract after Backend schema fixed. |
+| `desktop/lib/services/computer_use_ingress_service.dart` or new `computer_use_operation_service.dart` | Typed authenticated Operation API client. |
+| `desktop/lib/widgets/conversation_timeline.dart` | Whole-Operation approval projection; keep legacy card. |
+| Desktop host/controller (TBD) | Discover actual proposal loading and callbacks before wiring. |
+
+### Existing tests for regression
+
+- `backend/tests/test_computer_use_approval_store.py`
+- `backend/tests/test_computer_use_approval_execution_claim.py`
+- `backend/tests/test_computer_use_execution_use_case.py`
+- `backend/tests/test_computer_use_approval_api.py`
+- `backend/tests/test_agent_container_computer_use_composition.py`
+- `desktop/test/native_inference_service_test.dart`
+- `desktop/test/widgets/conversation_timeline_test.dart`
+- `desktop/test/computer_use_ingress_service_test.dart` (only if existing service extended)
+
+### New tests to add
+
+- `backend/tests/test_computer_use_operation_contract.py`
+- `backend/tests/test_computer_use_operation_store.py`
+- `backend/tests/test_computer_use_operation_api.py`
+- `backend/tests/test_computer_use_operation_admission.py`
+- `desktop/test/computer_use_operation_service_test.dart`
+
+Coverage: canonicalization/digest stability, tampering, identity spoofing, scope mismatch, exact content binding, one approval for multiple in-scope Actions, duplicate/concurrent admission, cancellation race, expiry/deadline/count, restart-to-unknown, no replay, legacy compatibility and default-off gate. UI tests verify full disclosure and distinguish approval from execution.
+
+## 8. Implementation sequence
+
+1. **B1A — Domain + durable Operation record:** typed models, canonicalization/digest, isolated persistence, lifecycle validation and focused tests.
+2. **B1B — Backend API + request admission:** create/list/get/decision and Action admission endpoints; request-manager cancellation fence; API/admission tests.
+3. **B1C — Desktop approval contract:** authenticated Operation client, versioned local inference schema, whole-Operation approval card and discovered host/controller wiring; Flutter tests.
+4. **B1D — Execution/recovery integration:** connect Operation Action admission to trusted ActionProtocol/validator/executor and independent outcome verification; restart/unknown fencing and compatibility regressions.
+
+B1D does not add the multi-Action planning loop; that remains Batch 6. No OS adapter or capability expansion belongs in Batch 1.
+
+## 9. Acceptance and non-goals
+
+Batch 1 is not accepted until one approval binds one immutable envelope; multiple in-scope Actions are admitted without repeated approval; out-of-scope identity/content/target/effect is rejected before dispatch; expiry/cancel/deadline/count/unknown fences future Actions; restart never replays; legacy records/API/UI remain functional; Desktop shows the complete human-readable envelope; and local Backend/Flutter integration evidence is recorded against the exact commit.
+
+Non-goals: no Execution Gate activation; no RUN_PROCESS/CLOSE_APPLICATION enablement; no new Action or native input; no screenshot capture/Provider media; no Workspace boundary change; no local PASS claim without observed evidence.
+
+## 10. Risks to resolve before/within B1A
+
+1. Verify actual default storage root and app-startup invocation of `recover_interrupted_executions`; method exists but complete startup call chain was not established in this pass.
+2. Confirm JSON atomic-write durability and process lifecycle guarantees; current store is single-process.
+3. Trace ConversationTimeline host/controller and proposal callbacks before UI changes.
+4. Confirm canonical workspace/content identity comes from trusted Backend state, never Provider JSON.
+5. Define Operation-vs-request lifecycle so follow-up inference cannot mutate an approved Operation.
+6. Finalize versioned API paths/projections without changing old endpoints.
+7. Ensure every constituent Action still traverses ActionProtocol, current policy, target revalidation and independent verification.
+
+## 11. Task record
+
+- **Files inspected:** source manifest below and relevant contract.
+- **Files changed for specification:** this document plus continuity/context/history pointers only.
+- **Runtime code changed:** none.
+- **Tests:** NOT RUN, by instruction.
+- **Batch 1:** specification prepared; runtime NOT STARTED; no acceptance status promoted.
+- **Next bounded action:** re-fetch Rules/HEAD and verify storage-root + startup/recovery details, then implement B1A directly on `main`. B1A must include focused test additions, but tests remain unexecuted unless the user changes that instruction.
+
+### Source manifest at inspected HEAD
+
+| File | Blob SHA |
+|---|---|
+| `backend/agent/computer_use/approval_store.py` | `6c86c7ff7cd5f0fd3a9d3530b8aea21578a15316` |
+| `backend/agent/computer_use/execution_models.py` | `87eadd96897329aec85154c858aabfcd68443ca9` |
+| `backend/agent/computer_use/execution_use_case.py` | `fe02f3d50d1a7289c9811c425c1b630886ef916d` |
+| `backend/agent/computer_use/execution_coordinator.py` | `4262ab9294af4cb18129d3dc20e8202e3b3faf4c` |
+| `backend/agent/core/request_state.py` | `0431a726623ce56043ca89723b1faf0cd4def3ae` |
+| `backend/api/computer_use_approvals.py` | `794602e27680cbcaa1f5cf9d004a26197350054d` |
+| `backend/core/agent_container.py` | `366d38ca04d8145f0e8da1931e91e11d37cd98de` |
+| `backend/tests/test_computer_use_approval_store.py` | `ce28f0c0ed9628b703f4ff1c6b65bb80bc85df21` |
+| `backend/tests/test_computer_use_approval_execution_claim.py` | `7ffa9fb9fcfb1901904862588e3adfd382d4da82` |
+| `backend/tests/test_computer_use_execution_use_case.py` | `06adbb36be42b650319a95c7c92a56cc0c256551` |
+| `backend/tests/test_computer_use_approval_api.py` | `0c3b022015623759d2bb96bc0fd8db0d5f130892` |
+| `backend/tests/test_agent_container_computer_use_composition.py` | `d55c8f50f35a2d7d403ea491a85772e5c657dd50` |
+| `desktop/lib/services/native_inference_service.dart` | `37c3fef5517ec75ed19379be21d6d44f123a7fea` |
+| `desktop/lib/services/computer_use_ingress_service.dart` | `b84d452194febebbfb4e7d7d3aace2bd013e7dc2` |
+| `desktop/lib/widgets/conversation_timeline.dart` | `24bc396ab23135dc668aa67eec984b6ca160d99c` |
+| `desktop/test/native_inference_service_test.dart` | `24010b40d1d9c6055464a72495d62a1dad23e56c` |
+| `desktop/test/widgets/conversation_timeline_test.dart` | `2d8df4d4849aea756960709d3e0aba975e71d098` |
+| `desktop/test/computer_use_ingress_service_test.dart` | `7cece218ca79bff7fc0a4c0c8c88da26dea0e0f9` |
+| `docs/protocols/COMPUTER_USE_OPERATION_CONTRACT.md` | `204c708b248ab44abbba1e1ac2f782caa25fd158` |

@@ -1,3 +1,11 @@
+## Computer Use Batch 1 handoff
+
+- Source-grounded Operation Runtime spec: [BATCH_1_OPERATION_RUNTIME_SPEC.md](docs/implementation/BATCH_1_OPERATION_RUNTIME_SPEC.md).
+- Current status and next step: [IMPLEMENTATION_STATE.md](docs/implementation/IMPLEMENTATION_STATE.md).
+- Batch 1 runtime remains NOT STARTED; next bounded slice is B1A. Re-fetch Rules and `main` HEAD before continuing.
+
+---
+
 ## 2026-11-09 — Computer Use implementation continuity control
 
 - Durable handoff and batch status: [Computer Use Implementation State](docs/implementation/IMPLEMENTATION_STATE.md).

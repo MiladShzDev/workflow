@@ -1,3 +1,11 @@
+## 2026-11-09 — Batch 1 Operation Runtime specification
+
+- Added `docs/implementation/BATCH_1_OPERATION_RUNTIME_SPEC.md`, grounded in the current approval store, one-Action execution use case, RequestStateManager admission fence, API, container composition and Desktop approval contract.
+- Recorded storage/migration recommendation, API/UI requirements, source SHA manifest, B1A–B1D sequence, acceptance criteria and unresolved source-mapping risks.
+- Updated the continuity record with inspected `main` baseline and exact next bounded action (B1A). Documentation-only; runtime code unchanged; tests NOT RUN.
+
+---
+
 ## 2026-11-09 — Computer Use implementation continuity control
 
 - Added `docs/implementation/IMPLEMENTATION_STATE.md` as the durable implementation handoff: canonical sources, non-negotiable invariants, inspected baseline, Batch 0–7 status, dependencies, acceptance gates and exact next action.

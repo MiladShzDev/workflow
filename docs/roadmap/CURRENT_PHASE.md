@@ -1,3 +1,9 @@
+## 2026-11-09 — Batch 1 Operation Runtime specification
+
+Source-grounded specification: [BATCH_1_OPERATION_RUNTIME_SPEC.md](../implementation/BATCH_1_OPERATION_RUNTIME_SPEC.md). Current source review confirms runtime approval/execution is per Action; Operation-level runtime remains NOT STARTED. Next bounded step: B1A (Operation domain + durable record), after verifying storage-root and startup/recovery behavior. No tests were run and no runtime code changed.
+
+---
+
 ## 2026-11-09 — Computer Use implementation continuity pointer
 
 The durable Computer Use batch register and next-step handoff are maintained in [IMPLEMENTATION_STATE.md](../implementation/IMPLEMENTATION_STATE.md). At the inspected baseline: Batch 1 contracts are accepted but runtime is not started; Batch 2 is in progress (2A source updated / local validation pending, 2B pending); Batches 3–7 are not started. Execution Gate remains default-off and Provider media disclosure remains prohibited. Reconcile this pointer with current source and validation evidence before implementation.

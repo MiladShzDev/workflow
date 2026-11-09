@@ -3,7 +3,7 @@
 **Status:** ACTIVE CONTROL RECORD — repository-grounded; no runtime batch is declared complete by this record.  
 **Repository:** `MiladShzDev/workflow`  
 **Required branch:** `main` only  
-**Baseline HEAD inspected:** `c3c3f672c774c8bd795cb166a3041bd0c786389a`  
+**Baseline HEAD inspected:** `93c4f1bab9d258907c6c0597579be45ada99fbe1`  
 **Project rules blob SHA:** `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`  
 **Last state inspection:** 2026-11-09  
 **Execution policy for this task:** documentation/control-plane only; no tests or runtime implementation were run.
@@ -78,9 +78,11 @@ Statuses below are the repository-documented state at the baseline above. Re-che
 
 ## 5. Exact next step
 
-**Resume with Batch 1 runtime implementation planning, not Batch 2B or Batch 3.** Batch 1 is the dependency root for Operation-scoped consent/admission and its contracts explicitly say runtime is not started.
+**Batch 1 source-grounded specification is now recorded in [BATCH_1_OPERATION_RUNTIME_SPEC.md](BATCH_1_OPERATION_RUNTIME_SPEC.md).** It maps the current per-Action approval path, storage, request fence, API, composition, Desktop proposal UX, source SHAs, migration constraints and acceptance gates.
 
-Before editing Batch 1 source, create a bounded implementation spec (within the same batch record or a dedicated spec) from the live tree. It must:
+The next bounded action is **B1A — Domain + durable Operation record**. Before editing, re-fetch Rules/HEAD and verify the storage root plus startup/recovery call chain. Do not start B1B/B1C/B1D until B1A is committed and reviewed.
+
+The specification requires:
 
 1. Trace current proposal identity/digest, durable approval claim, execution admission, API response, Desktop approval presentation and restart recovery end-to-end.
 2. Decide whether existing durable approval storage can be safely extended/reused or whether a distinct Operation store is required; justify from the actual schema and migration constraints.
@@ -90,7 +92,7 @@ Before editing Batch 1 source, create a bounded implementation spec (within the 
 6. Define compatibility behavior: existing per-Action approval stays active until the complete Operation path is wired and accepted. No implicit migration or authorization broadening.
 7. Keep OS dispatch unchanged and Execution Gate default-off in Batch 1.
 
-Only after the spec is grounded in current source should Batch 1 runtime implementation begin. Batch 1 may be split into bounded sub-batches if necessary, but every sub-batch remains directly on `main`.
+The specification is now grounded in the inspected source. Batch 1 is split into B1A–B1D as documented; every sub-batch remains directly on `main`.
 
 ## 6. Batch handoff template
 
@@ -111,9 +113,10 @@ A source-only change is never called validated. A developer-reported result must
 
 ## 7. Current task record
 
-- **Task:** establish durable continuity/control for Computer Use implementation.
+- **Task:** source-grounded Batch 1 Operation Runtime specification.
+- **Specification:** [BATCH_1_OPERATION_RUNTIME_SPEC.md](BATCH_1_OPERATION_RUNTIME_SPEC.md).
 - **Changed runtime code:** none.
-- **Tests/validation commands executed:** none. Repository metadata and documentation were inspected through GitHub; this is not runtime validation.
-- **No test suite was run**, per the user's standing instruction for this work.
-- **No Batch 1–7 implementation status was promoted.**
-- **Next action:** re-fetch rules and HEAD, inspect the current Batch 1 runtime path, produce the source-grounded Batch 1 implementation spec, then implement only the first bounded slice on `main`.
+- **Tests/validation commands executed:** none. GitHub source/document inspection only; not runtime validation.
+- **No test suite was run**, per the user's standing instruction.
+- **Batch 1:** specification prepared; runtime NOT STARTED; no acceptance status promoted.
+- **Next action:** re-fetch Rules/HEAD and verify storage-root + startup/recovery details, then implement B1A on `main`.
