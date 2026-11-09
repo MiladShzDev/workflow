@@ -383,6 +383,7 @@ void main() {
     expect(prompt, contains('Never invent aliases such as "open_application"'));
     expect(prompt, isNot(contains('"action":"open_application"')));
     expect(prompt, contains('Never propose TYPE_TEXT before a successful observation'));
+    expect(prompt, contains('plus target_application, integer x and integer y'));
   });
 
   test('extracts typed Computer Use JSON from plain, fenced, and explanatory model text', () {
