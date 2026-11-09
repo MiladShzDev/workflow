@@ -8,7 +8,7 @@
 
 **Consequences:** `computer_use_execution_enabled()` returns false unless the platform is macOS and the environment value is exactly lowercase `true`; `ComputerUseExecutionUseCase` defaults to disabled; API capability reporting reflects the composed gate. TCC permissions, action policy, request identity, approval, target revalidation and outcome verification remain independent. `RUN_PROCESS` and `CLOSE_APPLICATION` remain denied.
 
-**Status:** SOURCE UPDATED ON `main`; FOCUSED LOCAL REGRESSION / STATIC VALIDATION PASS (DEVELOPER-REPORTED: 70 TESTS, COMPILEALL, DIFF-CHECK). Direct runtime opt-in probe, macOS TCC attribution and ADR-073 E2E acceptance remain OPEN. This reconciliation does not claim product-level execution acceptance.
+**Status:** SOURCE UPDATED ON `main`; BATCH 0 EXECUTION-GATE VALIDATION PASS (DEVELOPER-REPORTED: 70 TESTS, COMPILEALL, DIFF-CHECK AND DIRECT macOS GATE PROBE). macOS TCC attribution, real UI dispatch and ADR-073 E2E acceptance remain OPEN. This reconciliation does not claim product-level execution acceptance.
 
 ---
 
