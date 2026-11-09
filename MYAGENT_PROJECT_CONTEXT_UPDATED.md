@@ -1,3 +1,11 @@
+## 2026-11-09 — Computer Use admission fixture follow-up (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
+
+- Developer-reported focused Backend run had 5 failures among 145 tests. All five were rejected before approval claim because test Request fixtures used `created` or `running` rather than the required `awaiting_computer_use` state. The production gate is intentional and was not weakened.
+- Updated only `backend/tests/test_computer_use_execution_use_case.py` to model the actual lifecycle. Commit `ddd41dc40a6cc743fdf2d9841e238d7a50633aef`. Re-run focused Backend tests and full suite locally before considering this correction validated.
+- Developer-reported Flutter focused suite: 39 passed; analyzer: 17 info-level lints. Backend compileall succeeded. Backend revalidation pending; keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
+
+---
+
 ## 2026-11-09 — ADR-075 Chat multi-step integration correction (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Implemented a resumable Local Computer Use request lifecycle: each model turn returns to `awaiting_computer_use`; a later inference step can resume the same immutable request identity and original user-intent prompt while carrying bounded, explicitly untrusted observation context.
