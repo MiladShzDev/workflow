@@ -484,7 +484,14 @@ async def _run_registered_local_inference(request_id: str | None, operation):
         except Exception:
             manager.update_status(request_id, "failed")
             raise
-        if not manager.update_status(request_id, "completed"):
+        current_state = manager.get(request_id)
+        completion_status = (
+            "awaiting_computer_use"
+            if isinstance(current_state, dict)
+            and current_state.get("computer_use_enabled") is True
+            else "completed"
+        )
+        if not manager.update_status(request_id, completion_status):
             state = manager.get(request_id)
             if state is not None and state.get("status") == "cancelled":
                 return JSONResponse(status_code=409, content={"detail": {"code": "REQUEST_CANCELLED"}})
