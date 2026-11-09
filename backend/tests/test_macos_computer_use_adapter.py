@@ -90,6 +90,15 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
+    def _text_target_metadata(self):
+        return {
+            "expected_window_id": "Document",
+            "expected_element_id": "field-1",
+            "expected_role": "AXTextArea",
+            "expected_label": "",
+            "expected_ax_identifier": "field-1",
+        }
+
     def test_click_is_routed_through_input_boundary(self):
         adapter = MacOSComputerAdapter()
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
@@ -182,7 +191,11 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
             False, "Process failed", "", "Target application is not frontmost", 1
         )
         adapter = MacOSComputerAdapter(process_manager=manager)
-        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch.object(
+            adapter,
+            "_expected_text_target_parameters",
+            return_value=self._text_target_metadata(),
+        ):
             result = adapter.execute(
                 ComputerUseAction.TYPE_TEXT,
                 {"text": "must not reach Terminal", "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000", "element_id": "field-1"},
@@ -195,7 +208,11 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         manager = Mock()
         manager.run.return_value = ProcessResult(True, "Process completed successfully", "", "", 0)
         adapter = MacOSComputerAdapter(process_manager=manager)
-        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch.object(
+            adapter,
+            "_expected_text_target_parameters",
+            return_value=self._text_target_metadata(),
+        ):
             result = adapter.execute(
                 ComputerUseAction.TYPE_TEXT,
                 {"text": "hello", "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000", "element_id": "field-1"},
@@ -310,7 +327,11 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         )
         adapter = MacOSComputerAdapter(process_manager=manager)
 
-        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch.object(
+            adapter,
+            "_expected_text_target_parameters",
+            return_value=self._text_target_metadata(),
+        ):
             result = adapter.execute(
                 ComputerUseAction.TYPE_TEXT,
                 {"text": "hello", "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000", "element_id": "field-1"},
@@ -327,7 +348,11 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         )
         adapter = MacOSComputerAdapter(process_manager=manager)
 
-        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch.object(
+            adapter,
+            "_expected_text_target_parameters",
+            return_value=self._text_target_metadata(),
+        ):
             result = adapter.execute(
                 ComputerUseAction.TYPE_TEXT,
                 {"text": "مرحبا", "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000", "element_id": "field-1"},
