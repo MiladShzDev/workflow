@@ -123,6 +123,27 @@ class RequestStatePersistenceTests(unittest.TestCase):
             self.assertTrue(manager.update_status("request-followup", "awaiting_computer_use"))
             self.assertTrue(manager.update_status("request-followup", "completed"))
 
+    def test_session_completion_is_atomic_with_in_flight_action_admission(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = RequestStateManager(RequestStore(directory))
+            self.assertTrue(manager.register_local_computer_use_request(
+                "request-complete", "local", "inspect TextEdit",
+            ))
+            self.assertTrue(manager.update_status("request-complete", "queued"))
+            self.assertTrue(manager.update_status("request-complete", "running"))
+            self.assertTrue(manager.update_status("request-complete", "awaiting_computer_use"))
+            admitted, _ = manager.run_if_computer_use_active(
+                "request-complete", lambda: {"execution_id": "opaque"},
+            )
+            self.assertTrue(admitted)
+            self.assertFalse(manager.complete_computer_use_session("request-complete"))
+            self.assertEqual(manager.get("request-complete")["status"], "awaiting_computer_use")
+            self.assertTrue(manager.release_computer_use_execution_admission("request-complete"))
+            self.assertTrue(manager.complete_computer_use_session("request-complete"))
+            self.assertEqual(manager.get("request-complete")["status"], "completed")
+            self.assertIsNone(manager.get("request-complete")["computer_use_followup_prompt"])
+            self.assertTrue(manager.complete_computer_use_session("request-complete"))
+
     def test_computer_use_admission_can_be_released_between_sequential_actions(self):
         with tempfile.TemporaryDirectory() as directory:
             manager = RequestStateManager(RequestStore(directory))
