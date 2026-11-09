@@ -272,7 +272,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         self.assertEqual(self.store.get(proposal["proposal_id"])["status"], "unknown")
         release.assert_called_once_with("request-1")
 
-    def test_disabled_by_default_does_not_claim_or_dispatch(self):
+    def test_explicit_disabled_override_does_not_claim_or_dispatch(self):
         disabled = ComputerUseExecutionUseCase(
             approval_store=self.store,
             action_executor=self.executor,
@@ -280,6 +280,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             request_state_getter=lambda _request_id: {"status": "running"},
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
+            enabled=False,
         )
         result = disabled.execute(self._request())
         self.assertEqual(result.status, ComputerUseExecutionStatus.DISABLED)
@@ -295,6 +296,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             request_state_getter=lambda _request_id: {"status": "running"},
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
+            enabled=False,
         )
         self.assertIs(disabled.enabled, False)
 
