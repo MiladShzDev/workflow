@@ -175,6 +175,8 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         instance.computer_use_payload_store = Mock()
         instance.computer_use_payload_transfer = Mock()
         instance.computer_use_disclosure_store = Mock()
+        instance.computer_use_observation_registry = Mock()
+        instance.computer_use_capability_registry = Mock()
         instance.process_manager = Mock()
         instance.computer_use_payload_store.cleanup_request.return_value = 2
 
@@ -185,6 +187,8 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         instance.computer_use_payload_store.cleanup_request.assert_called_once_with("request-1")
         instance.computer_use_disclosure_store.cancel_unconsumed_for_request.assert_called_once_with("request-1")
         instance.process_manager.clear_terminal_results.assert_called_once_with("request-1")
+        instance.computer_use_observation_registry.clear_request.assert_called_once_with("request-1")
+        instance.computer_use_capability_registry.clear_request.assert_called_once_with("request-1")
         # open -a may return before the target application has finished reading
         # its staged file; only the bounded TTL sweep may remove it automatically.
         instance.computer_use_payload_transfer.cleanup_request.assert_not_called()
