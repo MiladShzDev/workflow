@@ -34,8 +34,9 @@ router = APIRouter(
     dependencies=[Depends(require_local_desktop_client)],
 )
 approval_store = ComputerUseApprovalStore()
-# Computer Use execution is available on macOS by default. macOS TCC,
-# per-action approval, request binding and the canonical Action pipeline remain enforced.
+# Execution remains disabled unless the local operator explicitly opts in
+# through MYAGENT_COMPUTER_USE_EXECUTION_ENABLED=true on macOS. Provider/API
+# request fields cannot alter this process-level gate.
 execution_use_case = container.build_computer_use_execution_use_case(
     approval_store=approval_store,
     conversation_id_for_request=conversation_store.find_request_conversation,
