@@ -424,6 +424,16 @@ class _AgentShellState extends State<AgentShell> {
     if (conversationId == null || proposalId == null || digest == null) return;
     try {
       await NativeInferenceService.decideComputerUseProposal(proposalId: proposalId, conversationId: conversationId, digest: digest, decision: decision);
+      if (decision == 'rejected') {
+        final requestId = proposal['request_id']?.toString();
+        if (requestId != null && requestId.isNotEmpty) {
+          await NativeInferenceService.completeComputerUseSession(
+            requestId: requestId,
+            conversationId: conversationId,
+          );
+          _computerUseRequestPrompts.remove(requestId);
+        }
+      }
       await _loadComputerUseProposals(conversationId);
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Action decision failed: $error')));
