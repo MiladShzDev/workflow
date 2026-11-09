@@ -1,3 +1,12 @@
+## 2026-11-09 — Computer Use dual-modality redesign proposal (DESIGN ONLY)
+
+- Added [Computer Use Architecture Redesign Proposal](docs/computer-use/COMPUTER_USE_ARCHITECTURE_REDESIGN_PROPOSAL.md), covering Accessibility + consented Screenshot observation, semantic/visual target resolution, native CGEvent input, expanded Action contracts, bounded session orchestration and per-Action Human-in-the-Loop approval.
+- This is a proposed design, not an accepted ADR or implementation authorization. ADR-073 remains authoritative: no screenshot/image evidence may be sent to a Provider until a formal architecture decision is accepted.
+- The proposal records the conflict between ADR-073's default-off requirement and the current macOS platform-default execution composition. Batch 0 is gate containment; no runtime gate or source code was changed in this design-only batch.
+- Implementation batches 0–7 and acceptance criteria are defined in the linked proposal. No local runtime validation is claimed.
+
+---
+
 ## 2026-11-09 — OBSERVE_UI_TEXT approval-focus correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Removed the system-frontmost requirement from read-only OBSERVE_UI_TEXT. The helper now reads the exact target application's own unique AXFocusedWindow while MyAgent may own foreground focus for the explicit approval interaction; it does not activate the target.
