@@ -325,18 +325,24 @@ class ComputerUseExecutionUseCase:
             dispatch_status == "completed"
             and claim["action"] == "observe_ui_text"
             and isinstance(action_result, ActionResult)
-            and action_result.success is True
         ):
-            if self._is_valid_ui_observation_result(
-                request.request_id, claim["parameters"], action_result.data
+            if (
+                action_result.success is True
+                and self._is_valid_ui_observation_result(
+                    request.request_id, claim["parameters"], action_result.data
+                )
             ):
                 outcome = "succeeded"
                 result_code = "ui_observation_captured_untrusted"
                 public_status = ComputerUseExecutionStatus.SUCCEEDED
                 result_data = action_result.data
             else:
-                result_code = "ui_observation_result_invalid"
-                public_status = ComputerUseExecutionStatus.UNVERIFIED
+                # Observation is read-only. If no exact trusted evidence was
+                # captured, fail the step and close the session; never forward
+                # malformed or unavailable UI content to the model.
+                outcome = "failed"
+                result_code = "ui_observation_unavailable_or_invalid"
+                public_status = ComputerUseExecutionStatus.FAILED
         elif (
             dispatch_status == "completed"
             and claim["action"] == "type_text"
