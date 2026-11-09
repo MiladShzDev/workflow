@@ -1,3 +1,13 @@
+## 2026-11-09 — ADR-075 amendment: remove global execution feature gate
+
+**Decision:** Remove the `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` environment-variable gate. The Computer Use execution use case defaults to enabled, and the API composition enables it on macOS without requiring an operator environment toggle.
+
+**Unchanged boundaries:** This amendment does not enable excluded `CLOSE_APPLICATION` / `RUN_PROCESS` actions and does not bypass TCC, independent per-action approval, user-intent binding, request/provider/model identity, immutable proposal digests, ActionProtocol, ActionValidator, live target revalidation, or outcome verification. Platform support remains macOS-only for the native adapter.
+
+**Validation status:** Source and regression tests updated on `main`. Local Backend validation and live macOS TextEdit E2E acceptance are pending. No PASS is claimed.
+
+---
+
 ## ADR-075 — Action-specific semantic intent binding for Computer Use
 
 **Date:** 2026-11-05
