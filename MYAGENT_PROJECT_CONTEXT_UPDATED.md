@@ -1,3 +1,9 @@
+## 2026-11-09 — Permissions layout widget-test correction (SOURCE UPDATED; LOCAL RETEST PENDING)
+
+- Fixed the widget regression harness to restore Flutter's debug platform override before test binding invariant checks. The initial developer-reported run failed on this harness invariant; the focused permission-service suite passed 9 tests. Retest of the corrected widget test is pending.
+
+---
+
 ## 2026-11-09 — Computer Use Permissions layout correction (SOURCE UPDATED; LOCAL RETEST PENDING)
 
 - Fixed the short-window permissions-page overflow by making the page vertically scrollable; added a widget regression test for a constrained desktop viewport.
