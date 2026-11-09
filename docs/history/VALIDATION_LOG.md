@@ -6,6 +6,13 @@
 
 **Root cause:** The Swift observer required NSWorkspace.shared.frontmostApplication to equal the target process both before and after AX traversal. During proposal approval, MyAgent can be the foreground application; the helper then returned unavailable even though the target application was running and had a valid focused document window. The adapter surfaced the resulting observation failure as ui_observation_unavailable_or_invalid.
 
+**Repository baseline / implementation evidence:**
+- Rules fetched from `main`: `MYAGENT_PROJECT_RULES.md` blob SHA `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`.
+- Base `main` HEAD before this batch: `a9ceed3ce1d36148966a5b2f7d62bae4b0f1c446`.
+- Implementation commits: Swift observer `557c070ab43ee45f2c2dfa0b5be5b5bf08266dca`; Python observer contract description `307a7a3175a8ef96510fdc4385fe81ab02a9af46`; regression test `9a2b0cf49d7925215d902322fadbbe4ae82de6e7`.
+- Documentation commits: acceptance runbook `702371cf2b6e7f0a8ffd402c377e220d7c748661`; UI observation contract `4aa2aa01b9099efad798170fe19b10eff3f75140`; changelog `3f9990ea7b48e1643e73f67973d9a4e44da1e5e3`; project context `9a57b00d300e4c30dbc51d23b91d4d0505fa7cdb`; root context `3599bf852240fc44161d3148ca2f230c19ee306f`.
+- Acceptance criteria: a target may be observed while MyAgent is frontmost; observer must not activate target; process/window identity and post-traversal focus stability remain mandatory; all input/approval gates remain unchanged.
+
 **Correction on main:** The read-only observer now selects the target application's own kAXFocusedWindowAttribute, verifies that it belongs to that process's AXWindows, requires a unique window identity, and confirms the same focused-window AX object after traversal. It does not activate or focus the target. The separate CLICK/TYPE_TEXT input helpers still require the target to be frontmost and preserve their immediate process/window/element revalidation. Per-action approval, request identity, ActionProtocol/Validator/Executor, media prohibition, RUN_PROCESS restrictions and execution gates are unchanged.
 
 **Files in scope:**
