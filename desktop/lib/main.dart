@@ -478,6 +478,22 @@ class _AgentShellState extends State<AgentShell> {
   ) async {
     final action = proposal['action']?.toString();
     final status = result['status']?.toString();
+    if (status == 'failed') {
+      final failedConversationId = proposal['conversation_id']?.toString();
+      final failedRequestId = proposal['request_id']?.toString();
+      if (failedConversationId != null && failedRequestId != null) {
+        try {
+          await NativeInferenceService.completeComputerUseSession(
+            requestId: failedRequestId,
+            conversationId: failedConversationId,
+          );
+          _computerUseRequestPrompts.remove(failedRequestId);
+        } catch (error) {
+          debugPrint('COMPUTER USE FAILED SESSION CLOSE ERROR: $error');
+        }
+      }
+      return;
+    }
     final shouldContinue = status == 'succeeded' ||
         (status == 'unverified' && action != 'observe_ui_text');
     if (!shouldContinue) return;
