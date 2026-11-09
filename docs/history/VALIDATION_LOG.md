@@ -1,3 +1,14 @@
+## 2026-11-09 — B1B atomic Operation Action admission coordinator
+
+- Source commits: `0138980a149e327a58e50b640c682e042625baa5`, `ed51f0254e86139838a54615dba3eb704febdd6c`, `9dd7ca6ec3eff29dcc2f1d1503ff8505d2300a23`.
+- Added internal coordinator for strict ActionProtocol normalization, trusted descriptor derivation, durable ledger admission under the request cancellation fence, fail-closed unknown transition on fence persistence failure, and read-only terminal idempotent replay.
+- Added `backend/tests/test_computer_use_operation_action_admission.py`; expanded builder and RequestStateManager regression tests.
+- **Execution:** tests, compile, formatter, runtime and diff-check commands NOT RUN under the standing no-local-test instruction. No PASS/FAIL evidence is asserted.
+- No HTTP endpoint or executor dispatch path was added; the fence intentionally remains owned until trusted outcome integration exists. Execution gate unchanged.
+- Status: SOURCE UPDATED — LOCAL VALIDATION PENDING; B1B PARTIAL.
+
+---
+
 ## 2026-11-09 — B1B trusted Action descriptor builder
 
 - Source commits: `1ea70eb50c7f6d99ab4657f58aec5d13c6d34baf` (builder) and `ab8b007b5f82ad7114edb54071c7d2d68f5c997c` (tests).
