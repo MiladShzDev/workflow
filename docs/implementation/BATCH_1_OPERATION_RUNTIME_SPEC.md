@@ -1,13 +1,13 @@
 # Batch 1 — Operation Runtime & Approval: Source-Grounded Implementation Specification
 
 **Specification ID:** `CU-B1-OPERATION-RUNTIME`  
-**Status:** SOURCE REVIEW COMPLETE — IMPLEMENTATION NOT STARTED  
+**Status:** B1A SOURCE UPDATED — LOCAL VALIDATION NOT RUN; B1B–B1D NOT STARTED  
 **Repository / branch:** `MiladShzDev/workflow` / `main`  
-**Inspected baseline HEAD:** `93c4f1bab9d258907c6c0597579be45ada99fbe1`  
+**Inspected baseline HEAD:** `7b4d840bc8798084480aa8682b6ad66bbe3be24b`  
 **Project Rules SHA:** `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`  
 **Operation Contract SHA:** `204c708b248ab44abbba1e1ac2f782caa25fd158`  
 **Inspection date:** 2026-11-09  
-**Validation:** NOT RUN (source/document inspection only; user instruction is not to run tests).
+**Validation:** NOT RUN (source changes and focused tests added; user instruction is not to execute tests).
 
 > Subordinate to ADR-076 and `docs/protocols/COMPUTER_USE_OPERATION_CONTRACT.md`. This spec does not authorize enabling execution or changing the v1 visual-disclosure boundary.
 
@@ -215,6 +215,19 @@ Non-goals: no Execution Gate activation; no RUN_PROCESS/CLOSE_APPLICATION enable
 5. Define Operation-vs-request lifecycle so follow-up inference cannot mutate an approved Operation.
 6. Finalize versioned API paths/projections without changing old endpoints.
 7. Ensure every constituent Action still traverses ActionProtocol, current policy, target revalidation and independent verification.
+
+## 11. Task record
+
+### B1A implementation update — 2026-11-09
+
+- Scope: canonical immutable Operation envelope, isolated durable Operation records in the existing approval-store root, identity/digest-bound approval decision, expiry and restart-to-unknown recovery.
+- Runtime files: `backend/agent/computer_use/operation_models.py`, `backend/agent/computer_use/approval_store.py`, `backend/main.py`.
+- Focused tests added: `backend/tests/test_computer_use_operation_contract.py`, `backend/tests/test_computer_use_operation_store.py`.
+- Legacy per-Action schema and routes remain separate. Operation records use `operations/` under the existing store root and share its owning instance's RLock; no parallel database or migration.
+- Startup recovery call chain was verified in `backend/main.py`; Operation recovery is added beside legacy recovery.
+- Storage path remains relative (`data/computer_use_approvals`) to Backend process working directory; absolute runtime path was not independently observable from source.
+- Tests/validation: NOT RUN by instruction. No PASS/acceptance claim.
+- Base HEAD: `7b4d840bc8798084480aa8682b6ad66bbe3be24b`. Commit SHA: pending.
 
 ## 11. Task record
 

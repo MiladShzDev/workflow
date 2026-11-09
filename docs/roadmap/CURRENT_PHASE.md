@@ -1,3 +1,9 @@
+## 2026-11-09 — Batch 1A source update
+
+B1A source now contains the canonical Operation model, isolated durable Operation records in the existing approval-store namespace, identity/digest-bound approval, expiry and startup recovery-to-unknown. Focused tests were added but NOT RUN by instruction. Status: SOURCE UPDATED — VALIDATION PENDING. Next: review/commit B1A, then B1B (API + request admission). Execution gate and OS capabilities remain unchanged.
+
+---
+
 ## 2026-11-09 — Batch 1 Operation Runtime specification
 
 Source-grounded specification: [BATCH_1_OPERATION_RUNTIME_SPEC.md](../implementation/BATCH_1_OPERATION_RUNTIME_SPEC.md). Current source review confirms runtime approval/execution is per Action; Operation-level runtime remains NOT STARTED. Next bounded step: B1A (Operation domain + durable record), after verifying storage-root and startup/recovery behavior. No tests were run and no runtime code changed.

@@ -1,3 +1,12 @@
+## Computer Use Batch 1A handoff
+
+- B1A source update is recorded in [IMPLEMENTATION_STATE.md](docs/implementation/IMPLEMENTATION_STATE.md).
+- Added canonical Operation envelope + digest, isolated durable Operation records under the existing approval-store root, exact identity-bound approval, expiry and startup recovery-to-unknown.
+- Focused tests added; tests NOT RUN by instruction. Status: SOURCE UPDATED — VALIDATION PENDING. B1B is next after B1A review/commit.
+- Execution Gate remains under existing policy; no OS input, screenshot capture or Provider media disclosure was enabled.
+
+---
+
 ## Computer Use Batch 1 handoff
 
 - Source-grounded Operation Runtime spec: [BATCH_1_OPERATION_RUNTIME_SPEC.md](docs/implementation/BATCH_1_OPERATION_RUNTIME_SPEC.md).

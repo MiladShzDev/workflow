@@ -1,3 +1,14 @@
+## 2026-11-09 — Computer Use Batch 1A: Operation domain and durable record (SOURCE UPDATED; VALIDATION NOT RUN)
+
+- Added a frozen canonical Operation envelope with strict proposal-field validation, backend-owned request/conversation/provider/model/workspace binding, policy-version-bound SHA-256 digest, bounded scope/content metadata, workspace-relative path checks and explicit prohibition of remote Provider visual disclosure.
+- Extended the existing Computer Use approval store with a separate `operations/` namespace and strict Operation record schema. Operation records reuse the existing store root and owning instance lock; legacy per-Action records and their schema remain unchanged and are never promoted.
+- Added identity/digest-bound one-time Operation approval, idempotency, expiry and restart recovery that marks in-flight Operation states unknown without replay.
+- Wired Operation recovery into the existing FastAPI startup lifespan beside legacy approval recovery.
+- Added focused contract/store regression tests. **Tests and validation were NOT RUN** per user instruction; no PASS is claimed.
+- Base HEAD: `7b4d840bc8798084480aa8682b6ad66bbe3be24b`. Commit SHA: pending.
+
+---
+
 ## 2026-11-09 — Batch 1 Operation Runtime specification
 
 - Added `docs/implementation/BATCH_1_OPERATION_RUNTIME_SPEC.md`, grounded in the current approval store, one-Action execution use case, RequestStateManager admission fence, API, container composition and Desktop approval contract.

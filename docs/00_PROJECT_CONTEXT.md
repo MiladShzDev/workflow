@@ -1,3 +1,10 @@
+## 2026-11-09 — Computer Use B1A source update (VALIDATION PENDING)
+
+- B1A adds the Operation domain model, isolated durable record namespace under the existing approval-store root, exact approval binding, expiry and startup recovery-to-unknown.
+- Legacy per-Action approval remains intact. Focused tests are added but NOT RUN. No runtime execution capability or Provider media path is enabled.
+
+---
+
 > **Computer Use implementation handoff:** the authoritative batch register, invariants, baseline, validation status and exact next step are maintained in [docs/implementation/IMPLEMENTATION_STATE.md](implementation/IMPLEMENTATION_STATE.md). Re-read it and re-fetch Project Rules + `main` HEAD before every continuation.
 
 ## 2026-11-09 — Permissions layout widget-test harness correction (SOURCE UPDATED; LOCAL RETEST PENDING)

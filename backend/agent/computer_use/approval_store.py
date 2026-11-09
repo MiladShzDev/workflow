@@ -15,6 +15,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from agent.computer_use.operation_models import ComputerUseOperation
+
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
@@ -50,6 +52,8 @@ class ComputerUseApprovalStore:
             raise ValueError("ttl_seconds must be between 1 and 900")
         self.base_path = Path(storage_path)
         self.base_path.mkdir(parents=True, exist_ok=True)
+        self.operations_path = self.base_path / "operations"
+        self.operations_path.mkdir(parents=True, exist_ok=True)
         self.ttl_seconds = ttl_seconds
         self._lock = threading.RLock()
 
@@ -342,6 +346,232 @@ class ComputerUseApprovalStore:
                 self._write(record)
                 recovered += 1
         return recovered
+
+    # Operation records have a separate schema and directory, but share this
+    # store instance's process lock and storage root with legacy proposal-v1.
+    OPERATION_SCHEMA_VERSION = 1
+    OPERATION_STATES = {
+        "awaiting_user_approval", "approved", "rejected", "expired", "cancelled",
+        "executing", "verifying", "succeeded", "failed", "unknown",
+        "needs_reconciliation",
+    }
+
+    def create_operation(self, operation: ComputerUseOperation, *, idempotency_key: str) -> dict[str, Any]:
+        if not isinstance(operation, ComputerUseOperation):
+            raise ValueError("operation must be a canonical ComputerUseOperation")
+        if not isinstance(idempotency_key, str) or not idempotency_key.strip() or len(idempotency_key) > 256:
+            raise ValueError("idempotency_key must be a non-empty bounded string")
+        envelope = operation.to_dict()
+        if not ComputerUseOperation.verify_digest(envelope, policy_version=operation.policy_version, expected_digest=operation.operation_digest):
+            raise ValueError("canonical Operation digest verification failed")
+        with self._lock:
+            for path in self.operations_path.glob("*.json"):
+                try:
+                    existing = json.loads(path.read_text(encoding="utf-8"))
+                    self._validate_operation_record(existing, path.stem)
+                except (OSError, ValueError, TypeError, json.JSONDecodeError):
+                    continue
+                if existing["request_id"] == operation.request_id and existing["idempotency_key"] == idempotency_key:
+                    previous_envelope = dict(existing["envelope"])
+                    candidate_envelope = dict(envelope)
+                    previous_envelope.pop("operation_id", None)
+                    candidate_envelope.pop("operation_id", None)
+                    if (
+                        existing["policy_version"] != operation.policy_version
+                        or previous_envelope != candidate_envelope
+                    ):
+                        raise ApprovalConflict("Operation idempotency key was reused for a different envelope")
+                    # Preserve the first backend-generated Operation identity/digest
+                    # when a semantically identical proposal is retried.
+                    return self._public_operation(existing)
+            if sum(1 for _ in self.operations_path.glob("*.json")) >= self.MAX_RECORDS:
+                raise ValueError("Operation store capacity has been reached")
+            now = _now()
+            record = {
+                "schema_version": self.OPERATION_SCHEMA_VERSION,
+                "approval_id": uuid.uuid4().hex,
+                "operation_id": operation.operation_id,
+                "request_id": operation.request_id,
+                "conversation_id": operation.conversation_id,
+                "provider_id": operation.provider_id,
+                "model_id": operation.model_id,
+                "policy_version": operation.policy_version,
+                "operation_digest": operation.operation_digest,
+                "envelope": envelope,
+                "status": "awaiting_user_approval",
+                "idempotency_key": idempotency_key,
+                "created_at": _stamp(now),
+                "expires_at": _stamp(now + timedelta(seconds=self.ttl_seconds)),
+                "decision_at": None,
+                "action_ledger": [],
+            }
+            self._write_operation(record)
+            return self._public_operation(record)
+
+    def get_operation(self, operation_id: str) -> dict[str, Any] | None:
+        self._validate_opaque_id(operation_id, "operation_id")
+        with self._lock:
+            record = self._read_operation(operation_id)
+            if record is None:
+                return None
+            if self._expire_operation(record):
+                self._write_operation(record)
+            return self._public_operation(record)
+
+    def list_operations_for_conversation(self, conversation_id: str) -> list[dict[str, Any]]:
+        if not isinstance(conversation_id, str) or not conversation_id.strip() or len(conversation_id) > 256:
+            raise ValueError("conversation_id must be a non-empty bounded string")
+        with self._lock:
+            selected = []
+            for path in self.operations_path.glob("*.json"):
+                try:
+                    record = json.loads(path.read_text(encoding="utf-8"))
+                    self._validate_operation_record(record, path.stem)
+                except (OSError, ValueError, TypeError, json.JSONDecodeError):
+                    continue
+                if self._expire_operation(record):
+                    self._write_operation(record)
+                if record["conversation_id"] == conversation_id:
+                    selected.append(self._public_operation(record))
+            selected.sort(key=lambda item: item["created_at"])
+            return selected
+
+    def decide_operation(
+        self, operation_id: str, *, approval_id: str, decision: str,
+        expected_digest: str, request_id: str, conversation_id: str,
+    ) -> dict[str, Any]:
+        if decision not in {"approved", "rejected"}:
+            raise ValueError("decision must be approved or rejected")
+        for value in (approval_id, request_id, conversation_id):
+            if not isinstance(value, str) or not value.strip() or len(value) > 256:
+                raise ValueError("Operation decision identity is invalid")
+        if not isinstance(expected_digest, str) or len(expected_digest) != 64 or any(c not in "0123456789abcdef" for c in expected_digest):
+            raise ValueError("expected_digest must be a SHA-256 digest")
+        with self._lock:
+            record = self._read_operation(operation_id)
+            if record is None:
+                raise ApprovalNotFound(operation_id)
+            if (
+                record["approval_id"] != approval_id or record["request_id"] != request_id
+                or record["conversation_id"] != conversation_id
+                or record["operation_digest"] != expected_digest
+            ):
+                raise ApprovalConflict("Operation approval identity or digest mismatch")
+            if self._expire_operation(record):
+                self._write_operation(record)
+                raise ApprovalConflict("Operation approval has expired")
+            current = record["status"]
+            if current in {"approved", "rejected"}:
+                if current == decision:
+                    return self._public_operation(record)
+                raise ApprovalConflict("Operation already has a conflicting decision")
+            if current != "awaiting_user_approval":
+                raise ApprovalConflict("Operation is no longer awaiting approval")
+            record["status"] = decision
+            record["decision_at"] = _stamp(_now())
+            self._write_operation(record)
+            return self._public_operation(record)
+
+    def recover_interrupted_operations(self) -> int:
+        """Mark interrupted Operation work unknown; never replay it."""
+        recovered = 0
+        with self._lock:
+            for path in self.operations_path.glob("*.json"):
+                try:
+                    record = json.loads(path.read_text(encoding="utf-8"))
+                    self._validate_operation_record(record, path.stem)
+                except (OSError, ValueError, TypeError, json.JSONDecodeError):
+                    continue
+                if record["status"] not in {"executing", "verifying"}:
+                    continue
+                record["status"] = "unknown"
+                record["recovery_code"] = "interrupted_by_restart"
+                record["recovered_at"] = _stamp(_now())
+                self._write_operation(record)
+                recovered += 1
+        return recovered
+
+    @staticmethod
+    def _validate_opaque_id(value: str, field: str) -> None:
+        if not isinstance(value, str) or len(value) != 32 or any(c not in "0123456789abcdef" for c in value):
+            raise ValueError(f"invalid {field}")
+
+    def _read_operation(self, operation_id: str) -> dict[str, Any] | None:
+        path = self.operations_path / f"{operation_id}.json"
+        if not path.exists():
+            return None
+        record = json.loads(path.read_text(encoding="utf-8"))
+        self._validate_operation_record(record, operation_id)
+        return record
+
+    def _write_operation(self, record: dict[str, Any]) -> None:
+        self._validate_operation_record(record, record["operation_id"])
+        target = self.operations_path / f"{record['operation_id']}.json"
+        fd, temporary = tempfile.mkstemp(prefix=".operation-", suffix=".tmp", dir=self.operations_path)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                json.dump(record, stream, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, target)
+        finally:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
+
+    def _expire_operation(self, record: dict[str, Any]) -> bool:
+        if record.get("status") != "awaiting_user_approval":
+            return False
+        try:
+            expired = datetime.fromisoformat(record["expires_at"]) <= _now()
+        except (KeyError, TypeError, ValueError):
+            expired = True
+        if expired:
+            record["status"] = "expired"
+            record["decision_at"] = _stamp(_now())
+            return True
+        return False
+
+    @classmethod
+    def _validate_operation_record(cls, record: dict[str, Any], expected_id: str) -> None:
+        required = {
+            "schema_version", "approval_id", "operation_id", "request_id", "conversation_id",
+            "provider_id", "model_id", "policy_version", "operation_digest", "envelope",
+            "status", "idempotency_key", "created_at", "expires_at", "decision_at", "action_ledger",
+        }
+        optional = {"recovery_code", "recovered_at"}
+        if not isinstance(record, dict) or not required.issubset(record) or set(record) - required - optional:
+            raise ValueError("Operation record fields are invalid")
+        if record["schema_version"] != cls.OPERATION_SCHEMA_VERSION or record["operation_id"] != expected_id:
+            raise ValueError("Operation record identity/schema mismatch")
+        for key in ("approval_id", "operation_id"):
+            cls._validate_opaque_id(record[key], key)
+        for key in ("request_id", "conversation_id", "provider_id", "model_id", "policy_version", "idempotency_key", "created_at", "expires_at"):
+            if not isinstance(record.get(key), str) or not record[key].strip():
+                raise ValueError("Operation identity/timestamp is invalid")
+        digest = record.get("operation_digest")
+        if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+            raise ValueError("Operation digest is invalid")
+        if record.get("status") not in cls.OPERATION_STATES:
+            raise ValueError("Operation state is invalid")
+        envelope = record.get("envelope")
+        binding = envelope.get("provider_binding") if isinstance(envelope, dict) else None
+        if (
+            not isinstance(envelope, dict) or envelope.get("operation_id") != expected_id
+            or envelope.get("request_id") != record["request_id"]
+            or envelope.get("conversation_id") != record["conversation_id"]
+            or binding != {"provider_id": record["provider_id"], "model_id": record["model_id"]}
+        ):
+            raise ValueError("Operation envelope ownership mismatch")
+        if not ComputerUseOperation.verify_digest(envelope, policy_version=record["policy_version"], expected_digest=digest):
+            raise ValueError("Operation digest does not match canonical envelope")
+        if not isinstance(record.get("action_ledger"), list) or len(record["action_ledger"]) > 64:
+            raise ValueError("Operation Action ledger is invalid")
+        if record["status"] in {"approved", "rejected"} and not isinstance(record.get("decision_at"), str):
+            raise ValueError("decided Operation must have a decision timestamp")
+
+    @staticmethod
+    def _public_operation(record: dict[str, Any]) -> dict[str, Any]:
+        return {key: value for key, value in record.items() if key != "idempotency_key"}
 
     def decide(self, proposal_id: str, *, decision: str, expected_digest: str) -> dict[str, Any]:
         if decision not in {"approved", "rejected"}:

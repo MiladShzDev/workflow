@@ -3,10 +3,10 @@
 **Status:** ACTIVE CONTROL RECORD — repository-grounded; no runtime batch is declared complete by this record.  
 **Repository:** `MiladShzDev/workflow`  
 **Required branch:** `main` only  
-**Baseline HEAD inspected:** `93c4f1bab9d258907c6c0597579be45ada99fbe1`  
+**Baseline HEAD inspected:** `7b4d840bc8798084480aa8682b6ad66bbe3be24b`  
 **Project rules blob SHA:** `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`  
 **Last state inspection:** 2026-11-09  
-**Execution policy for this task:** documentation/control-plane only; no tests or runtime implementation were run.
+**Execution policy for B1A:** runtime source and focused tests updated; tests/validation NOT RUN by user instruction.
 
 > This file is the durable handoff for the Computer Use redesign. On every continuation, re-read the current Project Rules, verify `main` and HEAD, read this file, then reconcile the stated status with the live source tree and validation evidence. This file never overrides code, accepted ADRs, contracts, or actual validation evidence.
 
@@ -120,3 +120,19 @@ A source-only change is never called validated. A developer-reported result must
 - **No test suite was run**, per the user's standing instruction.
 - **Batch 1:** specification prepared; runtime NOT STARTED; no acceptance status promoted.
 - **Next action:** re-fetch Rules/HEAD and verify storage-root + startup/recovery details, then implement B1A on `main`.
+
+
+## 8. B1A implementation handoff — 2026-11-09
+
+- **Batch / sub-batch:** B1A — Domain + durable Operation record.
+- **Scope:** canonical immutable envelope; contract/policy-bound digest; strict proposal validation; isolated Operation namespace under the existing approval-store root; one-time identity-bound approval decision; expiry; restart-to-unknown recovery.
+- **Rules SHA:** `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`.
+- **Branch / base HEAD:** `main` / `7b4d840bc8798084480aa8682b6ad66bbe3be24b`.
+- **Dependencies reviewed:** ADR-076 Operation Contract v1; existing per-Action approval store; API startup lifespan; legacy proposal tests.
+- **Files changed:** `backend/agent/computer_use/operation_models.py`; `backend/agent/computer_use/approval_store.py`; `backend/main.py`; `backend/tests/test_computer_use_operation_contract.py`; `backend/tests/test_computer_use_operation_store.py`.
+- **Acceptance focus:** immutable canonical envelope; backend-owned identity/workspace/provider binding; policy-bound digest; path traversal rejection; remote Provider visual disclosure rejection; separate legacy/Operation persistence; idempotent exact approval; expiry; recovery to unknown without replay.
+- **Tests:** focused contract/store tests added; **NOT RUN** by user instruction.
+- **Validation:** NOT RUN. No local evidence and no PASS claim.
+- **Storage note:** existing default path is relative to process CWD (`data/computer_use_approvals`); the new namespace reuses the same store root and lock. Absolute runtime location remains environment-dependent.
+- **Status:** SOURCE UPDATED — VALIDATION PENDING. B1B, B1C and B1D remain NOT STARTED.
+- **Commit SHA:** pending.

@@ -32,6 +32,7 @@ async def lifespan(_app: FastAPI):
     cleanup_task = None
     try:
         approval_store.recover_interrupted_executions()
+        approval_store.recover_interrupted_operations()
         container.computer_use_disclosure_store.recover_interrupted_releases()
         reconcile_terminal_conversation_turns()
         container.cleanup_expired_computer_use_payloads()
