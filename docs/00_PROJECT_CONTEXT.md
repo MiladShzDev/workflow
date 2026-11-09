@@ -1,3 +1,10 @@
+## 2026-11-09 — Permissions layout widget-test harness correction (SOURCE UPDATED; LOCAL RETEST PENDING)
+
+- The first local widget-test run failed because the test restored debugDefaultTargetPlatformOverride too late for Flutter binding invariant checks. The test now resets it in a try/finally block inside the test body.
+- The separate permission-service suite was developer-reported as 9/9 passing; analyzer reported 17 info-level findings. The corrected layout test still requires a local rerun.
+
+---
+
 ## 2026-11-09 — Computer Use Permissions short-window layout correction (SOURCE UPDATED; LOCAL RETEST PENDING)
 
 - The Computer Use Permissions screen now uses vertical scrolling so its permission controls remain reachable in shorter desktop windows; a dedicated widget regression covers a 900×600 logical-pixel viewport.
