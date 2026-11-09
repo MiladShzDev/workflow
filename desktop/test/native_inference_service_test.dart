@@ -372,6 +372,19 @@ void main() {
     expect(result['response'], 'local answer');
   });
 
+  test('Computer Use prompt publishes only canonical Backend action names and schemas', () {
+    final prompt = NativeInferenceService.computerUseOutputContract;
+    expect(prompt, contains('"launch_application"'));
+    expect(prompt, contains('"application":"TextEdit"'));
+    expect(prompt, contains('"observe_ui_text"'));
+    expect(prompt, contains('"application_id":"com.apple.textedit"'));
+    expect(prompt, contains('"type_text"'));
+    expect(prompt, contains('"observation_ref"'));
+    expect(prompt, contains('Never invent aliases such as "open_application"'));
+    expect(prompt, isNot(contains('"action":"open_application"')));
+    expect(prompt, contains('Never propose TYPE_TEXT before a successful observation'));
+  });
+
   test('extracts typed Computer Use JSON from plain, fenced, and explanatory model text', () {
     const action = {
       'type': 'computer_use_action',
