@@ -1,0 +1,216 @@
+import tempfile
+import unittest
+
+from agent.actions.models import ActionRequest
+from agent.computer_use.approval_store import ComputerUseApprovalStore
+from agent.computer_use.operation_action_admission import admit_operation_action
+from agent.computer_use.operation_models import ComputerUseOperation
+from agent.core.request_state import RequestStateManager
+from agent.storage.request_store import RequestStore
+
+
+class _Engine:
+    policy_version = "policy-v1"
+    allowed_operation_action_types = frozenset({"LAUNCH_APPLICATION"})
+
+    def validate_proposal_request(self, request):
+        return None
+
+
+def _action():
+    return ActionRequest(
+        name="computer_use",
+        parameters={
+            "action": "launch_application",
+            "parameters": {"application": "Calculator"},
+            "timeout_seconds": 30,
+            "destructive": False,
+            "confirmation_required": False,
+        },
+    )
+
+
+def _operation():
+    proposal = {
+        "intent": {
+            "goal": "Open Calculator",
+            "success_conditions": ["application_running"],
+        },
+        "scope": {
+            "application_targets": ["Calculator"],
+            "allowed_paths": [],
+            "allowed_effects": ["application.launch"],
+            "allowed_action_types": ["LAUNCH_APPLICATION"],
+            "max_action_count": 4,
+            "deadline_seconds": 120,
+        },
+        "content_bindings": [],
+        "visual_observation": {
+            "local_capture_allowed": False,
+            "remote_provider_disclosure_allowed": False,
+        },
+    }
+    return ComputerUseOperation.from_proposal(
+        proposal,
+        request_id="request-1",
+        conversation_id="c" * 32,
+        provider_id="provider-local",
+        model_id="model-local",
+        workspace_root_id="workspace-1",
+        policy_version="policy-v1",
+    )
+
+
+class OperationActionAdmissionTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.store = ComputerUseApprovalStore(self.temp.name)
+        self.request_manager = RequestStateManager(
+            RequestStore(self.temp.name + "/requests")
+        )
+        self.request_manager.register_local_computer_use_request(
+            "request-1",
+            "provider-local",
+            "User: open Calculator",
+            model_id="model-local",
+        )
+        self.assertTrue(self.request_manager.update_status("request-1", "queued"))
+        self.assertTrue(self.request_manager.update_status("request-1", "running"))
+        self.assertTrue(self.request_manager.update_status("request-1", "awaiting_computer_use"))
+        self.operation = _operation()
+        self.record = self.store.create_operation(
+            self.operation, idempotency_key="operation-key-1"
+        )
+        self.record = self.store.decide_operation(
+            self.record["operation_id"],
+            approval_id=self.record["approval_id"],
+            decision="approved",
+            expected_digest=self.record["operation_digest"],
+            request_id="request-1",
+            conversation_id="c" * 32,
+        )
+        self.engine = _Engine()
+
+    def admit(self, *, action=None, key="action-key-1"):
+        return admit_operation_action(
+            action or _action(),
+            operation_id=self.record["operation_id"],
+            approval_id=self.record["approval_id"],
+            expected_digest=self.record["operation_digest"],
+            request_id="request-1",
+            conversation_id="c" * 32,
+            idempotency_key=key,
+            request_manager=self.request_manager,
+            approval_store=self.store,
+            conversation_id_for_request=lambda request_id: (
+                "c" * 32 if request_id == "request-1" else None
+            ),
+            engine=self.engine,
+        )
+
+    def test_admission_persists_ledger_and_request_fence_without_dispatch(self):
+        result = self.admit()
+        self.assertTrue(result.success)
+        self.assertEqual(result.status, "admitted")
+        self.assertEqual(result.action["status"], "admitted")
+        state = self.request_manager.get("request-1")
+        self.assertIs(state["computer_use_execution_admitted"], True)
+        self.assertEqual(
+            state["computer_use_operation_id"], self.record["operation_id"]
+        )
+        self.assertEqual(
+            state["computer_use_operation_action_id"], result.action["action_id"]
+        )
+        self.assertEqual(result.action["action_type"], "LAUNCH_APPLICATION")
+        self.assertEqual(self.store.get_operation(self.record["operation_id"])["status"], "executing")
+
+    def test_next_action_requires_verified_success_and_released_fence(self):
+        first = self.admit()
+        self.assertTrue(first.success)
+        self.assertFalse(self.request_manager.release_operation_action_admission(
+            "request-1", self.record["operation_id"], "f" * 32
+        ))
+        self.assertTrue(self.store.record_operation_action_outcome(
+            self.record["operation_id"],
+            action_id=first.action["action_id"],
+            expected_action_digest=first.action["action_digest"],
+            outcome="succeeded",
+            verified=True,
+        )["outcome_verified"])
+        self.assertTrue(self.request_manager.release_operation_action_admission(
+            "request-1", self.record["operation_id"], first.action["action_id"]
+        ))
+        second = self.admit(key="action-key-2")
+        self.assertTrue(second.success)
+        self.assertEqual(second.status, "admitted")
+        self.assertEqual(second.action["sequence"], 2)
+
+    def test_terminal_idempotent_replay_does_not_reacquire_request_fence(self):
+        first = self.admit()
+        self.assertTrue(first.success)
+        self.store.record_operation_action_outcome(
+            self.record["operation_id"],
+            action_id=first.action["action_id"],
+            expected_action_digest=first.action["action_digest"],
+            outcome="succeeded",
+            verified=True,
+        )
+        self.assertTrue(self.request_manager.release_operation_action_admission(
+            "request-1", self.record["operation_id"], first.action["action_id"]
+        ))
+        replay = self.admit(key="action-key-1")
+        self.assertTrue(replay.success)
+        self.assertEqual(replay.status, "idempotent_replay")
+        self.assertEqual(replay.action["action_id"], first.action["action_id"])
+        self.assertIs(
+            self.request_manager.get("request-1")["computer_use_execution_admitted"],
+            False,
+        )
+
+    def test_cancelled_request_rejects_before_durable_action_claim(self):
+        self.assertTrue(self.request_manager.update_status("request-1", "cancelled"))
+        result = self.admit()
+        self.assertFalse(result.success)
+        self.assertEqual(result.status, "rejected")
+        self.assertEqual(result.reason, "request_not_found_or_cancelled")
+        self.assertEqual(
+            self.store.get_operation(self.record["operation_id"])["action_ledger"], []
+        )
+
+    def test_request_fence_persistence_failure_marks_durable_claim_unknown(self):
+        self.request_manager.store.save = lambda request_id, state: (_ for _ in ()).throw(
+            OSError("simulated request-state persistence failure")
+        )
+        result = self.admit()
+        self.assertFalse(result.success)
+        self.assertEqual(result.status, "unknown")
+        record = self.store.get_operation(self.record["operation_id"])
+        self.assertEqual(record["status"], "unknown")
+        self.assertEqual(record["action_ledger"][0]["status"], "unknown")
+        self.assertIs(record["action_ledger"][0]["outcome_verified"], False)
+
+    def test_conversation_binding_mismatch_rejects_without_claim(self):
+        result = admit_operation_action(
+            _action(),
+            operation_id=self.record["operation_id"],
+            approval_id=self.record["approval_id"],
+            expected_digest=self.record["operation_digest"],
+            request_id="request-1",
+            conversation_id="d" * 32,
+            idempotency_key="action-key-1",
+            request_manager=self.request_manager,
+            approval_store=self.store,
+            conversation_id_for_request=lambda request_id: "c" * 32,
+            engine=self.engine,
+        )
+        self.assertFalse(result.success)
+        self.assertEqual(result.status, "rejected")
+        self.assertEqual(result.reason, "request_conversation_mismatch")
+        self.assertEqual(
+            self.store.get_operation(self.record["operation_id"])["action_ledger"], []
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
