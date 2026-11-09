@@ -305,7 +305,7 @@ All batches are direct-to-`main`, bounded and independently validated. No batch 
 - TCC readiness and live E2E acceptance remain separate requirements.
 - `RUN_PROCESS` and `CLOSE_APPLICATION` remain denied.
 **Validation:** focused execution config/use case/API tests, compileall, diff-check; inspect actual runtime gate in a local macOS process.  
-**Status:** NOT STARTED. No code changed by this proposal.
+**Status:** SOURCE UPDATED ON `main`; LOCAL VALIDATION PENDING. The gate is default-off; exact local operator opt-in is restricted to macOS and is not a substitute for TCC/E2E acceptance.
 
 ### Batch 1 — Accept the revised architecture and versioned contracts
 
