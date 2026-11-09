@@ -408,5 +408,5 @@ class ComputerUseApprovalStore:
         return {
             key: value
             for key, value in record.items()
-            if key not in {"idempotency_key", "execution_id"}
+            if key != "idempotency_key"
         }
