@@ -120,6 +120,12 @@ class TrustedActionDescriptorBuilderTests(unittest.TestCase):
         self.assertEqual(descriptor.effect, "application.focus")
         self.assertEqual(descriptor.postconditions, ("application_focused",))
 
+    def test_executing_operation_can_build_next_sequential_action(self):
+        operation = _operation()
+        operation["status"] = "executing"
+        descriptor = self.build(operation=operation)
+        self.assertEqual(descriptor.action_type, "LAUNCH_APPLICATION")
+
     def test_unapproved_operation_is_rejected(self):
         operation = _operation()
         operation["status"] = "awaiting_user_approval"
