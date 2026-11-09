@@ -604,11 +604,11 @@ class _AgentShellState extends State<AgentShell> {
 
     final feedbackMessage =
         'COMPUTER_USE_ACTION_RESULT: ${jsonEncode(feedback)}';
-    final visibleFeedback = action == 'type_text' && status == 'unverified'
-        ? 'ارسال متن انجام شد، اما درج آن هنوز تأیید نشده است؛ در حال بررسی وضعیت فعلی.'
+    final visibleFeedback = status == 'unverified'
+        ? 'نتیجه اقدام هنوز تأیید نشده است؛ در حال بررسی وضعیت فعلی.'
         : action == 'observe_ui_text'
             ? 'مشاهده متنی برنامه دریافت شد؛ مرحله بعدی در حال آماده‌سازی است.'
-            : 'اقدام تأییدشده با وضعیت ${status} ثبت شد؛ در حال آماده‌سازی مرحله بعدی.';
+            : 'اقدام با نتیجه تأییدشده ثبت شد؛ در حال آماده‌سازی مرحله بعدی.';
     if (!mounted || activeConversationId != conversationId) return;
     setState(() {
       conversationMessages = [
