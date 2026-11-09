@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+import re
 from typing import Any
 
 
@@ -70,16 +71,35 @@ class PointerKeyboardBoundary:
             cls._validate_target_application(parameters)
             if set(parameters) != {
                 "text", "target_application", "expected_pid",
-                "expected_process_instance_id", "expected_ax_identifier",
+                "expected_process_instance_id", "expected_window_id",
+                "expected_element_id", "expected_role", "expected_label",
+                "expected_ax_identifier",
             }:
                 raise ValueError("Pointer/keyboard parameters contain unexpected or missing fields")
             cls._validate_expected_pid(parameters)
             instance_id = parameters.get("expected_process_instance_id")
-            ax_identifier = parameters.get("expected_ax_identifier")
-            if not isinstance(ax_identifier, str) or not ax_identifier or ax_identifier != ax_identifier.strip():
-                raise ValueError("A valid expected AX element identifier is required")
             if not isinstance(instance_id, str) or not instance_id.startswith(f"{parameters['expected_pid']}:"):
                 raise ValueError("A valid expected process-instance identity is required")
+            window_id = parameters.get("expected_window_id")
+            element_id = parameters.get("expected_element_id")
+            role = parameters.get("expected_role")
+            label = parameters.get("expected_label")
+            ax_identifier = parameters.get("expected_ax_identifier")
+            if not isinstance(window_id, str) or not window_id or window_id != window_id.strip() or len(window_id) > 256:
+                raise ValueError("A valid expected focused-window identity is required")
+            if not isinstance(element_id, str) or not element_id or element_id != element_id.strip() or len(element_id) > 256:
+                raise ValueError("A valid expected focused-element identity is required")
+            if role not in {"AXTextField", "AXTextArea"}:
+                raise ValueError("Expected focused element must be a supported text role")
+            if not isinstance(label, str) or len(label) > 1024:
+                raise ValueError("Expected focused-element label is invalid")
+            if not isinstance(ax_identifier, str):
+                raise ValueError("Expected AX element identifier must be a string")
+            if ax_identifier:
+                if element_id != ax_identifier:
+                    raise ValueError("Stable AX identifier and element identity do not match")
+            elif re.fullmatch(r"window\\.0(?:\\.\\d+){1,32}", element_id) is None:
+                raise ValueError("A valid focused text-element path is required when AXIdentifier is unavailable")
             text = parameters.get("text")
             if not isinstance(text, str) or not text or len(text) > cls._MAX_TEXT_LENGTH:
                 raise ValueError("Text must be a non-empty string within the allowed length")
