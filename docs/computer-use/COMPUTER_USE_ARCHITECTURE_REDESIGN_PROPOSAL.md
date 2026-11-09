@@ -323,7 +323,7 @@ All batches are direct-to-`main`, bounded and independently validated. No batch 
 **Likely files:** new macOS capture helper/adapter, evidence registry/store, provider capability contract, Flutter consent UI, backend observation API and focused tests.  
 **Acceptance:** AX-only mode works without Screen Recording; visual mode requires explicit consent and OS permission; no silent fallback; exact bytes are request-owned/digested/expired; secure/sensitive surfaces fail closed; no screenshot in logs/history.  
 **Validation:** Swift type-check, Backend and Flutter focused suites, local permission denial/grant tests, real window-capture smoke on macOS.  
-**Status:** NOT STARTED.
+**Status:** IN PROGRESS — Batch 2A added passive Screen Recording TCC inspection and an explicit request control in the MyAgent Runner process. Batch 2B ScreenCaptureKit capture, request-owned local evidence storage and exact Operation-consent integration remain pending.
 
 ### Batch 3 — Semantic and visual target resolution
 
