@@ -1,3 +1,25 @@
+## 2026-11-09 — Permissions layout widget-test invariant correction (SOURCE UPDATED; RETEST PENDING)
+
+**Scope:** Fix the regression test failure caused by leaving Flutter's global debugDefaultTargetPlatformOverride set when the test body returns.
+
+**Dependencies:** MYAGENT_PROJECT_RULES.md SHA 23f9d741fa4f6e95f73d453cbd9e1359de7e1888; current main HEAD before this correction 43794cf2284fe73727dfb4b08b5f0608ae58f8dc; permissions layout widget test and screen implementation.
+
+**Developer-reported validation evidence:** the new layout test failed at TestWidgetsFlutterBinding._verifyInvariants because a foundation debug variable was changed by the test. The separate macOS permission-service suite passed 9 tests. flutter analyze reported 17 info-level lint findings. The attempted nested cd desktop failed because the shell was already in desktop; Flutter commands ran from the existing directory.
+
+**Cause:** debugDefaultTargetPlatformOverride was reset in the outer tearDown callback, which ran too late to satisfy the test binding's invariant check.
+
+**Correction:** restore debugDefaultTargetPlatformOverride to null in a try/finally block inside the widget test body, before testWidgets performs its final invariant checks. No production UI, TCC behavior or execution gate is changed.
+
+**File changed:** desktop/test/screens/computer_use_permissions_screen_layout_test.dart.
+
+**Commit:** 93034d12cf656ca930db5cb092303fcfdf642786.
+
+**Validation after correction:** not run in this environment. Rerun the layout widget test and focused permission-service test locally. No PASS is claimed.
+
+**Status:** TEST SOURCE CORRECTED ON main; LOCAL RETEST PENDING. Batch 2A TCC attribution and Batch 2B remain open; Execution Gate remains default-off.
+
+---
+
 ## 2026-11-09 — Computer Use Permissions short-window overflow correction (SOURCE UPDATED; LOCAL RETEST PENDING)
 
 **Scope:** Correct the vertical RenderFlex overflow reported in the Computer Use Permissions screen when the macOS window height is constrained; add a widget regression test.
