@@ -2,8 +2,8 @@
 
 - Restored ADR-073's fail-closed execution default. The gate is disabled on all platforms unless the local Backend process starts on macOS with the exact operator environment value `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED=true`.
 - Changed the execution use-case default to disabled, clarified API gate reporting, and updated focused regression tests for default-off, strict opt-in and non-macOS rejection.
-- The conflicting ADR-075 gate-removal amendment is superseded for execution gating only. TCC/E2E acceptance remains open; `RUN_PROCESS` and `CLOSE_APPLICATION` remain denied.
-- Local validation is pending; no PASS is claimed.
+- Developer-reported local validation after fast-forward to `2c5c41d6f5badeda556d9d177ad4dc4c47e13e60`: 70 focused tests OK; `compileall` and `git diff --check` completed cleanly with the execution opt-in unset.
+- This validates the focused Backend regression/static slice only. Direct runtime opt-in probe, macOS TCC attribution and ADR-073 E2E acceptance remain open. `RUN_PROCESS` and `CLOSE_APPLICATION` remain denied.
 
 ---
 
