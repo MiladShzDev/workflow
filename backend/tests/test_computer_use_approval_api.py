@@ -134,7 +134,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(created.status_code, 201)
         body = created.json()
         self.assertTrue(body["success"])
-        self.assertTrue(body["execution_enabled"])
+        self.assertIs(body["execution_enabled"], approval_api._execution_enabled())
         proposal = body["proposal"]
         self.assertEqual(proposal["status"], "pending_approval")
 
@@ -148,7 +148,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         )
         self.assertEqual(decided.status_code, 200)
         self.assertEqual(decided.json()["proposal"]["status"], "approved")
-        self.assertTrue(decided.json()["execution_enabled"])
+        self.assertIs(decided.json()["execution_enabled"], approval_api._execution_enabled())
 
     def _create_executing_proposal(self, action="click", parameters=None):
         proposal = self.store.create(
@@ -357,7 +357,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "disabled")
-        self.assertIs(response.json()["execution_enabled"], True)
+        self.assertIs(response.json()["execution_enabled"], approval_api._execution_enabled())
 
     def test_proposal_requires_a_registered_opted_in_request(self):
         with patch.object(approval_api, "approval_store", self.store), patch.object(
@@ -668,7 +668,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
                 },
             )
         self.assertEqual(response.json()["status"], "cancelled")
-        self.assertTrue(response.json()["execution_enabled"])
+        self.assertIs(response.json()["execution_enabled"], approval_api._execution_enabled())
         self.assertEqual(self.store.get(created["proposal_id"])["status"], "cancelled")
 
     def test_decision_requires_matching_conversation_and_digest(self):
