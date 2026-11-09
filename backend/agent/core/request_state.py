@@ -85,11 +85,12 @@ class RequestStateManager:
         prompt: str,
         model_id: str | None = None,
     ) -> bool:
-        """Atomically register a Local Chat request eligible for proposal review.
+        """Register or resume a Local Chat Computer Use request.
 
-        Registration is idempotent only for the exact same, still-created
-        request. It never upgrades an existing non-Computer-Use request or
-        reopens a terminal/cancelled request.
+        Initial registration is idempotent only for the exact same created
+        request. A non-terminal awaiting session may queue a follow-up inference
+        prompt without changing the immutable original user-intent prompt.
+        Terminal/cancelled and non-Computer-Use requests are never reopened.
         """
         if (
             not isinstance(request_id, str) or not request_id.strip()
