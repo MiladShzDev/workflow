@@ -407,7 +407,12 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                         "expected_element_id": parameters["element_id"],
                         "expected_role": "AXTextArea",
                         "expected_label": "",
-                        "expected_ax_identifier": "" if parameters["element_id"].startswith("window.") else parameters["element_id"],
+                        "expected_ax_identifier": (
+                            parameters["element_id"]
+                            if isinstance(parameters.get("element_id"), str)
+                            and not parameters["element_id"].startswith("window.")
+                            else ""
+                        ),
                     })
                 PointerKeyboardBoundary.validate_request(
                     PointerKeyboardRequest(operation, input_parameters), request.timeout_seconds
