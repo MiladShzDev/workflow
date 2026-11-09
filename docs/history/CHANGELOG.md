@@ -1,3 +1,8 @@
+## 2026-11-09 — Computer Use admission test fixture correction
+
+- Updated execution-use-case test fixtures to transition into `awaiting_computer_use` before claim/admission. Previous fixtures stopped at `created` or `running` and were correctly rejected by the strict production admission gate.
+- No production code or security gate was relaxed. Commit: `ddd41dc40a6cc743fdf2d9841e238d7a50633aef`. Local revalidation pending.
+
 ## 2026-11-09 — ADR-075 Chat multi-step integration correction (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Added a resumable `awaiting_computer_use` request lifecycle for multiple Local Ollama/GGUF inference turns under one immutable request identity and original user-intent binding.
