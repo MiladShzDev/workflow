@@ -1,3 +1,16 @@
+## 2026-11-09 — ADR-075 Chat multi-step integration correction (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Implemented a resumable Local Computer Use request lifecycle: each model turn returns to `awaiting_computer_use`; a later inference step can resume the same immutable request identity and original user-intent prompt while carrying bounded, explicitly untrusted observation context.
+- Execution admission is now an in-flight fence released only after a durable safe terminal result. Ambiguous/timeout executions remain fenced. Session completion is atomic against action admission and cancels all unconsumed proposals.
+- `OBSERVE_UI_TEXT` results are returned to Flutter only when application/request/process identity and the registered macOS Accessibility evidence envelope match and the exact captured bytes pass SHA-256 verification. Observation content remains untrusted data, never instructions.
+- `TYPE_TEXT` dispatch remains unverified; Flutter requests a fresh observation rather than replaying text input. Every subsequent Action remains a separate proposal with its own digest and independent user approval.
+- Flutter now feeds action/observation results into the same Local model conversation, supports explicit bounded completion responses, and keeps raw observation context out of the visible/persisted chat transcript. Execution status now accepts the explicit `unverified` state; the approval store exposes opaque execution identity for status inspection.
+- Added Backend and Flutter regression coverage for sequential admission, resumable request lifecycle, observation evidence validation, session completion and unverified result handling. **No tests, formatter, analyzer, compileall or diff-check were run in this environment. LOCAL VALIDATION PENDING.**
+- No execution gate was enabled. `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` remains unset; packaged macOS TCC attribution and live TextEdit E2E acceptance remain open. Preserve local `backend/data/` artifacts and unrelated developer changes.
+- Batch acceptance commands and evidence requirements: `docs/history/VALIDATION_LOG.md`; protocol: `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`.
+
+---
+
 ## 2026-11-08 — Chat intent / observation binding correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Root cause found in the Chat integration: the model prompt previously instructed `type_text` with only `target_application` and `text`, while Backend admission requires a request-owned fresh UI observation binding (`observation_ref`, app/window/element identity and process identity). Such proposals were correctly denied as `ui_observation_binding_missing_expired_or_ambiguous`.
