@@ -1,3 +1,15 @@
+## 2026-11-09 — ADR-075 Chat multi-step integration correction (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added a resumable `awaiting_computer_use` request lifecycle for multiple Local Ollama/GGUF inference turns under one immutable request identity and original user-intent binding.
+- Added per-Action admission release after safe durable terminal outcomes; ambiguous execution remains fenced. Session completion is atomic with execution admission and invalidates unused approvals.
+- Added strict request/app/process-bound `OBSERVE_UI_TEXT` result handling with exact evidence-byte SHA-256 verification. UI text remains untrusted and is returned only as bounded model context.
+- Added Flutter feedback continuation, per-step proposal idempotency, explicit completion parsing and safe follow-up observation after unverified dispatch. Raw observation context is excluded from visible/persisted chat transcript.
+- Preserved the existing ActionProtocol → ActionValidator → ActionExecutor route and all existing policy restrictions. `TYPE_TEXT` remains unverified until an independent observation/verifier proves its postcondition.
+- Added regression tests for request lifecycle, sequential admission, session completion, observation evidence, unverified outcomes, approval API and Flutter parsing/client contracts.
+- No tests, compileall, formatter, analyzer or diff-check were run in this environment. No macOS TCC/E2E acceptance is claimed. Execution gate remains disabled and `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` remains unset.
+
+---
+
 ## 2026-11-08 — Chat intent / observation binding correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Root cause found in the Chat integration: the model prompt previously instructed `type_text` with only `target_application` and `text`, while Backend admission requires a request-owned fresh UI observation binding (`observation_ref`, app/window/element identity and process identity). Such proposals were correctly denied as `ui_observation_binding_missing_expired_or_ambiguous`.
