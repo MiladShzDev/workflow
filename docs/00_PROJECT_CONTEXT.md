@@ -1,3 +1,13 @@
+## 2026-11-09 — Computer Use dual-modality redesign proposal (DESIGN ONLY)
+
+- A repository-grounded redesign proposal is recorded at [docs/computer-use/COMPUTER_USE_ARCHITECTURE_REDESIGN_PROPOSAL.md](computer-use/COMPUTER_USE_ARCHITECTURE_REDESIGN_PROPOSAL.md).
+- Proposed direction: Accessibility + explicitly consented visual observation, unified evidence provenance, ranked target resolution, CGEvent native input, capability-gated Actions and a bounded session orchestrator with independent user approval for every mutating Action.
+- The proposal is NOT an accepted ADR. ADR-073's text-only/no-media boundary remains authoritative until a formal decision is accepted. No screenshot path, Action, input helper or runtime behavior was implemented.
+- The proposal identifies the ADR-073 default-off vs current macOS default-on execution-gate conflict. Batch 0 must resolve this before capability implementation.
+- Design-only review completed against the current source/contracts; local runtime validation is not applicable and no implementation PASS is claimed.
+
+---
+
 ## 2026-11-09 — OBSERVE_UI_TEXT approval-focus correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Fixed the macOS Accessibility observer so read-only text observation can inspect the exact target application's own unique AXFocusedWindow while MyAgent is frontmost for proposal approval. The observer does not activate the target application and revalidates process/focused-window identity after traversal.
