@@ -474,3 +474,12 @@
 - Added typed Flutter service handling, visible status mapping, in-flight protection and focused tests for authorized/denied/malformed native responses.
 - The result distinguishes successful System Events response, macOS denial (-1743), unavailable target (-600/-10814), and generic failure. A successful probe is limited to this one System Events read and current app identity.
 - Local Flutter tests/analyzer, native macOS build, live TCC prompt/Automation attribution and ADR-073 E2E are pending developer validation. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset.
+
+
+## 2026-11-09 — Computer Use admitted-request restart recovery correction (LOCAL VALIDATION PENDING)
+
+- Developer-reported post-pull focused Backend run: 145 tests, one failure in `test_restart_recovers_admitted_request_and_execution_as_non_replayable`; `recover_interrupted_requests()` returned 0 instead of 1. Developer-reported `python -m compileall agent api tests` completed successfully. No test PASS is inferred from this run.
+- Root cause: the durable Computer Use admission fence is persisted while the parent request remains in `awaiting_computer_use`. Startup recovery previously considered only `queued` and `running`, so it left a request with `computer_use_execution_admitted=true` resumable even though the corresponding approval claim is recovered as `unknown` and must never be replayed.
+- Updated `RequestStateManager.recover_interrupted_requests()` to fail closed only for `awaiting_computer_use` requests whose durable admission fence is exactly `true`. Idle awaiting sessions (missing/false fence) remain resumable. Added a persistence regression test covering both cases. The admitted request is marked failed; the approval store's independent recovery keeps the claimed action unknown/non-replayable.
+- Source commits: `8016c42d6bcbd4296913c04ddf89e83ae4653295`; regression-test commit: `c244406314c742f4591dc87d99719c000a367d02`. Documentation is being synchronized on `main`.
+- Required local retest from `backend/`: `python -m unittest tests.test_request_state_persistence tests.test_computer_use_execution_use_case -v`; then rerun the prior integrated 145-test command, `python -m compileall agent api tests`, and `git diff --check`. Exact post-fix local evidence is pending; no PASS is claimed. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve all local `backend/data/` artifacts.
