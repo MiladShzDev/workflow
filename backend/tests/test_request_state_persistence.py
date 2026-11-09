@@ -139,6 +139,28 @@ class RequestStatePersistenceTests(unittest.TestCase):
             self.assertTrue(next_admitted)
             self.assertFalse(manager.cancel("operation-request"))
 
+    def test_terminal_idempotent_operation_action_replay_does_not_acquire_fence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = RequestStateManager(RequestStore(directory))
+            manager.register_local_computer_use_request(
+                "operation-replay", "local", "open editor"
+            )
+            manager.update_status("operation-replay", "queued")
+            manager.update_status("operation-replay", "running")
+            manager.update_status("operation-replay", "awaiting_computer_use")
+            replay = {
+                "idempotent_replay": True,
+                "entry": {"action_id": "b" * 32, "status": "succeeded"},
+            }
+            admitted, result = manager.run_if_operation_action_active(
+                "operation-replay", "a" * 32, lambda: replay
+            )
+            self.assertTrue(admitted)
+            self.assertEqual(result, replay)
+            state = manager.get("operation-replay")
+            self.assertIsNone(state.get("computer_use_operation_id"))
+            self.assertIsNot(state.get("computer_use_execution_admitted"), True)
+
     def test_operation_admission_rejects_second_operation_and_restart_fails_closed(self):
         with tempfile.TemporaryDirectory() as directory:
             manager = RequestStateManager(RequestStore(directory))
