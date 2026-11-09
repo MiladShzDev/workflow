@@ -103,7 +103,7 @@ class ComputerUsePayloadImportActionIntegrationTests(unittest.TestCase):
                     action_executor=canonical_executor,
                     coordinator=coordinator,
                     request_state_getter=lambda _request_id: {
-                        "status": "running",
+                        "status": "awaiting_computer_use",
                         "computer_use_enabled": True,
                     },
                     conversation_id_for_request=lambda _request_id: "c" * 32,
