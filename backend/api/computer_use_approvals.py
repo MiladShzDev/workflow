@@ -150,6 +150,32 @@ async def local_client_auth_check():
     return {"authenticated": True}
 
 
+class SessionCompletionRequest(BaseModel):
+    conversation_id: str = Field(min_length=32, max_length=32)
+
+
+@router.post("/sessions/{request_id}/complete")
+async def complete_computer_use_session(request_id: str, payload: SessionCompletionRequest):
+    """Close an idle multi-step Computer Use request and release request-scoped evidence."""
+    if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 256:
+        return {"success": False, "status": "invalid_request"}
+    if conversation_store.find_request_conversation(request_id) != payload.conversation_id:
+        return {"success": False, "status": "conversation_mismatch"}
+    state = container.request_manager.get(request_id)
+    if (
+        not isinstance(state, dict)
+        or state.get("computer_use_enabled") is not True
+        or state.get("status") not in {"awaiting_computer_use", "completed"}
+        or state.get("computer_use_execution_admitted") is True
+    ):
+        return {"success": False, "status": "session_not_idle"}
+    if state.get("status") == "completed":
+        return {"success": True, "status": "completed"}
+    if not container.request_manager.update_status(request_id, "completed"):
+        return {"success": False, "status": "session_state_conflict"}
+    return {"success": True, "status": "completed"}
+
+
 class ProposalRequest(BaseModel):
     schema_version: int = Field(default=1, strict=True)
     computer_use_enabled: bool = Field(default=False, strict=True)
