@@ -1,3 +1,12 @@
+## 2026-11-09 — Computer Use Batch 0: restore default-off execution gate
+
+- Restored ADR-073's fail-closed execution default. The gate is disabled on all platforms unless the local Backend process starts on macOS with the exact operator environment value `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED=true`.
+- Changed the execution use-case default to disabled, clarified API gate reporting, and updated focused regression tests for default-off, strict opt-in and non-macOS rejection.
+- The conflicting ADR-075 gate-removal amendment is superseded for execution gating only. TCC/E2E acceptance remains open; `RUN_PROCESS` and `CLOSE_APPLICATION` remain denied.
+- Local validation is pending; no PASS is claimed.
+
+---
+
 ## 2026-11-09 — Computer Use operation-level approval design
 
 - Refined the design-only Computer Use redesign proposal to define one approval per bounded user-intended Operation, rather than a separate approval for each implementation-level Action.
