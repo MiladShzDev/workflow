@@ -142,10 +142,9 @@ guard AXUIElementCopyAttributeValue(appElement, "AXWindows" as CFString, &rawWin
     emit(result("unsupported", applicationID, requestedWindow))
 }
 
-guard NSWorkspace.shared.frontmostApplication?.processIdentifier == runningApp.processIdentifier else {
-    emit(result("unavailable", applicationID, requestedWindow))
-}
-
+// Read the target application's own focused window even while MyAgent is
+// foreground for an approval interaction. This helper never activates the
+// target app; process and focused-window identity are revalidated after traversal.
 var rawFocusedWindow: CFTypeRef?
 guard AXUIElementCopyAttributeValue(
     appElement,
@@ -290,8 +289,7 @@ for index in elements.indices {
 }
 
 var rawFocusedWindowAfter: CFTypeRef?
-guard NSWorkspace.shared.frontmostApplication?.processIdentifier == runningApp.processIdentifier,
-      AXUIElementCopyAttributeValue(
+guard AXUIElementCopyAttributeValue(
         appElement,
         kAXFocusedWindowAttribute as CFString,
         &rawFocusedWindowAfter
