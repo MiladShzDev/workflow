@@ -1,3 +1,21 @@
+## 2026-11-09 — Local Chat canonical Computer Use prompt contract (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Source commits on main: 42901f65a2c58258b8c4dfc5ee8952c36f6a039f (canonical prompt contract), 3b2f2c5f31482ba406723b656d9ab112eea45e49 (Desktop integration), 27e8aaf5ce349c3e2806fc54bde1fbcafd5d3646 (Flutter regression test).
+- Changed files: desktop/lib/services/native_inference_service.dart, desktop/lib/main.dart, desktop/test/native_inference_service_test.dart.
+- Prompt now enumerates canonical Backend-supported actions; specifies launch_application with application: TextEdit, observe_ui_text with trusted application_id, and exact observation-bound fields for type_text / click. It explicitly forbids open_application and other aliases.
+- Regression test added for canonical vocabulary, parameter schema hints, and alias rejection.
+- No Backend validator, ActionProtocol, approval lifecycle, adapter, TCC permission or execution-gate changes. MYAGENT_COMPUTER_USE_EXECUTION_ENABLED remains unset.
+- Validation commands to run locally from desktop/:
+  ```sh
+  dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart
+  flutter test test/native_inference_service_test.dart
+  flutter test
+  flutter analyze
+  ```
+- No formatter, test, analyzer, compile or macOS runtime validation was run in the GitHub editing environment. Do not mark PASS until local output is provided. Preserve all local backend/data/ runtime artifacts and keep the execution gate unset.
+
+---
+
 ## 2026-11-09 — Computer Use execution-status projection correction (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
 
 - Developer-reported checkout before this correction: `a12f0bfc0c243566d4f3486c12d41ce39f1a797e`.
