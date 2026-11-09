@@ -1,3 +1,12 @@
+## 2026-11-09 — Computer Use Batch 1: Operation-level authorization and versioned contracts (ACCEPTED DESIGN; RUNTIME NOT STARTED)
+
+- ADR-076 accepts one Human-in-the-Loop approval per bounded `ComputerUseOperation`; multiple in-scope Actions proceed without repeated task-approval prompts. A new independent goal or material scope/effect/content/target change requires a new approval.
+- Added v1 Operation/approval/Action-admission and Observation/Target/Visual-Consent contracts, including lifecycle, trust, failure recovery, compatibility and macOS TCC matrix.
+- Accessibility remains the preferred semantic observation source. Local screenshot capture is future opt-in only with Operation consent and Screen Recording TCC. Remote Provider visual disclosure remains prohibited by ADR-073; no screenshot transport is authorized.
+- Existing per-Action runtime approval remains active until implementation and local validation. Execution Gate remains default-off; no OS input, screenshot capture or new Action was enabled.
+
+---
+
 ## 2026-11-09 — Computer Use Batch 0 execution-gate containment (FOCUSED LOCAL VALIDATION PASS; RUNTIME ACCEPTANCE OPEN)
 
 - ADR-073's accepted default-off execution requirement now controls; the conflicting ADR-075 gate-removal amendment is superseded for the gate only.
