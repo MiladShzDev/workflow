@@ -45,15 +45,38 @@ class MacOSAccessibilityObserver:
             or current.get("process_instance_id") != binding.process_instance_id
         ):
             return None
-        matches = [
-            item for item in current.get("elements", [])
-            if isinstance(item, dict)
-            and item.get("identity_stable") is True
-            and item.get("ax_identifier") == binding.ax_identifier
-            and item.get("element_id") == binding.element_id
-            and item.get("role") == binding.role
-            and item.get("label", "") == binding.label
-        ]
+        if binding.ax_identifier:
+            matches = [
+                item for item in current.get("elements", [])
+                if isinstance(item, dict)
+                and item.get("identity_stable") is True
+                and item.get("ax_identifier") == binding.ax_identifier
+                and item.get("element_id") == binding.element_id
+                and item.get("role") == binding.role
+                and item.get("label", "") == binding.label
+            ]
+        else:
+            matches = [
+                item for item in current.get("elements", [])
+                if isinstance(item, dict)
+                and item.get("identity_stable") is False
+                and not item.get("ax_identifier")
+                and item.get("element_id") == binding.element_id
+                and item.get("role") == binding.role
+                and item.get("label", "") == binding.label
+                and item.get("focused") is True
+                and item.get("editable") is True
+            ]
+            equivalent_targets = [
+                item for item in current.get("elements", [])
+                if isinstance(item, dict)
+                and item.get("role") == binding.role
+                and item.get("label", "") == binding.label
+                and item.get("focused") is True
+                and item.get("editable") is True
+            ]
+            if len(equivalent_targets) != 1:
+                return None
         return matches[0] if len(matches) == 1 else None
 
     def observe(
