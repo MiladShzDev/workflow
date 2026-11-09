@@ -1,3 +1,11 @@
+## 2026-11-09 — Computer Use adapter test-fixture correction (SOURCE UPDATED; LOCAL RETEST PENDING)
+
+- The developer-reported focused adapter run exposed four legacy unit-test fixtures that did not register/request a valid observation binding and therefore stopped at the production fail-closed target guard.
+- Updated only those four test fixtures to inject trusted text-target metadata at the adapter/input boundary. Production target validation and security controls remain unchanged.
+- Local adapter/focused Backend retest remains pending. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset; preserve local backend/data/.
+
+---
+
 ## 2026-11-09 — Computer Use launch idempotency and focused text-target binding (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Backend approval persistence now rejects a second active/completed `launch_application` proposal for the same request; a retry remains possible only after a definitive rejected/expired/cancelled/failed terminal proposal. This prevents the model from reopening the same app repeatedly within one request.
