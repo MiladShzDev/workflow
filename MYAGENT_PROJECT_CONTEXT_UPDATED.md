@@ -1,3 +1,11 @@
+## 2026-11-09 — B1A Operation-ID path validation hardening
+
+- Added early opaque-ID validation at the shared Operation record lookup boundary and a focused regression test for malformed IDs on the approval-decision path.
+- Source updated on main; tests NOT RUN by instruction. B1A remains SOURCE UPDATED — VALIDATION PENDING; B1B has not started.
+- Scope excludes API/action admission, OS dispatch, screenshots and Provider media. Do not change execution policy or backend/data/.
+
+---
+
 ## Computer Use Batch 1A handoff
 
 - B1A source update is recorded in [IMPLEMENTATION_STATE.md](docs/implementation/IMPLEMENTATION_STATE.md), commit `8da64e15d4d3f645aa009292b4e6df9b84c44c83`.

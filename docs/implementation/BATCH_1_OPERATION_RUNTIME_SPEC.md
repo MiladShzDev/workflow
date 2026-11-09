@@ -261,3 +261,11 @@ Non-goals: no Execution Gate activation; no RUN_PROCESS/CLOSE_APPLICATION enable
 | `desktop/test/widgets/conversation_timeline_test.dart` | `2d8df4d4849aea756960709d3e0aba975e71d098` |
 | `desktop/test/computer_use_ingress_service_test.dart` | `7cece218ca79bff7fc0a4c0c8c88da26dea0e0f9` |
 | `docs/protocols/COMPUTER_USE_OPERATION_CONTRACT.md` | `204c708b248ab44abbba1e1ac2f782caa25fd158` |
+
+
+### B1A review follow-up — Operation identifier path validation (2026-11-09)
+
+- Review found _read_operation relied on callers to validate the Operation ID; get_operation did so, but decide_operation reached the path-building helper without an explicit check.
+- Added validation inside _read_operation itself, making the filesystem lookup boundary defensive for all callers.
+- Added a focused regression test asserting malformed IDs are rejected before lookup.
+- Tests NOT RUN by instruction. B1A remains SOURCE UPDATED — VALIDATION PENDING; no acceptance/PASS claim.

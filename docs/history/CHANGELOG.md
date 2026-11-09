@@ -1,3 +1,15 @@
+## 2026-11-09 — B1A review hardening: validate Operation ID before file lookup
+
+- **Scope:** enforce the 32-character lowercase-hex Operation identifier invariant at the shared _read_operation boundary, so every lookup path (including approval decision) rejects malformed IDs before constructing a filesystem path.
+- **Dependencies:** existing Operation record schema and ComputerUseApprovalStore path ownership; no storage format or API contract change.
+- **Files:** backend/agent/computer_use/approval_store.py; backend/tests/test_computer_use_operation_store.py.
+- **Acceptance:** malformed Operation IDs fail with ValueError before any Operation file lookup; valid IDs retain existing behavior; legacy per-Action records remain unchanged.
+- **Regression test added:** test_decision_rejects_non_opaque_operation_id_before_lookup.
+- **Validation:** tests NOT RUN by standing user instruction; no PASS claim. Exact local command remains python -m unittest tests.test_computer_use_operation_store -v from backend/.
+- **Status:** SOURCE UPDATED — VALIDATION PENDING. B1A remains unaccepted until local validation is authorized and recorded.
+
+---
+
 ## 2026-11-09 — Operation Contract implementation status synchronization
 
 - Updated the Contract v1 status from documentation-only/runtime-not-started to implementation-in-progress after B1A source was committed.

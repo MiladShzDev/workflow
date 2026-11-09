@@ -83,6 +83,13 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
                 expected_digest="0" * 64, request_id="request-1", conversation_id="conversation-1",
             )
 
+    def test_decision_rejects_non_opaque_operation_id_before_lookup(self):
+        with self.assertRaisesRegex(ValueError, "invalid operation_id"):
+            self.store.decide_operation(
+                "../outside", approval_id="a" * 32, decision="approved",
+                expected_digest="0" * 64, request_id="request-1", conversation_id="conversation-1",
+            )
+
     def test_expiry_prevents_late_approval(self):
         record = self.create()
         from agent.computer_use import approval_store as module

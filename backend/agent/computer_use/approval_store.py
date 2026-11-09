@@ -497,6 +497,7 @@ class ComputerUseApprovalStore:
             raise ValueError(f"invalid {field}")
 
     def _read_operation(self, operation_id: str) -> dict[str, Any] | None:
+        self._validate_opaque_id(operation_id, "operation_id")
         path = self.operations_path / f"{operation_id}.json"
         if not path.exists():
             return None
