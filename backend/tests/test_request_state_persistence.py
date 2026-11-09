@@ -98,6 +98,31 @@ class RequestStatePersistenceTests(unittest.TestCase):
                 store.save("../escape", {})
 
 
+    def test_computer_use_request_can_resume_with_followup_prompt_without_rebinding_user_intent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = RequestStateManager(RequestStore(directory))
+            original_prompt = "TextEdit را باز کن و داخل آن بنویس سلام"
+            self.assertTrue(manager.register_local_computer_use_request(
+                "request-followup", "provider-local", original_prompt,
+                model_id="model.gguf",
+            ))
+            self.assertTrue(manager.update_status("request-followup", "queued"))
+            self.assertTrue(manager.update_status("request-followup", "running"))
+            self.assertTrue(manager.update_status("request-followup", "awaiting_computer_use"))
+
+            followup_prompt = original_prompt + "\\n\\nCOMPUTER_USE_ACTION_RESULT: trusted observation"
+            self.assertTrue(manager.register_local_computer_use_request(
+                "request-followup", "provider-local", followup_prompt,
+                model_id="model.gguf",
+            ))
+            state = manager.get("request-followup")
+            self.assertEqual(state["status"], "queued")
+            self.assertEqual(state["prompt"], original_prompt)
+            self.assertEqual(state["computer_use_followup_prompt"], followup_prompt)
+            self.assertTrue(manager.update_status("request-followup", "running"))
+            self.assertTrue(manager.update_status("request-followup", "awaiting_computer_use"))
+            self.assertTrue(manager.update_status("request-followup", "completed"))
+
     def test_computer_use_admission_can_be_released_between_sequential_actions(self):
         with tempfile.TemporaryDirectory() as directory:
             manager = RequestStateManager(RequestStore(directory))
