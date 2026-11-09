@@ -1,4 +1,5 @@
 import hashlib
+import json
 import tempfile
 import threading
 import unittest
@@ -81,6 +82,146 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         }
         values.update(overrides)
         return ComputerUseExecutionRequest(**values)
+
+    def test_observation_result_is_returned_only_with_request_bound_evidence_digest(self):
+        observed_at = datetime.now(timezone.utc).isoformat()
+        observation = {
+            "schema_version": 1,
+            "status": "complete",
+            "application_id": "com.apple.TextEdit",
+            "window_id": "window-1",
+            "observed_at": observed_at,
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+            "text": "Untitled",
+            "elements": [],
+            "observation_ref": "o" * 43,
+        }
+        encoded = json.dumps(
+            observation, ensure_ascii=False, separators=(",", ":")
+        ).encode("utf-8")
+        observation["evidence"] = {
+            "schema_version": 1,
+            "request_id": "request-1",
+            "source_adapter_id": "macos.accessibility",
+            "source_kind": "macos_accessibility",
+            "target_kind": "application",
+            "target_id": "com.apple.TextEdit",
+            "locator": "focused-window:window-1",
+            "observed_at": observed_at,
+            "content_ref": "opaque-evidence-ref",
+            "content_sha256": hashlib.sha256(encoded).hexdigest(),
+            "content_type": "application/json",
+            "completeness": "complete",
+            "trust_class": "local_source_untrusted_content",
+        }
+        proposal = self.store.create(
+            request_id="request-1",
+            conversation_id="a" * 32,
+            provider_id="provider-1",
+            model_id="model-1",
+            action="observe_ui_text",
+            parameters={"application_id": "com.apple.TextEdit"},
+            timeout_seconds=15,
+            destructive=False,
+            idempotency_key="request-1-observe-1",
+        )
+        self.store.decide(
+            proposal["proposal_id"], decision="approved",
+            expected_digest=proposal["digest"],
+        )
+        self.executor.execute.return_value = ActionResult(
+            True, "observation captured", observation,
+        )
+        release = Mock(return_value=True)
+        use_case = ComputerUseExecutionUseCase(
+            approval_store=self.store,
+            action_executor=self.executor,
+            coordinator=self.coordinator,
+            request_state_getter=lambda _request_id: {
+                "status": "created", "computer_use_enabled": True,
+            },
+            conversation_id_for_request=lambda _request_id: "a" * 32,
+            request_admission=lambda _request_id, operation: (True, operation()),
+            request_admission_release=release,
+            enabled=True,
+        )
+        request = ComputerUseExecutionRequest(
+            proposal_id=proposal["proposal_id"],
+            expected_digest=proposal["digest"],
+            request_id="request-1",
+            conversation_id="a" * 32,
+            provider_id="provider-1",
+            model_id="model-1",
+        )
+
+        result = use_case.execute(request)
+
+        self.assertEqual(result.status, ComputerUseExecutionStatus.SUCCEEDED)
+        self.assertEqual(result.result_code, "ui_observation_captured_untrusted")
+        self.assertEqual(result.result_data, observation)
+        self.assertEqual(self.store.get(proposal["proposal_id"])["status"], "succeeded")
+        release.assert_called_once_with("request-1")
+
+    def test_type_text_dispatch_receipt_remains_unverified_not_unknown(self):
+        proposal = self.store.create(
+            request_id="request-1",
+            conversation_id="a" * 32,
+            provider_id="provider-1",
+            model_id="model-1",
+            action="type_text",
+            parameters={
+                "target_application": "TextEdit",
+                "text": "hello",
+                "observation_ref": "o" * 43,
+                "application_id": "com.apple.TextEdit",
+                "window_id": "window-1",
+                "element_id": "element-1",
+                "process_id": 4321,
+                "process_instance_id": "4321:1793872800000",
+            },
+            timeout_seconds=15,
+            destructive=False,
+            idempotency_key="request-1-type-1",
+        )
+        self.store.decide(
+            proposal["proposal_id"], decision="approved",
+            expected_digest=proposal["digest"],
+        )
+        self.executor.execute.return_value = ActionResult(
+            False,
+            "Unicode events dispatched; insertion unverified",
+            {"verification": {"status": "dispatch_unverified"}},
+        )
+        release = Mock(return_value=True)
+        use_case = ComputerUseExecutionUseCase(
+            approval_store=self.store,
+            action_executor=self.executor,
+            coordinator=self.coordinator,
+            request_state_getter=lambda _request_id: {
+                "status": "created", "computer_use_enabled": True,
+            },
+            conversation_id_for_request=lambda _request_id: "a" * 32,
+            request_admission=lambda _request_id, operation: (True, operation()),
+            request_admission_release=release,
+            target_revalidator=lambda *_args: True,
+            enabled=True,
+        )
+        request = ComputerUseExecutionRequest(
+            proposal_id=proposal["proposal_id"],
+            expected_digest=proposal["digest"],
+            request_id="request-1",
+            conversation_id="a" * 32,
+            provider_id="provider-1",
+            model_id="model-1",
+        )
+
+        result = use_case.execute(request)
+
+        self.assertEqual(result.status, ComputerUseExecutionStatus.UNVERIFIED)
+        self.assertEqual(result.result_code, "action_dispatch_succeeded_outcome_unverified")
+        self.assertEqual(self.store.get(proposal["proposal_id"])["status"], "unknown")
+        release.assert_called_once_with("request-1")
 
     def test_disabled_by_default_does_not_claim_or_dispatch(self):
         disabled = ComputerUseExecutionUseCase(
