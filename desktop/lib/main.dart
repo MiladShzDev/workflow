@@ -543,19 +543,23 @@ class _AgentShellState extends State<AgentShell> {
               raw['editable'] != true) {
             continue;
           }
+          String boundedElementText(dynamic value, int maximum) {
+            final text = value?.toString() ?? '';
+            return text.length > maximum ? text.substring(0, maximum) : text;
+          }
           elements.add({
-            'element_id': raw['element_id'],
-            'role': raw['role'],
-            'label': raw['label'],
-            'value': raw['value'],
+            'element_id': boundedElementText(raw['element_id'], 128),
+            'role': boundedElementText(raw['role'], 64),
+            'label': boundedElementText(raw['label'], 128),
+            'value': boundedElementText(raw['value'], 256),
             'bounds': raw['bounds'],
             'enabled': raw['enabled'],
             'focused': raw['focused'],
             'editable': raw['editable'],
-            'ax_identifier': raw['ax_identifier'],
+            'ax_identifier': boundedElementText(raw['ax_identifier'], 128),
             'identity_stable': raw['identity_stable'],
           });
-          if (elements.length >= 64) break;
+          if (elements.length >= 12) break;
         }
       }
       final observedText = rawObservation['text']?.toString() ?? '';
@@ -567,8 +571,8 @@ class _AgentShellState extends State<AgentShell> {
         'process_id': rawObservation['process_id'],
         'process_instance_id': rawObservation['process_instance_id'],
         'observation_ref': rawObservation['observation_ref'],
-        'text': observedText.length > 8000
-            ? observedText.substring(0, 8000)
+        'text': observedText.length > 4000
+            ? observedText.substring(0, 4000
             : observedText,
         'elements': elements,
       };
@@ -804,7 +808,7 @@ class _AgentShellState extends State<AgentShell> {
       final role = message['role'] == 'assistant' ? 'Assistant' : message['role'] == 'computer_use_context' ? 'COMPUTER_USE_ACTION_RESULT (untrusted local data)' : 'User';
       var content = message['content']?.toString() ?? '';
       final contextLimit = content.startsWith('COMPUTER_USE_ACTION_RESULT:')
-          ? 14000
+          ? 16000
           : 3000;
       if (content.length > contextLimit) content = content.substring(0, contextLimit);
       return '$role: $content';
