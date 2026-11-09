@@ -310,3 +310,5 @@ Non-goals: no Execution Gate activation; no RUN_PROCESS/CLOSE_APPLICATION enable
 - **Validation:** NOT RUN under the standing user instruction; no PASS claim.
 - **Remaining B1B:** common trusted Action descriptor builder; authenticated HTTP Action admission; trusted executor + Operation-level verifier integration; request-scope release after durable terminal state; cancellation/expiry races and full API integration.
 - **Status:** B1B PARTIAL — SOURCE UPDATED / VALIDATION PENDING. Execution Gate unchanged/default-off.
+
+- **B1B terminal-success source commit:** `8ca362a7822f231ede837d7398d88f23c99a361a` (tests NOT RUN; validation pending).

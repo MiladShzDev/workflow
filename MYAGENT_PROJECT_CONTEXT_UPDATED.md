@@ -7434,3 +7434,5 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - Persisted verifier identity, opaque local evidence reference, verified conditions, verification timestamp, attestation digest and terminal timestamp. Same-attestation retry is idempotent; conflicting attestation and post-terminal Action admission fail closed.
 - The finalizer is not a Provider/client endpoint. Independent local Operation verifier and executor integration remain required.
 - Regression tests added; NOT RUN. B1B remains partial; execution gates unchanged.
+
+- **Latest B1B terminal-success source commit:** `8ca362a7822f231ede837d7398d88f23c99a361a`; validation pending, tests NOT RUN.

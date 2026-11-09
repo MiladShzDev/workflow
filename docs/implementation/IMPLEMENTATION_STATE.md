@@ -190,3 +190,5 @@ A source-only change is never called validated. A developer-reported result must
 - **Validation:** NOT RUN; no PASS claim.
 - **Remaining B1B:** trusted descriptor builder, HTTP Action admission, executor + verifier integration, request-scope release, and API/concurrency/recovery tests.
 - **Status:** B1B PARTIAL — SOURCE UPDATED / VALIDATION PENDING. Execution Gate unchanged.
+
+- **B1B terminal-success source commit:** `8ca362a7822f231ede837d7398d88f23c99a361a` (tests NOT RUN; validation pending).

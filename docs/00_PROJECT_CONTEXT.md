@@ -4144,3 +4144,5 @@ Added durable sequential Action ledger admission under the canonical Operation d
 ## 2026-11-09 — B1B terminal Operation success boundary (PARTIAL / VALIDATION PENDING)
 
 Added Backend-internal terminal-success finalization for ComputerUseOperation. It requires a complete independently verified Action ledger and exact attestation of every canonical Operation success condition; persists an Operation-bound local evidence attestation and enforces immutable/idempotent terminal state. Regression tests added, NOT RUN. The finalizer is not Provider/API exposed; trusted local verifier and executor integration remain prerequisites. B1B remains partial; execution gates unchanged.
+
+- **Latest B1B terminal-success source commit:** `8ca362a7822f231ede837d7398d88f23c99a361a`; validation pending, tests NOT RUN.
