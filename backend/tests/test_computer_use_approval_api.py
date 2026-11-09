@@ -467,7 +467,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             "computer_use_enabled": True,
             "provider": self.payload["provider_id"],
             "computer_use_model_id": self.payload["model_id"],
-            "prompt": "User: TextEdit را باز کن و داخلش سلام بنویس",
+            "prompt": "User: TextEdit را باز کن",
         }
         with patch.object(
             approval_api.container.request_manager, "get", return_value=request_state
