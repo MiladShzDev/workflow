@@ -1,3 +1,11 @@
+## 2026-11-09 — Computer Use execution admission fixture correction (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
+
+- Developer-reported Backend focused run: 145 tests, 5 failures in `test_computer_use_execution_use_case`. All five returned `CONFLICT` before claim because execution fixtures used Request status `created` (2 cases) or `running` (the shared RequestStateManager fixture), while the production admission contract intentionally accepts only `awaiting_computer_use`.
+- Developer-reported `python -m compileall agent api tests` completed successfully.
+- Developer-reported Flutter `flutter test test/native_inference_service_test.dart`: 39 tests passed. `flutter analyze` reported 17 info-level lints and no errors; these are not test failures.
+- Corrected only `backend/tests/test_computer_use_execution_use_case.py` so direct Request fixtures and the shared manager reach `awaiting_computer_use` before attempting an Action claim. Production admission checks were not weakened.
+- Source correction commit: `ddd41dc40a6cc743fdf2d9841e238d7a50633aef`. Local Backend re-run, full suite and diff-check are pending. Developer did not provide the tested checkout SHA; do not attribute the reported output to an inferred SHA.
+- Scope: execution lifecycle test fixtures only. Runtime behavior, ActionExecutor, approvals, execution gate and TCC code unchanged. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
 ## 2026-11-09 — ADR-075 Chat multi-step integration correction (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Source/test tip SHA: `fa36f0aa79fa5f42394b2f9777741a64001948cb` on `main`. No local checkout of the developer workspace was available in this execution environment; no tests, compileall, Dart formatter, Flutter analyzer, diff-check or macOS runtime tests were executed. **No PASS is claimed.**
