@@ -1,3 +1,13 @@
+## 2026-11-09 — Computer Use launch idempotency and focused text-target binding (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Backend approval persistence now rejects a second active/completed `launch_application` proposal for the same request; a retry remains possible only after a definitive rejected/expired/cancelled/failed terminal proposal. This prevents the model from reopening the same app repeatedly within one request.
+- Accessibility target binding still prefers a unique `AXIdentifier`. For `TYPE_TEXT` only, a complete request-owned observation may bind a unique focused/editable `AXTextField`/`AXTextArea` by its exact focused-window AX tree path when macOS exposes no AXIdentifier.
+- The same process instance, focused window, element path, role, label, focus and editability are revalidated immediately before dispatch, including in the native Unicode helper. `CLICK` remains AXIdentifier-only; ambiguous/stale targets fail closed.
+- Each action remains a separate approval. No approval bypass, arbitrary shortcut, shell execution or execution-gate change was introduced. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
+- Focused Backend regression tests were added for path binding/revalidation and duplicate launch suppression. Local Backend validation and live macOS TextEdit E2E acceptance are pending; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-09 — Deterministic compound Chat continuation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Fixed the Desktop continuation path for supported compound launch-and-interact requests: after the launch Action reaches a durable succeeded/unverified terminal result, Flutter creates the next observe_ui_text proposal directly for the exact supported application bundle ID instead of asking the model to reinterpret the original request and potentially repeat launch_application.
