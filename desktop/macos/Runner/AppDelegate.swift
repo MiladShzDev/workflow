@@ -2,6 +2,7 @@ import Cocoa
 import FlutterMacOS
 import Security
 import ApplicationServices
+import CoreGraphics
 
 @main
 class AppDelegate: FlutterAppDelegate {
@@ -37,6 +38,16 @@ class AppDelegate: FlutterAppDelegate {
       }
       if call.method == "getAccessibilityAuthorizationStatus" {
         result(AXIsProcessTrusted())
+        return
+      }
+      if call.method == "getScreenRecordingAuthorizationStatus" {
+        // Passive check in the actual MyAgent Runner process; never prompts.
+        result(CGPreflightScreenCaptureAccess())
+        return
+      }
+      if call.method == "requestScreenRecordingAuthorization" {
+        // Called only after an explicit user action in Settings.
+        result(CGRequestScreenCaptureAccess())
         return
       }
       if call.method == "requestAccessibilityAuthorization" {
