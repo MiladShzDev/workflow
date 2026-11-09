@@ -152,6 +152,79 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
         self.store.record_operation_action_outcome(self.operation.operation_id, action_id=first["action_id"], expected_action_digest=first["action_digest"], outcome="succeeded", verified=True)
         self.assertEqual(self.admit(key="next")["sequence"], 2)
 
+    def test_operation_success_requires_all_actions_and_exact_verified_success_conditions(self):
+        self.approve()
+        entry = self.admit()
+        args = {
+            "expected_digest": self.store.get_operation(self.operation.operation_id)["operation_digest"],
+            "request_id": "request-1",
+            "conversation_id": "conversation-1",
+            "verifier_id": "computer-use.operation-postcondition.v1",
+            "evidence_ref": "e" * 32,
+            "verified_success_conditions": ["File exists"],
+        }
+        with self.assertRaises(ApprovalConflict):
+            self.store.finalize_operation_success(self.operation.operation_id, **args)
+        self.store.record_operation_action_outcome(
+            self.operation.operation_id, action_id=entry["action_id"],
+            expected_action_digest=entry["action_digest"], outcome="succeeded", verified=True,
+        )
+        incomplete = dict(args, verified_success_conditions=[])
+        with self.assertRaises(ApprovalConflict):
+            self.store.finalize_operation_success(self.operation.operation_id, **incomplete)
+        completed = self.store.finalize_operation_success(self.operation.operation_id, **args)
+        self.assertEqual(completed["status"], "succeeded")
+        self.assertEqual(
+            completed["terminal_verification"]["verified_success_conditions"],
+            ["File exists"],
+        )
+        reopened = ComputerUseApprovalStore(self.temp.name).get_operation(self.operation.operation_id)
+        self.assertEqual(reopened["status"], "succeeded")
+        repeated = self.store.finalize_operation_success(self.operation.operation_id, **args)
+        self.assertEqual(repeated["terminal_verification"], completed["terminal_verification"])
+
+    def test_operation_success_cannot_finalize_without_any_action(self):
+        self.approve()
+        record = self.store.get_operation(self.operation.operation_id)
+        with self.assertRaises(ApprovalConflict):
+            self.store.finalize_operation_success(
+                self.operation.operation_id,
+                expected_digest=record["operation_digest"],
+                request_id="request-1",
+                conversation_id="conversation-1",
+                verifier_id="computer-use.operation-postcondition.v1",
+                evidence_ref="e" * 32,
+                verified_success_conditions=["File exists"],
+            )
+
+    def test_operation_success_attestation_is_bound_and_terminal_is_immutable(self):
+        self.approve()
+        entry = self.admit()
+        self.store.record_operation_action_outcome(
+            self.operation.operation_id, action_id=entry["action_id"],
+            expected_action_digest=entry["action_digest"], outcome="succeeded", verified=True,
+        )
+        record = self.store.get_operation(self.operation.operation_id)
+        args = {
+            "expected_digest": record["operation_digest"],
+            "request_id": "request-1",
+            "conversation_id": "conversation-1",
+            "verifier_id": "computer-use.operation-postcondition.v1",
+            "evidence_ref": "e" * 32,
+            "verified_success_conditions": ["File exists"],
+        }
+        self.store.finalize_operation_success(self.operation.operation_id, **args)
+        with self.assertRaises(ApprovalConflict):
+            self.store.finalize_operation_success(
+                self.operation.operation_id, **dict(args, evidence_ref="f" * 32)
+            )
+        with self.assertRaises(ApprovalConflict):
+            self.store.admit_operation_action(
+                self.operation.operation_id, approval_id=record["approval_id"],
+                expected_digest=record["operation_digest"], request_id="request-1",
+                conversation_id="conversation-1", action=self.action(), idempotency_key="after-terminal",
+            )
+
     def test_action_scope_and_idempotency_mismatch_are_rejected(self):
         self.approve()
         with self.assertRaises(ApprovalConflict):

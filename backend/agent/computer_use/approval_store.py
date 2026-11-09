@@ -502,6 +502,83 @@ class ComputerUseApprovalStore:
             self._write_operation(record)
             return dict(entry)
 
+    def finalize_operation_success(
+        self, operation_id: str, *, expected_digest: str, request_id: str,
+        conversation_id: str, verifier_id: str, evidence_ref: str,
+        verified_success_conditions: list[str],
+    ) -> dict[str, Any]:
+        """Close an Operation only with a trusted attestation for every declared success condition.
+
+        This is an internal Backend seam, not a Provider/client API. The caller must
+        obtain evidence_ref from an independently trusted Operation-level verifier.
+        """
+        self._validate_opaque_id(operation_id, "operation_id")
+        self._validate_opaque_id(evidence_ref, "evidence_ref")
+        for value, field in (
+            (expected_digest, "expected_digest"),
+            (request_id, "request_id"),
+            (conversation_id, "conversation_id"),
+            (verifier_id, "verifier_id"),
+        ):
+            if not isinstance(value, str) or not value.strip() or len(value) > 256:
+                raise ValueError(f"{field} is invalid")
+        if len(expected_digest) != 64 or any(char not in "0123456789abcdef" for char in expected_digest):
+            raise ValueError("expected_digest is invalid")
+        if not isinstance(verified_success_conditions, list) or any(
+            not isinstance(value, str) or not value.strip() or len(value) > 512
+            for value in verified_success_conditions
+        ):
+            raise ValueError("verified_success_conditions are invalid")
+        with self._lock:
+            record = self._read_operation(operation_id)
+            if record is None:
+                raise ApprovalNotFound(operation_id)
+            if (
+                record["operation_digest"] != expected_digest
+                or record["request_id"] != request_id
+                or record["conversation_id"] != conversation_id
+            ):
+                raise ApprovalConflict("Operation finalization identity or digest mismatch")
+            expected_conditions = record["envelope"]["intent"]["success_conditions"]
+            if (
+                not verified_success_conditions
+                or verified_success_conditions != expected_conditions
+                or len(set(verified_success_conditions)) != len(verified_success_conditions)
+            ):
+                raise ApprovalConflict("Every canonical Operation success condition requires verification")
+            ledger = record["action_ledger"]
+            if not ledger or any(
+                entry["status"] != "succeeded" or entry.get("outcome_verified") is not True
+                for entry in ledger
+            ):
+                raise ApprovalConflict("All admitted Actions must have independently verified success")
+            verification = {
+                "verifier_id": verifier_id,
+                "evidence_ref": evidence_ref,
+                "verified_success_conditions": list(verified_success_conditions),
+                "verified_at": _stamp(_now()),
+            }
+            verification["verification_digest"] = hashlib.sha256(_canonical({
+                "contract_version": "1.0",
+                "operation_id": operation_id,
+                "operation_digest": expected_digest,
+                "verification": verification,
+            })).hexdigest()
+            if record["status"] == "succeeded":
+                existing = record.get("terminal_verification", {})
+                if any(existing.get(key) != verification[key] for key in (
+                    "verifier_id", "evidence_ref", "verified_success_conditions"
+                )):
+                    raise ApprovalConflict("Operation already has a different terminal attestation")
+                return self._public_operation(record)
+            if record["status"] not in {"executing", "verifying"}:
+                raise ApprovalConflict("Operation is not eligible for successful finalization")
+            record["status"] = "succeeded"
+            record["terminal_at"] = _stamp(_now())
+            record["terminal_verification"] = verification
+            self._write_operation(record)
+            return self._public_operation(record)
+
     def cancel_unconsumed_operations_for_request(self, request_id: str) -> int:
         """Cancel pending/approved Operations without dispatching or claiming rollback."""
         if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 256:
@@ -672,7 +749,7 @@ class ComputerUseApprovalStore:
             "provider_id", "model_id", "policy_version", "operation_digest", "envelope",
             "status", "idempotency_key", "created_at", "expires_at", "decision_at", "action_ledger",
         }
-        optional = {"recovery_code", "recovered_at"}
+        optional = {"recovery_code", "recovered_at", "terminal_verification", "terminal_at"}
         if not isinstance(record, dict) or not required.issubset(record) or set(record) - required - optional:
             raise ValueError("Operation record fields are invalid")
         if record["schema_version"] != cls.OPERATION_SCHEMA_VERSION or record["operation_id"] != expected_id:
@@ -698,6 +775,32 @@ class ComputerUseApprovalStore:
             raise ValueError("Operation envelope ownership mismatch")
         if not ComputerUseOperation.verify_digest(envelope, policy_version=record["policy_version"], expected_digest=digest):
             raise ValueError("Operation digest does not match canonical envelope")
+        terminal_verification = record.get("terminal_verification")
+        terminal_at = record.get("terminal_at")
+        if record["status"] == "succeeded":
+            if not isinstance(terminal_verification, dict) or set(terminal_verification) != {
+                "verifier_id", "evidence_ref", "verified_success_conditions", "verified_at", "verification_digest"
+            } or not isinstance(terminal_at, str) or not terminal_at.strip():
+                raise ValueError("Succeeded Operation terminal attestation is missing")
+            cls._validate_opaque_id(terminal_verification["evidence_ref"], "evidence_ref")
+            conditions = envelope["intent"]["success_conditions"]
+            if (
+                not isinstance(terminal_verification["verifier_id"], str)
+                or not terminal_verification["verifier_id"].strip()
+                or terminal_verification["verified_success_conditions"] != conditions
+                or not isinstance(terminal_verification["verified_at"], str)
+                or not isinstance(terminal_verification["verification_digest"], str)
+            ):
+                raise ValueError("Succeeded Operation terminal attestation is invalid")
+            attestation = {key: value for key, value in terminal_verification.items() if key != "verification_digest"}
+            calculated = hashlib.sha256(_canonical({
+                "contract_version": "1.0", "operation_id": expected_id,
+                "operation_digest": digest, "verification": attestation,
+            })).hexdigest()
+            if calculated != terminal_verification["verification_digest"]:
+                raise ValueError("Operation terminal attestation digest mismatch")
+        elif terminal_verification is not None or terminal_at is not None:
+            raise ValueError("Non-succeeded Operation cannot contain success attestation")
         ledger = record.get("action_ledger")
         if not isinstance(ledger, list) or len(ledger) > 64:
             raise ValueError("Operation Action ledger is invalid")
@@ -715,10 +818,16 @@ class ComputerUseApprovalStore:
             expected_action_digest = hashlib.sha256(_canonical({"contract_version": "1.0", "operation_id": expected_id, "operation_digest": digest, "action": {k: entry[k] for k in ("action_type", "effect", "target_binding_ref", "content_binding_ref", "parameters", "preconditions", "postconditions")}})).hexdigest()
             if entry["action_digest"] != expected_action_digest:
                 raise ValueError("Operation Action ledger digest mismatch")
+            if record["status"] == "succeeded" and (
+                entry["status"] != "succeeded" or entry.get("outcome_verified") is not True
+            ):
+                raise ValueError("Succeeded Operation contains an unverified Action")
             if entry["status"] == "admitted" and ("outcome_at" in entry or "outcome_verified" in entry):
                 raise ValueError("Admitted Action cannot contain an outcome")
             if entry["status"] != "admitted" and (not isinstance(entry.get("outcome_at"), str) or type(entry.get("outcome_verified")) is not bool):
                 raise ValueError("Terminal Action outcome metadata is invalid")
+        if record["status"] == "succeeded" and not ledger:
+            raise ValueError("Succeeded Operation must contain at least one verified Action")
         if record["status"] in {"approved", "rejected"} and not isinstance(record.get("decision_at"), str):
             raise ValueError("decided Operation must have a decision timestamp")
 

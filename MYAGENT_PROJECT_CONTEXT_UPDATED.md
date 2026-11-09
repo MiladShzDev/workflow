@@ -7426,3 +7426,11 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - Added RequestStateManager's operation-bound admission fence under the request cancellation lock, exact Action-token release and restart fail-closed behavior.
 - Added focused store and RequestStateManager tests; NOT RUN. No PASS claim.
 - Public HTTP Action admission is intentionally deferred until ActionProtocol, policy and fresh-target checks produce one trusted Backend descriptor. Executor outcome integration, terminal Operation closure and API/race tests remain open. B1B PARTIAL; execution gates unchanged.
+
+ 
+## 2026-11-09 — B1B terminal Operation success boundary (PARTIAL / VALIDATION PENDING)
+
+- Added internal Operation terminal-success finalization, requiring every Action to be durably verified successful and every canonical Operation success condition to be attested exactly.
+- Persisted verifier identity, opaque local evidence reference, verified conditions, verification timestamp, attestation digest and terminal timestamp. Same-attestation retry is idempotent; conflicting attestation and post-terminal Action admission fail closed.
+- The finalizer is not a Provider/client endpoint. Independent local Operation verifier and executor integration remain required.
+- Regression tests added; NOT RUN. B1B remains partial; execution gates unchanged.

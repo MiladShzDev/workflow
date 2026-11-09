@@ -4139,3 +4139,8 @@ B1B has a first Backend source slice: persistent Backend-owned Workspace UUID, d
 ## 2026-11-09 — B1B Action admission source slice (PARTIAL / VALIDATION PENDING)
 
 Added durable sequential Action ledger admission under the canonical Operation digest, with idempotency, scope/count/deadline checks, verified-success dependency ordering and unknown/restart fail-closed behavior. RequestStateManager now serializes the matching in-flight Operation Action admission token with request cancellation. Tests added, NOT RUN. Public HTTP admission is deferred until a shared trusted ActionProtocol/policy/fresh-target descriptor builder exists; executor integration and Operation terminal finalization remain open. B1B remains partial and execution gates remain unchanged.
+
+ 
+## 2026-11-09 — B1B terminal Operation success boundary (PARTIAL / VALIDATION PENDING)
+
+Added Backend-internal terminal-success finalization for ComputerUseOperation. It requires a complete independently verified Action ledger and exact attestation of every canonical Operation success condition; persists an Operation-bound local evidence attestation and enforces immutable/idempotent terminal state. Regression tests added, NOT RUN. The finalizer is not Provider/API exposed; trusted local verifier and executor integration remain prerequisites. B1B remains partial; execution gates unchanged.

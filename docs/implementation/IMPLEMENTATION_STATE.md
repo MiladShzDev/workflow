@@ -178,3 +178,15 @@ A source-only change is never called validated. A developer-reported result must
 - **Status:** B1B PARTIAL — SOURCE UPDATED / VALIDATION PENDING. B1C/B1D NOT STARTED.
 
 - **B1B Action-admission source commit:** `81f65a58139854604793c58a97d7c3e3350b494e` (tests NOT RUN; acceptance pending).
+
+ 
+## 12. B1B Operation terminal-success attestation — 2026-11-09
+
+- **Scope:** durable terminal-success finalization for the existing Operation record.
+- **Files:** `backend/agent/computer_use/approval_store.py`; `backend/tests/test_computer_use_operation_store.py`; Operation contract and synchronized project records.
+- **Implemented:** Backend-internal `finalize_operation_success` requires every Action ledger entry to be durably succeeded and verified, plus an exact match for all canonical Operation success conditions. It persists verifier/evidence binding, an attestation digest and terminal timestamp. Same-attestation retries are idempotent; conflicting attestations and post-terminal Action admission are rejected. Read validation checks the attestation and prevents a succeeded record from containing an unverified Action.
+- **Not implemented:** no public endpoint and no verifier is fabricated. The future caller must be an independent local Operation-level verifier; Provider output and dispatch receipts are insufficient.
+- **Tests:** regression tests added; NOT RUN.
+- **Validation:** NOT RUN; no PASS claim.
+- **Remaining B1B:** trusted descriptor builder, HTTP Action admission, executor + verifier integration, request-scope release, and API/concurrency/recovery tests.
+- **Status:** B1B PARTIAL — SOURCE UPDATED / VALIDATION PENDING. Execution Gate unchanged.

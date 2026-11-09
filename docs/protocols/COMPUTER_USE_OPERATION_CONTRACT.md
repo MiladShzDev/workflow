@@ -230,3 +230,12 @@ A session can return to planning after an Operation reaches a verified terminal 
 - only independent verified postconditions close an Operation as succeeded;
 - legacy per-Action proposals are never auto-migrated to approved Operations;
 - default-off execution gate and ADR-073 TCC/E2E gates remain intact.
+ 
+### Operation terminal-success attestation
+
+- A durable Action-level `succeeded` result is necessary but not sufficient to close the parent Operation.
+- The Backend may mark an Operation `succeeded` only after every admitted Action has a durable `succeeded` outcome with `outcome_verified=true`, and an independent Operation-level verifier attests to the complete, exact set of canonical `intent.success_conditions`.
+- The attestation binds the Operation ID and digest, a Backend verifier identifier, an opaque local evidence reference, the exact verified success-condition list and verification time. The Backend persists a separate attestation digest and terminal timestamp.
+- Repeating the same finalization is idempotent. A different verifier/evidence reference or condition set cannot replace an existing terminal attestation. Succeeded Operations are immutable; no Action can be admitted afterward.
+- The finalization method is an internal Backend boundary, not a Provider/client endpoint. No caller may construct or submit a success attestation from Provider output. The evidence reference must originate from a trusted local Operation-level verifier.
+- Request/Operation scope may be released only after the terminal Operation record is durably persisted. If release persistence fails, retain the binding and fail closed.

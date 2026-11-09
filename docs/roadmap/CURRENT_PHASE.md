@@ -1394,3 +1394,8 @@ Backend now derives a persistent Workspace UUID from its own workspace configura
 ## 2026-11-09 — B1B durable Action ledger and request fence (PARTIAL / VALIDATION PENDING)
 
 The existing Operation store now supports sequential durable Action admission, per-Operation idempotency, digest/scope/count/deadline checks and trusted outcome recording. Dependent Actions require verified success; unknown outcomes and interrupted admissions fail closed. RequestStateManager now fences Operation Action admission against cancellation and supports exact-token release. Tests were added but NOT RUN. Public HTTP admission remains deferred until Backend ActionProtocol/policy/fresh-target validation can produce a trusted descriptor; executor integration and Operation terminal finalization remain open. Execution gate stays default-off.
+
+ 
+## 2026-11-09 — B1B Operation terminal-success attestation (PARTIAL / VALIDATION PENDING)
+
+The Operation store now has an internal success-finalization boundary that requires all ledger Actions to be durably verified successful and every canonical Operation success condition to be independently attested. The attestation is bound to the Operation digest and local evidence reference, persisted durably, validated on read and immutable/idempotent. Tests were added but NOT RUN. Trusted local verifier/executor integration, the descriptor builder, HTTP Action admission, request-scope release and integration/race coverage remain open. Execution Gate remains default-off.

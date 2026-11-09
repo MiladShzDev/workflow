@@ -1352,3 +1352,12 @@ git diff --check
 - **Execution:** tests and validation commands NOT RUN under the standing instruction. No PASS/FAIL evidence is asserted.
 - **Known incomplete integration:** no public HTTP Action-admission route until a shared Backend ActionProtocol/ComputerUsePolicy/fresh-target descriptor builder exists; executor outcome persistence and Operation terminal finalization remain open.
 - **Status:** SOURCE UPDATED — LOCAL VALIDATION PENDING; B1B PARTIAL. Execution gate unchanged.
+
+ 
+## 2026-11-09 — B1B Operation terminal-success attestation
+
+- **Source update:** added internal terminal-success finalization with exact Operation success-condition attestation, verified Action-ledger prerequisite, durable evidence binding and immutable/idempotent terminal handling.
+- **Tests added:** `backend/tests/test_computer_use_operation_store.py` covers incomplete conditions, absent/unverified Action outcomes, durable attestation, idempotent retry, conflicting attestation and post-terminal admission.
+- **Execution:** tests and validation commands NOT RUN under the standing instruction. No PASS/FAIL evidence is asserted.
+- **Known integration gap:** the method is deliberately not exposed over HTTP. A trusted local Operation-level verifier and executor integration must supply the evidence reference and complete condition attestation.
+- **Status:** SOURCE UPDATED — LOCAL VALIDATION PENDING; B1B PARTIAL. Execution Gate unchanged.

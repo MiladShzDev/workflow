@@ -702,3 +702,11 @@
 - Added focused store and RequestStateManager regression tests; tests NOT RUN. No PASS is claimed.
 - No public HTTP Action-admission endpoint was added: trusted ActionProtocol/policy/fresh-target validation is not yet unified into a Backend descriptor builder. Exposing a client-submitted "prevalidated" descriptor would cross the Provider trust boundary.
 - B1B remains partial pending shared descriptor validation, HTTP admission, trusted executor/outcome integration, terminal finalization and race/API tests. Execution gate unchanged.
+
+ 
+## 2026-11-09 — B1B Operation terminal-success attestation (SOURCE UPDATED; VALIDATION PENDING)
+
+- Added Backend-internal Operation success finalization. It requires all durable Action outcomes to be independently verified successes and requires an exact attestation for every canonical Operation success condition.
+- Persists verifier ID, opaque local evidence reference, verified-condition list, verification timestamp, attestation digest and terminal timestamp. Same-attestation retry is idempotent; conflicting terminal claims and later Action admission are rejected.
+- Persisted succeeded records are validated against their Action ledger and attestation. No Provider/client finalization endpoint was exposed; independent local verifier integration remains required.
+- Added focused store tests. Tests NOT RUN; no PASS claim. B1B remains partial and the execution gate is unchanged.

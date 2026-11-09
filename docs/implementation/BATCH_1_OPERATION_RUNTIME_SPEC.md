@@ -297,3 +297,16 @@ Non-goals: no Execution Gate activation; no RUN_PROCESS/CLOSE_APPLICATION enable
 - **Status:** B1B PARTIAL — SOURCE UPDATED / VALIDATION PENDING. Execution gate unchanged/default-off.
 
 - **B1B Action-ledger/request-fence source commit:** `81f65a58139854604793c58a97d7c3e3350b494e` (tests NOT RUN; acceptance pending).
+
+ 
+### B1B Operation terminal-success attestation slice — 2026-11-09
+
+- **Scope:** add a durable, Backend-internal finalization boundary for the terminal `succeeded` Operation state.
+- **Dependencies:** B1A canonical Operation digest; B1B durable Action ledger/outcome records; an independent local Operation-level verifier and evidence registry (required at the integration caller).
+- **Files:** `backend/agent/computer_use/approval_store.py`, `backend/tests/test_computer_use_operation_store.py`, `docs/protocols/COMPUTER_USE_OPERATION_CONTRACT.md` and synchronized state/history/roadmap/context records.
+- **Acceptance criteria implemented in source:** finalization binds request/conversation/Operation digest; requires a non-empty Action ledger whose entries are all durably succeeded and independently verified; requires the exact canonical Operation success-condition list; persists verifier ID, opaque evidence reference, verification timestamp, attestation digest and terminal timestamp; same-attestation retry is idempotent; conflicting terminal attestation and post-terminal Action admission are rejected; persisted succeeded records are checked against their Action ledger and attestation on read.
+- **Security boundary:** finalization is not exposed as HTTP or Provider API. No Operation success is synthesized from Action dispatch receipts or Provider claims. A trusted local verifier integration remains a prerequisite to calling this method.
+- **Tests added:** missing Action outcome, incomplete success-condition set, durable finalization, same-attestation retry, conflicting attestation and post-terminal admission tests. NOT RUN.
+- **Validation:** NOT RUN under the standing user instruction; no PASS claim.
+- **Remaining B1B:** common trusted Action descriptor builder; authenticated HTTP Action admission; trusted executor + Operation-level verifier integration; request-scope release after durable terminal state; cancellation/expiry races and full API integration.
+- **Status:** B1B PARTIAL — SOURCE UPDATED / VALIDATION PENDING. Execution Gate unchanged/default-off.
