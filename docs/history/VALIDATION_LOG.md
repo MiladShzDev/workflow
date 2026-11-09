@@ -20,6 +20,9 @@
 
 **Validation:** GitHub `main` branch, rules and current document contents were fetched before edits. Documentation changes were applied sequentially to `main` using each freshly fetched blob SHA. No source code or runtime behavior changed. No local tests, Swift build, Flutter tests, macOS TCC operation or E2E were run; none are claimed.
 
+
+**Follow-up consistency correction:** The Action catalogue and final acceptance checklist were aligned with the Operation-level approval unit; individual Action rows now explicitly inherit the enclosing Operation approval rather than implying separate prompts. Proposal follow-up commit: `9d40ff91b7cd113628a73a96fd2f77f35b388b1d`.
+
 **Status:** OPERATION-LEVEL APPROVAL DESIGN RECORDED; DESIGN NOT FORMALLY ACCEPTED; IMPLEMENTATION NOT STARTED; ADR-073 REMAINS AUTHORITATIVE.
 
 ---
