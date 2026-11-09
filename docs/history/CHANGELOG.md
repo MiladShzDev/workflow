@@ -1,3 +1,9 @@
+## 2026-11-09 — Computer Use execution-status projection correction
+
+- Added a dedicated approval-store execution-status projection for the authenticated status endpoint. General proposal reads continue to hide the opaque `execution_id`; the status endpoint now reads it from the explicit projection.
+- Added store and API regression coverage for the visibility boundary and persisted result data.
+- Local revalidation pending. Source tip: `5b7cc9caa938024ec67a4e1dc4ac547199635c3b`.
+
 ## 2026-11-09 — Computer Use admission test fixture correction
 
 - Updated execution-use-case test fixtures to transition into `awaiting_computer_use` before claim/admission. Previous fixtures stopped at `created` or `running` and were correctly rejected by the strict production admission gate.
