@@ -64,6 +64,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
             target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
+            enabled=True,
         )
 
     def tearDown(self):
@@ -81,6 +82,26 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         }
         values.update(overrides)
         return ComputerUseExecutionRequest(**values)
+
+    def test_execution_is_disabled_by_default_without_explicit_override(self):
+        default_disabled = ComputerUseExecutionUseCase(
+            approval_store=self.store,
+            action_executor=self.executor,
+            coordinator=self.coordinator,
+            request_state_getter=lambda _request_id: {
+                'status': 'awaiting_computer_use',
+                'computer_use_enabled': True,
+            },
+            conversation_id_for_request=lambda _request_id: 'a' * 32,
+            request_admission=lambda _request_id, operation: (True, operation()),
+            target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
+        )
+
+        result = default_disabled.execute(self._request())
+
+        self.assertEqual(result.status, ComputerUseExecutionStatus.DISABLED)
+        self.assertEqual(result.result_code, 'execution_disabled')
+        self.executor.execute.assert_not_called()
 
     def test_observation_result_is_returned_only_with_request_bound_evidence_digest(self):
         observed_at = datetime.now(timezone.utc).isoformat()
