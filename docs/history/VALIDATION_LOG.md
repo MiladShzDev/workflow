@@ -1,4 +1,4 @@
-## 2026-11-09 — CU-REDESIGN-BATCH-0: execution-gate containment (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-11-09 — CU-REDESIGN-BATCH-0: execution-gate containment (FOCUSED LOCAL VALIDATION PASS; RUNTIME ACCEPTANCE OPEN)
 
 **Scope:** Restore ADR-073 default-off Computer Use execution and reconcile the conflicting ADR-075 gate-removal amendment.
 
