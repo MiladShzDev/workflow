@@ -21,6 +21,25 @@ class MacOSAccessibilityPermissionService {
         false;
   }
 
+  /// Reads Screen Recording TCC state from the actual MyAgent Runner process.
+  static Future<bool> isScreenRecordingTrusted() async {
+    _requireMacOS();
+    return await _channel.invokeMethod<bool>(
+          'getScreenRecordingAuthorizationStatus',
+        ) ??
+        false;
+  }
+
+  /// Requests Screen Recording TCC only after an explicit user action.
+  /// This OS grant is separate from per-Operation visual-capture consent.
+  static Future<bool> requestScreenRecordingAccess() async {
+    _requireMacOS();
+    return await _channel.invokeMethod<bool>(
+          'requestScreenRecordingAuthorization',
+        ) ??
+        false;
+  }
+
   static Future<String> requestAutomationAccess() async {
     _requireMacOS();
     final response = await _channel.invokeMapMethod<String, dynamic>(
