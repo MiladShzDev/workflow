@@ -1,3 +1,11 @@
+## 2026-11-09 — Computer Use dual-modality architecture redesign proposal
+
+- Added `docs/computer-use/COMPUTER_USE_ARCHITECTURE_REDESIGN_PROPOSAL.md` as a design-only proposal covering dual Accessibility/visual observation, consent and evidence lifecycle, target resolution, CGEvent input, Action catalogue, bounded orchestration and per-Action approval.
+- Defined implementation batches 0–7 with dependencies, acceptance criteria and local validation expectations.
+- No runtime code, Action allowlist, TCC permission, screenshot transport or execution gate was changed. ADR-073 remains authoritative until the proposal is formally accepted.
+
+---
+
 ## 2026-11-09 — Fix OBSERVE_UI_TEXT while MyAgent owns approval focus (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Removed the observer's system-frontmost requirement. OBSERVE_UI_TEXT now reads only the exact target application's own unique AXFocusedWindow, allowing the observation proposal to execute while MyAgent is frontmost for user approval.
