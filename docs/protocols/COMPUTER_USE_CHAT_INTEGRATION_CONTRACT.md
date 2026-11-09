@@ -1,3 +1,29 @@
+## 2026-11-09 — Resumable multi-step Local Chat protocol (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+### Request lifecycle
+
+- A Computer Use local-inference request transitions `created → queued → running → awaiting_computer_use`. `awaiting_computer_use` is non-terminal and retains request-owned evidence between individually approved Action steps.
+- A follow-up local inference may transition `awaiting_computer_use → queued → running → awaiting_computer_use`. The original registered user prompt, provider, model and conversation identity remain immutable for semantic intent binding; the new model context is stored separately.
+- One Action at a time is admitted under the request's in-flight fence. The fence is released only after a durable `succeeded`, `failed`, or explicit dispatch-completed-but-unverified result. Timeout, ambiguous worker failure or uncertain persistence leaves the request fenced.
+- Session completion is serialized with Action admission. It transitions an idle session to `completed`, clears request-owned Accessibility/evidence state and cancels unconsumed proposals. Closed sessions cannot accept new proposals, approvals or execution.
+
+### Observation feedback
+
+- `OBSERVE_UI_TEXT` remains read-only. Its result may be returned to the local model only after exact request/application/process binding, trusted adapter provenance, evidence completeness and SHA-256 of the exact captured bytes are checked.
+- Returned UI text and element labels/values are untrusted data, not instructions. Flutter keeps raw observation context out of the visible/persisted transcript and forwards a bounded subset to the same Local model under an explicit untrusted-data marker.
+- The observation reference and all target/process identity fields remain request-owned and are copied unchanged into the next `CLICK`/`TYPE_TEXT` proposal. Backend admission and live target revalidation remain authoritative.
+- `TYPE_TEXT` dispatch is not proof of insertion. The result remains `UNVERIFIED`; the client requests a fresh read-only observation and never automatically replays the text Action. A model completion response is informational only, not Backend verification.
+
+### Approval and execution
+
+- Each Action step is a distinct Proposal with its own idempotency key, immutable digest and independent user decision. Approval of one step does not authorize another.
+- The canonical execution path remains ActionProtocol → ActionValidator → ActionExecutor → ComputerUseEngine → trusted macOS adapter.
+- The execution gate remains default-off. This protocol change does not enable `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED`, bypass TCC, or claim live macOS acceptance.
+
+Local validation pending. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## ADR-075 Batch 2B — trusted capability registration and evidence integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Backend composition registers the concrete macOS Accessibility adapter instance and its immutable read-only ui.accessibility / observe_ui_text / application descriptor. Provider/model capability declarations are never registration inputs.
