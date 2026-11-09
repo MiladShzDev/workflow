@@ -111,7 +111,8 @@ This option is interactive and must be invoked only by a developer/user delibera
 2. Start a Chat request with Computer Use enabled and exactly one selected Provider/model.
 3. Discover running applications/windows using textual metadata.
 4. Exercise a harmless, explicitly approved launch/focus operation against an explicitly selected test application; record the exact macOS TCC responsible app/prompt and whether Automation permission is requested.
-5. Exercise click, key and Unicode text input against a disposable test document; verify the actual visible effect independently.
+5. Exercise Unicode text input against a disposable TextEdit document; verify the exact requested text appears in the document with a fresh `OBSERVE_UI_TEXT` result. A unique AXIdentifier is preferred; if TextEdit exposes no AXIdentifier, only a unique focused/editable AXTextField or AXTextArea may use the request-bound focused-window tree path for `TYPE_TEXT`. The same process instance, window, element path, role, label, focus and editability must be revalidated immediately before dispatch. This path fallback is not available to `CLICK`.
+6. Exercise click and key input separately against explicitly approved disposable UI targets; verify the actual visible effect independently.
 6. Exercise text observation. Confirm the model-facing result contains only bounded textual/structured-text data and no screenshot, image bytes, Base64 media or binary reference.
 7. If Accessibility/Automation permission is denied or revoked, confirm the operation fails closed with an actionable error and does not switch to screenshot capture or another Provider.
 8. Approve and reject separate actions. Confirm each approval is bound to the exact canonical action digest and that rejection produces no OS side effect.
