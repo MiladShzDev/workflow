@@ -437,6 +437,7 @@ class ComputerUseExecutionUseCase:
         status = data.get("status")
         if (
             not isinstance(application_id, str)
+            or data.get("schema_version") != 1
             or data.get("application_id") != application_id
             or status not in {"complete", "truncated"}
             or not isinstance(data.get("window_id"), str)
