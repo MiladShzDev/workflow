@@ -1080,7 +1080,7 @@ class NativeInferenceService {
       }
       final status = decoded['status'];
       if (status is! String ||
-          !const {'disabled', 'busy', 'not_found', 'cancelled', 'conflict', 'succeeded', 'failed', 'unknown'}.contains(status) ||
+          !const {'disabled', 'busy', 'not_found', 'cancelled', 'conflict', 'succeeded', 'failed', 'unverified', 'unknown'}.contains(status) ||
           decoded['execution_enabled'] is! bool) {
         throw const FormatException('Computer Use execution response violates the fail-closed runtime contract.');
       }
