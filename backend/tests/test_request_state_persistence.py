@@ -98,6 +98,31 @@ class RequestStatePersistenceTests(unittest.TestCase):
                 store.save("../escape", {})
 
 
+    def test_computer_use_admission_can_be_released_between_sequential_actions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = RequestStateManager(RequestStore(directory))
+            self.assertTrue(manager.register_local_computer_use_request(
+                "request-sequential", "local", "open TextEdit and type hello",
+            ))
+            first_admitted, first_claim = manager.run_if_computer_use_active(
+                "request-sequential", lambda: {"execution": "first"},
+            )
+            self.assertTrue(first_admitted)
+            self.assertEqual(first_claim, {"execution": "first"})
+            self.assertFalse(manager.cancel("request-sequential"))
+            self.assertTrue(manager.release_computer_use_execution_admission("request-sequential"))
+            self.assertIs(
+                manager.get("request-sequential")["computer_use_execution_admitted"],
+                False,
+            )
+            second_admitted, second_claim = manager.run_if_computer_use_active(
+                "request-sequential", lambda: {"execution": "second"},
+            )
+            self.assertTrue(second_admitted)
+            self.assertEqual(second_claim, {"execution": "second"})
+            self.assertTrue(manager.release_computer_use_execution_admission("request-sequential"))
+            self.assertTrue(manager.cancel("request-sequential"))
+
     def test_cancel_wins_before_computer_use_admission(self):
         with tempfile.TemporaryDirectory() as directory:
             manager = RequestStateManager(RequestStore(directory))
