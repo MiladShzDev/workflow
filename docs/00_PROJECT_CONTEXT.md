@@ -1,3 +1,10 @@
+## 2026-11-09 — Computer Use execution-status projection correction (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
+
+- The full Backend run at developer-reported checkout `a12f0bfc0c243566d4f3486c12d41ce39f1a797e` had 1 error among 2,548 tests: a test expected `execution_id` in the general public approval record even though that field is intentionally hidden there.
+- Added a scoped `get_execution_status()` projection and routed the authenticated execution-status endpoint through it. Generic proposal reads remain free of execution claim IDs. Added store/API regression tests.
+- Source tip: `5b7cc9caa938024ec67a4e1dc4ac547199635c3b`; local revalidation pending. Preserve local runtime data and keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
+
+---
 ## 2026-11-09 — Computer Use admission fixture follow-up (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
 
 - The developer-reported focused Backend run found five `CONFLICT` results because test Request fixtures were not in the required `awaiting_computer_use` lifecycle state. The strict production admission contract remains unchanged.
