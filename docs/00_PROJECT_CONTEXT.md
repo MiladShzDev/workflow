@@ -1,3 +1,11 @@
+## 2026-11-09 — Local Chat canonical Computer Use output contract (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Desktop now uses a testable canonical Computer Use prompt contract from NativeInferenceService rather than an inline generic action placeholder.
+- The model prompt explicitly lists supported canonical action strings and exact schemas for app launch, UI observation and observation-bound interactions. open_application and other invented aliases are explicitly prohibited; launch_application uses parameters.application (application name), while observe_ui_text uses parameters.application_id (trusted bundle ID).
+- A Flutter regression test covers the canonical prompt contract. Local validation pending; no PASS is claimed. Execution remains disabled.
+
+---
+
 ## 2026-11-09 — Computer Use execution-status projection correction (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
 
 - The full Backend run at developer-reported checkout `a12f0bfc0c243566d4f3486c12d41ce39f1a797e` had 1 error among 2,548 tests: a test expected `execution_id` in the general public approval record even though that field is intentionally hidden there.
