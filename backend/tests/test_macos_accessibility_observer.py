@@ -222,6 +222,44 @@ class MacOSAccessibilityObserverFreshnessTests(unittest.TestCase):
         with patch.object(self.observer, "observe", return_value=changed_window):
             self.assertIsNone(self.observer.revalidate_target(self.binding))
 
+    def test_revalidation_accepts_unique_focused_text_path_without_ax_identifier(self):
+        binding = type("Binding", (), {
+            "request_id": "request-1",
+            "application_id": "com.apple.TextEdit",
+            "window_id": "Document",
+            "element_id": "window.0.1.2",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+            "ax_identifier": None,
+            "role": "AXTextArea",
+            "label": "",
+        })()
+        element = {
+            "element_id": "window.0.1.2",
+            "ax_identifier": None,
+            "identity_stable": False,
+            "role": "AXTextArea",
+            "label": "",
+            "enabled": True,
+            "focused": True,
+            "editable": True,
+            "bounds": None,
+        }
+        current = dict(self.current, elements=[element])
+        with patch.object(self.observer, "observe", return_value=current):
+            self.assertEqual(self.observer.revalidate_target(binding), element)
+
+        ambiguous = dict(current, elements=[
+            element,
+            dict(element, element_id="window.0.1.3"),
+        ])
+        with patch.object(self.observer, "observe", return_value=ambiguous):
+            self.assertIsNone(self.observer.revalidate_target(binding))
+
+        unfocused = dict(current, elements=[dict(element, focused=False)])
+        with patch.object(self.observer, "observe", return_value=unfocused):
+            self.assertIsNone(self.observer.revalidate_target(binding))
+
     def test_revalidation_rejects_missing_duplicate_or_changed_element(self):
         with patch.object(self.observer, "observe", return_value=dict(self.current, elements=[])):
             self.assertIsNone(self.observer.revalidate_target(self.binding))
