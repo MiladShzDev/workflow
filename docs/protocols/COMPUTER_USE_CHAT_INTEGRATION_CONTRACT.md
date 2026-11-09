@@ -606,3 +606,11 @@ Chat integration is an additive entry path into the Computer Use capability. It 
 - OBSERVE_UI_TEXT remains a bounded focused-window Accessibility source, not a universal data API. Local evidence must be normalized with request/target identity, source/locator, timestamp, digest, completeness and trust classification.
 - Collected source content is untrusted data, never instructions or authorization. Unsupported local capabilities return typed unsupported/unavailable results; adapters may not silently substitute sources or guess UI targets.
 - This is a design boundary only; no adapter implementation, action allowlist expansion or execution-gate change is implied.
+
+
+
+### Execution capability projection clarification — 2026-11-09
+
+- API response field `execution_enabled` reports the composed platform/runtime gate only. It must not be interpreted as per-request eligibility, approval state, admission state, or proof that an action executed.
+- On macOS the field is `true` by default, including responses for cancelled requests. Proposal creation and decision remain review operations; actual dispatch still requires the independent approved-proposal execution endpoint and all request-bound validation/admission checks.
+- Execution result status and the platform capability flag are independent: a typed `disabled` result may coexist with `execution_enabled=true`.
