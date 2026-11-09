@@ -7,6 +7,7 @@
 **Baseline:**
 - Branch: `main`
 - Base HEAD: `319c9da3b1e5fd119a0193a3711ddd9175faae18`
+- Batch 0 source checkout validated locally: `2c5c41d6f5badeda556d9d177ad4dc4c47e13e60`
 - Rules blob SHA: `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`
 
 **Files changed:**
@@ -42,7 +43,15 @@ Also inspect the composed runtime gate with the environment variable unset and w
 - Static checks: `python -m compileall agent api tests` completed successfully; `git diff --check` completed with no reported errors.
 - The test output includes default-disabled, strict exact opt-in, malformed/noncanonical opt-in fail-closed and composed runtime-gate assertions.
 
-**Evidence boundary:** This is developer-supplied local terminal evidence, not independently re-executed in this documentation update. The reported commands do not include a direct live macOS process-gate probe with opt-in enabled, macOS TCC attribution, real UI dispatch or ADR-073 E2E acceptance. Those remain OPEN. **Focused Batch 0 regression/static validation: PASS (developer-reported); full runtime/product acceptance: PENDING.**
+**Direct runtime-gate evidence (developer-reported, macOS):**
+```text
+PASS: unset -> disabled
+PASS: exact true -> enabled
+PASS: noncanonical values -> disabled
+```
+The probe imported `computer_use_execution_enabled`, verified unset/default-off, exact lowercase opt-in, and rejection of `TRUE`, `True`, `1`, `false` and empty string. It restored the original environment variable afterward and did not perform any UI action.
+
+**Evidence boundary:** These are developer-supplied local terminal results, not independently re-executed in this documentation update. **Batch 0 execution-gate validation: PASS (70 focused tests + compileall + diff-check + direct macOS gate probe, all developer-reported).** macOS TCC attribution, real UI dispatch and ADR-073 E2E acceptance remain OPEN; full runtime/product acceptance is still PENDING.
 
 ---
 
