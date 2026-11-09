@@ -1,3 +1,30 @@
+## 2026-11-09 — ADR-075 Chat multi-step integration correction (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Source changes are committed on `main`. No local checkout of the developer workspace was available in this execution environment; no tests, compileall, Dart formatter, Flutter analyzer, diff-check or macOS runtime tests were executed. **No PASS is claimed.**
+- Backend regression coverage added/updated:
+  - `tests.test_request_state_persistence`
+  - `tests.test_native_inference_api`
+  - `tests.test_computer_use_approval_api`
+  - `tests.test_computer_use_approval_store`
+  - `tests.test_computer_use_execution_use_case`
+  - `tests.test_agent_container_computer_use_composition`
+- Run from `backend/`:
+  ```bash
+  python -m unittest tests.test_request_state_persistence tests.test_native_inference_api tests.test_computer_use_approval_api tests.test_computer_use_approval_store tests.test_computer_use_execution_use_case tests.test_agent_container_computer_use_composition -v
+  python -m compileall agent api tests
+  git diff --check
+  ```
+- Desktop regression coverage added/updated in `test/native_inference_service_test.dart`. Run from `desktop/`:
+  ```bash
+  dart format lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart
+  flutter test test/native_inference_service_test.dart
+  flutter analyze
+  ```
+- After focused validation, run the full Backend and Flutter suites. Then validate a packaged, consistently signed MyAgent build with Accessibility and Automation consent and exercise the TextEdit scenario: launch → observe → independently approve type → fresh observe/read-back. Record exact HEAD, terminal output and responsible TCC process. Do not enable the execution gate before this acceptance passes.
+- Preserve all developer-local `backend/data/` runtime files and unrelated Desktop permission/TCC changes. `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` remains unset.
+
+---
+
 ## 2026-11-08 — Chat intent / observation binding correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Root cause found in the Chat integration: the model prompt previously instructed `type_text` with only `target_application` and `text`, while Backend admission requires a request-owned fresh UI observation binding (`observation_ref`, app/window/element identity and process identity). Such proposals were correctly denied as `ui_observation_binding_missing_expired_or_ambiguous`.
