@@ -1,3 +1,11 @@
+## 2026-11-09 — Computer Use Permissions short-window layout correction (SOURCE UPDATED; LOCAL RETEST PENDING)
+
+- The Computer Use Permissions screen now uses vertical scrolling so its permission controls remain reachable in shorter desktop windows; a dedicated widget regression covers a 900×600 logical-pixel viewport.
+- This fixes the developer-reported 159-pixel RenderFlex overflow without changing TCC semantics or enabling screenshot capture, Provider media transport, or Computer Use execution.
+- Post-fix local Flutter test/analyzer and live Debug resize/scroll verification are pending. Batch 2A TCC attribution and Batch 2B remain open.
+
+---
+
 ## 2026-11-09 — Computer Use Batch 2A: Screen Recording TCC bridge (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added passive Screen Recording TCC status inspection inside the actual MyAgent Runner process using CoreGraphics, plus an explicit user-triggered permission request in Computer Use Permissions settings.
