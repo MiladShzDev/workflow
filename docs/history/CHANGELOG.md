@@ -1,3 +1,12 @@
+## 2026-11-09 — Fix OBSERVE_UI_TEXT while MyAgent owns approval focus (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Removed the observer's system-frontmost requirement. OBSERVE_UI_TEXT now reads only the exact target application's own unique AXFocusedWindow, allowing the observation proposal to execute while MyAgent is frontmost for user approval.
+- The observer still requires one live process for the exact bundle ID, a focused window that belongs to that process's AXWindows, unique stable window identity, and the same focused-window object after traversal. It never activates the target application.
+- Input dispatch is unchanged: CLICK/TYPE_TEXT retain frontmost-target checks, request-owned observation binding, exact process/window/element revalidation and per-action approval. No execution gate, Action allowlist, shell/process policy or media path changed.
+- Added a regression assertion that the read-only observer does not depend on system frontmost state. Local Python tests, Swift type-check and live macOS background-target observation remain pending.
+
+---
+
 ## 2026-11-09 — Remove global Computer Use execution opt-in (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Removed the `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` environment-variable requirement. Computer Use execution is now enabled by default on macOS; non-macOS platforms remain unsupported by this macOS execution composition.
