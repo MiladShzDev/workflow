@@ -628,6 +628,19 @@ class _AgentShellState extends State<AgentShell> {
     }
     if (!mounted || activeConversationId != conversationId) return;
 
+    Future<void> closeContinuationSession() async {
+      try {
+        await NativeInferenceService.completeComputerUseSession(
+          requestId: requestId,
+          conversationId: conversationId,
+        );
+      } catch (error) {
+        debugPrint('COMPUTER USE CONTINUATION SESSION CLOSE ERROR: $error');
+      } finally {
+        _computerUseRequestPrompts.remove(requestId);
+      }
+    }
+
     // A compound launch-and-interact request has a deterministic next step:
     // propose a separately approved read-only observation. Do not ask the model
     // to reinterpret the original prompt and risk proposing launch_application again.
@@ -655,6 +668,7 @@ class _AgentShellState extends State<AgentShell> {
             requestId: requestId,
           );
         }
+        await closeContinuationSession();
         return;
       }
       try {
@@ -691,8 +705,31 @@ class _AgentShellState extends State<AgentShell> {
             ),
           );
         }
+        await closeContinuationSession();
         return;
       }
+    }
+
+    // A launch-only request is complete after its one launch proposal. Never
+    // send it back to the model, where the same launch could be proposed again.
+    if (action == 'launch_application') {
+      final message = status == 'succeeded'
+          ? 'درخواست بازکردن برنامه انجام شد؛ اقدام دیگری در درخواست اولیه وجود نداشت.'
+          : 'نتیجه بازکردن برنامه تأیید نشد؛ برای جلوگیری از اجرای تکراری، اقدام دیگری انجام نشد.';
+      if (mounted && activeConversationId == conversationId) {
+        setState(() => conversationMessages = [
+          ...conversationMessages,
+          {'role': 'assistant', 'content': message},
+        ]);
+        await TaskService.appendConversationMessage(
+          conversationId,
+          role: 'assistant',
+          content: message,
+          requestId: requestId,
+        );
+      }
+      await closeContinuationSession();
+      return;
     }
 
     final continuationPrompt =
