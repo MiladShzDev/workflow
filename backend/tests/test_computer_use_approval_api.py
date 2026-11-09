@@ -125,7 +125,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json()["detail"]["code"], "LOCAL_CLIENT_AUTH_NOT_CONFIGURED")
 
-    def test_create_and_decide_are_review_only(self):
+    def test_create_and_decide_are_review_only_while_runtime_gate_is_enabled(self):
         patches = self._patch_dependencies()
         for item in patches:
             item.start()
@@ -134,7 +134,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(created.status_code, 201)
         body = created.json()
         self.assertTrue(body["success"])
-        self.assertFalse(body["execution_enabled"])
+        self.assertTrue(body["execution_enabled"])
         proposal = body["proposal"]
         self.assertEqual(proposal["status"], "pending_approval")
 
@@ -148,7 +148,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         )
         self.assertEqual(decided.status_code, 200)
         self.assertEqual(decided.json()["proposal"]["status"], "approved")
-        self.assertFalse(decided.json()["execution_enabled"])
+        self.assertTrue(decided.json()["execution_enabled"])
 
     def _create_executing_proposal(self, action="click", parameters=None):
         proposal = self.store.create(
@@ -324,7 +324,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(response.json()["outcome"], "unknown")
         cancel.assert_called_once_with(self.payload["request_id"])
 
-    def test_execute_response_includes_explicit_disabled_flag(self):
+    def test_execute_response_reports_runtime_gate_independently_of_result_status(self):
         from types import SimpleNamespace
         from agent.computer_use.execution_models import ComputerUseExecutionStatus
 
@@ -357,7 +357,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "disabled")
-        self.assertIs(response.json()["execution_enabled"], False)
+        self.assertIs(response.json()["execution_enabled"], True)
 
     def test_proposal_requires_a_registered_opted_in_request(self):
         with patch.object(approval_api, "approval_store", self.store), patch.object(
@@ -668,7 +668,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
                 },
             )
         self.assertEqual(response.json()["status"], "cancelled")
-        self.assertFalse(response.json()["execution_enabled"])
+        self.assertTrue(response.json()["execution_enabled"])
         self.assertEqual(self.store.get(created["proposal_id"])["status"], "cancelled")
 
     def test_decision_requires_matching_conversation_and_digest(self):
