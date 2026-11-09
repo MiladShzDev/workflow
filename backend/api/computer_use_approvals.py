@@ -163,6 +163,7 @@ async def complete_computer_use_session(request_id: str, payload: SessionComplet
         return {"success": False, "status": "conversation_mismatch"}
     if not container.request_manager.complete_computer_use_session(request_id):
         return {"success": False, "status": "session_not_idle"}
+    approval_store.cancel_unconsumed_for_request(request_id)
     return {"success": True, "status": "completed"}
 
 
