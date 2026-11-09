@@ -1048,7 +1048,8 @@ Otherwise return one safe Action proposal. Never claim an OS action was executed
       if (computerUseEnabled && conversationId != null) {
         final completion = NativeInferenceService.extractComputerUseCompletion(responseText);
         if (completion != null) {
-          responseText = 'گزارش مدل بر اساس مشاهده متنی؛ این گزارش به‌تنهایی تأیید مستقل Backend نیست: ${completion['message']}';
+          final completionMessage = completion['message'] as String;
+          responseText = 'گزارش مدل بر اساس مشاهده متنی؛ این گزارش به‌تنهایی تأیید مستقل Backend نیست: $completionMessage';
           try {
             await NativeInferenceService.completeComputerUseSession(
               requestId: requestId,
