@@ -557,6 +557,9 @@ class AgentContainer:
         capability_registry = getattr(self, "computer_use_capability_registry", None)
         if capability_registry is not None:
             capability_registry.clear_request(request_id)
+        observation_registry = getattr(self, "computer_use_observation_registry", None)
+        if observation_registry is not None:
+            observation_registry.clear_request(request_id)
         self.process_manager.clear_terminal_results(request_id)
         return self.computer_use_payload_store.cleanup_request(request_id)
 
