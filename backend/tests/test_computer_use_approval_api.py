@@ -1060,5 +1060,52 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
 
 
+    def test_execution_status_endpoint_uses_scoped_execution_projection(self):
+        proposal = self.store.create(
+            request_id=self.payload["request_id"],
+            conversation_id=self.conversation_id,
+            provider_id=self.payload["provider_id"],
+            model_id=self.payload["model_id"],
+            action="focus_application",
+            parameters={"application": "TextEdit"},
+            timeout_seconds=30,
+            destructive=False,
+            idempotency_key="status-projection-test",
+        )
+        self.store.decide(
+            proposal["proposal_id"],
+            decision="approved",
+            expected_digest=proposal["digest"],
+        )
+        claim = self.store.claim_for_execution(
+            proposal["proposal_id"],
+            expected_digest=proposal["digest"],
+            request_id=self.payload["request_id"],
+            conversation_id=self.conversation_id,
+            provider_id=self.payload["provider_id"],
+            model_id=self.payload["model_id"],
+        )
+        self.store.finish_execution(
+            proposal["proposal_id"],
+            execution_id=claim["execution_id"],
+            outcome="unknown",
+            result_code="dispatch_unconfirmed",
+            result_data={"detail": "verification pending"},
+        )
+
+        with patch.object(approval_api, "approval_store", self.store):
+            response = self.client.get(
+                f"/api/v1/computer-use/proposals/{proposal['proposal_id']}/execution"
+            )
+
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertTrue(body["success"])
+        self.assertEqual(body["execution_id"], claim["execution_id"])
+        self.assertEqual(body["result_code"], "dispatch_unconfirmed")
+        self.assertEqual(body["result_data"], {"detail": "verification pending"})
+        self.assertNotIn("execution_id", self.store.get(proposal["proposal_id"]))
+
+
 if __name__ == "__main__":
     unittest.main()
