@@ -1,3 +1,12 @@
+## 2026-11-09 — Computer Use operation-level approval design (DESIGN ONLY)
+
+- Refined the redesign proposal: user approval is granted once per bounded, independently meaningful ComputerUseOperation, not once per low-level Action and not once for the entire session.
+- Example: creating one Python file and writing its approved source is one Operation; all necessary in-scope UI Actions proceed without repeated task-approval prompts.
+- The immutable approval envelope binds goal, targets, workspace/path scope, permitted effects/actions, write content or constraints, limits and expected postconditions. A new independent goal or material scope/effect expansion requires a new approval. Per-Action validation and live target checks remain mandatory but do not prompt again within the approved envelope.
+- Clarification, cancellation, policy denial, unknown outcome recovery and macOS TCC prompts remain distinct from routine repeated task approval. No implementation or runtime approval behavior changed; design remains unaccepted pending formal ADR review.
+
+---
+
 ## 2026-11-09 — Computer Use dual-modality redesign proposal (DESIGN ONLY)
 
 - Added [Computer Use Architecture Redesign Proposal](docs/computer-use/COMPUTER_USE_ARCHITECTURE_REDESIGN_PROPOSAL.md), covering Accessibility + consented Screenshot observation, semantic/visual target resolution, native CGEvent input, expanded Action contracts, bounded session orchestration and per-Action Human-in-the-Loop approval.
