@@ -496,3 +496,12 @@
 - Regression specifically confirmed: `test_restart_recovers_admitted_request_and_execution_as_non_replayable` passed. The separate persistence regression `test_restart_recovers_only_admitted_computer_use_sessions` also passed.
 - Scope: restart recovery for durably admitted Computer Use requests; idle `awaiting_computer_use` sessions remain resumable, while admitted interrupted sessions fail closed and are not replayed.
 - Status: **PASS for the reported local Backend validation scope**. This does not constitute full Backend-suite or macOS end-to-end acceptance. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
+
+
+## 2026-11-09 — Full Backend regression follow-up: approval projection and payload fixture
+
+- Evidence classification: **developer-reported local validation before correction**. At checkout `c58aaf5673a7807947402acf3b9d2baec74ec21e`, `python -m unittest discover -s tests -v` ran **2,548 tests, 2 failures, 11 skipped**. `python -m compileall agent api tests` completed successfully and `git diff --check` reported no errors.
+- Failure 1, `test_approved_proposal_can_be_claimed_only_once`: the approval store's public projection exposed the internal `execution_id`. The claim result already returns this ID directly to the trusted execution caller; ordinary `get()`/conversation-list projections must not expose it. Updated `_public()` to omit both `idempotency_key` and `execution_id`, preserving the one-time claim result contract.
+- Failure 2, `test_approved_payload_uses_canonical_action_path_and_remains_unverified`: its injected parent-request fixture reported `running`, but the current execution lifecycle requires `awaiting_computer_use` before admission. Updated the fixture to the active Computer Use session state; production admission checks remain unchanged.
+- Source commit: `dbe94e98238dcada7d77c23833605931da9dded0`. Fixture commit: `d20b0c7141f772ba85f6b316cea7c7ab11505ad3`.
+- Required retest: run the two focused modules first, then the full Backend discovery suite, compileall and diff-check on the corrected checkout. **Post-fix local validation is pending; no PASS is claimed for either corrected test or the full Backend suite.** Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve all local `backend/data/` artifacts.
