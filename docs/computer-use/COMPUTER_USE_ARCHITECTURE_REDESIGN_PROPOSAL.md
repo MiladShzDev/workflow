@@ -17,8 +17,8 @@ Replace the current text-only observation model with a **dual-modality, locally 
 3. **Target Resolution** combines user intent, Accessibility candidates and visual coordinates into one short-lived, request-owned target binding.
 4. **Native Input** prefers semantic Accessibility actions when available and uses a dedicated Swift / Quartz CGEvent adapter for pointer and keyboard operations that require OS input events.
 5. **Action execution** continues through the existing canonical pipeline and never directly from model output.
-6. **Human-in-the-Loop** remains mandatory for each mutating Action. An approved Action never grants approval to a subsequent Action.
-7. **Session orchestration** becomes an explicit bounded state machine. It may ask the model for the next proposal after a result, but cannot approve or execute that proposal.
+6. **Human-in-the-Loop** approval is granted once per bounded user-intended Operation, not once per low-level Action. All Actions required to complete that exact approved Operation run without repeated approval, subject to immutable scope and policy checks.
+7. **Session orchestration** becomes an explicit bounded state machine. It may coordinate multiple Actions inside one approved Operation, but cannot expand the approved scope or authorize a different Operation.
 
 This proposal requires a formal amendment/replacement decision for ADR-073. Until that decision is accepted and its batches pass local and live macOS acceptance, the existing no-screenshot contract remains authoritative.
 
@@ -30,7 +30,7 @@ The reviewed `main` baseline contains:
 - `OBSERVE_UI_TEXT` and the request-owned Accessibility observation binding exist. The observer can read the target application's own focused window while MyAgent is frontmost; input dispatch retains separate foreground and live-target checks.
 - `CLICK` and `TYPE_TEXT` bind to request, application, window, process instance and observed element data. Current click targeting is much stricter than a general-purpose visual computer-use model.
 - The macOS adapter's implemented action set is a strict subset of the Action enum. Enum presence is not evidence of runtime support.
-- The current Desktop contains continuation logic, but it owns much of the session orchestration. Continuation is proposal-driven and every next Action still requires a separate approval.
+- The current Desktop contains continuation logic, but it owns much of the session orchestration. Continuation is proposal-driven and currently asks for approval at each Action; the redesign replaces this with one approval for a bounded Operation.
 - The current pointer path uses AppleScript / System Events for click dispatch; this proposal replaces that input mechanism for pointer/keyboard event dispatch with a native helper, not the ActionExecutor boundary.
 - ADR-073 requires execution disabled until implementation, local regression, macOS permission checks and E2E acceptance. Current `execution_config.py` reports enabled on macOS by platform alone. This is a source/ADR conflict and a release blocker.
 
@@ -104,7 +104,7 @@ Independent outcome verifier + evidence registry
 | Target Resolver | Resolve semantic description / AX identity / screenshot coordinates into a candidate target | Does not weaken approval or skip live revalidation |
 | Action Planner / Semantic Layer | Parse model output into canonical Action proposals | Provider output remains untrusted |
 | Session Orchestrator | Bound turns, request next model step, pass evidence, handle cancellation/timeouts | Cannot approve, claim or dispatch an Action |
-| Approval Store / UI | Show exact target, operation, risk and payload; persist digest-bound user decision | Approval never cascades to another Action |
+| Operation Approval Store / UI | Show the complete bounded Operation, targets, permitted effects, risk and relevant payload; persist one digest-bound decision for the Operation | Approval cannot authorize a different Operation or scope expansion |
 | Native Input Adapter | Perform bounded mouse/keyboard/scroll event dispatch through CGEvent | No shell, arbitrary AppleScript or arbitrary executable |
 | Outcome Verifier | Determine action-specific postcondition from fresh local evidence | Dispatch receipt alone is not success |
 
@@ -217,6 +217,34 @@ Action rollout is capability-based: a platform may advertise an Action only when
 
 ## 8. Human-in-the-Loop and session lifecycle
 
+### 8.1 One approval per bounded Operation
+
+The approval unit is a **ComputerUseOperation**, representing one independently meaningful user goal. It is not a single mouse click, keystroke, API call or other implementation-level Action, and it is not the entire Computer Use session.
+
+Example: “Create `main.py` in the selected project folder and write the reviewed Python source into it” is one Operation. The UI presents one approval request before the first mutation. After approval, the orchestrator may execute the required sequence (for example, open the target editor, create the file, enter the source and verify the saved contents) without asking for another approval for each Action.
+
+The approved Operation envelope MUST bind at least:
+
+- `operation_id`, parent request/session identity and immutable `operation_digest`;
+- the user's goal and a concise human-readable execution plan;
+- exact target application and workspace/folder/file scope;
+- permitted Action capabilities and bounded parameters/effects;
+- exact content or content constraints for writes, plus overwrite/create semantics;
+- allowed resource boundaries, maximum steps, time/resource limits and expected postconditions;
+- expiry, cancellation and policy/risk classification.
+
+Rules:
+
+1. One explicit user approval admits all Actions necessary to complete the same approved Operation. Internal Action validation, target freshness checks and execution claims still run for every Action, but they do not trigger another user approval when the Action remains inside the approved envelope.
+2. The approval is immutable and digest-bound to the complete Operation envelope. The Provider cannot add paths, targets, content, capabilities, destructive effects or unrelated goals after approval.
+3. A step may be selected or refined during execution only when it is a necessary implementation detail within the already approved scope and constraints. Any material scope/effect change creates a new Operation and requires a new approval before that change is executed.
+4. Completion of one Operation closes its approval authority. A subsequent independent user goal, even in the same chat/session and from the same Provider, requires a new Operation approval.
+5. The system must not ask for approval again merely because the same Operation needs multiple clicks, keystrokes, waits, observations or verification steps. Read-only observations and verification needed to execute the approved Operation are included in its envelope, subject to separate visual-disclosure consent where applicable.
+6. User cancellation/revocation stops remaining steps. A failed or unknown outcome is not silently retried; the system may perform only already-authorized safe verification/reconciliation. If recovery requires a new effect or changed scope, request a new Operation approval.
+7. A clarification question (for example, choosing between two ambiguous target folders) is not an approval prompt. The system must pause rather than guess; after clarification, it must update and re-present the Operation if the approved envelope materially changes.
+8. macOS TCC prompts (Accessibility, Screen Recording, Automation) are operating-system permission flows, not per-Operation approvals, and remain separately controlled by macOS.
+9. High-risk/destructive effects may be denied by policy or require a separately defined stronger confirmation class; a broad Operation approval must never override policy denial.
+
 The session orchestrator owns a bounded state machine:
 
 ```text
@@ -238,15 +266,15 @@ CREATED
 Invariants:
 
 1. The model can propose but cannot approve, claim or execute.
-2. Every mutating Action has a separate durable approval over the exact canonical parameters and target/evidence binding.
-3. An approval is one-time, digest-bound and non-transferable across request, provider, model, app, process, window, target or observation.
-4. Approval of one Action never approves a later Action, even when the orchestrator automatically requests the next model turn.
-5. A read-only screenshot/AX capture does not grant any input authority. Visual disclosure to a remote model is separately consented.
+2. Each bounded Operation has one durable, immutable, digest-bound approval; constituent Actions inherit authority only through that Operation envelope.
+3. Operation approval is non-transferable across request, provider/model identity, application, process, window, target, workspace scope or changed evidence where those identities affect the approved effect.
+4. Approval of one Operation authorizes its bounded sequence of necessary Actions, but never a subsequent independent Operation.
+5. A read-only screenshot/AX capture does not grant input authority. Visual disclosure to a remote model is separately consented; observations needed to execute/verify an already approved Operation do not create repeated task-approval prompts.
 6. Results and UI content are untrusted data, never instructions. Trusted provenance metadata does not upgrade observed content to trusted instructions.
-7. Unknown/unverified dispatch outcomes are never automatically retried. The next step may only be a fresh read-only observation or a terminal user-facing status.
-8. Bound the number of model turns, proposals, evidence bytes, screenshot dimensions, per-action duration, total session duration and concurrent sessions. Defaults must be configurable by trusted application policy, not Provider output.
-9. Cancellation is propagated to inference, capture, evidence storage and native helper. A claimed/possibly dispatched action is not replayed after cancellation or process restart.
-10. Session completion is explicit and persisted. No orphan proposal or background action continues after session termination.
+7. Unknown/unverified dispatch outcomes are never automatically replayed. Only safe verification/reconciliation already inside the Operation envelope may proceed; otherwise stop and require a newly approved recovery Operation.
+8. Bound the number of Operations, model turns, Actions per Operation, evidence bytes, screenshot dimensions, per-action duration, total operation/session duration and concurrent sessions. Defaults are trusted application policy, not Provider output.
+9. Cancellation/revocation propagates to inference, capture, evidence storage and native helper. A claimed/possibly dispatched Action is not replayed after cancellation or process restart.
+10. Operation and session completion are explicit and persisted. No orphan proposal or background Action continues after termination.
 
 The orchestrator may be hosted in Backend as the authoritative lifecycle coordinator, while Flutter remains the approval/presentation client and the selected Provider adapter remains responsible for model inference. If Local inference currently requires Desktop-owned calls, use a narrow typed orchestration port first; do not move OS execution authority into Flutter or the Provider.
 
@@ -284,7 +312,7 @@ All batches are direct-to-`main`, bounded and independently validated. No batch 
 **Scope:** Formal ADR amendment/replacement for ADR-073; define Observation, TargetBinding, VisualConsent, Action capability and session lifecycle contracts.  
 **Dependencies:** this proposal, ADR-073/ADR-075, current EvidenceEnvelope, observation binding, chat integration and outcome verification contracts.  
 **Likely files:** `docs/03_ARCHITECTURE_DECISIONS.md`, `docs/computer-use/`, `docs/protocols/`, protocol DTOs and schema tests only after design acceptance.  
-**Acceptance:** versioned schemas, compatibility/migration rules, trust classifications, state machine, TCC matrix and explicit decision on remote vs local visual evidence are reviewed and accepted.  
+**Acceptance:** versioned schemas for `ComputerUseOperation`, Operation approval, constituent Action admission, compatibility/migration rules, trust classifications, state machine, TCC matrix and explicit decision on remote vs local visual evidence are reviewed and accepted.  
 **Validation:** schema contract tests and documentation consistency checks; no OS input enabled.  
 **Status:** BLOCKED on architecture approval.
 
@@ -320,7 +348,7 @@ All batches are direct-to-`main`, bounded and independently validated. No batch 
 **Scope:** Integrate DOUBLE_CLICK, HOTKEY, SCROLL and DRAG incrementally; retain current actions and policy.  
 **Dependencies:** Batches 1, 3 and 4.  
 **Likely files:** Action enum/schema, semantic parser, intent resolver, ComputerUsePolicy, adapter, capability matrix, outcome verifier, approval UI projection and tests.  
-**Acceptance:** each Action has exact schema, intent binding, policy, target freshness, explicit approval, timeout/cancellation and deterministic postcondition verifier; unsupported action rejected before proposal persistence.  
+**Acceptance:** each Action has exact schema, intent binding, policy, target freshness, timeout/cancellation and deterministic postcondition verifier; each Action is admitted only under one valid approved Operation envelope (no repeated per-Action approval); unsupported or out-of-envelope Actions are rejected before dispatch.  
 **Validation:** action-specific unit/integration suites; no Action is advertised before its full slice is accepted.  
 **Status:** NOT STARTED.
 
@@ -329,7 +357,7 @@ All batches are direct-to-`main`, bounded and independently validated. No batch 
 **Scope:** Make the observe -> model -> proposal -> approval -> execute -> verify -> next-model-turn lifecycle explicit and recoverable.  
 **Dependencies:** stable contracts and outcome semantics from Batches 1–5.  
 **Likely files:** Backend session orchestrator/state store/API, provider adapter port, Flutter approval/presentation integration, lifecycle tests and chat contract.  
-**Acceptance:** bounded turns/time/evidence; exactly one outstanding proposal per step; each Action separately approved; no retry after unknown; cancellation/restart recovery; no duplicate execution; explicit completion.  
+**Acceptance:** bounded turns/time/evidence and Actions per Operation; one approval before the first mutation of each Operation; multiple in-scope Actions proceed without repeated approval; exactly one active Operation envelope per execution lane; new independent Operations require new approval; no scope expansion, retry after unknown, cancellation/restart replay or duplicate execution; explicit completion.  
 **Validation:** state-machine tests, concurrency/race tests, timeout/cancellation/restart tests, Desktop integration tests.  
 **Status:** NOT STARTED.
 
@@ -362,7 +390,7 @@ Global acceptance requires:
 - Visual content consent, redaction, retention and deletion tested.
 - Coordinate transform and target freshness verified on real displays.
 - Native CGEvent dispatch and action-specific outcome verification tested.
-- Human approval per mutating Action, no approval chaining, no replay after unknown.
+- One Human approval per bounded Operation, no repeated prompts for its in-scope Actions, no approval reuse for a different Operation, and no replay after unknown.
 - Backend, Flutter and macOS integration suites locally pass.
 - `RUN_PROCESS` remains disabled and no unrestricted shell/AppleScript is introduced.
 
@@ -372,7 +400,7 @@ Global acceptance requires:
 2. Decide whether visual evidence may be sent to remote Providers, or only to local vision-capable models. Default proposal: remote disclosure is off and requires separate per-session opt-in plus exact request disclosure.
 3. Approve ScreenCaptureKit window/region capture as the initial macOS visual acquisition API, subject to deployment target and TCC validation.
 4. Approve CGEvent as the native pointer/keyboard dispatch primitive, with Accessibility semantic actions preferred where available.
-5. Confirm one independent user approval per mutating Action remains non-negotiable.
+5. Confirm one independent user approval per bounded Operation is the required model: all necessary in-scope Actions share that approval; a different Operation or material scope/effect expansion requires a new approval.
 6. Confirm `RUN_PROCESS`, unrestricted shell, arbitrary AppleScript and model-side execution authority remain excluded.
 
 ## 13. Design-only batch record
