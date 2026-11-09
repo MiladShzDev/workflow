@@ -1,3 +1,12 @@
+## 2026-11-09 — Computer Use operation-level approval design (DESIGN ONLY)
+
+- The redesign proposal now defines one user approval per bounded ComputerUseOperation, rather than one approval per Action or one for the entire session.
+- Necessary in-scope Actions (e.g. creating a Python file and writing its approved content) proceed under the same immutable Operation approval without repeated prompts. Each Action still undergoes validation, target revalidation and execution controls.
+- A new independent goal or material change to target, workspace scope, content, permitted effects or risk requires a new Operation approval. Clarification, cancellation, policy denial, unknown outcomes and OS TCC prompts are handled separately.
+- This is a design clarification only. No runtime approval behavior or source code changed; ADR-073 remains authoritative pending formal acceptance.
+
+---
+
 ## 2026-11-09 — Computer Use dual-modality redesign proposal (DESIGN ONLY)
 
 - A repository-grounded redesign proposal is recorded at [docs/computer-use/COMPUTER_USE_ARCHITECTURE_REDESIGN_PROPOSAL.md](computer-use/COMPUTER_USE_ARCHITECTURE_REDESIGN_PROPOSAL.md).
