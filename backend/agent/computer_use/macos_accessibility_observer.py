@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import platform
 import subprocess
 from pathlib import Path
@@ -56,6 +57,11 @@ class MacOSAccessibilityObserver:
                 and item.get("label", "") == binding.label
             ]
         else:
+            if (
+                binding.role not in {"AXTextField", "AXTextArea"}
+                or re.fullmatch(r"window\.0(?:\.\d+){1,32}", binding.element_id) is None
+            ):
+                return None
             matches = [
                 item for item in current.get("elements", [])
                 if isinstance(item, dict)
