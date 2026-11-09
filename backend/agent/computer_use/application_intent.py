@@ -109,6 +109,16 @@ _OBSERVE_PERSIAN = (
     re.compile(r"(?:متن|محتوای)\s+(?:پنجره\s+)?(?:برنامه\s+)?(.+?)\s+را\s+بخوان[.!؟]*"),
     re.compile(r"(?:رابط\s+کاربری|صفحه|پنجره)\s+(.+?)\s+را\s+(?:مشاهده|بررسی)\s+کن[.!؟]*"),
 )
+_PERSIAN_COMPOUND_INTERACTION = re.compile(
+    r"(?:لطفاً\s+)?(?:برنامه\s+)?(.+?)\s+(?:را|رو)\s+(?:باز|اجرا)\s+کن"
+    r"\s+و\s+(?:داخل آن|در آن|توی آن)\s+(?:بنویس|تایپ کن|وارد کن|کلیک کن|انتخاب کن)\b.+",
+)
+_ENGLISH_COMPOUND_INTERACTION = re.compile(
+    r"(?:please\s+)?(?:open|launch|start)\s+(?:the\s+)?(.+?)"
+    r"(?:\s+(?:app|application))?\s+and\s+"
+    r"(?:type|write|enter|paste|click|select)\b.+",
+    re.IGNORECASE,
+)
 _BUNDLE_TO_NAME = {
     "com.apple.textedit": "textedit",
     "com.apple.calculator": "calculator",
@@ -145,12 +155,27 @@ def requested_observation_application(request_prompt: str) -> str | None:
     return _explicit_target(request_prompt, _OBSERVE_ENGLISH + _OBSERVE_PERSIAN)
 
 
+def requested_compound_interaction_application(request_prompt: str) -> str | None:
+    """Resolve the app in a user-authorized launch-then-interact request."""
+    message = latest_user_turn(request_prompt)
+    if message is None:
+        return None
+    normalized = " ".join(message.split())
+    match = _ENGLISH_COMPOUND_INTERACTION.fullmatch(normalized)
+    if match is None:
+        match = _PERSIAN_COMPOUND_INTERACTION.fullmatch(normalized)
+    return _normalize_name(match.group(1)) if match is not None else None
+
+
 def proposal_matches_observation_intent(request_prompt: str, proposed_application_id: str, window_id=None) -> bool:
     # Model-supplied window selectors are not trusted discovery evidence. The
     # observer itself selects and verifies the unique focused window.
     if window_id is not None:
         return False
-    expected = requested_observation_application(request_prompt)
+    expected = (
+        requested_observation_application(request_prompt)
+        or requested_compound_interaction_application(request_prompt)
+    )
     if not isinstance(proposed_application_id, str):
         return False
     actual = _BUNDLE_TO_NAME.get(proposed_application_id.strip().casefold())
