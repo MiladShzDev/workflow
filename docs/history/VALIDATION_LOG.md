@@ -1,3 +1,34 @@
+## 2026-11-09 — Computer Use duplicate-launch suppression and focused text-target fallback (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Batch scope:** Backend launch proposal lifecycle and macOS Accessibility-to-Unicode `TYPE_TEXT` target identity. The batch does not enable Computer Use execution.
+
+**Dependencies / contracts reviewed:** `ADR-073`, `ADR-075`, `backend/api/computer_use_approvals.py`, `ObservationSnapshotRegistry`, `MacOSAccessibilityObserver`, `MacOSComputerAdapter`, `PointerKeyboardBoundary`, `macos_unicode_input.swift`, and `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`.
+
+**Implementation commits on main:**
+- `253fa5c495f37f970a023541b5be9b64716d31f2` — scoped path fallback in request-owned observation registry.
+- `a3c02d65b0fe7faa056f53950bc1403fcb3ad3bd` — live observer revalidation for path-backed text targets.
+- `b4f28981aa4098accf9c15a09153965f2c902708` — API admission permits path fallback only for TYPE_TEXT.
+- `48b2fefbc273929736c0e2a6006091de347ea23a`, `e8e1ff4dd7f0a7a7d20dcd1f0b700781f2846931` — strict native text target contract and path validation.
+- `f9c632e6163072591878bec3c3fc7c65233d6d2b` — trusted target metadata passed to macOS Unicode input.
+- `a6d4836c66e0c5066a94749d95fd1007d819cec4`, `b08c25e258b43f3322559bc4638fb44b99de9cab` — Swift helper revalidates focused window/path/role/label; observer contract comment synchronized.
+- `7c38539e0a2f69695b3f1da08d0fe0fd82cbc151`, `b39609c34341b78658bd8162f792b7ef15d34ef9` — atomic duplicate launch suppression in approval persistence and API.
+- Regression tests: `7a81a6601ee845ecd15c545e18b1ab5d65227596`, `09dc8b5463096a3feb75760e8c80f119be451c3d`, `3e7088fd41c23949a0893ad12c823820d459f374`, `8057e20dffd45064285643deed866951a6bf872d`, `52de04bd2075b9a92e8147f31f2fa14fb93ac432`, `34b530c6a725e508699487387d18dceab52531c3`, `212381ee4fc4e9a9842a4fa6eba87c082b931945`, `ab1f0f5a23c34fda644908de5841e6d9d50df7c3`.
+
+**Changed source/test files:** `backend/agent/computer_use/observation_snapshot_registry.py`, `macos_accessibility_observer.py`, `input.py`, `macos_adapter.py`, `macos_unicode_input.swift`, `backend/agent/computer_use/approval_store.py`, `backend/api/computer_use_approvals.py`, and focused registry/observer/adapter/approval API/store tests. Protocol, ADR, Desktop acceptance, context, changelog and validation documentation were synchronized.
+
+**Acceptance:** A request may persist at most one active/completed launch proposal. A TYPE_TEXT target without AXIdentifier is accepted only if its exact request-owned observation path identifies one focused/editable supported text control; the Backend and native helper revalidate the same process instance, window, path, role and label before input. CLICK remains stable-AXIdentifier-only. Approval remains per action.
+
+**Local validation commands (run from `backend/`):**
+```bash
+python -m unittest tests.test_computer_use_observation_snapshot_registry tests.test_macos_accessibility_observer tests.test_macos_computer_use_adapter tests.test_computer_use_approval_store tests.test_computer_use_approval_api -v
+python -m compileall agent api tests
+git diff --check
+```
+
+**Evidence / status:** No local command was run in the GitHub editing environment. Local validation is **PENDING**; no PASS is claimed. After focused tests pass, run the full Backend suite and the real macOS Debug TextEdit acceptance from `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset until all ADR-073/ADR-075 acceptance criteria are complete.
+
+---
+
 ## 2026-11-09 — Deterministic compound Chat continuation source revision
 
 - Implementation source commits on main: 1c687b7a695688b4a4a93f2ee91a8e33844564b (direct launch-to-observation handoff), 9447d8d4bf4e5fe692bd68affc553482d8ed8dad (continuation prompt use), ce2a7533890de112c156382f286c144038fb1ad3, 0fb1cea64c83af058fd99bd2163a9ea351e6ea11, 37ab3c5897460702298a007e540bf0ff321b5f9f, f648777ac77c3beb0fff82add5cf3cadefd7831e and 9d9b389bf96414ce16fe8322df353f827d5112d2 (Backend-aligned app mapping, Persian normalization, truthful status messaging and launch-only session closure).
