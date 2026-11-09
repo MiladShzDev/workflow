@@ -442,18 +442,18 @@ async def cancel_proposal_execution(proposal_id: str):
 
 @router.get("/proposals/{proposal_id}/execution")
 async def get_proposal_execution_status(proposal_id: str):
-    proposal = approval_store.get(proposal_id)
-    if proposal is None:
+    execution_status = approval_store.get_execution_status(proposal_id)
+    if execution_status is None:
         return {"success": False, "status": "not_found"}
     return {
         "success": True,
         "proposal_id": proposal_id,
-        "status": proposal.get("status"),
-        "result_code": proposal.get("execution_result_code"),
-        "execution_id": proposal.get("execution_id"),
-        "result_data": proposal.get("execution_result_data"),
-        "started_at": proposal.get("execution_started_at"),
-        "finished_at": proposal.get("execution_finished_at"),
+        "status": execution_status.get("status"),
+        "result_code": execution_status.get("execution_result_code"),
+        "execution_id": execution_status.get("execution_id"),
+        "result_data": execution_status.get("execution_result_data"),
+        "started_at": execution_status.get("execution_started_at"),
+        "finished_at": execution_status.get("execution_finished_at"),
         "execution_enabled": _execution_enabled(),
     }
 
