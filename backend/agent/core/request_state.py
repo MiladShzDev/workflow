@@ -358,6 +358,8 @@ class RequestStateManager:
                 return False, {"admission_rejected": "parent_request_cancelled"}
             if state.get("computer_use_enabled") is not True:
                 return False, {"admission_rejected": "computer_use_not_enabled"}
+            if state.get("status") != "awaiting_computer_use":
+                return False, {"admission_rejected": "request_not_awaiting_computer_use"}
             if state.get("computer_use_execution_admitted") is True:
                 return False, {"admission_rejected": "execution_already_admitted"}
             result = operation()
