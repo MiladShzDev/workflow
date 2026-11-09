@@ -295,3 +295,5 @@ Non-goals: no Execution Gate activation; no RUN_PROCESS/CLOSE_APPLICATION enable
 - **Tests added:** operation ledger sequencing/idempotency/scope/unknown/recovery and RequestStateManager cancellation/recovery tests. NOT RUN by standing user instruction.
 - **Validation:** NOT RUN. No PASS claim.
 - **Status:** B1B PARTIAL — SOURCE UPDATED / VALIDATION PENDING. Execution gate unchanged/default-off.
+
+- **B1B Action-ledger/request-fence source commit:** `81f65a58139854604793c58a97d7c3e3350b494e` (tests NOT RUN; acceptance pending).

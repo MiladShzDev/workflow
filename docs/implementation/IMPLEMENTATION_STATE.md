@@ -162,7 +162,7 @@ A source-only change is never called validated. A developer-reported result must
 - **Validation:** NOT RUN. No PASS claim.
 - **Remaining B1B:** durable Action ledger admission API, Operation-scoped request/cancellation fence, concurrency/recovery integration and tests.
 - **Status:** B1B PARTIAL — SOURCE UPDATED / VALIDATION PENDING. B1C/B1D NOT STARTED.
-- **Commit SHA:** pending.
+- **Source commit SHA:** `73461c9883df14acb5d50f4c330fcabbfe8c10b6`.
 
 
 ## 11. B1B durable Action ledger and Request admission fence — 2026-11-09
@@ -176,3 +176,5 @@ A source-only change is never called validated. A developer-reported result must
 - **Validation:** NOT RUN; no PASS claim.
 - **Remaining B1B:** shared trusted descriptor builder, HTTP admission endpoint, executor/outcome integration, Operation terminal finalization and race/API integration coverage.
 - **Status:** B1B PARTIAL — SOURCE UPDATED / VALIDATION PENDING. B1C/B1D NOT STARTED.
+
+- **B1B Action-admission source commit:** `81f65a58139854604793c58a97d7c3e3350b494e` (tests NOT RUN; acceptance pending).
