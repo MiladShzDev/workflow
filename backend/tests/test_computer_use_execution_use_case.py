@@ -163,6 +163,55 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         self.assertEqual(self.store.get(proposal["proposal_id"])["status"], "succeeded")
         release.assert_called_once_with("request-1")
 
+    def test_unavailable_observation_fails_without_forwarding_content_and_releases_step(self):
+        proposal = self.store.create(
+            request_id="request-1",
+            conversation_id="a" * 32,
+            provider_id="provider-1",
+            model_id="model-1",
+            action="observe_ui_text",
+            parameters={"application_id": "com.apple.textedit"},
+            timeout_seconds=15,
+            destructive=False,
+            idempotency_key="request-1-observe-unavailable",
+        )
+        self.store.decide(
+            proposal["proposal_id"], decision="approved",
+            expected_digest=proposal["digest"],
+        )
+        self.executor.execute.return_value = ActionResult(
+            False, "Accessibility observation unavailable", {"status": "unavailable"},
+        )
+        release = Mock(return_value=True)
+        use_case = ComputerUseExecutionUseCase(
+            approval_store=self.store,
+            action_executor=self.executor,
+            coordinator=self.coordinator,
+            request_state_getter=lambda _request_id: {
+                "status": "awaiting_computer_use", "computer_use_enabled": True,
+            },
+            conversation_id_for_request=lambda _request_id: "a" * 32,
+            request_admission=lambda _request_id, operation: (True, operation()),
+            request_admission_release=release,
+            enabled=True,
+        )
+        request = ComputerUseExecutionRequest(
+            proposal_id=proposal["proposal_id"],
+            expected_digest=proposal["digest"],
+            request_id="request-1",
+            conversation_id="a" * 32,
+            provider_id="provider-1",
+            model_id="model-1",
+        )
+
+        result = use_case.execute(request)
+
+        self.assertEqual(result.status, ComputerUseExecutionStatus.FAILED)
+        self.assertEqual(result.result_code, "ui_observation_unavailable_or_invalid")
+        self.assertIsNone(result.result_data)
+        self.assertEqual(self.store.get(proposal["proposal_id"])["status"], "failed")
+        release.assert_called_once_with("request-1")
+
     def test_type_text_dispatch_receipt_remains_unverified_not_unknown(self):
         proposal = self.store.create(
             request_id="request-1",
