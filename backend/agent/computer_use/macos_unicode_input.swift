@@ -105,11 +105,18 @@ guard AXIsProcessTrusted() else {
 let appElement = AXUIElementCreateApplication(targetPID)
 AXUIElementSetMessagingTimeout(appElement, 2.0)
 
-func stringAttribute(_ element: AXUIElement, _ attribute: String) -> String {
+func cleanAttribute(_ value: String, limit: Int) -> String {
+    let filtered = value.unicodeScalars.filter {
+        !CharacterSet.controlCharacters.contains($0) || $0 == "\n" || $0 == "\t"
+    }
+    return String(String.UnicodeScalarView(filtered)).prefix(limit).description
+}
+
+func stringAttribute(_ element: AXUIElement, _ attribute: String, limit: Int) -> String {
     var raw: CFTypeRef?
     guard AXUIElementCopyAttributeValue(element, attribute as CFString, &raw) == .success,
           let value = raw as? String else { return "" }
-    return value
+    return cleanAttribute(value, limit: limit)
 }
 
 var focusedWindowRaw: CFTypeRef?
@@ -123,8 +130,8 @@ guard AXUIElementCopyAttributeValue(
     fail("target_application_has_no_focused_window", code: 8)
 }
 let focusedWindow = unsafeBitCast(focusedWindowRaw, to: AXUIElement.self)
-let focusedWindowIdentifier = stringAttribute(focusedWindow, "AXIdentifier")
-let focusedWindowTitle = stringAttribute(focusedWindow, kAXTitleAttribute as String)
+let focusedWindowIdentifier = stringAttribute(focusedWindow, "AXIdentifier", limit: 256)
+let focusedWindowTitle = stringAttribute(focusedWindow, kAXTitleAttribute as String, limit: 256)
 let actualWindowID = focusedWindowIdentifier.isEmpty ? focusedWindowTitle : focusedWindowIdentifier
 guard actualWindowID == expectedWindowID else {
     fail("target_application_focused_window_identity_changed", code: 8)
@@ -141,10 +148,10 @@ guard AXUIElementCopyAttributeValue(
     fail("target_application_has_no_focused_ui_element", code: 8)
 }
 let focusedElement = unsafeBitCast(focusedElementRaw, to: AXUIElement.self)
-let focusedIdentifier = stringAttribute(focusedElement, "AXIdentifier")
-let focusedRole = stringAttribute(focusedElement, kAXRoleAttribute as String)
-let focusedDescription = stringAttribute(focusedElement, "AXDescription")
-let focusedTitle = stringAttribute(focusedElement, kAXTitleAttribute as String)
+let focusedIdentifier = stringAttribute(focusedElement, "AXIdentifier", limit: 256)
+let focusedRole = stringAttribute(focusedElement, kAXRoleAttribute as String, limit: 128)
+let focusedDescription = stringAttribute(focusedElement, "AXDescription", limit: 1024)
+let focusedTitle = stringAttribute(focusedElement, kAXTitleAttribute as String, limit: 1024)
 let focusedLabel = focusedDescription.isEmpty ? focusedTitle : focusedDescription
 
 var pathNodesVisited = 0
