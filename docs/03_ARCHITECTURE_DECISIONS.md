@@ -1,3 +1,49 @@
+## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
+
+**Date:** 2026-11-09  
+**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; DOCUMENTATION COMPLETE; RUNTIME IMPLEMENTATION NOT STARTED  
+**Supersedes:** The per-low-level-Action Human-in-the-Loop approval granularity in ADR-073/ADR-075.  
+**Retains:** ADR-073 text-only Provider boundary, default-off execution gate, canonical ActionProtocol/ActionValidator/ActionExecutor path, identity binding, TCC, cancellation, timeout, idempotency, terminal fencing and outcome verification.  
+**Contracts:** `docs/protocols/COMPUTER_USE_OPERATION_CONTRACT.md`; `docs/protocols/COMPUTER_USE_OBSERVATION_TARGET_CONTRACT.md`.
+
+### Decision
+
+1. **One approval per bounded Operation:** The user approves one independently meaningful `ComputerUseOperation`. All necessary constituent Actions may proceed without another task-approval prompt while they remain inside the immutable approved Operation envelope.
+2. **No session-wide approval:** A new independent goal, changed target/workspace/path, changed content, new effect/Action type, or material risk expansion requires a new Operation and a new user approval.
+3. **Per-Action enforcement remains mandatory:** Every Action is still independently canonicalized, authorized against the parent Operation, policy-checked, target-revalidated, admitted durably, bounded for timeout/cancellation and verified. These controls do not create repeated approval prompts for in-scope Actions.
+4. **Backend-owned approval envelope:** The Backend constructs and digests the canonical Operation, binds it to request/conversation/Provider/model identity and immutable policy version, and records the user's one-time decision. Provider-supplied identity, digest, consent or approval state is never trusted.
+5. **Unknown outcome is non-replayable:** An uncertain side effect stops dependent work. No automatic retry is permitted; only independent reconciliation may establish the resulting state.
+6. **Observation modality:** Accessibility remains the preferred semantic source. Local visual capture is an optional future capability requiring explicit per-Operation consent and the exact macOS Screen Recording TCC grant. No silent AX-to-screenshot fallback.
+7. **Remote visual disclosure is not accepted:** ADR-073's text-only Provider boundary remains in force. Screenshot/image evidence MUST NOT be sent to local or remote Provider inference under contract v1. A future exception requires a separate ADR, a new contract version, explicit per-Operation disclosure and consent, provider capability checks and security/privacy acceptance.
+8. **Native input target:** Mouse/keyboard dispatch is designed around a fixed-purpose native Swift/Quartz CGEvent adapter. Arbitrary shell, AppleScript source, executable paths, raw event flags and unrestricted process execution remain prohibited.
+9. **Platform permissions are independent:** MyAgent Operation approval does not grant macOS Accessibility, Screen Recording or Automation permissions. TCC grants do not imply user intent or Operation approval.
+10. **No runtime enablement:** This ADR does not enable the execution gate, screenshots, CGEvent input, new Actions or any macOS capability. ADR-073's default-off gate remains authoritative until all required implementation and local/live acceptance criteria pass.
+
+### Context and rationale
+
+The prior approval model treated each low-level Action as a separate approval unit. That causes repeated prompts for a single coherent task such as creating one Python file and entering the exact source content. The new Operation envelope expresses the user's actual intent and bounds all constituent effects once, while retaining deterministic enforcement at every Action boundary.
+
+The proposal's visual modality also conflicted with ADR-073. The user has accepted the Operation-level approval model but has not granted authority to disclose screenshots to a Provider. The conservative v1 decision therefore permits only a future explicitly consented local capture capability and retains the no-media Provider boundary.
+
+### Consequences
+
+- Approval UI, Backend persistence, API contracts, Action admission and Desktop orchestration require an Operation-level implementation.
+- Existing per-Action approval behavior remains active until the migration is implemented and validated; legacy approvals are never silently promoted.
+- Observation and target references must be request/Operation-owned, digest-verified, expiring and revalidated before input.
+- Local screenshot capture is not implemented by this decision; Screen Recording TCC and responsible-process attribution remain open.
+- No new Action is available merely because its schema is defined. Each needs implementation, policy, tests and platform acceptance.
+
+### Batch 1 acceptance
+
+- Versioned Operation, approval, constituent Action admission, observation, target and visual-consent contracts documented.
+- Lifecycle, trust classifications, failure/recovery semantics and compatibility/migration rules documented.
+- TCC matrix and remote-vs-local visual evidence decision explicit.
+- No OS input, screenshot capture or execution gate enabled.
+
+**Status:** ACCEPTED DESIGN AND CONTRACTS; documentation consistency review only. Runtime schema enforcement and tests are deferred to implementation batches.
+  
+---
+
 ## 2026-11-09 — ADR-073/ADR-075 execution-gate reconciliation
 
 **Decision:** ADR-073's accepted default-off requirement controls the Computer Use execution gate. The 2026-11-09 ADR-075 amendment that removed the global gate is superseded for this gate only. Execution is disabled by default on every platform. A developer/operator may opt in only on macOS by setting the exact local process environment value `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED=true` before Backend startup. No Provider output, request field or remote API can set or modify this process-level gate.
