@@ -44,6 +44,47 @@ void main() {
     expect(requestCalled, isTrue);
   });
 
+  test('reads Screen Recording TCC status from the native app bridge', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'getScreenRecordingAuthorizationStatus');
+      return true;
+    });
+    expect(
+      await MacOSAccessibilityPermissionService.isScreenRecordingTrusted(),
+      isTrue,
+    );
+  });
+
+  test('requests Screen Recording only through the explicit service call', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    var requestCalled = false;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'requestScreenRecordingAuthorization');
+      requestCalled = true;
+      return false;
+    });
+    expect(
+      await MacOSAccessibilityPermissionService.requestScreenRecordingAccess(),
+      isFalse,
+    );
+    expect(requestCalled, isTrue);
+  });
+
+  test('does not expose Screen Recording APIs on other platforms', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    await expectLater(
+      MacOSAccessibilityPermissionService.isScreenRecordingTrusted(),
+      throwsUnsupportedError,
+    );
+    await expectLater(
+      MacOSAccessibilityPermissionService.requestScreenRecordingAccess(),
+      throwsUnsupportedError,
+    );
+  });
+
   test('requests Automation with the fixed native method and reports grant', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
