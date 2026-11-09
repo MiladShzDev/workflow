@@ -91,6 +91,33 @@ class RequestStatePersistenceTests(unittest.TestCase):
             ))
             self.assertEqual(manager.get("local-request")["status"], "cancelled")
 
+    def test_restart_recovers_only_admitted_computer_use_sessions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = RequestStateManager(RequestStore(directory))
+            for request_id in ("admitted-request", "idle-request"):
+                self.assertTrue(manager.register_local_computer_use_request(
+                    request_id, "provider-local", "inspect TextEdit",
+                    model_id="model.gguf",
+                ))
+                self.assertTrue(manager.update_status(request_id, "queued"))
+                self.assertTrue(manager.update_status(request_id, "running"))
+                self.assertTrue(manager.update_status(request_id, "awaiting_computer_use"))
+
+            admitted, _ = manager.run_if_computer_use_active(
+                "admitted-request",
+                lambda: {"claim_id": "opaque"},
+            )
+            self.assertTrue(admitted)
+
+            restored = RequestStateManager(RequestStore(directory))
+            self.assertEqual(restored.recover_interrupted_requests(), 1)
+            self.assertEqual(restored.get("admitted-request")["status"], "failed")
+            self.assertEqual(restored.get("idle-request")["status"], "awaiting_computer_use")
+            self.assertIs(
+                restored.get("admitted-request")["computer_use_execution_admitted"],
+                True,
+            )
+
     def test_request_store_rejects_path_traversal(self):
         with tempfile.TemporaryDirectory() as directory:
             store = RequestStore(directory)
