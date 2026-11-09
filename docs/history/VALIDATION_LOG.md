@@ -1,6 +1,6 @@
 ## 2026-11-09 — Local Chat canonical Computer Use prompt contract (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
-- Source commits on main: 42901f65a2c58258b8c4dfc5ee8952c36f6a039f (canonical prompt contract), 3b2f2c5f31482ba406723b656d9ab112eea45e49 (Desktop integration), 27e8aaf5ce349c3e2806fc54bde1fbcafd5d3646 (Flutter regression test).
+- Source commits on main: 42901f65a2c58258b8c4dfc5ee8952c36f6a039f (canonical prompt contract), 3b2f2c5f31482ba406723b656d9ab112eea45e49 (Desktop integration), 27e8aaf5ce349c3e2806fc54bde1fbcafd5d3646 (initial Flutter regression test), 3476ef741d09b52ba6e3508a5cea4a2e2a379289 (complete click schema), 0b84ce6e2b3f8adc3fd74124f8261228530b3623 (click schema regression assertion).
 - Changed files: desktop/lib/services/native_inference_service.dart, desktop/lib/main.dart, desktop/test/native_inference_service_test.dart.
 - Prompt now enumerates canonical Backend-supported actions; specifies launch_application with application: TextEdit, observe_ui_text with trusted application_id, and exact observation-bound fields for type_text / click. It explicitly forbids open_application and other aliases.
 - Regression test added for canonical vocabulary, parameter schema hints, and alias rejection.
