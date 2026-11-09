@@ -4,7 +4,7 @@
 - Backend execution is disabled by default on every platform. Controlled local developer opt-in is possible only on macOS with the exact process environment value `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED=true` set before Backend startup; Provider/API input cannot change it.
 - `ComputerUseExecutionUseCase` now defaults to disabled and API capability reporting reflects the composed process gate. TCC, intent/identity checks, Action policy, approval, target revalidation and outcome verification remain independent. `RUN_PROCESS` and `CLOSE_APPLICATION` remain denied.
 - Developer-reported local evidence after pull to `2c5c41d6f5badeda556d9d177ad4dc4c47e13e60`: 70 focused tests OK; `compileall` and `git diff --check` clean with the opt-in unset.
-- Direct live macOS process-gate probe, TCC attribution and ADR-073 E2E acceptance remain open; no product-level execution acceptance is claimed.
+- Direct macOS process-gate probe passed (developer-reported): unset is disabled, exact lowercase `true` enables only on macOS, and noncanonical values fail closed. TCC attribution, real UI dispatch and ADR-073 E2E acceptance remain open; no product-level execution acceptance is claimed.
 
 ---
 
