@@ -98,6 +98,9 @@ class ComputerUseApprovalStore:
         with self._lock:
             records = self._load_all()
             for existing in records.values():
+                if self._expire(existing):
+                    self._write(existing)
+            for existing in records.values():
                 if existing.get("request_id") == request_id and existing.get("idempotency_key") == idempotency_key:
                     if existing.get("digest") != digest:
                         raise ApprovalConflict("idempotency key was already used for a different action")
