@@ -9,6 +9,8 @@
 
 A UI element observed earlier is not automatically a valid target at dispatch time. Batch 1C binds a proposed `CLICK` or `TYPE_TEXT` action to one request-owned Accessibility observation, one exact application/window, one process instance and one uniquely addressable AX element. The Backend re-observes the live UI before dispatch and rejects stale or ambiguous targets.
 
+`OBSERVE_UI_TEXT` reads the target application's own unique `AXFocusedWindow`; the target need not be the system-frontmost application. This is required because MyAgent may be frontmost while the user reviews and approves the observation proposal. The observer does not activate the target or change focus. It still requires a unique running process, an application-reported focused window that belongs to that process's `AXWindows`, a unique window identity, and an unchanged focused-window object after traversal. This read-only observation rule does not relax input dispatch: CLICK/TYPE_TEXT still require their existing frontmost checks and exact live target revalidation.
+
 This contract does not implement a new execution route, adapter router, Browser/Web capability, or approval store. It reuses `ObservationSnapshotRegistry`, the existing `ComputerUseApprovalStore.digest_payload`, and the canonical Action execution path.
 
 ## 2. Observation provenance
