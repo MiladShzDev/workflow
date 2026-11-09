@@ -148,11 +148,15 @@ class ComputerUseApprovalStoreTests(unittest.TestCase):
             result_code="action_succeeded",
             result_data=result_data,
         )
-        restored = ComputerUseApprovalStore(self.temp.name).get(proposal["proposal_id"])
+        restored_store = ComputerUseApprovalStore(self.temp.name)
+        restored = restored_store.get(proposal["proposal_id"])
+        execution_status = restored_store.get_execution_status(proposal["proposal_id"])
         self.assertEqual(finished["execution_result_data"], result_data)
         self.assertEqual(restored["execution_result_data"], result_data)
-        self.assertEqual(finished["execution_id"], claim["execution_id"])
-        self.assertEqual(restored["execution_id"], claim["execution_id"])
+        self.assertNotIn("execution_id", finished)
+        self.assertNotIn("execution_id", restored)
+        self.assertEqual(execution_status["execution_id"], claim["execution_id"])
+        self.assertEqual(execution_status["execution_result_data"], result_data)
         self.assertEqual(restored["execution_result_code"], "action_succeeded")
 
     def test_execution_result_data_rejects_non_object_and_oversized_payload(self):
