@@ -60,7 +60,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             approval_store=self.store,
             action_executor=self.executor,
             coordinator=self.coordinator,
-            request_state_getter=lambda _request_id: {"status": "running", "computer_use_enabled": True},
+            request_state_getter=lambda _request_id: {"status": "awaiting_computer_use", "computer_use_enabled": True},
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
             target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
@@ -298,7 +298,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             approval_store=self.store,
             action_executor=self.executor,
             coordinator=self.coordinator,
-            request_state_getter=lambda _request_id: {"status": "running", "computer_use_enabled": True},
+            request_state_getter=lambda _request_id: {"status": "awaiting_computer_use", "computer_use_enabled": True},
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
             target_revalidator=lambda _request_id, _action, _parameters, _timeout: False,
@@ -374,7 +374,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             approval_store=self.store,
             action_executor=self.executor,
             coordinator=self.coordinator,
-            request_state_getter=lambda _request_id: {"status": "running", "computer_use_enabled": True},
+            request_state_getter=lambda _request_id: {"status": "awaiting_computer_use", "computer_use_enabled": True},
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
             enabled=True,
@@ -440,7 +440,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             approval_store=self.store,
             action_executor=self.executor,
             coordinator=self.coordinator,
-            request_state_getter=lambda _request_id: {"status": "running", "computer_use_enabled": True},
+            request_state_getter=lambda _request_id: {"status": "awaiting_computer_use", "computer_use_enabled": True},
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
             target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
@@ -468,7 +468,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             approval_store=self.store,
             action_executor=self.executor,
             coordinator=self.coordinator,
-            request_state_getter=lambda _request_id: {"status": "running", "computer_use_enabled": True},
+            request_state_getter=lambda _request_id: {"status": "awaiting_computer_use", "computer_use_enabled": True},
             conversation_id_for_request=lambda _request_id: "b" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
             target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
@@ -514,7 +514,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         self.executor.execute.assert_not_called()
 
     def test_cancellation_after_claim_but_before_dispatch_is_not_executed(self):
-        states = iter(({"status": "running", "computer_use_enabled": True}, {"status": "cancelled", "computer_use_enabled": True}))
+        states = iter(({"status": "awaiting_computer_use", "computer_use_enabled": True}, {"status": "cancelled", "computer_use_enabled": True}))
         guarded = ComputerUseExecutionUseCase(
             approval_store=self.store,
             action_executor=self.executor,
