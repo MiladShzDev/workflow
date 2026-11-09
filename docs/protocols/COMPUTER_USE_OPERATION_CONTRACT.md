@@ -255,3 +255,19 @@ For this limited slice:
 - The builder requires the durable Operation record to be approved and digest-valid, the current effective policy fingerprint to match, the trusted request/conversation/provider/model identity to match, the request to remain in `awaiting_computer_use`, and the existing explicit latest-user-intent guard to pass.
 
 This builder is an internal pure validation/derivation boundary only. It does not persist or dispatch. The future authenticated admission endpoint MUST call it using the trusted Operation store and Backend conversation/request state, then call the durable Action ledger admission method while holding the existing RequestStateManager Computer Use admission/cancellation fence. Do not expose client-supplied descriptors or bypass the fence. All other Action types remain unmapped until their target/content binding and independent verifier semantics are implemented.
+
+
+## 12. Atomic Backend Action admission coordinator
+
+The internal `operation_action_admission` coordinator is the only intended path for converting an untrusted Action request into a durable Operation ledger admission. It must:
+
+1. Strictly normalize exactly one Action through `ActionProtocol.normalize_many_strict`.
+2. Resolve the Operation from the durable Backend store and match its approval ID, request ID, conversation ID and digest to the caller's authenticated Desktop request context.
+3. Build the descriptor from the trusted catalogue, effective engine policy/capability projection and immutable request-owned User intent; never accept a client-supplied descriptor.
+4. Execute the descriptor build and durable `admit_operation_action` claim inside `RequestStateManager.run_if_operation_action_active`, so request cancellation cannot race between validation and the durable claim/fence.
+5. If the durable claim succeeds but persisting the RequestState fence fails, mark that exact ledger entry `unknown`; never dispatch or return it as executable.
+6. Treat a terminal idempotent replay as read-only. It must return the original ledger entry without acquiring a new in-flight fence.
+
+An Operation may be in `approved` state for its first Action or `executing` state for a subsequent Action. The durable ledger remains authoritative for sequence, idempotency, deadline/count limits and verified-success dependency ordering. A subsequent Action is not admissible until the preceding ledger entry is independently verified `succeeded` and its exact request fence has been released.
+
+**HTTP exposure is intentionally deferred.** An admission endpoint must not strand an Action in `admitted` with a request fence that no trusted component can close. First integrate a trusted executor and action-specific outcome verifier that always records `succeeded`, `failed` or `unknown` and releases the exact Action fence only after the durable outcome. Only then expose the coordinator through the authenticated Desktop API. Admission itself never dispatches OS input and does not enable the process execution gate.
