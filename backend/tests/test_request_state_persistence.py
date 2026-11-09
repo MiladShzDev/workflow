@@ -118,6 +118,42 @@ class RequestStatePersistenceTests(unittest.TestCase):
                 True,
             )
 
+    def test_operation_action_admission_fences_cancellation_and_binds_operation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = RequestStateManager(RequestStore(directory))
+            manager.register_local_computer_use_request("operation-request", "local", "open editor")
+            manager.update_status("operation-request", "queued")
+            manager.update_status("operation-request", "running")
+            manager.update_status("operation-request", "awaiting_computer_use")
+            op_id = "a" * 32
+            admitted, claim = manager.run_if_operation_action_active("operation-request", op_id, lambda: {"action_id": "b" * 32})
+            self.assertTrue(admitted)
+            self.assertFalse(manager.cancel("operation-request"))
+            self.assertFalse(manager.complete_computer_use_session("operation-request"))
+            self.assertFalse(manager.release_operation_action_admission("operation-request", "c" * 32, "b" * 32))
+            self.assertTrue(manager.release_operation_action_admission("operation-request", op_id, "b" * 32))
+            self.assertTrue(manager.release_operation_scope("operation-request", op_id))
+            next_admitted, _ = manager.run_if_operation_action_active(
+                "operation-request", "c" * 32, lambda: {"action_id": "d" * 32},
+            )
+            self.assertTrue(next_admitted)
+            self.assertFalse(manager.cancel("operation-request"))
+
+    def test_operation_admission_rejects_second_operation_and_restart_fails_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = RequestStateManager(RequestStore(directory))
+            manager.register_local_computer_use_request("operation-recovery", "local", "open editor")
+            manager.update_status("operation-recovery", "queued")
+            manager.update_status("operation-recovery", "running")
+            manager.update_status("operation-recovery", "awaiting_computer_use")
+            manager.run_if_operation_action_active("operation-recovery", "d" * 32, lambda: {"action_id": "e" * 32})
+            admitted, reason = manager.run_if_operation_action_active("operation-recovery", "f" * 32, lambda: {"action_id": "1" * 32})
+            self.assertFalse(admitted)
+            self.assertEqual(reason["admission_rejected"], "different_operation_already_bound")
+            restored = RequestStateManager(RequestStore(directory))
+            self.assertEqual(restored.recover_interrupted_requests(), 1)
+            self.assertEqual(restored.get("operation-recovery")["status"], "failed")
+
     def test_request_store_rejects_path_traversal(self):
         with tempfile.TemporaryDirectory() as directory:
             store = RequestStore(directory)

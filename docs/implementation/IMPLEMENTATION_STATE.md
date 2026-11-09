@@ -163,3 +163,16 @@ A source-only change is never called validated. A developer-reported result must
 - **Remaining B1B:** durable Action ledger admission API, Operation-scoped request/cancellation fence, concurrency/recovery integration and tests.
 - **Status:** B1B PARTIAL — SOURCE UPDATED / VALIDATION PENDING. B1C/B1D NOT STARTED.
 - **Commit SHA:** pending.
+
+
+## 11. B1B durable Action ledger and Request admission fence — 2026-11-09
+
+- **Scope:** persistent sequential Action ledger within the existing Operation record; request-lock serialization for Action admission/cancellation.
+- **Dependencies:** B1A Operation store and canonical digest; B1B Workspace identity and effective ComputerUsePolicy fingerprint; RequestStateManager's Computer Use admission lock.
+- **Files:** backend/agent/computer_use/approval_store.py; backend/agent/core/request_state.py; backend/tests/test_computer_use_operation_store.py; backend/tests/test_request_state_persistence.py; docs/protocols/COMPUTER_USE_OPERATION_CONTRACT.md.
+- **Acceptance criteria implemented in source:** per-Operation sequence and idempotency; Action digest bound to Operation ID/digest; approved scope/count/deadline checks; next Action requires verified prior success; unknown/failed outcomes block continuation; interrupted admitted Actions recover as unknown; request cancellation is fenced by an operation-bound in-flight admission token.
+- **Security boundary:** the durable store method accepts a Backend-prevalidated descriptor only. Public HTTP Action-admission route is deferred until common ActionProtocol, ComputerUsePolicy and fresh-target validation produce that descriptor without trusting client claims.
+- **Tests:** new store and RequestStateManager regression tests; NOT RUN.
+- **Validation:** NOT RUN; no PASS claim.
+- **Remaining B1B:** shared trusted descriptor builder, HTTP admission endpoint, executor/outcome integration, Operation terminal finalization and race/API integration coverage.
+- **Status:** B1B PARTIAL — SOURCE UPDATED / VALIDATION PENDING. B1C/B1D NOT STARTED.

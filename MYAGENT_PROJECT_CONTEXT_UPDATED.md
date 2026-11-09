@@ -7417,3 +7417,12 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - Completing an idle Computer Use session cancels unconsumed Operation records.
 - Added Workspace identity and policy fingerprint regression tests; NOT RUN. No PASS claim.
 - B1B remains partial until durable constituent Action admission, Operation-level cancellation/admission fencing and concurrency/recovery validation are implemented. Legacy per-Action API and execution gate remain unchanged.
+
+
+## 2026-11-09 — B1B durable Action ledger and Request admission fence (PARTIAL; VALIDATION PENDING)
+
+- Added sequential durable Action ledger admission under the canonical Operation digest, with backend-generated Action IDs, per-Operation idempotency and digest integrity validation.
+- Enforced approved Action/effect/path/application/content scope, count/deadline bounds and verified-success ordering. Failed/unknown outcomes block dependent admissions; restart marks in-flight ledger entries and Operations unknown without replay.
+- Added RequestStateManager's operation-bound admission fence under the request cancellation lock, exact Action-token release and restart fail-closed behavior.
+- Added focused store and RequestStateManager tests; NOT RUN. No PASS claim.
+- Public HTTP Action admission is intentionally deferred until ActionProtocol, policy and fresh-target checks produce one trusted Backend descriptor. Executor outcome integration, terminal Operation closure and API/race tests remain open. B1B PARTIAL; execution gates unchanged.

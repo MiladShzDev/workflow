@@ -389,6 +389,76 @@ class RequestStateManager:
             self.requests[request_id] = updated_state
             return True, result
 
+    def run_if_operation_action_active(self, request_id: str, operation_id: str, operation):
+        """Atomically persist one Operation Action admission against request cancellation."""
+        if not callable(operation):
+            raise TypeError("operation must be callable")
+        if not isinstance(operation_id, str) or len(operation_id) != 32:
+            return False, {"admission_rejected": "invalid_operation_id"}
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if state is None or state.get("status") == "cancelled":
+                return False, {"admission_rejected": "request_not_found_or_cancelled"}
+            if state.get("computer_use_enabled") is not True or state.get("status") != "awaiting_computer_use":
+                return False, {"admission_rejected": "computer_use_session_not_active"}
+            bound = state.get("computer_use_operation_id")
+            if bound not in (None, operation_id):
+                return False, {"admission_rejected": "different_operation_already_bound"}
+            if state.get("computer_use_execution_admitted") is True:
+                return False, {"admission_rejected": "action_admission_already_in_flight"}
+            result = operation()
+            if not isinstance(result, dict) or not isinstance(result.get("action_id"), str):
+                return False, {"admission_rejected": "durable_action_admission_failed"}
+            updated = deepcopy(state)
+            updated["computer_use_operation_id"] = operation_id
+            updated["computer_use_operation_action_id"] = result["action_id"]
+            updated["computer_use_execution_admitted"] = True
+            updated["updated_at"] = self._now()
+            try:
+                self.store.save(request_id, updated)
+            except Exception:
+                return False, {"admission_persistence_failed": True, "claim": result}
+            self.requests[request_id] = updated
+            return True, result
+
+    def release_operation_action_admission(self, request_id: str, operation_id: str, action_id: str) -> bool:
+        """Release only the matching Action fence after a trusted terminal outcome."""
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if state is None or state.get("computer_use_execution_admitted") is not True or state.get("computer_use_operation_id") != operation_id or state.get("computer_use_operation_action_id") != action_id:
+                return False
+            updated = deepcopy(state)
+            updated["computer_use_execution_admitted"] = False
+            updated["computer_use_operation_action_id"] = None
+            updated["updated_at"] = self._now()
+            try:
+                self.store.save(request_id, updated)
+            except Exception:
+                return False
+            self.requests[request_id] = updated
+            return True
+
+    def release_operation_scope(self, request_id: str, operation_id: str) -> bool:
+        """Unbind an Operation only after its trusted terminal outcome is durable."""
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if (
+                state is None
+                or state.get("computer_use_operation_id") != operation_id
+                or state.get("computer_use_execution_admitted") is True
+            ):
+                return False
+            updated = deepcopy(state)
+            updated["computer_use_operation_id"] = None
+            updated["computer_use_operation_action_id"] = None
+            updated["updated_at"] = self._now()
+            try:
+                self.store.save(request_id, updated)
+            except Exception:
+                return False
+            self.requests[request_id] = updated
+            return True
+
     def complete_computer_use_session(self, request_id: str) -> bool:
         """Atomically close an idle multi-step session against concurrent Action admission."""
         if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 256:

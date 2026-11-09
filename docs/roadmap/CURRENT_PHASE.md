@@ -1389,3 +1389,8 @@ The developer's local status also shows extensive modified/untracked `backend/da
 ## 2026-11-09 — Batch 1B Backend foundation (PARTIAL / LOCAL VALIDATION PENDING)
 
 Backend now derives a persistent Workspace UUID from its own workspace configuration and binds a deterministic effective ComputerUsePolicy fingerprint (policy fields + adapter platform/capability surface) into new Operation digests. Authenticated create/list/get/decision Operation routes are added beside the legacy per-Action API. Requested Action scope is checked against effective policy/capabilities; pending Operations are cancelled when an idle Computer Use session is completed. Regression tests were added but NOT RUN. Durable Action-ledger admission and Operation-level request/cancellation fencing remain open; B1B is not accepted. Keep Computer Use execution disabled/default-off.
+
+
+## 2026-11-09 — B1B durable Action ledger and request fence (PARTIAL / VALIDATION PENDING)
+
+The existing Operation store now supports sequential durable Action admission, per-Operation idempotency, digest/scope/count/deadline checks and trusted outcome recording. Dependent Actions require verified success; unknown outcomes and interrupted admissions fail closed. RequestStateManager now fences Operation Action admission against cancellation and supports exact-token release. Tests were added but NOT RUN. Public HTTP admission remains deferred until Backend ActionProtocol/policy/fresh-target validation can produce a trusted descriptor; executor integration and Operation terminal finalization remain open. Execution gate stays default-off.

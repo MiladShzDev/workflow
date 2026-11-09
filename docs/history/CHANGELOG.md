@@ -692,3 +692,13 @@
 - Completing an idle Computer Use session now cancels unconsumed Operation records as well as legacy proposals.
 - Added Workspace identity persistence and policy fingerprint regression tests. Tests were not run; no PASS is claimed.
 - B1B remains PARTIAL: durable Action admission ledger/API and Operation-level request/cancellation fence are still outstanding. Legacy per-Action routes and execution gate remain unchanged.
+
+
+## 2026-11-09 — B1B durable Action ledger and Request admission fence (SOURCE UPDATED; VALIDATION PENDING)
+
+- Added durable sequential Action ledger admission to the existing Operation approval store. Each entry has a backend-generated opaque ID, per-Operation idempotency key and digest bound to the immutable Operation digest.
+- Admission checks Operation approval/identity, action/effect/path/application/content scope, action-count and deadline bounds. Dependent Actions require the previous Action to have an independently verified success. Failed/unknown outcomes stop continuation; restart converts an in-flight admitted Action and its Operation to unknown.
+- Added RequestStateManager Operation-bound admission fencing under the existing cancellation lock, plus exact-token release and fail-closed request recovery.
+- Added focused store and RequestStateManager regression tests; tests NOT RUN. No PASS is claimed.
+- No public HTTP Action-admission endpoint was added: trusted ActionProtocol/policy/fresh-target validation is not yet unified into a Backend descriptor builder. Exposing a client-submitted "prevalidated" descriptor would cross the Provider trust boundary.
+- B1B remains partial pending shared descriptor validation, HTTP admission, trusted executor/outcome integration, terminal finalization and race/API tests. Execution gate unchanged.

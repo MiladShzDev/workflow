@@ -1343,3 +1343,12 @@ git diff --check
 - **Execution:** tests and validation commands NOT RUN by standing user instruction. No PASS/FAIL evidence is asserted.
 - **Unfinished:** Operation Action-ledger admission API and atomic Operation-level request/cancellation fence remain outside this source slice.
 - **Status:** SOURCE UPDATED — LOCAL VALIDATION PENDING; B1B PARTIAL. Execution gate unchanged.
+
+
+## 2026-11-09 — B1B durable Action ledger and Request admission fence
+
+- **Source update:** added sequential durable Operation Action ledger admission, digest/idempotency/scope/count/deadline checks, trusted outcome recording, restart-to-unknown recovery, and RequestStateManager operation-bound cancellation fencing.
+- **Tests added:** `backend/tests/test_computer_use_operation_store.py` and `backend/tests/test_request_state_persistence.py`.
+- **Execution:** tests and validation commands NOT RUN under the standing instruction. No PASS/FAIL evidence is asserted.
+- **Known incomplete integration:** no public HTTP Action-admission route until a shared Backend ActionProtocol/ComputerUsePolicy/fresh-target descriptor builder exists; executor outcome persistence and Operation terminal finalization remain open.
+- **Status:** SOURCE UPDATED — LOCAL VALIDATION PENDING; B1B PARTIAL. Execution gate unchanged.

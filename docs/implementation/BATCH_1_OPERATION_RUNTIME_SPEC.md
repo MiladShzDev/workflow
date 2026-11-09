@@ -282,3 +282,16 @@ Non-goals: no Execution Gate activation; no RUN_PROCESS/CLOSE_APPLICATION enable
 - **Still open in B1B:** durable Action-ledger admission methods/API, atomic Operation-level request/cancellation admission fence, request/Operation ownership reconciliation, and corresponding API/admission concurrency tests. The existing per-Action request fence is not treated as an Operation admission fence.
 - **Acceptance:** not claimed. Tests NOT RUN by standing instruction; no local validation evidence.
 - **Status:** B1B PARTIAL — SOURCE UPDATED / VALIDATION PENDING. Execution gate remains unchanged/default-off.
+
+
+### B1B Action-ledger and Request admission slice — 2026-11-09
+
+- **Scope:** add durable constituent Action admission/outcome records under the existing Operation store and an Operation-bound RequestStateManager admission/cancellation fence.
+- **Dependencies:** B1A Operation canonical envelope/store; Backend-owned Workspace identity and effective policy fingerprint; existing RequestStateManager admission lock.
+- **Files:** `backend/agent/computer_use/approval_store.py`, `backend/agent/core/request_state.py`, `backend/tests/test_computer_use_operation_store.py`, `backend/tests/test_request_state_persistence.py`, `docs/protocols/COMPUTER_USE_OPERATION_CONTRACT.md`.
+- **Implemented:** sequential opaque Action IDs; per-Operation idempotency; Action digest bound to Operation ID/digest; action/effect/path/application/content scope checks; count/deadline bounds; verified-success prerequisite for dependent Action admission; failed/unknown terminal blocking; restart converts admitted Actions to unknown; RequestStateManager atomically persists the Action admission fence against cancellation and can release only the exact Action fence after trusted outcome.
+- **Important boundary:** the store admission method requires a Backend-prevalidated Action descriptor. No public HTTP Action-admission route is added in this slice because existing ActionProtocol, policy and fresh-target validation are still spread across legacy per-Action API logic. Exposing a route before a shared trusted descriptor path exists would accept client-asserted validation and violate the Provider trust boundary.
+- **Still open in B1B:** common ActionProtocol/policy/target descriptor builder; authenticated HTTP Action-admission endpoint; trusted executor integration for outcome persistence and fence release; Operation terminal finalization; cancellation/expiry race tests and full API integration tests.
+- **Tests added:** operation ledger sequencing/idempotency/scope/unknown/recovery and RequestStateManager cancellation/recovery tests. NOT RUN by standing user instruction.
+- **Validation:** NOT RUN. No PASS claim.
+- **Status:** B1B PARTIAL — SOURCE UPDATED / VALIDATION PENDING. Execution gate unchanged/default-off.

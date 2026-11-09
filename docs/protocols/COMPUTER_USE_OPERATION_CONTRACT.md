@@ -141,6 +141,15 @@ Before each dispatch, the trusted Backend MUST verify:
 
 A successful admission MUST NOT create a new user-approval prompt. It MUST create a durable audit/admission record bound to the parent Operation and the Action's canonical parameters.
 
+### Runtime ledger invariants
+
+- The Backend persists a monotonically increasing `sequence` and opaque `action_id` for every admitted Action. The ledger digest binds the canonical Action descriptor to both `operation_id` and the immutable `operation_digest`.
+- An Action idempotency key is unique within its Operation. Reuse with the same digest returns the original ledger entry; reuse with a different digest is a conflict.
+- The next Action is admitted only after the preceding Action has a trusted, independently verified `succeeded` outcome. `failed` and `unknown` stop dependent admission. An unverified outcome is recorded as `unknown`, never as success.
+- A process restart converts any in-flight `admitted` ledger entry to `unknown` and the parent Operation to `unknown`. The entry is never replayed.
+- The durable store method accepts only a Backend-prevalidated descriptor. It is not a public Provider/client API. A public HTTP admission endpoint MUST wait until ActionProtocol, policy and fresh-target validation share one trusted descriptor-producing path; a client-supplied assertion that an Action is prevalidated is not sufficient.
+- RequestStateManager serializes the durable ledger claim and request cancellation under its Computer Use admission lock. The matching in-flight Action fence is released only after a trusted terminal outcome; the Operation binding remains until its trusted terminal lifecycle is closed.
+
 ## 5. Approval boundary and re-approval rules
 
 **Continue without another approval** when an Action is a necessary implementation step for the same approved goal and all of its parameters and effects are already covered by the envelope. Example: opening the approved editor, observing its current window, creating the approved file, focusing its editor and typing the exact approved source.

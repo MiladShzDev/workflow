@@ -115,6 +115,60 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
         self.assertEqual(recovered["recovery_code"], "interrupted_by_restart")
         self.assertEqual(self.store.recover_interrupted_operations(), 0)
 
+    def approve(self):
+        record = self.create("action-ledger")
+        return self.store.decide_operation(self.operation.operation_id, approval_id=record["approval_id"], decision="approved", expected_digest=record["operation_digest"], request_id="request-1", conversation_id="conversation-1")
+
+    def action(self, **overrides):
+        value = {"action_type": "TYPE_TEXT", "effect": "create_file", "target_binding_ref": "target-ref-1", "content_binding_ref": None, "parameters": {"text": "hello", "path": "src/main.py"}, "preconditions": ["target-is-current"], "postconditions": ["file-content-matches"]}
+        value.update(overrides)
+        return value
+
+    def admit(self, action=None, key="action-1"):
+        record = self.store.get_operation(self.operation.operation_id)
+        return self.store.admit_operation_action(self.operation.operation_id, approval_id=record["approval_id"], expected_digest=record["operation_digest"], request_id="request-1", conversation_id="conversation-1", action=action or self.action(), idempotency_key=key)
+
+    def test_action_admission_is_durable_and_idempotent(self):
+        self.approve()
+        first = self.admit()
+        self.assertEqual(first["sequence"], 1)
+        self.assertEqual(self.admit()["action_id"], first["action_id"])
+        reopened = ComputerUseApprovalStore(self.temp.name).get_operation(self.operation.operation_id)
+        self.assertEqual(reopened["action_ledger"][0]["action_digest"], first["action_digest"])
+
+    def test_action_unknown_outcome_blocks_dependent_actions(self):
+        self.approve()
+        entry = self.admit()
+        self.store.record_operation_action_outcome(self.operation.operation_id, action_id=entry["action_id"], expected_action_digest=entry["action_digest"], outcome="unknown", verified=False)
+        self.assertEqual(self.store.get_operation(self.operation.operation_id)["status"], "unknown")
+        with self.assertRaises(ApprovalConflict):
+            self.admit(key="dependent")
+
+    def test_next_action_requires_verified_previous_success(self):
+        self.approve()
+        first = self.admit()
+        with self.assertRaises(ApprovalConflict):
+            self.admit(key="next")
+        self.store.record_operation_action_outcome(self.operation.operation_id, action_id=first["action_id"], expected_action_digest=first["action_digest"], outcome="succeeded", verified=True)
+        self.assertEqual(self.admit(key="next")["sequence"], 2)
+
+    def test_action_scope_and_idempotency_mismatch_are_rejected(self):
+        self.approve()
+        with self.assertRaises(ApprovalConflict):
+            self.admit(self.action(effect="delete_file"))
+        first = self.admit()
+        with self.assertRaises(ApprovalConflict):
+            self.admit(self.action(parameters={"path": "outside.txt"}))
+
+    def test_restart_marks_admitted_action_unknown(self):
+        self.approve()
+        self.admit()
+        self.assertEqual(self.store.recover_interrupted_operations(), 1)
+        record = self.store.get_operation(self.operation.operation_id)
+        self.assertEqual(record["action_ledger"][0]["status"], "unknown")
+        with self.assertRaises(ApprovalConflict):
+            self.admit(key="after-restart")
+
     def test_legacy_action_record_remains_separate(self):
         legacy = self.store.create(
             request_id="request-1", conversation_id="conversation-1", provider_id="provider-local",

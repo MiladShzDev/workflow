@@ -4134,3 +4134,8 @@ The macOS adapter's supported-capability regression fixture now includes the alr
 ## 2026-11-09 — Batch 1B Backend foundation (PARTIAL / VALIDATION PENDING)
 
 B1B has a first Backend source slice: persistent Backend-owned Workspace UUID, deterministic effective ComputerUsePolicy fingerprint, and authenticated Operation create/list/get/decision endpoints. Both identity values are bound into the canonical Operation digest. Requested Action scope is checked against the effective policy/capability allowlist. Completing an idle Computer Use session cancels pending Operations. Regression tests were added but NOT RUN. Durable Action-ledger admission and Operation-level request/cancellation fencing remain open; B1B is not accepted. Keep execution gates unchanged/default-off.
+
+
+## 2026-11-09 — B1B Action admission source slice (PARTIAL / VALIDATION PENDING)
+
+Added durable sequential Action ledger admission under the canonical Operation digest, with idempotency, scope/count/deadline checks, verified-success dependency ordering and unknown/restart fail-closed behavior. RequestStateManager now serializes the matching in-flight Operation Action admission token with request cancellation. Tests added, NOT RUN. Public HTTP admission is deferred until a shared trusted ActionProtocol/policy/fresh-target descriptor builder exists; executor integration and Operation terminal finalization remain open. B1B remains partial and execution gates remain unchanged.

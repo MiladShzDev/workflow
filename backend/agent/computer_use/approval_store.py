@@ -408,6 +408,100 @@ class ComputerUseApprovalStore:
             self._write_operation(record)
             return self._public_operation(record)
 
+    def admit_operation_action(self, operation_id: str, *, approval_id: str, expected_digest: str, request_id: str, conversation_id: str, action: dict[str, Any], idempotency_key: str) -> dict[str, Any]:
+        """Persist admission for one prevalidated Action; never dispatch side effects."""
+        self._validate_opaque_id(operation_id, "operation_id")
+        if any(not isinstance(v, str) or not v.strip() or len(v) > 256 for v in (approval_id, request_id, conversation_id)):
+            raise ValueError("Operation Action identity is invalid")
+        if not isinstance(expected_digest, str) or len(expected_digest) != 64 or any(c not in "0123456789abcdef" for c in expected_digest):
+            raise ValueError("Operation digest is invalid")
+        if not isinstance(idempotency_key, str) or not idempotency_key.strip() or len(idempotency_key) > 128:
+            raise ValueError("Action idempotency key is invalid")
+        fields = {"action_type", "effect", "target_binding_ref", "content_binding_ref", "parameters", "preconditions", "postconditions"}
+        if not isinstance(action, dict) or set(action) != fields:
+            raise ValueError("Action descriptor fields are invalid")
+        at, effect, target, content = (action[k] for k in ("action_type", "effect", "target_binding_ref", "content_binding_ref"))
+        if not all(isinstance(v, str) and v.strip() for v in (at, effect, target)) or len(at) > 64 or len(effect) > 128 or len(target) > 256:
+            raise ValueError("Action scope binding is invalid")
+        if content is not None and (not isinstance(content, str) or not content.strip() or len(content) > 128):
+            raise ValueError("Action content binding is invalid")
+        if not isinstance(action["parameters"], dict) or len(_canonical(action["parameters"])) > self.MAX_PARAMETER_BYTES:
+            raise ValueError("Action parameters are invalid or oversized")
+        for key in ("preconditions", "postconditions"):
+            values = action[key]
+            if not isinstance(values, list) or not values or len(values) > 32 or any(not isinstance(v, str) or not v.strip() or len(v) > 256 for v in values) or len(set(values)) != len(values):
+                raise ValueError(f"Action {key} are invalid")
+        canonical_action = {k: action[k] for k in fields}
+        action_digest = hashlib.sha256(_canonical({"contract_version": "1.0", "operation_id": operation_id, "operation_digest": expected_digest, "action": canonical_action})).hexdigest()
+        with self._lock:
+            record = self._read_operation(operation_id)
+            if record is None:
+                raise ApprovalNotFound(operation_id)
+            if (record["approval_id"], record["operation_digest"], record["request_id"], record["conversation_id"]) != (approval_id, expected_digest, request_id, conversation_id):
+                raise ApprovalConflict("Operation Action identity or digest mismatch")
+            if self._expire_operation(record):
+                self._write_operation(record)
+                raise ApprovalConflict("Operation approval has expired")
+            scope = record["envelope"]["scope"]
+            if at not in scope["allowed_action_types"] or effect not in scope["allowed_effects"]:
+                raise ApprovalConflict("Action type or effect is outside the approved Operation scope")
+            path = action["parameters"].get("path")
+            if path is not None and path not in scope["allowed_paths"]:
+                raise ApprovalConflict("Action path is outside the approved Operation scope")
+            app = action["parameters"].get("application_id")
+            if app is not None and scope["application_targets"] and app not in scope["application_targets"]:
+                raise ApprovalConflict("Action application is outside the approved Operation scope")
+            if content is not None and content not in {item["content_id"] for item in record["envelope"]["content_bindings"]}:
+                raise ApprovalConflict("Action content binding is outside the approved Operation")
+            ledger = record["action_ledger"]
+            for prior in ledger:
+                if prior["idempotency_key"] == idempotency_key:
+                    if prior["action_digest"] != action_digest:
+                        raise ApprovalConflict("Action idempotency key was reused for a different Action")
+                    return dict(prior)
+            if record["status"] not in {"approved", "executing"}:
+                raise ApprovalConflict("Operation is not active for Action admission")
+            if len(ledger) >= scope["max_action_count"]:
+                raise ApprovalConflict("Operation Action count limit has been reached")
+            if ledger and ledger[-1]["status"] != "succeeded":
+                raise ApprovalConflict("Previous Action is not verified; dependent admission is blocked")
+            if _now() >= datetime.fromisoformat(record["created_at"]) + timedelta(seconds=scope["deadline_seconds"]):
+                record["status"] = "expired"
+                self._write_operation(record)
+                raise ApprovalConflict("Operation deadline has expired")
+            entry = {"action_id": uuid.uuid4().hex, "sequence": len(ledger) + 1, **canonical_action, "action_digest": action_digest, "idempotency_key": idempotency_key, "status": "admitted", "created_at": _stamp(_now())}
+            ledger.append(entry)
+            record["status"] = "executing"
+            self._write_operation(record)
+            return dict(entry)
+
+    def record_operation_action_outcome(self, operation_id: str, *, action_id: str, expected_action_digest: str, outcome: str, verified: bool) -> dict[str, Any]:
+        """Record trusted local verifier output; deliberately not Provider-facing."""
+        self._validate_opaque_id(operation_id, "operation_id")
+        self._validate_opaque_id(action_id, "action_id")
+        if outcome not in {"succeeded", "failed", "unknown"} or type(verified) is not bool:
+            raise ValueError("Action outcome is invalid")
+        if not isinstance(expected_action_digest, str) or len(expected_action_digest) != 64:
+            raise ValueError("Action digest is invalid")
+        if outcome in {"succeeded", "failed"} and verified is not True:
+            raise ValueError("Determinate outcome requires independent verification")
+        with self._lock:
+            record = self._read_operation(operation_id)
+            if record is None:
+                raise ApprovalNotFound(operation_id)
+            entry = next((item for item in record["action_ledger"] if item["action_id"] == action_id), None)
+            if entry is None:
+                raise ApprovalNotFound(action_id)
+            if entry["action_digest"] != expected_action_digest or entry["status"] != "admitted":
+                raise ApprovalConflict("Action outcome binding or state mismatch")
+            entry.update({"status": outcome, "outcome_verified": verified, "outcome_at": _stamp(_now())})
+            if outcome in {"failed", "unknown"}:
+                record["status"] = outcome
+                if outcome == "unknown":
+                    record["recovery_code"] = "action_outcome_unknown"
+            self._write_operation(record)
+            return dict(entry)
+
     def cancel_unconsumed_operations_for_request(self, request_id: str) -> int:
         """Cancel pending/approved Operations without dispatching or claiming rollback."""
         if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 256:
@@ -510,6 +604,9 @@ class ComputerUseApprovalStore:
                     continue
                 if record["status"] not in {"executing", "verifying"}:
                     continue
+                for entry in record["action_ledger"]:
+                    if entry["status"] == "admitted":
+                        entry.update({"status": "unknown", "outcome_verified": False, "outcome_at": _stamp(_now())})
                 record["status"] = "unknown"
                 record["recovery_code"] = "interrupted_by_restart"
                 record["recovered_at"] = _stamp(_now())
@@ -601,8 +698,27 @@ class ComputerUseApprovalStore:
             raise ValueError("Operation envelope ownership mismatch")
         if not ComputerUseOperation.verify_digest(envelope, policy_version=record["policy_version"], expected_digest=digest):
             raise ValueError("Operation digest does not match canonical envelope")
-        if not isinstance(record.get("action_ledger"), list) or len(record["action_ledger"]) > 64:
+        ledger = record.get("action_ledger")
+        if not isinstance(ledger, list) or len(ledger) > 64:
             raise ValueError("Operation Action ledger is invalid")
+        required_action = {"action_id", "sequence", "action_type", "effect", "target_binding_ref", "content_binding_ref", "parameters", "preconditions", "postconditions", "action_digest", "idempotency_key", "status", "created_at"}
+        previous = 0
+        for entry in ledger:
+            if not isinstance(entry, dict) or not required_action.issubset(entry) or set(entry) - required_action - {"outcome_verified", "outcome_at"}:
+                raise ValueError("Operation Action ledger entry fields are invalid")
+            cls._validate_opaque_id(entry["action_id"], "action_id")
+            if type(entry["sequence"]) is not int or entry["sequence"] != previous + 1:
+                raise ValueError("Operation Action ledger sequence is invalid")
+            previous = entry["sequence"]
+            if entry["action_type"] not in envelope["scope"]["allowed_action_types"] or entry["effect"] not in envelope["scope"]["allowed_effects"] or not isinstance(entry["target_binding_ref"], str) or not entry["target_binding_ref"].strip() or not isinstance(entry["parameters"], dict) or len(_canonical(entry["parameters"])) > cls.MAX_PARAMETER_BYTES or entry["status"] not in {"admitted", "succeeded", "failed", "unknown"}:
+                raise ValueError("Operation Action ledger entry is invalid")
+            expected_action_digest = hashlib.sha256(_canonical({"contract_version": "1.0", "operation_id": expected_id, "operation_digest": digest, "action": {k: entry[k] for k in ("action_type", "effect", "target_binding_ref", "content_binding_ref", "parameters", "preconditions", "postconditions")}})).hexdigest()
+            if entry["action_digest"] != expected_action_digest:
+                raise ValueError("Operation Action ledger digest mismatch")
+            if entry["status"] == "admitted" and ("outcome_at" in entry or "outcome_verified" in entry):
+                raise ValueError("Admitted Action cannot contain an outcome")
+            if entry["status"] != "admitted" and (not isinstance(entry.get("outcome_at"), str) or type(entry.get("outcome_verified")) is not bool):
+                raise ValueError("Terminal Action outcome metadata is invalid")
         if record["status"] in {"approved", "rejected"} and not isinstance(record.get("decision_at"), str):
             raise ValueError("decided Operation must have a decision timestamp")
 
