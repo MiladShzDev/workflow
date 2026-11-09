@@ -16,6 +16,8 @@ class _ComputerUsePermissionsScreenState
   bool _loading = true;
   bool _requesting = false;
   bool _automationRequesting = false;
+  bool _screenRecordingRequesting = false;
+  bool? _screenRecordingTrusted;
   String? _automationStatus;
   bool? _trusted;
   String? _message;
@@ -36,9 +38,12 @@ class _ComputerUsePermissionsScreenState
     try {
       final trusted =
           await MacOSAccessibilityPermissionService.isTrusted();
+      final screenRecordingTrusted =
+          await MacOSAccessibilityPermissionService.isScreenRecordingTrusted();
       if (!mounted) return;
       setState(() {
         _trusted = trusted;
+        _screenRecordingTrusted = screenRecordingTrusted;
         _loading = false;
         _message = trusted
             ? 'Accessibility access is currently granted to MyAgent.'
@@ -75,6 +80,30 @@ class _ComputerUsePermissionsScreenState
       setState(() => _error = error.toString());
     } finally {
       if (mounted) setState(() => _requesting = false);
+    }
+  }
+
+  Future<void> _requestScreenRecordingAccess() async {
+    if (_screenRecordingRequesting) return;
+    setState(() {
+      _screenRecordingRequesting = true;
+      _error = null;
+    });
+    try {
+      final trusted =
+          await MacOSAccessibilityPermissionService.requestScreenRecordingAccess();
+      if (!mounted) return;
+      setState(() {
+        _screenRecordingTrusted = trusted;
+        _message = trusted
+            ? 'Screen Recording access is granted to the MyAgent Runner process. Per-Operation visual consent is still required.'
+            : 'macOS was asked to show its Screen Recording permission flow. Complete the system step, then select Refresh status.';
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _screenRecordingRequesting = false);
     }
   }
 
@@ -189,6 +218,56 @@ class _ComputerUsePermissionsScreenState
                       ),
                     ],
                     const SizedBox(height: 20),
+                    const Divider(height: 30),
+                    const Text(
+                      'macOS Screen Recording',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'This OS permission is checked in the MyAgent Runner process. It does not authorize a screenshot by itself: explicit consent for the exact ComputerUseOperation is also required. Visual evidence remains local and is not sent to Providers.',
+                      style: TextStyle(color: MyAgentTokens.textSecondary, height: 1.45),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Icon(
+                          _screenRecordingTrusted == true
+                              ? Icons.check_circle
+                              : Icons.info_outline,
+                          color: _screenRecordingTrusted == true
+                              ? Colors.green
+                              : MyAgentTokens.textSecondary,
+                        ),
+                        const SizedBox(width: 9),
+                        Expanded(
+                          child: Text(
+                            _screenRecordingTrusted == true
+                                ? 'Granted to MyAgent Runner'
+                                : 'Not granted',
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    FilledButton.icon(
+                      onPressed: _screenRecordingRequesting || _loading
+                          ? null
+                          : _requestScreenRecordingAccess,
+                      icon: _screenRecordingRequesting
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.screen_share_rounded),
+                      label: Text(
+                        _screenRecordingRequesting
+                            ? 'Requesting…'
+                            : 'Request Screen Recording access',
+                      ),
+                    ),
                     const Divider(height: 30),
                     const Text(
                       'macOS Automation',
