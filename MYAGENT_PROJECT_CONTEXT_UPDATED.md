@@ -7301,3 +7301,11 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - Focused Computer Use validation also passed: 143 integrated tests (one optional macOS smoke skipped) and 48 macOS adapter tests. `python -m compileall -q .` and repository-root `git diff --check` completed without reported errors.
 - The exact checkout SHA for the full suite was not supplied; it is not inferred. Detailed evidence is in `docs/history/VALIDATION_LOG.md`.
 - This is Backend regression acceptance only. ADR-075 Batch 2H live Debug TCC/application-control and ADR-073 E2E remain open. Keep the Computer Use execution gate unset/off, keep `RUN_PROCESS` disabled, and preserve local `backend/data/`.
+
+## 2026-11-09 — Approval API execution_enabled projection alignment (SOURCE UPDATED; LOCAL RETEST PENDING)
+
+- Clarified that the approval API's `execution_enabled` field reports the composed platform/runtime capability gate, not whether an individual proposal is currently eligible for execution.
+- macOS default-on therefore reports `true` on proposal creation, decision, cancellation and execution responses even when a particular request is cancelled or an execution attempt returns a typed disabled result. Per-request lifecycle, approval and action validation remain independent.
+- Updated three stale API regression expectations and the execute endpoint docstring; production execution policy and approval flow were not weakened by this correction.
+- Source commits: `51c1c14126ed4b7f411e2bf9a994e7ba3bfec220` (API contract wording), `45119e6e04f839a68c8c94bb27669f8cacc967ce` (regression assertions).
+- Developer-reported integrated discovery before correction: 406 tests, 3 failures, 1 skipped; all three failures were stale `execution_enabled=False` assertions. Corrected local retest is pending.
