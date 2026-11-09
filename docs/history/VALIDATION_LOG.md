@@ -1,3 +1,11 @@
+## 2026-11-09 — Deterministic compound Chat continuation source revision
+
+- Implementation source commits on main: 1c687b7a695688b4a4a93f2ee91a8e33844564b (direct launch-to-observation handoff), 9447d8d4bf4e5fe692bd68affc553482d8ed8dad (continuation prompt use), ce2a7533890de112c156382f286c144038fb1ad3 and 0fb1cea64c83af058fd99bd2163a9ea351e6ea11 (Backend-aligned app mapping/helper cleanup).
+- Flutter regression test commits: e61141e0786a052291f9d27813b9f45cd314c577 and 68a66683059556ceb3268e50bbf8d9c8808abc18.
+- Implementation source tip at this revision: 0fb1cea64c83af058fd99bd2163a9ea351e6ea11. Documentation updates are recorded in the immediately preceding validation entry.
+- No local Dart formatter, Flutter test, analyzer, diff-check or macOS runtime command was executable from the GitHub-only editing environment. Validation remains PENDING; no PASS is claimed.
+
+---
 ## 2026-11-09 — Deterministic compound Chat continuation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Batch scope:** Desktop Chat continuation lifecycle for supported compound launch_application → observe_ui_text → independently approved interaction requests.
