@@ -407,12 +407,9 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                         "expected_element_id": parameters["element_id"],
                         "expected_role": "AXTextArea",
                         "expected_label": "",
-                        "expected_ax_identifier": (
-                            parameters["element_id"]
-                            if isinstance(parameters.get("element_id"), str)
-                            and not parameters["element_id"].startswith("window.")
-                            else ""
-                        ),
+                        # Structural validation only; execution derives the
+                        # actual AXIdentifier/path kind from the trusted registry binding.
+                        "expected_ax_identifier": parameters.get("element_id"),
                     })
                 PointerKeyboardBoundary.validate_request(
                     PointerKeyboardRequest(operation, input_parameters), request.timeout_seconds
