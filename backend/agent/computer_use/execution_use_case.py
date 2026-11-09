@@ -43,6 +43,7 @@ class ComputerUseExecutionUseCase:
         request_state_getter: Callable[[str], dict | None],
         conversation_id_for_request: Callable[[str], str | None],
         request_admission: Callable[[str, Callable[[], object]], tuple[bool, object]],
+        request_admission_release: Callable[[str], object] | None = None,
         target_revalidator: Callable[[str, str, dict, int], bool] | None = None,
         outcome_verification_service: ActionOutcomeVerificationService | None = None,
         enabled: bool = False,
@@ -53,6 +54,8 @@ class ComputerUseExecutionUseCase:
             raise TypeError("conversation_id_for_request must be callable")
         if not callable(request_admission):
             raise TypeError("request_admission must be callable")
+        if request_admission_release is not None and not callable(request_admission_release):
+            raise TypeError("request_admission_release must be callable")
         if target_revalidator is not None and not callable(target_revalidator):
             raise TypeError("target_revalidator must be callable")
         if outcome_verification_service is not None and not isinstance(
@@ -67,6 +70,7 @@ class ComputerUseExecutionUseCase:
         self._request_state_getter = request_state_getter
         self._conversation_id_for_request = conversation_id_for_request
         self._request_admission = request_admission
+        self._request_admission_release = request_admission_release
         self._target_revalidator = target_revalidator
         self._outcome_verification_service = outcome_verification_service
         self._enabled = enabled
@@ -198,165 +202,254 @@ class ComputerUseExecutionUseCase:
                     return self._result(request, ComputerUseExecutionStatus.CONFLICT, "request_execution_already_admitted")
                 return self._result(request, ComputerUseExecutionStatus.CANCELLED, "parent_request_cancelled")
 
-            # Recheck identity and feature policy after the durable claim.
-            # Cancellation is serialized with the claim above; once claimed,
-            # later cancellation cannot retroactively revoke an accepted Action.
             try:
-                latest_request_state = self._request_state_getter(request.request_id)
-            except Exception:
-                latest_request_state = None
-            if latest_request_state is None or not isinstance(latest_request_state, dict):
-                return self._finish_before_dispatch(
-                    request, claim["execution_id"], ComputerUseExecutionStatus.CONFLICT,
-                    "parent_request_unavailable_before_dispatch",
-                )
-            if latest_request_state.get("status") == "cancelled":
-                return self._finish_before_dispatch(
-                    request, claim["execution_id"], ComputerUseExecutionStatus.CANCELLED,
-                    "parent_request_cancelled_before_dispatch",
-                )
-            try:
-                latest_conversation_id = self._conversation_id_for_request(request.request_id)
-            except Exception:
-                latest_conversation_id = None
-            if latest_conversation_id != request.conversation_id:
-                return self._finish_before_dispatch(
-                    request, claim["execution_id"], ComputerUseExecutionStatus.CONFLICT,
-                    "parent_conversation_changed_before_dispatch",
-                )
-            if latest_request_state.get("computer_use_enabled") is not True:
-                return self._finish_before_dispatch(
-                    request, claim["execution_id"], ComputerUseExecutionStatus.CONFLICT,
-                    "computer_use_disabled_before_dispatch",
-                )
+                return self._execute_claimed(request, claim)
+            finally:
+                if self._request_admission_release is not None:
+                    try:
+                        self._request_admission_release(request.request_id)
+                    except Exception:
+                        # Keep the request fenced if durable release fails.
+                        pass
 
-            if claim["action"] in {"click", "type_text"}:
-                try:
-                    target_is_fresh = (
-                        self._target_revalidator is not None
-                        and self._target_revalidator(
-                            request.request_id,
-                            claim["action"],
-                            dict(claim["parameters"]),
-                            claim["timeout_seconds"],
-                        ) is True
-                    )
-                except Exception:
-                    target_is_fresh = False
-                if not target_is_fresh:
-                    return self._finish_before_dispatch(
-                        request,
-                        claim["execution_id"],
-                        ComputerUseExecutionStatus.CONFLICT,
-                        "ui_target_stale_or_ambiguous_before_dispatch",
-                    )
-
-            action_request = ActionRequest(
-                name="computer_use",
-                request_id=request.request_id,
-                parameters={
-                    "action": claim["action"],
-                    "parameters": dict(claim["parameters"]),
-                    "timeout_seconds": claim["timeout_seconds"],
-                    "destructive": claim["destructive"],
-                    "confirmation_required": claim["destructive"],
-                },
+    def _execute_claimed(self, request: ComputerUseExecutionRequest, claim: dict):
+        # Recheck identity and feature policy after the durable claim.
+        # Cancellation is serialized with the claim above; once claimed,
+        # later cancellation cannot retroactively revoke an accepted Action.
+        try:
+            latest_request_state = self._request_state_getter(request.request_id)
+        except Exception:
+            latest_request_state = None
+        if latest_request_state is None or not isinstance(latest_request_state, dict):
+            return self._finish_before_dispatch(
+                request, claim["execution_id"], ComputerUseExecutionStatus.CONFLICT,
+                "parent_request_unavailable_before_dispatch",
             )
-            dispatched_at = datetime.now(timezone.utc).isoformat()
-            dispatch_status, action_result = lease.dispatch(
-                lambda: self._action_executor.execute(action_request),
-                timeout_seconds=claim["timeout_seconds"],
+        if latest_request_state.get("status") == "cancelled":
+            return self._finish_before_dispatch(
+                request, claim["execution_id"], ComputerUseExecutionStatus.CANCELLED,
+                "parent_request_cancelled_before_dispatch",
+            )
+        try:
+            latest_conversation_id = self._conversation_id_for_request(request.request_id)
+        except Exception:
+            latest_conversation_id = None
+        if latest_conversation_id != request.conversation_id:
+            return self._finish_before_dispatch(
+                request, claim["execution_id"], ComputerUseExecutionStatus.CONFLICT,
+                "parent_conversation_changed_before_dispatch",
+            )
+        if latest_request_state.get("computer_use_enabled") is not True:
+            return self._finish_before_dispatch(
+                request, claim["execution_id"], ComputerUseExecutionStatus.CONFLICT,
+                "computer_use_disabled_before_dispatch",
             )
 
-            outcome = "unknown"
-            result_code = {
-                "timed_out": "execution_timeout_outcome_unknown",
-                "dispatch_failed": "dispatch_failed_before_worker_start",
-                "worker_failed": "worker_exception_outcome_unknown",
-                "completed": "action_result_unconfirmed",
-            }.get(dispatch_status, "execution_outcome_unknown")
-            public_status = ComputerUseExecutionStatus.UNKNOWN
-            result_data = None
+        if claim["action"] in {"click", "type_text"}:
+            try:
+                target_is_fresh = (
+                    self._target_revalidator is not None
+                    and self._target_revalidator(
+                        request.request_id,
+                        claim["action"],
+                        dict(claim["parameters"]),
+                        claim["timeout_seconds"],
+                    ) is True
+                )
+            except Exception:
+                target_is_fresh = False
+            if not target_is_fresh:
+                return self._finish_before_dispatch(
+                    request,
+                    claim["execution_id"],
+                    ComputerUseExecutionStatus.CONFLICT,
+                    "ui_target_stale_or_ambiguous_before_dispatch",
+                )
 
-            # ActionResult.success and adapter dispatch receipts are not
-            # postcondition evidence. Only a trusted, request-owned verifier
-            # can promote the terminal result to SUCCEEDED.
-            if dispatch_status == "completed" and isinstance(action_result, ActionResult) and action_result.success is True:
-                target_application = claim["parameters"].get("application_id")
-                if not isinstance(target_application, str) or not target_application:
-                    target_application = claim["parameters"].get("target_application")
-                postcondition_id = expected_postcondition_for_action(claim["action"])
-                if self._has_verified_macos_application_receipt(
-                    request_id=request.request_id,
-                    action=claim["action"],
-                    parameters=claim["parameters"],
-                    dispatched_at=dispatched_at,
-                    action_result=action_result,
+        action_request = ActionRequest(
+            name="computer_use",
+            request_id=request.request_id,
+            parameters={
+                "action": claim["action"],
+                "parameters": dict(claim["parameters"]),
+                "timeout_seconds": claim["timeout_seconds"],
+                "destructive": claim["destructive"],
+                "confirmation_required": claim["destructive"],
+            },
+        )
+        dispatched_at = datetime.now(timezone.utc).isoformat()
+        dispatch_status, action_result = lease.dispatch(
+            lambda: self._action_executor.execute(action_request),
+            timeout_seconds=claim["timeout_seconds"],
+        )
+
+        outcome = "unknown"
+        result_code = {
+            "timed_out": "execution_timeout_outcome_unknown",
+            "dispatch_failed": "dispatch_failed_before_worker_start",
+            "worker_failed": "worker_exception_outcome_unknown",
+            "completed": "action_result_unconfirmed",
+        }.get(dispatch_status, "execution_outcome_unknown")
+        public_status = ComputerUseExecutionStatus.UNKNOWN
+        result_data = None
+
+            # Read-only Accessibility observation is evidence acquisition, not a
+            # UI mutation. Return it only with exact request/app/process binding
+            # and a digest-checked trusted provenance envelope.
+            if (
+                dispatch_status == "completed"
+                and claim["action"] == "observe_ui_text"
+                and isinstance(action_result, ActionResult)
+                and action_result.success is True
+            ):
+                if self._is_valid_ui_observation_result(
+                    request.request_id, claim["parameters"], action_result.data
                 ):
                     outcome = "succeeded"
-                    result_code = "action_outcome_verified"
+                    result_code = "ui_observation_captured_untrusted"
                     public_status = ComputerUseExecutionStatus.SUCCEEDED
                     result_data = action_result.data
-                elif (
-                    self._outcome_verification_service is None
-                    or not isinstance(target_application, str)
-                    or not target_application
-                    or postcondition_id is None
-                ):
-                    result_code = "action_dispatch_succeeded_outcome_unverified"
-                    public_status = ComputerUseExecutionStatus.UNVERIFIED
                 else:
-                    try:
-                        parameters_sha256 = hashlib.sha256(
-                            json.dumps(
-                                claim["parameters"], ensure_ascii=False,
-                                sort_keys=True, separators=(",", ":"), allow_nan=False,
-                            ).encode("utf-8")
-                        ).hexdigest()
-                        verification_request = ActionOutcomeVerificationRequest(
-                            request_id=request.request_id,
-                            execution_id=claim["execution_id"],
-                            action=claim["action"],
-                            target_kind="application",
-                            target_id=target_application,
-                            postcondition_id=postcondition_id,
-                            dispatched_at=dispatched_at,
-                            parameters_sha256=parameters_sha256,
-                        )
-                        verification = self._outcome_verification_service.verify(
-                            verification_request
-                        )
-                    except Exception:
-                        verification = None
+                    result_code = "ui_observation_result_invalid"
+                    public_status = ComputerUseExecutionStatus.UNVERIFIED
+            elif (
+                dispatch_status == "completed"
+                and claim["action"] == "type_text"
+                and isinstance(action_result, ActionResult)
+                and action_result.success is False
+                and isinstance(action_result.data, dict)
+                and isinstance(action_result.data.get("verification"), dict)
+                and action_result.data["verification"].get("status") == "dispatch_unverified"
+            ):
+                result_code = "action_dispatch_succeeded_outcome_unverified"
+                public_status = ComputerUseExecutionStatus.UNVERIFIED
+            # Mutating Action success still requires a verified postcondition.
+            elif dispatch_status == "completed" and isinstance(action_result, ActionResult) and action_result.success is True:
+                target_application = claim["parameters"].get("application_id")
+            if not isinstance(target_application, str) or not target_application:
+                target_application = claim["parameters"].get("target_application")
+            postcondition_id = expected_postcondition_for_action(claim["action"])
+            if self._has_verified_macos_application_receipt(
+                request_id=request.request_id,
+                action=claim["action"],
+                parameters=claim["parameters"],
+                dispatched_at=dispatched_at,
+                action_result=action_result,
+            ):
+                outcome = "succeeded"
+                result_code = "action_outcome_verified"
+                public_status = ComputerUseExecutionStatus.SUCCEEDED
+                result_data = action_result.data
+            elif (
+                self._outcome_verification_service is None
+                or not isinstance(target_application, str)
+                or not target_application
+                or postcondition_id is None
+            ):
+                result_code = "action_dispatch_succeeded_outcome_unverified"
+                public_status = ComputerUseExecutionStatus.UNVERIFIED
+            else:
+                try:
+                    parameters_sha256 = hashlib.sha256(
+                        json.dumps(
+                            claim["parameters"], ensure_ascii=False,
+                            sort_keys=True, separators=(",", ":"), allow_nan=False,
+                        ).encode("utf-8")
+                    ).hexdigest()
+                    verification_request = ActionOutcomeVerificationRequest(
+                        request_id=request.request_id,
+                        execution_id=claim["execution_id"],
+                        action=claim["action"],
+                        target_kind="application",
+                        target_id=target_application,
+                        postcondition_id=postcondition_id,
+                        dispatched_at=dispatched_at,
+                        parameters_sha256=parameters_sha256,
+                    )
+                    verification = self._outcome_verification_service.verify(
+                        verification_request
+                    )
+                except Exception:
+                    verification = None
 
-                    if verification is None:
-                        result_code = "action_outcome_verification_unavailable"
-                        public_status = ComputerUseExecutionStatus.UNVERIFIED
-                    elif verification.status is ActionOutcomeVerificationStatus.VERIFIED:
-                        outcome = "succeeded"
-                        result_code = verification.result_code
-                        public_status = ComputerUseExecutionStatus.SUCCEEDED
-                        result_data = action_result.data
-                    elif verification.status is ActionOutcomeVerificationStatus.FAILED:
-                        outcome = "failed"
-                        result_code = verification.result_code
-                        public_status = ComputerUseExecutionStatus.FAILED
-                    else:
-                        result_code = verification.result_code
-                        public_status = ComputerUseExecutionStatus.UNVERIFIED
+                if verification is None:
+                    result_code = "action_outcome_verification_unavailable"
+                    public_status = ComputerUseExecutionStatus.UNVERIFIED
+                elif verification.status is ActionOutcomeVerificationStatus.VERIFIED:
+                    outcome = "succeeded"
+                    result_code = verification.result_code
+                    public_status = ComputerUseExecutionStatus.SUCCEEDED
+                    result_data = action_result.data
+                elif verification.status is ActionOutcomeVerificationStatus.FAILED:
+                    outcome = "failed"
+                    result_code = verification.result_code
+                    public_status = ComputerUseExecutionStatus.FAILED
+                else:
+                    result_code = verification.result_code
+                    public_status = ComputerUseExecutionStatus.UNVERIFIED
 
-            try:
-                self._approval_store.finish_execution(
-                    request.proposal_id,
-                    execution_id=claim["execution_id"],
-                    outcome=outcome,
-                    result_code=result_code,
-                    result_data=result_data,
-                )
-            except (ApprovalConflict, ApprovalNotFound, TypeError, ValueError):
-                return self._result(request, ComputerUseExecutionStatus.UNKNOWN, "terminal_result_persistence_uncertain")
+        try:
+            self._approval_store.finish_execution(
+                request.proposal_id,
+                execution_id=claim["execution_id"],
+                outcome=outcome,
+                result_code=result_code,
+                result_data=result_data,
+            )
+        except (ApprovalConflict, ApprovalNotFound, TypeError, ValueError):
+            return self._result(request, ComputerUseExecutionStatus.UNKNOWN, "terminal_result_persistence_uncertain")
 
-            return self._result(request, public_status, result_code, claim["execution_id"], result_data)
+        return self._result(request, public_status, result_code, claim["execution_id"], result_data)
+
+
+    @staticmethod
+    def _is_valid_ui_observation_result(request_id: str, parameters: dict, data) -> bool:
+        if not isinstance(data, dict):
+            return False
+        application_id = parameters.get("application_id")
+        evidence = data.get("evidence")
+        process_id = data.get("process_id")
+        process_instance_id = data.get("process_instance_id")
+        status = data.get("status")
+        if (
+            not isinstance(application_id, str)
+            or data.get("application_id") != application_id
+            or status not in {"complete", "truncated"}
+            or not isinstance(data.get("window_id"), str)
+            or not data["window_id"]
+            or type(process_id) is not int
+            or process_id <= 0
+            or not isinstance(process_instance_id, str)
+            or not process_instance_id.startswith(f"{process_id}:")
+            or not isinstance(data.get("observation_ref"), str)
+            or not data["observation_ref"]
+            or not isinstance(data.get("text"), str)
+            or not isinstance(data.get("elements"), list)
+            or not isinstance(evidence, dict)
+        ):
+            return False
+        if (
+            evidence.get("schema_version") != 1
+            or evidence.get("request_id") != request_id
+            or evidence.get("source_adapter_id") != "macos.accessibility"
+            or evidence.get("source_kind") != "macos_accessibility"
+            or evidence.get("target_kind") != "application"
+            or evidence.get("target_id") != application_id
+            or evidence.get("content_type") != "application/json"
+            or evidence.get("completeness") != status
+            or evidence.get("trust_class") != "local_source_untrusted_content"
+            or evidence.get("observed_at") != data.get("observed_at")
+            or not isinstance(evidence.get("content_ref"), str)
+            or not isinstance(evidence.get("content_sha256"), str)
+        ):
+            return False
+        try:
+            content = {key: value for key, value in data.items() if key != "evidence"}
+            encoded = json.dumps(content, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
+            digest = hashlib.sha256(encoded).hexdigest()
+        except (TypeError, ValueError, UnicodeEncodeError):
+            return False
+        return hmac.compare_digest(digest, evidence["content_sha256"])
 
     @staticmethod
     def _has_verified_macos_application_receipt(
