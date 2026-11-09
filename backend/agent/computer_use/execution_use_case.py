@@ -154,6 +154,8 @@ class ComputerUseExecutionUseCase:
                 return self._result(request, ComputerUseExecutionStatus.CONFLICT, "parent_request_state_invalid")
             if request_state.get("status") == "cancelled":
                 return self._result(request, ComputerUseExecutionStatus.CANCELLED, "parent_request_cancelled")
+            if request_state.get("status") != "awaiting_computer_use":
+                return self._result(request, ComputerUseExecutionStatus.CONFLICT, "parent_request_not_awaiting_computer_use")
             if request_state.get("computer_use_enabled") is not True:
                 return self._result(request, ComputerUseExecutionStatus.CONFLICT, "computer_use_not_enabled_for_request")
 
@@ -198,6 +200,8 @@ class ComputerUseExecutionUseCase:
                     return self._result(request, ComputerUseExecutionStatus.NOT_FOUND, "parent_request_not_found")
                 if rejection == "computer_use_not_enabled":
                     return self._result(request, ComputerUseExecutionStatus.CONFLICT, "computer_use_not_enabled_for_request")
+                if rejection == "request_not_awaiting_computer_use":
+                    return self._result(request, ComputerUseExecutionStatus.CONFLICT, "parent_request_not_awaiting_computer_use")
                 if rejection == "execution_already_admitted":
                     return self._result(request, ComputerUseExecutionStatus.CONFLICT, "request_execution_already_admitted")
                 return self._result(request, ComputerUseExecutionStatus.CANCELLED, "parent_request_cancelled")
@@ -245,6 +249,11 @@ class ComputerUseExecutionUseCase:
             return self._finish_before_dispatch(
                 request, claim["execution_id"], ComputerUseExecutionStatus.CANCELLED,
                 "parent_request_cancelled_before_dispatch",
+            )
+        if latest_request_state.get("status") != "awaiting_computer_use":
+            return self._finish_before_dispatch(
+                request, claim["execution_id"], ComputerUseExecutionStatus.CONFLICT,
+                "parent_request_not_awaiting_computer_use_before_dispatch",
             )
         try:
             latest_conversation_id = self._conversation_id_for_request(request.request_id)
