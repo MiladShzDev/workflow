@@ -34,8 +34,8 @@ router = APIRouter(
     dependencies=[Depends(require_local_desktop_client)],
 )
 approval_store = ComputerUseApprovalStore()
-# Default-off, macOS-only operator opt-in. This switch must remain unset
-# until packaged-app TCC and local end-to-end acceptance prerequisites pass.
+# Computer Use execution is available on macOS by default. macOS TCC,
+# per-action approval, request binding and the canonical Action pipeline remain enforced.
 execution_use_case = container.build_computer_use_execution_use_case(
     approval_store=approval_store,
     conversation_id_for_request=conversation_store.find_request_conversation,
