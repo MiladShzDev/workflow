@@ -1,3 +1,12 @@
+## 2026-11-09 — Computer Use Batch 1: ADR-076 and contract v1.0 accepted (DOCUMENTATION ONLY)
+
+- Accepted one user approval per bounded `ComputerUseOperation`; constituent Actions inherit the immutable parent envelope and continue to pass independent policy, target, cancellation and outcome checks without repeated approval prompts.
+- Added versioned Operation/approval/Action-admission and Observation/Target/Visual-Consent contracts, including lifecycle, trust classifications, compatibility, failure recovery and macOS TCC matrix.
+- Kept ADR-073's text-only Provider boundary. Local screenshot capture is a future separately consented capability; remote Provider visual disclosure remains prohibited in v1.
+- No runtime code, approval behavior, Action allowlist, screenshot capture, CGEvent input, TCC permission or execution gate changed. Runtime migration remains pending.
+
+---
+
 ## 2026-11-09 — Computer Use Batch 0: restore default-off execution gate
 
 - Restored ADR-073's fail-closed execution default. The gate is disabled on all platforms unless the local Backend process starts on macOS with the exact operator environment value `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED=true`.
