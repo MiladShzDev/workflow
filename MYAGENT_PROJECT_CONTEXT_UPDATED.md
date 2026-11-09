@@ -1,3 +1,10 @@
+## 2026-11-09 — Computer Use execution-status projection correction (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
+
+- Developer-reported full Backend run at `a12f0bfc0c243566d4f3486c12d41ce39f1a797e`: 2,548 tests, 1 error, 11 skipped. The remaining error exposed a mismatch between the test and the deliberate public-store contract: general proposal records hide `execution_id`.
+- Added a dedicated execution-status projection for the authenticated status endpoint. General `get()` and `finish_execution()` results continue to omit the opaque execution claim ID. Store and API regression tests cover the boundary.
+- Current source tip on `main`: `5b7cc9caa938024ec67a4e1dc4ac547199635c3b`. Re-run focused and full Backend validation locally before considering this correction complete. Preserve `backend/data/` and keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
+
+---
 ## 2026-11-09 — Computer Use admission fixture follow-up (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
 
 - Developer-reported focused Backend run had 5 failures among 145 tests. All five were rejected before approval claim because test Request fixtures used `created` or `running` rather than the required `awaiting_computer_use` state. The production gate is intentional and was not weakened.
