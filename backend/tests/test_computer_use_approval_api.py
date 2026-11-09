@@ -798,6 +798,55 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             "Approved exact text",
         )
 
+    def test_type_text_accepts_unique_focused_editable_path_without_ax_identifier(self):
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        observation = {
+            "schema_version": 1,
+            "status": "complete",
+            "application_id": "com.apple.TextEdit",
+            "window_id": "Document",
+            "observed_at": "2026-11-05T10:00:00+00:00",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+            "text": "Document",
+            "elements": [{
+                "element_id": "window.0.1.2",
+                "ax_identifier": None,
+                "identity_stable": False,
+                "role": "AXTextArea",
+                "label": "",
+                "value": "",
+                "enabled": True,
+                "focused": True,
+                "editable": True,
+                "bounds": None,
+            }],
+        }
+        reference = approval_api.container.computer_use_observation_registry.register(
+            request_id=self.payload["request_id"],
+            observation=observation,
+        )
+        payload = dict(
+            self.payload,
+            action="type_text",
+            parameters={
+                "text": "سلام",
+                "target_application": "TextEdit",
+                "observation_ref": reference,
+                "application_id": "com.apple.TextEdit",
+                "window_id": "Document",
+                "element_id": "window.0.1.2",
+                "process_id": 4321,
+                "process_instance_id": "4321:1793872800000",
+            },
+        )
+        created = self.client.post("/api/v1/computer-use/proposals", json=payload)
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(created.json()["proposal"]["parameters"]["element_id"], "window.0.1.2")
+
     def test_type_text_proposal_rejects_nonfocused_observed_element(self):
         patches = self._patch_dependencies()
         for item in patches:
