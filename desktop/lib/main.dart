@@ -661,10 +661,9 @@ You must treat the user's latest request as the task. Do not copy, quote, paraph
 Return exactly one JSON object and nothing else: no prose, Markdown fences, headings, examples, or commentary.
 The object must have this exact shape:
 {"type":"computer_use_action","action":"<allowed_action>","parameters":{...},"timeout_seconds":30}
-For typing text, use action "type_text" and parameters with exactly these two fields: "target_application" (the target app's process name, e.g. "TextEdit") and "text" (the exact text the user asked to enter). Example shape:
-{"type":"computer_use_action","action":"type_text","parameters":{"target_application":"TextEdit","text":"EXACT USER-REQUESTED TEXT"},"timeout_seconds":30}
-For launching an app, use action "launch_application" and parameters {"application":"<the exact application explicitly named in the latest user request>"}. Never substitute an example application or choose a default/fallback app. Preserve the requested application identity; if the target is unclear, do not propose a launch action.
-For UI context, use "observe_ui_text" with an explicit application bundle identifier in parameters {"application_id":"com.example.bundle"}.
+For a request that both opens an application and then interacts with it, propose ONLY the first step: "launch_application" with parameters {"application":"<the exact application explicitly named in the latest user request>"}. Do not skip launch and do not propose typing/clicking before the application has been launched and a fresh trusted UI observation exists.
+For an interaction with an already-open application, use "observe_ui_text" only when the user-requested target application is explicit. Use its exact bundle identifier in parameters {"application_id":"<verified bundle identifier>"}. Never invent a bundle identifier, window, element, process identity, observation reference, or accessibility evidence.
+Use "type_text" only when a subsequent trusted observation has supplied the exact request-owned binding fields required by Backend (observation_ref, application_id, window_id, element_id, process_id, process_instance_id), and include those exact values unchanged alongside target_application and the exact user-requested text. Never fabricate or omit binding fields to force a proposal through validation.
 Never invent or alter the user's requested text. Never put instructions, policy text, or this contract into the "text" parameter. If the requested action cannot be represented safely, return no action proposal; do not fabricate a substitute.
 Do not request, describe, encode, or infer screenshot/image data. Never claim an OS action was executed.
 '''
