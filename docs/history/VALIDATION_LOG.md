@@ -1,3 +1,36 @@
+## 2026-11-09 — Computer Use Permissions short-window overflow correction (SOURCE UPDATED; LOCAL RETEST PENDING)
+
+**Scope:** Correct the vertical RenderFlex overflow reported in the Computer Use Permissions screen when the macOS window height is constrained; add a widget regression test.
+
+**Dependencies reviewed:** Current main source for the permissions screen, native permission service and focused tests; Batch 2A TCC acceptance runbook; project rules SHA 23f9d741fa4f6e95f73d453cbd9e1359de7e1888.
+
+**Baseline:** branch main; Batch 2A source baseline 5f6d27eaac2fa021b484c59551a2a03dc675e4f9.
+
+**Files changed:**
+- desktop/lib/screens/computer_use_permissions_screen.dart
+- desktop/test/screens/computer_use_permissions_screen_layout_test.dart
+- docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md
+- docs/00_PROJECT_CONTEXT.md
+- MYAGENT_PROJECT_CONTEXT_UPDATED.md
+- docs/history/CHANGELOG.md
+- docs/history/VALIDATION_LOG.md
+
+**Acceptance:** the permissions content is vertically scrollable instead of requiring all permission controls to fit in the viewport; a widget test exercises a 900×600 logical-pixel window and checks for layout exceptions and access to the bottom controls. No TCC behavior or execution capability is changed.
+
+**Developer-reported pre-fix evidence (from the supplied terminal output):**
+- flutter test test/macos_accessibility_permission_service_test.dart: 9 tests passed.
+- flutter analyze: 17 info-level lint findings were printed; no error-level diagnostics were shown in the supplied output.
+- flutter run -d macos: Debug app built and connected to the Dart VM service; foregrounding reported open returned 1; the permissions screen then reported a vertical RenderFlex overflow of 159 pixels at a 526×538 constraint.
+- The attempted nested cd desktop failed because the shell was already in the Desktop directory; subsequent Flutter commands nevertheless ran from that existing directory.
+
+**Implementation commits:** screen scroll behavior e013ae0ed9f6d1cf438f8435218b9716b25bcc71; formatting bc5e0b9e8687806b3bfeaef24d43dc85080abfb2; layout regression test 2c388d13eeaa0917659237aa5594010bbfd1ff3c and cleanup edf3706e6fb43aeaa4a2f12426cb9d18f9ce2294.
+
+**Validation after correction:** not run in this environment. The new widget test, focused permission-service test, analyzer and actual Debug window resize/scroll check must be run locally. No post-fix PASS is claimed.
+
+**Status:** SOURCE UPDATED ON main; LOCAL RETEST PENDING. Batch 2A TCC responsible-client acceptance and Batch 2B remain open. Execution Gate remains default-off.
+
+---
+
 ## 2026-11-09 — CU-REDESIGN-BATCH-2A: Screen Recording TCC bridge (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 **Scope:** Add passive Screen Recording TCC status and explicit user-triggered request through the actual MyAgent Runner process.
