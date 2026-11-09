@@ -572,7 +572,7 @@ class _AgentShellState extends State<AgentShell> {
         'process_instance_id': rawObservation['process_instance_id'],
         'observation_ref': rawObservation['observation_ref'],
         'text': observedText.length > 4000
-            ? observedText.substring(0, 4000
+            ? observedText.substring(0, 4000)
             : observedText,
         'elements': elements,
       };
