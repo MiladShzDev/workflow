@@ -112,6 +112,7 @@ def _validate_ui_target_binding(request_id: str, action: ComputerUseAction, para
         application_id=parameters.get("application_id"),
         window_id=parameters.get("window_id"),
         element_id=parameters.get("element_id"),
+        allow_index_path_fallback=action is ComputerUseAction.TYPE_TEXT,
     )
     if binding is None:
         return "ui_observation_binding_missing_expired_or_ambiguous"
