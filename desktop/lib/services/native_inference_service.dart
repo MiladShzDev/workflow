@@ -958,7 +958,18 @@ class NativeInferenceService {
       if (response.statusCode != 201 || decoded is! Map<String, dynamic> ||
           decoded['success'] != true || decoded['execution_enabled'] is! bool ||
           proposal is! Map<String, dynamic> || proposal['status'] != 'pending_approval') {
-        throw FormatException('Computer Use proposal rejected: ${decoded is Map ? decoded['status'] : 'invalid_response'}');
+        final status = decoded is Map ? decoded['status']?.toString() : null;
+        final reason = decoded is Map
+            ? (decoded['reason'] ?? decoded['message'])?.toString()
+            : null;
+        final details = [
+          if (status != null && status.isNotEmpty) status,
+          if (reason != null && reason.isNotEmpty) reason,
+        ].join(': ');
+        throw FormatException(
+          'Computer Use proposal rejected: ' +
+              (details.isEmpty ? 'invalid_response' : details),
+        );
       }
       return proposal;
     } finally {
