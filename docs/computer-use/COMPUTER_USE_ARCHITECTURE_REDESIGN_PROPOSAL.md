@@ -32,7 +32,7 @@ The reviewed `main` baseline contains:
 - The macOS adapter's implemented action set is a strict subset of the Action enum. Enum presence is not evidence of runtime support.
 - The current Desktop contains continuation logic, but it owns much of the session orchestration. Continuation is proposal-driven and currently asks for approval at each Action; the redesign replaces this with one approval for a bounded Operation.
 - The current pointer path uses AppleScript / System Events for click dispatch; this proposal replaces that input mechanism for pointer/keyboard event dispatch with a native helper, not the ActionExecutor boundary.
-- ADR-073 requires execution disabled until implementation, local regression, macOS permission checks and E2E acceptance. Current `execution_config.py` reports enabled on macOS by platform alone. This is a source/ADR conflict and a release blocker.
+- ADR-073 requires execution disabled until implementation, local regression, macOS permission checks and E2E acceptance. The former platform-default-on source conflict was corrected in Batch 0: the process gate is now default-off and supports only exact local macOS opt-in. TCC and ADR-073 E2E acceptance remain release blockers.
 
 Existing boundaries that MUST be reused: Desktop authentication, request/conversation/provider/model identity, immutable proposal digest, one-time approval claim, intent binding, ActionProtocol, ActionValidator / ComputerUsePolicy, ActionExecutor, ComputerUseEngine, trusted adapter registration, cancellation, timeout, idempotency, terminal fencing, observation/evidence ownership and outcome verification.
 
@@ -305,7 +305,7 @@ All batches are direct-to-`main`, bounded and independently validated. No batch 
 - TCC readiness and live E2E acceptance remain separate requirements.
 - `RUN_PROCESS` and `CLOSE_APPLICATION` remain denied.
 **Validation:** focused execution config/use case/API tests, compileall, diff-check; inspect actual runtime gate in a local macOS process.  
-**Status:** SOURCE UPDATED ON `main`; LOCAL VALIDATION PENDING. The gate is default-off; exact local operator opt-in is restricted to macOS and is not a substitute for TCC/E2E acceptance.
+**Status:** SOURCE UPDATED ON `main`; FOCUSED LOCAL REGRESSION / STATIC VALIDATION PASS (DEVELOPER-REPORTED: 70 TESTS, COMPILEALL, DIFF-CHECK). A direct live macOS process opt-in probe, TCC acceptance and ADR-073 E2E remain pending. The gate is default-off; exact local operator opt-in is restricted to macOS and is not a substitute for TCC/E2E acceptance.
 
 ### Batch 1 — Accept the revised architecture and versioned contracts
 
