@@ -1,3 +1,42 @@
+## 2026-11-09 — OBSERVE_UI_TEXT approval-focus correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+**Batch scope:** Remove the contradictory system-frontmost precondition from read-only macOS Accessibility observation so an explicitly approved OBSERVE_UI_TEXT proposal can inspect the selected target while MyAgent owns foreground focus. No input dispatch behavior is changed.
+
+**Dependencies / contracts reviewed:** MacOSAccessibilityObserver, native Swift AX helper, MacOSComputerAdapter, request-owned ObservationSnapshotRegistry, COMPUTER_USE_UI_OBSERVATION_BINDING.md, and COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md.
+
+**Root cause:** The Swift observer required NSWorkspace.shared.frontmostApplication to equal the target process both before and after AX traversal. During proposal approval, MyAgent can be the foreground application; the helper then returned unavailable even though the target application was running and had a valid focused document window. The adapter surfaced the resulting observation failure as ui_observation_unavailable_or_invalid.
+
+**Correction on main:** The read-only observer now selects the target application's own kAXFocusedWindowAttribute, verifies that it belongs to that process's AXWindows, requires a unique window identity, and confirms the same focused-window AX object after traversal. It does not activate or focus the target. The separate CLICK/TYPE_TEXT input helpers still require the target to be frontmost and preserve their immediate process/window/element revalidation. Per-action approval, request identity, ActionProtocol/Validator/Executor, media prohibition, RUN_PROCESS restrictions and execution gates are unchanged.
+
+**Files in scope:**
+- backend/agent/computer_use/macos_accessibility_observer.swift
+- backend/agent/computer_use/macos_accessibility_observer.py
+- backend/tests/test_macos_accessibility_observer.py
+- docs/protocols/COMPUTER_USE_UI_OBSERVATION_BINDING.md
+- docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md
+- docs/00_PROJECT_CONTEXT.md
+- MYAGENT_PROJECT_CONTEXT_UPDATED.md
+- docs/history/CHANGELOG.md
+
+**Acceptance / validation commands (run locally from backend/):**
+
+```bash
+python -m unittest tests.test_macos_accessibility_observer tests.test_macos_computer_use_adapter -v
+python -m compileall agent api tests
+/usr/bin/swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift
+git diff --check
+```
+
+Then run the opt-in real macOS test with a background target (TextEdit open with a disposable document while another app, e.g. MyAgent, is frontmost):
+
+```bash
+MYAGENT_REAL_ACCESSIBILITY_OBSERVATION=1 python -m unittest tests.test_macos_accessibility_observer -v
+```
+
+**Evidence:** No local command or live macOS observation was executed by this GitHub-only edit. Automated tests, Swift type-check, git diff --check, and live TextEdit observation while MyAgent is frontmost are PENDING. Do not claim PASS until the developer supplies actual local output. Preserve backend/data/; no execution gate changes are authorized by this batch.
+
+---
+
 ## 2026-11-09 — Remove global Computer Use execution opt-in (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Removed the `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` environment-variable requirement. Computer Use execution is now enabled by default on macOS; non-macOS platforms remain unsupported by this macOS execution composition.
