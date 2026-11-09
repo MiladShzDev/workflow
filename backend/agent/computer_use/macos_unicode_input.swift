@@ -13,16 +13,28 @@ guard !input.isEmpty, input.count <= 32_768,
       let payload = object as? [String: Any],
       Set(payload.keys) == Set([
           "target_application", "text", "expected_process_id",
-          "expected_process_instance_id", "expected_ax_identifier"
+          "expected_process_instance_id", "expected_window_id",
+          "expected_element_id", "expected_role", "expected_label",
+          "expected_ax_identifier"
       ]),
       let targetApplication = payload["target_application"] as? String,
       let text = payload["text"] as? String,
       let expectedProcessID = payload["expected_process_id"] as? Int,
       let expectedProcessInstanceID = payload["expected_process_instance_id"] as? String,
+      let expectedWindowID = payload["expected_window_id"] as? String,
+      let expectedElementID = payload["expected_element_id"] as? String,
+      let expectedRole = payload["expected_role"] as? String,
+      let expectedLabel = payload["expected_label"] as? String,
       let expectedAXIdentifier = payload["expected_ax_identifier"] as? String,
       expectedProcessID > 0,
       expectedProcessInstanceID.hasPrefix("\(expectedProcessID):"),
-      !expectedAXIdentifier.isEmpty,
+      !expectedWindowID.isEmpty,
+      !expectedElementID.isEmpty,
+      ["AXTextArea", "AXTextField"].contains(expectedRole),
+      expectedLabel.count <= 1024,
+      (expectedAXIdentifier.isEmpty
+          ? expectedElementID.range(of: #"^window\.0(?:\.\d+){1,32}$"#, options: .regularExpression) != nil
+          : expectedElementID == expectedAXIdentifier),
       !text.isEmpty,
       text.utf8.count <= 16_384 else {
     fail("invalid_or_oversized_unicode_input")
@@ -92,6 +104,32 @@ guard AXIsProcessTrusted() else {
 }
 let appElement = AXUIElementCreateApplication(targetPID)
 AXUIElementSetMessagingTimeout(appElement, 2.0)
+
+func stringAttribute(_ element: AXUIElement, _ attribute: String) -> String {
+    var raw: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(element, attribute as CFString, &raw) == .success,
+          let value = raw as? String else { return "" }
+    return value
+}
+
+var focusedWindowRaw: CFTypeRef?
+guard AXUIElementCopyAttributeValue(
+    appElement,
+    kAXFocusedWindowAttribute as CFString,
+    &focusedWindowRaw
+) == .success,
+      let focusedWindowRaw,
+      CFGetTypeID(focusedWindowRaw) == AXUIElementGetTypeID() else {
+    fail("target_application_has_no_focused_window", code: 8)
+}
+let focusedWindow = unsafeBitCast(focusedWindowRaw, to: AXUIElement.self)
+let focusedWindowIdentifier = stringAttribute(focusedWindow, "AXIdentifier")
+let focusedWindowTitle = stringAttribute(focusedWindow, kAXTitleAttribute as String)
+let actualWindowID = focusedWindowIdentifier.isEmpty ? focusedWindowTitle : focusedWindowIdentifier
+guard actualWindowID == expectedWindowID else {
+    fail("target_application_focused_window_identity_changed", code: 8)
+}
+
 var focusedElementRaw: CFTypeRef?
 guard AXUIElementCopyAttributeValue(
     appElement,
@@ -103,25 +141,52 @@ guard AXUIElementCopyAttributeValue(
     fail("target_application_has_no_focused_ui_element", code: 8)
 }
 let focusedElement = unsafeBitCast(focusedElementRaw, to: AXUIElement.self)
-var focusedIdentifierRaw: CFTypeRef?
-guard AXUIElementCopyAttributeValue(
-    focusedElement,
-    "AXIdentifier" as CFString,
-    &focusedIdentifierRaw
-) == .success,
-      let focusedIdentifier = focusedIdentifierRaw as? String,
-      focusedIdentifier == expectedAXIdentifier else {
-    fail("target_application_focused_element_identity_changed", code: 8)
+let focusedIdentifier = stringAttribute(focusedElement, "AXIdentifier")
+let focusedRole = stringAttribute(focusedElement, kAXRoleAttribute as String)
+let focusedDescription = stringAttribute(focusedElement, "AXDescription")
+let focusedTitle = stringAttribute(focusedElement, kAXTitleAttribute as String)
+let focusedLabel = focusedDescription.isEmpty ? focusedTitle : focusedDescription
+
+func pathToElement(
+    _ node: AXUIElement,
+    path: String,
+    target: AXUIElement,
+    depth: Int
+) -> String? {
+    if CFEqual(node, target) { return path }
+    guard depth < 32 else { return nil }
+    var rawChildren: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(node, "AXChildren" as CFString, &rawChildren) == .success,
+          let children = rawChildren as? [AXUIElement] else { return nil }
+    for (index, child) in children.enumerated() {
+        if let match = pathToElement(
+            child,
+            path: "\(path).\(index)",
+            target: target,
+            depth: depth + 1
+        ) {
+            return match
+        }
+    }
+    return nil
 }
-var focusedRoleRaw: CFTypeRef?
-guard AXUIElementCopyAttributeValue(
-    focusedElement,
-    kAXRoleAttribute as CFString,
-    &focusedRoleRaw
-) == .success,
-      let focusedRole = focusedRoleRaw as? String,
+
+let identityMatches: Bool
+if !expectedAXIdentifier.isEmpty {
+    identityMatches = focusedIdentifier == expectedAXIdentifier
+} else {
+    identityMatches = pathToElement(
+        focusedWindow,
+        path: "window.0",
+        target: focusedElement,
+        depth: 0
+    ) == expectedElementID
+}
+guard identityMatches,
+      focusedRole == expectedRole,
+      focusedLabel == expectedLabel,
       ["AXTextArea", "AXTextField"].contains(focusedRole) else {
-    fail("target_application_focused_element_is_not_text_editable", code: 8)
+    fail("target_application_focused_element_identity_changed", code: 8)
 }
 var valueIsSettable = DarwinBoolean(false)
 guard AXUIElementIsAttributeSettable(
