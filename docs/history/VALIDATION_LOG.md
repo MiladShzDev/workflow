@@ -1,3 +1,30 @@
+## 2026-11-09 — CU-REDESIGN-BATCH-1: Operation authorization and v1 contracts (DOCUMENTATION REVIEW PASS; RUNTIME VALIDATION NOT APPLICABLE)
+
+**Scope:** Formally accept ADR-076 and define versioned Computer Use Operation, approval, Action admission, observation, target and visual-consent contracts.
+
+**Dependencies reviewed:** `MYAGENT_PROJECT_RULES.md` (blob `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`), root Project Context, ADR-073/ADR-075, redesign proposal, current Action/observation/evidence/chat/outcome boundaries and Batch 0 execution-gate decision.
+
+**Baseline:** branch `main`; base HEAD `6961a63222ec93c3b6453c805f71501bba4176ff` before the Batch 1 documentation commits.
+
+**Files changed:**
+- `docs/03_ARCHITECTURE_DECISIONS.md`
+- `docs/protocols/COMPUTER_USE_OPERATION_CONTRACT.md` (new, v1.0)
+- `docs/protocols/COMPUTER_USE_OBSERVATION_TARGET_CONTRACT.md` (new, v1.0)
+- `docs/computer-use/COMPUTER_USE_ARCHITECTURE_REDESIGN_PROPOSAL.md`
+- `docs/computer-use/COMPUTER_USE_ARCHITECTURE.md`
+- `docs/00_PROJECT_CONTEXT.md`
+- `MYAGENT_PROJECT_CONTEXT_UPDATED.md`
+- `docs/history/CHANGELOG.md`
+- `docs/history/VALIDATION_LOG.md`
+
+**Acceptance:** one approval per bounded Operation; in-scope constituent Actions do not request repeated approval; new independent goals/material scope changes require a new approval; Action-level validation and freshness checks remain mandatory; lifecycle, trust, failure/recovery, compatibility and TCC matrix are defined; remote Provider visual disclosure remains prohibited by ADR-073; no OS input or execution gate is enabled.
+
+**Validation performed:** source/document review and cross-document consistency review only. No runtime schema code or tests were added in this design/contract batch; Python/Flutter/Swift tests are therefore not applicable to this batch. No local test, formatter, analyzer or build command was run.
+
+**Status:** PASS for ADR/documentation/contract acceptance and consistency review. Runtime implementation and its schema/regression validation are NOT STARTED. Existing per-Action runtime approval remains active. Execution Gate remains default-off. macOS TCC and ADR-073 E2E remain open.
+
+---
+
 ## 2026-11-09 — CU-REDESIGN-BATCH-0: execution-gate containment (FOCUSED LOCAL VALIDATION PASS; RUNTIME ACCEPTANCE OPEN)
 
 **Scope:** Restore ADR-073 default-off Computer Use execution and reconcile the conflicting ADR-075 gate-removal amendment.
