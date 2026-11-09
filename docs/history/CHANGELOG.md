@@ -1,3 +1,12 @@
+## 2026-11-09 — Computer Use Permissions short-window layout correction (SOURCE UPDATED; LOCAL RETEST PENDING)
+
+- Wrapped the permissions content in a vertical SingleChildScrollView so shorter macOS windows can reach all Accessibility, Screen Recording, Automation and refresh controls without a RenderFlex overflow.
+- Added a widget regression for a 900×600 logical-pixel window, checking for layout exceptions and scrolling to the final controls.
+- This is a presentation/layout correction only. TCC behavior, per-Operation consent, screenshot capture, Provider media transport and the default-off Execution Gate are unchanged.
+- Developer-reported pre-fix runtime showed a 159-pixel vertical overflow. Post-fix widget/runtime validation remains pending; no PASS is claimed.
+
+---
+
 ## 2026-11-09 — Computer Use Batch 2A: Screen Recording TCC bridge (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added passive Screen Recording status inspection through the actual MyAgent Runner process and an explicit user-triggered permission request in Computer Use Permissions settings.
