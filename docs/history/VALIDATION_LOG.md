@@ -23,7 +23,7 @@
 - flutter run -d macos: Debug app built and connected to the Dart VM service; foregrounding reported open returned 1; the permissions screen then reported a vertical RenderFlex overflow of 159 pixels at a 526×538 constraint.
 - The attempted nested cd desktop failed because the shell was already in the Desktop directory; subsequent Flutter commands nevertheless ran from that existing directory.
 
-**Implementation commits:** screen scroll behavior e013ae0ed9f6d1cf438f8435218b9716b25bcc71; formatting bc5e0b9e8687806b3bfeaef24d43dc85080abfb2; layout regression test 2c388d13eeaa0917659237aa5594010bbfd1ff3c and cleanup edf3706e6fb43aeaa4a2f12426cb9d18f9ce2294.
+**Implementation commits:** screen scroll behavior e013ae0ed9f6d1cf438f8435218b9716b25bcc71; formatting/alignment bc5e0b9e8687806b3bfeaef24d43dc85080abfb2 and c644a6742a6c2c3adb39bfe1e4348aae2e34bdce; layout regression test 2c388d13eeaa0917659237aa5594010bbfd1ff3c and cleanup edf3706e6fb43aeaa4a2f12426cb9d18f9ce2294.
 
 **Validation after correction:** not run in this environment. The new widget test, focused permission-service test, analyzer and actual Debug window resize/scroll check must be run locally. No post-fix PASS is claimed.
 
