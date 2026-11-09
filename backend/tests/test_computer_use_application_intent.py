@@ -111,6 +111,26 @@ class ApplicationIntentBindingTests(unittest.TestCase):
         self.assertFalse(proposal_matches_observation_intent("User: focus TextEdit", "com.apple.TextEdit"))
         self.assertFalse(proposal_matches_observation_intent("User: open TextEdit", "com.apple.TextEdit"))
 
+    def test_observation_is_allowed_as_prerequisite_for_explicit_compound_interaction(self):
+        from agent.computer_use.application_intent import proposal_matches_observation_intent
+        self.assertTrue(proposal_matches_observation_intent(
+            "User: TextEdit را باز کن و داخل آن بنویس سلام",
+            "com.apple.TextEdit",
+        ))
+        self.assertTrue(proposal_matches_observation_intent(
+            "User: Open TextEdit and type hello",
+            "com.apple.TextEdit",
+        ))
+        self.assertFalse(proposal_matches_observation_intent(
+            "User: Open TextEdit and type hello",
+            "com.apple.calculator",
+        ))
+        self.assertFalse(proposal_matches_observation_intent(
+            "User: Open TextEdit and type hello",
+            "com.apple.TextEdit",
+            "model-selected-window",
+        ))
+
 
     def test_press_key_binds_exact_key_and_application(self):
         from agent.computer_use.application_intent import (
