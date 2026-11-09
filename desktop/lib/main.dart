@@ -1039,12 +1039,12 @@ Otherwise return one safe Action proposal. Never claim an OS action was executed
             _computerUseRequestPrompts.remove(requestId);
           } catch (error) {
             debugPrint('COMPUTER USE SESSION COMPLETION ERROR: $error');
-            responseText = '$responseText\\n\\nوضعیت بستن نشست Computer Use تأیید نشد.';
+            responseText = '$responseText\n\nوضعیت بستن نشست Computer Use تأیید نشد.';
           }
         } else {
           final decoded = NativeInferenceService.extractComputerUseAction(responseText);
           if (decoded == null) {
-            responseText = 'مدل پیشنهاد معتبر Computer Use یا نتیجه تکمیل تولید نکرد. هیچ اقدام جدیدی اجرا نشد.\\n\\nپاسخ مدل:\\n$responseText';
+            responseText = 'مدل پیشنهاد معتبر Computer Use یا نتیجه تکمیل تولید نکرد. هیچ اقدام جدیدی اجرا نشد.\n\nپاسخ مدل:\n$responseText';
             try {
               await NativeInferenceService.completeComputerUseSession(
                 requestId: requestId,
@@ -1080,7 +1080,7 @@ Otherwise return one safe Action proposal. Never claim an OS action was executed
               } catch (closeError) {
                 debugPrint('COMPUTER USE REJECTED SESSION CLOSE ERROR: $closeError');
               }
-              responseText = 'پیشنهاد اقدام قابل پذیرش نبود و هیچ اقدامی اجرا نشد. علت: $error\\n\\nپاسخ مدل: $responseText';
+              responseText = 'پیشنهاد اقدام قابل پذیرش نبود و هیچ اقدامی اجرا نشد. علت: $error\n\nپاسخ مدل: $responseText';
             }
           }
         }
