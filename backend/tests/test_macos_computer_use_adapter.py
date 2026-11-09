@@ -217,7 +217,20 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         )
         adapter = MacOSComputerAdapter(process_manager=manager)
 
-        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
+            "agent.computer_use.macos_adapter.ProcessManager.current_request_id",
+            return_value="request-1",
+        ), patch.object(adapter, "revalidate_observation_target", return_value=True), patch.object(
+            adapter,
+            "_expected_text_target_parameters",
+            return_value={
+                "expected_window_id": "Document",
+                "expected_element_id": "field-1",
+                "expected_role": "AXTextArea",
+                "expected_label": "",
+                "expected_ax_identifier": "field-1",
+            },
+        ):
             result = adapter.execute(
                 ComputerUseAction.TYPE_TEXT,
                 {"text": text, "target_application": "TextEdit", "process_id": 4321, "process_instance_id": "4321:1793872800000", "element_id": "field-1"},
@@ -248,6 +261,10 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
             json.loads(payload)["expected_process_instance_id"],
             "4321:1793872800000",
         )
+        self.assertEqual(json.loads(payload)["expected_window_id"], "Document")
+        self.assertEqual(json.loads(payload)["expected_element_id"], "field-1")
+        self.assertEqual(json.loads(payload)["expected_role"], "AXTextArea")
+        self.assertEqual(json.loads(payload)["expected_label"], "")
         self.assertEqual(json.loads(payload)["expected_ax_identifier"], "field-1")
         self.assertEqual(result.data["verification"]["target_pid"], 4321)
         self.assertEqual(
