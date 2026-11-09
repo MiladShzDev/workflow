@@ -196,6 +196,86 @@ class ObservationSnapshotRegistryTests(unittest.TestCase):
 
 
 
+    def test_bind_target_allows_only_unique_focused_editable_text_path_when_enabled(self):
+        registry = ObservationSnapshotRegistry()
+        text_element = {
+            "element_id": "window.0.1.2",
+            "role": "AXTextArea",
+            "label": "",
+            "value": "",
+            "enabled": True,
+            "focused": True,
+            "editable": True,
+            "bounds": None,
+            "ax_identifier": None,
+            "identity_stable": False,
+        }
+        reference = registry.register(
+            request_id="request-1",
+            observation=_observation(
+                process_id=4321,
+                process_instance_id="4321:1793872800000",
+                elements=[text_element],
+            ),
+        )
+        arguments = {
+            "request_id": "request-1",
+            "application_id": "com.apple.TextEdit",
+            "window_id": "window-1",
+            "element_id": "window.0.1.2",
+        }
+        self.assertIsNone(registry.bind_target(reference, **arguments))
+        binding = registry.bind_target(
+            reference, **arguments, allow_index_path_fallback=True
+        )
+        self.assertIsNotNone(binding)
+        self.assertIsNone(binding.ax_identifier)
+        self.assertEqual(binding.element_id, "window.0.1.2")
+
+    def test_bind_target_rejects_ambiguous_or_unfocused_text_path_fallback(self):
+        registry = ObservationSnapshotRegistry()
+        first = {
+            "element_id": "window.0.1.2",
+            "role": "AXTextArea",
+            "label": "",
+            "value": "",
+            "enabled": True,
+            "focused": True,
+            "editable": True,
+            "bounds": None,
+            "ax_identifier": None,
+            "identity_stable": False,
+        }
+        second = dict(first, element_id="window.0.1.3")
+        reference = registry.register(
+            request_id="request-1",
+            observation=_observation(
+                process_id=4321,
+                process_instance_id="4321:1793872800000",
+                elements=[first, second],
+            ),
+        )
+        arguments = {
+            "request_id": "request-1",
+            "application_id": "com.apple.TextEdit",
+            "window_id": "window-1",
+            "element_id": first["element_id"],
+            "allow_index_path_fallback": True,
+        }
+        self.assertIsNone(registry.bind_target(reference, **arguments))
+        unfocused_ref = registry.register(
+            request_id="request-2",
+            observation=_observation(
+                process_id=4321,
+                process_instance_id="4321:1793872800000",
+                elements=[dict(first, focused=False)],
+            ),
+        )
+        self.assertIsNone(registry.bind_target(
+            unfocused_ref,
+            **{**arguments, "request_id": "request-2"},
+        ))
+
     def test_bind_target_requires_explicit_application_window_and_element(self):
         registry = ObservationSnapshotRegistry()
         observation = _observation(
