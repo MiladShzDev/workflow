@@ -1,0 +1,146 @@
+"""Atomic Operation Action admission coordinator.
+
+This is an internal Backend seam. It validates and durably claims one Action
+under the RequestStateManager cancellation fence, but never dispatches it.
+The caller must retain the fence until a trusted terminal outcome is recorded.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any, Callable
+
+from agent.actions.models import ActionRequest
+from agent.actions.protocol import ActionProtocol
+from agent.computer_use.action_descriptor_builder import (
+    ActionDescriptorBuildError,
+    build_trusted_operation_action_descriptor,
+)
+from agent.computer_use.approval_store import (
+    ApprovalConflict,
+    ApprovalNotFound,
+    ComputerUseApprovalStore,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class OperationActionAdmissionResult:
+    success: bool
+    status: str
+    action: dict[str, Any] | None = None
+    reason: str | None = None
+
+
+def admit_operation_action(
+    action: ActionRequest | dict[str, Any],
+    *,
+    operation_id: str,
+    approval_id: str,
+    expected_digest: str,
+    request_id: str,
+    conversation_id: str,
+    idempotency_key: str,
+    request_manager: Any,
+    approval_store: ComputerUseApprovalStore,
+    conversation_id_for_request: Callable[[str], str | None],
+    engine: Any,
+) -> OperationActionAdmissionResult:
+    """Validate, persist and fence one Operation Action admission atomically.
+
+    The manager lock serializes this complete callback with request cancellation.
+    A durable ledger claim whose request-fence persistence fails is immediately
+    transitioned to unknown; it is never returned as executable work.
+    """
+    try:
+        canonical = ActionProtocol.normalize_many_strict([action])
+        if len(canonical) != 1 or canonical[0].name != "computer_use":
+            return OperationActionAdmissionResult(False, "rejected", reason="unsupported_action")
+    except (TypeError, ValueError):
+        return OperationActionAdmissionResult(False, "rejected", reason="action_protocol_rejected")
+
+    def claim() -> dict[str, Any]:
+        state = request_manager.get(request_id)
+        if not isinstance(state, dict):
+            raise ValueError("request_not_found")
+        if conversation_id_for_request(request_id) != conversation_id:
+            raise ValueError("request_conversation_mismatch")
+
+        record = approval_store.get_operation(operation_id)
+        if record is None:
+            raise ApprovalNotFound(operation_id)
+        if (
+            record.get("approval_id") != approval_id
+            or record.get("request_id") != request_id
+            or record.get("conversation_id") != conversation_id
+        ):
+            raise ApprovalConflict("operation_approval_identity_mismatch")
+
+        descriptor = build_trusted_operation_action_descriptor(
+            canonical[0],
+            operation_record=record,
+            request_state=state,
+            conversation_id=conversation_id,
+            engine=engine,
+        )
+        entry = approval_store.admit_operation_action(
+            operation_id,
+            approval_id=approval_id,
+            expected_digest=expected_digest,
+            request_id=request_id,
+            conversation_id=conversation_id,
+            action=descriptor.to_store_dict(),
+            idempotency_key=idempotency_key,
+        )
+        if entry.get("status") == "admitted":
+            return {"action_id": entry["action_id"], "entry": entry}
+        # A terminal idempotent replay must not reacquire a live execution fence.
+        return {"idempotent_replay": True, "entry": entry}
+
+    try:
+        admitted, value = request_manager.run_if_operation_action_active(
+            request_id, operation_id, claim
+        )
+    except ApprovalNotFound:
+        return OperationActionAdmissionResult(False, "not_found", reason="operation_not_found")
+    except ApprovalConflict as exc:
+        return OperationActionAdmissionResult(False, "conflict", reason=str(exc))
+    except ActionDescriptorBuildError as exc:
+        return OperationActionAdmissionResult(False, "rejected", reason=str(exc))
+    except (TypeError, ValueError, OSError) as exc:
+        return OperationActionAdmissionResult(False, "rejected", reason=str(exc))
+
+    if admitted:
+        if isinstance(value, dict) and value.get("idempotent_replay") is True:
+            return OperationActionAdmissionResult(
+                True, "idempotent_replay", action=value.get("entry")
+            )
+        if isinstance(value, dict) and isinstance(value.get("entry"), dict):
+            return OperationActionAdmissionResult(
+                True, "admitted", action=value["entry"]
+            )
+        return OperationActionAdmissionResult(
+            False, "rejected", reason="admission_result_invalid"
+        )
+
+    if isinstance(value, dict) and value.get("admission_persistence_failed") is True:
+        claim_record = value.get("claim")
+        if isinstance(claim_record, dict):
+            try:
+                approval_store.record_operation_action_outcome(
+                    operation_id,
+                    action_id=claim_record["action_id"],
+                    expected_action_digest=claim_record["action_digest"],
+                    outcome="unknown",
+                    verified=False,
+                )
+            except (ApprovalConflict, ApprovalNotFound, KeyError, TypeError, ValueError, OSError):
+                # The durable claim remains non-executable and startup recovery
+                # will conservatively mark any still-admitted entry unknown.
+                pass
+        return OperationActionAdmissionResult(
+            False, "unknown", reason="request_admission_fence_persistence_failed"
+        )
+
+    reason = value.get("admission_rejected") if isinstance(value, dict) else None
+    return OperationActionAdmissionResult(
+        False, "rejected", reason=reason or "request_admission_rejected"
+    )
