@@ -333,6 +333,9 @@ async def create_proposal(payload: ProposalRequest):
     if request_state.get("status") == "cancelled":
         approval_store.cancel_unconsumed_for_request(payload.request_id)
         return {"success": False, "status": "request_cancelled"}
+    if request_state.get("status") != "awaiting_computer_use":
+        approval_store.cancel_unconsumed_for_request(payload.request_id)
+        return {"success": False, "status": "computer_use_session_not_active"}
     return JSONResponse(
         status_code=201,
         content={"success": True, "proposal": record, "execution_enabled": _execution_enabled()},
