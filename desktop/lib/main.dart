@@ -628,9 +628,81 @@ class _AgentShellState extends State<AgentShell> {
     }
     if (!mounted || activeConversationId != conversationId) return;
 
+    // A compound launch-and-interact request has a deterministic next step:
+    // propose a separately approved read-only observation. Do not ask the model
+    // to reinterpret the original prompt and risk proposing launch_application again.
+    if ((status == 'succeeded' || status == 'unverified') &&
+        action == 'launch_application' &&
+        NativeInferenceService.isCompoundLaunchInteractionPrompt(originalPrompt)) {
+      final proposalParameters = proposal['parameters'];
+      final application = proposalParameters is Map
+          ? proposalParameters['application']?.toString()
+          : null;
+      final applicationId =
+          NativeInferenceService.computerUseApplicationId(application);
+      if (applicationId == null) {
+        const message =
+            'برنامه باز شد، اما برای مشاهده امن رابط کاربری، شناسه معتبر این برنامه در فهرست پشتیبانی‌شده وجود ندارد. هیچ اقدام دیگری پیشنهاد نشد.';
+        if (mounted && activeConversationId == conversationId) {
+          setState(() => conversationMessages = [
+            ...conversationMessages,
+            {'role': 'assistant', 'content': message},
+          ]);
+          await TaskService.appendConversationMessage(
+            conversationId,
+            role: 'assistant',
+            content: message,
+            requestId: requestId,
+          );
+        }
+        return;
+      }
+      try {
+        final observationProposal =
+            await NativeInferenceService.createComputerUseProposal(
+          conversationId: conversationId,
+          requestId: requestId,
+          providerId: providerId,
+          modelId: modelId,
+          action: 'observe_ui_text',
+          parameters: {'application_id': applicationId},
+          timeoutSeconds: 30,
+          idempotencyKey: '$requestId-observe-1',
+        );
+        if (!mounted || activeConversationId != conversationId) return;
+        setState(() {
+          computerUseProposals = [
+            ...computerUseProposals.where(
+              (item) =>
+                  item['proposal_id'] != observationProposal['proposal_id'],
+            ),
+            observationProposal,
+          ];
+        });
+        return;
+      } catch (error) {
+        debugPrint('COMPUTER USE OBSERVATION PROPOSAL ERROR: $error');
+        if (mounted && activeConversationId == conversationId) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'برنامه باز شد، اما پیشنهاد مشاهده رابط کاربری ثبت نشد: $error',
+              ),
+            ),
+          );
+        }
+        return;
+      }
+    }
+
+    final continuationPrompt =
+        NativeInferenceService.buildComputerUseContinuationPrompt(
+      completedAction: action ?? '',
+      status: status ?? '',
+    );
     await _sendLocalPrompt(
       selectedProvider,
-      promptToContinue,
+      continuationPrompt.isEmpty ? promptToContinue : continuationPrompt,
       conversationId,
       computerUseEnabled: true,
       existingRequestId: requestId,
