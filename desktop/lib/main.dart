@@ -642,7 +642,7 @@ class _AgentShellState extends State<AgentShell> {
           NativeInferenceService.computerUseApplicationId(application);
       if (applicationId == null) {
         const message =
-            'برنامه باز شد، اما برای مشاهده امن رابط کاربری، شناسه معتبر این برنامه در فهرست پشتیبانی‌شده وجود ندارد. هیچ اقدام دیگری پیشنهاد نشد.';
+            'مرحله بازکردن برنامه ثبت شد، اما شناسه معتبر این برنامه برای مشاهده امن رابط کاربری پشتیبانی نمی‌شود. هیچ اقدام دیگری پیشنهاد نشد.';
         if (mounted && activeConversationId == conversationId) {
           setState(() => conversationMessages = [
             ...conversationMessages,
@@ -702,7 +702,7 @@ class _AgentShellState extends State<AgentShell> {
     );
     await _sendLocalPrompt(
       selectedProvider,
-      continuationPrompt.isEmpty ? promptToContinue : continuationPrompt,
+      continuationPrompt,
       conversationId,
       computerUseEnabled: true,
       existingRequestId: requestId,
