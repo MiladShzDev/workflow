@@ -40,7 +40,7 @@ The source migration must first be complete:
 - `READ_SCREEN` is not supported by the adapter/policy allowlist and is rejected fail-closed; its enum identifier remains for wire compatibility.
 - Text-only observation is implemented through the local macOS Accessibility observer and `OBSERVE_UI_TEXT`; it reads only the target application's unique `AXFocusedWindow`, even when MyAgent is frontmost during the explicit approval interaction. Observation does not activate or focus the target app. It rechecks the same application process and focused-window identity after traversal, and fails closed on missing/ambiguous identity or focus drift. A requested window must uniquely match that application-focused window. Input dispatch remains separately constrained by the existing frontmost-target and immediate target-revalidation checks. Unsupported observations must fail closed.
 - Process actions remain disabled unless their executable/argument allowlist and resource boundaries have passed review.
-- Backend execution flags remain disabled until this runbook and all other acceptance gates pass.
+- Backend execution remains disabled by default. The exact local operator opt-in may be used only for controlled developer validation on macOS; it is not product acceptance and cannot be supplied through Provider/API input. Keep the opt-in unset for ordinary use until this runbook and all other ADR-073 acceptance gates pass.
 
 ## Local Debug validation sequence (authoritative target)
 
