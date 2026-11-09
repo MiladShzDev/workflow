@@ -1,3 +1,10 @@
+## 2026-11-09 — Computer Use Permissions layout correction (SOURCE UPDATED; LOCAL RETEST PENDING)
+
+- Fixed the short-window permissions-page overflow by making the page vertically scrollable; added a widget regression test for a constrained desktop viewport.
+- This is UI-only. TCC grants remain separate from Operation consent; no screenshot capture or Provider media path is enabled. Local post-fix validation is pending.
+
+---
+
 ## 2026-11-09 — Computer Use Batch 2A: Screen Recording TCC bridge (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added passive Screen Recording status inspection in the actual MyAgent Runner process and an explicit user-triggered macOS permission request in Settings.
