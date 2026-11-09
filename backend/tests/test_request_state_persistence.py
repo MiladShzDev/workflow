@@ -150,6 +150,9 @@ class RequestStatePersistenceTests(unittest.TestCase):
             self.assertTrue(manager.register_local_computer_use_request(
                 "request-sequential", "local", "open TextEdit and type hello",
             ))
+            self.assertTrue(manager.update_status("request-sequential", "queued"))
+            self.assertTrue(manager.update_status("request-sequential", "running"))
+            self.assertTrue(manager.update_status("request-sequential", "awaiting_computer_use"))
             first_admitted, first_claim = manager.run_if_computer_use_active(
                 "request-sequential", lambda: {"execution": "first"},
             )
@@ -192,6 +195,8 @@ class RequestStatePersistenceTests(unittest.TestCase):
             manager = RequestStateManager(RequestStore(directory))
             manager.create("request-race", "local", "inspect", computer_use_enabled=True)
             self.assertTrue(manager.update_status("request-race", "queued"))
+            self.assertTrue(manager.update_status("request-race", "running"))
+            self.assertTrue(manager.update_status("request-race", "awaiting_computer_use"))
             entered = threading.Event()
             release = threading.Event()
             results = {}
@@ -226,7 +231,7 @@ class RequestStatePersistenceTests(unittest.TestCase):
             self.assertEqual(results["admission"], (True, {"claim_id": "opaque"}))
             self.assertFalse(results["cancel"])
             state = manager.get("request-race")
-            self.assertEqual(state["status"], "queued")
+            self.assertEqual(state["status"], "awaiting_computer_use")
             self.assertIs(state["computer_use_execution_admitted"], True)
 
     def test_admission_fails_closed_when_fence_persistence_fails(self):
@@ -246,6 +251,8 @@ class RequestStatePersistenceTests(unittest.TestCase):
             manager = RequestStateManager(store)
             manager.create("request-race", "local", "inspect", computer_use_enabled=True)
             self.assertTrue(manager.update_status("request-race", "queued"))
+            self.assertTrue(manager.update_status("request-race", "running"))
+            self.assertTrue(manager.update_status("request-race", "awaiting_computer_use"))
             store.fail_next_save = True
 
             admitted, result = manager.run_if_computer_use_active(
