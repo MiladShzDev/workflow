@@ -320,7 +320,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             approval_store=self.store,
             action_executor=canonical_executor,
             coordinator=self.coordinator,
-            request_state_getter=lambda _request_id: {"status": "completed", "computer_use_enabled": True},
+            request_state_getter=lambda _request_id: {"status": "awaiting_computer_use", "computer_use_enabled": True},
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
             target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
