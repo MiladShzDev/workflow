@@ -28,6 +28,21 @@ class ApplicationIntentBindingTests(unittest.TestCase):
             "calculator",
         )
 
+    def test_resolves_persian_compound_launch_before_interaction(self):
+        prompt = "User: TextEdit را باز کن و داخل آن بنویس سلام"
+        self.assertEqual(requested_application(prompt), "textedit")
+        self.assertTrue(proposal_matches_launch_intent(prompt, "TextEdit"))
+        self.assertFalse(proposal_matches_launch_intent(prompt, "Calculator"))
+
+    def test_resolves_english_compound_launch_before_interaction(self):
+        prompt = "User: Open TextEdit and type hello"
+        self.assertEqual(requested_application(prompt), "textedit")
+        self.assertTrue(proposal_matches_launch_intent(prompt, "TextEdit"))
+
+    def test_compound_launch_still_rejects_application_substitution(self):
+        prompt = "User: برنامه TextEdit را باز کن و داخل آن بنویس سلام"
+        self.assertFalse(proposal_matches_launch_intent(prompt, "Calculator"))
+
     def test_latest_user_turn_wins_over_prior_conversation(self):
         prompt = (
             "User: open TextEdit\n\nAssistant: okay\n\n"
