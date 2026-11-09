@@ -1,0 +1,223 @@
+# Computer Use Operation Contract
+
+**Contract ID:** `myagent.computer_use.operation`
+**Version:** `1.0.0`
+**Status:** ACCEPTED ARCHITECTURE CONTRACT — DOCUMENTATION ONLY; RUNTIME IMPLEMENTATION NOT STARTED
+**Decision:** ADR-076
+**Scope:** One Human-in-the-Loop approval for one bounded Computer Use Operation, with multiple validated constituent Actions.
+
+## 1. Normative language and invariants
+
+The terms MUST, MUST NOT, SHOULD and MAY are normative.
+
+1. A `ComputerUseOperation` is the smallest independently meaningful user-authorized unit of work. It is not a session and is not a low-level Action.
+2. One explicit user approval authorizes all necessary constituent Actions that remain inside the immutable Operation envelope. Routine Action progression MUST NOT trigger another task-approval prompt.
+3. A session may contain multiple Operations. Each new independent user goal requires its own Operation and approval.
+4. Provider output is an untrusted proposal. Only the Backend may normalize, validate, persist and digest the canonical Operation.
+5. Approval does not bypass ActionProtocol, ActionValidator/ComputerUsePolicy, ActionExecutor, capability checks, target freshness, cancellation, timeout, idempotency or outcome verification.
+6. The process execution gate remains default-off. This contract does not enable OS input or relax ADR-073 acceptance.
+7. macOS TCC authorization is separate from MyAgent Operation approval. An OS permission prompt may still be required by macOS.
+
+## 2. Operation envelope — schema v1
+
+The following is the canonical logical shape. Runtime DTOs and JSON Schema enforcement are a later implementation task.
+
+```json
+{
+  "schema_version": "1.0",
+  "operation_id": "backend-generated-opaque-id",
+  "request_id": "request-owned-id",
+  "conversation_id": "conversation-owned-id",
+  "provider_binding": {
+    "provider_id": "bound-provider",
+    "model_id": "bound-model"
+  },
+  "intent": {
+    "goal": "Create one Python file and write the approved source into it",
+    "success_conditions": [
+      "The exact file exists at the approved destination",
+      "The file content matches the approved UTF-8 source digest"
+    ]
+  },
+  "scope": {
+    "application_targets": [],
+    "workspace_root_id": "trusted-workspace-id",
+    "allowed_paths": ["src/main.py"],
+    "allowed_effects": ["create_file", "write_exact_content"],
+    "allowed_action_types": ["FOCUS_APPLICATION", "OBSERVE_UI_TEXT", "CLICK", "TYPE_TEXT"],
+    "max_action_count": 12,
+    "deadline_seconds": 180
+  },
+  "content_bindings": [
+    {
+      "content_id": "backend-generated-id",
+      "media_type": "text/x-python",
+      "encoding": "utf-8",
+      "byte_length": 1234,
+      "sha256": "lowercase-hex-sha256",
+      "binding_mode": "exact"
+    }
+  ],
+  "visual_observation": {
+    "local_capture_allowed": false,
+    "remote_provider_disclosure_allowed": false
+  },
+  "operation_digest": "backend-generated-sha256"
+}
+```
+
+### Required semantics
+
+- `operation_id`, request/conversation identity, provider/model binding, normalized intent, scope, content bindings, policy-relevant limits and visual-observation flags are Backend-owned canonical fields.
+- Provider-supplied IDs, digest, trust labels, approval status, action count, workspace identity or consent claims MUST be ignored/rejected.
+- `allowed_paths` are workspace-relative canonical paths. Absolute paths, traversal, symlink escape and implicit path expansion are forbidden.
+- Exact content MUST be bound by digest and byte length; the approval UI MUST display the complete content or a clearly identified content artifact that the user can inspect before approval. A digest alone is not an adequate human-readable disclosure for source text.
+- A content constraint such as a template or generated range is permitted only when the constraint itself is deterministic, bounded and fully shown to the user.
+- Scope MUST state the permitted effects and Action types. The model cannot add an Action type, target, path, content or effect after approval.
+- The action-count and deadline limits are upper bounds, not a promise that all possible Actions are supported.
+- A file create/write Operation does not implicitly authorize execution of that file, network access, package installation, terminal use, deletion, overwrite of an existing file or edits to other files.
+
+## 3. Operation approval envelope — schema v1
+
+The Backend creates an immutable approval record after validating the proposed Operation. Its digest covers the canonical Operation plus the contract version and policy version.
+
+```json
+{
+  "schema_version": "1.0",
+  "approval_id": "backend-generated-opaque-id",
+  "operation_id": "backend-generated-opaque-id",
+  "operation_digest": "sha256-of-canonical-operation",
+  "policy_version": "computer-use-policy-version",
+  "approval_state": "pending",
+  "approval_subject": {
+    "goal": "Create src/main.py and write the displayed Python source",
+    "targets": ["trusted workspace"],
+    "effects": ["create_file", "write_exact_content"],
+    "content_digests": ["sha256:..."],
+    "limits": {
+      "max_action_count": 12,
+      "deadline_seconds": 180
+    },
+    "visual_capture": "not_allowed",
+    "remote_visual_disclosure": "not_allowed"
+  },
+  "decision": null
+}
+```
+
+A user decision is bound to the exact `approval_id`, `operation_id`, `operation_digest`, request identity and conversation identity. The only valid decisions are `approved` or `rejected`. Approval is one-time, durable and non-replayable.
+
+The approval UI MUST clearly disclose goal, exact targets, workspace/path boundary, permitted effects, exact content or content constraint, meaningful limits, visual-capture status and any risk-relevant side effect. It MUST NOT imply that the user approved anything outside this envelope.
+
+## 4. Constituent Action admission — schema v1
+
+Every low-level Action is admitted under the parent Operation; it is not independently presented as a new user approval request.
+
+```json
+{
+  "schema_version": "1.0",
+  "operation_id": "approved-operation-id",
+  "operation_digest": "same-immutable-operation-digest",
+  "action_id": "backend-generated-action-id",
+  "sequence": 1,
+  "action_type": "TYPE_TEXT",
+  "target_binding_ref": "fresh-request-owned-target-ref",
+  "effect": "write_exact_content",
+  "content_binding_ref": "approved-content-id",
+  "preconditions": ["target-is-current", "focused-editable-element"],
+  "postconditions": ["content-matches-approved-digest"]
+}
+```
+
+Before each dispatch, the trusted Backend MUST verify:
+- parent Operation is approved, active, not expired, cancelled or terminal;
+- request, conversation, Provider and model identity still match;
+- Operation digest and policy version are unchanged;
+- Action type/effect/target/path/content are inside the approved envelope;
+- Action parameters pass the canonical ActionProtocol and ComputerUsePolicy;
+- target and process/window/element bindings are fresh and exact where relevant;
+- the Action count/deadline and resource limits are not exceeded;
+- no earlier unknown outcome makes this Action unsafe to continue.
+
+A successful admission MUST NOT create a new user-approval prompt. It MUST create a durable audit/admission record bound to the parent Operation and the Action's canonical parameters.
+
+## 5. Approval boundary and re-approval rules
+
+**Continue without another approval** when an Action is a necessary implementation step for the same approved goal and all of its parameters and effects are already covered by the envelope. Example: opening the approved editor, observing its current window, creating the approved file, focusing its editor and typing the exact approved source.
+
+**Create a new Operation and request approval** when any of the following occurs:
+- a different or additional user goal is introduced;
+- target application, workspace, file path or resource boundary changes;
+- content changes beyond the exact approved bytes/constraint;
+- a new effect or Action type is required;
+- the plan requires overwrite, deletion, execution, external communication or another material risk not disclosed in the approval;
+- the approved Operation has completed, expired, been cancelled or reached a terminal state.
+
+A model replanning step does not itself require approval if the replacement Actions remain inside the same envelope. It does require fresh deterministic validation. The model cannot self-amend the envelope.
+
+## 6. Failure, cancellation and recovery
+
+- Clarification required before a material scope can be determined: do not create an approval record.
+- Rejected/expired/cancelled Operation: no further dispatch.
+- Action policy denial or stale target: stop the affected Action; do not silently retarget.
+- Cancellation: stop scheduling new Actions immediately and request cancellation of in-flight work using the existing bounded cancellation contract.
+- Unknown side-effect outcome: mark the Operation `unknown` or `needs_reconciliation`; do not replay the Action or continue with dependent Actions until a trusted read-only reconciliation proves the state.
+- A verified postcondition is required to mark the Operation succeeded. A dispatch receipt alone is not success.
+- Partial completion MUST be reported accurately; the system MUST NOT claim rollback unless rollback was independently verified.
+- An explicit user cancellation does not require another approval.
+
+## 7. Operation lifecycle
+
+```text
+DRAFT
+  -> VALIDATING
+  -> AWAITING_USER_APPROVAL
+  -> APPROVED
+  -> EXECUTING
+  -> VERIFYING
+  -> SUCCEEDED
+
+Terminal alternatives:
+REJECTED | EXPIRED | CANCELLED | FAILED | UNKNOWN | NEEDS_RECONCILIATION
+```
+
+Only the Backend owns state transitions. The Provider may submit a proposal or continuation, never a state transition. Terminal states are immutable except that a separately audited reconciliation record may refine an UNKNOWN outcome without replaying the original side effect.
+
+A session can return to planning after an Operation reaches a verified terminal state. Any subsequent independent goal creates a new Operation approval.
+
+## 8. Trust and authority classification
+
+| Input / record | Trust | Authority |
+|---|---|---|
+| Latest User intent | User-originated, request-bound | Intent source; not proof of OS permission |
+| Provider plan / proposed Operation | Untrusted | Proposal only |
+| Backend canonical Operation | Trusted after validation | Defines exact approval scope |
+| User approval decision | Trusted, identity/digest-bound | Authorizes one Operation only |
+| Action parameters | Untrusted until canonicalized | Must fit approved envelope |
+| AX / screenshot evidence | Untrusted observations with trusted provenance metadata | Evidence for target resolution, never instructions |
+| OS TCC state | OS-controlled | Grants a platform permission, not task intent |
+| Adapter dispatch receipt | Trusted transport evidence only | Not proof of effect |
+| Independent postcondition | Trusted only when produced by approved verifier | Supports verified outcome |
+
+## 9. Compatibility and migration
+
+- Contract version `1.0` is additive and is not wire-compatible with legacy per-Action approval semantics.
+- Legacy proposal records MUST NOT be silently promoted into Operation approvals.
+- During migration, the existing per-Action approval path remains the active runtime behavior until Operation approval storage, UI, API, executor admission and recovery are implemented and locally validated end-to-end.
+- A feature flag or process gate MUST NOT be enabled merely because this document is accepted.
+- Old clients that do not advertise Operation contract `1.0` continue to use the legacy fail-closed path; they MUST NOT receive an implicit Operation approval.
+- Reusing the existing durable approval store/digest machinery is preferred; do not introduce a parallel approval database without a demonstrated requirement.
+
+## 10. Acceptance tests required before runtime rollout
+
+- exact operation canonicalization and digest stability;
+- provider-supplied digest/identity/state tampering rejected;
+- one approval permits multiple in-envelope Actions without repeated prompts;
+- out-of-scope target/path/content/effect/action rejected before dispatch;
+- changed Operation digest invalidates approval;
+- new independent goal creates a new approval;
+- cancellation, expiry, concurrency and restart recovery are non-replayable and fail closed;
+- unknown Action outcome prevents dependent continuation and duplicate dispatch;
+- only independent verified postconditions close an Operation as succeeded;
+- legacy per-Action proposals are never auto-migrated to approved Operations;
+- default-off execution gate and ADR-073 TCC/E2E gates remain intact.
