@@ -30,8 +30,9 @@ from agent.computer_use.execution_models import (
 class ComputerUseExecutionUseCase:
     """Consumes one approved proposal and dispatches exactly one canonical Action.
 
-    Execution is enabled by default; proposal approval, request admission,
-    identity binding, protocol validation and outcome handling remain required.
+    Execution is disabled by default; an explicit local composition opt-in,
+    proposal approval, request admission, identity binding, protocol validation
+    and outcome handling remain required.
     """
 
     def __init__(
@@ -46,7 +47,7 @@ class ComputerUseExecutionUseCase:
         request_admission_release: Callable[[str], object] | None = None,
         target_revalidator: Callable[[str, str, dict, int], bool] | None = None,
         outcome_verification_service: ActionOutcomeVerificationService | None = None,
-        enabled: bool = True,
+        enabled: bool = False,
     ):
         if not callable(request_state_getter):
             raise TypeError("request_state_getter must be callable")
