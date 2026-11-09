@@ -1,3 +1,40 @@
+## 2026-11-09 — Deterministic compound Chat continuation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Batch scope:** Desktop Chat continuation lifecycle for supported compound launch_application → observe_ui_text → independently approved interaction requests.
+
+**Dependencies / contracts reviewed:**
+- docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md
+- Backend proposal_matches_observation_intent and requested_compound_interaction_application
+- Existing authenticated proposal API, request identity, ActionProtocol, immutable approval digest and one-Action-at-a-time execution fence.
+
+**Changed files:**
+- desktop/lib/main.dart
+- desktop/lib/services/native_inference_service.dart
+- desktop/test/native_inference_service_test.dart
+- docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md
+- docs/history/CHANGELOG.md
+- MYAGENT_PROJECT_CONTEXT_UPDATED.md
+
+**Acceptance:**
+- A supported compound request must not ask the model to repeat the launch Action after launch reaches a durable terminal result.
+- The next observation must be a separate request-bound proposal and require independent user approval.
+- Observation evidence must remain request-owned and untrusted; subsequent mutation must use exact observed bindings and existing Backend validation.
+- Unknown/unverified mutations must never be replayed; the execution gate must remain default-off.
+
+**Local validation required from desktop/:**
+```sh
+dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart
+flutter test test/native_inference_service_test.dart
+flutter test
+flutter analyze
+git diff --check
+```
+
+**Platform acceptance:** After automated tests pass, run the source Debug app with flutter run -d macos and repeat the harmless TextEdit flow. Confirm launch creates one observation proposal (not another launch proposal), approve observation separately, and verify the subsequent type_text proposal is bound to the observed focused editable element. Do not enable MYAGENT_COMPUTER_USE_EXECUTION_ENABLED for this acceptance unless all existing ADR-073/ADR-075 gates have separately passed.
+
+**Validation result:** Not run in this environment. No formatter/test/analyzer/macOS PASS is claimed. Source commits are recorded in Git history; local validation remains pending.
+
+---
 ## 2026-11-09 — Local Chat canonical Computer Use prompt contract (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Source commits on main: 42901f65a2c58258b8c4dfc5ee8952c36f6a039f (canonical prompt contract), 3b2f2c5f31482ba406723b656d9ab112eea45e49 (Desktop integration), 27e8aaf5ce349c3e2806fc54bde1fbcafd5d3646 (initial Flutter regression test), 3476ef741d09b52ba6e3508a5cea4a2e2a379289 (complete click schema), 0b84ce6e2b3f8adc3fd74124f8261228530b3623 (click schema regression assertion).
