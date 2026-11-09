@@ -1,3 +1,11 @@
+## 2026-11-09 — Computer Use Batch 2A: Screen Recording TCC bridge (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added passive Screen Recording status inspection through the actual MyAgent Runner process and an explicit user-triggered permission request in Computer Use Permissions settings.
+- Kept OS Screen Recording grant distinct from per-Operation visual consent. No screenshot capture, image evidence transport, Provider media disclosure, new Action or execution-gate change is enabled.
+- Flutter/Swift local validation and real macOS Debug responsible-client attribution remain pending. Batch 2 is still in progress.
+
+---
+
 ## 2026-11-09 — Computer Use Batch 1: ADR-076 and contract v1.0 accepted (DOCUMENTATION ONLY)
 
 - Accepted one user approval per bounded `ComputerUseOperation`; constituent Actions inherit the immutable parent envelope and continue to pass independent policy, target, cancellation and outcome checks without repeated approval prompts.
