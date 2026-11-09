@@ -1,3 +1,12 @@
+## 2026-11-09 — Remove global Computer Use execution opt-in (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Removed the `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` environment-variable requirement. Computer Use execution is enabled by default on macOS; non-macOS platforms remain unsupported by the native macOS adapter.
+- `ComputerUseExecutionUseCase` now defaults to enabled when constructed without an explicit override. The API composition no longer depends on an environment flag.
+- This removes the global feature-off switch only. macOS TCC permissions, per-action approval, immutable proposal digest, request/provider/model identity, intent binding, ActionProtocol, ActionValidator, live UI target revalidation and outcome handling remain in force.
+- Updated regression tests to assert macOS default-on behavior and that environment values cannot silently turn execution off. Local tests, compileall and live macOS TextEdit E2E remain pending; no PASS is claimed.
+
+---
+
 ## 2026-11-09 — Computer Use adapter regression fixture correction (SOURCE UPDATED; LOCAL RETEST PENDING)
 
 - Four legacy macOS adapter tests lacked request-owned observation binding metadata and failed at the intended production fail-closed guard before exercising their helper-specific assertions.
