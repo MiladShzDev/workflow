@@ -262,9 +262,11 @@ guard !elements.isEmpty else {
     emit(result("unsupported", applicationID, selectedID))
 }
 
-// AXIdentifier is the only actionable element locator in this contract.
-// Path-derived display IDs remain explicitly non-actionable. Duplicate AX
-// identifiers are marked ambiguous and cannot be bound by the Backend.
+// Prefer a unique AXIdentifier. When an editable text control has no
+// AXIdentifier, retain its focused-window tree path as a restricted TYPE_TEXT
+// fallback; Backend admission and the Unicode helper revalidate that exact path,
+// role, label, window and process immediately before input. CLICK never uses it.
+// Duplicate AX identifiers remain ambiguous and cannot be bound.
 var identifierCounts: [String: Int] = [:]
 for element in elements {
     if let identifier = element["ax_identifier"] as? String, !identifier.isEmpty {
