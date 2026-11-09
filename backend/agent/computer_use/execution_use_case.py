@@ -30,8 +30,8 @@ from agent.computer_use.execution_models import (
 class ComputerUseExecutionUseCase:
     """Consumes one approved proposal and dispatches exactly one canonical Action.
 
-    Disabled by default. FastAPI composes this use case and reports its gate
-    state; only an explicitly enabled instance can dispatch an Action.
+    Execution is enabled by default; proposal approval, request admission,
+    identity binding, protocol validation and outcome handling remain required.
     """
 
     def __init__(
@@ -46,7 +46,7 @@ class ComputerUseExecutionUseCase:
         request_admission_release: Callable[[str], object] | None = None,
         target_revalidator: Callable[[str, str, dict, int], bool] | None = None,
         outcome_verification_service: ActionOutcomeVerificationService | None = None,
-        enabled: bool = False,
+        enabled: bool = True,
     ):
         if not callable(request_state_getter):
             raise TypeError("request_state_getter must be callable")
