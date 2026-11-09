@@ -45,7 +45,7 @@ void main() {
         jsonEncode({
           'type': 'computer_use_complete',
           'status': 'completed',
-          'message': 'x' * 1001,
+          'message': List.filled(1001, 'x').join(),
         }),
       ),
       isNull,
