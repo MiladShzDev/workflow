@@ -73,13 +73,13 @@ def requested_application(request_prompt: str) -> str | None:
     if message is None:
         return None
     normalized_message = " ".join(message.split())
-    match = _ENGLISH_LAUNCH.fullmatch(normalized_message)
-    if match is None:
-        match = _PERSIAN_LAUNCH.fullmatch(normalized_message)
-    if match is None:
-        match = _ENGLISH_COMPOUND_LAUNCH.fullmatch(normalized_message)
+    match = _ENGLISH_COMPOUND_LAUNCH.fullmatch(normalized_message)
     if match is None:
         match = _PERSIAN_COMPOUND_LAUNCH.fullmatch(normalized_message)
+    if match is None:
+        match = _ENGLISH_LAUNCH.fullmatch(normalized_message)
+    if match is None:
+        match = _PERSIAN_LAUNCH.fullmatch(normalized_message)
     if match is None:
         return None
     target = match.group(1).strip()
@@ -119,6 +119,15 @@ _ENGLISH_COMPOUND_INTERACTION = re.compile(
     r"(?:type|write|enter|paste|click|select)\b.+",
     re.IGNORECASE,
 )
+_PERSIAN_DIRECT_INTERACTION = re.compile(
+    r"(?:لطفاً\s+)?(?:در|داخل|توی)\s+(.+?)\s+"
+    r"(?:بنویس|تایپ کن|وارد کن|کلیک کن|انتخاب کن)\b.+",
+)
+_ENGLISH_DIRECT_INTERACTION = re.compile(
+    r"(?:please\s+)?(?:type|write|enter|paste|click|select)\b.+?"
+    r"\s+(?:in|into)\s+(?:the\s+)?(.+?)(?:\s+(?:app|application))?[.!?]*",
+    re.IGNORECASE,
+)
 _BUNDLE_TO_NAME = {
     "com.apple.textedit": "textedit",
     "com.apple.calculator": "calculator",
@@ -156,7 +165,7 @@ def requested_observation_application(request_prompt: str) -> str | None:
 
 
 def requested_compound_interaction_application(request_prompt: str) -> str | None:
-    """Resolve the app in a user-authorized launch-then-interact request."""
+    """Resolve the explicitly named app in a launch-then-interact request."""
     message = latest_user_turn(request_prompt)
     if message is None:
         return None
@@ -164,6 +173,10 @@ def requested_compound_interaction_application(request_prompt: str) -> str | Non
     match = _ENGLISH_COMPOUND_INTERACTION.fullmatch(normalized)
     if match is None:
         match = _PERSIAN_COMPOUND_INTERACTION.fullmatch(normalized)
+    if match is None:
+        match = _ENGLISH_DIRECT_INTERACTION.fullmatch(normalized)
+    if match is None:
+        match = _PERSIAN_DIRECT_INTERACTION.fullmatch(normalized)
     return _normalize_name(match.group(1)) if match is not None else None
 
 
