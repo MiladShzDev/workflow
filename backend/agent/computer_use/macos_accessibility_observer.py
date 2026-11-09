@@ -17,7 +17,7 @@ from agent.process_manager import ProcessManager
 
 
 class MacOSAccessibilityObserver:
-    """Extract bounded AX text from one uniquely identified, frontmost focused window."""
+    """Extract bounded AX text from one uniquely identified application-focused window."""
 
     def __init__(self, process_manager: ProcessManager | None = None):
         self._process_manager = process_manager
