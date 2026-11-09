@@ -111,13 +111,13 @@ class MacOSAccessibilityObserverTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "mismatched focused window"):
                 observer.observe(application_id="com.apple.TextEdit", window_id="Another Document")
 
-    def test_swift_helper_requires_frontmost_focused_window_and_rechecks_after_read(self):
+    def test_swift_helper_revalidates_application_focused_window_without_frontmost_requirement(self):
         helper = (
             Path(__file__).parents[1]
             / "agent" / "computer_use" / "macos_accessibility_observer.swift"
         ).read_text(encoding="utf-8")
         self.assertIn("kAXFocusedWindowAttribute", helper)
-        self.assertIn("NSWorkspace.shared.frontmostApplication?.processIdentifier == runningApp.processIdentifier", helper)
+        self.assertNotIn("frontmostApplication", helper)
         self.assertIn("CFEqual($0, focusedWindow)", helper)
         self.assertIn("focusedWindowAfterRaw", helper)
         self.assertIn("CFEqual(unsafeBitCast(focusedWindowAfterRaw, to: AXUIElement.self), focusedWindow)", helper)
