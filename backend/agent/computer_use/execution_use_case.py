@@ -203,7 +203,7 @@ class ComputerUseExecutionUseCase:
                 return self._result(request, ComputerUseExecutionStatus.CANCELLED, "parent_request_cancelled")
 
             try:
-                return self._execute_claimed(request, claim)
+                return self._execute_claimed(request, claim, lease)
             finally:
                 if self._request_admission_release is not None:
                     try:
@@ -212,7 +212,7 @@ class ComputerUseExecutionUseCase:
                         # Keep the request fenced if durable release fails.
                         pass
 
-    def _execute_claimed(self, request: ComputerUseExecutionRequest, claim: dict):
+    def _execute_claimed(self, request: ComputerUseExecutionRequest, claim: dict, lease):
         # Recheck identity and feature policy after the durable claim.
         # Cancellation is serialized with the claim above; once claimed,
         # later cancellation cannot retroactively revoke an accepted Action.
@@ -293,39 +293,38 @@ class ComputerUseExecutionUseCase:
         public_status = ComputerUseExecutionStatus.UNKNOWN
         result_data = None
 
-            # Read-only Accessibility observation is evidence acquisition, not a
-            # UI mutation. Return it only with exact request/app/process binding
-            # and a digest-checked trusted provenance envelope.
-            if (
-                dispatch_status == "completed"
-                and claim["action"] == "observe_ui_text"
-                and isinstance(action_result, ActionResult)
-                and action_result.success is True
+        # A read-only Accessibility observation is evidence acquisition, not a
+        # UI mutation. Return it only with exact request/app/process binding
+        # and a digest-checked trusted provenance envelope.
+        if (
+            dispatch_status == "completed"
+            and claim["action"] == "observe_ui_text"
+            and isinstance(action_result, ActionResult)
+            and action_result.success is True
+        ):
+            if self._is_valid_ui_observation_result(
+                request.request_id, claim["parameters"], action_result.data
             ):
-                if self._is_valid_ui_observation_result(
-                    request.request_id, claim["parameters"], action_result.data
-                ):
-                    outcome = "succeeded"
-                    result_code = "ui_observation_captured_untrusted"
-                    public_status = ComputerUseExecutionStatus.SUCCEEDED
-                    result_data = action_result.data
-                else:
-                    result_code = "ui_observation_result_invalid"
-                    public_status = ComputerUseExecutionStatus.UNVERIFIED
-            elif (
-                dispatch_status == "completed"
-                and claim["action"] == "type_text"
-                and isinstance(action_result, ActionResult)
-                and action_result.success is False
-                and isinstance(action_result.data, dict)
-                and isinstance(action_result.data.get("verification"), dict)
-                and action_result.data["verification"].get("status") == "dispatch_unverified"
-            ):
-                result_code = "action_dispatch_succeeded_outcome_unverified"
+                outcome = "succeeded"
+                result_code = "ui_observation_captured_untrusted"
+                public_status = ComputerUseExecutionStatus.SUCCEEDED
+                result_data = action_result.data
+            else:
+                result_code = "ui_observation_result_invalid"
                 public_status = ComputerUseExecutionStatus.UNVERIFIED
-            # Mutating Action success still requires a verified postcondition.
-            elif dispatch_status == "completed" and isinstance(action_result, ActionResult) and action_result.success is True:
-                target_application = claim["parameters"].get("application_id")
+        elif (
+            dispatch_status == "completed"
+            and claim["action"] == "type_text"
+            and isinstance(action_result, ActionResult)
+            and action_result.success is False
+            and isinstance(action_result.data, dict)
+            and isinstance(action_result.data.get("verification"), dict)
+            and action_result.data["verification"].get("status") == "dispatch_unverified"
+        ):
+            result_code = "action_dispatch_succeeded_outcome_unverified"
+            public_status = ComputerUseExecutionStatus.UNVERIFIED
+        elif dispatch_status == "completed" and isinstance(action_result, ActionResult) and action_result.success is True:
+            target_application = claim["parameters"].get("application_id")
             if not isinstance(target_application, str) or not target_application:
                 target_application = claim["parameters"].get("target_application")
             postcondition_id = expected_postcondition_for_action(claim["action"])
