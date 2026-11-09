@@ -147,14 +147,16 @@ let focusedDescription = stringAttribute(focusedElement, "AXDescription")
 let focusedTitle = stringAttribute(focusedElement, kAXTitleAttribute as String)
 let focusedLabel = focusedDescription.isEmpty ? focusedTitle : focusedDescription
 
+var pathNodesVisited = 0
 func pathToElement(
     _ node: AXUIElement,
     path: String,
     target: AXUIElement,
     depth: Int
 ) -> String? {
+    pathNodesVisited += 1
+    guard pathNodesVisited <= 1024, depth <= 32 else { return nil }
     if CFEqual(node, target) { return path }
-    guard depth < 32 else { return nil }
     var rawChildren: CFTypeRef?
     guard AXUIElementCopyAttributeValue(node, "AXChildren" as CFString, &rawChildren) == .success,
           let children = rawChildren as? [AXUIElement] else { return nil }
