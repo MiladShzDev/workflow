@@ -61,6 +61,8 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
 
     def test_complete_session_closes_only_an_idle_owned_computer_use_request(self):
         with patch.object(
+            approval_api, "approval_store", self.store,
+        ), patch.object(
             approval_api.conversation_store,
             "find_request_conversation",
             return_value=self.conversation_id,
@@ -79,6 +81,8 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
 
     def test_complete_session_refuses_to_close_while_an_action_is_admitted(self):
         with patch.object(
+            approval_api, "approval_store", self.store,
+        ), patch.object(
             approval_api.conversation_store,
             "find_request_conversation",
             return_value=self.conversation_id,
