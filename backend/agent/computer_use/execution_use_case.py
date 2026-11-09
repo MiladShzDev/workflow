@@ -207,9 +207,17 @@ class ComputerUseExecutionUseCase:
             finally:
                 if self._request_admission_release is not None:
                     try:
-                        self._request_admission_release(request.request_id)
+                        terminal_record = self._approval_store.get(request.proposal_id)
+                        # Never release next-step admission while the durable
+                        # proposal claim is still marked executing.
+                        if (
+                            isinstance(terminal_record, dict)
+                            and terminal_record.get("status") != "executing"
+                        ):
+                            self._request_admission_release(request.request_id)
                     except Exception:
-                        # Keep the request fenced if durable release fails.
+                        # Keep the request fenced if terminal state or release
+                        # cannot be established durably.
                         pass
 
     def _execute_claimed(self, request: ComputerUseExecutionRequest, claim: dict, lease):
