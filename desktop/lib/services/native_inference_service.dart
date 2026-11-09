@@ -65,7 +65,7 @@ Otherwise return one safe Action proposal. Never claim an OS action was executed
         .replaceAll(RegExp(r'\s+'), ' ')
         .toLowerCase();
     return switch (normalized) {
-      'textedit' || 'text editor' || 'ویرایشگر متن' => 'com.apple.textedit',
+      'textedit' || 'ویرایشگر متن' => 'com.apple.textedit',
       'calculator' || 'ماشین حساب' || 'حسابگر' => 'com.apple.calculator',
       'finder' => 'com.apple.finder',
       'safari' => 'com.apple.safari',
