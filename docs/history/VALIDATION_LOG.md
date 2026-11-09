@@ -1,3 +1,41 @@
+## 2026-11-09 — CU-REDESIGN-BATCH-2A: Screen Recording TCC bridge (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+**Scope:** Add passive Screen Recording TCC status and explicit user-triggered request through the actual MyAgent Runner process.
+
+**Dependencies reviewed:** `MYAGENT_PROJECT_RULES.md` SHA `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`; Batch 1 ADR-076 and Observation/Target contract; existing AppDelegate Accessibility/Automation bridge; Computer Use Permissions UI; macOS Debug TCC runbook; Batch 2 architecture proposal.
+
+**Baseline:** branch `main`; base HEAD `595a9e2c5b468b15ca22db3d7fdf7bdbd2df42ff`.
+
+**Files changed:**
+- `desktop/macos/Runner/AppDelegate.swift`
+- `desktop/lib/services/macos_accessibility_permission_service.dart`
+- `desktop/lib/screens/computer_use_permissions_screen.dart`
+- `desktop/test/macos_accessibility_permission_service_test.dart`
+- `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`
+- `docs/computer-use/COMPUTER_USE_ARCHITECTURE_REDESIGN_PROPOSAL.md`
+- `docs/00_PROJECT_CONTEXT.md`
+- `MYAGENT_PROJECT_CONTEXT_UPDATED.md`
+- `docs/history/CHANGELOG.md`
+- `docs/history/VALIDATION_LOG.md`
+
+**Acceptance:** status inspection is passive and executes in Runner; TCC request is exposed only through explicit Settings interaction; permission is distinct from Operation consent; no automatic prompt, screenshot capture or Provider media disclosure is introduced.
+
+**Required local validation (not run here):**
+```bash
+cd desktop
+flutter test test/macos_accessibility_permission_service_test.dart
+flutter analyze
+flutter run -d macos
+```
+
+With the actual Debug app running, verify denied/granted status and responsible-client attribution in macOS Privacy & Security. Refresh must not prompt. Keep the execution gate unset.
+
+**Validation performed:** repository/source consistency review only. No Flutter test, analyzer, Swift type-check or live macOS TCC interaction was run in this environment. No PASS is claimed.
+
+**Status:** SOURCE UPDATED ON `main`; LOCAL VALIDATION PENDING. Batch 2B ScreenCaptureKit capture, consent binding and request-owned local evidence are not started. Execution Gate remains default-off.
+
+---
+
 ## 2026-11-09 — CU-REDESIGN-BATCH-1: Operation authorization and v1 contracts (DOCUMENTATION REVIEW PASS; RUNTIME VALIDATION NOT APPLICABLE)
 
 **Scope:** Formally accept ADR-076 and define versioned Computer Use Operation, approval, Action admission, observation, target and visual-consent contracts.
