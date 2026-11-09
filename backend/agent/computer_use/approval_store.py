@@ -72,7 +72,8 @@ class ComputerUseApprovalStore:
 
     def create(self, *, request_id: str, conversation_id: str, provider_id: str,
                model_id: str, action: str, parameters: dict[str, Any],
-               timeout_seconds: int, destructive: bool, idempotency_key: str) -> dict[str, Any]:
+               timeout_seconds: int, destructive: bool, idempotency_key: str,
+               reject_active_duplicate: bool = False) -> dict[str, Any]:
         values = (request_id, conversation_id, provider_id, model_id, action, idempotency_key)
         if any(not isinstance(item, str) or not item.strip() or len(item) > 256 for item in values):
             raise ValueError("approval identity fields must be non-empty bounded strings")
@@ -82,6 +83,8 @@ class ComputerUseApprovalStore:
             raise ValueError("timeout_seconds must be between 1 and 120")
         if type(destructive) is not bool:
             raise ValueError("destructive must be a boolean")
+        if type(reject_active_duplicate) is not bool:
+            raise ValueError("reject_active_duplicate must be a boolean")
         # Reject non-JSON values and NaN/Infinity before they can enter the store.
         encoded_parameters = _canonical(parameters)
         if len(encoded_parameters) > self.MAX_PARAMETER_BYTES:
@@ -99,6 +102,18 @@ class ComputerUseApprovalStore:
                     if existing.get("digest") != digest:
                         raise ApprovalConflict("idempotency key was already used for a different action")
                     return self._public(existing)
+            if reject_active_duplicate:
+                retryable_terminal_statuses = {"rejected", "expired", "cancelled", "failed"}
+                duplicate = next((
+                    existing for existing in records.values()
+                    if existing.get("request_id") == request_id
+                    and existing.get("action") == action
+                    and existing.get("status") not in retryable_terminal_statuses
+                ), None)
+                if duplicate is not None:
+                    raise ApprovalConflict(
+                        "this action already has an active or completed proposal for the request"
+                    )
             if len(records) >= self.MAX_RECORDS:
                 raise ValueError("approval store capacity has been reached")
             now = _now()
