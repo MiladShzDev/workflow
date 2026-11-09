@@ -59,6 +59,10 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
                 timeout_seconds,
                 expected_pid=expected_pid,
                 expected_process_instance_id=request.parameters.get("expected_process_instance_id"),
+                expected_window_id=request.parameters.get("expected_window_id"),
+                expected_element_id=request.parameters.get("expected_element_id"),
+                expected_role=request.parameters.get("expected_role"),
+                expected_label=request.parameters.get("expected_label"),
                 expected_ax_identifier=request.parameters.get("expected_ax_identifier"),
             )
 
@@ -138,6 +142,10 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
         *,
         expected_pid: int,
         expected_process_instance_id: str,
+        expected_window_id: str,
+        expected_element_id: str,
+        expected_role: str,
+        expected_label: str,
         expected_ax_identifier: str,
     ) -> int:
         try:
@@ -149,6 +157,10 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
                     "text": text,
                     "expected_process_id": expected_pid,
                     "expected_process_instance_id": expected_process_instance_id,
+                    "expected_window_id": expected_window_id,
+                    "expected_element_id": expected_element_id,
+                    "expected_role": expected_role,
+                    "expected_label": expected_label,
                     "expected_ax_identifier": expected_ax_identifier,
                 },
                 ensure_ascii=False,
@@ -310,6 +322,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             application_id=parameters.get("application_id"),
             window_id=parameters.get("window_id"),
             element_id=parameters.get("element_id"),
+            allow_index_path_fallback=action is ComputerUseAction.TYPE_TEXT,
         )
         if binding is None:
             return False
@@ -388,8 +401,14 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 if operation in {"click", "type_text"}:
                     input_parameters["expected_pid"] = parameters["process_id"]
                 if operation == "type_text":
-                    input_parameters["expected_process_instance_id"] = parameters["process_instance_id"]
-                    input_parameters["expected_ax_identifier"] = parameters["element_id"]
+                    input_parameters.update({
+                        "expected_process_instance_id": parameters["process_instance_id"],
+                        "expected_window_id": parameters["window_id"],
+                        "expected_element_id": parameters["element_id"],
+                        "expected_role": "AXTextArea",
+                        "expected_label": "",
+                        "expected_ax_identifier": "" if parameters["element_id"].startswith("window.") else parameters["element_id"],
+                    })
                 PointerKeyboardBoundary.validate_request(
                     PointerKeyboardRequest(operation, input_parameters), request.timeout_seconds
                 )
@@ -441,6 +460,27 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 return "A trusted payload source identity is required"
             return None
         return "Computer-use proposal action is not supported"
+
+    def _expected_text_target_parameters(
+        self, request_id: str, parameters: dict[str, Any]
+    ) -> dict[str, Any]:
+        binding = self._observation_registry.bind_target(
+            parameters.get("observation_ref"),
+            request_id=request_id,
+            application_id=parameters.get("application_id"),
+            window_id=parameters.get("window_id"),
+            element_id=parameters.get("element_id"),
+            allow_index_path_fallback=True,
+        )
+        if binding is None:
+            raise ValueError("UI text target is not uniquely bound to the request observation")
+        return {
+            "expected_window_id": parameters["window_id"],
+            "expected_element_id": parameters["element_id"],
+            "expected_role": binding.role,
+            "expected_label": binding.label,
+            "expected_ax_identifier": binding.ax_identifier or "",
+        }
 
     def execute(
         self,
@@ -590,7 +630,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                         ) | (
                             {
                                 "expected_process_instance_id": parameters["process_instance_id"],
-                                "expected_ax_identifier": parameters["element_id"],
+                                **self._expected_text_target_parameters(request_id, parameters),
                             }
                             if operation == "type_text" else {}
                         ),
