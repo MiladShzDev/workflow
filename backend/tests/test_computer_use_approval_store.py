@@ -151,6 +151,8 @@ class ComputerUseApprovalStoreTests(unittest.TestCase):
         restored = ComputerUseApprovalStore(self.temp.name).get(proposal["proposal_id"])
         self.assertEqual(finished["execution_result_data"], result_data)
         self.assertEqual(restored["execution_result_data"], result_data)
+        self.assertEqual(finished["execution_id"], claim["execution_id"])
+        self.assertEqual(restored["execution_id"], claim["execution_id"])
         self.assertEqual(restored["execution_result_code"], "action_succeeded")
 
     def test_execution_result_data_rejects_non_object_and_oversized_payload(self):
