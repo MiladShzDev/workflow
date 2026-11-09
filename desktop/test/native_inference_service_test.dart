@@ -673,6 +673,32 @@ void main() {
     }
   });
 
+  test('preserves the backend reason when a Computer Use proposal is denied', () async {
+    await _initializeLocalBackendAuthForTest();
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/computer-use/proposals');
+      return http.Response(jsonEncode({
+        'success': false,
+        'status': 'denied',
+        'reason': 'ui_observation_binding_missing_expired_or_ambiguous',
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    await expectLater(
+      NativeInferenceService.createComputerUseProposal(
+        conversationId: 'c' * 32,
+        requestId: 'request-1',
+        providerId: 'local',
+        modelId: 'model',
+        action: 'type_text',
+        parameters: const {'target_application': 'TextEdit', 'text': 'سلام'},
+        idempotencyKey: 'request-1-action-1',
+        client: client,
+      ),
+      throwsA(predicate((error) =>
+        error.toString().contains('ui_observation_binding_missing_expired_or_ambiguous'))),
+    );
+  });
   test('executes only through the authenticated proposal endpoint and accepts failed terminal status', () async {
     await _initializeLocalBackendAuthForTest();
     final client = MockClient((request) async {
