@@ -4029,3 +4029,10 @@ The macOS adapter's supported-capability regression fixture now includes the alr
 - Failure 2, `test_approved_payload_uses_canonical_action_path_and_remains_unverified`: its injected parent-request fixture reported `running`, but the current execution lifecycle requires `awaiting_computer_use` before admission. Updated the fixture to the active Computer Use session state; production admission checks remain unchanged.
 - Source commit: `dbe94e98238dcada7d77c23833605931da9dded0`. Fixture commit: `d20b0c7141f772ba85f6b316cea7c7ab11505ad3`.
 - Required retest: run the two focused modules first, then the full Backend discovery suite, compileall and diff-check on the corrected checkout. **Post-fix local validation is pending; no PASS is claimed for either corrected test or the full Backend suite.** Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve all local `backend/data/` artifacts.
+
+## 2026-11-09 — Full Backend regression validation PASS
+
+- Developer-reported full Backend discovery from `backend/`: `python -m unittest discover -s tests -v` — **2,557 tests in 13.522s; OK (skipped=11)**.
+- The preceding focused Computer Use validation passed (143 integrated tests, one optional macOS smoke skipped; macOS adapter suite 48/48). `python -m compileall -q .` and repository-root `git diff --check` completed without reported errors.
+- The exact source checkout SHA for the full suite was not included in the terminal output; no tested SHA is inferred.
+- This closes the current full Backend regression retest only. ADR-075 Batch 2H still requires live Debug TCC attribution and real approved application-control; ADR-073 E2E remains open. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and `RUN_PROCESS` disabled; preserve local `backend/data/`.
