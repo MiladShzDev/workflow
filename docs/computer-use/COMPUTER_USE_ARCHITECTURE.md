@@ -48,3 +48,13 @@ Tool Planner
 ## محدوده فعلی
 
 ProcessManager پایه اجرای محدود process است. IDE launch فعلی صرفاً یک vertical slice است و نباید قرارداد نهایی Computer Use تلقی شود. پیاده‌سازی‌های Workspace و Chat دو مسیر با lifecycle و boundary متفاوت‌اند؛ وضعیت دقیق هرکدام در ممیزی کامل Computer Use ثبت شده است.
+
+
+## Accepted Operation and evidence contracts (ADR-076)
+
+The accepted v1 contracts are:
+
+- [Computer Use Operation Contract](../protocols/COMPUTER_USE_OPERATION_CONTRACT.md): one user approval per bounded Operation; constituent Actions inherit only the immutable parent scope and still undergo per-Action policy/target checks.
+- [Computer Use Observation, Target and Visual Consent Contract](../protocols/COMPUTER_USE_OBSERVATION_TARGET_CONTRACT.md): AX-first observation, explicitly consented local visual capture, target freshness and native input boundary.
+
+Remote Provider screenshot/image disclosure remains prohibited under ADR-073. The contracts are design-level only; no runtime capability is implied.
