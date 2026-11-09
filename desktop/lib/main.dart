@@ -1066,6 +1066,15 @@ Otherwise return one safe Action proposal. Never claim an OS action was executed
               responseText = 'یک اقدام پیشنهادی برای بررسی و تأیید مستقل شما ثبت شد. هیچ اقدامی روی سیستم اجرا نشده است.';
             } catch (error) {
               debugPrint('COMPUTER USE PROPOSAL REJECTED: $error');
+              try {
+                await NativeInferenceService.completeComputerUseSession(
+                  requestId: requestId,
+                  conversationId: conversationId,
+                );
+                _computerUseRequestPrompts.remove(requestId);
+              } catch (closeError) {
+                debugPrint('COMPUTER USE REJECTED SESSION CLOSE ERROR: $closeError');
+              }
               responseText = 'پیشنهاد اقدام قابل پذیرش نبود و هیچ اقدامی اجرا نشد. علت: $error\\n\\nپاسخ مدل: $responseText';
             }
           }
