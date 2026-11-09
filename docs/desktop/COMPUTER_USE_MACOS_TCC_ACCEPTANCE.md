@@ -42,6 +42,21 @@ The source migration must first be complete:
 - Process actions remain disabled unless their executable/argument allowlist and resource boundaries have passed review.
 - Backend execution remains disabled by default. The exact local operator opt-in may be used only for controlled developer validation on macOS; it is not product acceptance and cannot be supplied through Provider/API input. Keep the opt-in unset for ordinary use until this runbook and all other ADR-073 acceptance gates pass.
 
+## Batch 2A — Screen Recording TCC status and explicit request
+
+- The MyAgent Runner process exposes passive Screen Recording status through CoreGraphics `CGPreflightScreenCaptureAccess()`. This query runs inside the actual Runner process and does not display a permission prompt.
+- The Computer Use Permissions screen exposes a separate user-triggered request using `CGRequestScreenCaptureAccess()`. It is never invoked during startup, screen load, refresh, Backend requests or Provider execution.
+- The UI reports this grant separately from Accessibility and Automation. A Screen Recording grant is only an OS capability: it does not constitute consent to capture a particular app/window or authorize any ComputerUseOperation.
+- This sub-batch does not implement capture, store image bytes, or send images to any Provider. The visual capture path remains unavailable until Batch 2B and exact Operation-consent integration are complete.
+- Local verification is mandatory from the Debug source checkout:
+  ```bash
+  cd desktop
+  flutter test test/macos_accessibility_permission_service_test.dart
+  flutter analyze
+  flutter run -d macos
+  ```
+  In the running MyAgent app, inspect the passive status, request permission only with the explicit button, complete the macOS system flow, then refresh. Confirm the responsible client is MyAgent Runner and that refreshing does not prompt. Preserve the complete output; no local validation is claimed by source changes alone.
+
 ## Local Debug validation sequence (authoritative target)
 
 **Scope restriction:** Computer Use acceptance is performed only while running the source checkout with `cd desktop && flutter run -d macos`. Do not make Release builds, distribute an app bundle, or treat `flutter build macos` / codesign inspection as a prerequisite or acceptance target for this work. Flutter's Debug runner is launched by `flutter run`; the relevant identity is the actual running Debug process and its runtime bundle metadata. Preserve complete output.
