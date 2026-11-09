@@ -35,7 +35,14 @@ git diff --check
 
 Also inspect the composed runtime gate with the environment variable unset and with the exact local opt-in set; do not perform a real UI action for this gate-only batch.
 
-**Evidence/status:** Source and tests updated directly on `main`. No local test, compileall, diff-check or runtime command has been executed by the assistant or reported by the developer for this batch. **PENDING; no PASS is claimed.**
+**Developer-reported local evidence (after fast-forward pull to main):**
+- Checkout delivered by `git pull --ff-only origin main`: `2c5c41d6f5badeda556d9d177ad4dc4c47e13e60`.
+- Environment: `unset MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` before running the suite.
+- Focused command: `python -m unittest tests.test_computer_use_execution_config tests.test_computer_use_execution_use_case tests.test_computer_use_approval_api -v` — **70 tests, OK, 0 failures/errors**.
+- Static checks: `python -m compileall agent api tests` completed successfully; `git diff --check` completed with no reported errors.
+- The test output includes default-disabled, strict exact opt-in, malformed/noncanonical opt-in fail-closed and composed runtime-gate assertions.
+
+**Evidence boundary:** This is developer-supplied local terminal evidence, not independently re-executed in this documentation update. The reported commands do not include a direct live macOS process-gate probe with opt-in enabled, macOS TCC attribution, real UI dispatch or ADR-073 E2E acceptance. Those remain OPEN. **Focused Batch 0 regression/static validation: PASS (developer-reported); full runtime/product acceptance: PENDING.**
 
 ---
 
