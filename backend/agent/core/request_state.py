@@ -30,7 +30,8 @@ class RequestStateManager:
     ALLOWED_TRANSITIONS = {
         "created": frozenset({"queued", "failed", "intelligence_proposed", "planning_review_required", "clarify", "rejected"}),
         "queued": frozenset({"running", "failed", "cancelled", "intelligence_proposed", "planning_review_required", "clarify", "rejected"}),
-        "running": frozenset({"completed", "failed", "cancelled", "planning_review_required"}),
+        "running": frozenset({"completed", "failed", "cancelled", "planning_review_required", "awaiting_computer_use"}),
+        "awaiting_computer_use": frozenset({"queued", "completed", "failed", "cancelled"}),
         "completed": frozenset(),
         "failed": frozenset(),
         "cancelled": frozenset(),
@@ -105,14 +106,33 @@ class RequestStateManager:
         with self._computer_use_admission_lock:
             existing = self.requests.get(request_id)
             if existing is not None:
-                return (
+                identity_matches = (
                     existing.get("provider") == provider
-                    and existing.get("prompt") == prompt
                     and existing.get("computer_use_model_id") == model_id
                     and existing.get("computer_use_enabled") is True
-                    and existing.get("status") == "created"
                     and existing.get("computer_use_execution_admitted") is not True
                 )
+                if not identity_matches:
+                    return False
+                if existing.get("status") == "created":
+                    return existing.get("prompt") == prompt
+                if existing.get("status") == "awaiting_computer_use":
+                    # Keep the original user prompt immutable for Backend intent
+                    # binding. Store only the new model context in a separate field.
+                    updated_state = deepcopy(existing)
+                    updated_state["computer_use_followup_prompt"] = prompt
+                    updated_state["status"] = "queued"
+                    updated_state["updated_at"] = self._now()
+                    try:
+                        self.store.save(request_id, updated_state)
+                    except Exception:
+                        return False
+                    self.requests[request_id] = updated_state
+                    request_metrics.status_changed(
+                        request_id, "awaiting_computer_use", "queued"
+                    )
+                    return True
+                return False
             now = self._now()
             state = {
                 "request_id": request_id,
