@@ -928,6 +928,33 @@ class NativeInferenceService {
     }
   }
 
+  /// Closes an idle multi-step Computer Use request and releases its evidence.
+  static Future<void> completeComputerUseSession({
+    required String requestId,
+    required String conversationId,
+    http.Client? client,
+  }) async {
+    if (requestId.trim().isEmpty || conversationId.length != 32) {
+      throw ArgumentError('A valid Computer Use request and conversation are required.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.post(
+        Uri.parse('http://127.0.0.1:8765/api/v1/computer-use/sessions/${Uri.encodeComponent(requestId)}/complete'),
+        headers: LocalBackendAuth.headers({'content-type': 'application/json'}),
+        body: jsonEncode({'conversation_id': conversationId}),
+      ).timeout(const Duration(seconds: 10));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
+          decoded['success'] != true || decoded['status'] != 'completed') {
+        throw FormatException('Computer Use session completion failed: ${decoded is Map ? decoded['status'] : 'invalid_response'}');
+      }
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> createComputerUseProposal({
     required String conversationId,
     required String requestId,
