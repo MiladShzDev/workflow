@@ -407,6 +407,10 @@ class RequestStateManager:
             if state.get("computer_use_execution_admitted") is True:
                 return False, {"admission_rejected": "action_admission_already_in_flight"}
             result = operation()
+            if isinstance(result, dict) and result.get("idempotent_replay") is True:
+                # A terminal ledger replay is read-only: return its prior
+                # result without acquiring a new in-flight cancellation fence.
+                return True, result
             if not isinstance(result, dict) or not isinstance(result.get("action_id"), str):
                 return False, {"admission_rejected": "durable_action_admission_failed"}
             updated = deepcopy(state)
