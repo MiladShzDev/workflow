@@ -1,3 +1,12 @@
+## 2026-11-09 — Computer Use Batch 1: Operation-level authorization and versioned contracts (ACCEPTED DESIGN; RUNTIME NOT STARTED)
+
+- ADR-076 accepts one approval per bounded `ComputerUseOperation`; necessary in-scope Actions run without repeated task-approval prompts. New independent goals and material changes to target, workspace, path, content, effects or risk require a new Operation approval.
+- Added [Operation Contract v1](docs/protocols/COMPUTER_USE_OPERATION_CONTRACT.md) and [Observation/Target/Visual Consent Contract v1](docs/protocols/COMPUTER_USE_OBSERVATION_TARGET_CONTRACT.md). They define canonical approval envelopes, Action admission, lifecycle, trust, failure recovery, compatibility and TCC boundaries.
+- AX remains preferred. Local screenshot capture is future opt-in only with explicit Operation consent and Screen Recording TCC. Remote Provider visual disclosure remains prohibited by ADR-073; v1 authorizes no image/media transport to any Provider.
+- This is accepted architecture/contracts only. Existing per-Action runtime approvals remain until implementation is complete and locally validated. Execution Gate remains default-off; no new runtime capability is enabled.
+
+---
+
 ## 2026-11-09 — Computer Use Batch 0 execution-gate containment (FOCUSED LOCAL VALIDATION PASS; RUNTIME ACCEPTANCE OPEN)
 
 - Reconciled the conflicting gate decisions: ADR-073's accepted default-off requirement controls; the later ADR-075 gate-removal amendment is superseded for execution gating only.
