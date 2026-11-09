@@ -62,6 +62,16 @@ void main() {
       'com.apple.textedit',
     );
     expect(
+      NativeInferenceService.computerUseApplicationId('ویرایشگر متن'),
+      'com.apple.textedit',
+    );
+    expect(
+      NativeInferenceService.isCompoundLaunchInteractionPrompt(
+        'Open TextEdit and type hello',
+      ),
+      isTrue,
+    );
+    expect(
       NativeInferenceService.computerUseApplicationId('unsupported app'),
       isNull,
     );
