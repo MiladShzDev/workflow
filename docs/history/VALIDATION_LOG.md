@@ -1,3 +1,29 @@
+## 2026-11-09 — CU-REDESIGN-APPROVAL-01: operation-level approval design clarification
+
+**Batch scope:** Documentation-only refinement of the Computer Use redesign proposal to define the approval boundary as one bounded user-intended Operation containing multiple implementation-level Actions.
+
+**Dependencies:** `MYAGENT_PROJECT_RULES.md`, current `main` HEAD, the existing redesign proposal, project context and history records.
+
+**Baseline:**
+- Branch: `main`
+- Base HEAD before this batch: `a5ff71c3b4d821e5a4b66b193798b9798561b3f0`
+- Rules blob SHA: `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`
+
+**Files changed:**
+- `docs/computer-use/COMPUTER_USE_ARCHITECTURE_REDESIGN_PROPOSAL.md`
+- `MYAGENT_PROJECT_CONTEXT_UPDATED.md`
+- `docs/00_PROJECT_CONTEXT.md`
+- `docs/history/CHANGELOG.md`
+- `docs/history/VALIDATION_LOG.md`
+
+**Acceptance definition:** One approval admits all necessary Actions inside the immutable Operation envelope; constituent Actions retain validation and live target checks without repeated user approval. New independent goals or material scope/effect changes require a new approval. Clarification, cancellation, policy denial, unknown outcomes and OS TCC prompts remain distinct. No per-Action approval prompt is emitted for an in-scope continuation.
+
+**Validation:** GitHub `main` branch, rules and current document contents were fetched before edits. Documentation changes were applied sequentially to `main` using each freshly fetched blob SHA. No source code or runtime behavior changed. No local tests, Swift build, Flutter tests, macOS TCC operation or E2E were run; none are claimed.
+
+**Status:** OPERATION-LEVEL APPROVAL DESIGN RECORDED; DESIGN NOT FORMALLY ACCEPTED; IMPLEMENTATION NOT STARTED; ADR-073 REMAINS AUTHORITATIVE.
+
+---
+
 ## 2026-11-09 — CU-REDESIGN-DESIGN-01: Computer Use architecture redesign proposal
 
 **Batch scope:** Repository-grounded design proposal and bounded implementation plan only. No source-code or runtime behavior change.
