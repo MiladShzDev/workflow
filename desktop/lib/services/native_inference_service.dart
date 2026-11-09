@@ -62,6 +62,9 @@ Otherwise return one safe Action proposal. Never claim an OS action was executed
         .trim()
         .replaceAll(RegExp(r'\.app$', caseSensitive: false), '')
         .replaceAll(RegExp(r'\s+'), ' ')
+        .replaceAll('ي', 'ی')
+        .replaceAll('ك', 'ک')
+        .replaceAll('\u200c', ' ')
         .toLowerCase();
     return switch (normalized) {
       'textedit' || 'ویرایشگر متن' => 'com.apple.textedit',
