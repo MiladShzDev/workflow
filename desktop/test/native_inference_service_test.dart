@@ -18,6 +18,39 @@ Future<void> _initializeLocalBackendAuthForTest() async {
 }
 
 void main() {
+  test('extracts only an exact bounded Computer Use completion object', () {
+    final result = NativeInferenceService.extractComputerUseCompletion(
+      jsonEncode({
+        'type': 'computer_use_complete',
+        'status': 'completed',
+        'message': 'TextEdit contains the requested text.',
+      }),
+    );
+    expect(result?['status'], 'completed');
+    expect(result?['message'], 'TextEdit contains the requested text.');
+    expect(
+      NativeInferenceService.extractComputerUseCompletion(
+        '{"type":"computer_use_complete","status":"completed","message":"ok","action":"type_text"}',
+      ),
+      isNull,
+    );
+    expect(
+      NativeInferenceService.extractComputerUseCompletion(
+        '```json\\n{"type":"computer_use_complete","status":"completed","message":"ok"}\\n```',
+      ),
+      isNull,
+    );
+    expect(
+      NativeInferenceService.extractComputerUseCompletion(
+        jsonEncode({
+          'type': 'computer_use_complete',
+          'status': 'completed',
+          'message': 'x' * 1001,
+        }),
+      ),
+      isNull,
+    );
+  });
   test('returns native inference status when backend contract is valid', () async {
     final client = MockClient((request) async {
       expect(request.method, 'GET');
