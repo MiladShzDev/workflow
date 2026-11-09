@@ -1,0 +1,240 @@
+"""Backend-owned builder for narrowly admitted Operation Action descriptors.
+
+Only LAUNCH_APPLICATION and FOCUS_APPLICATION are currently catalogued.
+This module validates trusted request/Operation context and derives every
+descriptor field locally. It does not persist or dispatch an Action.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from copy import deepcopy
+from dataclasses import dataclass
+from typing import Any, Mapping
+
+from agent.actions.models import ActionRequest
+from agent.actions.protocol import ActionProtocol
+from agent.computer_use.action_descriptor_catalogue import (
+    resolve_action_descriptor_spec,
+)
+from agent.computer_use.application_intent import (
+    proposal_matches_focus_intent,
+    proposal_matches_launch_intent,
+)
+from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
+from agent.computer_use.operation_models import ComputerUseOperation
+
+
+class ActionDescriptorBuildError(ValueError):
+    """An Action cannot be represented by a trusted Operation descriptor."""
+
+
+@dataclass(frozen=True, slots=True)
+class TrustedOperationActionDescriptor:
+    """Immutable, Backend-derived descriptor accepted by the Operation ledger."""
+
+    action_type: str
+    effect: str
+    target_binding_ref: str
+    content_binding_ref: str | None
+    parameters_json: str
+    preconditions: tuple[str, ...]
+    postconditions: tuple[str, ...]
+
+    @property
+    def parameters(self) -> dict[str, Any]:
+        return json.loads(self.parameters_json)
+
+    def to_store_dict(self) -> dict[str, Any]:
+        """Return a defensive, JSON-compatible projection for the durable store."""
+        return {
+            "action_type": self.action_type,
+            "effect": self.effect,
+            "target_binding_ref": self.target_binding_ref,
+            "content_binding_ref": self.content_binding_ref,
+            "parameters": self.parameters,
+            "preconditions": list(self.preconditions),
+            "postconditions": list(self.postconditions),
+        }
+
+
+def _reject(reason: str) -> None:
+    raise ActionDescriptorBuildError(reason)
+
+
+def _application_target_ref(operation_id: str, action_type: str, application: str) -> str:
+    payload = json.dumps(
+        {
+            "version": "myagent.computer-use-application-target.v1",
+            "operation_id": operation_id,
+            "action_type": action_type,
+            "application": application,
+        },
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return "application-target:v1:" + hashlib.sha256(payload).hexdigest()
+
+
+def build_trusted_operation_action_descriptor(
+    action: ActionRequest,
+    *,
+    operation_record: Mapping[str, Any],
+    request_state: Mapping[str, Any],
+    conversation_id: str,
+    engine: Any,
+) -> TrustedOperationActionDescriptor:
+    """Build a descriptor from canonical ActionProtocol output and trusted state.
+
+    This first implementation intentionally supports only the two application
+    Actions whose explicit intent guards and independent local postconditions
+    already exist. Unsupported or incomplete trust context is rejected.
+    """
+    if not isinstance(action, ActionRequest):
+        _reject("canonical_action_required")
+    try:
+        canonical = ActionProtocol.normalize_many_strict([action])
+    except (TypeError, ValueError) as exc:
+        raise ActionDescriptorBuildError("action_protocol_rejected") from exc
+    if len(canonical) != 1 or canonical[0].name != "computer_use":
+        _reject("unsupported_action_protocol_type")
+
+    outer = canonical[0].parameters
+    required_outer = {
+        "action", "parameters", "timeout_seconds", "destructive",
+        "confirmation_required",
+    }
+    if set(outer) != required_outer:
+        _reject("computer_use_action_fields_invalid")
+    try:
+        action_type = ComputerUseAction(outer["action"])
+    except (TypeError, ValueError):
+        _reject("unsupported_computer_use_action")
+    if action_type not in {
+        ComputerUseAction.LAUNCH_APPLICATION,
+        ComputerUseAction.FOCUS_APPLICATION,
+    }:
+        _reject("action_not_catalogued")
+
+    if (
+        type(outer["timeout_seconds"]) is not int
+        or not 1 <= outer["timeout_seconds"] <= 120
+        or outer["destructive"] is not False
+        or outer["confirmation_required"] is not False
+        or not isinstance(outer["parameters"], dict)
+    ):
+        _reject("computer_use_action_envelope_invalid")
+
+    parameters = deepcopy(outer["parameters"])
+    spec = resolve_action_descriptor_spec(action_type.name, parameters)
+    if spec is None:
+        _reject("action_descriptor_spec_unavailable")
+
+    if not isinstance(operation_record, Mapping) or not isinstance(request_state, Mapping):
+        _reject("trusted_context_missing")
+    if operation_record.get("status") != "approved":
+        _reject("operation_not_approved")
+
+    envelope = operation_record.get("envelope")
+    if not isinstance(envelope, Mapping):
+        _reject("operation_envelope_invalid")
+    operation_id = operation_record.get("operation_id")
+    operation_digest = operation_record.get("operation_digest")
+    policy_version = operation_record.get("policy_version")
+    if (
+        not isinstance(operation_id, str)
+        or len(operation_id) != 32
+        or any(char not in "0123456789abcdef" for char in operation_id)
+        or not isinstance(operation_digest, str)
+        or len(operation_digest) != 64
+        or not isinstance(policy_version, str)
+    ):
+        _reject("operation_identity_invalid")
+    if not ComputerUseOperation.verify_digest(
+        envelope, policy_version=policy_version, expected_digest=operation_digest
+    ):
+        _reject("operation_digest_invalid")
+    if getattr(engine, "policy_version", None) != policy_version:
+        _reject("effective_policy_drift")
+
+    request_id = operation_record.get("request_id")
+    record_conversation_id = operation_record.get("conversation_id")
+    provider_id = operation_record.get("provider_id")
+    model_id = operation_record.get("model_id")
+    if (
+        not isinstance(request_id, str)
+        or not isinstance(record_conversation_id, str)
+        or conversation_id != record_conversation_id
+        or not isinstance(provider_id, str)
+        or not isinstance(model_id, str)
+        or request_state.get("request_id") != request_id
+        or request_state.get("status") != "awaiting_computer_use"
+        or request_state.get("computer_use_enabled") is not True
+        or request_state.get("provider") != provider_id
+        or request_state.get("computer_use_model_id") != model_id
+    ):
+        _reject("request_operation_identity_mismatch")
+
+    if action_type.name not in getattr(engine, "allowed_operation_action_types", frozenset()):
+        _reject("action_not_supported_by_effective_policy_and_adapter")
+
+    try:
+        request = ComputerUseRequest(
+            action=action_type,
+            parameters=parameters,
+            timeout_seconds=outer["timeout_seconds"],
+            destructive=False,
+            confirmation_required=False,
+        )
+        validator = getattr(engine, "validate_proposal_request", None)
+        if not callable(validator) or validator(request) is not None:
+            _reject("computer_use_engine_validation_failed")
+    except (TypeError, ValueError) as exc:
+        if isinstance(exc, ActionDescriptorBuildError):
+            raise
+        raise ActionDescriptorBuildError("computer_use_engine_validation_failed") from exc
+
+    prompt = request_state.get("prompt")
+    target = parameters.get(spec.target_parameter)
+    if not isinstance(prompt, str):
+        _reject("registered_user_intent_missing")
+    intent_guards = {
+        "proposal_matches_launch_intent": proposal_matches_launch_intent,
+        "proposal_matches_focus_intent": proposal_matches_focus_intent,
+    }
+    guard = intent_guards.get(spec.intent_guard)
+    if guard is None or not guard(prompt, target):
+        _reject("explicit_user_intent_mismatch")
+
+    scope = envelope.get("scope")
+    intent = envelope.get("intent")
+    if not isinstance(scope, Mapping) or not isinstance(intent, Mapping):
+        _reject("operation_scope_or_intent_invalid")
+    if (
+        action_type.name not in scope.get("allowed_action_types", [])
+        or spec.effect not in scope.get("allowed_effects", [])
+        or target not in scope.get("application_targets", [])
+        or spec.postcondition_id not in intent.get("success_conditions", [])
+    ):
+        _reject("action_outside_approved_operation_envelope")
+
+    preconditions = (
+        "request_active",
+        "effective_policy_allows_action",
+        "explicit_user_intent_matches_target",
+    )
+    return TrustedOperationActionDescriptor(
+        action_type=action_type.name,
+        effect=spec.effect,
+        target_binding_ref=_application_target_ref(
+            operation_id, action_type.name, target
+        ),
+        content_binding_ref=None,
+        parameters_json=json.dumps(
+            parameters, ensure_ascii=False, sort_keys=True,
+            separators=(",", ":"), allow_nan=False,
+        ),
+        preconditions=preconditions,
+        postconditions=(spec.postcondition_id,),
+    )
