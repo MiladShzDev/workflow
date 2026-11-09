@@ -260,6 +260,13 @@ ADR-072 expanded Computer Use to transfer arbitrary typed data, including image/
 - Developer-reported local macOS Backend validation at `cad6f5d5d646b3a9f161a6ce6384a70196ad3775`: 100 focused tests passed, 2 skipped, 0 failures/errors across disclosure API, text file ingress API, macOS adapter, AgentContainer composition, text contract, Accessibility observer and IDE workflow; compileall and diff-check clean. Exact commands are in `docs/history/VALIDATION_LOG.md`.
 - This remains targeted Backend validation, not full ADR-073/product acceptance. Full Backend/Flutter validation, packaged macOS build/TCC, end-to-end Chat proposal/approval/execution/verification, and Chat UI integration for text-file upload remain open. Keep `enabled=False` and `execution_enabled=False`.
 
+### 2026-11-09 implementation clarification — focused text-element identity
+
+- macOS Accessibility controls that expose no `AXIdentifier` may still be addressable for `TYPE_TEXT` through their exact focused-window AX tree path. This fallback is restricted to a complete, request-owned observation containing exactly one matching focused/editable `AXTextField` or `AXTextArea`.
+- Backend admission binds request, application, window, process ID and process-instance identity. Pre-dispatch observation revalidation and the native Unicode helper both verify the same focused window and element path, role, label, focus and editability. Any mismatch fails closed.
+- The fallback is not available to `CLICK`; click continues to require a unique stable AXIdentifier and exact observed bounds. This does not add an action, shortcut, shell path, approval bypass or execution-gate change.
+- Source implementation and regression tests are committed on `main`; local Backend validation and live TextEdit E2E acceptance remain pending. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
+
 ### Consequences
 
 - ADR-072 is superseded only where it requires multimodal/binary transfer or capture. Its reusable security and execution foundations remain.
