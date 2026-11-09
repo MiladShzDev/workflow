@@ -2,7 +2,7 @@
 
 - Centralized the Desktop Local Chat Computer Use output instructions as a testable service constant; replaced the unconstrained action placeholder with an explicit canonical action vocabulary and schemas.
 - The prompt now forbids open_application, requires launch_application with application, then observe_ui_text with trusted application_id, and requires request-owned observation bindings before type_text / click. Backend validation remains authoritative.
-- Added a Flutter contract regression test. Local formatter/test/analyzer validation remains pending; no PASS is claimed. MYAGENT_COMPUTER_USE_EXECUTION_ENABLED remains unset.
+- Added Flutter contract regression tests, including the complete click target_application schema. Local formatter/test/analyzer validation remains pending; no PASS is claimed. MYAGENT_COMPUTER_USE_EXECUTION_ENABLED remains unset.
 - Source commits: 42901f65a2c58258b8c4dfc5ee8952c36f6a039f, 3b2f2c5f31482ba406723b656d9ab112eea45e49, 27e8aaf5ce349c3e2806fc54bde1fbcafd5d3646.
 
 ---
