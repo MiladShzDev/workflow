@@ -348,7 +348,7 @@ class _ComputerUsePermissionsScreenState
                   ),
                 ),
               ),
-          ),
+            ),
           ),
         ),
       );
