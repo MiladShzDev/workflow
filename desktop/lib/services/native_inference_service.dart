@@ -302,6 +302,26 @@ class NativeInferenceService {
     return null;
   }
 
+  /// Extracts a bounded, non-action completion message from local model output.
+  /// Completion is presentation only; it never authorizes or executes an Action.
+  static Map<String, dynamic>? extractComputerUseCompletion(String response) {
+    try {
+      final decoded = jsonDecode(response.trim());
+      if (decoded is! Map<String, dynamic> ||
+          decoded.length != 3 ||
+          decoded['type'] != 'computer_use_complete' ||
+          decoded['status'] != 'completed' ||
+          decoded['message'] is! String) {
+        return null;
+      }
+      final message = (decoded['message'] as String).trim();
+      if (message.isEmpty || message.length > 1000) return null;
+      return {'type': 'computer_use_complete', 'status': 'completed', 'message': message};
+    } on FormatException {
+      return null;
+    }
+  }
+
   /// Routes a Local Chat turn to the selected bundled local inference engine.
   /// GGUF Computer Use uses the native GGUF endpoint and the same untrusted-output
   /// envelope as the legacy Ollama adapter. Text-file disclosures remain unsupported.
