@@ -1,3 +1,13 @@
+## 2026-11-09 — Canonical Local Chat Computer Use action schema (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Moved the Desktop Local Chat Computer Use output contract into NativeInferenceService.computerUseOutputContract and replaced the generic action placeholder with the exact supported action vocabulary.
+- The prompt now specifies canonical launch_application / application and observe_ui_text / application_id schemas, the exact request-owned observation bindings required by type_text and click, and explicitly forbids aliases such as open_application.
+- The prompt remains advisory only: Backend ActionProtocol, request-owned intent binding, policy, approval and execution gates remain authoritative. No alias normalization or validator relaxation was introduced.
+- Compound interactions remain launch → observe → independently approved interaction; no TYPE_TEXT proposal may precede a successful observation. Keep MYAGENT_COMPUTER_USE_EXECUTION_ENABLED unset.
+- Added a Flutter unit test for canonical action names/schema and alias rejection. Local formatter, focused test, full Flutter suite and analyzer have not yet been run; see docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-11-09 — Resumable multi-step Local Chat protocol (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 ### Request lifecycle
