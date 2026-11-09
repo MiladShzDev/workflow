@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-09  
 **Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; DOCUMENTATION COMPLETE; RUNTIME IMPLEMENTATION NOT STARTED  
-**Supersedes:** The per-low-level-Action Human-in-the-Loop approval granularity in ADR-073/ADR-075.  
+**Supersedes:** The per-low-level-Action Human-in-the-Loop approval granularity in ADR-069/ADR-073/ADR-075 only; all unrelated decisions in those ADRs remain in force.  
 **Retains:** ADR-073 text-only Provider boundary, default-off execution gate, canonical ActionProtocol/ActionValidator/ActionExecutor path, identity binding, TCC, cancellation, timeout, idempotency, terminal fencing and outcome verification.  
 **Contracts:** `docs/protocols/COMPUTER_USE_OPERATION_CONTRACT.md`; `docs/protocols/COMPUTER_USE_OBSERVATION_TARGET_CONTRACT.md`.
 
@@ -83,7 +83,7 @@ The remaining actions have structural parameter validation and trusted adapter b
 
 - The approval store enforces at most one active or completed `LAUNCH_APPLICATION` proposal for a registered request under its storage lock. A repeated model proposal with a different idempotency key is rejected before a second approval card can be created.
 - Only a definitive `rejected`, `expired`, `cancelled` or `failed` proposal is retryable. An approved, executing, succeeded, unverified or unknown launch remains non-replayable. Idempotency-key retries return the original proposal.
-- This is a request-scoped lifecycle guard, not an approval bypass; each newly permitted action still requires its own approval. Local regression and E2E validation remain pending.
+- This is a request-scoped lifecycle guard, not an approval bypass. Under ADR-076, each newly permitted Action must be admitted under the active parent Operation digest and policy; it does not trigger another task-approval prompt when in scope. Local regression and E2E validation remain pending.
 
 ### Decision
 
@@ -106,7 +106,7 @@ The remaining actions have structural parameter validation and trusted adapter b
 
 7. Keep `CLOSE_APPLICATION` and `RUN_PROCESS` excluded from the effective policy. `CLOSE_APPLICATION` needs a separate explicit close/quit intent, destructive confirmation and unsaved-work protection design. `RUN_PROCESS` needs a separate command-template/argument policy and a demonstrated safe effect boundary; an executable allowlist alone is insufficient. Do not enable either action as part of this ADR.
 8. Keep retired `READ_SCREEN` rejected and all other unsupported enum actions fail-closed. No action may be enabled merely because an adapter method exists.
-9. Ambiguous or unsupported natural-language requests must return a clarification-required denial before approval persistence. One user request may not be expanded into multiple side effects without separately proposed and approved Actions.
+9. Ambiguous or unsupported natural-language requests must return a clarification-required denial before approval persistence. Multiple necessary Actions may execute under one approved Operation only when each is inside its immutable envelope; an independent goal or material scope/effect expansion requires a new Operation approval.
 
 ### Initial implementation slice (source committed; local validation pending)
 
@@ -136,7 +136,7 @@ A. Define the versioned intent-binding model and deterministic result taxonomy w
 B. **Source implemented; local validation pending:** deterministic `FOCUS_APPLICATION` and `OBSERVE_UI_TEXT` admission guards. Focus requires an explicit focus verb and exact normalized app target. Observation requires an explicit read/inspect/observe verb and a recognized exact bundle-ID mapping; model-supplied `window_id` is rejected until trusted fresh discovery evidence can be bound. The existing observer remains responsible for selecting/rechecking the unique focused window.
 C. **Source implemented in Batch 1C; local validation pending:** process-aware observation-to-element binding, exact request/app/window/element identity, stable AXIdentifier policy, approval-digest binding and dispatch-time live target revalidation for CLICK/TYPE_TEXT. This does not close postcondition verification or ADR-073 acceptance.
 - Batch 1C regression correction on `main`: validate the exact parameter-key set before validating `target_application`; normalize malformed Unicode-helper receipts to the same fail-closed target/payload-length confirmation error; update the bounded TYPE_TEXT fixture to use only the canonical process/observation binding fields. Developer-reported focused local validation: 150 tests ran, OK, 0 failures/errors, 1 opt-in real Accessibility smoke skipped; compileall, diff checks and Swift type-check succeeded. Real macOS/TCC and ADR-073 acceptance remain open.
-D. **Batch 2A implementation and local regression validation complete (developer-reported):** bind PRESS_KEY to one explicit allowlisted key and exact application in the latest User turn; bind IMPORT_PAYLOAD to explicit import intent, request-owned payload bytes, direction, digest, MIME, trusted source and exact destination. Source identity is included in the existing approval digest and rechecked by the trusted transfer boundary. Return/Enter/Delete/Backspace are currently denied before persistence until distinct second-confirmation UI is implemented; every other accepted key still requires existing per-action approval.
+D. **Batch 2A implementation and local regression validation complete (developer-reported):** bind PRESS_KEY to one explicit allowlisted key and exact application in the latest User turn; bind IMPORT_PAYLOAD to explicit import intent, request-owned payload bytes, direction, digest, MIME, trusted source and exact destination. Source identity is included in the existing approval digest and rechecked by the trusted transfer boundary. Return/Enter/Delete/Backspace are currently denied before persistence until the separate policy/confirmation requirement is implemented; every other accepted key must be admitted under the approved parent Operation.
 E. **Existing approval digest reused and Batch 1C source implemented; local validation pending:** the canonical proposal parameters include the observation/process/element binding, and pre-dispatch revalidation runs before ActionExecutor. Do not create a second approval digest/store.
 F. Only after separate ADR-073 Debug/TCC and real outcome acceptance may any execution gate be reconsidered. This ADR does not authorize that change.
 
@@ -148,7 +148,7 @@ F. Only after separate ADR-073 Debug/TCC and real outcome acceptance may any exe
 - The macOS adapter and existing transfer boundary recheck the approved source identity before staging/dispatch. No new transfer store, approval store, router or execution path was introduced. A successful open dispatch remains unverified.
 - Added resolver, proposal API, payload transfer and canonical execution-path regression coverage.
 - Developer-reported local validation: the focused Batch 2A suite passed 126/126; `python -m compileall agent api tests` and `git diff --check` completed cleanly; after the unrelated CLICK fixture correction, the focused macOS adapter/verification/input suite passed 59/59; full Backend discovery then passed **2,457 tests, 11 skipped, 0 failures/errors** in 14.933s. The full-suite output did not include the local HEAD SHA or skipped-test reasons. Detailed evidence is in `docs/history/VALIDATION_LOG.md`.
-- Context-sensitive Return/Enter/Delete/Backspace are denied before persistence because the distinct second-confirmation UI is not implemented. This is a deliberate fail-closed limitation; accepted keys still require the existing per-action approval. Keep all Computer Use execution gates disabled.
+- Context-sensitive Return/Enter/Delete/Backspace are denied before persistence because the distinct second-confirmation UI is not implemented. This is a deliberate fail-closed limitation; accepted keys still require parent Operation admission and all per-Action policy checks. Keep all Computer Use execution gates disabled.
 
 ### ADR-075 Batch 2B — trusted capability registration and evidence integration (SOURCE IMPLEMENTED; LOCAL BACKEND VALIDATION PASS, DEVELOPER-REPORTED)
 
@@ -308,7 +308,7 @@ ADR-072 expanded Computer Use to transfer arbitrary typed data, including image/
 2. **No media exchange:** screenshots, image bytes, audio, video, binary attachments, encoded media (including Base64), media URLs intended for model ingestion, and multimodal payload references MUST NOT be sent to the model through Computer Use. This prohibition applies in both directions.
 3. **Local observation is permitted:** the local adapter may use Accessibility APIs, UI Automation metadata, OCR, or other local mechanisms to inspect the OS/application UI. Any result exposed to the model MUST be normalized to bounded text/structured text. Raw screenshots or media must not be retained as a model-facing fallback.
 4. **Textual commands only:** the model may propose supported application/OS operations through the canonical semantic/action protocol. It does not provide arbitrary shell scripts, executable payloads, or unrestricted command strings.
-5. **Preserve trusted execution:** retain request identity, selected Provider/model binding, Desktop authentication, ActionProtocol canonicalization, ActionValidator/ComputerUsePolicy, immutable per-Action approval, ActionExecutor/ActionRegistry, ComputerUseEngine, trusted platform adapters, execution coordinator, cancellation, timeout, idempotency, terminal fencing and audit boundaries.
+5. **Preserve trusted execution:** retain request identity, selected Provider/model binding, Desktop authentication, ActionProtocol canonicalization, ActionValidator/ComputerUsePolicy, immutable Operation approval with per-Action admission, ActionExecutor/ActionRegistry, ComputerUseEngine, trusted platform adapters, execution coordinator, cancellation, timeout, idempotency, terminal fencing and audit boundaries.
 6. **Retire multimodal ingress:** remove Computer Use screen/image capture, image-file selection, image disclosure approval/release and Ollama image attachment delivery. Remove image/media MIME support from the Computer Use payload-transfer contract. Do not remove generic storage code until dependency analysis proves it has no other consumer.
 7. **Text payloads only:** if a payload envelope/store remains useful, its Computer Use allowlist is limited to explicitly supported textual MIME types (initially `text/plain`, `text/markdown`, `application/json`, and `text/csv` only where the consumer supports them). Validate UTF-8, byte limits, digest, request ownership, expiry and destination identity. Reject all other MIME types fail-closed.
 8. **Textual observation action:** replace image-returning `READ_SCREEN` semantics with a text-only observation contract (proposed canonical action: `OBSERVE_UI_TEXT`). Its result must contain bounded, sanitized accessibility/OCR text and stable metadata only. The action may be advertised only where the real local extraction implementation and its platform-specific tests are available; unsupported targets must fail closed. If the platform cannot extract text reliably, return an explicit unsupported/unavailable result; never fall back to an image.
@@ -361,7 +361,7 @@ The current macOS `TYPE_TEXT` implementation uses System Events `keystroke`; its
 
 1. Bidirectional observation, capture, extraction, insertion, import and data transfer are internal domains of Computer Use, not a separate product capability, service, approval system or execution authority.
 2. Support Computer → Agent/selected Provider ingress and Agent/selected Provider → Computer egress under the same Computer Use policy, request identity, proposal, approval, execution and audit lifecycle.
-3. Every mutating or privacy-sensitive operation follows Semantic normalization → ActionProtocol → ActionValidator/ComputerUsePolicy → immutable per-Action approval → ComputerUseExecutionUseCase → ActionExecutor/ActionRegistry → ComputerUseEngine → trusted injected adapter.
+3. Every mutating or privacy-sensitive operation follows Semantic normalization → ActionProtocol → ActionValidator/ComputerUsePolicy → parent Operation approval + per-Action admission → ComputerUseExecutionUseCase → ActionExecutor/ActionRegistry → ComputerUseEngine → trusted injected adapter.
 4. Extend current approval storage/digest, one-time execution claim, terminal fencing, ActionExecutor, ComputerUseEngine, adapters, discovery/observation, ProcessManager and Workspace boundaries. Do not rewrite or discard them.
 5. Represent binary/text/media data with a bounded typed envelope and opaque request-scoped payload reference; do not accept arbitrary bytes, local paths or executable strings as Provider-authored transfer instructions.
 6. Bind inbound disclosure to the exact Provider/model selected for the owning Chat request. No implicit fan-out, router or fallback is introduced; ADR-069 remains binding.
@@ -373,7 +373,7 @@ The current macOS `TYPE_TEXT` implementation uses System Events `keystroke`; its
 
 ### Rationale
 
-This gives Computer Use one coherent ownership boundary; preserves Local execution, selected Provider and per-Action approval; separates semantic intent/data identity from platform transport; and treats data leaving the computer as a privacy boundary and data entering an application as a mutation boundary.
+This gives Computer Use one coherent ownership boundary; preserves Local execution and selected Provider while replacing per-Action prompts with one bounded Operation approval; separates semantic intent/data identity from platform transport; and treats data leaving the computer as a privacy boundary and data entering an application as a mutation boundary.
 
 ### Consequences
 
@@ -395,7 +395,7 @@ This gives Computer Use one coherent ownership boundary; preserves Local executi
 
 CU-04A supplies a durable one-time approval claim and terminal result fencing, while CU-04B authenticates the native Desktop caller. The repository also contains `ActionExecutor`, `ComputerUseEngine`, trusted platform adapters and multi-step workflow orchestration. A disabled-by-default Backend use case connects approval claim to canonical ActionExecutor dispatch. It is composed through AgentContainer and authenticated Execute/Status routes are exposed by FastAPI; the API composition passes enabled=False, so no OS Action is dispatched.
 
-Reusing the existing multi-step workflow orchestrator would violate ADR-069 because one per-Action approval could authorize subsequent steps. The approval JSON store is also explicitly single-process, and current adapter cancellation is not yet proven.
+The former ADR-069 approval-granularity concern is addressed by ADR-076: one approval authorizes only Actions inside an immutable, digest-bound Operation envelope; it cannot authorize later independent goals or scope expansion. The approval JSON store is also explicitly single-process, and current adapter cancellation is not yet proven.
 
 ### Proposed decision
 
