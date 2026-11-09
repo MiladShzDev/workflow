@@ -479,7 +479,17 @@ class _AgentShellState extends State<AgentShell> {
         activeConversationId != conversationId) {
       return;
     }
-    final originalPrompt = _computerUseRequestPrompts[requestId];
+    String? originalPrompt = _computerUseRequestPrompts[requestId];
+    if (originalPrompt == null) {
+      for (final message in conversationMessages.reversed) {
+        if (message['role'] == 'user' &&
+            message['request_id']?.toString() == requestId &&
+            message['content'] is String) {
+          originalPrompt = message['content'] as String;
+          break;
+        }
+      }
+    }
     if (originalPrompt == null || originalPrompt.trim().isEmpty) {
       debugPrint('COMPUTER USE CONTINUATION SKIPPED: original request context unavailable');
       return;
@@ -820,7 +830,7 @@ Otherwise return one safe Action proposal. Never claim an OS action was executed
       _taskCancellationInProgress = false;
       taskRunning = true;
       if (appendUserMessage) {
-        conversationMessages = [...conversationMessages, {'role': 'user', 'content': prompt}];
+        conversationMessages = [...conversationMessages, {'role': 'user', 'content': prompt, 'request_id': requestId}];
       }
     });
     if (appendUserMessage && conversationId != null) {
