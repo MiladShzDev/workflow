@@ -757,6 +757,42 @@ void main() {
     expect(result['execution_enabled'], isFalse);
   });
 
+  test('accepts unverified status so the Chat can request a fresh observation', () async {
+    await _initializeLocalBackendAuthForTest();
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      return http.Response(jsonEncode({
+        'success': false,
+        'proposal_id': 'proposal-unverified',
+        'status': 'unverified',
+        'result_code': 'action_dispatch_succeeded_outcome_unverified',
+        'execution_enabled': true,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final result = await NativeInferenceService.executeComputerUseProposal(
+      proposalId: 'proposal-unverified',
+      digest: 'c' * 64,
+      client: client,
+    );
+    expect(result['status'], 'unverified');
+  });
+
+  test('completes only the exact authenticated Computer Use session', () async {
+    await _initializeLocalBackendAuthForTest();
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/computer-use/sessions/local-request-1/complete');
+      expect(request.headers['Authorization'], startsWith('Bearer '));
+      expect(jsonDecode(request.body), {'conversation_id': 'c' * 32});
+      return http.Response(jsonEncode({'success': true, 'status': 'completed'}), 200);
+    });
+    await NativeInferenceService.completeComputerUseSession(
+      requestId: 'local-request-1',
+      conversationId: 'c' * 32,
+      client: client,
+    );
+  });
+
   test('accepts an explicitly enabled execution gate from the authenticated Backend', () async {
     await _initializeLocalBackendAuthForTest();
     final client = MockClient((request) async {
