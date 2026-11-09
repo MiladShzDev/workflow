@@ -1,3 +1,15 @@
+## 2026-11-09 — Computer Use execution-status projection correction (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
+
+- Developer-reported checkout before this correction: `a12f0bfc0c243566d4f3486c12d41ce39f1a797e`.
+- Developer-reported focused command from `backend/`: `python -m unittest tests.test_computer_use_approval_execution_claim tests.test_computer_use_payload_import_action_integration -v` — **9 tests passed**.
+- Developer-reported full Backend discovery: **2,548 tests, 1 error, 11 skipped**. The error was `test_execution_result_data_is_persisted_and_bound_to_execution`, whose assertions expected `execution_id` in the public projection, contrary to the established `get()` contract and `test_approved_proposal_can_be_claimed_only_once`.
+- Developer-reported `python -m compileall agent api tests` completed successfully and `git diff --check` produced no errors.
+- Corrected the contract without exposing claim identity in all proposal reads: added a narrow `get_execution_status()` projection, routed the authenticated execution-status endpoint through it, and changed regression coverage to assert that generic `get()` / `finish_execution()` omit `execution_id` while the dedicated status projection exposes it. Added API-level regression coverage.
+- Source commits on `main`: `9240de7f48aa14bf8a530aceddf8532d9db9ca35`, `defd4fa9064a40467c7e9320f568dd74e996ca77`, `4389e54c70279e131bd4b0289a9f3439e3c2e8dd`, `5b7cc9caa938024ec67a4e1dc4ac547199635c3b`. Current source tip: `5b7cc9caa938024ec67a4e1dc4ac547199635c3b`.
+- Local revalidation of the corrected source is pending. The above developer-reported test evidence applies only to the pre-correction checkout; no PASS is claimed for the current tip.
+- Scope: approval-store execution-status projection, API status read path and focused tests. Execution admission, Action dispatch and security gates are unchanged. Preserve all local `backend/data/` artifacts; keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
+
+---
 ## 2026-11-09 — Computer Use execution admission fixture correction (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
 
 - Developer-reported Backend focused run: 145 tests, 5 failures in `test_computer_use_execution_use_case`. All five returned `CONFLICT` before claim because execution fixtures used Request status `created` (2 cases) or `running` (the shared RequestStateManager fixture), while the production admission contract intentionally accepts only `awaiting_computer_use`.
