@@ -204,6 +204,8 @@ async def create_proposal(payload: ProposalRequest):
         return {"success": False, "status": "request_identity_invalid"}
     if request_state.get("status") == "cancelled":
         return {"success": False, "status": "request_cancelled"}
+    if request_state.get("status") != "awaiting_computer_use":
+        return {"success": False, "status": "computer_use_session_not_active"}
     # Never trust destination identity supplied by the proposal body.
     if (
         request_state.get("provider") != payload.provider_id
@@ -482,6 +484,8 @@ async def decide_proposal(proposal_id: str, payload: DecisionRequest):
     if isinstance(request_state, dict) and request_state.get("status") == "cancelled":
         approval_store.cancel_unconsumed_for_request(existing.get("request_id"))
         return {"success": False, "status": "cancelled", "execution_enabled": _execution_enabled()}
+    if not isinstance(request_state, dict) or request_state.get("status") != "awaiting_computer_use":
+        return {"success": False, "status": "computer_use_session_not_active", "execution_enabled": _execution_enabled()}
     try:
         record = approval_store.decide(proposal_id, decision=payload.decision, expected_digest=payload.digest)
     except ApprovalNotFound:
