@@ -686,7 +686,7 @@ class _AgentShellState extends State<AgentShell> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'برنامه باز شد، اما پیشنهاد مشاهده رابط کاربری ثبت نشد: $error',
+                'مرحله بازکردن برنامه ثبت شد، اما پیشنهاد مشاهده رابط کاربری ثبت نشد: $error',
               ),
             ),
           );
