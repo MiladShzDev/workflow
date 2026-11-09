@@ -2,6 +2,7 @@
 
 - Source/test tip SHA: `fa36f0aa79fa5f42394b2f9777741a64001948cb` on `main`. No local checkout of the developer workspace was available in this execution environment; no tests, compileall, Dart formatter, Flutter analyzer, diff-check or macOS runtime tests were executed. **No PASS is claimed.**
 - GitHub Actions observation for documentation HEAD `0a3b50715dfa0243d87e356fb4a832a48e6a5f98`: Backend CI run `42590719277` concluded `failure`; the job exposed no steps and its log artifact was unavailable (404). A rerun also failed with no recorded steps. Desktop CI run `42590719305` was cancelled before steps; its rerun was also cancelled before steps. Therefore neither workflow produced test output; root cause is not established and no CI pass/fail conclusion about source correctness can be drawn.
+- Final documentation HEAD `83f60a25e10fd17586144db70177b9cc4140f6b0` also triggered Backend CI run `42590940311` (`failure`, no recorded steps) and Desktop CI run `42590940263` (`cancelled`, no recorded steps). Neither run produced test output.
 - Changed implementation files: `backend/agent/core/request_state.py`, `backend/api/native_inference.py`, `backend/agent/computer_use/execution_use_case.py`, `backend/core/agent_container.py`, `backend/api/computer_use_approvals.py`, `backend/agent/computer_use/approval_store.py`, `desktop/lib/main.dart`, `desktop/lib/services/native_inference_service.dart`.
 - Backend regression coverage added/updated:
   - `tests.test_request_state_persistence`
