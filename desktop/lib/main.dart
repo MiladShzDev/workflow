@@ -633,7 +633,7 @@ class _AgentShellState extends State<AgentShell> {
     // to reinterpret the original prompt and risk proposing launch_application again.
     if ((status == 'succeeded' || status == 'unverified') &&
         action == 'launch_application' &&
-        NativeInferenceService.isCompoundLaunchInteractionPrompt(originalPrompt)) {
+        NativeInferenceService.isCompoundLaunchInteractionPrompt(promptToContinue)) {
       final proposalParameters = proposal['parameters'];
       final application = proposalParameters is Map
           ? proposalParameters['application']?.toString()
