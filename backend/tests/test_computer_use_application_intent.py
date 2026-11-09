@@ -121,6 +121,14 @@ class ApplicationIntentBindingTests(unittest.TestCase):
             "User: Open TextEdit and type hello",
             "com.apple.TextEdit",
         ))
+        self.assertTrue(proposal_matches_observation_intent(
+            "User: در TextEdit بنویس سلام",
+            "com.apple.TextEdit",
+        ))
+        self.assertTrue(proposal_matches_observation_intent(
+            "User: Type hello in TextEdit",
+            "com.apple.TextEdit",
+        ))
         self.assertFalse(proposal_matches_observation_intent(
             "User: Open TextEdit and type hello",
             "com.apple.calculator",
