@@ -1,3 +1,11 @@
+## 2026-11-09 — OBSERVE_UI_TEXT approval-focus correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Fixed the macOS Accessibility observer so read-only text observation can inspect the exact target application's own unique AXFocusedWindow while MyAgent is frontmost for proposal approval. The observer does not activate the target application and revalidates process/focused-window identity after traversal.
+- CLICK/TYPE_TEXT frontmost checks, request-owned observation binding, immediate target revalidation, one-action/one-approval semantics and all execution/security gates are unchanged.
+- Added observer regression coverage and synchronized the UI observation contract and macOS acceptance runbook. Local Backend tests, Swift type-check and real macOS background-target smoke remain pending; no PASS is claimed.
+
+---
+
 ## 2026-11-09 — Remove global Computer Use execution opt-in (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Removed the `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` environment-variable requirement. Computer Use execution is now enabled by default on macOS; non-macOS platforms remain unsupported by this macOS execution composition.
