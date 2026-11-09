@@ -45,7 +45,7 @@ This closes the known client-side loop in which the original user prompt was res
 
 - Each Action step is a distinct Proposal with its own idempotency key, immutable digest and independent user decision. Approval of one step does not authorize another.
 - The canonical execution path remains ActionProtocol → ActionValidator → ActionExecutor → ComputerUseEngine → trusted macOS adapter.
-- The execution gate remains default-off. This protocol change does not enable `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED`, bypass TCC, or claim live macOS acceptance.
+- The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` opt-in has been removed; execution is enabled by default on macOS. This does not bypass TCC, per-action approval, request/target validation or claim live macOS acceptance.
 
 Local validation pending. See `docs/history/VALIDATION_LOG.md`.
 
