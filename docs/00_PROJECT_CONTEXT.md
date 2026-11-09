@@ -1,3 +1,5 @@
+> **Computer Use implementation handoff:** the authoritative batch register, invariants, baseline, validation status and exact next step are maintained in [docs/implementation/IMPLEMENTATION_STATE.md](implementation/IMPLEMENTATION_STATE.md). Re-read it and re-fetch Project Rules + `main` HEAD before every continuation.
+
 ## 2026-11-09 — Permissions layout widget-test harness correction (SOURCE UPDATED; LOCAL RETEST PENDING)
 
 - The first local widget-test run failed because the test restored debugDefaultTargetPlatformOverride too late for Flutter binding invariant checks. The test now resets it in a try/finally block inside the test body.

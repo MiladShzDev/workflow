@@ -1,3 +1,11 @@
+## 2026-11-09 — Computer Use implementation continuity control
+
+- Added `docs/implementation/IMPLEMENTATION_STATE.md` as the durable implementation handoff: canonical sources, non-negotiable invariants, inspected baseline, Batch 0–7 status, dependencies, acceptance gates and exact next action.
+- Linked the handoff from the root project context, project context and current-phase roadmap. This is a documentation/control-plane change only; no Computer Use runtime behavior or execution capability changed.
+- No tests or runtime validation were run for this documentation-only change. No implementation batch was promoted to validated or accepted.
+
+---
+
 ## 2026-11-09 — Permissions layout regression-test cleanup (SOURCE UPDATED; LOCAL RETEST PENDING)
 
 - Corrected the widget test to restore debugDefaultTargetPlatformOverride inside its test body before Flutter's binding invariant checks.

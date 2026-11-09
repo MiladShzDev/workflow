@@ -1,0 +1,119 @@
+# Computer Use Implementation — Continuity & Control State
+
+**Status:** ACTIVE CONTROL RECORD — repository-grounded; no runtime batch is declared complete by this record.  
+**Repository:** `MiladShzDev/workflow`  
+**Required branch:** `main` only  
+**Baseline HEAD inspected:** `c3c3f672c774c8bd795cb166a3041bd0c786389a`  
+**Project rules blob SHA:** `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`  
+**Last state inspection:** 2026-11-09  
+**Execution policy for this task:** documentation/control-plane only; no tests or runtime implementation were run.
+
+> This file is the durable handoff for the Computer Use redesign. On every continuation, re-read the current Project Rules, verify `main` and HEAD, read this file, then reconcile the stated status with the live source tree and validation evidence. This file never overrides code, accepted ADRs, contracts, or actual validation evidence.
+
+## 1. Canonical source of truth
+
+Read in this order before making implementation changes:
+
+1. [Project Rules](../../MYAGENT_PROJECT_RULES.md) — mandatory workflow, security, Git and validation rules.
+2. [Root project context index](../../MYAGENT_PROJECT_CONTEXT_UPDATED.md) — canonical repository entrypoint.
+3. [Project context](../00_PROJECT_CONTEXT.md) and [system architecture](../02_SYSTEM_ARCHITECTURE.md).
+4. [Architecture decisions](../03_ARCHITECTURE_DECISIONS.md), especially ADR-073, ADR-075 and ADR-076.
+5. [Computer Use Operation Contract v1](../protocols/COMPUTER_USE_OPERATION_CONTRACT.md).
+6. [Observation / Target / Visual Consent Contract v1](../protocols/COMPUTER_USE_OBSERVATION_TARGET_CONTRACT.md).
+7. [Computer Use redesign and Batch plan](../computer-use/COMPUTER_USE_ARCHITECTURE_REDESIGN_PROPOSAL.md).
+8. [Current Phase](../roadmap/CURRENT_PHASE.md), relevant runtime source and focused tests.
+9. [Validation Log](../history/VALIDATION_LOG.md), then [Changelog](../history/CHANGELOG.md).
+
+**Conflict rule:** actual source and observed validation evidence outrank documentation; accepted ADRs/contracts govern intended behavior; memory and earlier conversation are not implementation evidence. When source and docs disagree, record the discrepancy and resolve it before extending the affected path.
+
+## 2. Non-negotiable invariants
+
+- Work directly on `main`; never create or switch to a development branch.
+- Before each batch: re-fetch Project Rules, branch HEAD, tree, relevant contracts, source files and tests. If HEAD changes during work, stop and reconcile before committing.
+- Commit only bounded, related files. Update `main` with an expected-HEAD lease; never force-push or rewrite history.
+- Never touch, stage, overwrite, reset, delete or commit anything under `backend/data/`.
+- Provider output is untrusted. The only permitted mutation path remains:
+  `LLM Output → Semantic Layer → ActionProtocol → ActionValidator → ActionExecutor → Workspace`.
+- Provider must not directly mutate Workspace. Workspace mutation stays behind Local Agent.
+- `RUN_PROCESS` and `CLOSE_APPLICATION` remain denied. Do not introduce arbitrary shell, arbitrary executable, AppleScript source or unrestricted input flags.
+- Computer Use Execution Gate remains default-off. Do not enable it as part of implementation.
+- ADR-073's v1 boundary remains authoritative: screenshots, image bytes, Base64, media URLs and multimodal references MUST NOT be sent to Local or remote Provider inference through Computer Use.
+- Accessibility (AX) remains the preferred semantic observation path. Screenshot capture, if later implemented, is local-only, opt-in, explicitly bound to the approved Operation and separately subject to Screen Recording TCC. No silent AX-to-screenshot fallback.
+- An Operation approval is not a session-wide grant and does not bypass per-Action policy, freshness, cancellation, timeout, idempotency or outcome verification.
+- An unknown execution outcome blocks replay and dependent continuation. No blind retry.
+- Do not mark a capability or batch complete because a class/file/schema exists. Require the complete integrated path and its defined acceptance evidence.
+
+## 3. Baseline facts at the inspected HEAD
+
+At `c3c3f672c774c8bd795cb166a3041bd0c786389a` on `main`:
+
+- ADR-076 and the v1 Operation and Observation/Target contracts are accepted architecture/design artifacts.
+- [Operation Contract](../protocols/COMPUTER_USE_OPERATION_CONTRACT.md) explicitly states **documentation only; runtime implementation not started**. Existing per-Action approval remains active until a fully integrated Operation path is implemented and locally validated.
+- [Observation/Target Contract](../protocols/COMPUTER_USE_OBSERVATION_TARGET_CONTRACT.md) explicitly states capture/input implementation not started; remote Provider visual disclosure is prohibited in v1.
+- The redesign proposal records Batch 2A as source-updated and Batch 2B as pending. The repository context and changelog also record the Screen Recording TCC bridge and explicit Settings request control, with local macOS validation still pending.
+- Existing runtime modules include per-Action `approval_store.py`, `execution_use_case.py`, `execution_models.py`, `observation_snapshot_registry.py`, AX observer and macOS adapter. The inspected architecture history describes the execution use case as one approved proposal/one Action, not Operation-level admission.
+- No Operation-level runtime store/admission/orchestrator, ScreenCaptureKit evidence capture, visual target resolver, native CGEvent adapter or multi-Action Operation session path is evidenced as complete by the accepted contracts and current redesign status.
+- The latest project context records a permissions-screen scroll/layout correction and a Flutter widget-test harness correction as source-updated with local retest pending. Do not convert these into PASS claims.
+
+## 4. Batch register and dependency order
+
+Statuses below are the repository-documented state at the baseline above. Re-check the source before relying on them after any subsequent commit.
+
+| Batch | Scope / dependency | Current status | Exit condition |
+|---|---|---|---|
+| 0 | Execution-gate containment and decision reconciliation; prerequisite to all capability work | **Source updated; focused validation historically developer-reported; product acceptance open.** Default-off is restored. | Gate remains fail-closed by default; focused local evidence and macOS/TCC/E2E acceptance are separately recorded. This does not authorize enabling the gate. |
+| 1 | Operation-level approval, canonical envelope/digest, durable lifecycle, Action admission and Desktop approval integration | **Accepted ADR-076 + v1 contracts only; runtime NOT STARTED.** | Backend persistence/API/admission/execution and Desktop approval UX are integrated; legacy per-Action semantics are not silently promoted; lifecycle/recovery and compatibility tests pass locally. |
+| 2 | Dual observation: AX + optional local visual capture; depends on Batch 1 contracts and actual app TCC identity | **IN PROGRESS. Batch 2A source added; local acceptance pending. Batch 2B not complete.** | AX-only path remains functional; ScreenCaptureKit capture is explicit-consent + TCC gated; exact evidence is request-owned, digested, bounded and expiring; no Provider media path/log/history disclosure; denial and real capture are locally accepted. |
+| 3 | Semantic/visual target resolution and coordinate transforms; depends on Batches 1 and 2 | **NOT STARTED.** | Exact AX identity preferred; visual target bound to exact capture/window/display; live freshness revalidation; ambiguous/stale targets fail closed; deterministic transform and macOS smoke evidence. |
+| 4 | Fixed-purpose native Swift/Quartz CGEvent input; depends on Batches 1 and 3 | **NOT STARTED.** | Bounded pointer/key events, typed arguments, exact target/focus checks, cancellation/timeout; no shell/arbitrary flags; dispatch receipt separated from verified outcome; local Swift and macOS controlled-app evidence. |
+| 5 | Action catalogue, intent binding, policy/capability matrix and outcome verification; depends on Batches 1, 3 and 4 | **NOT STARTED.** | Every advertised Action has schema, binding, policy, target freshness, timeout/cancellation and deterministic postcondition verification; admission requires one valid Operation envelope. |
+| 6 | Bounded session orchestrator and model feedback loop; depends on stable Batches 1–5 | **NOT STARTED.** | Recoverable observe→propose→approve→execute→verify loop; bounded resources; one active Operation per lane; no scope expansion, duplicate execution or replay after unknown outcome. |
+| 7 | Security, privacy, UX and full macOS acceptance; depends on Batches 0–6 | **NOT STARTED.** | Actual process TCC attribution, visible/revocable consent, complete approval preview, fail-closed failure paths, real AX and custom-drawn app E2E, recorded local acceptance. Gate remains off unless separately authorized by accepted decisions. |
+
+### Batch 2 internal sequencing
+
+- **2A — Screen Recording TCC bridge:** source added in `desktop/macos/Runner/AppDelegate.swift`, `desktop/lib/services/macos_accessibility_permission_service.dart`, permissions screen and focused test/docs. Repository records status inspection plus explicit user-triggered request; local Debug responsible-client attribution and post-change tests remain pending.
+- **2B — Local visual acquisition/evidence:** not complete. Requires ScreenCaptureKit capture, request-owned local evidence lifecycle, digest/TTL/bounds/redaction and explicit consent binding to the approved Operation. No Provider transport.
+- Batch 2 is not complete until both the implementation and local macOS acceptance criteria are satisfied.
+
+## 5. Exact next step
+
+**Resume with Batch 1 runtime implementation planning, not Batch 2B or Batch 3.** Batch 1 is the dependency root for Operation-scoped consent/admission and its contracts explicitly say runtime is not started.
+
+Before editing Batch 1 source, create a bounded implementation spec (within the same batch record or a dedicated spec) from the live tree. It must:
+
+1. Trace current proposal identity/digest, durable approval claim, execution admission, API response, Desktop approval presentation and restart recovery end-to-end.
+2. Decide whether existing durable approval storage can be safely extended/reused or whether a distinct Operation store is required; justify from the actual schema and migration constraints.
+3. Define the canonical immutable Operation envelope and digest, backend-owned request/conversation/provider/model identities, policy version, workspace/target/content/effect scope, Action count and deadline.
+4. Define lifecycle transitions, one-time approval, per-Action admission, idempotency, cancellation/expiry, crash recovery and unknown-outcome halt.
+5. Map every required source/test/UI file from the current tree; do not assume filenames from old plans.
+6. Define compatibility behavior: existing per-Action approval stays active until the complete Operation path is wired and accepted. No implicit migration or authorization broadening.
+7. Keep OS dispatch unchanged and Execution Gate default-off in Batch 1.
+
+Only after the spec is grounded in current source should Batch 1 runtime implementation begin. Batch 1 may be split into bounded sub-batches if necessary, but every sub-batch remains directly on `main`.
+
+## 6. Batch handoff template
+
+Every future implementation batch must update this record with:
+
+- **Batch / sub-batch ID and scope**
+- **Rules SHA, branch, base HEAD**
+- **Dependencies and contracts reviewed**
+- **Files inspected and files changed** (actual paths)
+- **Acceptance criteria and evidence**
+- **Tests/commands run** or explicit **NOT RUN** with reason
+- **Local validation evidence** (command, result, environment, exact tested commit)
+- **Unresolved gaps / risks**
+- **Commit SHA**
+- **Status:** NOT STARTED / IN PROGRESS / SOURCE UPDATED—VALIDATION PENDING / VALIDATED / ACCEPTED
+
+A source-only change is never called validated. A developer-reported result must be labelled developer-reported and tied to its exact checkout SHA. GitHub Actions is not the project's local acceptance authority.
+
+## 7. Current task record
+
+- **Task:** establish durable continuity/control for Computer Use implementation.
+- **Changed runtime code:** none.
+- **Tests/validation commands executed:** none. Repository metadata and documentation were inspected through GitHub; this is not runtime validation.
+- **No test suite was run**, per the user's standing instruction for this work.
+- **No Batch 1–7 implementation status was promoted.**
+- **Next action:** re-fetch rules and HEAD, inspect the current Batch 1 runtime path, produce the source-grounded Batch 1 implementation spec, then implement only the first bounded slice on `main`.

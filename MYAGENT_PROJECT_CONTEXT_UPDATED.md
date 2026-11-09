@@ -1,3 +1,11 @@
+## 2026-11-09 — Computer Use implementation continuity control
+
+- Durable handoff and batch status: [Computer Use Implementation State](docs/implementation/IMPLEMENTATION_STATE.md).
+- Before continuing Computer Use work, re-fetch Project Rules and `main` HEAD, read that state record, then reconcile it with current contracts, source and local validation evidence. Work directly on `main`; never infer completion from file presence.
+- Current repository-recorded position: Batch 1 contracts accepted but runtime not started; Batch 2 in progress (2A source updated, local validation pending; 2B pending); Batches 3–7 not started. Execution Gate remains default-off; Provider media disclosure remains prohibited.
+
+---
+
 ## 2026-11-09 — Permissions layout widget-test correction (SOURCE UPDATED; LOCAL RETEST PENDING)
 
 - Fixed the widget regression harness to restore Flutter's debug platform override before test binding invariant checks. The initial developer-reported run failed on this harness invariant; the focused permission-service suite passed 9 tests. Retest of the corrected widget test is pending.

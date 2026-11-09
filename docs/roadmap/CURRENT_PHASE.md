@@ -1,3 +1,9 @@
+## 2026-11-09 — Computer Use implementation continuity pointer
+
+The durable Computer Use batch register and next-step handoff are maintained in [IMPLEMENTATION_STATE.md](../implementation/IMPLEMENTATION_STATE.md). At the inspected baseline: Batch 1 contracts are accepted but runtime is not started; Batch 2 is in progress (2A source updated / local validation pending, 2B pending); Batches 3–7 are not started. Execution Gate remains default-off and Provider media disclosure remains prohibited. Reconcile this pointer with current source and validation evidence before implementation.
+
+---
+
 ## 2026-11-07 — ADR-075 Batch 2H TCC preflight (HELPER BUILD/ACCESSIBILITY TRUST PASS; ACTUAL DEBUG APP ACCEPTANCE OPEN)
 
 - Added a macOS Swift Accessibility trust preflight helper and a strict Python CLI wrapper. Default mode is read-only/no-prompt; the prompt option requires explicit `--request-accessibility`.
