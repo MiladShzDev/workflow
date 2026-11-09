@@ -4045,3 +4045,9 @@ The macOS adapter's supported-capability regression fixture now includes the alr
 - The preceding focused Computer Use validation passed (143 integrated tests, one optional macOS smoke skipped; macOS adapter suite 48/48). `python -m compileall -q .` and repository-root `git diff --check` completed without reported errors.
 - The exact source checkout SHA for the full suite was not included in the terminal output; no tested SHA is inferred.
 - This closes the current full Backend regression retest only. ADR-075 Batch 2H still requires live Debug TCC attribution and real approved application-control; ADR-073 E2E remains open. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and `RUN_PROCESS` disabled; preserve local `backend/data/`.
+
+## 2026-11-09 — Approval API execution_enabled projection alignment (SOURCE UPDATED; LOCAL RETEST PENDING)
+
+- `execution_enabled` is the composed platform/runtime gate, not a per-request or per-proposal eligibility indicator. macOS reports the gate as enabled even when a request is cancelled or an individual execution result is disabled.
+- Updated the three stale approval API test expectations and clarified the execute endpoint docstring. No approval, cancellation, request identity, intent binding or Action validation control was removed.
+- Source commits: `51c1c14126ed4b7f411e2bf9a994e7ba3bfec220`, `45119e6e04f839a68c8c94bb27669f8cacc967ce`. Local retest pending.
