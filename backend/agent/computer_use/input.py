@@ -89,7 +89,7 @@ class PointerKeyboardBoundary:
                 raise ValueError("A valid expected focused-window identity is required")
             if not isinstance(element_id, str) or not element_id or element_id != element_id.strip() or len(element_id) > 256:
                 raise ValueError("A valid expected focused-element identity is required")
-            if role not in {"AXTextField", "AXTextArea"}:
+            if not isinstance(role, str) or role not in {"AXTextField", "AXTextArea"}:
                 raise ValueError("Expected focused element must be a supported text role")
             if not isinstance(label, str) or len(label) > 1024:
                 raise ValueError("Expected focused-element label is invalid")
