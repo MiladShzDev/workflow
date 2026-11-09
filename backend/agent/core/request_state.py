@@ -153,13 +153,20 @@ class RequestStateManager:
             return True
 
     def recover_interrupted_requests(self) -> int:
-        """Fail closed requests left queued/running across a process restart."""
+        """Fail closed interrupted requests and admitted Computer Use actions."""
         recovered = 0
         for request_id, state in list(self.requests.items()):
-            if state.get("status") not in self.RECOVERABLE_INTERRUPTED_STATUSES:
+            current = state.get("status")
+            admitted_computer_use = (
+                current == "awaiting_computer_use"
+                and state.get("computer_use_execution_admitted") is True
+            )
+            if (
+                current not in self.RECOVERABLE_INTERRUPTED_STATUSES
+                and not admitted_computer_use
+            ):
                 continue
 
-            current = state["status"]
             if "failed" not in self.ALLOWED_TRANSITIONS.get(current, frozenset()):
                 continue
 
