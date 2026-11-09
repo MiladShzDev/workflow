@@ -359,6 +359,28 @@ class RequestStateManager:
             self.requests[request_id] = updated_state
             return True, result
 
+    def release_computer_use_execution_admission(self, request_id: str) -> bool:
+        """Release the in-flight fence after one Action reaches a durable terminal result.
+
+        This permits the next separately approved Action in the same Computer Use
+        request while preserving cancellation exclusion during each dispatch.
+        """
+        if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 256:
+            return False
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if state is None or state.get("computer_use_execution_admitted") is not True:
+                return False
+            updated_state = deepcopy(state)
+            updated_state["computer_use_execution_admitted"] = False
+            updated_state["updated_at"] = self._now()
+            try:
+                self.store.save(request_id, updated_state)
+            except Exception:
+                return False
+            self.requests[request_id] = updated_state
+            return True
+
     def cancel(self, request_id: str, reason: str = "Request cancelled") -> bool:
         with self._computer_use_admission_lock:
             state = self.requests.get(request_id)
