@@ -196,19 +196,19 @@ Requirements:
 
 ## 7. Canonical Action catalogue proposal
 
-The canonical Action protocol remains the only executable contract. Enum membership alone never implies support. Each action must have: strict schema, intent binding, policy, adapter capability, approval presentation, cancellation semantics, timeout, target revalidation and action-specific outcome verifier.
+The canonical Action protocol remains the only executable contract. Enum membership alone never implies support. Each action must have: strict schema, intent binding, policy, adapter capability declaration within an Operation, cancellation semantics, timeout, target revalidation and action-specific outcome verifier. The Operation, not each constituent Action, is the user-approval unit.
 
 | Action | Proposed semantics | Initial policy |
 |---|---|---|
-| `OBSERVE_UI_TEXT` | Existing bounded AX text observation | Read-only; approval behavior retained until policy review |
-| `OBSERVE_UI_VISUAL` | Capture selected app/window/region with explicit visual consent | Read-only but sensitive; exact capture/disclosure review |
-| `CLICK` | Semantic AX action first, CGEvent coordinate fallback | One approval; exact target binding |
-| `DOUBLE_CLICK` | Bounded two-click sequence on exact target | One approval; explicit intent |
-| `TYPE_TEXT` | Unicode text into exact focused/editable target | One approval; preview exact text and destination |
-| `PRESS_KEY` | One allowlisted key | One approval; context-sensitive keys require stronger confirmation |
-| `HOTKEY` | Bounded chord with key and modifier allowlists | Separate approval; deny OS/security-sensitive combinations |
-| `SCROLL` | Bounded direction/delta over exact window/region | One approval; cap magnitude and duration |
-| `DRAG` | Bounded start/end points tied to same observation/display | One approval; exact source and destination regions |
+| `OBSERVE_UI_TEXT` | Existing bounded AX text observation | Read-only; may be included as a prerequisite/verification step inside an approved Operation |
+| `OBSERVE_UI_VISUAL` | Capture selected app/window/region with explicit visual consent | Read-only but sensitive; Operation approval does not replace separate visual-disclosure consent |
+| `CLICK` | Semantic AX action first, CGEvent coordinate fallback | Covered by the enclosing Operation approval; exact target binding |
+| `DOUBLE_CLICK` | Bounded two-click sequence on exact target | Covered by the enclosing Operation approval; explicit intent |
+| `TYPE_TEXT` | Unicode text into exact focused/editable target | Covered by the enclosing Operation approval; preview exact text and destination in the Operation summary |
+| `PRESS_KEY` | One allowlisted key | Covered by the enclosing Operation approval; context-sensitive keys may be denied or require a stronger confirmation class |
+| `HOTKEY` | Bounded chord with key and modifier allowlists | Covered by the enclosing Operation approval; deny OS/security-sensitive combinations |
+| `SCROLL` | Bounded direction/delta over exact window/region | Covered by the enclosing Operation approval; cap magnitude and duration |
+| `DRAG` | Bounded start/end points tied to same observation/display | Covered by the enclosing Operation approval; exact source and destination regions |
 | `WAIT_FOR` | Bounded wait for an allowlisted local condition | No OS mutation; bounded timeout/cancellation |
 
 Not admitted by this proposal: arbitrary shell, `RUN_PROCESS`, unrestricted `CLOSE_APPLICATION`, arbitrary AppleScript, browser DOM execution, arbitrary key codes, arbitrary event flags, multi-action macros and model-directed filesystem access.
@@ -369,10 +369,10 @@ All batches are direct-to-`main`, bounded and independently validated. No batch 
 **Acceptance:**
 - Accessibility and Screen Recording permissions attributed to the actual MyAgent process and independently verified.
 - Screenshot consent and remote disclosure are visible and revocable.
-- Approval preview shows exact app/window/target/action/text/key chord/risk.
+- Operation approval preview shows the complete goal, app/window/target scope, planned Action classes, relevant text/content, expected effects and risk.
 - Reject, cancel, timeout, stale target, denied permission and unknown result fail closed.
 - Real TextEdit and at least one custom-drawn/non-AX test target are exercised.
-- No automatic retry or cross-action approval occurs.
+- No automatic retry or approval authority crosses Operation boundaries; in-scope Actions share the approved Operation envelope.
 - Only after explicit ADR acceptance may the operator consider enabling execution.
 **Validation:** full local Backend and Flutter suites, static/type checks, macOS Debug E2E, manual privacy/TCC acceptance and recorded evidence. GitHub Actions is not the acceptance authority.  
 **Status:** NOT STARTED.
