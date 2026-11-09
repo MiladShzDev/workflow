@@ -379,6 +379,36 @@ class RequestStateManager:
             self.requests[request_id] = updated_state
             return True, result
 
+    def complete_computer_use_session(self, request_id: str) -> bool:
+        """Atomically close an idle multi-step session against concurrent Action admission."""
+        if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 256:
+            return False
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if (
+                state is None
+                or state.get("computer_use_enabled") is not True
+                or state.get("computer_use_execution_admitted") is True
+            ):
+                return False
+            current = state.get("status")
+            if current == "completed":
+                return True
+            if current != "awaiting_computer_use":
+                return False
+            updated_state = deepcopy(state)
+            updated_state["status"] = "completed"
+            updated_state["computer_use_followup_prompt"] = None
+            updated_state["updated_at"] = self._now()
+            try:
+                self.store.save(request_id, updated_state)
+            except Exception:
+                return False
+            self.requests[request_id] = updated_state
+            request_metrics.status_changed(request_id, current, "completed")
+            self._notify_terminal(request_id, updated_state)
+            return True
+
     def release_computer_use_execution_admission(self, request_id: str) -> bool:
         """Release the in-flight fence after one Action reaches a durable terminal result.
 
