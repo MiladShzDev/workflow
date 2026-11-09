@@ -17,10 +17,10 @@ Replace the current text-only observation model with a **dual-modality, locally 
 3. **Target Resolution** combines user intent, Accessibility candidates and visual coordinates into one short-lived, request-owned target binding.
 4. **Native Input** prefers semantic Accessibility actions when available and uses a dedicated Swift / Quartz CGEvent adapter for pointer and keyboard operations that require OS input events.
 5. **Action execution** continues through the existing canonical pipeline and never directly from model output.
-6. **Human-in-the-Loop** approval is granted once per bounded user-intended Operation, not once per low-level Action. All Actions required to complete that exact approved Operation run without repeated approval, subject to immutable scope and policy checks.
+6. **Human-in-the-Loop** approval is granted once per bounded user-intended Operation, not once per low-level Action. All Actions required to complete that exact approved Operation run without repeated approval, subject to immutable scope and policy checks. ADR-076 accepts this model.
 7. **Session orchestration** becomes an explicit bounded state machine. It may coordinate multiple Actions inside one approved Operation, but cannot expand the approved scope or authorize a different Operation.
 
-This proposal requires a formal amendment/replacement decision for ADR-073. Until that decision is accepted and its batches pass local and live macOS acceptance, the existing no-screenshot contract remains authoritative.
+ADR-076 formally accepts the Operation-level approval model and v1 contracts. ADR-073's text-only Provider boundary remains authoritative: remote visual disclosure is not accepted. Local visual capture is a future opt-in capability and still requires implementation and macOS TCC acceptance.
 
 ## 2. Current-state facts and constraints
 
@@ -314,7 +314,7 @@ All batches are direct-to-`main`, bounded and independently validated. No batch 
 **Likely files:** `docs/03_ARCHITECTURE_DECISIONS.md`, `docs/computer-use/`, `docs/protocols/`, protocol DTOs and schema tests only after design acceptance.  
 **Acceptance:** versioned schemas for `ComputerUseOperation`, Operation approval, constituent Action admission, compatibility/migration rules, trust classifications, state machine, TCC matrix and explicit decision on remote vs local visual evidence are reviewed and accepted.  
 **Validation:** schema contract tests and documentation consistency checks; no OS input enabled.  
-**Status:** BLOCKED on architecture approval.
+**Status:** ACCEPTED DESIGN / CONTRACT V1.0; documentation-only completion. Runtime DTO/schema enforcement, UI, persistence, tests and OS capability work are not started.
 
 ### Batch 2 — Dual observation acquisition (Accessibility + Visual)
 
