@@ -1,3 +1,12 @@
+## 2026-11-09 — Computer Use Batch 0 execution-gate containment (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Reconciled the conflicting gate decisions: ADR-073's accepted default-off requirement controls; the later ADR-075 gate-removal amendment is superseded for execution gating only.
+- Backend execution is disabled by default on every platform. Controlled local developer opt-in is possible only on macOS with the exact process environment value `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED=true` set before Backend startup; Provider/API input cannot change it.
+- `ComputerUseExecutionUseCase` now defaults to disabled and API capability reporting reflects the composed process gate. TCC, intent/identity checks, Action policy, approval, target revalidation and outcome verification remain independent. `RUN_PROCESS` and `CLOSE_APPLICATION` remain denied.
+- Source and regression tests were updated on `main`. Local tests, compileall, diff-check and runtime gate inspection remain pending; no PASS is claimed.
+
+---
+
 ## 2026-11-09 — Computer Use operation-level approval design (DESIGN ONLY)
 
 - Refined the redesign proposal: user approval is granted once per bounded, independently meaningful ComputerUseOperation, not once per low-level Action and not once for the entire session.
