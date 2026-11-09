@@ -50,7 +50,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
             patch.object(approval_api.container.request_manager, "get", return_value={
                 "request_id": self.payload["request_id"],
-                "status": "running",
+                "status": "awaiting_computer_use",
                 "computer_use_enabled": True,
                 "provider": self.payload["provider_id"],
                 "computer_use_model_id": self.payload["model_id"],
@@ -183,7 +183,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             approval_api.container.request_manager,
             "get",
             return_value={
-                "status": "running",
+                "status": "awaiting_computer_use",
                 "computer_use_enabled": True,
                 "computer_use_execution_admitted": True,
             },
@@ -211,7 +211,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             approval_api.container.request_manager,
             "get",
             return_value={
-                "status": "running",
+                "status": "awaiting_computer_use",
                 "computer_use_enabled": True,
                 "computer_use_execution_admitted": True,
             },
@@ -238,7 +238,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             approval_api.container.request_manager,
             "get",
             return_value={
-                "status": "running",
+                "status": "awaiting_computer_use",
                 "computer_use_enabled": True,
                 "computer_use_execution_admitted": True,
             },
@@ -265,7 +265,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             approval_api.container.request_manager,
             "get",
             return_value={
-                "status": "running",
+                "status": "awaiting_computer_use",
                 "computer_use_enabled": True,
                 "computer_use_execution_admitted": True,
             },
@@ -303,7 +303,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             approval_api.container.request_manager,
             "get",
             return_value={
-                "status": "running",
+                "status": "awaiting_computer_use",
                 "computer_use_enabled": True,
                 "computer_use_execution_admitted": True,
             },
@@ -402,7 +402,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             "get",
             return_value={
                 "request_id": self.payload["request_id"],
-                "status": "running",
+                "status": "awaiting_computer_use",
                 "computer_use_enabled": True,
                 "provider": self.payload["provider_id"],
                 "computer_use_model_id": self.payload["model_id"],
@@ -432,7 +432,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             "get",
             return_value={
                 "request_id": self.payload["request_id"],
-                "status": "running",
+                "status": "awaiting_computer_use",
                 "computer_use_enabled": True,
                 "provider": self.payload["provider_id"],
                 "computer_use_model_id": self.payload["model_id"],
@@ -462,7 +462,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             "get",
             return_value={
                 "request_id": self.payload["request_id"],
-                "status": "running",
+                "status": "awaiting_computer_use",
                 "computer_use_enabled": True,
                 "provider": self.payload["provider_id"],
                 "computer_use_model_id": self.payload["model_id"],
@@ -488,7 +488,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             "get",
             return_value={
                 "request_id": self.payload["request_id"],
-                "status": "running",
+                "status": "awaiting_computer_use",
                 "computer_use_enabled": True,
                 "provider": self.payload["provider_id"],
                 "computer_use_model_id": self.payload["model_id"],
@@ -567,7 +567,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             side_effect=[
                 {
                     "request_id": self.payload["request_id"],
-                    "status": "running",
+                    "status": "awaiting_computer_use",
                     "computer_use_enabled": True,
                     "provider": self.payload["provider_id"],
                     "computer_use_model_id": self.payload["model_id"],
@@ -656,7 +656,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
         request_state = {
             "request_id": self.payload["request_id"],
-            "status": "running",
+            "status": "awaiting_computer_use",
             "computer_use_enabled": True,
             "provider": self.payload["provider_id"],
             "computer_use_model_id": self.payload["model_id"],
