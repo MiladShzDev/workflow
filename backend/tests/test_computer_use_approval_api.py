@@ -456,6 +456,44 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             "Calculator",
         )
 
+    def test_second_launch_proposal_for_same_request_is_rejected(self):
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        request_state = {
+            "request_id": self.payload["request_id"],
+            "status": "awaiting_computer_use",
+            "computer_use_enabled": True,
+            "provider": self.payload["provider_id"],
+            "computer_use_model_id": self.payload["model_id"],
+            "prompt": "User: TextEdit را باز کن و داخلش سلام بنویس",
+        }
+        with patch.object(
+            approval_api.container.request_manager, "get", return_value=request_state
+        ):
+            first = dict(
+                self.payload,
+                action="launch_application",
+                parameters={"application": "TextEdit"},
+            )
+            created = self.client.post("/api/v1/computer-use/proposals", json=first)
+            self.assertEqual(created.status_code, 201)
+            duplicate = dict(
+                first,
+                idempotency_key="a-different-launch-step",
+            )
+            denied = self.client.post("/api/v1/computer-use/proposals", json=duplicate)
+        self.assertEqual(denied.json()["status"], "conflict")
+        self.assertIn("already has an active or completed", denied.json()["message"])
+        self.assertEqual(
+            len([
+                item for item in self.store.list_for_conversation(self.conversation_id)
+                if item["action"] == "launch_application"
+            ]),
+            1,
+        )
+
     def test_launch_proposal_fails_closed_when_user_intent_is_not_explicit(self):
         patches = self._patch_dependencies()
         for item in patches:
