@@ -44,6 +44,8 @@ The source migration must first be complete:
 
 ## Batch 2A — Screen Recording TCC status and explicit request
 
+- **Short-window UI behavior:** Computer Use Permissions is vertically scrollable. Do not treat controls below the initial viewport as missing; scroll the page to reach Automation and the final status controls. A widget regression covers a 900×600 logical-pixel viewport and guards against RenderFlex overflow.
+
 - The MyAgent Runner process exposes passive Screen Recording status through CoreGraphics `CGPreflightScreenCaptureAccess()`. This query runs inside the actual Runner process and does not display a permission prompt.
 - The Computer Use Permissions screen exposes a separate user-triggered request using `CGRequestScreenCaptureAccess()`. It is never invoked during startup, screen load, refresh, Backend requests or Provider execution.
 - The UI reports this grant separately from Accessibility and Automation. A Screen Recording grant is only an OS capability: it does not constitute consent to capture a particular app/window or authorize any ComputerUseOperation.
