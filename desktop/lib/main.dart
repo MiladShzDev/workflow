@@ -500,7 +500,8 @@ class _AgentShellState extends State<AgentShell> {
         }
       }
     }
-    if (originalPrompt == null || originalPrompt.trim().isEmpty) {
+    final promptToContinue = originalPrompt;
+    if (promptToContinue == null || promptToContinue.trim().isEmpty) {
       debugPrint('COMPUTER USE CONTINUATION SKIPPED: original request context unavailable');
       return;
     }
@@ -512,8 +513,9 @@ class _AgentShellState extends State<AgentShell> {
         break;
       }
     }
-    final configuration = provider?['configuration'];
-    if (provider == null || configuration is! Map) {
+    final selectedProvider = provider;
+    final configuration = selectedProvider?['configuration'];
+    if (selectedProvider == null || configuration is! Map) {
       debugPrint('COMPUTER USE CONTINUATION SKIPPED: original Local provider unavailable');
       return;
     }
@@ -535,6 +537,10 @@ class _AgentShellState extends State<AgentShell> {
     if (action == 'observe_ui_text' && rawObservation is Map) {
       final rawElements = rawObservation['elements'];
       final elements = <Map<String, dynamic>>[];
+      String boundedElementText(dynamic value, int maximum) {
+        final text = value?.toString() ?? '';
+        return text.length > maximum ? text.substring(0, maximum) : text;
+      }
       if (rawElements is List) {
         for (final raw in rawElements) {
           if (raw is! Map) continue;
@@ -542,10 +548,6 @@ class _AgentShellState extends State<AgentShell> {
               raw['focused'] != true &&
               raw['editable'] != true) {
             continue;
-          }
-          String boundedElementText(dynamic value, int maximum) {
-            final text = value?.toString() ?? '';
-            return text.length > maximum ? text.substring(0, maximum) : text;
           }
           elements.add({
             'element_id': boundedElementText(raw['element_id'], 128),
@@ -611,8 +613,8 @@ class _AgentShellState extends State<AgentShell> {
     if (!mounted || activeConversationId != conversationId) return;
 
     await _sendLocalPrompt(
-      provider,
-      originalPrompt,
+      selectedProvider,
+      promptToContinue,
       conversationId,
       computerUseEnabled: true,
       existingRequestId: requestId,
