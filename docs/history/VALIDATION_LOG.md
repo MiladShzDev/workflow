@@ -1,3 +1,44 @@
+## 2026-11-09 — CU-REDESIGN-BATCH-0: execution-gate containment (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+**Scope:** Restore ADR-073 default-off Computer Use execution and reconcile the conflicting ADR-075 gate-removal amendment.
+
+**Dependencies reviewed:** `MYAGENT_PROJECT_RULES.md`, root Project Context, ADR-073/ADR-075, `execution_config.py`, `execution_use_case.py`, API composition, focused tests, Computer Use redesign proposal and macOS TCC acceptance runbook.
+
+**Baseline:**
+- Branch: `main`
+- Base HEAD: `319c9da3b1e5fd119a0193a3711ddd9175faae18`
+- Rules blob SHA: `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`
+
+**Files changed:**
+- `backend/agent/computer_use/execution_config.py`
+- `backend/agent/computer_use/execution_use_case.py`
+- `backend/api/computer_use_approvals.py`
+- `backend/tests/test_computer_use_execution_config.py`
+- `backend/tests/test_computer_use_execution_use_case.py`
+- `backend/tests/test_computer_use_approval_api.py`
+- `docs/03_ARCHITECTURE_DECISIONS.md`
+- `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`
+- `docs/computer-use/COMPUTER_USE_ARCHITECTURE_REDESIGN_PROPOSAL.md`
+- `MYAGENT_PROJECT_CONTEXT_UPDATED.md`
+- `docs/00_PROJECT_CONTEXT.md`
+- `docs/history/CHANGELOG.md`
+- `docs/history/VALIDATION_LOG.md`
+
+**Acceptance contract:** Gate disabled by default on every platform; exact local process opt-in `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED=true` accepted only on macOS; malformed values fail closed; Provider/API request input cannot alter the process gate; execution use-case constructor defaults disabled. TCC and ADR-073 E2E acceptance remain separate. `RUN_PROCESS` and `CLOSE_APPLICATION` remain denied.
+
+**Validation commands required locally from `backend/`:**
+```bash
+python -m unittest tests.test_computer_use_execution_config tests.test_computer_use_execution_use_case tests.test_computer_use_approval_api -v
+python -m compileall agent api tests
+git diff --check
+```
+
+Also inspect the composed runtime gate with the environment variable unset and with the exact local opt-in set; do not perform a real UI action for this gate-only batch.
+
+**Evidence/status:** Source and tests updated directly on `main`. No local test, compileall, diff-check or runtime command has been executed by the assistant or reported by the developer for this batch. **PENDING; no PASS is claimed.**
+
+---
+
 ## 2026-11-09 — CU-REDESIGN-APPROVAL-01: operation-level approval design clarification
 
 **Batch scope:** Documentation-only refinement of the Computer Use redesign proposal to define the approval boundary as one bounded user-intended Operation containing multiple implementation-level Actions.
