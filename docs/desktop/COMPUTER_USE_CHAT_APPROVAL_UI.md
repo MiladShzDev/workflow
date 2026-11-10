@@ -1,3 +1,14 @@
+## 2026-11-10 — ADR-076 Operation approval UI implementation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- The local Computer Use output contract now requests one `computer_use_operation` envelope for goals expressible solely through the current launch/focus Operation descriptor catalogue. Unsupported effects retain the legacy Action proposal path.
+- Desktop sends the untrusted proposal body to the authenticated Operation create API; the Backend constructs the canonical envelope and owns all identities/digest/policy checks.
+- Conversation Timeline reloads durable Operations by conversation and displays their full bounded intent/scope. One pending Operation has one Approve and one Reject control, regardless of its constituent Action count.
+- Approval does not trigger Action admission or native dispatch. Rejection closes the request's Computer Use session. The next batch must implement Action admission/execution orchestration under the approved envelope without repeated approval prompts.
+- Focused widget/parser tests were added; local format/test/analyzer validation is pending.
+- The previous per-Action approval UI remains for legacy effects outside the current Operation descriptor catalogue.
+
+---
+
 ## 2026-11-09 — Multi-step Local Chat execution loop (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Local Ollama and bundled GGUF Chat can now continue one Computer Use request through multiple model turns without changing its Backend request identity or original user-intent binding.

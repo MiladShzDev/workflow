@@ -2958,3 +2958,19 @@ nables existing Computer Use capabilities; it does not expand existing Action or
 - The next implementation slice is the bounded conversation-timeline Operation card and its single approval surface, wired to this service with focused UI/orchestration tests.
 - The process-wide Execution Gate remains fully removed and MUST NOT be reintroduced in any default-off, opt-in, environment-flagged or equivalent form.
 
+
+
+### Amendment B — Desktop Operation card and single approval surface (2026-11-10)
+
+**Status:** SOURCE IMPLEMENTED; LOCAL FLUTTER VALIDATION PENDING; ACTION ADMISSION/EXECUTION UI OPEN
+
+1. Desktop local-model output may express an application-launch/focus-only goal as one untrusted `computer_use_operation` proposal. This output shape is restricted to the current Backend descriptor catalogue: `LAUNCH_APPLICATION` / `FOCUS_APPLICATION` and their exact effects/postconditions. Goals requiring click, text entry, key press or another unsupported effect continue through the legacy Action proposal path.
+2. Desktop submits the proposal to the existing authenticated Operation API. Backend canonicalization and policy validation remain authoritative for identity, provider/model/request binding, workspace identity, digest, Action allowlist and durable approval state. Model-authored Backend identity/digest/approval fields are rejected by the existing strict proposal contract.
+3. Conversation Timeline displays one Operation card containing the full canonical intent and bounded scope. A pending Operation has one Approve Operation and one Reject Operation decision surface, bound to the Backend-generated approval ID and digest. No constituent Action receives its own approval prompt.
+4. Approval only records the Operation decision. This amendment does not add Action descriptor construction, Action admission, native dispatch, terminal verification orchestration, or a per-Action UI. Those remain a subsequent bounded batch. Existing legacy Action cards remain available for unsupported Operation effects during migration.
+5. Rejection closes the associated request-scoped Computer Use session. Conversation switching/reopening reloads Operations using the conversation-scoped list API.
+
+**Validation:** focused Flutter widget/parser tests and analyzer are added but local execution is pending. No implementation acceptance or end-to-end/macOS acceptance is claimed.
+
+**Invariant:** the process-wide Execution Gate remains fully removed and MUST NOT be reintroduced, including default-off, opt-in, environment/feature-flagged equivalents. Backend remains authoritative; preserve `backend/data/`.
+

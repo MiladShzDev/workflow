@@ -1,3 +1,14 @@
+## 2026-11-10 — ADR-076 Desktop Operation approval surface implemented (LOCAL VALIDATION PENDING)
+
+- **Source implemented:** Operation proposal extraction and launch/focus-only Operation creation; authenticated conversation-scoped Operation reload and approve/reject orchestration; canonical Operation card with one approval surface.
+- **Compatibility:** legacy Action proposal flow remains for effects outside the current Backend Operation descriptor catalogue.
+- **Tests added:** Operation proposal parser and ConversationTimeline widget coverage for one approval surface and approved terminal presentation.
+- **Next:** developer local format/test/analyzer validation. After validation, implement the next bounded slice for trusted Action admission and execution under an approved Operation; do not add per-Action approval prompts.
+- **Still open:** Action admission/execution UI, terminal verification wiring, native macOS/TCC acceptance and end-to-end Computer Use acceptance.
+- **Invariant:** no process-wide Execution Gate; Backend authority retained; preserve `backend/data/`.
+
+---
+
 ## 2026-11-10 — ADR-076 Desktop Operation transport validated; UI integration next
 
 - **Completed:** authenticated Operation lifecycle API client and eight mocked HTTP tests.

@@ -1801,3 +1801,35 @@ git diff --check
 - **Provenance:** the commands and outputs above were reported by the developer; they were not executed by the documentation agent.
 - **Safety:** no Backend runtime change; no process-wide Execution Gate; `backend/data/` untouched.
 
+
+
+## 2026-11-10 — ADR-076 Desktop Operation card and approval UI (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Source implementation commit: `8e2c15896a79fb908075c218e41f0652de0bc4ba`.
+- Changed Desktop files: `desktop/lib/main.dart`, `desktop/lib/services/native_inference_service.dart`, `desktop/lib/widgets/conversation_timeline.dart`, `desktop/test/native_inference_service_test.dart`, `desktop/test/widgets/conversation_timeline_test.dart`.
+- Added strict extraction for the `computer_use_operation` envelope and wired launch/focus-only Operation creation to the existing authenticated Backend client.
+- Conversation Timeline now reloads and renders Backend Operations with one Approve/Reject surface per Operation; the exact Backend approval ID and Operation digest are forwarded unchanged.
+- Widget tests cover one approval surface for an Operation containing multiple Action types and removal of decision controls after approval. Parser tests cover plain/fenced Operation JSON and malformed envelopes. Existing service tests cover Operation API create/list/get/decision contracts.
+- **NOT RUN LOCALLY:** `dart format`, focused Flutter tests and `flutter analyze`. No PASS is claimed. Developer commands:
+  ```bash
+  dart format \
+    lib/main.dart \
+    lib/services/native_inference_service.dart \
+    lib/widgets/conversation_timeline.dart \
+    test/native_inference_service_test.dart \
+    test/widgets/conversation_timeline_test.dart
+
+  flutter test test/native_inference_service_test.dart
+  flutter test test/widgets/conversation_timeline_test.dart
+  flutter test test/computer_use_operation_service_test.dart
+
+  flutter analyze \
+    lib/main.dart \
+    lib/services/native_inference_service.dart \
+    lib/widgets/conversation_timeline.dart \
+    test/native_inference_service_test.dart \
+    test/widgets/conversation_timeline_test.dart
+  ```
+- Scope is Operation proposal/create/list/decision presentation only. It does not implement Operation Action admission/execution UI or prove native macOS/TCC/E2E acceptance.
+- No process-wide Execution Gate, Backend runtime, Action catalogue, TCC or `backend/data/` change.
+

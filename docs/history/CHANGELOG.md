@@ -1,3 +1,12 @@
+## 2026-11-10 — ADR-076 Desktop Operation card and single approval surface
+
+- Added an Operation proposal output type for the current launch/focus-only Backend descriptor catalogue and retained the legacy Action path for unsupported effects.
+- Wired authenticated Operation creation, conversation-scoped reload and explicit approve/reject decisions into the Desktop conversation flow.
+- Added a canonical Operation card showing intent/scope and one approval surface for the whole bounded Operation. Approval does not dispatch Actions.
+- Added widget and parser regression tests. Local Flutter validation pending; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-10 — ADR-076 Desktop Operation lifecycle transport validation
 
 - Developer-reported local Flutter validation: `flutter test test/computer_use_operation_service_test.dart` — **8/8 PASS**.
