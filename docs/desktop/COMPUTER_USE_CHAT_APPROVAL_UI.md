@@ -1,11 +1,14 @@
-## 2026-11-10 — ADR-076 Operation approval UI implementation (FOCUSED LOCAL VALIDATION PASS)
+## 2026-11-10 — ADR-076 Desktop Operation Action lifecycle (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
-- The local Computer Use output contract now requests one `computer_use_operation` envelope for goals expressible solely through the current launch/focus Operation descriptor catalogue. Unsupported effects retain the legacy Action proposal path.
-- Desktop sends the untrusted proposal body to the authenticated Operation create API; the Backend constructs the canonical envelope and owns all identities/digest/policy checks.
-- Conversation Timeline reloads durable Operations by conversation and displays their full bounded intent/scope. One pending Operation has one Approve and one Reject control, regardless of its constituent Action count.
-- Approval does not trigger Action admission or native dispatch. Rejection closes the request's Computer Use session. The next batch must implement Action admission/execution orchestration under the approved envelope without repeated approval prompts.
-- Focused widget/parser tests were added; local format/test/analyzer validation is pending.
-- The previous per-Action approval UI remains for legacy effects outside the current Operation descriptor catalogue.
+- The local Computer Use output contract emits one `computer_use_operation` envelope only for goals fully expressible by the current Backend catalogue: application launch and/or focus. Other effects remain on the legacy Action proposal path.
+- Desktop submits only the untrusted proposal body to the authenticated Backend create API. Backend constructs the canonical envelope and owns request/provider/model binding, workspace identity, digest, policy, approval identity and Action descriptors.
+- Conversation Timeline reloads durable Operations by conversation and renders the bounded intent/scope. One pending Operation exposes exactly one Approve and one Reject decision, regardless of its constituent Action count.
+- After explicit approval, the Desktop runner admits and executes the bounded Action sequence using the existing authenticated Backend endpoints. It uses the canonical Backend envelope, one exact application target, stable per-sequence idempotency keys and Backend-issued Action IDs. Launch precedes focus when both are in scope.
+- A dependent Action is submitted only after the preceding Action reports verified success. After all Actions succeed, Desktop calls independent Operation finalization. The request-scoped Computer Use session is closed only after a terminal Operation result is read.
+- A Continue control is shown only for an approved Operation with no Action claims, or an executing Operation whose durable Action ledger is a verified-success prefix. An admitted/unknown Action is never replayed automatically. Continue does not create a second approval; no per-Action approval controls are added.
+- Unsupported Action types, multiple application targets, workspace paths, content bindings and visual-capture flags are rejected by the Desktop runner; Backend validation remains authoritative. The runner does not construct descriptors or dispatch native input.
+- Existing Operation approval-surface validation is developer-reported at 62/62 focused tests on baseline `313b9ac7b9da62713bd3506cbf3361970e54ba3d`. New runner/widget source tests, formatting and analyzer are **pending local validation**. Native macOS/TCC and end-to-end acceptance remain open.
+- The legacy per-Action approval UI remains for effects outside the current Operation descriptor catalogue. No process-wide Execution Gate is permitted.
 
 ---
 
@@ -41,7 +44,7 @@
 - The only supported UI observation action is `observe_ui_text`; legacy `read_screen` remains compatibility-only and cannot be executed or cancelled as a managed observation.
 - This UI alignment does not enable OS execution. The Backend execution use case remains disabled pending local regression, packaged macOS/TCC and live Local Ollama acceptance.
 
-> **ADR-073 supersession:** Any older image/screenshot attachment or `READ_SCREEN` instructions in this document are historical and must not be used. Computer Use ingress and model interaction are text-only; `OBSERVE_UI_TEXT` is the supported observation action. Keep both execution flags disabled.
+> **ADR-073 supersession:** Any older image/screenshot attachment or `READ_SCREEN` instructions in this document are historical and must not be used. Computer Use ingress and Provider interaction remain text-only; `OBSERVE_UI_TEXT` is the supported target-specific observation action. The process-wide Execution Gate is removed by ADR-076 Amendment A; explicit per-request enablement, approval, validation, TCC and evidence controls remain mandatory.
 
 ## CU-04B — Local Backend credential lifecycle
 
@@ -58,7 +61,7 @@ Run from `desktop/`: `dart format lib/services/local_backend_auth.dart lib/servi
 
 ## Scope
 
-The current ADR-073 Chat path supports Local Ollama and bundled GGUF. Provider/WebView attachment/proposal integration are not connected. The UI is a review surface; OS Action execution remains disabled.
+The legacy ADR-073 Chat path supports Local Ollama and bundled GGUF. Provider/WebView attachment/proposal integration are not connected. ADR-076 adds the separate bounded Operation path; no process-wide execution gate exists, and approved Actions remain subject to Backend per-request, policy, TCC and evidence controls.
 
 ## Proposal envelope
 
@@ -85,25 +88,31 @@ Proposal records are stored separately from the conversation transcript. Flutter
 
 Each proposal is rendered as its own card with action name, parameter values, current status and separate Approve/Reject controls. Decisions include the proposal digest and conversation ID. After a decision, Flutter reloads the Backend record.
 
-The card explicitly states that approval only records a review decision. No action runs after pressing Approve or Reject in CU-03.
+For the legacy per-Action proposal card, approval records its review decision and execution remains a separate lifecycle call. This CU-03 behavior does not describe the ADR-076 Operation card, whose single approval authorizes only the bounded Operation sequence.
 
 ## Local validation
 
 Run from `desktop/`:
 
 ```bash
-dart format lib/main.dart lib/services/native_inference_service.dart lib/services/task_service.dart lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart
+dart format lib/main.dart lib/services/computer_use_operation_runner.dart lib/widgets/conversation_timeline.dart test/services/computer_use_operation_runner_test.dart test/widgets/conversation_timeline_test.dart
+
+flutter test test/services/computer_use_operation_runner_test.dart
 flutter test test/widgets/conversation_timeline_test.dart
+flutter test test/computer_use_operation_service_test.dart
 flutter test test/services/native_inference_service_test.dart
-flutter analyze
+
+flutter analyze lib/main.dart lib/services/computer_use_operation_runner.dart lib/widgets/conversation_timeline.dart test/services/computer_use_operation_runner_test.dart test/widgets/conversation_timeline_test.dart
 ```
 
-Manual macOS validation must confirm proposal display, separate decisions, persistence after reopening a conversation, and absence of OS interaction.
+Then run `git diff --check` from the repository root. Formatting, focused tests and analyzer for the new orchestration source are pending local execution; no PASS is claimed.
+
+Manual macOS acceptance must verify one approval per Operation, launch-before-focus sequencing when both are approved, durable Action ledger outcomes, independent terminal verification, persistence after reopening, and safe refusal to replay an admitted/unknown Action. Confirm that this batch does not introduce click/type/key dispatch, screenshots or remote visual disclosure. macOS TCC and packaged end-to-end acceptance remain separate.
 
 
-## CU-04C execution client boundary — 2026-11-01
+## CU-04C execution client boundary — 2026-11-01 (HISTORICAL; PROCESS-GATE STATE SUPERSEDED BY ADR-076 AMENDMENT A)
 
-Flutter now has authenticated service-layer calls for one approved proposal's Execute request and durable execution-Status read. Both enforce the Backend's current fail-closed contract (`execution_enabled: false`). The API/runtime remains disabled; these methods do not grant permission to execute OS actions. No Computer Use execution-cancellation endpoint is exposed; the existing Chat Task cancellation path must not be represented as proof that an already-started OS operation stopped. Proposal-card execution-state presentation and end-to-end wiring remain pending local integration validation.
+At that stage, the legacy per-Action client exposed authenticated Execute and execution-Status calls while the process-wide gate was default-off. ADR-076 Amendment A later removed the process-wide gate. Do not apply the historical `execution_enabled: false` statement as the current runtime rule: current execution remains subject to explicit per-request enablement, approval, Backend policy/admission, cancellation, timeout, adapter/TCC and evidence controls. The durable Operation Action lifecycle is a separate Backend-owned API flow. No Chat Task cancellation path is proof that an already-started OS operation stopped.
 
 ## ADR-073 Batch 6 — text-file ingress and disclosure review (2026-11-04)
 

@@ -1,3 +1,26 @@
+## 2026-11-10 — ADR-076 Desktop Action lifecycle orchestration (SOURCE IMPLEMENTED; LOCAL VALIDATION NOT RUN)
+
+- **Scope:** Desktop-only orchestration for the existing Backend Operation Action admission, execution and terminal-finalization endpoints. No Backend source, Action catalogue, `backend/data/`, TCC, screenshot or native input code changed.
+- **Implementation:** added `computer_use_operation_runner.dart`; wired the single Operation approval to sequential launch/focus Action admission and execution; added safe continuation only from a durable verified-success ledger prefix; exposed Action ledger state without per-Action approval controls.
+- **Regression source added:** `computer_use_operation_runner_test.dart` and additional `conversation_timeline_test.dart` coverage for sequential launch/focus, fail-stop, ambiguous Action no-replay, verified-prefix continuation, idempotent replay, unsupported scope, and unresolved Action UI.
+- **Local validation:** NOT RUN by the repository agent. No PASS/FAIL is claimed. The developer must validate the committed source on the local Mac.
+- **Suggested commands** (from `desktop/`):
+  ```bash
+  dart format lib/main.dart lib/services/computer_use_operation_runner.dart lib/widgets/conversation_timeline.dart test/services/computer_use_operation_runner_test.dart test/widgets/conversation_timeline_test.dart
+
+  flutter test test/services/computer_use_operation_runner_test.dart
+  flutter test test/widgets/conversation_timeline_test.dart
+  flutter test test/computer_use_operation_service_test.dart
+  flutter test test/services/native_inference_service_test.dart
+
+  flutter analyze lib/main.dart lib/services/computer_use_operation_runner.dart lib/widgets/conversation_timeline.dart test/services/computer_use_operation_runner_test.dart test/widgets/conversation_timeline_test.dart
+  ```
+  Then run `git diff --check` from the repository root.
+- **Acceptance boundary:** focused Flutter validation for this new orchestration remains pending. The previously reported 62/62 parser/timeline/transport tests validate the earlier approval-surface baseline only; they do not validate this new runner. Native macOS/TCC and end-to-end acceptance remain open.
+- **Safety:** Backend remains authoritative for descriptors, request fences, Action dispatch, evidence and terminal verification. No global Execution Gate, per-Action approval prompt, Action catalogue expansion or automatic replay of admitted/unknown Actions.
+
+---
+
 ## 2026-11-10 — ADR-076 Batch 1 Operation deadline and restart recovery (SOURCE UPDATED; LOCAL VALIDATION PASS)
 
 - Added durable no-dispatch expiry for an admitted Action whose immutable Operation deadline has elapsed before native dispatch.

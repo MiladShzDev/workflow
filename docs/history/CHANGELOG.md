@@ -1,3 +1,13 @@
+## 2026-11-10 — ADR-076 Desktop Action lifecycle orchestration
+
+- Added a Desktop runner for the Backend-canonical, single-target launch/focus Operation subset.
+- After one Operation approval, the runner admits Actions sequentially using stable idempotency keys, executes only Backend-issued durable Action IDs, and invokes independent terminal verification after all Actions report verified success.
+- Added safe continuation for an approved Operation only when its durable Action ledger is a verified-success prefix. Admitted/unknown Actions are not replayed; no per-Action approval surface was added.
+- Added focused runner and timeline regressions for sequencing, fail-stop, idempotency, safe resume and unresolved Action presentation.
+- **Local validation pending:** no formatter, Flutter tests or analyzer PASS is claimed for this source batch. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-10 — ADR-076 Desktop Operation card and single approval surface
 
 - Added an Operation proposal output type for the current launch/focus-only Backend descriptor catalogue and retained the legacy Action path for unsupported effects.

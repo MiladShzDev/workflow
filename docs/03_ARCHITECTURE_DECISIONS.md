@@ -172,7 +172,7 @@ The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate remains false. No other
 ## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
 
 **Date:** 2026-11-09  
-**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; BATCH 1 PARTIAL SOURCE IMPLEMENTED; FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED)  
+**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; BATCH 1 PARTIAL SOURCE IMPLEMENTED; FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED); DESKTOP ACTION ORCHESTRATION SOURCE IMPLEMENTED (LOCAL VALIDATION PENDING)  
 **Supersedes:** The per-low-level-Action Human-in-the-Loop approval granularity in ADR-069/ADR-073/ADR-075 only; all unrelated decisions in those ADRs remain in force.  
 **Retains:** ADR-073 text-only Provider boundary, canonical ActionProtocol/ActionValidator/ActionExecutor path, identity binding, TCC, cancellation, timeout, idempotency, terminal fencing and outcome verification. The process-wide Computer Use Execution Gate is explicitly removed and MUST NOT be reintroduced; request-scoped approval and all per-Action safety controls remain mandatory.  
 **Canonical contract:** ADR-076 is the sole normative Computer Use contract. Supporting Computer Use contract documents have been retired; implementation evidence remains in source, tests, validation logs and historical records.
@@ -211,7 +211,7 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 - TCC matrix and remote-vs-local visual evidence decision explicit.
 - No OS input or screenshot capture is enabled by this documentation batch. The process-wide execution gate is removed and MUST NOT be reintroduced.
 
-**Status:** ACCEPTED DESIGN; runtime implementation in progress. Batch 1 deadline/restart slice source implemented and focused local validation PASS (developer-reported); remaining Batch 1 requirements and Batches 2–7 remain open. Remaining Batch 1 requirements and Batches 2–7 remain open.
+**Status:** ACCEPTED DESIGN; runtime implementation in progress. The deadline/restart slice is source implemented and focused local validation PASS (developer-reported). Desktop Action lifecycle orchestration is now source implemented, with local validation pending. Remaining Batch 1 acceptance and Batches 2–7 remain open.
 
 ### Batch 1 implementation progress — 2026-11-10
 
@@ -222,7 +222,10 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 - Added authenticated Desktop Operation lifecycle transport in `desktop/lib/services/computer_use_operation_service.dart`: create, conversation-scoped list/read, approve/reject, constituent Action admission, execution by durable Action ID, and independent terminal finalization.
 - The service uses the existing local Desktop bearer authentication, forwards Backend-generated approval/digest identities unchanged, validates bounded identifiers and response envelopes, and never constructs trusted descriptors or dispatches native input itself.
 - Added eight mocked HTTP Flutter tests covering each lifecycle route, authentication, conversation scoping, malformed inputs, Backend-declared failures and malformed list responses.
-- Desktop Operation UI/orchestration is not wired yet. Local Flutter test/format/analyzer validation is pending; this source batch does not claim end-to-end Computer Use acceptance.
+- Desktop Operation proposal extraction, canonical Operation card and single approval surface are integrated. Developer-reported focused Flutter validation on source baseline `313b9ac7b9da62713bd3506cbf3361970e54ba3d` covers **62/62 tests** across parser/inference, timeline and Operation transport suites; the targeted analyzer had zero errors and three pre-existing info notices.
+- Desktop Action lifecycle orchestration is now source implemented. It reads only the Backend-canonical Operation envelope, supports exactly one application target and the existing `LAUNCH_APPLICATION` / `FOCUS_APPLICATION` catalogue, admits Actions with stable per-sequence idempotency keys, executes only Backend-returned durable Action IDs, and requests independent terminal verification after all Actions succeed.
+- Launch precedes focus when both are in scope. A dependent Action is not submitted unless the previous Action reports verified success. A previously admitted or unknown Action is never automatically replayed. A Continue control is exposed only when the durable Action ledger contains a verified-success prefix; it is not a second approval and does not add per-Action approval controls.
+- New runner and widget regressions are authored. **Local formatting, tests and analyzer for this orchestration source are pending**; no PASS is claimed for this batch. Native macOS/TCC and end-to-end Computer Use acceptance remain open.
 
   
 

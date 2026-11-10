@@ -1,20 +1,18 @@
-## 2026-11-10 — ADR-076 Desktop Operation card and single approval surface (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-10 — ADR-076 Desktop Action lifecycle orchestration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
-- Added a distinct Operation proposal output envelope for goals fully expressible by the current Backend Operation descriptor catalogue: application launch and/or focus only. The prompt retains the legacy per-Action proposal path for tasks requiring click, text entry, key press or other not-yet-catalogued effects.
-- Desktop extracts the untrusted Operation envelope and submits only its proposal body to the authenticated Backend Operation create endpoint. Backend continues to own canonical Operation identity, provider/model/request binding, workspace identity, digest, policy checks and approval identity.
-- Conversation reopening now reloads conversation-scoped durable Operations. The timeline renders an Operation card with the canonical intent, success conditions, application targets, allowed effects/action types/paths, workspace identity, action-count/deadline bounds, content-binding metadata, visual-disclosure flags and approval expiry.
-- Each pending Operation exposes exactly one Approve Operation and one Reject Operation decision surface, bound to the Backend approval ID and Operation digest. Approval does not dispatch Actions; no per-Action approval controls are shown inside an Operation card.
-- Rejection closes the corresponding request-scoped Computer Use session. Approved Operations remain Backend-owned and require a later separately implemented Action-admission/execution orchestration batch.
-- Legacy Action proposal cards and their existing lifecycle remain intact for compatibility. The current Operation Action descriptor catalogue supports only `LAUNCH_APPLICATION` and `FOCUS_APPLICATION`; unsupported effects are not promoted into Operations by Desktop.
-- Added focused widget tests for one approval surface across multiple constituent Action types, terminal approved presentation, and strict Operation output extraction. Existing Operation service tests continue to cover create/list/read/decision transport.
-- **Local validation pending:** Flutter formatting, focused widget/parser tests and analyzer have not yet been run by the developer for this source commit. No PASS is claimed.
-- **Safety:** Backend remains authoritative; no native dispatch is introduced by this UI batch; no process-wide Execution Gate is present or permitted; `backend/data/` untouched.
+- The Desktop Operation proposal/card/single-approval surface is integrated. The prior focused parser, timeline and Operation transport validation is developer-reported at **62/62 tests** on source baseline `313b9ac7b9da62713bd3506cbf3361970e54ba3d`.
+- After one explicit Operation approval, Desktop reads only the Backend-canonical envelope and runs the currently catalogued one-target launch/focus sequence. Launch precedes focus when both Actions are in scope.
+- Each Action is durably admitted with a stable Operation-scoped idempotency key, then executed using the Backend-issued Action ID. The next Action is submitted only after verified success. Independent Operation finalization runs after all constituent Actions succeed.
+- A Continue control is available only for an approved Operation with no Action claim, or an executing Operation whose ledger is a verified-success prefix. Admitted/unknown Actions are never automatically replayed. Continue does not create another approval; there are no per-Action approval controls.
+- Unsupported Action types, multiple targets, workspace paths, content bindings and visual capture are rejected by this Desktop runner. Backend remains authoritative for descriptor construction, policy/intent validation, request fences, dispatch, evidence and final verification.
+- Added runner and widget regressions for sequencing, fail-stop, ambiguous outcomes, safe resume, idempotent replay and unresolved Action presentation.
+- **Local validation pending:** the new runner, integration and widget changes have not yet been formatted, tested or analyzed locally. No PASS is claimed for this source slice. Native macOS/TCC and end-to-end acceptance remain open.
+- **Safety:** no Backend source, Action catalogue, `backend/data/`, process-wide Execution Gate, native input or screenshot path was changed or introduced.
 
 ---
-
 # Current Desktop Operation Lifecycle Status — 2026-11-10
 
-The ADR-076 Desktop Operation lifecycle transport is implemented and developer-validated locally on source baseline `b2eb69e7199f56bf505dce32eb1f5b8a6d3572d4`: focused Flutter tests **8/8 PASS** and targeted analyzer **No issues found**. The service remains transport-only. Conversation UI/orchestration, native macOS/TCC acceptance and end-to-end Computer Use acceptance remain open. See `docs/00_PROJECT_CONTEXT.md`, ADR-076 in `docs/03_ARCHITECTURE_DECISIONS.md`, and `docs/history/VALIDATION_LOG.md`.
+The ADR-076 Desktop Operation transport was developer-validated locally on source baseline `b2eb69e7199f56bf505dce32eb1f5b8a6d3572d4` (8/8 focused tests; targeted analyzer clean). The approval UI was subsequently developer-validated at 62/62 focused tests on `313b9ac7b9da62713bd3506cbf3361970e54ba3d`. The newer Action lifecycle runner is source implemented but local validation is pending. Native macOS/TCC and end-to-end acceptance remain open. See `docs/00_PROJECT_CONTEXT.md`, ADR-076 in `docs/03_ARCHITECTURE_DECISIONS.md`, and `docs/history/VALIDATION_LOG.md`.
 
 The process-wide Execution Gate is fully removed and MUST NOT be reintroduced, including as default-off, opt-in, environment-flagged or feature-flagged behavior. Backend remains authoritative for Operation lifecycle and trusted execution decisions.
 

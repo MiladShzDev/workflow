@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../design_system/myagent_tokens.dart';
+import '../services/computer_use_operation_runner.dart';
 
 /// Renders the persisted turns for the currently selected conversation.
 ///
@@ -19,7 +20,9 @@ class ConversationTimeline extends StatelessWidget {
     this.proposals = const [],
     this.operations = const [],
     this.onOperationDecision,
+    this.onOperationContinue,
     this.decidingOperationIds = const {},
+    this.executingOperationIds = const {},
     this.onProposalDecision,
     this.onProposalExecute,
     this.onProposalRefresh,
@@ -39,7 +42,9 @@ class ConversationTimeline extends StatelessWidget {
   final List<Map<String, dynamic>> proposals;
   final List<Map<String, dynamic>> operations;
   final Future<void> Function(Map<String, dynamic>, String)? onOperationDecision;
+  final Future<void> Function(Map<String, dynamic>)? onOperationContinue;
   final Set<String> decidingOperationIds;
+  final Set<String> executingOperationIds;
   final Future<void> Function(Map<String, dynamic>, String)? onProposalDecision;
   final Future<void> Function(Map<String, dynamic>)? onProposalExecute;
   final Future<void> Function(Map<String, dynamic>)? onProposalRefresh;
@@ -136,6 +141,8 @@ class ConversationTimeline extends StatelessWidget {
                   ? null
                   : (decision) => onOperationDecision!(operation, decision),
               isDeciding: decidingOperationIds.contains(operationId),
+              onContinue: onOperationContinue == null ? null : () => onOperationContinue!(operation),
+              isExecuting: executingOperationIds.contains(operationId),
             );
           }
           final proposalStart = messages.length + operations.length;
@@ -205,12 +212,16 @@ class _ComputerUseOperationCard extends StatelessWidget {
   const _ComputerUseOperationCard({
     required this.operation,
     this.onDecision,
+    this.onContinue,
     this.isDeciding = false,
+    this.isExecuting = false,
   });
 
   final Map<String, dynamic> operation;
   final ValueChanged<String>? onDecision;
+  final VoidCallback? onContinue;
   final bool isDeciding;
+  final bool isExecuting;
 
   String _values(dynamic value) {
     if (value is! List) return 'None';
@@ -229,10 +240,10 @@ class _ComputerUseOperationCard extends StatelessWidget {
     final pending = status == 'awaiting_user_approval';
     final statusLabel = switch (status) {
       'awaiting_user_approval' => 'Awaiting your approval',
-      'approved' => 'Approved — Action admission remains separate',
+      'approved' => isExecuting ? 'Executing' : 'Approved — ready to continue',
+      'executing' => isExecuting ? 'Executing' : 'Execution paused — inspect Action ledger',
       'rejected' => 'Rejected',
       'expired' => 'Approval expired',
-      'executing' => 'Executing',
       'verifying' => 'Verifying outcome',
       'succeeded' => 'Operation succeeded — independently verified',
       'failed' => 'Operation failed',
@@ -250,6 +261,8 @@ class _ComputerUseOperationCard extends StatelessWidget {
     final workspace = scope is Map ? scope['workspace_root_id']?.toString() ?? '—' : '—';
     final captureAllowed = visual is Map ? visual['local_capture_allowed']?.toString() ?? 'unknown' : 'unknown';
     final remoteAllowed = visual is Map ? visual['remote_provider_disclosure_allowed']?.toString() ?? 'unknown' : 'unknown';
+    final actionLedger = operation['action_ledger'];
+    final resumable = ComputerUseOperationRunner.canResume(operation);
 
     return Align(
       alignment: Alignment.centerLeft,
@@ -304,6 +317,18 @@ class _ComputerUseOperationCard extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text('Approval expires: ${operation['expires_at']}', style: Theme.of(context).textTheme.bodySmall),
                 ],
+                if (actionLedger is List && actionLedger.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  const Text('Action lifecycle', style: TextStyle(fontWeight: FontWeight.w600)),
+                  for (final entry in actionLedger)
+                    if (entry is Map)
+                      Text(
+                        'Action ' + (entry['sequence']?.toString() ?? '—') +
+                            ': ' + (entry['action_type']?.toString() ?? 'unknown') +
+                            ' · ' + (entry['status']?.toString() ?? 'unknown'),
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                ],
                 if (pending) ...[
                   const SizedBox(height: 12),
                   const Text(
@@ -327,9 +352,34 @@ class _ComputerUseOperationCard extends StatelessWidget {
                 ],
                 if (status == 'approved') ...[
                   const SizedBox(height: 8),
+                  const Text(
+                    'One approval authorizes the bounded Action sequence. Each Action is still admitted and verified by Backend.',
+                  ),
+                ],
+                if (status == 'executing') ...[
+                  const SizedBox(height: 8),
                   Text(
-                    'Approval is recorded. This UI does not dispatch Actions; the next lifecycle stage must admit each Action through the Backend.',
+                    resumable
+                        ? 'Previously completed Actions are verified. Continue to submit only the remaining bounded Actions.'
+                        : 'An Action is admitted or its outcome is unresolved. Do not replay it automatically.',
                     style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+                if (isExecuting) ...[
+                  const SizedBox(height: 8),
+                  const Row(children: [
+                    SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+                    SizedBox(width: 8),
+                    Text('Running approved Operation…'),
+                  ]),
+                ],
+                if (resumable) ...[
+                  const SizedBox(height: 10),
+                  FilledButton.icon(
+                    key: ValueKey<String>('continue-computer-use-operation-' + (operation['operation_id']?.toString() ?? '')),
+                    onPressed: isExecuting || onContinue == null ? null : onContinue,
+                    icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                    label: const Text('Continue Operation'),
                   ),
                 ],
                 if (status == 'unknown') ...[

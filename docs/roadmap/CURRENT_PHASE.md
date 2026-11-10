@@ -1,11 +1,13 @@
-## 2026-11-10 — ADR-076 Desktop Operation approval surface implemented (LOCAL VALIDATION PENDING)
+## 2026-11-10 — ADR-076 Desktop Action lifecycle orchestration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
-- **Source implemented:** Operation proposal extraction and launch/focus-only Operation creation; authenticated conversation-scoped Operation reload and approve/reject orchestration; canonical Operation card with one approval surface.
-- **Compatibility:** legacy Action proposal flow remains for effects outside the current Backend Operation descriptor catalogue.
-- **Tests added:** Operation proposal parser and ConversationTimeline widget coverage for one approval surface and approved terminal presentation.
-- **Next:** developer local format/test/analyzer validation. After validation, implement the next bounded slice for trusted Action admission and execution under an approved Operation; do not add per-Action approval prompts.
-- **Still open:** Action admission/execution UI, terminal verification wiring, native macOS/TCC acceptance and end-to-end Computer Use acceptance.
-- **Invariant:** no process-wide Execution Gate; Backend authority retained; preserve `backend/data/`.
+- **Existing implementation:** Operation proposal extraction, authenticated create/list/read/decision transport, conversation-scoped reload and canonical Operation card with one approval surface. Legacy Action proposals remain available for effects outside the current Backend descriptor catalogue.
+- **New orchestration:** after the single Operation approval, Desktop derives the bounded launch/focus sequence only from the Backend-canonical envelope, submits Action admission with stable idempotency keys, executes by the Backend-returned durable Action ID, and requests independent Operation finalization after all Actions succeed.
+- **Ordering and recovery:** launch precedes focus when both are allowed. A later Action is not admitted unless the prior Action has verified success. Continue is available only when the durable Action ledger is a verified-success prefix; an admitted/unknown Action is never replayed automatically.
+- **Approval model:** no per-Action approval prompts or controls. Continue resumes an already-approved Operation; it does not create a new approval or expand its immutable scope.
+- **Tests added:** runner tests cover sequential execution, fail-stop behavior, ambiguous admission fencing, safe resume, idempotent success replay and unsupported scope rejection. Widget tests cover continuation visibility and the no-replay state.
+- **Local validation:** formatter, focused Flutter tests and targeted analyzer for this new source slice are pending developer execution. No PASS is claimed.
+- **Still open:** native macOS/TCC acceptance, packaged runtime checks and end-to-end Computer Use acceptance.
+- **Invariant:** Backend authority retained; no process-wide Execution Gate; no Action catalogue expansion, native input or screenshot path; preserve `backend/data/`.
 
 ---
 

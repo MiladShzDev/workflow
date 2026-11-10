@@ -130,7 +130,7 @@ void main() {
     expect(decision, 'approved');
   });
 
-  testWidgets('does not show Operation decision controls after approval', (tester) async {
+  testWidgets('offers continuation after approval without per-Action controls', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -138,9 +138,18 @@ void main() {
             messages: [],
             operations: [
               {
-                'operation_id': 'oooooooooooooooooooooooooooooooo',
+                'operation_id': 'dddddddddddddddddddddddddddddddd',
+                'approval_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+                'operation_digest': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+                'request_id': 'request-076-widget',
+                'conversation_id': 'cccccccccccccccccccccccccccccccc',
                 'status': 'approved',
+                'action_ledger': [],
                 'envelope': {
+                  'schema_version': '1.0',
+                  'operation_id': 'dddddddddddddddddddddddddddddddd',
+                  'request_id': 'request-076-widget',
+                  'conversation_id': 'cccccccccccccccccccccccccccccccc',
                   'intent': {'goal': 'Launch Calculator', 'success_conditions': ['application_running']},
                   'scope': {
                     'application_targets': ['Calculator'],
@@ -164,10 +173,67 @@ void main() {
       ),
     );
 
-    expect(find.text('Approved — Action admission remains separate'), findsOneWidget);
+    expect(find.text('Approved — ready to continue'), findsOneWidget);
     expect(find.text('Approve Operation'), findsNothing);
     expect(find.text('Reject Operation'), findsNothing);
-    expect(find.textContaining('does not dispatch Actions'), findsOneWidget);
+    expect(find.text('Continue Operation'), findsOneWidget);
+  });
+
+  testWidgets('does not offer continuation while an Action outcome is unresolved', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: [],
+            operations: [
+              {
+                'operation_id': 'dddddddddddddddddddddddddddddddd',
+                'approval_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+                'operation_digest': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+                'request_id': 'request-076-widget',
+                'conversation_id': 'cccccccccccccccccccccccccccccccc',
+                'status': 'executing',
+                'action_ledger': [
+                  {
+                    'sequence': 1,
+                    'action_type': 'LAUNCH_APPLICATION',
+                    'status': 'admitted',
+                  },
+                ],
+                'envelope': {
+                  'schema_version': '1.0',
+                  'operation_id': 'dddddddddddddddddddddddddddddddd',
+                  'request_id': 'request-076-widget',
+                  'conversation_id': 'cccccccccccccccccccccccccccccccc',
+                  'intent': {
+                    'goal': 'Launch Calculator',
+                    'success_conditions': ['application_running'],
+                  },
+                  'scope': {
+                    'application_targets': ['Calculator'],
+                    'allowed_effects': ['application.launch'],
+                    'allowed_action_types': ['LAUNCH_APPLICATION'],
+                    'allowed_paths': [],
+                    'workspace_root_id': 'workspace-1',
+                    'max_action_count': 1,
+                    'deadline_seconds': 120,
+                  },
+                  'content_bindings': [],
+                  'visual_observation': {
+                    'local_capture_allowed': false,
+                    'remote_provider_disclosure_allowed': false,
+                  },
+                },
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Continue Operation'), findsNothing);
+    expect(find.textContaining('outcome is unresolved'), findsOneWidget);
+    expect(find.textContaining('Action 1: LAUNCH_APPLICATION · admitted'), findsOneWidget);
   });
 
   testWidgets('renders each pending Computer Use proposal with an independent approval callback', (tester) async {
