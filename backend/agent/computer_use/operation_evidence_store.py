@@ -313,11 +313,11 @@ class OperationEvidenceStore:
                 raise OperationEvidenceConflict("evidence identifier collision")
             fd, temporary = tempfile.mkstemp(prefix=".evidence-", suffix=".tmp", dir=directory)
             try:
-                if hasattr(os, "fchmod"):
-                    os.fchmod(fd, 0o600)
-                else:
-                    os.chmod(temporary, 0o600)
                 with os.fdopen(fd, "wb") as stream:
+                    if hasattr(os, "fchmod"):
+                        os.fchmod(stream.fileno(), 0o600)
+                    else:
+                        os.chmod(temporary, 0o600)
                     stream.write(serialized)
                     stream.flush()
                     os.fsync(stream.fileno())
