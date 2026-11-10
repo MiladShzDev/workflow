@@ -216,8 +216,8 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 
 ### Amendment A — Remove the process-wide Computer Use execution gate
 
-**Date:** 2026-11-11  
-**Status:** ACCEPTED BY PRODUCT OWNER; SOURCE UPDATED; LOCAL VALIDATION PENDING  
+**Date:** 2026-11-10  
+**Status:** ACCEPTED BY PRODUCT OWNER; DOCUMENTED; RUNTIME VALIDATION PENDING  
 **Supersedes:** All process-wide/default-off Computer Use execution-gate requirements in ADR-073, ADR-076 and ADR-078, and withdraws ADR-078 Amendment E's proposed one-shot validation permit.
 
 #### Decision
