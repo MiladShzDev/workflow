@@ -1,3 +1,11 @@
+## 2026-11-10 — ADR-078 safe live-validation boundary reviewed
+
+- Confirmed the canonical inventory path is the Chat proposal/approval/execution lifecycle and remains subject to the default-off process gate.
+- Determined that direct Swift-helper execution is diagnostic only: it does not exercise Backend request identity, approval admission, trusted evidence registration or result validation.
+- Recorded live product-path acceptance as blocked pending an explicitly approved validation design; no gate bypass or runtime execution change was made.
+- No code, `backend/data/`, action catalogue, or permission requirement changes.
+
+---
 ## 2026-11-10 — ADR-078 validation and acceptance-state reconciliation
 
 - Synchronized the running-application discovery contract, ADR-078, Current Phase, Implementation State and macOS TCC runbook with the developer-reported local validation evidence.
