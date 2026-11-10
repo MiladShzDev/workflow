@@ -3,7 +3,7 @@
 - Batch: B1B-DURABLE-OPERATION-EVIDENCE-01; base main HEAD a0ef32b9bfef91d7a2087e1591e3c32da210a4b9.
 - Added OperationEvidenceStore with immutable Operation-scoped records, exact Operation/request/conversation/Action/digest bindings, bounded evidence bytes, atomic durable writes and read-time SHA-256 verification. The Operation Action executor now persists independently verified evidence before recording a verified terminal Action outcome; the ledger stores an opaque evidence ID. Evidence persistence uncertainty produces unknown.
 - Added focused tests and synchronized ADR-077, Operation protocol and Backend lifecycle/evidence contracts.
-- Source hardening follow-ups preserve action name, approved-parameter digest, postcondition match and dispatch timestamp in durable Action evidence.
+- Source hardening follow-ups preserve action name, approved-parameter digest, postcondition match and dispatch timestamp in durable Action evidence; global storage is bounded and symlinked roots/records are rejected.
 - Validation: tests, compile, formatter, runtime, diff-check and OS execution NOT RUN under the standing no-validation instruction. No PASS claimed.
 - No HTTP route, Operation finalizer, OS action, execution-gate change or backend/data/ modification. Gate remains default-off.
 - Next: implement Operation Terminal Verification Service and atomic finalization only after the durable evidence path is validated.
