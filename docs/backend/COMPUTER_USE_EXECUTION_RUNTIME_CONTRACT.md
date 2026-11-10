@@ -297,4 +297,4 @@ The internal Operation Action executor now persists each independently verified 
 
 The evidence payload is bounded to 1 MiB; each Operation is bounded to 128 records. Atomic same-directory writes, file fsync and read-time digest verification are required. The durable Action ledger stores the opaque evidence_id only after the evidence record is committed. If the evidence reader or durable write fails, the executor records unknown and does not claim a verified outcome.
 
-This is a single-process storage contract, not cross-process locking. Evidence content remains untrusted. No terminal Operation verifier, HTTP route, API exposure or default execution enablement is added. See COMPUTER_USE_OPERATION_EVIDENCE_STORAGE.md.
+This is an instance-local storage lock, not cross-instance or cross-process coordination. Evidence content remains untrusted. Global capacity is 10,000 records / 256 MiB; each Operation is limited to 128 records and each payload to 1 MiB. No terminal Operation verifier, HTTP route, API exposure or default execution enablement is added. See COMPUTER_USE_OPERATION_EVIDENCE_STORAGE.md.
