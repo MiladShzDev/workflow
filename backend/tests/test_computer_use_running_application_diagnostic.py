@@ -1,0 +1,119 @@
+import hashlib
+import json
+import unittest
+from unittest.mock import patch
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from agent.computer_use.running_application_diagnostic_service import RunningApplicationDiagnosticError, RunningApplicationDiagnosticService
+from agent.process_manager import ProcessManager
+from api import computer_use_diagnostics as diagnostic_api
+from api import local_client_auth
+
+
+class _FakeObserver:
+    def __init__(self, result=None, error=None):
+        self.result = result or {"schema_version": 1, "status": "complete", "observed_at": "2026-11-10T10:00:00Z", "applications": [{"application_id": "com.apple.TextEdit", "name": "TextEdit", "windows": ["Notes"]}]}
+        self.error = error
+        self.calls = []
+    def discover_running_applications(self, *, timeout_seconds):
+        self.calls.append((timeout_seconds, ProcessManager.current_request_id()))
+        if self.error:
+            raise self.error
+        return self.result
+
+
+class RunningApplicationDiagnosticServiceTests(unittest.TestCase):
+    def setUp(self):
+        self.process_manager = ProcessManager()
+        self.observer = _FakeObserver()
+        self.service = RunningApplicationDiagnosticService(self.process_manager, self.observer)
+
+    def test_fixed_timeout_request_identity_bounded_text_and_digest(self):
+        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"):
+            result = self.service.discover()
+        self.assertEqual(self.observer.calls[0][0], 10)
+        self.assertTrue(self.observer.calls[0][1].startswith("running-app-diagnostic:"))
+        self.assertEqual(result["applications"][0]["bundle_id"], "com.apple.TextEdit")
+        self.assertEqual(result["counts"], {"applications": 1, "window_titles": 1})
+        self.assertNotIn("process_id", json.dumps(result))
+        canonical = json.dumps({k: v for k, v in result.items() if k != "diagnostic_digest"}, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        self.assertEqual(result["diagnostic_digest"]["value"], hashlib.sha256(canonical).hexdigest())
+        self.assertIsNone(ProcessManager.current_request_id())
+
+    def test_non_macos_fails_before_observer_invocation(self):
+        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Linux"):
+            with self.assertRaises(RunningApplicationDiagnosticError) as raised:
+                self.service.discover()
+        self.assertEqual(raised.exception.code, "unsupported_platform")
+        self.assertEqual(self.observer.calls, [])
+
+    def test_invalid_helper_shape_fails_closed(self):
+        self.observer.result = {"schema_version": 1, "status": "complete", "observed_at": "2026-11-10T10:00:00Z", "applications": [{"application_id": "x", "name": "X", "windows": ["ok", 3]}]}
+        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"):
+            with self.assertRaises(RunningApplicationDiagnosticError) as raised:
+                self.service.discover()
+        self.assertEqual(raised.exception.code, "observer_unavailable_or_invalid")
+
+    def test_helper_error_does_not_disclose_raw_output(self):
+        self.observer.error = RuntimeError("private window title SECRET")
+        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"):
+            with self.assertRaises(RunningApplicationDiagnosticError) as raised:
+                self.service.discover()
+        self.assertEqual(raised.exception.code, "observer_unavailable_or_invalid")
+        self.assertNotIn("SECRET", str(raised.exception))
+
+    def test_timeout_maps_to_stable_error_code(self):
+        self.observer.error = RuntimeError("Accessibility discovery timed out")
+        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"):
+            with self.assertRaises(RunningApplicationDiagnosticError) as raised:
+                self.service.discover()
+        self.assertEqual(raised.exception.code, "diagnostic_timeout")
+
+    def test_cooldown_rejects_immediate_repeat(self):
+        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"):
+            self.service.discover()
+            with self.assertRaises(RunningApplicationDiagnosticError) as raised:
+                self.service.discover()
+        self.assertEqual(raised.exception.code, "diagnostic_rate_limited")
+        self.assertEqual(len(self.observer.calls), 1)
+
+
+class RunningApplicationDiagnosticApiTests(unittest.TestCase):
+    def setUp(self):
+        self.app = FastAPI()
+        self.app.include_router(diagnostic_api.router)
+        self.token = "a" * 64
+        self.auth_patch = patch.object(local_client_auth, "_LOCAL_CLIENT_TOKEN", self.token)
+        self.auth_patch.start()
+        self.addCleanup(self.auth_patch.stop)
+        self.client = TestClient(self.app, headers={"Authorization": "Bearer " + self.token})
+        self.unauthenticated = TestClient(self.app)
+        self.observer = _FakeObserver()
+        self.service = RunningApplicationDiagnosticService(ProcessManager(), self.observer)
+        self.service_patch = patch.object(diagnostic_api, "diagnostic_service", self.service)
+        self.service_patch.start()
+        self.addCleanup(self.service_patch.stop)
+
+    def test_authenticated_request_returns_no_store_diagnostic(self):
+        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"):
+            response = self.client.post("/api/v1/computer-use/diagnostics/running-applications", content=b"{}")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["cache-control"], "no-store")
+        self.assertTrue(response.json()["success"])
+
+    def test_route_rejects_missing_bearer(self):
+        response = self.unauthenticated.post("/api/v1/computer-use/diagnostics/running-applications")
+        self.assertEqual(response.status_code, 401)
+
+    def test_route_rejects_target_timeout_pid_and_helper_parameters(self):
+        for body in ({"application_id": "com.apple.TextEdit"}, {"timeout_seconds": 1}, {"pid": 10}, {"helper_path": "/tmp/helper"}):
+            response = self.client.post("/api/v1/computer-use/diagnostics/running-applications", json=body)
+            self.assertEqual(response.status_code, 422)
+        self.assertEqual(self.observer.calls, [])
+
+    def test_route_accepts_no_body_and_rejects_nonempty_body(self):
+        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"):
+            response = self.client.post("/api/v1/computer-use/diagnostics/running-applications")
+        self.assertEqual(response.status_code, 200)
+        invalid = self.client.post("/api/v1/computer-use/diagnostics/running-applications", content=b"null")
+        self.assertEqual(invalid.status_code, 422)
