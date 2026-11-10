@@ -132,25 +132,13 @@ class OperationActionExecutionUseCase:
                 or operation.get("operation_digest") != request.expected_operation_digest
                 or operation.get("request_id") != request.request_id
                 or operation.get("conversation_id") != request.conversation_id
-                or operation.get("status") != "executing"
             ):
-                return self._result(request, OperationActionExecutionStatus.CONFLICT, "operation_identity_or_state_mismatch")
+                return self._result(request, OperationActionExecutionStatus.CONFLICT, "operation_identity_mismatch")
             try:
                 if self._conversation_id_for_request(request.request_id) != request.conversation_id:
                     return self._result(request, OperationActionExecutionStatus.CONFLICT, "request_conversation_mismatch")
-                request_state = self._request_state_getter(request.request_id)
             except Exception:
-                return self._result(request, OperationActionExecutionStatus.CONFLICT, "request_state_unavailable")
-            if not isinstance(request_state, dict):
-                return self._result(request, OperationActionExecutionStatus.NOT_FOUND, "request_not_found")
-            if (
-                request_state.get("status") != "awaiting_computer_use"
-                or request_state.get("computer_use_enabled") is not True
-                or request_state.get("computer_use_operation_id") != request.operation_id
-                or request_state.get("computer_use_operation_action_id") != request.action_id
-                or request_state.get("computer_use_execution_admitted") is not True
-            ):
-                return self._result(request, OperationActionExecutionStatus.CONFLICT, "exact_request_action_fence_missing")
+                return self._result(request, OperationActionExecutionStatus.CONFLICT, "request_conversation_unavailable")
 
             ledger = operation.get("action_ledger")
             if not isinstance(ledger, list):
@@ -170,6 +158,23 @@ class OperationActionExecutionUseCase:
                 return self._result(request, status, "terminal_action_replay")
             if entry.get("status") != "admitted":
                 return self._result(request, OperationActionExecutionStatus.CONFLICT, "operation_action_not_admitted")
+            if operation.get("status") != "executing":
+                return self._result(request, OperationActionExecutionStatus.CONFLICT, "operation_not_executing")
+
+            try:
+                request_state = self._request_state_getter(request.request_id)
+            except Exception:
+                return self._result(request, OperationActionExecutionStatus.CONFLICT, "request_state_unavailable")
+            if not isinstance(request_state, dict):
+                return self._result(request, OperationActionExecutionStatus.NOT_FOUND, "request_not_found")
+            if (
+                request_state.get("status") != "awaiting_computer_use"
+                or request_state.get("computer_use_enabled") is not True
+                or request_state.get("computer_use_operation_id") != request.operation_id
+                or request_state.get("computer_use_operation_action_id") != request.action_id
+                or request_state.get("computer_use_execution_admitted") is not True
+            ):
+                return self._result(request, OperationActionExecutionStatus.CONFLICT, "exact_request_action_fence_missing")
 
             try:
                 action_type = ComputerUseAction[entry["action_type"]]
