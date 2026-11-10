@@ -1,3 +1,13 @@
+## 2026-11-10 — ADR-078 Amendment A diagnostic source implemented (VALIDATION PENDING)
+
+- Added dedicated Backend service/route for local-only running-application diagnostic and registered it in FastAPI.
+- Added Desktop service and Settings screen. User starts it explicitly; results remain view-memory-only and are labelled diagnostic-only.
+- Added focused Backend/Flutter tests, not yet run locally.
+- Execution Gate remains default-off; no Action/Operation catalogue changes, Provider egress, inventory persistence or `backend/data/` changes.
+- Local tests, Flutter analysis/format, live macOS inventory and helper-process TCC attribution remain pending. Product Chat E2E remains open.
+
+---
+
 ## 2026-11-10 — ADR-078 Amendment A accepted (diagnostic implementation pending)
 
 - Accepted a dedicated local-Desktop-authenticated read-only inventory diagnostic contract: `POST /api/v1/computer-use/diagnostics/running-applications`.
