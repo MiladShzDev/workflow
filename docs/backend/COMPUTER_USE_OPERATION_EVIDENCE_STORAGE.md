@@ -64,3 +64,7 @@ Schema v1 also reserves a separate operation scope writer/reader. It binds a tru
 ## 7. Validation state
 
 Focused regression tests were added for restart readability, exact identity binding, Operation condition binding and incomplete/untrusted evidence rejection. Tests, compile, formatter, runtime, diff-check and OS execution were NOT RUN under the standing project instruction. Status remains SOURCE UPDATED — VALIDATION PENDING.
+
+### Action verification receipt fields
+
+Action-scope records also persist the canonical Action name, approved-parameter SHA-256, verifier's postcondition-match boolean and dispatch timestamp. The store requires the fresh observation timestamp to be strictly later than dispatch. These fields preserve the complete Action-level verification receipt needed for later Operation-level reconciliation; they do not replace recomputing the approved parameter digest from the durable Action descriptor.
