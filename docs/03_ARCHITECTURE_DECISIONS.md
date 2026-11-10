@@ -219,6 +219,10 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 - If the deadline expires before dispatch, atomically mark the admitted Action as failed-with-no-dispatch and the Operation as expired. If persistence is uncertain, retain the exact request fence and do not dispatch.
 - At Backend startup, recover interrupted durable Operations before recovering interrupted RequestStateManager lifecycles. This prevents a persisted in-flight Computer Use request from remaining active after its Operation has been recovered as unknown.
 - Focused regression tests: **49/49 PASS** (developer-reported on source commit `0f5130ca9c56ea458b8fa69a20589849aadd5b48`); `compileall -q agent api core tests main.py` and `git diff --check` completed without reported errors. Full Backend-suite and live macOS/E2E acceptance are not claimed.
+- Added authenticated Desktop Operation lifecycle transport in `desktop/lib/services/computer_use_operation_service.dart`: create, conversation-scoped list/read, approve/reject, constituent Action admission, execution by durable Action ID, and independent terminal finalization.
+- The service uses the existing local Desktop bearer authentication, forwards Backend-generated approval/digest identities unchanged, validates bounded identifiers and response envelopes, and never constructs trusted descriptors or dispatches native input itself.
+- Added eight mocked HTTP Flutter tests covering each lifecycle route, authentication, conversation scoping, malformed inputs, Backend-declared failures and malformed list responses.
+- Desktop Operation UI/orchestration is not wired yet. Local Flutter test/format/analyzer validation is pending; this source batch does not claim end-to-end Computer Use acceptance.
 
   
 

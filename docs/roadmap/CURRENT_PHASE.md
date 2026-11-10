@@ -1,3 +1,15 @@
+## 2026-11-12 — ADR-076 Desktop Operation API client (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added authenticated Desktop Operation lifecycle transport in `desktop/lib/services/computer_use_operation_service.dart`: create, conversation-scoped list/read, approve/reject, constituent Action admission, execution by durable Action ID, and independent terminal finalization.
+- The service uses the existing local Desktop bearer authentication, forwards Backend-generated approval/digest identities unchanged, validates bounded identifiers and response envelopes, and never constructs trusted descriptors or dispatches native input itself.
+- Added eight mocked HTTP Flutter tests covering each lifecycle route, authentication, conversation scoping, malformed inputs, Backend-declared failures and malformed list responses.
+- Desktop Operation UI/orchestration is not wired yet. Local Flutter test/format/analyzer validation is pending; this source batch does not claim end-to-end Computer Use acceptance.
+
+- Next: wire the Operation lifecycle into the Desktop conversation UI with one approval surface per bounded Operation; preserve the existing legacy Action flow for compatibility until migration tests pass.
+- No process-wide Execution Gate, new Action type, native dispatch path, or `backend/data/` change.
+
+---
+
 ## 2026-11-10 — ADR-076 Batch 1 runtime slice (SOURCE IMPLEMENTED; FOCUSED LOCAL VALIDATION PASS)
 
 - Added pre-dispatch enforcement of the immutable Operation deadline; native Action timeout is clamped to the remaining whole-second Operation budget.

@@ -1771,3 +1771,13 @@ git diff --check
 - **Evidence provenance:** developer-provided terminal output and explicit confirmation that all commands ran on the exact source checkout above. The assistant did not execute these local macOS commands.
 - **Status:** **PASS for the six focused Backend test modules, compileall and diff-check on the tested commit.** This is not a full Backend-suite or live macOS end-to-end acceptance claim. Other ADR-076 Batch 1 requirements and subsequent batches remain open.
 - **Safety:** no changes to `backend/data/`; no process-wide Execution Gate was introduced.
+
+
+## 2026-11-12 — ADR-076 Desktop Operation lifecycle API client (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Source commit: `389009d322b6c5f044faf0df7f8dc82b61190f69`; implementation commit: `389009d322b6c5f044faf0df7f8dc82b61190f69`.
+- Added `desktop/lib/services/computer_use_operation_service.dart` with create, list, get, decide, admitAction, executeAction and finalize methods over the existing local-authenticated Backend API.
+- Added `desktop/test/computer_use_operation_service_test.dart`: eight mocked HTTP tests cover all lifecycle endpoints, local bearer auth, conversation scoping, request bodies, invalid identities/digests/decisions, Backend-declared failures and malformed list responses.
+- **Validation not run by assistant:** Flutter tests, Dart formatting and Flutter analyzer must be run locally by the developer. No PASS is claimed.
+- **Scope:** Desktop transport layer only. Conversation UI orchestration is still pending; no native dispatch is implemented in Desktop. Backend remains authoritative for policy, canonicalization, durable Action admission and terminal verification.
+- **Safety:** no process-wide Execution Gate, new Action type, TCC change, or `backend/data/` modification.

@@ -1056,3 +1056,10 @@ The exact Action request fence is released only after the terminal ledger write 
 - Persists verifier ID, opaque local evidence reference, verified-condition list, verification timestamp, attestation digest and terminal timestamp. Same-attestation retry is idempotent; conflicting terminal claims and later Action admission are rejected.
 - Persisted succeeded records are validated against their Action ledger and attestation. No Provider/client finalization endpoint was exposed; independent local verifier integration remains required.
 - Added focused store tests. Tests NOT RUN; no PASS claim. B1B remains partial and the execution gate is unchanged.
+
+
+## 2026-11-12 — ADR-076 Desktop Operation lifecycle API client
+
+- Added an authenticated Desktop service for Operation create/list/read, explicit decision, Action admission, execution by admitted Action ID, and terminal finalization.
+- Added eight mocked HTTP Flutter tests for route/body/auth contracts, conversation scoping, validation and failure handling.
+- Desktop UI orchestration and local Flutter validation remain pending. No Backend runtime, Action catalogue, TCC, process-wide Execution Gate, or `backend/data/` change.
