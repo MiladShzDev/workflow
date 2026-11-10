@@ -1,3 +1,18 @@
+## 2026-11-09 — B1B trusted Operation Action executor and independent outcome verification (SOURCE UPDATED; LOCAL VALIDATION NOT RUN)
+
+**Batch:** B1B-OPERATION-ACTION-EXECUTION-01  
+**Commits:** `1133cb87142ea830b6b9d6ef632bddfe5d29c031`, `3e174a50ab0a784e256d67bdd00deb2ed740d63a`, `22bf8df5df72d51d6bb7b5aa72214d3bc0b00894`, `794db213edec98ea302463d44ede7ceb08c26139`, `9006852fb6c8c11d3487eb785c7ae1cceac199e7`; focused tests: `2fd6e48301691c8173e172ef39d89066d1ab984f`, `207a3f509908be3a246af0653f4e4925b0c94479`, `0fa7d72eb435bae45f9ad968c35baff6269089d8`, `fa3c03915b04bc2cd478c0adbeb9df05b2822678`, `fd28e3a110aa3cdd77aa366afc9c4e8e0204fa99`.
+
+- Added internal `OperationActionExecutionUseCase`; it revalidates the durable Operation, exact request Action fence and trusted descriptor before dispatching one Action through ActionExecutor and ComputerUseEngine.
+- macOS adapter independently captures fresh read-only application-state evidence for launch/focus. `ActionOutcomeVerificationService` checks request/action/target/parameter digest, trusted capability registration, evidence provenance, completeness, digest and freshness.
+- The Action ledger outcome is durably written before releasing the exact request fence. An unexpected executor exception or persistence/release uncertainty retains the fence. A verified Action success does not finalize the parent Operation.
+- Added execution, verifier and AgentContainer composition regression tests. **Tests/compile/formatter/runtime/diff-check NOT RUN** under the standing no-validation instruction; no PASS is claimed.
+- No HTTP route or OS dispatch was invoked. Container factory defaults disabled; explicit local macOS opt-in remains required. Operation-level terminal attestation and HTTP admission/execution routes remain open. `backend/data/` untouched.
+
+**Status:** B1B PARTIAL — SOURCE UPDATED / LOCAL VALIDATION PENDING.
+
+---
+
 ## 2026-11-09 — B1B atomic Operation Action admission coordinator (SOURCE UPDATED; LOCAL VALIDATION NOT RUN)
 
 **Batch / task:** B1B-ATOMIC-ACTION-ADMISSION-01  
