@@ -1,3 +1,18 @@
+## 2026-11-10 — B1B authenticated Operation Action lifecycle API (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added local-Desktop-authenticated routes for constituent Action admission, execution and Operation terminal verification:
+  - `POST /api/v1/computer-use/operations/{operation_id}/actions`
+  - `POST /api/v1/computer-use/operations/{operation_id}/actions/{action_id}/execute`
+  - `POST /api/v1/computer-use/operations/{operation_id}/finalize`
+- Admission accepts only the Action name and parameters plus the exact Operation/request/approval identity and idempotency key. The API constructs the fixed Backend-owned Computer Use Action envelope (30-second timeout; non-destructive flags false); the trusted descriptor builder and atomic RequestStateManager admission coordinator remain authoritative.
+- Execution consumes only the durable admitted Action ID and exact identity tuple through the existing OperationActionExecutionUseCase. Finalization delegates to the independent OperationTerminalVerificationUseCase.
+- The process execution gate is checked before Action admission/execution; a disabled gate creates no durable Action claim. Every route inherits the router's local Desktop bearer authentication. No Provider-facing route or caller-supplied descriptor/attestation was added.
+- Scope remains exactly `LAUNCH_APPLICATION` and `FOCUS_APPLICATION`; no Action allowlist expansion, OS input dispatch, TCC change or `backend/data/` modification.
+- Added `backend/tests/test_computer_use_operation_api.py` for fixed Action envelope construction, gate-off admission, exact identity handoff, finalization handoff and local-client authentication.
+- **Validation:** new API tests and related regression suites have NOT YET been run locally. Status: SOURCE UPDATED — LOCAL VALIDATION PENDING. Preserve local `backend/data/`; keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
+
+---
+
 ## 2026-11-10 — Operation Terminal Verification and Atomic Finalization (FOCUSED LOCAL VALIDATION PASS; BROADER ACCEPTANCE OPEN)
 
 - Implementation commit: `5b326d5b8f94b4f4608145ea04bd18787af94a23` on `main`.
