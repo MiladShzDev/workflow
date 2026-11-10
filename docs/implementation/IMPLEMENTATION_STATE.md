@@ -1,3 +1,39 @@
+## 2026-11-09 — B1B local regression evidence and Operation terminal verification (SOURCE UPDATED; TERMINAL VALIDATION PENDING)
+
+**Base main HEAD:** 965187bd3834cecb51b5f85fc914beffd1ddc2ed  
+**Scope:** internal Operation terminal verification, durable Operation-scope evidence and atomic terminal finalization.  
+**B1B validation evidence reported by developer after pulling the base commit:**
+- OperationEvidenceStore focused tests: 5/5 passed.
+- Integration selection: 74/74 passed.
+- The five previously failing Action execution/admission tests were also rerun individually and passed; those five are included in the 74-test selection.
+- 79 distinct tests; 84 total executions including the five individual reruns. Exact command strings were not supplied.
+- Full Backend suite, compileall, formatter, git diff-check and live macOS/TCC acceptance were not reported.
+
+**Files added:**
+- backend/agent/computer_use/operation_terminal_verification.py
+- backend/tests/test_computer_use_operation_terminal_verification.py
+
+**Files modified:**
+- backend/agent/computer_use/approval_store.py — atomic executing→verifying claim, fail/unknown terminal outcomes, immutable failure-evidence attestation and success finalization only from verifying.
+- backend/agent/computer_use/macos_adapter.py — independent read-only verification for the exact application_running/application_focused condition set.
+- backend/agent/core/request_state.py — active Operation-scope guard that serializes short durable terminal writes against cancellation.
+- backend/core/agent_container.py — shared per-path OperationEvidenceStore and disabled-by-default terminal-verification factory.
+- backend/tests/test_computer_use_operation_store.py
+- backend/tests/test_computer_use_operation_action_admission.py
+- backend/tests/test_agent_container_computer_use_composition.py
+- docs/protocols/COMPUTER_USE_OPERATION_CONTRACT.md
+- docs/backend/COMPUTER_USE_OPERATION_EVIDENCE_STORAGE.md
+- docs/03_ARCHITECTURE_DECISIONS.md (ADR-077 amendment)
+- project context, roadmap, validation log and changelog.
+
+**Implemented boundary:** re-read and re-hash every verified Action evidence record against the exact durable ledger binding; close further Action admission by atomically entering verifying; run the independent read-only Operation verifier outside the request lock; check trusted capability, exact approved target, complete canonical condition coverage, provenance, digest and freshness; persist Operation evidence; then atomically persist succeeded or failed. Unavailable/invalid evidence or a cancellation race produces unknown. The request Operation scope is released only after durable terminal state. Terminal replay is read-only.
+
+**Limits:** exactly one approved application target; only application_running and application_focused conditions. Internal only; no HTTP route or Provider surface. No OS input dispatch, Action allowlist expansion, process-gate enablement or backend/data/ modification. Both Action execution and terminal verification remain disabled by default. Single Backend process only.
+
+**Validation:** terminal-verification tests, compileall, formatter, diff-check and macOS/TCC validation NOT RUN by the assistant. **Status: SOURCE UPDATED — LOCAL VALIDATION PENDING.** B1B evidence-store/Action integration focused suites have developer-reported PASS; this terminal-verification slice is not accepted until its new focused suite and static checks pass locally.
+
+---
+
 ## 2026-11-09 — B1B Durable Operation Evidence Store (SOURCE UPDATED; LOCAL VALIDATION NOT RUN)
 
 **Batch:** B1B-DURABLE-OPERATION-EVIDENCE-01  

@@ -1,7 +1,7 @@
 # Computer Use Operation Evidence Storage Contract
 
-**Status:** SOURCE IMPLEMENTED — LOCAL VALIDATION PENDING  
-**Scope:** B1B durable evidence persistence prerequisite for Operation terminal verification.
+**Status:** B1B EVIDENCE STORE — FOCUSED LOCAL VALIDATION REPORTED PASS; OPERATION TERMINAL VERIFICATION — SOURCE UPDATED / LOCAL VALIDATION PENDING  
+**Scope:** Durable Action evidence plus the internal Operation terminal-verification/finalization slice.
 
 ## 1. Purpose and boundary
 
@@ -18,7 +18,7 @@ approval_store.base_path/operation_evidence/operations/<operation_id>/<evidence_
 - Operation and evidence IDs are exactly 32 lowercase hexadecimal characters; caller-controlled path fragments are rejected.
 - Each record is immutable after creation and is written through a same-directory temporary file, file fsync, atomic replacement and best-effort directory fsync.
 - Temporary record files are created with owner-only permissions (0600) where supported.
-- The implementation is single-instance and serializes writes with an instance-local reentrant lock. Multiple store instances/processes sharing one path are not coordinated.
+- AgentContainer shares one OperationEvidenceStore instance per approval-store path between the Action executor and terminal verifier. The implementation serializes writes with an instance-local reentrant lock; separately created store instances or multiple Backend processes sharing one path are not coordinated.
 - Each evidence payload is limited to 1 MiB, each serialized record to 1.5 MB, each Operation to 128 evidence records, and the store globally to 10,000 records / 256 MiB.
 - Storage roots, Operation directories and evidence files reject symlink substitution.
 - Action records additionally preserve the canonical Action name, approved-parameter SHA-256, postcondition-match result and dispatch timestamp; the observation must be strictly later than dispatch.
@@ -50,22 +50,42 @@ For the current Operation Action executor:
 
 The ledger's evidence_id is an opaque local reference, not evidence content and not an attestation. A future Operation verifier must resolve it using the full Operation/request/Action/digest tuple and re-check the evidence bytes.
 
-## 5. Operation-level evidence
+## 5. Operation-level evidence and terminal verification
 
-Schema v1 also reserves a separate operation scope writer/reader. It binds a trusted verifier ID and the exact Operation success-condition set, without an Action ID. This is a persistence capability only; no Operation-level verifier is composed in this batch, and no Operation-level evidence is currently produced.
+The Operation scope writer/reader persists one immutable evidence record bound to the exact Operation ID/digest, request/conversation, trusted verifier and source capability, target, observation time, provenance and exact ordered canonical success-condition set. It has no Action ID and does not itself establish truth.
+
+The internal OperationTerminalVerificationUseCase now consumes this scope:
+
+1. Re-open and re-hash every Action evidence record referenced by the ledger; verify the complete Operation/request/conversation/Action/digest binding, positive Action postcondition, approved-parameter digest, target and trusted capability metadata.
+2. Atomically move the Operation from executing to verifying. This blocks later Action admission.
+3. Invoke the independent read-only Operation verifier outside the RequestStateManager lock. The current platform slice supports exactly one approved application target and the allowlisted conditions application_running and application_focused.
+4. Revalidate verifier identity, capability registration, exact condition coverage, source bytes, digest, provenance and freshness.
+5. Persist Operation-scope evidence before atomically writing the terminal Operation record. Success stores the complete exact verified condition set; a verified miss stores a durable failure-evidence reference and exact failed conditions; uncertainty becomes unknown.
+6. Hold RequestStateManager's active-Operation-scope guard only around the short durable verification claim and terminal write. This serializes finalization against request cancellation without holding the lock during OS evidence acquisition.
+7. Release the Operation request scope only after the terminal record is durable. If persistence or release fails, keep the binding; terminal replay is read-only.
+
+The macOS verifier uses only the already registered read-only ui.accessibility / verify_application_state capability. It does not dispatch OS input or send evidence to a Provider. The internal factory remains disabled by default and no HTTP route is exposed.
 
 ## 6. Explicit non-goals
 
 - No HTTP/API or Provider access.
-- No automatic Operation finalization or scope release.
-- No screenshot, image, Base64-to-Provider or remote media path.
-- No OS dispatch and no change to Action allowlists or execution policy.
+- No screenshots, image bytes, Base64-to-Provider or remote media path.
+- No OS input dispatch, new Action allowlist or execution-gate enablement.
 - No modification to backend/data/.
-- No claim of multi-process safety, retention compliance or local validation.
+- No claim of multi-process writer coordination or evidence-retention compliance.
 
 ## 7. Validation state
 
-Focused regression tests were added for restart readability, exact identity binding, Operation condition binding and incomplete/untrusted evidence rejection. Tests, compile, formatter, runtime, diff-check and OS execution were NOT RUN under the standing project instruction. Status remains SOURCE UPDATED — VALIDATION PENDING.
+Developer-reported local validation after pulling commit 965187bd3834cecb51b5f85fc914beffd1ddc2ed:
+- OperationEvidenceStore focused tests: 5/5 passed.
+- Previously failing five Action execution/admission regressions: 5/5 passed individually; these cases are included in the 74-test integration selection.
+- Integration selection: 74/74 passed.
+- This represents 79 distinct tests across the evidence-store suite and integration selection, with 84 total executions including the five individually repeated regressions. Exact shell command strings were not supplied.
+- Full Backend suite, compileall, formatter, git diff-check and live macOS/TCC verification were not reported as run.
+
+The terminal-verification implementation adds focused tests for successful finalization, verified failure, unknown verifier outcome, default-off behavior, cancellation during verification, evidence binding, terminal idempotency, RequestStateManager scope guard and macOS verifier capability behavior. These new tests, compile checks, formatter and diff-check have NOT YET BEEN RUN locally.
+
+**Status:** SOURCE UPDATED — TERMINAL VERIFICATION LOCAL VALIDATION PENDING. Do not mark the terminal-verification slice accepted until the developer runs the requested focused tests and reports the exact result.
 
 ### Action verification receipt fields
 

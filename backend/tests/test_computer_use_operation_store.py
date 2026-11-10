@@ -164,10 +164,25 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
             "verified_success_conditions": ["File exists"],
         }
         with self.assertRaises(ApprovalConflict):
-            self.store.finalize_operation_success(self.operation.operation_id, **args)
+            self.store.begin_operation_verification(
+                self.operation.operation_id,
+                expected_digest=args["expected_digest"],
+                request_id="request-1",
+                conversation_id="conversation-1",
+            )
         self.store.record_operation_action_outcome(
-            self.operation.operation_id, action_id=entry["action_id"],
-            expected_action_digest=entry["action_digest"], outcome="succeeded", verified=True,
+            self.operation.operation_id,
+            action_id=entry["action_id"],
+            expected_action_digest=entry["action_digest"],
+            outcome="succeeded",
+            verified=True,
+            evidence_id="e" * 32,
+        )
+        self.store.begin_operation_verification(
+            self.operation.operation_id,
+            expected_digest=args["expected_digest"],
+            request_id="request-1",
+            conversation_id="conversation-1",
         )
         incomplete = dict(args, verified_success_conditions=[])
         with self.assertRaises(ApprovalConflict):
@@ -201,8 +216,11 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
         self.approve()
         entry = self.admit()
         self.store.record_operation_action_outcome(
-            self.operation.operation_id, action_id=entry["action_id"],
-            expected_action_digest=entry["action_digest"], outcome="succeeded", verified=True,
+            self.operation.operation_id,
+            action_id=entry["action_id"],
+            expected_action_digest=entry["action_digest"],
+            outcome="succeeded",
+            verified=True,
         )
         record = self.store.get_operation(self.operation.operation_id)
         args = {
@@ -213,6 +231,12 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
             "evidence_ref": "e" * 32,
             "verified_success_conditions": ["File exists"],
         }
+        self.store.begin_operation_verification(
+            self.operation.operation_id,
+            expected_digest=args["expected_digest"],
+            request_id="request-1",
+            conversation_id="conversation-1",
+        )
         self.store.finalize_operation_success(self.operation.operation_id, **args)
         with self.assertRaises(ApprovalConflict):
             self.store.finalize_operation_success(

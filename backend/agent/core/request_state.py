@@ -442,6 +442,28 @@ class RequestStateManager:
             self.requests[request_id] = updated
             return True
 
+    def run_if_operation_scope_active(self, request_id: str, operation_id: str, operation):
+        """Serialize a short durable terminal transition against request cancellation."""
+        if not callable(operation):
+            raise TypeError("operation must be callable")
+        if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 256:
+            return False, {"operation_rejected": "invalid_request_id"}
+        if not isinstance(operation_id, str) or len(operation_id) != 32 or any(
+            char not in "0123456789abcdef" for char in operation_id
+        ):
+            return False, {"operation_rejected": "invalid_operation_id"}
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if (
+                state is None
+                or state.get("status") != "awaiting_computer_use"
+                or state.get("computer_use_enabled") is not True
+                or state.get("computer_use_operation_id") != operation_id
+                or state.get("computer_use_execution_admitted") is True
+            ):
+                return False, {"operation_rejected": "operation_scope_not_active"}
+            return True, operation()
+
     def release_operation_scope(self, request_id: str, operation_id: str) -> bool:
         """Unbind an Operation only after its trusted terminal outcome is durable."""
         with self._computer_use_admission_lock:

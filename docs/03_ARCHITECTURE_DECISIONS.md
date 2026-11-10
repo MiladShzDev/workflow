@@ -2697,11 +2697,11 @@ This ADR records the product direction and implementation plan only. It does **n
 ## ADR-077 — Durable Operation evidence before verified Action ledger outcomes
 
 **Date:** 2026-11-09  
-**Status:** ACCEPTED FOR THE B1B INTERNAL EVIDENCE-PERSISTENCE SLICE; LOCAL VALIDATION PENDING
+**Status:** ACCEPTED — B1B EVIDENCE STORE FOCUSED LOCAL VALIDATION REPORTED PASS; TERMINAL VERIFICATION SOURCE UPDATED / LOCAL VALIDATION PENDING
 
 ### Decision
 
-Persist exact independently acquired Action evidence in an immutable, bounded, Operation-scoped durable store before writing a verified terminal Action outcome. The Action ledger stores only the opaque evidence ID. A separate Operation scope is supported by the storage schema for a future terminal verifier, but is not produced or consumed in this slice.
+Persist exact independently acquired Action evidence in an immutable, bounded, Operation-scoped durable store before writing a verified terminal Action outcome. The Action ledger stores only the opaque evidence ID. A separate Operation scope stores evidence for the independent terminal verifier; the verifier revalidates all Action evidence and the exact canonical success-condition set before atomic Operation finalization.
 
 ### Context
 
@@ -2719,5 +2719,13 @@ Durable content plus exact identity/digest bindings permits a trusted verifier t
 - The store uses an instance-local lock and does not coordinate multiple store instances or processes sharing a path; it does not define retention deletion.
 - Storage is bounded to 10,000 records / 256 MiB globally, 128 records per Operation and 1 MiB per evidence payload.
 - Evidence content remains untrusted and cannot be submitted by Provider/client.
-- No HTTP endpoint, Operation finalizer integration, OS action or execution-gate change is included.
-- Tests are added but NOT RUN; the implementation remains SOURCE UPDATED / VALIDATION PENDING.
+- The internal terminal-verification service is composed by AgentContainer, defaults disabled, and is not exposed through HTTP or Provider input.
+- RequestStateManager serializes the short verifying/terminal durable transitions against cancellation; its lock is not held during read-only OS evidence acquisition.
+- Operation success/failure evidence is persisted before terminal status. The request Operation scope is released only after the terminal record is durable; uncertainty remains unknown/fenced.
+- The current macOS verifier is limited to one approved application target and application_running/application_focused. No Action allowlist expansion, OS input dispatch or execution-gate change is included.
+- B1B focused evidence-store and Action integration validation was developer-reported PASS (5/5 and 74/74 selection, with five prior failures rerun individually). New terminal-verification tests remain NOT RUN; this source slice is SOURCE UPDATED / LOCAL VALIDATION PENDING.
+
+
+### Terminal-verification implementation amendment — 2026-11-09
+
+The initial Operation evidence schema is now consumed by a trusted internal terminal-verification service. Before terminal success, it reopens and verifies every Action evidence record, atomically transitions the Operation to verifying (closing further admission), checks a fresh independent application-state attestation against the exact approved Operation condition set, and durably stores Operation-scope evidence. A verified miss produces failed with a durable failure-evidence reference; verifier or persistence uncertainty produces unknown. Final terminal writes are serialized against request cancellation through the RequestStateManager active-scope guard. Scope release follows durable terminal persistence. The service remains disabled by default and has no HTTP/Provider surface. Local validation for this amendment is pending.

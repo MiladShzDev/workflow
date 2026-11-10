@@ -1,3 +1,15 @@
+## 2026-11-09 — Operation Terminal Verification and Atomic Finalization (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- B1B post-fix developer-reported local validation at commit 965187bd3834cecb51b5f85fc914beffd1ddc2ed: OperationEvidenceStore 5/5 PASS; integration selection 74/74 PASS; five earlier Action execution/admission failures rerun individually 5/5 PASS (included in the 74). This is 79 distinct tests / 84 executions. Exact shell command strings were not supplied; full suite, compileall, formatter and diff-check were not reported.
+- Added an internal terminal-verification service that revalidates every durable Action evidence record, atomically enters verifying to block further Action admission, and independently verifies the exact approved Operation success conditions using read-only local application-state evidence.
+- Operation-scope evidence is persisted before terminal state. Verified success and verified failure are atomically persisted; verifier/persistence/cancellation uncertainty becomes unknown. Request scope is released only after durable terminal persistence, with the short terminal write serialized against request cancellation.
+- Current verifier scope: one approved application target; application_running and application_focused only. Internal AgentContainer factory defaults disabled.
+- No HTTP route, Provider surface, Action allowlist expansion, OS input dispatch, execution-gate enablement or backend/data/ change.
+- New terminal-verification tests and compileall/formatter/diff-check remain NOT RUN. Status: SOURCE UPDATED — LOCAL VALIDATION PENDING.
+- Contract: docs/protocols/COMPUTER_USE_OPERATION_CONTRACT.md; evidence: docs/backend/COMPUTER_USE_OPERATION_EVIDENCE_STORAGE.md; handoff: docs/implementation/IMPLEMENTATION_STATE.md.
+
+---
+
 ## 2026-11-09 — B1B failure-path corrections (SOURCE UPDATED; LOCAL RETEST PENDING)
 
 - Corrected the Operation Action executor's evidence-reader invocation to honor the trusted reader's keyword-only `request_id` and `content_ref` contract. Previously the positional call raised `TypeError`, which was caught as an evidence-persistence failure and incorrectly downgraded verified success/failure outcomes to `unknown`.

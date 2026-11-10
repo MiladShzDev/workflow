@@ -1,3 +1,30 @@
+## 2026-11-09 — B1B post-fix local regression results (DEVELOPER-REPORTED PASS)
+
+**Tested source:** main commit 965187bd3834cecb51b5f85fc914beffd1ddc2ed.
+
+- OperationEvidenceStore focused suite: **5/5 PASS**.
+- Integration selection: **74/74 PASS**.
+- Five Action execution/admission tests that had failed before the source fixes were rerun individually: **5/5 PASS**. These five tests are already included in the 74-test integration selection.
+- Total: **79 distinct test cases**, **84 test executions** including the five individual reruns.
+- Exact shell command strings were not included in the developer report.
+- Full Backend suite, compileall, formatter, git diff-check, packaged macOS, TCC and live OS verification were not reported as run.
+
+This supersedes the earlier B1B post-fix validation PENDING note for the focused evidence-store and integration selections only. It does not constitute full-suite or platform acceptance.
+
+---
+
+## 2026-11-09 — Operation terminal verification and atomic finalization (SOURCE UPDATED; VALIDATION PENDING)
+
+**Base:** main / 965187bd3834cecb51b5f85fc914beffd1ddc2ed.
+
+New tests added in backend/tests/test_computer_use_operation_terminal_verification.py and related Operation store, RequestStateManager and AgentContainer tests. They cover terminal success/failure/unknown, default-off behavior, cancellation during verification, durable Action evidence revalidation, exact condition coverage, terminal replay, atomic admission closure and the macOS read-only verifier boundary.
+
+**Execution:** these new tests, the related regression suites, compileall, formatter and git diff-check have NOT been run locally by the assistant. No PASS/FAIL claim is made for this source batch. No OS action or live macOS/TCC validation was performed.
+
+**Status:** SOURCE UPDATED — LOCAL VALIDATION PENDING. Developer must run the focused commands against the committed source SHA before this batch can be accepted.
+
+---
+
 ## 2026-11-09 — B1B failure-path corrections (SOURCE UPDATED; LOCAL RETEST PENDING)
 
 - Corrected the Operation Action executor's evidence-reader invocation to honor the trusted reader's keyword-only `request_id` and `content_ref` contract. Previously the positional call raised `TypeError`, which was caught as an evidence-persistence failure and incorrectly downgraded verified success/failure outcomes to `unknown`.

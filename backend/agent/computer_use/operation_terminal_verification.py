@@ -1,0 +1,536 @@
+"""Trusted Operation-level terminal verification and durable finalization.
+
+Action receipts are revalidated as durable evidence, then an independent
+read-only Operation verifier checks the complete canonical success-condition
+set. No Provider-supplied attestation or evidence reference is accepted.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import threading
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from enum import Enum
+from typing import Any, Protocol
+
+from agent.computer_use.approval_store import (
+    ApprovalConflict,
+    ApprovalNotFound,
+    ComputerUseApprovalStore,
+)
+from agent.computer_use.operation_evidence_store import (
+    OperationEvidenceConflict,
+    OperationEvidenceNotFound,
+    OperationEvidenceStore,
+)
+
+
+class OperationTerminalVerificationStatus(str, Enum):
+    DISABLED = "disabled"
+    BUSY = "busy"
+    NOT_FOUND = "not_found"
+    CONFLICT = "conflict"
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+    UNKNOWN = "unknown"
+
+
+@dataclass(frozen=True, slots=True)
+class OperationTerminalVerificationRequest:
+    operation_id: str
+    expected_operation_digest: str
+    request_id: str
+    conversation_id: str
+
+
+@dataclass(frozen=True, slots=True)
+class OperationStateVerificationRequest:
+    operation_id: str
+    operation_digest: str
+    request_id: str
+    conversation_id: str
+    operation_envelope: dict[str, Any]
+    success_conditions: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class OperationStateVerificationAttestation:
+    operation_id: str
+    operation_digest: str
+    request_id: str
+    conversation_id: str
+    verifier_id: str
+    source_adapter_id: str
+    capability_id: str
+    capability_operation: str
+    target_kind: str
+    target_id: str
+    evidence_ref: str
+    evidence_sha256: str
+    observed_at: str
+    completeness: str
+    trust_class: str
+    success_conditions: tuple[str, ...]
+    matched_conditions: tuple[str, ...]
+    failed_conditions: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        for field, value, maximum in (
+            ("operation_id", self.operation_id, 32),
+            ("operation_digest", self.operation_digest, 64),
+            ("request_id", self.request_id, 256),
+            ("conversation_id", self.conversation_id, 256),
+            ("verifier_id", self.verifier_id, 192),
+            ("source_adapter_id", self.source_adapter_id, 64),
+            ("capability_id", self.capability_id, 64),
+            ("capability_operation", self.capability_operation, 64),
+            ("target_kind", self.target_kind, 64),
+            ("target_id", self.target_id, 256),
+            ("evidence_ref", self.evidence_ref, 256),
+            ("evidence_sha256", self.evidence_sha256, 64),
+        ):
+            if not isinstance(value, str) or not value or value != value.strip() or len(value) > maximum:
+                raise ValueError(f"{field} is invalid")
+        if any(c not in "0123456789abcdef" for c in self.operation_id):
+            raise ValueError("operation_id is invalid")
+        for value in (self.operation_digest, self.evidence_sha256):
+            if len(value) != 64 or any(c not in "0123456789abcdef" for c in value):
+                raise ValueError("SHA-256 digest is invalid")
+        if "/" in self.evidence_ref or "\\" in self.evidence_ref:
+            raise ValueError("evidence_ref must be opaque")
+        if self.completeness != "complete" or self.trust_class != "local_source_untrusted_content":
+            raise ValueError("Operation evidence provenance is not trusted")
+        for value in (self.success_conditions, self.matched_conditions, self.failed_conditions):
+            if not isinstance(value, tuple) or any(not isinstance(item, str) or not item for item in value):
+                raise ValueError("Operation condition attestations must be tuples")
+            if len(set(value)) != len(value):
+                raise ValueError("Operation condition attestations must be unique")
+        try:
+            observed = datetime.fromisoformat(self.observed_at.replace("Z", "+00:00"))
+        except (AttributeError, TypeError, ValueError) as exc:
+            raise ValueError("observed_at must be timezone-aware ISO-8601") from exc
+        if observed.tzinfo is None or observed.utcoffset() is None:
+            raise ValueError("observed_at must be timezone-aware ISO-8601")
+
+
+class OperationStateVerifier(Protocol):
+    def verify_operation_state(
+        self, request: OperationStateVerificationRequest
+    ) -> OperationStateVerificationAttestation | None: ...
+
+
+@dataclass(frozen=True, slots=True)
+class OperationTerminalVerificationResult:
+    operation_id: str
+    status: OperationTerminalVerificationStatus
+    result_code: str
+
+
+class OperationTerminalVerificationUseCase:
+    """Single-process, fail-closed Operation verifier/finalizer.
+
+    The durable Operation record is moved to VERIFYING before the external
+    read-only verifier runs. The final terminal record is atomically replaced
+    by ComputerUseApprovalStore. Request scope is released only afterwards.
+    """
+
+    def __init__(
+        self,
+        *,
+        approval_store: ComputerUseApprovalStore,
+        evidence_store: OperationEvidenceStore,
+        verifier: OperationStateVerifier,
+        capability_registry: Any,
+        request_state_getter,
+        conversation_id_for_request,
+        request_scope_release,
+        request_scope_guard,
+        enabled: bool = False,
+        clock=None,
+    ) -> None:
+        if not isinstance(approval_store, ComputerUseApprovalStore):
+            raise TypeError("approval_store must be a ComputerUseApprovalStore")
+        if not isinstance(evidence_store, OperationEvidenceStore):
+            raise TypeError("evidence_store must be an OperationEvidenceStore")
+        if not callable(getattr(verifier, "verify_operation_state", None)):
+            raise TypeError("verifier must expose verify_operation_state(request)")
+        if not callable(getattr(capability_registry, "resolve", None)) or not callable(
+            getattr(capability_registry, "read_evidence", None)
+        ):
+            raise TypeError("trusted capability registry is required")
+        if not callable(request_state_getter) or not callable(conversation_id_for_request):
+            raise TypeError("trusted request identity resolvers are required")
+        if not callable(request_scope_release) or not callable(request_scope_guard):
+            raise TypeError("request scope release and active-scope guard callbacks are required")
+        if type(enabled) is not bool:
+            raise TypeError("enabled must be a boolean")
+        self._approval_store = approval_store
+        self._evidence_store = evidence_store
+        self._verifier = verifier
+        self._capability_registry = capability_registry
+        self._request_state_getter = request_state_getter
+        self._conversation_id_for_request = conversation_id_for_request
+        self._request_scope_release = request_scope_release
+        self._request_scope_guard = request_scope_guard
+        self._enabled = enabled
+        self._clock = clock or (lambda: datetime.now(timezone.utc))
+        self._lock = threading.Lock()
+
+    @property
+    def enabled(self) -> bool:
+        return self._enabled
+
+    def verify_and_finalize(
+        self, request: OperationTerminalVerificationRequest
+    ) -> OperationTerminalVerificationResult:
+        if not isinstance(request, OperationTerminalVerificationRequest):
+            raise TypeError("request must be OperationTerminalVerificationRequest")
+        if not self._enabled:
+            return self._result(request, OperationTerminalVerificationStatus.DISABLED, "terminal_verification_disabled")
+        if not self._lock.acquire(blocking=False):
+            return self._result(request, OperationTerminalVerificationStatus.BUSY, "terminal_verification_busy")
+        try:
+            return self._verify_and_finalize(request)
+        finally:
+            self._lock.release()
+
+    def _verify_and_finalize(
+        self, request: OperationTerminalVerificationRequest
+    ) -> OperationTerminalVerificationResult:
+        try:
+            operation = self._approval_store.get_operation(request.operation_id)
+        except (TypeError, ValueError, OSError):
+            return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "operation_record_invalid")
+        if operation is None:
+            return self._result(request, OperationTerminalVerificationStatus.NOT_FOUND, "operation_not_found")
+        if (
+            operation.get("operation_digest") != request.expected_operation_digest
+            or operation.get("request_id") != request.request_id
+            or operation.get("conversation_id") != request.conversation_id
+        ):
+            return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "operation_identity_mismatch")
+        try:
+            if self._conversation_id_for_request(request.request_id) != request.conversation_id:
+                return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "request_conversation_mismatch")
+        except Exception:
+            return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "request_conversation_unavailable")
+
+        terminal = {
+            "succeeded": OperationTerminalVerificationStatus.SUCCEEDED,
+            "failed": OperationTerminalVerificationStatus.FAILED,
+            "unknown": OperationTerminalVerificationStatus.UNKNOWN,
+            "cancelled": OperationTerminalVerificationStatus.CONFLICT,
+            "expired": OperationTerminalVerificationStatus.CONFLICT,
+            "rejected": OperationTerminalVerificationStatus.CONFLICT,
+            "needs_reconciliation": OperationTerminalVerificationStatus.UNKNOWN,
+        }
+        if operation["status"] in terminal:
+            status = terminal[operation["status"]]
+            released = self._release_terminal_scope(request)
+            code = "terminal_operation_replay" if released else "terminal_operation_scope_release_failed"
+            return self._result(request, status, code)
+
+        if operation["status"] not in {"executing", "verifying"}:
+            return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "operation_not_ready_for_verification")
+        try:
+            request_state = self._request_state_getter(request.request_id)
+        except Exception:
+            return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "request_state_unavailable")
+        if not isinstance(request_state, dict):
+            return self._result(request, OperationTerminalVerificationStatus.NOT_FOUND, "request_not_found")
+        if (
+            request_state.get("status") != "awaiting_computer_use"
+            or request_state.get("computer_use_enabled") is not True
+            or request_state.get("computer_use_operation_id") != request.operation_id
+            or request_state.get("provider") != operation.get("provider_id")
+            or request_state.get("computer_use_model_id") != operation.get("model_id")
+        ):
+            return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "exact_request_operation_scope_missing")
+
+        ledger = operation.get("action_ledger")
+        if not isinstance(ledger, list) or not ledger:
+            return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "operation_has_no_admitted_actions")
+        if any(isinstance(entry, dict) and entry.get("status") == "admitted" for entry in ledger):
+            return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "operation_actions_still_in_flight")
+        if any(
+            not isinstance(entry, dict)
+            or entry.get("status") != "succeeded"
+            or entry.get("outcome_verified") is not True
+            for entry in ledger
+        ):
+            return self._mark_unknown(request, "action_outcome_or_ledger_not_verifiable")
+
+        try:
+            for entry in ledger:
+                evidence_id = entry.get("evidence_id")
+                if not isinstance(evidence_id, str):
+                    raise OperationEvidenceConflict("verified Action has no durable evidence")
+                metadata = self._evidence_store.get_metadata(
+                    operation_id=request.operation_id, evidence_id=evidence_id
+                )
+                application = entry.get("parameters", {}).get("application")
+                expected_action = {
+                    "LAUNCH_APPLICATION": "launch_application",
+                    "FOCUS_APPLICATION": "focus_application",
+                }.get(entry.get("action_type"))
+                if not isinstance(application, str) or not application:
+                    raise OperationEvidenceConflict("Action application target is invalid")
+                expected_target_id = application
+                parameters_digest = hashlib.sha256(json.dumps(
+                    entry["parameters"], ensure_ascii=False, sort_keys=True,
+                    separators=(",", ":"), allow_nan=False,
+                ).encode("utf-8")).hexdigest()
+                if not isinstance(metadata, dict) or (
+                    metadata.get("scope") != "action"
+                    or metadata.get("operation_digest") != request.expected_operation_digest
+                    or metadata.get("request_id") != request.request_id
+                    or metadata.get("conversation_id") != request.conversation_id
+                    or metadata.get("action_id") != entry.get("action_id")
+                    or metadata.get("action_digest") != entry.get("action_digest")
+                    or metadata.get("action") != expected_action
+                    or metadata.get("parameters_sha256") != parameters_digest
+                    or metadata.get("target_kind") != "application"
+                    or metadata.get("target_id") != expected_target_id
+                    or metadata.get("capability_id") != "ui.accessibility"
+                    or metadata.get("capability_operation") != "verify_application_state"
+                    or metadata.get("source_adapter_id") != "macos.accessibility"
+                    or metadata.get("postcondition_id") not in entry.get("postconditions", [])
+                    or metadata.get("postcondition_matched") is not True
+                    or metadata.get("completeness") != "complete"
+                    or metadata.get("trust_class") != "local_source_untrusted_content"
+                ):
+                    raise OperationEvidenceConflict("Action evidence binding is invalid")
+                content = self._evidence_store.read_action_evidence(
+                    operation_id=request.operation_id,
+                    evidence_id=evidence_id,
+                    operation_digest=request.expected_operation_digest,
+                    request_id=request.request_id,
+                    conversation_id=request.conversation_id,
+                    action_id=entry["action_id"],
+                    action_digest=entry["action_digest"],
+                )
+                if not isinstance(content, bytes) or not content:
+                    raise OperationEvidenceConflict("Action evidence bytes are unavailable")
+        except (OperationEvidenceConflict, OperationEvidenceNotFound, OSError, ValueError, TypeError, KeyError):
+            return self._mark_unknown(request, "durable_action_evidence_unavailable_or_invalid")
+
+        try:
+            claimed, operation = self._request_scope_guard(
+                request.request_id,
+                request.operation_id,
+                lambda: self._approval_store.begin_operation_verification(
+                    request.operation_id,
+                    expected_digest=request.expected_operation_digest,
+                    request_id=request.request_id,
+                    conversation_id=request.conversation_id,
+                ),
+            )
+            if not claimed:
+                return self._mark_unknown(request, "operation_scope_cancelled_before_terminal_verification")
+        except (ApprovalConflict, ApprovalNotFound, OSError, TypeError, ValueError):
+            latest = self._approval_store.get_operation(request.operation_id)
+            if latest is not None and latest.get("status") in {"failed", "unknown", "expired", "cancelled"}:
+                status = terminal.get(latest["status"], OperationTerminalVerificationStatus.CONFLICT)
+                released = self._release_terminal_scope(request)
+                return self._result(request, status, "operation_terminal_during_verification" if released else "operation_scope_release_failed")
+            return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "operation_verification_claim_rejected")
+
+        conditions = tuple(operation["envelope"]["intent"]["success_conditions"])
+        verification_request = OperationStateVerificationRequest(
+            operation_id=request.operation_id,
+            operation_digest=request.expected_operation_digest,
+            request_id=request.request_id,
+            conversation_id=request.conversation_id,
+            operation_envelope=operation["envelope"],
+            success_conditions=conditions,
+        )
+        try:
+            attestation = self._verifier.verify_operation_state(verification_request)
+        except Exception:
+            attestation = None
+        if not isinstance(attestation, OperationStateVerificationAttestation):
+            return self._mark_unknown(request, "operation_verifier_unavailable_or_invalid")
+
+        try:
+            self._validate_attestation(request, operation, conditions, attestation)
+            registration = self._capability_registry.resolve(
+                attestation.capability_id,
+                operation=attestation.capability_operation,
+                target_kind=attestation.target_kind,
+                read_only=True,
+            )
+            if registration is None or registration.adapter_id != attestation.source_adapter_id:
+                raise ValueError("Operation verifier capability is not trusted")
+            evidence_content = self._capability_registry.read_evidence(
+                request_id=request.request_id,
+                content_ref=attestation.evidence_ref,
+            )
+            if (
+                not isinstance(evidence_content, bytes)
+                or not evidence_content
+                or hashlib.sha256(evidence_content).hexdigest() != attestation.evidence_sha256
+            ):
+                raise ValueError("Operation verifier evidence is unavailable or changed")
+            observed_at = datetime.fromisoformat(attestation.observed_at.replace("Z", "+00:00"))
+            now = self._clock()
+            if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
+                raise ValueError("verification clock must be timezone-aware")
+            if observed_at > now + timedelta(seconds=2) or now - observed_at > timedelta(seconds=30):
+                raise ValueError("Operation evidence is stale or from the future")
+            durable = self._evidence_store.store_operation_evidence(
+                operation_id=request.operation_id,
+                operation_digest=request.expected_operation_digest,
+                request_id=request.request_id,
+                conversation_id=request.conversation_id,
+                verifier_id=attestation.verifier_id,
+                source_adapter_id=attestation.source_adapter_id,
+                capability_id=attestation.capability_id,
+                capability_operation=attestation.capability_operation,
+                target_kind=attestation.target_kind,
+                target_id=attestation.target_id,
+                source_evidence_ref=attestation.evidence_ref,
+                observed_at=attestation.observed_at,
+                completeness=attestation.completeness,
+                trust_class=attestation.trust_class,
+                content_type="application/json",
+                success_conditions=list(conditions),
+                content=evidence_content,
+            )
+        except Exception:
+            return self._mark_unknown(request, "operation_evidence_invalid_or_persistence_failed")
+
+        if attestation.failed_conditions:
+            try:
+                guarded, _ = self._request_scope_guard(
+                    request.request_id,
+                    request.operation_id,
+                    lambda: self._approval_store.finish_operation_verification(
+                        request.operation_id,
+                        expected_digest=request.expected_operation_digest,
+                        request_id=request.request_id,
+                        conversation_id=request.conversation_id,
+                        outcome="failed",
+                        evidence_ref=durable["evidence_id"],
+                        failed_conditions=list(attestation.failed_conditions),
+                    ),
+                )
+                if not guarded:
+                    return self._mark_unknown(request, "request_cancelled_before_operation_failure_commit")
+            except (ApprovalConflict, ApprovalNotFound, OSError, TypeError, ValueError):
+                return self._result(request, OperationTerminalVerificationStatus.UNKNOWN, "operation_failure_persistence_uncertain")
+            released = self._release_terminal_scope(request)
+            return self._result(
+                request,
+                OperationTerminalVerificationStatus.FAILED,
+                "operation_success_condition_not_met" if released else "operation_scope_release_failed",
+            )
+
+        try:
+            guarded, _ = self._request_scope_guard(
+                request.request_id,
+                request.operation_id,
+                lambda: self._approval_store.finalize_operation_success(
+                    request.operation_id,
+                    expected_digest=request.expected_operation_digest,
+                    request_id=request.request_id,
+                    conversation_id=request.conversation_id,
+                    verifier_id=attestation.verifier_id,
+                    evidence_ref=durable["evidence_id"],
+                    verified_success_conditions=list(attestation.matched_conditions),
+                ),
+            )
+            if not guarded:
+                return self._mark_unknown(request, "request_cancelled_before_operation_success_commit")
+        except (ApprovalConflict, ApprovalNotFound, OSError, TypeError, ValueError):
+            return self._result(request, OperationTerminalVerificationStatus.UNKNOWN, "operation_finalization_persistence_uncertain")
+        released = self._release_terminal_scope(request)
+        return self._result(
+            request,
+            OperationTerminalVerificationStatus.SUCCEEDED,
+            "operation_terminal_verified" if released else "operation_scope_release_failed",
+        )
+
+    @staticmethod
+    def _validate_attestation(
+        request: OperationTerminalVerificationRequest,
+        operation: dict[str, Any],
+        expected: tuple[str, ...],
+        attestation: OperationStateVerificationAttestation,
+    ) -> None:
+        application_targets = operation["envelope"]["scope"]["application_targets"]
+        if not isinstance(application_targets, list) or len(application_targets) != 1:
+            raise ValueError("Operation verifier supports exactly one approved application target")
+        expected_target_id = "application-state:v1:" + hashlib.sha256(
+            application_targets[0].encode("utf-8")
+        ).hexdigest()
+        if (
+            attestation.operation_id != request.operation_id
+            or attestation.operation_digest != request.expected_operation_digest
+            or attestation.request_id != request.request_id
+            or attestation.conversation_id != request.conversation_id
+            or attestation.target_kind != "application"
+            or attestation.target_id != expected_target_id
+            or attestation.verifier_id != "macos.operation_state.v1"
+            or attestation.source_adapter_id != "macos.accessibility"
+            or attestation.capability_id != "ui.accessibility"
+            or attestation.capability_operation != "verify_application_state"
+            or attestation.success_conditions != expected
+        ):
+            raise ValueError("Operation verifier attestation binding mismatch")
+        if any(item not in {"application_running", "application_focused"} for item in expected):
+            raise ValueError("Operation contains an unsupported terminal success condition")
+        combined = attestation.matched_conditions + attestation.failed_conditions
+        if len(combined) != len(expected) or set(combined) != set(expected):
+            raise ValueError("Operation verifier did not evaluate the exact condition set")
+        if tuple(item for item in expected if item in attestation.matched_conditions) != attestation.matched_conditions:
+            raise ValueError("matched Operation conditions are not canonical")
+        if tuple(item for item in expected if item in attestation.failed_conditions) != attestation.failed_conditions:
+            raise ValueError("failed Operation conditions are not canonical")
+        if bool(attestation.failed_conditions) == (attestation.matched_conditions == expected):
+            raise ValueError("Operation verifier outcome is inconsistent")
+
+    def _mark_unknown(
+        self, request: OperationTerminalVerificationRequest, reason: str
+    ) -> OperationTerminalVerificationResult:
+        try:
+            self._approval_store.finish_operation_verification(
+                request.operation_id,
+                expected_digest=request.expected_operation_digest,
+                request_id=request.request_id,
+                conversation_id=request.conversation_id,
+                outcome="unknown",
+            )
+        except (ApprovalConflict, ApprovalNotFound, OSError, TypeError, ValueError):
+            return self._result(request, OperationTerminalVerificationStatus.UNKNOWN, "operation_unknown_persistence_uncertain")
+        released = self._release_terminal_scope(request)
+        return self._result(
+            request,
+            OperationTerminalVerificationStatus.UNKNOWN,
+            reason if released else "operation_scope_release_failed",
+        )
+
+    def _release_terminal_scope(self, request: OperationTerminalVerificationRequest) -> bool:
+        try:
+            state = self._request_state_getter(request.request_id)
+        except Exception:
+            return False
+        if not isinstance(state, dict):
+            return False
+        bound = state.get("computer_use_operation_id")
+        if bound is None:
+            return True
+        if bound != request.operation_id:
+            return False
+        try:
+            return self._request_scope_release(request.request_id, request.operation_id) is True
+        except Exception:
+            return False
+
+    @staticmethod
+    def _result(
+        request: OperationTerminalVerificationRequest,
+        status: OperationTerminalVerificationStatus,
+        code: str,
+    ) -> OperationTerminalVerificationResult:
+        return OperationTerminalVerificationResult(request.operation_id, status, code)

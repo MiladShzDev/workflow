@@ -18,6 +18,10 @@ from agent.computer_use.outcome_verification import (
     ActionOutcomeAttestation,
     ActionOutcomeVerificationRequest,
 )
+from agent.computer_use.operation_terminal_verification import (
+    OperationStateVerificationAttestation,
+    OperationStateVerificationRequest,
+)
 from agent.computer_use.input import PointerKeyboardAdapter, PointerKeyboardBoundary, PointerKeyboardRequest
 from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
 from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
@@ -400,6 +404,144 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             trust_class="local_source_untrusted_content",
             postcondition_id=request.postcondition_id,
             postcondition_matched=actual == expected[1],
+        )
+
+    def verify_operation_state(
+        self, request: OperationStateVerificationRequest
+    ) -> OperationStateVerificationAttestation | None:
+        """Independently re-query the complete approved application condition set."""
+        if (
+            not isinstance(request, OperationStateVerificationRequest)
+            or self._process_manager is None
+            or platform.system() != "Darwin"
+        ):
+            return None
+        scope = request.operation_envelope.get("scope")
+        applications = scope.get("application_targets") if isinstance(scope, dict) else None
+        if not isinstance(applications, list) or len(applications) != 1:
+            return None
+        application = applications[0]
+        if (
+            not isinstance(application, str) or not application
+            or application != application.strip()
+            or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in application)
+        ):
+            return None
+        condition_queries = {
+            "application_running": (
+                'tell application "System Events" to get exists process "{application}"'
+            ),
+            "application_focused": (
+                'tell application "System Events"\n'
+                ' if exists process "{application}" then\n'
+                '  return frontmost of process "{application}"\n'
+                ' else\n'
+                '  return false\n'
+                ' end if\n'
+                'end tell'
+            ),
+        }
+        if (
+            not request.success_conditions
+            or len(request.success_conditions) > 8
+            or len(set(request.success_conditions)) != len(request.success_conditions)
+            or any(condition not in condition_queries for condition in request.success_conditions)
+        ):
+            return None
+
+        escaped = self._escape_applescript(application)
+        observed_values: dict[str, str] = {}
+        token = ProcessManager.set_request_id(request.request_id)
+        try:
+            for condition in request.success_conditions:
+                script = condition_queries[condition].format(application=escaped)
+                try:
+                    checked = self._process_manager.run(
+                        "osascript", ["-e", script], Path.cwd(), 15
+                    )
+                except (OSError, RuntimeError, TypeError, ValueError, subprocess.TimeoutExpired):
+                    return None
+                if checked.cancelled or checked.timed_out or not checked.success:
+                    return None
+                actual = (checked.stdout or "").strip().lower()
+                if actual not in {"true", "false"}:
+                    return None
+                observed_values[condition] = actual
+        finally:
+            ProcessManager.reset_request_id(token)
+
+        observed_at = datetime.now(timezone.utc).isoformat()
+        matched = tuple(
+            condition for condition in request.success_conditions
+            if observed_values[condition] == "true"
+        )
+        failed = tuple(
+            condition for condition in request.success_conditions
+            if observed_values[condition] != "true"
+        )
+        target_id = "application-state:v1:" + hashlib.sha256(
+            application.encode("utf-8")
+        ).hexdigest()
+        evidence_payload = {
+            "schema_version": 1,
+            "operation_id": request.operation_id,
+            "operation_digest": request.operation_digest,
+            "request_id": request.request_id,
+            "conversation_id": request.conversation_id,
+            "application": application,
+            "conditions": [
+                {
+                    "condition": condition,
+                    "expected": "true",
+                    "actual": observed_values[condition],
+                }
+                for condition in request.success_conditions
+            ],
+            "observed_at": observed_at,
+        }
+        try:
+            content = json.dumps(
+                evidence_payload,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+                allow_nan=False,
+            ).encode("utf-8")
+            envelope = self._capability_registry.capture_evidence(
+                self,
+                capability_id="ui.accessibility",
+                operation="verify_application_state",
+                request_id=request.request_id,
+                source_kind=EvidenceSourceKind.MACOS_ACCESSIBILITY,
+                target_kind="application",
+                target_id=target_id,
+                locator="operation-terminal-state:v1",
+                observed_at=observed_at,
+                content=content,
+                content_type="application/json",
+                completeness=EvidenceCompleteness.COMPLETE,
+            )
+        except (OSError, TypeError, ValueError):
+            return None
+        return OperationStateVerificationAttestation(
+            operation_id=request.operation_id,
+            operation_digest=request.operation_digest,
+            request_id=request.request_id,
+            conversation_id=request.conversation_id,
+            verifier_id="macos.operation_state.v1",
+            source_adapter_id=self.adapter_id,
+            capability_id="ui.accessibility",
+            capability_operation="verify_application_state",
+            target_kind="application",
+            target_id=target_id,
+            evidence_ref=envelope.content_ref,
+            evidence_sha256=envelope.content_sha256,
+            observed_at=observed_at,
+            completeness="complete",
+            trust_class="local_source_untrusted_content",
+            success_conditions=request.success_conditions,
+            matched_conditions=matched,
+            failed_conditions=failed,
         )
 
     @property

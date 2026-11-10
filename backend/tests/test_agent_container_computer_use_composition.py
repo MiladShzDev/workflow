@@ -120,6 +120,31 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         self.assertIsNotNone(registration)
         self.assertIs(registration.adapter, container.computer_use_adapter)
 
+    def test_container_composes_operation_terminal_verifier_with_gate_off(self):
+        from agent.computer_use.operation_terminal_verification import OperationTerminalVerificationUseCase
+        from agent.computer_use.approval_store import ComputerUseApprovalStore
+
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        approval_store = ComputerUseApprovalStore(temp.name)
+        use_case = container.build_operation_terminal_verification_use_case(
+            approval_store=approval_store,
+            conversation_id_for_request=lambda request_id: "c" * 32,
+            enabled=False,
+        )
+
+        self.assertIsInstance(use_case, OperationTerminalVerificationUseCase)
+        self.assertIs(use_case._verifier, container.computer_use_adapter)
+        self.assertIs(use_case._capability_registry, container.computer_use_capability_registry)
+        action_use_case = container.build_operation_action_execution_use_case(
+            approval_store=approval_store,
+            conversation_id_for_request=lambda request_id: "c" * 32,
+            enabled=False,
+        )
+        self.assertIs(action_use_case._operation_evidence_store, use_case._evidence_store)
+        self.assertFalse(use_case.enabled)
+        self.assertFalse(action_use_case.enabled)
+
     def test_macos_adapter_receives_workspace_scoped_process_boundary(self):
         adapter = container.computer_use_engine._adapter
 

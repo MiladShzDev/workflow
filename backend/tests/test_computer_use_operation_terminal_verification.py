@@ -1,0 +1,449 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import tempfile
+import unittest
+from unittest.mock import patch
+from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
+
+from agent.computer_use.approval_store import ApprovalConflict, ComputerUseApprovalStore
+from agent.computer_use.operation_evidence_store import OperationEvidenceStore
+from agent.computer_use.operation_terminal_verification import (
+    OperationStateVerificationAttestation,
+    OperationTerminalVerificationRequest,
+    OperationTerminalVerificationStatus,
+    OperationTerminalVerificationUseCase,
+)
+from agent.computer_use.operation_models import ComputerUseOperation
+from agent.computer_use.outcome_verification import ActionOutcomeAttestation
+from agent.computer_use.macos_adapter import MacOSComputerAdapter
+
+
+class _CapabilityRegistry:
+    def __init__(self):
+        self.content = {}
+
+    def resolve(self, capability_id, *, operation, target_kind, read_only=True):
+        if (
+            capability_id != "ui.accessibility"
+            or operation != "verify_application_state"
+            or target_kind != "application"
+            or read_only is not True
+        ):
+            return None
+        return SimpleNamespace(adapter_id="macos.accessibility")
+
+    def read_evidence(self, *, request_id, content_ref):
+        item = self.content.get(content_ref)
+        if item is None or item[0] != request_id:
+            return None
+        return item[1]
+
+
+class _Verifier:
+    def __init__(self, registry, *, failed_conditions=()):
+        self.registry = registry
+        self.failed_conditions = tuple(failed_conditions)
+        self.calls = 0
+
+    def verify_operation_state(self, request):
+        self.calls += 1
+        observed_at = datetime.now(timezone.utc).isoformat()
+        matched = tuple(
+            item for item in request.success_conditions
+            if item not in self.failed_conditions
+        )
+        content = json.dumps(
+            {
+                "operation_id": request.operation_id,
+                "operation_digest": request.operation_digest,
+                "conditions": list(request.success_conditions),
+                "matched": list(matched),
+                "failed": list(self.failed_conditions),
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+        evidence_ref = "operation-source-evidence"
+        self.registry.content[evidence_ref] = (request.request_id, content)
+        return OperationStateVerificationAttestation(
+            operation_id=request.operation_id,
+            operation_digest=request.operation_digest,
+            request_id=request.request_id,
+            conversation_id=request.conversation_id,
+            verifier_id="macos.operation_state.v1",
+            source_adapter_id="macos.accessibility",
+            capability_id="ui.accessibility",
+            capability_operation="verify_application_state",
+            target_kind="application",
+            target_id="application-state:v1:" + hashlib.sha256(b"Calculator").hexdigest(),
+            evidence_ref=evidence_ref,
+            evidence_sha256=hashlib.sha256(content).hexdigest(),
+            observed_at=observed_at,
+            completeness="complete",
+            trust_class="local_source_untrusted_content",
+            success_conditions=request.success_conditions,
+            matched_conditions=matched,
+            failed_conditions=self.failed_conditions,
+        )
+
+
+def _proposal():
+    return {
+        "intent": {
+            "goal": "Open Calculator and verify its state",
+            "success_conditions": ["application_running", "application_focused"],
+        },
+        "scope": {
+            "application_targets": ["Calculator"],
+            "allowed_paths": [],
+            "allowed_effects": ["application.launch"],
+            "allowed_action_types": ["LAUNCH_APPLICATION"],
+            "max_action_count": 4,
+            "deadline_seconds": 120,
+        },
+        "content_bindings": [],
+        "visual_observation": {
+            "local_capture_allowed": False,
+            "remote_provider_disclosure_allowed": False,
+        },
+    }
+
+
+class _ProcessManager:
+    def __init__(self):
+        self.calls = []
+
+    def run(self, executable, arguments, cwd, timeout):
+        self.calls.append((executable, arguments, timeout))
+        return SimpleNamespace(
+            cancelled=False, timed_out=False, success=True, stdout="true\n"
+        )
+
+
+class MacOSOperationStateVerifierTests(unittest.TestCase):
+    def test_macos_adapter_independently_checks_and_persists_all_conditions(self):
+        process_manager = _ProcessManager()
+        adapter = MacOSComputerAdapter(process_manager=process_manager)
+        operation = ComputerUseOperation.from_proposal(
+            _proposal(),
+            request_id="request-1",
+            conversation_id="conversation-1",
+            provider_id="provider-local",
+            model_id="model-local",
+            workspace_root_id="workspace-1",
+            policy_version="policy-v1",
+        )
+        from agent.computer_use.operation_terminal_verification import (
+            OperationStateVerificationRequest,
+        )
+        request = OperationStateVerificationRequest(
+            operation_id=operation.operation_id,
+            operation_digest=operation.operation_digest,
+            request_id="request-1",
+            conversation_id="conversation-1",
+            operation_envelope=operation.to_dict(),
+            success_conditions=("application_running", "application_focused"),
+        )
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+            attestation = adapter.verify_operation_state(request)
+        self.assertIsNotNone(attestation)
+        self.assertEqual(attestation.matched_conditions, request.success_conditions)
+        self.assertEqual(len(process_manager.calls), 2)
+        evidence = adapter.capability_registry.read_evidence(
+            request_id="request-1",
+            content_ref=attestation.evidence_ref,
+        )
+        self.assertEqual(hashlib.sha256(evidence).hexdigest(), attestation.evidence_sha256)
+        decoded = json.loads(evidence)
+        self.assertEqual(
+            [item["condition"] for item in decoded["conditions"]],
+            ["application_running", "application_focused"],
+        )
+
+    def test_macos_adapter_fails_closed_for_unsupported_success_condition(self):
+        process_manager = _ProcessManager()
+        adapter = MacOSComputerAdapter(process_manager=process_manager)
+        from agent.computer_use.operation_terminal_verification import (
+            OperationStateVerificationRequest,
+        )
+        request = OperationStateVerificationRequest(
+            operation_id="a" * 32,
+            operation_digest="b" * 64,
+            request_id="request-1",
+            conversation_id="conversation-1",
+            operation_envelope={"scope": {"application_targets": ["Calculator"]}},
+            success_conditions=("file_content_matches",),
+        )
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+            self.assertIsNone(adapter.verify_operation_state(request))
+        self.assertEqual(process_manager.calls, [])
+
+
+class OperationTerminalVerificationTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.approval_store = ComputerUseApprovalStore(self.temp.name)
+        self.evidence_store = OperationEvidenceStore(self.temp.name + "/operation_evidence")
+        self.registry = _CapabilityRegistry()
+        self.verifier = _Verifier(self.registry)
+        self.operation = ComputerUseOperation.from_proposal(
+            _proposal(),
+            request_id="request-1",
+            conversation_id="conversation-1",
+            provider_id="provider-local",
+            model_id="model-local",
+            workspace_root_id="workspace-1",
+            policy_version="policy-v1",
+        )
+        self.record = self.approval_store.create_operation(
+            self.operation, idempotency_key="operation-key"
+        )
+        self.record = self.approval_store.decide_operation(
+            self.operation.operation_id,
+            approval_id=self.record["approval_id"],
+            decision="approved",
+            expected_digest=self.record["operation_digest"],
+            request_id="request-1",
+            conversation_id="conversation-1",
+        )
+        self.action = self.approval_store.admit_operation_action(
+            self.operation.operation_id,
+            approval_id=self.record["approval_id"],
+            expected_digest=self.record["operation_digest"],
+            request_id="request-1",
+            conversation_id="conversation-1",
+            action={
+                "action_type": "LAUNCH_APPLICATION",
+                "effect": "application.launch",
+                "target_binding_ref": "target-binding-1",
+                "content_binding_ref": None,
+                "parameters": {"application": "Calculator"},
+                "preconditions": ["application-not-running"],
+                "postconditions": ["application_running"],
+            },
+            idempotency_key="action-key",
+        )
+        content = b'{"application":"Calculator","running":true}'
+        now = datetime.now(timezone.utc)
+        attestation = ActionOutcomeAttestation(
+            request_id="request-1",
+            execution_id=self.action["action_id"],
+            action="launch_application",
+            target_kind="application",
+            target_id="Calculator",
+            parameters_sha256=hashlib.sha256(
+                json.dumps(
+                    {"application": "Calculator"},
+                    ensure_ascii=False,
+                    sort_keys=True,
+                    separators=(",", ":"),
+                    allow_nan=False,
+                ).encode("utf-8")
+            ).hexdigest(),
+            source_adapter_id="macos.accessibility",
+            capability_id="ui.accessibility",
+            operation="verify_application_state",
+            evidence_ref="action-source-evidence",
+            evidence_sha256=hashlib.sha256(content).hexdigest(),
+            observed_at=(now - timedelta(seconds=1)).isoformat(),
+            completeness="complete",
+            trust_class="local_source_untrusted_content",
+            postcondition_id="application_running",
+            postcondition_matched=True,
+        )
+        action_evidence = self.evidence_store.store_action_evidence(
+            operation_id=self.operation.operation_id,
+            operation_digest=self.operation.operation_digest,
+            request_id="request-1",
+            conversation_id="conversation-1",
+            action_id=self.action["action_id"],
+            action_digest=self.action["action_digest"],
+            attestation=attestation,
+            dispatched_at=(now - timedelta(seconds=2)).isoformat(),
+            content=content,
+        )
+        self.approval_store.record_operation_action_outcome(
+            self.operation.operation_id,
+            action_id=self.action["action_id"],
+            expected_action_digest=self.action["action_digest"],
+            outcome="succeeded",
+            verified=True,
+            evidence_id=action_evidence["evidence_id"],
+        )
+        self.request_state = {
+            "status": "awaiting_computer_use",
+            "computer_use_enabled": True,
+            "computer_use_operation_id": self.operation.operation_id,
+            "provider": "provider-local",
+            "computer_use_model_id": "model-local",
+        }
+        self.release_calls = 0
+
+    def _scope_guard(self, request_id, operation_id, callback):
+        if (
+            self.request_state.get("status") != "awaiting_computer_use"
+            or self.request_state.get("computer_use_enabled") is not True
+            or self.request_state.get("computer_use_operation_id") != operation_id
+        ):
+            return False, {"operation_rejected": "operation_scope_not_active"}
+        return True, callback()
+
+    def _release_scope(self, request_id, operation_id):
+        self.release_calls += 1
+        if self.request_state.get("computer_use_operation_id") != operation_id:
+            return False
+        self.request_state["computer_use_operation_id"] = None
+        return True
+
+    def _use_case(self, *, enabled=True):
+        return OperationTerminalVerificationUseCase(
+            approval_store=self.approval_store,
+            evidence_store=self.evidence_store,
+            verifier=self.verifier,
+            capability_registry=self.registry,
+            request_state_getter=lambda request_id: dict(self.request_state),
+            conversation_id_for_request=lambda request_id: "conversation-1",
+            request_scope_release=self._release_scope,
+            request_scope_guard=self._scope_guard,
+            enabled=enabled,
+        )
+
+    def _request(self):
+        return OperationTerminalVerificationRequest(
+            operation_id=self.operation.operation_id,
+            expected_operation_digest=self.operation.operation_digest,
+            request_id="request-1",
+            conversation_id="conversation-1",
+        )
+
+    def test_verified_operation_evidence_atomically_finalizes_and_releases_scope(self):
+        result = self._use_case().verify_and_finalize(self._request())
+        self.assertEqual(result.status, OperationTerminalVerificationStatus.SUCCEEDED)
+        self.assertEqual(result.result_code, "operation_terminal_verified")
+        record = self.approval_store.get_operation(self.operation.operation_id)
+        self.assertEqual(record["status"], "succeeded")
+        self.assertEqual(
+            record["terminal_verification"]["verified_success_conditions"],
+            ["application_running", "application_focused"],
+        )
+        evidence = self.evidence_store.get_metadata(
+            operation_id=self.operation.operation_id,
+            evidence_id=record["terminal_verification"]["evidence_ref"],
+        )
+        self.assertEqual(evidence["scope"], "operation")
+        self.assertEqual(
+            evidence["success_conditions"],
+            ["application_running", "application_focused"],
+        )
+        self.assertIsNone(self.request_state["computer_use_operation_id"])
+        replay = self._use_case().verify_and_finalize(self._request())
+        self.assertEqual(replay.status, OperationTerminalVerificationStatus.SUCCEEDED)
+        self.assertEqual(replay.result_code, "terminal_operation_replay")
+        self.assertEqual(self.verifier.calls, 1)
+
+    def test_verified_condition_miss_finalizes_failed_without_claiming_success(self):
+        self.verifier.failed_conditions = ("application_focused",)
+        result = self._use_case().verify_and_finalize(self._request())
+        self.assertEqual(result.status, OperationTerminalVerificationStatus.FAILED)
+        failed_record = self.approval_store.get_operation(self.operation.operation_id)
+        self.assertEqual(failed_record["status"], "failed")
+        self.assertEqual(
+            failed_record["terminal_failure_verification"]["failed_conditions"],
+            ["application_focused"],
+        )
+        failure_evidence = self.evidence_store.get_metadata(
+            operation_id=self.operation.operation_id,
+            evidence_id=failed_record["terminal_failure_verification"]["evidence_ref"],
+        )
+        self.assertEqual(failure_evidence["scope"], "operation")
+        with self.assertRaises(ApprovalConflict):
+            self.approval_store.finish_operation_verification(
+                self.operation.operation_id,
+                expected_digest=self.operation.operation_digest,
+                request_id="request-1",
+                conversation_id="conversation-1",
+                outcome="failed",
+                evidence_ref="f" * 32,
+                failed_conditions=["application_focused"],
+            )
+        self.assertIsNone(self.request_state["computer_use_operation_id"])
+
+    def test_unavailable_verifier_persists_unknown_and_releases_scope(self):
+        self.verifier.verify_operation_state = lambda request: None
+        result = self._use_case().verify_and_finalize(self._request())
+        self.assertEqual(result.status, OperationTerminalVerificationStatus.UNKNOWN)
+        record = self.approval_store.get_operation(self.operation.operation_id)
+        self.assertEqual(record["status"], "unknown")
+        self.assertEqual(record["recovery_code"], "terminal_verification_unknown")
+        self.assertIsNone(self.request_state["computer_use_operation_id"])
+
+    def test_request_cancellation_during_read_only_verification_prevents_success_commit(self):
+        original_verify = self.verifier.verify_operation_state
+
+        def verify_then_cancel(request):
+            attestation = original_verify(request)
+            self.request_state["status"] = "cancelled"
+            return attestation
+
+        self.verifier.verify_operation_state = verify_then_cancel
+        result = self._use_case().verify_and_finalize(self._request())
+        self.assertEqual(result.status, OperationTerminalVerificationStatus.UNKNOWN)
+        record = self.approval_store.get_operation(self.operation.operation_id)
+        self.assertEqual(record["status"], "unknown")
+        self.assertEqual(record["recovery_code"], "terminal_verification_unknown")
+        self.assertIsNone(self.request_state["computer_use_operation_id"])
+
+    def test_default_off_gate_never_invokes_verifier_or_releases_scope(self):
+        result = self._use_case(enabled=False).verify_and_finalize(self._request())
+        self.assertEqual(result.status, OperationTerminalVerificationStatus.DISABLED)
+        self.assertEqual(self.verifier.calls, 0)
+        self.assertEqual(self.release_calls, 0)
+        self.assertEqual(
+            self.approval_store.get_operation(self.operation.operation_id)["status"],
+            "executing",
+        )
+
+    def test_wrong_operation_digest_is_rejected_before_verification(self):
+        request = OperationTerminalVerificationRequest(
+            operation_id=self.operation.operation_id,
+            expected_operation_digest="0" * 64,
+            request_id="request-1",
+            conversation_id="conversation-1",
+        )
+        result = self._use_case().verify_and_finalize(request)
+        self.assertEqual(result.status, OperationTerminalVerificationStatus.CONFLICT)
+        self.assertEqual(self.verifier.calls, 0)
+
+    def test_verifying_transition_closes_further_action_admission(self):
+        self.approval_store.begin_operation_verification(
+            self.operation.operation_id,
+            expected_digest=self.operation.operation_digest,
+            request_id="request-1",
+            conversation_id="conversation-1",
+        )
+        with self.assertRaises(ApprovalConflict):
+            self.approval_store.admit_operation_action(
+                self.operation.operation_id,
+                approval_id=self.record["approval_id"],
+                expected_digest=self.operation.operation_digest,
+                request_id="request-1",
+                conversation_id="conversation-1",
+                action={
+                    "action_type": "LAUNCH_APPLICATION",
+                    "effect": "application.launch",
+                    "target_binding_ref": "target-binding-2",
+                    "content_binding_ref": None,
+                    "parameters": {"application": "Calculator"},
+                    "preconditions": ["application-not-running"],
+                    "postconditions": ["application_running"],
+                },
+                idempotency_key="late-action",
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

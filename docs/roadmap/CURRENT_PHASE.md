@@ -1,3 +1,18 @@
+## 2026-11-09 — Operation Terminal Verification and Atomic Finalization (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Base: main / 965187bd3834cecb51b5f85fc914beffd1ddc2ed. This follows the developer-reported B1B local results: OperationEvidenceStore 5/5 and integration selection 74/74 passed; the five earlier regressions were individually rerun and passed (included in the 74). Exact shell command strings were not supplied. Full suite, compileall, formatter and diff-check remain unreported.
+- Added the internal OperationTerminalVerificationUseCase. It reopens and re-hashes every Action evidence record using the full durable binding, validates the approved parameter digest, target, postcondition and positive result, then atomically transitions executing→verifying to close later Action admission.
+- Added independent read-only macOS Operation-state verification for the current bounded slice: exactly one approved application target and the canonical application_running/application_focused conditions.
+- Operation evidence is capability/provenance/digest/freshness checked and persisted before terminal state. Positive verification atomically finalizes succeeded; a verified miss persists failed with its durable failure evidence; uncertainty or cancellation race persists unknown.
+- Added RequestStateManager.run_if_operation_scope_active so the short verification claim and terminal record write serialize against request cancellation. The request lock is not held during OS evidence acquisition. Operation scope release occurs only after the durable terminal record.
+- AgentContainer shares one evidence-store instance per approval-store path between Action execution and terminal verification. The new internal factory defaults disabled.
+- Focused regression tests added for success, failure, unknown, gate-off, cancellation race, evidence binding, terminal immutability, scope-guard behavior, macOS verifier behavior and composition.
+- No HTTP route, Provider surface, Action allowlist expansion, OS input dispatch, process-gate enablement or backend/data/ change.
+- **Terminal-verification validation: PENDING.** The new focused suite, compileall, formatter and git diff-check have not been run locally by the assistant. Do not mark this slice accepted until developer-reported local validation is recorded.
+- Next: developer runs the new terminal-verification test module, related Operation store/admission/composition suites, compileall and git diff-check against the committed SHA.
+
+---
+
 ## 2026-11-09 — B1B failure-path corrections (SOURCE UPDATED; LOCAL RETEST PENDING)
 
 - Corrected the Operation Action executor's evidence-reader invocation to honor the trusted reader's keyword-only `request_id` and `content_ref` contract. Previously the positional call raised `TypeError`, which was caught as an evidence-persistence failure and incorrectly downgraded verified success/failure outcomes to `unknown`.

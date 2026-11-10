@@ -88,6 +88,7 @@ from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordin
 from agent.computer_use.execution_use_case import ComputerUseExecutionUseCase
 from agent.computer_use.operation_action_execution import OperationActionExecutionUseCase
 from agent.computer_use.operation_evidence_store import OperationEvidenceStore
+from agent.computer_use.operation_terminal_verification import OperationTerminalVerificationUseCase
 from agent.computer_use.outcome_verification import ActionOutcomeVerificationService
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
 from agent.computer_use.workspace_evidence_adapter import WorkspaceEvidenceAdapter
@@ -162,6 +163,7 @@ class _UnavailableSecretStore:
 class AgentContainer:
 
     def __init__(self):
+        self._operation_evidence_stores: dict[str, OperationEvidenceStore] = {}
         self.intent_intake_boundary = IntentIntakeBoundary()
         self.intent_understanding_boundary = IntentUnderstandingBoundary()
         self.intent_understanding = DeterministicIntentUnderstanding()
@@ -494,6 +496,19 @@ class AgentContainer:
             verification_by_reference=verification_by_reference,
         )
 
+    def _operation_evidence_store_for(self, approval_store) -> OperationEvidenceStore:
+        """Share one evidence-store lock per approval-store path in this process."""
+        base_path = getattr(approval_store, "base_path", None)
+        if not isinstance(base_path, Path):
+            raise TypeError("approval_store must expose its trusted Path storage root")
+        evidence_path = base_path / "operation_evidence"
+        key = str(evidence_path.absolute())
+        store = self._operation_evidence_stores.get(key)
+        if store is None:
+            store = OperationEvidenceStore(evidence_path)
+            self._operation_evidence_stores[key] = store
+        return store
+
     def build_computer_use_execution_use_case(
         self,
         *,
@@ -556,10 +571,33 @@ class AgentContainer:
             request_fence_release=self.request_manager.release_operation_action_admission,
             request_scope_release=self.request_manager.release_operation_scope,
             outcome_verification_service=verifier,
-            operation_evidence_store=OperationEvidenceStore(
-                approval_store.base_path / "operation_evidence"
-            ),
+            operation_evidence_store=self._operation_evidence_store_for(approval_store),
             evidence_reader=self.computer_use_capability_registry.read_evidence,
+            enabled=enabled,
+        )
+
+    def build_operation_terminal_verification_use_case(
+        self,
+        *,
+        approval_store,
+        conversation_id_for_request,
+        enabled: bool = False,
+    ) -> OperationTerminalVerificationUseCase:
+        """Compose read-only Operation verification and durable finalization.
+
+        This internal boundary is not exposed through HTTP. It remains disabled
+        by default and releases the request's Operation scope only after a
+        durable terminal record has been written.
+        """
+        return OperationTerminalVerificationUseCase(
+            approval_store=approval_store,
+            evidence_store=self._operation_evidence_store_for(approval_store),
+            verifier=self.computer_use_adapter,
+            capability_registry=self.computer_use_capability_registry,
+            request_state_getter=self.request_manager.get,
+            conversation_id_for_request=conversation_id_for_request,
+            request_scope_release=self.request_manager.release_operation_scope,
+            request_scope_guard=self.request_manager.run_if_operation_scope_active,
             enabled=enabled,
         )
 

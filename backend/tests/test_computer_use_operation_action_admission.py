@@ -190,6 +190,30 @@ class OperationActionAdmissionTests(unittest.TestCase):
         self.assertEqual(record["action_ledger"][0]["status"], "unknown")
         self.assertIs(record["action_ledger"][0]["outcome_verified"], False)
 
+    def test_terminal_scope_guard_requires_idle_active_operation_and_runs_under_lock(self):
+        admitted = self.admit()
+        self.assertTrue(admitted.success)
+        called = []
+        rejected, _ = self.request_manager.run_if_operation_scope_active(
+            "request-1", self.record["operation_id"], lambda: called.append(True)
+        )
+        self.assertFalse(rejected)
+        self.assertEqual(called, [])
+        self.assertTrue(self.request_manager.release_operation_action_admission(
+            "request-1", self.record["operation_id"], admitted.action["action_id"]
+        ))
+        accepted, value = self.request_manager.run_if_operation_scope_active(
+            "request-1", self.record["operation_id"], lambda: "durable-terminal-write"
+        )
+        self.assertTrue(accepted)
+        self.assertEqual(value, "durable-terminal-write")
+        self.assertTrue(self.request_manager.update_status("request-1", "cancelled"))
+        cancelled, _ = self.request_manager.run_if_operation_scope_active(
+            "request-1", self.record["operation_id"], lambda: called.append(True)
+        )
+        self.assertFalse(cancelled)
+        self.assertEqual(called, [])
+
     def test_conversation_binding_mismatch_rejects_without_claim(self):
         result = admit_operation_action(
             _action(),

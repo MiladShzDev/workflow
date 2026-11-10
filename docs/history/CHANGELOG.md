@@ -1,3 +1,16 @@
+## 2026-11-09 — Operation terminal verification and atomic finalization (SOURCE UPDATED)
+
+- Added a trusted internal Operation terminal-verification use case that reopens and validates all durable Action evidence before Operation-level verification.
+- Added a verifying lifecycle transition that atomically closes further Action admission, plus failed/unknown terminal transitions and immutable failure-evidence metadata.
+- Added independent read-only macOS verification of the exact canonical application_running/application_focused conditions for one approved application target.
+- Operation evidence is persisted before terminal state. Final success/failure commits are serialized against request cancellation by the RequestStateManager active-Operation-scope guard; the request scope is released only after the terminal record is durable.
+- AgentContainer shares one OperationEvidenceStore instance per approval-store path between Action execution and terminal verification. The new factory remains disabled by default.
+- Added focused tests for terminal outcomes, cancellation races, evidence identity, admission closure, macOS verifier behavior and composition.
+- No HTTP/Provider surface, Action allowlist expansion, OS input dispatch, execution-gate enablement or backend/data/ change.
+- B1B focused validation is developer-reported PASS (Evidence Store 5/5; integration selection 74/74; five earlier failures rerun individually and passed). New terminal-verification tests and static checks remain pending.
+
+---
+
 ## 2026-11-09 — B1B failure-path corrections (SOURCE UPDATED; LOCAL RETEST PENDING)
 
 - Corrected the Operation Action executor's evidence-reader invocation to honor the trusted reader's keyword-only `request_id` and `content_ref` contract. Previously the positional call raised `TypeError`, which was caught as an evidence-persistence failure and incorrectly downgraded verified success/failure outcomes to `unknown`.

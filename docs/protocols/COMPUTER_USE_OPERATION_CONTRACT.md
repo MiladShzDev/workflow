@@ -2,7 +2,7 @@
 
 **Contract ID:** `myagent.computer_use.operation`
 **Version:** `1.0.0`
-**Status:** ACCEPTED ARCHITECTURE CONTRACT — RUNTIME IMPLEMENTATION IN PROGRESS (B1A SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+**Status:** ACCEPTED ARCHITECTURE CONTRACT — B1A/B1B SOURCE IMPLEMENTED; FOCUSED B1B LOCAL VALIDATION REPORTED PASS; TERMINAL VERIFICATION SOURCE UPDATED / LOCAL VALIDATION PENDING
 **Decision:** ADR-076
 **Scope:** One Human-in-the-Loop approval for one bounded Computer Use Operation, with multiple validated constituent Actions.
 
@@ -300,5 +300,25 @@ The AgentContainer factory is internal and defaults `enabled=False`. No HTTP end
 - The ledger stores only an opaque evidence_id; the record itself binds Operation ID/digest, request/conversation, Action ID/digest, verifier/source capability, target, postcondition, observed time, provenance and exact content digest.
 - A missing, mismatched, incomplete, untrusted or non-persistable evidence item MUST leave the Action outcome unknown; no dependent Action or Operation finalization may proceed.
 - Evidence bytes MUST be re-hashed on durable read. A persisted metadata reference or prior in-memory registry hit is not sufficient proof.
-- Operation-level evidence uses a distinct scope and binds the exact canonical success-condition list. Its presence in the storage contract does not mean an Operation-level verifier or finalizer is implemented.
+- Operation-level evidence uses a distinct scope and binds the exact canonical success-condition list. The internal terminal-verification slice now produces and consumes this scope for the current application-only condition set; it is not exposed through HTTP.
 - The storage contract is COMPUTER_USE_OPERATION_EVIDENCE_STORAGE.md. No Provider/client write/read surface is permitted.
+
+
+## 15. Operation terminal verification and atomic finalization
+
+The internal OperationTerminalVerificationUseCase is the only intended orchestration boundary for closing an Operation. It is composed by AgentContainer and defaults to disabled. No Provider/client/API payload can submit an attestation or select an evidence reference.
+
+The terminal sequence is:
+
+1. Resolve the durable Operation and match its exact Operation digest, request ID and conversation ID. Require the request's active Operation scope and no in-flight Action fence.
+2. Require a non-empty Action ledger in which every entry is succeeded, outcome_verified=true and has an opaque durable evidence ID. Re-open each Action evidence record using the full Operation/request/conversation/Action/digest tuple; re-hash the bytes and re-check the exact Action name, approved-parameter digest, application target, capability, postcondition and positive match.
+3. Atomically transition the Operation from executing to verifying under the store lock. This closes further Action admission before any Operation-level verifier is invoked. The transition is serialized against request cancellation by RequestStateManager.run_if_operation_scope_active.
+4. Invoke the independent read-only Operation verifier outside the request lock. It must evaluate the complete ordered canonical intent.success_conditions set and return a typed attestation bound to the exact Operation/request/conversation and approved application target.
+5. The current implementation supports exactly one approved application target and only application_running / application_focused. Unknown conditions, unsupported targets, unavailable helpers, incomplete evidence, mismatched provenance, stale observations or digest errors fail closed.
+6. Resolve the attestation's capability through the trusted read-only capability registry, read the exact request-owned source bytes, verify SHA-256 and freshness, then persist an immutable Operation-scope evidence record before any terminal state transition.
+7. For complete positive verification, atomically persist the succeeded Operation and its attestation digest through ComputerUseApprovalStore.finalize_operation_success, while holding the request's active-scope guard. A complete, verified condition miss persists failed with its durable failure-evidence reference and exact failed-condition list. Verification/persistence uncertainty persists unknown; it never promotes a partial result to success.
+8. Release the request's Operation scope only after the terminal Operation record is durable. If terminal persistence or scope release fails, retain the binding for safe recovery/retry. A repeated terminal request is read-only and never re-runs an Action.
+
+The request-scope guard holds the RequestStateManager admission/cancellation lock only around short durable state transitions; it is never held while an OS helper or verifier runs. If cancellation wins while verification is in progress, the final success/failure commit is rejected and the Operation becomes unknown. A process restart while the Operation is verifying is recovered to unknown, never resumed as a success claim.
+
+This remains an internal, single-Backend-process slice. No HTTP route, Provider access, Action allowlist expansion, OS input dispatch or execution-gate enablement is included. The existing Computer Use process gate and both Action/terminal-verification factory defaults remain disabled.
