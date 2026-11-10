@@ -18,8 +18,9 @@ approval_store.base_path/operation_evidence/operations/<operation_id>/<evidence_
 - Operation and evidence IDs are exactly 32 lowercase hexadecimal characters; caller-controlled path fragments are rejected.
 - Each record is immutable after creation and is written through a same-directory temporary file, file fsync, atomic replacement and best-effort directory fsync.
 - Temporary record files are created with owner-only permissions (0600) where supported.
-- The implementation is single-process and serializes writes with an in-process reentrant lock. It does not claim cross-process writer coordination.
-- Each evidence payload is limited to 1 MiB and each Operation is limited to 128 evidence records.
+- The implementation is single-instance and serializes writes with an instance-local reentrant lock. Multiple store instances/processes sharing one path are not coordinated.
+- Each evidence payload is limited to 1 MiB, each serialized record to 1.5 MB, each Operation to 128 evidence records, and the store globally to 10,000 records / 256 MiB.
+- Action records additionally preserve the canonical Action name, approved-parameter SHA-256, postcondition-match result and dispatch timestamp; the observation must be strictly later than dispatch.
 - The source evidence digest and stored content digest must match. Reads decode the payload and recompute the digest before returning bytes.
 - Evidence has no short in-memory TTL. Retention/deletion policy is intentionally not inferred by this storage layer and requires a separate lifecycle decision.
 
