@@ -255,6 +255,16 @@ class OperationActionExecutionTests(unittest.TestCase):
         self.assertEqual(state["computer_use_operation_id"], self.record["operation_id"])
         self.assertIsNone(state["computer_use_operation_action_id"])
 
+    def test_terminal_action_replay_returns_persisted_result_without_dispatch(self):
+        use_case = self._use_case(matched=True)
+        first = use_case.execute(self._request())
+        replay = use_case.execute(self._request())
+        self.assertEqual(first.status, OperationActionExecutionStatus.SUCCEEDED)
+        self.assertEqual(replay.status, OperationActionExecutionStatus.SUCCEEDED)
+        self.assertEqual(replay.result_code, "terminal_action_replay")
+        self.assertEqual(len(self.action_executor.calls), 1)
+        self.assertEqual(len(self.verifier.requests), 1)
+
     def test_verified_postcondition_miss_fails_operation_and_releases_scope(self):
         use_case = self._use_case(matched=False)
         result = use_case.execute(self._request())
