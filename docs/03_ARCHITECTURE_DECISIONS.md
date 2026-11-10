@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-10  
 **Status:** BACKEND LOCAL VALIDATION PASS (DEVELOPER-REPORTED); LIVE INVENTORY / ADR-073 ACCEPTANCE OPEN  
-**Related:** ADR-073, ADR-075, ADR-076; `docs/protocols/COMPUTER_USE_RUNNING_APPLICATIONS_DISCOVERY.md`
+**Related:** ADR-073, ADR-075, ADR-076; implementation: `backend/agent/computer_use/macos_accessibility_observer.swift`.
 
 ### Context
 
@@ -36,7 +36,7 @@ The current contract exposes no independent product-path invocation outside the 
 
 **Date:** 2026-11-10  
 **Status:** SOURCE IMPLEMENTED — LOCAL VALIDATION PENDING  
-**Contract:** `docs/protocols/COMPUTER_USE_RUNNING_APPLICATIONS_DIAGNOSTIC_CONTRACT.md`
+**Contract status:** No separate normative Computer Use contract; diagnostic constraints are retained in this ADR amendment and its implementation/tests.
 
 #### Context
 
@@ -175,7 +175,7 @@ The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate remains false. No other
 **Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; DOCUMENTATION COMPLETE; RUNTIME IMPLEMENTATION NOT STARTED  
 **Supersedes:** The per-low-level-Action Human-in-the-Loop approval granularity in ADR-069/ADR-073/ADR-075 only; all unrelated decisions in those ADRs remain in force.  
 **Retains:** ADR-073 text-only Provider boundary, default-off execution gate, canonical ActionProtocol/ActionValidator/ActionExecutor path, identity binding, TCC, cancellation, timeout, idempotency, terminal fencing and outcome verification.  
-**Contracts:** `docs/protocols/COMPUTER_USE_OPERATION_CONTRACT.md`; `docs/protocols/COMPUTER_USE_OBSERVATION_TARGET_CONTRACT.md`.
+**Canonical contract:** ADR-076 is the sole normative Computer Use contract. Supporting Computer Use contract documents have been retired; implementation evidence remains in source, tests, validation logs and historical records.
 
 ### Decision
 

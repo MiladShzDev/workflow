@@ -10,7 +10,7 @@ The UI labels the result as diagnostic-only and holds it in the current view's m
 
 **Validation status:** Backend and Flutter focused tests have been added but have not yet been run locally. Do not claim live inventory success until the local Backend tests, Flutter tests/analyzer, and actual Debug macOS invocation are performed. Helper-process TCC trust/attribution must be verified separately from the Runner UI status. Diagnostic acceptance does not constitute ADR-073 Chat Computer Use E2E acceptance. Keep the execution gate default-off.
 
-See `docs/protocols/COMPUTER_USE_RUNNING_APPLICATIONS_DIAGNOSTIC_CONTRACT.md`.
+Historical diagnostic constraints are retained in ADR-078 Amendment A in `docs/03_ARCHITECTURE_DECISIONS.md`.
 
 ---
 
