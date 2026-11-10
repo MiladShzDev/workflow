@@ -1,3 +1,16 @@
+## 2026-11-10 — Developer-reported Debug Runner permission evidence
+
+The developer reports the following local results for the source checkout launched with `flutter run -d macos`:
+
+- `flutter test test/macos_accessibility_permission_service_test.dart`: 9/9 passed.
+- `flutter analyze`: 17 info-level lints; no errors/warnings in the supplied output.
+- Debug app built/launched and exposed the Dart VM Service. Flutter also printed `Failed to foreground app; open returned 1`; this remains an unresolved foregrounding warning.
+- The in-app Computer Use Permissions screen reports Accessibility **Granted**, Screen Recording **Granted to MyAgent Runner**, and Automation confirmed because System Events responded.
+
+This closes the developer-reported Runner UI permission-status check for this Debug session. It does not prove live global inventory execution, Backend helper responsible-process attribution, or ADR-073 E2E acceptance. Screen Recording is not required by the text-only observation/inventory design and does not authorize screenshots or media disclosure. Keep the execution gate default-off.
+
+---
+
 > **2026-11-08 — Debug app identity and in-app Accessibility request (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING):** The Debug app bundle identifier is now `dev.miladshz.myagent` (RunnerTests: `dev.miladshz.myagent.RunnerTests`). The Runner signing identity is configurable through `MYAGENT_MACOS_SIGNING_IDENTITY`, defaulting to ad-hoc (`-`) so a Developer ID certificate is not required for local Debug use. Ad-hoc signing still has a CDHash-specific designated requirement and therefore does **not** guarantee TCC consent continuity across rebuilt binaries. A persistent locally trusted code-signing identity can be selected in the Xcode build setting for improved continuity; no certificate or Developer ID identity is created by this change. MyAgent Settings now exposes an explicit native Accessibility request using `AXIsProcessTrustedWithOptions` and a status refresh. The request only asks macOS; it does not grant consent. Flutter/macOS local tests, the actual Debug build, the TCC prompt, and responsible-process attribution remain developer validation steps. Keep execution disabled.
 >
 undefined> **2026-11-05 — Debug-only scope correction:** User clarified that the target is the source checkout running via `flutter run -d macos`; Release/package build and codesign acceptance are out of scope. Debug starts the Backend as a separate source process, so TCC responsible-process identity must be established from the actual privacy prompts and process chain. The Flutter manifest test was developer-reported **1/1 PASS**; this validates source declarations only, not TCC grants or real OS execution.
