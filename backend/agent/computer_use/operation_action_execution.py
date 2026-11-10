@@ -309,6 +309,7 @@ class OperationActionExecutionUseCase:
                     action_id=request.action_id,
                     action_digest=entry["action_digest"],
                     attestation=attestation,
+                    dispatched_at=dispatched_at,
                     content=evidence_content,
                 )
             except Exception:
