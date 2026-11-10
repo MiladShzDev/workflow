@@ -1,3 +1,19 @@
+## ADR-078 Amendment A — Read-only inventory diagnostic (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The local Desktop diagnostic is available in source as Settings → **Running Applications Diagnostic**. It calls:
+
+`POST /api/v1/computer-use/diagnostics/running-applications`
+
+The route is mounted separately from Chat approvals and uses `require_local_desktop_client`. It accepts no request body or exactly `{}`, uses a Backend-owned 10-second timeout, a Backend-generated ProcessManager request identity, one active request and a two-second cooldown. The response is bounded text-only data with a diagnostic-only SHA-256 checksum and `Cache-Control: no-store`.
+
+The UI labels the result as diagnostic-only and holds it in the current view's memory. It is not Product Evidence and is not sent to a Provider. The route/service do not call the Computer Use execution use case/engine, approval or Operation stores, or TrustedCapabilityRegistry.
+
+**Validation status:** Backend and Flutter focused tests have been added but have not yet been run locally. Do not claim live inventory success until the local Backend tests, Flutter tests/analyzer, and actual Debug macOS invocation are performed. Helper-process TCC trust/attribution must be verified separately from the Runner UI status. Diagnostic acceptance does not constitute ADR-073 Chat Computer Use E2E acceptance. Keep the execution gate default-off.
+
+See `docs/protocols/COMPUTER_USE_RUNNING_APPLICATIONS_DIAGNOSTIC_CONTRACT.md`.
+
+---
+
 ## ADR-078 Amendment A — Read-only inventory diagnostic (implementation pending)
 
 The approved design adds a separate local-Desktop-authenticated diagnostic route:
