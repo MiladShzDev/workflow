@@ -520,6 +520,12 @@ class ComputerUseExecutionUseCase:
             or not isinstance(evidence, dict)
         ):
             return False
+        try:
+            observed_at = datetime.fromisoformat(data["observed_at"].replace("Z", "+00:00"))
+            if observed_at.tzinfo is None or observed_at.utcoffset() is None:
+                return False
+        except (AttributeError, TypeError, ValueError):
+            return False
         total_windows = 0
         for app in applications:
             if (
@@ -528,15 +534,19 @@ class ComputerUseExecutionUseCase:
                 or not isinstance(app.get("application_id"), str)
                 or not app["application_id"]
                 or len(app["application_id"]) > 256
+                or "/" in app["application_id"] or "\\" in app["application_id"]
+                or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in app["application_id"])
                 or not isinstance(app.get("name"), str)
                 or not app["name"]
                 or len(app["name"]) > 256
+                or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in app["name"])
                 or not isinstance(app.get("windows"), list)
             ):
                 return False
             total_windows += len(app["windows"])
             if total_windows > 100 or any(
                 not isinstance(title, str) or not title or len(title) > 256
+                or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in title)
                 for title in app["windows"]
             ):
                 return False
@@ -552,6 +562,7 @@ class ComputerUseExecutionUseCase:
             or evidence.get("source_kind") != "macos_accessibility"
             or evidence.get("target_kind") != "desktop"
             or evidence.get("target_id") != "running-applications:v1"
+            or evidence.get("locator") != "running-applications:v1"
             or evidence.get("content_type") != "application/json"
             or evidence.get("completeness") != status
             or evidence.get("trust_class") != "local_source_untrusted_content"

@@ -166,15 +166,19 @@ class MacOSAccessibilityObserver:
                 or not isinstance(app.get("application_id"), str)
                 or not app["application_id"]
                 or len(app["application_id"]) > 256
+                or "/" in app["application_id"] or "\\" in app["application_id"]
+                or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in app["application_id"])
                 or not isinstance(app.get("name"), str)
                 or not app["name"]
                 or len(app["name"]) > 256
+                or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in app["name"])
                 or not isinstance(app.get("windows"), list)
             ):
                 raise RuntimeError("macOS Accessibility discovery returned invalid application metadata")
             total_windows += len(app["windows"])
             if total_windows > 100 or any(
                 not isinstance(title, str) or not title or len(title) > 256
+                or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in title)
                 for title in app["windows"]
             ):
                 raise RuntimeError("macOS Accessibility discovery exceeded its window-title bounds")

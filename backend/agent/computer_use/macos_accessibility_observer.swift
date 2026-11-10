@@ -175,6 +175,8 @@ if input.count <= 4096,
             continue
         }
         let name = clean(app.localizedName ?? bundleID, limit: 256)
+            .replacingOccurrences(of: "\n", with: " ")
+            .replacingOccurrences(of: "\t", with: " ")
         let appElement = AXUIElementCreateApplication(app.processIdentifier)
         AXUIElementSetMessagingTimeout(appElement, Float(timeout))
         var titles: [String] = []

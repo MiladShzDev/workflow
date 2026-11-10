@@ -131,6 +131,19 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
                 "request-1", extra_evidence_field
             )
         )
+        bad_locator = dict(data)
+        bad_locator["evidence"] = dict(data["evidence"], locator="other-desktop")
+        self.assertFalse(
+            ComputerUseExecutionUseCase._is_valid_running_application_discovery_result(
+                "request-1", bad_locator
+            )
+        )
+        bad_timestamp = dict(data, observed_at="not-an-iso-timestamp")
+        self.assertFalse(
+            ComputerUseExecutionUseCase._is_valid_running_application_discovery_result(
+                "request-1", bad_timestamp
+            )
+        )
         malformed = dict(data, applications=[dict(data["applications"][0], windows=[42])])
         self.assertFalse(
             ComputerUseExecutionUseCase._is_valid_running_application_discovery_result(

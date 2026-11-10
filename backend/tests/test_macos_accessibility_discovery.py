@@ -80,6 +80,25 @@ class MacOSAccessibilityDiscoveryTests(unittest.TestCase):
         for forbidden in ("activate(", "CGWindowList", "screencapture", "osascript", "AXUIElementPerformAction"):
             self.assertNotIn(forbidden, discovery)
 
+    def test_discovery_rejects_control_characters_in_application_metadata(self):
+        manager = Mock()
+        manager.run.return_value = SimpleNamespace(
+            cancelled=False, timed_out=False, success=True,
+            stdout=json.dumps({
+                "schema_version": 1, "status": "complete", "observed_at": "now",
+                "applications": [{
+                    "application_id": "com.apple.TextEdit",
+                    "name": "Text\nEdit",
+                    "windows": [],
+                }],
+            }),
+            stderr="",
+        )
+        observer = MacOSAccessibilityObserver(manager)
+        with patch("agent.computer_use.macos_accessibility_observer.platform.system", return_value="Darwin"):
+            with self.assertRaisesRegex(RuntimeError, "invalid application metadata"):
+                observer.discover_running_applications()
+
     def test_discovery_rejects_malformed_application_metadata(self):
         manager = Mock()
         manager.run.return_value = SimpleNamespace(
