@@ -1,3 +1,12 @@
+## 2026-11-10 — ADR-078 global AX inventory local validation (BACKEND PASS; LIVE ACCEPTANCE OPEN)
+
+- Developer-reported validation on Backend checkout `c7e4b847b7d36802cd16fd69146cc20b1f7458a5`: macOS adapter **52/52 PASS**; full Backend suite **2,666 tests, 0 failures, 11 skipped**; `compileall -q .` and `git show --check` reported no errors.
+- Swift helper type-check **3/3 PASS**. Desktop Accessibility focused test **9/9 PASS**; Flutter analyze has **17 info-level lints**.
+- In-app MyAgent Runner permission status: Accessibility Granted; Screen Recording Granted; Automation confirmed because System Events responded.
+- Live global inventory output/evidence and ADR-073 E2E acceptance remain OPEN. Execution Gate default-off; preserve `backend/data/`. See Validation Log, Implementation State and the running-application discovery contract.
+
+---
+
 ## 2026-11-10 — Backend global macOS AX inventory batch (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Added a separate target-free `observe_running_applications` action for explicit global application/window-title inventory requests. The existing `OBSERVE_UI_TEXT` target-specific intent guard is unchanged.
