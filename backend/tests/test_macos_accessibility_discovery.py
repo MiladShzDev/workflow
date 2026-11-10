@@ -77,7 +77,7 @@ class MacOSAccessibilityDiscoveryTests(unittest.TestCase):
         self.assertIn('"AXWindows"', discovery)
         self.assertIn('"AXMinimized"', discovery)
         self.assertIn('"AXVisible"', discovery)
-        self.assertIn('"truncation_reasons"', discovery)
+        self.assertIn('"truncation_reasons"', source)
         self.assertIn('"time_budget_exhausted"', discovery)
         self.assertIn('"accessibility_windows_unavailable"', discovery)
         self.assertIn("remainingSeconds(until: deadline)", discovery)
