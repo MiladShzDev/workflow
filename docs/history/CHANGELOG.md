@@ -1,3 +1,12 @@
+## 2026-11-10 — ADR-076 Desktop Operation lifecycle transport validation
+
+- Developer-reported local Flutter validation: `flutter test test/computer_use_operation_service_test.dart` — **8/8 PASS**.
+- Targeted `flutter analyze` for `lib/services/computer_use_operation_service.dart` and its test — **No issues found**.
+- Source baseline: `b2eb69e7199f56bf505dce32eb1f5b8a6d3572d4`. The transport slice is validated; conversation UI/orchestration and end-to-end/macOS acceptance remain open.
+- Detailed evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-10 — ADR-076 Batch 1 Operation deadline and restart recovery
 
 - Enforced Operation deadline at the final pre-dispatch boundary and bounded native Action timeout by the remaining whole-second Operation budget.

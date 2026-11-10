@@ -1,3 +1,13 @@
+## 2026-11-10 — ADR-076 Desktop Operation transport validated; UI integration next
+
+- **Completed:** authenticated Operation lifecycle API client and eight mocked HTTP tests.
+- **Local validation PASS:** focused Flutter test **8/8**; targeted analyzer **No issues found** on source baseline `b2eb69e7199f56bf505dce32eb1f5b8a6d3572d4` (developer-reported).
+- **Next bounded batch:** inspect conversation timeline, message rendering, approval components and existing orchestration/tests; implement the bounded Operation card with one approval surface and wire create/list/read/decision/admission/execution/finalization to the service.
+- **Still open:** UI/orchestration validation, native macOS/TCC acceptance and end-to-end Computer Use acceptance.
+- **Invariant:** Backend remains authoritative. No process-wide Execution Gate may be reintroduced. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-12 — ADR-076 Desktop Operation API client (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Added authenticated Desktop Operation lifecycle transport in `desktop/lib/services/computer_use_operation_service.dart`: create, conversation-scoped list/read, approve/reject, constituent Action admission, execution by durable Action ID, and independent terminal finalization.

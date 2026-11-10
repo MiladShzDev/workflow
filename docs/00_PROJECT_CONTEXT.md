@@ -1,3 +1,9 @@
+## 2026-11-10 — ADR-076 Desktop Operation lifecycle transport validation PASS
+
+The authenticated Desktop Operation lifecycle transport is implemented and locally validated: `flutter test test/computer_use_operation_service_test.dart` passed **8/8**, and targeted `flutter analyze` reported **No issues found** for the service and test files on source baseline `b2eb69e7199f56bf505dce32eb1f5b8a6d3572d4`. Evidence is recorded in `docs/history/VALIDATION_LOG.md`. Conversation UI/orchestration and end-to-end/native macOS acceptance remain open. Backend remains authoritative; no process-wide Execution Gate is permitted.
+
+---
+
 ## 2026-11-12 — ADR-076 Desktop Operation lifecycle transport (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Added authenticated Desktop Operation lifecycle transport in `desktop/lib/services/computer_use_operation_service.dart`: create, conversation-scoped list/read, approve/reject, constituent Action admission, execution by durable Action ID, and independent terminal finalization.

@@ -1781,3 +1781,23 @@ git diff --check
 - **Validation not run by assistant:** Flutter tests, Dart formatting and Flutter analyzer must be run locally by the developer. No PASS is claimed.
 - **Scope:** Desktop transport layer only. Conversation UI orchestration is still pending; no native dispatch is implemented in Desktop. Backend remains authoritative for policy, canonicalization, durable Action admission and terminal verification.
 - **Safety:** no process-wide Execution Gate, new Action type, TCC change, or `backend/data/` modification.
+
+
+## 2026-11-10 — ADR-076 Desktop Operation lifecycle client local validation PASS
+
+- **Evidence classification:** developer-reported local validation, supplied directly from the macOS terminal.
+- **Validated source baseline:** `b2eb69e7199f56bf505dce32eb1f5b8a6d3572d4` (latest `main` at the time of validation, containing the Operation lifecycle service, test fixes and analyzer brace fixes).
+- **Commands, run from `desktop/`:**
+  ```bash
+  flutter test test/computer_use_operation_service_test.dart
+
+  flutter analyze \
+    lib/services/computer_use_operation_service.dart \
+    test/computer_use_operation_service_test.dart
+  ```
+- **Results:** Flutter tests — **8/8 PASS** (`All tests passed!`); Flutter analyzer — **No issues found!** for both targeted files.
+- **Formatting:** `dart format` had previously been run locally on the two files; this entry does not claim an independent format-check command result.
+- **Scope:** validates the Desktop Operation lifecycle transport and its eight mocked HTTP tests only. It does not validate conversation UI/orchestration, native dispatch, macOS/TCC behavior, or end-to-end Computer Use acceptance.
+- **Provenance:** the commands and outputs above were reported by the developer; they were not executed by the documentation agent.
+- **Safety:** no Backend runtime change; no process-wide Execution Gate; `backend/data/` untouched.
+

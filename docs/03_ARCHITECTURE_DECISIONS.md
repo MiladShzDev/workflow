@@ -2945,3 +2945,16 @@ nables existing Computer Use capabilities; it does not expand existing Action or
 - Product Chat inventory can be exercised through its normal proposal → approval → execution → evidence path.
 - The proposal in `docs/protocols/COMPUTER_USE_RUNNING_APPLICATIONS_VALIDATION_PERMIT_PROPOSAL.md` is withdrawn and deleted.
 - Local validation is required before claiming implementation acceptance. Preserve `backend/data/`.
+
+
+### Amendment — Desktop Operation lifecycle transport validation (2026-11-10)
+
+**Status:** TRANSPORT IMPLEMENTED; TARGETED LOCAL FLUTTER VALIDATION PASS (DEVELOPER-REPORTED); UI ORCHESTRATION OPEN
+
+- The Desktop transport is implemented in `desktop/lib/services/computer_use_operation_service.dart`, covering Operation create/list/read, decision, Action admission, execution by admitted Action ID, and terminal finalization.
+- Its eight mocked HTTP tests passed locally. The targeted analyzer reported no issues for the service and test files on source baseline `b2eb69e7199f56bf505dce32eb1f5b8a6d3572d4`.
+- This validation establishes the transport/API-client slice only. It does not establish conversation timeline integration, a single approval surface in the UI, native dispatch, macOS/TCC acceptance, or end-to-end Operation completion.
+- Backend remains authoritative for canonicalization, digest/approval identity, durable admission, execution and terminal verification. Desktop must not synthesize trusted descriptors or bypass Backend lifecycle boundaries.
+- The next implementation slice is the bounded conversation-timeline Operation card and its single approval surface, wired to this service with focused UI/orchestration tests.
+- The process-wide Execution Gate remains fully removed and MUST NOT be reintroduced in any default-off, opt-in, environment-flagged or equivalent form.
+

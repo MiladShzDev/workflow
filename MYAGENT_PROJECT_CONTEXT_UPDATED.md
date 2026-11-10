@@ -1,3 +1,11 @@
+# Current Desktop Operation Lifecycle Status — 2026-11-10
+
+The ADR-076 Desktop Operation lifecycle transport is implemented and developer-validated locally on source baseline `b2eb69e7199f56bf505dce32eb1f5b8a6d3572d4`: focused Flutter tests **8/8 PASS** and targeted analyzer **No issues found**. The service remains transport-only. Conversation UI/orchestration, native macOS/TCC acceptance and end-to-end Computer Use acceptance remain open. See `docs/00_PROJECT_CONTEXT.md`, ADR-076 in `docs/03_ARCHITECTURE_DECISIONS.md`, and `docs/history/VALIDATION_LOG.md`.
+
+The process-wide Execution Gate is fully removed and MUST NOT be reintroduced, including as default-off, opt-in, environment-flagged or feature-flagged behavior. Backend remains authoritative for Operation lifecycle and trusted execution decisions.
+
+---
+
 ## Current implementation note — Computer Use execution gate (2026-11-11)
 
 The process-wide `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate has been removed from Computer Use runtime composition. Remaining `enabled=False` injection points are explicit per-use-case construction overrides used for isolated unit testing; they are not a global environment gate. Ordinary request-scoped enablement, approval, identity, admission, cancellation, timeout, adapter and evidence validation remain in force. See ADR-078 Amendment F and the latest entry in `docs/history/VALIDATION_LOG.md`.
