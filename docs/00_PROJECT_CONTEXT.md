@@ -7,11 +7,11 @@
 
 ---
 
-## 2026-11-10 — Backend global macOS AX inventory batch (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-10 — Backend global macOS AX inventory batch (HISTORICAL STATUS; SUPERSEDED BY LOCAL VALIDATION PASS)
 
 - Added a separate target-free `observe_running_applications` action for explicit global application/window-title inventory requests. The existing `OBSERVE_UI_TEXT` target-specific intent guard is unchanged.
 - macOS discovery uses NSWorkspace + AXUIElement through the trusted helper, with 100-app / 100-window bounds, timeout, truncated/unavailable outcomes, and request-bound digest evidence.
-- Added focused regression tests; local execution is pending. See ADR-078 and [Global Running-Application Discovery Contract](protocols/COMPUTER_USE_RUNNING_APPLICATIONS_DISCOVERY.md).
+- Added focused regression tests. At the time of this entry, local execution was pending; the subsequent developer-reported validation PASS is recorded in the latest entry above and Validation Log. See ADR-078 and [Global Running-Application Discovery Contract](protocols/COMPUTER_USE_RUNNING_APPLICATIONS_DISCOVERY.md).
 - This Backend source batch does not close ADR-073 live Debug TCC or E2E acceptance. Execution Gate remains default-off; preserve `backend/data/`.
 
 ---
