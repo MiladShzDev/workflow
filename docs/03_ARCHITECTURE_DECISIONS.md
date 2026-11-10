@@ -35,7 +35,7 @@ The current contract exposes no independent product-path invocation outside the 
 ### Amendment A — Restricted local read-only diagnostic path
 
 **Date:** 2026-11-10  
-**Status:** ACCEPTED ARCHITECTURE — IMPLEMENTATION / LOCAL VALIDATION PENDING  
+**Status:** SOURCE IMPLEMENTED — LOCAL VALIDATION PENDING  
 **Contract:** `docs/protocols/COMPUTER_USE_RUNNING_APPLICATIONS_DIAGNOSTIC_CONTRACT.md`
 
 #### Context
