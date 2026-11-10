@@ -2,7 +2,7 @@
 
 **Contract ID:** `myagent.computer_use.running_application_discovery`  
 **Version:** 1.0.0  
-**Status:** SOURCE IMPLEMENTED — LOCAL VALIDATION PENDING  
+**Status:** BACKEND LOCAL VALIDATION PASS (DEVELOPER-REPORTED) — LIVE INVENTORY / ADR-073 ACCEPTANCE OPEN  
 **Architecture decision:** ADR-078  
 **Boundary:** Backend Chat Computer Use proposal admission → existing approval store → ComputerUseExecutionUseCase → ComputerUseEngine → trusted macOS Accessibility adapter.
 
@@ -58,6 +58,15 @@ Cancellation and timeout are handled through the existing ProcessManager request
 
 ## 6. Validation
 
+**Developer-reported local evidence (2026-11-10; source commit `c7e4b847b7d36802cd16fd69146cc20b1f7458a5`):**
+
+- `python -m unittest tests.test_macos_computer_use_adapter -v`: **52/52 PASS**.
+- `python -m unittest discover -s tests -v` from `backend/`: **2,666 tests, 0 failures, 11 skipped**.
+- `python -m compileall -q .` and `git show --check --oneline HEAD`: no errors reported.
+- `swiftc -typecheck` for the Accessibility observer, TCC preflight and Unicode input helpers: **3/3 PASS**.
+- Desktop Accessibility permission tests: **9/9 PASS**; `flutter analyze`: 17 info-level lints, no reported errors/warnings.
+
+These results validate local source/tests only. They do not establish a successful live inventory result or request-bound evidence from the product path. The process-level execution gate remains default-off; do not enable it to manufacture acceptance evidence.
 Run from `backend/` on the developer's local macOS checkout:
 
 ```bash
