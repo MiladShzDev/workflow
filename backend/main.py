@@ -14,6 +14,7 @@ from api.events import router as events_router
 from api.conversations import router as conversations_router
 from api.computer_use_approvals import approval_store, router as computer_use_approvals_router
 from api.computer_use_disclosures import router as computer_use_disclosures_router
+from api.computer_use_diagnostics import router as computer_use_diagnostics_router
 from api.metrics import router as metrics_router
 from api.native_inference import router as native_inference_router
 from api.provider_definitions import router as provider_definitions_router
@@ -101,6 +102,7 @@ app.include_router(task_router)
 app.include_router(conversations_router)
 app.include_router(computer_use_approvals_router)
 app.include_router(computer_use_disclosures_router)
+app.include_router(computer_use_diagnostics_router)
 app.include_router(workspace_router)
 app.include_router(providers_router)
 app.include_router(project_router)
