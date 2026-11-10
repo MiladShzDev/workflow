@@ -1,5 +1,7 @@
 ## 2026-11-11 — Separate user-facing apps from background/helper processes (SOURCE UPDATED / LOCAL VALIDATION PENDING)
 
+- Implementation commit: `27071d69946bc362991da3fc5f5fefebd6f50446`.
+
 **Local validation for this source update:** NOT RUN by the assistant. Required commands from backend/: the focused three-module unittest command below, compileall, Swift typecheck and git diff --check. From desktop/: the diagnostic service Flutter test, Dart format check and flutter analyze. A live macOS diagnostic is also required. Do not treat source commit or CI as local validation.
 
 - The diagnostic now classifies macOS processes into user-facing regular applications, accessory background applications and prohibited helper processes; WebKit subprocess bundle IDs and Dart .snapshot workers are explicitly treated as helpers.

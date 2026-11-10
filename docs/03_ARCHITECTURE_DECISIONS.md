@@ -95,6 +95,8 @@ A live diagnostic returned 43 applications and 4 window titles with `status=trun
 
 ### Amendment C — User-facing application inventory and helper-process separation
 
+**Implementation commit:** `27071d69946bc362991da3fc5f5fefebd6f50446`.
+
 **Date:** 2026-11-11  
 **Status:** SOURCE IMPLEMENTED — LOCAL VALIDATION PENDING  
 **Scope:** Existing isolated local running-application diagnostic; canonical Computer Use Action schema remains unchanged.
