@@ -1,3 +1,12 @@
+## 2026-11-10 — ADR-078 local validation evidence recorded
+
+- Recorded developer-reported Backend validation on `c7e4b847b7d36802cd16fd69146cc20b1f7458a5`: macOS adapter 52/52; full Backend suite 2,666 tests, 11 skipped, zero failures; compileall and git show check clean.
+- Recorded Swift helper type-check 3/3 and Desktop Accessibility focused test 9/9.
+- Recorded 17 Flutter info-level lints and in-app Runner permission statuses: Accessibility Granted, Screen Recording Granted, Automation confirmed by System Events response.
+- Live `observe_running_applications` evidence and ADR-073 E2E acceptance remain pending. Execution Gate unchanged/default-off; no screenshot fallback or `backend/data/` changes.
+
+---
+
 ## 2026-11-10 — Global read-only macOS Accessibility application inventory (SOURCE IMPLEMENTED)
 
 - Added the target-free `observe_running_applications` action, explicit global-intent admission, and safe canonicalization of legacy targeted observation proposals for global requests.
