@@ -24,6 +24,37 @@ Developer-reported local validation at source commit `c7e4b847b7d36802cd16fd6914
 
 The current contract exposes no independent product-path invocation outside the Chat approval/execution lifecycle. With the process gate default-off, live product-path execution is intentionally blocked. Direct Swift-helper execution is diagnostic only because it bypasses Backend request identity, approval admission and trusted evidence registration. Do not add a bypass; any dedicated validation mode requires an explicit architecture/security decision.
 
+### Amendment A — Restricted local read-only diagnostic path
+
+**Date:** 2026-11-10  
+**Status:** ACCEPTED ARCHITECTURE — IMPLEMENTATION / LOCAL VALIDATION PENDING  
+**Contract:** `docs/protocols/COMPUTER_USE_RUNNING_APPLICATIONS_DIAGNOSTIC_CONTRACT.md`
+
+#### Context
+
+The canonical `OBSERVE_RUNNING_APPLICATIONS` Chat Action remains behind the process-level Computer Use execution gate and the existing proposal/approval/execution lifecycle. With that gate default-off, live product-path execution is intentionally unavailable. Direct invocation of the Swift helper cannot validate Backend request ownership, API authentication, service composition, or result handling.
+
+#### Decision
+
+1. Add a dedicated, local-Desktop-authenticated diagnostic endpoint at `POST /api/v1/computer-use/diagnostics/running-applications`, mounted in a separate diagnostics router.
+2. The endpoint accepts no operation selector or target parameters. It invokes only the existing `MacOSAccessibilityObserver.discover_running_applications` with Backend-owned fixed scope and a maximum 10-second timeout.
+3. The route is a diagnostic read, not a Computer Use Action. It MUST NOT call `ComputerUseExecutionUseCase`, `ComputerUseEngine.execute`, Chat approval admission, Operation Action admission/execution, or the process-level execution gate.
+4. Use the existing local Desktop bearer authentication. The UI invokes the endpoint only from an explicit user-selected diagnostic control. Authentication is a local-client boundary, not a cryptographic human-presence assertion or Action approval.
+5. Use a Backend-generated diagnostic ID, ProcessManager request context, one concurrent request maximum, a short cooldown, bounded response and typed fail-closed errors.
+6. Return validated text-only inventory to the local Desktop UI. A canonical SHA-256 checksum may protect the diagnostic response, but it is not a capability attestation or Product Evidence.
+7. Keep diagnostic output out of the approval store, Operation store, TrustedCapabilityRegistry, conversation history, Provider context, telemetry and ordinary logs. Do not persist raw inventory or window titles.
+8. Do not change `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED`, ComputerUsePolicy, Chat Action allowlist, durable Operation Action catalogue, TCC permissions, screenshot/media behavior, or any other Action.
+9. Product-path acceptance remains a separate, open milestone and can only be claimed from the canonical Chat proposal → approval → execution → trusted evidence path when independently authorized.
+
+#### Consequences
+
+- ADR-078 now distinguishes local diagnostic acceptance from Product Computer Use acceptance.
+- The diagnostic route creates a new local-only read surface and therefore requires dedicated authentication, rate/concurrency controls, privacy controls, failure-path tests and explicit UI labeling.
+- Diagnostic checksums cannot be consumed as Product Evidence or Operation attestations.
+- The existing global discovery Action and target-specific `OBSERVE_UI_TEXT` contracts remain unchanged.
+- The execution gate remains default-off. No bypass is introduced.
+- The implementation is a separate bounded batch; architecture approval does not imply source implementation or validation.
+
 ### Consequences
 
 - Target-specific `OBSERVE_UI_TEXT` admission remains unchanged.
