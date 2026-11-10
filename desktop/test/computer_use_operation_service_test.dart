@@ -17,12 +17,12 @@ Future<void> _auth() async {
 
 void main() {
   setUpAll(_auth);
-  const operationId = 'o' * 32;
-  const approvalId = 'a' * 32;
-  const actionId = 'x' * 32;
-  const conversationId = 'c' * 32;
+  final operationId = 'o' * 32;
+  final approvalId = 'a' * 32;
+  final actionId = 'x' * 32;
+  final conversationId = 'c' * 32;
   const requestId = 'request-076';
-  const digest = 'b' * 64;
+  final digest = 'b' * 64;
 
   test('creates an Operation proposal with local authentication', () async {
     final client = MockClient((request) async {
