@@ -5,6 +5,7 @@ import '../design_system/myagent_tokens.dart';
 import '../services/workspace_service.dart';
 import 'native_inference_screen.dart';
 import 'computer_use_permissions_screen.dart';
+import 'running_applications_diagnostic_screen.dart';
 import 'provider_panel.dart';
 
 class SettingsHubScreen extends StatelessWidget {
@@ -82,6 +83,16 @@ class SettingsHubScreen extends StatelessWidget {
                         color: const Color(0xFFB39DDB),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(builder: (_) => const ComputerUsePermissionsScreen()),
+                        ),
+                      ),
+                      const SizedBox(height: 13),
+                      _SettingsTile(
+                        icon: Icons.list_alt_rounded,
+                        title: 'Running Applications Diagnostic',
+                        subtitle: 'Read-only local Accessibility inventory',
+                        color: const Color(0xFF80CBC4),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const RunningApplicationsDiagnosticScreen()),
                         ),
                       ),
                       _SettingsTile(
