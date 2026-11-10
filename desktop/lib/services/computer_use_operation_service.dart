@@ -1,0 +1,218 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import 'local_backend_auth.dart';
+
+/// Authenticated Desktop client for the ADR-076 Operation lifecycle.
+///
+/// This client transports the Backend-owned Operation contract. It does not
+/// construct approval digests, authorize Actions, or execute native input.
+class ComputerUseOperationService {
+  ComputerUseOperationService._();
+
+  static const String _base = 'http://127.0.0.1:8765/api/v1/computer-use/operations';
+  static final RegExp _digestPattern = RegExp(r'^[0-9a-f]{64}$');
+  static final RegExp _opaqueIdPattern = RegExp(r'^[A-Za-z0-9_-]{32,128}$');
+
+  static Future<Map<String, dynamic>> create({
+    required String requestId,
+    required String conversationId,
+    required Map<String, dynamic> proposal,
+    required String idempotencyKey,
+    http.Client? client,
+  }) {
+    _validateRequestIdentity(requestId, conversationId);
+    _validateIdempotencyKey(idempotencyKey);
+    if (proposal.isEmpty) throw ArgumentError('An Operation proposal is required.');
+    return _request(
+      client: client, method: 'POST', uri: Uri.parse(_base),
+      body: {
+        'schema_version': 1, 'request_id': requestId,
+        'conversation_id': conversationId, 'proposal': proposal,
+        'idempotency_key': idempotencyKey,
+      },
+      resultKey: 'operation',
+    );
+  }
+
+  static Future<List<Map<String, dynamic>>> list({
+    required String conversationId, http.Client? client,
+  }) async {
+    _validateConversationId(conversationId);
+    final response = await _request(
+      client: client, method: 'GET',
+      uri: Uri.parse(_base).replace(queryParameters: {'conversation_id': conversationId}),
+    );
+    final value = response['operations'];
+    if (value is! List || value.any((item) => item is! Map<String, dynamic>)) {
+      throw const FormatException('Invalid Operation list response.');
+    }
+    return value.cast<Map<String, dynamic>>();
+  }
+
+  static Future<Map<String, dynamic>> get({
+    required String operationId, required String conversationId, http.Client? client,
+  }) {
+    _validateOperationId(operationId);
+    _validateConversationId(conversationId);
+    return _request(
+      client: client, method: 'GET',
+      uri: Uri.parse('${_base}/${Uri.encodeComponent(operationId)}').replace(
+        queryParameters: {'conversation_id': conversationId},
+      ),
+      resultKey: 'operation',
+    );
+  }
+
+  static Future<Map<String, dynamic>> decide({
+    required String operationId, required String conversationId,
+    required String approvalId, required String digest,
+    required String decision, http.Client? client,
+  }) {
+    _validateOperationId(operationId);
+    _validateConversationId(conversationId);
+    _validateApprovalId(approvalId);
+    _validateDigest(digest);
+    if (!const {'approved', 'rejected'}.contains(decision)) {
+      throw ArgumentError('Operation decision must be approved or rejected.');
+    }
+    return _request(
+      client: client, method: 'POST',
+      uri: Uri.parse('${_base}/${Uri.encodeComponent(operationId)}/decision'),
+      body: {
+        'conversation_id': conversationId, 'approval_id': approvalId,
+        'digest': digest, 'decision': decision,
+      },
+      resultKey: 'operation',
+    );
+  }
+
+  static Future<Map<String, dynamic>> admitAction({
+    required String operationId, required String requestId,
+    required String conversationId, required String approvalId,
+    required String digest, required String action,
+    required Map<String, dynamic> parameters, required String idempotencyKey,
+    http.Client? client,
+  }) {
+    _validateOperationId(operationId);
+    _validateRequestIdentity(requestId, conversationId);
+    _validateApprovalId(approvalId);
+    _validateDigest(digest);
+    _validateIdempotencyKey(idempotencyKey);
+    if (action.trim().isEmpty || action.length > 64) {
+      throw ArgumentError('A bounded Operation Action name is required.');
+    }
+    return _request(
+      client: client, method: 'POST',
+      uri: Uri.parse('${_base}/${Uri.encodeComponent(operationId)}/actions'),
+      body: {
+        'request_id': requestId, 'conversation_id': conversationId,
+        'approval_id': approvalId, 'digest': digest, 'action': action,
+        'parameters': parameters, 'idempotency_key': idempotencyKey,
+      },
+    );
+  }
+
+  static Future<Map<String, dynamic>> executeAction({
+    required String operationId, required String actionId,
+    required String requestId, required String conversationId,
+    required String approvalId, required String digest, http.Client? client,
+  }) {
+    _validateOperationId(operationId);
+    _validateOperationId(actionId);
+    _validateRequestIdentity(requestId, conversationId);
+    _validateApprovalId(approvalId);
+    _validateDigest(digest);
+    return _request(
+      client: client, method: 'POST',
+      uri: Uri.parse('${_base}/${Uri.encodeComponent(operationId)}/actions/${Uri.encodeComponent(actionId)}/execute'),
+      body: {
+        'request_id': requestId, 'conversation_id': conversationId,
+        'approval_id': approvalId, 'digest': digest,
+      },
+    );
+  }
+
+  static Future<Map<String, dynamic>> finalize({
+    required String operationId, required String requestId,
+    required String conversationId, required String digest, http.Client? client,
+  }) {
+    _validateOperationId(operationId);
+    _validateRequestIdentity(requestId, conversationId);
+    _validateDigest(digest);
+    return _request(
+      client: client, method: 'POST',
+      uri: Uri.parse('${_base}/${Uri.encodeComponent(operationId)}/finalize'),
+      body: {
+        'request_id': requestId, 'conversation_id': conversationId, 'digest': digest,
+      },
+    );
+  }
+
+  static Future<Map<String, dynamic>> _request({
+    required String method, required Uri uri,
+    Map<String, dynamic>? body, String? resultKey, http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final headers = LocalBackendAuth.headers({
+        if (body != null) 'content-type': 'application/json',
+      });
+      final response = method == 'GET'
+          ? await requestClient.get(uri, headers: headers).timeout(const Duration(seconds: 15))
+          : await requestClient.post(uri, headers: headers, body: jsonEncode(body))
+              .timeout(const Duration(seconds: 30));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['success'] != true ||
+          (resultKey != null && decoded[resultKey] is! Map<String, dynamic>)) {
+        final status = decoded is Map ? decoded['status'] : null;
+        final reason = decoded is Map ? decoded['reason'] : null;
+        throw FormatException(
+          'Computer Use Operation request failed: ${status ?? reason ?? 'HTTP_${response.statusCode}'}',
+        );
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static void _validateRequestIdentity(String requestId, String conversationId) {
+    if (requestId.trim().isEmpty || requestId.length > 256) {
+      throw ArgumentError('Invalid Operation request identity.');
+    }
+    _validateConversationId(conversationId);
+  }
+
+  static void _validateConversationId(String value) {
+    if (value.length != 32 || !_opaqueIdPattern.hasMatch(value)) {
+      throw ArgumentError('Invalid Operation conversation identity.');
+    }
+  }
+
+  static void _validateOperationId(String value) {
+    if (!_opaqueIdPattern.hasMatch(value)) {
+      throw ArgumentError('Invalid Operation or Action identity.');
+    }
+  }
+
+  static void _validateApprovalId(String value) {
+    if (value.length != 32 || !_opaqueIdPattern.hasMatch(value)) {
+      throw ArgumentError('Invalid Operation approval identity.');
+    }
+  }
+
+  static void _validateDigest(String value) {
+    if (!_digestPattern.hasMatch(value)) throw ArgumentError('Invalid Operation digest.');
+  }
+
+  static void _validateIdempotencyKey(String value) {
+    if (value.trim().isEmpty || value.length > 128) {
+      throw ArgumentError('Invalid Operation idempotency key.');
+    }
+  }
+}

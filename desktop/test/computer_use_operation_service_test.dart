@@ -1,0 +1,190 @@
+import 'dart:convert';
+
+import 'package:desktop/services/computer_use_operation_service.dart';
+import 'package:desktop/services/local_backend_auth.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+Future<void> _auth() async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const channel = MethodChannel('com.myagent/backend-supervisor');
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(channel, (_) async => 'a' * 64);
+  expect(await LocalBackendAuth.initialize(), isTrue);
+}
+
+void main() {
+  setUpAll(_auth);
+  const operationId = 'o' * 32;
+  const approvalId = 'a' * 32;
+  const actionId = 'x' * 32;
+  const conversationId = 'c' * 32;
+  const requestId = 'request-076';
+  const digest = 'b' * 64;
+
+  test('creates an Operation proposal with local authentication', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/computer-use/operations');
+      expect(request.headers['authorization'], 'Bearer ${'a' * 64}');
+      expect(jsonDecode(request.body), {
+        'schema_version': 1, 'request_id': requestId,
+        'conversation_id': conversationId,
+        'proposal': {'intent': {'goal': 'launch app'}},
+        'idempotency_key': 'operation-create-1',
+      });
+      return http.Response(jsonEncode({
+        'success': true,
+        'operation': {'operation_id': operationId, 'status': 'pending_approval'},
+      }), 200);
+    });
+    final result = await ComputerUseOperationService.create(
+      requestId: requestId, conversationId: conversationId,
+      proposal: {'intent': {'goal': 'launch app'}},
+      idempotencyKey: 'operation-create-1', client: client,
+    );
+    expect((result['operation'] as Map)['operation_id'], operationId);
+  });
+
+  test('lists and reads Operations scoped to a conversation', () async {
+    var calls = 0;
+    final client = MockClient((request) async {
+      calls++;
+      expect(request.headers['authorization'], 'Bearer ${'a' * 64}');
+      if (request.url.path == '/api/v1/computer-use/operations') {
+        expect(request.method, 'GET');
+        expect(request.url.queryParameters, {'conversation_id': conversationId});
+        return http.Response(jsonEncode({
+          'success': true, 'operations': [{'operation_id': operationId, 'status': 'approved'}],
+        }), 200);
+      }
+      expect(request.url.path, '/api/v1/computer-use/operations/$operationId');
+      expect(request.url.queryParameters, {'conversation_id': conversationId});
+      return http.Response(jsonEncode({
+        'success': true, 'operation': {'operation_id': operationId, 'status': 'approved'},
+      }), 200);
+    });
+    final records = await ComputerUseOperationService.list(conversationId: conversationId, client: client);
+    final record = await ComputerUseOperationService.get(
+      operationId: operationId, conversationId: conversationId, client: client,
+    );
+    expect(records.single['operation_id'], operationId);
+    expect(record['operation']['status'], 'approved');
+    expect(calls, 2);
+  });
+
+  test('records an explicit decision against the exact approval digest', () async {
+    final client = MockClient((request) async {
+      expect(request.url.path, '/api/v1/computer-use/operations/$operationId/decision');
+      expect(jsonDecode(request.body), {
+        'conversation_id': conversationId, 'approval_id': approvalId,
+        'digest': digest, 'decision': 'approved',
+      });
+      return http.Response(jsonEncode({
+        'success': true, 'operation': {'operation_id': operationId, 'status': 'approved'},
+      }), 200);
+    });
+    final result = await ComputerUseOperationService.decide(
+      operationId: operationId, conversationId: conversationId,
+      approvalId: approvalId, digest: digest, decision: 'approved', client: client,
+    );
+    expect((result['operation'] as Map)['status'], 'approved');
+  });
+
+  test('admits one constituent Action without dispatching it', () async {
+    final client = MockClient((request) async {
+      expect(request.url.path, '/api/v1/computer-use/operations/$operationId/actions');
+      expect(jsonDecode(request.body), {
+        'request_id': requestId, 'conversation_id': conversationId,
+        'approval_id': approvalId, 'digest': digest,
+        'action': 'launch_application',
+        'parameters': {'bundle_id': 'com.apple.calculator'},
+        'idempotency_key': 'action-admit-1',
+      });
+      return http.Response(jsonEncode({
+        'success': true, 'status': 'admitted',
+        'action': {'action_id': actionId, 'status': 'admitted'},
+      }), 200);
+    });
+    final result = await ComputerUseOperationService.admitAction(
+      operationId: operationId, requestId: requestId,
+      conversationId: conversationId, approvalId: approvalId, digest: digest,
+      action: 'launch_application', parameters: {'bundle_id': 'com.apple.calculator'},
+      idempotencyKey: 'action-admit-1', client: client,
+    );
+    expect((result['action'] as Map)['action_id'], actionId);
+    expect(result['status'], 'admitted');
+  });
+
+  test('executes only a previously admitted Action ID', () async {
+    final client = MockClient((request) async {
+      expect(request.url.path, '/api/v1/computer-use/operations/$operationId/actions/$actionId/execute');
+      expect(jsonDecode(request.body), {
+        'request_id': requestId, 'conversation_id': conversationId,
+        'approval_id': approvalId, 'digest': digest,
+      });
+      return http.Response(jsonEncode({'success': true, 'action_id': actionId, 'status': 'succeeded'}), 200);
+    });
+    final result = await ComputerUseOperationService.executeAction(
+      operationId: operationId, actionId: actionId, requestId: requestId,
+      conversationId: conversationId, approvalId: approvalId, digest: digest, client: client,
+    );
+    expect(result['status'], 'succeeded');
+  });
+
+  test('requests independent Operation terminal verification', () async {
+    final client = MockClient((request) async {
+      expect(request.url.path, '/api/v1/computer-use/operations/$operationId/finalize');
+      expect(jsonDecode(request.body), {
+        'request_id': requestId, 'conversation_id': conversationId, 'digest': digest,
+      });
+      return http.Response(jsonEncode({'success': true, 'operation_id': operationId, 'status': 'succeeded'}), 200);
+    });
+    final result = await ComputerUseOperationService.finalize(
+      operationId: operationId, requestId: requestId,
+      conversationId: conversationId, digest: digest, client: client,
+    );
+    expect(result['status'], 'succeeded');
+  });
+
+  test('rejects malformed identities, digests and decisions before network access', () async {
+    final client = MockClient((_) async => fail('Invalid request must not reach Backend.'));
+    expect(() => ComputerUseOperationService.decide(
+      operationId: operationId, conversationId: conversationId,
+      approvalId: approvalId, digest: 'invalid', decision: 'approved', client: client,
+    ), throwsA(isA<ArgumentError>()));
+    expect(() => ComputerUseOperationService.decide(
+      operationId: operationId, conversationId: conversationId,
+      approvalId: approvalId, digest: digest, decision: 'maybe', client: client,
+    ), throwsA(isA<ArgumentError>()));
+    expect(() => ComputerUseOperationService.executeAction(
+      operationId: operationId, actionId: actionId, requestId: requestId,
+      conversationId: 'bad', approvalId: approvalId, digest: digest, client: client,
+    ), throwsA(isA<ArgumentError>()));
+    expect(() => ComputerUseOperationService.create(
+      requestId: requestId, conversationId: conversationId,
+      proposal: {}, idempotencyKey: 'key', client: client,
+    ), throwsA(isA<ArgumentError>()));
+  });
+
+  test('rejects Backend-declared lifecycle failures and malformed list payloads', () async {
+    final failedClient = MockClient((_) async => http.Response(jsonEncode({
+      'success': false, 'status': 'conflict',
+    }), 200));
+    await expectLater(
+      ComputerUseOperationService.get(
+        operationId: operationId, conversationId: conversationId, client: failedClient,
+      ),
+      throwsA(isA<FormatException>()),
+    );
+    final malformedClient = MockClient((_) async => http.Response(jsonEncode({
+      'success': true, 'operations': {'not': 'a list'},
+    }), 200));
+    await expectLater(
+      ComputerUseOperationService.list(conversationId: conversationId, client: malformedClient),
+      throwsA(isA<FormatException>()),
+    );
+  });
+}
