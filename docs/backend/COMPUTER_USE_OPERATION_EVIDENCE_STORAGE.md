@@ -1,6 +1,7 @@
 # Computer Use Operation Evidence Storage Contract
 
 **Status:** B1B EVIDENCE STORE — FOCUSED LOCAL VALIDATION REPORTED PASS; OPERATION TERMINAL VERIFICATION — SOURCE UPDATED / LOCAL VALIDATION PENDING  
+**Implementation commit:** `5b326d5b8f94b4f4608145ea04bd18787af94a23`  
 **Scope:** Durable Action evidence plus the internal Operation terminal-verification/finalization slice.
 
 ## 1. Purpose and boundary

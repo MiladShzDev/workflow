@@ -1,5 +1,7 @@
 ## 2026-11-09 — Operation terminal verification and atomic finalization (SOURCE UPDATED)
 
+- Commit: `5b326d5b8f94b4f4608145ea04bd18787af94a23` on `main`.
+
 - Added a trusted internal Operation terminal-verification use case that reopens and validates all durable Action evidence before Operation-level verification.
 - Added a verifying lifecycle transition that atomically closes further Action admission, plus failed/unknown terminal transitions and immutable failure-evidence metadata.
 - Added independent read-only macOS verification of the exact canonical application_running/application_focused conditions for one approved application target.

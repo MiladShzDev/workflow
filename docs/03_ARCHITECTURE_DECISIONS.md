@@ -2728,4 +2728,6 @@ Durable content plus exact identity/digest bindings permits a trusted verifier t
 
 ### Terminal-verification implementation amendment — 2026-11-09
 
+**Implementation commit:** `5b326d5b8f94b4f4608145ea04bd18787af94a23`
+
 The initial Operation evidence schema is now consumed by a trusted internal terminal-verification service. Before terminal success, it reopens and verifies every Action evidence record, atomically transitions the Operation to verifying (closing further admission), checks a fresh independent application-state attestation against the exact approved Operation condition set, and durably stores Operation-scope evidence. A verified miss produces failed with a durable failure-evidence reference; verifier or persistence uncertainty produces unknown. Final terminal writes are serialized against request cancellation through the RequestStateManager active-scope guard. Scope release follows durable terminal persistence. The service remains disabled by default and has no HTTP/Provider surface. Local validation for this amendment is pending.

@@ -1,5 +1,7 @@
 ## 2026-11-09 — Operation Terminal Verification and Atomic Finalization (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
+- Implementation commit: `5b326d5b8f94b4f4608145ea04bd18787af94a23` on `main`.
+
 - B1B post-fix developer-reported local validation at commit 965187bd3834cecb51b5f85fc914beffd1ddc2ed: OperationEvidenceStore 5/5 PASS; integration selection 74/74 PASS; five earlier Action execution/admission failures rerun individually 5/5 PASS (included in the 74). This is 79 distinct tests / 84 executions. Exact shell command strings were not supplied; full suite, compileall, formatter and diff-check were not reported.
 - Added an internal terminal-verification service that revalidates every durable Action evidence record, atomically enters verifying to block further Action admission, and independently verifies the exact approved Operation success conditions using read-only local application-state evidence.
 - Operation-scope evidence is persisted before terminal state. Verified success and verified failure are atomically persisted; verifier/persistence/cancellation uncertainty becomes unknown. Request scope is released only after durable terminal persistence, with the short terminal write serialized against request cancellation.

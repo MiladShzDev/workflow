@@ -1,6 +1,7 @@
 ## 2026-11-09 — B1B local regression evidence and Operation terminal verification (SOURCE UPDATED; TERMINAL VALIDATION PENDING)
 
 **Base main HEAD:** 965187bd3834cecb51b5f85fc914beffd1ddc2ed  
+**Implementation commit:** `5b326d5b8f94b4f4608145ea04bd18787af94a23`  
 **Scope:** internal Operation terminal verification, durable Operation-scope evidence and atomic terminal finalization.  
 **B1B validation evidence reported by developer after pulling the base commit:**
 - OperationEvidenceStore focused tests: 5/5 passed.

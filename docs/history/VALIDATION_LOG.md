@@ -1,6 +1,7 @@
 ## 2026-11-09 — B1B post-fix local regression results (DEVELOPER-REPORTED PASS)
 
 **Tested source:** main commit 965187bd3834cecb51b5f85fc914beffd1ddc2ed.
+**Subsequent implementation commit:** `5b326d5b8f94b4f4608145ea04bd18787af94a23` (terminal-verification tests are not yet validated).
 
 - OperationEvidenceStore focused suite: **5/5 PASS**.
 - Integration selection: **74/74 PASS**.
