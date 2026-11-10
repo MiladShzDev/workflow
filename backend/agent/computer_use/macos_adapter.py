@@ -823,7 +823,6 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                         observation=observation,
                     )
                     observation["observation_ref"] = observation_ref
-                    import json
                     evidence_bytes = json.dumps(
                         observation, ensure_ascii=False, separators=(",", ":")
                     ).encode("utf-8")
@@ -928,7 +927,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                             )
                         } | (
                             {"expected_pid": parameters["process_id"]}
-                            if operation in {"click", "type_text"} else {}
+                            if operation in {"click", "type_text"} and "process_id" in parameters else {}
                         ) | (
                             {
                                 "expected_process_instance_id": parameters["process_instance_id"],
@@ -945,7 +944,11 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 return ComputerUseResult(False, str(exc))
             if not isinstance(target_pid, int) or isinstance(target_pid, bool) or target_pid <= 0:
                 return ComputerUseResult(False, "macOS input helper did not confirm the target process identity")
-            if action in {ComputerUseAction.CLICK, ComputerUseAction.TYPE_TEXT} and target_pid != parameters.get("process_id"):
+            if (
+                action in {ComputerUseAction.CLICK, ComputerUseAction.TYPE_TEXT}
+                and "process_id" in parameters
+                and target_pid != parameters["process_id"]
+            ):
                 return ComputerUseResult(
                     False,
                     "Target process identity changed between Accessibility revalidation and input dispatch",
