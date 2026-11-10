@@ -24,6 +24,14 @@ Developer-reported local validation at source commit `c7e4b847b7d36802cd16fd6914
 
 The current contract exposes no independent product-path invocation outside the Chat approval/execution lifecycle. With the process gate default-off, live product-path execution is intentionally blocked. Direct Swift-helper execution is diagnostic only because it bypasses Backend request identity, approval admission and trusted evidence registration. Do not add a bypass; any dedicated validation mode requires an explicit architecture/security decision.
 
+### Consequences
+
+- Target-specific `OBSERVE_UI_TEXT` admission remains unchanged.
+- The new action is available only on macOS where the trusted Accessibility helper can complete the bounded read.
+- No screenshot/media fallback or Provider media disclosure is introduced.
+- The effective ComputerUsePolicy fingerprint changes with the expanded Chat action allowlist; previously persisted Operation records bound to the old fingerprint fail closed as policy drift and are not migrated. The Operation Action catalogue itself remains unchanged.
+- Local Backend validation and actual Debug TCC responsible-process/E2E acceptance remain separate gates.
+
 ### Amendment A — Restricted local read-only diagnostic path
 
 **Date:** 2026-11-10  
@@ -55,13 +63,6 @@ The canonical `OBSERVE_RUNNING_APPLICATIONS` Chat Action remains behind the proc
 - The execution gate remains default-off. No bypass is introduced.
 - The implementation is a separate bounded batch; architecture approval does not imply source implementation or validation.
 
-### Consequences
-
-- Target-specific `OBSERVE_UI_TEXT` admission remains unchanged.
-- The new action is available only on macOS where the trusted Accessibility helper can complete the bounded read.
-- No screenshot/media fallback or Provider media disclosure is introduced.
-- The effective ComputerUsePolicy fingerprint changes with the expanded Chat action allowlist; previously persisted Operation records bound to the old fingerprint fail closed as policy drift and are not migrated. The Operation Action catalogue itself remains unchanged.
-- Local Backend validation and actual Debug TCC responsible-process/E2E acceptance remain separate gates.
 
 ## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
 
