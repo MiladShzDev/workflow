@@ -83,7 +83,8 @@ class RunningApplicationDiagnosticService:
             not isinstance(raw, dict)
             or set(raw) != {"schema_version", "status", "observed_at", "applications"}
             or type(raw.get("schema_version")) is not int or raw["schema_version"] != 1
-            or raw.get("status") not in {"complete", "truncated"}
+            or not isinstance(raw.get("status"), str)
+            or raw["status"] not in {"complete", "truncated"}
             or not isinstance(raw.get("observed_at"), str) or len(raw["observed_at"]) > 64
             or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in raw["observed_at"])
             or not isinstance(raw.get("applications"), list) or len(raw["applications"]) > 100
