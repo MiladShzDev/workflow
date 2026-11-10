@@ -286,3 +286,6 @@ Execution requirements for the current application-only slice:
 8. A verified Action success leaves the parent Operation `executing`; only a separate Operation-level verifier may call the existing terminal attestation store method.
 
 The AgentContainer factory is internal and defaults `enabled=False`. No HTTP endpoint is exposed by this slice. The process gate remains controlled by explicit local macOS operator opt-in; API/Provider payloads cannot change it. Only `LAUNCH_APPLICATION` and `FOCUS_APPLICATION` are currently executable through this Operation path.
+
+
+**Idempotent execution retry:** the executor resolves the durable Action ledger entry before requiring a live request Action fence. If that entry is already `succeeded`, `failed` or `unknown`, it returns the stored terminal status as a read-only replay and never dispatches again. A non-terminal `admitted` entry still requires the exact active request fence.
