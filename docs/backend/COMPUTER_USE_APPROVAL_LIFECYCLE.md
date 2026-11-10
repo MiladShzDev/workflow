@@ -167,3 +167,10 @@ The AgentContainer factory is internal and defaults `enabled=False`. No HTTP end
 
 
 **Idempotent execution retry:** the executor resolves the durable Action ledger entry before requiring a live request Action fence. If that entry is already `succeeded`, `failed` or `unknown`, it returns the stored terminal status as a read-only replay and never dispatches again. A non-terminal `admitted` entry still requires the exact active request fence.
+
+
+## Durable evidence reference on Operation Action outcomes
+
+Verified Action outcomes now persist their evidence bytes and provenance to the separate Operation evidence store before record_operation_action_outcome commits the verified ledger status. The ledger records the returned opaque evidence_id; the evidence store record is bound to Operation ID/digest, request/conversation, Action ID/digest and exact verifier receipt metadata. This makes the Action evidence resolvable after process restart and allows a future Operation verifier to inspect the complete evidence chain.
+
+If evidence cannot be re-read from the request-owned capability registry, its digest differs, or durable persistence fails, the executor records unknown. A durable evidence record alone never authorizes an Operation success transition. The existing terminal finalizer remains inaccessible to callers and still requires a separate independent Operation-level verifier. See COMPUTER_USE_OPERATION_EVIDENCE_STORAGE.md.
