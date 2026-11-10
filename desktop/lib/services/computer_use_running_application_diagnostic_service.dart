@@ -2,10 +2,14 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'local_backend_auth.dart';
 
-/// Local-only diagnostic client. Results are retained only by the owning view.
 class ComputerUseRunningApplicationDiagnosticService {
   ComputerUseRunningApplicationDiagnosticService._();
   static const String _endpoint = 'http://127.0.0.1:8765/api/v1/computer-use/diagnostics/running-applications';
+
+  static bool _validProcessList(dynamic value) => value is List && value.length <= 100 && value.every((item) =>
+      item is Map<String, dynamic> && item.keys.toSet().difference({'bundle_id', 'name'}).isEmpty &&
+      item.keys.toSet().length == 2 && item['name'] is String && (item['name'] as String).isNotEmpty &&
+      (item['bundle_id'] == null || (item['bundle_id'] is String && (item['bundle_id'] as String).isNotEmpty)));
 
   static Future<Map<String, dynamic>> discover({http.Client? client}) async {
     final ownsClient = client == null;
@@ -19,29 +23,26 @@ class ComputerUseRunningApplicationDiagnosticService {
         throw FormatException('Running-applications diagnostic failed: ${code ?? 'HTTP_${response.statusCode}'}');
       }
       final diagnostic = decoded['diagnostic'] as Map<String, dynamic>;
-      final digest = diagnostic['diagnostic_digest'];
-      if (diagnostic['schema_version'] != 'myagent.running-application-diagnostic.v2' ||
+      final apps = diagnostic['applications'], reasons = diagnostic['truncation_reasons'];
+      final background = diagnostic['background_applications'], helpers = diagnostic['helper_processes'];
+      final counts = diagnostic['counts'], digest = diagnostic['diagnostic_digest'];
+      if (diagnostic['schema_version'] != 'myagent.running-application-diagnostic.v3' ||
           diagnostic['diagnostic_id'] is! String || diagnostic['observed_at'] is! String ||
-          !const {'complete', 'truncated'}.contains(diagnostic['status']) ||
-          diagnostic['truncation_reasons'] is! List ||
-          (diagnostic['truncation_reasons'] as List).any((reason) =>
-              !const {'time_budget_exhausted', 'application_limit_reached', 'window_limit_reached',
-                'application_identity_unavailable', 'accessibility_windows_unavailable',
-                'response_size_limit'}.contains(reason)) ||
-          (diagnostic['status'] == 'complete' && (diagnostic['truncation_reasons'] as List).isNotEmpty) ||
-          (diagnostic['status'] == 'truncated' && (diagnostic['truncation_reasons'] as List).isEmpty) ||
-          diagnostic['applications'] is! List ||
-          (diagnostic['applications'] as List).any((app) =>
-              app is! Map<String, dynamic> ||
-              app['name'] is! String || (app['name'] as String).isEmpty ||
-              (app['bundle_id'] != null && (app['bundle_id'] is! String || (app['bundle_id'] as String).isEmpty)) ||
-              (app['accessibility_status'] != 'identity_unavailable' && app['bundle_id'] == null) ||
-              !const {'available', 'no_windows', 'hidden', 'windows_unavailable', 'identity_unavailable'}.contains(app['accessibility_status']) ||
-              app['window_titles'] is! List ||
-              (app['accessibility_status'] != 'available' && (app['window_titles'] as List).isNotEmpty) ||
-              (app['window_titles'] as List).any((title) => title is! String || title.isEmpty || title.length > 256)) ||
-          diagnostic['counts'] is! Map<String, dynamic> ||
-          digest is! Map<String, dynamic> || digest['algorithm'] != 'sha256' ||
+          !const {'complete', 'truncated'}.contains(diagnostic['status']) || reasons is! List || reasons.length > 7 ||
+          reasons.any((r) => !const {'time_budget_exhausted','application_limit_reached','window_limit_reached','application_identity_unavailable','accessibility_windows_unavailable','response_size_limit','process_category_limit_reached'}.contains(r)) ||
+          (diagnostic['status'] == 'complete' && reasons.isNotEmpty) || (diagnostic['status'] == 'truncated' && reasons.isEmpty) ||
+          apps is! List || apps.length > 100 || apps.any((app) => app is! Map<String,dynamic> || app.keys.toSet().length != 4 || app.keys.toSet().difference({'bundle_id','name','window_titles','accessibility_status'}).isNotEmpty ||
+            app['name'] is! String || (app['name'] as String).isEmpty ||
+            (app['bundle_id'] != null && (app['bundle_id'] is! String || (app['bundle_id'] as String).isEmpty)) ||
+            !const {'available','no_windows','hidden','windows_unavailable','identity_unavailable'}.contains(app['accessibility_status']) ||
+            app['window_titles'] is! List || (app['accessibility_status'] != 'available' && (app['window_titles'] as List).isNotEmpty) ||
+            (app['window_titles'] as List).any((t) => t is! String || t.isEmpty || t.length > 256)) ||
+          !_validProcessList(background) || !_validProcessList(helpers) || counts is! Map<String,dynamic> ||
+          counts.keys.toSet().length != 4 || counts['applications'] != apps.length ||
+          counts['background_applications'] != (background as List).length ||
+          counts['helper_processes'] != (helpers as List).length ||
+          counts['window_titles'] != apps.fold<int>(0,(sum,app)=>sum+(app['window_titles'] as List).length) ||
+          digest is! Map<String,dynamic> || digest.keys.toSet().length != 2 || digest['algorithm'] != 'sha256' ||
           !RegExp(r'^[0-9a-f]{64}$').hasMatch(digest['value']?.toString() ?? '')) {
         throw const FormatException('Invalid diagnostic response schema.');
       }

@@ -79,22 +79,19 @@ class RunningApplicationDiagnosticService:
 
     @classmethod
     def _build_response(cls, diagnostic_id: str, raw: Any) -> dict[str, Any]:
-        if (
-            not isinstance(raw, dict)
-            or set(raw) != {"schema_version", "status", "observed_at", "applications", "truncation_reasons"}
-            or type(raw.get("schema_version")) is not int or raw["schema_version"] != 2
+        categories = ("applications", "background_applications", "helper_processes")
+        if (not isinstance(raw, dict)
+            or set(raw) != {"schema_version", "status", "observed_at", *categories, "truncation_reasons"}
+            or type(raw.get("schema_version")) is not int or raw["schema_version"] != 3
             or not isinstance(raw.get("status"), str)
-            or raw["status"] not in {"complete", "truncated"}
-            or not isinstance(raw.get("truncation_reasons"), list)
-            or len(raw["truncation_reasons"]) > 6
-            or any(not isinstance(reason, str) or reason not in {"time_budget_exhausted", "application_limit_reached", "window_limit_reached", "application_identity_unavailable", "accessibility_windows_unavailable", "response_size_limit"} for reason in raw["truncation_reasons"])
+            or raw.get("status") not in {"complete", "truncated"}
+            or not isinstance(raw.get("truncation_reasons"), list) or len(raw["truncation_reasons"]) > 7
+            or any(not isinstance(r, str) or r not in {"time_budget_exhausted", "application_limit_reached", "window_limit_reached", "application_identity_unavailable", "accessibility_windows_unavailable", "response_size_limit", "process_category_limit_reached"} for r in raw["truncation_reasons"])
             or len(set(raw["truncation_reasons"])) != len(raw["truncation_reasons"])
             or (raw["status"] == "complete" and raw["truncation_reasons"])
             or (raw["status"] == "truncated" and not raw["truncation_reasons"])
             or not isinstance(raw.get("observed_at"), str) or len(raw["observed_at"]) > 64
-            or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in raw["observed_at"])
-            or not isinstance(raw.get("applications"), list) or len(raw["applications"]) > 100
-        ):
+            or any(not isinstance(raw.get(k), list) or len(raw[k]) > 100 for k in categories)):
             raise RunningApplicationDiagnosticError("observer_unavailable_or_invalid")
         try:
             observed_at = datetime.fromisoformat(raw["observed_at"].replace("Z", "+00:00"))
@@ -103,69 +100,43 @@ class RunningApplicationDiagnosticService:
         if observed_at.tzinfo is None:
             raise RunningApplicationDiagnosticError("observer_unavailable_or_invalid")
 
-        applications: list[dict[str, Any]] = []
+        applications = []
         total_windows = 0
         for item in raw["applications"]:
-            if (
-                not isinstance(item, dict)
-                or set(item) != {"application_id", "name", "windows", "accessibility_status"}
-                or item.get("accessibility_status") not in {
-                    "available", "no_windows", "hidden", "windows_unavailable", "identity_unavailable"
-                }
-                or (
-                    item.get("accessibility_status") != "identity_unavailable"
-                    and (not isinstance(item.get("application_id"), str) or not item["application_id"])
-                )
-                or (
-                    item.get("application_id") is not None
-                    and (
-                        not isinstance(item["application_id"], str)
-                        or not item["application_id"] or len(item["application_id"]) > 256
-                        or "/" in item["application_id"] or "\\" in item["application_id"]
-                        or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in item["application_id"])
-                    )
-                )
+            if (not isinstance(item, dict) or set(item) != {"application_id", "name", "windows", "accessibility_status"}
+                or not isinstance(item.get("accessibility_status"), str)
+                or item.get("accessibility_status") not in {"available", "no_windows", "hidden", "windows_unavailable", "identity_unavailable"}
+                or (item.get("accessibility_status") != "identity_unavailable" and (not isinstance(item.get("application_id"), str) or not item["application_id"]))
+                or (item.get("application_id") is not None and (not isinstance(item["application_id"], str) or not item["application_id"] or len(item["application_id"]) > 256 or "/" in item["application_id"] or "\\" in item["application_id"] or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in item["application_id"])))
                 or not isinstance(item.get("name"), str) or not item["name"] or len(item["name"]) > 256
-                or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in item.get("name", ""))
+                or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in item["name"])
                 or not isinstance(item.get("windows"), list)
-                or (item.get("accessibility_status") != "available" and bool(item.get("windows")))
-            ):
-                raise RunningApplicationDiagnosticError("observer_unavailable_or_invalid")
-            bundle_id, name = item["application_id"], item["name"]
-            if (
-                any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in name)
-                or (
-                    bundle_id is not None
-                    and (
-                        "/" in bundle_id or "\\" in bundle_id
-                        or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in bundle_id)
-                    )
-                )
-            ):
+                or (item.get("accessibility_status") != "available" and bool(item["windows"]))):
                 raise RunningApplicationDiagnosticError("observer_unavailable_or_invalid")
             total_windows += len(item["windows"])
-            titles = item["windows"]
-            if total_windows > 100 or any(
-                not isinstance(title, str) or not title or len(title) > 256
-                or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in title)
-                for title in titles
-            ):
+            if total_windows > 100 or any(not isinstance(t, str) or not t or len(t) > 256 or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in t) for t in item["windows"]):
                 raise RunningApplicationDiagnosticError("observer_unavailable_or_invalid")
-            applications.append({
-                "bundle_id": bundle_id,
-                "name": name,
-                "window_titles": list(titles),
-                "accessibility_status": item["accessibility_status"],
-            })
+            applications.append({"bundle_id": item["application_id"], "name": item["name"], "window_titles": list(item["windows"]), "accessibility_status": item["accessibility_status"]})
 
-        payload: dict[str, Any] = {
-            "schema_version": "myagent.running-application-diagnostic.v2",
-            "diagnostic_id": diagnostic_id,
-            "observed_at": observed_at.isoformat(),
-            "status": raw["status"],
-            "truncation_reasons": list(raw["truncation_reasons"]),
-            "applications": applications,
-            "counts": {"applications": len(applications), "window_titles": total_windows},
+        def process_items(key: str) -> list[dict[str, Any]]:
+            output = []
+            for item in raw[key]:
+                if not isinstance(item, dict) or set(item) != {"application_id", "name"} or not isinstance(item.get("name"), str) or not item["name"] or len(item["name"]) > 256 or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in item["name"]):
+                    raise RunningApplicationDiagnosticError("observer_unavailable_or_invalid")
+                bundle_id = item["application_id"]
+                if bundle_id is not None and (not isinstance(bundle_id, str) or not bundle_id or len(bundle_id) > 256 or "/" in bundle_id or "\\" in bundle_id or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in bundle_id)):
+                    raise RunningApplicationDiagnosticError("observer_unavailable_or_invalid")
+                output.append({"bundle_id": bundle_id, "name": item["name"]})
+            return output
+
+        background = process_items("background_applications")
+        helpers = process_items("helper_processes")
+        payload = {
+            "schema_version": "myagent.running-application-diagnostic.v3",
+            "diagnostic_id": diagnostic_id, "observed_at": observed_at.isoformat(),
+            "status": raw["status"], "truncation_reasons": list(raw["truncation_reasons"]),
+            "applications": applications, "background_applications": background, "helper_processes": helpers,
+            "counts": {"applications": len(applications), "background_applications": len(background), "helper_processes": len(helpers), "window_titles": total_windows},
         }
         canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
         if len(canonical) > cls.MAX_RESPONSE_BYTES:

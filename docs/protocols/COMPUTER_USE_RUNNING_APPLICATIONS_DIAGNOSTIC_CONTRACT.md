@@ -1,9 +1,9 @@
 # Read-only Running-Application Diagnostic API Contract
 
 **Contract ID:** `myagent.computer_use.running_application_diagnostic`  
-**Version:** 1.2.0  
-**Architecture decision:** ADR-078 Amendment B  
-**Status:** PER-APPLICATION ACCESSIBILITY STATUS IMPLEMENTED — LOCAL VALIDATION PENDING  
+**Version:** 1.3.0  
+**Architecture decision:** ADR-078 Amendment C  
+**Status:** USER-FACING / HELPER PROCESS SEPARATION IMPLEMENTED — LOCAL VALIDATION PENDING  
 **Platform:** macOS only  
 **Trust boundary:** local Desktop bearer authentication → dedicated diagnostic route/service → trusted macOS Accessibility observer → local response
 
@@ -49,7 +49,7 @@ A successful response is bounded and text-only:
 
 ```json
 {
-  "schema_version": "myagent.running-application-diagnostic.v2",
+  "schema_version": "myagent.running-application-diagnostic.v3",
   "diagnostic_id": "opaque-backend-generated-id",
   "observed_at": "RFC3339 timestamp",
   "status": "complete",
@@ -62,8 +62,12 @@ A successful response is bounded and text-only:
       "accessibility_status": "available"
     }
   ],
+  "background_applications": [{"bundle_id":"com.example.MenuAgent","name":"Menu Agent"}],
+  "helper_processes": [{"bundle_id":"com.apple.WebKit.GPU","name":"WebKit GPU"}],
   "counts": {
     "applications": 1,
+    "background_applications": 1,
+    "helper_processes": 1,
     "window_titles": 1
   },
   "diagnostic_digest": {
@@ -75,7 +79,7 @@ A successful response is bounded and text-only:
 
 The response reuses the observer's established bounds: at most 100 applications, 100 window titles total, 256 characters per returned identifier/name/title, and the helper's 60 KiB JSON ceiling. The route MUST enforce its own serialized response ceiling no greater than 64 KiB.
 
-The helper returns a closed `truncation_reasons` array. Allowed values are `time_budget_exhausted`, `application_limit_reached`, `window_limit_reached`, `application_identity_unavailable`, `accessibility_windows_unavailable`, and `response_size_limit`. A `complete` result MUST have an empty reason array; a `truncated` result MUST have at least one reason. Reasons are coarse categories only and MUST NOT contain application names, bundle IDs, window titles, raw AX errors, or process identifiers. The Backend validates the reason vocabulary and includes it in the diagnostic SHA-256 checksum. Only `complete` and `truncated` may contain application entries. Unavailable, timeout, cancellation, malformed JSON, invalid schema, and process-capacity exhaustion return stable typed errors with no partial unvalidated inventory. No PID, executable path, AX element tree, screenshot, media, document content, or arbitrary metadata is returned.
+The helper returns a closed `truncation_reasons` array. Allowed values are `time_budget_exhausted`, `application_limit_reached`, `window_limit_reached`, `application_identity_unavailable`, `accessibility_windows_unavailable`, `response_size_limit`, and `process_category_limit_reached`. A `complete` result MUST have an empty reason array; a `truncated` result MUST have at least one reason. Reasons are coarse categories only and MUST NOT contain application names, bundle IDs, window titles, raw AX errors, or process identifiers. The Backend validates the reason vocabulary and includes it in the diagnostic SHA-256 checksum. Only `complete` and `truncated` may contain validated category entries. Unavailable, timeout, cancellation, malformed JSON, invalid schema, and process-capacity exhaustion return stable typed errors with no partial unvalidated inventory. No PID, executable path, AX element tree, screenshot, media, document content, or arbitrary metadata is returned.
 
 The digest is calculated over canonical UTF-8 JSON of the validated diagnostic payload excluding the digest field itself. It is a local integrity checksum, **not** a capability attestation, product evidence envelope, authorization token, or proof of user approval.
 
@@ -90,7 +94,7 @@ The digest is calculated over canonical UTF-8 JSON of the validated diagnostic p
 
 ## 6. macOS behavior
 
-The diagnostic invokes the existing observer and inherits its read-only AX semantics. Each AX query is assigned the remaining global time budget before invocation; the helper checks the deadline between AX reads. The helper records bounded truncation categories so a partial result distinguishes time exhaustion, count/byte ceilings, missing application identity, and AX window-list access failures. Each application record carries a closed `accessibility_status`: `available`, `no_windows`, `hidden`, `windows_unavailable`, or `identity_unavailable`. Bundle IDs may be null only for `identity_unavailable`; process IDs and executable paths are never returned. `no_windows` means AX returned no value for `AXWindows`, while `windows_unavailable` means another AX error. Hidden applications are reported without querying their windows. A slow or inaccessible app is not silently treated as a successful complete scan. It MUST NOT activate, focus, launch, close, click, type, scroll, or otherwise mutate any application. It MUST NOT use AppleScript/System Events, CoreGraphics window enumeration, screenshots, OCR, or media fallback.
+The diagnostic invokes the existing observer and inherits its read-only AX semantics. Each AX query is assigned the remaining global time budget before invocation; the helper checks the deadline between AX reads. The helper records bounded truncation categories so a partial result distinguishes time exhaustion, count/byte ceilings, missing user-facing application identity, and AX window-list access failures. It classifies regular applications separately from accessory background applications and prohibited helper processes; known WebKit subprocess bundle IDs and Dart .snapshot workers are explicitly helper processes. Only regular applications are queried for AX window titles. AX failures in helper/background categories do not affect user-facing application completeness. Each application record carries a closed `accessibility_status`: `available`, `no_windows`, `hidden`, `windows_unavailable`, or `identity_unavailable`. Bundle IDs may be null only for `identity_unavailable`; process IDs and executable paths are never returned. `no_windows` means AX returned no value for `AXWindows`, while `windows_unavailable` means another AX error. Hidden applications are reported without querying their windows. A slow or inaccessible app is not silently treated as a successful complete scan. It MUST NOT activate, focus, launch, close, click, type, scroll, or otherwise mutate any application. It MUST NOT use AppleScript/System Events, CoreGraphics window enumeration, screenshots, OCR, or media fallback.
 
 The helper's own TCC context and the actual process attribution MUST be recorded during local validation. Per-application status is diagnostic metadata only and MUST NOT be interpreted as permission to retry, activate, focus, or interact with the application. A Runner UI status of Granted does not by itself prove that the helper process used for AX reads is trusted. An unavailable trust result fails closed; do not request additional permissions automatically.
 
@@ -143,7 +147,15 @@ Diagnostic output is not eligible for `OBSERVE_UI_TEXT`, CLICK, TYPE_TEXT, Opera
 - Desktop HTTP client: `desktop/lib/services/computer_use_running_application_diagnostic_service.dart`.
 - Explicit local UI entry: Settings → Running Applications Diagnostic (`desktop/lib/screens/running_applications_diagnostic_screen.dart`).
 - The previous diagnostic source was locally exercised by the developer: Backend focused tests 11/11 PASS, Backend compileall completed, Desktop service tests 2/2 PASS, Dart format 4 files/0 changes after formatting, and Flutter analyze reported 17 info-level lints with no errors or warnings.
-- Developer-reported live diagnostic returned 43 applications and 4 window titles with `status=truncated`. Aggregate reasons exposed inaccessible AX windows and incomplete identity but did not identify affected applications. Amendment B adds per-app Accessibility status; local validation remains pending.
+- Developer-reported live diagnostic returned 43 applications and 4 window titles with `status=truncated`. Aggregate reasons exposed inaccessible AX windows and incomplete identity but did not identify affected applications. Amendment B added per-app Accessibility status; Amendment C separates user-facing applications, background applications and helper processes. Local validation remains pending.
+
+
+## 2026-11-11 — User-facing application inventory / helper process separation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Internal observer and local diagnostic response now use schema v3 with separate user-facing, background and helper-process collections.
+- Process classification uses NSRunningApplication activation policy plus explicit WebKit/Dart helper identities; entries are grouped by Bundle ID where available.
+- Accessibility window reads are limited to user-facing applications. Helper/background AX failures no longer truncate the user-facing inventory.
+- Product Computer Use Action projection remains schema v1 and only includes user-facing application records. Local validation and live macOS acceptance are pending.
 
 ## 10. Acceptance status
 
@@ -151,4 +163,13 @@ Diagnostic acceptance requires the complete API, security, lifecycle, privacy, a
 
 Passing this contract validates only the read-only diagnostic path. It does **not** close ADR-073 live Chat Computer Use E2E, does not prove product Action admission/approval/evidence binding, and does not authorize changing the execution gate.
 
-**Current status:** The diagnostic endpoint and UI have produced live inventories. The latest developer-reported result was 43 applications / 4 window titles / truncated, with aggregate AX window-read and application-identity causes. Per-application Accessibility status is now implemented in source and the local diagnostic schema is v2; local validation and a fresh macOS run are pending. Product-path E2E remains open.
+**Current status:** The diagnostic endpoint and UI have produced live inventories. The latest developer-reported result was 43 applications / 4 window titles / truncated, with aggregate AX window-read and application-identity causes. Per-application Accessibility status is now implemented in source and the local diagnostic schema is v3; local validation and a fresh macOS run are pending. Product-path E2E remains open.
+
+
+## Amendment C — Process category separation
+
+- Internal helper and local API schema are v3. The response has three disjoint collections: user-facing regular applications, accessory background applications, and helper processes.
+- Records are grouped by Bundle ID where available. A normalized name is used only as a fallback grouping key. PID, process-instance ID and executable paths are prohibited from the response.
+- AX window enumeration is performed only for user-facing applications. AX failures from background/helper processes do not affect main application completeness. Known WebKit subprocess bundle IDs and Dart .snapshot workers are classified as helpers.
+- Category counts and all three arrays are included in the diagnostic SHA-256 digest. The Product Computer Use Action remains on its public schema v1 and consumes only the user-facing applications collection.
+- Local validation and a fresh live macOS run are pending; Execution Gate remains default-off.

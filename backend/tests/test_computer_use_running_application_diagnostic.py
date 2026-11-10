@@ -12,7 +12,8 @@ from api import local_client_auth
 
 class _FakeObserver:
     def __init__(self, result=None, error=None):
-        self.result = result or {"schema_version": 2, "status": "complete", "truncation_reasons": [], "observed_at": "2026-11-10T10:00:00Z", "applications": [{"application_id": "com.apple.TextEdit", "name": "TextEdit", "windows": ["Notes"], "accessibility_status": "available"}]}
+        self.result = result or {"schema_version":   3,
+                "background_applications": [], "helper_processes": [], "status": "complete", "truncation_reasons": [], "observed_at": "2026-11-10T10:00:00Z", "applications": [{"application_id": "com.apple.TextEdit", "name": "TextEdit", "windows": ["Notes"], "accessibility_status": "available"}]}
         self.error = error
         self.calls = []
     def discover_running_applications(self, *, timeout_seconds):
@@ -35,7 +36,7 @@ class RunningApplicationDiagnosticServiceTests(unittest.TestCase):
         self.assertTrue(self.observer.calls[0][1].startswith("running-app-diagnostic:"))
         self.assertEqual(result["applications"][0]["bundle_id"], "com.apple.TextEdit")
         self.assertEqual(result["applications"][0]["accessibility_status"], "available")
-        self.assertEqual(result["counts"], {"applications": 1, "window_titles": 1})
+        self.assertEqual(result["counts"], {"applications": 1, "background_applications": 0, "helper_processes": 0, "window_titles": 1})
         self.assertEqual(result["truncation_reasons"], [])
         self.assertNotIn("process_id", json.dumps(result))
         canonical = json.dumps({k: v for k, v in result.items() if k != "diagnostic_digest"}, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -44,7 +45,8 @@ class RunningApplicationDiagnosticServiceTests(unittest.TestCase):
 
     def test_truncation_reasons_are_exposed_and_digest_bound(self):
         self.observer.result = {
-            "schema_version": 2, "status": "truncated",
+            "schema_version":   3,
+                "background_applications": [], "helper_processes": [], "status": "truncated",
             "observed_at": "2026-11-10T10:00:00Z", "applications": [],
             "truncation_reasons": ["accessibility_windows_unavailable", "time_budget_exhausted"],
         }
@@ -61,7 +63,8 @@ class RunningApplicationDiagnosticServiceTests(unittest.TestCase):
 
     def test_per_application_accessibility_statuses_are_returned_and_digest_bound(self):
         self.observer.result = {
-            "schema_version": 2, "status": "truncated",
+            "schema_version":   3,
+                "background_applications": [], "helper_processes": [], "status": "truncated",
             "observed_at": "2026-11-10T10:00:00Z",
             "applications": [
                 {"application_id": "com.example.Blocked", "name": "Blocked App", "windows": [], "accessibility_status": "windows_unavailable"},
@@ -84,9 +87,24 @@ class RunningApplicationDiagnosticServiceTests(unittest.TestCase):
         ).encode("utf-8")
         self.assertEqual(result["diagnostic_digest"]["value"], hashlib.sha256(canonical).hexdigest())
 
+    def test_process_categories_are_separate_and_do_not_affect_application_counts(self):
+        self.observer.result = {
+            "schema_version": 3, "status": "complete", "observed_at": "2026-11-10T10:00:00Z",
+            "applications": [{"application_id": "com.example.Editor", "name": "Editor", "windows": ["Draft"], "accessibility_status": "available"}],
+            "background_applications": [{"application_id": "com.example.Menu", "name": "Menu Agent"}],
+            "helper_processes": [{"application_id": "com.apple.WebKit.GPU", "name": "X-VPN Graphics and Media"}],
+            "truncation_reasons": [],
+        }
+        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"):
+            result = self.service.discover()
+        self.assertEqual(result["counts"], {"applications": 1, "background_applications": 1, "helper_processes": 1, "window_titles": 1})
+        self.assertEqual(result["helper_processes"][0]["bundle_id"], "com.apple.WebKit.GPU")
+        self.assertEqual(result["status"], "complete")
+
     def test_invalid_per_application_status_fails_closed(self):
         self.observer.result = {
-            "schema_version": 2, "status": "complete",
+            "schema_version":   3,
+                "background_applications": [], "helper_processes": [], "status": "complete",
             "observed_at": "2026-11-10T10:00:00Z",
             "applications": [{
                 "application_id": "com.example.App", "name": "App", "windows": [],
@@ -101,7 +119,8 @@ class RunningApplicationDiagnosticServiceTests(unittest.TestCase):
 
     def test_truncated_result_without_reason_fails_closed(self):
         self.observer.result = {
-            "schema_version": 2, "status": "truncated",
+            "schema_version":   3,
+                "background_applications": [], "helper_processes": [], "status": "truncated",
             "observed_at": "2026-11-10T10:00:00Z", "applications": [],
             "truncation_reasons": [],
         }
@@ -118,7 +137,8 @@ class RunningApplicationDiagnosticServiceTests(unittest.TestCase):
         self.assertEqual(self.observer.calls, [])
 
     def test_invalid_helper_shape_fails_closed(self):
-        self.observer.result = {"schema_version": 2, "status": "complete", "truncation_reasons": [], "observed_at": "2026-11-10T10:00:00Z", "applications": [{"application_id": "x", "name": "X", "windows": ["ok", 3], "accessibility_status": "available"}]}
+        self.observer.result = {"schema_version":   3,
+                "background_applications": [], "helper_processes": [], "status": "complete", "truncation_reasons": [], "observed_at": "2026-11-10T10:00:00Z", "applications": [{"application_id": "x", "name": "X", "windows": ["ok", 3], "accessibility_status": "available"}]}
         with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"):
             with self.assertRaises(RunningApplicationDiagnosticError) as raised:
                 self.service.discover()

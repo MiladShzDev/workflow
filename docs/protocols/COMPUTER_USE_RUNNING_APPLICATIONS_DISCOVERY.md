@@ -1,7 +1,7 @@
 # Global Running-Application Discovery Contract
 
 **Contract ID:** `myagent.computer_use.running_application_discovery`  
-**Version:** 1.1.0  
+**Version:** 1.2.0  
 **Status:** BACKEND LOCAL VALIDATION PASS (DEVELOPER-REPORTED) — LIVE INVENTORY / ADR-073 ACCEPTANCE OPEN  
 **Architecture decision:** ADR-078  
 **Boundary:** Backend Chat Computer Use proposal admission → existing approval store → ComputerUseExecutionUseCase → ComputerUseEngine → trusted macOS Accessibility adapter.
@@ -38,7 +38,15 @@ The trusted Swift helper uses:
 
 The helper never activates or focuses a process. It does not use AppleScript, System Events, CoreGraphics window enumeration, screenshot APIs, or input APIs for this action.
 
-The internal helper protocol is schema v2 and is bounded to at most 100 application records, 100 window titles in total, 256 characters per application identifier/name/title, and 60 KiB of helper JSON. Each internal record includes a closed `accessibility_status` and may have a null application identifier only when identity is unavailable. The local diagnostic consumes this richer schema. The canonical Product Computer Use Action deliberately projects it to its existing public schema v1 (application ID, name and window titles only), excludes diagnostic status and process identifiers, and omits identity-incomplete records. The helper is time-bounded to 1–30 seconds. A bounded partial result is marked `truncated`; an unavailable Accessibility trust boundary or malformed helper result fails closed. A title omitted by the AX API is not synthesized.
+The internal helper protocol is schema v3 and is bounded to at most 100 records per category and 100 window titles in total, 256 characters per application identifier/name/title, and 60 KiB of helper JSON. Each internal record includes a closed `accessibility_status` and may have a null application identifier only when identity is unavailable. The local diagnostic consumes this richer schema. It separates regular user-facing apps, accessory background apps, and prohibited helper processes, including WebKit subprocesses and Dart .snapshot workers. Only user-facing apps are queried for AX windows; helper/background AX failures do not affect user-facing app completeness. It separates user-facing regular apps, accessory background apps, and prohibited helper processes (including known WebKit subprocesses and Dart .snapshot workers). Only the regular-app collection is queried for AX window titles; helper/background AX errors do not affect the user-facing app inventory status. The canonical Product Computer Use Action deliberately projects it to its existing public schema v1 (application ID, name and window titles only), excludes diagnostic status and process identifiers, and omits identity-incomplete records. The helper is time-bounded to 1–30 seconds. A bounded partial result is marked `truncated`; an unavailable Accessibility trust boundary or malformed helper result fails closed. A title omitted by the AX API is not synthesized.
+
+
+## 2026-11-11 — User-facing application inventory / helper process separation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Internal observer and local diagnostic response now use schema v3 with separate user-facing, background and helper-process collections.
+- Process classification uses NSRunningApplication activation policy plus explicit WebKit/Dart helper identities; entries are grouped by Bundle ID where available.
+- Accessibility window reads are limited to user-facing applications. Helper/background AX failures no longer truncate the user-facing inventory.
+- Product Computer Use Action projection remains schema v1 and only includes user-facing application records. Local validation and live macOS acceptance are pending.
 
 ## 4. Result and evidence
 

@@ -93,6 +93,32 @@ A live diagnostic returned 43 applications and 4 window titles with `status=trun
 
 ---
 
+### Amendment C — User-facing application inventory and helper-process separation
+
+**Date:** 2026-11-11  
+**Status:** SOURCE IMPLEMENTED — LOCAL VALIDATION PENDING  
+**Scope:** Existing isolated local running-application diagnostic; canonical Computer Use Action schema remains unchanged.
+
+#### Context
+Live diagnostic output included Dart/Flutter snapshot processes and WebKit GPU/Networking/WebContent subprocesses in the same list as independently usable macOS applications. AX window-read failures from those helper processes also made the aggregate inventory appear incomplete.
+
+#### Decision
+1. Classify each NSRunningApplication by activationPolicy: regular is the user-facing application category, accessory is background applications, and prohibited is helper processes.
+2. Explicitly classify known WebKit process bundle identifiers (com.apple.WebKit.*) and Dart snapshot process names (.snapshot) as helpers even if the OS activation policy is atypical.
+3. Group application and process records by Bundle ID when available; use a normalized display name only as a non-identity fallback key. Never return PID, process-instance ID or executable paths.
+4. Read AX window metadata only for user-facing regular applications. A helper/background process's absent or inaccessible AXWindows attribute is not an application-inventory truncation cause.
+5. Bump the internal helper and local diagnostic response to schema v3. Return separate applications, background_applications, and helper_processes arrays, with independent bounded counts. Only user-facing application identity/AX enumeration and the shared deadline/window bounds affect the main-app completeness result; a helper-category cap is reported separately.
+6. Validate every category and count at the Swift observer, Backend diagnostic service and Desktop client boundaries; bind all categories into the diagnostic digest.
+7. Keep the canonical Product Computer Use Action projection on public schema v1 and use only the applications category. No process category or diagnostic-only metadata crosses Product Evidence or Provider boundaries.
+
+#### Consequences
+- User-facing app count no longer includes WebKit helper subprocesses or Dart snapshot workers.
+- AX failures on helpers/background processes no longer make the main application list appear truncated.
+- Background and helper records remain visible for diagnostics, without claiming they are independently controllable applications.
+- Local tests, formatting, Swift type-check, Flutter analysis and a fresh macOS diagnostic are required before acceptance. Execution Gate, TCC permissions and backend/data/ remain unchanged.
+
+---
+
 ## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
 
 **Date:** 2026-11-09  

@@ -1,3 +1,13 @@
+## 2026-11-11 — Separate user-facing apps from background/helper processes (SOURCE UPDATED / LOCAL VALIDATION PENDING)
+
+- The diagnostic now classifies macOS processes into user-facing regular applications, accessory background applications and prohibited helper processes; WebKit subprocess bundle IDs and Dart .snapshot workers are explicitly treated as helpers.
+- Internal helper/local response schema bumped to v3 with separate applications, background_applications, and helper_processes collections and category counts. Records are grouped by Bundle ID where available; no PID or executable path is returned.
+- AX window enumeration is performed only for user-facing applications. Helper/background AX absence or failure does not truncate the main application inventory. The canonical Product Computer Use Action remains projected to public schema v1 and consumes only user-facing applications.
+- Updated Backend validation, Desktop validation/UI, focused regression fixtures, ADR-078 Amendment C and diagnostic contract. No Execution Gate, TCC, Action catalogue, Product Evidence, Provider boundary or backend/data/ changes.
+- Source has been committed; local Backend/Swift/Flutter validation and a fresh live macOS diagnostic remain pending. Product Chat E2E remains open.
+
+---
+
 ## 2026-11-11 — Per-application Accessibility diagnostic status (SOURCE UPDATED / LOCAL VALIDATION PENDING)
 
 - Developer-reported live diagnostic: 43 applications, 4 window titles, `status=truncated`; aggregate causes included inaccessible AX window metadata and incomplete application identity.

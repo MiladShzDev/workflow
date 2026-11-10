@@ -107,17 +107,21 @@ func result(
 func emitDiscovery(
     _ status: String,
     _ applications: [[String: Any]],
-    _ reasons: Set<String> = []
+    _ reasons: Set<String> = [],
+    backgroundApplications: [[String: Any]] = [],
+    helperProcesses: [[String: Any]] = []
 ) -> Never {
     var boundedApplications = applications
     var finalStatus = status
     var finalReasons = reasons
     while true {
         let object: [String: Any] = [
-            "schema_version": 2,
+            "schema_version": 3,
             "status": finalStatus,
             "observed_at": ISO8601DateFormatter().string(from: Date()),
             "applications": boundedApplications,
+            "background_applications": backgroundApplications,
+            "helper_processes": helperProcesses,
             "truncation_reasons": finalReasons.sorted()
         ]
         if let data = try? JSONSerialization.data(
@@ -132,14 +136,28 @@ func emitDiscovery(
            !titles.isEmpty {
             titles.removeLast()
             boundedApplications[lastIndex]["windows"] = titles
+        } else if !helperProcesses.isEmpty {
+            var remainingHelpers = helperProcesses
+            remainingHelpers.removeLast()
+            emitDiscovery(finalStatus, boundedApplications, finalReasons,
+                          backgroundApplications: backgroundApplications,
+                          helperProcesses: remainingHelpers)
+        } else if !backgroundApplications.isEmpty {
+            var remainingBackground = backgroundApplications
+            remainingBackground.removeLast()
+            emitDiscovery(finalStatus, boundedApplications, finalReasons,
+                          backgroundApplications: remainingBackground,
+                          helperProcesses: helperProcesses)
         } else if !boundedApplications.isEmpty {
             boundedApplications.removeLast()
         } else {
             emit([
-                "schema_version": 2,
+                "schema_version": 3,
                 "status": "truncated",
                 "observed_at": ISO8601DateFormatter().string(from: Date()),
                 "applications": [],
+                "background_applications": backgroundApplications,
+                "helper_processes": helperProcesses,
                 "truncation_reasons": finalReasons.sorted()
             ])
         }
@@ -172,39 +190,73 @@ if input.count <= 4096,
     }
 
     let deadline = DispatchTime.now() + .seconds(timeout)
-    let running = NSWorkspace.shared.runningApplications
-        .filter { !$0.isTerminated && $0.activationPolicy != .prohibited }
+    let running = NSWorkspace.shared.runningApplications.filter { !$0.isTerminated }
     var applications: [[String: Any]] = []
+    var backgroundApplications: [[String: Any]] = []
+    var helperProcesses: [[String: Any]] = []
+    var applicationIndexes: [String: Int] = [:]
+    var backgroundIndexes = Set<String>()
+    var helperIndexes = Set<String>()
     var totalWindows = 0
     var truncationReasons = Set<String>()
+
+    func identityKey(_ bundleID: String?, _ name: String) -> String {
+        if let bundleID, !bundleID.isEmpty { return "bundle:" + bundleID.lowercased() }
+        return "name:" + name.lowercased()
+    }
+    func appendProcess(_ target: inout [[String: Any]], _ indexes: inout Set<String>,
+                       _ bundleID: String?, _ name: String) {
+        let key = identityKey(bundleID, name)
+        guard indexes.insert(key).inserted else { return }
+        if target.count < 100 {
+            target.append(["application_id": bundleID as Any? ?? NSNull(), "name": name])
+        } else {
+            truncationReasons.insert("process_category_limit_reached")
+        }
+    }
 
     for app in running {
         if remainingSeconds(until: deadline) <= 0 {
             truncationReasons.insert("time_budget_exhausted")
             break
         }
-        if applications.count >= maxApplications {
+        let rawBundleID = app.bundleIdentifier?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let bundleID = rawBundleID.flatMap { $0.isEmpty ? nil : $0 }
+        let rawName = app.localizedName ?? bundleID ?? "Unknown process"
+        let safeName = clean(rawName, limit: 256)
+            .replacingOccurrences(of: "\\n", with: " ")
+            .replacingOccurrences(of: "\\t", with: " ")
+        let name = safeName.isEmpty ? "Unknown process" : safeName
+        let lowerName = name.lowercased()
+        let lowerBundleID = (bundleID ?? "").lowercased()
+        let helperIdentity = lowerBundleID.hasPrefix("com.apple.webkit.") || lowerName.contains(".snapshot")
+        if helperIdentity || app.activationPolicy == .prohibited {
+            appendProcess(&helperProcesses, &helperIndexes, bundleID, name)
+            continue
+        }
+        if app.activationPolicy == .accessory {
+            appendProcess(&backgroundApplications, &backgroundIndexes, bundleID, name)
+            continue
+        }
+
+        let key = identityKey(bundleID, name)
+        if applicationIndexes[key] == nil && applications.count >= maxApplications {
             truncationReasons.insert("application_limit_reached")
             break
         }
-        let rawBundleID = app.bundleIdentifier?.trimmingCharacters(in: .whitespacesAndNewlines)
-        let bundleID = rawBundleID.flatMap { $0.isEmpty ? nil : $0 }
-        let applicationName = clean(app.localizedName ?? bundleID ?? "Unknown application", limit: 256)
-            .replacingOccurrences(of: "\n", with: " ")
-            .replacingOccurrences(of: "\t", with: " ")
-        let name = applicationName.isEmpty ? "Unknown application" : applicationName
-        var titles: [String] = []
-        var accessibilityStatus = "available"
-        guard let bundleID, app.processIdentifier > 0 else {
+        if app.processIdentifier <= 0 || bundleID == nil {
             truncationReasons.insert("application_identity_unavailable")
-            applications.append([
-                "application_id": bundleID.map { $0 as Any } ?? NSNull(),
-                "name": name,
-                "windows": titles,
-                "accessibility_status": "identity_unavailable"
-            ])
+            if applicationIndexes[key] == nil {
+                applicationIndexes[key] = applications.count
+                applications.append(["application_id": bundleID as Any? ?? NSNull(),
+                                      "name": name, "windows": [],
+                                      "accessibility_status": "identity_unavailable"])
+            }
             continue
         }
+
+        var titles: [String] = []
+        var accessibilityStatus = "available"
         if app.isHidden {
             accessibilityStatus = "hidden"
         } else {
@@ -216,9 +268,7 @@ if input.count <= 4096,
             }
             AXUIElementSetMessagingTimeout(appElement, min(Float(timeout), appBudget))
             var rawWindows: CFTypeRef?
-            let windowStatus = AXUIElementCopyAttributeValue(
-                appElement, "AXWindows" as CFString, &rawWindows
-            )
+            let windowStatus = AXUIElementCopyAttributeValue(appElement, "AXWindows" as CFString, &rawWindows)
             if remainingSeconds(until: deadline) <= 0 {
                 truncationReasons.insert("time_budget_exhausted")
                 break
@@ -233,13 +283,13 @@ if input.count <= 4096,
                         truncationReasons.insert("window_limit_reached")
                         break
                     }
-                    let minimizedBudget = remainingSeconds(until: deadline)
-                    guard minimizedBudget > 0 else {
+                    let queryBudget = remainingSeconds(until: deadline)
+                    guard queryBudget > 0 else {
                         truncationReasons.insert("time_budget_exhausted")
                         break
                     }
-                    AXUIElementSetMessagingTimeout(window, min(Float(timeout), minimizedBudget))
-                    let isMinimized = boolAttribute(window, "AXMinimized") == true
+                    AXUIElementSetMessagingTimeout(window, min(Float(timeout), queryBudget))
+                    let minimized = boolAttribute(window, "AXMinimized") == true
                     if remainingSeconds(until: deadline) <= 0 {
                         truncationReasons.insert("time_budget_exhausted")
                         break
@@ -250,12 +300,12 @@ if input.count <= 4096,
                         break
                     }
                     AXUIElementSetMessagingTimeout(window, min(Float(timeout), visibleBudget))
-                    let isVisible = boolAttribute(window, "AXVisible") != false
+                    let visible = boolAttribute(window, "AXVisible") != false
                     if remainingSeconds(until: deadline) <= 0 {
                         truncationReasons.insert("time_budget_exhausted")
                         break
                     }
-                    if isMinimized || !isVisible { continue }
+                    if minimized || !visible { continue }
                     let titleBudget = remainingSeconds(until: deadline)
                     guard titleBudget > 0 else {
                         truncationReasons.insert("time_budget_exhausted")
@@ -263,15 +313,16 @@ if input.count <= 4096,
                     }
                     AXUIElementSetMessagingTimeout(window, min(Float(timeout), titleBudget))
                     let title = stringAttribute(window, kAXTitleAttribute as String, 256)
-                        .replacingOccurrences(of: "\n", with: " ")
-                        .replacingOccurrences(of: "\t", with: " ")
+                        .replacingOccurrences(of: "\\n", with: " ")
+                        .replacingOccurrences(of: "\\t", with: " ")
                     if remainingSeconds(until: deadline) <= 0 {
                         truncationReasons.insert("time_budget_exhausted")
                         break
                     }
-                    guard !title.isEmpty else { continue }
-                    titles.append(title)
-                    totalWindows += 1
+                    if !title.isEmpty {
+                        titles.append(title)
+                        totalWindows += 1
+                    }
                 }
             } else if windowStatus == .noValue {
                 accessibilityStatus = "no_windows"
@@ -280,15 +331,28 @@ if input.count <= 4096,
                 truncationReasons.insert("accessibility_windows_unavailable")
             }
         }
-        titles.sort { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
-        applications.append([
-            "application_id": clean(bundleID, limit: 256)
-                .replacingOccurrences(of: "\n", with: " ")
-                .replacingOccurrences(of: "\t", with: " "),
-            "name": name,
-            "windows": titles,
-            "accessibility_status": accessibilityStatus
-        ])
+
+        let index: Int
+        if let existing = applicationIndexes[key] { index = existing }
+        else {
+            index = applications.count
+            applicationIndexes[key] = index
+            applications.append(["application_id": clean(bundleID, limit: 256), "name": name,
+                                  "windows": [], "accessibility_status": accessibilityStatus])
+        }
+        var record = applications[index]
+        var merged = record["windows"] as? [String] ?? []
+        merged.append(contentsOf: titles)
+        record["windows"] = Array(Set(merged)).sorted {
+            $0.localizedCaseInsensitiveCompare($1) == .orderedAscending
+        }
+        let oldStatus = record["accessibility_status"] as? String ?? "available"
+        if accessibilityStatus == "available" {
+            record["accessibility_status"] = "available"
+        } else if oldStatus == "available" {
+            record["accessibility_status"] = accessibilityStatus
+        }
+        applications[index] = record
     }
 
     applications.sort {
@@ -297,9 +361,11 @@ if input.count <= 4096,
         if left != right { return left < right }
         return ($0["application_id"] as? String ?? "") < ($1["application_id"] as? String ?? "")
     }
+    backgroundApplications.sort { ($0["name"] as? String ?? "").localizedLowercase < ($1["name"] as? String ?? "").localizedLowercase }
+    helperProcesses.sort { ($0["name"] as? String ?? "").localizedLowercase < ($1["name"] as? String ?? "").localizedLowercase }
     let finalStatus = truncationReasons.isEmpty ? "complete" : "truncated"
-    emitDiscovery(finalStatus, applications, truncationReasons)
-}
+    emitDiscovery(finalStatus, applications, truncationReasons,
+                  backgroundApplications: backgroundApplications, helperProcesses: helperProcesses)
 guard input.count <= 4096,
       let object = try? JSONSerialization.jsonObject(with: input) as? [String: Any],
       Set(object.keys) == Set(["application_id", "window_id", "timeout_seconds", "max_text_chars", "max_elements"]),

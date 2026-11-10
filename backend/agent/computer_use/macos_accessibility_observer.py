@@ -148,19 +148,19 @@ class MacOSAccessibilityObserver:
             raise RuntimeError("macOS Accessibility discovery exceeded the result byte bound")
         if (
             not isinstance(raw, dict)
-            or set(raw) != {"schema_version", "status", "observed_at", "applications", "truncation_reasons"}
-            or raw.get("schema_version") != 2
+            or set(raw) != {"schema_version", "status", "observed_at", "applications", "background_applications", "helper_processes", "truncation_reasons"}
+            or raw.get("schema_version") != 3
+            or not isinstance(raw.get("status"), str)
             or raw.get("status") not in {"complete", "truncated", "unavailable"}
             or not isinstance(raw.get("truncation_reasons"), list)
-            or len(raw["truncation_reasons"]) > 6
-            or any(not isinstance(reason, str) or reason not in {"time_budget_exhausted", "application_limit_reached", "window_limit_reached", "application_identity_unavailable", "accessibility_windows_unavailable", "response_size_limit"} for reason in raw["truncation_reasons"])
+            or len(raw["truncation_reasons"]) > 7
+            or any(not isinstance(reason, str) or reason not in {"time_budget_exhausted", "application_limit_reached", "window_limit_reached", "application_identity_unavailable", "accessibility_windows_unavailable", "response_size_limit", "process_category_limit_reached"} for reason in raw["truncation_reasons"])
             or len(set(raw["truncation_reasons"])) != len(raw["truncation_reasons"])
             or (raw["status"] == "complete" and raw["truncation_reasons"])
             or (raw["status"] == "truncated" and not raw["truncation_reasons"])
             or (raw["status"] == "unavailable" and raw["truncation_reasons"])
             or not isinstance(raw.get("observed_at"), str)
-            or not isinstance(raw.get("applications"), list)
-            or len(raw["applications"]) > 100
+            or any(not isinstance(raw.get(key), list) or len(raw[key]) > 100 for key in ("applications", "background_applications", "helper_processes"))
         ):
             raise RuntimeError("macOS Accessibility discovery returned an invalid result shape")
         if raw["status"] == "unavailable":
@@ -168,40 +168,31 @@ class MacOSAccessibilityObserver:
         total_windows = 0
         for app in raw["applications"]:
             if (
-                not isinstance(app, dict)
-                or set(app) != {"application_id", "name", "windows", "accessibility_status"}
-                or app.get("accessibility_status") not in {
-                    "available", "no_windows", "hidden", "windows_unavailable", "identity_unavailable"
-                }
-                or (
-                    app.get("accessibility_status") != "identity_unavailable"
-                    and (not isinstance(app.get("application_id"), str) or not app["application_id"])
-                )
-                or (
-                    app.get("application_id") is not None
-                    and (
-                        not isinstance(app["application_id"], str)
-                        or not app["application_id"]
-                        or len(app["application_id"]) > 256
-                        or "/" in app["application_id"] or "\\" in app["application_id"]
-                        or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in app["application_id"])
-                    )
-                )
-                or not isinstance(app.get("name"), str)
-                or not app["name"]
-                or len(app["name"]) > 256
-                or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in app["name"])
+                not isinstance(app, dict) or set(app) != {"application_id", "name", "windows", "accessibility_status"}
+                or not isinstance(app.get("accessibility_status"), str)
+                or app.get("accessibility_status") not in {"available", "no_windows", "hidden", "windows_unavailable", "identity_unavailable"}
+                or (app.get("accessibility_status") != "identity_unavailable" and (not isinstance(app.get("application_id"), str) or not app["application_id"]))
+                or (app.get("application_id") is not None and (
+                    not isinstance(app["application_id"], str) or not app["application_id"] or len(app["application_id"]) > 256
+                    or "/" in app["application_id"] or "\\" in app["application_id"]
+                    or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in app["application_id"])))
+                or not isinstance(app.get("name"), str) or not app["name"] or len(app["name"]) > 256
+                or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in app["name"])
                 or not isinstance(app.get("windows"), list)
                 or (app.get("accessibility_status") != "available" and bool(app.get("windows")))
             ):
                 raise RuntimeError("macOS Accessibility discovery returned invalid application metadata")
             total_windows += len(app["windows"])
-            if total_windows > 100 or any(
-                not isinstance(title, str) or not title or len(title) > 256
-                or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in title)
-                for title in app["windows"]
-            ):
+            if total_windows > 100 or any(not isinstance(t, str) or not t or len(t) > 256 or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in t) for t in app["windows"]):
                 raise RuntimeError("macOS Accessibility discovery exceeded its window-title bounds")
+        for category in ("background_applications", "helper_processes"):
+            for item in raw[category]:
+                bundle_id = item.get("application_id") if isinstance(item, dict) else None
+                if (not isinstance(item, dict) or set(item) != {"application_id", "name"}
+                    or not isinstance(item.get("name"), str) or not item["name"] or len(item["name"]) > 256
+                    or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in item["name"])
+                    or (bundle_id is not None and (not isinstance(bundle_id, str) or not bundle_id or len(bundle_id) > 256 or "/" in bundle_id or "\\" in bundle_id or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in bundle_id)))):
+                    raise RuntimeError("macOS Accessibility discovery returned invalid process metadata")
         return raw
 
     def observe(

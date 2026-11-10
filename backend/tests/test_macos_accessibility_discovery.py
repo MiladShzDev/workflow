@@ -13,7 +13,8 @@ class MacOSAccessibilityDiscoveryTests(unittest.TestCase):
         manager.run.return_value = SimpleNamespace(
             cancelled=False, timed_out=False, success=True,
             stdout=json.dumps({
-                "schema_version": 2, "status": "complete", "truncation_reasons": [],
+                "schema_version":   3,
+                "background_applications": [], "helper_processes": [], "status": "complete", "truncation_reasons": [],
                 "observed_at": "2026-11-10T12:00:00Z",
                 "applications": [{
                     "application_id": "com.apple.TextEdit", "name": "TextEdit",
@@ -43,7 +44,11 @@ class MacOSAccessibilityDiscoveryTests(unittest.TestCase):
         manager = Mock()
         manager.run.return_value = SimpleNamespace(
             cancelled=False, timed_out=False, success=True,
-            stdout='{"schema_version":2,"status":"unavailable","applications":[],"truncation_reasons":[],"observed_at":"now"}',
+            stdout=json.dumps({
+                "schema_version": 3, "status": "unavailable", "applications": [],
+                "background_applications": [], "helper_processes": [],
+                "truncation_reasons": [], "observed_at": "now",
+            }),
             stderr="",
         )
         observer = MacOSAccessibilityObserver(manager)
@@ -56,7 +61,8 @@ class MacOSAccessibilityDiscoveryTests(unittest.TestCase):
         manager.run.return_value = SimpleNamespace(
             cancelled=False, timed_out=False, success=True,
             stdout=json.dumps({
-                "schema_version": 2, "status": "complete", "truncation_reasons": [], "observed_at": "now",
+                "schema_version":   3,
+                "background_applications": [], "helper_processes": [], "status": "complete", "truncation_reasons": [], "observed_at": "now",
                 "applications": [], "padding": "x" * (61 * 1024),
             }),
             stderr="",
@@ -73,6 +79,11 @@ class MacOSAccessibilityDiscoveryTests(unittest.TestCase):
         end = source.index("guard input.count <= 4096,", start)
         discovery = source[start:end]
         self.assertIn("NSWorkspace.shared.runningApplications", discovery)
+        self.assertIn("activationPolicy", discovery)
+        self.assertIn("background_applications", discovery)
+        self.assertIn("helper_processes", discovery)
+        self.assertIn("process_category_limit_reached", discovery)
+        self.assertNotIn("activationPolicy != .prohibited", discovery)
         self.assertIn("AXUIElementCreateApplication", discovery)
         self.assertIn('"AXWindows"', discovery)
         self.assertIn('"AXMinimized"', discovery)
@@ -92,7 +103,8 @@ class MacOSAccessibilityDiscoveryTests(unittest.TestCase):
         manager.run.return_value = SimpleNamespace(
             cancelled=False, timed_out=False, success=True,
             stdout=json.dumps({
-                "schema_version": 2, "status": "complete", "truncation_reasons": [], "observed_at": "now",
+                "schema_version":   3,
+                "background_applications": [], "helper_processes": [], "status": "complete", "truncation_reasons": [], "observed_at": "now",
                 "applications": [{
                     "application_id": "com.apple.TextEdit",
                     "name": "Text\nEdit",
@@ -111,7 +123,8 @@ class MacOSAccessibilityDiscoveryTests(unittest.TestCase):
         manager.run.return_value = SimpleNamespace(
             cancelled=False, timed_out=False, success=True,
             stdout=json.dumps({
-                "schema_version": 2, "status": "truncated",
+                "schema_version":   3,
+                "background_applications": [], "helper_processes": [], "status": "truncated",
                 "truncation_reasons": ["application_identity_unavailable", "accessibility_windows_unavailable"],
                 "observed_at": "2026-11-10T12:00:00Z",
                 "applications": [
@@ -131,7 +144,8 @@ class MacOSAccessibilityDiscoveryTests(unittest.TestCase):
         manager.run.return_value = SimpleNamespace(
             cancelled=False, timed_out=False, success=True,
             stdout=json.dumps({
-                "schema_version": 2, "status": "complete", "truncation_reasons": [],
+                "schema_version":   3,
+                "background_applications": [], "helper_processes": [], "status": "complete", "truncation_reasons": [],
                 "observed_at": "2026-11-10T12:00:00Z",
                 "applications": [{
                     "application_id": "com.example.App", "name": "App", "windows": [],
@@ -149,7 +163,8 @@ class MacOSAccessibilityDiscoveryTests(unittest.TestCase):
         manager.run.return_value = SimpleNamespace(
             cancelled=False, timed_out=False, success=True,
             stdout=json.dumps({
-                "schema_version": 2, "status": "truncated",
+                "schema_version":   3,
+                "background_applications": [], "helper_processes": [], "status": "truncated",
                 "observed_at": "2026-11-10T12:00:00Z", "applications": [],
                 "truncation_reasons": ["unknown_reason"],
             }),
@@ -165,7 +180,8 @@ class MacOSAccessibilityDiscoveryTests(unittest.TestCase):
         manager.run.return_value = SimpleNamespace(
             cancelled=False, timed_out=False, success=True,
             stdout=json.dumps({
-                "schema_version": 2, "status": "complete", "truncation_reasons": [], "observed_at": "now",
+                "schema_version":   3,
+                "background_applications": [], "helper_processes": [], "status": "complete", "truncation_reasons": [], "observed_at": "now",
                 "applications": [{
                     "application_id": "com.apple.TextEdit", "name": "TextEdit",
                     "windows": [42], "accessibility_status": "available",

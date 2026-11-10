@@ -6,58 +6,47 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('com.myagent/backend-supervisor');
-  setUp(() async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
-      if (call.method == 'getLocalClientToken') return 'a' * 64;
-      return null;
-    });
-    expect(await LocalBackendAuth.initialize(), isTrue);
+Map<String,dynamic> fixture({List apps=const[],List background=const[],List helpers=const[]})=>{
+ 'schema_version':'myagent.running-application-diagnostic.v3','diagnostic_id':'d'*32,'observed_at':'2026-11-10T10:00:00+00:00',
+ 'status':'complete','truncation_reasons':[],'applications':apps,'background_applications':background,'helper_processes':helpers,
+ 'counts':{'applications':apps.length,'background_applications':background.length,'helper_processes':helpers.length,
+ 'window_titles':apps.fold<int>(0,(sum,app)=>sum+(app['window_titles'] as List).length)},
+ 'diagnostic_digest':{'algorithm':'sha256','value':'a'*64},
+};
+void main(){
+ TestWidgetsFlutterBinding.ensureInitialized();
+ const channel=MethodChannel('com.myagent/backend-supervisor');
+ setUp(()async{
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel,(call)async=>call.method=='getLocalClientToken'?'a'*64:null);
+  expect(await LocalBackendAuth.initialize(),isTrue);
+ });
+ tearDown(()=>TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel,null));
+ test('authenticated request returns separate app categories',()async{
+  final client=MockClient((request)async{
+   expect(request.method,'POST');expect(request.url.path,'/api/v1/computer-use/diagnostics/running-applications');
+   expect(request.headers['authorization'],'Bearer ${'a'*64}');expect(request.body,'{}');
+   return http.Response(jsonEncode({'success':true,'diagnostic':fixture(
+    apps:[{'bundle_id':'com.example.App','name':'Example','window_titles':['Main'],'accessibility_status':'available'}],
+    background:[{'bundle_id':'com.example.Agent','name':'Menu Agent'}],
+    helpers:[{'bundle_id':'com.apple.WebKit.GPU','name':'WebKit GPU'}],
+   )}),200);
   });
-  tearDown(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel, null);
-  });
-  test('posts an authenticated empty diagnostic request and validates the response', () async {
-    final client = MockClient((request) async {
-      expect(request.method, 'POST');
-      expect(request.url.path, '/api/v1/computer-use/diagnostics/running-applications');
-      expect(request.headers['authorization'], 'Bearer ${'a' * 64}');
-      expect(request.body, '{}');
-      return http.Response(jsonEncode({'success': true, 'diagnostic': {
-        'schema_version': 'myagent.running-application-diagnostic.v2',
-        'diagnostic_id': 'd' * 32, 'observed_at': '2026-11-10T10:00:00+00:00',
-        'status': 'complete', 'truncation_reasons': [], 'applications': [
-          {'bundle_id': 'com.example.App', 'name': 'Example App', 'window_titles': ['Main'],
-           'accessibility_status': 'available'},
-        ],
-        'counts': {'applications': 1, 'window_titles': 1},
-        'diagnostic_digest': {'algorithm': 'sha256', 'value': 'a' * 64},
-      }}), 200);
-    });
-    final result = await ComputerUseRunningApplicationDiagnosticService.discover(client: client);
-    expect(result['status'], 'complete');
-    expect(result['truncation_reasons'], isEmpty);
-    expect((result['applications'] as List).single['accessibility_status'], 'available');
-  });
-  test('rejects an application with an unknown accessibility status', () async {
-    final client = MockClient((_) async => http.Response(jsonEncode({'success': true, 'diagnostic': {
-      'schema_version': 'myagent.running-application-diagnostic.v2',
-      'diagnostic_id': 'd' * 32, 'observed_at': '2026-11-10T10:00:00+00:00',
-      'status': 'complete', 'truncation_reasons': [],
-      'applications': [{'bundle_id': 'com.example.App', 'name': 'Example',
-        'window_titles': [], 'accessibility_status': 'unknown'}],
-      'counts': {'applications': 1, 'window_titles': 0},
-      'diagnostic_digest': {'algorithm': 'sha256', 'value': 'a' * 64},
-    }}), 200));
-    await expectLater(
-      ComputerUseRunningApplicationDiagnosticService.discover(client: client),
-      throwsFormatException,
-    );
-  });
-  test('rejects failed responses without accepting inventory', () async {
-    final client = MockClient((_) async => http.Response(jsonEncode({'detail': {'code': 'observer_unavailable_or_invalid'}}), 503));
-    await expectLater(ComputerUseRunningApplicationDiagnosticService.discover(client: client), throwsFormatException);
-  });
+  final result=await ComputerUseRunningApplicationDiagnosticService.discover(client:client);
+  expect(result['status'],'complete');expect((result['applications'] as List).length,1);
+  expect((result['background_applications'] as List).length,1);expect((result['helper_processes'] as List).single['bundle_id'],'com.apple.WebKit.GPU');
+ });
+ test('rejects unknown application status',()async{
+  final bad=fixture(apps:[{'bundle_id':'com.example.App','name':'Example','window_titles':[],'accessibility_status':'unknown'}]);
+  final client=MockClient((_)async=>http.Response(jsonEncode({'success':true,'diagnostic':bad}),200));
+  await expectLater(ComputerUseRunningApplicationDiagnosticService.discover(client:client),throwsFormatException);
+ });
+ test('rejects category count mismatch',()async{
+  final bad=fixture(helpers:[{'bundle_id':null,'name':'Helper'}]);bad['counts']['helper_processes']=0;
+  final client=MockClient((_)async=>http.Response(jsonEncode({'success':true,'diagnostic':bad}),200));
+  await expectLater(ComputerUseRunningApplicationDiagnosticService.discover(client:client),throwsFormatException);
+ });
+ test('rejects failed response',()async{
+  final client=MockClient((_)async=>http.Response(jsonEncode({'detail':{'code':'observer_unavailable_or_invalid'}}),503));
+  await expectLater(ComputerUseRunningApplicationDiagnosticService.discover(client:client),throwsFormatException);
+ });
 }
