@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import platform
 import subprocess
@@ -371,7 +372,9 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 request_id=request.request_id,
                 source_kind=EvidenceSourceKind.MACOS_ACCESSIBILITY,
                 target_kind="application",
-                target_id=application,
+                target_id="application-state:v1:" + hashlib.sha256(
+                    application.encode("utf-8")
+                ).hexdigest(),
                 locator=f"{request.action}:{expected[0]}",
                 observed_at=observed_at,
                 content=content,
