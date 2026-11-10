@@ -1,3 +1,15 @@
+## 2026-11-10 — ADR-078 Amendment A diagnostic source implementation (LOCAL VALIDATION PENDING)
+
+- Added the isolated Backend service and dedicated local-Desktop-authenticated route at `POST /api/v1/computer-use/diagnostics/running-applications`.
+- Registered the router in `backend/main.py`; it accepts no request body or exactly `{}`, rejects caller-selected targets/timeout/PID/helper paths, and returns `Cache-Control: no-store`.
+- Service invokes only `MacOSAccessibilityObserver.discover_running_applications(timeout_seconds=10)`, binds a Backend-generated request identity to ProcessManager, enforces one active diagnostic and a two-second cooldown, validates the bounded text result and creates a diagnostic-only SHA-256 checksum.
+- Added a Desktop HTTP client and an explicit Settings screen. The result is held only in view memory and explicitly marked as not Product Computer Use evidence.
+- Added focused Backend API/service tests and Flutter HTTP-client tests. **Not run locally in this implementation step.**
+- Execution Gate, ComputerUsePolicy, Chat Action allowlist, Durable Operation Action catalogue, TCC permissions and `backend/data/` were not changed.
+- Next: run focused Backend and Flutter tests on the developer Mac, then invoke the UI diagnostic and inspect actual helper TCC attribution. Product Chat E2E remains OPEN.
+
+---
+
 ## 2026-11-10 — ADR-078 Amendment A accepted: restricted local inventory diagnostic (IMPLEMENTATION PENDING)
 
 - Architecture review inspected the existing `MacOSAccessibilityObserver.discover_running_applications`, its `ProcessManager` bounded subprocess lifecycle, local Desktop bearer authentication, the Chat approvals router and process-level execution gate.
