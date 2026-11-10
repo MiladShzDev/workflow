@@ -397,7 +397,7 @@ class OperationTerminalVerificationTests(unittest.TestCase):
         self.assertEqual(record["recovery_code"], "terminal_verification_unknown")
         self.assertIsNone(self.request_state["computer_use_operation_id"])
 
-    def test_default_off_gate_never_invokes_verifier_or_releases_scope(self):
+    def test_explicit_disabled_override_never_invokes_verifier_or_releases_scope(self):
         result = self._use_case(enabled=False).verify_and_finalize(self._request())
         self.assertEqual(result.status, OperationTerminalVerificationStatus.DISABLED)
         self.assertEqual(self.verifier.calls, 0)

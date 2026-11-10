@@ -1,3 +1,7 @@
+## Current implementation note — Computer Use execution gate (2026-11-11)
+
+The process-wide `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate has been removed from Computer Use runtime composition. Remaining `enabled=False` injection points are explicit per-use-case construction overrides used for isolated unit testing; they are not a global environment gate. Ordinary request-scoped enablement, approval, identity, admission, cancellation, timeout, adapter and evidence validation remain in force. See ADR-078 Amendment F and the latest entry in `docs/history/VALIDATION_LOG.md`.
+
 # 2026-11-11 — Computer Use process-wide execution gate removed (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Product-owner explicitly approved removing the process-wide `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate for all Computer Use capabilities.

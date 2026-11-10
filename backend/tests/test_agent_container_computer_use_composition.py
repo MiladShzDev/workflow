@@ -94,7 +94,7 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         self.assertFalse(hasattr(adapter, "execute"))
         self.assertFalse(adapter.discover()["available"])
 
-    def test_container_composes_operation_action_executor_with_gate_off(self):
+    def test_container_composes_operation_action_executor_with_explicit_disabled_override(self):
         from agent.computer_use.operation_action_execution import OperationActionExecutionUseCase
         from agent.computer_use.operation_evidence_store import OperationEvidenceStore
         from agent.computer_use.approval_store import ComputerUseApprovalStore
@@ -132,7 +132,7 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
             container.computer_use_engine.allowed_operation_action_types,
         )
 
-    def test_container_composes_operation_terminal_verifier_with_gate_off(self):
+    def test_container_composes_operation_terminal_verifier_with_explicit_disabled_override(self):
         from agent.computer_use.operation_terminal_verification import OperationTerminalVerificationUseCase
         from agent.computer_use.approval_store import ComputerUseApprovalStore
 

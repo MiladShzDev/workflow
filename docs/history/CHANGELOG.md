@@ -1,3 +1,9 @@
+## 2026-11-11 — Clarify explicit Computer Use test overrides after global gate removal
+
+- Audited remaining execution-gate references in Operation API, Action execution, terminal verification, container composition and focused tests.
+- Renamed residual disabled-path tests to identify explicit per-use-case dependency injection rather than a process-wide/default-off gate. Runtime behavior and ordinary request-scoped approval/admission controls are unchanged.
+- Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-11 — Remove process-wide Computer Use execution gate
 
 - Removed the `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` environment/platform opt-in from runtime composition for Chat Actions, durable Operation Actions and terminal verification.

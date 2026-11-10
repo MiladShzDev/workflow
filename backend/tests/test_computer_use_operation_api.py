@@ -123,7 +123,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         self.assertEqual(admit.call_args.kwargs["operation_id"], self.operation_id)
         self.assertEqual(admit.call_args.kwargs["expected_digest"], self.digest)
 
-    def test_action_admission_is_not_created_when_execution_gate_is_disabled(self):
+    def test_explicitly_disabled_action_executor_rejects_action_admission(self):
         with patch.object(
             approval_api, "operation_action_execution_use_case",
             type("Disabled", (), {"enabled": False})(),
@@ -157,7 +157,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         )
 
 
-    def test_action_execution_is_not_invoked_when_execution_gate_is_disabled(self):
+    def test_explicitly_disabled_action_executor_is_not_invoked(self):
         executor = _FakeActionExecutor()
         executor.enabled = False
         with patch.object(approval_api, "operation_action_execution_use_case", executor):
@@ -191,7 +191,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             ),
         )
 
-    def test_terminal_finalization_is_disabled_with_the_verifier_gate(self):
+    def test_explicitly_disabled_terminal_verifier_rejects_finalization(self):
         verifier = _FakeTerminalVerifier()
         verifier.enabled = False
         with patch.object(approval_api, "operation_terminal_verification_use_case", verifier):

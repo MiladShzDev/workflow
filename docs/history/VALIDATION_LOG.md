@@ -1,3 +1,12 @@
+## 2026-11-11 — Post-removal execution-gate reference audit (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Audited the current `main` production composition, Computer Use Operation API routes, Action/terminal use cases, and remaining focused regression tests after the process-wide environment gate removal.
+- No production reference to `computer_use_execution_enabled` or `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` was found in the inspected runtime composition/API/use-case paths. Runtime builders default to enabled; API capability projection reads the composed use-case state.
+- Remaining `enabled=False` paths are explicit dependency-injection overrides on individual use-case instances. They are not an environment/process-wide gate and are retained as narrow unit-test seams. Request-scoped `computer_use_enabled`, approval, admission, cancellation, timeout, adapter, identity and evidence checks remain unchanged.
+- Renamed the remaining gate-off test cases to describe explicit disabled dependency injection, removing the misleading implication that a default-off process gate still exists. No production runtime behavior changed.
+- `backend/data/` was not read or modified.
+- Local validation for this audit commit is pending developer execution; no new PASS is claimed.
+
 ## 2026-11-11 — Computer Use global execution gate removal (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Source commit removes the process-level `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` check and composes all Computer Use execution use cases enabled by default.
