@@ -3,7 +3,7 @@
 - Added a bounded immutable durable evidence store under the existing Operation approval root, with separate Action/Operation scopes, exact identity bindings, atomic writes, fsync and read-time digest verification.
 - Operation Action execution now persists complete independently verified evidence before recording a verified Action outcome; the durable ledger stores an opaque evidence ID. Evidence persistence uncertainty results in unknown.
 - Added focused persistence/restart/binding tests and synchronized the Operation protocol, Backend lifecycle contract and ADR-077.
-- Source commits: b86444541f7878b2891a6836a8f27d1ba0721180 through cdfb772b209bdea2e985e799bb465002ae24ae04 (see implementation state for the complete commit list).
+- Source commits: b86444541f7878b2891a6836a8f27d1ba0721180 through d5459b529b861190718a0087281631469f8f8b68 (see implementation state for the complete commit list).
 - No HTTP/API route, Operation terminal verifier, OS dispatch, execution-gate change or backend/data/ change.
 
 **Follow-up commits:** `a5e005c7821c2ba5997d5b9a5f909ec9cb7e5b9f` moves terminal ledger replay ahead of active-fence validation so completed/failed/unknown Action retries are read-only and never redispatch; `254d26ad2f333cf7da5e555db9139e5a9424429c` adds its regression case. The Operation protocol and Backend execution lifecycle contracts now document this replay rule. Validation remains NOT RUN.
