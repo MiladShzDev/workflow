@@ -1,7 +1,7 @@
 # Computer Use Operation Evidence Storage Contract
 
-**Status:** B1B EVIDENCE STORE — FOCUSED LOCAL VALIDATION REPORTED PASS; OPERATION TERMINAL VERIFICATION — SOURCE UPDATED / LOCAL VALIDATION PENDING  
-**Implementation commit:** `5b326d5b8f94b4f4608145ea04bd18787af94a23`  
+**Status:** B1B EVIDENCE STORE — FOCUSED LOCAL VALIDATION REPORTED PASS; OPERATION TERMINAL VERIFICATION — SOURCE UPDATED / LOCAL VALIDATION PENDING
+**Implementation commit:** `5b326d5b8f94b4f4608145ea04bd18787af94a23`
 **Scope:** Durable Action evidence plus the internal Operation terminal-verification/finalization slice.
 
 ## 1. Purpose and boundary
@@ -83,6 +83,15 @@ Developer-reported local validation after pulling commit 965187bd3834cecb51b5f85
 - Integration selection: 74/74 passed.
 - This represents 79 distinct tests across the evidence-store suite and integration selection, with 84 total executions including the five individually repeated regressions. Exact shell command strings were not supplied.
 - Full Backend suite, compileall, formatter, git diff-check and live macOS/TCC verification were not reported as run.
+
+Developer-reported validation after pulling `9bbe087f8e4e0502b2e6ec0d914f60cf901f6ac3`:
+- Terminal verification tests: 9/9 passed.
+- Operation store tests: 15/16 passed; `test_operation_success_attestation_is_bound_and_terminal_is_immutable` failed because its successful Action outcome omitted the newly required durable `evidence_id`. The focused store fixture is being corrected to model that required evidence binding.
+- Action admission tests: 7/7 passed.
+- Container composition tests: 15/15 passed.
+- `compileall -q agent core tests` produced no reported errors.
+- `git diff ... --check` reported trailing whitespace in this document, `docs/implementation/IMPLEMENTATION_STATE.md`, and `docs/protocols/COMPUTER_USE_OPERATION_CONTRACT.md`; those documentation whitespace issues are being corrected.
+- The attempted `cd backend` failed because the shell was already in `backend`; the subsequent test commands nevertheless ran from that directory. `git status` showed generated/modified local `backend/data/` artifacts, which must remain untouched.
 
 The terminal-verification implementation adds focused tests for successful finalization, verified failure, unknown verifier outcome, default-off behavior, cancellation during verification, evidence binding, terminal idempotency, RequestStateManager scope guard and macOS verifier capability behavior. These new tests, compile checks, formatter and diff-check have NOT YET BEEN RUN locally.
 

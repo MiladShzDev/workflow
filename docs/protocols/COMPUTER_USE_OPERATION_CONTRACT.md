@@ -2,7 +2,7 @@
 
 **Contract ID:** `myagent.computer_use.operation`
 **Version:** `1.0.0`
-**Status:** ACCEPTED ARCHITECTURE CONTRACT — B1A/B1B SOURCE IMPLEMENTED; FOCUSED B1B LOCAL VALIDATION REPORTED PASS; TERMINAL VERIFICATION SOURCE UPDATED / LOCAL VALIDATION PENDING  
+**Status:** ACCEPTED ARCHITECTURE CONTRACT — B1A/B1B SOURCE IMPLEMENTED; FOCUSED B1B LOCAL VALIDATION REPORTED PASS; TERMINAL VERIFICATION SOURCE UPDATED / LOCAL VALIDATION PENDING
 **Implementation commit:** `5b326d5b8f94b4f4608145ea04bd18787af94a23`
 **Decision:** ADR-076
 **Scope:** One Human-in-the-Loop approval for one bounded Computer Use Operation, with multiple validated constituent Actions.
@@ -231,7 +231,7 @@ A session can return to planning after an Operation reaches a verified terminal 
 - only independent verified postconditions close an Operation as succeeded;
 - legacy per-Action proposals are never auto-migrated to approved Operations;
 - default-off execution gate and ADR-073 TCC/E2E gates remain intact.
- 
+
 ### Operation terminal-success attestation
 
 - A durable Action-level `succeeded` result is necessary but not sufficient to close the parent Operation.

@@ -221,6 +221,7 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
             expected_action_digest=entry["action_digest"],
             outcome="succeeded",
             verified=True,
+            evidence_id="e" * 32,
         )
         record = self.store.get_operation(self.operation.operation_id)
         args = {

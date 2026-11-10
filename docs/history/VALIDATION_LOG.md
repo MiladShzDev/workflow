@@ -82,16 +82,16 @@ New tests added in backend/tests/test_computer_use_operation_terminal_verificati
 
 ## 2026-11-09 — B1B v1 Action descriptor catalogue (LIMITED METADATA SLICE)
 
-**Batch / task:** B1B-DESCRIPTOR-CATALOGUE-01  
-**Scope:** introduce a closed, versioned Backend-owned semantic catalogue for only the two Action types with existing explicit latest-user-intent guards and a trusted local application-state post-action receipt. This is not the descriptor builder or Action admission endpoint.  
-**Dependencies:** Operation Contract v1; `ComputerUseAction`; `proposal_matches_launch_intent` / `proposal_matches_focus_intent`; existing `application_running` / `application_focused` postcondition identifiers and trusted macOS application-state receipt.  
-**Base:** `main` / `e38c7dd7f32a71b0a44f22b9ae31836940117a8a`; Project Rules SHA `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`.  
+**Batch / task:** B1B-DESCRIPTOR-CATALOGUE-01
+**Scope:** introduce a closed, versioned Backend-owned semantic catalogue for only the two Action types with existing explicit latest-user-intent guards and a trusted local application-state post-action receipt. This is not the descriptor builder or Action admission endpoint.
+**Dependencies:** Operation Contract v1; `ComputerUseAction`; `proposal_matches_launch_intent` / `proposal_matches_focus_intent`; existing `application_running` / `application_focused` postcondition identifiers and trusted macOS application-state receipt.
+**Base:** `main` / `e38c7dd7f32a71b0a44f22b9ae31836940117a8a`; Project Rules SHA `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`.
 
 **Files added:**
 - `backend/agent/computer_use/action_descriptor_catalogue.py`
 - `backend/tests/test_computer_use_action_descriptor_catalogue.py`
 
-**Catalogue version:** `myagent.computer-use-action-descriptor.v1`.  
+**Catalogue version:** `myagent.computer-use-action-descriptor.v1`.
 **Supported metadata entries:**
 - `LAUNCH_APPLICATION` → `application.launch`; exact `application` parameter; explicit launch-intent guard; `application_running`; trusted macOS application-state receipt.
 - `FOCUS_APPLICATION` → `application.focus`; exact `application` parameter; explicit focus-intent guard; `application_focused`; trusted macOS application-state receipt.
@@ -100,16 +100,16 @@ New tests added in backend/tests/test_computer_use_operation_terminal_verificati
 
 **Security/semantic limitation:** this catalogue returns immutable metadata only. It does not validate the registered latest User turn, effective ComputerUsePolicy, adapter support, Operation digest/scope, target freshness, request admission fence or approval state; it does not create a trusted target binding and cannot be used to admit or dispatch an Action. It does not solve Operation success-condition matching. No HTTP/API route, executor behavior, policy, storage, approval or execution gate changed. All other Action types remain unmapped until their trusted target/content and independent verifier semantics are established.
 
-**Acceptance criteria for this slice:** closed two-entry mapping; exact parameter-key and target validation; Provider metadata injection rejected; explicit deny and unknown Action fail-closed; immutable metadata. Focused regression tests added but NOT RUN under standing user instruction.  
-**Validation:** NOT RUN; source inspection only; no PASS claim.  
+**Acceptance criteria for this slice:** closed two-entry mapping; exact parameter-key and target validation; Provider metadata injection rejected; explicit deny and unknown Action fail-closed; immutable metadata. Focused regression tests added but NOT RUN under standing user instruction.
+**Validation:** NOT RUN; source inspection only; no PASS claim.
 **Status:** B1B PARTIAL — SOURCE UPDATED / VALIDATION PENDING. Descriptor builder, authenticated HTTP Action admission, Operation executor/verifier integration and request-scope terminal release remain open. Execution Gate default-off; `RUN_PROCESS` and `CLOSE_APPLICATION` remain denied; `backend/data/` untouched.
 
 ## 2026-11-09 — B1B trusted Action descriptor readiness audit (DESIGN INPUT REQUIRED)
 
-**Batch / task:** B1B-DESCRIPTOR-GATE-01  
-**Scope:** source-grounded readiness review for the shared Backend-owned Action descriptor builder; no runtime/API change.  
-**Dependencies:** B1A canonical Operation envelope/store; B1B effective ComputerUseEngine policy fingerprint, durable Action ledger, RequestStateManager admission fence and terminal-success attestation; Operation Contract v1; ActionProtocol; existing Computer Use proposal admission path.  
-**Base:** `main` / `41ec061435871f9fcea1d1d8706af3f52bb8e898`; Project Rules SHA `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`.  
+**Batch / task:** B1B-DESCRIPTOR-GATE-01
+**Scope:** source-grounded readiness review for the shared Backend-owned Action descriptor builder; no runtime/API change.
+**Dependencies:** B1A canonical Operation envelope/store; B1B effective ComputerUseEngine policy fingerprint, durable Action ledger, RequestStateManager admission fence and terminal-success attestation; Operation Contract v1; ActionProtocol; existing Computer Use proposal admission path.
+**Base:** `main` / `41ec061435871f9fcea1d1d8706af3f52bb8e898`; Project Rules SHA `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`.
 
 **Inspected implementation:**
 - `backend/api/computer_use_approvals.py`: Operation creation derives request/conversation/provider/model identity from Backend state and bounds Action types by the effective engine allowlist. Legacy per-Action admission separately normalizes through `ActionProtocol.normalize_many_strict`, applies action-specific latest-user-intent checks, validates request-owned payload/AX bindings, and calls `ComputerUseEngine.validate_proposal_request`.
@@ -128,8 +128,8 @@ New tests added in backend/tests/test_computer_use_operation_terminal_verificati
 
 **Acceptance criteria for the next implementation slice:** a single Backend service accepts only canonical ActionProtocol output plus trusted request/Operation context; resolves current policy fingerprint and adapter support; applies the existing explicit intent guards; resolves request-owned fresh target/content references; derives all descriptor fields from closed Backend mappings; proves the descriptor is inside the approved Operation envelope; and returns a typed internal descriptor only. Tests must cover Provider tampering, unsupported/unmapped Action, stale/foreign target, out-of-scope effect/path/content, policy drift and missing verifier mapping. Only after that service exists may an authenticated HTTP admission endpoint call it and persist the result through the existing admission fence.
 
-**Validation:** no tests, compile, or runtime commands run (standing user instruction). Repository source/contract inspection only; no PASS claim.  
-**Files changed in this audit:** documentation only — implementation state, B1 runtime specification, changelog, validation log and root project context.  
+**Validation:** no tests, compile, or runtime commands run (standing user instruction). Repository source/contract inspection only; no PASS claim.
+**Files changed in this audit:** documentation only — implementation state, B1 runtime specification, changelog, validation log and root project context.
 **Status:** B1B remains PARTIAL — SOURCE UPDATED / VALIDATION PENDING. Trusted descriptor builder and HTTP Action admission remain NOT IMPLEMENTED; no runtime behavior or execution capability changed. Execution Gate remains default-off; `RUN_PROCESS` and `CLOSE_APPLICATION` remain denied; `backend/data/` untouched.
 
 ## 2026-11-09 — Permissions layout widget-test invariant correction (SOURCE UPDATED; RETEST PENDING)
@@ -1487,7 +1487,7 @@ git diff --check
 - **Known incomplete integration:** no public HTTP Action-admission route until a shared Backend ActionProtocol/ComputerUsePolicy/fresh-target descriptor builder exists; executor outcome persistence and Operation terminal finalization remain open.
 - **Status:** SOURCE UPDATED — LOCAL VALIDATION PENDING; B1B PARTIAL. Execution gate unchanged.
 
- 
+
 ## 2026-11-09 — B1B Operation terminal-success attestation
 
 - **Source update:** added internal terminal-success finalization with exact Operation success-condition attestation, verified Action-ledger prerequisite, durable evidence binding and immutable/idempotent terminal handling.
@@ -1495,3 +1495,12 @@ git diff --check
 - **Execution:** tests and validation commands NOT RUN under the standing instruction. No PASS/FAIL evidence is asserted.
 - **Known integration gap:** the method is deliberately not exposed over HTTP. A trusted local Operation-level verifier and executor integration must supply the evidence reference and complete condition attestation.
 - **Status:** SOURCE UPDATED — LOCAL VALIDATION PENDING; B1B PARTIAL. Execution Gate unchanged.
+
+
+## 2026-11-10 — Operation terminal verification focused validation report
+
+- Developer-reported: terminal verification 9/9, Action admission 7/7 and container composition 15/15 passed; Operation store 15/16 passed with one fixture error because its successful Action outcome omitted the now-required durable `evidence_id`.
+- Developer-reported: `python -m compileall -q agent core tests` completed without reported errors.
+- `git diff ... --check` found trailing whitespace in three documentation files; corrected in this source update.
+- The shell was already in `backend/`, so the extra `cd backend` failed; the test commands continued from the current directory. Local generated `backend/data/` artifacts were observed and intentionally not modified.
+- Status: focused validation partial; rerun the Operation store suite and diff check after pulling the fixture/documentation correction. No full-suite or live macOS/TCC validation is claimed.

@@ -1,8 +1,8 @@
 ## 2026-11-09 — B1B local regression evidence and Operation terminal verification (SOURCE UPDATED; TERMINAL VALIDATION PENDING)
 
-**Base main HEAD:** 965187bd3834cecb51b5f85fc914beffd1ddc2ed  
-**Implementation commit:** `5b326d5b8f94b4f4608145ea04bd18787af94a23`  
-**Scope:** internal Operation terminal verification, durable Operation-scope evidence and atomic terminal finalization.  
+**Base main HEAD:** 965187bd3834cecb51b5f85fc914beffd1ddc2ed
+**Implementation commit:** `5b326d5b8f94b4f4608145ea04bd18787af94a23`
+**Scope:** internal Operation terminal verification, durable Operation-scope evidence and atomic terminal finalization.
 **B1B validation evidence reported by developer after pulling the base commit:**
 - OperationEvidenceStore focused tests: 5/5 passed.
 - Integration selection: 74/74 passed.
@@ -37,8 +37,8 @@
 
 ## 2026-11-09 — B1B Durable Operation Evidence Store (SOURCE UPDATED; LOCAL VALIDATION NOT RUN)
 
-**Batch:** B1B-DURABLE-OPERATION-EVIDENCE-01  
-**Base HEAD:** a0ef32b9bfef91d7a2087e1591e3c32da210a4b9  
+**Batch:** B1B-DURABLE-OPERATION-EVIDENCE-01
+**Base HEAD:** a0ef32b9bfef91d7a2087e1591e3c32da210a4b9
 **Source commits:** b86444541f7878b2891a6836a8f27d1ba0721180, f4b46cae4d7efca5fa61f8dad2998c40dbbc0e6b, 21e1690f681c70f5cd283576b8b2f924fb72aec7, 237f48dc6650bd9d5f70348a3af12a678ec59320, 840777627deb26d696b30e1718ed47a0ac5a591e, e938cdbefb48cb7e6846b77d938fe2483916eb24, 8c8f1bf35668d3cd1e95fd566618a0729c03ae83, 487862961674be989634f706922c7705c454f04c, 3b57bf9d4f77bb6dab9300c298d26cd4ee09a9cf, 12afc7885966c7e6d1c309685b2ccb8c956551c3, 58db53e6d04965c44d9472cbf57548efcfcb4b6c, 86680191f9f8c662fa49663737a62f280e79883f, 5d0cf3aa2f41b9b3310cafdc87bf9823baf7366a, 424ad1f51bff8035004ce7c80c5e4ab90da51e4b, 5ac4e8288d287dc8681c82553f88453187221b81, 0e7a16b930f891d8118d747580249b84455ee407, cdfb772b209bdea2e985e799bb465002ae24ae04, 1a10e4f429dba7a00e5664497247410e5a181c37, 6f354b467073a1c7b3758d928f946be8b3c493a4, ee3da443ea2a153549293286543a321588cb5237, d5459b529b861190718a0087281631469f8f8b68, 4e239293d97534bfb53cafb347ba3b776c3c8fb2.
 
 **Files added:**
@@ -58,8 +58,8 @@
 
 ## 2026-11-09 — B1B trusted Operation Action executor and independent outcome verification (SOURCE UPDATED; LOCAL VALIDATION NOT RUN)
 
-**Batch / task:** B1B-OPERATION-ACTION-EXECUTION-01  
-**Base:** `main` / `55ada8955da6308fe0f60708830551c4fead7144`  
+**Batch / task:** B1B-OPERATION-ACTION-EXECUTION-01
+**Base:** `main` / `55ada8955da6308fe0f60708830551c4fead7144`
 **Source commits:**
 - `1133cb87142ea830b6b9d6ef632bddfe5d29c031` — trusted macOS application-state evidence verifier.
 - `3e174a50ab0a784e256d67bdd00deb2ed740d63a` — Operation Action executor and independent outcome verification flow.
@@ -86,19 +86,19 @@ The exact Action request fence is released only after the terminal ledger write 
 
 **Deliberate non-exposure:** no HTTP route was added and no API/client can invoke this executor in this batch. AgentContainer exposes only a trusted composition factory; its gate defaults to `false`. No invocation or OS Action was performed during this source update. The macOS verifier supports only `LAUNCH_APPLICATION` and `FOCUS_APPLICATION`; other Action types remain unmapped/denied for Operation execution.
 
-**Validation:** NOT RUN under the standing project instruction. No test, compile, formatter, runtime, diff-check or OS execution command was run. No PASS/FAIL claim is made. Regression tests were added for gate-off behavior, exact fence binding, verified success, confirmed postcondition miss, unavailable verifier and unexpected executor exception/fence retention, plus macOS evidence capture and container composition.  
+**Validation:** NOT RUN under the standing project instruction. No test, compile, formatter, runtime, diff-check or OS execution command was run. No PASS/FAIL claim is made. Regression tests were added for gate-off behavior, exact fence binding, verified success, confirmed postcondition miss, unavailable verifier and unexpected executor exception/fence retention, plus macOS evidence capture and container composition.
 **Status:** B1B PARTIAL — INTERNAL ACTION EXECUTOR + ACTION-LEVEL OUTCOME VERIFIER SOURCE UPDATED / LOCAL VALIDATION PENDING. HTTP admission/execution API, Operation-level terminal verifier/attestation orchestration, cancellation/restart race validation, and live macOS/TCC acceptance remain open. Execution Gate remains default-off and requires explicit local macOS opt-in; `RUN_PROCESS`, `CLOSE_APPLICATION` and `READ_SCREEN` remain unavailable; `backend/data/` untouched.
 
 ---
 
 # Computer Use Implementation — Continuity & Control State
 
-**Status:** ACTIVE CONTROL RECORD — repository-grounded; no runtime batch is declared complete by this record.  
-**Repository:** `MiladShzDev/workflow`  
-**Required branch:** `main` only  
-**Baseline HEAD inspected:** `7b4d840bc8798084480aa8682b6ad66bbe3be24b`  
-**Project rules blob SHA:** `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`  
-**Last state inspection:** 2026-11-09  
+**Status:** ACTIVE CONTROL RECORD — repository-grounded; no runtime batch is declared complete by this record.
+**Repository:** `MiladShzDev/workflow`
+**Required branch:** `main` only
+**Baseline HEAD inspected:** `7b4d840bc8798084480aa8682b6ad66bbe3be24b`
+**Project rules blob SHA:** `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`
+**Last state inspection:** 2026-11-09
 **Execution policy for B1A:** runtime source and focused tests updated; tests/validation NOT RUN by user instruction.
 
 > This file is the durable handoff for the Computer Use redesign. On every continuation, re-read the current Project Rules, verify `main` and HEAD, read this file, then reconcile the stated status with the live source tree and validation evidence. This file never overrides code, accepted ADRs, contracts, or actual validation evidence.
@@ -272,7 +272,7 @@ A source-only change is never called validated. A developer-reported result must
 
 - **B1B Action-admission source commit:** `81f65a58139854604793c58a97d7c3e3350b494e` (tests NOT RUN; acceptance pending).
 
- 
+
 ## 12. B1B Operation terminal-success attestation — 2026-11-09
 
 - **Scope:** durable terminal-success finalization for the existing Operation record.
@@ -288,10 +288,10 @@ A source-only change is never called validated. A developer-reported result must
 
 ## 2026-11-09 — B1B trusted Action descriptor readiness audit (DESIGN INPUT REQUIRED)
 
-**Batch / task:** B1B-DESCRIPTOR-GATE-01  
-**Scope:** source-grounded readiness review for the shared Backend-owned Action descriptor builder; no runtime/API change.  
-**Dependencies:** B1A canonical Operation envelope/store; B1B effective ComputerUseEngine policy fingerprint, durable Action ledger, RequestStateManager admission fence and terminal-success attestation; Operation Contract v1; ActionProtocol; existing Computer Use proposal admission path.  
-**Base:** `main` / `41ec061435871f9fcea1d1d8706af3f52bb8e898`; Project Rules SHA `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`.  
+**Batch / task:** B1B-DESCRIPTOR-GATE-01
+**Scope:** source-grounded readiness review for the shared Backend-owned Action descriptor builder; no runtime/API change.
+**Dependencies:** B1A canonical Operation envelope/store; B1B effective ComputerUseEngine policy fingerprint, durable Action ledger, RequestStateManager admission fence and terminal-success attestation; Operation Contract v1; ActionProtocol; existing Computer Use proposal admission path.
+**Base:** `main` / `41ec061435871f9fcea1d1d8706af3f52bb8e898`; Project Rules SHA `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`.
 
 **Inspected implementation:**
 - `backend/api/computer_use_approvals.py`: Operation creation derives request/conversation/provider/model identity from Backend state and bounds Action types by the effective engine allowlist. Legacy per-Action admission separately normalizes through `ActionProtocol.normalize_many_strict`, applies action-specific latest-user-intent checks, validates request-owned payload/AX bindings, and calls `ComputerUseEngine.validate_proposal_request`.
@@ -310,22 +310,22 @@ A source-only change is never called validated. A developer-reported result must
 
 **Acceptance criteria for the next implementation slice:** a single Backend service accepts only canonical ActionProtocol output plus trusted request/Operation context; resolves current policy fingerprint and adapter support; applies the existing explicit intent guards; resolves request-owned fresh target/content references; derives all descriptor fields from closed Backend mappings; proves the descriptor is inside the approved Operation envelope; and returns a typed internal descriptor only. Tests must cover Provider tampering, unsupported/unmapped Action, stale/foreign target, out-of-scope effect/path/content, policy drift and missing verifier mapping. Only after that service exists may an authenticated HTTP admission endpoint call it and persist the result through the existing admission fence.
 
-**Validation:** no tests, compile, or runtime commands run (standing user instruction). Repository source/contract inspection only; no PASS claim.  
-**Files changed in this audit:** documentation only — implementation state, B1 runtime specification, changelog, validation log and root project context.  
+**Validation:** no tests, compile, or runtime commands run (standing user instruction). Repository source/contract inspection only; no PASS claim.
+**Files changed in this audit:** documentation only — implementation state, B1 runtime specification, changelog, validation log and root project context.
 **Status:** B1B remains PARTIAL — SOURCE UPDATED / VALIDATION PENDING. Trusted descriptor builder and HTTP Action admission remain NOT IMPLEMENTED; no runtime behavior or execution capability changed. Execution Gate remains default-off; `RUN_PROCESS` and `CLOSE_APPLICATION` remain denied; `backend/data/` untouched.
 
 ## 2026-11-09 — B1B v1 Action descriptor catalogue (LIMITED METADATA SLICE)
 
-**Batch / task:** B1B-DESCRIPTOR-CATALOGUE-01  
-**Scope:** introduce a closed, versioned Backend-owned semantic catalogue for only the two Action types with existing explicit latest-user-intent guards and a trusted local application-state post-action receipt. This is not the descriptor builder or Action admission endpoint.  
-**Dependencies:** Operation Contract v1; `ComputerUseAction`; `proposal_matches_launch_intent` / `proposal_matches_focus_intent`; existing `application_running` / `application_focused` postcondition identifiers and trusted macOS application-state receipt.  
-**Base:** `main` / `e38c7dd7f32a71b0a44f22b9ae31836940117a8a`; Project Rules SHA `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`.  
+**Batch / task:** B1B-DESCRIPTOR-CATALOGUE-01
+**Scope:** introduce a closed, versioned Backend-owned semantic catalogue for only the two Action types with existing explicit latest-user-intent guards and a trusted local application-state post-action receipt. This is not the descriptor builder or Action admission endpoint.
+**Dependencies:** Operation Contract v1; `ComputerUseAction`; `proposal_matches_launch_intent` / `proposal_matches_focus_intent`; existing `application_running` / `application_focused` postcondition identifiers and trusted macOS application-state receipt.
+**Base:** `main` / `e38c7dd7f32a71b0a44f22b9ae31836940117a8a`; Project Rules SHA `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`.
 
 **Files added:**
 - `backend/agent/computer_use/action_descriptor_catalogue.py`
 - `backend/tests/test_computer_use_action_descriptor_catalogue.py`
 
-**Catalogue version:** `myagent.computer-use-action-descriptor.v1`.  
+**Catalogue version:** `myagent.computer-use-action-descriptor.v1`.
 **Supported metadata entries:**
 - `LAUNCH_APPLICATION` → `application.launch`; exact `application` parameter; explicit launch-intent guard; `application_running`; trusted macOS application-state receipt.
 - `FOCUS_APPLICATION` → `application.focus`; exact `application` parameter; explicit focus-intent guard; `application_focused`; trusted macOS application-state receipt.
@@ -334,16 +334,16 @@ A source-only change is never called validated. A developer-reported result must
 
 **Security/semantic limitation:** this catalogue returns immutable metadata only. It does not validate the registered latest User turn, effective ComputerUsePolicy, adapter support, Operation digest/scope, target freshness, request admission fence or approval state; it does not create a trusted target binding and cannot be used to admit or dispatch an Action. It does not solve Operation success-condition matching. No HTTP/API route, executor behavior, policy, storage, approval or execution gate changed. All other Action types remain unmapped until their trusted target/content and independent verifier semantics are established.
 
-**Acceptance criteria for this slice:** closed two-entry mapping; exact parameter-key and target validation; Provider metadata injection rejected; explicit deny and unknown Action fail-closed; immutable metadata. Focused regression tests added but NOT RUN under standing user instruction.  
-**Validation:** NOT RUN; source inspection only; no PASS claim.  
+**Acceptance criteria for this slice:** closed two-entry mapping; exact parameter-key and target validation; Provider metadata injection rejected; explicit deny and unknown Action fail-closed; immutable metadata. Focused regression tests added but NOT RUN under standing user instruction.
+**Validation:** NOT RUN; source inspection only; no PASS claim.
 **Status:** B1B PARTIAL — SOURCE UPDATED / VALIDATION PENDING. Descriptor builder, authenticated HTTP Action admission, Operation executor/verifier integration and request-scope terminal release remain open. Execution Gate default-off; `RUN_PROCESS` and `CLOSE_APPLICATION` remain denied; `backend/data/` untouched.
 
 
 ## 2026-11-09 — B1B trusted Action descriptor builder (SOURCE UPDATED; LOCAL VALIDATION NOT RUN)
 
-**Batch / task:** B1B-TRUSTED-DESCRIPTOR-BUILDER-01  
-**Base:** `main` / `68e156f4895ac5ff51f35c6f9ad91a864e65f9a5`  
-**Source commits:** `1ea70eb50c7f6d99ab4657f58aec5d13c6d34baf` (builder); `ab8b007b5f82ad7114edb54071c7d2d68f5c997c` (tests).  
+**Batch / task:** B1B-TRUSTED-DESCRIPTOR-BUILDER-01
+**Base:** `main` / `68e156f4895ac5ff51f35c6f9ad91a864e65f9a5`
+**Source commits:** `1ea70eb50c7f6d99ab4657f58aec5d13c6d34baf` (builder); `ab8b007b5f82ad7114edb54071c7d2d68f5c997c` (tests).
 **Files added:**
 - `backend/agent/computer_use/action_descriptor_builder.py`
 - `backend/tests/test_computer_use_action_descriptor_builder.py`
@@ -352,7 +352,7 @@ A source-only change is never called validated. A developer-reported result must
 
 **Fail-closed limits:** unknown/unmapped Actions, Provider-injected descriptor metadata, extra nested parameters, missing canonical success condition, policy drift, identity mismatch, unapproved Operation and intent/scope mismatch are rejected. This builder does not persist the Action, acquire the RequestStateManager admission fence, expose an HTTP endpoint, dispatch OS input or produce a postcondition attestation. The caller must obtain the Operation record from the trusted store, resolve the conversation identity from Backend state, and later serialize builder + durable admission under the existing request cancellation/admission lock. Existing execution gate remains unchanged/default-off; `RUN_PROCESS`, `CLOSE_APPLICATION` and `READ_SCREEN` remain unavailable.
 
-**Validation:** NOT RUN under the standing user instruction. No test, compile, formatter, runtime or diff-check command was executed; no PASS claim. Static source review only.  
+**Validation:** NOT RUN under the standing user instruction. No test, compile, formatter, runtime or diff-check command was executed; no PASS claim. Static source review only.
 **Status:** B1B PARTIAL — BUILDER SOURCE UPDATED / LOCAL VALIDATION PENDING. HTTP Action admission, request-scope admission-fence integration, executor/outcome integration and end-to-end/race validation remain open.
 
 ---
@@ -360,8 +360,8 @@ A source-only change is never called validated. A developer-reported result must
 
 ## 2026-11-09 — B1B atomic Operation Action admission coordinator (SOURCE UPDATED; LOCAL VALIDATION NOT RUN)
 
-**Batch / task:** B1B-ATOMIC-ACTION-ADMISSION-01  
-**Base:** `main` / `087e05cedd85330ad6fcf64a1cdfb57ae2e8f233`  
+**Batch / task:** B1B-ATOMIC-ACTION-ADMISSION-01
+**Base:** `main` / `087e05cedd85330ad6fcf64a1cdfb57ae2e8f233`
 **Source commits:**
 - `0138980a149e327a58e50b640c682e042625baa5` — internal admission coordinator.
 - `ed51f0254e86139838a54615dba3eb704febdd6c` — permit the next sequential Action while the Operation remains `executing`.
@@ -382,7 +382,7 @@ A source-only change is never called validated. A developer-reported result must
 
 **Deliberate non-exposure:** no HTTP endpoint was added. The admitted Action fence must remain held until a trusted executor produces an independently verified terminal outcome and releases the exact Action token. Exposing a route before that consumer exists would create a durable in-flight claim with no safe completion path. The next integration slice is the trusted executor/outcome-verifier consumer; only after it can reliably close or mark unknown each claim should the authenticated HTTP admission route be exposed.
 
-**Validation:** NOT RUN. The project handoff's standing instruction continues to prohibit running the local test suite in this stage; no compile, formatter, runtime or diff-check command was executed. No PASS/FAIL claim is made. Source and test files were inspected through repository reads only.  
+**Validation:** NOT RUN. The project handoff's standing instruction continues to prohibit running the local test suite in this stage; no compile, formatter, runtime or diff-check command was executed. No PASS/FAIL claim is made. Source and test files were inspected through repository reads only.
 **Status:** B1B PARTIAL — ATOMIC ADMISSION SOURCE UPDATED / LOCAL VALIDATION PENDING. HTTP admission endpoint, executor/outcome-verifier integration, trusted terminal Operation attestation orchestration and race/API validation remain open. Execution Gate unchanged/default-off; denied Action types remain denied; `backend/data/` untouched.
 
 ---
