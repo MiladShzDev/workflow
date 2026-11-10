@@ -341,7 +341,12 @@ class OperationEvidenceStore:
             content = base64.b64decode(record["content_base64"], validate=True)
         except (KeyError, ValueError, TypeError) as exc:
             raise OperationEvidenceConflict("stored evidence content is invalid") from exc
-        if hashlib.sha256(content).hexdigest() != record["content_sha256"]:
+        if (
+            not content
+            or len(content) > cls.MAX_CONTENT_BYTES
+            or hashlib.sha256(content).hexdigest() != record["content_sha256"]
+            or record["source_evidence_sha256"] != record["content_sha256"]
+        ):
             raise OperationEvidenceConflict("stored evidence content digest mismatch")
         return content
 
@@ -372,7 +377,13 @@ class OperationEvidenceStore:
             cls._text(record[key], key, maximum)
         for key in ("source_adapter_id", "capability_id", "capability_operation"):
             cls._validate_identifier(record[key], key)
-        if not _timestamp(record["observed_at"]) or record["completeness"] != "complete" or record["trust_class"] != "local_source_untrusted_content":
+        if (
+            not _timestamp(record["observed_at"])
+            or not _timestamp(record["created_at"])
+            or record["completeness"] != "complete"
+            or record["trust_class"] != "local_source_untrusted_content"
+            or record["source_evidence_sha256"] != record["content_sha256"]
+        ):
             raise ValueError("evidence provenance or freshness metadata is invalid")
         if record["scope"] == "action":
             cls._validate_id(record["action_id"], "action_id")
@@ -384,7 +395,11 @@ class OperationEvidenceStore:
             if any(record[key] is not None for key in ("action_id", "action_digest", "postcondition_id")):
                 raise ValueError("Operation evidence contains Action-only binding")
             conditions = record["success_conditions"]
-            if not isinstance(conditions, list) or not conditions or any(not isinstance(x, str) or not x.strip() for x in conditions) or len(set(conditions)) != len(conditions):
+            if (
+                not isinstance(conditions, list) or not conditions or len(conditions) > 64
+                or any(not isinstance(x, str) or not x.strip() or len(x) > 512 for x in conditions)
+                or len(set(conditions)) != len(conditions)
+            ):
                 raise ValueError("Operation success condition binding is invalid")
         else:
             raise ValueError("evidence scope is invalid")
