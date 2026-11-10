@@ -180,6 +180,60 @@ def requested_compound_interaction_application(request_prompt: str) -> str | Non
     return _normalize_name(match.group(1)) if match is not None else None
 
 
+_GLOBAL_DISCOVERY_PERSIAN = (
+    re.compile(r"(?:فهرست|لیست).{0,100}برنامه(?:‌های|های)\s+در\s+حال\s+اجرا", re.IGNORECASE),
+    re.compile(r"عنوان\s+پنجره(?:‌های|های).{0,80}(?:قابل\s+مشاهده|نمایان)", re.IGNORECASE),
+)
+_GLOBAL_DISCOVERY_ENGLISH = (
+    re.compile(r"\b(?:list|show)\b.{0,100}\brunning\s+(?:apps|applications)\b", re.IGNORECASE),
+    re.compile(r"\bvisible\s+window\s+titles?\b", re.IGNORECASE),
+)
+
+_GLOBAL_DISCOVERY_TARGET_ENGLISH = re.compile(
+    r"\b(?:for|of|in)\s+(?:the\s+)?"
+    r"(?!each\b|all\b|every\b|them\b|running\b|apps?\b|applications?\b|windows?\b|titles?\b)"
+    r"([A-Za-z][A-Za-z0-9._ -]{1,63}?)(?=\s*(?:[.!?,;:]|$))",
+    re.IGNORECASE,
+)
+_GLOBAL_DISCOVERY_TARGET_PERSIAN = re.compile(
+    r"(?:برای|از|در)\s+(?:برنامه\s+)?"
+    r"(?!همه\b|تمام\b|هر\b|آن‌ها\b|آنها\b)"
+    r"([A-Za-z0-9._-]{2,64}|[\u0600-\u06FF]{2,32})(?=\s*(?:[.!؟،؛]|$))",
+    re.IGNORECASE,
+)
+
+
+def requested_running_application_discovery(request_prompt: str) -> bool:
+    """Recognize only an explicit global running-app/window-title inventory request."""
+    message = latest_user_turn(request_prompt)
+    if message is None:
+        return False
+    normalized = " ".join(message.split())
+    persian = all(pattern.search(normalized) for pattern in _GLOBAL_DISCOVERY_PERSIAN)
+    english = all(pattern.search(normalized) for pattern in _GLOBAL_DISCOVERY_ENGLISH)
+    if not (persian or english):
+        return False
+    # A global inventory request cannot be combined with target-specific
+    # launch/focus or direct interaction intent.
+    if requested_application(request_prompt) is not None:
+        return False
+    if requested_focus_application(request_prompt) is not None:
+        return False
+    if requested_compound_interaction_application(request_prompt) is not None:
+        return False
+    if requested_observation_application(request_prompt) is not None:
+        return False
+    if _GLOBAL_DISCOVERY_TARGET_ENGLISH.search(normalized) is not None:
+        return False
+    if _GLOBAL_DISCOVERY_TARGET_PERSIAN.search(normalized) is not None:
+        return False
+    return True
+
+
+def proposal_matches_running_application_discovery_intent(request_prompt: str) -> bool:
+    return requested_running_application_discovery(request_prompt)
+
+
 def proposal_matches_observation_intent(request_prompt: str, proposed_application_id: str, window_id=None) -> bool:
     # Model-supplied window selectors are not trusted discovery evidence. The
     # observer itself selects and verifies the unique focused window.

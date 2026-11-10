@@ -150,6 +150,61 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(decided.json()["proposal"]["status"], "approved")
         self.assertIs(decided.json()["execution_enabled"], approval_api._execution_enabled())
 
+    def test_global_discovery_canonicalizes_legacy_targeted_observation(self):
+        prompt = (
+            "User: فقط فهرست برنامه‌های در حال اجرا و عنوان پنجره‌های قابل مشاهده آن‌ها را "
+            "با استفاده از مشاهده متنی macOS Accessibility ارائه کن. هیچ برنامه‌ای را باز یا "
+            "فعال نکن، کلیک یا تایپ نکن و هیچ اسکرین‌شات یا محتوای تصویری دریافت یا ارسال نکن."
+        )
+        response = self._post_intent_bound_action(
+            "observe_ui_text", {"application_id": "com.apple.textedit"}, prompt
+        )
+        self.assertEqual(response.status_code, 201)
+        proposal = response.json()["proposal"]
+        self.assertEqual(proposal["action"], "observe_running_applications")
+        self.assertEqual(proposal["parameters"], {})
+
+    def test_global_discovery_rejects_model_selected_window_and_unrequested_scope(self):
+        prompt = (
+            "User: فقط فهرست برنامه‌های در حال اجرا و عنوان پنجره‌های قابل مشاهده آن‌ها را "
+            "با استفاده از مشاهده متنی macOS Accessibility ارائه کن."
+        )
+        response = self._post_intent_bound_action(
+            "observe_ui_text",
+            {"application_id": "com.apple.textedit", "window_id": "Document"},
+            prompt,
+        )
+        self.assertEqual(response.json()["status"], "denied")
+        self.assertEqual(
+            response.json()["reason"],
+            "running_application_discovery_proposal_shape_invalid",
+        )
+        self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
+
+    def test_direct_running_application_discovery_accepts_explicit_global_intent(self):
+        prompt = (
+            "User: فقط فهرست برنامه‌های در حال اجرا و عنوان پنجره‌های قابل مشاهده آن‌ها را "
+            "با استفاده از مشاهده متنی macOS Accessibility ارائه کن."
+        )
+        response = self._post_intent_bound_action(
+            "observe_running_applications", {}, prompt
+        )
+        self.assertEqual(response.status_code, 201)
+        proposal = response.json()["proposal"]
+        self.assertEqual(proposal["action"], "observe_running_applications")
+        self.assertEqual(proposal["parameters"], {})
+
+    def test_running_application_discovery_action_requires_global_user_intent(self):
+        response = self._post_intent_bound_action(
+            "observe_running_applications", {}, "User: inspect TextEdit UI"
+        )
+        self.assertEqual(response.json()["status"], "denied")
+        self.assertEqual(
+            response.json()["reason"],
+            "running_application_discovery_does_not_match_explicit_user_intent",
+        )
+        self.assertEqual(self.store.list_for_conversation(self.conversation_id), [])
+
     def _create_executing_proposal(self, action="click", parameters=None):
         proposal = self.store.create(
             request_id=self.payload["request_id"],

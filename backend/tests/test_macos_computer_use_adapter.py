@@ -128,7 +128,6 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
             result = adapter.execute(ComputerUseAction.TYPE_TEXT, {
                 "text": "hello",
                 "target_application": "TextEdit",
-                "process_id": 4321,
                 "process_instance_id": "4321:1793872800000",
                 "element_id": "field-1",
             }, 5)
@@ -696,6 +695,70 @@ class MacOSAccessibilityActionTests(unittest.TestCase):
         self.assertIn('elements[index]["identity_stable"] = true', source)
         self.assertIn('elements[index]["identity_stable"] = false', source)
         self.assertIn('elements[index]["element_id"] = fallback', source)
+
+    def test_running_application_discovery_is_target_free_and_text_only(self):
+        adapter = MacOSComputerAdapter()
+        self.assertIsNone(adapter.validate_proposal_request(
+            ComputerUseRequest(ComputerUseAction.OBSERVE_RUNNING_APPLICATIONS, {})
+        ))
+        self.assertIn("does not accept model-selected targets", adapter.validate_proposal_request(
+            ComputerUseRequest(
+                ComputerUseAction.OBSERVE_RUNNING_APPLICATIONS,
+                {"application_id": "com.apple.TextEdit"},
+            )
+        ))
+
+    def test_running_application_discovery_timeout_is_bounded(self):
+        adapter = MacOSComputerAdapter()
+        request = ComputerUseRequest(
+            ComputerUseAction.OBSERVE_RUNNING_APPLICATIONS, {}, timeout_seconds=31
+        )
+        self.assertIn("must not exceed 30 seconds", adapter.validate_proposal_request(request))
+
+    def test_running_application_discovery_requires_request_identity_before_ax_read(self):
+        adapter = MacOSComputerAdapter()
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
+            "agent.computer_use.macos_adapter.ProcessManager.current_request_id",
+            return_value=None,
+        ), patch(
+            "agent.computer_use.macos_adapter.MacOSAccessibilityObserver.discover_running_applications"
+        ) as discover:
+            result = adapter.execute(
+                ComputerUseAction.OBSERVE_RUNNING_APPLICATIONS, {}, 7
+            )
+        self.assertFalse(result.success)
+        self.assertIn("Owning request identity is unavailable", result.message)
+        discover.assert_not_called()
+
+    def test_running_application_discovery_executes_ax_observer_and_binds_evidence(self):
+        adapter = MacOSComputerAdapter()
+        discovery = {
+            "schema_version": 1,
+            "status": "complete",
+            "observed_at": "2026-11-10T12:00:00Z",
+            "applications": [{
+                "application_id": "com.apple.TextEdit",
+                "name": "TextEdit",
+                "process_id": 4321,
+                "windows": ["Notes"],
+            }],
+        }
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
+            "agent.computer_use.macos_adapter.ProcessManager.current_request_id",
+            return_value="request-1",
+        ), patch(
+            "agent.computer_use.macos_adapter.MacOSAccessibilityObserver.discover_running_applications",
+            return_value=discovery,
+        ) as discover:
+            result = adapter.execute(
+                ComputerUseAction.OBSERVE_RUNNING_APPLICATIONS, {}, 7
+            )
+        self.assertTrue(result.success)
+        self.assertEqual(result.data["applications"][0]["windows"], ["Notes"])
+        self.assertEqual(result.data["evidence"]["target_kind"], "desktop")
+        self.assertEqual(result.data["evidence"]["target_id"], "running-applications:v1")
+        self.assertNotIn("image_base64", result.data)
+        discover.assert_called_once_with(timeout_seconds=7)
 
     def test_text_observation_proposal_requires_bundle_identifier(self):
         adapter = MacOSComputerAdapter()

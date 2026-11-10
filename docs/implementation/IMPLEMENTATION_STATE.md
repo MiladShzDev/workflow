@@ -1,3 +1,12 @@
+## 2026-11-10 — ADR-078 global macOS AX inventory (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Backend Chat Computer Use now has a target-free `observe_running_applications` action for explicit global running-app/window-title requests.
+- Legacy `observe_ui_text` output is canonicalized only for a matching global User turn; its model-selected app ID is discarded. App-specific intent binding is unchanged.
+- Discovery uses the existing Swift Accessibility helper, NSWorkspace and AXUIElement; output is limited to bundle ID, app name and bounded window-title strings with request-bound desktop evidence.
+- Focused tests are added but have not been run locally. ADR-073 Debug TCC/E2E acceptance remains open. Execution Gate remains default-off.
+
+---
+
 ## 2026-11-10 — B1B full Backend validation PASS; platform acceptance handoff
 
 - Tested source: `main` at `dc76c1d4e08416ebb0a347aa81cc78b13adb597d`.

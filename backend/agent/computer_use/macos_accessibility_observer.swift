@@ -104,7 +104,122 @@ func result(
     ]
 }
 
+func emitDiscovery(_ status: String, _ applications: [[String: Any]]) -> Never {
+    var boundedApplications = applications
+    var finalStatus = status
+    while true {
+        let object: [String: Any] = [
+            "schema_version": 1,
+            "status": finalStatus,
+            "observed_at": ISO8601DateFormatter().string(from: Date()),
+            "applications": boundedApplications
+        ]
+        if let data = try? JSONSerialization.data(
+            withJSONObject: object, options: [.sortedKeys]
+        ), data.count <= 60 * 1024 {
+            emit(object)
+        }
+        finalStatus = "truncated"
+        if let lastIndex = boundedApplications.indices.last,
+           var titles = boundedApplications[lastIndex]["windows"] as? [String],
+           !titles.isEmpty {
+            titles.removeLast()
+            boundedApplications[lastIndex]["windows"] = titles
+        } else if !boundedApplications.isEmpty {
+            boundedApplications.removeLast()
+        } else {
+            emit([
+                "schema_version": 1,
+                "status": "truncated",
+                "observed_at": ISO8601DateFormatter().string(from: Date()),
+                "applications": []
+            ])
+        }
+    }
+}
+
 let input = FileHandle.standardInput.readDataToEndOfFile()
+if input.count <= 4096,
+   let request = try? JSONSerialization.jsonObject(with: input) as? [String: Any],
+   request["scope"] as? String == "running_applications" {
+    guard Set(request.keys) == Set(["scope", "timeout_seconds", "max_applications", "max_windows"]),
+          let timeout = request["timeout_seconds"] as? Int,
+          (1...30).contains(timeout),
+          let maxApplications = request["max_applications"] as? Int,
+          (1...100).contains(maxApplications),
+          let maxWindows = request["max_windows"] as? Int,
+          (1...100).contains(maxWindows) else {
+        FileHandle.standardError.write(Data("invalid_running_application_discovery_request".utf8))
+        exit(2)
+    }
+    guard AXIsProcessTrusted() else {
+        emitDiscovery("unavailable", [])
+    }
+
+    let deadline = DispatchTime.now() + .seconds(timeout)
+    let running = NSWorkspace.shared.runningApplications
+        .filter { !$0.isTerminated && $0.activationPolicy != .prohibited }
+    var applications: [[String: Any]] = []
+    var totalWindows = 0
+    var truncated = false
+
+    for app in running {
+        if DispatchTime.now() >= deadline || applications.count >= maxApplications {
+            truncated = true
+            break
+        }
+        guard let bundleID = app.bundleIdentifier,
+              !bundleID.isEmpty,
+              app.processIdentifier > 0 else {
+            truncated = true
+            continue
+        }
+        let name = clean(app.localizedName ?? bundleID, limit: 256)
+        let appElement = AXUIElementCreateApplication(app.processIdentifier)
+        AXUIElementSetMessagingTimeout(appElement, Float(timeout))
+        var titles: [String] = []
+        if !app.isHidden {
+            var rawWindows: CFTypeRef?
+            let windowStatus = AXUIElementCopyAttributeValue(
+                appElement, "AXWindows" as CFString, &rawWindows
+            )
+            if windowStatus == .success, let windows = rawWindows as? [AXUIElement] {
+                for window in windows {
+                    if DispatchTime.now() >= deadline || totalWindows >= maxWindows {
+                        truncated = true
+                        break
+                    }
+                    if boolAttribute(window, "AXMinimized") == true
+                        || boolAttribute(window, "AXVisible") == false {
+                        continue
+                    }
+                    let title = stringAttribute(window, kAXTitleAttribute as String, 256)
+                        .replacingOccurrences(of: "\n", with: " ")
+                        .replacingOccurrences(of: "\t", with: " ")
+                    guard !title.isEmpty else { continue }
+                    titles.append(title)
+                    totalWindows += 1
+                }
+            } else if windowStatus != .noValue {
+                truncated = true
+            }
+        }
+        titles.sort { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+        applications.append([
+            "application_id": clean(bundleID, limit: 256),
+            "name": name,
+            "windows": titles
+        ])
+    }
+
+    applications.sort {
+        let left = ($0["name"] as? String ?? "").localizedLowercase
+        let right = ($1["name"] as? String ?? "").localizedLowercase
+        if left != right { return left < right }
+        return ($0["application_id"] as? String ?? "") < ($1["application_id"] as? String ?? "")
+    }
+    emitDiscovery(truncated ? "truncated" : "complete", applications)
+}
 guard input.count <= 4096,
       let object = try? JSONSerialization.jsonObject(with: input) as? [String: Any],
       Set(object.keys) == Set(["application_id", "window_id", "timeout_seconds", "max_text_chars", "max_elements"]),

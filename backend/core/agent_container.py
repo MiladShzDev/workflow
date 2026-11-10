@@ -282,6 +282,7 @@ class AgentContainer:
                     ComputerUseAction.LAUNCH_APPLICATION,
                     ComputerUseAction.FOCUS_APPLICATION,
                     ComputerUseAction.OBSERVE_UI_TEXT,
+                    ComputerUseAction.OBSERVE_RUNNING_APPLICATIONS,
                     ComputerUseAction.CLICK,
                     ComputerUseAction.TYPE_TEXT,
                     ComputerUseAction.PRESS_KEY,

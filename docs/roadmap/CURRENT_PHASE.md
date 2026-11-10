@@ -1,3 +1,12 @@
+## 2026-11-10 — Backend global AX application inventory batch (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Implemented a separate target-free read-only action for explicit global running-application and visible-window-title inventory requests.
+- Existing target-specific `OBSERVE_UI_TEXT` intent binding remains fail-closed. Legacy targeted model output is canonicalized only for a matching global User intent, and its model-selected application ID is discarded.
+- Added bounded NSWorkspace/AXUIElement discovery, request-bound digest evidence, and regression tests. Local focused tests, compileall and diff-check have not yet been run.
+- Next: developer local validation of the focused Backend selection, then resume Batch 2H / ADR-073 live Debug TCC responsible-process and text-only E2E acceptance. Keep Execution Gate default-off and preserve `backend/data/`.
+
+---
+
 ## 2026-11-10 — B1B Backend lifecycle implementation validated; macOS acceptance is next
 
 - Tested source commit: `dc76c1d4e08416ebb0a347aa81cc78b13adb597d`.

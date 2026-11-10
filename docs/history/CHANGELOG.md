@@ -1,3 +1,12 @@
+## 2026-11-10 — Global read-only macOS Accessibility application inventory (SOURCE IMPLEMENTED)
+
+- Added the target-free `observe_running_applications` action, explicit global-intent admission, and safe canonicalization of legacy targeted observation proposals for global requests.
+- Added bounded NSWorkspace/AXUIElement enumeration through the trusted Swift observer helper, plus request-bound desktop evidence and result-digest validation.
+- Added focused regression tests. Local validation is pending; no test PASS or live macOS/TCC acceptance is claimed.
+- No screenshot fallback, Provider media disclosure, Operation Action catalogue expansion, execution-gate change, or `backend/data/` modification.
+
+---
+
 ## 2026-11-10 — B1B full Backend suite validation PASS
 
 - Developer-reported full Backend discovery on source commit `dc76c1d4e08416ebb0a347aa81cc78b13adb597d`: **2,649 tests, zero failures, 11 skipped, 12.605 seconds**.

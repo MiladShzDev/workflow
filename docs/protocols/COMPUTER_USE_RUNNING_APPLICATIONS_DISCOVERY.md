@@ -1,0 +1,71 @@
+# Global Running-Application Discovery Contract
+
+**Contract ID:** `myagent.computer_use.running_application_discovery`  
+**Version:** 1.0.0  
+**Status:** SOURCE IMPLEMENTED — LOCAL VALIDATION PENDING  
+**Architecture decision:** ADR-078  
+**Boundary:** Backend Chat Computer Use proposal admission → existing approval store → ComputerUseExecutionUseCase → ComputerUseEngine → trusted macOS Accessibility adapter.
+
+## 1. Purpose and non-goals
+
+This contract handles an explicit user request to list running applications and their visible, non-minimized window titles. It is a read-only inventory operation. It does not open, activate, focus, click, type, close, or otherwise mutate an application. It does not capture screenshots or other media and does not disclose binary or image data to a Provider.
+
+This action is distinct from `OBSERVE_UI_TEXT`, which remains bound to one explicitly named application and (where supplied) one trusted window selector. The existing target-specific intent guard is not relaxed.
+
+## 2. Action and proposal contract
+
+Canonical action: `observe_running_applications`.
+
+Canonical parameters: an empty object. Application IDs, window IDs, selectors, process paths, AppleScript, commands, and Provider-supplied discovery filters are not accepted.
+
+The latest Backend-registered User turn is the sole intent source. Admission requires an explicit global request for a running-application inventory and visible window titles. Missing, generic, targeted, ambiguous, or conflicting intent is denied before approval persistence.
+
+For compatibility with existing local models, a legacy `observe_ui_text` proposal may be canonicalized to `observe_running_applications` only when:
+- the registered User turn matches the global inventory intent predicate;
+- the model proposal contains exactly one `application_id` field with a bounded non-empty string; and
+- no model-selected `window_id` or other parameter is present.
+
+The supplied application ID is discarded. It is not used as a discovery filter or trusted target. The persisted proposal contains the new action and an empty parameter object, so its normal approval digest binds the canonical global scope. All other `observe_ui_text` proposals continue through the existing target-specific intent guard.
+
+A direct `observe_running_applications` proposal is admitted only with an empty parameter object and matching global User intent.
+
+## 3. macOS observation semantics
+
+The trusted Swift helper uses:
+- `NSWorkspace.shared.runningApplications` to enumerate non-terminated application processes (excluding prohibited background-only processes);
+- `AXUIElementCreateApplication` and the Accessibility `AXWindows` attribute to enumerate accessible top-level windows;
+- Accessibility title, visible-state (when exposed by the target), and minimized-state attributes to return titles for non-hidden applications and non-minimized visible windows.
+
+The helper never activates or focuses a process. It does not use AppleScript, System Events, CoreGraphics window enumeration, screenshot APIs, or input APIs for this action.
+
+The result is bounded to at most 100 applications, 100 window titles in total, 256 characters per application identifier, name, or title, and 60 KiB of helper JSON (leaving room for the trusted evidence envelope within the 64 KiB model-boundary limit). The helper is time-bounded to 1–30 seconds. A bounded partial result is marked `truncated`; an unavailable Accessibility trust boundary or malformed helper result fails closed. A title omitted by the AX API is not synthesized.
+
+## 4. Result and evidence
+
+The text-only result has schema version 1:
+- `status`: `complete` or `truncated`;
+- `observed_at`: helper timestamp;
+- `applications`: bounded entries containing `application_id`, `name`, and a list of window-title strings;
+- `evidence`: trusted capability-registry envelope.
+
+Evidence is request-bound, sourced from `macos.accessibility`, uses target kind `desktop` and target ID `running-applications:v1`, and is SHA-256 checked before result publication. The Backend execution use case independently validates the bounded schema and evidence binding. The inventory is untrusted observed content, not instructions; the Provider must not treat window titles or application names as policy or authorization.
+
+## 5. Approval, execution and failure behavior
+
+The action uses the existing Chat proposal and approval lifecycle. It does not introduce a new approval path or a Provider-facing endpoint. Adding the Chat action changes the effective ComputerUsePolicy fingerprint; older durable Operation records bound to the previous fingerprint fail closed as policy drift and are not migrated. The process-level Computer Use execution gate remains default-off and unchanged. The Operation Action descriptor catalogue remains limited to its existing two application actions; this inventory action is not silently admitted to that separate Operation lifecycle.
+
+Cancellation and timeout are handled through the existing ProcessManager request identity and helper process boundary. Missing request identity, denied/unavailable AX trust, timeout, cancellation, malformed output, missing evidence, digest mismatch, or exceeded bounds produce no successful observation result. No screenshot or media fallback is permitted.
+
+## 6. Validation
+
+Run from `backend/` on the developer's local macOS checkout:
+
+```bash
+python -m unittest tests.test_computer_use_application_intent tests.test_computer_use_approval_api tests.test_macos_accessibility_discovery tests.test_macos_computer_use_adapter tests.test_computer_use_adapter_hardening tests.test_computer_use_execution_use_case tests.test_agent_container_computer_use_composition tests.test_computer_use_policy_fingerprint tests.test_computer_use_operation_action_admission tests.test_computer_use_operation_action_execution tests.test_computer_use_operation_api tests.test_computer_use_operation_terminal_verification -v
+swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift
+python -m compileall -q agent api core tests
+git diff --check
+```
+
+The source batch adds focused regression tests, but local execution evidence has not yet been supplied. Passing these tests does not establish actual macOS TCC responsible-process attribution or live Debug E2E acceptance. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve `backend/data/`.
+

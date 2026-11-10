@@ -24,6 +24,7 @@ from agent.computer_use.application_intent import (
     proposal_matches_focus_intent,
     proposal_matches_launch_intent,
     proposal_matches_observation_intent,
+    proposal_matches_running_application_discovery_intent,
 )
 from agent.computer_use.execution_models import ComputerUseExecutionRequest
 from agent.computer_use.execution_config import computer_use_execution_enabled
@@ -558,7 +559,38 @@ async def create_proposal(payload: ProposalRequest):
                 "status": "denied",
                 "reason": "focus_target_does_not_match_explicit_user_intent",
             }
-    if action is ComputerUseAction.OBSERVE_UI_TEXT:
+    if action is ComputerUseAction.OBSERVE_RUNNING_APPLICATIONS:
+        if (
+            not proposal_matches_running_application_discovery_intent(registered_prompt)
+            or canonical_parameters
+        ):
+            return {
+                "success": False,
+                "status": "denied",
+                "reason": "running_application_discovery_does_not_match_explicit_user_intent",
+            }
+    if (
+        action is ComputerUseAction.OBSERVE_UI_TEXT
+        and proposal_matches_running_application_discovery_intent(registered_prompt)
+    ):
+        # Older/local models may still emit a targeted OBSERVE_UI_TEXT proposal.
+        # For an explicit global inventory request, ignore that model-selected
+        # application and canonicalize to a target-free Backend Action.
+        if (
+            set(canonical_parameters) != {"application_id"}
+            or not isinstance(canonical_parameters.get("application_id"), str)
+            or not canonical_parameters["application_id"].strip()
+            or len(canonical_parameters["application_id"]) > 256
+            or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in canonical_parameters["application_id"])
+        ):
+            return {
+                "success": False,
+                "status": "denied",
+                "reason": "running_application_discovery_proposal_shape_invalid",
+            }
+        action = ComputerUseAction.OBSERVE_RUNNING_APPLICATIONS
+        canonical_parameters = {}
+    elif action is ComputerUseAction.OBSERVE_UI_TEXT:
         registered_prompt = request_state.get("prompt")
         if not proposal_matches_observation_intent(
             registered_prompt,

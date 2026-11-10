@@ -62,7 +62,7 @@ When the Composer Computer Use toggle is enabled for a Local model, the prompt a
 }
 ```
 
-The supported action names exposed to the model are `launch_application`, `focus_application`, `observe_ui_text`, `click`, `type_text`, and `press_key`. The Backend applies its own allowlist, policy and macOS parameter validation; client parsing is not a trust boundary. Malformed or rejected proposals fail closed. Plain-text responses remain ordinary Chat responses.
+The supported action names exposed to the model are `launch_application`, `focus_application`, `observe_ui_text`, `click`, `type_text`, and `press_key`. The Backend applies its own allowlist, policy and macOS parameter validation; client parsing is not a trust boundary. For an explicit global running-application/window-title request, the Backend may canonicalize a legacy targeted `observe_ui_text` proposal to target-free `observe_running_applications`, discarding the model-selected application ID. This does not relax target-specific observation admission. Malformed or rejected proposals fail closed. Plain-text responses remain ordinary Chat responses.
 
 ## Identity and persistence
 

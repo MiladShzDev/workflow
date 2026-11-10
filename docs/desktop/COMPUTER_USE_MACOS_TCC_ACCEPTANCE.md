@@ -11,7 +11,7 @@ undefined> **2026-11-05 — Debug-only scope correction:** User clarified that t
 # Computer Use macOS text-only acceptance runbook
 
 **Architecture:** ADR-073 — Text-Only Computer Use Interaction Boundary
-**Status:** Batch 2H implementation in progress; source-level TCC preflight diagnostics added; local Backend validation and live Debug TCC / ADR-073 E2E acceptance pending.
+**Status:** Batch 2H / ADR-073 live Debug TCC and E2E acceptance pending; ADR-078 global running-application Accessibility inventory is source-implemented with local Backend validation pending.
 **Important:** this runbook replaces the prior screenshot/Screen Recording/Local Ollama vision acceptance sequence.
 
 ## Scope and security boundary
@@ -38,7 +38,7 @@ The source migration must first be complete:
 - Flutter screenshot/image-file ingress controls and capture-service methods removed; the bounded text-file upload service exists but is not yet wired to the main Chat picker.
 - Screenshot/window capture routes and capture-service composition retired; text disclosure review APIs remain only for the retained text-ingress contract. Ollama image attachment delivery has already been removed.
 - `READ_SCREEN` is not supported by the adapter/policy allowlist and is rejected fail-closed; its enum identifier remains for wire compatibility.
-- Text-only observation is implemented through the local macOS Accessibility observer and `OBSERVE_UI_TEXT`; it reads only the target application's unique `AXFocusedWindow`, even when MyAgent is frontmost during the explicit approval interaction. Observation does not activate or focus the target app. It rechecks the same application process and focused-window identity after traversal, and fails closed on missing/ambiguous identity or focus drift. A requested window must uniquely match that application-focused window. Input dispatch remains separately constrained by the existing frontmost-target and immediate target-revalidation checks. Unsupported observations must fail closed.
+- Target-specific text observation is implemented through `OBSERVE_UI_TEXT`; it reads only the target application's unique `AXFocusedWindow`, even when MyAgent is frontmost during the explicit approval interaction. Global running-application inventory is a separate target-free `OBSERVE_RUNNING_APPLICATIONS` action using `NSWorkspace` + `AXUIElement`; it returns only bundle IDs, application names and bounded non-minimized window titles, with no process IDs. Observation does not activate or focus the target app. It rechecks the same application process and focused-window identity after traversal, and fails closed on missing/ambiguous identity or focus drift. A requested window must uniquely match that application-focused window. Input dispatch remains separately constrained by the existing frontmost-target and immediate target-revalidation checks. Unsupported observations must fail closed.
 - Process actions remain disabled unless their executable/argument allowlist and resource boundaries have passed review.
 - Backend execution remains disabled by default. The exact local operator opt-in may be used only for controlled developer validation on macOS; it is not product acceptance and cannot be supplied through Provider/API input. Keep the opt-in unset for ordinary use until this runbook and all other ADR-073 acceptance gates pass.
 
@@ -126,11 +126,11 @@ This option is interactive and must be invoked only by a developer/user delibera
 
 1. Inspect the actual Debug app bundle identifier, TeamIdentifier, designated requirement and effective entitlements using the commands above. Then launch MyAgent from the source checkout with `cd desktop && flutter run -d macos`; start the source Backend using the established Debug procedure.
 2. Start a Chat request with Computer Use enabled and exactly one selected Provider/model.
-3. Discover running applications/windows using textual metadata.
+3. Request the global `observe_running_applications` inventory. Confirm the proposal is target-free after Backend canonicalization, the model-selected `application_id` is discarded, and the result contains only application bundle IDs, names and bounded non-minimized window titles. Confirm no application is activated and no screenshot/media is produced. If AX trust is unavailable, the action must fail closed.
 4. Exercise a harmless, explicitly approved launch/focus operation against an explicitly selected test application; record the exact macOS TCC responsible app/prompt and whether Automation permission is requested.
 5. Exercise Unicode text input against a disposable TextEdit document; verify the exact requested text appears in the document with a fresh `OBSERVE_UI_TEXT` result. A unique AXIdentifier is preferred; if TextEdit exposes no AXIdentifier, only a unique focused/editable AXTextField or AXTextArea may use the request-bound focused-window tree path for `TYPE_TEXT`. The same process instance, window, element path, role, label, focus and editability must be revalidated immediately before dispatch. This path fallback is not available to `CLICK`.
 6. Exercise click and key input separately against explicitly approved disposable UI targets; verify the actual visible effect independently.
-7. Exercise text observation. Confirm the model-facing result contains only bounded textual/structured-text data and no screenshot, image bytes, Base64 media or binary reference.
+7. Exercise target-specific `OBSERVE_UI_TEXT` separately. Confirm the model-facing result contains only bounded textual/structured-text data and no screenshot, image bytes, Base64 media or binary reference.
 8. If Accessibility/Automation permission is denied or revoked, confirm the operation fails closed with an actionable error and does not switch to screenshot capture or another Provider.
 9. Approve and reject separate actions. Confirm each approval is bound to the exact canonical action digest and that rejection produces no OS side effect.
 10. Exercise cancellation, timeout, duplicate request/idempotency and terminal cleanup. Confirm uncertain outcomes are reported as unknown rather than replayed.

@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import re
 from datetime import datetime, timedelta, timezone
 from typing import Callable
 
@@ -320,21 +321,29 @@ class ComputerUseExecutionUseCase:
         result_data = None
 
         # A read-only Accessibility observation is evidence acquisition, not a
-        # UI mutation. Return it only with exact request/app/process binding
-        # and a digest-checked trusted provenance envelope.
+        # UI mutation. Return it only with exact request-scope and digest-checked
+        # trusted provenance evidence.
         if (
             dispatch_status == "completed"
-            and claim["action"] == "observe_ui_text"
+            and claim["action"] in {"observe_ui_text", "observe_running_applications"}
             and isinstance(action_result, ActionResult)
         ):
-            if (
-                action_result.success is True
-                and self._is_valid_ui_observation_result(
+            valid_observation = (
+                self._is_valid_ui_observation_result(
                     request.request_id, claim["parameters"], action_result.data
                 )
-            ):
+                if claim["action"] == "observe_ui_text"
+                else self._is_valid_running_application_discovery_result(
+                    request.request_id, action_result.data
+                )
+            )
+            if action_result.success is True and valid_observation:
                 outcome = "succeeded"
-                result_code = "ui_observation_captured_untrusted"
+                result_code = (
+                    "ui_observation_captured_untrusted"
+                    if claim["action"] == "observe_ui_text"
+                    else "running_application_inventory_captured_untrusted"
+                )
                 public_status = ComputerUseExecutionStatus.SUCCEEDED
                 result_data = action_result.data
             else:
@@ -342,7 +351,11 @@ class ComputerUseExecutionUseCase:
                 # captured, fail the step and close the session; never forward
                 # malformed or unavailable UI content to the model.
                 outcome = "failed"
-                result_code = "ui_observation_unavailable_or_invalid"
+                result_code = (
+                    "ui_observation_unavailable_or_invalid"
+                    if claim["action"] == "observe_ui_text"
+                    else "running_application_inventory_unavailable_or_invalid"
+                )
                 public_status = ComputerUseExecutionStatus.FAILED
         elif (
             dispatch_status == "completed"
@@ -461,7 +474,12 @@ class ComputerUseExecutionUseCase:
         ):
             return False
         if (
-            evidence.get("schema_version") != 1
+            set(evidence) != {
+                "schema_version", "request_id", "source_adapter_id", "source_kind",
+                "target_kind", "target_id", "locator", "observed_at", "content_ref",
+                "content_sha256", "content_type", "completeness", "trust_class",
+            }
+            or evidence.get("schema_version") != 1
             or evidence.get("request_id") != request_id
             or evidence.get("source_adapter_id") != "macos.accessibility"
             or evidence.get("source_kind") != "macos_accessibility"
@@ -472,7 +490,76 @@ class ComputerUseExecutionUseCase:
             or evidence.get("trust_class") != "local_source_untrusted_content"
             or evidence.get("observed_at") != data.get("observed_at")
             or not isinstance(evidence.get("content_ref"), str)
+            or not evidence["content_ref"]
             or not isinstance(evidence.get("content_sha256"), str)
+            or re.fullmatch(r"[0-9a-f]{64}", evidence["content_sha256"]) is None
+        ):
+            return False
+        try:
+            content = {key: value for key, value in data.items() if key != "evidence"}
+            encoded = json.dumps(content, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
+            digest = hashlib.sha256(encoded).hexdigest()
+        except (TypeError, ValueError, UnicodeEncodeError):
+            return False
+        return hmac.compare_digest(digest, evidence["content_sha256"])
+
+    @staticmethod
+    def _is_valid_running_application_discovery_result(request_id: str, data) -> bool:
+        if not isinstance(data, dict):
+            return False
+        evidence = data.get("evidence")
+        status = data.get("status")
+        applications = data.get("applications")
+        if (
+            set(data) != {"schema_version", "status", "observed_at", "applications", "evidence"}
+            or data.get("schema_version") != 1
+            or status not in {"complete", "truncated"}
+            or not isinstance(data.get("observed_at"), str)
+            or not isinstance(applications, list)
+            or len(applications) > 100
+            or not isinstance(evidence, dict)
+        ):
+            return False
+        total_windows = 0
+        for app in applications:
+            if (
+                not isinstance(app, dict)
+                or set(app) != {"application_id", "name", "windows"}
+                or not isinstance(app.get("application_id"), str)
+                or not app["application_id"]
+                or len(app["application_id"]) > 256
+                or not isinstance(app.get("name"), str)
+                or not app["name"]
+                or len(app["name"]) > 256
+                or not isinstance(app.get("windows"), list)
+            ):
+                return False
+            total_windows += len(app["windows"])
+            if total_windows > 100 or any(
+                not isinstance(title, str) or not title or len(title) > 256
+                for title in app["windows"]
+            ):
+                return False
+        if (
+            set(evidence) != {
+                "schema_version", "request_id", "source_adapter_id", "source_kind",
+                "target_kind", "target_id", "locator", "observed_at", "content_ref",
+                "content_sha256", "content_type", "completeness", "trust_class",
+            }
+            or evidence.get("schema_version") != 1
+            or evidence.get("request_id") != request_id
+            or evidence.get("source_adapter_id") != "macos.accessibility"
+            or evidence.get("source_kind") != "macos_accessibility"
+            or evidence.get("target_kind") != "desktop"
+            or evidence.get("target_id") != "running-applications:v1"
+            or evidence.get("content_type") != "application/json"
+            or evidence.get("completeness") != status
+            or evidence.get("trust_class") != "local_source_untrusted_content"
+            or evidence.get("observed_at") != data.get("observed_at")
+            or not isinstance(evidence.get("content_ref"), str)
+            or not evidence["content_ref"]
+            or not isinstance(evidence.get("content_sha256"), str)
+            or re.fullmatch(r"[0-9a-f]{64}", evidence["content_sha256"]) is None
         ):
             return False
         try:

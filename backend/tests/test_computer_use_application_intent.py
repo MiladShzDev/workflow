@@ -192,6 +192,39 @@ class ApplicationIntentBindingTests(unittest.TestCase):
             )
         )
 
+    def test_global_running_application_discovery_requires_explicit_inventory_intent(self):
+        from agent.computer_use.application_intent import (
+            requested_running_application_discovery,
+            proposal_matches_running_application_discovery_intent,
+        )
+        prompt = (
+            "User: فقط فهرست برنامه‌های در حال اجرا و عنوان پنجره‌های قابل مشاهده آن‌ها را "
+            "با استفاده از مشاهده متنی macOS Accessibility ارائه کن. هیچ برنامه‌ای را باز یا "
+            "فعال نکن، کلیک یا تایپ نکن و هیچ اسکرین‌شات یا محتوای تصویری دریافت یا ارسال نکن."
+        )
+        self.assertTrue(requested_running_application_discovery(prompt))
+        self.assertTrue(proposal_matches_running_application_discovery_intent(prompt))
+        self.assertTrue(requested_running_application_discovery(
+            "User: List running applications and visible window titles."
+        ))
+
+    def test_global_running_application_discovery_rejects_generic_or_targeted_intent(self):
+        from agent.computer_use.application_intent import requested_running_application_discovery
+        for prompt in (
+            "User: show me what's on my screen",
+            "User: inspect TextEdit UI",
+            "User: open TextEdit and list running applications and visible window titles",
+            "User: list running applications",
+            "User: list running applications and visible window titles for TextEdit",
+            "User: list running applications and visible window titles in TextEdit",
+            "User: list running applications and visible window titles for TextEdit. Do not open it.",
+            "User: فهرست برنامه‌های در حال اجرا و عنوان پنجره‌های قابل مشاهده برای TextEdit",
+            "User: فهرست برنامه‌های در حال اجرا و عنوان پنجره‌های قابل مشاهده در TextEdit",
+            "User: فهرست برنامه‌های در حال اجرا و عنوان پنجره‌های قابل مشاهده برای TextEdit. هیچ برنامه‌ای را باز نکن.",
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertFalse(requested_running_application_discovery(prompt))
+
     def test_context_sensitive_keys_require_stronger_confirmation(self):
         from agent.computer_use.application_intent import press_key_requires_stronger_confirmation
         for key in ("return", "enter", "delete", "backspace"):

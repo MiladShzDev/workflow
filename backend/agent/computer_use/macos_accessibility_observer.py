@@ -85,6 +85,101 @@ class MacOSAccessibilityObserver:
                 return None
         return matches[0] if len(matches) == 1 else None
 
+    def discover_running_applications(self, *, timeout_seconds: int = 15) -> dict[str, Any]:
+        """Return a bounded, read-only inventory from macOS Accessibility APIs."""
+        if platform.system() != "Darwin":
+            raise RuntimeError("macOS Accessibility discovery is available only on macOS")
+        if type(timeout_seconds) is not int or not 1 <= timeout_seconds <= 30:
+            raise ValueError("Accessibility discovery timeout must be between 1 and 30 seconds")
+
+        payload = json.dumps(
+            {
+                "scope": "running_applications",
+                "timeout_seconds": timeout_seconds,
+                "max_applications": 100,
+                "max_windows": 100,
+            },
+            separators=(",", ":"),
+        ).encode("utf-8")
+        helper = Path(__file__).with_name("macos_accessibility_observer.swift")
+        if helper.is_symlink() or not helper.is_file():
+            raise RuntimeError("Trusted macOS Accessibility observer helper is unavailable")
+
+        if self._process_manager is not None:
+            managed = self._process_manager.run(
+                "/usr/bin/swift", [str(helper)], Path.cwd(), timeout_seconds,
+                input_data=payload,
+            )
+            if managed.cancelled:
+                raise RuntimeError("macOS Accessibility discovery was cancelled")
+            if managed.timed_out:
+                raise RuntimeError("macOS Accessibility discovery timed out")
+            if not managed.success:
+                detail = (managed.stderr or managed.stdout).strip()
+                raise RuntimeError(detail or "macOS Accessibility discovery failed")
+            output = managed.stdout
+        else:
+            try:
+                completed = subprocess.run(
+                    ["/usr/bin/swift", str(helper)],
+                    input=payload, check=False, capture_output=True,
+                    timeout=timeout_seconds, shell=False,
+                )
+            except subprocess.TimeoutExpired as exc:
+                raise RuntimeError("macOS Accessibility discovery timed out") from exc
+            if completed.returncode != 0:
+                detail = (completed.stderr or completed.stdout).decode(
+                    "utf-8", errors="replace"
+                ).strip()
+                raise RuntimeError(detail or "macOS Accessibility discovery failed")
+            output = completed.stdout.decode("utf-8", errors="strict")
+
+        try:
+            raw = json.loads(output)
+        except (TypeError, json.JSONDecodeError) as exc:
+            raise RuntimeError("macOS Accessibility discovery returned invalid JSON") from exc
+        try:
+            encoded_result = json.dumps(
+                raw, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+            ).encode("utf-8")
+        except (TypeError, ValueError, UnicodeEncodeError) as exc:
+            raise RuntimeError("macOS Accessibility discovery returned non-JSON content") from exc
+        if len(encoded_result) > 60 * 1024:
+            raise RuntimeError("macOS Accessibility discovery exceeded the result byte bound")
+        if (
+            not isinstance(raw, dict)
+            or set(raw) != {"schema_version", "status", "observed_at", "applications"}
+            or raw.get("schema_version") != 1
+            or raw.get("status") not in {"complete", "truncated", "unavailable"}
+            or not isinstance(raw.get("observed_at"), str)
+            or not isinstance(raw.get("applications"), list)
+            or len(raw["applications"]) > 100
+        ):
+            raise RuntimeError("macOS Accessibility discovery returned an invalid result shape")
+        if raw["status"] == "unavailable":
+            raise RuntimeError("macOS Accessibility trust is unavailable for the observer process")
+        total_windows = 0
+        for app in raw["applications"]:
+            if (
+                not isinstance(app, dict)
+                or set(app) != {"application_id", "name", "windows"}
+                or not isinstance(app.get("application_id"), str)
+                or not app["application_id"]
+                or len(app["application_id"]) > 256
+                or not isinstance(app.get("name"), str)
+                or not app["name"]
+                or len(app["name"]) > 256
+                or not isinstance(app.get("windows"), list)
+            ):
+                raise RuntimeError("macOS Accessibility discovery returned invalid application metadata")
+            total_windows += len(app["windows"])
+            if total_windows > 100 or any(
+                not isinstance(title, str) or not title or len(title) > 256
+                for title in app["windows"]
+            ):
+                raise RuntimeError("macOS Accessibility discovery exceeded its window-title bounds")
+        return raw
+
     def observe(
         self,
         *,

@@ -614,3 +614,8 @@ Chat integration is an additive entry path into the Computer Use capability. It 
 - API response field `execution_enabled` reports the composed platform/runtime gate only. It must not be interpreted as per-request eligibility, approval state, admission state, or proof that an action executed.
 - On macOS the field is `true` by default, including responses for cancelled requests. Proposal creation and decision remain review operations; actual dispatch still requires the independent approved-proposal execution endpoint and all request-bound validation/admission checks.
 - Execution result status and the platform capability flag are independent: a typed `disabled` result may coexist with `execution_enabled=true`.
+
+
+## Global running-application inventory
+
+The target-free `observe_running_applications` action and its explicit global User-intent admission are specified in [COMPUTER_USE_RUNNING_APPLICATIONS_DISCOVERY.md](COMPUTER_USE_RUNNING_APPLICATIONS_DISCOVERY.md). This does not relax the target-specific `observe_ui_text` contract or change the existing Chat approval and execution-gate lifecycle.

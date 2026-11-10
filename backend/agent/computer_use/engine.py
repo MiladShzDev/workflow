@@ -2,6 +2,7 @@ import hashlib
 import json
 
 from agent.computer_use.adapter import ComputerUseAdapter
+from agent.computer_use.action_descriptor_catalogue import catalogue_action_types
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy, ComputerUseRequest, ComputerUseResult
 
 
@@ -18,10 +19,12 @@ class ComputerUseEngine:
 
     @property
     def allowed_operation_action_types(self) -> frozenset[str]:
-        """Action enum names admitted by both policy and trusted platform adapter."""
+        """Action names admitted by policy, adapter and durable Operation catalogue."""
         return frozenset(
             action.name for action in ComputerUseAction
-            if action in self._policy.allowed_actions and self._adapter.supports(action)
+            if action.name in catalogue_action_types()
+            and action in self._policy.allowed_actions
+            and self._adapter.supports(action)
         )
 
     @property

@@ -83,6 +83,61 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         values.update(overrides)
         return ComputerUseExecutionRequest(**values)
 
+    def test_running_application_inventory_result_requires_bound_bounded_ax_evidence(self):
+        data = {
+            "schema_version": 1,
+            "status": "complete",
+            "observed_at": "2026-11-10T12:00:00Z",
+            "applications": [{
+                "application_id": "com.apple.TextEdit",
+                "name": "TextEdit",
+                "windows": ["Notes"],
+            }],
+        }
+        encoded = json.dumps(
+            data, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+        ).encode("utf-8")
+        data["evidence"] = {
+            "schema_version": 1,
+            "request_id": "request-1",
+            "source_adapter_id": "macos.accessibility",
+            "source_kind": "macos_accessibility",
+            "target_kind": "desktop",
+            "target_id": "running-applications:v1",
+            "locator": "running-applications:v1",
+            "content_type": "application/json",
+            "completeness": "complete",
+            "trust_class": "local_source_untrusted_content",
+            "observed_at": data["observed_at"],
+            "content_ref": "evidence-ref",
+            "content_sha256": hashlib.sha256(encoded).hexdigest(),
+        }
+        self.assertTrue(
+            ComputerUseExecutionUseCase._is_valid_running_application_discovery_result(
+                "request-1", data
+            )
+        )
+        tampered_evidence = dict(data)
+        tampered_evidence["evidence"] = dict(data["evidence"], content_sha256="0" * 64)
+        self.assertFalse(
+            ComputerUseExecutionUseCase._is_valid_running_application_discovery_result(
+                "request-1", tampered_evidence
+            )
+        )
+        extra_evidence_field = dict(data)
+        extra_evidence_field["evidence"] = dict(data["evidence"], provider_claim=True)
+        self.assertFalse(
+            ComputerUseExecutionUseCase._is_valid_running_application_discovery_result(
+                "request-1", extra_evidence_field
+            )
+        )
+        malformed = dict(data, applications=[dict(data["applications"][0], windows=[42])])
+        self.assertFalse(
+            ComputerUseExecutionUseCase._is_valid_running_application_discovery_result(
+                "request-1", malformed
+            )
+        )
+
     def test_execution_is_disabled_by_default_without_explicit_override(self):
         default_disabled = ComputerUseExecutionUseCase(
             approval_store=self.store,

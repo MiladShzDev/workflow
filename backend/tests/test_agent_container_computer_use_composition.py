@@ -119,6 +119,18 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         )
         self.assertIsNotNone(registration)
         self.assertIs(registration.adapter, container.computer_use_adapter)
+        discovery = container.computer_use_capability_registry.resolve(
+            "ui.accessibility",
+            operation="discover_running_applications",
+            target_kind="desktop",
+            read_only=True,
+        )
+        self.assertIsNotNone(discovery)
+        self.assertIs(discovery.adapter, container.computer_use_adapter)
+        self.assertNotIn(
+            "OBSERVE_RUNNING_APPLICATIONS",
+            container.computer_use_engine.allowed_operation_action_types,
+        )
 
     def test_container_composes_operation_terminal_verifier_with_gate_off(self):
         from agent.computer_use.operation_terminal_verification import OperationTerminalVerificationUseCase
@@ -292,6 +304,7 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
                 ComputerUseAction.LAUNCH_APPLICATION,
                 ComputerUseAction.FOCUS_APPLICATION,
                 ComputerUseAction.OBSERVE_UI_TEXT,
+                ComputerUseAction.OBSERVE_RUNNING_APPLICATIONS,
                 ComputerUseAction.CLICK,
                 ComputerUseAction.TYPE_TEXT,
                 ComputerUseAction.PRESS_KEY,

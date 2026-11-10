@@ -1,3 +1,31 @@
+## ADR-078 — Global Read-only macOS Accessibility Inventory
+
+**Date:** 2026-11-10  
+**Status:** SOURCE IMPLEMENTED — LOCAL VALIDATION PENDING; LIVE macOS/TCC ACCEPTANCE OPEN  
+**Related:** ADR-073, ADR-075, ADR-076; `docs/protocols/COMPUTER_USE_RUNNING_APPLICATIONS_DISCOVERY.md`
+
+### Context
+
+The existing `OBSERVE_UI_TEXT` action requires a specific application bundle identifier and its admission guard requires that target to match an explicitly named application in the latest registered User turn. A request for all running applications and their window titles is global, so a model-selected target such as `com.apple.textedit` correctly fails the existing target-binding guard. Treating that target as an alias for global observation or weakening the guard would conflate two different scopes.
+
+### Decision
+
+1. Add a separate read-only `OBSERVE_RUNNING_APPLICATIONS` / `observe_running_applications` Computer Use action with an empty parameter object. It has no Provider-selected application or window target.
+2. Admit it only when a deterministic Backend matcher confirms explicit global running-application and visible-window-title intent in the latest Backend-registered User turn. Generic screen-inspection intent, target-specific requests, and conflicting launch/focus/interaction intent remain denied.
+3. For compatibility with existing local models, a legacy `OBSERVE_UI_TEXT` proposal is canonicalized to the new target-free action only when the User intent is global and the model proposal contains exactly `application_id` (no `window_id` or extra fields). The model-supplied ID is discarded; it never scopes the discovery.
+4. Implement the observation using the existing trusted Swift Accessibility helper process, `NSWorkspace`, and `AXUIElement`. Do not use AppleScript/System Events, CoreGraphics window enumeration, screenshot capture, application activation, or input dispatch for this action.
+5. Bound the operation to 100 applications, 100 window titles, 256 characters per returned name/title/identifier, 60 KiB of helper JSON, and a 1–30 second helper timeout. Non-hidden applications and non-minimized AX windows are included when accessible; an AX visible-state attribute is also honored when the target exposes it. Partial coverage is explicit as `truncated`; unavailable AX trust fails closed.
+6. Bind the result to the request through the trusted capability registry with target kind `desktop`, target ID `running-applications:v1`, and a digest-verified evidence envelope. The public result contains only bundle identifier, application name and bounded window-title strings; process IDs are not disclosed. The result remains untrusted observed content.
+7. Reuse the existing Chat approval lifecycle. Do not add a Provider-facing API, alter the process-level execution gate, or expand the separate durable Operation Action descriptor catalogue.
+
+### Consequences
+
+- Target-specific `OBSERVE_UI_TEXT` admission remains unchanged.
+- The new action is available only on macOS where the trusted Accessibility helper can complete the bounded read.
+- No screenshot/media fallback or Provider media disclosure is introduced.
+- The effective ComputerUsePolicy fingerprint changes with the expanded Chat action allowlist; previously persisted Operation records bound to the old fingerprint fail closed as policy drift and are not migrated. The Operation Action catalogue itself remains unchanged.
+- Local Backend validation and actual Debug TCC responsible-process/E2E acceptance remain separate gates.
+
 ## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
 
 **Date:** 2026-11-09  

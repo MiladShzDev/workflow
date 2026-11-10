@@ -264,6 +264,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             ComputerUseAction.FOCUS_APPLICATION,
             ComputerUseAction.CLOSE_APPLICATION,
             ComputerUseAction.OBSERVE_UI_TEXT,
+            ComputerUseAction.OBSERVE_RUNNING_APPLICATIONS,
             ComputerUseAction.CLICK,
             ComputerUseAction.TYPE_TEXT,
             ComputerUseAction.PRESS_KEY,
@@ -296,8 +297,8 @@ class MacOSComputerAdapter(ComputerUseAdapter):
     def capabilities(self) -> tuple[CapabilityDescriptor, ...]:
         return (CapabilityDescriptor(
             capability_id="ui.accessibility",
-            operations=("observe_ui_text", "verify_application_state"),
-            target_kinds=("application",),
+            operations=("observe_ui_text", "verify_application_state", "discover_running_applications"),
+            target_kinds=("application", "desktop"),
             access_mode=CapabilityAccessMode.READ_ONLY,
         ),)
 
@@ -676,6 +677,12 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             return None
         if request.action is ComputerUseAction.READ_SCREEN:
             return "Image-valued READ_SCREEN is retired; use OBSERVE_UI_TEXT"
+        if request.action is ComputerUseAction.OBSERVE_RUNNING_APPLICATIONS:
+            if parameters:
+                return "Running-application discovery does not accept model-selected targets"
+            if request.timeout_seconds > 30:
+                return "Running-application discovery timeout must not exceed 30 seconds"
+            return None
         if request.action is ComputerUseAction.OBSERVE_UI_TEXT:
             expected = {"application_id"}
             if set(parameters) not in (expected, expected | {"window_id"}):
@@ -752,6 +759,47 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             return ComputerUseResult(False, "macOS adapter used on a non-macOS host")
         if action not in self._SUPPORTED:
             return ComputerUseResult(False, "macOS action is not implemented")
+
+        if action is ComputerUseAction.OBSERVE_RUNNING_APPLICATIONS:
+            if parameters:
+                return ComputerUseResult(False, "Running-application discovery does not accept model-selected targets")
+            if timeout_seconds > 30:
+                return ComputerUseResult(False, "Running-application discovery timeout must not exceed 30 seconds")
+            request_id = ProcessManager.current_request_id()
+            if not isinstance(request_id, str) or not request_id:
+                return ComputerUseResult(False, "Owning request identity is unavailable; discovery evidence was not registered")
+            try:
+                discovery = MacOSAccessibilityObserver(self._process_manager).discover_running_applications(
+                    timeout_seconds=timeout_seconds,
+                )
+                evidence_bytes = json.dumps(
+                    discovery, ensure_ascii=False, separators=(",", ":")
+                ).encode("utf-8")
+                envelope = self._capability_registry.capture_evidence(
+                    self,
+                    capability_id="ui.accessibility",
+                    operation="discover_running_applications",
+                    request_id=request_id,
+                    source_kind=EvidenceSourceKind.MACOS_ACCESSIBILITY,
+                    target_kind="desktop",
+                    target_id="running-applications:v1",
+                    locator="running-applications:v1",
+                    observed_at=discovery["observed_at"],
+                    content=evidence_bytes,
+                    content_type="application/json",
+                    completeness=(
+                        EvidenceCompleteness.COMPLETE
+                        if discovery["status"] == "complete"
+                        else EvidenceCompleteness.TRUNCATED
+                    ),
+                )
+                discovery["evidence"] = envelope.to_dict()
+                return ComputerUseResult(
+                    True, "macOS running-application Accessibility discovery completed",
+                    discovery,
+                )
+            except (OSError, RuntimeError, TypeError, ValueError) as exc:
+                return ComputerUseResult(False, str(exc))
 
         if action is ComputerUseAction.OBSERVE_UI_TEXT:
             expected = {"application_id"}

@@ -22,6 +22,7 @@ class ComputerUseAction(str, Enum):
     # ComputerUsePolicy rejects it under ADR-073.
     READ_SCREEN = "read_screen"
     OBSERVE_UI_TEXT = "observe_ui_text"
+    OBSERVE_RUNNING_APPLICATIONS = "observe_running_applications"
     WAIT_FOR = "wait_for"
     CLOSE_APPLICATION = "close_application"
     RUN_PROCESS = "run_process"
