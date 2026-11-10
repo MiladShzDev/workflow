@@ -112,6 +112,9 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
     def test_type_text_is_routed_through_input_boundary(self):
         adapter = MacOSComputerAdapter()
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
+            "agent.computer_use.macos_adapter.ProcessManager.current_request_id",
+            return_value="request-1",
+        ), patch(
             "agent.computer_use.macos_adapter.MacOSPointerKeyboardAdapter.execute"
         ) as execute, patch.object(
             adapter,
@@ -128,6 +131,7 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
             result = adapter.execute(ComputerUseAction.TYPE_TEXT, {
                 "text": "hello",
                 "target_application": "TextEdit",
+                "process_id": 4321,
                 "process_instance_id": "4321:1793872800000",
                 "element_id": "field-1",
             }, 5)
