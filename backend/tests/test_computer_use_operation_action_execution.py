@@ -6,9 +6,10 @@ import unittest
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
-from agent.actions.models import ActionResult
+from agent.actions.models import ActionRequest, ActionResult
 from agent.computer_use.approval_store import ComputerUseApprovalStore
-from agent.computer_use.operation_action_admission import admit_operation_action
+from agent.computer_use.action_descriptor_builder import build_trusted_operation_action_descriptor
+from agent.computer_use.operation_models import ComputerUseOperation
 from agent.computer_use.operation_action_execution import (
     OperationActionExecutionRequest,
     OperationActionExecutionStatus,
@@ -139,10 +140,7 @@ class OperationActionExecutionTests(unittest.TestCase):
         self.manager.update_status("request-1", "queued")
         self.manager.update_status("request-1", "running")
         self.manager.update_status("request-1", "awaiting_computer_use")
-        self.operation = __import__(
-            "agent.computer_use.operation_models",
-            fromlist=["ComputerUseOperation"],
-        ).ComputerUseOperation.from_proposal(
+        self.operation = ComputerUseOperation.from_proposal(
             _proposal(),
             request_id="request-1",
             conversation_id="c" * 32,
@@ -162,6 +160,24 @@ class OperationActionExecutionTests(unittest.TestCase):
             request_id="request-1",
             conversation_id="c" * 32,
         )
+        canonical_action = ActionRequest(
+            name="computer_use",
+            request_id="request-1",
+            parameters={
+                "action": "launch_application",
+                "parameters": {"application": "Calculator"},
+                "timeout_seconds": 30,
+                "destructive": False,
+                "confirmation_required": False,
+            },
+        )
+        descriptor = build_trusted_operation_action_descriptor(
+            canonical_action,
+            operation_record=self.record,
+            request_state=self.manager.get("request-1"),
+            conversation_id="c" * 32,
+            engine=_Engine(),
+        )
         admitted, self.entry = self.manager.run_if_operation_action_active(
             "request-1",
             self.record["operation_id"],
@@ -171,19 +187,7 @@ class OperationActionExecutionTests(unittest.TestCase):
                 expected_digest=self.record["operation_digest"],
                 request_id="request-1",
                 conversation_id="c" * 32,
-                action={
-                    "action_type": "LAUNCH_APPLICATION",
-                    "effect": "application.launch",
-                    "target_binding_ref": "application-target:v1:" + "a" * 64,
-                    "content_binding_ref": None,
-                    "parameters": {"application": "Calculator"},
-                    "preconditions": [
-                        "request_active",
-                        "effective_policy_allows_action",
-                        "explicit_user_intent_matches_target",
-                    ],
-                    "postconditions": ["application_running"],
-                },
+                action=descriptor.to_store_dict(),
                 idempotency_key="action-key",
             ),
         )
