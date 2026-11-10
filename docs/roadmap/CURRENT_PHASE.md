@@ -1582,3 +1582,10 @@ The existing Operation store now supports sequential durable Action admission, p
 ## 2026-11-09 — B1B Operation terminal-success attestation (PARTIAL / VALIDATION PENDING)
 
 The Operation store now has an internal success-finalization boundary that requires all ledger Actions to be durably verified successful and every canonical Operation success condition to be independently attested. The attestation is bound to the Operation digest and local evidence reference, persisted durably, validated on read and immutable/idempotent. Tests were added but NOT RUN. Trusted local verifier/executor integration, the descriptor builder, HTTP Action admission, request-scope release and integration/race coverage remain open. Execution Gate remains default-off.
+
+
+## 2026-11-10 — ADR-076 Desktop Operation Card and single approval surface (FOCUSED VALIDATION PASS)
+
+The Desktop Operation lifecycle client and conversation approval surface have passed focused developer-machine validation at checkout `313b9ac7b9da62713bd3506cbf3361970e54ba3d`: 62/62 focused Flutter tests passed (43 inference/parser, 11 conversation timeline/widget, 8 Operation lifecycle service). The approval widget regression now scrolls the single Operation-level Approve control into view before tapping. `flutter analyze` completed without errors and reported three pre-existing info-level lints in `native_inference_service.dart`; `git diff --check` completed without reported output.
+
+**Status:** focused Desktop batch PASS. This does not close ADR-076 as a whole: Operation Action admission/execution orchestration, trusted dispatch/finalization integration, and broader Backend/macOS/TCC/end-to-end validation remain separate open work. No process-wide Execution Gate was introduced.

@@ -1,4 +1,4 @@
-## 2026-11-10 — ADR-076 Operation approval UI implementation (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-11-10 — ADR-076 Operation approval UI implementation (FOCUSED LOCAL VALIDATION PASS)
 
 - The local Computer Use output contract now requests one `computer_use_operation` envelope for goals expressible solely through the current launch/focus Operation descriptor catalogue. Unsupported effects retain the legacy Action proposal path.
 - Desktop sends the untrusted proposal body to the authenticated Operation create API; the Backend constructs the canonical envelope and owns all identities/digest/policy checks.
@@ -115,3 +115,16 @@ Flutter now has authenticated service-layer calls for one approved proposal's Ex
 - The disclosure is single-use. A failed or uncertain release is not automatically retried. A fresh user selection and new request are required.
 - Source status: Batch 6 implementation and regression source are on `main`; local Flutter/Backend tests, formatting, analyzer, packaged macOS/TCC and real Ollama E2E remain NOT RUN. OS execution remains disabled.
 
+
+
+## Local validation — 2026-11-10
+
+<em>Developer-reported evidence at checkout `313b9ac7b9da62713bd3506cbf3361970e54ba3d`:</em>
+
+- `native_inference_service_test.dart`: **43/43 PASS**.
+- `widgets/conversation_timeline_test.dart`: **11/11 PASS**. The multi-Action Operation approval test now calls `ensureVisible` and `pumpAndSettle` before tapping the single Approve control.
+- `computer_use_operation_service_test.dart`: **8/8 PASS**.
+- `flutter analyze` over the five touched Desktop source/test files: **0 errors; 3 pre-existing info-level lints** in `native_inference_service.dart` (two `use_null_aware_elements`, one `prefer_interpolation_to_compose_strings`).
+- `git diff --check`: no output reported.
+
+The three analyzer findings were compared against the implementation baseline; the service file is unchanged from that baseline. This establishes focused Desktop test PASS only. It does not establish full-suite, native macOS/TCC, OS Action dispatch or end-to-end acceptance. The Operation approval decision remains separate from Action admission/execution; no process-wide Execution Gate was introduced.

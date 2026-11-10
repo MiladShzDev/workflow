@@ -1833,3 +1833,15 @@ git diff --check
 - Scope is Operation proposal/create/list/decision presentation only. It does not implement Operation Action admission/execution UI or prove native macOS/TCC/E2E acceptance.
 - No process-wide Execution Gate, Backend runtime, Action catalogue, TCC or `backend/data/` change.
 
+
+
+## 2026-11-10 — ADR-076 Desktop Operation Card and single approval surface (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- **Validated checkout:** `313b9ac7b9da62713bd3506cbf3361970e54ba3d`; the developer subsequently confirmed this exact value with `git rev-parse HEAD`.
+- **Formatting:** from `desktop/`, `dart format` was run over `lib/main.dart`, `lib/services/native_inference_service.dart`, `lib/widgets/conversation_timeline.dart`, `test/native_inference_service_test.dart` and `test/widgets/conversation_timeline_test.dart`. The developer reported all five files formatted/changed.
+- **Focused Flutter tests:** `native_inference_service_test.dart` — **43/43 PASS**; `widgets/conversation_timeline_test.dart` — **11/11 PASS** after adding `ensureVisible` + `pumpAndSettle` before tapping the approval control; `computer_use_operation_service_test.dart` — **8/8 PASS**. Total: **62/62 focused tests PASS**.
+- **Analyzer:** `flutter analyze` over the five changed source/test files completed with **0 errors and 3 info-level lints**: two `use_null_aware_elements` findings at lines 232–233 and one `prefer_interpolation_to_compose_strings` finding at line 1157 in `native_inference_service.dart`. Comparison with the implementation baseline `8e2c15896a79fb908075c218e41f0652de0bc4ba` showed that this file is byte-identical to the current version; these three findings are pre-existing, not introduced by this batch.
+- **Whitespace validation:** `git diff --check` completed with no reported output. The developer ran this from `desktop/` after confirming the checkout SHA above.
+- **Evidence provenance:** all local commands and test results were run/reported by the developer on macOS. They were not executed by the assistant.
+- **Acceptance scope:** PASS for the focused Desktop Operation lifecycle client, Operation proposal parsing, conversation approval-card widget and single-approval-surface regression tests. This is not full Flutter-suite, Backend-suite, native macOS/TCC, OS-dispatch or end-to-end Computer Use acceptance. Operation Action admission/execution UI and later lifecycle integration remain outside this batch.
+- **Safety:** no process-wide Execution Gate was introduced. No claim is made that approving an Operation dispatches an OS Action.

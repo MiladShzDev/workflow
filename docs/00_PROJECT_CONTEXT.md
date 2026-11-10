@@ -4411,3 +4411,8 @@ Added durable sequential Action ledger admission under the canonical Operation d
 Added Backend-internal terminal-success finalization for ComputerUseOperation. It requires a complete independently verified Action ledger and exact attestation of every canonical Operation success condition; persists an Operation-bound local evidence attestation and enforces immutable/idempotent terminal state. Regression tests added, NOT RUN. The finalizer is not Provider/API exposed; trusted local verifier and executor integration remain prerequisites. B1B remains partial; execution gates unchanged.
 
 - **Latest B1B terminal-success source commit:** `8ca362a7822f231ede837d7398d88f23c99a361a`; validation pending, tests NOT RUN.
+
+
+## 2026-11-10 — ADR-076 Desktop Operation approval surface focused validation
+
+The Desktop Operation lifecycle client and Conversation Timeline single-approval surface have passed focused local validation at `313b9ac7b9da62713bd3506cbf3361970e54ba3d`: 62/62 focused Flutter tests passed. The widget visibility regression is fixed. Analyzer completed with no errors and three pre-existing info-level lints; `git diff --check` reported no issues. This closes only the focused Desktop approval-surface validation slice, not the remaining ADR-076 Action admission/execution, trusted dispatch/finalization or broader platform/E2E work. No process-wide Execution Gate was introduced.
