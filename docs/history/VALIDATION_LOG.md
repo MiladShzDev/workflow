@@ -1,3 +1,17 @@
+## 2026-11-10 — B1B authenticated Operation Action lifecycle API (FOCUSED LOCAL VALIDATION PASS; BROADER ACCEPTANCE OPEN)
+
+- Tested source: `main` at `15cde220e7151eaacbdb51f9e2ef8fee6374fc50`; developer successfully fetched and fast-forward merged `origin/main` before the API test run.
+- New API suite: `python -m unittest discover -s tests -p 'test_computer_use_operation_api.py' -v` from `backend/` — **7/7 PASS**. Coverage reported by the test names includes fixed Backend Action envelope construction, gate-off admission and execution, exact durable identity handoff, local Desktop authentication and terminal-finalization gate/handoff.
+- Related regression batch was run before the final fast-forward, on the preceding checkout `f64467d28c27489d1c9567c7e805e63c624d434b`: Action admission **7/7**, Action execution **9/9**, terminal verification **9/9**, Operation store **16/16**, AgentContainer composition **15/15**, approval API **43/43** — **99/99 PASS**. The Operation API test command on that earlier checkout discovered 0 tests; it is superseded by the successful 7-test run on the current checkout.
+- On current checkout `15cde220e7151eaacbdb51f9e2ef8fee6374fc50`, `python -m compileall -q agent core tests` completed with no reported errors and repository-root `git diff 965187bd3834cecb51b5f85fc914beffd1ddc2ed..HEAD --check` produced no output/errors.
+- The earlier `git pull --ff-only origin main` attempt failed with “Cannot fast-forward to multiple branches”; this was resolved by `git fetch origin main` followed by `git merge --ff-only FETCH_HEAD`, which fast-forwarded successfully to the tested API source.
+- Evidence classification: developer-reported local execution. The 99 related regression tests ran on the immediately preceding source commit; the 7 new API tests, compileall and diff-check ran after the successful fast-forward to the current source SHA.
+- Full Backend suite, formatter, packaged macOS/TCC acceptance and live OS action acceptance were not run/reported. No end-to-end product acceptance is implied. Execution Gate remains default-off; keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve all local `backend/data/` artifacts.
+
+**Status:** PASS — focused authenticated Operation API tests and related regression selection. Broader B1B integration, full-suite and platform acceptance remain open.
+
+---
+
 ## 2026-11-10 — Operation terminal verification focused validation PASS (DEVELOPER-REPORTED)
 
 - Corrected checkout: `main` at `f64467d28c27489d1c9567c7e805e63c624d434b`, pulled by the developer before the final rerun.

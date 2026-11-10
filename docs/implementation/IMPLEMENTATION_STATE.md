@@ -1,3 +1,12 @@
+## 2026-11-10 — B1B authenticated Operation Action lifecycle API (FOCUSED LOCAL VALIDATION PASS; BROADER ACCEPTANCE OPEN)
+
+- Implementation commit: `c615bc6ba84ef2af6350d3c43414bb8d69e91108`; API gate-test hardening: `15cde220e7151eaacbdb51f9e2ef8fee6374fc50`.
+- Developer-reported current-HEAD Operation API tests: **7/7 PASS**. Related regression suites on immediate predecessor `f64467d28c27489d1c9567c7e805e63c624d434b`: **99/99 PASS** across Action admission/execution, terminal verification, Operation store, AgentContainer composition and approval API.
+- Current-HEAD `compileall -q agent core tests` and repository-root diff-check completed without reported errors.
+- This is focused Backend validation, not full-suite or platform acceptance. Full Backend suite, formatter, packaged macOS/TCC and live OS acceptance remain open. Execution Gate remains default-off; do not set `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED`; preserve `backend/data/`.
+
+---
+
 ## 2026-11-10 — B1B authenticated Operation Action lifecycle API (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Added local-Desktop-authenticated routes for constituent Action admission, execution and Operation terminal verification:
