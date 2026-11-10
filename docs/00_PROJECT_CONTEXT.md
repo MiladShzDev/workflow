@@ -4,6 +4,7 @@
 - Swift helper type-check **3/3 PASS**. Desktop Accessibility focused test **9/9 PASS**; Flutter analyze has **17 info-level lints**.
 - In-app MyAgent Runner permission status: Accessibility Granted; Screen Recording Granted; Automation confirmed because System Events responded.
 - Live global inventory output/evidence and ADR-073 E2E acceptance remain OPEN. Execution Gate default-off; preserve `backend/data/`. See Validation Log, Implementation State and the running-application discovery contract.
+- Safe-validation review found no supported independent product-path invocation while the process gate is default-off. Direct Swift-helper execution is diagnostic only and cannot prove Backend request/approval/evidence binding. Do not bypass the gate; a narrowly scoped approved validation design is required before live acceptance.
 
 ---
 
