@@ -283,6 +283,23 @@ class OperationActionExecutionTests(unittest.TestCase):
         )
         self.assertIsNone(self.manager.get("request-1")["computer_use_operation_id"])
 
+    def test_executor_exception_marks_unknown_and_retains_cancellation_fence(self):
+        class RaisingExecutor:
+            def execute(self, request):
+                raise RuntimeError("worker state uncertain")
+
+        use_case = self._use_case(action_executor=RaisingExecutor())
+        result = use_case.execute(self._request())
+        self.assertEqual(result.status, OperationActionExecutionStatus.UNKNOWN)
+        self.assertEqual(
+            result.result_code, "action_executor_exception_outcome_unknown"
+        )
+        operation = self.store.get_operation(self.record["operation_id"])
+        self.assertEqual(operation["status"], "unknown")
+        self.assertIs(
+            self.manager.get("request-1")["computer_use_execution_admitted"], True
+        )
+
     def test_wrong_action_fence_prevents_dispatch(self):
         state = self.manager.get("request-1")
         state["computer_use_operation_action_id"] = "f" * 32
