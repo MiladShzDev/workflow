@@ -7,6 +7,8 @@
 - Next acceptance task: validate the real target-free `observe_running_applications` path and its bounded, request-bound SHA-256 evidence under the existing safety boundary. The operation must remain read-only; no app activation, focus, input dispatch, screenshot or media fallback.
 - Important constraint: the Backend process execution gate remains default-off. Do not enable it or claim live inventory/E2E acceptance while it is off. The next work is a safe validation design/review that does not require enabling the gate, then proceed only through an explicitly permitted route.
 - Preserve `backend/data/`; keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
+- **Safe-validation review result:** there is no supported independent product-path invocation in the current contract. The real Chat path uses the existing approval/execution lifecycle and remains behind the default-off process gate. Calling the Swift helper directly would run outside the Backend request identity, approval lifecycle and trusted evidence registry, so it is diagnostic only—not product acceptance.
+- **Decision:** do not bypass or temporarily enable the gate. Live inventory acceptance is blocked pending an explicitly approved, narrowly scoped validation design/architecture decision that preserves the execution boundary. Unit tests and direct helper diagnostics cannot substitute for that evidence.
 
 ---
 
