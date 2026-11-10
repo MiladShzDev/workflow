@@ -67,6 +67,8 @@ Cancellation and timeout are handled through the existing ProcessManager request
 - Desktop Accessibility permission tests: **9/9 PASS**; `flutter analyze`: 17 info-level lints, no reported errors/warnings.
 
 These results validate local source/tests only. They do not establish a successful live inventory result or request-bound evidence from the product path. The process-level execution gate remains default-off; do not enable it to manufacture acceptance evidence.
+
+**Live-validation boundary:** the canonical product path remains the existing Chat proposal/approval/execution lifecycle and is subject to the process-level execution gate. There is no documented independent product-path invocation while that gate is off. Running the Swift helper directly is diagnostic only: it does not traverse Backend request identity, approval admission, the trusted capability registry, or the model-boundary result validator, and its process TCC context is not proof of Runner/Backend attribution. Do not bypass the gate. Live acceptance is blocked until an explicitly approved validation design preserves these boundaries.
 Run from `backend/` on the developer's local macOS checkout:
 
 ```bash
