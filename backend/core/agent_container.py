@@ -86,6 +86,8 @@ from agent.computer_use.disclosure_service import ComputerUseDisclosureService
 from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
 from agent.computer_use.execution_use_case import ComputerUseExecutionUseCase
+from agent.computer_use.operation_action_execution import OperationActionExecutionUseCase
+from agent.computer_use.outcome_verification import ActionOutcomeVerificationService
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
 from agent.computer_use.workspace_evidence_adapter import WorkspaceEvidenceAdapter
 from agent.computer_use.process_evidence_adapter import ProcessEvidenceAdapter
@@ -521,6 +523,38 @@ class AgentContainer:
                     request_id, ComputerUseAction(action), parameters, timeout
                 )
             ),
+            enabled=enabled,
+        )
+
+    def build_operation_action_execution_use_case(
+        self,
+        *,
+        approval_store,
+        conversation_id_for_request,
+        enabled: bool = False,
+    ) -> OperationActionExecutionUseCase:
+        """Compose the internal Operation Action executor behind the process gate.
+
+        The executor is not exposed through HTTP in this slice. Its only
+        postcondition verifier is the trusted, registered macOS adapter.
+        """
+        verifier = ActionOutcomeVerificationService(
+            self.computer_use_adapter,
+            self.computer_use_capability_registry,
+        )
+        return OperationActionExecutionUseCase(
+            approval_store=approval_store,
+            action_executor=self.action_executor,
+            engine=self.computer_use_engine,
+            coordinator=ComputerUseExecutionCoordinator(
+                max_concurrent=1,
+                max_pending=0,
+            ),
+            request_state_getter=self.request_manager.get,
+            conversation_id_for_request=conversation_id_for_request,
+            request_fence_release=self.request_manager.release_operation_action_admission,
+            request_scope_release=self.request_manager.release_operation_scope,
+            outcome_verification_service=verifier,
             enabled=enabled,
         )
 
