@@ -18,6 +18,7 @@ class OperationEvidenceStoreTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.store = OperationEvidenceStore(self.temp.name)
         self.content = b'{"application":"Calculator","running":true}'
+        self.dispatched_at = datetime.now(timezone.utc).isoformat()
         self.attestation = ActionOutcomeAttestation(
             request_id="request-1",
             execution_id="b" * 32,
@@ -46,6 +47,7 @@ class OperationEvidenceStoreTests(unittest.TestCase):
             action_id="b" * 32,
             action_digest="d" * 64,
             attestation=self.attestation,
+            dispatched_at=self.dispatched_at,
             content=self.content,
         )
         reopened = OperationEvidenceStore(self.temp.name)
@@ -179,6 +181,7 @@ class OperationEvidenceStoreTests(unittest.TestCase):
                     postcondition_id=self.attestation.postcondition_id,
                     postcondition_matched=True,
                 ),
+                dispatched_at=self.dispatched_at,
                 content=self.content,
             )
 
