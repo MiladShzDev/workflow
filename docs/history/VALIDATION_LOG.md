@@ -1,4 +1,4 @@
-## 2026-11-10 — ADR-076 Batch 1 Operation deadline and restart recovery (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-11-10 — ADR-076 Batch 1 Operation deadline and restart recovery (SOURCE UPDATED; LOCAL VALIDATION PASS)
 
 - Added durable no-dispatch expiry for an admitted Action whose immutable Operation deadline has elapsed before native dispatch.
 - The execution use case checks the deadline before descriptor dispatch and again immediately before ActionExecutor; native timeout is clamped to the remaining whole-second Operation budget.
@@ -1760,3 +1760,14 @@ git diff --check
 - Root cause: `get_operation()` intentionally omits the internal `idempotency_key`; the persistence validator correctly rejects that incomplete public projection with `Operation record fields are invalid`. This was a test-fixture boundary error, not a deadline timestamp or runtime dispatch failure.
 - Correction: the regression fixture now loads the complete durable record through the store's internal `_read_operation()` before changing its timestamp and persisting it. Production validation and public projection contracts are unchanged.
 - Required local retest from `backend/`: rerun the same six-module unittest command recorded for ADR-076 Batch 1, then `python -m compileall -q agent api core tests main.py` and `git diff --check`. Validation after this correction is pending; no PASS is claimed. Preserve `backend/data/`.
+
+
+## 2026-11-10 — ADR-076 Batch 1 focused local validation (DEVELOPER-REPORTED PASS)
+
+- **Tested source checkout:** `0f5130ca9c56ea458b8fa69a20589849aadd5b48` (developer-confirmed exact `git rev-parse HEAD`; matches the then-current `main` commit).
+- **Focused Backend tests:** from `backend/`, `python -m unittest tests.test_computer_use_operation_action_execution tests.test_computer_use_operation_store tests.test_computer_use_operation_api tests.test_computer_use_operation_terminal_verification tests.test_request_state_recovery tests.test_main_lifespan_recovery -v` — **49 tests, all passed** (`Ran 49 tests in 0.129s; OK`).
+- **Static validation:** `python -m compileall -q agent api core tests main.py` completed without reported errors.
+- **Repository whitespace validation:** `git diff --check` completed without reported errors.
+- **Evidence provenance:** developer-provided terminal output and explicit confirmation that all commands ran on the exact source checkout above. The assistant did not execute these local macOS commands.
+- **Status:** **PASS for the six focused Backend test modules, compileall and diff-check on the tested commit.** This is not a full Backend-suite or live macOS end-to-end acceptance claim. Other ADR-076 Batch 1 requirements and subsequent batches remain open.
+- **Safety:** no changes to `backend/data/`; no process-wide Execution Gate was introduced.
