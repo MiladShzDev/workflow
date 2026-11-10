@@ -71,6 +71,7 @@ class OperationEvidenceStoreTests(unittest.TestCase):
             action_id="b" * 32,
             action_digest="d" * 64,
             attestation=self.attestation,
+            dispatched_at=self.dispatched_at,
             content=self.content,
         )
         with self.assertRaises(OperationEvidenceConflict):
@@ -132,6 +133,7 @@ class OperationEvidenceStoreTests(unittest.TestCase):
             action_id="b" * 32,
             action_digest="d" * 64,
             attestation=self.attestation,
+            dispatched_at=self.dispatched_at,
             content=self.content,
         )
         record_path = (
