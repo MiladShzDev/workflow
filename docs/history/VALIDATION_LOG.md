@@ -1,3 +1,15 @@
+## 2026-11-10 — ADR-078 Amendment A diagnostic architecture review (DESIGN ONLY)
+
+- **Scope:** repository-grounded review and acceptance of a restricted local read-only inventory diagnostic contract.
+- **Inspected:** `backend/agent/computer_use/macos_accessibility_observer.py` (observer API and 1–30 second timeout); `backend/agent/process_manager.py` (request ContextVar, managed subprocess, cancellation/capacity controls); `backend/api/local_client_auth.py` (per-launch local Desktop bearer); `backend/api/computer_use_approvals.py` (existing Chat approval router and gate composition); `backend/main.py` (router registration); `backend/agent/computer_use/macos_adapter.py` (product Action/evidence path); `ComputerUseExecutionUseCase` and ComputerUseEngine.
+- **Decision:** a separate `POST /api/v1/computer-use/diagnostics/running-applications` route is accepted as a diagnostic-only local read. It must not invoke the Computer Use execution path or Product Evidence registry.
+- **Contract:** empty request; Backend-owned maximum 10-second timeout; generated diagnostic request ID; one concurrent request; cooldown; bounded text-only response; local diagnostic SHA-256 checksum; no persistence, Provider egress or inventory-bearing logs.
+- **Security:** Execution Gate remains default-off and unchanged; Chat Action allowlist, Durable Operation Action catalogue, TCC permissions and `backend/data/` remain unchanged.
+- **Validation commands:** none. This was source/documentation inspection only; no tests, compile, analyzer or runtime command was executed.
+- **Status:** ARCHITECTURE ACCEPTED; SOURCE IMPLEMENTATION / LOCAL VALIDATION PENDING. No PASS claim.
+
+---
+
 ## 2026-11-10 — ADR-078 global AX inventory / macOS Debug TCC local validation (DEVELOPER-REPORTED)
 
 - Tested Backend source checkout: `c7e4b847b7d36802cd16fd69146cc20b1f7458a5`.
