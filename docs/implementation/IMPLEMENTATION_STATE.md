@@ -1,3 +1,15 @@
+## 2026-11-10 — ADR-078 Amendment A diagnostic architecture accepted (SOURCE NOT IMPLEMENTED)
+
+- Approved a dedicated local-Desktop-authenticated, read-only inventory diagnostic endpoint under a separate router.
+- Canonical endpoint: `POST /api/v1/computer-use/diagnostics/running-applications`.
+- Existing dependencies confirmed: `MacOSAccessibilityObserver.discover_running_applications`; `ProcessManager.set_request_id/reset_request_id/current_request_id` and bounded managed subprocess lifecycle; `require_local_desktop_client`; separate FastAPI router registration in `backend/main.py`.
+- Security separation: no ComputerUseExecutionUseCase/Engine execution, no approval/Operation state, no TrustedCapabilityRegistry product evidence, no Provider egress, no inventory persistence or ordinary log payloads.
+- Fixed policy: empty request, Backend-owned maximum 10-second timeout, generated diagnostic ID, one concurrent request, short cooldown, bounded response, diagnostic-only canonical SHA-256 checksum.
+- No source code, route, UI, test, execution gate, Action allowlist, Operation catalogue, TCC or `backend/data/` change was made in this design-recording step.
+- **Validation:** architecture/source inspection only; tests NOT RUN. Implementation and local validation remain pending. Product-path acceptance remains OPEN.
+
+---
+
 ## 2026-11-10 — ADR-078 global AX inventory (BACKEND LOCAL VALIDATION PASS; LIVE ACCEPTANCE OPEN)
 
 - Tested Backend source checkout: `c7e4b847b7d36802cd16fd69146cc20b1f7458a5`.
