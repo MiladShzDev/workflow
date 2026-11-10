@@ -87,6 +87,7 @@ from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
 from agent.computer_use.execution_use_case import ComputerUseExecutionUseCase
 from agent.computer_use.operation_action_execution import OperationActionExecutionUseCase
+from agent.computer_use.operation_evidence_store import OperationEvidenceStore
 from agent.computer_use.outcome_verification import ActionOutcomeVerificationService
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
 from agent.computer_use.workspace_evidence_adapter import WorkspaceEvidenceAdapter
@@ -555,6 +556,10 @@ class AgentContainer:
             request_fence_release=self.request_manager.release_operation_action_admission,
             request_scope_release=self.request_manager.release_operation_scope,
             outcome_verification_service=verifier,
+            operation_evidence_store=OperationEvidenceStore(
+                approval_store.base_path / "operation_evidence"
+            ),
+            evidence_reader=self.computer_use_capability_registry.read_evidence,
             enabled=enabled,
         )
 
