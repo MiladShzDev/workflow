@@ -131,10 +131,22 @@ class OperationEvidenceStoreTests(unittest.TestCase):
                 action_id="b" * 32,
                 action_digest="d" * 64,
                 attestation=ActionOutcomeAttestation(
-                    **{
-                        **self.attestation.__dict__,
-                        "completeness": "partial",
-                    }
+                    request_id=self.attestation.request_id,
+                    execution_id=self.attestation.execution_id,
+                    action=self.attestation.action,
+                    target_kind=self.attestation.target_kind,
+                    target_id=self.attestation.target_id,
+                    parameters_sha256=self.attestation.parameters_sha256,
+                    source_adapter_id=self.attestation.source_adapter_id,
+                    capability_id=self.attestation.capability_id,
+                    operation=self.attestation.operation,
+                    evidence_ref=self.attestation.evidence_ref,
+                    evidence_sha256=self.attestation.evidence_sha256,
+                    observed_at=self.attestation.observed_at,
+                    completeness="partial",
+                    trust_class=self.attestation.trust_class,
+                    postcondition_id=self.attestation.postcondition_id,
+                    postcondition_matched=True,
                 ),
                 content=self.content,
             )
