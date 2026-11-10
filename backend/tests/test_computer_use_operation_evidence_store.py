@@ -61,6 +61,14 @@ class OperationEvidenceStoreTests(unittest.TestCase):
             action_digest="d" * 64,
         )
         self.assertEqual(restored, self.content)
+        metadata = reopened.get_metadata(
+            operation_id="a" * 32,
+            evidence_id=saved["evidence_id"],
+        )
+        self.assertEqual(metadata["action"], "launch_application")
+        self.assertEqual(metadata["parameters_sha256"], "a" * 64)
+        self.assertIs(metadata["postcondition_matched"], True)
+        self.assertEqual(metadata["dispatched_at"], self.dispatched_at)
 
     def test_action_evidence_rejects_operation_or_action_identity_mismatch(self):
         saved = self.store.store_action_evidence(
