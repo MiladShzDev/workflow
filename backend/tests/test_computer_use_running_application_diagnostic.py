@@ -69,6 +69,52 @@ class RunningApplicationDiagnosticServiceTests(unittest.TestCase):
                 self.service.discover()
         self.assertEqual(raised.exception.code, "diagnostic_timeout")
 
+    def test_cancel_active_targets_only_the_generated_diagnostic_request(self):
+        import threading
+
+        started = threading.Event()
+        cancelled = threading.Event()
+        captured = {}
+
+        class CancellingProcessManager:
+            def cancel(self, request_id):
+                captured["request_id"] = request_id
+                cancelled.set()
+                return 1
+
+        class BlockingObserver:
+            def discover_running_applications(self, *, timeout_seconds):
+                captured["context_id"] = ProcessManager.current_request_id()
+                started.set()
+                cancelled.wait(timeout=2)
+                raise RuntimeError("macOS Accessibility discovery was cancelled")
+
+        service = RunningApplicationDiagnosticService(
+            CancellingProcessManager(), BlockingObserver()
+        )
+        result = {}
+
+        def run():
+            try:
+                service.discover()
+            except RunningApplicationDiagnosticError as exc:
+                result["code"] = exc.code
+
+        with patch(
+            "agent.computer_use.running_application_diagnostic_service.platform.system",
+            return_value="Darwin",
+        ):
+            worker = threading.Thread(target=run)
+            worker.start()
+            self.assertTrue(started.wait(timeout=2))
+            self.assertTrue(service.cancel_active())
+            worker.join(timeout=2)
+
+        self.assertFalse(worker.is_alive())
+        self.assertEqual(result["code"], "diagnostic_cancelled")
+        self.assertEqual(captured["request_id"], captured["context_id"])
+        self.assertTrue(captured["request_id"].startswith("running-app-diagnostic:"))
+
     def test_cooldown_rejects_immediate_repeat(self):
         with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"):
             self.service.discover()
