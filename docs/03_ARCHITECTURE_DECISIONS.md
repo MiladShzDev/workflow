@@ -174,7 +174,7 @@ The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate remains false. No other
 **Date:** 2026-11-09  
 **Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; DOCUMENTATION COMPLETE; RUNTIME IMPLEMENTATION NOT STARTED  
 **Supersedes:** The per-low-level-Action Human-in-the-Loop approval granularity in ADR-069/ADR-073/ADR-075 only; all unrelated decisions in those ADRs remain in force.  
-**Retains:** ADR-073 text-only Provider boundary, default-off execution gate, canonical ActionProtocol/ActionValidator/ActionExecutor path, identity binding, TCC, cancellation, timeout, idempotency, terminal fencing and outcome verification.  
+**Retains:** ADR-073 text-only Provider boundary, canonical ActionProtocol/ActionValidator/ActionExecutor path, identity binding, TCC, cancellation, timeout, idempotency, terminal fencing and outcome verification. The process-wide Computer Use Execution Gate is explicitly removed and MUST NOT be reintroduced; request-scoped approval and all per-Action safety controls remain mandatory.  
 **Canonical contract:** ADR-076 is the sole normative Computer Use contract. Supporting Computer Use contract documents have been retired; implementation evidence remains in source, tests, validation logs and historical records.
 
 ### Decision
@@ -188,7 +188,7 @@ The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate remains false. No other
 7. **Remote visual disclosure is not accepted:** ADR-073's text-only Provider boundary remains in force. Screenshot/image evidence MUST NOT be sent to local or remote Provider inference under contract v1. A future exception requires a separate ADR, a new contract version, explicit per-Operation disclosure and consent, provider capability checks and security/privacy acceptance.
 8. **Native input target:** Mouse/keyboard dispatch is designed around a fixed-purpose native Swift/Quartz CGEvent adapter. Arbitrary shell, AppleScript source, executable paths, raw event flags and unrestricted process execution remain prohibited.
 9. **Platform permissions are independent:** MyAgent Operation approval does not grant macOS Accessibility, Screen Recording or Automation permissions. TCC grants do not imply user intent or Operation approval.
-10. **No runtime enablement:** This ADR does not enable the execution gate, screenshots, CGEvent input, new Actions or any macOS capability. ADR-073's default-off gate remains authoritative until all required implementation and local/live acceptance criteria pass.
+10. **No implicit capability enablement:** This ADR does not itself enable screenshots, CGEvent input, new Actions or any macOS capability. The process-wide Computer Use Execution Gate is fully removed: no global environment-variable switch, platform-wide opt-in, replacement global gate or equivalent process-level kill switch may gate Computer Use execution. Every operation still requires explicit user approval, and every Action remains subject to canonical validation, immutable Operation-scope authorization, policy checks, target revalidation, durable admission, timeout/cancellation, TCC permissions and outcome/evidence verification. Per-request and per-Operation controls are not global execution gates.
 
 ### Context and rationale
 
@@ -209,10 +209,32 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 - Versioned Operation, approval, constituent Action admission, observation, target and visual-consent contracts documented.
 - Lifecycle, trust classifications, failure/recovery semantics and compatibility/migration rules documented.
 - TCC matrix and remote-vs-local visual evidence decision explicit.
-- No OS input, screenshot capture or execution gate enabled.
+- No OS input or screenshot capture is enabled by this documentation batch. The process-wide execution gate is removed and MUST NOT be reintroduced.
 
 **Status:** ACCEPTED DESIGN AND CONTRACTS; documentation consistency review only. Runtime schema enforcement and tests are deferred to implementation batches.
   
+
+### Amendment A — Remove the process-wide Computer Use execution gate
+
+**Date:** 2026-11-11  
+**Status:** ACCEPTED BY PRODUCT OWNER; SOURCE UPDATED; LOCAL VALIDATION PENDING  
+**Supersedes:** All process-wide/default-off Computer Use execution-gate requirements in ADR-073, ADR-076 and ADR-078, and withdraws ADR-078 Amendment E's proposed one-shot validation permit.
+
+#### Decision
+
+1. Remove `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` and its platform/environment opt-in check from the Computer Use runtime composition.
+2. Compose Chat Actions, durable Operation Actions, and Operation terminal verification as enabled by default on supported runtime platforms. The old one-shot inventory permit is unnecessary and is withdrawn.
+3. Preserve existing per-request Computer Use enablement, canonical Action/Operation validation, explicit user approval, request identity binding, cancellation, timeout, adapter/TCC behavior, and outcome/evidence handling.
+4. Do not add a replacement global gate, temporary permit, environment override, or alternate execution path.
+5. This decision enables existing Computer Use capabilities; it does not expand existing Action or Operation catalogues or claim platform acceptance. Unsupported platform/TCC/adapter operations may still fail through their existing typed paths.
+
+#### Consequences
+
+- Computer Use no longer requires a process-level environment variable to execute an approved Action.
+- Product Chat inventory can be exercised through its normal proposal → approval → execution → evidence path.
+- The proposal in `docs/protocols/COMPUTER_USE_RUNNING_APPLICATIONS_VALIDATION_PERMIT_PROPOSAL.md` is withdrawn and deleted.
+- Local validation is required before claiming implementation acceptance. Preserve `backend/data/`.
+
 ---
 
 ## 2026-11-09 — ADR-073/ADR-075 execution-gate reconciliation
@@ -2903,19 +2925,7 @@ Durable content plus exact identity/digest bindings permits a trusted verifier t
 
 The initial Operation evidence schema is now consumed by a trusted internal terminal-verification service. Before terminal success, it reopens and verifies every Action evidence record, atomically transitions the Operation to verifying (closing further admission), checks a fresh independent application-state attestation against the exact approved Operation condition set, and durably stores Operation-scope evidence. A verified miss produces failed with a durable failure-evidence reference; verifier or persistence uncertainty produces unknown. Final terminal writes are serialized against request cancellation through the RequestStateManager active-scope guard. Scope release follows durable terminal persistence. The service remains disabled by default and has no HTTP/Provider surface. Local validation for this amendment is pending.
 
-### Amendment F — Remove the process-wide Computer Use execution gate
-
-**Date:** 2026-11-11  
-**Status:** ACCEPTED BY PRODUCT OWNER; SOURCE UPDATED; LOCAL VALIDATION PENDING  
-**Supersedes:** The default-off process-wide execution gate requirements in ADR-073/ADR-076/ADR-078 and ADR-078 Amendment E's proposed one-shot validation permit.
-
-#### Decision
-
-1. Remove `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` and its platform/environment opt-in check from the Computer Use runtime composition.
-2. Compose Chat Actions, durable Operation Actions, and Operation terminal verification as enabled by default on supported runtime platforms. The old one-shot inventory permit is unnecessary and is withdrawn.
-3. Preserve existing per-request Computer Use enablement, canonical Action/Operation validation, explicit user approval, request identity binding, cancellation, timeout, adapter/TCC behavior, and outcome/evidence handling.
-4. Do not add a replacement global gate, temporary permit, environment override, or alternate execution path.
-5. This decision enables existing Computer Use capabilities; it does not expand existing Action or Operation catalogues or claim platform acceptance. Unsupported platform/TCC/adapter operations may still fail through their existing typed paths.
+nables existing Computer Use capabilities; it does not expand existing Action or Operation catalogues or claim platform acceptance. Unsupported platform/TCC/adapter operations may still fail through their existing typed paths.
 
 #### Consequences
 
