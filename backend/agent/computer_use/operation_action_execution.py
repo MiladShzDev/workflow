@@ -223,7 +223,14 @@ class OperationActionExecutionUseCase:
             try:
                 action_result = self._action_executor.execute(action_request)
             except Exception:
-                return self._finish_unknown(request, entry, "action_executor_exception_outcome_unknown")
+                # An unexpected executor unwind does not prove the OS helper stopped.
+                # Persist UNKNOWN but retain the cancellation fence for recovery.
+                return self._finish_unknown(
+                    request,
+                    entry,
+                    "action_executor_exception_outcome_unknown",
+                    release_fence=False,
+                )
             if not isinstance(action_result, ActionResult):
                 return self._finish_unknown(request, entry, "action_executor_result_invalid")
 
@@ -288,6 +295,8 @@ class OperationActionExecutionUseCase:
         request: OperationActionExecutionRequest,
         entry: dict[str, Any],
         reason: str,
+        *,
+        release_fence: bool = True,
     ) -> OperationActionExecutionResult:
         try:
             self._approval_store.record_operation_action_outcome(
@@ -299,6 +308,8 @@ class OperationActionExecutionUseCase:
             )
         except (ApprovalConflict, ApprovalNotFound, KeyError, TypeError, ValueError, OSError):
             return self._result(request, OperationActionExecutionStatus.UNKNOWN, "unknown_outcome_persistence_uncertain")
+        if not release_fence:
+            return self._result(request, OperationActionExecutionStatus.UNKNOWN, reason)
         if not self._release_fence(request):
             return self._result(request, OperationActionExecutionStatus.UNKNOWN, "request_action_fence_release_failed")
         self._release_terminal_scope(request)
