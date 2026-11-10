@@ -1,3 +1,14 @@
+## 2026-11-09 — B1B trusted Operation Action executor and independent outcome verification
+
+- Source commits: `1133cb87142ea830b6b9d6ef632bddfe5d29c031`, `3e174a50ab0a784e256d67bdd00deb2ed740d63a`, `22bf8df5df72d51d6bb7b5aa72214d3bc0b00894`, `794db213edec98ea302463d44ede7ceb08c26139`, `9006852fb6c8c11d3487eb785c7ae1cceac199e7`.
+- Added internal Operation Action execution consumer, exact-fence/descriptor revalidation, canonical ActionExecutor dispatch, independent macOS app-state evidence and action-level outcome persistence/release.
+- Added focused tests for execution gate, success/failure/unknown outcomes, exact fence, executor exception, macOS verifier evidence and AgentContainer composition.
+- **Execution:** local tests, compile, formatter, runtime, diff-check and OS execution commands NOT RUN under the standing no-validation instruction. No PASS/FAIL evidence is asserted.
+- No HTTP route exposed. AgentContainer factory defaults disabled; explicit local macOS process gate unchanged. Operation terminal attestation remains a separate open step.
+- Status: SOURCE UPDATED — LOCAL VALIDATION PENDING; B1B PARTIAL.
+
+---
+
 ## 2026-11-09 — B1B atomic Operation Action admission coordinator
 
 - Source commits: `0138980a149e327a58e50b640c682e042625baa5`, `ed51f0254e86139838a54615dba3eb704febdd6c`, `9dd7ca6ec3eff29dcc2f1d1503ff8505d2300a23`.
