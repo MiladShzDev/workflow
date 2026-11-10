@@ -68,6 +68,8 @@ class OperationEvidenceStore:
         self.base_path.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.operations_path = self.base_path / "operations"
         self.operations_path.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if self.base_path.is_symlink() or self.operations_path.is_symlink():
+            raise ValueError("Operation evidence storage roots cannot be symlinks")
         self._lock = threading.RLock()
 
     def store_action_evidence(
@@ -299,6 +301,8 @@ class OperationEvidenceStore:
             if len(operation_records) >= self.MAX_RECORDS_PER_OPERATION:
                 raise ValueError("Operation evidence capacity has been reached")
             all_records = list(self.operations_path.rglob("*.json"))
+            if any(item.is_symlink() for item in all_records):
+                raise OperationEvidenceConflict("evidence records cannot be symlinks")
             if len(all_records) >= self.MAX_TOTAL_RECORDS:
                 raise ValueError("global Operation evidence record capacity has been reached")
             total_bytes = sum(item.stat().st_size for item in all_records)
@@ -374,7 +378,10 @@ class OperationEvidenceStore:
     def _read(self, operation_id: str, evidence_id: str) -> dict[str, Any] | None:
         self._validate_id(operation_id, "operation_id")
         self._validate_id(evidence_id, "evidence_id")
-        path = self.operations_path / operation_id / f"{evidence_id}.json"
+        operation_directory = self.operations_path / operation_id
+        if operation_directory.is_symlink():
+            raise OperationEvidenceConflict("Operation evidence directory cannot be a symlink")
+        path = operation_directory / f"{evidence_id}.json"
         if not path.exists():
             return None
         if path.is_symlink() or path.stat().st_size > self.MAX_RECORD_BYTES:
