@@ -1,3 +1,15 @@
+## 2026-11-10 — ADR-078 Amendment A accepted: restricted local inventory diagnostic (IMPLEMENTATION PENDING)
+
+- Architecture review inspected the existing `MacOSAccessibilityObserver.discover_running_applications`, its `ProcessManager` bounded subprocess lifecycle, local Desktop bearer authentication, the Chat approvals router and process-level execution gate.
+- Accepted a separate local-Desktop-authenticated diagnostic route: `POST /api/v1/computer-use/diagnostics/running-applications`. It is not a Computer Use Action and must call only the existing read-only observer.
+- The diagnostic is constrained to an empty request, Backend-owned maximum 10-second timeout, Backend-generated diagnostic ID, one concurrent request, cooldown, bounded text-only response and diagnostic-only SHA-256 checksum.
+- It must not call the execution use case/engine, approval or Operation stores, or TrustedCapabilityRegistry; it must not persist/log inventory, send it to Providers, or mutate policy, Action catalogues, TCC, or execution gate.
+- Added the dedicated diagnostic API contract. No runtime/API/UI code has been implemented in this architecture-recording step; no tests were run and no PASS is claimed.
+- Next: implement the separate diagnostics router/service, process context and local Desktop UI in a bounded source batch; add API/auth/isolation/privacy/lifecycle tests; then run local Backend and Flutter validation.
+- Product Chat inventory acceptance and ADR-073 E2E remain OPEN. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset/default-off and preserve `backend/data/`.
+
+---
+
 ## 2026-11-10 — ADR-078 local validation evidence recorded; live inventory acceptance remains next
 
 - Backend validation on `c7e4b847b7d36802cd16fd69146cc20b1f7458a5`: adapter **52/52 PASS**; full Backend suite **2,666 tests, 11 skipped, no failures**; `compileall -q .` and `git show --check` reported no errors.
