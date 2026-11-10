@@ -2,7 +2,7 @@
 
 **Contract ID:** `myagent.computer_use.operation`
 **Version:** `1.0.0`
-**Status:** ACCEPTED ARCHITECTURE CONTRACT — B1A/B1B SOURCE IMPLEMENTED; TERMINAL VERIFICATION FOCUSED LOCAL VALIDATION PASS; AUTHENTICATED ACTION API INTEGRATION PENDING
+**Status:** ACCEPTED ARCHITECTURE CONTRACT — B1A/B1B SOURCE IMPLEMENTED; TERMINAL VERIFICATION FOCUSED LOCAL VALIDATION PASS; AUTHENTICATED ACTION API SOURCE UPDATED / LOCAL VALIDATION PENDING
 **Implementation commit:** `5b326d5b8f94b4f4608145ea04bd18787af94a23`
 **Decision:** ADR-076
 **Scope:** One Human-in-the-Loop approval for one bounded Computer Use Operation, with multiple validated constituent Actions.
@@ -148,7 +148,7 @@ A successful admission MUST NOT create a new user-approval prompt. It MUST creat
 - An Action idempotency key is unique within its Operation. Reuse with the same digest returns the original ledger entry; reuse with a different digest is a conflict.
 - The next Action is admitted only after the preceding Action has a trusted, independently verified `succeeded` outcome. `failed` and `unknown` stop dependent admission. An unverified outcome is recorded as `unknown`, never as success.
 - A process restart converts any in-flight `admitted` ledger entry to `unknown` and the parent Operation to `unknown`. The entry is never replayed.
-- The durable store method accepts only a Backend-prevalidated descriptor. It is not a public Provider/client API. A public HTTP admission endpoint MUST wait until ActionProtocol, policy and fresh-target validation share one trusted descriptor-producing path; a client-supplied assertion that an Action is prevalidated is not sufficient.
+- The durable store method accepts only a Backend-prevalidated descriptor and is never a Provider API. The local-Desktop-authenticated Action admission route delegates to the trusted coordinator, which derives that descriptor from ActionProtocol output and Backend-owned request/Operation state; a client-supplied assertion that an Action is prevalidated is never sufficient.
 - RequestStateManager serializes the durable ledger claim and request cancellation under its Computer Use admission lock. The matching in-flight Action fence is released only after a trusted terminal outcome; the Operation binding remains until its trusted terminal lifecycle is closed.
 
 ## 5. Approval boundary and re-approval rules
@@ -289,7 +289,7 @@ Execution requirements for the current application-only slice:
 7. Persist the terminal ledger outcome before releasing the exact Action fence. If the outcome write or fence release fails, retain the remaining fence. An unexpected ActionExecutor exception marks the ledger `unknown` and retains the fence because termination is not proven.
 8. A verified Action success leaves the parent Operation `executing`; only a separate Operation-level verifier may call the existing terminal attestation store method.
 
-The AgentContainer factory is internal and defaults `enabled=False`. No HTTP endpoint is exposed by this slice. The process gate remains controlled by explicit local macOS operator opt-in; API/Provider payloads cannot change it. Only `LAUNCH_APPLICATION` and `FOCUS_APPLICATION` are currently executable through this Operation path.
+The AgentContainer factory is internal and defaults `enabled=False`. The lifecycle is exposed only through the local-Desktop-authenticated Operation API routes documented below. The process gate remains controlled by explicit local macOS operator opt-in; API/Provider payloads cannot change it. Only `LAUNCH_APPLICATION` and `FOCUS_APPLICATION` are currently executable through this Operation path.
 
 
 **Idempotent execution retry:** the executor resolves the durable Action ledger entry before requiring a live request Action fence. If that entry is already `succeeded`, `failed` or `unknown`, it returns the stored terminal status as a read-only replay and never dispatches again. A non-terminal `admitted` entry still requires the exact active request fence.
@@ -322,4 +322,17 @@ The terminal sequence is:
 
 The request-scope guard holds the RequestStateManager admission/cancellation lock only around short durable state transitions; it is never held while an OS helper or verifier runs. If cancellation wins while verification is in progress, the final success/failure commit is rejected and the Operation becomes unknown. A process restart while the Operation is verifying is recovered to unknown, never resumed as a success claim.
 
-This remains an internal, single-Backend-process slice. No HTTP route, Provider access, Action allowlist expansion, OS input dispatch or execution-gate enablement is included. The existing Computer Use process gate and both Action/terminal-verification factory defaults remain disabled.
+The use case remains an internal, single-Backend-process authority and is invoked only through the authenticated local Desktop API route. No Provider access, Action allowlist expansion, OS input dispatch or execution-gate enablement is included. The existing Computer Use process gate and both Action/terminal-verification factory defaults remain disabled.
+
+
+## 16. Authenticated local Operation Action lifecycle API
+
+The Backend exposes the Operation Action lifecycle only through the existing local Desktop authenticated router. These routes are not Provider endpoints.
+
+- `POST /api/v1/computer-use/operations/{operation_id}/actions` admits one Action. The caller supplies the request/conversation/approval identity, Operation digest, action name/parameters and idempotency key. The Backend constructs the canonical `ActionRequest` envelope and derives the durable descriptor from trusted Operation/request state. Client-supplied descriptor fields, effects, targets, postconditions or evidence references are not accepted.
+- `POST /api/v1/computer-use/operations/{operation_id}/actions/{action_id}/execute` consumes only the returned durable Action ID and the exact approval/digest/request/conversation binding. It does not accept Action parameters again.
+- `POST /api/v1/computer-use/operations/{operation_id}/finalize` invokes independent read-only Operation verification and atomic terminal finalization. The client cannot submit an attestation or evidence reference.
+
+All routes require local Desktop bearer authentication. The process execution gate is checked before Action admission; when disabled, no durable Action claim or request fence is created. Execution remains disabled by default. The initial descriptor catalogue still permits only `LAUNCH_APPLICATION` and `FOCUS_APPLICATION`, with a Backend-owned 30-second Action timeout and non-destructive envelope flags.
+
+Admission and execution remain separate calls so an admitted request fence remains durable until the trusted executor records a verified terminal outcome. A busy executor may be retried only with the same admitted Action ID; terminal replay is read-only and must never redispatch. An interrupted in-flight admission/execution remains fail-closed under the existing restart recovery behavior.

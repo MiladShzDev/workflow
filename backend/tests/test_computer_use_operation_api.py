@@ -106,7 +106,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "admitted")
         self.assertEqual(response.json()["action"]["action_id"], self.action_id)
-        action = admit.call_args.args[1] if len(admit.call_args.args) > 1 else admit.call_args.args[0]
+        action = admit.call_args.args[0]
         self.assertIsInstance(action, ActionRequest)
         self.assertEqual(action.name, "computer_use")
         self.assertEqual(action.request_id, self.request_id)
@@ -155,6 +155,18 @@ class ComputerUseOperationApiTests(unittest.TestCase):
                 conversation_id=self.conversation_id,
             ),
         )
+
+
+    def test_action_execution_is_not_invoked_when_execution_gate_is_disabled(self):
+        executor = _FakeActionExecutor()
+        executor.enabled = False
+        with patch.object(approval_api, "operation_action_execution_use_case", executor):
+            response = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/actions/{self.action_id}/execute",
+                json=self.identity_payload,
+            )
+        self.assertEqual(response.json()["status"], "disabled")
+        self.assertIsNone(executor.request)
 
     def test_terminal_finalization_passes_exact_operation_identity(self):
         verifier = _FakeTerminalVerifier()
