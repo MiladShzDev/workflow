@@ -24,7 +24,9 @@ class ComputerUseOperationService {
   }) {
     _validateRequestIdentity(requestId, conversationId);
     _validateIdempotencyKey(idempotencyKey);
-    if (proposal.isEmpty) throw ArgumentError('An Operation proposal is required.');
+    if (proposal.isEmpty) {
+      throw ArgumentError('An Operation proposal is required.');
+    }
     return _request(
       client: client, method: 'POST', uri: Uri.parse(_base),
       body: {
@@ -207,7 +209,9 @@ class ComputerUseOperationService {
   }
 
   static void _validateDigest(String value) {
-    if (!_digestPattern.hasMatch(value)) throw ArgumentError('Invalid Operation digest.');
+    if (!_digestPattern.hasMatch(value)) {
+      throw ArgumentError('Invalid Operation digest.');
+    }
   }
 
   static void _validateIdempotencyKey(String value) {
