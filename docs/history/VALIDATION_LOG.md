@@ -1,3 +1,11 @@
+## 2026-11-09 — B1B Durable Operation Evidence Store
+
+- Source commits: b86444541f7878b2891a6836a8f27d1ba0721180, f4b46cae4d7efca5fa61f8dad2998c40dbbc0e6b, 21e1690f681c70f5cd283576b8b2f924fb72aec7, 237f48dc6650bd9d5f70348a3af12a678ec59320, 840777627deb26d696b30e1718ed47a0ac5a591e, e938cdbefb48cb7e6846b77d938fe2483916eb24, 8c8f1bf35668d3cd1e95fd566618a0729c03ae83, 487862961674be989634f706922c7705c454f04c, 3b57bf9d4f77bb6dab9300c298d26cd4ee09a9cf, 12afc7885966c7e6d1c309685b2ccb8c956551c3.
+- Added tests for durable restart reads, exact Action/Operation identity binding, success-condition binding and incomplete evidence rejection.
+- Execution: local tests, compile, formatter, runtime, diff-check and OS commands NOT RUN under the standing user instruction. No PASS/FAIL evidence is asserted.
+- No backend/data/ files were accessed or changed; no OS action was invoked; Execution Gate remains default-off.
+- Status: SOURCE UPDATED — LOCAL VALIDATION PENDING.
+
 **Follow-up commits:** `a5e005c7821c2ba5997d5b9a5f909ec9cb7e5b9f` moves terminal ledger replay ahead of active-fence validation so completed/failed/unknown Action retries are read-only and never redispatch; `254d26ad2f333cf7da5e555db9139e5a9424429c` adds its regression case. The Operation protocol and Backend execution lifecycle contracts now document this replay rule. Validation remains NOT RUN.
 
 ## 2026-11-09 — B1B trusted Operation Action executor and independent outcome verification
