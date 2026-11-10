@@ -1,3 +1,17 @@
+## 2026-11-10 — B1B full Backend suite PASS (developer-reported)
+
+- Tested source: `main` at `dc76c1d4e08416ebb0a347aa81cc78b13adb597d`.
+- Command: `python -m unittest discover -s tests -v` from `backend/`.
+- Result: **2,649 tests; 0 failures/errors; 11 skipped; 12.605 seconds — PASS**.
+- This run validates the test-only deterministic identity correction for `test_canonical_digest_is_stable_for_mapping_order`. Production Operation ID generation and digest binding are unchanged.
+- Evidence: developer-provided terminal output in conversation. No separate focused rerun, formatter, Flutter validation or live macOS/TCC acceptance was reported by this run.
+- **Next validation:** Batch 2H local Debug macOS acceptance, including actual TCC responsible-process attribution, explicit Automation probe, harmless approved app controls and ADR-073 lifecycle/fail-closed checks. See `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`.
+- Execution Gate remains default-off. Preserve local `backend/data/`.
+
+**Status:** PASS — full Backend unit-test discovery. macOS/TCC and product acceptance OPEN.
+
+---
+
 ## 2026-11-10 — Full Backend suite PASS after canonicalization test correction
 
 - Tested source: `main` at `dc76c1d4e08416ebb0a347aa81cc78b13adb597d` (developer-reported checkout after syncing the test-only correction).

@@ -1,3 +1,13 @@
+## 2026-11-10 — B1B Backend suite PASS; next gate is local macOS/TCC acceptance
+
+- Tested source commit: `dc76c1d4e08416ebb0a347aa81cc78b13adb597d`.
+- Developer-reported full Backend discovery from `backend/`: **2,649 tests, 0 failures, 11 skipped, 12.605 seconds**.
+- B1B authenticated Operation Action lifecycle API is implemented. The full Backend unit-test gate is PASS; this is not macOS/TCC or end-to-end product acceptance.
+- Next acceptance boundary: Batch 2H / ADR-073 local Debug macOS acceptance. Follow `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md` and capture actual Accessibility/Automation responsible-process evidence, harmless approved application-control results, text-only observation, and lifecycle/fail-closed behavior.
+- Execution Gate remains default-off; preserve `backend/data/`; do not add screenshot fallback or Provider media disclosure.
+
+---
+
 ## 2026-11-10 — Full Backend suite PASS; platform acceptance remains open
 
 - Current `main` HEAD: `dc76c1d4e08416ebb0a347aa81cc78b13adb597d`.

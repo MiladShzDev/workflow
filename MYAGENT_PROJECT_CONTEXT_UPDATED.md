@@ -1,3 +1,14 @@
+## 2026-11-10 — B1B Backend suite PASS; next gate is local macOS/TCC acceptance
+
+- Tested source commit: `dc76c1d4e08416ebb0a347aa81cc78b13adb597d`.
+- Developer-reported command from `backend/`: `python -m unittest discover -s tests -v` — **2,649 tests, 0 failures, 11 skipped, 12.605 seconds**.
+- The canonical Operation mapping-order test now fixes the generated Operation ID within the test; production random ID generation and digest binding are unchanged.
+- B1B authenticated Operation Action lifecycle API is implemented and the full Backend suite is PASS. This does not establish macOS/TCC or live OS-action acceptance.
+- Next: Batch 2H / ADR-073 local Debug acceptance using `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`. Verify actual MyAgent Runner responsible-process attribution, explicit Accessibility and System Events Automation behavior, harmless approved app controls, text-only observation, and approval/rejection/cancellation/timeout/fail-closed behavior.
+- Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset; preserve local `backend/data/`; no screenshot fallback or Provider media disclosure.
+
+---
+
 ## 2026-11-10 — Full Backend suite PASS; platform acceptance remains open
 
 - Current `main` HEAD: `dc76c1d4e08416ebb0a347aa81cc78b13adb597d`.

@@ -1,3 +1,15 @@
+## 2026-11-10 — B1B full Backend validation PASS; platform acceptance handoff
+
+- Tested source: `main` at `dc76c1d4e08416ebb0a347aa81cc78b13adb597d`.
+- Developer-reported command from `backend/`: `python -m unittest discover -s tests -v`.
+- Result: **2,649 tests; 0 failures/errors; 11 skipped; 12.605 seconds**.
+- The sole failure in the preceding run was test isolation: two independently generated Operation IDs were compared in the mapping-order test. The test-only fix holds the Backend-generated ID constant; production identity generation and digest construction are unchanged.
+- B1B authenticated Operation lifecycle API and full Backend unit-test gate are PASS. Formatter and live macOS/TCC / ADR-073 acceptance remain open.
+- **Next:** Batch 2H local Debug macOS acceptance per `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`. Verify actual Runner responsible-process identity and explicit Accessibility/Automation behavior before harmless approved application-control checks. The diagnostic helper alone is not acceptance evidence.
+- Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset; preserve local `backend/data/`.
+
+---
+
 ## 2026-11-10 — B1B Full Backend regression validation PASS
 
 - Tested source: `main` at `dc76c1d4e08416ebb0a347aa81cc78b13adb597d`.

@@ -1,3 +1,16 @@
+## 2026-11-10 — B1B Backend lifecycle implementation validated; macOS acceptance is next
+
+- Tested source commit: `dc76c1d4e08416ebb0a347aa81cc78b13adb597d`.
+- Developer-reported full Backend discovery from `backend/`: `python -m unittest discover -s tests -v` — **2,649 tests, 0 failures, 11 skipped, 12.605 seconds**.
+- B1B authenticated Operation lifecycle API is implemented: local-Desktop-authenticated Action admission, Action execution and Operation finalization; scope remains `LAUNCH_APPLICATION` and `FOCUS_APPLICATION`, with the process execution gate default-off.
+- **Next acceptance boundary: Batch 2H / ADR-073 local Debug macOS acceptance.** Run the existing text-only TCC runbook from `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`: local static/automated validation, live Accessibility and Automation responsible-process checks, harmless explicitly approved application controls, text-only observation, and approval/rejection/cancellation/timeout/fail-closed checks.
+- The Swift TCC preflight is diagnostic only; its Accessibility result does not establish trust for MyAgent Runner/Backend, and Automation must be tested through the explicit System Events probe. Do not infer TCC acceptance from helper output.
+- **Do not enable** `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` for ordinary use or mark Computer Use accepted until all local acceptance evidence is reviewed. Preserve `backend/data/`; no Provider media disclosure or screenshot fallback.
+
+**Status:** B1B Backend unit-test gate PASS. Batch 2H / ADR-073 live macOS TCC and E2E acceptance OPEN.
+
+---
+
 ## 2026-11-10 — B1B authenticated Operation Action lifecycle API (FOCUSED LOCAL VALIDATION PASS; BROADER ACCEPTANCE OPEN)
 
 - The local-Desktop-authenticated admission, execution and terminal-finalization routes are implemented on `main`; scope remains the two application Actions only.
