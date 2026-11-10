@@ -8,6 +8,7 @@
 - MyAgent Runner's in-app permissions screen reports Accessibility Granted, Screen Recording Granted to MyAgent Runner, and Automation confirmed because System Events responded.
 - This closes the reported local source/test and in-app permission checks only. No successful live `observe_running_applications` output or its request-bound evidence has been supplied; global inventory and ADR-073 live E2E acceptance remain OPEN.
 - Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset/default-off. Do not use Screen Recording to introduce screenshot fallback; preserve `backend/data/`.
+- Safe-validation review: no supported independent product-path invocation exists in the current contract while the process gate is default-off. Direct helper execution is diagnostic only and does not establish Backend request/approval/evidence binding. Live inventory acceptance remains blocked pending an explicitly approved validation design; do not bypass the gate.
 
 ---
 
