@@ -38,6 +38,8 @@ class RunningApplicationDiagnosticService:
         if platform.system() != "Darwin":
             raise RunningApplicationDiagnosticError("unsupported_platform")
         now = time.monotonic()
+        diagnostic_id = secrets.token_hex(16)
+        request_id = "running-app-diagnostic:" + diagnostic_id
         with self._lock:
             if self._active:
                 raise RunningApplicationDiagnosticError("diagnostic_busy", retry_after=2)
@@ -46,10 +48,6 @@ class RunningApplicationDiagnosticService:
                 raise RunningApplicationDiagnosticError("diagnostic_rate_limited", retry_after=max(1, int(self.COOLDOWN_SECONDS - elapsed + 0.999)))
             self._active = True
             self._last_started_at = now
-
-        diagnostic_id = secrets.token_hex(16)
-        request_id = "running-app-diagnostic:" + diagnostic_id
-        with self._lock:
             self._active_request_id = request_id
         token = ProcessManager.set_request_id(request_id)
         try:
