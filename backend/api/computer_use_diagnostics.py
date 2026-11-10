@@ -22,12 +22,17 @@ async def diagnose_running_applications(request: Request):
     content_length = request.headers.get("content-length")
     if content_length is not None:
         try:
-            if int(content_length) > 2:
+            if int(content_length) < 0 or int(content_length) > 2:
                 raise HTTPException(status_code=422, detail={"code": "diagnostic_request_must_be_empty"})
         except ValueError:
             raise HTTPException(status_code=400, detail={"code": "invalid_content_length"}) from None
     body = bytearray()
     async for chunk in request.stream():
+        if len(body) + len(chunk) > 2:
+            raise HTTPException(
+                status_code=422,
+                detail={"code": "diagnostic_request_must_be_empty"},
+            )
         body.extend(chunk)
         if len(body) > 2:
             raise HTTPException(status_code=422, detail={"code": "diagnostic_request_must_be_empty"})
