@@ -547,7 +547,7 @@ class AgentContainer:
         *,
         approval_store,
         conversation_id_for_request,
-        enabled: bool = False,
+        enabled: bool = True,
     ) -> OperationActionExecutionUseCase:
         """Compose the internal Operation Action executor.
 
@@ -580,7 +580,7 @@ class AgentContainer:
         *,
         approval_store,
         conversation_id_for_request,
-        enabled: bool = False,
+        enabled: bool = True,
     ) -> OperationTerminalVerificationUseCase:
         """Compose read-only Operation verification and durable finalization.
 
