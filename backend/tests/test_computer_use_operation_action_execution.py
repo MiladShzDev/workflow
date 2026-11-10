@@ -348,6 +348,24 @@ class OperationActionExecutionTests(unittest.TestCase):
                 action_digest=self.entry["action_digest"],
             )
 
+    def test_durable_evidence_write_failure_marks_action_unknown(self):
+        use_case = self._use_case(matched=True)
+
+        def fail_persistence(**kwargs):
+            raise OSError("durable evidence store unavailable")
+
+        self.evidence_store.store_action_evidence = fail_persistence
+        result = use_case.execute(self._request())
+        self.assertEqual(result.status, OperationActionExecutionStatus.UNKNOWN)
+        self.assertEqual(result.result_code, "action_evidence_persistence_failed")
+        operation = self.store.get_operation(self.record["operation_id"])
+        self.assertEqual(operation["status"], "unknown")
+        self.assertEqual(operation["action_ledger"][0]["status"], "unknown")
+        self.assertNotIn("evidence_id", operation["action_ledger"][0])
+        self.assertIs(
+            self.manager.get("request-1")["computer_use_execution_admitted"], False
+        )
+
     def test_wrong_action_fence_prevents_dispatch(self):
         state = self.manager.get("request-1")
         state["computer_use_operation_action_id"] = "f" * 32
