@@ -1,3 +1,24 @@
+## ADR-078 Amendment A — Read-only inventory diagnostic (implementation pending)
+
+The approved design adds a separate local-Desktop-authenticated diagnostic route:
+
+`POST /api/v1/computer-use/diagnostics/running-applications`
+
+This route is not implemented yet. Do not call a guessed endpoint or invoke the Swift helper directly as a substitute for product-path acceptance.
+
+When implemented, it must:
+- be invoked only from an explicit local Desktop diagnostic control;
+- call only the existing read-only running-application observer with a Backend-owned maximum 10-second timeout;
+- use the local Desktop bearer authentication and a Backend-generated ProcessManager request identity;
+- enforce one concurrent request and a short cooldown;
+- return bounded text-only inventory and a diagnostic-only SHA-256 checksum;
+- keep inventory out of Product Evidence, approvals, Operations, conversation history, Provider context, telemetry and ordinary logs;
+- leave the process execution gate, Action allowlist, Durable Operation Action catalogue and TCC permissions unchanged.
+
+The helper's actual TCC trust/attribution must be verified separately from the Runner UI status. Diagnostic acceptance does not constitute ADR-073 Chat Computer Use E2E acceptance. See `docs/protocols/COMPUTER_USE_RUNNING_APPLICATIONS_DIAGNOSTIC_CONTRACT.md`.
+
+---
+
 ## 2026-11-10 — Developer-reported Debug Runner permission evidence
 
 The developer reports the following local results for the source checkout launched with `flutter run -d macos`:
