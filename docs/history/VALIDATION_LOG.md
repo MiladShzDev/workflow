@@ -1,3 +1,5 @@
+**Follow-up commits:** `a5e005c7821c2ba5997d5b9a5f909ec9cb7e5b9f` moves terminal ledger replay ahead of active-fence validation so completed/failed/unknown Action retries are read-only and never redispatch; `254d26ad2f333cf7da5e555db9139e5a9424429c` adds its regression case. The Operation protocol and Backend execution lifecycle contracts now document this replay rule. Validation remains NOT RUN.
+
 ## 2026-11-09 — B1B trusted Operation Action executor and independent outcome verification
 
 - Source commits: `1133cb87142ea830b6b9d6ef632bddfe5d29c031`, `3e174a50ab0a784e256d67bdd00deb2ed740d63a`, `22bf8df5df72d51d6bb7b5aa72214d3bc0b00894`, `794db213edec98ea302463d44ede7ceb08c26139`, `9006852fb6c8c11d3487eb785c7ae1cceac199e7`.
