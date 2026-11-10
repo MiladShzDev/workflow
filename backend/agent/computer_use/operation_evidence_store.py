@@ -81,6 +81,8 @@ class OperationEvidenceStore:
     ) -> dict[str, Any]:
         if not isinstance(attestation, ActionOutcomeAttestation):
             raise TypeError("attestation must be a trusted ActionOutcomeAttestation")
+        if not isinstance(content, bytes) or not content or len(content) > self.MAX_CONTENT_BYTES:
+            raise ValueError("evidence content must be non-empty and at most 1 MiB")
         if (
             attestation.request_id != request_id
             or attestation.execution_id != action_id
@@ -143,6 +145,8 @@ class OperationEvidenceStore:
         content: bytes,
     ) -> dict[str, Any]:
         """Persist a future Operation-level verifier envelope without asserting success."""
+        if not isinstance(content, bytes) or not content or len(content) > self.MAX_CONTENT_BYTES:
+            raise ValueError("evidence content must be non-empty and at most 1 MiB")
         if (
             not isinstance(success_conditions, list)
             or not success_conditions
