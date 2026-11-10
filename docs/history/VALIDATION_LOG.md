@@ -15,7 +15,7 @@
     tests.test_request_state_recovery \
     tests.test_main_lifespan_recovery -v
 
-  python -m compileall -q agent api core tests
+  python -m compileall -q agent api core tests main.py
 
   git diff --check
   ```
