@@ -1,3 +1,13 @@
+## 2026-11-10 — B1B Full Backend regression validation PASS
+
+- Tested source: `main` at `dc76c1d4e08416ebb0a347aa81cc78b13adb597d`.
+- Developer-reported command from `backend/`: `python -m unittest discover -s tests -v`.
+- Result: **2,649 tests; 0 failures/errors; 11 skipped; 12.605 seconds**.
+- The preceding 2,649-test run had one failure in `test_canonical_digest_is_stable_for_mapping_order`; the test-only correction holds the Backend-generated Operation ID constant so the assertion isolates canonical mapping order. Production ID generation and digest construction remain unchanged.
+- Status: **FULL BACKEND UNIT-TEST SUITE PASS**. Formatter and packaged macOS/TCC/live OS action acceptance remain open. Keep the Computer Use Execution Gate default-off and preserve `backend/data/`.
+
+---
+
 ## 2026-11-10 — B1B authenticated Operation Action lifecycle API (FOCUSED LOCAL VALIDATION PASS; BROADER ACCEPTANCE OPEN)
 
 - Implementation commit: `c615bc6ba84ef2af6350d3c43414bb8d69e91108`; API gate-test hardening: `15cde220e7151eaacbdb51f9e2ef8fee6374fc50`.

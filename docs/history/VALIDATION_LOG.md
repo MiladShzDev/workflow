@@ -1,3 +1,16 @@
+## 2026-11-10 — Full Backend suite PASS after canonicalization test correction
+
+- Tested source: `main` at `dc76c1d4e08416ebb0a347aa81cc78b13adb597d` (developer-reported checkout after syncing the test-only correction).
+- Command: `python -m unittest discover -s tests -v` from `backend/`.
+- Result: **2,649 tests; 0 failures/errors; 11 skipped; 12.605 seconds** — **PASS**.
+- This supersedes the immediately preceding run on `832399e82baa24e2ce8a679fe539c52efdea1be0` (2,649 tests, one failure, 11 skipped). The sole failure was the mapping-order canonicalization test comparing two separately generated random Operation IDs. The test now fixes the generated ID within the test; production ID generation and digest binding are unchanged.
+- Evidence classification: developer-reported local terminal output. Focused module rerun was not separately reported; the full discovery run is the validation evidence for the corrected test.
+- This closes the full Backend-suite gate for the current source. Formatter, packaged macOS/TCC acceptance and live OS action acceptance remain open. Execution Gate remains default-off; keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve local `backend/data/`.
+
+**Status:** PASS — full Backend unit-test discovery. Platform/product acceptance remains open.
+
+---
+
 ## 2026-11-10 — Full Backend suite initial run (ONE TEST FAILURE; TEST FIX COMMITTED / RERUN PENDING)
 
 - Developer-reported command: `python -m unittest discover -s tests -v` from `backend/`, on source commit `832399e82baa24e2ce8a679fe539c52efdea1be0`.

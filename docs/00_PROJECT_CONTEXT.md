@@ -1,3 +1,12 @@
+## 2026-11-10 — Full Backend suite PASS; platform acceptance remains open
+
+- Current `main` HEAD: `dc76c1d4e08416ebb0a347aa81cc78b13adb597d`.
+- Developer-reported local full Backend discovery: `python -m unittest discover -s tests -v` from `backend/` — **2,649 tests, 0 failures, 11 skipped, 12.605 seconds**.
+- The preceding full-suite failure was isolated to the mapping-order test comparing distinct generated Operation IDs. The test now holds that ID constant; production identity generation and digest binding are unchanged.
+- Full Backend unit-test validation is PASS. Formatter, packaged macOS/TCC and live OS action acceptance remain open. Execution Gate stays default-off; preserve `backend/data/`.
+
+---
+
 ## 2026-11-10 — B1B authenticated Operation Action lifecycle API (FOCUSED LOCAL VALIDATION PASS; BROADER ACCEPTANCE OPEN)
 
 - Added local-Desktop-authenticated routes for constituent Action admission, execution and Operation terminal verification:

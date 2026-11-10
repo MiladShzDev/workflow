@@ -1,3 +1,11 @@
+## 2026-11-10 — Full Backend suite validation PASS
+
+- Developer-reported local full-suite run on `main` at `dc76c1d4e08416ebb0a347aa81cc78b13adb597d`: **2,649 tests, zero failures, 11 skipped, 12.605s**.
+- Confirms the test-only deterministic Operation ID correction resolves the prior canonicalization test failure; production Operation ID generation and digest binding are unchanged.
+- Full Backend unit-test validation is now PASS. macOS/TCC and live OS action acceptance remain open; execution gate remains default-off.
+
+---
+
 ## 2026-11-10 — Operation canonicalization test determinism
 
 - Corrected the mapping-order stability test to hold the Backend-generated Operation ID constant while comparing canonical envelopes and digests. Production Operation ID generation and inclusion in the digest are unchanged.
