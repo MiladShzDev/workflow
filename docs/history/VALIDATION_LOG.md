@@ -1,3 +1,17 @@
+## 2026-11-10 — Operation terminal verification focused validation PASS (DEVELOPER-REPORTED)
+
+- Corrected checkout: `main` at `f64467d28c27489d1c9567c7e805e63c624d434b`, pulled by the developer before the final rerun.
+- `python -m unittest discover -s tests -p 'test_computer_use_operation_store.py'` from `backend/` — **16/16 PASS** on the corrected checkout. This closes the one fixture-only failure from the preceding run; the successful Action fixture now includes its required durable `evidence_id`.
+- On the preceding implementation checkout `9bbe087f8e4e0502b2e6ec0d914f60cf901f6ac3`, developer-reported focused results were: terminal verification **9/9 PASS**, Action admission **7/7 PASS**, AgentContainer composition **15/15 PASS**, and `python -m compileall -q agent core tests` completed without reported errors.
+- `git diff 965187bd3834cecb51b5f85fc914beffd1ddc2ed..HEAD --check` — no output/errors on corrected checkout `f64467d28c27489d1c9567c7e805e63c624d434b`.
+- Across the reported focused suites, **47 tests passed** (31 on `9bbe087`, 16 on `f64467d`). The intervening `f64467d` commit changes the test fixture and documentation whitespace only; it does not change production implementation.
+- Full Backend suite, formatter, packaged macOS/TCC and live OS acceptance were not run/reported. This is focused Backend evidence only, not full B1B/product acceptance.
+- Local `backend/data/` artifacts were intentionally preserved. Execution Gate remains default-off.
+
+**Status:** PASS — Operation terminal-verification focused validation and related store/admission/composition regressions are complete. Broader B1B integration and live macOS/TCC acceptance remain separate gates.
+
+---
+
 ## 2026-11-09 — B1B post-fix local regression results (DEVELOPER-REPORTED PASS)
 
 **Tested source:** main commit 965187bd3834cecb51b5f85fc914beffd1ddc2ed.

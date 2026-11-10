@@ -9,7 +9,7 @@
 - AgentContainer shares one OperationEvidenceStore instance per approval-store path between Action execution and terminal verification. The new factory remains disabled by default.
 - Added focused tests for terminal outcomes, cancellation races, evidence identity, admission closure, macOS verifier behavior and composition.
 - No HTTP/Provider surface, Action allowlist expansion, OS input dispatch, execution-gate enablement or backend/data/ change.
-- B1B focused validation is developer-reported PASS (Evidence Store 5/5; integration selection 74/74; five earlier failures rerun individually and passed). New terminal-verification tests and static checks remain pending.
+- B1B Evidence Store/integration results were developer-reported PASS (5/5 and 74/74; five earlier failures rerun individually and included in the 74). Terminal verification 9/9, Action admission 7/7 and AgentContainer composition 15/15 were subsequently reported PASS; `compileall` completed without reported errors. After the fixture correction in `f64467d28c27489d1c9567c7e805e63c624d434b`, Operation store passed 16/16 and `git diff ... --check` was clean. Full Backend and live macOS/TCC acceptance remain open.
 
 ---
 

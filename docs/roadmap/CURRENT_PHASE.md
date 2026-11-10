@@ -1,4 +1,4 @@
-## 2026-11-09 — Operation Terminal Verification and Atomic Finalization (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-11-10 — Operation Terminal Verification and Atomic Finalization (FOCUSED LOCAL VALIDATION PASS; BROADER ACCEPTANCE OPEN)
 
 - Base: main / 965187bd3834cecb51b5f85fc914beffd1ddc2ed. Implementation commit: `5b326d5b8f94b4f4608145ea04bd18787af94a23`. This follows the developer-reported B1B local results: OperationEvidenceStore 5/5 and integration selection 74/74 passed; the five earlier regressions were individually rerun and passed (included in the 74). Exact shell command strings were not supplied. Full suite, compileall, formatter and diff-check remain unreported.
 - Added the internal OperationTerminalVerificationUseCase. It reopens and re-hashes every Action evidence record using the full durable binding, validates the approved parameter digest, target, postcondition and positive result, then atomically transitions executing→verifying to close later Action admission.
@@ -8,8 +8,8 @@
 - AgentContainer shares one evidence-store instance per approval-store path between Action execution and terminal verification. The new internal factory defaults disabled.
 - Focused regression tests added for success, failure, unknown, gate-off, cancellation race, evidence binding, terminal immutability, scope-guard behavior, macOS verifier behavior and composition.
 - No HTTP route, Provider surface, Action allowlist expansion, OS input dispatch, process-gate enablement or backend/data/ change.
-- **Terminal-verification validation: PENDING.** The new focused suite, compileall, formatter and git diff-check have not been run locally by the assistant. Do not mark this slice accepted until developer-reported local validation is recorded.
-- Next: developer runs the new terminal-verification test module, related Operation store/admission/composition suites, compileall and git diff-check against the committed SHA.
+- **Focused local validation:** terminal verification 9/9, Action admission 7/7 and AgentContainer composition 15/15 passed at `9bbe087f8e4e0502b2e6ec0d914f60cf901f6ac3`; compileall completed without reported errors. After pulling `f64467d28c27489d1c9567c7e805e63c624d434b`, Operation store passed 16/16 and `git diff ... --check` was clean. The intervening commit changes only the test fixture and docs. Full Backend, formatter and live macOS/TCC acceptance remain unreported.
+- Next source-backed gap: add the bounded local-Desktop authenticated HTTP lifecycle for Action admission, Action execution and Operation finalization. The descriptor builder, admission coordinator, executor and terminal verifier already exist internally. Preserve default-off execution, exact request fences, local-client auth and the two-action allowlist; do not add Provider-facing access.
 
 ---
 

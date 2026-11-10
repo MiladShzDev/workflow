@@ -1,4 +1,4 @@
-## 2026-11-09 — B1B local regression evidence and Operation terminal verification (SOURCE UPDATED; TERMINAL VALIDATION PENDING)
+## 2026-11-10 — B1B Operation terminal verification (FOCUSED LOCAL VALIDATION PASS; BROADER ACCEPTANCE OPEN)
 
 **Base main HEAD:** 965187bd3834cecb51b5f85fc914beffd1ddc2ed
 **Implementation commit:** `5b326d5b8f94b4f4608145ea04bd18787af94a23`
@@ -31,7 +31,9 @@
 
 **Limits:** exactly one approved application target; only application_running and application_focused conditions. Internal only; no HTTP route or Provider surface. No OS input dispatch, Action allowlist expansion, process-gate enablement or backend/data/ modification. Both Action execution and terminal verification remain disabled by default. Single Backend process only.
 
-**Validation:** terminal-verification tests, compileall, formatter, diff-check and macOS/TCC validation NOT RUN by the assistant. **Status: SOURCE UPDATED — LOCAL VALIDATION PENDING.** B1B evidence-store/Action integration focused suites have developer-reported PASS; this terminal-verification slice is not accepted until its new focused suite and static checks pass locally.
+**Next source-backed gap:** the authenticated API exposes Operation create/list/get/decision but not constituent Action admission, Action execution or terminal finalization. The trusted descriptor builder, admission coordinator, Action executor and terminal verifier exist as internal components. A bounded local-Desktop API integration is the next candidate; it must retain the exact request/Operation/Action fence, process gate, local-client authentication and current two-Action allowlist. No Provider-facing route is permitted.
+
+**Validation (developer-reported local):** terminal verification 9/9, Action admission 7/7 and AgentContainer composition 15/15 passed at `9bbe087f8e4e0502b2e6ec0d914f60cf901f6ac3`; `python -m compileall -q agent core tests` completed without reported errors at that checkout. After pulling `f64467d28c27489d1c9567c7e805e63c624d434b`, the corrected Operation store suite passed 16/16 and the repository diff-check was clean. The intervening commit changes only the test fixture and documentation whitespace, not production code. Formatter, full Backend suite and live macOS/TCC acceptance were not run. **Status: FOCUSED LOCAL VALIDATION PASS; BROADER B1B / PLATFORM ACCEPTANCE OPEN.**
 
 ---
 

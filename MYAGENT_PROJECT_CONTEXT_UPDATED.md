@@ -1,4 +1,4 @@
-## 2026-11-09 — Operation Terminal Verification and Atomic Finalization (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-11-10 — Operation Terminal Verification and Atomic Finalization (FOCUSED LOCAL VALIDATION PASS; BROADER ACCEPTANCE OPEN)
 
 - Implementation commit: `5b326d5b8f94b4f4608145ea04bd18787af94a23` on `main`.
 
@@ -7,7 +7,8 @@
 - Operation-scope evidence is persisted before terminal state. Verified success and verified failure are atomically persisted; verifier/persistence/cancellation uncertainty becomes unknown. Request scope is released only after durable terminal persistence, with the short terminal write serialized against request cancellation.
 - Current verifier scope: one approved application target; application_running and application_focused only. Internal AgentContainer factory defaults disabled.
 - No HTTP route, Provider surface, Action allowlist expansion, OS input dispatch, execution-gate enablement or backend/data/ change.
-- New terminal-verification tests and compileall/formatter/diff-check remain NOT RUN. Status: SOURCE UPDATED — LOCAL VALIDATION PENDING.
+- Developer-reported local validation: terminal verification 9/9, Action admission 7/7 and AgentContainer composition 15/15 passed at `9bbe087f8e4e0502b2e6ec0d914f60cf901f6ac3`; compileall completed without reported errors. After pulling `f64467d28c27489d1c9567c7e805e63c624d434b`, Operation store passed 16/16 and diff-check was clean. The intervening commit changed only the test fixture and documentation whitespace. Full Backend, formatter and live macOS/TCC acceptance remain open. Status: FOCUSED LOCAL VALIDATION PASS; BROADER ACCEPTANCE OPEN.
+- Next source-backed gap: authenticated local-Desktop API integration for Action admission/execution and Operation finalization. Existing trusted builder, admission coordinator, executor and terminal verifier are internal only. Keep execution default-off, preserve local-client authentication and the two-Action allowlist, and add no Provider-facing route.
 - Contract: docs/protocols/COMPUTER_USE_OPERATION_CONTRACT.md; evidence: docs/backend/COMPUTER_USE_OPERATION_EVIDENCE_STORAGE.md; handoff: docs/implementation/IMPLEMENTATION_STATE.md.
 
 ---
