@@ -62,8 +62,9 @@ class OperationEvidenceStore:
         if not isinstance(storage_path, (str, Path)) or not str(storage_path).strip():
             raise ValueError("storage_path must be a non-empty path")
         self.base_path = Path(storage_path)
+        self.base_path.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.operations_path = self.base_path / "operations"
-        self.operations_path.mkdir(parents=True, exist_ok=True)
+        self.operations_path.mkdir(mode=0o700, parents=True, exist_ok=True)
         self._lock = threading.RLock()
 
     def store_action_evidence(
@@ -259,7 +260,7 @@ class OperationEvidenceStore:
         self._validate_record(record, operation_id, evidence_id)
         directory = self.operations_path / operation_id
         with self._lock:
-            directory.mkdir(parents=True, exist_ok=True)
+            directory.mkdir(mode=0o700, parents=True, exist_ok=True)
             if sum(1 for _ in directory.glob("*.json")) >= self.MAX_RECORDS_PER_OPERATION:
                 raise ValueError("Operation evidence capacity has been reached")
             target = directory / f"{evidence_id}.json"
@@ -267,7 +268,10 @@ class OperationEvidenceStore:
                 raise OperationEvidenceConflict("evidence identifier collision")
             fd, temporary = tempfile.mkstemp(prefix=".evidence-", suffix=".tmp", dir=directory)
             try:
-                os.fchmod(fd, 0o600)
+                if hasattr(os, "fchmod"):
+                    os.fchmod(fd, 0o600)
+                else:
+                    os.chmod(temporary, 0o600)
                 with os.fdopen(fd, "w", encoding="utf-8") as stream:
                     json.dump(record, stream, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
                     stream.flush()
