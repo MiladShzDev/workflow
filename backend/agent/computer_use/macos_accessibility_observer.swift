@@ -337,7 +337,7 @@ if input.count <= 4096,
         else {
             index = applications.count
             applicationIndexes[key] = index
-            applications.append(["application_id": clean(bundleID, limit: 256), "name": name,
+            applications.append(["application_id": clean(bundleID ?? "", limit: 256), "name": name,
                                   "windows": [], "accessibility_status": accessibilityStatus])
         }
         var record = applications[index]
@@ -366,6 +366,7 @@ if input.count <= 4096,
     let finalStatus = truncationReasons.isEmpty ? "complete" : "truncated"
     emitDiscovery(finalStatus, applications, truncationReasons,
                   backgroundApplications: backgroundApplications, helperProcesses: helperProcesses)
+}
 guard input.count <= 4096,
       let object = try? JSONSerialization.jsonObject(with: input) as? [String: Any],
       Set(object.keys) == Set(["application_id", "window_id", "timeout_seconds", "max_text_chars", "max_elements"]),

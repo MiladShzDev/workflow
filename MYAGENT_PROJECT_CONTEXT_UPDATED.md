@@ -1,3 +1,10 @@
+## 2026-11-11 — Fix running-applications Swift observer compilation and regression assertion (SOURCE UPDATED / LOCAL RETEST PENDING)
+
+- Developer-reported validation on the preceding main revision: 76/77 focused Backend tests passed; one source-inspection assertion expected serialized snake_case response keys inside the Swift discovery block, although those keys are emitted by the shared response encoder. Swift type-check also exposed a missing closing brace at the end of the discovery branch, an optional Bundle ID passed to a non-optional cleaner, and a resulting scope collision for the second `deadline`.
+- Closed the discovery branch, made the already-validated Bundle ID unwrap explicit at the record-construction boundary, and aligned the regression test with the actual Swift local identifiers while asserting both non-user-facing categories branch before any AX application query.
+- `backend/data/`, diagnostic/public schema, Product Computer Use projection, TCC, Action catalogue and Execution Gate are unchanged.
+- Local Backend rerun and Swift type-check remain pending; no PASS is claimed.
+
 ## 2026-11-11 — Separate user-facing apps from background/helper processes (SOURCE UPDATED / LOCAL VALIDATION PENDING)
 
 - Implementation commit: `27071d69946bc362991da3fc5f5fefebd6f50446`.
