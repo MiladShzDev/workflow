@@ -271,3 +271,21 @@ The internal `operation_action_admission` coordinator is the only intended path 
 An Operation may be in `approved` state for its first Action or `executing` state for a subsequent Action. The durable ledger remains authoritative for sequence, idempotency, deadline/count limits and verified-success dependency ordering. A subsequent Action is not admissible until the preceding ledger entry is independently verified `succeeded` and its exact request fence has been released.
 
 **HTTP exposure is intentionally deferred.** An admission endpoint must not strand an Action in `admitted` with a request fence that no trusted component can close. First integrate a trusted executor and action-specific outcome verifier that always records `succeeded`, `failed` or `unknown` and releases the exact Action fence only after the durable outcome. Only then expose the coordinator through the authenticated Desktop API. Admission itself never dispatches OS input and does not enable the process execution gate.
+
+
+## 13. Trusted execution of an admitted Operation Action
+
+The internal `OperationActionExecutionUseCase` consumes only an Action ledger entry already in `admitted` state and the exact persisted `RequestStateManager` Operation/Action fence. It must not accept a Provider/client descriptor or reconstruct scope from caller fields.
+
+Execution requirements for the current application-only slice:
+
+1. Re-load the Operation from the durable store and bind approval ID, Operation digest, request ID and conversation ID.
+2. Require the RequestState to remain `awaiting_computer_use`, Computer Use enabled, and the exact Operation ID + Action ID fence to be active.
+3. Rebuild the descriptor from the durable Operation, current effective engine policy, trusted request state and canonical User intent; compare every descriptor field to the durable ledger entry before dispatch.
+4. Dispatch exactly one canonical `ActionRequest(name="computer_use")` through `ActionExecutor` → `ComputerUseEngine` → the registered platform adapter. The current fixed Action timeout is 30 seconds and the coordinator permits one in-flight execution with no pending queue.
+5. After dispatch, independently re-query the target application state through the trusted macOS adapter. The read-only `ui.accessibility/verify_application_state` evidence must be request-owned, complete, locally sourced, digest-checked and fresh; helper success or Provider output is not a postcondition attestation.
+6. Persist `succeeded` or `failed` only from a verified postcondition. Missing, stale, malformed or unavailable evidence yields `unknown`.
+7. Persist the terminal ledger outcome before releasing the exact Action fence. If the outcome write or fence release fails, retain the remaining fence. An unexpected ActionExecutor exception marks the ledger `unknown` and retains the fence because termination is not proven.
+8. A verified Action success leaves the parent Operation `executing`; only a separate Operation-level verifier may call the existing terminal attestation store method.
+
+The AgentContainer factory is internal and defaults `enabled=False`. No HTTP endpoint is exposed by this slice. The process gate remains controlled by explicit local macOS operator opt-in; API/Provider payloads cannot change it. Only `LAUNCH_APPLICATION` and `FOCUS_APPLICATION` are currently executable through this Operation path.
