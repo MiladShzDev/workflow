@@ -68,6 +68,106 @@ void main() {
     expect(retried, isTrue);
   });
 
+  testWidgets('renders one approval surface for a bounded Operation containing multiple Action types', (tester) async {
+    Map<String, dynamic>? decided;
+    String? decision;
+    final operation = {
+      'operation_id': 'oooooooooooooooooooooooooooooooo',
+      'approval_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      'operation_digest': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+      'status': 'awaiting_user_approval',
+      'expires_at': '2026-11-10T12:00:00Z',
+      'envelope': {
+        'intent': {
+          'goal': 'Open Calculator and focus it',
+          'success_conditions': ['application_running', 'application_focused'],
+        },
+        'scope': {
+          'application_targets': ['Calculator'],
+          'allowed_effects': ['application.launch', 'application.focus'],
+          'allowed_action_types': ['LAUNCH_APPLICATION', 'FOCUS_APPLICATION'],
+          'allowed_paths': [],
+          'workspace_root_id': 'workspace-1',
+          'max_action_count': 2,
+          'deadline_seconds': 120,
+        },
+        'content_bindings': [],
+        'visual_observation': {
+          'local_capture_allowed': false,
+          'remote_provider_disclosure_allowed': false,
+        },
+      },
+    };
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: const [{'role': 'user', 'content': 'Open Calculator'}],
+            expand: true,
+            operations: [operation],
+            onOperationDecision: (value, choice) async {
+              decided = value;
+              decision = choice;
+            },
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Computer Use Operation'), findsOneWidget);
+    expect(find.text('Open Calculator and focus it'), findsOneWidget);
+    expect(find.text('Allowed Action types: LAUNCH_APPLICATION, FOCUS_APPLICATION'), findsOneWidget);
+    expect(find.text('Approve Operation'), findsOneWidget);
+    expect(find.text('Reject Operation'), findsOneWidget);
+    expect(find.text('Approve action'), findsNothing);
+    expect(find.text('Execute approved action'), findsNothing);
+
+    await tester.tap(find.text('Approve Operation'));
+    await tester.pump();
+    expect(decided?['operation_id'], 'oooooooooooooooooooooooooooooooo');
+    expect(decision, 'approved');
+  });
+
+  testWidgets('does not show Operation decision controls after approval', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: [],
+            operations: [
+              {
+                'operation_id': 'oooooooooooooooooooooooooooooooo',
+                'status': 'approved',
+                'envelope': {
+                  'intent': {'goal': 'Launch Calculator', 'success_conditions': ['application_running']},
+                  'scope': {
+                    'application_targets': ['Calculator'],
+                    'allowed_effects': ['application.launch'],
+                    'allowed_action_types': ['LAUNCH_APPLICATION'],
+                    'allowed_paths': [],
+                    'workspace_root_id': 'workspace-1',
+                    'max_action_count': 1,
+                    'deadline_seconds': 120,
+                  },
+                  'content_bindings': [],
+                  'visual_observation': {
+                    'local_capture_allowed': false,
+                    'remote_provider_disclosure_allowed': false,
+                  },
+                },
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Approved — Action admission remains separate'), findsOneWidget);
+    expect(find.text('Approve Operation'), findsNothing);
+    expect(find.text('Reject Operation'), findsNothing);
+    expect(find.textContaining('does not dispatch Actions'), findsOneWidget);
+  });
+
   testWidgets('renders each pending Computer Use proposal with an independent approval callback', (tester) async {
     String? decidedProposal;
     String? decision;

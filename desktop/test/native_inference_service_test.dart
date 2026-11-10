@@ -437,6 +437,42 @@ void main() {
     expect(prompt, contains('plus target_application, integer x and integer y'));
   });
 
+  test('extracts only structurally valid Operation proposal envelopes', () {
+    const operation = {
+      'type': 'computer_use_operation',
+      'proposal': {
+        'intent': {'goal': 'Launch Calculator', 'success_conditions': ['application_running']},
+        'scope': {
+          'application_targets': ['Calculator'],
+          'allowed_paths': [],
+          'allowed_effects': ['application.launch'],
+          'allowed_action_types': ['LAUNCH_APPLICATION'],
+          'max_action_count': 1,
+          'deadline_seconds': 120,
+        },
+        'content_bindings': [],
+        'visual_observation': {
+          'local_capture_allowed': false,
+          'remote_provider_disclosure_allowed': false,
+        },
+      },
+    };
+    final encoded = jsonEncode(operation);
+    expect(NativeInferenceService.extractComputerUseOperation(encoded), operation);
+    expect(
+      NativeInferenceService.extractComputerUseOperation('Proposal:\n```json\n$encoded\n```'),
+      operation,
+    );
+    expect(NativeInferenceService.extractComputerUseOperation('ordinary response'), isNull);
+    expect(
+      NativeInferenceService.extractComputerUseOperation(
+        jsonEncode({'type': 'computer_use_operation', 'proposal': {'intent': {}}}),
+      ),
+      isNull,
+    );
+    expect(NativeInferenceService.extractComputerUseOperation(encoded.replaceFirst('"type"', '"untrusted_type"')), isNull);
+  });
+
   test('extracts typed Computer Use JSON from plain, fenced, and explanatory model text', () {
     const action = {
       'type': 'computer_use_action',

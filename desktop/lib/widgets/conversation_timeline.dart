@@ -17,6 +17,9 @@ class ConversationTimeline extends StatelessWidget {
     this.showEmptyState = true,
     this.isAssistantLoading = false,
     this.proposals = const [],
+    this.operations = const [],
+    this.onOperationDecision,
+    this.decidingOperationIds = const {},
     this.onProposalDecision,
     this.onProposalExecute,
     this.onProposalRefresh,
@@ -34,6 +37,9 @@ class ConversationTimeline extends StatelessWidget {
   final bool showEmptyState;
   final bool isAssistantLoading;
   final List<Map<String, dynamic>> proposals;
+  final List<Map<String, dynamic>> operations;
+  final Future<void> Function(Map<String, dynamic>, String)? onOperationDecision;
+  final Set<String> decidingOperationIds;
   final Future<void> Function(Map<String, dynamic>, String)? onProposalDecision;
   final Future<void> Function(Map<String, dynamic>)? onProposalExecute;
   final Future<void> Function(Map<String, dynamic>)? onProposalRefresh;
@@ -84,7 +90,7 @@ class ConversationTimeline extends StatelessWidget {
       );
     }
 
-    if (messages.isEmpty && proposals.isEmpty && !isAssistantLoading) {
+    if (messages.isEmpty && proposals.isEmpty && operations.isEmpty && !isAssistantLoading) {
       if (!showEmptyState) return const SizedBox.expand();
       return Column(
         key: const ValueKey<String>('conversation-empty'),
@@ -117,11 +123,25 @@ class ConversationTimeline extends StatelessWidget {
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(12, 12, 26, 12),
         shrinkWrap: !expand,
-        itemCount: messages.length + proposals.length + (isAssistantLoading ? 1 : 0),
+        itemCount: messages.length + operations.length + proposals.length + (isAssistantLoading ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
-          if (index >= messages.length && index < messages.length + proposals.length) {
-            final proposal = proposals[index - messages.length];
+          if (index >= messages.length &&
+              index < messages.length + operations.length) {
+            final operation = operations[index - messages.length];
+            final operationId = operation['operation_id']?.toString() ?? '';
+            return _ComputerUseOperationCard(
+              operation: operation,
+              onDecision: onOperationDecision == null
+                  ? null
+                  : (decision) => onOperationDecision!(operation, decision),
+              isDeciding: decidingOperationIds.contains(operationId),
+            );
+          }
+          final proposalStart = messages.length + operations.length;
+          if (index >= proposalStart &&
+              index < proposalStart + proposals.length) {
+            final proposal = proposals[index - proposalStart];
             return _ComputerUseProposalCard(
               proposal: proposal,
               onDecision: onProposalDecision == null ? null : (decision) => onProposalDecision!(proposal, decision),
@@ -133,7 +153,8 @@ class ConversationTimeline extends StatelessWidget {
               isCancelling: cancellingProposalIds.contains(proposal['proposal_id']?.toString()),
             );
           }
-          if (isAssistantLoading && index == messages.length + proposals.length) {
+          if (isAssistantLoading &&
+              index == messages.length + operations.length + proposals.length) {
             return const _AssistantResponseLoadingIndicator();
           }
           final message = messages[index];
@@ -179,6 +200,153 @@ class ConversationTimeline extends StatelessWidget {
 }
 
 
+
+class _ComputerUseOperationCard extends StatelessWidget {
+  const _ComputerUseOperationCard({
+    required this.operation,
+    this.onDecision,
+    this.isDeciding = false,
+  });
+
+  final Map<String, dynamic> operation;
+  final ValueChanged<String>? onDecision;
+  final bool isDeciding;
+
+  String _values(dynamic value) {
+    if (value is! List) return 'None';
+    final items = value.map((item) => item.toString()).toList(growable: false);
+    return items.isEmpty ? 'None' : items.join(', ');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final status = operation['status']?.toString() ?? 'unknown';
+    final envelope = operation['envelope'];
+    final intent = envelope is Map ? envelope['intent'] : null;
+    final scope = envelope is Map ? envelope['scope'] : null;
+    final visual = envelope is Map ? envelope['visual_observation'] : null;
+    final contentBindings = envelope is Map ? envelope['content_bindings'] : null;
+    final pending = status == 'awaiting_user_approval';
+    final statusLabel = switch (status) {
+      'awaiting_user_approval' => 'Awaiting your approval',
+      'approved' => 'Approved — Action admission remains separate',
+      'rejected' => 'Rejected',
+      'expired' => 'Approval expired',
+      'executing' => 'Executing',
+      'verifying' => 'Verifying outcome',
+      'succeeded' => 'Operation succeeded — independently verified',
+      'failed' => 'Operation failed',
+      'unknown' => 'Outcome unknown — do not replay',
+      _ => status,
+    };
+    final goal = intent is Map ? intent['goal']?.toString() ?? 'Unavailable' : 'Unavailable';
+    final successConditions = intent is Map ? intent['success_conditions'] : null;
+    final applicationTargets = scope is Map ? scope['application_targets'] : null;
+    final allowedEffects = scope is Map ? scope['allowed_effects'] : null;
+    final allowedActions = scope is Map ? scope['allowed_action_types'] : null;
+    final allowedPaths = scope is Map ? scope['allowed_paths'] : null;
+    final maxActions = scope is Map ? scope['max_action_count']?.toString() ?? '—' : '—';
+    final deadline = scope is Map ? scope['deadline_seconds']?.toString() ?? '—' : '—';
+    final workspace = scope is Map ? scope['workspace_root_id']?.toString() ?? '—' : '—';
+    final captureAllowed = visual is Map ? visual['local_capture_allowed']?.toString() ?? 'unknown' : 'unknown';
+    final remoteAllowed = visual is Map ? visual['remote_provider_disclosure_allowed']?.toString() ?? 'unknown' : 'unknown';
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 620),
+        child: Card(
+          key: ValueKey<String>('computer-use-operation-${operation['operation_id']}'),
+          color: MyAgentTokens.surfaceRaised,
+          shape: RoundedRectangleBorder(
+            side: BorderSide(color: MyAgentTokens.border),
+            borderRadius: BorderRadius.circular(MyAgentTokens.radiusLarge),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  const Icon(Icons.task_alt_rounded, size: 18),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text('Computer Use Operation', style: TextStyle(fontWeight: FontWeight.w600)),
+                  ),
+                  Flexible(
+                    child: Text(statusLabel, textAlign: TextAlign.end, style: Theme.of(context).textTheme.labelSmall),
+                  ),
+                ]),
+                const SizedBox(height: 10),
+                Text(goal, style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: 8),
+                Text('Success conditions: ${_values(successConditions)}'),
+                Text('Application targets: ${_values(applicationTargets)}'),
+                Text('Allowed effects: ${_values(allowedEffects)}'),
+                Text('Allowed Action types: ${_values(allowedActions)}'),
+                Text('Allowed workspace paths: ${_values(allowedPaths)}'),
+                Text('Workspace identity: $workspace'),
+                Text('Action limit: $maxActions'),
+                Text('Operation deadline: $deadline seconds'),
+                Text('Local visual capture allowed: $captureAllowed'),
+                Text('Remote Provider visual disclosure allowed: $remoteAllowed'),
+                if (contentBindings is List && contentBindings.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  const Text('Bound content', style: TextStyle(fontWeight: FontWeight.w600)),
+                  for (final binding in contentBindings)
+                    if (binding is Map)
+                      Text(
+                        '${binding['content_id']}: ${binding['media_type']} · ${binding['byte_length']} bytes · ${binding['binding_mode']}',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                ],
+                if (operation['expires_at'] is String) ...[
+                  const SizedBox(height: 6),
+                  Text('Approval expires: ${operation['expires_at']}', style: Theme.of(context).textTheme.bodySmall),
+                ],
+                if (pending) ...[
+                  const SizedBox(height: 12),
+                  const Text(
+                    'One approval covers this bounded Operation only. Each Action remains subject to Backend policy, target validation, durable admission and outcome verification.',
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(spacing: 8, children: [
+                    OutlinedButton(
+                      key: ValueKey<String>('reject-computer-use-operation-${operation['operation_id']}'),
+                      onPressed: isDeciding || onDecision == null ? null : () => onDecision!('rejected'),
+                      child: const Text('Reject Operation'),
+                    ),
+                    FilledButton(
+                      key: ValueKey<String>('approve-computer-use-operation-${operation['operation_id']}'),
+                      onPressed: isDeciding || onDecision == null ? null : () => onDecision!('approved'),
+                      child: isDeciding
+                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Text('Approve Operation'),
+                    ),
+                  ]),
+                ],
+                if (status == 'approved') ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'Approval is recorded. This UI does not dispatch Actions; the next lifecycle stage must admit each Action through the Backend.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+                if (status == 'unknown') ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'The Operation may have produced side effects. Do not submit or replay it automatically.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class _ComputerUseProposalCard extends StatelessWidget {
   const _ComputerUseProposalCard({

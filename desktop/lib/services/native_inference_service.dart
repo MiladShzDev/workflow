@@ -17,6 +17,10 @@ class NativeInferenceService {
   static const String computerUseOutputContract = r'''
 COMPUTER USE OUTPUT CONTRACT (MANDATORY):
 Treat the latest explicit user request as the task. Return exactly one JSON object and nothing else.
+For an application launch/focus task, return one Operation proposal (one user approval for the complete bounded goal) using exactly:
+{"type":"computer_use_operation","proposal":{"intent":{"goal":"<exact user goal>","success_conditions":["application_running"]},"scope":{"application_targets":["<exact user-named application>"],"allowed_paths":[],"allowed_effects":["application.launch"],"allowed_action_types":["LAUNCH_APPLICATION"],"max_action_count":1,"deadline_seconds":120},"content_bindings":[],"visual_observation":{"local_capture_allowed":false,"remote_provider_disclosure_allowed":false}}}
+If the user explicitly asks only to focus an already-running application, use success condition "application_focused", effect "application.focus", and action type "FOCUS_APPLICATION". If both launch and focus are genuinely required, include only those two exact effects/action types and their corresponding success conditions, with max_action_count 2. Keep application_targets exact and minimal. Do not invent workspace paths or content bindings. The Backend independently validates the Operation, effective policy, explicit target intent and every admitted Action. Never include operation_id, approval_id, digest, provider/model identity, workspace_root_id or any Backend-owned field.
+For other supported Computer Use actions that are not in the current Operation Action catalogue, retain the legacy Action proposal shape below until their Operation descriptors are implemented.
 For an Action proposal use exactly:
 {"type":"computer_use_action","action":"<canonical_action>","parameters":{...},"timeout_seconds":30}
 The only supported action strings are: "launch_application", "focus_application", "observe_ui_text", "click", "type_text", "press_key", "import_payload".
@@ -374,6 +378,65 @@ Otherwise return one safe Action proposal. Never claim an OS action was executed
         }
       } on FormatException {
         // Continue scanning; arbitrary model text is never trusted.
+      }
+    }
+    return null;
+  }
+
+  /// Extracts an untrusted Operation proposal envelope from local model output.
+  /// Backend remains authoritative for canonicalization, policy and request binding.
+  static Map<String, dynamic>? extractComputerUseOperation(String response) {
+    for (var start = 0; start < response.length; start++) {
+      if (response.codeUnitAt(start) != 0x7B) continue;
+      var depth = 0;
+      var inString = false;
+      var escaped = false;
+      var end = -1;
+      for (var index = start; index < response.length; index++) {
+        final unit = response.codeUnitAt(index);
+        if (inString) {
+          if (escaped) {
+            escaped = false;
+          } else if (unit == 0x5C) {
+            escaped = true;
+          } else if (unit == 0x22) {
+            inString = false;
+          }
+          continue;
+        }
+        if (unit == 0x22) {
+          inString = true;
+        } else if (unit == 0x7B) {
+          depth++;
+        } else if (unit == 0x7D) {
+          depth--;
+          if (depth == 0) {
+            end = index + 1;
+            break;
+          }
+        }
+      }
+      if (end < 0) continue;
+      try {
+        final candidate = jsonDecode(response.substring(start, end));
+        if (candidate is Map<String, dynamic> &&
+            candidate.length == 2 &&
+            candidate['type'] == 'computer_use_operation' &&
+            candidate['proposal'] is Map<String, dynamic>) {
+          final proposal = candidate['proposal'] as Map<String, dynamic>;
+          if (proposal.length == 4 &&
+              proposal.keys.toSet().containsAll({
+                'intent', 'scope', 'content_bindings', 'visual_observation',
+              }) &&
+              proposal['intent'] is Map &&
+              proposal['scope'] is Map &&
+              proposal['content_bindings'] is List &&
+              proposal['visual_observation'] is Map) {
+            return candidate;
+          }
+        }
+      } on FormatException {
+        // Continue scanning; model text is untrusted and never authorizes work.
       }
     }
     return null;

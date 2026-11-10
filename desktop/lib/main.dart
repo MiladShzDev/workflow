@@ -16,6 +16,7 @@ import 'services/task_service.dart';
 import 'services/provider_definition_service.dart';
 import 'services/native_inference_service.dart';
 import 'services/computer_use_ingress_service.dart';
+import 'services/computer_use_operation_service.dart';
 import 'webviews/ai_webview_manager.dart';
 import 'webviews/provider_runtime.dart';
 
@@ -118,6 +119,8 @@ class _AgentShellState extends State<AgentShell> {
   Map<String, dynamic>? _pendingComputerUseTextFile;
   bool _computerUseTextFileBusy = false;
   List<Map<String, dynamic>> computerUseProposals = const [];
+  List<Map<String, dynamic>> computerUseOperations = const [];
+  final Set<String> _computerUseOperationDecidingIds = {};
   final Map<String, Map<String, dynamic>> _computerUseExecutionStates = {};
   final Map<String, String> _computerUseRequestPrompts = {};
   final Set<String> _computerUseExecutingProposalIds = {};
@@ -238,6 +241,8 @@ class _AgentShellState extends State<AgentShell> {
       conversations = [conversation, ...conversations.where((item) => item['conversation_id'] != conversation['conversation_id'])];
       conversationMessages = const [];
       computerUseProposals = const [];
+      computerUseOperations = const [];
+      _computerUseOperationDecidingIds.clear();
       _computerUseExecutionStates.clear();
       _computerUseExecutingProposalIds.clear();
       conversationStarted = false;
@@ -374,6 +379,8 @@ class _AgentShellState extends State<AgentShell> {
       conversationStarted = true;
       conversationMessages = const [];
       computerUseProposals = const [];
+      computerUseOperations = const [];
+      _computerUseOperationDecidingIds.clear();
       _computerUseExecutionStates.clear();
       _computerUseExecutingProposalIds.clear();
       conversationLoading = true;
@@ -405,6 +412,66 @@ class _AgentShellState extends State<AgentShell> {
       controller.clear();
     });
     await _loadComputerUseProposals(id);
+    await _loadComputerUseOperations(id);
+  }
+
+  Future<void> _loadComputerUseOperations(String conversationId) async {
+    try {
+      final loaded = await ComputerUseOperationService.list(
+        conversationId: conversationId,
+      );
+      if (!mounted || activeConversationId != conversationId) return;
+      setState(() => computerUseOperations = loaded);
+    } catch (error) {
+      debugPrint('COMPUTER USE OPERATION LOAD ERROR: $error');
+    }
+  }
+
+  Future<void> _decideComputerUseOperation(
+    Map<String, dynamic> operation,
+    String decision,
+  ) async {
+    final conversationId = activeConversationId;
+    final operationId = operation['operation_id']?.toString();
+    final approvalId = operation['approval_id']?.toString();
+    final digest = operation['operation_digest']?.toString();
+    final requestId = operation['request_id']?.toString();
+    if (conversationId == null ||
+        operationId == null ||
+        approvalId == null ||
+        digest == null ||
+        operation['status'] != 'awaiting_user_approval' ||
+        _computerUseOperationDecidingIds.contains(operationId)) {
+      return;
+    }
+    setState(() => _computerUseOperationDecidingIds.add(operationId));
+    try {
+      await ComputerUseOperationService.decide(
+        operationId: operationId,
+        conversationId: conversationId,
+        approvalId: approvalId,
+        digest: digest,
+        decision: decision,
+      );
+      if (decision == 'rejected' && requestId != null && requestId.isNotEmpty) {
+        await NativeInferenceService.completeComputerUseSession(
+          requestId: requestId,
+          conversationId: conversationId,
+        );
+        _computerUseRequestPrompts.remove(requestId);
+      }
+      await _loadComputerUseOperations(conversationId);
+    } catch (error) {
+      if (mounted && activeConversationId == conversationId) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Operation decision failed: $error')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _computerUseOperationDecidingIds.remove(operationId));
+      }
+    }
   }
 
   Future<void> _loadComputerUseProposals(String conversationId) async {
@@ -1157,8 +1224,51 @@ class _AgentShellState extends State<AgentShell> {
             responseText = '$responseText\n\nوضعیت بستن نشست Computer Use تأیید نشد.';
           }
         } else {
-          final decoded = NativeInferenceService.extractComputerUseAction(responseText);
-          if (decoded == null) {
+          final operationDecoded =
+              NativeInferenceService.extractComputerUseOperation(responseText);
+          if (operationDecoded != null) {
+            try {
+              final created = await ComputerUseOperationService.create(
+                requestId: requestId,
+                conversationId: conversationId,
+                proposal: Map<String, dynamic>.from(
+                  operationDecoded['proposal'] as Map,
+                ),
+                idempotencyKey: requestId.length <= 128
+                    ? requestId
+                    : requestId.substring(0, 128),
+              );
+              final operation = Map<String, dynamic>.from(
+                created['operation'] as Map,
+              );
+              if (!mounted || activeRequestId != requestId) return;
+              setState(() {
+                computerUseOperations = [
+                  ...computerUseOperations.where(
+                    (item) => item['operation_id'] != operation['operation_id'],
+                  ),
+                  operation,
+                ];
+              });
+              responseText =
+                  'یک عملیات محدود برای بررسی و تأیید شما ثبت شد. این تأیید فقط یک‌بار برای محدودهٔ نمایش‌داده‌شده است؛ هنوز هیچ Action اجرا نشده است.';
+            } catch (error) {
+              debugPrint('COMPUTER USE OPERATION PROPOSAL REJECTED: $error');
+              try {
+                await NativeInferenceService.completeComputerUseSession(
+                  requestId: requestId,
+                  conversationId: conversationId,
+                );
+                _computerUseRequestPrompts.remove(requestId);
+              } catch (closeError) {
+                debugPrint('COMPUTER USE OPERATION SESSION CLOSE ERROR: $closeError');
+              }
+              responseText =
+                  'پیشنهاد عملیات قابل پذیرش نبود و هیچ اقدامی اجرا نشد. علت: $error\n\nپاسخ مدل: $responseText';
+            }
+          } else {
+            final decoded = NativeInferenceService.extractComputerUseAction(responseText);
+            if (decoded == null) {
             responseText = 'مدل پیشنهاد معتبر Computer Use یا نتیجه تکمیل تولید نکرد. هیچ اقدام جدیدی اجرا نشد.\n\nپاسخ مدل:\n$responseText';
             try {
               await NativeInferenceService.completeComputerUseSession(
@@ -1197,6 +1307,7 @@ class _AgentShellState extends State<AgentShell> {
               }
               responseText = 'پیشنهاد اقدام قابل پذیرش نبود و هیچ اقدامی اجرا نشد. علت: $error\n\nپاسخ مدل: $responseText';
             }
+          }
           }
         }
       }
@@ -1279,6 +1390,9 @@ class _AgentShellState extends State<AgentShell> {
                   child: AgentHome(
                     conversationMessages: conversationMessages,
                     computerUseProposals: computerUseProposals,
+                    computerUseOperations: computerUseOperations,
+                    onComputerUseOperationDecision: _decideComputerUseOperation,
+                    computerUseOperationDecidingIds: _computerUseOperationDecidingIds,
                     onComputerUseDecision: _decideComputerUseProposal,
                     onComputerUseExecute: _executeComputerUseProposal,
                     onComputerUseRefresh: _refreshComputerUseExecutionStatus,
@@ -1325,6 +1439,9 @@ class _AgentShellState extends State<AgentShell> {
 class AgentHome extends StatelessWidget {
   final List<Map<String, dynamic>> conversationMessages;
   final List<Map<String, dynamic>> computerUseProposals;
+  final List<Map<String, dynamic>> computerUseOperations;
+  final Future<void> Function(Map<String, dynamic>, String)? onComputerUseOperationDecision;
+  final Set<String> computerUseOperationDecidingIds;
   final Future<void> Function(Map<String, dynamic>, String)? onComputerUseDecision;
   final Future<void> Function(Map<String, dynamic>)? onComputerUseExecute;
   final Future<void> Function(Map<String, dynamic>)? onComputerUseRefresh;
@@ -1355,6 +1472,9 @@ class AgentHome extends StatelessWidget {
     super.key,
     required this.conversationMessages,
     this.computerUseProposals = const [],
+    this.computerUseOperations = const [],
+    this.onComputerUseOperationDecision,
+    this.computerUseOperationDecidingIds = const <String>{},
     this.onComputerUseDecision,
     this.onComputerUseExecute,
     this.onComputerUseRefresh,
@@ -1813,6 +1933,9 @@ class AgentHome extends StatelessWidget {
                   child: ConversationTimeline(
                     messages: conversationMessages.where((message) => message['role'] != 'computer_use_context').toList(growable: false),
                     proposals: computerUseProposals,
+                    operations: computerUseOperations,
+                    onOperationDecision: onComputerUseOperationDecision,
+                    decidingOperationIds: computerUseOperationDecidingIds,
                     onProposalDecision: onComputerUseDecision,
                     onProposalExecute: onComputerUseExecute,
                     onProposalRefresh: onComputerUseRefresh,
