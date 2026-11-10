@@ -26,7 +26,9 @@ from agent.computer_use.approval_store import (
 )
 from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
 from agent.computer_use.models import ComputerUseAction
+from agent.computer_use.operation_evidence_store import OperationEvidenceStore
 from agent.computer_use.outcome_verification import (
+    ActionOutcomeAttestation,
     ActionOutcomeVerificationRequest,
     ActionOutcomeVerificationService,
     ActionOutcomeVerificationStatus,
@@ -77,6 +79,8 @@ class OperationActionExecutionUseCase:
         request_fence_release: Callable[[str, str, str], bool],
         request_scope_release: Callable[[str, str], bool],
         outcome_verification_service: ActionOutcomeVerificationService,
+        operation_evidence_store: OperationEvidenceStore,
+        evidence_reader: Callable[..., bytes | None],
         enabled: bool = False,
         action_timeout_seconds: int = 30,
     ) -> None:
@@ -88,6 +92,10 @@ class OperationActionExecutionUseCase:
             raise TypeError("request fence release callbacks are required")
         if not isinstance(outcome_verification_service, ActionOutcomeVerificationService):
             raise TypeError("outcome_verification_service must be trusted and typed")
+        if not isinstance(operation_evidence_store, OperationEvidenceStore):
+            raise TypeError("operation_evidence_store must be a durable OperationEvidenceStore")
+        if not callable(evidence_reader):
+            raise TypeError("evidence_reader must be a trusted callable")
         if type(enabled) is not bool:
             raise TypeError("enabled must be a boolean")
         if type(action_timeout_seconds) is not int or not 1 <= action_timeout_seconds <= 120:
@@ -101,6 +109,8 @@ class OperationActionExecutionUseCase:
         self._request_fence_release = request_fence_release
         self._request_scope_release = request_scope_release
         self._outcome_verification_service = outcome_verification_service
+        self._operation_evidence_store = operation_evidence_store
+        self._evidence_reader = evidence_reader
         self._enabled = enabled
         self._action_timeout_seconds = action_timeout_seconds
 
@@ -278,6 +288,34 @@ class OperationActionExecutionUseCase:
             else:
                 return self._finish_unknown(request, entry, "action_outcome_verification_status_invalid")
 
+            attestation = getattr(verification, "attestation", None)
+            if not isinstance(attestation, ActionOutcomeAttestation):
+                return self._finish_unknown(request, entry, "action_outcome_attestation_missing")
+            try:
+                evidence_content = self._evidence_reader(
+                    request.request_id, attestation.evidence_ref
+                )
+                if (
+                    not isinstance(evidence_content, bytes)
+                    or not evidence_content
+                    or hashlib.sha256(evidence_content).hexdigest() != attestation.evidence_sha256
+                ):
+                    raise ValueError("verified evidence bytes are unavailable or changed")
+                durable_evidence = self._operation_evidence_store.store_action_evidence(
+                    operation_id=request.operation_id,
+                    operation_digest=request.expected_operation_digest,
+                    request_id=request.request_id,
+                    conversation_id=request.conversation_id,
+                    action_id=request.action_id,
+                    action_digest=entry["action_digest"],
+                    attestation=attestation,
+                    content=evidence_content,
+                )
+            except Exception:
+                return self._finish_unknown(
+                    request, entry, "action_evidence_persistence_failed"
+                )
+
             try:
                 self._approval_store.record_operation_action_outcome(
                     request.operation_id,
@@ -285,6 +323,7 @@ class OperationActionExecutionUseCase:
                     expected_action_digest=entry["action_digest"],
                     outcome=outcome,
                     verified=True,
+                    evidence_id=durable_evidence["evidence_id"],
                 )
             except (ApprovalConflict, ApprovalNotFound, KeyError, TypeError, ValueError, OSError):
                 return self._result(request, OperationActionExecutionStatus.UNKNOWN, "action_outcome_persistence_uncertain")
