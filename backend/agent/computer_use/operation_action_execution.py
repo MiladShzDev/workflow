@@ -1,0 +1,334 @@
+"""Trusted executor for admitted Computer Use Operation Actions.
+
+The use case consumes only a durable admitted ledger entry, re-derives its
+Backend-owned descriptor, dispatches through ActionProtocol/ActionExecutor,
+independently verifies the postcondition, and then records the terminal ledger
+outcome before releasing the exact request fence.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from enum import Enum
+from typing import Any, Callable
+
+from agent.actions.models import ActionRequest, ActionResult
+from agent.computer_use.action_descriptor_builder import (
+    ActionDescriptorBuildError,
+    build_trusted_operation_action_descriptor,
+)
+from agent.computer_use.approval_store import (
+    ApprovalConflict,
+    ApprovalNotFound,
+    ComputerUseApprovalStore,
+)
+from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
+from agent.computer_use.models import ComputerUseAction
+from agent.computer_use.outcome_verification import (
+    ActionOutcomeVerificationRequest,
+    ActionOutcomeVerificationService,
+    ActionOutcomeVerificationStatus,
+    expected_postcondition_for_action,
+)
+
+
+class OperationActionExecutionStatus(str, Enum):
+    DISABLED = "disabled"
+    BUSY = "busy"
+    NOT_FOUND = "not_found"
+    CONFLICT = "conflict"
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+    UNKNOWN = "unknown"
+
+
+@dataclass(frozen=True, slots=True)
+class OperationActionExecutionRequest:
+    operation_id: str
+    action_id: str
+    approval_id: str
+    expected_operation_digest: str
+    request_id: str
+    conversation_id: str
+
+
+@dataclass(frozen=True, slots=True)
+class OperationActionExecutionResult:
+    operation_id: str
+    action_id: str
+    status: OperationActionExecutionStatus
+    result_code: str
+
+
+class OperationActionExecutionUseCase:
+    """Consume exactly one admitted Action; no Provider or HTTP payload is trusted."""
+
+    def __init__(
+        self,
+        *,
+        approval_store: ComputerUseApprovalStore,
+        action_executor: Any,
+        engine: Any,
+        coordinator: ComputerUseExecutionCoordinator,
+        request_state_getter: Callable[[str], dict | None],
+        conversation_id_for_request: Callable[[str], str | None],
+        request_fence_release: Callable[[str, str, str], bool],
+        request_scope_release: Callable[[str, str], bool],
+        outcome_verification_service: ActionOutcomeVerificationService,
+        enabled: bool = False,
+        action_timeout_seconds: int = 30,
+    ) -> None:
+        if not callable(getattr(action_executor, "execute", None)):
+            raise TypeError("action_executor must expose execute(request)")
+        if not callable(request_state_getter) or not callable(conversation_id_for_request):
+            raise TypeError("trusted request identity resolvers are required")
+        if not callable(request_fence_release) or not callable(request_scope_release):
+            raise TypeError("request fence release callbacks are required")
+        if not isinstance(outcome_verification_service, ActionOutcomeVerificationService):
+            raise TypeError("outcome_verification_service must be trusted and typed")
+        if type(enabled) is not bool:
+            raise TypeError("enabled must be a boolean")
+        if type(action_timeout_seconds) is not int or not 1 <= action_timeout_seconds <= 120:
+            raise ValueError("action_timeout_seconds must be between 1 and 120")
+        self._approval_store = approval_store
+        self._action_executor = action_executor
+        self._engine = engine
+        self._coordinator = coordinator
+        self._request_state_getter = request_state_getter
+        self._conversation_id_for_request = conversation_id_for_request
+        self._request_fence_release = request_fence_release
+        self._request_scope_release = request_scope_release
+        self._outcome_verification_service = outcome_verification_service
+        self._enabled = enabled
+        self._action_timeout_seconds = action_timeout_seconds
+
+    @property
+    def enabled(self) -> bool:
+        return self._enabled
+
+    def execute(
+        self, request: OperationActionExecutionRequest
+    ) -> OperationActionExecutionResult:
+        if not isinstance(request, OperationActionExecutionRequest):
+            raise TypeError("request must be OperationActionExecutionRequest")
+        if not self._enabled:
+            return self._result(request, OperationActionExecutionStatus.DISABLED, "execution_disabled")
+
+        lease = self._coordinator.reserve()
+        if lease is None:
+            return self._result(request, OperationActionExecutionStatus.BUSY, "execution_capacity_exhausted")
+
+        with lease:
+            try:
+                operation = self._approval_store.get_operation(request.operation_id)
+            except (TypeError, ValueError, OSError):
+                return self._result(request, OperationActionExecutionStatus.CONFLICT, "operation_record_invalid")
+            if operation is None:
+                return self._result(request, OperationActionExecutionStatus.NOT_FOUND, "operation_not_found")
+            if (
+                operation.get("approval_id") != request.approval_id
+                or operation.get("operation_digest") != request.expected_operation_digest
+                or operation.get("request_id") != request.request_id
+                or operation.get("conversation_id") != request.conversation_id
+                or operation.get("status") != "executing"
+            ):
+                return self._result(request, OperationActionExecutionStatus.CONFLICT, "operation_identity_or_state_mismatch")
+            try:
+                if self._conversation_id_for_request(request.request_id) != request.conversation_id:
+                    return self._result(request, OperationActionExecutionStatus.CONFLICT, "request_conversation_mismatch")
+                request_state = self._request_state_getter(request.request_id)
+            except Exception:
+                return self._result(request, OperationActionExecutionStatus.CONFLICT, "request_state_unavailable")
+            if not isinstance(request_state, dict):
+                return self._result(request, OperationActionExecutionStatus.NOT_FOUND, "request_not_found")
+            if (
+                request_state.get("status") != "awaiting_computer_use"
+                or request_state.get("computer_use_enabled") is not True
+                or request_state.get("computer_use_operation_id") != request.operation_id
+                or request_state.get("computer_use_operation_action_id") != request.action_id
+                or request_state.get("computer_use_execution_admitted") is not True
+            ):
+                return self._result(request, OperationActionExecutionStatus.CONFLICT, "exact_request_action_fence_missing")
+
+            ledger = operation.get("action_ledger")
+            if not isinstance(ledger, list):
+                return self._result(request, OperationActionExecutionStatus.CONFLICT, "operation_action_ledger_invalid")
+            entry = next(
+                (item for item in ledger if isinstance(item, dict) and item.get("action_id") == request.action_id),
+                None,
+            )
+            if entry is None:
+                return self._result(request, OperationActionExecutionStatus.NOT_FOUND, "operation_action_not_found")
+            if entry.get("status") in {"succeeded", "failed", "unknown"}:
+                status = {
+                    "succeeded": OperationActionExecutionStatus.SUCCEEDED,
+                    "failed": OperationActionExecutionStatus.FAILED,
+                    "unknown": OperationActionExecutionStatus.UNKNOWN,
+                }[entry["status"]]
+                return self._result(request, status, "terminal_action_replay")
+            if entry.get("status") != "admitted":
+                return self._result(request, OperationActionExecutionStatus.CONFLICT, "operation_action_not_admitted")
+
+            try:
+                action_type = ComputerUseAction[entry["action_type"]]
+                if action_type not in {
+                    ComputerUseAction.LAUNCH_APPLICATION,
+                    ComputerUseAction.FOCUS_APPLICATION,
+                }:
+                    raise ValueError("unsupported_action_type")
+                action_request = ActionRequest(
+                    name="computer_use",
+                    request_id=request.request_id,
+                    parameters={
+                        "action": action_type.value,
+                        "parameters": dict(entry["parameters"]),
+                        "timeout_seconds": self._action_timeout_seconds,
+                        "destructive": False,
+                        "confirmation_required": False,
+                    },
+                )
+                descriptor = build_trusted_operation_action_descriptor(
+                    action_request,
+                    operation_record=operation,
+                    request_state=request_state,
+                    conversation_id=request.conversation_id,
+                    engine=self._engine,
+                )
+                expected_descriptor = descriptor.to_store_dict()
+                stored_descriptor = {
+                    key: entry.get(key)
+                    for key in (
+                        "action_type", "effect", "target_binding_ref",
+                        "content_binding_ref", "parameters", "preconditions",
+                        "postconditions",
+                    )
+                }
+                if stored_descriptor != expected_descriptor:
+                    raise ActionDescriptorBuildError("durable_action_descriptor_mismatch")
+            except (KeyError, TypeError, ValueError, ActionDescriptorBuildError):
+                return self._finish_unknown(request, entry, "trusted_action_revalidation_failed")
+
+            application = entry["parameters"].get("application")
+            postcondition_id = expected_postcondition_for_action(action_type.value)
+            if (
+                not isinstance(application, str)
+                or not application
+                or entry.get("postconditions") != [postcondition_id]
+            ):
+                return self._finish_unknown(request, entry, "action_outcome_binding_invalid")
+
+            dispatched_at = datetime.now(timezone.utc).isoformat()
+            try:
+                action_result = self._action_executor.execute(action_request)
+            except Exception:
+                return self._finish_unknown(request, entry, "action_executor_exception_outcome_unknown")
+            if not isinstance(action_result, ActionResult):
+                return self._finish_unknown(request, entry, "action_executor_result_invalid")
+
+            try:
+                parameters_sha256 = hashlib.sha256(
+                    json.dumps(
+                        entry["parameters"],
+                        ensure_ascii=False,
+                        sort_keys=True,
+                        separators=(",", ":"),
+                        allow_nan=False,
+                    ).encode("utf-8")
+                ).hexdigest()
+                verification_request = ActionOutcomeVerificationRequest(
+                    request_id=request.request_id,
+                    execution_id=request.action_id,
+                    action=action_type.value,
+                    target_kind="application",
+                    target_id=application,
+                    postcondition_id=postcondition_id,
+                    dispatched_at=dispatched_at,
+                    parameters_sha256=parameters_sha256,
+                )
+                verification = self._outcome_verification_service.verify(verification_request)
+            except Exception:
+                verification = None
+
+            if verification is None or verification.status is ActionOutcomeVerificationStatus.UNVERIFIED:
+                return self._finish_unknown(
+                    request,
+                    entry,
+                    verification.result_code if verification is not None else "action_outcome_verification_unavailable",
+                )
+            if verification.status is ActionOutcomeVerificationStatus.VERIFIED:
+                outcome = "succeeded"
+                status = OperationActionExecutionStatus.SUCCEEDED
+            elif verification.status is ActionOutcomeVerificationStatus.FAILED:
+                outcome = "failed"
+                status = OperationActionExecutionStatus.FAILED
+            else:
+                return self._finish_unknown(request, entry, "action_outcome_verification_status_invalid")
+
+            try:
+                self._approval_store.record_operation_action_outcome(
+                    request.operation_id,
+                    action_id=request.action_id,
+                    expected_action_digest=entry["action_digest"],
+                    outcome=outcome,
+                    verified=True,
+                )
+            except (ApprovalConflict, ApprovalNotFound, KeyError, TypeError, ValueError, OSError):
+                return self._result(request, OperationActionExecutionStatus.UNKNOWN, "action_outcome_persistence_uncertain")
+
+            if not self._release_fence(request):
+                return self._result(request, OperationActionExecutionStatus.UNKNOWN, "request_action_fence_release_failed")
+            if outcome == "failed":
+                self._release_terminal_scope(request)
+            return self._result(request, status, verification.result_code)
+
+    def _finish_unknown(
+        self,
+        request: OperationActionExecutionRequest,
+        entry: dict[str, Any],
+        reason: str,
+    ) -> OperationActionExecutionResult:
+        try:
+            self._approval_store.record_operation_action_outcome(
+                request.operation_id,
+                action_id=request.action_id,
+                expected_action_digest=entry["action_digest"],
+                outcome="unknown",
+                verified=False,
+            )
+        except (ApprovalConflict, ApprovalNotFound, KeyError, TypeError, ValueError, OSError):
+            return self._result(request, OperationActionExecutionStatus.UNKNOWN, "unknown_outcome_persistence_uncertain")
+        if not self._release_fence(request):
+            return self._result(request, OperationActionExecutionStatus.UNKNOWN, "request_action_fence_release_failed")
+        self._release_terminal_scope(request)
+        return self._result(request, OperationActionExecutionStatus.UNKNOWN, reason)
+
+    def _release_fence(self, request: OperationActionExecutionRequest) -> bool:
+        try:
+            return self._request_fence_release(
+                request.request_id, request.operation_id, request.action_id
+            ) is True
+        except Exception:
+            return False
+
+    def _release_terminal_scope(self, request: OperationActionExecutionRequest) -> None:
+        try:
+            self._request_scope_release(request.request_id, request.operation_id)
+        except Exception:
+            # The operation is already durably terminal. A stale request binding
+            # is restrictive and can be cleaned up by the request lifecycle.
+            pass
+
+    @staticmethod
+    def _result(
+        request: OperationActionExecutionRequest,
+        status: OperationActionExecutionStatus,
+        result_code: str,
+    ) -> OperationActionExecutionResult:
+        return OperationActionExecutionResult(
+            operation_id=request.operation_id,
+            action_id=request.action_id,
+            status=status,
+            result_code=result_code,
+        )
