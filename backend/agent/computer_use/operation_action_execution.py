@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import Any, Callable
 
@@ -187,6 +187,14 @@ class OperationActionExecutionUseCase:
                 return self._result(request, OperationActionExecutionStatus.CONFLICT, "exact_request_action_fence_missing")
 
             try:
+                operation_deadline = self._operation_deadline(operation)
+            except (KeyError, TypeError, ValueError):
+                return self._finish_unknown(request, entry, "operation_deadline_metadata_invalid")
+            remaining_seconds = int((operation_deadline - datetime.now(timezone.utc)).total_seconds())
+            if remaining_seconds < 1:
+                return self._expire_before_dispatch(request, entry)
+
+            try:
                 action_type = ComputerUseAction[entry["action_type"]]
                 if action_type not in {
                     ComputerUseAction.LAUNCH_APPLICATION,
@@ -199,7 +207,7 @@ class OperationActionExecutionUseCase:
                     parameters={
                         "action": action_type.value,
                         "parameters": dict(entry["parameters"]),
-                        "timeout_seconds": self._action_timeout_seconds,
+                        "timeout_seconds": min(self._action_timeout_seconds, remaining_seconds),
                         "destructive": False,
                         "confirmation_required": False,
                     },
@@ -233,6 +241,15 @@ class OperationActionExecutionUseCase:
                 or entry.get("postconditions") != [postcondition_id]
             ):
                 return self._finish_unknown(request, entry, "action_outcome_binding_invalid")
+
+            # Recheck immediately before the only side-effect boundary and
+            # shrink the native Action timeout to the remaining Operation budget.
+            remaining_seconds = int((operation_deadline - datetime.now(timezone.utc)).total_seconds())
+            if remaining_seconds < 1:
+                return self._expire_before_dispatch(request, entry)
+            action_request.parameters["timeout_seconds"] = min(
+                action_request.parameters["timeout_seconds"], remaining_seconds
+            )
 
             dispatched_at = datetime.now(timezone.utc).isoformat()
             try:
@@ -335,6 +352,55 @@ class OperationActionExecutionUseCase:
             if outcome == "failed":
                 self._release_terminal_scope(request)
             return self._result(request, status, verification.result_code)
+
+    @staticmethod
+    def _operation_deadline(operation: dict[str, Any]) -> datetime:
+        envelope = operation.get("envelope")
+        scope = envelope.get("scope") if isinstance(envelope, dict) else None
+        created_at = datetime.fromisoformat(operation["created_at"])
+        deadline_seconds = scope.get("deadline_seconds") if isinstance(scope, dict) else None
+        if (
+            created_at.tzinfo is None or created_at.utcoffset() is None
+            or type(deadline_seconds) is not int or not 1 <= deadline_seconds <= 900
+        ):
+            raise ValueError("Operation deadline metadata is invalid")
+        return created_at + timedelta(seconds=deadline_seconds)
+
+    def _expire_before_dispatch(
+        self,
+        request: OperationActionExecutionRequest,
+        entry: dict[str, Any],
+    ) -> OperationActionExecutionResult:
+        try:
+            expired = self._approval_store.expire_operation_action_before_dispatch(
+                request.operation_id,
+                action_id=request.action_id,
+                expected_action_digest=entry["action_digest"],
+                expected_operation_digest=request.expected_operation_digest,
+                request_id=request.request_id,
+                conversation_id=request.conversation_id,
+            )
+        except (ApprovalConflict, ApprovalNotFound, KeyError, TypeError, ValueError, OSError):
+            # No dispatch has happened. If the durable transition is uncertain,
+            # retain the request fence so this Action cannot be retried.
+            return self._result(
+                request, OperationActionExecutionStatus.UNKNOWN,
+                "operation_deadline_expiry_persistence_uncertain",
+            )
+        if expired is None:
+            return self._finish_unknown(
+                request, entry, "operation_deadline_boundary_uncertain"
+            )
+        if not self._release_fence(request):
+            return self._result(
+                request, OperationActionExecutionStatus.UNKNOWN,
+                "request_action_fence_release_failed",
+            )
+        self._release_terminal_scope(request)
+        return self._result(
+            request, OperationActionExecutionStatus.FAILED,
+            "operation_deadline_expired_before_dispatch",
+        )
 
     def _finish_unknown(
         self,

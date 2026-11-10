@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 from agent.actions.models import ActionRequest, ActionResult
@@ -274,6 +274,28 @@ class OperationActionExecutionTests(unittest.TestCase):
         self.assertIs(state["computer_use_execution_admitted"], False)
         self.assertEqual(state["computer_use_operation_id"], self.record["operation_id"])
         self.assertIsNone(state["computer_use_operation_action_id"])
+
+    def test_expired_operation_deadline_prevents_native_dispatch(self):
+        operation = self.store.get_operation(self.record["operation_id"])
+        operation["created_at"] = (
+            datetime.now(timezone.utc) - timedelta(seconds=121)
+        ).isoformat()
+        self.store._write_operation(operation)
+
+        use_case = self._use_case()
+        result = use_case.execute(self._request())
+
+        self.assertEqual(result.status, OperationActionExecutionStatus.FAILED)
+        self.assertEqual(result.result_code, "operation_deadline_expired_before_dispatch")
+        self.assertEqual(self.action_executor.calls, [])
+        recovered = self.store.get_operation(self.record["operation_id"])
+        self.assertEqual(recovered["status"], "expired")
+        self.assertEqual(recovered["recovery_code"], "operation_deadline_expired_before_dispatch")
+        self.assertEqual(recovered["action_ledger"][0]["status"], "failed")
+        self.assertIs(recovered["action_ledger"][0]["outcome_verified"], True)
+        state = self.manager.get("request-1")
+        self.assertIs(state["computer_use_execution_admitted"], False)
+        self.assertIsNone(state["computer_use_operation_id"])
 
     def test_terminal_action_replay_returns_persisted_result_without_dispatch(self):
         use_case = self._use_case(matched=True)

@@ -508,6 +508,72 @@ class ComputerUseApprovalStore:
             self._write_operation(record)
             return dict(entry)
 
+    def expire_operation_action_before_dispatch(
+        self, operation_id: str, *, action_id: str, expected_action_digest: str,
+        expected_operation_digest: str, request_id: str, conversation_id: str,
+    ) -> dict[str, Any] | None:
+        """Expire an admitted Action when its Operation deadline elapsed before dispatch."""
+        self._validate_opaque_id(operation_id, "operation_id")
+        self._validate_opaque_id(action_id, "action_id")
+        for value, field in (
+            (expected_action_digest, "expected_action_digest"),
+            (expected_operation_digest, "expected_operation_digest"),
+        ):
+            if not isinstance(value, str) or len(value) != 64 or any(
+                char not in "0123456789abcdef" for char in value
+            ):
+                raise ValueError(f"{field} is invalid")
+        for value, field in ((request_id, "request_id"), (conversation_id, "conversation_id")):
+            if not isinstance(value, str) or not value.strip() or len(value) > 256:
+                raise ValueError(f"{field} is invalid")
+
+        with self._lock:
+            record = self._read_operation(operation_id)
+            if record is None:
+                raise ApprovalNotFound(operation_id)
+            if (
+                record["operation_digest"] != expected_operation_digest
+                or record["request_id"] != request_id
+                or record["conversation_id"] != conversation_id
+            ):
+                raise ApprovalConflict("Operation deadline identity or digest mismatch")
+            if record["status"] != "executing":
+                raise ApprovalConflict("Operation is not executing")
+            entry = next(
+                (item for item in record["action_ledger"] if item["action_id"] == action_id),
+                None,
+            )
+            if entry is None:
+                raise ApprovalNotFound(action_id)
+            if entry["action_digest"] != expected_action_digest or entry["status"] != "admitted":
+                raise ApprovalConflict("Action deadline binding or state mismatch")
+
+            try:
+                created_at = datetime.fromisoformat(record["created_at"])
+                deadline_seconds = record["envelope"]["scope"]["deadline_seconds"]
+                if (
+                    created_at.tzinfo is None or created_at.utcoffset() is None
+                    or type(deadline_seconds) is not int or not 1 <= deadline_seconds <= 900
+                ):
+                    raise ValueError("Operation deadline metadata is invalid")
+                deadline = created_at + timedelta(seconds=deadline_seconds)
+            except (KeyError, TypeError, ValueError) as exc:
+                raise ApprovalConflict("Operation deadline metadata is invalid") from exc
+            # Integer-second dispatch timeouts cannot safely represent a shorter
+            # remaining interval. Expire when less than one full second remains.
+            if int((deadline - _now()).total_seconds()) > 0:
+                return None
+
+            entry.update({
+                "status": "failed",
+                "outcome_verified": True,
+                "outcome_at": _stamp(_now()),
+            })
+            record["status"] = "expired"
+            record["recovery_code"] = "operation_deadline_expired_before_dispatch"
+            self._write_operation(record)
+            return dict(entry)
+
     def begin_operation_verification(
         self, operation_id: str, *, expected_digest: str, request_id: str,
         conversation_id: str,

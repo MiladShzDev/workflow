@@ -97,6 +97,33 @@ class RequestStateRecoveryTests(unittest.TestCase):
                 {"success": True, "status": "completed", "result": "ok"},
             )
 
+    def test_admitted_computer_use_request_is_failed_after_restart(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = RequestStateManager(RequestStore(directory))
+            self.assertTrue(manager.register_local_computer_use_request(
+                "computer-use-001", "provider_local", "open Calculator",
+                model_id="model-local",
+            ))
+            self.assertTrue(manager.update_status("computer-use-001", "queued"))
+            self.assertTrue(manager.update_status("computer-use-001", "running"))
+            self.assertTrue(manager.update_status("computer-use-001", "awaiting_computer_use"))
+            admitted, _ = manager.run_if_operation_action_active(
+                "computer-use-001", "a" * 32,
+                lambda: {"action_id": "b" * 32},
+            )
+            self.assertTrue(admitted)
+
+            reloaded = RequestStateManager(RequestStore(Path(directory)))
+            self.assertEqual(reloaded.get("computer-use-001")["status"], "awaiting_computer_use")
+            self.assertEqual(reloaded.recover_interrupted_requests(), 1)
+            state = reloaded.get("computer-use-001")
+            self.assertEqual(state["status"], "failed")
+            self.assertIs(state["computer_use_execution_admitted"], True)
+            self.assertEqual(
+                state["response"]["reason"],
+                "Execution interrupted by process restart",
+            )
+
     def test_terminal_requests_are_unchanged_after_explicit_recovery(self):
         with tempfile.TemporaryDirectory() as directory:
             store = RequestStore(directory)
