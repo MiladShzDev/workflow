@@ -1,3 +1,13 @@
+# 2026-11-11 — Product Chat inventory validation design proposal (NO RUNTIME CHANGE)
+
+- Audited the canonical Product Chat path. `observe_running_applications` already has explicit global User-intent matching/canonicalization, ordinary proposal and approval, target-free adapter execution, public schema-v1 projection, request-bound TrustedCapabilityRegistry evidence and strict result validation. Existing API tests also cover managed cancellation and the default-off execution boundary.
+- The separate local Running Applications Diagnostic is not Product Evidence and does not exercise the Chat request/approval/evidence path.
+- Recorded a proposed one-shot, in-memory, short-lived local Desktop permit in `docs/protocols/COMPUTER_USE_RUNNING_APPLICATIONS_VALIDATION_PERMIT_PROPOSAL.md`. It is scoped to one already-approved `observe_running_applications` proposal and would consume through the existing execution use case only. It does not set or bypass the global execution gate.
+- **Approval status:** proposal only; NOT ACCEPTED. No runtime source changes, new endpoint, UI control, environment variable, or alternate execution path have been made. Explicit security/architecture approval is required before implementation.
+- Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset/default-off, `RUN_PROCESS` disabled, and preserve all local `backend/data/` artifacts.
+
+---
+
 # 2026-11-11 — Product Chat running-app inventory gate-off hardening (SOURCE UPDATED / LOCAL VALIDATION PENDING)
 
 - Audited the canonical product flow for `observe_running_applications`: proposal intent binding/canonicalization, explicit approval, execution-use-case gate, macOS adapter projection to public schema v1, and request-bound TrustedCapabilityRegistry evidence are already implemented. This does not mean live product-path acceptance has occurred.

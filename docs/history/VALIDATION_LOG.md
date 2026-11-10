@@ -1,3 +1,13 @@
+## 2026-11-11 — Product Chat inventory validation permit design proposal (DOCUMENTATION ONLY)
+
+- **Scope:** source/architecture review of the existing `observe_running_applications` Chat Action and the safe path to live Product Chat validation while the global execution gate remains default-off.
+- **Review findings:** canonical intent binding/canonicalization, proposal/approval, target-free adapter, public schema-v1 projection, request-bound TrustedCapabilityRegistry evidence validation, managed cancellation support, and gate-off non-execution regression coverage are present in the current source. The isolated Settings diagnostic remains a separate diagnostic path and is not Product Evidence.
+- **Output:** proposed one-shot, in-memory, short-lived local Desktop permit design recorded in `docs/protocols/COMPUTER_USE_RUNNING_APPLICATIONS_VALIDATION_PERMIT_PROPOSAL.md` and linked from ADR-078 Amendment E.
+- **Implementation:** none. No runtime files, endpoint, UI control, environment override, execution gate, TCC, Action/Operation catalogue, or `backend/data/` were changed.
+- **Validation:** no tests were run for this documentation-only design batch. Existing test files were inspected; their presence is not a new test execution result.
+- **Status:** PROPOSAL NOT ACCEPTED. Explicit security/architecture approval is required before implementation. Product Chat live inventory, TCC responsible-process attribution and ADR-073 E2E remain OPEN.
+- **Safety:** `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` remains unset/default-off; no bypass is authorized; `RUN_PROCESS` remains disabled.
+
 ## 2026-11-11 — Product Chat running-app inventory gate-off safety hardening (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - **Batch scope:** include target-free `observe_running_applications` in the existing managed proposal-cancellation allowlist and add API regression coverage for cancellation and gate-off non-execution. No independent execution route is introduced.

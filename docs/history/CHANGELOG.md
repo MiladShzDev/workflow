@@ -1,3 +1,10 @@
+## 2026-11-11 — Product Chat inventory validation permit design proposed
+
+- Reviewed the existing canonical Product Chat inventory Action and documented a proposed one-shot local permit for future gate-off validation.
+- Proposal is not accepted and introduces no runtime code or execution bypass. Product Chat live acceptance remains open.
+
+---
+
 ## 2026-11-11 — Product Chat running-app inventory safety hardening
 
 - Added `observe_running_applications` to the existing managed proposal-cancellation allowlist.

@@ -1,3 +1,13 @@
+## 2026-11-11 — One-shot Product Chat inventory validation permit design proposed (NO RUNTIME CHANGE)
+
+- Source audit confirms the target-free `observe_running_applications` Chat Action, ordinary proposal/approval lifecycle, public schema-v1 projection, and request-bound evidence validation are already present.
+- The isolated local diagnostic is not Product Evidence and cannot establish Product Chat acceptance.
+- A design proposal for a one-shot, in-memory, short-lived local Desktop permit is recorded at `docs/protocols/COMPUTER_USE_RUNNING_APPLICATIONS_VALIDATION_PERMIT_PROPOSAL.md`. It would allow only one already-approved inventory proposal through the existing execution use case, without changing the global gate or creating an alternate observer/result path.
+- **Proposal status: NOT ACCEPTED.** No runtime code, endpoint, UI control, new gate, or bypass is authorized. Explicit security/architecture approval is required before implementation.
+- Until approval, live Product Chat inventory remains blocked; keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset/default-off, `RUN_PROCESS` disabled, and preserve `backend/data/`.
+
+---
+
 ## 2026-11-11 — Gate-off Product Chat safety hardening (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Source audit confirmed that `observe_running_applications` already traverses the canonical Chat proposal/approval/execution path and is projected to public result schema v1 with request-bound TrustedCapabilityRegistry evidence.

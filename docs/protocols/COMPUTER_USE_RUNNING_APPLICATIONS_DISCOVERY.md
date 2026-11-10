@@ -70,6 +70,12 @@ The API cancellation allowlist now includes `observe_running_applications`, matc
 
 A focused API regression is added for the default-off execution boundary: the canonical target-free inventory proposal may be admitted and explicitly approved, but its execute request must return `disabled / execution_disabled`, leave the durable proposal in `approved` (not claimed), and never invoke the ActionExecutor. This is a safety regression, not live AX or Product Evidence acceptance. The global execution gate remains unset/default-off; no alternate execution route or gate bypass is permitted.
 
+## 2026-11-11 — Proposed local Product Chat validation permit (NOT ACCEPTED)
+
+The current source already implements the canonical target-free Chat Action, approval lifecycle, public schema-v1 projection and request-bound evidence validation. The local Settings diagnostic remains separate and is not Product Evidence. The process-level execution gate remains default-off, and no independent Product Chat execution route is approved.
+
+A one-shot, local-Desktop-authorized permit design has been proposed in `docs/protocols/COMPUTER_USE_RUNNING_APPLICATIONS_VALIDATION_PERMIT_PROPOSAL.md`. It is limited to one already-approved `observe_running_applications` proposal and would consume only inside the existing execution use case. The global gate remains false and every other Action remains disabled. This is a proposal only; no runtime changes or bypass are authorized. Explicit security/architecture approval is required before implementation.
+
 ## 6. Validation
 
 **Developer-reported local evidence (2026-11-10; source commit `c7e4b847b7d36802cd16fd69146cc20b1f7458a5`):**

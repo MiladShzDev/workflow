@@ -146,6 +146,29 @@ The product Action already uses the canonical Chat proposal → explicit approva
 - No changes to TCC, process classification, public result schema v1, Operation Action catalogue, screenshots/media policy, or `backend/data/`.
 
 
+### Amendment E — One-shot local permit for read-only Product Chat inventory validation (PROPOSED)
+
+**Date:** 2026-11-11  
+**Status:** PROPOSED — NOT ACCEPTED; SECURITY REVIEW / USER APPROVAL REQUIRED  
+**Proposal:** `docs/protocols/COMPUTER_USE_RUNNING_APPLICATIONS_VALIDATION_PERMIT_PROPOSAL.md`
+
+#### Context
+
+The canonical target-free inventory Action and its Chat proposal/approval/evidence path are already implemented. The process-level execution gate remains default-off, and there is no approved independent Product Chat invocation while it is off. The isolated local diagnostic does not produce Product Evidence. Direct helper invocation or temporary global-gate enablement would bypass required boundaries.
+
+#### Proposed decision
+
+Evaluate a one-shot, in-memory, short-lived local Desktop permit for exactly one already-approved `observe_running_applications` proposal. A distinct explicit in-app confirmation would bind the permit to the exact proposal/digest/request/conversation/Provider/model identity. The permit would be consumed only inside the existing `ComputerUseExecutionUseCase`; normal request admission, cancellation, ProcessManager, adapter validation, TrustedCapabilityRegistry capture and evidence validation remain mandatory.
+
+The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate remains false. No other Action receives an exception. The permit cannot invoke the observer directly, reuse diagnostic output as Product Evidence, or authorize follow-up Actions. Full constraints and regression matrix are in the proposal document.
+
+#### Consequences / approval gate
+
+- This is a design proposal only; no permit endpoint, execution exception, UI control, or runtime change is authorized by this entry.
+- Product Chat live inventory acceptance remains OPEN until the proposal is explicitly approved, implemented, locally validated, and exercised on the developer Mac.
+- If not approved, preserve the current safe blocked state. Never enable or bypass the global execution gate for this validation.
+
+
 ## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
 
 **Date:** 2026-11-09  
