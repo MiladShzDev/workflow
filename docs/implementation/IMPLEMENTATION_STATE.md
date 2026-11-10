@@ -1,3 +1,15 @@
+## 2026-11-10 — ADR-078 Amendment A source implementation (VALIDATION PENDING)
+
+- Implemented `RunningApplicationDiagnosticService` as a separate local-only read-only service.
+- Added `POST /api/v1/computer-use/diagnostics/running-applications` under a dedicated authenticated diagnostics router; registered in `backend/main.py`.
+- Backend owns timeout (10s), diagnostic request identity, one-active-request limit, 2s cooldown, response schema/size validation and diagnostic SHA-256.
+- Added Desktop client and Settings → Running Applications Diagnostic screen; result is view-memory-only and labelled diagnostic-only.
+- Added `backend/tests/test_computer_use_running_application_diagnostic.py` and `desktop/test/computer_use_running_application_diagnostic_service_test.dart`.
+- No call into ComputerUseExecutionUseCase/Engine, approval/Operation stores or TrustedCapabilityRegistry. No Provider egress, inventory persistence, Action catalogue change, Execution Gate change, TCC change or `backend/data/` change.
+- **Validation:** tests authored, NOT RUN locally; no PASS claim. Live macOS observer/TCC and Product Chat E2E remain open.
+
+---
+
 ## 2026-11-10 — ADR-078 Amendment A diagnostic architecture accepted (SOURCE NOT IMPLEMENTED)
 
 - Approved a dedicated local-Desktop-authenticated, read-only inventory diagnostic endpoint under a separate router.
