@@ -52,10 +52,13 @@ class OperationEvidenceNotFound(LookupError):
 
 
 class OperationEvidenceStore:
-    """Single-process durable evidence store with immutable, atomic JSON records."""
+    """Single-instance durable evidence store with immutable, atomic JSON records."""
 
     SCHEMA_VERSION = 1
     MAX_RECORDS_PER_OPERATION = 128
+    MAX_TOTAL_RECORDS = 10_000
+    MAX_TOTAL_BYTES = 268_435_456
+    MAX_RECORD_BYTES = 1_500_000
     MAX_CONTENT_BYTES = 1_048_576
 
     def __init__(self, storage_path: str | Path):
@@ -282,13 +285,27 @@ class OperationEvidenceStore:
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
         self._validate_record(record, operation_id, evidence_id)
+        serialized = json.dumps(
+            record, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False
+        ).encode("utf-8")
+        if len(serialized) > self.MAX_RECORD_BYTES:
+            raise ValueError("serialized evidence record exceeds its storage bound")
         directory = self.operations_path / operation_id
         with self._lock:
             directory.mkdir(mode=0o700, parents=True, exist_ok=True)
-            if sum(1 for _ in directory.glob("*.json")) >= self.MAX_RECORDS_PER_OPERATION:
+            if directory.is_symlink():
+                raise OperationEvidenceConflict("Operation evidence directory cannot be a symlink")
+            operation_records = list(directory.glob("*.json"))
+            if len(operation_records) >= self.MAX_RECORDS_PER_OPERATION:
                 raise ValueError("Operation evidence capacity has been reached")
+            all_records = list(self.operations_path.rglob("*.json"))
+            if len(all_records) >= self.MAX_TOTAL_RECORDS:
+                raise ValueError("global Operation evidence record capacity has been reached")
+            total_bytes = sum(item.stat().st_size for item in all_records)
+            if total_bytes + len(serialized) > self.MAX_TOTAL_BYTES:
+                raise ValueError("global Operation evidence byte capacity has been reached")
             target = directory / f"{evidence_id}.json"
-            if target.exists():
+            if target.exists() or target.is_symlink():
                 raise OperationEvidenceConflict("evidence identifier collision")
             fd, temporary = tempfile.mkstemp(prefix=".evidence-", suffix=".tmp", dir=directory)
             try:
@@ -296,8 +313,8 @@ class OperationEvidenceStore:
                     os.fchmod(fd, 0o600)
                 else:
                     os.chmod(temporary, 0o600)
-                with os.fdopen(fd, "w", encoding="utf-8") as stream:
-                    json.dump(record, stream, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
+                with os.fdopen(fd, "wb") as stream:
+                    stream.write(serialized)
                     stream.flush()
                     os.fsync(stream.fileno())
                 os.replace(temporary, target)
@@ -360,6 +377,8 @@ class OperationEvidenceStore:
         path = self.operations_path / operation_id / f"{evidence_id}.json"
         if not path.exists():
             return None
+        if path.is_symlink() or path.stat().st_size > self.MAX_RECORD_BYTES:
+            raise OperationEvidenceConflict("stored evidence path or size is invalid")
         try:
             record = json.loads(path.read_text(encoding="utf-8"))
             self._validate_record(record, operation_id, evidence_id)
