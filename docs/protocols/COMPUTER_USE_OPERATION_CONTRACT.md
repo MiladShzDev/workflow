@@ -292,3 +292,13 @@ The AgentContainer factory is internal and defaults `enabled=False`. No HTTP end
 
 
 **Idempotent execution retry:** the executor resolves the durable Action ledger entry before requiring a live request Action fence. If that entry is already `succeeded`, `failed` or `unknown`, it returns the stored terminal status as a read-only replay and never dispatches again. A non-terminal `admitted` entry still requires the exact active request fence.
+
+
+## 14. Durable evidence persistence prerequisite
+
+- Every verified Operation Action outcome produced by the internal executor MUST have a durable evidence record before the Action ledger is written as verified succeeded or failed.
+- The ledger stores only an opaque evidence_id; the record itself binds Operation ID/digest, request/conversation, Action ID/digest, verifier/source capability, target, postcondition, observed time, provenance and exact content digest.
+- A missing, mismatched, incomplete, untrusted or non-persistable evidence item MUST leave the Action outcome unknown; no dependent Action or Operation finalization may proceed.
+- Evidence bytes MUST be re-hashed on durable read. A persisted metadata reference or prior in-memory registry hit is not sufficient proof.
+- Operation-level evidence uses a distinct scope and binds the exact canonical success-condition list. Its presence in the storage contract does not mean an Operation-level verifier or finalizer is implemented.
+- The storage contract is COMPUTER_USE_OPERATION_EVIDENCE_STORAGE.md. No Provider/client write/read surface is permitted.
