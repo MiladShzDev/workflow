@@ -1,4 +1,4 @@
-## 2026-11-10 — B1B authenticated Operation Action lifecycle API (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-11-10 — B1B authenticated Operation Action lifecycle API (FOCUSED LOCAL VALIDATION PASS; BROADER ACCEPTANCE OPEN)
 
 - Added local-Desktop-authenticated routes for constituent Action admission, execution and Operation terminal verification:
   - `POST /api/v1/computer-use/operations/{operation_id}/actions`
@@ -9,7 +9,8 @@
 - The process execution gate is checked before Action admission/execution; a disabled gate creates no durable Action claim. Every route inherits the router's local Desktop bearer authentication. No Provider-facing route or caller-supplied descriptor/attestation was added.
 - Scope remains exactly `LAUNCH_APPLICATION` and `FOCUS_APPLICATION`; no Action allowlist expansion, OS input dispatch, TCC change or `backend/data/` modification.
 - Added `backend/tests/test_computer_use_operation_api.py` for fixed Action envelope construction, gate-off admission, exact identity handoff, finalization handoff and local-client authentication.
-- **Validation:** new API tests and related regression suites have NOT YET been run locally. Status: SOURCE UPDATED — LOCAL VALIDATION PENDING. Preserve local `backend/data/`; keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
+- **Developer-reported local validation:** at tested source commit `15cde220e7151eaacbdb51f9e2ef8fee6374fc50`, the Operation API suite passed **7/7**. Related regression suites passed **99/99** on immediate predecessor `f64467d28c27489d1c9567c7e805e63c624d434b`; those 99 tests were not run on the API commit itself. On `15cde220`, `python -m compileall -q agent core tests` completed without reported errors and root `git diff 965187bd3834cecb51b5f85fc914beffd1ddc2ed..HEAD --check` was clean.
+- Full Backend suite, formatter, packaged macOS/TCC acceptance and live OS action acceptance remain unreported. This is focused validation only; no end-to-end product acceptance is implied. Preserve local `backend/data/`; keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
 
 ---
 
