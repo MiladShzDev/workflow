@@ -1,3 +1,14 @@
+# 2026-11-11 — Running Applications Diagnostic live acceptance (DEVELOPER-REPORTED)
+
+- **Live macOS observation:** developer-reported diagnostic result at `2026-11-11T03:13:17+00:00`: `Status: complete`; 34 primary/user-facing applications, 24 background applications, 4 helper processes, and 6 window titles.
+- **Validation evidence:** Backend focused suites 77/77 PASS; `python -m compileall -q agent api core tests`, `/usr/bin/swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift`, and `git diff --check` completed without reported errors. Desktop diagnostic Flutter test 4/4 PASS. Dart formatting was applied to the three diagnostic service/screen/test files and the subsequent `dart format --output=none --set-exit-if-changed` reported 3 files, 0 changed.
+- **Flutter analyzer:** 17 info-level lint notices remain in unrelated native inference / WebView bridge source and tests; no analyzer error was reported. These notices are not represented as a clean analyzer result.
+- **Evidence provenance:** all commands and the live diagnostic were run by the developer on the local Mac; the documentation agent did not execute local tests or inspect the live process inventory.
+- **Interpretation / limits:** `Status: complete` and the reported category counts support successful completion of this diagnostic run. The supplied report does not include per-process records, AX error counts, truncation reasons, TCC responsible-process attribution, or repeat-run stability; none of those are inferred.
+- **Scope:** diagnostic inventory separation only. Product Computer Use action E2E, macOS TCC acceptance, and any broader ADR-073 / ADR-075 acceptance remain separate gates. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset/default-off, keep `RUN_PROCESS` disabled, and preserve all local `backend/data/` artifacts.
+
+---
+
 ## 2026-11-11 — Fix running-applications Swift observer compilation and regression assertion (SOURCE UPDATED / LOCAL RETEST PENDING)
 
 - Developer-reported validation on the preceding main revision: 76/77 focused Backend tests passed; one source-inspection assertion expected serialized snake_case response keys inside the Swift discovery block, although those keys are emitted by the shared response encoder. Swift type-check also exposed a missing closing brace at the end of the discovery branch, an optional Bundle ID passed to a non-optional cleaner, and a resulting scope collision for the second `deadline`.

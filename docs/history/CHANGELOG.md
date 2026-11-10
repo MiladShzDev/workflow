@@ -1,3 +1,12 @@
+## 2026-11-11 — Running Applications Diagnostic live macOS validation recorded
+
+- Developer-reported focused Backend validation: 77/77 tests passed; Python compileall, Swift typecheck, and `git diff --check` completed without reported errors.
+- Developer-reported Desktop validation: diagnostic Flutter test 4/4 passed; Dart formatting applied to the three diagnostic files and the follow-up check reported 0 files changed. `flutter analyze` reported 17 info-level notices in unrelated native inference / WebView files.
+- Developer-reported live macOS diagnostic: `Status: complete`; 34 primary applications, 24 background applications, 4 helper processes, and 6 window titles (observed at `2026-11-11T03:13:17+00:00`).
+- This records one completed diagnostic run, not process-by-process AX/TCC evidence or full Computer Use E2E acceptance. Keep the execution gate default-off and preserve `backend/data/`.
+
+---
+
 ## 2026-11-11 — Fix running-applications Swift observer compilation and regression assertion (SOURCE UPDATED / LOCAL RETEST PENDING)
 
 - Developer-reported validation on the preceding main revision: 76/77 focused Backend tests passed; one source-inspection assertion expected serialized snake_case response keys inside the Swift discovery block, although those keys are emitted by the shared response encoder. Swift type-check also exposed a missing closing brace at the end of the discovery branch, an optional Bundle ID passed to a non-optional cleaner, and a resulting scope collision for the second `deadline`.
