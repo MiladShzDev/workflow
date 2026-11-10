@@ -1,3 +1,12 @@
+## 2026-11-10 — ADR-078 Amendment A accepted: isolated read-only diagnostic design
+
+- Added a dedicated contract for the local-Desktop-authenticated running-application diagnostic API.
+- Recorded fixed scope, empty request, 10-second maximum timeout, Backend-generated request identity, bounded concurrency/rate, local-only text response and diagnostic-only SHA-256 checksum.
+- Explicitly separated diagnostic data from Product Evidence, approvals, Operations, Provider context, telemetry and ordinary logs.
+- No runtime code, UI, tests, execution gate, Action allowlist, Operation catalogue, TCC permission or `backend/data/` changes. Implementation and local validation remain pending.
+
+---
+
 ## 2026-11-10 — ADR-078 safe live-validation boundary reviewed
 
 - Confirmed the canonical inventory path is the Chat proposal/approval/execution lifecycle and remains subject to the default-off process gate.
