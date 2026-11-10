@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from agent.computer_use.operation_evidence_store import (
     OperationEvidenceConflict,
@@ -18,7 +18,7 @@ class OperationEvidenceStoreTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.store = OperationEvidenceStore(self.temp.name)
         self.content = b'{"application":"Calculator","running":true}'
-        self.dispatched_at = datetime.now(timezone.utc).isoformat()
+        self.dispatched_at = (datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat()
         self.attestation = ActionOutcomeAttestation(
             request_id="request-1",
             execution_id="b" * 32,
