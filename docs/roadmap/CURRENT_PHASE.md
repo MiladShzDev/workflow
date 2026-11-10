@@ -1,9 +1,9 @@
-## 2026-11-10 — ADR-076 Batch 1 runtime slice (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-10 — ADR-076 Batch 1 runtime slice (SOURCE IMPLEMENTED; FOCUSED LOCAL VALIDATION PASS)
 
 - Added pre-dispatch enforcement of the immutable Operation deadline; native Action timeout is clamped to the remaining whole-second Operation budget.
 - Expired-before-dispatch Actions are durably closed without native dispatch; persistence uncertainty retains the request fence and blocks retry.
 - Backend lifespan now recovers interrupted Operation records before recovering interrupted request lifecycles.
-- Focused regression tests added for deadline enforcement, Computer Use request recovery and startup ordering. Local Backend validation remains pending; no PASS claimed.
+- Focused regression tests added for deadline enforcement, Computer Use request recovery and startup ordering. Developer-reported local validation on source commit `0f5130ca9c56ea458b8fa69a20589849aadd5b48`: **49/49 tests PASS**; compileall and diff-check completed without reported errors. This validates only the six focused modules, not the full Backend suite.
 - Next: continue Batch 1 lifecycle/approval integration review, then proceed to observation and target-resolution batches. No process-wide Execution Gate; preserve `backend/data/`.
 
 ---

@@ -1,10 +1,10 @@
-## 2026-11-10 — ADR-076 Batch 1: Operation deadline and restart lifecycle (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-10 — ADR-076 Batch 1: Operation deadline and restart lifecycle (SOURCE IMPLEMENTED; FOCUSED LOCAL VALIDATION PASS)
 
 - Operation Action execution now checks the immutable Operation deadline before dispatch, rechecks immediately at the native side-effect boundary, and clamps the Action timeout to the remaining whole-second budget.
 - If the deadline has elapsed before dispatch, the admitted Action is durably closed as not dispatched, the Operation becomes expired, and the exact request Action/Operation fences are released only after the durable transition. Persistence uncertainty retains the fence; no retry or dispatch is attempted.
 - FastAPI startup now recovers durable Operation records first and then fails interrupted persisted request lifecycles, preventing an admitted Computer Use request from remaining indefinitely in awaiting state after restart.
 - Added focused regressions for expired-deadline no-dispatch behavior, Computer Use request recovery, and startup recovery ordering.
-- Local tests, compileall and diff-check have not been run in accordance with the project validation rule; preserve `backend/data/`.
+- Developer-reported local validation on source commit `0f5130ca9c56ea458b8fa69a20589849aadd5b48`: six focused Backend modules, **49/49 tests PASS**; compileall and diff-check completed without reported errors. This is not a full Backend-suite or live macOS acceptance claim. Preserve `backend/data/`.
 
 ---
 
