@@ -475,7 +475,7 @@ class ComputerUseApprovalStore:
             self._write_operation(record)
             return dict(entry)
 
-    def record_operation_action_outcome(self, operation_id: str, *, action_id: str, expected_action_digest: str, outcome: str, verified: bool) -> dict[str, Any]:
+    def record_operation_action_outcome(self, operation_id: str, *, action_id: str, expected_action_digest: str, outcome: str, verified: bool, evidence_id: str | None = None) -> dict[str, Any]:
         """Record trusted local verifier output; deliberately not Provider-facing."""
         self._validate_opaque_id(operation_id, "operation_id")
         self._validate_opaque_id(action_id, "action_id")
@@ -485,6 +485,10 @@ class ComputerUseApprovalStore:
             raise ValueError("Action digest is invalid")
         if outcome in {"succeeded", "failed"} and verified is not True:
             raise ValueError("Determinate outcome requires independent verification")
+        if evidence_id is not None:
+            self._validate_opaque_id(evidence_id, "evidence_id")
+            if verified is not True:
+                raise ValueError("Unverified outcomes cannot reference trusted evidence")
         with self._lock:
             record = self._read_operation(operation_id)
             if record is None:
@@ -495,6 +499,8 @@ class ComputerUseApprovalStore:
             if entry["action_digest"] != expected_action_digest or entry["status"] != "admitted":
                 raise ApprovalConflict("Action outcome binding or state mismatch")
             entry.update({"status": outcome, "outcome_verified": verified, "outcome_at": _stamp(_now())})
+            if evidence_id is not None:
+                entry["evidence_id"] = evidence_id
             if outcome in {"failed", "unknown"}:
                 record["status"] = outcome
                 if outcome == "unknown":
@@ -807,7 +813,7 @@ class ComputerUseApprovalStore:
         required_action = {"action_id", "sequence", "action_type", "effect", "target_binding_ref", "content_binding_ref", "parameters", "preconditions", "postconditions", "action_digest", "idempotency_key", "status", "created_at"}
         previous = 0
         for entry in ledger:
-            if not isinstance(entry, dict) or not required_action.issubset(entry) or set(entry) - required_action - {"outcome_verified", "outcome_at"}:
+            if not isinstance(entry, dict) or not required_action.issubset(entry) or set(entry) - required_action - {"outcome_verified", "outcome_at", "evidence_id"}:
                 raise ValueError("Operation Action ledger entry fields are invalid")
             cls._validate_opaque_id(entry["action_id"], "action_id")
             if type(entry["sequence"]) is not int or entry["sequence"] != previous + 1:
@@ -822,7 +828,11 @@ class ComputerUseApprovalStore:
                 entry["status"] != "succeeded" or entry.get("outcome_verified") is not True
             ):
                 raise ValueError("Succeeded Operation contains an unverified Action")
-            if entry["status"] == "admitted" and ("outcome_at" in entry or "outcome_verified" in entry):
+            if "evidence_id" in entry:
+                cls._validate_opaque_id(entry["evidence_id"], "evidence_id")
+                if entry.get("outcome_verified") is not True:
+                    raise ValueError("Unverified Action cannot reference durable evidence")
+            if entry["status"] == "admitted" and ("outcome_at" in entry or "outcome_verified" in entry or "evidence_id" in entry):
                 raise ValueError("Admitted Action cannot contain an outcome")
             if entry["status"] != "admitted" and (not isinstance(entry.get("outcome_at"), str) or type(entry.get("outcome_verified")) is not bool):
                 raise ValueError("Terminal Action outcome metadata is invalid")
