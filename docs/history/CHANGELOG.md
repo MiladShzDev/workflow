@@ -1,3 +1,10 @@
+## 2026-11-09 — B1B Durable Operation Evidence Store (SOURCE UPDATED; VALIDATION PENDING)
+
+- Added a bounded immutable durable evidence store under the existing Operation approval root, with separate Action/Operation scopes, exact identity bindings, atomic writes, fsync and read-time digest verification.
+- Operation Action execution now persists complete independently verified evidence before recording a verified Action outcome; the durable ledger stores an opaque evidence ID. Evidence persistence uncertainty results in unknown.
+- Added focused persistence/restart/binding tests and synchronized the Operation protocol, Backend lifecycle contract and ADR-077.
+- No HTTP/API route, Operation terminal verifier, OS dispatch, execution-gate change or backend/data/ change.
+
 **Follow-up commits:** `a5e005c7821c2ba5997d5b9a5f909ec9cb7e5b9f` moves terminal ledger replay ahead of active-fence validation so completed/failed/unknown Action retries are read-only and never redispatch; `254d26ad2f333cf7da5e555db9139e5a9424429c` adds its regression case. The Operation protocol and Backend execution lifecycle contracts now document this replay rule. Validation remains NOT RUN.
 
 ## 2026-11-09 — B1B trusted Operation Action executor and independent outcome verification (SOURCE UPDATED; LOCAL VALIDATION NOT RUN)
