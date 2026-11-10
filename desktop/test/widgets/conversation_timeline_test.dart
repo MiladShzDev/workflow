@@ -122,6 +122,8 @@ void main() {
     expect(find.text('Approve action'), findsNothing);
     expect(find.text('Execute approved action'), findsNothing);
 
+    await tester.ensureVisible(find.text('Approve Operation'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Approve Operation'));
     await tester.pump();
     expect(decided?['operation_id'], 'oooooooooooooooooooooooooooooooo');
