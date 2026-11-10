@@ -1,4 +1,5 @@
 """Local Desktop-only diagnostic routes; never enter the Computer Use Action lifecycle."""
+import asyncio
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
@@ -34,6 +35,9 @@ async def diagnose_running_applications(request: Request):
         raise HTTPException(status_code=422, detail={"code": "diagnostic_request_must_be_empty"})
     try:
         result = await run_in_threadpool(diagnostic_service.discover)
+    except asyncio.CancelledError:
+        diagnostic_service.cancel_active()
+        raise
     except RunningApplicationDiagnosticError as exc:
         status_code = {
             "unsupported_platform": 501,
