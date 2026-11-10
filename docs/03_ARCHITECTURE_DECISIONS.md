@@ -2692,3 +2692,31 @@ This ADR records the product direction and implementation plan only. It does **n
 - A verified Action outcome is persisted before releasing the exact Action fence. Unexpected executor unwind or persistence uncertainty retains the fence. Action success does not imply Operation success; the existing Operation terminal-attestation boundary remains separate.
 - This amendment adds no HTTP route and no default execution permission. The AgentContainer composition factory defaults to disabled; the process gate still requires explicit local macOS opt-in. Operation execution remains limited to LAUNCH_APPLICATION and FOCUS_APPLICATION.
 - Local validation and live macOS/TCC acceptance remain pending; no PASS is claimed.
+
+
+## ADR-077 — Durable Operation evidence before verified Action ledger outcomes
+
+**Date:** 2026-11-09  
+**Status:** ACCEPTED FOR THE B1B INTERNAL EVIDENCE-PERSISTENCE SLICE; LOCAL VALIDATION PENDING
+
+### Decision
+
+Persist exact independently acquired Action evidence in an immutable, bounded, Operation-scoped durable store before writing a verified terminal Action outcome. The Action ledger stores only the opaque evidence ID. A separate Operation scope is supported by the storage schema for a future terminal verifier, but is not produced or consumed in this slice.
+
+### Context
+
+The current TrustedCapabilityRegistry is request-scoped and in-memory. Its evidence bytes expire or disappear on process restart, while the Operation and Action ledger are durable. A terminal Operation verifier cannot safely reconstruct an evidence chain from volatile evidence references or ledger status flags alone.
+
+### Rationale
+
+Durable content plus exact identity/digest bindings permits a trusted verifier to re-open and re-hash evidence after restart. Persisting evidence before the verified ledger transition ensures that succeeded/failed never points to evidence that was only present in volatile memory. Failure to persist evidence therefore yields unknown, not a weaker success claim.
+
+### Consequences
+
+- OperationEvidenceStore is composed beside the existing Operation record root and stores bounded immutable JSON records with raw evidence bytes and provenance metadata.
+- Action evidence binds Operation ID/digest, request/conversation, Action ID/digest, verifier/capability, target, postcondition, timestamp and content digest.
+- Durable reads require the complete identity tuple and recompute content SHA-256.
+- The store is single-process; it does not claim cross-process locking or define retention deletion.
+- Evidence content remains untrusted and cannot be submitted by Provider/client.
+- No HTTP endpoint, Operation finalizer integration, OS action or execution-gate change is included.
+- Tests are added but NOT RUN; the implementation remains SOURCE UPDATED / VALIDATION PENDING.
