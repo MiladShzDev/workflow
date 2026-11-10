@@ -2683,3 +2683,12 @@ This ADR records the product direction and implementation plan only. It does **n
 - On macOS, the default-on platform gate is therefore `true` in API projections for proposal creation, decision and cancellation responses, including a cancelled request. Individual execution still requires the independent request lifecycle, durable per-action approval, identity/intent binding, canonical Action validation and execution admission checks.
 - A typed `disabled` result from a particular execution attempt does not rewrite the composed platform capability flag.
 - This amendment clarifies the existing gate contract; it does not add an execution path or weaken request/action controls. Local regression retest pending.
+
+
+### ADR-075 amendment — durable Operation Action execution consumer (2026-11-09)
+
+- The new internal Operation Action consumer accepts only a durable `admitted` ledger entry and exact RequestStateManager Operation/Action fence. It re-derives and compares the trusted descriptor before using the existing ActionExecutor → ComputerUseEngine → platform adapter path.
+- Action-level outcome verification is a separate fresh read-only System Events query through the exact registered macOS capability. Evidence is request-owned, digest-checked, complete and time-bounded; dispatch receipts and Provider output are not sufficient.
+- A verified Action outcome is persisted before releasing the exact Action fence. Unexpected executor unwind or persistence uncertainty retains the fence. Action success does not imply Operation success; the existing Operation terminal-attestation boundary remains separate.
+- This amendment adds no HTTP route and no default execution permission. The AgentContainer composition factory defaults to disabled; the process gate still requires explicit local macOS opt-in. Operation execution remains limited to LAUNCH_APPLICATION and FOCUS_APPLICATION.
+- Local validation and live macOS/TCC acceptance remain pending; no PASS is claimed.
