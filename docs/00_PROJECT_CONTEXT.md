@@ -1,3 +1,13 @@
+## 2026-11-10 — ADR-078 Amendment A accepted (diagnostic implementation pending)
+
+- Accepted a dedicated local-Desktop-authenticated read-only inventory diagnostic contract: `POST /api/v1/computer-use/diagnostics/running-applications`.
+- The diagnostic is not a Computer Use Action and must not invoke the execution use case/engine, approval or Operation stores, or TrustedCapabilityRegistry.
+- Fixed scope: empty request, Backend-owned maximum 10-second timeout, generated diagnostic ID, one concurrent request, cooldown, bounded text-only response and diagnostic-only SHA-256 checksum.
+- No Provider egress, inventory persistence or inventory-bearing logs. Execution Gate remains default-off; Product Chat E2E remains open.
+- Architecture/docs only in this step. API, service, Desktop UI and tests are not yet implemented. See the diagnostic contract and ADR-078 Amendment A.
+
+---
+
 ## 2026-11-10 — ADR-078 global AX inventory local validation (BACKEND PASS; LIVE ACCEPTANCE OPEN)
 
 - Developer-reported validation on Backend checkout `c7e4b847b7d36802cd16fd69146cc20b1f7458a5`: macOS adapter **52/52 PASS**; full Backend suite **2,666 tests, 0 failures, 11 skipped**; `compileall -q .` and `git show --check` reported no errors.
