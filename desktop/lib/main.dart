@@ -1241,7 +1241,11 @@ class _AgentShellState extends State<AgentShell> {
               final operation = Map<String, dynamic>.from(
                 created['operation'] as Map,
               );
-              if (!mounted || activeRequestId != requestId) return;
+              if (!mounted ||
+                  activeRequestId != requestId ||
+                  activeConversationId != conversationId) {
+                return;
+              }
               setState(() {
                 computerUseOperations = [
                   ...computerUseOperations.where(

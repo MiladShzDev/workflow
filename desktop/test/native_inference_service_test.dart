@@ -426,6 +426,11 @@ void main() {
   test('Computer Use prompt publishes only canonical Backend action names and schemas', () {
     final prompt = NativeInferenceService.computerUseOutputContract;
     expect(prompt, contains('"launch_application"'));
+    expect(prompt, contains('one Operation proposal'));
+    expect(prompt, contains('"type":"computer_use_operation"'));
+    expect(prompt, contains('"LAUNCH_APPLICATION"'));
+    expect(prompt, contains('"application.launch"'));
+    expect(prompt, contains('Never include operation_id, approval_id, digest'));
     expect(prompt, contains('"application":"TextEdit"'));
     expect(prompt, contains('"observe_ui_text"'));
     expect(prompt, contains('"application_id":"com.apple.textedit"'));
