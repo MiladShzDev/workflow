@@ -10,6 +10,10 @@ from agent.actions.models import ActionRequest, ActionResult
 from agent.computer_use.approval_store import ComputerUseApprovalStore
 from agent.computer_use.action_descriptor_builder import build_trusted_operation_action_descriptor
 from agent.computer_use.operation_models import ComputerUseOperation
+from agent.computer_use.operation_evidence_store import (
+    OperationEvidenceConflict,
+    OperationEvidenceStore,
+)
 from agent.computer_use.operation_action_execution import (
     OperationActionExecutionRequest,
     OperationActionExecutionStatus,
@@ -132,6 +136,7 @@ class OperationActionExecutionTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.store = ComputerUseApprovalStore(self.temp.name)
+        self.evidence_store = OperationEvidenceStore(self.temp.name + "/operation-evidence")
         self.manager = RequestStateManager(RequestStore(self.temp.name + "/requests"))
         self.manager.register_local_computer_use_request(
             "request-1", "provider-local", "User: open Calculator",
@@ -196,9 +201,10 @@ class OperationActionExecutionTests(unittest.TestCase):
     def _use_case(self, *, matched=True, enabled=True, action_executor=None):
         content = b'{"application":"Calculator","running":true}'
         verifier = _EvidenceVerifier(matched=matched)
+        self.evidence_registry = _EvidenceRegistry(content)
         service = ActionOutcomeVerificationService(
             verifier,
-            _EvidenceRegistry(content),
+            self.evidence_registry,
             clock=lambda: datetime.now(timezone.utc),
         )
         self.verifier = verifier
@@ -213,6 +219,8 @@ class OperationActionExecutionTests(unittest.TestCase):
             request_fence_release=self.manager.release_operation_action_admission,
             request_scope_release=self.manager.release_operation_scope,
             outcome_verification_service=service,
+            operation_evidence_store=self.evidence_store,
+            evidence_reader=self.evidence_registry.read_evidence,
             enabled=enabled,
         )
 
@@ -250,6 +258,18 @@ class OperationActionExecutionTests(unittest.TestCase):
         self.assertEqual(operation["status"], "executing")
         self.assertEqual(operation["action_ledger"][0]["status"], "succeeded")
         self.assertIs(operation["action_ledger"][0]["outcome_verified"], True)
+        evidence_id = operation["action_ledger"][0]["evidence_id"]
+        reopened = OperationEvidenceStore(self.temp.name + "/operation-evidence")
+        persisted = reopened.read_action_evidence(
+            operation_id=self.record["operation_id"],
+            evidence_id=evidence_id,
+            operation_digest=self.record["operation_digest"],
+            request_id="request-1",
+            conversation_id="c" * 32,
+            action_id=self.entry["action_id"],
+            action_digest=self.entry["action_digest"],
+        )
+        self.assertEqual(persisted, b'{"application":"Calculator","running":true}')
         state = self.manager.get("request-1")
         self.assertIs(state["computer_use_execution_admitted"], False)
         self.assertEqual(state["computer_use_operation_id"], self.record["operation_id"])
@@ -272,6 +292,7 @@ class OperationActionExecutionTests(unittest.TestCase):
         operation = self.store.get_operation(self.record["operation_id"])
         self.assertEqual(operation["status"], "failed")
         self.assertEqual(operation["action_ledger"][0]["status"], "failed")
+        self.assertIn("evidence_id", operation["action_ledger"][0])
         state = self.manager.get("request-1")
         self.assertIs(state["computer_use_execution_admitted"], False)
         self.assertIsNone(state["computer_use_operation_id"])
@@ -309,6 +330,23 @@ class OperationActionExecutionTests(unittest.TestCase):
         self.assertIs(
             self.manager.get("request-1")["computer_use_execution_admitted"], True
         )
+
+
+    def test_durable_evidence_rejects_foreign_action_binding(self):
+        use_case = self._use_case(matched=True)
+        result = use_case.execute(self._request())
+        self.assertEqual(result.status, OperationActionExecutionStatus.SUCCEEDED)
+        evidence_id = self.store.get_operation(self.record["operation_id"])["action_ledger"][0]["evidence_id"]
+        with self.assertRaises(OperationEvidenceConflict):
+            self.evidence_store.read_action_evidence(
+                operation_id=self.record["operation_id"],
+                evidence_id=evidence_id,
+                operation_digest=self.record["operation_digest"],
+                request_id="request-1",
+                conversation_id="c" * 32,
+                action_id="f" * 32,
+                action_digest=self.entry["action_digest"],
+            )
 
     def test_wrong_action_fence_prevents_dispatch(self):
         state = self.manager.get("request-1")
