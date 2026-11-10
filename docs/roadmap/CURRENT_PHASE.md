@@ -1,3 +1,15 @@
+## 2026-11-10 — ADR-078 local validation evidence recorded; live inventory acceptance remains next
+
+- Backend validation on `c7e4b847b7d36802cd16fd69146cc20b1f7458a5`: adapter **52/52 PASS**; full Backend suite **2,666 tests, 11 skipped, no failures**; `compileall -q .` and `git show --check` reported no errors.
+- Swift helper/type-check batch: **3/3 PASS**.
+- Desktop: Accessibility focused tests **9/9 PASS**; analyzer reports **17 info-level lints**. Debug Runner launched and displayed in-app permission status.
+- In-app Runner status: Accessibility Granted; Screen Recording Granted; Automation confirmed by System Events response.
+- Next acceptance task: validate the real target-free `observe_running_applications` path and its bounded, request-bound SHA-256 evidence under the existing safety boundary. The operation must remain read-only; no app activation, focus, input dispatch, screenshot or media fallback.
+- Important constraint: the Backend process execution gate remains default-off. Do not enable it or claim live inventory/E2E acceptance while it is off. The next work is a safe validation design/review that does not require enabling the gate, then proceed only through an explicitly permitted route.
+- Preserve `backend/data/`; keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset.
+
+---
+
 ## 2026-11-10 — Backend global AX application inventory batch (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Implemented a separate target-free read-only action for explicit global running-application and visible-window-title inventory requests.
