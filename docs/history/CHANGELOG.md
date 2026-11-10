@@ -1,3 +1,12 @@
+## 2026-11-10 — Implement isolated running-applications diagnostic source
+
+- Added the local-only Backend diagnostic service and dedicated authenticated endpoint.
+- Added the Desktop client and explicit Settings screen for read-only inventory inspection.
+- Added focused Backend and Flutter tests; local execution remains pending.
+- Diagnostic output remains in view memory, is no-store, and is not Product Evidence or Provider input. Execution Gate and Durable Operation Action catalogue remain unchanged.
+
+---
+
 ## 2026-11-10 — ADR-078 Amendment A accepted: isolated read-only diagnostic design
 
 - Added a dedicated contract for the local-Desktop-authenticated running-application diagnostic API.
