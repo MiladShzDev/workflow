@@ -1,5 +1,6 @@
 ## 2026-11-10 — ADR-076 Desktop Operation Action lifecycle (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
+- Source implementation commit: `ffaacc9a055292985c05818dbe8a02daf14e0b41`.
 - The local Computer Use output contract emits one `computer_use_operation` envelope only for goals fully expressible by the current Backend catalogue: application launch and/or focus. Other effects remain on the legacy Action proposal path.
 - Desktop submits only the untrusted proposal body to the authenticated Backend create API. Backend constructs the canonical envelope and owns request/provider/model binding, workspace identity, digest, policy, approval identity and Action descriptors.
 - Conversation Timeline reloads durable Operations by conversation and renders the bounded intent/scope. One pending Operation exposes exactly one Approve and one Reject decision, regardless of its constituent Action count.

@@ -1,5 +1,6 @@
 ## 2026-11-10 — ADR-076 Desktop Action lifecycle orchestration
 
+- Implementation commit: `ffaacc9a055292985c05818dbe8a02daf14e0b41`.
 - Added a Desktop runner for the Backend-canonical, single-target launch/focus Operation subset.
 - After one Operation approval, the runner admits Actions sequentially using stable idempotency keys, executes only Backend-issued durable Action IDs, and invokes independent terminal verification after all Actions report verified success.
 - Added safe continuation for an approved Operation only when its durable Action ledger is a verified-success prefix. Admitted/unknown Actions are not replayed; no per-Action approval surface was added.

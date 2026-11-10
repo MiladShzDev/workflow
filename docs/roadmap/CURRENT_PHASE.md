@@ -5,6 +5,7 @@
 - **Ordering and recovery:** launch precedes focus when both are allowed. A later Action is not admitted unless the prior Action has verified success. Continue is available only when the durable Action ledger is a verified-success prefix; an admitted/unknown Action is never replayed automatically.
 - **Approval model:** no per-Action approval prompts or controls. Continue resumes an already-approved Operation; it does not create a new approval or expand its immutable scope.
 - **Tests added:** runner tests cover sequential execution, fail-stop behavior, ambiguous admission fencing, safe resume, idempotent success replay and unsupported scope rejection. Widget tests cover continuation visibility and the no-replay state.
+- **Source commit:** `ffaacc9a055292985c05818dbe8a02daf14e0b41`.
 - **Local validation:** formatter, focused Flutter tests and targeted analyzer for this new source slice are pending developer execution. No PASS is claimed.
 - **Still open:** native macOS/TCC acceptance, packaged runtime checks and end-to-end Computer Use acceptance.
 - **Invariant:** Backend authority retained; no process-wide Execution Gate; no Action catalogue expansion, native input or screenshot path; preserve `backend/data/`.

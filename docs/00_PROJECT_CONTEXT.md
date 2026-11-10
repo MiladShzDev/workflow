@@ -1,5 +1,6 @@
 ## 2026-11-10 — ADR-076 Desktop Action lifecycle orchestration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
+- Source implementation commit: `ffaacc9a055292985c05818dbe8a02daf14e0b41`.
 - The Desktop emits one Operation proposal only for goals fully expressible by the Backend's current `LAUNCH_APPLICATION` / `FOCUS_APPLICATION` descriptor catalogue. Other effects remain on the legacy Action proposal path.
 - The Operation card displays the Backend-canonical intent and immutable scope. One explicit approval authorizes the bounded Operation; there are no per-Action approval controls.
 - After approval, the Desktop runner reads the canonical Backend envelope and supports exactly one application target, no workspace paths/content bindings, and no visual-capture flags. If both Actions are in scope, launch runs before focus.

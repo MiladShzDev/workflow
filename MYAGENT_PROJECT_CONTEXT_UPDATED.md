@@ -1,5 +1,6 @@
 ## 2026-11-10 — ADR-076 Desktop Action lifecycle orchestration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
+- Source implementation commit: `ffaacc9a055292985c05818dbe8a02daf14e0b41`.
 - The Desktop Operation proposal/card/single-approval surface is integrated. The prior focused parser, timeline and Operation transport validation is developer-reported at **62/62 tests** on source baseline `313b9ac7b9da62713bd3506cbf3361970e54ba3d`.
 - After one explicit Operation approval, Desktop reads only the Backend-canonical envelope and runs the currently catalogued one-target launch/focus sequence. Launch precedes focus when both Actions are in scope.
 - Each Action is durably admitted with a stable Operation-scoped idempotency key, then executed using the Backend-issued Action ID. The next Action is submitted only after verified success. Independent Operation finalization runs after all constituent Actions succeed.

@@ -1,5 +1,6 @@
 ## 2026-11-10 — ADR-076 Desktop Action lifecycle orchestration (SOURCE IMPLEMENTED; LOCAL VALIDATION NOT RUN)
 
+- **Source commit:** `ffaacc9a055292985c05818dbe8a02daf14e0b41` (local validation pending).
 - **Scope:** Desktop-only orchestration for the existing Backend Operation Action admission, execution and terminal-finalization endpoints. No Backend source, Action catalogue, `backend/data/`, TCC, screenshot or native input code changed.
 - **Implementation:** added `computer_use_operation_runner.dart`; wired the single Operation approval to sequential launch/focus Action admission and execution; added safe continuation only from a durable verified-success ledger prefix; exposed Action ledger state without per-Action approval controls.
 - **Regression source added:** `computer_use_operation_runner_test.dart` and additional `conversation_timeline_test.dart` coverage for sequential launch/focus, fail-stop, ambiguous Action no-replay, verified-prefix continuation, idempotent replay, unsupported scope, and unresolved Action UI.
