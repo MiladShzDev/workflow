@@ -13,6 +13,10 @@ from agent.computer_use.adapter import ComputerUseAdapter
 from agent.computer_use.capability import CapabilityAccessMode, CapabilityDescriptor
 from agent.computer_use.capability_registry import TrustedCapabilityRegistry
 from agent.computer_use.evidence import EvidenceCompleteness, EvidenceSourceKind
+from agent.computer_use.outcome_verification import (
+    ActionOutcomeAttestation,
+    ActionOutcomeVerificationRequest,
+)
 from agent.computer_use.input import PointerKeyboardAdapter, PointerKeyboardBoundary, PointerKeyboardRequest
 from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
 from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
@@ -287,10 +291,113 @@ class MacOSComputerAdapter(ComputerUseAdapter):
     def capabilities(self) -> tuple[CapabilityDescriptor, ...]:
         return (CapabilityDescriptor(
             capability_id="ui.accessibility",
-            operations=("observe_ui_text",),
+            operations=("observe_ui_text", "verify_application_state"),
             target_kinds=("application",),
             access_mode=CapabilityAccessMode.READ_ONLY,
         ),)
+
+    def verify(self, request: ActionOutcomeVerificationRequest) -> ActionOutcomeAttestation | None:
+        """Capture fresh, request-bound read-only application-state evidence.
+
+        This verifier is independent from the dispatch result. It re-queries
+        System Events after dispatch and stores the exact bounded bytes in the
+        trusted capability registry before returning an attestation.
+        """
+        if (
+            not isinstance(request, ActionOutcomeVerificationRequest)
+            or request.target_kind != "application"
+            or request.action not in {"launch_application", "focus_application"}
+            or self._process_manager is None
+            or platform.system() != "Darwin"
+        ):
+            return None
+        expected = {
+            "launch_application": ("running", "true"),
+            "focus_application": ("frontmost", "true"),
+        }.get(request.action)
+        if expected is None or request.postcondition_id != {
+            "launch_application": "application_running",
+            "focus_application": "application_focused",
+        }.get(request.action):
+            return None
+        application = request.target_id
+        escaped = self._escape_applescript(application)
+        if request.action == "focus_application":
+            script = (
+                'tell application "System Events" to get frontmost of '
+                f'process "{escaped}"'
+            )
+        else:
+            script = (
+                'tell application "System Events" to get exists process '
+                f'"{escaped}"'
+            )
+        token = ProcessManager.set_request_id(request.request_id)
+        try:
+            try:
+                checked = self._process_manager.run(
+                    "osascript", ["-e", script], Path.cwd(), 15
+                )
+            except (OSError, RuntimeError, TypeError, ValueError, subprocess.TimeoutExpired):
+                return None
+        finally:
+            ProcessManager.reset_request_id(token)
+        if checked.cancelled or checked.timed_out or not checked.success:
+            return None
+        actual = (checked.stdout or "").strip().lower()
+        observed_at = datetime.now(timezone.utc).isoformat()
+        evidence_payload = {
+            "schema_version": 1,
+            "request_id": request.request_id,
+            "action": request.action,
+            "application": application,
+            "property": expected[0],
+            "expected": expected[1],
+            "actual": actual[:32],
+            "observed_at": observed_at,
+        }
+        try:
+            content = json.dumps(
+                evidence_payload,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+                allow_nan=False,
+            ).encode("utf-8")
+            envelope = self._capability_registry.capture_evidence(
+                self,
+                capability_id="ui.accessibility",
+                operation="verify_application_state",
+                request_id=request.request_id,
+                source_kind=EvidenceSourceKind.MACOS_ACCESSIBILITY,
+                target_kind="application",
+                target_id=application,
+                locator=f"{request.action}:{expected[0]}",
+                observed_at=observed_at,
+                content=content,
+                content_type="application/json",
+                completeness=EvidenceCompleteness.COMPLETE,
+            )
+        except (OSError, TypeError, ValueError):
+            return None
+        return ActionOutcomeAttestation(
+            request_id=request.request_id,
+            execution_id=request.execution_id,
+            action=request.action,
+            target_kind="application",
+            target_id=application,
+            parameters_sha256=request.parameters_sha256,
+            source_adapter_id=self.adapter_id,
+            capability_id="ui.accessibility",
+            operation="verify_application_state",
+            evidence_ref=envelope.content_ref,
+            evidence_sha256=envelope.content_sha256,
+            observed_at=observed_at,
+            completeness="complete",
+            trust_class="local_source_untrusted_content",
+            postcondition_id=request.postcondition_id,
+            postcondition_matched=actual == expected[1],
+        )
 
     @property
     def capability_registry(self) -> TrustedCapabilityRegistry:
