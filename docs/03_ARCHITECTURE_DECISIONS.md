@@ -1,7 +1,7 @@
 ## ADR-078 — Global Read-only macOS Accessibility Inventory
 
 **Date:** 2026-11-10  
-**Status:** SOURCE IMPLEMENTED — LOCAL VALIDATION PENDING; LIVE macOS/TCC ACCEPTANCE OPEN  
+**Status:** BACKEND LOCAL VALIDATION PASS (DEVELOPER-REPORTED); LIVE INVENTORY / ADR-073 ACCEPTANCE OPEN  
 **Related:** ADR-073, ADR-075, ADR-076; `docs/protocols/COMPUTER_USE_RUNNING_APPLICATIONS_DISCOVERY.md`
 
 ### Context
@@ -17,6 +17,10 @@ The existing `OBSERVE_UI_TEXT` action requires a specific application bundle ide
 5. Bound the operation to 100 applications, 100 window titles, 256 characters per returned name/title/identifier, 60 KiB of helper JSON, and a 1–30 second helper timeout. Non-hidden applications and non-minimized AX windows are included when accessible; an AX visible-state attribute is also honored when the target exposes it. Partial coverage is explicit as `truncated`; unavailable AX trust fails closed.
 6. Bind the result to the request through the trusted capability registry with target kind `desktop`, target ID `running-applications:v1`, and a digest-verified evidence envelope. The public result contains only bundle identifier, application name and bounded window-title strings; process IDs are not disclosed. The result remains untrusted observed content.
 7. Reuse the existing Chat approval lifecycle. Do not add a Provider-facing API, alter the process-level execution gate, or expand the separate durable Operation Action descriptor catalogue.
+
+### Validation evidence (2026-11-10)
+
+Developer-reported local validation at source commit `c7e4b847b7d36802cd16fd69146cc20b1f7458a5`: macOS adapter module **52/52 PASS**; full Backend suite **2,666 tests, 0 failures, 11 skipped**; compileall and git show check completed without reported errors; Swift helper type-checks **3/3 PASS**. Desktop Accessibility focused tests **9/9 PASS**; Flutter analyzer reported 17 info-level lints. This evidence does not prove a live inventory result, request-bound evidence on the product path, or ADR-073 E2E acceptance.
 
 ### Consequences
 
