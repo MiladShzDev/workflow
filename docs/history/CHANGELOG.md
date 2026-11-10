@@ -1,3 +1,10 @@
+## 2026-11-10 — Operation canonicalization test determinism
+
+- Corrected the mapping-order stability test to hold the Backend-generated Operation ID constant while comparing canonical envelopes and digests. Production Operation ID generation and inclusion in the digest are unchanged.
+- Initial developer-reported full Backend run: 2,649 tests, one failure in this test, 11 skipped. Corrected test and full-suite rerun remain pending.
+
+---
+
 ## 2026-11-10 — B1B authenticated Operation Action lifecycle API (FOCUSED LOCAL VALIDATION PASS; BROADER ACCEPTANCE OPEN)
 
 - Added local-Desktop-authenticated routes for constituent Action admission, execution and Operation terminal verification:

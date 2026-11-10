@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from agent.computer_use.operation_models import ComputerUseOperation, OperationValidationError
 
@@ -33,10 +34,14 @@ def build(value=None, **identity):
 
 class ComputerUseOperationContractTests(unittest.TestCase):
     def test_canonical_digest_is_stable_for_mapping_order(self):
-        first = build()
         second_value = proposal()
         second_value["scope"] = dict(reversed(list(second_value["scope"].items())))
-        second = build(second_value)
+        # Each Operation gets a fresh Backend-owned ID. Hold that identity
+        # constant here so this test isolates canonical mapping-order behavior.
+        with patch("agent.computer_use.operation_models.secrets.token_hex", return_value="a" * 32):
+            first = build()
+            second = build(second_value)
+        self.assertEqual(first.operation_id, second.operation_id)
         self.assertEqual(first.to_dict(), second.to_dict())
         self.assertEqual(first.operation_digest, second.operation_digest)
 

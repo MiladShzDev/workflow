@@ -1,3 +1,13 @@
+## 2026-11-10 — Full Backend suite initial run (ONE TEST FAILURE; TEST FIX COMMITTED / RERUN PENDING)
+
+- Developer-reported command: `python -m unittest discover -s tests -v` from `backend/`, on source commit `832399e82baa24e2ce8a679fe539c52efdea1be0`.
+- Result: **2,649 tests run; 1 failure; 11 skipped**. The only reported failure was `test_canonical_digest_is_stable_for_mapping_order`.
+- Source review found that `ComputerUseOperation.from_proposal` generates a fresh Backend-owned random `operation_id` for every construction and correctly includes that ID in the canonical digest. The test compared two complete envelopes/digests created with different random identities, so it did not isolate mapping-order stability.
+- A test-only correction fixes the generated ID within this test using a mock, retaining production ID generation and digest binding unchanged. The corrected test and full suite require developer rerun; no post-fix PASS is claimed.
+- Execution Gate remains default-off; preserve local `backend/data/`.
+
+---
+
 ## 2026-11-10 — B1B authenticated Operation Action lifecycle API (FOCUSED LOCAL VALIDATION PASS; BROADER ACCEPTANCE OPEN)
 
 - Tested source: `main` at `15cde220e7151eaacbdb51f9e2ef8fee6374fc50`; developer successfully fetched and fast-forward merged `origin/main` before the API test run.
