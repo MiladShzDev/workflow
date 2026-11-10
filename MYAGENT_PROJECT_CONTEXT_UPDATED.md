@@ -5,6 +5,7 @@
 - Desktop Accessibility focused tests **9/9 PASS**; Flutter analyzer reports **17 info-level lints**. Debug Runner launched and exposed VM Service; a foreground warning remains unresolved.
 - In-app Runner permissions: Accessibility Granted; Screen Recording Granted; Automation confirmed (System Events responded).
 - Live `observe_running_applications` output/evidence and ADR-073 E2E remain open. Execution Gate stays default-off; preserve `backend/data/`.
+- Safe-validation review found no supported independent product-path invocation while the process gate is default-off. Direct helper execution would not traverse Backend request/approval/evidence binding and is diagnostic only. Do not bypass the gate; a narrowly scoped approved validation design is required.
 
 ---
 
