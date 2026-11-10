@@ -1,7 +1,7 @@
 ## 2026-11-09 — B1B Durable Operation Evidence Store (SOURCE UPDATED; VALIDATION PENDING)
 
 - Added persistent, immutable Operation-scoped evidence records with exact Operation/request/conversation/Action/digest bindings and read-time SHA-256 verification.
-- Final storage hardening: Action name, approved-parameter digest, postcondition match and dispatch timestamp are durable; storage is bounded to 10,000 records / 256 MiB and rejects symlinked roots/records. Latest production-source hardening commit: ee3da443ea2a153549293286543a321588cb5237; latest focused-test commit: d5459b529b861190718a0087281631469f8f8b68.
+- Final storage hardening: Action name, approved-parameter digest, postcondition match and dispatch timestamp are durable; storage is bounded to 10,000 records / 256 MiB and rejects symlinked roots/records. Latest production-source hardening commit: 4e239293d97534bfb53cafb347ba3b776c3c8fb2; latest focused-test commit: d5459b529b861190718a0087281631469f8f8b68.
 - The trusted Action executor persists verified evidence before writing a verified Action ledger outcome; evidence failures become unknown. Operation-scope evidence storage is available for the future terminal verifier, but no terminal verifier is composed yet.
 - Contract: backend/COMPUTER_USE_OPERATION_EVIDENCE_STORAGE.md. Decision: ADR-077.
 - Tests added but NOT RUN; compile/formatter/runtime/diff-check NOT RUN. No PASS claim. Execution Gate remains default-off; no HTTP route, OS action or backend/data/ change.
