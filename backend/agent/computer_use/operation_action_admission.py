@@ -124,18 +124,27 @@ def admit_operation_action(
     if isinstance(value, dict) and value.get("admission_persistence_failed") is True:
         claim_record = value.get("claim")
         if isinstance(claim_record, dict):
-            try:
-                approval_store.record_operation_action_outcome(
-                    operation_id,
-                    action_id=claim_record["action_id"],
-                    expected_action_digest=claim_record["action_digest"],
-                    outcome="unknown",
-                    verified=False,
-                )
-            except (ApprovalConflict, ApprovalNotFound, KeyError, TypeError, ValueError, OSError):
-                # The durable claim remains non-executable and startup recovery
-                # will conservatively mark any still-admitted entry unknown.
-                pass
+            # RequestStateManager returns the claim callback result. The
+            # admission callback wraps the durable ledger entry under "entry";
+            # unwrap it before transitioning the already-persisted claim.
+            nested_entry = claim_record.get("entry")
+            if isinstance(nested_entry, dict):
+                claim_record = nested_entry
+            action_id = claim_record.get("action_id")
+            action_digest = claim_record.get("action_digest")
+            if isinstance(action_id, str) and isinstance(action_digest, str):
+                try:
+                    approval_store.record_operation_action_outcome(
+                        operation_id,
+                        action_id=action_id,
+                        expected_action_digest=action_digest,
+                        outcome="unknown",
+                        verified=False,
+                    )
+                except (ApprovalConflict, ApprovalNotFound, KeyError, TypeError, ValueError, OSError):
+                    # The durable claim remains non-executable and startup recovery
+                    # will conservatively mark any still-admitted entry unknown.
+                    pass
         return OperationActionAdmissionResult(
             False, "unknown", reason="request_admission_fence_persistence_failed"
         )

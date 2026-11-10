@@ -1,3 +1,14 @@
+## 2026-11-09 — B1B failure-path corrections (SOURCE UPDATED; LOCAL RETEST PENDING)
+
+- Corrected the Operation Action executor's evidence-reader invocation to honor the trusted reader's keyword-only `request_id` and `content_ref` contract. Previously the positional call raised `TypeError`, which was caught as an evidence-persistence failure and incorrectly downgraded verified success/failure outcomes to `unknown`.
+- Corrected Request Fence persistence-failure handling in the admission coordinator: unwrap the nested durable ledger `entry` returned by the RequestStateManager claim callback before reading `action_id` and `action_digest`; transition that exact durable Action claim to `unknown`.
+- Existing focused tests already exercise both contracts: the execution fixture exposes a keyword-only `read_evidence`, and the admission failure test asserts Operation and Action ledger statuses become `unknown`. Test expectations were not weakened or changed.
+- Developer-reported pre-fix local validation: Evidence Store 5/5 passed; integration selection 69/74 passed with five failures; all five failures reproduced individually. Source review identified the two implementation defects above.
+- **Post-fix local validation: PENDING.** No local test, compile, formatter, runtime, diff-check or macOS/OS action was run by the assistant. Do not claim a post-fix PASS until the developer runs the focused and integration suites.
+- Execution Gate remains default-off. No HTTP route, capability expansion, OS dispatch or `backend/data/` change.
+
+---
+
 ## 2026-11-09 — B1B Durable Operation Evidence Store
 
  - Source commits: b86444541f7878b2891a6836a8f27d1ba0721180, f4b46cae4d7efca5fa61f8dad2998c40dbbc0e6b, 21e1690f681c70f5cd283576b8b2f924fb72aec7, 237f48dc6650bd9d5f70348a3af12a678ec59320, 840777627deb26d696b30e1718ed47a0ac5a591e, e938cdbefb48cb7e6846b77d938fe2483916eb24, 8c8f1bf35668d3cd1e95fd566618a0729c03ae83, 487862961674be989634f706922c7705c454f04c, 3b57bf9d4f77bb6dab9300c298d26cd4ee09a9cf, 12afc7885966c7e6d1c309685b2ccb8c956551c3, 58db53e6d04965c44d9472cbf57548efcfcb4b6c, 86680191f9f8c662fa49663737a62f280e79883f, 5d0cf3aa2f41b9b3310cafdc87bf9823baf7366a, 424ad1f51bff8035004ce7c80c5e4ab90da51e4b, 5ac4e8288d287dc8681c82553f88453187221b81, 0e7a16b930f891d8118d747580249b84455ee407, cdfb772b209bdea2e985e799bb465002ae24ae04, 1a10e4f429dba7a00e5664497247410e5a181c37, 6f354b467073a1c7b3758d928f946be8b3c493a4, ee3da443ea2a153549293286543a321588cb5237, d5459b529b861190718a0087281631469f8f8b68, 4e239293d97534bfb53cafb347ba3b776c3c8fb2.

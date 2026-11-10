@@ -293,7 +293,8 @@ class OperationActionExecutionUseCase:
                 return self._finish_unknown(request, entry, "action_outcome_attestation_missing")
             try:
                 evidence_content = self._evidence_reader(
-                    request.request_id, attestation.evidence_ref
+                    request_id=request.request_id,
+                    content_ref=attestation.evidence_ref,
                 )
                 if (
                     not isinstance(evidence_content, bytes)
