@@ -160,5 +160,94 @@ class MacOSPostActionVerificationTests(unittest.TestCase):
         manager.shutdown if hasattr(manager, "shutdown") else None
 
 
+class MacOSApplicationStateVerifierTests(unittest.TestCase):
+    def test_operation_action_verifier_captures_registered_fresh_evidence(self):
+        from datetime import datetime, timedelta, timezone
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        from agent.computer_use.macos_adapter import MacOSComputerAdapter
+        from agent.computer_use.outcome_verification import (
+            ActionOutcomeVerificationRequest,
+            ActionOutcomeVerificationService,
+            ActionOutcomeVerificationStatus,
+        )
+
+        class ProcessManager:
+            def run(self, executable, arguments, cwd, timeout):
+                return SimpleNamespace(
+                    cancelled=False, timed_out=False, success=True, stdout="true\n"
+                )
+
+        adapter = MacOSComputerAdapter(process_manager=ProcessManager())
+        dispatched_at = (datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat()
+        request = ActionOutcomeVerificationRequest(
+            request_id="request-1",
+            execution_id="a" * 32,
+            action="launch_application",
+            target_kind="application",
+            target_id="Visual Studio Code",
+            postcondition_id="application_running",
+            dispatched_at=dispatched_at,
+            parameters_sha256="b" * 64,
+        )
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+            service = ActionOutcomeVerificationService(
+                adapter,
+                adapter.capability_registry,
+                clock=lambda: datetime.now(timezone.utc),
+            )
+            result = service.verify(request)
+
+        self.assertEqual(result.status, ActionOutcomeVerificationStatus.VERIFIED)
+        self.assertEqual(result.result_code, "action_outcome_verified")
+        self.assertEqual(
+            adapter.capability_registry.resolve(
+                "ui.accessibility",
+                operation="verify_application_state",
+                target_kind="application",
+                read_only=True,
+            ).adapter,
+            adapter,
+        )
+
+    def test_operation_action_verifier_returns_failed_for_confirmed_postcondition_miss(self):
+        from datetime import datetime, timedelta, timezone
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        from agent.computer_use.macos_adapter import MacOSComputerAdapter
+        from agent.computer_use.outcome_verification import (
+            ActionOutcomeVerificationRequest,
+            ActionOutcomeVerificationService,
+            ActionOutcomeVerificationStatus,
+        )
+
+        class ProcessManager:
+            def run(self, executable, arguments, cwd, timeout):
+                return SimpleNamespace(
+                    cancelled=False, timed_out=False, success=True, stdout="false\n"
+                )
+
+        adapter = MacOSComputerAdapter(process_manager=ProcessManager())
+        request = ActionOutcomeVerificationRequest(
+            request_id="request-1",
+            execution_id="c" * 32,
+            action="focus_application",
+            target_kind="application",
+            target_id="Visual Studio Code",
+            postcondition_id="application_focused",
+            dispatched_at=(datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat(),
+            parameters_sha256="d" * 64,
+        )
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+            result = ActionOutcomeVerificationService(
+                adapter,
+                adapter.capability_registry,
+                clock=lambda: datetime.now(timezone.utc),
+            ).verify(request)
+
+        self.assertEqual(result.status, ActionOutcomeVerificationStatus.FAILED)
+        self.assertEqual(result.result_code, "action_postcondition_not_met")
+
+
 if __name__ == "__main__":
     unittest.main()
