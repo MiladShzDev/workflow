@@ -1,3 +1,16 @@
+## 2026-11-10 — ADR-078 global AX inventory (BACKEND LOCAL VALIDATION PASS; LIVE ACCEPTANCE OPEN)
+
+- Tested Backend source checkout: `c7e4b847b7d36802cd16fd69146cc20b1f7458a5`.
+- Developer-reported Backend adapter module: **52/52 PASS**; full Backend discovery: **2,666 tests, 0 failures, 11 skipped**.
+- Developer-reported `python -m compileall -q .` and `git show --check --oneline HEAD`: no errors reported.
+- Developer-reported Swift type-check: observer, TCC preflight and Unicode input helpers **3/3 PASS**.
+- Desktop: Accessibility permission focused tests **9/9 PASS**; Flutter analyzer has **17 info-level lints**, no reported errors/warnings. Debug Runner launched and exposed VM Service, with a non-fatal/unresolved “Failed to foreground app; open returned 1” message.
+- MyAgent Runner's in-app permissions screen reports Accessibility Granted, Screen Recording Granted to MyAgent Runner, and Automation confirmed because System Events responded.
+- This closes the reported local source/test and in-app permission checks only. No successful live `observe_running_applications` output or its request-bound evidence has been supplied; global inventory and ADR-073 live E2E acceptance remain OPEN.
+- Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset/default-off. Do not use Screen Recording to introduce screenshot fallback; preserve `backend/data/`.
+
+---
+
 ## 2026-11-10 — ADR-078 global macOS AX inventory (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Backend Chat Computer Use now has a target-free `observe_running_applications` action for explicit global running-app/window-title requests.
