@@ -1,0 +1,295 @@
+from __future__ import annotations
+
+import hashlib
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from types import SimpleNamespace
+
+from agent.actions.models import ActionResult
+from agent.computer_use.approval_store import ComputerUseApprovalStore
+from agent.computer_use.operation_action_admission import admit_operation_action
+from agent.computer_use.operation_action_execution import (
+    OperationActionExecutionRequest,
+    OperationActionExecutionStatus,
+    OperationActionExecutionUseCase,
+)
+from agent.computer_use.outcome_verification import (
+    ActionOutcomeAttestation,
+    ActionOutcomeVerificationService,
+    ActionOutcomeVerificationStatus,
+)
+from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
+from agent.core.request_state import RequestStateManager
+from agent.storage.request_store import RequestStore
+
+
+class _Engine:
+    policy_version = "policy-v1"
+    allowed_operation_action_types = frozenset({"LAUNCH_APPLICATION"})
+
+    def validate_proposal_request(self, request):
+        return None
+
+
+class _ActionExecutor:
+    def __init__(self, result=None):
+        self.result = result or ActionResult(True, "dispatch returned")
+        self.calls = []
+
+    def execute(self, request):
+        self.calls.append(request)
+        return self.result
+
+
+class _EvidenceRegistry:
+    def __init__(self, content):
+        self.content = content
+
+    def resolve(self, capability_id, *, operation, target_kind, read_only=True):
+        if (
+            capability_id != "ui.accessibility"
+            or operation != "verify_application_state"
+            or target_kind != "application"
+            or read_only is not True
+        ):
+            return None
+        return SimpleNamespace(adapter_id="macos.accessibility")
+
+    def read_evidence(self, *, request_id, content_ref):
+        if request_id != "request-1" or content_ref != "evidence-1":
+            return None
+        return self.content
+
+
+class _EvidenceVerifier:
+    def __init__(self, *, matched=True):
+        self.matched = matched
+        self.requests = []
+
+    def verify(self, request):
+        self.requests.append(request)
+        observed = datetime.now(timezone.utc).isoformat()
+        content = b'{"application":"Calculator","running":true}'
+        return ActionOutcomeAttestation(
+            request_id=request.request_id,
+            execution_id=request.execution_id,
+            action=request.action,
+            target_kind=request.target_kind,
+            target_id=request.target_id,
+            parameters_sha256=request.parameters_sha256,
+            source_adapter_id="macos.accessibility",
+            capability_id="ui.accessibility",
+            operation="verify_application_state",
+            evidence_ref="evidence-1",
+            evidence_sha256=hashlib.sha256(content).hexdigest(),
+            observed_at=observed,
+            completeness="complete",
+            trust_class="local_source_untrusted_content",
+            postcondition_id=request.postcondition_id,
+            postcondition_matched=self.matched,
+        )
+
+
+def _action():
+    return {
+        "name": "computer_use",
+        "parameters": {
+            "action": "launch_application",
+            "parameters": {"application": "Calculator"},
+            "timeout_seconds": 30,
+            "destructive": False,
+            "confirmation_required": False,
+        },
+    }
+
+
+def _proposal():
+    return {
+        "intent": {
+            "goal": "Open Calculator",
+            "success_conditions": ["application_running"],
+        },
+        "scope": {
+            "application_targets": ["Calculator"],
+            "allowed_paths": [],
+            "allowed_effects": ["application.launch"],
+            "allowed_action_types": ["LAUNCH_APPLICATION"],
+            "max_action_count": 4,
+            "deadline_seconds": 120,
+        },
+        "content_bindings": [],
+        "visual_observation": {
+            "local_capture_allowed": False,
+            "remote_provider_disclosure_allowed": False,
+        },
+    }
+
+
+class OperationActionExecutionTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.store = ComputerUseApprovalStore(self.temp.name)
+        self.manager = RequestStateManager(RequestStore(self.temp.name + "/requests"))
+        self.manager.register_local_computer_use_request(
+            "request-1", "provider-local", "User: open Calculator",
+            model_id="model-local",
+        )
+        self.manager.update_status("request-1", "queued")
+        self.manager.update_status("request-1", "running")
+        self.manager.update_status("request-1", "awaiting_computer_use")
+        self.operation = __import__(
+            "agent.computer_use.operation_models",
+            fromlist=["ComputerUseOperation"],
+        ).ComputerUseOperation.from_proposal(
+            _proposal(),
+            request_id="request-1",
+            conversation_id="c" * 32,
+            provider_id="provider-local",
+            model_id="model-local",
+            workspace_root_id="workspace-1",
+            policy_version="policy-v1",
+        )
+        self.record = self.store.create_operation(
+            self.operation, idempotency_key="operation-key"
+        )
+        self.record = self.store.decide_operation(
+            self.record["operation_id"],
+            approval_id=self.record["approval_id"],
+            decision="approved",
+            expected_digest=self.record["operation_digest"],
+            request_id="request-1",
+            conversation_id="c" * 32,
+        )
+        admitted, self.entry = self.manager.run_if_operation_action_active(
+            "request-1",
+            self.record["operation_id"],
+            lambda: self.store.admit_operation_action(
+                self.record["operation_id"],
+                approval_id=self.record["approval_id"],
+                expected_digest=self.record["operation_digest"],
+                request_id="request-1",
+                conversation_id="c" * 32,
+                action={
+                    "action_type": "LAUNCH_APPLICATION",
+                    "effect": "application.launch",
+                    "target_binding_ref": "application-target:v1:" + "a" * 64,
+                    "content_binding_ref": None,
+                    "parameters": {"application": "Calculator"},
+                    "preconditions": [
+                        "request_active",
+                        "effective_policy_allows_action",
+                        "explicit_user_intent_matches_target",
+                    ],
+                    "postconditions": ["application_running"],
+                },
+                idempotency_key="action-key",
+            ),
+        )
+        self.assertTrue(admitted)
+
+    def _use_case(self, *, matched=True, enabled=True, action_executor=None):
+        content = b'{"application":"Calculator","running":true}'
+        verifier = _EvidenceVerifier(matched=matched)
+        service = ActionOutcomeVerificationService(
+            verifier,
+            _EvidenceRegistry(content),
+            clock=lambda: datetime.now(timezone.utc),
+        )
+        self.verifier = verifier
+        self.action_executor = action_executor or _ActionExecutor()
+        return OperationActionExecutionUseCase(
+            approval_store=self.store,
+            action_executor=self.action_executor,
+            engine=_Engine(),
+            coordinator=ComputerUseExecutionCoordinator(max_concurrent=1, max_pending=0),
+            request_state_getter=self.manager.get,
+            conversation_id_for_request=lambda request_id: "c" * 32,
+            request_fence_release=self.manager.release_operation_action_admission,
+            request_scope_release=self.manager.release_operation_scope,
+            outcome_verification_service=service,
+            enabled=enabled,
+        )
+
+    def _request(self):
+        return OperationActionExecutionRequest(
+            operation_id=self.record["operation_id"],
+            action_id=self.entry["action_id"],
+            approval_id=self.record["approval_id"],
+            expected_operation_digest=self.record["operation_digest"],
+            request_id="request-1",
+            conversation_id="c" * 32,
+        )
+
+    def test_disabled_gate_never_dispatches_or_releases_fence(self):
+        use_case = self._use_case(enabled=False)
+        result = use_case.execute(self._request())
+        self.assertEqual(result.status, OperationActionExecutionStatus.DISABLED)
+        self.assertEqual(self.action_executor.calls, [])
+        self.assertIs(
+            self.manager.get("request-1")["computer_use_execution_admitted"], True
+        )
+        self.assertEqual(
+            self.store.get_operation(self.record["operation_id"])["action_ledger"][0]["status"],
+            "admitted",
+        )
+
+    def test_verified_success_persists_outcome_before_releasing_exact_fence(self):
+        use_case = self._use_case(matched=True)
+        result = use_case.execute(self._request())
+        self.assertEqual(result.status, OperationActionExecutionStatus.SUCCEEDED)
+        self.assertEqual(result.result_code, "action_outcome_verified")
+        self.assertEqual(len(self.action_executor.calls), 1)
+        self.assertEqual(len(self.verifier.requests), 1)
+        operation = self.store.get_operation(self.record["operation_id"])
+        self.assertEqual(operation["status"], "executing")
+        self.assertEqual(operation["action_ledger"][0]["status"], "succeeded")
+        self.assertIs(operation["action_ledger"][0]["outcome_verified"], True)
+        state = self.manager.get("request-1")
+        self.assertIs(state["computer_use_execution_admitted"], False)
+        self.assertEqual(state["computer_use_operation_id"], self.record["operation_id"])
+        self.assertIsNone(state["computer_use_operation_action_id"])
+
+    def test_verified_postcondition_miss_fails_operation_and_releases_scope(self):
+        use_case = self._use_case(matched=False)
+        result = use_case.execute(self._request())
+        self.assertEqual(result.status, OperationActionExecutionStatus.FAILED)
+        operation = self.store.get_operation(self.record["operation_id"])
+        self.assertEqual(operation["status"], "failed")
+        self.assertEqual(operation["action_ledger"][0]["status"], "failed")
+        state = self.manager.get("request-1")
+        self.assertIs(state["computer_use_execution_admitted"], False)
+        self.assertIsNone(state["computer_use_operation_id"])
+
+    def test_unavailable_independent_verifier_marks_unknown_without_retry(self):
+        use_case = self._use_case(matched=False)
+        use_case._outcome_verification_service.verify = lambda request: SimpleNamespace(
+            status=ActionOutcomeVerificationStatus.UNVERIFIED,
+            result_code="outcome_verifier_unavailable",
+        )
+        result = use_case.execute(self._request())
+        self.assertEqual(result.status, OperationActionExecutionStatus.UNKNOWN)
+        operation = self.store.get_operation(self.record["operation_id"])
+        self.assertEqual(operation["status"], "unknown")
+        self.assertEqual(operation["action_ledger"][0]["status"], "unknown")
+        self.assertIs(operation["action_ledger"][0]["outcome_verified"], False)
+        self.assertIs(
+            self.manager.get("request-1")["computer_use_execution_admitted"], False
+        )
+        self.assertIsNone(self.manager.get("request-1")["computer_use_operation_id"])
+
+    def test_wrong_action_fence_prevents_dispatch(self):
+        state = self.manager.get("request-1")
+        state["computer_use_operation_action_id"] = "f" * 32
+        self.manager.store.save("request-1", state)
+        self.manager.requests["request-1"] = state
+        use_case = self._use_case()
+        result = use_case.execute(self._request())
+        self.assertEqual(result.status, OperationActionExecutionStatus.CONFLICT)
+        self.assertEqual(result.result_code, "exact_request_action_fence_missing")
+        self.assertEqual(self.action_executor.calls, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
