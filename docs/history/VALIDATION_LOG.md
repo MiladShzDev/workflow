@@ -1,3 +1,18 @@
+## 2026-11-10 — ADR-078 global AX inventory / macOS Debug TCC local validation (DEVELOPER-REPORTED)
+
+- Tested Backend source checkout: `c7e4b847b7d36802cd16fd69146cc20b1f7458a5`.
+- From `backend/`, developer-reported `python -m unittest tests.test_macos_computer_use_adapter -v`: **52 tests, OK**.
+- From `backend/`, developer-reported `python -m unittest discover -s tests -v`: **2,666 tests in 13.503s; OK (skipped=11)**. This full-suite run includes the Backend regression coverage on that checkout.
+- Developer-reported `python -m compileall -q .` completed without reported errors. `git show --check --oneline HEAD` displayed the tested HEAD commit and reported no whitespace/error output.
+- Developer-reported macOS Swift checks: `/usr/bin/swiftc -typecheck` succeeded without reported errors for `macos_accessibility_observer.swift`, `macos_tcc_preflight.swift`, and `macos_unicode_input.swift` (**3/3 type-checks**).
+- Developer-reported Desktop validation: `flutter test test/macos_accessibility_permission_service_test.dart` — **9/9 PASS**. `flutter analyze` reported **17 info-level lints**, with no errors or warnings in the supplied output; analyzer is not clean.
+- Developer-reported `flutter run -d macos`: Debug app built and launched; Flutter reported “Failed to foreground app; open returned 1” but continued syncing, exposed the Dart VM Service and displayed the permissions screen. Treat the foreground warning as unresolved, not as a launch failure.
+- In-app Computer Use Permissions screen, supplied by developer, reports **Accessibility: Granted**, **Screen Recording: Granted to MyAgent Runner**, and **Automation: “System Events responded”**. This is Runner/UI evidence and stronger than the standalone helper preflight. Screen Recording is not a prerequisite for the text-only inventory contract and must not be used to justify screenshot fallback.
+- Validation classification: Backend unit suite, adapter module, Swift type-checks, Flutter focused test and the observed in-app TCC statuses are developer-reported PASS/evidence. These do **not** prove a successful live `observe_running_applications` result, request-bound inventory evidence, target enumeration correctness, or full ADR-073 E2E acceptance.
+- Still OPEN: live global inventory execution/evidence validation, responsible-process attribution for any separate Backend helper process where applicable, and ADR-073 end-to-end lifecycle acceptance. Execution Gate remains default-off; do not set `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED`. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-10 — Backend global AX inventory batch (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 - Base source: `main` / `84fde709333a843c586d9477186f6bd1f2c3aa76`.
