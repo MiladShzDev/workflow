@@ -1,3 +1,27 @@
+## 2026-11-10 — ADR-076 Batch 1 Operation deadline and restart recovery (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Added durable no-dispatch expiry for an admitted Action whose immutable Operation deadline has elapsed before native dispatch.
+- The execution use case checks the deadline before descriptor dispatch and again immediately before ActionExecutor; native timeout is clamped to the remaining whole-second Operation budget.
+- Startup now recovers interrupted durable Operations before recovering persisted RequestStateManager lifecycles.
+- Added regression tests for expired-deadline no-dispatch behavior, Computer Use request recovery and FastAPI lifespan recovery ordering.
+- **Not run locally:** focused tests, compileall and diff-check. No PASS is claimed. `backend/data/` was not read or modified.
+- Developer validation commands, from `backend/`:
+  ```bash
+  python -m unittest \
+    tests.test_computer_use_operation_action_execution \
+    tests.test_computer_use_operation_store \
+    tests.test_computer_use_operation_api \
+    tests.test_computer_use_operation_terminal_verification \
+    tests.test_request_state_recovery \
+    tests.test_main_lifespan_recovery -v
+
+  python -m compileall -q agent api core tests
+
+  git diff --check
+  ```
+
+---
+
 ## 2026-11-11 — Post-removal execution-gate reference audit (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Audited the current `main` production composition, Computer Use Operation API routes, Action/terminal use cases, and remaining focused regression tests after the process-wide environment gate removal.

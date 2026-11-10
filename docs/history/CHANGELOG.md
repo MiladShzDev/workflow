@@ -1,3 +1,12 @@
+## 2026-11-10 — ADR-076 Batch 1 Operation deadline and restart recovery
+
+- Enforced Operation deadline at the final pre-dispatch boundary and bounded native Action timeout by the remaining whole-second Operation budget.
+- An admitted Action that expires before dispatch is durably closed without invoking ActionExecutor; the Operation becomes expired. Persistence uncertainty retains the exact request fence and blocks replay.
+- Wired startup recovery so interrupted Operation records are recovered before interrupted request lifecycles.
+- Added focused regression tests. Local validation pending; no PASS claimed.
+
+---
+
 ## 2026-11-11 — Clarify explicit Computer Use test overrides after global gate removal
 
 - Audited remaining execution-gate references in Operation API, Action execution, terminal verification, container composition and focused tests.

@@ -1,3 +1,13 @@
+## 2026-11-10 — ADR-076 Batch 1 runtime slice (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added pre-dispatch enforcement of the immutable Operation deadline; native Action timeout is clamped to the remaining whole-second Operation budget.
+- Expired-before-dispatch Actions are durably closed without native dispatch; persistence uncertainty retains the request fence and blocks retry.
+- Backend lifespan now recovers interrupted Operation records before recovering interrupted request lifecycles.
+- Focused regression tests added for deadline enforcement, Computer Use request recovery and startup ordering. Local Backend validation remains pending; no PASS claimed.
+- Next: continue Batch 1 lifecycle/approval integration review, then proceed to observation and target-resolution batches. No process-wide Execution Gate; preserve `backend/data/`.
+
+---
+
 ## 2026-11-11 — Computer Use process-wide execution gate removed (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 - Product-owner decision recorded in ADR-078 Amendment F: remove the process-wide `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate for all Computer Use capabilities.

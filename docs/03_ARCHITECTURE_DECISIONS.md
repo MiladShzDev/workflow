@@ -172,7 +172,7 @@ The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate remains false. No other
 ## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
 
 **Date:** 2026-11-09  
-**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; DOCUMENTATION COMPLETE; RUNTIME IMPLEMENTATION NOT STARTED  
+**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; BATCH 1 PARTIAL SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING  
 **Supersedes:** The per-low-level-Action Human-in-the-Loop approval granularity in ADR-069/ADR-073/ADR-075 only; all unrelated decisions in those ADRs remain in force.  
 **Retains:** ADR-073 text-only Provider boundary, canonical ActionProtocol/ActionValidator/ActionExecutor path, identity binding, TCC, cancellation, timeout, idempotency, terminal fencing and outcome verification. The process-wide Computer Use Execution Gate is explicitly removed and MUST NOT be reintroduced; request-scoped approval and all per-Action safety controls remain mandatory.  
 **Canonical contract:** ADR-076 is the sole normative Computer Use contract. Supporting Computer Use contract documents have been retired; implementation evidence remains in source, tests, validation logs and historical records.
@@ -211,7 +211,15 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 - TCC matrix and remote-vs-local visual evidence decision explicit.
 - No OS input or screenshot capture is enabled by this documentation batch. The process-wide execution gate is removed and MUST NOT be reintroduced.
 
-**Status:** ACCEPTED DESIGN AND CONTRACTS; documentation consistency review only. Runtime schema enforcement and tests are deferred to implementation batches.
+**Status:** ACCEPTED DESIGN; runtime implementation in progress. Batch 1 deadline/restart slice source implemented; local validation pending. Remaining Batch 1 requirements and Batches 2–7 remain open.
+
+### Batch 1 implementation progress — 2026-11-10
+
+- Enforce the approved Operation deadline at the final pre-dispatch boundary; the native Action timeout cannot exceed the remaining whole-second Operation budget.
+- If the deadline expires before dispatch, atomically mark the admitted Action as failed-with-no-dispatch and the Operation as expired. If persistence is uncertain, retain the exact request fence and do not dispatch.
+- At Backend startup, recover interrupted durable Operations before recovering interrupted RequestStateManager lifecycles. This prevents a persisted in-flight Computer Use request from remaining active after its Operation has been recovered as unknown.
+- Focused regression tests are authored; local validation remains pending.
+
   
 
 ### Amendment A — Remove the process-wide Computer Use execution gate
