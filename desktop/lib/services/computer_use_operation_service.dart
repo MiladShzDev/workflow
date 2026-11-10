@@ -58,7 +58,7 @@ class ComputerUseOperationService {
     _validateConversationId(conversationId);
     return _request(
       client: client, method: 'GET',
-      uri: Uri.parse('${_base}/${Uri.encodeComponent(operationId)}').replace(
+      uri: Uri.parse('$_base/${Uri.encodeComponent(operationId)}').replace(
         queryParameters: {'conversation_id': conversationId},
       ),
       resultKey: 'operation',
@@ -79,7 +79,7 @@ class ComputerUseOperationService {
     }
     return _request(
       client: client, method: 'POST',
-      uri: Uri.parse('${_base}/${Uri.encodeComponent(operationId)}/decision'),
+      uri: Uri.parse('$_base/${Uri.encodeComponent(operationId)}/decision'),
       body: {
         'conversation_id': conversationId, 'approval_id': approvalId,
         'digest': digest, 'decision': decision,
@@ -105,7 +105,7 @@ class ComputerUseOperationService {
     }
     return _request(
       client: client, method: 'POST',
-      uri: Uri.parse('${_base}/${Uri.encodeComponent(operationId)}/actions'),
+      uri: Uri.parse('$_base/${Uri.encodeComponent(operationId)}/actions'),
       body: {
         'request_id': requestId, 'conversation_id': conversationId,
         'approval_id': approvalId, 'digest': digest, 'action': action,
@@ -126,7 +126,7 @@ class ComputerUseOperationService {
     _validateDigest(digest);
     return _request(
       client: client, method: 'POST',
-      uri: Uri.parse('${_base}/${Uri.encodeComponent(operationId)}/actions/${Uri.encodeComponent(actionId)}/execute'),
+      uri: Uri.parse('$_base/${Uri.encodeComponent(operationId)}/actions/${Uri.encodeComponent(actionId)}/execute'),
       body: {
         'request_id': requestId, 'conversation_id': conversationId,
         'approval_id': approvalId, 'digest': digest,
@@ -143,7 +143,7 @@ class ComputerUseOperationService {
     _validateDigest(digest);
     return _request(
       client: client, method: 'POST',
-      uri: Uri.parse('${_base}/${Uri.encodeComponent(operationId)}/finalize'),
+      uri: Uri.parse('$_base/${Uri.encodeComponent(operationId)}/finalize'),
       body: {
         'request_id': requestId, 'conversation_id': conversationId, 'digest': digest,
       },
