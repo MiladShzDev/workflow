@@ -7,7 +7,7 @@ The developer reports the following local results for the source checkout launch
 - Debug app built/launched and exposed the Dart VM Service. Flutter also printed `Failed to foreground app; open returned 1`; this remains an unresolved foregrounding warning.
 - The in-app Computer Use Permissions screen reports Accessibility **Granted**, Screen Recording **Granted to MyAgent Runner**, and Automation confirmed because System Events responded.
 
-This closes the developer-reported Runner UI permission-status check for this Debug session. It does not prove live global inventory execution, Backend helper responsible-process attribution, or ADR-073 E2E acceptance. Screen Recording is not required by the text-only observation/inventory design and does not authorize screenshots or media disclosure. Keep the execution gate default-off.
+This closes the developer-reported Runner UI permission-status check for this Debug session. It does not prove live global inventory execution, Backend helper responsible-process attribution, or ADR-073 E2E acceptance. Screen Recording is not required by the text-only observation/inventory design; its presence as Granted is not a dependency, does not authorize a screenshot operation, and does not permit screenshot/media disclosure or fallback. Keep the execution gate default-off.
 
 ---
 
@@ -24,7 +24,7 @@ undefined> **2026-11-05 — Debug-only scope correction:** User clarified that t
 # Computer Use macOS text-only acceptance runbook
 
 **Architecture:** ADR-073 — Text-Only Computer Use Interaction Boundary
-**Status:** Batch 2H / ADR-073 live Debug TCC and E2E acceptance pending; ADR-078 global running-application Accessibility inventory is source-implemented with local Backend validation pending.
+**Status:** Batch 2H / ADR-073 live Debug TCC and E2E acceptance pending; ADR-078 global running-application inventory has developer-reported Backend local validation PASS, while live product-path inventory/evidence acceptance remains OPEN.
 **Important:** this runbook replaces the prior screenshot/Screen Recording/Local Ollama vision acceptance sequence.
 
 ## Scope and security boundary
