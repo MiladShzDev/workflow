@@ -151,8 +151,8 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             )
         )
 
-    def test_execution_is_disabled_by_default_without_explicit_override(self):
-        default_disabled = ComputerUseExecutionUseCase(
+    def test_execution_is_enabled_by_default_without_process_opt_in(self):
+        default_enabled = ComputerUseExecutionUseCase(
             approval_store=self.store,
             action_executor=self.executor,
             coordinator=self.coordinator,
@@ -165,11 +165,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
         )
 
-        result = default_disabled.execute(self._request())
-
-        self.assertEqual(result.status, ComputerUseExecutionStatus.DISABLED)
-        self.assertEqual(result.result_code, 'execution_disabled')
-        self.executor.execute.assert_not_called()
+        self.assertIs(default_enabled.enabled, True)
 
     def test_observation_result_is_returned_only_with_request_bound_evidence_digest(self):
         observed_at = datetime.now(timezone.utc).isoformat()
