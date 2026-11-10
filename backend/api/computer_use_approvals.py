@@ -11,6 +11,9 @@ from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
 from agent.computer_use.operation_models import ComputerUseOperation, OperationValidationError
+from agent.computer_use.operation_action_admission import admit_operation_action
+from agent.computer_use.operation_action_execution import OperationActionExecutionRequest
+from agent.computer_use.operation_terminal_verification import OperationTerminalVerificationRequest
 from agent.computer_use.data_envelope import ComputerUseDataDirection
 from agent.computer_use.payload_store import PayloadAccessDenied, PayloadNotFound
 from agent.computer_use.application_intent import (
@@ -43,11 +46,26 @@ execution_use_case = container.build_computer_use_execution_use_case(
     conversation_id_for_request=conversation_store.find_request_conversation,
     enabled=computer_use_execution_enabled(),
 )
+operation_action_execution_use_case = container.build_operation_action_execution_use_case(
+    approval_store=approval_store,
+    conversation_id_for_request=conversation_store.find_request_conversation,
+    enabled=computer_use_execution_enabled(),
+)
+operation_terminal_verification_use_case = container.build_operation_terminal_verification_use_case(
+    approval_store=approval_store,
+    conversation_id_for_request=conversation_store.find_request_conversation,
+    enabled=computer_use_execution_enabled(),
+)
 
 
 def _execution_enabled() -> bool:
-    """Return the actual composed execution gate, never a duplicated constant."""
+    """Return the actual composed legacy execution gate, never a duplicated constant."""
     return execution_use_case.enabled is True
+
+
+def _operation_execution_enabled() -> bool:
+    """Return the composed Operation Action execution gate."""
+    return operation_action_execution_use_case.enabled is True
 
 
 def _validate_payload_import_binding(
@@ -205,6 +223,29 @@ class OperationDecisionRequest(BaseModel):
     decision: str = Field(pattern="^(approved|rejected)$")
 
 
+class OperationActionAdmissionRequest(BaseModel):
+    conversation_id: str = Field(min_length=32, max_length=32, strict=True)
+    request_id: str = Field(min_length=1, max_length=256, strict=True)
+    approval_id: str = Field(min_length=32, max_length=32, strict=True)
+    digest: str = Field(min_length=64, max_length=64, strict=True)
+    action: str = Field(min_length=1, max_length=64, strict=True)
+    parameters: dict = Field(default_factory=dict)
+    idempotency_key: str = Field(min_length=1, max_length=128, strict=True)
+
+
+class OperationActionExecutionApiRequest(BaseModel):
+    conversation_id: str = Field(min_length=32, max_length=32, strict=True)
+    request_id: str = Field(min_length=1, max_length=256, strict=True)
+    approval_id: str = Field(min_length=32, max_length=32, strict=True)
+    digest: str = Field(min_length=64, max_length=64, strict=True)
+
+
+class OperationTerminalVerificationApiRequest(BaseModel):
+    conversation_id: str = Field(min_length=32, max_length=32, strict=True)
+    request_id: str = Field(min_length=1, max_length=256, strict=True)
+    digest: str = Field(min_length=64, max_length=64, strict=True)
+
+
 @router.post("/operations")
 async def create_operation(payload: OperationProposalRequest):
     """Create a canonical Operation using only trusted Backend identity and policy."""
@@ -314,6 +355,115 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
     except ValueError as exc:
         return {"success": False, "status": "invalid_request", "message": str(exc)}
     return {"success": True, "operation": record, "execution_enabled": _execution_enabled()}
+
+
+@router.post("/operations/{operation_id}/actions")
+async def admit_operation_action_api(operation_id: str, payload: OperationActionAdmissionRequest):
+    """Admit one narrowly supported Action under the approved Operation envelope."""
+    if not _operation_execution_enabled():
+        return {
+            "success": False,
+            "status": "disabled",
+            "reason": "execution_disabled",
+            "execution_enabled": False,
+        }
+    action = ActionRequest(
+        name="computer_use",
+        request_id=payload.request_id,
+        parameters={
+            "action": payload.action,
+            "parameters": payload.parameters,
+            "timeout_seconds": 30,
+            "destructive": False,
+            "confirmation_required": False,
+        },
+    )
+    result = await run_in_threadpool(
+        admit_operation_action,
+        action,
+        operation_id=operation_id,
+        approval_id=payload.approval_id,
+        expected_digest=payload.digest,
+        request_id=payload.request_id,
+        conversation_id=payload.conversation_id,
+        idempotency_key=payload.idempotency_key,
+        request_manager=container.request_manager,
+        approval_store=approval_store,
+        conversation_id_for_request=conversation_store.find_request_conversation,
+        engine=container.computer_use_engine,
+    )
+    return {
+        "success": result.success,
+        "status": result.status,
+        "action": result.action,
+        "reason": result.reason,
+        "execution_enabled": _operation_execution_enabled(),
+    }
+
+
+@router.post("/operations/{operation_id}/actions/{action_id}/execute")
+async def execute_operation_action_api(
+    operation_id: str,
+    action_id: str,
+    payload: OperationActionExecutionApiRequest,
+):
+    """Execute one previously admitted Action through the trusted Backend consumer."""
+    if not _operation_execution_enabled():
+        return {
+            "success": False,
+            "status": "disabled",
+            "reason": "execution_disabled",
+            "execution_enabled": False,
+        }
+    request = OperationActionExecutionRequest(
+        operation_id=operation_id,
+        action_id=action_id,
+        approval_id=payload.approval_id,
+        expected_operation_digest=payload.digest,
+        request_id=payload.request_id,
+        conversation_id=payload.conversation_id,
+    )
+    result = await run_in_threadpool(operation_action_execution_use_case.execute, request)
+    return {
+        "success": result.status.value == "succeeded",
+        "operation_id": result.operation_id,
+        "action_id": result.action_id,
+        "status": result.status.value,
+        "result_code": result.result_code,
+        "execution_enabled": _operation_execution_enabled(),
+    }
+
+
+@router.post("/operations/{operation_id}/finalize")
+async def finalize_operation_api(
+    operation_id: str,
+    payload: OperationTerminalVerificationApiRequest,
+):
+    """Independently verify and durably finalize an Operation after its Actions."""
+    if operation_terminal_verification_use_case.enabled is not True:
+        return {
+            "success": False,
+            "status": "disabled",
+            "reason": "terminal_verification_disabled",
+            "execution_enabled": _operation_execution_enabled(),
+        }
+    request = OperationTerminalVerificationRequest(
+        operation_id=operation_id,
+        expected_operation_digest=payload.digest,
+        request_id=payload.request_id,
+        conversation_id=payload.conversation_id,
+    )
+    result = await run_in_threadpool(
+        operation_terminal_verification_use_case.verify_and_finalize,
+        request,
+    )
+    return {
+        "success": result.status.value == "succeeded",
+        "operation_id": result.operation_id,
+        "status": result.status.value,
+        "result_code": result.result_code,
+        "execution_enabled": _operation_execution_enabled(),
+    }
 
 
 @router.post("/proposals")
