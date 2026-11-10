@@ -94,6 +94,26 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         self.assertFalse(hasattr(adapter, "execute"))
         self.assertFalse(adapter.discover()["available"])
 
+    def test_container_composes_operation_action_executor_with_gate_off(self):
+        from agent.computer_use.operation_action_execution import OperationActionExecutionUseCase
+
+        use_case = container.build_operation_action_execution_use_case(
+            approval_store=Mock(),
+            conversation_id_for_request=lambda request_id: "c" * 32,
+            enabled=False,
+        )
+
+        self.assertIsInstance(use_case, OperationActionExecutionUseCase)
+        self.assertFalse(use_case.enabled)
+        registration = container.computer_use_capability_registry.resolve(
+            "ui.accessibility",
+            operation="verify_application_state",
+            target_kind="application",
+            read_only=True,
+        )
+        self.assertIsNotNone(registration)
+        self.assertIs(registration.adapter, container.computer_use_adapter)
+
     def test_macos_adapter_receives_workspace_scoped_process_boundary(self):
         adapter = container.computer_use_engine._adapter
 
