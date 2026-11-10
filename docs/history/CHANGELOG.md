@@ -1,3 +1,11 @@
+## 2026-11-10 — ADR-078 validation and acceptance-state reconciliation
+
+- Synchronized the running-application discovery contract, ADR-078, Current Phase, Implementation State and macOS TCC runbook with the developer-reported local validation evidence.
+- Distinguished Backend/local test PASS from live product-path inventory/evidence acceptance and ADR-073 E2E, which remain open.
+- Clarified that Screen Recording being Granted in the Runner UI does not make it a dependency of text-only inventory and does not authorize screenshot fallback.
+- Execution Gate remains default-off; no runtime gate, `backend/data/`, or Computer Use action catalogue changes.
+
+---
 ## 2026-11-10 — ADR-078 local validation evidence recorded
 
 - Recorded developer-reported Backend validation on `c7e4b847b7d36802cd16fd69146cc20b1f7458a5`: macOS adapter 52/52; full Backend suite 2,666 tests, 11 skipped, zero failures; compileall and git show check clean.
