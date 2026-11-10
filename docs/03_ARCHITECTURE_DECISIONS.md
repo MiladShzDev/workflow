@@ -64,6 +64,35 @@ The canonical `OBSERVE_RUNNING_APPLICATIONS` Chat Action remains behind the proc
 - The implementation is a separate bounded batch; architecture approval does not imply source implementation or validation.
 
 
+### Amendment B — Per-application Accessibility diagnostics
+
+**Date:** 2026-11-11  
+**Status:** SOURCE IMPLEMENTED — LOCAL VALIDATION PENDING  
+**Scope:** Existing isolated local diagnostic only; no product Action or approval lifecycle changes.
+
+#### Context
+
+A live diagnostic returned 43 applications and 4 window titles with `status=truncated`. Aggregate truncation reasons identified inaccessible AX window lists and incomplete application identity, but the UI could not identify which reported applications were affected.
+
+#### Decision
+
+1. Add a closed per-application `accessibility_status` to each bounded diagnostic inventory record: `available`, `no_windows`, `hidden`, `windows_unavailable`, or `identity_unavailable`.
+2. Retain application name and a nullable bundle ID when identity is incomplete; never expose PID, process-instance ID, executable path, or raw AX error strings.
+3. `no_windows` represents AX `.noValue`; `windows_unavailable` represents other AXWindows failures; `hidden` means the helper intentionally skipped AX window enumeration; `available` means the AXWindows attribute was read successfully.
+4. Bump the internal helper and local diagnostic response schemas to v2; validate the exact status vocabulary and field relationships in the Swift observer wrapper, Backend diagnostic service, and Desktop client. Include all fields in the existing diagnostic SHA-256 canonical payload.
+5. Display the status next to each application in Settings → Running Applications Diagnostic. Keep output local, view-memory-only, and diagnostic-only.
+6. Explicitly project the canonical Product Computer Use Action back to its existing public schema; diagnostic statuses and process IDs must not cross Product Evidence or Provider boundaries.
+7. Do not add per-app retries, activate/focus apps, change AX permissions, introduce System Events/AppleScript/CoreGraphics/screenshots/OCR fallback, or alter the Execution Gate, ComputerUsePolicy, Action catalogues, Product Evidence, or `backend/data/`.
+
+#### Consequences
+
+- A subsequent live diagnostic can distinguish the affected application records without exposing process identity or raw platform errors.
+- `truncated` remains an aggregate completeness status; per-app status is diagnostic detail, not a claim that every inaccessible app can be repaired.
+- The canonical Product Action output remains on its prior schema; identity-incomplete diagnostic entries are omitted from that projection.
+- Local tests, formatter, analyzer, and live macOS re-run remain required. ADR-073 Product Chat E2E remains open.
+
+---
+
 ## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
 
 **Date:** 2026-11-09  

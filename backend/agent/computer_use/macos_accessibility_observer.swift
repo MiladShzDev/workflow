@@ -114,7 +114,7 @@ func emitDiscovery(
     var finalReasons = reasons
     while true {
         let object: [String: Any] = [
-            "schema_version": 1,
+            "schema_version": 2,
             "status": finalStatus,
             "observed_at": ISO8601DateFormatter().string(from: Date()),
             "applications": boundedApplications,
@@ -136,7 +136,7 @@ func emitDiscovery(
             boundedApplications.removeLast()
         } else {
             emit([
-                "schema_version": 1,
+                "schema_version": 2,
                 "status": "truncated",
                 "observed_at": ISO8601DateFormatter().string(from: Date()),
                 "applications": [],
@@ -187,18 +187,28 @@ if input.count <= 4096,
             truncationReasons.insert("application_limit_reached")
             break
         }
-        guard let bundleID = app.bundleIdentifier,
-              !bundleID.isEmpty,
-              app.processIdentifier > 0 else {
-            truncationReasons.insert("application_identity_unavailable")
-            continue
-        }
-        let name = clean(app.localizedName ?? bundleID, limit: 256)
+        let rawBundleID = app.bundleIdentifier?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let bundleID = rawBundleID.flatMap { $0.isEmpty ? nil : $0 }
+        let applicationName = clean(app.localizedName ?? bundleID ?? "Unknown application", limit: 256)
             .replacingOccurrences(of: "\n", with: " ")
             .replacingOccurrences(of: "\t", with: " ")
-        let appElement = AXUIElementCreateApplication(app.processIdentifier)
+        let name = applicationName.isEmpty ? "Unknown application" : applicationName
         var titles: [String] = []
-        if !app.isHidden {
+        var accessibilityStatus = "available"
+        guard let bundleID, app.processIdentifier > 0 else {
+            truncationReasons.insert("application_identity_unavailable")
+            applications.append([
+                "application_id": bundleID.map { $0 as Any } ?? NSNull(),
+                "name": name,
+                "windows": titles,
+                "accessibility_status": "identity_unavailable"
+            ])
+            continue
+        }
+        if app.isHidden {
+            accessibilityStatus = "hidden"
+        } else {
+            let appElement = AXUIElementCreateApplication(app.processIdentifier)
             let appBudget = remainingSeconds(until: deadline)
             guard appBudget > 0 else {
                 truncationReasons.insert("time_budget_exhausted")
@@ -263,15 +273,21 @@ if input.count <= 4096,
                     titles.append(title)
                     totalWindows += 1
                 }
-            } else if windowStatus != .noValue {
+            } else if windowStatus == .noValue {
+                accessibilityStatus = "no_windows"
+            } else {
+                accessibilityStatus = "windows_unavailable"
                 truncationReasons.insert("accessibility_windows_unavailable")
             }
         }
         titles.sort { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
         applications.append([
-            "application_id": clean(bundleID, limit: 256),
+            "application_id": clean(bundleID, limit: 256)
+                .replacingOccurrences(of: "\n", with: " ")
+                .replacingOccurrences(of: "\t", with: " "),
             "name": name,
-            "windows": titles
+            "windows": titles,
+            "accessibility_status": accessibilityStatus
         ])
     }
 

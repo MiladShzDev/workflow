@@ -738,13 +738,20 @@ class MacOSAccessibilityActionTests(unittest.TestCase):
         adapter = MacOSComputerAdapter()
         discovery = {
             "schema_version": 1,
-            "status": "complete",
+            "status": "truncated",
             "observed_at": "2026-11-10T12:00:00Z",
+            "truncation_reasons": ["application_identity_unavailable"],
             "applications": [{
                 "application_id": "com.apple.TextEdit",
                 "name": "TextEdit",
                 "process_id": 4321,
                 "windows": ["Notes"],
+                "accessibility_status": "available",
+            }, {
+                "application_id": None,
+                "name": "Unidentified",
+                "windows": [],
+                "accessibility_status": "identity_unavailable",
             }],
         }
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
@@ -759,6 +766,10 @@ class MacOSAccessibilityActionTests(unittest.TestCase):
             )
         self.assertTrue(result.success)
         self.assertEqual(result.data["applications"][0]["windows"], ["Notes"])
+        self.assertEqual(len(result.data["applications"]), 1)
+        self.assertNotIn("process_id", result.data["applications"][0])
+        self.assertNotIn("accessibility_status", result.data["applications"][0])
+        self.assertNotIn("truncation_reasons", result.data)
         self.assertEqual(result.data["evidence"]["target_kind"], "desktop")
         self.assertEqual(result.data["evidence"]["target_id"], "running-applications:v1")
         self.assertNotIn("image_base64", result.data)

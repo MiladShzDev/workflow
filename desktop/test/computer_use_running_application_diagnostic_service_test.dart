@@ -26,16 +26,35 @@ void main() {
       expect(request.headers['authorization'], 'Bearer ${'a' * 64}');
       expect(request.body, '{}');
       return http.Response(jsonEncode({'success': true, 'diagnostic': {
-        'schema_version': 'myagent.running-application-diagnostic.v1',
+        'schema_version': 'myagent.running-application-diagnostic.v2',
         'diagnostic_id': 'd' * 32, 'observed_at': '2026-11-10T10:00:00+00:00',
-        'status': 'complete', 'truncation_reasons': [], 'applications': [],
-        'counts': {'applications': 0, 'window_titles': 0},
+        'status': 'complete', 'truncation_reasons': [], 'applications': [
+          {'bundle_id': 'com.example.App', 'name': 'Example App', 'window_titles': ['Main'],
+           'accessibility_status': 'available'},
+        ],
+        'counts': {'applications': 1, 'window_titles': 1},
         'diagnostic_digest': {'algorithm': 'sha256', 'value': 'a' * 64},
       }}), 200);
     });
     final result = await ComputerUseRunningApplicationDiagnosticService.discover(client: client);
     expect(result['status'], 'complete');
     expect(result['truncation_reasons'], isEmpty);
+    expect((result['applications'] as List).single['accessibility_status'], 'available');
+  });
+  test('rejects an application with an unknown accessibility status', () async {
+    final client = MockClient((_) async => http.Response(jsonEncode({'success': true, 'diagnostic': {
+      'schema_version': 'myagent.running-application-diagnostic.v2',
+      'diagnostic_id': 'd' * 32, 'observed_at': '2026-11-10T10:00:00+00:00',
+      'status': 'complete', 'truncation_reasons': [],
+      'applications': [{'bundle_id': 'com.example.App', 'name': 'Example',
+        'window_titles': [], 'accessibility_status': 'unknown'}],
+      'counts': {'applications': 1, 'window_titles': 0},
+      'diagnostic_digest': {'algorithm': 'sha256', 'value': 'a' * 64},
+    }}), 200));
+    await expectLater(
+      ComputerUseRunningApplicationDiagnosticService.discover(client: client),
+      throwsFormatException,
+    );
   });
   test('rejects failed responses without accepting inventory', () async {
     final client = MockClient((_) async => http.Response(jsonEncode({'detail': {'code': 'observer_unavailable_or_invalid'}}), 503));

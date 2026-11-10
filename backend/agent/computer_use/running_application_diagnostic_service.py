@@ -82,7 +82,7 @@ class RunningApplicationDiagnosticService:
         if (
             not isinstance(raw, dict)
             or set(raw) != {"schema_version", "status", "observed_at", "applications", "truncation_reasons"}
-            or type(raw.get("schema_version")) is not int or raw["schema_version"] != 1
+            or type(raw.get("schema_version")) is not int or raw["schema_version"] != 2
             or not isinstance(raw.get("status"), str)
             or raw["status"] not in {"complete", "truncated"}
             or not isinstance(raw.get("truncation_reasons"), list)
@@ -107,14 +107,41 @@ class RunningApplicationDiagnosticService:
         total_windows = 0
         for item in raw["applications"]:
             if (
-                not isinstance(item, dict) or set(item) != {"application_id", "name", "windows"}
-                or not isinstance(item.get("application_id"), str) or not item["application_id"] or len(item["application_id"]) > 256
+                not isinstance(item, dict)
+                or set(item) != {"application_id", "name", "windows", "accessibility_status"}
+                or item.get("accessibility_status") not in {
+                    "available", "no_windows", "hidden", "windows_unavailable", "identity_unavailable"
+                }
+                or (
+                    item.get("accessibility_status") != "identity_unavailable"
+                    and (not isinstance(item.get("application_id"), str) or not item["application_id"])
+                )
+                or (
+                    item.get("application_id") is not None
+                    and (
+                        not isinstance(item["application_id"], str)
+                        or not item["application_id"] or len(item["application_id"]) > 256
+                        or "/" in item["application_id"] or "\\" in item["application_id"]
+                        or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in item["application_id"])
+                    )
+                )
                 or not isinstance(item.get("name"), str) or not item["name"] or len(item["name"]) > 256
+                or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in item.get("name", ""))
                 or not isinstance(item.get("windows"), list)
+                or (item.get("accessibility_status") != "available" and bool(item.get("windows")))
             ):
                 raise RunningApplicationDiagnosticError("observer_unavailable_or_invalid")
             bundle_id, name = item["application_id"], item["name"]
-            if any(ord(char) < 32 or 127 <= ord(char) <= 159 for value in (bundle_id, name) for char in value) or "/" in bundle_id or "\\" in bundle_id:
+            if (
+                any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in name)
+                or (
+                    bundle_id is not None
+                    and (
+                        "/" in bundle_id or "\\" in bundle_id
+                        or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in bundle_id)
+                    )
+                )
+            ):
                 raise RunningApplicationDiagnosticError("observer_unavailable_or_invalid")
             total_windows += len(item["windows"])
             titles = item["windows"]
@@ -124,10 +151,15 @@ class RunningApplicationDiagnosticService:
                 for title in titles
             ):
                 raise RunningApplicationDiagnosticError("observer_unavailable_or_invalid")
-            applications.append({"bundle_id": bundle_id, "name": name, "window_titles": list(titles)})
+            applications.append({
+                "bundle_id": bundle_id,
+                "name": name,
+                "window_titles": list(titles),
+                "accessibility_status": item["accessibility_status"],
+            })
 
         payload: dict[str, Any] = {
-            "schema_version": "myagent.running-application-diagnostic.v1",
+            "schema_version": "myagent.running-application-diagnostic.v2",
             "diagnostic_id": diagnostic_id,
             "observed_at": observed_at.isoformat(),
             "status": raw["status"],

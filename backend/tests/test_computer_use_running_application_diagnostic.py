@@ -12,7 +12,7 @@ from api import local_client_auth
 
 class _FakeObserver:
     def __init__(self, result=None, error=None):
-        self.result = result or {"schema_version": 1, "status": "complete", "truncation_reasons": [], "observed_at": "2026-11-10T10:00:00Z", "applications": [{"application_id": "com.apple.TextEdit", "name": "TextEdit", "windows": ["Notes"]}]}
+        self.result = result or {"schema_version": 2, "status": "complete", "truncation_reasons": [], "observed_at": "2026-11-10T10:00:00Z", "applications": [{"application_id": "com.apple.TextEdit", "name": "TextEdit", "windows": ["Notes"], "accessibility_status": "available"}]}
         self.error = error
         self.calls = []
     def discover_running_applications(self, *, timeout_seconds):
@@ -34,6 +34,7 @@ class RunningApplicationDiagnosticServiceTests(unittest.TestCase):
         self.assertEqual(self.observer.calls[0][0], 10)
         self.assertTrue(self.observer.calls[0][1].startswith("running-app-diagnostic:"))
         self.assertEqual(result["applications"][0]["bundle_id"], "com.apple.TextEdit")
+        self.assertEqual(result["applications"][0]["accessibility_status"], "available")
         self.assertEqual(result["counts"], {"applications": 1, "window_titles": 1})
         self.assertEqual(result["truncation_reasons"], [])
         self.assertNotIn("process_id", json.dumps(result))
@@ -43,7 +44,7 @@ class RunningApplicationDiagnosticServiceTests(unittest.TestCase):
 
     def test_truncation_reasons_are_exposed_and_digest_bound(self):
         self.observer.result = {
-            "schema_version": 1, "status": "truncated",
+            "schema_version": 2, "status": "truncated",
             "observed_at": "2026-11-10T10:00:00Z", "applications": [],
             "truncation_reasons": ["accessibility_windows_unavailable", "time_budget_exhausted"],
         }
@@ -58,9 +59,49 @@ class RunningApplicationDiagnosticServiceTests(unittest.TestCase):
         ).encode("utf-8")
         self.assertEqual(result["diagnostic_digest"]["value"], hashlib.sha256(canonical).hexdigest())
 
+    def test_per_application_accessibility_statuses_are_returned_and_digest_bound(self):
+        self.observer.result = {
+            "schema_version": 2, "status": "truncated",
+            "observed_at": "2026-11-10T10:00:00Z",
+            "applications": [
+                {"application_id": "com.example.Blocked", "name": "Blocked App", "windows": [], "accessibility_status": "windows_unavailable"},
+                {"application_id": None, "name": "Unidentified App", "windows": [], "accessibility_status": "identity_unavailable"},
+                {"application_id": "com.example.Hidden", "name": "Hidden App", "windows": [], "accessibility_status": "hidden"},
+                {"application_id": "com.example.NoWindows", "name": "No Windows", "windows": [], "accessibility_status": "no_windows"},
+            ],
+            "truncation_reasons": ["accessibility_windows_unavailable", "application_identity_unavailable"],
+        }
+        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"):
+            result = self.service.discover()
+        self.assertEqual(
+            [app["accessibility_status"] for app in result["applications"]],
+            ["windows_unavailable", "identity_unavailable", "hidden", "no_windows"],
+        )
+        self.assertIsNone(result["applications"][1]["bundle_id"])
+        canonical = json.dumps(
+            {k: v for k, v in result.items() if k != "diagnostic_digest"},
+            ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+        ).encode("utf-8")
+        self.assertEqual(result["diagnostic_digest"]["value"], hashlib.sha256(canonical).hexdigest())
+
+    def test_invalid_per_application_status_fails_closed(self):
+        self.observer.result = {
+            "schema_version": 2, "status": "complete",
+            "observed_at": "2026-11-10T10:00:00Z",
+            "applications": [{
+                "application_id": "com.example.App", "name": "App", "windows": [],
+                "accessibility_status": "unknown",
+            }],
+            "truncation_reasons": [],
+        }
+        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"):
+            with self.assertRaises(RunningApplicationDiagnosticError) as raised:
+                self.service.discover()
+        self.assertEqual(raised.exception.code, "observer_unavailable_or_invalid")
+
     def test_truncated_result_without_reason_fails_closed(self):
         self.observer.result = {
-            "schema_version": 1, "status": "truncated",
+            "schema_version": 2, "status": "truncated",
             "observed_at": "2026-11-10T10:00:00Z", "applications": [],
             "truncation_reasons": [],
         }
@@ -77,7 +118,7 @@ class RunningApplicationDiagnosticServiceTests(unittest.TestCase):
         self.assertEqual(self.observer.calls, [])
 
     def test_invalid_helper_shape_fails_closed(self):
-        self.observer.result = {"schema_version": 1, "status": "complete", "truncation_reasons": [], "observed_at": "2026-11-10T10:00:00Z", "applications": [{"application_id": "x", "name": "X", "windows": ["ok", 3]}]}
+        self.observer.result = {"schema_version": 2, "status": "complete", "truncation_reasons": [], "observed_at": "2026-11-10T10:00:00Z", "applications": [{"application_id": "x", "name": "X", "windows": ["ok", 3], "accessibility_status": "available"}]}
         with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"):
             with self.assertRaises(RunningApplicationDiagnosticError) as raised:
                 self.service.discover()

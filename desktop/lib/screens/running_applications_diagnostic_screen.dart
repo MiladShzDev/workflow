@@ -13,6 +13,15 @@ class _RunningApplicationsDiagnosticScreenState extends State<RunningApplication
   bool _loading = false;
   String? _error;
 
+  String _accessibilityStatusLabel(String status) => switch (status) {
+    'available' => 'Accessibility: اطلاعات پنجره قابل خواندن بود',
+    'no_windows' => 'Accessibility: ویژگی AXWindows ارائه نشده است',
+    'hidden' => 'برنامه مخفی است؛ بررسی پنجره انجام نشد',
+    'windows_unavailable' => 'Accessibility: خواندن اطلاعات پنجره ناموفق بود',
+    'identity_unavailable' => 'هویت برنامه به‌طور کامل قابل تشخیص نبود',
+    _ => 'وضعیت Accessibility نامشخص است',
+  };
+
   String _truncationReasonLabel(String reason) => switch (reason) {
     'time_budget_exhausted' => 'مهلت زمانی اسکن تمام شد؛ بخشی از برنامه‌ها بررسی نشدند.',
     'application_limit_reached' => 'سقف ۱۰۰ برنامه قابل گزارش رسید.',
@@ -93,7 +102,23 @@ class _RunningApplicationsDiagnosticScreenState extends State<RunningApplication
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(app['name']?.toString() ?? 'Application', style: const TextStyle(fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
-                  SelectableText(app['bundle_id']?.toString() ?? '', style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11)),
+                  SelectableText(
+                    app['bundle_id']?.toString() ?? 'Bundle ID unavailable',
+                    style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 5),
+                    child: Text(
+                      _accessibilityStatusLabel(app['accessibility_status']?.toString() ?? ''),
+                      style: TextStyle(
+                        color: app['accessibility_status'] == 'windows_unavailable' ||
+                                app['accessibility_status'] == 'identity_unavailable'
+                            ? MyAgentTokens.danger
+                            : MyAgentTokens.textSecondary,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
                   for (final title in (app['window_titles'] as List? ?? const []))
                     Padding(padding: const EdgeInsets.only(top: 6), child: Text('• ${title.toString()}')),
                 ]),

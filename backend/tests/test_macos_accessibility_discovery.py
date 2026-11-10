@@ -13,11 +13,11 @@ class MacOSAccessibilityDiscoveryTests(unittest.TestCase):
         manager.run.return_value = SimpleNamespace(
             cancelled=False, timed_out=False, success=True,
             stdout=json.dumps({
-                "schema_version": 1, "status": "complete", "truncation_reasons": [],
+                "schema_version": 2, "status": "complete", "truncation_reasons": [],
                 "observed_at": "2026-11-10T12:00:00Z",
                 "applications": [{
                     "application_id": "com.apple.TextEdit", "name": "TextEdit",
-                    "windows": ["Notes"],
+                    "windows": ["Notes"], "accessibility_status": "available",
                 }],
             }),
             stderr="",
@@ -43,7 +43,7 @@ class MacOSAccessibilityDiscoveryTests(unittest.TestCase):
         manager = Mock()
         manager.run.return_value = SimpleNamespace(
             cancelled=False, timed_out=False, success=True,
-            stdout='{"schema_version":1,"status":"unavailable","applications":[],"truncation_reasons":[],"observed_at":"now"}',
+            stdout='{"schema_version":2,"status":"unavailable","applications":[],"truncation_reasons":[],"observed_at":"now"}',
             stderr="",
         )
         observer = MacOSAccessibilityObserver(manager)
@@ -56,7 +56,7 @@ class MacOSAccessibilityDiscoveryTests(unittest.TestCase):
         manager.run.return_value = SimpleNamespace(
             cancelled=False, timed_out=False, success=True,
             stdout=json.dumps({
-                "schema_version": 1, "status": "complete", "truncation_reasons": [], "observed_at": "now",
+                "schema_version": 2, "status": "complete", "truncation_reasons": [], "observed_at": "now",
                 "applications": [], "padding": "x" * (61 * 1024),
             }),
             stderr="",
@@ -80,6 +80,9 @@ class MacOSAccessibilityDiscoveryTests(unittest.TestCase):
         self.assertIn('"truncation_reasons"', source)
         self.assertIn('"time_budget_exhausted"', discovery)
         self.assertIn('"accessibility_windows_unavailable"', discovery)
+        self.assertIn('"windows_unavailable"', discovery)
+        self.assertIn('"identity_unavailable"', discovery)
+        self.assertIn('"accessibility_status"', discovery)
         self.assertIn("remainingSeconds(until: deadline)", discovery)
         for forbidden in ("activate(", "CGWindowList", "screencapture", "osascript", "AXUIElementPerformAction"):
             self.assertNotIn(forbidden, discovery)
@@ -89,14 +92,52 @@ class MacOSAccessibilityDiscoveryTests(unittest.TestCase):
         manager.run.return_value = SimpleNamespace(
             cancelled=False, timed_out=False, success=True,
             stdout=json.dumps({
-                "schema_version": 1, "status": "complete", "truncation_reasons": [], "observed_at": "now",
+                "schema_version": 2, "status": "complete", "truncation_reasons": [], "observed_at": "now",
                 "applications": [{
                     "application_id": "com.apple.TextEdit",
                     "name": "Text\nEdit",
-                    "windows": [],
+                    "windows": [], "accessibility_status": "available",
                 }],
             }),
             stderr="",
+        )
+        observer = MacOSAccessibilityObserver(manager)
+        with patch("agent.computer_use.macos_accessibility_observer.platform.system", return_value="Darwin"):
+            with self.assertRaisesRegex(RuntimeError, "invalid application metadata"):
+                observer.discover_running_applications()
+
+    def test_discovery_accepts_per_app_status_and_missing_identity(self):
+        manager = Mock()
+        manager.run.return_value = SimpleNamespace(
+            cancelled=False, timed_out=False, success=True,
+            stdout=json.dumps({
+                "schema_version": 2, "status": "truncated",
+                "truncation_reasons": ["application_identity_unavailable", "accessibility_windows_unavailable"],
+                "observed_at": "2026-11-10T12:00:00Z",
+                "applications": [
+                    {"application_id": None, "name": "Unknown Bundle", "windows": [], "accessibility_status": "identity_unavailable"},
+                    {"application_id": "com.example.Blocked", "name": "Blocked", "windows": [], "accessibility_status": "windows_unavailable"},
+                ],
+            }), stderr="",
+        )
+        observer = MacOSAccessibilityObserver(manager)
+        with patch("agent.computer_use.macos_accessibility_observer.platform.system", return_value="Darwin"):
+            result = observer.discover_running_applications()
+        self.assertIsNone(result["applications"][0]["application_id"])
+        self.assertEqual(result["applications"][1]["accessibility_status"], "windows_unavailable")
+
+    def test_discovery_rejects_invalid_per_app_status(self):
+        manager = Mock()
+        manager.run.return_value = SimpleNamespace(
+            cancelled=False, timed_out=False, success=True,
+            stdout=json.dumps({
+                "schema_version": 2, "status": "complete", "truncation_reasons": [],
+                "observed_at": "2026-11-10T12:00:00Z",
+                "applications": [{
+                    "application_id": "com.example.App", "name": "App", "windows": [],
+                    "accessibility_status": "unknown",
+                }],
+            }), stderr="",
         )
         observer = MacOSAccessibilityObserver(manager)
         with patch("agent.computer_use.macos_accessibility_observer.platform.system", return_value="Darwin"):
@@ -108,7 +149,7 @@ class MacOSAccessibilityDiscoveryTests(unittest.TestCase):
         manager.run.return_value = SimpleNamespace(
             cancelled=False, timed_out=False, success=True,
             stdout=json.dumps({
-                "schema_version": 1, "status": "truncated",
+                "schema_version": 2, "status": "truncated",
                 "observed_at": "2026-11-10T12:00:00Z", "applications": [],
                 "truncation_reasons": ["unknown_reason"],
             }),
@@ -124,10 +165,10 @@ class MacOSAccessibilityDiscoveryTests(unittest.TestCase):
         manager.run.return_value = SimpleNamespace(
             cancelled=False, timed_out=False, success=True,
             stdout=json.dumps({
-                "schema_version": 1, "status": "complete", "truncation_reasons": [], "observed_at": "now",
+                "schema_version": 2, "status": "complete", "truncation_reasons": [], "observed_at": "now",
                 "applications": [{
                     "application_id": "com.apple.TextEdit", "name": "TextEdit",
-                    "windows": [42],
+                    "windows": [42], "accessibility_status": "available",
                 }],
             }),
             stderr="",

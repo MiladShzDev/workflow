@@ -149,7 +149,7 @@ class MacOSAccessibilityObserver:
         if (
             not isinstance(raw, dict)
             or set(raw) != {"schema_version", "status", "observed_at", "applications", "truncation_reasons"}
-            or raw.get("schema_version") != 1
+            or raw.get("schema_version") != 2
             or raw.get("status") not in {"complete", "truncated", "unavailable"}
             or not isinstance(raw.get("truncation_reasons"), list)
             or len(raw["truncation_reasons"]) > 6
@@ -169,17 +169,30 @@ class MacOSAccessibilityObserver:
         for app in raw["applications"]:
             if (
                 not isinstance(app, dict)
-                or set(app) != {"application_id", "name", "windows"}
-                or not isinstance(app.get("application_id"), str)
-                or not app["application_id"]
-                or len(app["application_id"]) > 256
-                or "/" in app["application_id"] or "\\" in app["application_id"]
-                or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in app["application_id"])
+                or set(app) != {"application_id", "name", "windows", "accessibility_status"}
+                or app.get("accessibility_status") not in {
+                    "available", "no_windows", "hidden", "windows_unavailable", "identity_unavailable"
+                }
+                or (
+                    app.get("accessibility_status") != "identity_unavailable"
+                    and (not isinstance(app.get("application_id"), str) or not app["application_id"])
+                )
+                or (
+                    app.get("application_id") is not None
+                    and (
+                        not isinstance(app["application_id"], str)
+                        or not app["application_id"]
+                        or len(app["application_id"]) > 256
+                        or "/" in app["application_id"] or "\\" in app["application_id"]
+                        or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in app["application_id"])
+                    )
+                )
                 or not isinstance(app.get("name"), str)
                 or not app["name"]
                 or len(app["name"]) > 256
                 or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in app["name"])
                 or not isinstance(app.get("windows"), list)
+                or (app.get("accessibility_status") != "available" and bool(app.get("windows")))
             ):
                 raise RuntimeError("macOS Accessibility discovery returned invalid application metadata")
             total_windows += len(app["windows"])

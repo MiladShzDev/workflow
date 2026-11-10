@@ -769,9 +769,29 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             if not isinstance(request_id, str) or not request_id:
                 return ComputerUseResult(False, "Owning request identity is unavailable; discovery evidence was not registered")
             try:
-                discovery = MacOSAccessibilityObserver(self._process_manager).discover_running_applications(
+                raw_discovery = MacOSAccessibilityObserver(self._process_manager).discover_running_applications(
                     timeout_seconds=timeout_seconds,
                 )
+                # Keep the product Action contract stable and separate from the
+                # richer local diagnostic: no per-app diagnostics or process IDs
+                # cross the Product Evidence / Provider boundary.
+                discovery = {
+                    "schema_version": 1,
+                    "status": raw_discovery["status"],
+                    "observed_at": raw_discovery["observed_at"],
+                    "applications": [
+                        {
+                            "application_id": app["application_id"],
+                            "name": app["name"],
+                            "windows": app["windows"],
+                        }
+                        for app in raw_discovery["applications"]
+                        if isinstance(app, dict)
+                        and isinstance(app.get("application_id"), str)
+                        and app["application_id"]
+                        and app.get("accessibility_status") != "identity_unavailable"
+                    ],
+                }
                 evidence_bytes = json.dumps(
                     discovery, ensure_ascii=False, separators=(",", ":")
                 ).encode("utf-8")

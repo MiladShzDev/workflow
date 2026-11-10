@@ -20,7 +20,7 @@ class ComputerUseRunningApplicationDiagnosticService {
       }
       final diagnostic = decoded['diagnostic'] as Map<String, dynamic>;
       final digest = diagnostic['diagnostic_digest'];
-      if (diagnostic['schema_version'] != 'myagent.running-application-diagnostic.v1' ||
+      if (diagnostic['schema_version'] != 'myagent.running-application-diagnostic.v2' ||
           diagnostic['diagnostic_id'] is! String || diagnostic['observed_at'] is! String ||
           !const {'complete', 'truncated'}.contains(diagnostic['status']) ||
           diagnostic['truncation_reasons'] is! List ||
@@ -30,7 +30,17 @@ class ComputerUseRunningApplicationDiagnosticService {
                 'response_size_limit'}.contains(reason)) ||
           (diagnostic['status'] == 'complete' && (diagnostic['truncation_reasons'] as List).isNotEmpty) ||
           (diagnostic['status'] == 'truncated' && (diagnostic['truncation_reasons'] as List).isEmpty) ||
-          diagnostic['applications'] is! List || diagnostic['counts'] is! Map<String, dynamic> ||
+          diagnostic['applications'] is! List ||
+          (diagnostic['applications'] as List).any((app) =>
+              app is! Map<String, dynamic> ||
+              app['name'] is! String || (app['name'] as String).isEmpty ||
+              (app['bundle_id'] != null && (app['bundle_id'] is! String || (app['bundle_id'] as String).isEmpty)) ||
+              (app['accessibility_status'] != 'identity_unavailable' && app['bundle_id'] == null) ||
+              !const {'available', 'no_windows', 'hidden', 'windows_unavailable', 'identity_unavailable'}.contains(app['accessibility_status']) ||
+              app['window_titles'] is! List ||
+              (app['accessibility_status'] != 'available' && (app['window_titles'] as List).isNotEmpty) ||
+              (app['window_titles'] as List).any((title) => title is! String || title.isEmpty || title.length > 256)) ||
+          diagnostic['counts'] is! Map<String, dynamic> ||
           digest is! Map<String, dynamic> || digest['algorithm'] != 'sha256' ||
           !RegExp(r'^[0-9a-f]{64}$').hasMatch(digest['value']?.toString() ?? '')) {
         throw const FormatException('Invalid diagnostic response schema.');

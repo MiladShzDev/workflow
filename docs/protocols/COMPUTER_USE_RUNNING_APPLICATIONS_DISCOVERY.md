@@ -1,7 +1,7 @@
 # Global Running-Application Discovery Contract
 
 **Contract ID:** `myagent.computer_use.running_application_discovery`  
-**Version:** 1.0.0  
+**Version:** 1.1.0  
 **Status:** BACKEND LOCAL VALIDATION PASS (DEVELOPER-REPORTED) — LIVE INVENTORY / ADR-073 ACCEPTANCE OPEN  
 **Architecture decision:** ADR-078  
 **Boundary:** Backend Chat Computer Use proposal admission → existing approval store → ComputerUseExecutionUseCase → ComputerUseEngine → trusted macOS Accessibility adapter.
@@ -38,11 +38,11 @@ The trusted Swift helper uses:
 
 The helper never activates or focuses a process. It does not use AppleScript, System Events, CoreGraphics window enumeration, screenshot APIs, or input APIs for this action.
 
-The result is bounded to at most 100 applications, 100 window titles in total, 256 characters per application identifier, name, or title, and 60 KiB of helper JSON (leaving room for the trusted evidence envelope within the 64 KiB model-boundary limit). The helper is time-bounded to 1–30 seconds. A bounded partial result is marked `truncated`; an unavailable Accessibility trust boundary or malformed helper result fails closed. A title omitted by the AX API is not synthesized.
+The internal helper protocol is schema v2 and is bounded to at most 100 application records, 100 window titles in total, 256 characters per application identifier/name/title, and 60 KiB of helper JSON. Each internal record includes a closed `accessibility_status` and may have a null application identifier only when identity is unavailable. The local diagnostic consumes this richer schema. The canonical Product Computer Use Action deliberately projects it to its existing public schema v1 (application ID, name and window titles only), excludes diagnostic status and process identifiers, and omits identity-incomplete records. The helper is time-bounded to 1–30 seconds. A bounded partial result is marked `truncated`; an unavailable Accessibility trust boundary or malformed helper result fails closed. A title omitted by the AX API is not synthesized.
 
 ## 4. Result and evidence
 
-The text-only result has schema version 1:
+The Product Action text-only result retains public schema version 1:
 - `status`: `complete` or `truncated`;
 - `observed_at`: helper timestamp;
 - `applications`: bounded entries containing `application_id`, `name`, and a list of window-title strings;

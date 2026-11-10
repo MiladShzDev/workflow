@@ -1,3 +1,32 @@
+## 2026-11-11 — Per-application Accessibility diagnostic status (SOURCE UPDATED / LOCAL VALIDATION PENDING)
+
+- Developer-reported live diagnostic: 43 applications, 4 window titles, `status=truncated`; aggregate causes included inaccessible AX window metadata and incomplete application identity.
+- Added internal helper / local diagnostic schema v2 with per-application `accessibility_status`: `available`, `no_windows`, `hidden`, `windows_unavailable`, or `identity_unavailable`. Identity-incomplete entries retain a safe app name and nullable bundle ID.
+- Backend observer/service and Desktop client/UI validate and display the status; the diagnostic digest includes the new fields. The canonical Product Computer Use Action is explicitly projected to its existing public schema and excludes diagnostic statuses and process identifiers.
+- No raw AX errors, retry, activation/input, screenshot/OCR/System Events/CoreGraphics fallback, Provider egress, persistence, Product Evidence expansion, Action catalogue, Execution Gate, TCC or `backend/data/` changes.
+- Focused regression tests added; local execution, formatting, analysis and a fresh live diagnostic are pending. Product Chat E2E remains open.
+
+---
+
+**Required local validation (not run by the assistant):**
+
+From `backend/`:
+```bash
+python -m unittest tests.test_computer_use_running_application_diagnostic tests.test_macos_accessibility_discovery tests.test_macos_computer_use_adapter -v
+python -m compileall -q agent api core tests
+/usr/bin/swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift
+git diff --check
+```
+
+From `desktop/`:
+```bash
+flutter test test/computer_use_running_application_diagnostic_service_test.dart
+dart format --output=none --set-exit-if-changed lib/services/computer_use_running_application_diagnostic_service.dart lib/screens/running_applications_diagnostic_screen.dart test/computer_use_running_application_diagnostic_service_test.dart
+flutter analyze
+```
+
+After local validation, rerun Settings → Running Applications Diagnostic on macOS and report the per-application status list and aggregate reasons. Do not enable the Execution Gate; preserve `backend/data/`.
+
 ## 2026-11-10 — ADR-078 Amendment A diagnostic source implementation (NOT VALIDATED)
 
 - **Source changes:** isolated Backend diagnostic service/router, FastAPI registration, Desktop HTTP client, explicit Settings screen and focused tests.
