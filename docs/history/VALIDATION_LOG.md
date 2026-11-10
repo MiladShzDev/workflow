@@ -1,3 +1,13 @@
+## 2026-11-11 — Product Chat running-app inventory gate-off safety hardening (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- **Batch scope:** include target-free `observe_running_applications` in the existing managed proposal-cancellation allowlist and add API regression coverage for cancellation and gate-off non-execution. No independent execution route is introduced.
+- **Source files:** `backend/api/computer_use_approvals.py`; `backend/tests/test_computer_use_approval_api.py`.
+- **Documentation:** ADR-078 Amendment D in `docs/03_ARCHITECTURE_DECISIONS.md`; `docs/protocols/COMPUTER_USE_RUNNING_APPLICATIONS_DISCOVERY.md`; `docs/roadmap/CURRENT_PHASE.md`; `MYAGENT_PROJECT_CONTEXT_UPDATED.md`; `docs/history/CHANGELOG.md`.
+- **Regression coverage added:** the inventory proposal is admitted only under explicit global User intent and can be approved, but when the process gate is disabled its execute endpoint returns `disabled / execution_disabled`, leaves the approval unclaimed, and does not invoke ActionExecutor. A second API regression confirms the action uses the existing managed cancellation boundary.
+- **Local validation:** NOT RUN by the documentation agent. Developer must run the focused API test module, relevant Computer Use regression suites, compileall and diff-check. No PASS is claimed.
+- **Acceptance boundary:** these are API lifecycle/security regressions only. They do not prove a live product-path AX read, request-bound Product Evidence from a real macOS invocation, or TCC responsible-process attribution. Do not use the isolated diagnostic result as Product Evidence.
+- **Safety:** `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` remains unset/default-off; no new gate/override or bypass; `RUN_PROCESS` remains disabled; no changes to `backend/data/`.
+
 ## 2026-11-11 — Running Applications Diagnostic live macOS acceptance (DEVELOPER-REPORTED)
 
 - **Batch scope:** record local validation and a fresh live macOS Running Applications Diagnostic after separating user-facing applications, background applications, and helper processes. No runtime source changes are made in this documentation batch.

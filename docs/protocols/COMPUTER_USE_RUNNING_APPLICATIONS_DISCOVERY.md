@@ -64,6 +64,12 @@ The action uses the existing Chat proposal and approval lifecycle. It does not i
 
 Cancellation and timeout are handled through the existing ProcessManager request identity and helper process boundary. Missing request identity, denied/unavailable AX trust, timeout, cancellation, malformed output, missing evidence, digest mismatch, or exceeded bounds produce no successful observation result. No screenshot or media fallback is permitted.
 
+## 6. Gate-off safety regression (2026-11-11)
+
+The API cancellation allowlist now includes `observe_running_applications`, matching the managed ProcessManager helper lifecycle used by `observe_ui_text`. Cancellation remains available only for a currently executing, identity-matched, request-admitted proposal and delegates to the existing request-scoped engine cancellation boundary.
+
+A focused API regression is added for the default-off execution boundary: the canonical target-free inventory proposal may be admitted and explicitly approved, but its execute request must return `disabled / execution_disabled`, leave the durable proposal in `approved` (not claimed), and never invoke the ActionExecutor. This is a safety regression, not live AX or Product Evidence acceptance. The global execution gate remains unset/default-off; no alternate execution route or gate bypass is permitted.
+
 ## 6. Validation
 
 **Developer-reported local evidence (2026-11-10; source commit `c7e4b847b7d36802cd16fd69146cc20b1f7458a5`):**

@@ -121,6 +121,31 @@ Live diagnostic output included Dart/Flutter snapshot processes and WebKit GPU/N
 
 ---
 
+### Amendment D — Gate-off Product Chat safety and cancellation coverage
+
+**Date:** 2026-11-11  
+**Status:** SOURCE UPDATED — LOCAL VALIDATION PENDING  
+**Scope:** Existing target-free `observe_running_applications` Chat Action only; no execution-gate or Action-catalogue expansion.
+
+#### Context
+
+The product Action already uses the canonical Chat proposal → explicit approval → execution-use-case → trusted macOS adapter path. The process-level execution gate is default-off, and there is no approved independent product-path invocation while it is off. A review found that the proposal cancellation endpoint's managed-action allowlist included target-specific `observe_ui_text` but omitted the sibling read-only `observe_running_applications` action, despite both using the managed ProcessManager helper boundary.
+
+#### Decision
+
+1. Include `observe_running_applications` in the existing managed proposal-cancellation allowlist. Cancellation continues to require an approved, currently executing proposal, matching request/conversation identity and admitted request state; the route delegates only to the existing request-scoped engine cancellation boundary.
+2. Add an API regression that proves an in-scope inventory proposal can be created and explicitly approved while the global execution gate is off, but its execute endpoint returns `disabled / execution_disabled`, leaves the proposal approved (unclaimed), and never invokes the ActionExecutor.
+3. Do not add a diagnostic-to-Product-Evidence bridge, test-only execution bypass, new environment override, alternate route, Action/Operation catalogue entry, or Provider-facing API.
+4. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset/default-off. The gate-off test is a safety proof, not live product-path inventory acceptance. A real AX inventory and request-bound Product Evidence still require a separately approved architecture/security design and must use the canonical Chat lifecycle if later authorized.
+
+#### Consequences
+
+- A running-application observation can be cancelled through the same managed helper lifecycle as target-specific text observation.
+- The default-off boundary is regression-tested at the API/use-case boundary: approval does not imply execution, and no OS adapter dispatch occurs.
+- Live Product Chat inventory/Evidence acceptance remains OPEN. The separate local diagnostic result is not promoted to Product Evidence.
+- No changes to TCC, process classification, public result schema v1, Operation Action catalogue, screenshots/media policy, or `backend/data/`.
+
+
 ## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
 
 **Date:** 2026-11-09  

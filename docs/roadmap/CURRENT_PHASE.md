@@ -1,3 +1,13 @@
+## 2026-11-11 — Gate-off Product Chat safety hardening (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Source audit confirmed that `observe_running_applications` already traverses the canonical Chat proposal/approval/execution path and is projected to public result schema v1 with request-bound TrustedCapabilityRegistry evidence.
+- Found and fixed one lifecycle omission: the managed proposal-cancellation allowlist included `observe_ui_text` but not `observe_running_applications`. The global inventory action now delegates cancellation through the same request-scoped ComputerUseEngine/ProcessManager boundary.
+- Added API regressions for cancellation support and for the default-off safety invariant: inventory may be proposed/approved, but execution returns `disabled / execution_disabled`, leaves the proposal unclaimed/approved, and does not invoke ActionExecutor.
+- No new route, diagnostic evidence bridge, Operation catalogue expansion, environment override, TCC change, or Execution Gate change. `backend/data/` untouched.
+- **Local validation pending.** This batch does not establish live Product Chat inventory or Product Evidence acceptance. A separate security-approved design is still required before any live product-path execution while the global gate remains default-off.
+
+---
+
 ## 2026-11-10 — ADR-078 Amendment A diagnostic source implementation (LOCAL VALIDATION PENDING)
 
 - Added the isolated Backend service and dedicated local-Desktop-authenticated route at `POST /api/v1/computer-use/diagnostics/running-applications`.

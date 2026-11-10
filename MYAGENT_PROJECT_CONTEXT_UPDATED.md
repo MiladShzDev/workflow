@@ -1,3 +1,14 @@
+# 2026-11-11 — Product Chat running-app inventory gate-off hardening (SOURCE UPDATED / LOCAL VALIDATION PENDING)
+
+- Audited the canonical product flow for `observe_running_applications`: proposal intent binding/canonicalization, explicit approval, execution-use-case gate, macOS adapter projection to public schema v1, and request-bound TrustedCapabilityRegistry evidence are already implemented. This does not mean live product-path acceptance has occurred.
+- Fixed a lifecycle omission in `backend/api/computer_use_approvals.py`: added `observe_running_applications` to the managed proposal-cancellation allowlist. It remains subject to current executing state, request/conversation identity and admission checks, then delegates to the existing engine cancellation boundary.
+- Added API regressions proving managed cancellation is supported and that a target-free inventory proposal can be approved with the process gate off but cannot execute: expected `disabled / execution_disabled`, durable status remains `approved`, and ActionExecutor is not invoked.
+- Added ADR-078 Amendment D and synchronized the running-application discovery contract / Current Phase / validation log / changelog.
+- Local tests have not been run by the documentation agent; validation remains pending. No independent live product invocation, gate bypass, alternate route, new environment override, Action/Operation catalogue expansion, TCC change, or diagnostic-to-Product-Evidence bridge was added.
+- Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset/default-off, keep `RUN_PROCESS` disabled, and preserve all local `backend/data/` artifacts.
+
+---
+
 # 2026-11-11 — Running Applications Diagnostic live acceptance (DEVELOPER-REPORTED)
 
 - **Live macOS observation:** developer-reported diagnostic result at `2026-11-11T03:13:17+00:00`: `Status: complete`; 34 primary/user-facing applications, 24 background applications, 4 helper processes, and 6 window titles.

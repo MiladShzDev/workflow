@@ -1,6 +1,6 @@
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -313,6 +313,94 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(response.json()["status"], "cancellation_confirmed")
         self.assertEqual(response.json()["outcome"], "unknown")
         cancel.assert_called_once_with(self.payload["request_id"])
+
+    def test_cancel_execution_supports_managed_running_application_discovery(self):
+        proposal = self._create_executing_proposal(action="observe_running_applications")
+        patches = self._patch_dependencies()
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        with patch.object(
+            approval_api.container.request_manager,
+            "get",
+            return_value={
+                "status": "awaiting_computer_use",
+                "computer_use_enabled": True,
+                "computer_use_execution_admitted": True,
+            },
+        ), patch.object(
+            approval_api.container.computer_use_engine,
+            "cancel",
+            return_value=True,
+        ) as cancel:
+            response = self.client.post(
+                f"/api/v1/computer-use/proposals/{proposal['proposal_id']}/cancel"
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "cancellation_confirmed")
+        self.assertEqual(response.json()["outcome"], "unknown")
+        cancel.assert_called_once_with(self.payload["request_id"])
+
+    def test_global_inventory_approval_cannot_execute_while_runtime_gate_is_off(self):
+        from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
+        from agent.computer_use.execution_use_case import ComputerUseExecutionUseCase
+
+        prompt = (
+            "User: فقط فهرست برنامه‌های در حال اجرا و عنوان پنجره‌های قابل مشاهده آن‌ها را "
+            "با استفاده از مشاهده متنی macOS Accessibility ارائه کن. هیچ برنامه‌ای را باز یا "
+            "فعال نکن، کلیک یا تایپ نکن و هیچ اسکرین‌شات یا محتوای تصویری دریافت یا ارسال نکن."
+        )
+        created = self._post_intent_bound_action(
+            "observe_running_applications", {}, prompt
+        )
+        self.assertEqual(created.status_code, 201)
+        proposal = created.json()["proposal"]
+        self.assertEqual(proposal["action"], "observe_running_applications")
+        self.assertEqual(proposal["parameters"], {})
+
+        decided = self.client.post(
+            f"/api/v1/computer-use/proposals/{proposal['proposal_id']}/decision",
+            json={
+                "conversation_id": self.conversation_id,
+                "digest": proposal["digest"],
+                "decision": "approved",
+            },
+        )
+        self.assertEqual(decided.status_code, 200)
+        self.assertEqual(decided.json()["proposal"]["status"], "approved")
+
+        coordinator = ComputerUseExecutionCoordinator(max_concurrent=1)
+        self.addCleanup(lambda: coordinator.shutdown(wait=True))
+        action_executor = Mock()
+        disabled_use_case = ComputerUseExecutionUseCase(
+            approval_store=self.store,
+            action_executor=action_executor,
+            coordinator=coordinator,
+            request_state_getter=lambda _request_id: {},
+            conversation_id_for_request=lambda _request_id: self.conversation_id,
+            request_admission=lambda _request_id, operation: (True, operation()),
+            enabled=False,
+        )
+        with patch.object(approval_api, "execution_use_case", disabled_use_case), patch.object(
+            approval_api, "approval_store", self.store
+        ), patch.object(
+            approval_api.conversation_store,
+            "find_request_conversation",
+            return_value=self.conversation_id,
+        ):
+            executed = self.client.post(
+                f"/api/v1/computer-use/proposals/{proposal['proposal_id']}/execute",
+                json={"digest": proposal["digest"]},
+            )
+
+        self.assertEqual(executed.status_code, 200)
+        self.assertFalse(executed.json()["success"])
+        self.assertEqual(executed.json()["status"], "disabled")
+        self.assertEqual(executed.json()["result_code"], "execution_disabled")
+        self.assertIs(executed.json()["execution_enabled"], False)
+        self.assertEqual(self.store.get(proposal["proposal_id"])["status"], "approved")
+        action_executor.execute.assert_not_called()
 
     def test_cancel_execution_rejects_legacy_read_screen(self):
         proposal = self._create_executing_proposal(action="read_screen")

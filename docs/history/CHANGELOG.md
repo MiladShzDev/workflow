@@ -1,3 +1,11 @@
+## 2026-11-11 — Product Chat running-app inventory safety hardening
+
+- Added `observe_running_applications` to the existing managed proposal-cancellation allowlist.
+- Added API regression coverage for managed cancellation and for proposal/approval remaining non-executing while the process gate is default-off.
+- No gate bypass, alternate route, TCC or Action/Operation catalogue expansion. Local validation pending; live Product Chat inventory acceptance remains open.
+
+---
+
 ## 2026-11-11 — Running Applications Diagnostic live macOS validation recorded
 
 - Developer-reported focused Backend validation: 77/77 tests passed; Python compileall, Swift typecheck, and `git diff --check` completed without reported errors.
