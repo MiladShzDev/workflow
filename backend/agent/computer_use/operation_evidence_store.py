@@ -77,6 +77,7 @@ class OperationEvidenceStore:
         action_id: str,
         action_digest: str,
         attestation: ActionOutcomeAttestation,
+        dispatched_at: str,
         content: bytes,
         content_type: str = "application/json",
     ) -> dict[str, Any]:
@@ -107,6 +108,10 @@ class OperationEvidenceStore:
             conversation_id=conversation_id,
             action_id=action_id,
             action_digest=action_digest,
+            action=attestation.action,
+            parameters_sha256=attestation.parameters_sha256,
+            postcondition_matched=attestation.postcondition_matched,
+            dispatched_at=dispatched_at,
             verifier_id=verifier_id,
             source_adapter_id=attestation.source_adapter_id,
             capability_id=attestation.capability_id,
@@ -163,6 +168,10 @@ class OperationEvidenceStore:
             conversation_id=conversation_id,
             action_id=None,
             action_digest=None,
+            action=None,
+            parameters_sha256=None,
+            postcondition_matched=None,
+            dispatched_at=None,
             verifier_id=verifier_id,
             source_adapter_id=source_adapter_id,
             capability_id=capability_id,
@@ -183,7 +192,9 @@ class OperationEvidenceStore:
     def _store(
         self, *, scope: str, operation_id: str, operation_digest: str,
         request_id: str, conversation_id: str, action_id: str | None,
-        action_digest: str | None, verifier_id: str, source_adapter_id: str,
+        action_digest: str | None, action: str | None,
+        parameters_sha256: str | None, postcondition_matched: bool | None,
+        dispatched_at: str | None, verifier_id: str, source_adapter_id: str,
         capability_id: str, capability_operation: str, target_kind: str,
         target_id: str, source_evidence_ref: str, source_evidence_sha256: str,
         observed_at: str, completeness: str, trust_class: str, content_type: str,
@@ -217,11 +228,20 @@ class OperationEvidenceStore:
         if scope == "action":
             self._validate_id(action_id, "action_id")
             self._validate_digest(action_digest, "action_digest")
+            self._validate_identifier(action, "action")
+            self._validate_digest(parameters_sha256, "parameters_sha256")
             self._text(postcondition_id, "postcondition_id", 128)
+            if type(postcondition_matched) is not bool or not _timestamp(dispatched_at):
+                raise ValueError("Action verification result and dispatch time are invalid")
+            if datetime.fromisoformat(observed_at.replace("Z", "+00:00")) <= datetime.fromisoformat(dispatched_at.replace("Z", "+00:00")):
+                raise ValueError("Action evidence must be observed after dispatch")
             if success_conditions is not None:
                 raise ValueError("Action evidence cannot carry Operation success conditions")
         elif scope == "operation":
-            if action_id is not None or action_digest is not None or postcondition_id is not None:
+            if any(value is not None for value in (
+                action_id, action_digest, action, parameters_sha256,
+                postcondition_matched, dispatched_at, postcondition_id,
+            )):
                 raise ValueError("Operation evidence cannot be bound to one Action")
             if not isinstance(success_conditions, list) or not success_conditions:
                 raise ValueError("Operation evidence requires success conditions")
@@ -239,6 +259,10 @@ class OperationEvidenceStore:
             "conversation_id": conversation_id,
             "action_id": action_id,
             "action_digest": action_digest,
+            "action": action,
+            "parameters_sha256": parameters_sha256,
+            "postcondition_matched": postcondition_matched,
+            "dispatched_at": dispatched_at,
             "verifier_id": verifier_id,
             "source_adapter_id": source_adapter_id,
             "capability_id": capability_id,
@@ -362,7 +386,8 @@ class OperationEvidenceStore:
     def _validate_record(cls, record: dict[str, Any], operation_id: str, evidence_id: str) -> None:
         required = {
             "schema_version", "evidence_id", "scope", "operation_id", "operation_digest",
-            "request_id", "conversation_id", "action_id", "action_digest", "verifier_id",
+            "request_id", "conversation_id", "action_id", "action_digest", "action",
+            "parameters_sha256", "postcondition_matched", "dispatched_at", "verifier_id",
             "source_adapter_id", "capability_id", "capability_operation", "target_kind",
             "target_id", "source_evidence_ref", "source_evidence_sha256", "observed_at",
             "completeness", "trust_class", "content_type", "postcondition_id",
@@ -396,11 +421,23 @@ class OperationEvidenceStore:
         if record["scope"] == "action":
             cls._validate_id(record["action_id"], "action_id")
             cls._validate_digest(record["action_digest"], "action_digest")
+            cls._validate_identifier(record["action"], "action")
+            cls._validate_digest(record["parameters_sha256"], "parameters_sha256")
             cls._text(record["postcondition_id"], "postcondition_id", 128)
+            if (
+                type(record["postcondition_matched"]) is not bool
+                or not _timestamp(record["dispatched_at"])
+                or datetime.fromisoformat(record["observed_at"].replace("Z", "+00:00"))
+                    <= datetime.fromisoformat(record["dispatched_at"].replace("Z", "+00:00"))
+            ):
+                raise ValueError("Action verification result or dispatch time is invalid")
             if record["success_conditions"] is not None:
                 raise ValueError("Action evidence contains Operation conditions")
         elif record["scope"] == "operation":
-            if any(record[key] is not None for key in ("action_id", "action_digest", "postcondition_id")):
+            if any(record[key] is not None for key in (
+                "action_id", "action_digest", "action", "parameters_sha256",
+                "postcondition_matched", "dispatched_at", "postcondition_id",
+            )):
                 raise ValueError("Operation evidence contains Action-only binding")
             conditions = record["success_conditions"]
             if (
