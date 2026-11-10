@@ -1,3 +1,13 @@
+# 2026-11-11 — Computer Use process-wide execution gate removed (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Product-owner explicitly approved removing the process-wide `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate for all Computer Use capabilities.
+- Backend Chat Action execution, durable Operation Action execution and terminal verification now compose enabled by default. The environment/platform opt-in module was removed; no replacement global gate or one-shot permit is introduced.
+- Ordinary per-request Computer Use enablement, proposal and explicit approval lifecycle, Action/Operation validation, request identity, cancellation, timeout, trusted adapter/TCC behavior, and evidence validation remain.
+- The former one-shot inventory validation permit proposal is withdrawn. Live Product Chat inventory acceptance remains pending local validation and an actual canonical Product Chat run.
+- Source changes are committed; no local tests have been run by the documentation agent. Preserve `backend/data/`.
+
+---
+
 # 2026-11-11 — Product Chat inventory validation design proposal (NO RUNTIME CHANGE)
 
 - Audited the canonical Product Chat path. `observe_running_applications` already has explicit global User-intent matching/canonicalization, ordinary proposal and approval, target-free adapter execution, public schema-v1 projection, request-bound TrustedCapabilityRegistry evidence and strict result validation. Existing API tests also cover managed cancellation and the default-off execution boundary.

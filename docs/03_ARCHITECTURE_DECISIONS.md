@@ -2902,3 +2902,24 @@ Durable content plus exact identity/digest bindings permits a trusted verifier t
 **Implementation commit:** `5b326d5b8f94b4f4608145ea04bd18787af94a23`
 
 The initial Operation evidence schema is now consumed by a trusted internal terminal-verification service. Before terminal success, it reopens and verifies every Action evidence record, atomically transitions the Operation to verifying (closing further admission), checks a fresh independent application-state attestation against the exact approved Operation condition set, and durably stores Operation-scope evidence. A verified miss produces failed with a durable failure-evidence reference; verifier or persistence uncertainty produces unknown. Final terminal writes are serialized against request cancellation through the RequestStateManager active-scope guard. Scope release follows durable terminal persistence. The service remains disabled by default and has no HTTP/Provider surface. Local validation for this amendment is pending.
+
+### Amendment F — Remove the process-wide Computer Use execution gate
+
+**Date:** 2026-11-11  
+**Status:** ACCEPTED BY PRODUCT OWNER; SOURCE UPDATED; LOCAL VALIDATION PENDING  
+**Supersedes:** The default-off process-wide execution gate requirements in ADR-073/ADR-076/ADR-078 and ADR-078 Amendment E's proposed one-shot validation permit.
+
+#### Decision
+
+1. Remove `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` and its platform/environment opt-in check from the Computer Use runtime composition.
+2. Compose Chat Actions, durable Operation Actions, and Operation terminal verification as enabled by default on supported runtime platforms. The old one-shot inventory permit is unnecessary and is withdrawn.
+3. Preserve existing per-request Computer Use enablement, canonical Action/Operation validation, explicit user approval, request identity binding, cancellation, timeout, adapter/TCC behavior, and outcome/evidence handling.
+4. Do not add a replacement global gate, temporary permit, environment override, or alternate execution path.
+5. This decision enables existing Computer Use capabilities; it does not expand existing Action or Operation catalogues or claim platform acceptance. Unsupported platform/TCC/adapter operations may still fail through their existing typed paths.
+
+#### Consequences
+
+- Computer Use no longer requires a process-level environment variable to execute an approved Action.
+- Product Chat inventory can be exercised through its normal proposal → approval → execution → evidence path.
+- The proposal in `docs/protocols/COMPUTER_USE_RUNNING_APPLICATIONS_VALIDATION_PERMIT_PROPOSAL.md` is withdrawn and deleted.
+- Local validation is required before claiming implementation acceptance. Preserve `backend/data/`.

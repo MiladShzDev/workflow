@@ -1,3 +1,5 @@
+> **2026-11-11 — Computer Use execution policy update:** The process-wide `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` opt-in gate has been removed by ADR-078 Amendment F. Computer Use is enabled by default in the local runtime; ordinary per-Action approval, request admission, policy validation, cancellation and platform adapter checks remain in force. Historical references below to a default-off global gate are superseded by this update.
+
 > **2026-11-04 — Batch 6 source status:** Main Chat's Local Ollama Computer Use path now supports explicit text-file selection, authenticated request-bound staging, a blocking digest-bound approval dialog and one-time Backend release of approved UTF-8 text as untrusted reference content. This is source-only status; focused Backend/Flutter tests, formatter, analyzer, full suites and packaged macOS/TCC/Ollama E2E remain NOT RUN. Keep both Computer Use execution gates disabled.
 
 # Current Computer Use architecture — Text-only OS and application control (2026-11-04)

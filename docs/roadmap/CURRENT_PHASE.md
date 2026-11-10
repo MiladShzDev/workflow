@@ -1,3 +1,13 @@
+## 2026-11-11 — Computer Use process-wide execution gate removed (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Product-owner decision recorded in ADR-078 Amendment F: remove the process-wide `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate for all Computer Use capabilities.
+- Backend Chat Action execution, durable Operation Action execution and terminal verification are composed enabled by default; no one-shot inventory validation permit or replacement global gate is introduced.
+- Existing per-request Computer Use enablement, proposal/approval lifecycle, policy validation, request identity, cancellation, timeout, adapter/TCC checks and evidence validation remain.
+- The inventory permit proposal is withdrawn. Product Chat live inventory can now be validated through the normal Chat path after local source validation.
+- Local Backend/Swift/Flutter validation has not yet been run for this change. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-11 — One-shot Product Chat inventory validation permit design proposed (NO RUNTIME CHANGE)
 
 - Source audit confirms the target-free `observe_running_applications` Chat Action, ordinary proposal/approval lifecycle, public schema-v1 projection, and request-bound evidence validation are already present.

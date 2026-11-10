@@ -100,3 +100,8 @@ git diff --check
 
 The source batch adds focused regression tests, but local execution evidence has not yet been supplied. Passing these tests does not establish actual macOS TCC responsible-process attribution or live Debug E2E acceptance. Keep `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` unset and preserve `backend/data/`.
 
+
+
+## 7. Execution policy update (ADR-078 Amendment F)
+
+The former process-level `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate has been removed. This Action uses the normal Computer Use execution path after ordinary proposal validation and explicit user approval. No one-shot validation permit is required. Existing request identity, cancellation, timeout, adapter, Accessibility and request-bound evidence validation remain unchanged.

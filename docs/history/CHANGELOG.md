@@ -1,3 +1,12 @@
+## 2026-11-11 — Remove process-wide Computer Use execution gate
+
+- Removed the `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` environment/platform opt-in from runtime composition for Chat Actions, durable Operation Actions and terminal verification.
+- Computer Use now composes enabled by default; existing per-request enablement, proposal/approval, validation, cancellation, timeout and evidence lifecycle remain.
+- Withdrew the proposed one-shot inventory validation permit; Product Chat inventory validation proceeds through the canonical path.
+- Local validation pending.
+
+---
+
 ## 2026-11-11 — Product Chat inventory validation permit design proposed
 
 - Reviewed the existing canonical Product Chat inventory Action and documented a proposed one-shot local permit for future gate-off validation.

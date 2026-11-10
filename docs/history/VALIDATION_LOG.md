@@ -1,3 +1,12 @@
+## 2026-11-11 — Computer Use global execution gate removal (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Source commit removes the process-level `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` check and composes all Computer Use execution use cases enabled by default.
+- Updated API regression coverage to assert runtime composition is enabled without an environment opt-in. Existing unit tests for explicit disabled dependency injection remain test-only behavior, not a production global gate.
+- Ordinary per-request enablement, approval, request identity, cancellation, timeout, platform adapter and evidence checks remain.
+- **Not yet validated locally:** focused Backend suites, compileall and diff checks must be run by the developer on macOS. No PASS is claimed.
+
+---
+
 ## 2026-11-11 — Product Chat inventory validation permit design proposal (DOCUMENTATION ONLY)
 
 - **Scope:** source/architecture review of the existing `observe_running_applications` Chat Action and the safe path to live Product Chat validation while the global execution gate remains default-off.
