@@ -32,6 +32,7 @@ class RunningApplicationDiagnosticService:
         self._lock = threading.Lock()
         self._active = False
         self._last_started_at = 0.0
+        self._active_request_id: str | None = None
 
     def discover(self) -> dict[str, Any]:
         if platform.system() != "Darwin":
@@ -48,6 +49,8 @@ class RunningApplicationDiagnosticService:
 
         diagnostic_id = secrets.token_hex(16)
         request_id = "running-app-diagnostic:" + diagnostic_id
+        with self._lock:
+            self._active_request_id = request_id
         token = ProcessManager.set_request_id(request_id)
         try:
             try:
@@ -66,6 +69,15 @@ class RunningApplicationDiagnosticService:
             ProcessManager.reset_request_id(token)
             with self._lock:
                 self._active = False
+                self._active_request_id = None
+
+    def cancel_active(self) -> bool:
+        """Best-effort cancellation of the helper owned by the active diagnostic."""
+        with self._lock:
+            request_id = self._active_request_id
+        if request_id is None:
+            return False
+        return self._process_manager.cancel(request_id) > 0
 
     @classmethod
     def _build_response(cls, diagnostic_id: str, raw: Any) -> dict[str, Any]:
