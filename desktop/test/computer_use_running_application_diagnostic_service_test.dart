@@ -28,13 +28,14 @@ void main() {
       return http.Response(jsonEncode({'success': true, 'diagnostic': {
         'schema_version': 'myagent.running-application-diagnostic.v1',
         'diagnostic_id': 'd' * 32, 'observed_at': '2026-11-10T10:00:00+00:00',
-        'status': 'complete', 'applications': [],
+        'status': 'complete', 'truncation_reasons': [], 'applications': [],
         'counts': {'applications': 0, 'window_titles': 0},
         'diagnostic_digest': {'algorithm': 'sha256', 'value': 'a' * 64},
       }}), 200);
     });
     final result = await ComputerUseRunningApplicationDiagnosticService.discover(client: client);
     expect(result['status'], 'complete');
+    expect(result['truncation_reasons'], isEmpty);
   });
   test('rejects failed responses without accepting inventory', () async {
     final client = MockClient((_) async => http.Response(jsonEncode({'detail': {'code': 'observer_unavailable_or_invalid'}}), 503));

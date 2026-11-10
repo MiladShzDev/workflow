@@ -13,6 +13,16 @@ class _RunningApplicationsDiagnosticScreenState extends State<RunningApplication
   bool _loading = false;
   String? _error;
 
+  String _truncationReasonLabel(String reason) => switch (reason) {
+    'time_budget_exhausted' => 'مهلت زمانی اسکن تمام شد؛ بخشی از برنامه‌ها بررسی نشدند.',
+    'application_limit_reached' => 'سقف ۱۰۰ برنامه قابل گزارش رسید.',
+    'window_limit_reached' => 'سقف ۱۰۰ عنوان پنجره قابل گزارش رسید.',
+    'application_identity_unavailable' => 'شناسه برخی برنامه‌ها هنگام اسکن قابل دریافت نبود.',
+    'accessibility_windows_unavailable' => 'اطلاعات پنجره برخی برنامه‌ها از Accessibility قابل خواندن نبود.',
+    'response_size_limit' => 'حجم خروجی به سقف ایمن ۶۰ KiB رسید.',
+    _ => 'علت محدودشدن نتیجه نامشخص است.',
+  };
+
   Future<void> _runDiagnostic() async {
     if (_loading) return;
     setState(() { _loading = true; _error = null; _diagnostic = null; });
@@ -65,6 +75,16 @@ class _RunningApplicationsDiagnosticScreenState extends State<RunningApplication
           Text('${diagnostic['counts']['applications']} applications · ${diagnostic['counts']['window_titles']} window titles', style: const TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           Text('Status: ${diagnostic['status']} · Observed: ${diagnostic['observed_at']}', style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12)),
+          if (diagnostic['status'] == 'truncated') ...[
+            const SizedBox(height: 8),
+            const Text('علت‌های ناقص‌بودن نتیجه:', style: TextStyle(fontWeight: FontWeight.w700)),
+            for (final reason in diagnostic['truncation_reasons'] as List)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text('• ${_truncationReasonLabel(reason.toString())}',
+                    style: const TextStyle(color: MyAgentTokens.textSecondary)),
+              ),
+          ],
           const SizedBox(height: 12),
           for (final app in diagnostic['applications'] as List)
             if (app is Map<String, dynamic>)

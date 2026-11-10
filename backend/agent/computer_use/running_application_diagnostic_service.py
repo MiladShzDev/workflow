@@ -81,10 +81,16 @@ class RunningApplicationDiagnosticService:
     def _build_response(cls, diagnostic_id: str, raw: Any) -> dict[str, Any]:
         if (
             not isinstance(raw, dict)
-            or set(raw) != {"schema_version", "status", "observed_at", "applications"}
+            or set(raw) != {"schema_version", "status", "observed_at", "applications", "truncation_reasons"}
             or type(raw.get("schema_version")) is not int or raw["schema_version"] != 1
             or not isinstance(raw.get("status"), str)
             or raw["status"] not in {"complete", "truncated"}
+            or not isinstance(raw.get("truncation_reasons"), list)
+            or len(raw["truncation_reasons"]) > 6
+            or any(not isinstance(reason, str) or reason not in {"time_budget_exhausted", "application_limit_reached", "window_limit_reached", "application_identity_unavailable", "accessibility_windows_unavailable", "response_size_limit"} for reason in raw["truncation_reasons"])
+            or len(set(raw["truncation_reasons"])) != len(raw["truncation_reasons"])
+            or (raw["status"] == "complete" and raw["truncation_reasons"])
+            or (raw["status"] == "truncated" and not raw["truncation_reasons"])
             or not isinstance(raw.get("observed_at"), str) or len(raw["observed_at"]) > 64
             or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in raw["observed_at"])
             or not isinstance(raw.get("applications"), list) or len(raw["applications"]) > 100
@@ -125,6 +131,7 @@ class RunningApplicationDiagnosticService:
             "diagnostic_id": diagnostic_id,
             "observed_at": observed_at.isoformat(),
             "status": raw["status"],
+            "truncation_reasons": list(raw["truncation_reasons"]),
             "applications": applications,
             "counts": {"applications": len(applications), "window_titles": total_windows},
         }

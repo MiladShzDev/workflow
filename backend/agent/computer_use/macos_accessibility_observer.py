@@ -148,9 +148,16 @@ class MacOSAccessibilityObserver:
             raise RuntimeError("macOS Accessibility discovery exceeded the result byte bound")
         if (
             not isinstance(raw, dict)
-            or set(raw) != {"schema_version", "status", "observed_at", "applications"}
+            or set(raw) != {"schema_version", "status", "observed_at", "applications", "truncation_reasons"}
             or raw.get("schema_version") != 1
             or raw.get("status") not in {"complete", "truncated", "unavailable"}
+            or not isinstance(raw.get("truncation_reasons"), list)
+            or len(raw["truncation_reasons"]) > 6
+            or any(not isinstance(reason, str) or reason not in {"time_budget_exhausted", "application_limit_reached", "window_limit_reached", "application_identity_unavailable", "accessibility_windows_unavailable", "response_size_limit"} for reason in raw["truncation_reasons"])
+            or len(set(raw["truncation_reasons"])) != len(raw["truncation_reasons"])
+            or (raw["status"] == "complete" and raw["truncation_reasons"])
+            or (raw["status"] == "truncated" and not raw["truncation_reasons"])
+            or (raw["status"] == "unavailable" and raw["truncation_reasons"])
             or not isinstance(raw.get("observed_at"), str)
             or not isinstance(raw.get("applications"), list)
             or len(raw["applications"]) > 100

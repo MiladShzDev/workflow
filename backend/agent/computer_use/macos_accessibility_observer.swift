@@ -104,15 +104,21 @@ func result(
     ]
 }
 
-func emitDiscovery(_ status: String, _ applications: [[String: Any]]) -> Never {
+func emitDiscovery(
+    _ status: String,
+    _ applications: [[String: Any]],
+    _ reasons: Set<String> = []
+) -> Never {
     var boundedApplications = applications
     var finalStatus = status
+    var finalReasons = reasons
     while true {
         let object: [String: Any] = [
             "schema_version": 1,
             "status": finalStatus,
             "observed_at": ISO8601DateFormatter().string(from: Date()),
-            "applications": boundedApplications
+            "applications": boundedApplications,
+            "truncation_reasons": finalReasons.sorted()
         ]
         if let data = try? JSONSerialization.data(
             withJSONObject: object, options: [.sortedKeys]
@@ -120,6 +126,7 @@ func emitDiscovery(_ status: String, _ applications: [[String: Any]]) -> Never {
             emit(object)
         }
         finalStatus = "truncated"
+        finalReasons.insert("response_size_limit")
         if let lastIndex = boundedApplications.indices.last,
            var titles = boundedApplications[lastIndex]["windows"] as? [String],
            !titles.isEmpty {
@@ -132,10 +139,18 @@ func emitDiscovery(_ status: String, _ applications: [[String: Any]]) -> Never {
                 "schema_version": 1,
                 "status": "truncated",
                 "observed_at": ISO8601DateFormatter().string(from: Date()),
-                "applications": []
+                "applications": [],
+                "truncation_reasons": finalReasons.sorted()
             ])
         }
     }
+}
+
+func remainingSeconds(until deadline: DispatchTime) -> Float {
+    let now = DispatchTime.now().uptimeNanoseconds
+    let end = deadline.uptimeNanoseconds
+    guard end > now else { return 0 }
+    return Float(end - now) / 1_000_000_000
 }
 
 let input = FileHandle.standardInput.readDataToEndOfFile()
@@ -153,7 +168,7 @@ if input.count <= 4096,
         exit(2)
     }
     guard AXIsProcessTrusted() else {
-        emitDiscovery("unavailable", [])
+        emitDiscovery("unavailable", [], [])
     }
 
     let deadline = DispatchTime.now() + .seconds(timeout)
@@ -161,49 +176,95 @@ if input.count <= 4096,
         .filter { !$0.isTerminated && $0.activationPolicy != .prohibited }
     var applications: [[String: Any]] = []
     var totalWindows = 0
-    var truncated = false
+    var truncationReasons = Set<String>()
 
     for app in running {
-        if DispatchTime.now() >= deadline || applications.count >= maxApplications {
-            truncated = true
+        if remainingSeconds(until: deadline) <= 0 {
+            truncationReasons.insert("time_budget_exhausted")
+            break
+        }
+        if applications.count >= maxApplications {
+            truncationReasons.insert("application_limit_reached")
             break
         }
         guard let bundleID = app.bundleIdentifier,
               !bundleID.isEmpty,
               app.processIdentifier > 0 else {
-            truncated = true
+            truncationReasons.insert("application_identity_unavailable")
             continue
         }
         let name = clean(app.localizedName ?? bundleID, limit: 256)
             .replacingOccurrences(of: "\n", with: " ")
             .replacingOccurrences(of: "\t", with: " ")
         let appElement = AXUIElementCreateApplication(app.processIdentifier)
-        AXUIElementSetMessagingTimeout(appElement, Float(timeout))
         var titles: [String] = []
         if !app.isHidden {
+            let appBudget = remainingSeconds(until: deadline)
+            guard appBudget > 0 else {
+                truncationReasons.insert("time_budget_exhausted")
+                break
+            }
+            AXUIElementSetMessagingTimeout(appElement, min(Float(timeout), appBudget))
             var rawWindows: CFTypeRef?
             let windowStatus = AXUIElementCopyAttributeValue(
                 appElement, "AXWindows" as CFString, &rawWindows
             )
+            if remainingSeconds(until: deadline) <= 0 {
+                truncationReasons.insert("time_budget_exhausted")
+                break
+            }
             if windowStatus == .success, let windows = rawWindows as? [AXUIElement] {
                 for window in windows {
-                    if DispatchTime.now() >= deadline || totalWindows >= maxWindows {
-                        truncated = true
+                    if remainingSeconds(until: deadline) <= 0 {
+                        truncationReasons.insert("time_budget_exhausted")
                         break
                     }
-                    if boolAttribute(window, "AXMinimized") == true
-                        || boolAttribute(window, "AXVisible") == false {
-                        continue
+                    if totalWindows >= maxWindows {
+                        truncationReasons.insert("window_limit_reached")
+                        break
                     }
+                    let minimizedBudget = remainingSeconds(until: deadline)
+                    guard minimizedBudget > 0 else {
+                        truncationReasons.insert("time_budget_exhausted")
+                        break
+                    }
+                    AXUIElementSetMessagingTimeout(window, min(Float(timeout), minimizedBudget))
+                    let isMinimized = boolAttribute(window, "AXMinimized") == true
+                    if remainingSeconds(until: deadline) <= 0 {
+                        truncationReasons.insert("time_budget_exhausted")
+                        break
+                    }
+                    let visibleBudget = remainingSeconds(until: deadline)
+                    guard visibleBudget > 0 else {
+                        truncationReasons.insert("time_budget_exhausted")
+                        break
+                    }
+                    AXUIElementSetMessagingTimeout(window, min(Float(timeout), visibleBudget))
+                    let isVisible = boolAttribute(window, "AXVisible") != false
+                    if remainingSeconds(until: deadline) <= 0 {
+                        truncationReasons.insert("time_budget_exhausted")
+                        break
+                    }
+                    if isMinimized || !isVisible { continue }
+                    let titleBudget = remainingSeconds(until: deadline)
+                    guard titleBudget > 0 else {
+                        truncationReasons.insert("time_budget_exhausted")
+                        break
+                    }
+                    AXUIElementSetMessagingTimeout(window, min(Float(timeout), titleBudget))
                     let title = stringAttribute(window, kAXTitleAttribute as String, 256)
                         .replacingOccurrences(of: "\n", with: " ")
                         .replacingOccurrences(of: "\t", with: " ")
+                    if remainingSeconds(until: deadline) <= 0 {
+                        truncationReasons.insert("time_budget_exhausted")
+                        break
+                    }
                     guard !title.isEmpty else { continue }
                     titles.append(title)
                     totalWindows += 1
                 }
             } else if windowStatus != .noValue {
-                truncated = true
+                truncationReasons.insert("accessibility_windows_unavailable")
             }
         }
         titles.sort { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
@@ -220,7 +281,8 @@ if input.count <= 4096,
         if left != right { return left < right }
         return ($0["application_id"] as? String ?? "") < ($1["application_id"] as? String ?? "")
     }
-    emitDiscovery(truncated ? "truncated" : "complete", applications)
+    let finalStatus = truncationReasons.isEmpty ? "complete" : "truncated"
+    emitDiscovery(finalStatus, applications, truncationReasons)
 }
 guard input.count <= 4096,
       let object = try? JSONSerialization.jsonObject(with: input) as? [String: Any],

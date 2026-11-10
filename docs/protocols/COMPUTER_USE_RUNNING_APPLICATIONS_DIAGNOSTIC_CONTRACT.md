@@ -1,9 +1,9 @@
 # Read-only Running-Application Diagnostic API Contract
 
 **Contract ID:** `myagent.computer_use.running_application_diagnostic`  
-**Version:** 1.0.0 (proposed implementation contract)  
+**Version:** 1.1.0  
 **Architecture decision:** ADR-078 Amendment A  
-**Status:** SOURCE IMPLEMENTED — LOCAL VALIDATION PENDING  
+**Status:** TRUNCATION REASON INSTRUMENTATION IMPLEMENTED — LOCAL VALIDATION PENDING  
 **Platform:** macOS only  
 **Trust boundary:** local Desktop bearer authentication → dedicated diagnostic route/service → trusted macOS Accessibility observer → local response
 
@@ -53,6 +53,7 @@ A successful response is bounded and text-only:
   "diagnostic_id": "opaque-backend-generated-id",
   "observed_at": "RFC3339 timestamp",
   "status": "complete",
+  "truncation_reasons": [],
   "applications": [
     {
       "bundle_id": "com.example.app",
@@ -73,7 +74,7 @@ A successful response is bounded and text-only:
 
 The response reuses the observer's established bounds: at most 100 applications, 100 window titles total, 256 characters per returned identifier/name/title, and the helper's 60 KiB JSON ceiling. The route MUST enforce its own serialized response ceiling no greater than 64 KiB.
 
-Only `complete` and `truncated` may contain application entries. Unavailable, timeout, cancellation, malformed JSON, invalid schema, and process-capacity exhaustion return stable typed errors with no partial unvalidated inventory. No PID, executable path, AX element tree, screenshot, media, document content, or arbitrary metadata is returned.
+The helper returns a closed `truncation_reasons` array. Allowed values are `time_budget_exhausted`, `application_limit_reached`, `window_limit_reached`, `application_identity_unavailable`, `accessibility_windows_unavailable`, and `response_size_limit`. A `complete` result MUST have an empty reason array; a `truncated` result MUST have at least one reason. Reasons are coarse categories only and MUST NOT contain application names, bundle IDs, window titles, raw AX errors, or process identifiers. The Backend validates the reason vocabulary and includes it in the diagnostic SHA-256 checksum. Only `complete` and `truncated` may contain application entries. Unavailable, timeout, cancellation, malformed JSON, invalid schema, and process-capacity exhaustion return stable typed errors with no partial unvalidated inventory. No PID, executable path, AX element tree, screenshot, media, document content, or arbitrary metadata is returned.
 
 The digest is calculated over canonical UTF-8 JSON of the validated diagnostic payload excluding the digest field itself. It is a local integrity checksum, **not** a capability attestation, product evidence envelope, authorization token, or proof of user approval.
 
@@ -88,7 +89,7 @@ The digest is calculated over canonical UTF-8 JSON of the validated diagnostic p
 
 ## 6. macOS behavior
 
-The diagnostic invokes the existing observer and inherits its read-only AX semantics. It MUST NOT activate, focus, launch, close, click, type, scroll, or otherwise mutate any application. It MUST NOT use AppleScript/System Events, CoreGraphics window enumeration, screenshots, OCR, or media fallback.
+The diagnostic invokes the existing observer and inherits its read-only AX semantics. Each AX query is assigned the remaining global time budget before invocation; the helper checks the deadline between AX reads. The helper records bounded truncation categories so a partial result distinguishes time exhaustion, count/byte ceilings, missing application identity, and AX window-list access failures. A slow or inaccessible app is not silently treated as a successful complete scan. It MUST NOT activate, focus, launch, close, click, type, scroll, or otherwise mutate any application. It MUST NOT use AppleScript/System Events, CoreGraphics window enumeration, screenshots, OCR, or media fallback.
 
 The helper's own TCC context and the actual process attribution MUST be recorded during local validation. A Runner UI status of Granted does not by itself prove that the helper process used for AX reads is trusted. An unavailable trust result fails closed; do not request additional permissions automatically.
 
@@ -140,7 +141,8 @@ Diagnostic output is not eligible for `OBSERVE_UI_TEXT`, CLICK, TYPE_TEXT, Opera
 - Dedicated authenticated route: `backend/api/computer_use_diagnostics.py`, registered in `backend/main.py`.
 - Desktop HTTP client: `desktop/lib/services/computer_use_running_application_diagnostic_service.dart`.
 - Explicit local UI entry: Settings → Running Applications Diagnostic (`desktop/lib/screens/running_applications_diagnostic_screen.dart`).
-- Backend and Flutter focused tests were added. They have **not** been run in the developer's local environment as part of this change.
+- The previous diagnostic source was locally exercised by the developer: Backend focused tests 11/11 PASS, Backend compileall completed, Desktop service tests 2/2 PASS, Dart format 4 files/0 changes after formatting, and Flutter analyze reported 17 info-level lints with no errors or warnings.
+- Live UI diagnostic returned 36 applications and 3 window titles with `status=truncated`. The previous helper did not expose the truncation cause. This refinement adds explicit reason codes and remaining-budget AX timeouts; its new source/tests still require local validation.
 
 ## 10. Acceptance status
 
@@ -148,4 +150,4 @@ Diagnostic acceptance requires the complete API, security, lifecycle, privacy, a
 
 Passing this contract validates only the read-only diagnostic path. It does **not** close ADR-073 live Chat Computer Use E2E, does not prove product Action admission/approval/evidence binding, and does not authorize changing the execution gate.
 
-**Current status:** Backend endpoint/service and Desktop UI source are implemented; focused tests are authored but NOT RUN; no live inventory result or product-path acceptance is claimed.
+**Current status:** The diagnostic endpoint and UI have produced a live inventory. The first observed result was 36 applications / 3 window titles / truncated, with no cause metadata. Reason instrumentation and stricter global AX deadline handling are now implemented in source; local validation of this refinement is pending. Product-path E2E remains open.
