@@ -121,6 +121,37 @@ class OperationEvidenceStoreTests(unittest.TestCase):
                 success_conditions=["application_focused"],
             )
 
+    def test_modified_durable_bytes_fail_read_time_digest_verification(self):
+        saved = self.store.store_action_evidence(
+            operation_id="a" * 32,
+            operation_digest="c" * 64,
+            request_id="request-1",
+            conversation_id="conversation-1",
+            action_id="b" * 32,
+            action_digest="d" * 64,
+            attestation=self.attestation,
+            content=self.content,
+        )
+        record_path = (
+            self.store.operations_path
+            / ("a" * 32)
+            / (saved["evidence_id"] + ".json")
+        )
+        import json
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+        record["content_base64"] = "e30="
+        record_path.write_text(json.dumps(record), encoding="utf-8")
+        with self.assertRaises(OperationEvidenceConflict):
+            self.store.read_action_evidence(
+                operation_id="a" * 32,
+                evidence_id=saved["evidence_id"],
+                operation_digest="c" * 64,
+                request_id="request-1",
+                conversation_id="conversation-1",
+                action_id="b" * 32,
+                action_digest="d" * 64,
+            )
+
     def test_incomplete_or_untrusted_evidence_is_rejected(self):
         with self.assertRaises(ValueError):
             self.store.store_action_evidence(
