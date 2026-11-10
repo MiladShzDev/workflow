@@ -22,6 +22,8 @@ The existing `OBSERVE_UI_TEXT` action requires a specific application bundle ide
 
 Developer-reported local validation at source commit `c7e4b847b7d36802cd16fd69146cc20b1f7458a5`: macOS adapter module **52/52 PASS**; full Backend suite **2,666 tests, 0 failures, 11 skipped**; compileall and git show check completed without reported errors; Swift helper type-checks **3/3 PASS**. Desktop Accessibility focused tests **9/9 PASS**; Flutter analyzer reported 17 info-level lints. This evidence does not prove a live inventory result, request-bound evidence on the product path, or ADR-073 E2E acceptance.
 
+The current contract exposes no independent product-path invocation outside the Chat approval/execution lifecycle. With the process gate default-off, live product-path execution is intentionally blocked. Direct Swift-helper execution is diagnostic only because it bypasses Backend request identity, approval admission and trusted evidence registration. Do not add a bypass; any dedicated validation mode requires an explicit architecture/security decision.
+
 ### Consequences
 
 - Target-specific `OBSERVE_UI_TEXT` admission remains unchanged.
