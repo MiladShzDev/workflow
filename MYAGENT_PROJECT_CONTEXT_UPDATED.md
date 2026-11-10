@@ -1,3 +1,13 @@
+## 2026-11-10 — ADR-078 global AX inventory local validation (BACKEND PASS; LIVE ACCEPTANCE OPEN)
+
+- Tested Backend checkout: `c7e4b847b7d36802cd16fd69146cc20b1f7458a5`; developer-reported adapter tests **52/52 PASS**, full Backend suite **2,666 tests, 0 failures, 11 skipped**.
+- `python -m compileall -q .` and `git show --check --oneline HEAD` completed without reported errors; Swift helper type-checks **3/3 PASS**.
+- Desktop Accessibility focused tests **9/9 PASS**; Flutter analyzer reports **17 info-level lints**. Debug Runner launched and exposed VM Service; a foreground warning remains unresolved.
+- In-app Runner permissions: Accessibility Granted; Screen Recording Granted; Automation confirmed (System Events responded).
+- Live `observe_running_applications` output/evidence and ADR-073 E2E remain open. Execution Gate stays default-off; preserve `backend/data/`.
+
+---
+
 ## 2026-11-10 — Backend global AX application inventory batch (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Base: `main` at `84fde709333a843c586d9477186f6bd1f2c3aa76`.
