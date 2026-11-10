@@ -289,3 +289,12 @@ The AgentContainer factory is internal and defaults `enabled=False`. No HTTP end
 
 
 **Idempotent execution retry:** the executor resolves the durable Action ledger entry before requiring a live request Action fence. If that entry is already `succeeded`, `failed` or `unknown`, it returns the stored terminal status as a read-only replay and never dispatches again. A non-terminal `admitted` entry still requires the exact active request fence.
+
+
+## Durable Operation evidence persistence
+
+The internal Operation Action executor now persists each independently verified Action receipt to OperationEvidenceStore before recording a verified terminal Action outcome. The store is rooted beside the Operation records (approval_store.base_path/operation_evidence) and uses immutable per-Operation evidence records with exact Operation/request/conversation/Action/digest bindings.
+
+The evidence payload is bounded to 1 MiB; each Operation is bounded to 128 records. Atomic same-directory writes, file fsync and read-time digest verification are required. The durable Action ledger stores the opaque evidence_id only after the evidence record is committed. If the evidence reader or durable write fails, the executor records unknown and does not claim a verified outcome.
+
+This is a single-process storage contract, not cross-process locking. Evidence content remains untrusted. No terminal Operation verifier, HTTP route, API exposure or default execution enablement is added. See COMPUTER_USE_OPERATION_EVIDENCE_STORAGE.md.
