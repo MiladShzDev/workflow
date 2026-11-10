@@ -3,7 +3,7 @@
 **Contract ID:** `myagent.computer_use.running_application_diagnostic`  
 **Version:** 1.0.0 (proposed implementation contract)  
 **Architecture decision:** ADR-078 Amendment A  
-**Status:** ARCHITECTURE ACCEPTED — IMPLEMENTATION / LOCAL VALIDATION PENDING  
+**Status:** SOURCE IMPLEMENTED — LOCAL VALIDATION PENDING  
 **Platform:** macOS only  
 **Trust boundary:** local Desktop bearer authentication → dedicated diagnostic route/service → trusted macOS Accessibility observer → local response
 
@@ -134,10 +134,18 @@ Diagnostic output is not eligible for `OBSERVE_UI_TEXT`, CLICK, TYPE_TEXT, Opera
 - Closing/refreshing the UI clears the displayed result.
 - Diagnostic digest cannot be consumed as Product Evidence or an Operation attestation.
 
-## 9. Acceptance status
+## 9. Implemented source surface
+
+- Backend service: `backend/agent/computer_use/running_application_diagnostic_service.py`.
+- Dedicated authenticated route: `backend/api/computer_use_diagnostics.py`, registered in `backend/main.py`.
+- Desktop HTTP client: `desktop/lib/services/computer_use_running_application_diagnostic_service.dart`.
+- Explicit local UI entry: Settings → Running Applications Diagnostic (`desktop/lib/screens/running_applications_diagnostic_screen.dart`).
+- Backend and Flutter focused tests were added. They have **not** been run in the developer's local environment as part of this change.
+
+## 10. Acceptance status
 
 Diagnostic acceptance requires the complete API, security, lifecycle, privacy, and local macOS tests above, plus manual confirmation that the actual helper process can read AX without changing application state.
 
 Passing this contract validates only the read-only diagnostic path. It does **not** close ADR-073 live Chat Computer Use E2E, does not prove product Action admission/approval/evidence binding, and does not authorize changing the execution gate.
 
-**Current status:** architecture accepted; endpoint and UI are not implemented; no diagnostic API test or live inventory result is claimed.
+**Current status:** Backend endpoint/service and Desktop UI source are implemented; focused tests are authored but NOT RUN; no live inventory result or product-path acceptance is claimed.
