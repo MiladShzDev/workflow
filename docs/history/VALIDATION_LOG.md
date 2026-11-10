@@ -1754,3 +1754,9 @@ git diff --check
 - No screenshots, OCR, AppleScript/System Events, CoreGraphics fallback, app activation/input, provider egress, persistence, Product Evidence, Action catalogue, Execution Gate, or `backend/data/` changes.
 - New focused tests are authored but not yet locally run. Live re-run is required to establish the actual cause on this Mac.
 
+## 2026-11-10 — ADR-076 deadline regression fixture correction (SOURCE CORRECTED / LOCAL RETEST PENDING)
+
+- Developer-reported focused run at source commit `47809725929533b26cb4034e755ba766dbcd80b9`: 49 tests, 1 error. The deadline regression fixture retrieved the Operation through the public `get_operation()` projection and then passed that projection to the internal `_write_operation()` persistence method.
+- Root cause: `get_operation()` intentionally omits the internal `idempotency_key`; the persistence validator correctly rejects that incomplete public projection with `Operation record fields are invalid`. This was a test-fixture boundary error, not a deadline timestamp or runtime dispatch failure.
+- Correction: the regression fixture now loads the complete durable record through the store's internal `_read_operation()` before changing its timestamp and persisting it. Production validation and public projection contracts are unchanged.
+- Required local retest from `backend/`: rerun the same six-module unittest command recorded for ADR-076 Batch 1, then `python -m compileall -q agent api core tests main.py` and `git diff --check`. Validation after this correction is pending; no PASS is claimed. Preserve `backend/data/`.

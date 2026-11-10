@@ -276,7 +276,7 @@ class OperationActionExecutionTests(unittest.TestCase):
         self.assertIsNone(state["computer_use_operation_action_id"])
 
     def test_expired_operation_deadline_prevents_native_dispatch(self):
-        operation = self.store.get_operation(self.record["operation_id"])
+        operation = self.store._read_operation(self.record["operation_id"])
         operation["created_at"] = (
             datetime.now(timezone.utc) - timedelta(seconds=121)
         ).isoformat()
