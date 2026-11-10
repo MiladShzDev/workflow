@@ -96,14 +96,20 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
 
     def test_container_composes_operation_action_executor_with_gate_off(self):
         from agent.computer_use.operation_action_execution import OperationActionExecutionUseCase
+        from agent.computer_use.operation_evidence_store import OperationEvidenceStore
+        from agent.computer_use.approval_store import ComputerUseApprovalStore
 
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        approval_store = ComputerUseApprovalStore(temp.name)
         use_case = container.build_operation_action_execution_use_case(
-            approval_store=Mock(),
+            approval_store=approval_store,
             conversation_id_for_request=lambda request_id: "c" * 32,
             enabled=False,
         )
 
         self.assertIsInstance(use_case, OperationActionExecutionUseCase)
+        self.assertIsInstance(use_case._operation_evidence_store, OperationEvidenceStore)
         self.assertFalse(use_case.enabled)
         registration = container.computer_use_capability_registry.resolve(
             "ui.accessibility",
