@@ -292,7 +292,7 @@ class OperationActionExecutionTests(unittest.TestCase):
         self.assertEqual(recovered["status"], "expired")
         self.assertEqual(recovered["recovery_code"], "operation_deadline_expired_before_dispatch")
         self.assertEqual(recovered["action_ledger"][0]["status"], "failed")
-        self.assertIs(recovered["action_ledger"][0]["outcome_verified"], True)
+        self.assertIs(recovered["action_ledger"][0]["outcome_verified"], False)
         state = self.manager.get("request-1")
         self.assertIs(state["computer_use_execution_admitted"], False)
         self.assertIsNone(state["computer_use_operation_id"])

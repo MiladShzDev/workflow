@@ -566,7 +566,7 @@ class ComputerUseApprovalStore:
 
             entry.update({
                 "status": "failed",
-                "outcome_verified": True,
+                "outcome_verified": False,
                 "outcome_at": _stamp(_now()),
             })
             record["status"] = "expired"
