@@ -2716,7 +2716,8 @@ Durable content plus exact identity/digest bindings permits a trusted verifier t
 - OperationEvidenceStore is composed beside the existing Operation record root and stores bounded immutable JSON records with raw evidence bytes and provenance metadata.
 - Action evidence binds Operation ID/digest, request/conversation, Action ID/digest, verifier/capability, target, postcondition, timestamp and content digest.
 - Durable reads require the complete identity tuple and recompute content SHA-256.
-- The store is single-process; it does not claim cross-process locking or define retention deletion.
+- The store uses an instance-local lock and does not coordinate multiple store instances or processes sharing a path; it does not define retention deletion.
+- Storage is bounded to 10,000 records / 256 MiB globally, 128 records per Operation and 1 MiB per evidence payload.
 - Evidence content remains untrusted and cannot be submitted by Provider/client.
 - No HTTP endpoint, Operation finalizer integration, OS action or execution-gate change is included.
 - Tests are added but NOT RUN; the implementation remains SOURCE UPDATED / VALIDATION PENDING.
