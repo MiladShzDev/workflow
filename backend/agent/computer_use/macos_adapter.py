@@ -927,7 +927,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                             )
                         } | (
                             {"expected_pid": parameters["process_id"]}
-                            if operation in {"click", "type_text"} and "process_id" in parameters else {}
+                            if operation in {"click", "type_text"} else {}
                         ) | (
                             {
                                 "expected_process_instance_id": parameters["process_instance_id"],
@@ -946,7 +946,6 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 return ComputerUseResult(False, "macOS input helper did not confirm the target process identity")
             if (
                 action in {ComputerUseAction.CLICK, ComputerUseAction.TYPE_TEXT}
-                and "process_id" in parameters
                 and target_pid != parameters["process_id"]
             ):
                 return ComputerUseResult(
