@@ -8,13 +8,13 @@
 
 ---
 
-## 2026-11-10 — Backend global AX application inventory batch (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-10 — Backend global AX application inventory batch (HISTORICAL STATUS; SUPERSEDED BY LOCAL VALIDATION PASS)
 
 - Base: `main` at `84fde709333a843c586d9477186f6bd1f2c3aa76`.
 - Added ADR-078 and the `observe_running_applications` target-free read-only action for explicit global running-app/window-title requests.
 - Legacy model output `observe_ui_text(application_id=...)` is canonicalized only for a matching global User intent; the model-selected app ID is discarded. Existing app-specific observation intent binding remains unchanged.
 - macOS discovery uses the existing trusted Swift helper process, NSWorkspace and AXUIElement; it does not use AppleScript, CoreGraphics, screenshots, activation or input dispatch. Results are bounded and request/evidence bound.
-- Added intent, API, adapter, evidence-validation, and Swift-helper wrapper regression tests. Local test execution is pending; do not claim PASS.
+- Added intent, API, adapter, evidence-validation, and Swift-helper wrapper regression tests. At the time of this entry, local test execution was pending; the subsequent developer-reported PASS evidence is recorded in the latest entry above and `docs/history/VALIDATION_LOG.md`.
 - Execution Gate remains default-off. Operation Action catalogue remains unchanged. Live macOS TCC responsible-process and ADR-073 E2E acceptance remain open. Preserve `backend/data/`.
 
 ---
