@@ -515,13 +515,12 @@ class AgentContainer:
         *,
         approval_store,
         conversation_id_for_request,
-        enabled: bool = False,
+        enabled: bool = True,
     ) -> ComputerUseExecutionUseCase:
-        """Compose the bounded Computer Use execution path.
+        """Compose the normal Computer Use execution path.
 
-        Disabled by default. The request manager's admission lock serializes
-        approval consumption with cancellation. The API layer supplies the
-        canonical conversation ownership lookup.
+        The request manager's admission lock serializes approval consumption
+        with cancellation. The API layer supplies conversation ownership.
         """
         coordinator = ComputerUseExecutionCoordinator(
             max_concurrent=1,
@@ -550,10 +549,9 @@ class AgentContainer:
         conversation_id_for_request,
         enabled: bool = False,
     ) -> OperationActionExecutionUseCase:
-        """Compose the internal Operation Action executor behind the process gate.
+        """Compose the internal Operation Action executor.
 
-        The executor is not exposed through HTTP in this slice. Its only
-        postcondition verifier is the trusted, registered macOS adapter.
+        Its postcondition verifier is the trusted, registered macOS adapter.
         """
         verifier = ActionOutcomeVerificationService(
             self.computer_use_adapter,
@@ -586,9 +584,8 @@ class AgentContainer:
     ) -> OperationTerminalVerificationUseCase:
         """Compose read-only Operation verification and durable finalization.
 
-        This internal boundary is not exposed through HTTP. It remains disabled
-        by default and releases the request's Operation scope only after a
-        durable terminal record has been written.
+        The request's Operation scope is released only after a durable
+        terminal record has been written.
         """
         return OperationTerminalVerificationUseCase(
             approval_store=approval_store,

@@ -234,7 +234,7 @@ class OperationActionExecutionTests(unittest.TestCase):
             conversation_id="c" * 32,
         )
 
-    def test_disabled_gate_never_dispatches_or_releases_fence(self):
+    def test_explicitly_disabled_use_case_never_dispatches_or_releases_fence(self):
         use_case = self._use_case(enabled=False)
         result = use_case.execute(self._request())
         self.assertEqual(result.status, OperationActionExecutionStatus.DISABLED)

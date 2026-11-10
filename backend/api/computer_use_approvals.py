@@ -27,7 +27,6 @@ from agent.computer_use.application_intent import (
     proposal_matches_running_application_discovery_intent,
 )
 from agent.computer_use.execution_models import ComputerUseExecutionRequest
-from agent.computer_use.execution_config import computer_use_execution_enabled
 from starlette.concurrency import run_in_threadpool
 from core.agent_container import container
 from api.conversations import store as conversation_store
@@ -39,23 +38,22 @@ router = APIRouter(
     dependencies=[Depends(require_local_desktop_client)],
 )
 approval_store = ComputerUseApprovalStore()
-# Execution remains disabled unless the local operator explicitly opts in
-# through MYAGENT_COMPUTER_USE_EXECUTION_ENABLED=true on macOS. Provider/API
-# request fields cannot alter this process-level gate.
+# Computer Use execution is available by default. Each Action still follows
+# the normal proposal, explicit approval, validation and request-admission flow.
 execution_use_case = container.build_computer_use_execution_use_case(
     approval_store=approval_store,
     conversation_id_for_request=conversation_store.find_request_conversation,
-    enabled=computer_use_execution_enabled(),
+    enabled=True,
 )
 operation_action_execution_use_case = container.build_operation_action_execution_use_case(
     approval_store=approval_store,
     conversation_id_for_request=conversation_store.find_request_conversation,
-    enabled=computer_use_execution_enabled(),
+    enabled=True,
 )
 operation_terminal_verification_use_case = container.build_operation_terminal_verification_use_case(
     approval_store=approval_store,
     conversation_id_for_request=conversation_store.find_request_conversation,
-    enabled=computer_use_execution_enabled(),
+    enabled=True,
 )
 
 

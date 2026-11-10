@@ -81,7 +81,7 @@ class OperationActionExecutionUseCase:
         outcome_verification_service: ActionOutcomeVerificationService,
         operation_evidence_store: OperationEvidenceStore,
         evidence_reader: Callable[..., bytes | None],
-        enabled: bool = False,
+        enabled: bool = True,
         action_timeout_seconds: int = 30,
     ) -> None:
         if not callable(getattr(action_executor, "execute", None)):

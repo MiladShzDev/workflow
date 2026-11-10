@@ -360,7 +360,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         self.assertEqual(self.store.get(proposal["proposal_id"])["status"], "unknown")
         release.assert_called_once_with("request-1")
 
-    def test_explicit_disabled_override_does_not_claim_or_dispatch(self):
+    def test_explicitly_disabled_use_case_does_not_claim_or_dispatch(self):
         disabled = ComputerUseExecutionUseCase(
             approval_store=self.store,
             action_executor=self.executor,

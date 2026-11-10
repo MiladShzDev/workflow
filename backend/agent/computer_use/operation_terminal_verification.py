@@ -146,7 +146,7 @@ class OperationTerminalVerificationUseCase:
         conversation_id_for_request,
         request_scope_release,
         request_scope_guard,
-        enabled: bool = False,
+        enabled: bool = True,
         clock=None,
     ) -> None:
         if not isinstance(approval_store, ComputerUseApprovalStore):

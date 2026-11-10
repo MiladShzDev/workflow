@@ -48,7 +48,7 @@ class ComputerUseExecutionUseCase:
         request_admission_release: Callable[[str], object] | None = None,
         target_revalidator: Callable[[str, str, dict, int], bool] | None = None,
         outcome_verification_service: ActionOutcomeVerificationService | None = None,
-        enabled: bool = False,
+        enabled: bool = True,
     ):
         if not callable(request_state_getter):
             raise TypeError("request_state_getter must be callable")
