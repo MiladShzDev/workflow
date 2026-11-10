@@ -1,3 +1,15 @@
+## 2026-11-10 — ADR-078 Amendment A diagnostic source implementation (NOT VALIDATED)
+
+- **Source changes:** isolated Backend diagnostic service/router, FastAPI registration, Desktop HTTP client, explicit Settings screen and focused tests.
+- **Backend tests added:** `python -m unittest tests.test_computer_use_running_application_diagnostic -v` (from `backend/`).
+- **Flutter tests added:** `flutter test test/computer_use_running_application_diagnostic_service_test.dart` (from `desktop/`).
+- **Expected additional checks:** `python -m compileall -q agent api core tests`; `flutter analyze`; `dart format --output=none --set-exit-if-changed lib/services/computer_use_running_application_diagnostic_service.dart lib/screens/running_applications_diagnostic_screen.dart lib/screens/settings_hub_screen.dart test/computer_use_running_application_diagnostic_service_test.dart`.
+- **Execution evidence:** none supplied or executed by the developer in this step. All focused tests and local validation are **NOT RUN**; no PASS claim.
+- **Security review recorded in source contract:** local Desktop auth, empty request, fixed scope, bounded observer timeout/result, one-active request, cooldown, generated request identity, no-store response, no Product Evidence/Provider/persistence path. Execution Gate and Action catalogues unchanged.
+- **Live acceptance:** requires the developer's local macOS run through the new Settings UI and separate verification of the actual helper process TCC attribution. ADR-073 product E2E remains open.
+
+---
+
 ## 2026-11-10 — ADR-078 Amendment A diagnostic architecture review (DESIGN ONLY)
 
 - **Scope:** repository-grounded review and acceptance of a restricted local read-only inventory diagnostic contract.
