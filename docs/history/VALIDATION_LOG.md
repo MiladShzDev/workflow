@@ -1,3 +1,15 @@
+## 2026-11-11 — ADR-076 Batch 3 Target Resolution focused local validation PASS (DEVELOPER-REPORTED)
+
+- **Validated source checkout:** `3f3974625d018f0e18b3ee7151091d3e9f7ed4d9`; the developer's local HEAD was confirmed at this exact source commit before testing.
+- **Developer-run commands from repository root:** `pytest -q backend/tests/test_computer_use_operation_target_resolution.py` — **5 passed**; `pytest -q backend/tests/test_computer_use_observation_snapshot_registry.py` — **19 passed**; `pytest -q backend/tests/test_computer_use_visual_evidence_store.py` — **7 passed**; `pytest -q backend/tests/test_computer_use_operation_action_execution.py` — **9 passed**; `pytest -q backend/tests/test_computer_use_operation_terminal_verification.py` — **8 passed**.
+- **Combined focused result:** **48/48 tests PASS**, zero reported failures/errors. Each command was run separately and its complete terminal output was supplied by the developer.
+- **Coverage represented:** Operation-bound semantic/visual target resolution; AX snapshot ownership and source-time freshness; exact-owner visual evidence metadata/PNG dimensions; pixel bounds and binding integrity; live callback revalidation; Action execution and terminal-verification regressions.
+- **Evidence provenance:** developer-reported local Mac terminal output. The assistant did not execute these tests.
+- **Acceptance boundary:** Batch 3 focused local test validation PASS only. No formatter, analyzer, compile/build, live macOS/TCC, Quartz dispatch, actual native pre-dispatch consumer integration or full E2E acceptance is evidenced. Batch 4 native input integration and Batch 5 catalogue consumption remain subsequent gates.
+- **Safety:** no `backend/data/` files were changed, staged, cleaned, reset or committed. No global execution gate or Action catalogue expansion was introduced by Batch 3.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 3 Target Resolution (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - **Repository baseline before edits:** main at 0b93332c82f1e09c7f1e40378158d40d8125785c.

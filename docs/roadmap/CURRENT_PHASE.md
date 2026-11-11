@@ -1,3 +1,11 @@
+## 2026-11-11 — ADR-076 Batch 3 Target Resolution (FOCUSED LOCAL TEST VALIDATION PASS)
+
+The developer validated Batch 3 on the local Mac at source checkout `3f3974625d018f0e18b3ee7151091d3e9f7ed4d9`. Five focused Backend suites passed: Target Resolution 5/5, Observation Snapshot Registry 19/19, Visual Evidence Store 7/7, Operation Action Execution 9/9 and Operation Terminal Verification 8/8 — **48/48 total**. Exact commands and evidence provenance are in `docs/history/VALIDATION_LOG.md`.
+
+**Status:** Batch 3 focused local test gate PASS. This does not establish formatter/analyzer/compile/build success, native Quartz dispatch, live macOS/TCC, actual pre-dispatch consumer integration or full Computer Use E2E acceptance. Proceed to Batch 4 only for native-input API/integration; do not add Actions before Batch 5 catalogue/policy/verifier readiness. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 3 Target Resolution source implemented; local validation pending
 
 - Recorded Batch 3 domain boundary, dependencies, affected files and acceptance criteria in ADR-076.

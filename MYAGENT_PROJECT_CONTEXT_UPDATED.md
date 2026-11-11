@@ -1,3 +1,13 @@
+## 2026-11-11 — ADR-076 Batch 3 Target Resolution focused local validation PASS (DEVELOPER-REPORTED)
+
+- Local developer checkout confirmed at source commit `3f3974625d018f0e18b3ee7151091d3e9f7ed4d9`.
+- Five focused Backend suites passed: Operation Target Resolution 5, Observation Snapshot Registry 19, Visual Evidence Store 7, Operation Action Execution 9, Operation Terminal Verification 8.
+- Combined result: **48/48 tests PASS**; exact commands and validation boundaries are recorded in `docs/history/VALIDATION_LOG.md`.
+- This is focused Batch 3 local test validation, not full ADR-076 or native macOS/TCC/E2E acceptance. Batch 4 native input integration and Batch 5 Action catalogue integration remain open.
+- Preserve all local `backend/data/` runtime files; no such files were modified.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 3 Target Resolution source implemented; local validation pending
 
 - Batch 3 scope and acceptance criteria are recorded in ADR-076: Operation-bound semantic AX targets and image-relative visual targets.

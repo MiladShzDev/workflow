@@ -172,7 +172,7 @@ The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate remains false. No other
 ## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
 
 **Date:** 2026-11-09  
-**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; SOLE OPEN NORMATIVE COMPUTER USE CONTRACT; BATCH 1 CORE LIFECYCLE AND DESKTOP ACTION ORCHESTRATION SOURCE IMPLEMENTED; BATCH 2 DUAL OBSERVATION RUNTIME SOURCE AND DIRECT/REGRESSION TESTS IMPLEMENTED; BATCH 2 FOCUSED LOCAL TEST VALIDATION PASS (DEVELOPER-REPORTED, 75/75); DESKTOP RUNNER FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED, 70/70); LIVE MACOS/TCC AND END-TO-END ACCEPTANCE OPEN; AMENDMENTS A/B/C ACCEPTED  
+**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; SOLE OPEN NORMATIVE COMPUTER USE CONTRACT; BATCH 1 CORE LIFECYCLE AND DESKTOP ACTION ORCHESTRATION SOURCE IMPLEMENTED; BATCH 2 DUAL OBSERVATION RUNTIME SOURCE AND DIRECT/REGRESSION TESTS IMPLEMENTED; BATCH 2 FOCUSED LOCAL TEST VALIDATION PASS (DEVELOPER-REPORTED, 75/75); BATCH 3 TARGET RESOLUTION SOURCE AND FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED, 48/48); DESKTOP RUNNER FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED, 70/70); LIVE MACOS/TCC AND END-TO-END ACCEPTANCE OPEN; AMENDMENTS A/B/C ACCEPTED  
 **Supersedes:** The per-low-level-Action Human-in-the-Loop approval granularity in ADR-069/ADR-073/ADR-075 only; all unrelated decisions in those ADRs remain in force.  
 **Retains:** ADR-073 text-only Provider boundary, canonical ActionProtocol/ActionValidator/ActionExecutor path, identity binding, TCC, cancellation, timeout, idempotency, terminal fencing and outcome verification. The process-wide Computer Use Execution Gate is explicitly removed and MUST NOT be reintroduced; request-scoped approval and all per-Action safety controls remain mandatory.  
 **Canonical contract:** ADR-076 is the sole normative Computer Use contract. Supporting Computer Use contract documents have been retired; implementation evidence remains in source, tests, validation logs and historical records.
@@ -445,7 +445,7 @@ This historical entry recorded a temporary default-off process gate and local op
 ### Batch 3 — Target Resolution: Operation-bound semantic and visual targets
 
 **Date:** 2026-11-11  
-**Status:** SCOPE ACCEPTED BY PRODUCT OWNER; SOURCE AND DIRECT/REGRESSION TESTS IMPLEMENTED; LOCAL VALIDATION PENDING; NATIVE PRE-DISPATCH CONSUMER INTEGRATION IS A BATCH 4 DEPENDENCY  
+**Status:** SCOPE ACCEPTED BY PRODUCT OWNER; SOURCE AND DIRECT/REGRESSION TESTS IMPLEMENTED; FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED, 48/48); NATIVE PRE-DISPATCH CONSUMER INTEGRATION IS A BATCH 4 DEPENDENCY  
 **Domain boundary:** Convert existing request-owned AX observations and Operation-owned local Visual Evidence into immutable, Operation-scoped semantic/visual target locators. This Batch does not add or enable any Action and does not dispatch native input.
 
 #### Repository-grounded dependencies
@@ -498,7 +498,9 @@ This historical entry recorded a temporary default-off process gate and local op
 
 - Source changes add a 30-second source-timestamp freshness check for AX target binding, exact-owner visual metadata with PNG dimensions, and a Backend Operation target resolver for semantic and image-relative visual targets.
 - Direct/regression test source covers Operation digest/scope binding, stale AX observations, exact visual evidence ownership, coordinate bounds and live revalidation.
-- **No tests, formatter, analyzer, compile, build or macOS/TCC validation have been run for Batch 3.** Status remains LOCAL VALIDATION PENDING. No runtime or user data under backend/data/ was changed.
+- **Focused local validation PASS (developer-reported): 48/48 tests** across five suites, run from the repository root on the developer's Mac, one command at a time: `pytest -q backend/tests/test_computer_use_operation_target_resolution.py` (5 passed); `pytest -q backend/tests/test_computer_use_observation_snapshot_registry.py` (19 passed); `pytest -q backend/tests/test_computer_use_visual_evidence_store.py` (7 passed); `pytest -q backend/tests/test_computer_use_operation_action_execution.py` (9 passed); `pytest -q backend/tests/test_computer_use_operation_terminal_verification.py` (8 passed). All five commands returned zero failures/errors.
+- This evidence closes the focused Batch 3 local test gate only. Formatter, analyzer, compile/build, live native macOS/TCC, actual native pre-dispatch consumer integration and full Computer Use E2E acceptance are not evidenced here and remain open. Batch 4 remains responsible for Quartz coordinate mapping and trusted native-window revalidation; Batch 5 for Action catalogue consumption.
+- No runtime or user data under backend/data/ was changed.
 
 ## ADR-075 — Action-specific semantic intent binding for Computer Use
 
