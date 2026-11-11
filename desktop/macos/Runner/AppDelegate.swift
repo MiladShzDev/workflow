@@ -78,6 +78,9 @@ class AppDelegate: FlutterAppDelegate {
               contentFilter: filter,
               configuration: configuration
             )
+            guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == applicationID else {
+              throw NSError(domain: "MyAgentVisualCapture", code: 5)
+            }
             let representation = NSBitmapImageRep(cgImage: image)
             guard let png = representation.representation(using: .png, properties: [:]),
                   png.count <= 4 * 1024 * 1024 else {

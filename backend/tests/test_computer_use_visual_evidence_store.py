@@ -41,6 +41,7 @@ class VisualEvidenceStoreTests(unittest.TestCase):
         image = _png()
         metadata = self.store.put(image, **self.identity)
         self.assertEqual(len(metadata["sha256"]), 64)
+        self.assertEqual(metadata["window_id"], 42)
         self.assertEqual(
             self.store.get(
                 metadata["reference"], operation_id=self.identity["operation_id"],

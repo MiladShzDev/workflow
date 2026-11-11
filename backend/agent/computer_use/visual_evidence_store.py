@@ -196,6 +196,9 @@ class VisualEvidenceStore:
         with self._lock:
             entry = self._entries.pop(reference, None)
             if entry is not None:
+                timer = entry.get("timer")
+                if isinstance(timer, threading.Timer):
+                    timer.cancel()
                 self._total_bytes -= len(entry["image"])
 
     def _purge_expired(self, now: datetime) -> None:

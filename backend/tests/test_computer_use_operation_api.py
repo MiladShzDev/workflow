@@ -229,6 +229,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         self.assertEqual(response.json()["visual"]["status"], "complete")
         self.assertEqual(response.json()["visual"]["reference"], "visual-ref")
         self.assertEqual(put.call_args.args[0], image)
+        self.assertEqual(put.call_args.kwargs["window_id"], 42)
         self.assertNotIn("private-image-payload", response.text)
         self.assertNotIn("visual_image_base64", response.json())
 
