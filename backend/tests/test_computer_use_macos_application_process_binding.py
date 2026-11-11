@@ -121,6 +121,38 @@ class MacOSApplicationProcessBindingTests(unittest.TestCase):
             manager.calls[0][1][1],
         )
 
+    def test_action_verifier_does_not_capture_evidence_on_timeout_or_cancellation(self):
+        for outcome in (_result(timed_out=True), _result(cancelled=True)):
+            with self.subTest(outcome=outcome):
+                manager = _ProcessManager([outcome])
+                adapter = MacOSComputerAdapter(process_manager=manager)
+                with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch.object(
+                    adapter.capability_registry,
+                    "capture_evidence",
+                    wraps=adapter.capability_registry.capture_evidence,
+                ) as capture:
+                    attestation = adapter.verify(_action_request())
+                self.assertIsNone(attestation)
+                capture.assert_not_called()
+
+    def test_focus_postcondition_rejects_pid_change_after_dispatch(self):
+        manager = _ProcessManager([
+            _result(stdout="412\\n"),
+            _result(stdout="413|true\\n"),
+        ])
+        adapter = MacOSComputerAdapter(process_manager=manager)
+
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+            result = adapter.execute(
+                ComputerUseAction.FOCUS_APPLICATION,
+                {"application": "Calculator"},
+                30,
+            )
+
+        self.assertFalse(result.success)
+        self.assertEqual(result.data["verification"]["status"], "unknown")
+        self.assertEqual(len(manager.calls), 2)
+
     def test_terminal_verification_rejects_process_change_between_conditions(self):
         manager = _ProcessManager([
             _result(stdout="412|true\n"),

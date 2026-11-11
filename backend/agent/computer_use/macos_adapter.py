@@ -336,6 +336,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         )
         if observed is None:
             return None
+        _, matched_state = observed
         actual = "true" if matched_state else "false"
         observed_at = datetime.now(timezone.utc).isoformat()
         evidence_payload = {
