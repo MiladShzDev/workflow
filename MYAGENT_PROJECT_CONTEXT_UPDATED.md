@@ -1,12 +1,14 @@
-## 2026-11-11 — ADR-076 Batch 2 corrected scope: Dual Observation Runtime (PLAN ACCEPTED; SOURCE NOT IMPLEMENTED)
+## 2026-11-11 — ADR-076 Batch 2 Dual Observation Runtime (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
-- The controlling Batch 2 is **Accessibility + local Visual Capture with separate explicit consent and independent lifecycles**, as specified in ADR-076.
-- Existing AX implementation is reused: `MacOSAccessibilityObserver`, the trusted Swift helper, ADR-078 global inventory and request-scoped `ObservationSnapshotRegistry`.
-- Current source does not yet implement the visual runtime or complete consent flow. The Operation Boolean `local_capture_allowed` is not consent proof; Desktop currently rejects visual scope; current Evidence MIME validation is text-only.
-- Prior macOS process-identity hardening and its developer-reported 34/34 focused tests are reclassified as separate maintenance work, not Batch 2 acceptance.
-- Visual capture requires Backend-verified per-Operation Desktop consent and Screen Recording TCC for the actual capture client. AX Accessibility TCC is independent. Image bytes remain local and excluded from Provider inference/context, conversation history, logs and telemetry.
-- **Batch 2 source implementation and local validation: NOT STARTED / NOT RUN.** Native macOS/TCC and end-to-end acceptance remain open. Preserve `backend/data/`; no global Execution Gate or Action catalogue expansion.
+- Implemented the Backend-bound AX + local Visual Capture flow on `main`.
+- Visual Capture consent is a separate default-off Desktop checkbox. Backend binds it to the exact Operation identity and original proposal digest and recalculates the canonical Operation digest. Provider's `local_capture_allowed` remains request metadata only.
+- The macOS Runner performs one ScreenCaptureKit capture only when its own Screen Recording TCC is granted, the approved application is frontmost, and exactly one visible window exists. No prompt, disk persistence, audio, cursor, continuous stream or whole-display fallback occurs in the capture call.
+- Backend runs AX and Visual results as independent modality lifecycles. Image bytes are held only in a separate bounded memory store (4 MiB/image, 4,194,304 pixels, 16 MiB aggregate, 64 entries, one-shot per Operation, max 30 seconds); they are excluded from Provider context, chat history, Action results, telemetry and logs.
+- Request cancellation cancels request-owned ProcessManager helpers and clears AX/visual evidence; deadline expiry rejects the observation and clears evidence. AX failure and Visual failure never trigger cross-modality fallback.
+- Added focused Backend and Flutter tests for consent binding, lifecycle, ownership/limits, API transport, runner order and native method-channel validation.
+- **Tests/format/analyze/native build: NOT RUN in this environment.** Developer-run commands and macOS TCC/E2E acceptance remain required. Preserve `backend/data/`; no Action catalogue expansion or global Execution Gate was introduced.
 
+---
 ---
 
 ## 2026-11-12 — ADR-076 implementation governance and Desktop runner correction

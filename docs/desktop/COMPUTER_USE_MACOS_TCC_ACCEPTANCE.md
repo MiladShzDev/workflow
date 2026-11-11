@@ -1,19 +1,22 @@
-# 2026-11-11 — Dual Observation Runtime TCC acceptance (ADR-076 Batch 2; PLAN ACCEPTED, NOT IMPLEMENTED)
+# 2026-11-11 — Dual Observation Runtime TCC acceptance (ADR-076 Batch 2; SOURCE IMPLEMENTED; LOCAL ACCEPTANCE NOT RUN)
 
-The current AX-only path continues to require macOS Accessibility trust. The accepted Batch 2 adds local Visual Capture as an independent modality and therefore requires a separate Screen Recording TCC grant for the **actual process macOS identifies as the responsible capture client**. A Screen Recording status read from the Flutter Runner is not proof that a Backend-launched Swift helper or another capture process has the required grant.
+The native Visual Capture call now executes inside the macOS Flutter Runner through ScreenCaptureKit. The responsible Screen Recording TCC client is therefore the actual Runner process, not the Backend-launched Accessibility Swift helper. The native method performs a passive `CGPreflightScreenCaptureAccess()` check and fails closed when the Runner lacks Screen Recording permission. It does not prompt; the separate explicit Settings permission action remains the only request path.
 
-Acceptance must demonstrate, on the developer's Debug macOS checkout:
+The code-level capture scope is deliberately narrow: the Backend-issued consent must bind to one application target; that application must be frontmost; ScreenCaptureKit must find exactly one visible window belonging to it. Ambiguous/multiple windows, a non-frontmost target, TCC denial, unsupported capture or an oversized image fail closed. There is no whole-display fallback, disk write, audio, cursor, video stream or continuous capture.
 
-- the exact responsible process/bundle identity for the native capture call and the corresponding Screen Recording TCC prompt/status;
-- a successful bounded capture only after both Backend-verified per-Operation Visual Capture consent and the responsible client's Screen Recording grant;
-- denial/revocation/unavailability failing closed before evidence is produced;
-- Accessibility denial not silently starting Visual Capture, and Screen Recording denial not disabling an otherwise permitted AX observation;
-- parent Operation cancellation/deadline cleaning up both modality lifecycles independently.
+## Required developer macOS acceptance
 
-TCC grants remain platform permissions, not MyAgent consent. The explicit Visual Capture consent is a separate Desktop decision bound by Backend to the immutable Operation envelope/digest. The consent must disclose target scope, capture cadence and local retention. No TCC database editing, grant inference, permission bypass, whole-display scope expansion or Provider image disclosure is permitted.
+1. From the source checkout, run the Debug Runner and record its bundle identifier and process identity.
+2. In MyAgent's permission settings, explicitly request Screen Recording permission for the Runner if it is not already granted. Confirm the macOS Privacy & Security → Screen Recording entry identifies the same Runner.
+3. Verify AX Accessibility independently. With AX denied and Visual consent/TCC granted, Visual Capture may still produce one local frame; with Screen Recording denied and AX trusted, AX observation must still complete. Neither modality may auto-fallback to the other.
+4. Create an Operation with exactly one application target and a Visual Capture request hint. Verify the approval card's Visual Capture checkbox starts unchecked. Approve without checking it and confirm no native capture call occurs. Approve a fresh Operation with the checkbox checked and verify the consent record is bound to the exact Operation and original proposal digest.
+5. Verify the capture succeeds only when the approved application is frontmost, exactly one visible window is found, the Runner's Screen Recording TCC is granted, and the Operation deadline remains active.
+6. Verify multiple visible windows, a different frontmost application, TCC denial/revocation, expired Operation, request cancellation and malformed/oversized PNG fail closed. Confirm request cancellation clears AX snapshots and visual evidence and the 30-second TTL expires retained bytes.
+7. Confirm image bytes never enter Provider requests/context, conversation history, Action results, telemetry, ordinary logs or disk. Only the opaque evidence reference, digest, target and lifecycle metadata may be returned.
 
-This is a planning contract only. The existing statement below that Screen Recording is not required applies to the current AX/text-only path; it does not waive the new Batch 2 Visual Capture TCC requirement. Live TCC and native capture acceptance remain NOT RUN until the implementation exists and the developer supplies local evidence.
+TCC grants remain platform permissions, not MyAgent consent. Visual Capture requires both Backend-verified per-Operation Desktop consent and Runner Screen Recording TCC. AX Accessibility remains independent. No TCC database editing, grant inference, permission bypass, whole-display scope expansion or Provider image disclosure is permitted.
 
+**Validation status:** source and focused test files are committed; no tests, formatters, analyzers or native build have been run here. The developer must perform the commands and live Debug macOS acceptance recorded in `docs/history/VALIDATION_LOG.md`.
 ---
 
 ## ADR-078 Amendment A — Read-only inventory diagnostic (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)

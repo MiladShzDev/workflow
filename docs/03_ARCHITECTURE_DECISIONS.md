@@ -282,18 +282,28 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 ### Batch 2 — Dual Observation Runtime: Accessibility + local visual capture
 
 **Date:** 2026-11-11  
-**Status:** USER-APPROVED SCOPE AND PLAN RECORDED; SOURCE IMPLEMENTATION NOT STARTED; LOCAL VALIDATION NOT RUN  
+**Status:** SOURCE IMPLEMENTED ON main; DIRECT/REGRESSION TESTS ADDED; LOCAL VALIDATION NOT RUN; LIVE macOS/TCC AND E2E ACCEPTANCE OPEN  
 **Domain boundary:** One Operation-bound, local-only observation runtime coordinating two independently authorized and independently managed modalities: semantic macOS Accessibility (AX) observation and bounded local visual capture. This Batch is not the earlier process-identity hardening slice.
 
-#### Repository findings
+#### Current implementation (2026-11-11; source committed, local validation pending)
+
+- Backend now binds optional Visual Capture consent to the authenticated Desktop Operation decision. Consent records contain the original approved proposal digest, Operation/request/conversation identity, one application target, one-shot cadence and 30-second retention; the Backend adds the record to the canonical envelope and recalculates the Operation digest. The Provider's `local_capture_allowed` Boolean remains a request hint only.
+- The Operation approval card exposes a separate default-off checkbox. Approving without checking it leaves the Operation digest unchanged and creates no Visual Capture grant. The consent cannot be granted for multiple application targets.
+- The actual native capture client is the macOS Flutter Runner. Its ScreenCaptureKit path checks Runner Screen Recording TCC, requires the approved application to be frontmost and exactly one visible window for that application, captures one image with no audio/cursor, caps each dimension at 2048 pixels, and returns PNG bytes in memory. It never prompts for TCC from the capture call; the existing explicit Settings permission action remains the prompt path.
+- Desktop invokes the independent observation callback after the bounded launch/focus Actions have succeeded and before Operation terminal finalization. AX uses the existing trusted observer with the request ID bound into ProcessManager; Visual Capture runs only when the Backend-issued consent record matches the exact Operation identity and original proposal digest. A modality failure does not trigger the other modality as fallback.
+- `POST /api/v1/computer-use/operations/{operation_id}/observations` validates the active request, Operation identity/digest/deadline and consent before accepting an image. AX and Visual results have independent lifecycle state/timestamps/references. Image bytes are kept in a separate memory-only store (4 MiB per image, 4,194,304 pixels, 16 MiB aggregate, 64 entries, one capture per Operation, maximum 30-second TTL); the response exposes only opaque reference/digest/metadata, never image bytes.
+- Parent request cancellation cancels request-owned ProcessManager helpers and clears AX snapshots and visual evidence. Operation deadline expiry rejects observation and clears request-owned evidence. Native capture is a single bounded ScreenCaptureKit call with a 15-second Desktop timeout; a late native callback is not uploaded after the Desktop call has timed out.
+- Added focused Backend and Flutter regression tests for consent binding/default-off behavior, independent modality lifecycle, image validation/ownership/cleanup, observation transport, runner ordering and native channel input validation. These tests have been committed but **have not been run** in this environment.
+
+#### Repository findings (planning baseline)
 
 1. The target-specific AX path is implemented by `MacOSAccessibilityObserver` and `macos_accessibility_observer.swift`. It reads a uniquely focused application window, returns bounded structured text/elements and process identity, and uses the request-scoped ProcessManager boundary.
 2. The global read-only application/window inventory is implemented by the same trusted Swift helper under ADR-078. Reuse it; do not create a parallel AX observer or weaken global-vs-target-specific intent validation.
 3. `ObservationSnapshotRegistry` is a bounded, expiring, in-memory registry for validated AX element snapshots. It is not an image store and must retain its element-identity and request-ownership guarantees.
-4. `ComputerUseOperation.from_proposal` includes `visual_observation.local_capture_allowed` in the canonical Operation envelope/digest, but this is currently only a Provider-originated Boolean. It is not proof of explicit user consent and MUST NOT authorize capture. `remote_provider_disclosure_allowed=true` is rejected.
-5. Desktop `ComputerUseOperationRunner` currently rejects visual-observation scope; the Operation UI/service does not complete a user-consent-to-capture lifecycle.
-6. `TrustedCapabilityRegistry` stores bounded request-owned bytes, while `EvidenceEnvelope` validates text MIME types. Do not weaken the text-only MIME boundary or expose image bytes through Provider-facing Action/evidence projections.
-7. Screenshot/capture routes and services were retired during the ADR-073 text-only migration. Runner Screen Recording status reports the Runner process's TCC state; it does not prove the actual Backend/native capture process is the responsible TCC client or that Operation consent exists.
+4. `ComputerUseOperation.from_proposal` still includes `visual_observation.local_capture_allowed` in the canonical Operation envelope/digest, but this is only a Provider-originated request hint. Backend-authenticated Desktop consent is stored separately and bound to the original proposal digest; `remote_provider_disclosure_allowed=true` remains rejected.
+5. Desktop `ComputerUseOperationRunner` now accepts the Boolean as request metadata only. The separate UI checkbox, Backend consent record and native Runner preflight gate are the authorization chain.
+6. `TrustedCapabilityRegistry` and `EvidenceEnvelope` remain text-oriented. The new `VisualEvidenceStore` is separate and does not weaken text MIME validation or Provider-facing Action/evidence projections.
+7. The ScreenCaptureKit capture call now runs in the Flutter Runner, the actual TCC client. Runner Screen Recording status remains diagnostic only; capture itself performs a passive `CGPreflightScreenCaptureAccess()` check and still requires the separate Operation consent.
 8. ADR-073's text-only Provider boundary remains controlling: visual bytes MUST NOT enter local/remote Provider inference, conversation history, model context, telemetry or ordinary logs.
 
 #### Decision and implementation scope
@@ -321,10 +331,10 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 #### Affected files
 
 - Backend existing integration: `backend/agent/computer_use/operation_models.py`, `capability_registry.py`, `evidence.py`, `macos_accessibility_observer.py`, `macos_accessibility_observer.swift`, `observation_snapshot_registry.py`, `backend/core/agent_container.py`, `backend/api/computer_use_approvals.py`.
-- Backend new bounded components: dedicated local visual-capture adapter/helper and request/Operation-owned visual-evidence store/contract; final module names follow package conventions and MUST NOT overload the AX snapshot registry.
-- Backend direct/regression tests: existing `backend/tests/test_macos_accessibility_observer.py`, `test_computer_use_capability_registry.py`, `test_computer_use_operation_store.py`, `test_computer_use_operation_api.py`; add focused visual-capture, consent, dual-lifecycle and visual-evidence-store suites.
-- Desktop integration: `desktop/lib/services/computer_use_operation_service.dart`, `computer_use_operation_runner.dart`, `desktop/lib/widgets/conversation_timeline.dart`, `macos_accessibility_permission_service.dart`, `desktop/macos/Runner/AppDelegate.swift`.
-- Desktop direct/regression tests: existing Operation runner, timeline, Operation service and macOS permission-service tests; add consent-default-off, disclosure/scope binding, independent modality status/cancellation and no-image-egress tests.
+- Backend new bounded components: `backend/agent/computer_use/visual_evidence_store.py` and `dual_observation_runtime.py`; these remain separate from the AX snapshot registry and text-only EvidenceEnvelope.
+- Backend direct/regression tests: existing AX, capability-registry, Operation-store and Operation-API suites plus `backend/tests/test_computer_use_visual_evidence_store.py` and `test_computer_use_dual_observation_runtime.py`; consent, API and cleanup regressions are added to `test_computer_use_operation_store.py` and `test_computer_use_operation_api.py`.
+- Desktop integration: `desktop/lib/services/computer_use_operation_service.dart`, `computer_use_operation_runner.dart`, `macos_visual_capture_service.dart`, `desktop/lib/widgets/conversation_timeline.dart`, `desktop/lib/main.dart`, `desktop/macos/Runner/AppDelegate.swift`, and `backend/api/task.py` for request-cancellation cleanup.
+- Desktop direct/regression tests: existing Operation runner, timeline and Operation service suites now cover consent-default-off, independent observation ordering and local image transport; `desktop/test/services/macos_visual_capture_service_test.dart` covers the native channel contract. Actual ScreenCaptureKit/TCC acceptance remains a manual macOS gate.
 - Architecture/operational contracts: this ADR, `docs/02_SYSTEM_ARCHITECTURE.md`, `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`, and a focused Dual Observation/Visual Evidence protocol document if a cross-component contract is introduced.
 
 #### Direct and regression tests

@@ -1,3 +1,13 @@
+## 2026-11-11 — ADR-076 Batch 2 Dual Observation Runtime source implementation
+
+- Added Backend-verified, default-off per-Operation Visual Capture consent bound to the original proposal digest and exact request/conversation/Operation identity; the canonical Operation digest is recalculated after consent is attached.
+- Added independent AX/Visual lifecycle metadata, a local observation API, request-owned memory-only PNG evidence storage, one-shot enforcement, dimension/byte/concurrency/TTL bounds, request-cancellation cleanup and Operation-deadline rejection.
+- Added the Desktop consent checkbox and post-Action observation orchestration. The macOS Runner uses ScreenCaptureKit only after passive Runner Screen Recording TCC preflight, only for the frontmost approved app with exactly one visible window.
+- Added direct/regression Backend and Flutter test source. No tests, formatter, analyzer or native build were run in this environment; local validation and live macOS/TCC/E2E acceptance remain open.
+- Source implementation commits: `fc3ab2230187611b302410f6e8d01c7e692236be` through `d9e5f9ac012fc37acdf087b17d2f22f0d1f1089a`. No `backend/data/` artifacts, Action catalogue entries or process-wide Execution Gate were changed.
+
+---
+
 ## 2026-11-11 — Correct ADR-076 Batch 2 scope; reclassify process-identity hardening
 
 - Corrected the controlling Batch 2 definition to **Dual Observation Runtime — Accessibility + local visual capture with explicit consent and independent lifecycles**. The accepted plan is recorded in ADR-076.
