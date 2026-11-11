@@ -1,3 +1,10 @@
+## 2026-11-10 — ADR-076 Amendment A Backend focused validation
+
+- Developer-reported validation at checkout `4f7556ce670be8b5089a7445302b4c63eeee73d5`: six focused Backend modules passed **108/108 tests**; compileall and `git show --check` completed without reported errors.
+- This does not claim full Backend-suite, Desktop runner, macOS/TCC or end-to-end acceptance. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-10 — ADR-076 Amendment A enforcement
 
 - Removed process-level enable/disable switches from legacy Computer Use execution, Operation Action execution and Operation terminal verification.

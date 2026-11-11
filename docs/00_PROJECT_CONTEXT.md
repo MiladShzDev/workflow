@@ -1,3 +1,14 @@
+## 2026-11-10 — ADR-076 Amendment A Backend focused validation PASS (DEVELOPER-REPORTED)
+
+- Tested checkout: `4f7556ce670be8b5089a7445302b4c63eeee73d5` (`main`, matching `origin/main`).
+- Six focused Backend modules covering execution use case, Operation Action execution, terminal verification, Operation API, approval API and AgentContainer composition — **108/108 tests PASS**.
+- `python -m compileall -q agent api core tests main.py` completed without reported errors.
+- `git show --check --oneline HEAD` completed without reported whitespace errors.
+- The shell was already in `backend/`; the extra `cd backend` failed harmlessly, and tests/compileall continued from the correct directory.
+- This is focused regression evidence only. Full Backend suite, Desktop Action runner validation, macOS/TCC and end-to-end acceptance remain separate and open. No `backend/data/` changes were reported.
+
+---
+
 ## 2026-11-10 — ADR-076 Desktop Action lifecycle orchestration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Source implementation commit: `ffaacc9a055292985c05818dbe8a02daf14e0b41`.

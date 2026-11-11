@@ -215,7 +215,7 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 
 ### Batch 1 implementation progress — 2026-11-10
 
-- **Amendment A enforcement — source implemented:** commit `39b9a123e84932da82cf7ac658a71ab48ec05708` removes process-level `enabled` constructor switches, properties and dispatch guards from the legacy Computer Use executor, Operation Action executor and Operation terminal verifier; AgentContainer composition and API gate branches are removed. Request-scoped enablement and all per-request safety controls remain. Backend local validation is pending.
+- **Amendment A enforcement — source implemented:** commit `39b9a123e84932da82cf7ac658a71ab48ec05708` removes process-level `enabled` constructor switches, properties and dispatch guards from the legacy Computer Use executor, Operation Action executor and Operation terminal verifier; AgentContainer composition and API gate branches are removed. Request-scoped enablement and all per-request safety controls remain. Focused Backend validation is developer-reported PASS on checkout `4f7556ce670be8b5089a7445302b4c63eeee73d5`: six focused modules, **108/108 tests PASS**, `compileall -q agent api core tests main.py` completed without errors, and `git show --check --oneline HEAD` reported no whitespace errors. Full Backend-suite, macOS/TCC, Desktop runner and end-to-end acceptance remain open.
 
 - Enforce the approved Operation deadline at the final pre-dispatch boundary; the native Action timeout cannot exceed the remaining whole-second Operation budget.
 - If the deadline expires before dispatch, atomically mark the admitted Action as failed-with-no-dispatch and the Operation as expired. If persistence is uncertain, retain the exact request fence and do not dispatch.
@@ -234,7 +234,7 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 ### Amendment A — Remove the process-wide Computer Use execution gate
 
 **Date:** 2026-11-10  
-**Status:** ACCEPTED BY PRODUCT OWNER; DOCUMENTED; RUNTIME VALIDATION PENDING  
+**Status:** ACCEPTED BY PRODUCT OWNER; SOURCE IMPLEMENTED; FOCUSED BACKEND VALIDATION PASS (DEVELOPER-REPORTED); MACOS/TCC AND END-TO-END ACCEPTANCE OPEN  
 **Supersedes:** All process-wide/default-off Computer Use execution-gate requirements in ADR-073, ADR-076 and ADR-078, and withdraws ADR-078 Amendment E's proposed one-shot validation permit.
 
 #### Decision

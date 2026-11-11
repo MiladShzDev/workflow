@@ -1,3 +1,16 @@
+## 2026-11-10 — ADR-076 Amendment A focused Backend validation PASS (DEVELOPER-REPORTED)
+
+- **Tested checkout:** `4f7556ce670be8b5089a7445302b4c63eeee73d5`; terminal output showed `HEAD -> main, origin/main, origin/HEAD` at the same commit.
+- **Focused modules:** `tests.test_computer_use_execution_use_case`, `tests.test_computer_use_operation_action_execution`, `tests.test_computer_use_operation_terminal_verification`, `tests.test_computer_use_operation_api`, `tests.test_computer_use_approval_api`, and `tests.test_agent_container_computer_use_composition` — **108 tests, all passed** (`Ran 108 tests ... OK`).
+- **Static validation:** `python -m compileall -q agent api core tests main.py` completed without reported errors.
+- **Repository check:** `git show --check --oneline HEAD` completed without reported whitespace errors.
+- **Command context:** the shell was already in `backend/`; the attempted extra `cd backend` returned “no such file or directory”. The subsequent unittest and compileall commands nevertheless ran from `backend/` and succeeded; `cd ..` then returned to repository root for the Git check.
+- **Evidence provenance:** developer-provided local terminal output. The repository agent did not execute these commands.
+- **Acceptance boundary:** PASS for the six focused Backend modules, compileall and checked-commit whitespace validation. This is not a full Backend suite, Desktop runner, live macOS/TCC or end-to-end acceptance claim. No evidence of `backend/data/` modification was provided.
+- **Safety:** process-wide Execution Gate remains removed; request-scoped approval, identity, durable admission, cancellation, deadline, TCC and evidence controls remain mandatory.
+
+---
+
 ## 2026-11-10 — ADR-076 Amendment A enforcement (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - **Scope:** Removed process-wide `enabled` constructor arguments/properties and dispatch guards from `ComputerUseExecutionUseCase`, `OperationActionExecutionUseCase` and `OperationTerminalVerificationUseCase`; removed the corresponding AgentContainer configuration and API route gates.
