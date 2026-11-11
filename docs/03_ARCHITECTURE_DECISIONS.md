@@ -566,6 +566,44 @@ This historical entry recorded a temporary default-off process gate and local op
 - Independent success verification; a CGEvent receipt is dispatch-only evidence.
 - Actual user-facing macOS/TCC acceptance or full E2E acceptance; Batch 7 owns those gates.
 
+### Batch 5 — Extensible durable Action runtime pipeline
+
+**Date:** 2026-11-11  
+**Status:** SCOPE ACCEPTED BY PRODUCT OWNER; IMPLEMENTATION IN PROGRESS; LOCAL VALIDATION PENDING  
+**Domain boundary:** Complete the backend-owned path from immutable Action descriptor specification through effective policy/capability authorization, target revalidation, trusted adapter dispatch and independent postcondition verification. This Batch establishes extension contracts; it does not authorize additional Actions by merely registering metadata.
+
+#### Decision
+
+1. Treat `ActionDescriptorSpec` as the single backend-owned semantic contract for an Action: exact parameter schema, effect, target kind/strategy/scope projection, intent guard, adapter operation, required capabilities, risk class, cancellation requirement, timeout ceiling, preconditions and independent verifier/postcondition identity.
+2. Make the Action catalogue, target-binding strategy registry and semantic-intent guard registry immutable injectable Backend dependencies. Provider output cannot register specs, strategies, guards, capabilities, adapters or verifiers. The default catalogue remains closed to only the Actions explicitly reviewed and currently enabled.
+3. Resolve a trusted runtime binding by the spec's exact `adapter_operation` and `verifier_source`. A binding must declare trusted adapter identity, capabilities, supported risk classes, timeout ceiling and cancellation support, and provide separate policy authorization, target revalidation, dispatch and verification callbacks. Missing or mismatched bindings fail closed.
+4. At execution, re-derive the descriptor from the durable Operation and current RequestState; verify the immutable descriptor digest; resolve the runtime binding; enforce current policy and required capability subset; enforce risk, cancellation and timeout constraints; revalidate the target against current Operation/RequestState and the trusted platform adapter; only then dispatch.
+5. Adapter dispatch receipts are never success evidence. Invoke the independently registered verifier selected by the spec's exact `verifier_source`; require fresh, complete, request-bound, trusted-source evidence and exact postcondition identity before recording a terminal Action outcome. Unknown dispatch or unverifiable outcome is never automatically replayed.
+6. Keep target strategies and intent guards extensible through trusted registration, not switch statements in the execution use case. A new Action may require a new enum/policy declaration and trusted spec/strategy/guard/runtime bindings, but must not require rewriting the durable execution lifecycle.
+7. Capability declarations for side-effect dispatch are separate from read-only evidence capabilities. A read-only evidence registration cannot authorize an adapter side effect. Effective policy fingerprints include the adapter's execution-capability/risk surface so persisted Operations fail closed on capability drift.
+8. The current macOS runtime binding remains limited to the two already-reviewed application Actions. This Batch does not enable CLICK, PRESS_KEY, TYPE_TEXT, workspace mutation, destructive actions, shell execution, AppleScript, arbitrary event dispatch or new API/UI surfaces. Batch 4 native input remains unreachable from durable Operation execution until a future Action receives a complete target, policy, capability, adapter, cancellation and independent verifier contract.
+9. Preserve one approval per immutable Operation, request-scoped enablement/fencing, cancellation and deadline behavior, local-only visual evidence, TCC separation, Backend authority and `backend/data/` preservation.
+
+#### Acceptance criteria
+
+- Catalogue, target strategy, intent guard and runtime registries are immutable and reject duplicate, malformed or Provider-controlled registrations.
+- Runtime resolution is spec-driven, not a hardcoded Action switch; missing adapter/verifier/capability/risk/cancellation/timeout declarations fail closed.
+- Policy authorization and target revalidation execute after descriptor re-derivation and before the dispatch boundary.
+- Adapter dispatch is selected by the trusted spec binding; independent verification is selected by the trusted verifier binding and exact postcondition ID.
+- Unknown outcomes retain the existing no-replay and request-fence safety semantics.
+- Tests demonstrate registration and execution contracts for a synthetic future Action without enabling it in the production catalogue.
+- Existing launch/focus descriptor compatibility, durable digest, cancellation, timeout, evidence persistence and terminal-ledger regressions remain intact.
+- All production and direct/regression test-source edits are complete before local validation. Validation is developer-run on macOS, one command at a time. Actual native CGEvent/TCC and full Computer Use E2E remain Batch 7 gates.
+
+#### Explicit non-goals
+
+- Enabling additional production Action types or adding CLICK/PRESS_KEY/TYPE_TEXT to the current catalogue.
+- Treating capability metadata, target binding references or dispatch receipts as approval or success evidence.
+- Weakening Operation approval, Action admission, request fencing, TCC, evidence ownership or cancellation.
+- Adding global execution gates, Provider-facing runtime registration, arbitrary scripts, native-input fallback or changes to `backend/data/`.
+
+---
+
 ## ADR-075 — Action-specific semantic intent binding for Computer Use
 
 **Date:** 2026-11-05
