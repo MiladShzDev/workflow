@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
+from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
 from agent.computer_use.models import ComputerUseAction
 from agent.process_manager import ProcessManager, ProcessResult
 
@@ -169,9 +170,25 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
             ActionOutcomeVerificationRequest, ActionOutcomeVerificationService,
             ActionOutcomeVerificationStatus, semantic_target_verification_id,
         )
-        adapter = MacOSComputerAdapter(process_manager=Mock())
+        registry = ObservationSnapshotRegistry(token_factory=lambda: "observation-1")
+        observation_ref = registry.register(
+            request_id="request-1",
+            observation={
+                "schema_version": 1, "status": "complete",
+                "application_id": "com.example.editor", "window_id": "Document",
+                "observed_at": datetime.now(timezone.utc).isoformat(),
+                "process_id": 4321, "process_instance_id": "4321:1793872800000",
+                "elements": [{
+                    "element_id": "notes-field", "ax_identifier": "notes-field",
+                    "identity_stable": True, "role": "AXTextField", "label": "Notes",
+                    "value": "before", "enabled": True, "focused": True, "editable": True,
+                    "bounds": None,
+                }],
+            },
+        )
+        adapter = MacOSComputerAdapter(process_manager=Mock(), observation_registry=registry)
         locator = {
-            "observation_ref": "observation-1", "application_id": "com.example.editor",
+            "observation_ref": observation_ref, "application_id": "com.example.editor",
             "window_id": "Document", "element_id": "notes-field", "process_id": 4321,
             "process_instance_id": "4321:1793872800000", "role": "AXTextField",
             "label": "Notes", "ax_identifier": "notes-field",
@@ -218,9 +235,25 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
             ActionOutcomeVerificationRequest, ActionOutcomeVerificationService,
             ActionOutcomeVerificationStatus, semantic_target_verification_id,
         )
-        adapter = MacOSComputerAdapter(process_manager=Mock())
+        registry = ObservationSnapshotRegistry(token_factory=lambda: "observation-1")
+        observation_ref = registry.register(
+            request_id="request-1",
+            observation={
+                "schema_version": 1, "status": "complete",
+                "application_id": "com.example.editor", "window_id": "Document",
+                "observed_at": datetime.now(timezone.utc).isoformat(),
+                "process_id": 4321, "process_instance_id": "4321:1793872800000",
+                "elements": [{
+                    "element_id": "notes-field", "ax_identifier": "notes-field",
+                    "identity_stable": True, "role": "AXTextField", "label": "Notes",
+                    "value": "before", "enabled": True, "focused": True, "editable": True,
+                    "bounds": None,
+                }],
+            },
+        )
+        adapter = MacOSComputerAdapter(process_manager=Mock(), observation_registry=registry)
         locator = {
-            "observation_ref": "observation-1", "application_id": "com.example.editor",
+            "observation_ref": observation_ref, "application_id": "com.example.editor",
             "window_id": "Document", "element_id": "notes-field", "process_id": 4321,
             "process_instance_id": "4321:1793872800000", "role": "AXTextField",
             "label": "Notes", "ax_identifier": "notes-field",

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import platform
+import re
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -257,6 +258,8 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
 
 
 class MacOSComputerAdapter(ComputerUseAdapter):
+    _SENSITIVE_TEXT_TARGET_MARKER = re.compile(r"password|passcode|passwd|pin|otp|verification code|api key|access token|secret|credential|recovery|private key|credit card|cvv|cvc|iban|bank account|رمز عبور|گذرواژه|رمز یکبار مصرف|کد تایید|کد تأیید|توکن|کلید خصوصی|اطلاعات بانکی|شماره کارت", re.IGNORECASE)
+
     """Trusted adapter for bounded macOS application, screen and input operations."""
 
     _SUPPORTED = frozenset(
@@ -422,6 +425,49 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             or request.target_id != semantic_target_verification_id(locator)
         ):
             return None
+        if (
+            self._SENSITIVE_TEXT_TARGET_MARKER.search(locator["label"])
+            or self._SENSITIVE_TEXT_TARGET_MARKER.search(locator["ax_identifier"] or "")
+        ):
+            return None
+        baseline = self._observation_registry.get(
+            locator["observation_ref"],
+            request_id=request.request_id,
+            application_id=locator["application_id"],
+            window_id=locator["window_id"],
+        )
+        if (
+            baseline is None
+            or baseline.status != "complete"
+            or baseline.process_id != locator["process_id"]
+            or baseline.process_instance_id != locator["process_instance_id"]
+        ):
+            return None
+        baseline_matches = [
+            item for item in baseline.elements
+            if item.element_id == locator["element_id"]
+            and item.role == locator["role"]
+            and item.label == locator["label"]
+            and (
+                (locator["ax_identifier"] and item.identity_stable and item.ax_identifier == locator["ax_identifier"])
+                or (
+                    not locator["ax_identifier"] and not item.identity_stable
+                    and item.focused is True and item.editable is True
+                )
+            )
+        ]
+        if len(baseline_matches) != 1 or not isinstance(baseline_matches[0].value, str):
+            return None
+        baseline_bytes = baseline_matches[0].value.encode("utf-8", errors="strict")
+        baseline_digest = hashlib.sha256(baseline_bytes).hexdigest()
+        # If the approved value was already present before dispatch, no effect
+        # can be attributed to this Action; do not claim success.
+        if (
+            baseline_digest == request.expected_value_sha256
+            and len(baseline_bytes) == request.expected_value_byte_length
+        ):
+            return None
+
         request_token = ProcessManager.set_request_id(request.request_id)
         try:
             observed = MacOSAccessibilityObserver(self._process_manager).observe(
@@ -489,6 +535,8 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             "observed_value_sha256": observed_digest,
             "expected_value_byte_length": request.expected_value_byte_length,
             "observed_value_byte_length": len(value_bytes),
+            "baseline_value_sha256": baseline_digest,
+            "baseline_value_byte_length": len(baseline_bytes),
             "matched": matched, "observed_at": observed_at,
         }
         try:
