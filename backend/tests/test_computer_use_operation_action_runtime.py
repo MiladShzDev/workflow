@@ -13,6 +13,10 @@ from agent.computer_use.operation_action_runtime import (
     OperationActionRuntimeRegistry,
 )
 from agent.computer_use.action_descriptor_builder import _target_binding_ref
+from unittest.mock import Mock
+from agent.actions.models import ActionRequest, ActionResult
+from agent.computer_use.models import ComputerUseAction
+from agent.computer_use.operation_action_context import OperationActionTrustedContext
 
 
 class OperationActionRuntimeRegistryTests(unittest.TestCase):
@@ -54,6 +58,67 @@ class OperationActionRuntimeRegistryTests(unittest.TestCase):
         )
         values.update(changes)
         return ActionDescriptorSpec(**values)
+
+    def test_type_text_runtime_dispatch_requires_trusted_operation_context(self):
+        spec = self._spec(
+            action_type="TYPE_TEXT",
+            effect="ui.type_text",
+            parameter_keys=frozenset({
+                "observation_ref", "application_id", "window_id", "element_id",
+            }),
+            target_kind="semantic_element",
+            target_parameter="application_id",
+            intent_guard="approved_operation_text",
+            postcondition_id="target_contains_approved_text",
+            verifier_source="trusted_ax_value_postcondition",
+            target_binding_strategy="application_target_v1",
+            target_scope_field="application_targets",
+            scope_identity_field="application",
+            adapter_operation="type_text_semantic",
+            required_capabilities=("ui.native.input",),
+            risk_class="medium",
+            max_timeout_seconds=15,
+        )
+        catalogue = ActionDescriptorCatalogue({"TYPE_TEXT": spec})
+        engine = Mock()
+        engine.operation_capabilities = ("ui.native.input",)
+        engine.operation_risk_classes = ("medium",)
+        engine.supports_cancellation = True
+        engine.adapter_id = "trusted.macos.native-input"
+        engine.validate_request.return_value = None
+        engine.validate_proposal_request.return_value = None
+        action_executor = Mock()
+        action_executor.execute.return_value = ActionResult(True, "dispatched")
+        verifier = Mock()
+        verifier.verify.return_value = object()
+        registry = OperationActionRuntimeRegistry.from_trusted_dependencies(
+            action_executor=action_executor,
+            engine=engine,
+            verifier=verifier,
+            catalogue=catalogue,
+        )
+        binding = registry.resolve(spec)
+        self.assertIsNotNone(binding)
+        request = ActionRequest(
+            "computer_use",
+            {"action": ComputerUseAction.TYPE_TEXT.value, "parameters": {}},
+        )
+        denied = binding.dispatch(request)
+        self.assertFalse(denied.success)
+        action_executor.execute.assert_not_called()
+
+        request.trusted_context = OperationActionTrustedContext(
+            operation_id="o" * 32,
+            action_id="a" * 32,
+            request_id="r",
+            conversation_id="c" * 32,
+            operation_record={},
+            request_state={},
+            approved_text="approved",
+        )
+        allowed = binding.dispatch(request)
+        self.assertTrue(allowed.success)
+        action_executor.execute.assert_called_once_with(request)
 
     def test_backend_can_register_a_future_action_without_core_action_switch(self):
         spec = self._spec()

@@ -1,4 +1,5 @@
 from agent.actions.models import Action, ActionRequest, ActionResult
+from agent.computer_use.operation_action_context import OperationActionTrustedContext
 from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
 from agent.process_manager import ProcessManager
@@ -7,8 +8,9 @@ from agent.process_manager import ProcessManager
 class ComputerUseActionExecutor(Action):
     name = "computer_use"
 
-    def __init__(self, engine: ComputerUseEngine):
+    def __init__(self, engine: ComputerUseEngine, *, native_input=None):
         self._engine = engine
+        self._native_input = native_input
 
     def execute(self, request: ActionRequest) -> ActionResult:
         parameters = request.parameters
@@ -26,6 +28,43 @@ class ComputerUseActionExecutor(Action):
         )
         request_token = ProcessManager.set_request_id(request.request_id)
         try:
+            if action is ComputerUseAction.TYPE_TEXT:
+                context = request.trusted_context
+                native_dispatch = getattr(self._native_input, "type_text_for_operation", None)
+                if not isinstance(context, OperationActionTrustedContext) or not callable(native_dispatch):
+                    return ActionResult(False, "Trusted native text-input context is unavailable")
+                locator = computer_request.parameters
+                if not isinstance(locator, dict) or set(locator) != {
+                    "observation_ref", "application_id", "window_id", "element_id"
+                }:
+                    return ActionResult(False, "Native text-input target locator is invalid")
+                timeout_seconds = computer_request.timeout_seconds
+                if type(timeout_seconds) is not int or not 1 <= timeout_seconds <= 15:
+                    return ActionResult(False, "Native text-input timeout is invalid")
+                try:
+                    receipt = native_dispatch(
+                        locator,
+                        trusted_context=context,
+                        timeout_seconds=timeout_seconds,
+                    )
+                except Exception:
+                    # Do not expose payload text, target labels, or helper output.
+                    return ActionResult(False, "Native text-input dispatch failed")
+                if (
+                    getattr(receipt, "status", None) != "dispatched_unverified"
+                    or type(getattr(receipt, "event_count", None)) is not int
+                    or getattr(receipt, "event_count", 0) < 1
+                ):
+                    return ActionResult(False, "Native text-input dispatch receipt is invalid")
+                return ActionResult(
+                    True,
+                    "Native text-input dispatched; independent verification is pending",
+                    {
+                        "dispatch_status": "dispatched_unverified",
+                        "event_count": receipt.event_count,
+                        "process_id": receipt.process_id,
+                    },
+                )
             result = self._engine.execute(computer_request)
         finally:
             ProcessManager.reset_request_id(request_token)

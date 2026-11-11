@@ -318,7 +318,10 @@ class AgentContainer:
         self.action_registry.register(ProcessAction(self.process_manager, self.workspace_manager))
         self.action_registry.register(IdeAction(self.process_manager, self.workspace_manager))
         self.action_registry.register(GitAction(self.git_sandbox))
-        self.action_registry.register(ComputerUseActionExecutor(self.computer_use_engine))
+        self.action_registry.register(ComputerUseActionExecutor(
+            self.computer_use_engine,
+            native_input=self.computer_use_native_input,
+        ))
 
         self.action_executor = ActionExecutor(
             self.action_registry,

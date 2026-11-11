@@ -8,6 +8,7 @@ from agent.actions.registry import ActionRegistry
 from agent.actions.computer_use import ComputerUseActionExecutor
 from agent.computer_use.models import ComputerUseAction, ComputerUseResult
 from agent.process_manager import ProcessManager
+from agent.computer_use.operation_action_context import OperationActionTrustedContext
 
 
 class ComputerUseActionIntegrationTests(unittest.TestCase):
@@ -86,6 +87,78 @@ class ComputerUseActionIntegrationTests(unittest.TestCase):
         self.assertTrue(result.success)
         self.assertEqual(observed_request_ids, ["computer-use-request-42"])
         self.assertIsNone(ProcessManager.current_request_id())
+
+    def _trusted_text_context(self):
+        return OperationActionTrustedContext(
+            operation_id="o" * 32,
+            action_id="a" * 32,
+            request_id="request-1",
+            conversation_id="c" * 32,
+            operation_record={},
+            request_state={},
+            approved_text="approved payload",
+        )
+
+    def test_type_text_routes_only_through_native_adapter_with_trusted_context(self):
+        engine = Mock()
+        native_input = Mock()
+        native_input.type_text_for_operation.return_value = Mock(
+            status="dispatched_unverified", event_count=2, process_id=4321
+        )
+        registry = ActionRegistry()
+        registry.register(ComputerUseActionExecutor(engine, native_input=native_input))
+        executor = ActionExecutor(registry)
+        locator = {
+            "observation_ref": "obs-1",
+            "application_id": "com.example.editor",
+            "window_id": "Document",
+            "element_id": "notes-field",
+        }
+        result = executor.execute(ActionRequest(
+            "computer_use",
+            {
+                "action": ComputerUseAction.TYPE_TEXT.value,
+                "parameters": locator,
+                "timeout_seconds": 10,
+            },
+            request_id="request-1",
+            trusted_context=self._trusted_text_context(),
+        ))
+        self.assertTrue(result.success)
+        self.assertEqual(result.data["dispatch_status"], "dispatched_unverified")
+        native_input.type_text_for_operation.assert_called_once_with(
+            locator,
+            trusted_context=self._trusted_text_context(),
+            timeout_seconds=10,
+        )
+        engine.execute.assert_not_called()
+
+    def test_type_text_rejects_missing_context_and_provider_text_without_engine_fallback(self):
+        engine = Mock()
+        native_input = Mock()
+        registry = ActionRegistry()
+        registry.register(ComputerUseActionExecutor(engine, native_input=native_input))
+        executor = ActionExecutor(registry)
+        for context, parameters in (
+            (None, {
+                "observation_ref": "obs-1", "application_id": "com.example.editor",
+                "window_id": "Document", "element_id": "notes-field",
+            }),
+            (self._trusted_text_context(), {
+                "observation_ref": "obs-1", "application_id": "com.example.editor",
+                "window_id": "Document", "element_id": "notes-field",
+                "text": "provider supplied text",
+            }),
+        ):
+            result = executor.execute(ActionRequest(
+                "computer_use",
+                {"action": ComputerUseAction.TYPE_TEXT.value, "parameters": parameters},
+                request_id="request-1",
+                trusted_context=context,
+            ))
+            self.assertFalse(result.success)
+        native_input.type_text_for_operation.assert_not_called()
+        engine.execute.assert_not_called()
 
     def test_action_executor_fails_closed_for_invalid_computer_use_action(self):
         engine = Mock()

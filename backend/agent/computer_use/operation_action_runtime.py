@@ -11,6 +11,7 @@ from types import MappingProxyType
 from typing import Any, Callable, Mapping
 
 from agent.actions.models import ActionRequest, ActionResult
+from agent.computer_use.operation_action_context import OperationActionTrustedContext
 from agent.computer_use.action_descriptor_catalogue import (
     ActionDescriptorCatalogue,
     DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
@@ -101,6 +102,15 @@ class OperationActionRuntimeRegistry:
     ) -> "OperationActionRuntimeRegistry":
         """Compose spec-driven bindings from trusted Backend dependencies."""
         dispatch = getattr(action_executor, "execute", None)
+        def dispatch_admitted_action(request: ActionRequest):
+            """Keep TYPE_TEXT on the canonical executor but require its Backend context."""
+            parameters = getattr(request, "parameters", None)
+            action_name = parameters.get("action") if isinstance(parameters, Mapping) else None
+            if action_name == ComputerUseAction.TYPE_TEXT.value:
+                if not isinstance(getattr(request, "trusted_context", None), OperationActionTrustedContext):
+                    return ActionResult(False, "Trusted Operation text context is required")
+            return dispatch(request)
+
         if not callable(dispatch):
             raise TypeError("trusted ActionExecutor must expose execute(request)")
         if not callable(getattr(engine, "validate_request", None)) or not callable(
@@ -166,7 +176,7 @@ class OperationActionRuntimeRegistry:
                 supports_cancellation=cancellation,
                 authorize=authorize,
                 revalidate_target=revalidate,
-                dispatch=dispatch,
+                dispatch=dispatch_admitted_action,
                 verify=verify_outcome,
             ))
         return cls(tuple(bindings))
