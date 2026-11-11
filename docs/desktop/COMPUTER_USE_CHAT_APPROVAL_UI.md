@@ -147,3 +147,12 @@ At that stage, the legacy per-Action client exposed authenticated Execute and ex
 - `git diff --check`: no output reported.
 
 The three analyzer findings were compared against the implementation baseline; the service file is unchanged from that baseline. This establishes focused Desktop test PASS only. It does not establish full-suite, native macOS/TCC, OS Action dispatch or end-to-end acceptance. The Operation approval decision remains separate from Action admission/execution; no process-wide Execution Gate was introduced.
+
+
+## 2026-11-11 — ADR-076 Batch 6 Session orchestration and trusted Action ordering
+
+- The existing `ComputerUseOperationRunner` remains the Desktop sequential coordinator for the approved canonical Operation. It uses the bounded supported launch/focus plan, stable per-sequence idempotency, Backend-issued Action IDs and verified-prefix continuation; Desktop does not become execution authority.
+- Backend catalogue metadata declares trusted prior-Action dependencies. Admission checks those dependencies atomically under the durable Operation store lock. When Launch is in the Operation's approved Action scope, Focus is rejected until Launch has a durable succeeded outcome, `outcome_verified=true` and an evidence reference. Focus-only Operations remain supported.
+- Compound intent permits Focus only when the latest User turn explicitly requests launch/open and focus of the same application. A generic launch request does not imply focus.
+- Developer-reported local focused validation on source HEAD `e636babb4d8192730db8a0b7403769b8ecd01abe`: Backend **131 tests + 48 subtests PASS** and Flutter runner/timeline/Operation-service suites **32/32 PASS**. Exact commands and evidence limitations are in `docs/history/VALIDATION_LOG.md`.
+- This closes focused Batch 6 orchestration validation, not full-suite, native macOS/TCC or end-to-end acceptance. Batch 7 retains those gates. No `backend/data/` artifacts were changed.

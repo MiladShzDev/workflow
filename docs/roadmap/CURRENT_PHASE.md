@@ -1,6 +1,7 @@
-## 2026-11-11 — ADR-076 Batch 6 Session Orchestrator (SCOPE ACCEPTED; IMPLEMENTATION IN PROGRESS)
+## 2026-11-11 — ADR-076 Batch 6 Session Orchestrator (FOCUSED LOCAL VALIDATION PASS)
 
-- **Scope:** complete sequential multi-step execution inside one approved Operation without changing its immutable approval envelope. Reuse the existing Desktop runner; enforce trusted Action prerequisites atomically in Backend admission; allow compound launch-and-focus only when both are explicit in the latest User turn.
-- **Required invariants:** one Operation/approval/digest/request identity; only in-scope Actions/effects/targets; prerequisite success must be independently verified and durably evidenced; one admitted Action at a time; no continuation after failure/unknown/cancellation/deadline; no replay of ambiguous dispatch; final Operation verification only after all planned Actions succeed.
-- **No expansion:** no new Action types, API route, approval surface, native-input/TCC capability, parallel dispatch, retry/replan or backend/data/ changes.
-- **Status:** scope accepted; source/test implementation and local validation pending. See ADR-076 Batch 6.
+- **Scope delivered:** sequential multi-step execution remains within one immutable approved Operation. Desktop reuses the existing runner; Backend enforces trusted catalogue prerequisites atomically at durable Action admission.
+- **Backend evidence:** on source HEAD `e636babb4d8192730db8a0b7403769b8ecd01abe`, the focused ten-module command passed **131 tests and 48 subtests**.
+- **Desktop evidence:** on the same source HEAD, the focused runner/timeline/Operation-service command passed **32 tests**.
+- **Key invariants:** Focus depends on verified Launch success only when Launch is included in the approved scope; Focus-only remains valid. Compound intent requires explicit launch and focus of the same application. No scope expansion, new Action, API/approval surface, retry/replan, native-input/TCC change or `backend/data/` modification.
+- **Status:** Batch 6 implementation and focused local validation complete. Batch 7 is next and owns real macOS dispatch, TCC, cancellation/recovery and end-to-end acceptance. See ADR-076 and `docs/history/VALIDATION_LOG.md`.

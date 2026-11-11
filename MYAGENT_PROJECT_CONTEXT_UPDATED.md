@@ -1,9 +1,11 @@
-## 2026-11-11 — ADR-076 Batch 6 Session Orchestrator scope accepted
+## 2026-11-11 — ADR-076 Batch 6 Session Orchestrator (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
-- Batch 6 will complete multi-step execution within one immutable approved Operation. The existing Desktop runner remains the sequential coordinator; Backend admission will enforce trusted catalogue prerequisites atomically so callers cannot bypass Action ordering.
-- The current dependency is conditional: Focus requires verified Launch success only when Launch is also included in the approved Operation. Focus-only remains supported. Compound user intent must explicitly request both launch and focus for the same application.
-- No Action catalogue expansion, new API/approval surface, retry/replan behavior, native-input/TCC change or Operation scope mutation is included. Detailed scope and acceptance criteria: docs/03_ARCHITECTURE_DECISIONS.md, ADR-076 Batch 6.
-- Status: scope accepted; implementation and local validation pending. Preserve backend/data/.
+- Source and direct/regression test implementation is committed on `main`: `88a248d252ce9366f16dcd7178b2b178dbff56e6` and hardening follow-up `e636babb4d8192730db8a0b7403769b8ecd01abe`; scope was recorded in `928cbe67843a4bfc63014f53f22a8edb188d9f99`.
+- Backend catalogue metadata now declares trusted prior-Action dependencies. Durable Operation admission checks those prerequisites atomically: when Launch is in the approved Action scope, Focus requires a previously succeeded, independently verified Launch ledger entry with evidence. Focus-only Operations remain supported.
+- Compound launch-and-focus intent is recognized only when the latest User turn explicitly requests both actions for the same application; launch-only intent does not imply Focus.
+- The existing Desktop runner remains the sequential coordinator. No new Action type, API route, approval surface, mutable Operation scope, retry/replan, native-input/TCC capability or `backend/data/` change was introduced.
+- Developer-reported local focused validation on source HEAD `e636babb4d8192730db8a0b7403769b8ecd01abe`: Backend **131 passed, 48 subtests passed**; Flutter **32 tests passed**. Exact commands and acceptance boundaries are recorded in `docs/history/VALIDATION_LOG.md`.
+- Status: Batch 6 source, tests and focused local validation complete. This is not full-suite, live macOS/TCC, native-dispatch or end-to-end Computer Use acceptance; those remain Batch 7 gates. Preserve `backend/data/`.
 ## 2026-11-11 — ADR-076 Batch 4 Native Input focused local validation PASS (DEVELOPER-REPORTED)
 
 - Source/test baseline: `4b7cefb947d4bb8b02e634d4e7dc9bdfc3261e29` on `main`.

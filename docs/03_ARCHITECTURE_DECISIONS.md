@@ -172,7 +172,7 @@ The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate remains false. No other
 ## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
 
 **Date:** 2026-11-09  
-**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; SOLE OPEN NORMATIVE COMPUTER USE CONTRACT; BATCH 1 CORE LIFECYCLE AND DESKTOP ACTION ORCHESTRATION SOURCE IMPLEMENTED; BATCH 2 DUAL OBSERVATION RUNTIME SOURCE AND DIRECT/REGRESSION TESTS IMPLEMENTED; BATCH 2 FOCUSED LOCAL TEST VALIDATION PASS (DEVELOPER-REPORTED, 75/75); BATCH 3 TARGET RESOLUTION SOURCE AND FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED, 48/48); BATCH 4 NATIVE INPUT SOURCE AND TEST SOURCE IMPLEMENTED; FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED, 14/14 PYTHON TESTS + SWIFT TYPE-CHECK); DESKTOP RUNNER FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED, 70/70); LIVE MACOS/TCC AND END-TO-END ACCEPTANCE OPEN; AMENDMENTS A/B/C ACCEPTED  
+**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; SOLE OPEN NORMATIVE COMPUTER USE CONTRACT; BATCHES 1–6 SOURCE AND DIRECT/REGRESSION TESTS IMPLEMENTED; BATCH 2 FOCUSED LOCAL VALIDATION PASS (75/75); BATCH 3 FOCUSED LOCAL VALIDATION PASS (48/48); BATCH 4 FOCUSED LOCAL VALIDATION PASS (14/14 PYTHON + SWIFT TYPE-CHECK); BATCH 5 FOCUSED LOCAL VALIDATION PASS (57 TESTS + 23 SUBTESTS); BATCH 6 FOCUSED LOCAL VALIDATION PASS (131 BACKEND TESTS + 48 SUBTESTS; 32 FLUTTER TESTS); LIVE MACOS/TCC AND END-TO-END ACCEPTANCE OPEN; AMENDMENTS A/B/C ACCEPTED  
 **Supersedes:** The per-low-level-Action Human-in-the-Loop approval granularity in ADR-069/ADR-073/ADR-075 only; all unrelated decisions in those ADRs remain in force.  
 **Retains:** ADR-073 text-only Provider boundary, canonical ActionProtocol/ActionValidator/ActionExecutor path, identity binding, TCC, cancellation, timeout, idempotency, terminal fencing and outcome verification. The process-wide Computer Use Execution Gate is explicitly removed and MUST NOT be reintroduced; request-scoped approval and all per-Action safety controls remain mandatory.  
 **Canonical contract:** ADR-076 is the sole normative Computer Use contract. Supporting Computer Use contract documents have been retired; implementation evidence remains in source, tests, validation logs and historical records.
@@ -644,6 +644,20 @@ This historical entry recorded a temporary default-off process gate and local op
 - Backend: Action descriptor catalogue, atomic Operation Action admission/store, compound explicit intent guard.
 - Tests: catalogue dependency validation; intent parsing/guard regressions; Backend admission ordering/focus-only behavior; existing Desktop Operation runner regression suite.
 - Primary validation is developer-run locally after all source and test-source changes are complete, one command at a time.
+
+#### Implementation and focused validation — 2026-11-11
+
+- Source/test commit `88a248d252ce9366f16dcd7178b2b178dbff56e6` adds immutable catalogue prerequisite metadata, cycle/self/unknown-dependency validation, atomic durable-store admission enforcement, injected trusted catalogue resolution, and explicit compound launch-and-focus intent parsing/guarding.
+- Hardening commit `e636babb4d8192730db8a0b7403769b8ecd01abe` makes malformed dependency metadata fail with validation errors rather than incidental type errors and tightens evidence-reference validation.
+- Developer-reported local Backend validation on `e636babb4d8192730db8a0b7403769b8ecd01abe`:
+  `pytest -q backend/tests/test_computer_use_action_descriptor_catalogue.py backend/tests/test_computer_use_application_intent.py backend/tests/test_computer_use_action_descriptor_builder.py backend/tests/test_computer_use_operation_action_admission.py backend/tests/test_computer_use_operation_store.py backend/tests/test_computer_use_operation_api.py backend/tests/test_computer_use_operation_action_runtime.py backend/tests/test_computer_use_operation_action_execution.py backend/tests/test_computer_use_outcome_verification.py backend/tests/test_computer_use_operation_terminal_verification.py`
+  — **131 passed, 48 subtests passed in 0.73s**.
+- Developer-reported local Flutter validation from `desktop/` on the same source HEAD:
+  `flutter test test/services/computer_use_operation_runner_test.dart test/widgets/conversation_timeline_test.dart test/computer_use_operation_service_test.dart`
+  — **32 tests passed** (`All tests passed!`).
+- Evidence was supplied by the developer from the local Mac terminal; the assistant did not execute these commands. No test, formatter, analyzer, compile or build was run by the documentation update.
+- This closes Batch 6's focused Backend and Desktop orchestration validation gates only. It does not establish full Backend/Flutter suite coverage, real macOS native dispatch, TCC attribution, live UI side effects or end-to-end Computer Use acceptance; those remain Batch 7.
+- No `backend/data/` files were changed, staged, restored, cleaned or committed.
 
 ---
 

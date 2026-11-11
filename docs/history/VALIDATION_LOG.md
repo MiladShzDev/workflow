@@ -2092,3 +2092,22 @@ git diff --check
 - **Evidence provenance:** commands and terminal outputs were supplied by the developer from the local Mac. The assistant did not execute these local tests.
 - **Acceptance boundary:** Batch 5 focused Backend contract/runtime validation PASS. This does not establish live native input dispatch, real macOS TCC attribution, UI side-effect verification, full Computer Use E2E, or Batch 7 acceptance. The default production catalogue remains limited to the already-reviewed Launch/Focus Actions; no new Action, including CLICK/PRESS_KEY/TYPE_TEXT, was enabled. Native Input remains disconnected from durable Operation execution.
 - **Safety:** no `backend/data/` files were changed, staged, cleaned, restored or committed. No formatter, analyzer, compile/build, full Backend suite or live macOS/TCC validation is claimed.
+
+
+## 2026-11-11 — ADR-076 Batch 6 Session Orchestrator focused local validation PASS (DEVELOPER-REPORTED)
+
+- **Validated source checkout:** `e636babb4d8192730db8a0b7403769b8ecd01abe` on `main`; the developer ran `git fetch origin` and confirmed local HEAD and `origin/main` matched this exact SHA before validation. The working tree contained unrelated modified/untracked `backend/data/` runtime artifacts; these were preserved.
+- **Backend command** (repository root):
+  ```bash
+  pytest -q backend/tests/test_computer_use_action_descriptor_catalogue.py backend/tests/test_computer_use_application_intent.py backend/tests/test_computer_use_action_descriptor_builder.py backend/tests/test_computer_use_operation_action_admission.py backend/tests/test_computer_use_operation_store.py backend/tests/test_computer_use_operation_api.py backend/tests/test_computer_use_operation_action_runtime.py backend/tests/test_computer_use_operation_action_execution.py backend/tests/test_computer_use_outcome_verification.py backend/tests/test_computer_use_operation_terminal_verification.py
+  ```
+  **Result:** `131 passed, 48 subtests passed in 0.73s`; zero failures.
+- **Flutter command** (from `desktop/`):
+  ```bash
+  flutter test test/services/computer_use_operation_runner_test.dart test/widgets/conversation_timeline_test.dart test/computer_use_operation_service_test.dart
+  ```
+  **Result:** **32 tests passed**, Flutter reported `All tests passed!`.
+- **Coverage represented:** trusted catalogue dependency metadata validation; explicit compound application intent; atomic Focus-before-Launch rejection when Launch is in scope; verified Launch prerequisite/evidence before Focus; Focus-only compatibility; durable Operation store/API/runtime/execution/outcome regressions; Desktop sequential runner, timeline and Operation-service regressions.
+- **Evidence provenance:** exact commands and terminal outputs were supplied by the developer from the local Mac. The assistant did not execute tests.
+- **Acceptance boundary:** **PASS for focused Batch 6 Backend and Desktop orchestration validation only.** No full Backend or Flutter suite, formatter, analyzer, compile/build, real CGEvent/native dispatch, macOS TCC attribution, live UI side-effect verification or end-to-end Computer Use run is evidenced here. Those remain Batch 7 acceptance gates.
+- **Safety:** no `backend/data/` artifacts were modified, staged, restored, cleaned or committed. Documentation-only update; no runtime source/test source changed in this commit.

@@ -1224,3 +1224,12 @@ The exact Action request fence is released only after the terminal ledger write 
 - Added a regression ensuring that an unavailable independent verifier yields a durable UNKNOWN outcome without retry. The five focused Backend suites passed **57 tests plus 23 subtests** on source baseline `232a12d168c9ff83ed397018ef4f5ac5da211ba7`.
 - No additional production Action was enabled. The default catalogue remains Launch/Focus only; Batch 4 Native Input is not connected to durable Operation execution. Actual native dispatch/TCC and full Computer Use E2E remain Batch 7 acceptance gates.
 - Detailed command, transient failure triage, evidence provenance and limitations: `docs/history/VALIDATION_LOG.md`. Preserve `backend/data/`.
+
+
+## 2026-11-11 — ADR-076 Batch 6 Session Orchestrator focused validation PASS
+
+- Completed Backend-enforced trusted Action prerequisite sequencing and explicit compound launch-and-focus intent support within one immutable approved Operation.
+- Source/test commits: `88a248d252ce9366f16dcd7178b2b178dbff56e6`; validation-hardening commit: `e636babb4d8192730db8a0b7403769b8ecd01abe`. Batch scope commit: `928cbe67843a4bfc63014f53f22a8edb188d9f99`.
+- Developer-reported local validation: Backend **131 passed, 48 subtests passed**; Flutter **32 tests passed** on source HEAD `e636babb4d8192730db8a0b7403769b8ecd01abe`.
+- Focused validation only; full suites, real macOS/TCC/native dispatch and end-to-end acceptance remain Batch 7. Exact commands and boundaries: `docs/history/VALIDATION_LOG.md`.
+- No new Action/API/approval surface or native capability was added. `backend/data/` was preserved.
