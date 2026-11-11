@@ -3,6 +3,7 @@ import base64
 import hashlib
 import re
 import secrets
+from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -443,11 +444,17 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
     if payload.ax_requested:
         try:
             observer = MacOSAccessibilityObserver(container.process_manager)
-            remaining = max(1, min(15, int(
-                (datetime.fromisoformat(operation["created_at"]) + timedelta(
-                    seconds=scope["deadline_seconds"]
-                ) - datetime.now(timezone.utc)).total_seconds()
-            )))
+            deadline = datetime.fromisoformat(operation["created_at"]) + timedelta(
+                seconds=scope["deadline_seconds"]
+            )
+            remaining_seconds = (deadline - datetime.now(timezone.utc)).total_seconds()
+            if remaining_seconds <= 0:
+                ax_result = {"status": "expired", "reference": None, "reason": "operation_deadline_expired"}
+                remaining = 0
+            else:
+                remaining = max(1, min(15, int(remaining_seconds)))
+            if remaining == 0:
+                raise TimeoutError("Operation deadline expired")
             observation = await run_in_threadpool(
                 observer.observe, application_id=application_id, timeout_seconds=remaining
             )
@@ -471,6 +478,8 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
                 "text": observation.get("text", ""),
                 "elements": observation.get("elements", []),
             }
+        except TimeoutError:
+            ax_result = {"status": "expired", "reference": None, "reason": "operation_deadline_expired"}
         except (OSError, RuntimeError, TypeError, ValueError):
             ax_result = {"status": "unavailable", "reference": None, "reason": "ax_observer_unavailable"}
 

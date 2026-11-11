@@ -3,6 +3,7 @@ import FlutterMacOS
 import Security
 import ApplicationServices
 import CoreGraphics
+import ScreenCaptureKit
 
 @main
 class AppDelegate: FlutterAppDelegate {
@@ -38,6 +39,56 @@ class AppDelegate: FlutterAppDelegate {
       }
       if call.method == "getAccessibilityAuthorizationStatus" {
         result(AXIsProcessTrusted())
+        return
+      }
+      if call.method == "captureApprovedVisualWindow" {
+        guard let arguments = call.arguments as? [String: Any],
+              let applicationID = arguments["applicationId"] as? String,
+              applicationID.range(of: "^[A-Za-z0-9.-]{1,255}$", options: .regularExpression) != nil else {
+          result(FlutterError(code: "visual_capture_invalid_scope", message: "The approved application scope is invalid.", details: nil))
+          return
+        }
+        guard CGPreflightScreenCaptureAccess() else {
+          result(FlutterError(code: "visual_capture_tcc_denied", message: "Screen Recording permission is not granted to MyAgent.", details: nil))
+          return
+        }
+        Task { @MainActor in
+          do {
+            let shareable = try await SCShareableContent.excludingDesktopWindows(
+              false,
+              onScreenWindowsOnly: true
+            )
+            let candidates = shareable.windows.filter {
+              $0.isOnScreen && $0.owningApplication?.bundleIdentifier == applicationID
+                && $0.frame.width > 0 && $0.frame.height > 0
+            }
+            guard candidates.count == 1, let window = candidates.first else {
+              throw NSError(domain: "MyAgentVisualCapture", code: candidates.isEmpty ? 2 : 3)
+            }
+            let filter = SCContentFilter(desktopIndependentWindow: window)
+            let configuration = SCStreamConfiguration()
+            configuration.width = min(2048, max(1, Int(window.frame.width)))
+            configuration.height = min(2048, max(1, Int(window.frame.height)))
+            configuration.capturesAudio = false
+            configuration.showsCursor = false
+            let image = try await SCScreenshotManager.captureImage(
+              contentFilter: filter,
+              configuration: configuration
+            )
+            let representation = NSBitmapImageRep(cgImage: image)
+            guard let png = representation.representation(using: .png, properties: [:]),
+                  png.count <= 4 * 1024 * 1024 else {
+              throw NSError(domain: "MyAgentVisualCapture", code: 4)
+            }
+            result(FlutterStandardTypedData(bytes: png))
+          } catch {
+            result(FlutterError(
+              code: "visual_capture_failed",
+              message: "A bounded one-shot capture of the uniquely identified application window was unavailable.",
+              details: nil
+            ))
+          }
+        }
         return
       }
       if call.method == "getScreenRecordingAuthorizationStatus" {

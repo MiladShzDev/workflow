@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -70,7 +71,9 @@ class ComputerUseOperationService {
   static Future<Map<String, dynamic>> decide({
     required String operationId, required String conversationId,
     required String approvalId, required String digest,
-    required String decision, http.Client? client,
+    required String decision,
+    bool visualCaptureConsent = false,
+    http.Client? client,
   }) {
     _validateOperationId(operationId);
     _validateConversationId(conversationId);
@@ -85,8 +88,46 @@ class ComputerUseOperationService {
       body: {
         'conversation_id': conversationId, 'approval_id': approvalId,
         'digest': digest, 'decision': decision,
+        'visual_capture_consent': visualCaptureConsent,
       },
       resultKey: 'operation',
+    );
+  }
+
+  static Future<Map<String, dynamic>> observe({
+    required String operationId,
+    required String requestId,
+    required String conversationId,
+    required String approvalId,
+    required String digest,
+    required String visualCaptureStatus,
+    Uint8List? visualImage,
+    http.Client? client,
+  }) {
+    _validateOperationId(operationId);
+    _validateRequestIdentity(requestId, conversationId);
+    _validateApprovalId(approvalId);
+    _validateDigest(digest);
+    if (!const {'not_requested', 'complete', 'unavailable', 'failed', 'timed_out', 'cancelled'}
+        .contains(visualCaptureStatus)) {
+      throw ArgumentError('Invalid Visual Capture lifecycle status.');
+    }
+    if ((visualCaptureStatus == 'complete') != (visualImage != null)) {
+      throw ArgumentError('Visual Capture bytes and lifecycle status do not match.');
+    }
+    return _request(
+      client: client,
+      method: 'POST',
+      uri: Uri.parse('$_base/${Uri.encodeComponent(operationId)}/observations'),
+      body: {
+        'request_id': requestId,
+        'conversation_id': conversationId,
+        'approval_id': approvalId,
+        'digest': digest,
+        'ax_requested': true,
+        'visual_capture_status': visualCaptureStatus,
+        if (visualImage != null) 'visual_image_base64': base64Encode(visualImage),
+      },
     );
   }
 

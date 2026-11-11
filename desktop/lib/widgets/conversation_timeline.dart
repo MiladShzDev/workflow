@@ -41,7 +41,7 @@ class ConversationTimeline extends StatelessWidget {
   final bool isAssistantLoading;
   final List<Map<String, dynamic>> proposals;
   final List<Map<String, dynamic>> operations;
-  final Future<void> Function(Map<String, dynamic>, String)? onOperationDecision;
+  final Future<void> Function(Map<String, dynamic>, String, bool)? onOperationDecision;
   final Future<void> Function(Map<String, dynamic>)? onOperationContinue;
   final Set<String> decidingOperationIds;
   final Set<String> executingOperationIds;
@@ -139,7 +139,7 @@ class ConversationTimeline extends StatelessWidget {
               operation: operation,
               onDecision: onOperationDecision == null
                   ? null
-                  : (decision) => onOperationDecision!(operation, decision),
+                  : (decision, visualConsent) => onOperationDecision!(operation, decision, visualConsent),
               isDeciding: decidingOperationIds.contains(operationId),
               onContinue: onOperationContinue == null ? null : () => onOperationContinue!(operation),
               isExecuting: executingOperationIds.contains(operationId),
@@ -208,7 +208,7 @@ class ConversationTimeline extends StatelessWidget {
 
 
 
-class _ComputerUseOperationCard extends StatelessWidget {
+class _ComputerUseOperationCard extends StatefulWidget {
   const _ComputerUseOperationCard({
     required this.operation,
     this.onDecision,
@@ -218,10 +218,25 @@ class _ComputerUseOperationCard extends StatelessWidget {
   });
 
   final Map<String, dynamic> operation;
-  final ValueChanged<String>? onDecision;
+  final void Function(String decision, bool visualConsent)? onDecision;
   final VoidCallback? onContinue;
   final bool isDeciding;
   final bool isExecuting;
+
+  @override
+  State<_ComputerUseOperationCard> createState() => _ComputerUseOperationCardState();
+}
+
+class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
+  bool _visualCaptureConsent = false;
+
+  @override
+  void didUpdateWidget(covariant _ComputerUseOperationCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.operation['operation_id'] != widget.operation['operation_id']) {
+      _visualCaptureConsent = false;
+    }
+  }
 
   String _values(dynamic value) {
     if (value is! List) return 'None';
@@ -231,17 +246,21 @@ class _ComputerUseOperationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final operation = widget.operation;
     final status = operation['status']?.toString() ?? 'unknown';
     final envelope = operation['envelope'];
     final intent = envelope is Map ? envelope['intent'] : null;
     final scope = envelope is Map ? envelope['scope'] : null;
     final visual = envelope is Map ? envelope['visual_observation'] : null;
+    final consent = visual is Map ? visual['desktop_consent'] : null;
     final contentBindings = envelope is Map ? envelope['content_bindings'] : null;
     final pending = status == 'awaiting_user_approval';
+    final visualRequested = visual is Map && visual['local_capture_allowed'] == true;
+    final visualGranted = consent is Map && consent['granted'] == true;
     final statusLabel = switch (status) {
       'awaiting_user_approval' => 'Awaiting your approval',
-      'approved' => isExecuting ? 'Executing' : 'Approved — ready to continue',
-      'executing' => isExecuting ? 'Executing' : 'Execution paused — inspect Action ledger',
+      'approved' => widget.isExecuting ? 'Executing' : 'Approved — ready to continue',
+      'executing' => widget.isExecuting ? 'Executing' : 'Execution paused — inspect Action ledger',
       'rejected' => 'Rejected',
       'expired' => 'Approval expired',
       'verifying' => 'Verifying outcome',
@@ -283,12 +302,8 @@ class _ComputerUseOperationCard extends StatelessWidget {
                 Row(children: [
                   const Icon(Icons.task_alt_rounded, size: 18),
                   const SizedBox(width: 8),
-                  const Expanded(
-                    child: Text('Computer Use Operation', style: TextStyle(fontWeight: FontWeight.w600)),
-                  ),
-                  Flexible(
-                    child: Text(statusLabel, textAlign: TextAlign.end, style: Theme.of(context).textTheme.labelSmall),
-                  ),
+                  const Expanded(child: Text('Computer Use Operation', style: TextStyle(fontWeight: FontWeight.w600))),
+                  Flexible(child: Text(statusLabel, textAlign: TextAlign.end, style: Theme.of(context).textTheme.labelSmall)),
                 ]),
                 const SizedBox(height: 10),
                 Text(goal, style: Theme.of(context).textTheme.titleSmall),
@@ -301,8 +316,28 @@ class _ComputerUseOperationCard extends StatelessWidget {
                 Text('Workspace identity: $workspace'),
                 Text('Action limit: $maxActions'),
                 Text('Operation deadline: $deadline seconds'),
-                Text('Local visual capture allowed: $captureAllowed'),
-                Text('Remote Provider visual disclosure allowed: $remoteAllowed'),
+                Text('Visual capture requested by proposal: $captureAllowed'),
+                Text('Remote Provider visual disclosure: $remoteAllowed'),
+                if (visualRequested && !visualGranted && pending) ...[
+                  const SizedBox(height: 8),
+                  CheckboxListTile(
+                    key: ValueKey<String>('visual-capture-consent-${operation['operation_id']}'),
+                    contentPadding: EdgeInsets.zero,
+                    value: _visualCaptureConsent,
+                    onChanged: widget.isDeciding ? null : (value) {
+                      setState(() => _visualCaptureConsent = value == true);
+                    },
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: const Text('Allow one local visual capture'),
+                    subtitle: const Text(
+                      'Optional and separate from Operation approval. MyAgent may capture one uniquely identified visible window of the listed application, keep it in memory for up to 30 seconds, and never send image bytes to the Provider, chat history, logs, or telemetry. macOS Screen Recording permission is also required.',
+                    ),
+                  ),
+                ],
+                if (visualGranted) ...[
+                  const SizedBox(height: 6),
+                  const Text('Visual Capture consent: explicitly granted for one visible application window and one frame.'),
+                ],
                 if (contentBindings is List && contentBindings.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   const Text('Bound content', style: TextStyle(fontWeight: FontWeight.w600)),
@@ -323,28 +358,24 @@ class _ComputerUseOperationCard extends StatelessWidget {
                   for (final entry in actionLedger)
                     if (entry is Map)
                       Text(
-                        'Action ' + (entry['sequence']?.toString() ?? '—') +
-                            ': ' + (entry['action_type']?.toString() ?? 'unknown') +
-                            ' · ' + (entry['status']?.toString() ?? 'unknown'),
+                        'Action ${entry['sequence']?.toString() ?? '—'}: ${entry['action_type']?.toString() ?? 'unknown'} · ${entry['status']?.toString() ?? 'unknown'}',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                 ],
                 if (pending) ...[
                   const SizedBox(height: 12),
-                  const Text(
-                    'One approval covers this bounded Operation only. Each Action remains subject to Backend policy, target validation, durable admission and outcome verification.',
-                  ),
+                  const Text('One approval covers this bounded Operation. Visual Capture is a separate optional consent; neither decision bypasses Backend policy, target validation, or macOS TCC.'),
                   const SizedBox(height: 10),
                   Wrap(spacing: 8, children: [
                     OutlinedButton(
                       key: ValueKey<String>('reject-computer-use-operation-${operation['operation_id']}'),
-                      onPressed: isDeciding || onDecision == null ? null : () => onDecision!('rejected'),
+                      onPressed: widget.isDeciding || widget.onDecision == null ? null : () => widget.onDecision!('rejected', false),
                       child: const Text('Reject Operation'),
                     ),
                     FilledButton(
                       key: ValueKey<String>('approve-computer-use-operation-${operation['operation_id']}'),
-                      onPressed: isDeciding || onDecision == null ? null : () => onDecision!('approved'),
-                      child: isDeciding
+                      onPressed: widget.isDeciding || widget.onDecision == null ? null : () => widget.onDecision!('approved', _visualCaptureConsent),
+                      child: widget.isDeciding
                           ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Text('Approve Operation'),
                     ),
@@ -352,9 +383,7 @@ class _ComputerUseOperationCard extends StatelessWidget {
                 ],
                 if (status == 'approved') ...[
                   const SizedBox(height: 8),
-                  const Text(
-                    'One approval authorizes the bounded Action sequence. Each Action is still admitted and verified by Backend.',
-                  ),
+                  const Text('One approval authorizes the bounded Action sequence. Each Action is still admitted and verified by Backend.'),
                 ],
                 if (status == 'executing') ...[
                   const SizedBox(height: 8),
@@ -365,7 +394,7 @@ class _ComputerUseOperationCard extends StatelessWidget {
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
-                if (isExecuting) ...[
+                if (widget.isExecuting) ...[
                   const SizedBox(height: 8),
                   const Row(children: [
                     SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
@@ -377,17 +406,14 @@ class _ComputerUseOperationCard extends StatelessWidget {
                   const SizedBox(height: 10),
                   FilledButton.icon(
                     key: ValueKey<String>('continue-computer-use-operation-' + (operation['operation_id']?.toString() ?? '')),
-                    onPressed: isExecuting || onContinue == null ? null : onContinue,
+                    onPressed: widget.isExecuting || widget.onContinue == null ? null : widget.onContinue,
                     icon: const Icon(Icons.play_arrow_rounded, size: 18),
                     label: const Text('Continue Operation'),
                   ),
                 ],
                 if (status == 'unknown') ...[
                   const SizedBox(height: 8),
-                  Text(
-                    'The Operation may have produced side effects. Do not submit or replay it automatically.',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
+                  Text('The Operation may have produced side effects. Do not submit or replay it automatically.', style: Theme.of(context).textTheme.bodySmall),
                 ],
               ],
             ),

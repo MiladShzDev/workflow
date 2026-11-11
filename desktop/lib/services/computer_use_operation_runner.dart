@@ -66,6 +66,7 @@ class ComputerUseOperationRunner {
     required OperationActionAdmissionCallback admitAction,
     required OperationActionExecutionCallback executeAction,
     required OperationFinalizationCallback finalizeOperation,
+    Future<void> Function()? observeOperation,
   }) async {
     var dispatchAttempted = false;
     try {
@@ -143,6 +144,9 @@ class ComputerUseOperationRunner {
         }
       }
 
+      // Observation modalities are independent from Action verification. The
+      // callback owns their fail-closed lifecycle and must not dispatch Actions.
+      if (observeOperation != null) await observeOperation();
       final finalization = await finalizeOperation();
       if (finalization['success'] == true &&
           finalization['operation_id'] == plan.operationId &&
@@ -228,7 +232,7 @@ class ComputerUseOperationRunner {
         deadline is! int ||
         deadline < 1 ||
         deadline > 900 ||
-        visual['local_capture_allowed'] != false ||
+        visual['local_capture_allowed'] is! bool ||
         visual['remote_provider_disclosure_allowed'] != false) {
       throw const FormatException('Operation scope is outside the Desktop runner contract.');
     }

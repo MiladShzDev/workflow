@@ -65,6 +65,8 @@ class VisualEvidenceStore:
         digest = hashlib.sha256(image).hexdigest()
         with self._lock:
             self._purge_expired(now)
+            if any(item["operation_id"] == operation_id for item in self._entries.values()):
+                raise VisualEvidenceValidationError("one-shot visual evidence already exists for this Operation")
             if len(self._entries) >= self.MAX_ENTRIES or self._total_bytes + len(image) > self.MAX_TOTAL_BYTES:
                 raise VisualEvidenceValidationError("visual evidence memory budget is exhausted")
             reference = secrets.token_urlsafe(32)

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -18,6 +19,7 @@ import 'services/native_inference_service.dart';
 import 'services/computer_use_ingress_service.dart';
 import 'services/computer_use_operation_service.dart';
 import 'services/computer_use_operation_runner.dart';
+import 'services/macos_visual_capture_service.dart';
 import 'webviews/ai_webview_manager.dart';
 import 'webviews/provider_runtime.dart';
 
@@ -434,6 +436,7 @@ class _AgentShellState extends State<AgentShell> {
   Future<void> _decideComputerUseOperation(
     Map<String, dynamic> operation,
     String decision,
+    bool visualCaptureConsent,
   ) async {
     final conversationId = activeConversationId;
     final operationId = operation['operation_id']?.toString();
@@ -456,6 +459,7 @@ class _AgentShellState extends State<AgentShell> {
         approvalId: approvalId,
         digest: digest,
         decision: decision,
+        visualCaptureConsent: visualCaptureConsent,
       );
       if (decision == 'approved') {
         final updated = decisionResult['operation'];
@@ -550,6 +554,61 @@ class _AgentShellState extends State<AgentShell> {
             digest: digest,
           );
         },
+        observeOperation: operation['status'] == 'approved'
+            ? () async {
+                final envelope = operation['envelope'];
+                final scope = envelope is Map ? envelope['scope'] : null;
+                final targets = scope is Map ? scope['application_targets'] : null;
+                final visual = envelope is Map ? envelope['visual_observation'] : null;
+                if (targets is! List || targets.length != 1 || targets.single is! String) return;
+                final applicationId = targets.single as String;
+                final consent = visual is Map ? visual['desktop_consent'] : null;
+                Uint8List? imageBytes;
+                var visualStatus = 'not_requested';
+                final consentIsBound = consent is Map &&
+                    consent['granted'] == true &&
+                    consent['source'] == 'authenticated_desktop_decision' &&
+                    consent['operation_id'] == operationId &&
+                    consent['request_id'] == requestId &&
+                    consent['conversation_id'] == conversationId &&
+                    consent['approved_proposal_digest'] == operation['decision_request_digest'] &&
+                    consent['target_application_id'] == applicationId &&
+                    consent['capture_mode'] == 'one_shot' &&
+                    consent['max_frames'] == 1;
+                if (consentIsBound) {
+                  try {
+                    imageBytes = await MacOSVisualCaptureService.captureOneVisibleWindow(
+                      applicationId: applicationId,
+                    );
+                    visualStatus = 'complete';
+                  } catch (_) {
+                    visualStatus = 'unavailable';
+                  }
+                }
+                try {
+                  final observation = await ComputerUseOperationService.observe(
+                    operationId: operationId,
+                    requestId: requestId,
+                    conversationId: conversationId,
+                    approvalId: approvalId,
+                    digest: digest,
+                    visualCaptureStatus: visualStatus,
+                    visualImage: imageBytes,
+                  );
+                  final ax = observation['ax'];
+                  final visualResult = observation['visual'];
+                  if (mounted && activeConversationId == conversationId) {
+                    final axStatus = ax is Map ? ax['status']?.toString() ?? 'unknown' : 'unknown';
+                    final visualResultStatus = visualResult is Map ? visualResult['status']?.toString() ?? 'unknown' : 'unknown';
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('مشاهده مستقل: Accessibility=$axStatus · Visual Capture=$visualResultStatus')),
+                    );
+                  }
+                } catch (error) {
+                  debugPrint('DUAL OBSERVATION REQUEST FAILED: $error');
+                }
+              }
+            : null,
       );
 
       String? latestStatus;
