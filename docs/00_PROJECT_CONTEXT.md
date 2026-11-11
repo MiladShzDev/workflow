@@ -1,3 +1,14 @@
+## 2026-11-11 — ADR-076 Batch 7 TYPE_TEXT Operation integration and independent verifier (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Trusted approved text is now composed from the Operation-owned payload binding. Resolution checks exact Operation/request/conversation identity and digest, active admitted TYPE_TEXT Action ledger entry, executing Operation state, and the narrow TYPE_TEXT-only scope/effect/count envelope.
+- The authenticated approval content-preview endpoint exposes the exact text for local review before approval. Desktop blocks approval when a content-bound Operation cannot present and verify that preview; metadata alone is not treated as visible approval content.
+- Native TYPE_TEXT dispatch is integrated with the durable Action execution path and returns a target identity locator without plaintext. Independent verification uses the trusted approved-text digest/byte length, a fresh request-owned baseline observation, sensitive-target rejection, exact process/window/element identity and fresh AX read-back. If the value pre-existed, verification remains UNVERIFIED. Evidence stores hashes/lengths only.
+- Source commits include `c13f0df9fd30107c0ea1ce4b50f710fe8cfef949`, `404cb7d379f6ee40de98fc64d113256f726111e0`, `1268512bc085a876dce114c9d00f53d57e09e84a`, `4aa13ef478aa0ba7869c88b603004c5757660d37`, `f70d2094671645258bd0d24c775ae1f3d60745e9`, `7789dd975781b14c8efc584413fd6c163dcf1aa6`, `a78c0e9776211385ad3d9f12097c83d3dc473cc3`, `6222b76ed06bb32a7bc2ad0ccd350bafe680b108`, `20c7c97b295a79bcee0cd22e444e583d1b8ed402`, `9795a597853da5765afd9f2fbb403db7ab7df25b`, `e50d561132094958f73e129aa0c01b447c0de052`, `c9a91af75f8f0742c8f6b27434af4051cc186005`, `494e2dc90ed8c000fb48a8285f1bdb26eb37829b`, `1880eeea202b3d4536f781b5e275c60b981af0a1`, `89c49614e8b3795c31667a12ba5d39e5fde1a145`, `d7a7dc68dae6dc0039d1c894da9d1368c9250897`, `e7a4786089dcca0205887ad7fa22990bddbed69e`, and correction `03938a6250bba3aaeac5cead0d58f1a39aab6201`.
+- Developer-reported focused local Backend validation: **47/47 passed** across four modules; exact command and limitations are in `docs/history/VALIDATION_LOG.md`. The supplied terminal output did not include the tested checkout SHA.
+- CLICK/PRESS_KEY independent verifiers and complete execution paths remain open. No Action catalogue expansion or live Quartz/TCC/UI E2E acceptance is claimed. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-12 — Batch 7 native TYPE_TEXT primitive source slice (VALIDATION PENDING)
 
 - Added bounded semantic Unicode event support to the existing fixed-purpose Swift/Quartz helper and Python adapter. Target is revalidated for process/window/element identity, focused editable text role, secure control and sensitive metadata markers; helper receipts remain `dispatched_unverified`.

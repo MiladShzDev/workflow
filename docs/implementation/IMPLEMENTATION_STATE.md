@@ -1,3 +1,13 @@
+## 2026-11-11 — ADR-076 Batch 7 TYPE_TEXT integration and verifier (SOURCE IMPLEMENTED; FOCUSED VALIDATION PASS; BATCH OPEN)
+
+- **Source state:** OperationApprovedTextResolver is composed with AgentContainer and the active payload-store lifecycle; it validates the approved Operation digest, request/conversation identity, admitted Action ledger, executing state and exact TYPE_TEXT-only Operation scope. The local authenticated content-preview API and Desktop approval UI require exact content review before approval.
+- **Execution:** TYPE_TEXT dispatch flows through the durable Operation Action execution context and fixed-purpose native adapter. The dispatch receipt carries exact semantic target identity, not approved plaintext.
+- **Verification:** a fresh request-owned AX baseline and current target/process identity are required. The independent verifier rejects secure/sensitive fields, hashes the trusted approved text, performs fresh AX read-back, compares exact hash/UTF-8 byte length and refuses to claim success if the value pre-existed. Evidence contains hashes/lengths only.
+- **Validation:** developer-reported focused Backend command passed **47 tests** across four modules. The terminal output omitted the exact checkout SHA; see `docs/history/VALIDATION_LOG.md`.
+- **Not accepted:** CLICK/PRESS_KEY verifier and complete paths, live Quartz/CGEvent side effects, macOS TCC responsible-process attribution, live cancellation/deadline, Desktop E2E and full Batch 7 acceptance remain open. No Action catalogue entry is enabled. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-11 — Per-application Accessibility diagnostic status (SOURCE UPDATED / LOCAL VALIDATION PENDING)
 
 - Developer-reported live diagnostic: 43 applications, 4 window titles, `status=truncated`; aggregate causes included inaccessible AX window metadata and incomplete application identity.

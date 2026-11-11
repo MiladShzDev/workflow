@@ -2125,3 +2125,21 @@ git diff --check
 - Source commits: `196c0e59449f8115e6c069b99aec5ae23f7d53ec` (Swift/Quartz semantic Unicode primitive, Python adapter and focused test source); `aca162bab52a9c55c111a91b2f2b317a1885104e` (fail-closed trusted approved-text resolver seam and regression source).
 - No tests, formatter, analyzer, compile, build, smoke check or live macOS/TCC validation was run, in accordance with the project workflow during implementation. No PASS claim.
 - The native text resolver has no production composition; native input is not connected to Durable Operation/ActionExecutor, no Action catalogue expansion or independent Action verifier exists. All Batch 7 acceptance remains open. Preserve `backend/data/`.
+
+
+## 2026-11-11 — ADR-076 Batch 7 TYPE_TEXT Operation integration and independent verifier (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- **Developer-run command** (from `backend/`):
+  ```bash
+  pytest -q tests/test_computer_use_outcome_verification.py tests/test_macos_computer_use_verification.py tests/test_computer_use_action_integration.py tests/test_computer_use_operation_action_execution.py
+  ```
+  Result: **47 passed in 0.25s**, zero failures.
+- **Evidence provenance:** the complete terminal output was supplied by the developer from the local Mac. The assistant did not execute the tests. The output did not include `git rev-parse HEAD`; therefore the exact tested checkout SHA is **not independently confirmed**. The source commit published immediately before this run was `03938a6250bba3aaeac5cead0d58f1a39aab6201`.
+- **Covered boundary:** approved-text Operation resolver and content-preview flow regressions already in the focused modules; TYPE_TEXT native ActionExecutor routing and trusted-context receipt validation; Operation Action execution context propagation; independent TYPE_TEXT verifier request validation, baseline freshness/identity, changed-process/truncated-readback fail-closed behavior, exact fresh AX value hash/length comparison and hash-only evidence.
+- **Regression corrections before this passing run:** `03938a6250bba3aaeac5cead0d58f1a39aab6201` imports `Mapping` for the strict native dispatch receipt contract and corrects the snapshot test token fixture to a valid 43-character opaque reference. The preceding developer run reported 44 passed / 3 failed; the corrected focused rerun reported 47 passed.
+- **Acceptance boundary:** PASS for these four focused Backend modules only. This does not establish actual Quartz/CGEvent dispatch, real UI side effects, CLICK or PRESS_KEY independent verifiers, TCC responsible-process attribution, cancellation under live dispatch, Desktop E2E, or full Backend acceptance. The default durable Action catalogue remains unchanged; CLICK, PRESS_KEY and TYPE_TEXT are not enabled.
+- **Security:** approved text is sourced from the trusted Operation context, reduced to SHA-256 and UTF-8 byte length for verification; baseline readback prevents claiming success when the exact value pre-existed; evidence contains hashes/lengths, not plaintext. No `backend/data/` change.
+- **Checkout identity follow-up:** capture `git rev-parse HEAD` with the next developer validation output so the evidence can be tied to an exact source baseline.
+
+---
+

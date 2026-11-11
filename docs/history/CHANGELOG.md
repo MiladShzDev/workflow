@@ -1247,3 +1247,13 @@ The exact Action request fence is released only after the terminal ledger write 
 - Commit `196c0e59449f8115e6c069b99aec5ae23f7d53ec` extends the fixed-purpose Swift/Quartz helper and Python adapter with bounded semantic Unicode input. It revalidates the exact focused editable text element and rejects secure/sensitive-marked targets and bounded-input violations.
 - Commit `aca162bab52a9c55c111a91b2f2b317a1885104e` requires a trusted approved-text resolver and rejects missing or mismatched approved text before dispatch.
 - The helper reports dispatch only, never verified success. The resolver has no production composition; no Durable Operation integration, catalogue enablement or independent postcondition verifier is complete. No local tests/validation were run. Preserve `backend/data/`.
+
+
+## 2026-11-11 — ADR-076 Batch 7 TYPE_TEXT Operation integration and independent verifier
+
+- Composed the trusted approved-text resolver with AgentContainer/payload-store lifecycle and restricted it to an admitted, executing TYPE_TEXT Action in the exact narrow Operation scope.
+- Added authenticated exact-content preview and Desktop approval gating so content-bound approval cannot proceed from metadata alone.
+- Integrated TYPE_TEXT with the durable Action execution context and added independent fresh AX read-back verification. Verification binds exact trusted text digest/byte length to the pre-dispatch baseline and current target identity; hash-only evidence avoids plaintext retention.
+- Developer-reported focused Backend validation: **47/47 passed** across four modules. Exact command, provenance and limits are recorded in `docs/history/VALIDATION_LOG.md`; checkout SHA was not present in the terminal output.
+- CLICK/PRESS_KEY verifier integration and live native/TCC/UI acceptance remain open. No Action catalogue entry was enabled; no `backend/data/` change.
+

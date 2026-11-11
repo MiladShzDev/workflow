@@ -9,6 +9,13 @@
 
 # Engineering Changelog
 
+## 2026-11-11 — ADR-076 Batch 7 TYPE_TEXT Operation integration (FOCUSED VALIDATION PASS)
+
+- Trusted Operation-approved text resolution, authenticated exact-content approval preview, durable TYPE_TEXT dispatch-context integration and independent fresh AX read-back verifier implemented.
+- Developer-reported focused Backend validation: **47/47 passed**; exact tested checkout SHA was not included in the terminal output. See `docs/history/VALIDATION_LOG.md`.
+- CLICK/PRESS_KEY verifier integration and live macOS/TCC/E2E remain open. No new Action catalogue entry enabled.
+
+
 این سند فقط تاریخچه است؛ مرجع تصمیم معماری یا وضعیت فعلی نیست.
 
 ## Semantic / Action Foundation

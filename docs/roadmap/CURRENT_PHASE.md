@@ -1,14 +1,14 @@
-## 2026-11-12 — ADR-076 Batch 7 Native Action Integration and macOS E2E (PARTIAL NATIVE INPUT SOURCE; LOCAL VALIDATION PENDING)
+## 2026-11-11 — ADR-076 Batch 7 Native Action Integration and macOS E2E (PARTIAL TYPE_TEXT INTEGRATION; FOCUSED BACKEND VALIDATION PASS; PLATFORM ACCEPTANCE OPEN)
 
-- **Scope:** integrate CLICK, PRESS_KEY and TYPE_TEXT into the existing Operation lifecycle; complete native dispatch, independent action-specific verification, cancellation/unknown-outcome handling and live macOS/TCC E2E.
-- **TYPE_TEXT boundary:** exact bounded non-sensitive text explicitly visible in and digest-bound to the immutable approved Operation only. Reject credentials/secrets/OTP/recovery/payment/security-sensitive values and secure or ambiguous fields. No clipboard/pasteboard or alternate injection path.
-- **Required invariants:** one explicit approval per immutable Operation; Backend authority; per-Action canonical validation/admission/fencing; fresh Operation-bound targets; independent TCC; local-only visual evidence; independent verifier; no automatic replay of uncertain side effects.
-- **Acceptance:** only fully implemented and independently verifiable Actions may enter the production catalogue. Real macOS responsible-process/TCC and live UI E2E evidence is mandatory. Exact scope and acceptance criteria: ADR-076 Amendment D.
-- **Source slice:** `196c0e59449f8115e6c069b99aec5ae23f7d53ec` adds bounded semantic Unicode input in the native helper/Python adapter and focused test source; `aca162bab52a9c55c111a91b2f2b317a1885104e` adds fail-closed approved-text resolver injection and regression source.
-- **Not complete:** no production resolver is composed; no durable Operation/ActionExecutor context integration; no new catalogue Action; no independent CLICK/PRESS_KEY/TYPE_TEXT verifier; no TCC/live E2E. Local validation is pending. Preserve backend/data/.
+- **Scope:** integrate CLICK, PRESS_KEY and TYPE_TEXT into the existing immutable Operation lifecycle; complete native dispatch, independent action-specific verification, cancellation/unknown-outcome handling and live macOS/TCC E2E.
+- **TYPE_TEXT implemented slice:** exact approved text is resolved from the trusted Operation payload binding, checked against Operation/request/conversation identity, digest, admitted Action ledger and executing Operation state. Desktop approval requires an authenticated exact-content preview; metadata-only content binding cannot be approved.
+- **Independent verifier implemented for TYPE_TEXT:** trusted approved text is reduced to SHA-256 and UTF-8 byte length; a fresh request-owned pre-dispatch AX baseline and target identity are revalidated; sensitive/secure targets are rejected; a fresh AX read-back must match exact hash/length. Baseline-equal text is not credited as a new effect. Evidence contains hashes/lengths, not plaintext.
+- **Focused local evidence:** developer-reported **47 passed in 0.25s** across four Backend modules. The command and limitations are recorded in `docs/history/VALIDATION_LOG.md`. The terminal output did not include `git rev-parse HEAD`, so exact tested checkout SHA remains unconfirmed.
+- **Still incomplete:** CLICK and PRESS_KEY independent verifiers and their complete trusted execution paths; actual Quartz/CGEvent dispatch and live UI side-effect acceptance; TCC responsible-process attribution; live cancellation/deadline and Desktop E2E scenarios. No new Action is enabled in the default durable catalogue.
+- **Security invariants:** one explicit approval per immutable Operation; Backend authority; per-Action canonical validation/admission/fencing; exact target freshness; independent TCC; local-only visual evidence; no plaintext in evidence/logs; no automatic replay of uncertain side effects; no clipboard/pasteboard fallback.
+- **Next implementation boundary:** complete CLICK/PRESS_KEY trusted dispatch and independent verification, then finish Batch 7 integration/regression coverage before requesting the next essential local validation. Preserve `backend/data/`.
 
 ---
-
 ## 2026-11-11 — ADR-076 Batch 6 Session Orchestrator (FOCUSED LOCAL VALIDATION PASS)
 
 - **Scope delivered:** sequential multi-step execution remains within one immutable approved Operation. Desktop reuses the existing runner; Backend enforces trusted catalogue prerequisites atomically at durable Action admission.
