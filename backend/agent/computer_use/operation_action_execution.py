@@ -17,9 +17,18 @@ from typing import Any, Callable
 from agent.actions.models import ActionRequest, ActionResult
 from agent.computer_use.action_descriptor_builder import (
     ActionDescriptorBuildError,
+    ActionIntentGuardRegistry,
+    DEFAULT_ACTION_INTENT_GUARDS,
     build_trusted_operation_action_descriptor,
 )
-from agent.computer_use.action_descriptor_catalogue import resolve_action_descriptor_spec
+from agent.computer_use.action_descriptor_catalogue import (
+    ActionDescriptorCatalogue,
+    DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
+    DEFAULT_TARGET_BINDING_STRATEGIES,
+    TargetBindingStrategyRegistry,
+    resolve_action_descriptor_spec,
+)
+from agent.computer_use.operation_action_runtime import OperationActionRuntimeRegistry
 from agent.computer_use.approval_store import (
     ApprovalConflict,
     ApprovalNotFound,
@@ -81,15 +90,31 @@ class OperationActionExecutionUseCase:
         outcome_verification_service: ActionOutcomeVerificationService,
         operation_evidence_store: OperationEvidenceStore,
         evidence_reader: Callable[..., bytes | None],
+        runtime_registry: OperationActionRuntimeRegistry | None = None,
+        catalogue: ActionDescriptorCatalogue = DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
+        target_strategies: TargetBindingStrategyRegistry = DEFAULT_TARGET_BINDING_STRATEGIES,
+        intent_guards: ActionIntentGuardRegistry = DEFAULT_ACTION_INTENT_GUARDS,
         action_timeout_seconds: int = 30,
     ) -> None:
-        if not callable(getattr(action_executor, "execute", None)):
-            raise TypeError("action_executor must expose execute(request)")
+        if not isinstance(catalogue, ActionDescriptorCatalogue):
+            raise TypeError("catalogue must be a trusted ActionDescriptorCatalogue")
+        if not isinstance(target_strategies, TargetBindingStrategyRegistry):
+            raise TypeError("target_strategies must be trusted")
+        if not isinstance(intent_guards, ActionIntentGuardRegistry):
+            raise TypeError("intent_guards must be trusted")
+        if runtime_registry is not None and not isinstance(runtime_registry, OperationActionRuntimeRegistry):
+            raise TypeError("runtime_registry must be trusted")
+        if runtime_registry is None and not callable(getattr(action_executor, "execute", None)):
+            raise TypeError("action_executor must expose execute(request) without a runtime registry")
         if not callable(request_state_getter) or not callable(conversation_id_for_request):
             raise TypeError("trusted request identity resolvers are required")
         if not callable(request_fence_release) or not callable(request_scope_release):
             raise TypeError("request fence release callbacks are required")
-        if not isinstance(outcome_verification_service, ActionOutcomeVerificationService):
+        if runtime_registry is None and not isinstance(outcome_verification_service, ActionOutcomeVerificationService):
+            raise TypeError("outcome_verification_service must be trusted when no runtime registry is supplied")
+        if runtime_registry is not None and outcome_verification_service is not None and not isinstance(
+            outcome_verification_service, ActionOutcomeVerificationService
+        ):
             raise TypeError("outcome_verification_service must be trusted and typed")
         if not isinstance(operation_evidence_store, OperationEvidenceStore):
             raise TypeError("operation_evidence_store must be a durable OperationEvidenceStore")
@@ -109,6 +134,15 @@ class OperationActionExecutionUseCase:
         self._operation_evidence_store = operation_evidence_store
         self._evidence_reader = evidence_reader
         self._action_timeout_seconds = action_timeout_seconds
+        self._catalogue = catalogue
+        self._target_strategies = target_strategies
+        self._intent_guards = intent_guards
+        self._runtime_registry = runtime_registry or OperationActionRuntimeRegistry.from_trusted_dependencies(
+            action_executor=action_executor,
+            engine=engine,
+            verifier=outcome_verification_service,
+            catalogue=catalogue,
+        )
 
     def execute(
         self, request: OperationActionExecutionRequest
@@ -186,10 +220,16 @@ class OperationActionExecutionUseCase:
             try:
                 action_type = ComputerUseAction[entry["action_type"]]
                 spec = resolve_action_descriptor_spec(
-                    action_type.name, entry.get("parameters", {})
+                    action_type.name,
+                    entry.get("parameters", {}),
+                    catalogue=self._catalogue,
+                    strategies=self._target_strategies,
                 )
                 if spec is None:
                     raise ValueError("unsupported_action_type")
+                runtime = self._runtime_registry.resolve(spec)
+                if runtime is None:
+                    raise ValueError("trusted_action_runtime_unavailable")
                 action_request = ActionRequest(
                     name="computer_use",
                     request_id=request.request_id,
@@ -199,10 +239,11 @@ class OperationActionExecutionUseCase:
                         "timeout_seconds": min(
                             self._action_timeout_seconds,
                             spec.max_timeout_seconds,
+                            runtime.max_timeout_seconds,
                             remaining_seconds,
                         ),
-                        "destructive": False,
-                        "confirmation_required": False,
+                        "destructive": spec.risk_class in {"high", "critical"},
+                        "confirmation_required": spec.risk_class in {"high", "critical"},
                     },
                 )
                 descriptor = build_trusted_operation_action_descriptor(
@@ -211,6 +252,9 @@ class OperationActionExecutionUseCase:
                     request_state=request_state,
                     conversation_id=request.conversation_id,
                     engine=self._engine,
+                    catalogue=self._catalogue,
+                    target_strategies=self._target_strategies,
+                    intent_guards=self._intent_guards,
                 )
                 expected_descriptor = descriptor.to_store_dict()
                 stored_descriptor = {
@@ -226,11 +270,15 @@ class OperationActionExecutionUseCase:
             except (KeyError, TypeError, ValueError, ActionDescriptorBuildError):
                 return self._finish_unknown(request, entry, "trusted_action_revalidation_failed")
 
+            try:
+                if runtime.authorize(spec, operation, request_state, expected_descriptor) is not True:
+                    return self._finish_unknown(request, entry, "effective_action_policy_or_capability_denied")
+            except Exception:
+                return self._finish_unknown(request, entry, "operation_runtime_preflight_failed")
+
             target_value = entry["parameters"].get(spec.target_parameter)
-            target_id = (
-                target_value.get(spec.scope_identity_field)
-                if isinstance(target_value, dict)
-                else target_value
+            target_id = self._target_strategies.scope_identity(
+                spec.target_binding_strategy, target_value
             )
             postcondition_id = spec.postcondition_id
             if (
@@ -248,10 +296,15 @@ class OperationActionExecutionUseCase:
             action_request.parameters["timeout_seconds"] = min(
                 action_request.parameters["timeout_seconds"], remaining_seconds
             )
+            try:
+                if runtime.revalidate_target(spec, operation, request_state, expected_descriptor) is not True:
+                    return self._finish_unknown(request, entry, "operation_target_revalidation_failed")
+            except Exception:
+                return self._finish_unknown(request, entry, "operation_target_revalidation_failed")
 
             dispatched_at = datetime.now(timezone.utc).isoformat()
             try:
-                action_result = self._action_executor.execute(action_request)
+                action_result = runtime.dispatch(action_request)
             except Exception:
                 # An unexpected executor unwind does not prove the OS helper stopped.
                 # Persist UNKNOWN but retain the cancellation fence for recovery.
@@ -284,7 +337,7 @@ class OperationActionExecutionUseCase:
                     dispatched_at=dispatched_at,
                     parameters_sha256=parameters_sha256,
                 )
-                verification = self._outcome_verification_service.verify(verification_request)
+                verification = runtime.verify(verification_request)
             except Exception:
                 verification = None
 

@@ -1,8 +1,8 @@
-"""Backend-owned builder for narrowly admitted Operation Action descriptors.
+"""Backend-owned builder for trusted durable Operation Action descriptors.
 
-Only LAUNCH_APPLICATION and FOCUS_APPLICATION are currently catalogued.
-This module validates trusted request/Operation context and derives every
-descriptor field locally. It does not persist or dispatch an Action.
+The default catalogue currently enables only reviewed application Actions.
+Injected catalogues, target strategies and intent guards provide the extension
+surface without making Provider metadata authoritative.
 """
 from __future__ import annotations
 
@@ -10,12 +10,16 @@ import hashlib
 import json
 from copy import deepcopy
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Any, Mapping
 
 from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
 from agent.computer_use.action_descriptor_catalogue import (
-    catalogue_action_types,
+    ActionDescriptorCatalogue,
+    DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
+    DEFAULT_TARGET_BINDING_STRATEGIES,
+    TargetBindingStrategyRegistry,
     resolve_action_descriptor_spec,
 )
 from agent.computer_use.application_intent import (
@@ -100,6 +104,34 @@ def _target_binding_ref(
     return "operation-target:v1:" + hashlib.sha256(canonical).hexdigest()
 
 
+class ActionIntentGuardRegistry:
+    """Immutable Backend-owned registry of semantic intent guards."""
+    def __init__(self, guards: Mapping[str, Any]):
+        if not isinstance(guards, Mapping) or not guards:
+            raise ValueError("intent guards must be a non-empty mapping")
+        normalized = {}
+        for name, guard in guards.items():
+            if not isinstance(name, str) or not name or name != name.strip() or not callable(guard):
+                raise ValueError("intent guard registration is invalid")
+            normalized[name] = guard
+        self._guards = MappingProxyType(normalized)
+
+    def matches(self, name: str, prompt: str, target: Any) -> bool:
+        guard = self._guards.get(name)
+        if guard is None:
+            return False
+        try:
+            return guard(prompt, target) is True
+        except Exception:
+            return False
+
+
+DEFAULT_ACTION_INTENT_GUARDS = ActionIntentGuardRegistry({
+    "proposal_matches_launch_intent": proposal_matches_launch_intent,
+    "proposal_matches_focus_intent": proposal_matches_focus_intent,
+})
+
+
 def build_trusted_operation_action_descriptor(
     action: ActionRequest,
     *,
@@ -107,6 +139,9 @@ def build_trusted_operation_action_descriptor(
     request_state: Mapping[str, Any],
     conversation_id: str,
     engine: Any,
+    catalogue: ActionDescriptorCatalogue = DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
+    target_strategies: TargetBindingStrategyRegistry = DEFAULT_TARGET_BINDING_STRATEGIES,
+    intent_guards: ActionIntentGuardRegistry = DEFAULT_ACTION_INTENT_GUARDS,
 ) -> TrustedOperationActionDescriptor:
     """Build a descriptor from canonical ActionProtocol output and trusted state.
 
@@ -134,22 +169,30 @@ def build_trusted_operation_action_descriptor(
         action_type = ComputerUseAction(outer["action"])
     except (TypeError, ValueError):
         _reject("unsupported_computer_use_action")
-    if action_type.name not in catalogue_action_types():
+    if action_type.name not in catalogue.action_types():
         _reject("action_not_catalogued")
 
     if (
         type(outer["timeout_seconds"]) is not int
         or not 1 <= outer["timeout_seconds"] <= 120
-        or outer["destructive"] is not False
-        or outer["confirmation_required"] is not False
+        or type(outer["destructive"]) is not bool
+        or type(outer["confirmation_required"]) is not bool
         or not isinstance(outer["parameters"], dict)
     ):
         _reject("computer_use_action_envelope_invalid")
 
     parameters = deepcopy(outer["parameters"])
-    spec = resolve_action_descriptor_spec(action_type.name, parameters)
+    spec = resolve_action_descriptor_spec(
+        action_type.name, parameters, catalogue=catalogue, strategies=target_strategies
+    )
     if spec is None:
         _reject("action_descriptor_spec_unavailable")
+    requires_confirmation = spec.risk_class in {"high", "critical"}
+    if (
+        outer["destructive"] is not requires_confirmation
+        or outer["confirmation_required"] is not requires_confirmation
+    ):
+        _reject("action_risk_confirmation_contract_mismatch")
 
     if not isinstance(operation_record, Mapping) or not isinstance(request_state, Mapping):
         _reject("trusted_context_missing")
@@ -219,23 +262,14 @@ def build_trusted_operation_action_descriptor(
     target = parameters.get(spec.target_parameter)
     if not isinstance(prompt, str):
         _reject("registered_user_intent_missing")
-    intent_guards = {
-        "proposal_matches_launch_intent": proposal_matches_launch_intent,
-        "proposal_matches_focus_intent": proposal_matches_focus_intent,
-    }
-    guard = intent_guards.get(spec.intent_guard)
-    if guard is None or not guard(prompt, target):
+    if not intent_guards.matches(spec.intent_guard, prompt, target):
         _reject("explicit_user_intent_mismatch")
 
     scope = envelope.get("scope")
     intent = envelope.get("intent")
     if not isinstance(scope, Mapping) or not isinstance(intent, Mapping):
         _reject("operation_scope_or_intent_invalid")
-    scope_identity = (
-        target.get(spec.scope_identity_field)
-        if isinstance(target, Mapping)
-        else target
-    )
+    scope_identity = target_strategies.scope_identity(spec.target_binding_strategy, target)
     scope_values = scope.get(spec.target_scope_field)
     if (
         action_type.name not in scope.get("allowed_action_types", [])

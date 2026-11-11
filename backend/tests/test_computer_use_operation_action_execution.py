@@ -29,9 +29,26 @@ from agent.core.request_state import RequestStateManager
 from agent.storage.request_store import RequestStore
 
 
+class _RuntimeAdapter:
+    adapter_id = "test.computer-use"
+    operation_capabilities = ("ui.application.control",)
+    operation_risk_classes = ("low",)
+
+    def cancel(self, request_id):
+        return True
+
+
 class _Engine:
     policy_version = "policy-v1"
     allowed_operation_action_types = frozenset({"LAUNCH_APPLICATION"})
+    operation_capabilities = ("ui.application.control",)
+    operation_risk_classes = ("low",)
+    adapter_id = "test.computer-use"
+    supports_cancellation = True
+    _adapter = _RuntimeAdapter()
+
+    def validate_request(self, request):
+        return None
 
     def validate_proposal_request(self, request):
         return None

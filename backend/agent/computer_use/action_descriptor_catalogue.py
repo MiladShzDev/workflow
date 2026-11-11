@@ -32,7 +32,7 @@ class ActionDescriptorSpec:
     target_scope_field: str = "application_targets"
     scope_identity_field: str = "application"
     adapter_operation: str = ""
-    required_capabilities: tuple[str, ...] = ("ui.accessibility",)
+    required_capabilities: tuple[str, ...] = ("ui.application.control",)
     risk_class: str = "low"
     cancellation_required: bool = True
     max_timeout_seconds: int = 30
@@ -54,7 +54,7 @@ _CATALOGUE = MappingProxyType({
         postcondition_id="application_running",
         verifier_source="trusted_macos_application_state_receipt",
         adapter_operation="launch_application",
-        required_capabilities=("ui.accessibility",),
+        required_capabilities=("ui.application.control",),
         risk_class="low",
         max_timeout_seconds=30,
         precondition_ids=("request_active", "effective_policy_allows_action"),
@@ -69,7 +69,7 @@ _CATALOGUE = MappingProxyType({
         postcondition_id="application_focused",
         verifier_source="trusted_macos_application_state_receipt",
         adapter_operation="focus_application",
-        required_capabilities=("ui.accessibility",),
+        required_capabilities=("ui.application.control",),
         risk_class="low",
         max_timeout_seconds=30,
         precondition_ids=("request_active", "effective_policy_allows_action"),
@@ -121,38 +121,129 @@ def _valid_workspace_path(value: object) -> bool:
     )
 
 
+@dataclass(frozen=True, slots=True)
+class TargetBindingStrategy:
+    """Trusted validator and scope projection for one target strategy."""
+    validator: object
+    scope_identity: object
+
+    def __post_init__(self):
+        if not callable(self.validator) or not callable(self.scope_identity):
+            raise TypeError("target strategy callbacks must be callable")
+
+
+class TargetBindingStrategyRegistry:
+    """Immutable Backend-owned extension point for target strategies."""
+    def __init__(self, strategies: Mapping[str, TargetBindingStrategy]):
+        if not isinstance(strategies, Mapping) or not strategies:
+            raise ValueError("target strategies must be a non-empty mapping")
+        normalized = {}
+        for name, strategy in strategies.items():
+            if not _valid_normalized_text(name, maximum=64) or not isinstance(strategy, TargetBindingStrategy):
+                raise ValueError("target strategy registration is invalid")
+            normalized[name] = strategy
+        self._strategies = MappingProxyType(normalized)
+
+    def validate(self, name: str, target: object) -> bool:
+        strategy = self._strategies.get(name)
+        if strategy is None:
+            return False
+        try:
+            return strategy.validator(target) is True
+        except Exception:
+            return False
+
+    def scope_identity(self, name: str, target: object):
+        strategy = self._strategies.get(name)
+        if strategy is None:
+            return None
+        try:
+            return strategy.scope_identity(target)
+        except Exception:
+            return None
+
+
+DEFAULT_TARGET_BINDING_STRATEGIES = TargetBindingStrategyRegistry({
+    "application_target_v1": TargetBindingStrategy(_valid_normalized_text, lambda target: target),
+    "operation_binding_v1": TargetBindingStrategy(
+        _valid_operation_binding,
+        lambda target: target.get("application_id") if isinstance(target, Mapping) else None,
+    ),
+    "workspace_path_v1": TargetBindingStrategy(_valid_workspace_path, lambda target: target),
+})
+
+
+class ActionDescriptorCatalogue:
+    """Immutable injectable catalogue; extension requires trusted Backend code."""
+    def __init__(self, specs: Mapping[str, ActionDescriptorSpec]):
+        if not isinstance(specs, Mapping) or not specs:
+            raise ValueError("Action catalogue must be a non-empty mapping")
+        normalized = {}
+        for name, spec in specs.items():
+            if (
+                not _valid_normalized_text(name, maximum=64)
+                or not isinstance(spec, ActionDescriptorSpec)
+                or spec.action_type != name
+                or not isinstance(spec.parameter_keys, frozenset)
+                or any(not _valid_normalized_text(key, maximum=64) for key in spec.parameter_keys)
+                or not _valid_normalized_text(spec.effect, maximum=128)
+                or not _valid_normalized_text(spec.target_kind, maximum=64)
+                or not _valid_normalized_text(spec.target_parameter, maximum=64)
+                or not _valid_normalized_text(spec.intent_guard, maximum=128)
+                or not _valid_normalized_text(spec.postcondition_id, maximum=128)
+                or not _valid_normalized_text(spec.target_binding_strategy, maximum=64)
+                or not _valid_normalized_text(spec.target_scope_field, maximum=64)
+                or not _valid_normalized_text(spec.scope_identity_field, maximum=64)
+                or type(spec.cancellation_required) is not bool
+                or not isinstance(spec.precondition_ids, tuple)
+                or len(set(spec.precondition_ids)) != len(spec.precondition_ids)
+                or any(not _valid_normalized_text(item, maximum=128) for item in spec.precondition_ids)
+                or not _valid_normalized_text(spec.adapter_operation, maximum=64)
+                or not _valid_normalized_text(spec.verifier_source, maximum=128)
+                or not isinstance(spec.required_capabilities, tuple)
+                or not spec.required_capabilities
+                or len(set(spec.required_capabilities)) != len(spec.required_capabilities)
+                or any(not _valid_normalized_text(item, maximum=128) for item in spec.required_capabilities)
+                or not _valid_normalized_text(spec.risk_class, maximum=64)
+                or type(spec.max_timeout_seconds) is not int
+                or not 1 <= spec.max_timeout_seconds <= 120
+            ):
+                raise ValueError("Action descriptor spec registration is invalid")
+            normalized[name] = spec
+        self._specs = MappingProxyType(normalized)
+
+    def action_types(self) -> frozenset[str]:
+        return frozenset(self._specs)
+
+    def get(self, action_type: str) -> ActionDescriptorSpec | None:
+        return self._specs.get(action_type)
+
+    def resolve(self, action_type: str, parameters: Mapping[str, object], *, strategies=DEFAULT_TARGET_BINDING_STRATEGIES):
+        if not isinstance(action_type, str) or action_type != action_type.strip() or action_type in _DENIED_ACTIONS or not isinstance(parameters, Mapping):
+            return None
+        spec = self._specs.get(action_type)
+        if spec is None or set(parameters) != spec.parameter_keys:
+            return None
+        return spec if strategies.validate(spec.target_binding_strategy, parameters.get(spec.target_parameter)) else None
+
+
+DEFAULT_ACTION_DESCRIPTOR_CATALOGUE = ActionDescriptorCatalogue(_CATALOGUE)
+
+
 def resolve_action_descriptor_spec(
     action_type: str,
     parameters: Mapping[str, object],
+    *,
+    catalogue: ActionDescriptorCatalogue = DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
+    strategies: TargetBindingStrategyRegistry = DEFAULT_TARGET_BINDING_STRATEGIES,
 ) -> ActionDescriptorSpec | None:
-    """Resolve exact backend metadata and validate the declared target shape.
-
-    Provider-supplied effect, scope, target binding, policy, verifier and
-    precondition metadata are never accepted. Structured target references are
-    opaque Backend-issued Operation bindings, not Provider-authored selectors.
-    """
-    if (
-        not isinstance(action_type, str)
-        or action_type != action_type.strip()
-        or action_type in _DENIED_ACTIONS
-        or not isinstance(parameters, Mapping)
-    ):
-        return None
-    spec = _CATALOGUE.get(action_type)
-    if spec is None or set(parameters) != spec.parameter_keys:
-        return None
-    target = parameters.get(spec.target_parameter)
-    if spec.target_binding_strategy == "application_target_v1":
-        valid_target = _valid_normalized_text(target)
-    elif spec.target_binding_strategy == "operation_binding_v1":
-        valid_target = _valid_operation_binding(target)
-    elif spec.target_binding_strategy == "workspace_path_v1":
-        valid_target = _valid_workspace_path(target)
-    else:
-        return None
-    return spec if valid_target else None
+    """Resolve trusted metadata and validate its declared target strategy."""
+    return catalogue.resolve(action_type, parameters, strategies=strategies)
 
 
-def catalogue_action_types() -> frozenset[str]:
-    """Return the closed set of currently catalogued Action type names."""
-    return frozenset(_CATALOGUE)
+def catalogue_action_types(catalogue: ActionDescriptorCatalogue = DEFAULT_ACTION_DESCRIPTOR_CATALOGUE) -> frozenset[str]:
+    return catalogue.action_types()
+
+
+def catalogue_action_specs(catalogue: ActionDescriptorCatalogue = DEFAULT_ACTION_DESCRIPTOR_CATALOGUE) -> tuple[ActionDescriptorSpec, ...]:
+    return tuple(catalogue.get(name) for name in sorted(catalogue.action_types()))

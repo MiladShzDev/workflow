@@ -25,7 +25,7 @@ class ActionDescriptorCatalogueTests(unittest.TestCase):
         self.assertEqual(launch.target_binding_strategy, "application_target_v1")
         self.assertEqual(launch.target_scope_field, "application_targets")
         self.assertEqual(launch.adapter_operation, "launch_application")
-        self.assertEqual(launch.required_capabilities, ("ui.accessibility",))
+        self.assertEqual(launch.required_capabilities, ("ui.application.control",))
         self.assertEqual(launch.risk_class, "low")
         self.assertTrue(launch.cancellation_required)
         self.assertGreaterEqual(launch.max_timeout_seconds, 1)

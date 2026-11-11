@@ -57,8 +57,12 @@ class ActionOutcomeVerificationRequest:
         ):
             if not isinstance(value, str) or not value or value != value.strip() or len(value) > maximum:
                 raise ValueError(f"{name} must be normalized bounded text")
-        if _ACTION_POSTCONDITIONS.get(self.action) != self.postcondition_id:
-            raise ValueError("postcondition_id is not allowlisted for this action")
+        # The exact postcondition is supplied only by the Backend-owned Action spec.
+        # Keep the transport contract generic rather than maintaining a global switch.
+        if not _IDENTIFIER.fullmatch(self.action):
+            raise ValueError("action must be a canonical identifier")
+        if not _IDENTIFIER.fullmatch(self.postcondition_id):
+            raise ValueError("postcondition_id is not a canonical identifier")
         if not _SHA256.fullmatch(self.parameters_sha256):
             raise ValueError("parameters_sha256 must be a lowercase SHA-256 digest")
         _parse_timestamp(self.dispatched_at)

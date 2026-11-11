@@ -294,6 +294,15 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         return "macos.accessibility"
 
     @property
+    def operation_capabilities(self) -> tuple[str, ...]:
+        # Dispatch authority is distinct from the read-only evidence capability.
+        return ("ui.application.control",)
+
+    @property
+    def operation_risk_classes(self) -> tuple[str, ...]:
+        return ("low",)
+
+    @property
     def capabilities(self) -> tuple[CapabilityDescriptor, ...]:
         return (CapabilityDescriptor(
             capability_id="ui.accessibility",

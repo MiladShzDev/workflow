@@ -152,9 +152,10 @@ class ActionOutcomeVerificationTests(unittest.TestCase):
         self.assertEqual(failed.status, ActionOutcomeVerificationStatus.UNVERIFIED)
         self.assertEqual(missing.status, ActionOutcomeVerificationStatus.UNVERIFIED)
 
-    def test_postcondition_is_allowlisted_for_the_exact_action(self):
-        with self.assertRaises(ValueError):
-            _request(action="click")
+    def test_postcondition_contract_accepts_backend_defined_action_identifiers(self):
+        request = _request(action="click", postcondition_id="document_state_verified")
+        self.assertEqual(request.action, "click")
+        self.assertEqual(request.postcondition_id, "document_state_verified")
 
     def test_invalid_naive_timestamps_are_rejected(self):
         with self.assertRaises(ValueError):

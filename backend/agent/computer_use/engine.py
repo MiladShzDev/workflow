@@ -2,16 +2,29 @@ import hashlib
 import json
 
 from agent.computer_use.adapter import ComputerUseAdapter
-from agent.computer_use.action_descriptor_catalogue import catalogue_action_types
+from agent.computer_use.action_descriptor_catalogue import (
+    ActionDescriptorCatalogue,
+    DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
+    catalogue_action_types,
+)
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy, ComputerUseRequest, ComputerUseResult
 
 
 class ComputerUseEngine:
     """Trusted execution boundary between validated intent and an OS adapter."""
 
-    def __init__(self, adapter: ComputerUseAdapter, policy: ComputerUsePolicy):
+    def __init__(
+        self,
+        adapter: ComputerUseAdapter,
+        policy: ComputerUsePolicy,
+        *,
+        catalogue: ActionDescriptorCatalogue = DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
+    ):
         self._adapter = adapter
         self._policy = policy
+        if not isinstance(catalogue, ActionDescriptorCatalogue):
+            raise TypeError("catalogue must be a trusted ActionDescriptorCatalogue")
+        self._catalogue = catalogue
 
     @property
     def platform(self) -> str:
@@ -22,10 +35,31 @@ class ComputerUseEngine:
         """Action names admitted by policy, adapter and durable Operation catalogue."""
         return frozenset(
             action.name for action in ComputerUseAction
-            if action.name in catalogue_action_types()
+            if action.name in catalogue_action_types(self._catalogue)
             and action in self._policy.allowed_actions
             and self._adapter.supports(action)
         )
+
+    @property
+    def adapter_id(self) -> str | None:
+        value = getattr(self._adapter, "adapter_id", None)
+        return value if isinstance(value, str) and value else None
+
+    @property
+    def supports_cancellation(self) -> bool:
+        return callable(getattr(self._adapter, "cancel", None))
+
+    @property
+    def operation_capabilities(self) -> tuple[str, ...]:
+        """Trusted side-effect capabilities declared by the platform adapter."""
+        values = getattr(self._adapter, "operation_capabilities", ())
+        return tuple(values) if isinstance(values, (tuple, list)) else ()
+
+    @property
+    def operation_risk_classes(self) -> tuple[str, ...]:
+        """Risk classes admitted by the platform adapter; policy remains separate."""
+        values = getattr(self._adapter, "operation_risk_classes", ())
+        return tuple(values) if isinstance(values, (tuple, list)) else ()
 
     @property
     def policy_version(self) -> str:
@@ -38,6 +72,8 @@ class ComputerUseEngine:
             "policy_fingerprint": self._policy.fingerprint,
             "platform": self._adapter.platform,
             "supported_actions": capabilities,
+            "operation_capabilities": sorted(self.operation_capabilities),
+            "operation_risk_classes": sorted(self.operation_risk_classes),
         }
         canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
         return "cuep1:" + hashlib.sha256(canonical).hexdigest()
