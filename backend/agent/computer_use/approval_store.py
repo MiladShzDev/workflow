@@ -423,11 +423,11 @@ class ComputerUseApprovalStore:
             raise ValueError("Action idempotency key is invalid")
         if (
             not isinstance(required_prior_action_types, tuple)
-            or len(set(required_prior_action_types)) != len(required_prior_action_types)
             or any(
                 not isinstance(value, str) or not value.strip() or value != value.strip() or len(value) > 64
                 for value in required_prior_action_types
             )
+            or len(set(required_prior_action_types)) != len(required_prior_action_types)
         ):
             raise ValueError("Action prerequisite metadata is invalid")
         fields = {"action_type", "effect", "target_binding_ref", "content_binding_ref", "parameters", "preconditions", "postconditions"}
@@ -486,6 +486,8 @@ class ComputerUseApprovalStore:
                     or prerequisite.get("status") != "succeeded"
                     or prerequisite.get("outcome_verified") is not True
                     or not isinstance(prerequisite.get("evidence_id"), str)
+                    or len(prerequisite["evidence_id"]) != 32
+                    or any(char not in "0123456789abcdef" for char in prerequisite["evidence_id"])
                 ):
                     raise ApprovalConflict("Action prerequisite is not independently verified")
             if len(ledger) >= scope["max_action_count"]:

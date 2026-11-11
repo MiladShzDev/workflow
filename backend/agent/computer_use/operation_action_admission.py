@@ -55,6 +55,8 @@ def admit_operation_action(
     A durable ledger claim whose request-fence persistence fails is immediately
     transitioned to unknown; it is never returned as executable work.
     """
+    if not isinstance(catalogue, ActionDescriptorCatalogue):
+        raise TypeError("catalogue must be a trusted ActionDescriptorCatalogue")
     try:
         canonical = ActionProtocol.normalize_many_strict([action])
         if len(canonical) != 1 or canonical[0].name != "computer_use":

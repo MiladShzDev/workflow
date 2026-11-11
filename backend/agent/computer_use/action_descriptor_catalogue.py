@@ -202,11 +202,11 @@ class ActionDescriptorCatalogue:
                 or len(set(spec.precondition_ids)) != len(spec.precondition_ids)
                 or any(not _valid_normalized_text(item, maximum=128) for item in spec.precondition_ids)
                 or not isinstance(spec.required_prior_action_types, tuple)
-                or len(set(spec.required_prior_action_types)) != len(spec.required_prior_action_types)
                 or any(
                     not _valid_normalized_text(item, maximum=64) or item == name
                     for item in spec.required_prior_action_types
                 )
+                or len(set(spec.required_prior_action_types)) != len(spec.required_prior_action_types)
                 or not _valid_normalized_text(spec.adapter_operation, maximum=64)
                 or not _valid_normalized_text(spec.verifier_source, maximum=128)
                 or not isinstance(spec.required_capabilities, tuple)
