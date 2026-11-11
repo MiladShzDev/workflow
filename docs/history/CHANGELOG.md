@@ -1,3 +1,13 @@
+## 2026-11-11 — ADR-076 Batch 2 macOS application-process identity hardening (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Recorded the repository-grounded Batch 2 plan in ADR-076 before implementation.
+- Hardened `MacOSComputerAdapter` launch/focus dispatch, Action outcome verification, immediate post-action verification and independent Operation terminal verification to require a unique exact-name process match; focus and multi-condition verification retain stable PID checks.
+- Preserved legacy close semantics (success only with zero matching processes), current Action catalogue, evidence schemas and request-scoped ProcessManager attribution.
+- Added direct process-binding regressions and updated existing verification fixtures. Latest source/test update: `25f48a0a1382275063332fca5d29216754f0d7a2`.
+- Local validation is pending developer execution; no PASS is claimed. See `docs/roadmap/CURRENT_PHASE.md` for the consolidated commands and acceptance boundary. No `backend/data/` changes.
+
+---
+
 ## 2026-11-10 — ADR-076 Desktop Operation runner focused validation
 
 - Developer-reported focused Flutter validation passed **70/70 tests**: Operation runner 7/7, conversation timeline 12/12, Operation transport 8/8 and native inference 43/43.

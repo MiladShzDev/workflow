@@ -1,3 +1,12 @@
+## 2026-11-11 — ADR-076 Batch 2 source implementation status
+
+- Batch 2 is defined in ADR-076 and source/direct regression tests are committed on `main`; latest source/test update: `25f48a0a1382275063332fca5d29216754f0d7a2`.
+- Scope: fail-closed unique process selection and PID-stable verification for existing macOS launch/focus Operations; preserve legacy close semantics and all current Operation/approval contracts.
+- **Local validation pending.** Run the consolidated Backend test/compile/diff-check commands in `docs/roadmap/CURRENT_PHASE.md`; no PASS is claimed. Native macOS/TCC and end-to-end acceptance remain open.
+- No global Execution Gate, Action catalogue expansion, screenshot/native input, Desktop changes or `backend/data/` modifications.
+
+---
+
 ## 2026-11-12 — ADR-076 implementation governance and Desktop runner correction
 
 - ADR-076 Amendment B now requires a bounded-batch workflow: complete all code, integration and direct/regression tests for a Batch before its primary validation run. Avoid repeated full-suite runs after individual code edits.

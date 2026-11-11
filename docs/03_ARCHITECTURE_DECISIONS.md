@@ -172,7 +172,7 @@ The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate remains false. No other
 ## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
 
 **Date:** 2026-11-09  
-**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; BATCH 1 CORE LIFECYCLE AND DESKTOP ACTION ORCHESTRATION SOURCE IMPLEMENTED; FOCUSED BACKEND VALIDATION PASS (DEVELOPER-REPORTED); DESKTOP RUNNER FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED, 70/70); MACOS/TCC AND END-TO-END ACCEPTANCE OPEN; AMENDMENT B ACCEPTED  
+**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; BATCH 1 CORE LIFECYCLE AND DESKTOP ACTION ORCHESTRATION SOURCE IMPLEMENTED; BATCH 2 MACOS PROCESS-IDENTITY HARDENING SOURCE IMPLEMENTED (LOCAL VALIDATION PENDING); FOCUSED BACKEND VALIDATION PASS (DEVELOPER-REPORTED); DESKTOP RUNNER FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED, 70/70); MACOS/TCC AND END-TO-END ACCEPTANCE OPEN; AMENDMENT B ACCEPTED  
 **Supersedes:** The per-low-level-Action Human-in-the-Loop approval granularity in ADR-069/ADR-073/ADR-075 only; all unrelated decisions in those ADRs remain in force.  
 **Retains:** ADR-073 text-only Provider boundary, canonical ActionProtocol/ActionValidator/ActionExecutor path, identity binding, TCC, cancellation, timeout, idempotency, terminal fencing and outcome verification. The process-wide Computer Use Execution Gate is explicitly removed and MUST NOT be reintroduced; request-scoped approval and all per-Action safety controls remain mandatory.  
 **Canonical contract:** ADR-076 is the sole normative Computer Use contract. Supporting Computer Use contract documents have been retired; implementation evidence remains in source, tests, validation logs and historical records.
@@ -282,7 +282,7 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 ### Batch 2 — Fail-closed unique macOS application-process resolution
 
 **Date:** 2026-11-11  
-**Status:** APPROVED IMPLEMENTATION PLAN — SOURCE NOT YET IMPLEMENTED  
+**Status:** SOURCE IMPLEMENTED — LOCAL VALIDATION PENDING  
 **Domain boundary:** Backend macOS adapter process selection and independent verification for the existing `LAUNCH_APPLICATION` / `FOCUS_APPLICATION` Operation Actions only.
 
 #### Repository findings
@@ -341,6 +341,14 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 - Resolving or persisting bundle identifiers for every app alias; the accepted target contract remains the current display-name target, and this batch only establishes unambiguous process selection at each macOS boundary.
 - Changing the Operation Action descriptor schema or the current two-Action catalogue.
 - Adding application discovery as a new prerequisite, new approval prompts, new API routes, or new capabilities.
+
+#### Implementation record — source complete, local validation pending
+
+- Latest Batch 2 source/test update on `main`: `25f48a0a1382275063332fca5d29216754f0d7a2`. The bounded Batch source/test changes are the commits after the Batch 2 planning commit `0df1c220541fe7d01a89ae5b165013ae5ea8bc4c`.
+- Production implementation is limited to `backend/agent/computer_use/macos_adapter.py`: exact-name process enumeration, exactly-one matching for launch/focus, positive PID capture for focus dispatch, PID continuity through immediate focus verification and multi-condition terminal verification, and fail-closed evidence behavior. Legacy close remains successful only when the matching-process count is zero.
+- Added `backend/tests/test_computer_use_macos_application_process_binding.py`; updated the focused immediate-verification and terminal-verification fixtures to the PID-bound response contract.
+- **Local validation has not been run for Batch 2.** No test, compile, formatter, analyzer or macOS/TCC PASS is claimed. The developer must run the consolidated commands in `docs/roadmap/CURRENT_PHASE.md` from `backend/` and provide their output before validation evidence is recorded.
+- No Action catalogue, Operation/API schema, approval, Desktop, process-wide gate, screenshot/native-input capability or `backend/data/` change is included.
 
 ---
 

@@ -1,10 +1,24 @@
+## 2026-11-11 — ADR-076 Batch 2: unique macOS application-process resolution (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Batch 2 scope, dependencies, affected files, direct/regression tests and acceptance criteria are recorded in ADR-076. The source implementation is limited to the Backend macOS adapter and its tests.
+- Launch/focus dispatch and Action/Operation verification now enumerate exact-name System Events application processes and fail closed unless exactly one process matches. Focus captures a positive PID and verifies that same PID after dispatch; multi-condition terminal verification requires one stable PID across all conditions.
+- Legacy `CLOSE_APPLICATION` verification remains separate and succeeds only when zero matching processes remain. Existing Action catalogue, Operation schema, approval flow and Desktop orchestration are unchanged.
+- Latest source/test update: `25f48a0a1382275063332fca5d29216754f0d7a2`. New direct suite: `tests.test_computer_use_macos_application_process_binding`; updated suites: `tests.test_macos_computer_use_verification` and `tests.test_computer_use_operation_terminal_verification`; retain `tests.test_computer_use_operation_action_execution` as a regression.
+- **Local validation pending; no PASS is claimed.** From `backend/`, run:
+  - `python -m unittest tests.test_computer_use_macos_application_process_binding tests.test_macos_computer_use_verification tests.test_computer_use_operation_terminal_verification tests.test_computer_use_operation_action_execution -v`
+  - `python -m compileall -q agent api core tests main.py`
+  - `git diff --check`
+- Native macOS/TCC and end-to-end acceptance remain separate and open. No `backend/data/` files were touched.
+
+---
+
 ## 2026-11-10 — ADR-076 Desktop runner focused validation PASS (DEVELOPER-REPORTED)
 
 - The bounded Desktop Operation runner now distinguishes pre-dispatch admission rejection from an attempted/unknown Action outcome. The former does not claim a possible native side effect; the latter remains fail-stop and non-replayable.
 - Added a focused regression for invalid admission response, proving no Execute or finalization call occurs.
 - Source commit: a7aad8722a0fc348fed73e42fb95dba8d96033aa.
 - **Validation:** runner 7/7, timeline 12/12, Operation transport 8/8, native inference 43/43 — **70/70 PASS**. Targeted analyzer: 0 errors, 0 warnings, 27 info notices. `git diff --check` completed without errors. Five Desktop files were formatted before testing; exact commands/results are recorded in `docs/history/VALIDATION_LOG.md`.
-- **Next implementation gate:** define a bounded Batch 2 from inspected source/contracts, with explicit domain boundary, dependencies, affected files, direct/regression tests and acceptance criteria, then record that scope in ADR-076 before coding. Do not infer Batches 2–7 from their numbers.
+- Batch 2 scope and acceptance criteria are now recorded in ADR-076 and its source/direct regressions are implemented. The current gate is the consolidated local validation listed in the Batch 2 entry above.
 - Native macOS/TCC and end-to-end acceptance remain open.
 - No Backend changes, Action catalogue expansion, backend/data/, process-wide Execution Gate, native input or screenshot path.
 
