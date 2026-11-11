@@ -19,6 +19,7 @@ from agent.computer_use.action_descriptor_builder import (
     ActionDescriptorBuildError,
     build_trusted_operation_action_descriptor,
 )
+from agent.computer_use.action_descriptor_catalogue import resolve_action_descriptor_spec
 from agent.computer_use.approval_store import (
     ApprovalConflict,
     ApprovalNotFound,
@@ -185,10 +186,10 @@ class OperationActionExecutionUseCase:
 
             try:
                 action_type = ComputerUseAction[entry["action_type"]]
-                if action_type not in {
-                    ComputerUseAction.LAUNCH_APPLICATION,
-                    ComputerUseAction.FOCUS_APPLICATION,
-                }:
+                spec = resolve_action_descriptor_spec(
+                    action_type.name, entry.get("parameters", {})
+                )
+                if spec is None:
                     raise ValueError("unsupported_action_type")
                 action_request = ActionRequest(
                     name="computer_use",
@@ -196,7 +197,11 @@ class OperationActionExecutionUseCase:
                     parameters={
                         "action": action_type.value,
                         "parameters": dict(entry["parameters"]),
-                        "timeout_seconds": min(self._action_timeout_seconds, remaining_seconds),
+                        "timeout_seconds": min(
+                            self._action_timeout_seconds,
+                            spec.max_timeout_seconds,
+                            remaining_seconds,
+                        ),
                         "destructive": False,
                         "confirmation_required": False,
                     },
@@ -222,11 +227,16 @@ class OperationActionExecutionUseCase:
             except (KeyError, TypeError, ValueError, ActionDescriptorBuildError):
                 return self._finish_unknown(request, entry, "trusted_action_revalidation_failed")
 
-            application = entry["parameters"].get("application")
-            postcondition_id = expected_postcondition_for_action(action_type.value)
+            target_value = entry["parameters"].get(spec.target_parameter)
+            target_id = (
+                target_value.get(spec.scope_identity_field)
+                if isinstance(target_value, dict)
+                else target_value
+            )
+            postcondition_id = spec.postcondition_id
             if (
-                not isinstance(application, str)
-                or not application
+                not isinstance(target_id, str)
+                or not target_id
                 or entry.get("postconditions") != [postcondition_id]
             ):
                 return self._finish_unknown(request, entry, "action_outcome_binding_invalid")
@@ -269,8 +279,8 @@ class OperationActionExecutionUseCase:
                     request_id=request.request_id,
                     execution_id=request.action_id,
                     action=action_type.value,
-                    target_kind="application",
-                    target_id=application,
+                    target_kind=spec.target_kind,
+                    target_id=target_id,
                     postcondition_id=postcondition_id,
                     dispatched_at=dispatched_at,
                     parameters_sha256=parameters_sha256,

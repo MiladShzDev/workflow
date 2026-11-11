@@ -18,6 +18,53 @@ class ActionDescriptorCatalogueTests(unittest.TestCase):
             frozenset({"LAUNCH_APPLICATION", "FOCUS_APPLICATION"}),
         )
 
+    def test_current_specs_declare_adapter_policy_and_verifier_contract(self):
+        launch = resolve_action_descriptor_spec(
+            "LAUNCH_APPLICATION", {"application": "Calculator"}
+        )
+        self.assertEqual(launch.target_binding_strategy, "application_target_v1")
+        self.assertEqual(launch.target_scope_field, "application_targets")
+        self.assertEqual(launch.adapter_operation, "launch_application")
+        self.assertEqual(launch.required_capabilities, ("ui.accessibility",))
+        self.assertEqual(launch.risk_class, "low")
+        self.assertTrue(launch.cancellation_required)
+        self.assertGreaterEqual(launch.max_timeout_seconds, 1)
+        self.assertIn("target_revalidated_before_dispatch", launch.precondition_ids)
+
+    def test_operation_target_binding_schema_is_reserved_for_backend_issued_refs(self):
+        from agent.computer_use.action_descriptor_catalogue import (
+            _valid_operation_binding,
+        )
+
+        self.assertTrue(_valid_operation_binding({
+            "binding_ref": "semantic-target:v1:" + "a" * 64,
+            "application_id": "com.example.Editor",
+            "target_kind": "semantic_element",
+        }))
+        self.assertTrue(_valid_operation_binding({
+            "binding_ref": "visual-target:v1:" + "b" * 64,
+            "application_id": "com.example.Editor",
+            "target_kind": "visual_point",
+        }))
+        self.assertFalse(_valid_operation_binding({
+            "binding_ref": "provider-ref",
+            "application_id": "com.example.Editor",
+            "target_kind": "semantic_element",
+        }))
+        self.assertFalse(_valid_operation_binding({
+            "binding_ref": "semantic-target:v1:" + "a" * 64,
+            "application_id": "com.example.Editor",
+            "target_kind": "arbitrary",
+        }))
+
+    def test_workspace_target_schema_rejects_escape_paths(self):
+        from agent.computer_use.action_descriptor_catalogue import _valid_workspace_path
+
+        self.assertTrue(_valid_workspace_path("reports/summary.md"))
+        for path in ("../outside", "/etc/passwd", ".", "a/../b", "a\\\\b"):
+            with self.subTest(path=path):
+                self.assertFalse(_valid_workspace_path(path))
+
     def test_launch_descriptor_semantics_are_backend_owned(self):
         spec = resolve_action_descriptor_spec(
             "LAUNCH_APPLICATION", {"application": "Calculator"}

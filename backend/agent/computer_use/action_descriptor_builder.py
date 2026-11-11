@@ -15,6 +15,7 @@ from typing import Any, Mapping
 from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
 from agent.computer_use.action_descriptor_catalogue import (
+    catalogue_action_types,
     resolve_action_descriptor_spec,
 )
 from agent.computer_use.application_intent import (
@@ -62,19 +63,31 @@ def _reject(reason: str) -> None:
     raise ActionDescriptorBuildError(reason)
 
 
-def _application_target_ref(operation_id: str, action_type: str, application: str) -> str:
-    payload = json.dumps(
-        {
-            "version": "myagent.computer-use-application-target.v1",
-            "operation_id": operation_id,
-            "action_type": action_type,
-            "application": application,
-        },
-        ensure_ascii=False,
-        sort_keys=True,
-        separators=(",", ":"),
+def _target_binding_ref(
+    operation_id: str,
+    action_type: str,
+    strategy: str,
+    target: Any,
+) -> str:
+    """Derive a deterministic, Operation-owned locator for a declared target kind."""
+    if strategy not in {
+        "application_target_v1",
+        "operation_binding_v1",
+        "workspace_path_v1",
+    }:
+        _reject("target_binding_strategy_unavailable")
+    payload = {
+        "version": "myagent.computer-use-target-binding.v1",
+        "operation_id": operation_id,
+        "action_type": action_type,
+        "strategy": strategy,
+        "target": target,
+    }
+    canonical = json.dumps(
+        payload, ensure_ascii=False, sort_keys=True,
+        separators=(",", ":"), allow_nan=False,
     ).encode("utf-8")
-    return "application-target:v1:" + hashlib.sha256(payload).hexdigest()
+    return "operation-target:v1:" + hashlib.sha256(canonical).hexdigest()
 
 
 def build_trusted_operation_action_descriptor(
@@ -111,10 +124,7 @@ def build_trusted_operation_action_descriptor(
         action_type = ComputerUseAction(outer["action"])
     except (TypeError, ValueError):
         _reject("unsupported_computer_use_action")
-    if action_type not in {
-        ComputerUseAction.LAUNCH_APPLICATION,
-        ComputerUseAction.FOCUS_APPLICATION,
-    }:
+    if action_type.name not in catalogue_action_types():
         _reject("action_not_catalogued")
 
     if (
@@ -211,30 +221,34 @@ def build_trusted_operation_action_descriptor(
     intent = envelope.get("intent")
     if not isinstance(scope, Mapping) or not isinstance(intent, Mapping):
         _reject("operation_scope_or_intent_invalid")
+    scope_identity = (
+        target.get(spec.scope_identity_field)
+        if isinstance(target, Mapping)
+        else target
+    )
+    scope_values = scope.get(spec.target_scope_field)
     if (
         action_type.name not in scope.get("allowed_action_types", [])
         or spec.effect not in scope.get("allowed_effects", [])
-        or target not in scope.get("application_targets", [])
+        or not isinstance(scope_values, list)
+        or scope_identity not in scope_values
         or spec.postcondition_id not in intent.get("success_conditions", [])
     ):
         _reject("action_outside_approved_operation_envelope")
 
-    preconditions = (
-        "request_active",
-        "effective_policy_allows_action",
-        "explicit_user_intent_matches_target",
-    )
     return TrustedOperationActionDescriptor(
         action_type=action_type.name,
         effect=spec.effect,
-        target_binding_ref=_application_target_ref(
-            operation_id, action_type.name, target
+        target_binding_ref=_target_binding_ref(
+            operation_id, action_type.name, spec.target_binding_strategy, target
         ),
         content_binding_ref=None,
         parameters_json=json.dumps(
             parameters, ensure_ascii=False, sort_keys=True,
             separators=(",", ":"), allow_nan=False,
         ),
-        preconditions=preconditions,
+        preconditions=tuple(spec.precondition_ids) + (
+            "explicit_user_intent_matches_target",
+        ),
         postconditions=(spec.postcondition_id,),
     )

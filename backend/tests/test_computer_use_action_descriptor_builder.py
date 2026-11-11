@@ -120,6 +120,11 @@ class TrustedActionDescriptorBuilderTests(unittest.TestCase):
         self.assertEqual(descriptor.effect, "application.focus")
         self.assertEqual(descriptor.postconditions, ("application_focused",))
 
+    def test_descriptor_target_reference_is_operation_bound_and_strategy_versioned(self):
+        descriptor = self.build()
+        self.assertTrue(descriptor.target_binding_ref.startswith("operation-target:v1:"))
+        self.assertEqual(len(descriptor.target_binding_ref), len("operation-target:v1:") + 64)
+
     def test_executing_operation_can_build_next_sequential_action(self):
         operation = _operation()
         operation["status"] = "executing"

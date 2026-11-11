@@ -233,6 +233,14 @@ class OperationActionExecutionTests(unittest.TestCase):
             conversation_id="c" * 32,
         )
 
+    def test_descriptor_execution_uses_catalogue_postcondition_contract(self):
+        use_case = self._use_case(matched=True)
+        result = use_case.execute(self._request())
+        self.assertEqual(result.status, OperationActionExecutionStatus.SUCCEEDED)
+        verification_request = self.verifier.requests[0]
+        self.assertEqual(verification_request.target_kind, "application")
+        self.assertEqual(verification_request.postcondition_id, "application_running")
+
     def test_verified_success_persists_outcome_before_releasing_exact_fence(self):
         use_case = self._use_case(matched=True)
         result = use_case.execute(self._request())
