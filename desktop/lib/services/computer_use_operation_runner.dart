@@ -108,9 +108,7 @@ class ComputerUseOperationRunner {
             resultCode: admissionStatus == 'idempotent_replay'
                 ? 'operation_action_replay_requires_reconciliation'
                 : 'operation_action_admission_not_confirmed',
-            mayHaveSideEffects: dispatchAttempted ||
-                entry['status'] == 'admitted' ||
-                entry['status'] == 'unknown',
+            mayHaveSideEffects: dispatchAttempted || entry['status'] == 'unknown',
           );
         }
 

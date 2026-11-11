@@ -190,6 +190,37 @@ void main() {
     expect(calls, ['admit:launch_application', 'execute']);
   });
 
+  test('does not report side effects for invalid admission before dispatch', () async {
+    var executed = false;
+    final result = await ComputerUseOperationRunner.run(
+      operation: _operation(actionTypes: ['LAUNCH_APPLICATION']),
+      admitAction: ({
+        required action,
+        required parameters,
+        required idempotencyKey,
+      }) async {
+        final entry = _entry(
+          sequence: 1,
+          actionType: 'LAUNCH_APPLICATION',
+          actionId: '1' * 32,
+          status: 'admitted',
+        );
+        entry['effect'] = 'application.focus';
+        return {'status': 'admitted', 'action': entry};
+      },
+      executeAction: (_) async {
+        executed = true;
+        return {};
+      },
+      finalizeOperation: () async => {},
+    );
+
+    expect(result.succeeded, isFalse);
+    expect(result.resultCode, 'operation_action_admission_not_confirmed');
+    expect(result.mayHaveSideEffects, isFalse);
+    expect(executed, isFalse);
+  });
+
   test('does not replay an admitted Action with an ambiguous outcome', () async {
     final operation = _operation(
       status: 'executing',
