@@ -1,3 +1,5 @@
+from collections.abc import Mapping
+
 from agent.actions.models import Action, ActionRequest, ActionResult
 from agent.computer_use.operation_action_context import OperationActionTrustedContext
 from agent.computer_use.engine import ComputerUseEngine
