@@ -75,6 +75,15 @@ class VisualEvidenceStoreTests(unittest.TestCase):
         with self.assertRaises(VisualEvidenceValidationError):
             self.store.put(b"x" * (VisualEvidenceStore.MAX_IMAGE_BYTES + 1), **self.identity)
 
+    def test_retention_timer_releases_memory_without_a_follow_up_read(self):
+        metadata = self.store.put(
+            _png(), **{**self.identity, "retention_seconds": 1}
+        )
+        self.assertIn(metadata["reference"], self.store._entries)
+        self.store._expire_reference(metadata["reference"])
+        self.assertNotIn(metadata["reference"], self.store._entries)
+        self.assertEqual(self.store._total_bytes, 0)
+
     def test_clear_request_releases_operation_owned_image(self):
         metadata = self.store.put(_png(), **self.identity)
         self.assertEqual(self.store.clear_request("request-1"), 1)

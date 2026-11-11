@@ -127,9 +127,13 @@ class VisualEvidenceStore:
                 "sha256": digest,
                 "observed_at": now.isoformat(),
                 "expires_at": expires.isoformat(),
-                "expires_monotonic": now.timestamp() + retention_seconds,
+                "expires_at_epoch": now.timestamp() + retention_seconds,
             }
+            timer = threading.Timer(retention_seconds, self._expire_reference, args=(reference,))
+            timer.daemon = True
+            self._entries[reference]["timer"] = timer
             self._total_bytes += len(image)
+            timer.start()
             return {
                 "reference": reference,
                 "sha256": digest,
@@ -165,8 +169,11 @@ class VisualEvidenceStore:
         with self._lock:
             refs = [ref for ref, item in self._entries.items() if item["request_id"] == request_id]
             for ref in refs:
-                self._total_bytes -= len(self._entries[ref]["image"])
-                del self._entries[ref]
+                entry = self._entries.pop(ref)
+                timer = entry.get("timer")
+                if isinstance(timer, threading.Timer):
+                    timer.cancel()
+                self._total_bytes -= len(entry["image"])
             return len(refs)
 
     def clear_operation(self, operation_id: str) -> int:
@@ -177,9 +184,18 @@ class VisualEvidenceStore:
                 del self._entries[ref]
             return len(refs)
 
+    def _expire_reference(self, reference: str) -> None:
+        with self._lock:
+            entry = self._entries.pop(reference, None)
+            if entry is not None:
+                self._total_bytes -= len(entry["image"])
+
     def _purge_expired(self, now: datetime) -> None:
         timestamp = now.timestamp()
-        expired = [ref for ref, item in self._entries.items() if item["expires_monotonic"] <= timestamp]
+        expired = [ref for ref, item in self._entries.items() if item["expires_at_epoch"] <= timestamp]
         for ref in expired:
-            self._total_bytes -= len(self._entries[ref]["image"])
-            del self._entries[ref]
+            entry = self._entries.pop(ref)
+            timer = entry.get("timer")
+            if isinstance(timer, threading.Timer):
+                timer.cancel()
+            self._total_bytes -= len(entry["image"])
