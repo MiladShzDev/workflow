@@ -209,6 +209,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             }),
             patch.object(approval_api.visual_evidence_store, "put", return_value={
                 "reference": "visual-ref", "sha256": "1" * 64,
+                "window_id": 42,
                 "observed_at": datetime.now(timezone.utc).isoformat(),
                 "expires_at": datetime.now(timezone.utc).isoformat(),
             }) as put,
@@ -220,6 +221,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
                     "ax_requested": True,
                     "visual_capture_status": "complete",
                     "visual_image_base64": base64.b64encode(image).decode("ascii"),
+                    "visual_window_id": 42,
                 },
             )
         self.assertTrue(response.json()["success"])

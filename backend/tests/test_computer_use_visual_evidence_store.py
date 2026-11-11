@@ -33,6 +33,7 @@ class VisualEvidenceStoreTests(unittest.TestCase):
             "conversation_id": "c" * 32,
             "operation_digest": "d" * 64,
             "application_id": "com.example.editor",
+            "window_id": 42,
             "retention_seconds": 30,
         }
 

@@ -238,6 +238,7 @@ class OperationObservationRequest(BaseModel):
     ax_requested: bool = Field(default=True, strict=True)
     visual_capture_status: str = Field(default="not_requested", pattern="^(not_requested|complete|unavailable|failed|timed_out|cancelled)$")
     visual_image_base64: str | None = Field(default=None, max_length=6 * 1024 * 1024)
+    visual_window_id: int | None = Field(default=None, ge=0, le=4294967295, strict=True)
 
 
 class OperationActionAdmissionRequest(BaseModel):
@@ -432,7 +433,10 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
     visual_contract = envelope.get("visual_observation", {})
     consent = visual_contract.get("desktop_consent") if isinstance(visual_contract, dict) else None
     visual_result = {"status": "not_requested", "reference": None, "sha256": None, "expires_at": None}
-    if payload.visual_image_base64 is not None and payload.visual_capture_status != "complete":
+    if (
+        (payload.visual_image_base64 is not None) != (payload.visual_capture_status == "complete")
+        or (payload.visual_window_id is not None) != (payload.visual_capture_status == "complete")
+    ):
         return {"success": False, "status": "visual_capture_payload_status_mismatch"}
     if payload.visual_capture_status != "not_requested":
         lifecycle.visual.transition("running")
@@ -461,6 +465,7 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
                     conversation_id=payload.conversation_id,
                     operation_digest=payload.digest,
                     application_id=application_id,
+                    window_id=payload.visual_window_id,
                     retention_seconds=consent["retention_seconds"],
                 )
                 visual_result.update({
@@ -470,9 +475,11 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
                     "observed_at": stored["observed_at"],
                     "expires_at": stored["expires_at"],
                     "target_application_id": application_id,
+                    "window_id": stored["window_id"],
                 })
                 lifecycle.visual.transition("complete", reference=stored["reference"], metadata={
                     "sha256": stored["sha256"], "target_application_id": application_id,
+                    "window_id": stored["window_id"],
                     "observed_at": stored["observed_at"], "expires_at": stored["expires_at"],
                 })
             except (ValueError, TypeError, binascii.Error, VisualEvidenceValidationError):

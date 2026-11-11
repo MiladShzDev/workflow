@@ -84,6 +84,7 @@ class VisualEvidenceStore:
         conversation_id: str,
         operation_digest: str,
         application_id: str,
+        window_id: int,
         retention_seconds: int,
     ) -> dict[str, str]:
         if not isinstance(image, bytes) or not 33 <= len(image) <= self.MAX_IMAGE_BYTES:
@@ -101,6 +102,8 @@ class VisualEvidenceStore:
             char not in "0123456789abcdef" for char in operation_digest
         ):
             raise VisualEvidenceValidationError("visual evidence Operation digest is invalid")
+        if type(window_id) is not int or not 0 <= window_id <= 0xffffffff:
+            raise VisualEvidenceValidationError("visual evidence window identity is invalid")
         if type(retention_seconds) is not int or not 1 <= retention_seconds <= self.MAX_TTL_SECONDS:
             raise VisualEvidenceValidationError("visual evidence retention is outside the allowed bound")
 
@@ -124,6 +127,7 @@ class VisualEvidenceStore:
                 "conversation_id": conversation_id,
                 "operation_digest": operation_digest,
                 "application_id": application_id,
+                "window_id": window_id,
                 "sha256": digest,
                 "observed_at": now.isoformat(),
                 "expires_at": expires.isoformat(),
@@ -139,6 +143,7 @@ class VisualEvidenceStore:
                 "sha256": digest,
                 "observed_at": now.isoformat(),
                 "expires_at": expires.isoformat(),
+                "window_id": window_id,
             }
 
     def get(
@@ -180,8 +185,11 @@ class VisualEvidenceStore:
         with self._lock:
             refs = [ref for ref, item in self._entries.items() if item["operation_id"] == operation_id]
             for ref in refs:
-                self._total_bytes -= len(self._entries[ref]["image"])
-                del self._entries[ref]
+                entry = self._entries.pop(ref)
+                timer = entry.get("timer")
+                if isinstance(timer, threading.Timer):
+                    timer.cancel()
+                self._total_bytes -= len(entry["image"])
             return len(refs)
 
     def _expire_reference(self, reference: str) -> None:
