@@ -97,6 +97,10 @@ from agent.computer_use.ide_integration_adapter import IDEIntegrationAdapter
 from agent.computer_use.local_application_integration_adapter import LocalApplicationIntegrationAdapter
 from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
 from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
+from agent.computer_use.operation_target_resolution import OperationTargetResolver
+from agent.computer_use.operation_approved_text import OperationApprovedTextResolver
+from agent.computer_use.macos_native_input import MacOSNativeInputAdapter
+from agent.computer_use.visual_evidence_store import VisualEvidenceStore
 from agent.computer_use.payload_store import ComputerUsePayloadStore
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy
 from agent.context.context_event_listener import ContextEventListener
@@ -202,6 +206,16 @@ class AgentContainer:
             self.process_manager,
         )
         self.computer_use_observation_registry = ObservationSnapshotRegistry()
+        self.computer_use_visual_evidence_store = VisualEvidenceStore()
+        self.computer_use_operation_target_resolver = OperationTargetResolver(
+            self.computer_use_observation_registry,
+            self.computer_use_visual_evidence_store,
+        )
+        self.computer_use_native_input = MacOSNativeInputAdapter(
+            target_resolver=self.computer_use_operation_target_resolver,
+            process_manager=self.process_manager,
+            approved_text_resolver=OperationApprovedTextResolver(self.computer_use_payload_store),
+        )
         self._payload_resources_closed = False
         self.git_sandbox = GitSandbox(self.workspace_manager)
         self.project_context = ProjectContext("default")
