@@ -177,13 +177,14 @@ void main() {
       ),
     );
 
-    expect(find.textContaining('exact bound text is not displayed'), findsOneWidget);
+    expect(find.textContaining('approval remains disabled'), findsOneWidget);
     final approve = tester.widget<FilledButton>(
       find.widgetWithText(FilledButton, 'Approve Operation'),
     );
     expect(approve.onPressed, isNull);
     expect(find.text('Reject Operation'), findsOneWidget);
-    expect(find.text('payload-reference: text/plain · 12 bytes · exact'), findsOneWidget);
+    expect(find.text('Exact text to be entered'), findsOneWidget);
+    expect(find.textContaining('Operation identity is unavailable'), findsOneWidget);
     expect(decided, isFalse);
   });
 
