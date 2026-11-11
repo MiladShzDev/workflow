@@ -29,7 +29,10 @@ class ActionDescriptorCatalogueTests(unittest.TestCase):
         self.assertEqual(launch.risk_class, "low")
         self.assertTrue(launch.cancellation_required)
         self.assertGreaterEqual(launch.max_timeout_seconds, 1)
-        self.assertIn("target_revalidated_before_dispatch", launch.precondition_ids)
+        self.assertEqual(
+            launch.precondition_ids,
+            ("request_active", "effective_policy_allows_action"),
+        )
 
     def test_operation_target_binding_schema_is_reserved_for_backend_issued_refs(self):
         from agent.computer_use.action_descriptor_catalogue import (

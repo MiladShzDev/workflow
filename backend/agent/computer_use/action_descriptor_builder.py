@@ -70,11 +70,21 @@ def _target_binding_ref(
     target: Any,
 ) -> str:
     """Derive a deterministic, Operation-owned locator for a declared target kind."""
-    if strategy not in {
-        "application_target_v1",
-        "operation_binding_v1",
-        "workspace_path_v1",
-    }:
+    if strategy == "application_target_v1":
+        # Preserve the v1 durable descriptor digest for already-admitted
+        # launch/focus Actions during a rolling deployment.
+        payload = {
+            "version": "myagent.computer-use-application-target.v1",
+            "operation_id": operation_id,
+            "action_type": action_type,
+            "application": target,
+        }
+        canonical = json.dumps(
+            payload, ensure_ascii=False, sort_keys=True,
+            separators=(",", ":"), allow_nan=False,
+        ).encode("utf-8")
+        return "application-target:v1:" + hashlib.sha256(canonical).hexdigest()
+    if strategy not in {"operation_binding_v1", "workspace_path_v1"}:
         _reject("target_binding_strategy_unavailable")
     payload = {
         "version": "myagent.computer-use-target-binding.v1",

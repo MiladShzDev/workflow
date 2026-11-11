@@ -122,8 +122,12 @@ class TrustedActionDescriptorBuilderTests(unittest.TestCase):
 
     def test_descriptor_target_reference_is_operation_bound_and_strategy_versioned(self):
         descriptor = self.build()
-        self.assertTrue(descriptor.target_binding_ref.startswith("operation-target:v1:"))
-        self.assertEqual(len(descriptor.target_binding_ref), len("operation-target:v1:") + 64)
+        self.assertTrue(descriptor.target_binding_ref.startswith("application-target:v1:"))
+        self.assertEqual(len(descriptor.target_binding_ref), len("application-target:v1:") + 64)
+        self.assertEqual(
+            descriptor.preconditions,
+            ("request_active", "effective_policy_allows_action", "explicit_user_intent_matches_target"),
+        )
 
     def test_executing_operation_can_build_next_sequential_action(self):
         operation = _operation()

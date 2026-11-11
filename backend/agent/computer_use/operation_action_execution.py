@@ -33,7 +33,6 @@ from agent.computer_use.outcome_verification import (
     ActionOutcomeVerificationRequest,
     ActionOutcomeVerificationService,
     ActionOutcomeVerificationStatus,
-    expected_postcondition_for_action,
 )
 
 

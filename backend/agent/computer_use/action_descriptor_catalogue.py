@@ -57,6 +57,7 @@ _CATALOGUE = MappingProxyType({
         required_capabilities=("ui.accessibility",),
         risk_class="low",
         max_timeout_seconds=30,
+        precondition_ids=("request_active", "effective_policy_allows_action"),
     ),
     "FOCUS_APPLICATION": ActionDescriptorSpec(
         action_type="FOCUS_APPLICATION",
