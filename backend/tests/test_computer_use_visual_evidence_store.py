@@ -74,6 +74,18 @@ class VisualEvidenceStoreTests(unittest.TestCase):
         with self.assertRaises(VisualEvidenceValidationError):
             self.store.put(_png(4096, 4096), **self.identity)
 
+    def test_rejects_animated_png_chunks(self):
+        header = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)
+        animated = (
+            b"\x89PNG\r\n\x1a\n"
+            + _chunk(b"IHDR", header)
+            + _chunk(b"acTL", struct.pack(">II", 2, 0))
+            + _chunk(b"IDAT", zlib.compress(b"\x00\x00\x00\x00\xff"))
+            + _chunk(b"IEND", b"")
+        )
+        with self.assertRaises(VisualEvidenceValidationError):
+            self.store.put(animated, **self.identity)
+
     def test_rejects_invalid_retention_and_byte_limits(self):
         with self.assertRaises(VisualEvidenceValidationError):
             self.store.put(_png(), **{**self.identity, "retention_seconds": 31})

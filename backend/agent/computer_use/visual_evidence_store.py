@@ -44,6 +44,8 @@ class VisualEvidenceStore:
             if length > VisualEvidenceStore.MAX_IMAGE_BYTES or end > len(image):
                 raise VisualEvidenceValidationError("visual PNG chunk is truncated or oversized")
             payload = image[offset + 8:offset + 8 + length]
+            if chunk_type in {b"acTL", b"fcTL", b"fdAT"}:
+                raise VisualEvidenceValidationError("animated PNG evidence is not allowed")
             expected_crc = struct.unpack(">I", image[offset + 8 + length:end])[0]
             if zlib.crc32(chunk_type + payload) & 0xffffffff != expected_crc:
                 raise VisualEvidenceValidationError("visual PNG chunk checksum is invalid")
