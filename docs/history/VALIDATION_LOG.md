@@ -2118,3 +2118,10 @@ git diff --check
 - Product Owner explicitly approved Batch 7 scope for CLICK, PRESS_KEY and TYPE_TEXT. The scope, dependencies, mandatory sensitive-field restrictions, security invariants and acceptance criteria are recorded in ADR-076 Amendment D.
 - This commit is documentation-only. No production source or test source changed; no tests, formatter, analyzer, compile, build, smoke check or live macOS/TCC validation was run. There is no validation PASS to report.
 - Source implementation remains NOT STARTED. Preserve backend/data/.
+
+
+## 2026-11-12 — Batch 7 native TYPE_TEXT primitive source (NO VALIDATION RUN)
+
+- Source commits: `196c0e59449f8115e6c069b99aec5ae23f7d53ec` (Swift/Quartz semantic Unicode primitive, Python adapter and focused test source); `aca162bab52a9c55c111a91b2f2b317a1885104e` (fail-closed trusted approved-text resolver seam and regression source).
+- No tests, formatter, analyzer, compile, build, smoke check or live macOS/TCC validation was run, in accordance with the project workflow during implementation. No PASS claim.
+- The native text resolver has no production composition; native input is not connected to Durable Operation/ActionExecutor, no Action catalogue expansion or independent Action verifier exists. All Batch 7 acceptance remains open. Preserve `backend/data/`.

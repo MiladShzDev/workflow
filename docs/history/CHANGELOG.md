@@ -1240,3 +1240,10 @@ The exact Action request fence is released only after the terminal ledger write 
 - Product Owner approved Batch 7 integration scope for CLICK, PRESS_KEY and TYPE_TEXT, including native macOS dispatch, independent action-specific verification, cancellation/unknown-outcome handling and live macOS/TCC E2E.
 - TYPE_TEXT is strictly limited to exact digest-bound, bounded, non-sensitive text visible in the approved Operation. Credentials, secrets, OTPs, recovery/payment/security-sensitive values and secure/ambiguous fields are prohibited. No clipboard/pasteboard fallback.
 - Scope and acceptance criteria are recorded in ADR-076 Amendment D. Documentation only; no runtime source/test changes and no validation commands were run. Preserve backend/data/.
+
+
+## 2026-11-12 — Batch 7 first native semantic TYPE_TEXT primitive (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+- Commit `196c0e59449f8115e6c069b99aec5ae23f7d53ec` extends the fixed-purpose Swift/Quartz helper and Python adapter with bounded semantic Unicode input. It revalidates the exact focused editable text element and rejects secure/sensitive-marked targets and bounded-input violations.
+- Commit `aca162bab52a9c55c111a91b2f2b317a1885104e` requires a trusted approved-text resolver and rejects missing or mismatched approved text before dispatch.
+- The helper reports dispatch only, never verified success. The resolver has no production composition; no Durable Operation integration, catalogue enablement or independent postcondition verifier is complete. No local tests/validation were run. Preserve `backend/data/`.

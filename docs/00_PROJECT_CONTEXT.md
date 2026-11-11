@@ -1,3 +1,9 @@
+## 2026-11-12 — Batch 7 native TYPE_TEXT primitive source slice (VALIDATION PENDING)
+
+- Added bounded semantic Unicode event support to the existing fixed-purpose Swift/Quartz helper and Python adapter. Target is revalidated for process/window/element identity, focused editable text role, secure control and sensitive metadata markers; helper receipts remain `dispatched_unverified`.
+- Added a fail-closed trusted approved-text resolver seam: absent resolver or text mismatch rejects before native dispatch. Production binding to immutable Operation digest/content is not yet composed.
+- No Durable Operation/ActionExecutor integration, catalogue expansion or independent Action verifier has been added. CLICK, PRESS_KEY and TYPE_TEXT remain unavailable in the production Operation catalogue. Source validation is pending; no tests or validation commands were run. Preserve `backend/data/`.
+
 ## 2026-11-12 — ADR-076 Batch 7 scope accepted
 
 - Batch 7 is explicitly scoped by ADR-076 Amendment D to integrate and validate CLICK, PRESS_KEY and TYPE_TEXT through the existing immutable Operation path, with independent action-specific verification and live macOS/TCC E2E.

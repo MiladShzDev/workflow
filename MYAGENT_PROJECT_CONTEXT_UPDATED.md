@@ -1,3 +1,9 @@
+## 2026-11-12 — Batch 7 first native TYPE_TEXT primitive committed; integration pending
+
+- Source commit `196c0e59449f8115e6c069b99aec5ae23f7d53ec` extends the existing Swift/Quartz native helper with a semantic Unicode text event mode and adds bounded Python adapter support. The helper revalidates process instance, window, element identity, focused/editable state, secure subrole, label/placeholder markers, and input bounds; it emits only a dispatch-unverified receipt.
+- Follow-up `aca162bab52a9c55c111a91b2f2b317a1885104e` adds a trusted approved-text resolver seam and rejects missing/mismatching approved-text bindings before dispatch. The production resolver is not composed yet.
+- This is a low-level primitive only: it is not connected to Durable Operation/ActionExecutor, no Action catalogue is enabled, and no independent CLICK/PRESS_KEY/TYPE_TEXT verifier exists. Batch 7 remains incomplete and local validation is pending. No tests/formatter/analyzer/compile/build/smoke validation was run. Preserve `backend/data/`.
+
 ## 2026-11-12 — ADR-076 Batch 7 scope accepted; TYPE_TEXT included with sensitive-field prohibition
 
 - Product Owner explicitly approved Batch 7 scope covering CLICK, PRESS_KEY and TYPE_TEXT, integrated with Operation-bound AX/visual target resolution, native macOS input, independent outcome verification, cancellation/unknown-outcome handling and live macOS/TCC E2E.

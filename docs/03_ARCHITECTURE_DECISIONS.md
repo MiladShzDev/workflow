@@ -3385,7 +3385,7 @@ nables existing Computer Use capabilities; it does not expand existing Action or
 ### Amendment D — Batch 7 native Action integration and macOS end-to-end acceptance
 
 **Date:** 2026-11-12  
-**Status:** ACCEPTED BY PRODUCT OWNER; SCOPE DEFINED; SOURCE NOT STARTED; LOCAL VALIDATION NOT RUN  
+**Status:** ACCEPTED BY PRODUCT OWNER; PARTIAL NATIVE INPUT SOURCE IMPLEMENTED; DURABLE OPERATION INTEGRATION NOT STARTED; LOCAL VALIDATION PENDING  
 **Scope approval:** The Product Owner explicitly approved adding `TYPE_TEXT` to Batch 7 alongside `CLICK` and `PRESS_KEY`. This approval authorizes implementation within the constraints below; it does not authorize typing credentials, secrets or other sensitive values.
 
 #### Domain boundary
@@ -3421,7 +3421,7 @@ No other Action type, general-purpose keyboard automation, clipboard/pasteboard 
 #### Dependencies and expected implementation areas
 
 - Reuse Batch 2 observation lifecycle, Batch 3 Operation-bound semantic/visual target resolution, Batch 4 `macos_native_input.py/.swift`, Batch 5 descriptor/runtime/verifier contracts, and Batch 6 durable sequencing and Desktop runner.
-- Expected Backend areas include the Action descriptor catalogue/builder and intent guards, runtime registry/composition, Operation Action execution, native adapter integration, independent outcome verification and trusted macOS evidence acquisition. Exact adapter/composition/test files must be confirmed from the source audit before edits.
+- Expected Backend areas include the Action descriptor catalogue/builder and intent guards, runtime registry/composition, Operation Action execution, native adapter integration, independent outcome verification and trusted macOS evidence acquisition. Source audit confirmed `macos_native_input.py/.swift` and `test_computer_use_macos_native_input.py` for the first native-input slice; Operation runtime/execution, Action Executor context, AgentContainer composition, trusted verifier and their direct/regression tests remain to be implemented.
 - Expected Desktop areas include the existing Operation runner/plan projection and approval-summary rendering only where required to show the exact approved text and support the three in-scope Actions. No second execution authority or approval path may be introduced.
 - Direct/regression tests must cover descriptor and intent binding, sensitive-field rejection, text limits and digest binding, target freshness/identity, TCC/permission denial, adapter dispatch uncertainty, verifier absence/mismatch/staleness, cancellation/deadline, durable admission/fencing, no-replay and Desktop sequential stop/resume behavior.
 
@@ -3446,4 +3446,4 @@ No other Action type, general-purpose keyboard automation, clipboard/pasteboard 
 - Remote screenshot/image disclosure, browser/DOM automation, clipboard/pasteboard, AppleScript, shell or generic script execution.
 - Relaxing any ADR-076 approval, Backend-authority, TCC, evidence, cancellation, deadline, fencing or no-replay rule.
 
-**Status:** Batch 7 scope is accepted. Source implementation has not started. No tests, formatter, analyzer, compile, build, smoke check or live macOS validation was run for this documentation-only scope record. Preserve `backend/data/`.
+**Status:** Batch 7 scope is accepted. Source commit `196c0e59449f8115e6c069b99aec5ae23f7d53ec` adds a bounded semantic Unicode native-input primitive and focused test source; follow-up `aca162bab52a9c55c111a91b2f2b317a1885104e` adds a fail-closed trusted approved-text resolver seam. These are not connected to durable Operation execution, no Action catalogue entry is enabled, and no independent postcondition verifier is implemented for CLICK/PRESS_KEY/TYPE_TEXT. The resolver callback has no production composition yet and therefore TYPE_TEXT remains unavailable. Local validation has not run. Preserve `backend/data/`.
