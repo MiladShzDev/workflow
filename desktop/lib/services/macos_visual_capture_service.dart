@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 
-/// One-shot, local-only macOS ScreenCaptureKit bridge.
+/// Local-only ScreenCaptureKit result for one exact native window.
 
 class MacOSVisualCapture {
   const MacOSVisualCapture({required this.bytes, required this.windowId});
@@ -10,7 +10,7 @@ class MacOSVisualCapture {
   final Uint8List bytes;
   final int windowId;
 }
-///
+
 /// The native Runner checks its own Screen Recording TCC grant and requires
 /// exactly one visible window for the approved application. No disk writes,
 /// continuous stream, audio, or cursor capture are used.

@@ -78,7 +78,17 @@ class AppDelegate: FlutterAppDelegate {
               contentFilter: filter,
               configuration: configuration
             )
-            guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == applicationID else {
+            let finalShareable = try await SCShareableContent.excludingDesktopWindows(
+              false,
+              onScreenWindowsOnly: true
+            )
+            let finalCandidates = finalShareable.windows.filter {
+              $0.isOnScreen && $0.owningApplication?.bundleIdentifier == applicationID
+                && $0.frame.width > 0 && $0.frame.height > 0
+            }
+            guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == applicationID,
+                  finalCandidates.count == 1,
+                  finalCandidates.first?.windowID == window.windowID else {
               throw NSError(domain: "MyAgentVisualCapture", code: 5)
             }
             let representation = NSBitmapImageRep(cgImage: image)
