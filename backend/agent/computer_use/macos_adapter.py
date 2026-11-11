@@ -1213,7 +1213,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             process_id = int(parts[0])
         except (TypeError, ValueError):
             return None
-        if process_id <= 0:
+        if process_id <= 0 or (expected_pid is not None and process_id != expected_pid):
             return None
         return process_id, parts[1].lower() == "true"
 
