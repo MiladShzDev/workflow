@@ -16,7 +16,7 @@ class MacOSPostActionVerificationTests(unittest.TestCase):
         return ProcessResult(True, "Process completed successfully", stdout, "", 0)
 
     def test_launch_is_reported_verified_only_when_application_is_running(self):
-        manager = self._manager(self._ok(), self._ok("true\n"))
+        manager = self._manager(self._ok(), self._ok("412|true\n"))
         adapter = MacOSComputerAdapter(process_manager=manager)
 
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
@@ -30,7 +30,7 @@ class MacOSPostActionVerificationTests(unittest.TestCase):
         self.assertEqual(manager.run.call_count, 2)
 
     def test_focus_requires_frontmost_state_confirmation(self):
-        manager = self._manager(self._ok(), self._ok("false\n"))
+        manager = self._manager(self._ok("412\n"), self._ok("412|false\n"))
         adapter = MacOSComputerAdapter(process_manager=manager)
 
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
@@ -43,7 +43,7 @@ class MacOSPostActionVerificationTests(unittest.TestCase):
         self.assertEqual(result.data["verification"]["property"], "frontmost")
 
     def test_close_requires_application_to_be_absent(self):
-        manager = self._manager(self._ok(), self._ok("false\n"))
+        manager = self._manager(self._ok(), self._ok("0\n"))
         adapter = MacOSComputerAdapter(process_manager=manager)
 
         with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
@@ -175,7 +175,7 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
         class ProcessManager:
             def run(self, executable, arguments, cwd, timeout):
                 return SimpleNamespace(
-                    cancelled=False, timed_out=False, success=True, stdout="true\n"
+                    cancelled=False, timed_out=False, success=True, stdout="412|true\n"
                 )
 
         adapter = MacOSComputerAdapter(process_manager=ProcessManager())
@@ -224,7 +224,7 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
         class ProcessManager:
             def run(self, executable, arguments, cwd, timeout):
                 return SimpleNamespace(
-                    cancelled=False, timed_out=False, success=True, stdout="false\n"
+                    cancelled=False, timed_out=False, success=True, stdout="412|false\n"
                 )
 
         adapter = MacOSComputerAdapter(process_manager=ProcessManager())

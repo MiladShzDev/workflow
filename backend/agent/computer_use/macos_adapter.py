@@ -332,10 +332,10 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             application,
             state_property=state_property,
             timeout_seconds=15,
+            request_id=request.request_id,
         )
         if observed is None:
             return None
-        _, matched_state = observed
         actual = "true" if matched_state else "false"
         observed_at = datetime.now(timezone.utc).isoformat()
         evidence_payload = {
@@ -1123,7 +1123,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             ' if (count of matchingProcesses) is not 1 then error "Target application process is missing or ambiguous"',
             ' set targetProcess to item 1 of matchingProcesses',
             ' set targetPid to unix id of targetProcess',
-            ' if targetPid is not greater than 0 then error "Target application process identity is invalid"',
+            ' if targetPid is 0 then error "Target application process identity is invalid"',
             ' set frontmost of targetProcess to true',
             ' if (unix id of targetProcess) is not targetPid then error "Target application process identity changed during focus"',
             ' return targetPid as text',
@@ -1169,7 +1169,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 ' if (count of matchingProcesses) is not 1 then error "Target application process is missing or ambiguous"',
                 ' set targetProcess to item 1 of matchingProcesses',
                 ' set targetPid to unix id of targetProcess',
-                ' if targetPid is not greater than 0 then error "Target application process identity is invalid"',
+                ' if targetPid is 0 then error "Target application process identity is invalid"',
             ]
             if expected_pid is not None:
                 lines.append(
@@ -1182,7 +1182,8 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 'end tell',
             ))
             script = "\n".join(lines)
-        token = ProcessManager.set_request_id(request_id) if request_id else None
+        active_request_id = request_id or ProcessManager.current_request_id()
+        token = ProcessManager.set_request_id(active_request_id) if active_request_id else None
         try:
             try:
                 checked = self._process_manager.run(
@@ -1191,7 +1192,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             except (OSError, RuntimeError, TypeError, ValueError, subprocess.TimeoutExpired):
                 return None
         finally:
-            if request_id:
+            if active_request_id:
                 ProcessManager.reset_request_id(token)
         if checked.cancelled or checked.timed_out or not checked.success:
             return None
