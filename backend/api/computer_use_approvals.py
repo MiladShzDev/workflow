@@ -1,5 +1,6 @@
 """Chat Computer Use proposal review and fail-closed execution API."""
 import base64
+import binascii
 import hashlib
 import re
 import secrets
@@ -398,6 +399,14 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
     if not isinstance(targets, list) or len(targets) != 1 or not isinstance(targets[0], str):
         return {"success": False, "status": "observation_requires_single_application_target"}
     application_id = targets[0]
+    try:
+        operation_deadline = datetime.fromisoformat(operation["created_at"]) + timedelta(
+            seconds=scope["deadline_seconds"]
+        )
+    except (KeyError, TypeError, ValueError):
+        return {"success": False, "status": "operation_deadline_invalid"}
+    if datetime.now(timezone.utc) >= operation_deadline:
+        return {"success": False, "status": "operation_deadline_expired"}
     visual_contract = envelope.get("visual_observation", {})
     consent = visual_contract.get("desktop_consent") if isinstance(visual_contract, dict) else None
     lifecycle = DualObservationLifecycle()
@@ -445,7 +454,7 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
                     "sha256": stored["sha256"], "target_application_id": application_id,
                     "observed_at": stored["observed_at"], "expires_at": stored["expires_at"],
                 })
-            except (ValueError, TypeError, VisualEvidenceValidationError):
+            except (ValueError, TypeError, binascii.Error, VisualEvidenceValidationError):
                 visual_result.update({"status": "failed", "reason": "visual_evidence_rejected"})
                 lifecycle.visual.transition("failed", metadata={"reason": "visual_evidence_rejected"})
         else:

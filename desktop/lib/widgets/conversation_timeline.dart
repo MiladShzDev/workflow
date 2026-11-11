@@ -256,6 +256,9 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
     final contentBindings = envelope is Map ? envelope['content_bindings'] : null;
     final pending = status == 'awaiting_user_approval';
     final visualRequested = visual is Map && visual['local_capture_allowed'] == true;
+    final visualConsentEligible = visualRequested &&
+        applicationTargets is List && applicationTargets.length == 1 &&
+        applicationTargets.single is String;
     final visualGranted = consent is Map && consent['granted'] == true;
     final statusLabel = switch (status) {
       'awaiting_user_approval' => 'Awaiting your approval',
@@ -318,7 +321,7 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
                 Text('Operation deadline: $deadline seconds'),
                 Text('Visual capture requested by proposal: $captureAllowed'),
                 Text('Remote Provider visual disclosure: $remoteAllowed'),
-                if (visualRequested && !visualGranted && pending) ...[
+                if (visualConsentEligible && !visualGranted && pending) ...[
                   const SizedBox(height: 8),
                   CheckboxListTile(
                     key: ValueKey<String>('visual-capture-consent-${operation['operation_id']}'),
@@ -333,6 +336,10 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
                       'Optional and separate from Operation approval. MyAgent may capture one uniquely identified visible window of the listed application, keep it in memory for up to 30 seconds, and never send image bytes to the Provider, chat history, logs, or telemetry. macOS Screen Recording permission is also required.',
                     ),
                   ),
+                ],
+                if (visualRequested && !visualConsentEligible && pending) ...[
+                  const SizedBox(height: 6),
+                  const Text('Visual Capture consent is unavailable because the Operation does not identify exactly one application target.'),
                 ],
                 if (visualGranted) ...[
                   const SizedBox(height: 6),
