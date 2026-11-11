@@ -271,5 +271,57 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         put.assert_not_called()
 
 
+    def test_visual_capture_failure_does_not_erase_successful_ax_observation(self):
+        from datetime import datetime, timezone
+
+        consent = {
+            "granted": True,
+            "target_application_id": "com.example.editor",
+            "capture_mode": "one_shot",
+            "max_frames": 1,
+        }
+        operation = {
+            "operation_id": self.operation_id,
+            "approval_id": self.approval_id,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "operation_digest": self.digest,
+            "status": "executing",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "envelope": {
+                "scope": {"application_targets": ["com.example.editor"], "deadline_seconds": 120},
+                "visual_observation": {"desktop_consent": consent},
+            },
+        }
+        with (
+            patch.object(approval_api.approval_store, "get_operation", return_value=operation),
+            patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
+            patch.object(approval_api.container.request_manager, "get", return_value={
+                "status": "awaiting_computer_use", "computer_use_enabled": True,
+                "computer_use_operation_id": self.operation_id,
+            }),
+            patch.object(approval_api.MacOSAccessibilityObserver, "observe", return_value={
+                "status": "complete", "application_id": "com.example.editor",
+                "window_id": "Main", "observed_at": datetime.now(timezone.utc).isoformat(),
+                "process_id": 123, "process_instance_id": "instance-1",
+                "text": "Local AX text", "elements": [{"element_id": "e1"}],
+            }),
+            patch.object(approval_api.container.computer_use_observation_registry, "register", return_value="ax-ref"),
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/observations",
+                json={
+                    **self.identity_payload,
+                    "visual_capture_status": "unavailable",
+                },
+            )
+        body = response.json()
+        self.assertTrue(body["success"])
+        self.assertEqual(body["ax"]["status"], "complete")
+        self.assertEqual(body["ax"]["reference"], "ax-ref")
+        self.assertEqual(body["ax"]["text"], "Local AX text")
+        self.assertEqual(body["visual"]["status"], "unavailable")
+
+
 if __name__ == "__main__":
     unittest.main()
