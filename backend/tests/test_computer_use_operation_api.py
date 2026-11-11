@@ -84,6 +84,56 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "digest": self.digest,
         }
 
+    def test_pending_operation_content_preview_returns_exact_text_to_owning_conversation(self):
+        from agent.computer_use.operation_content_preview import OperationContentPreview
+
+        operation = {
+            "operation_id": self.operation_id,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "status": "awaiting_user_approval",
+        }
+        preview = OperationContentPreview(
+            operation_id=self.operation_id,
+            operation_digest=self.digest,
+            content_id="payload-ref",
+            sha256="1" * 64,
+            byte_length=5,
+            text="Hello",
+        )
+        with (
+            patch.object(approval_api.approval_store, "get_operation", return_value=operation),
+            patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
+            patch.object(approval_api.container.request_manager, "get", return_value={"request_id": self.request_id}),
+            patch.object(OperationContentPreviewResolver, "resolve", return_value=preview) as resolve,
+        ):
+            response = self.client.get(
+                f"/api/v1/computer-use/operations/{self.operation_id}/content-preview",
+                params={"conversation_id": self.conversation_id},
+            )
+        self.assertTrue(response.json()["success"])
+        self.assertEqual(response.json()["preview"]["text"], "Hello")
+        self.assertEqual(response.json()["preview"]["content_id"], "payload-ref")
+        self.assertEqual(resolve.call_args.kwargs["conversation_id"], self.conversation_id)
+
+    def test_pending_operation_content_preview_rejects_other_conversation(self):
+        operation = {
+            "operation_id": self.operation_id,
+            "request_id": self.request_id,
+            "conversation_id": "0" * 32,
+            "status": "awaiting_user_approval",
+        }
+        with (
+            patch.object(approval_api.approval_store, "get_operation", return_value=operation),
+            patch.object(OperationContentPreviewResolver, "resolve") as resolve,
+        ):
+            response = self.client.get(
+                f"/api/v1/computer-use/operations/{self.operation_id}/content-preview",
+                params={"conversation_id": self.conversation_id},
+            )
+        self.assertEqual(response.json()["status"], "conversation_mismatch")
+        resolve.assert_not_called()
+
     def test_action_admission_constructs_fixed_backend_action_envelope(self):
         admitted = OperationActionAdmissionResult(
             True,

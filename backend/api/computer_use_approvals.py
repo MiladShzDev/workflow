@@ -14,6 +14,10 @@ from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
 from agent.computer_use.operation_models import ComputerUseOperation, OperationValidationError
+from agent.computer_use.operation_content_preview import (
+    OperationContentPreviewResolver,
+    OperationContentPreviewError,
+)
 from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
 from agent.computer_use.visual_evidence_store import VisualEvidenceStore, VisualEvidenceValidationError
 from agent.computer_use.dual_observation_runtime import DualObservationLifecycle
@@ -337,6 +341,46 @@ async def get_operation(operation_id: str, conversation_id: str):
     if conversation_store.find_request_conversation(record["request_id"]) != conversation_id:
         return {"success": False, "status": "request_conversation_mismatch"}
     return {"success": True, "operation": record, "execution_enabled": _execution_enabled()}
+
+
+@router.get("/operations/{operation_id}/content-preview")
+async def preview_operation_content(operation_id: str, conversation_id: str):
+    """Return exact bound text only to the owning Desktop while approval is pending."""
+    try:
+        record = await run_in_threadpool(approval_store.get_operation, operation_id)
+    except ValueError:
+        return {"success": False, "status": "invalid_request"}
+    if record is None:
+        return {"success": False, "status": "not_found"}
+    if record.get("conversation_id") != conversation_id:
+        return {"success": False, "status": "conversation_mismatch"}
+    request_id = record.get("request_id")
+    if (
+        not isinstance(request_id, str)
+        or conversation_store.find_request_conversation(request_id) != conversation_id
+    ):
+        return {"success": False, "status": "request_conversation_mismatch"}
+    request_state = container.request_manager.get(request_id)
+    try:
+        preview = await run_in_threadpool(
+            OperationContentPreviewResolver(container.computer_use_payload_store).resolve,
+            operation_record=record,
+            request_state=request_state,
+            conversation_id=conversation_id,
+        )
+    except OperationContentPreviewError:
+        return {"success": False, "status": "content_preview_unavailable"}
+    return {
+        "success": True,
+        "preview": {
+            "operation_id": preview.operation_id,
+            "operation_digest": preview.operation_digest,
+            "content_id": preview.content_id,
+            "sha256": preview.sha256,
+            "byte_length": preview.byte_length,
+            "text": preview.text,
+        },
+    }
 
 
 @router.post("/operations/{operation_id}/decision")
