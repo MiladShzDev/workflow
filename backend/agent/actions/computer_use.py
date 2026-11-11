@@ -74,6 +74,8 @@ class ComputerUseActionExecutor(Action):
                     getattr(receipt, "status", None) != "dispatched_unverified"
                     or type(getattr(receipt, "event_count", None)) is not int
                     or getattr(receipt, "event_count", 0) < 1
+                    or type(getattr(receipt, "process_id", None)) is not int
+                    or getattr(receipt, "process_id", 0) < 1
                 ):
                     return ActionResult(False, "Native text-input dispatch receipt is invalid")
                 return ActionResult(

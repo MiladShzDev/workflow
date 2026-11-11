@@ -17,6 +17,7 @@ from unittest.mock import Mock
 from agent.actions.models import ActionRequest, ActionResult
 from agent.computer_use.models import ComputerUseAction
 from agent.computer_use.operation_action_context import OperationActionTrustedContext
+from agent.computer_use.action_descriptor_catalogue import DEFAULT_ACTION_DESCRIPTOR_CATALOGUE
 
 
 class OperationActionRuntimeRegistryTests(unittest.TestCase):
@@ -60,6 +61,7 @@ class OperationActionRuntimeRegistryTests(unittest.TestCase):
         return ActionDescriptorSpec(**values)
 
     def test_type_text_runtime_dispatch_requires_trusted_operation_context(self):
+        self.assertIsNone(DEFAULT_ACTION_DESCRIPTOR_CATALOGUE.get("TYPE_TEXT"))
         spec = self._spec(
             action_type="TYPE_TEXT",
             effect="ui.type_text",
