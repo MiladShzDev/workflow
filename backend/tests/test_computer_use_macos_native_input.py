@@ -21,6 +21,7 @@ from agent.computer_use.operation_target_resolution import (
     SemanticOperationTarget,
     VisualOperationTarget,
 )
+from agent.computer_use.operation_action_context import OperationActionTrustedContext
 from agent.computer_use.visual_evidence_store import VisualEvidenceStore
 from agent.process_manager import ProcessManager, ProcessResult
 
@@ -177,6 +178,91 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         self.assertEqual(payload["mode"], "semantic_type_text")
         self.assertEqual(payload["text"], "سلام 🌱")
         self.assertEqual(receipt.event_count, 2)
+
+    def _trusted_type_text_context(self):
+        operation = {
+            "operation_id": "o" * 32,
+            "approval_id": "a" * 32,
+            "operation_digest": "d" * 64,
+            "request_id": "request-1",
+            "conversation_id": "c" * 32,
+            "status": "executing",
+            "envelope": {"scope": {"application_targets": ["com.example.editor"]}},
+            "action_ledger": [{
+                "action_id": "x" * 32, "action_type": "TYPE_TEXT", "status": "admitted",
+            }],
+        }
+        state = {
+            "request_id": "request-1",
+            "status": "awaiting_computer_use",
+            "computer_use_enabled": True,
+            "computer_use_operation_id": "o" * 32,
+            "computer_use_operation_action_id": "x" * 32,
+            "computer_use_execution_admitted": True,
+        }
+        return OperationActionTrustedContext(
+            operation_id="o" * 32,
+            action_id="x" * 32,
+            request_id="request-1",
+            conversation_id="c" * 32,
+            operation_record=operation,
+            request_state=state,
+            approved_text="exact approved text",
+        )
+
+    def test_operation_type_text_resolves_ax_target_and_uses_only_trusted_context_text(self):
+        context = self._trusted_type_text_context()
+        locator = {
+            "observation_ref": "observation-ref",
+            "application_id": "com.example.editor",
+            "window_id": "Document",
+            "element_id": "notes-field",
+        }
+        expected = NativeInputDispatchReceipt("dispatched_unverified", 4321, 2)
+        with (
+            patch.object(self.resolver, "resolve_semantic_target", return_value=_semantic_target()) as resolve,
+            patch.object(self.adapter, "type_text_semantic", return_value=expected) as dispatch,
+        ):
+            result = self.adapter.type_text_for_operation(locator, trusted_context=context)
+        self.assertEqual(result, expected)
+        resolve.assert_called_once()
+        self.assertEqual(resolve.call_args.kwargs["observation_ref"], "observation-ref")
+        dispatch.assert_called_once_with(
+            _semantic_target(),
+            "exact approved text",
+            operation_record=context.operation_record,
+            request_state=context.request_state,
+            conversation_id=context.conversation_id,
+            timeout_seconds=10,
+        )
+
+    def test_operation_type_text_rejects_provider_text_or_extra_target_fields(self):
+        context = self._trusted_type_text_context()
+        locator = {
+            "observation_ref": "observation-ref",
+            "application_id": "com.example.editor",
+            "window_id": "Document",
+            "element_id": "notes-field",
+            "text": "provider supplied alternative",
+        }
+        with patch.object(self.resolver, "resolve_semantic_target") as resolve:
+            with self.assertRaisesRegex(NativeInputError, "semantic_target_locator_invalid"):
+                self.adapter.type_text_for_operation(locator, trusted_context=context)
+        resolve.assert_not_called()
+
+    def test_operation_type_text_rejects_unadmitted_or_out_of_scope_context(self):
+        context = self._trusted_type_text_context()
+        context.request_state["computer_use_execution_admitted"] = False
+        locator = {
+            "observation_ref": "observation-ref",
+            "application_id": "com.example.editor",
+            "window_id": "Document",
+            "element_id": "notes-field",
+        }
+        with patch.object(self.resolver, "resolve_semantic_target") as resolve:
+            with self.assertRaisesRegex(NativeInputError, "trusted_operation_context_invalid"):
+                self.adapter.type_text_for_operation(locator, trusted_context=context)
+        resolve.assert_not_called()
 
     def test_semantic_type_text_fails_closed_without_approved_operation_binding(self):
         with self.assertRaisesRegex(NativeInputError, "approved_operation_text_binding_missing"):

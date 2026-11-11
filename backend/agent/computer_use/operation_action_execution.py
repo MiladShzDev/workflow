@@ -30,6 +30,7 @@ from agent.computer_use.action_descriptor_catalogue import (
     resolve_action_descriptor_spec,
 )
 from agent.computer_use.operation_action_runtime import OperationActionRuntimeRegistry
+from agent.computer_use.operation_action_context import OperationActionTrustedContext
 from agent.computer_use.approval_store import (
     ApprovalConflict,
     ApprovalNotFound,
@@ -64,19 +65,6 @@ class OperationActionExecutionRequest:
     expected_operation_digest: str
     request_id: str
     conversation_id: str
-
-
-@dataclass(frozen=True, slots=True)
-class OperationActionTrustedContext:
-    """Ephemeral Backend-only context carried beside canonical Action parameters."""
-
-    operation_id: str
-    action_id: str
-    request_id: str
-    conversation_id: str
-    operation_record: Mapping[str, Any]
-    request_state: Mapping[str, Any]
-    approved_text: str
 
 
 @dataclass(frozen=True, slots=True)
