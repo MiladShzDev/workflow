@@ -172,7 +172,7 @@ The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate remains false. No other
 ## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
 
 **Date:** 2026-11-09  
-**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; SOLE OPEN NORMATIVE COMPUTER USE CONTRACT; BATCHES 1–6 SOURCE AND DIRECT/REGRESSION TESTS IMPLEMENTED; BATCH 2 FOCUSED LOCAL VALIDATION PASS (75/75); BATCH 3 FOCUSED LOCAL VALIDATION PASS (48/48); BATCH 4 FOCUSED LOCAL VALIDATION PASS (14/14 PYTHON + SWIFT TYPE-CHECK); BATCH 5 FOCUSED LOCAL VALIDATION PASS (57 TESTS + 23 SUBTESTS); BATCH 6 FOCUSED LOCAL VALIDATION PASS (131 BACKEND TESTS + 48 SUBTESTS; 32 FLUTTER TESTS); LIVE MACOS/TCC AND END-TO-END ACCEPTANCE OPEN; AMENDMENTS A/B/C ACCEPTED  
+**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; SOLE OPEN NORMATIVE COMPUTER USE CONTRACT; BATCHES 1–6 SOURCE AND DIRECT/REGRESSION TESTS IMPLEMENTED; BATCH 2 FOCUSED LOCAL VALIDATION PASS (75/75); BATCH 3 FOCUSED LOCAL VALIDATION PASS (48/48); BATCH 4 FOCUSED LOCAL VALIDATION PASS (14/14 PYTHON + SWIFT TYPE-CHECK); BATCH 5 FOCUSED LOCAL VALIDATION PASS (57 TESTS + 23 SUBTESTS); BATCH 6 FOCUSED LOCAL VALIDATION PASS (131 BACKEND TESTS + 48 SUBTESTS; 32 FLUTTER TESTS); LIVE MACOS/TCC AND END-TO-END ACCEPTANCE OPEN; AMENDMENTS A/B/C/D ACCEPTED  
 **Supersedes:** The per-low-level-Action Human-in-the-Loop approval granularity in ADR-069/ADR-073/ADR-075 only; all unrelated decisions in those ADRs remain in force.  
 **Retains:** ADR-073 text-only Provider boundary, canonical ActionProtocol/ActionValidator/ActionExecutor path, identity binding, TCC, cancellation, timeout, idempotency, terminal fencing and outcome verification. The process-wide Computer Use Execution Gate is explicitly removed and MUST NOT be reintroduced; request-scoped approval and all per-Action safety controls remain mandatory.  
 **Canonical contract:** ADR-076 is the sole normative Computer Use contract. Supporting Computer Use contract documents have been retired; implementation evidence remains in source, tests, validation logs and historical records.
@@ -3380,3 +3380,70 @@ nables existing Computer Use capabilities; it does not expand existing Action or
 - Focused Flutter tests: runner **7/7**, timeline **12/12**, Operation transport **8/8** and native inference **43/43** — **70/70 PASS**.
 - Targeted `flutter analyze`: **0 errors, 0 warnings, 27 info-level notices**. `git diff --check` completed without reported errors.
 - This evidence covers the Desktop Operation runner/integration regressions only. It does not establish full Flutter/Backend validation, packaged macOS/TCC behavior, native OS acceptance or end-to-end Computer Use acceptance. The local working tree also contained generated/modified `backend/data/` artifacts, which were not part of this change and must be preserved.
+
+
+### Amendment D — Batch 7 native Action integration and macOS end-to-end acceptance
+
+**Date:** 2026-11-12  
+**Status:** ACCEPTED BY PRODUCT OWNER; SCOPE DEFINED; SOURCE NOT STARTED; LOCAL VALIDATION NOT RUN  
+**Scope approval:** The Product Owner explicitly approved adding `TYPE_TEXT` to Batch 7 alongside `CLICK` and `PRESS_KEY`. This approval authorizes implementation within the constraints below; it does not authorize typing credentials, secrets or other sensitive values.
+
+#### Domain boundary
+
+Complete the existing ADR-076 path from Operation-bound AX/visual observation and target resolution through trusted native macOS input, durable Action execution, independent outcome verification, cancellation/unknown-outcome handling and the existing Desktop Operation runner. Exercise the integrated path on the developer's macOS environment with real TCC attribution and bounded live UI scenarios. The Backend remains the authority for intent, immutable Operation scope, policy, Action admission, dispatch eligibility, evidence and terminal outcomes.
+
+Only these three additional Action types are in this Batch:
+
+- `CLICK`: semantic AX target click and visual-evidence-bound point click, only where the exact target and an independent action-specific postcondition can be established.
+- `PRESS_KEY`: a narrowly allowlisted, non-destructive key event against a freshly revalidated semantic focused target. Arbitrary key codes, modifier combinations, shortcuts, raw event flags and destructive/system-level key sequences are excluded.
+- `TYPE_TEXT`: insertion of exact, bounded, non-sensitive text explicitly present in and approved by the immutable Operation. Text must be bound into the canonical Action/Operation digest; no Provider-generated, inferred, substituted or subsequently modified text may be typed.
+
+No other Action type, general-purpose keyboard automation, clipboard/pasteboard injection, shell/AppleScript execution, browser/DOM control, remote visual disclosure or workspace mutation is included.
+
+#### Mandatory TYPE_TEXT restrictions
+
+1. Reject secure text controls and any target whose secure/editable/focused state cannot be established from fresh trusted AX evidence. Revalidate the same application process instance, window, element identity, role, focused state and editability immediately before dispatch.
+2. Fail closed when the target or its surrounding semantic context indicates a password, passcode, one-time code, authentication/recovery code, API/access token, private key, secret, payment/card/bank credential or other credential/security-sensitive field. Ambiguous classification is a rejection, not a prompt to guess.
+3. Never type passwords, credentials, secrets, OTPs, recovery phrases, payment credentials or equivalent sensitive values, even if a Provider proposes them or they appear in the Operation. This approval is not an exception to that prohibition.
+4. Require the exact text to be visible in the user-approved Operation summary and cryptographically bound to its immutable digest. Enforce strict UTF-8 validity, Unicode/control-character policy, a small explicit byte/character ceiling, and reject empty, oversized or malformed input. Do not log, trace, persist in diagnostics or include plaintext in error messages.
+5. Use only the fixed-purpose Swift/Quartz native input implementation. No clipboard, pasteboard, AppleScript, shell, arbitrary executable or generic event injection fallback is permitted.
+6. The independent verifier must establish the exact expected non-sensitive text effect from fresh trusted local evidence. Compare the observed value to the approved value within the trusted verifier; evidence/logging should retain only the minimum result and digest/reference, not plaintext. Missing, redacted, ambiguous, stale or inaccessible read-back yields UNKNOWN/UNVERIFIED, never success.
+
+#### Shared security and lifecycle invariants
+
+- One explicit approval for one immutable Operation; every Action remains in-scope and independently canonicalized, policy-authorized, target-revalidated, durably admitted and fenced by the Backend.
+- AX and visual target bindings remain request/Operation-owned, freshness-bounded and revalidated at the final native dispatch boundary. Visual evidence remains local-only and is never sent to a Provider.
+- macOS Accessibility, Screen Recording and any applicable input-control TCC permissions are independent prerequisites. Validate the actual responsible signed/debug application identity and real dispatch attribution; do not infer permission from a helper probe or a successful unit test.
+- Native dispatch receipts are not success evidence. Each Action needs a trusted, independent, action-specific verifier and fresh evidence bound to the exact request, Operation, Action, target, parameters digest and postcondition.
+- Cancellation and deadline are checked at the last safe pre-dispatch boundary. If dispatch may have occurred and its outcome is uncertain, stop the sequence, retain the appropriate fence and never automatically replay. Resume only a durable verified-success prefix under the existing Batch 6 rules.
+- No process-wide Execution Gate, replacement global gate, one-shot bypass, new approval surface, mutable Operation scope, parallel dispatch, retry/replan or automatic rollback.
+
+#### Dependencies and expected implementation areas
+
+- Reuse Batch 2 observation lifecycle, Batch 3 Operation-bound semantic/visual target resolution, Batch 4 `macos_native_input.py/.swift`, Batch 5 descriptor/runtime/verifier contracts, and Batch 6 durable sequencing and Desktop runner.
+- Expected Backend areas include the Action descriptor catalogue/builder and intent guards, runtime registry/composition, Operation Action execution, native adapter integration, independent outcome verification and trusted macOS evidence acquisition. Exact adapter/composition/test files must be confirmed from the source audit before edits.
+- Expected Desktop areas include the existing Operation runner/plan projection and approval-summary rendering only where required to show the exact approved text and support the three in-scope Actions. No second execution authority or approval path may be introduced.
+- Direct/regression tests must cover descriptor and intent binding, sensitive-field rejection, text limits and digest binding, target freshness/identity, TCC/permission denial, adapter dispatch uncertainty, verifier absence/mismatch/staleness, cancellation/deadline, durable admission/fencing, no-replay and Desktop sequential stop/resume behavior.
+
+#### Acceptance criteria
+
+1. The production catalogue enables only CLICK, PRESS_KEY and TYPE_TEXT after each has complete trusted target strategy, intent guard, risk/capability/timeout/cancellation policy, native adapter binding and independent verifier. Any incomplete Action remains unavailable; metadata alone never enables it.
+2. CLICK works only for freshly revalidated semantic or visual targets and reaches a verified, action-specific postcondition. Ambiguous or non-verifiable clicks remain unavailable or UNKNOWN.
+3. PRESS_KEY accepts only the explicit safe allowlist, revalidates the exact focused semantic target, and reaches its independently verified postcondition. Unlisted keys and unsupported modifier/system combinations fail closed.
+4. TYPE_TEXT meets every mandatory restriction above. Tests prove sensitive controls and ambiguous fields are rejected before dispatch, plaintext is not leaked to logs/evidence, and only exact digest-bound approved text can be typed.
+5. Native helper input/output schemas are strict, bounded and version-compatible; cancellation/timeout/ambiguous helper completion is treated as potentially dispatched and is non-replayable.
+6. TCC is validated on the actual packaged/debug app responsible for dispatch. Record which macOS permission was required, which process identity was responsible, the observed grant/denial, and the real UI dispatch result. No TCC database manipulation or permission bypass.
+7. Independent verifier tests establish VERIFIED only from fresh, complete, trusted, exact-identity evidence after dispatch. Missing/ambiguous/stale evidence yields UNKNOWN/UNVERIFIED; a verified false postcondition yields FAILED.
+8. Live macOS E2E covers explicit Operation approval, AX observation, visual observation where separately consented, target resolution, each enabled Action, independent verification, cancellation, deadline, permission denial and safe stop/resume. Include a non-sensitive text field only for TYPE_TEXT acceptance.
+9. Existing Launch/Focus and Batch 2–6 regressions remain intact; no full-suite claim is required unless separately requested. Developer runs the minimum essential local tests and live scenarios one command/step at a time and supplies evidence with exact checkout SHA.
+10. After evidence, synchronize ADR-076, relevant domain docs, Project Context, Current Phase, Validation Log and Changelog. Until then status remains SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING or NOT STARTED, never PASS.
+
+#### Explicit non-goals
+
+- Typing credentials, passwords, OTPs, API keys/tokens, recovery phrases, payment/banking details or other sensitive values.
+- Arbitrary keyboard/mouse automation, global shortcuts, destructive keys, key chords or unbounded text entry.
+- Enabling IMPORT_PAYLOAD, filesystem/workspace mutation, RUN_PROCESS, CLOSE_APPLICATION or any other Action.
+- Remote screenshot/image disclosure, browser/DOM automation, clipboard/pasteboard, AppleScript, shell or generic script execution.
+- Relaxing any ADR-076 approval, Backend-authority, TCC, evidence, cancellation, deadline, fencing or no-replay rule.
+
+**Status:** Batch 7 scope is accepted. Source implementation has not started. No tests, formatter, analyzer, compile, build, smoke check or live macOS validation was run for this documentation-only scope record. Preserve `backend/data/`.

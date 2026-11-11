@@ -1233,3 +1233,10 @@ The exact Action request fence is released only after the terminal ledger write 
 - Developer-reported local validation: Backend **131 passed, 48 subtests passed**; Flutter **32 tests passed** on source HEAD `e636babb4d8192730db8a0b7403769b8ecd01abe`.
 - Focused validation only; full suites, real macOS/TCC/native dispatch and end-to-end acceptance remain Batch 7. Exact commands and boundaries: `docs/history/VALIDATION_LOG.md`.
 - No new Action/API/approval surface or native capability was added. `backend/data/` was preserved.
+
+
+## 2026-11-12 — ADR-076 Batch 7 scope accepted
+
+- Product Owner approved Batch 7 integration scope for CLICK, PRESS_KEY and TYPE_TEXT, including native macOS dispatch, independent action-specific verification, cancellation/unknown-outcome handling and live macOS/TCC E2E.
+- TYPE_TEXT is strictly limited to exact digest-bound, bounded, non-sensitive text visible in the approved Operation. Credentials, secrets, OTPs, recovery/payment/security-sensitive values and secure/ambiguous fields are prohibited. No clipboard/pasteboard fallback.
+- Scope and acceptance criteria are recorded in ADR-076 Amendment D. Documentation only; no runtime source/test changes and no validation commands were run. Preserve backend/data/.

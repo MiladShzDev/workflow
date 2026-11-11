@@ -1,3 +1,13 @@
+## 2026-11-12 — ADR-076 Batch 7 Native Action Integration and macOS E2E (SCOPE ACCEPTED; SOURCE NOT STARTED)
+
+- **Scope:** integrate CLICK, PRESS_KEY and TYPE_TEXT into the existing Operation lifecycle; complete native dispatch, independent action-specific verification, cancellation/unknown-outcome handling and live macOS/TCC E2E.
+- **TYPE_TEXT boundary:** exact bounded non-sensitive text explicitly visible in and digest-bound to the immutable approved Operation only. Reject credentials/secrets/OTP/recovery/payment/security-sensitive values and secure or ambiguous fields. No clipboard/pasteboard or alternate injection path.
+- **Required invariants:** one explicit approval per immutable Operation; Backend authority; per-Action canonical validation/admission/fencing; fresh Operation-bound targets; independent TCC; local-only visual evidence; independent verifier; no automatic replay of uncertain side effects.
+- **Acceptance:** only fully implemented and independently verifiable Actions may enter the production catalogue. Real macOS responsible-process/TCC and live UI E2E evidence is mandatory. Exact scope and acceptance criteria: ADR-076 Amendment D.
+- **Status:** scope accepted by Product Owner. Source implementation and local validation have not started. Preserve backend/data/.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 6 Session Orchestrator (FOCUSED LOCAL VALIDATION PASS)
 
 - **Scope delivered:** sequential multi-step execution remains within one immutable approved Operation. Desktop reuses the existing runner; Backend enforces trusted catalogue prerequisites atomically at durable Action admission.

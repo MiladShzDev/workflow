@@ -1,3 +1,10 @@
+## 2026-11-12 — ADR-076 Batch 7 scope accepted
+
+- Batch 7 is explicitly scoped by ADR-076 Amendment D to integrate and validate CLICK, PRESS_KEY and TYPE_TEXT through the existing immutable Operation path, with independent action-specific verification and live macOS/TCC E2E.
+- TYPE_TEXT is approved only for exact, bounded, non-sensitive text visible in and bound to the approved Operation. Credentials, passwords, OTPs, tokens, recovery/payment/security-sensitive values and secure/ambiguous fields remain prohibited. No clipboard/pasteboard fallback.
+- No Action is enabled until its full trusted runtime and verifier contract is complete. Existing approval, target freshness, Backend authority, TCC, local-only visual evidence, cancellation, fencing and no-replay invariants remain mandatory.
+- Scope is accepted; implementation has not started. See ADR-076 Amendment D. Preserve backend/data/.
+
 ## 2026-11-11 — ADR-076 Batch 6 Session Orchestrator (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Source and direct/regression test implementation is committed on `main`: `88a248d252ce9366f16dcd7178b2b178dbff56e6` and hardening follow-up `e636babb4d8192730db8a0b7403769b8ecd01abe`; scope was recorded in `928cbe67843a4bfc63014f53f22a8edb188d9f99`.

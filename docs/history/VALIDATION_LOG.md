@@ -2111,3 +2111,10 @@ git diff --check
 - **Evidence provenance:** exact commands and terminal outputs were supplied by the developer from the local Mac. The assistant did not execute tests.
 - **Acceptance boundary:** **PASS for focused Batch 6 Backend and Desktop orchestration validation only.** No full Backend or Flutter suite, formatter, analyzer, compile/build, real CGEvent/native dispatch, macOS TCC attribution, live UI side-effect verification or end-to-end Computer Use run is evidenced here. Those remain Batch 7 acceptance gates.
 - **Safety:** no `backend/data/` artifacts were modified, staged, restored, cleaned or committed. Documentation-only update; no runtime source/test source changed in this commit.
+
+
+## 2026-11-12 — ADR-076 Batch 7 scope approval (NO VALIDATION RUN)
+
+- Product Owner explicitly approved Batch 7 scope for CLICK, PRESS_KEY and TYPE_TEXT. The scope, dependencies, mandatory sensitive-field restrictions, security invariants and acceptance criteria are recorded in ADR-076 Amendment D.
+- This commit is documentation-only. No production source or test source changed; no tests, formatter, analyzer, compile, build, smoke check or live macOS/TCC validation was run. There is no validation PASS to report.
+- Source implementation remains NOT STARTED. Preserve backend/data/.

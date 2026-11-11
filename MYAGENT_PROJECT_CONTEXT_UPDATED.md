@@ -1,3 +1,10 @@
+## 2026-11-12 — ADR-076 Batch 7 scope accepted; TYPE_TEXT included with sensitive-field prohibition
+
+- Product Owner explicitly approved Batch 7 scope covering CLICK, PRESS_KEY and TYPE_TEXT, integrated with Operation-bound AX/visual target resolution, native macOS input, independent outcome verification, cancellation/unknown-outcome handling and live macOS/TCC E2E.
+- TYPE_TEXT is restricted to exact, bounded, non-sensitive text explicitly visible in and digest-bound to the immutable approved Operation. Secure or ambiguous fields and credentials/secrets/OTP/recovery/payment/security-sensitive values are prohibited even when proposed; fail closed. No clipboard/pasteboard or fallback injection.
+- Each Action remains unavailable unless its complete trusted target, intent, policy/capability, native adapter, cancellation and independent verifier contracts are implemented. TCC is independent; visual evidence remains local-only; uncertain dispatch is non-replayable.
+- Batch 7 scope and acceptance criteria are recorded in Amendment D to ADR-076. Source implementation has NOT started. This documentation-only scope update ran no tests or validation. Preserve backend/data/.
+
 ## 2026-11-11 — ADR-076 Batch 6 Session Orchestrator (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Source and direct/regression test implementation is committed on `main`: `88a248d252ce9366f16dcd7178b2b178dbff56e6` and hardening follow-up `e636babb4d8192730db8a0b7403769b8ecd01abe`; scope was recorded in `928cbe67843a4bfc63014f53f22a8edb188d9f99`.
