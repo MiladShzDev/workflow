@@ -189,9 +189,16 @@ def _cancel_unconsumed_computer_use_proposals(request_id: str, request_state: di
         return 0
     # Import lazily to keep the task runner independent of the approval API at
     # module initialization time. Both routes share the same durable store.
-    from api.computer_use_approvals import approval_store
+    from api.computer_use_approvals import (
+        approval_store,
+        visual_evidence_store,
+    )
     try:
-        return approval_store.cancel_unconsumed_for_request(request_id)
+        cancelled = approval_store.cancel_unconsumed_for_request(request_id)
+        cancelled += approval_store.cancel_unconsumed_operations_for_request(request_id)
+        container.computer_use_observation_registry.clear_request(request_id)
+        visual_evidence_store.clear_request(request_id)
+        return cancelled
     except (TypeError, ValueError):
         logger.exception("COMPUTER_USE_APPROVAL_CANCELLATION_FAILED request_id=%s", request_id)
         return 0

@@ -17,6 +17,7 @@ from agent.computer_use.operation_models import ComputerUseOperation, OperationV
 from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
 from agent.computer_use.visual_evidence_store import VisualEvidenceStore, VisualEvidenceValidationError
 from agent.computer_use.dual_observation_runtime import DualObservationLifecycle
+from agent.process_manager import ProcessManager
 from agent.computer_use.operation_action_admission import admit_operation_action
 from agent.computer_use.operation_action_execution import OperationActionExecutionRequest
 from agent.computer_use.operation_terminal_verification import OperationTerminalVerificationRequest
@@ -487,9 +488,13 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
                 remaining = max(1, min(15, int(remaining_seconds)))
             if remaining == 0:
                 raise TimeoutError("Operation deadline expired")
-            observation = await run_in_threadpool(
-                observer.observe, application_id=application_id, timeout_seconds=remaining
-            )
+            process_request_token = ProcessManager.set_request_id(payload.request_id)
+            try:
+                observation = await run_in_threadpool(
+                    observer.observe, application_id=application_id, timeout_seconds=remaining
+                )
+            finally:
+                ProcessManager.reset_request_id(process_request_token)
             raw_status = observation.get("status")
             ax_status = "complete" if raw_status == "complete" else (
                 "partial" if raw_status == "truncated" else "unavailable"
@@ -518,7 +523,18 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
         except TimeoutError:
             lifecycle.ax.transition("expired", metadata={"reason": "operation_deadline_expired"})
             ax_result = {"status": "expired", "reference": None, "reason": "operation_deadline_expired"}
-        except (OSError, RuntimeError, TypeError, ValueError):
+        except RuntimeError as exc:
+            detail = str(exc).lower()
+            if "cancel" in detail:
+                lifecycle.ax.transition("cancelled", metadata={"reason": "parent_request_cancelled"})
+                ax_result = {"status": "cancelled", "reference": None, "reason": "parent_request_cancelled"}
+            elif "timed out" in detail or "timeout" in detail:
+                lifecycle.ax.transition("timed_out", metadata={"reason": "ax_observer_timeout"})
+                ax_result = {"status": "timed_out", "reference": None, "reason": "ax_observer_timeout"}
+            else:
+                lifecycle.ax.transition("unavailable", metadata={"reason": "ax_observer_unavailable"})
+                ax_result = {"status": "unavailable", "reference": None, "reason": "ax_observer_unavailable"}
+        except (OSError, TypeError, ValueError):
             lifecycle.ax.transition("unavailable", metadata={"reason": "ax_observer_unavailable"})
             ax_result = {"status": "unavailable", "reference": None, "reason": "ax_observer_unavailable"}
 
