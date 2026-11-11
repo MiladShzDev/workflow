@@ -1,3 +1,15 @@
+## 2026-11-11 — ADR-076 Batch 3 Target Resolution (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- **Repository baseline before edits:** main at 0b93332c82f1e09c7f1e40378158d40d8125785c.
+- **Scope authority:** ADR-076 Batch 3, recorded in docs/03_ARCHITECTURE_DECISIONS.md: Operation-bound semantic AX and image-relative visual target binding, source freshness, exact ownership and live revalidation.
+- **Source changes:** observation_snapshot_registry.py rejects AX source timestamps older than 30 seconds or more than 2 seconds in the future; visual_evidence_store.py exposes exact-owner, image-free metadata including PNG dimensions; new operation_target_resolution.py validates canonical Operation digest and request/Provider/model/conversation identity, application scope, semantic and visual binding, pixel bounds and revalidation.
+- **Test source:** new backend/tests/test_computer_use_operation_target_resolution.py; existing AX snapshot registry and visual evidence store tests remain direct regressions.
+- **Validation:** NOT RUN. No test, formatter, analyzer, compile, build, smoke or macOS/TCC command was executed during coding. No PASS is claimed. The developer must run only the essential local tests after Batch implementation, one command at a time, and return the complete output.
+- **Limitations:** Batch 4 must implement native Quartz coordinate mapping and live native-window revalidation; Batch 5 must consume target refs only after catalogue/adapter/policy/verifier readiness. Native macOS/TCC and complete E2E acceptance remain open.
+- **Safety:** no Action catalogue expansion, no native input dispatch, no Provider image disclosure, and no backend/data/ changes.
+
+---
+
 ## 2026-11-12 — ADR-076 contract register and developer-driven Batch governance (DOCUMENTATION ONLY)
 
 - **Repository baseline:** `main` at `0ca5eebbf09ca9ef25fac6cb751c4f539f7f58c1`.

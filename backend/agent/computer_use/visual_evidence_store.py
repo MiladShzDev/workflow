@@ -88,7 +88,7 @@ class VisualEvidenceStore:
         application_id: str,
         window_id: int,
         retention_seconds: int,
-    ) -> dict[str, str]:
+    ) -> dict[str, Any]:
         if not isinstance(image, bytes) or not 33 <= len(image) <= self.MAX_IMAGE_BYTES:
             raise VisualEvidenceValidationError("visual image byte length is outside the allowed bound")
         width, height = VisualEvidenceStore._validate_png(image)
@@ -130,6 +130,8 @@ class VisualEvidenceStore:
                 "operation_digest": operation_digest,
                 "application_id": application_id,
                 "window_id": window_id,
+                "width": width,
+                "height": height,
                 "sha256": digest,
                 "observed_at": now.isoformat(),
                 "expires_at": expires.isoformat(),
@@ -146,6 +148,49 @@ class VisualEvidenceStore:
                 "observed_at": now.isoformat(),
                 "expires_at": expires.isoformat(),
                 "window_id": window_id,
+                "width": width,
+                "height": height,
+            }
+
+    def get_metadata(
+        self,
+        reference: str,
+        *,
+        operation_id: str,
+        approval_id: str,
+        request_id: str,
+        conversation_id: str,
+        operation_digest: str,
+    ) -> dict[str, Any] | None:
+        """Return bounded, non-image metadata for the exact owning Operation."""
+        if not isinstance(reference, str) or not reference or len(reference) > 128:
+            return None
+        now = self._now()
+        with self._lock:
+            self._purge_expired(now)
+            entry = self._entries.get(reference)
+            if entry is None or any(entry.get(key) != value for key, value in {
+                "operation_id": operation_id,
+                "approval_id": approval_id,
+                "request_id": request_id,
+                "conversation_id": conversation_id,
+                "operation_digest": operation_digest,
+            }.items()):
+                return None
+            return {
+                "reference": reference,
+                "operation_id": entry["operation_id"],
+                "approval_id": entry["approval_id"],
+                "request_id": entry["request_id"],
+                "conversation_id": entry["conversation_id"],
+                "operation_digest": entry["operation_digest"],
+                "application_id": entry["application_id"],
+                "window_id": entry["window_id"],
+                "width": entry["width"],
+                "height": entry["height"],
+                "sha256": entry["sha256"],
+                "observed_at": entry["observed_at"],
+                "expires_at": entry["expires_at"],
             }
 
     def get(

@@ -1,0 +1,435 @@
+"""Operation-scoped semantic and visual target resolution for ADR-076 Batch 3.
+
+A resolved target is an opaque, short-lived locator, not Action authorization.
+Callers must still pass canonical admission, policy, cancellation and native
+pre-dispatch revalidation boundaries.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+from typing import Any, Callable, Mapping
+
+from agent.computer_use.observation_snapshot_registry import (
+    ObservationSnapshotRegistry,
+    ObservationTargetBinding,
+)
+from agent.computer_use.operation_models import ComputerUseOperation
+from agent.computer_use.visual_evidence_store import VisualEvidenceStore
+
+
+class OperationTargetResolutionError(ValueError):
+    """A target cannot be safely bound to the approved Operation."""
+
+
+@dataclass(frozen=True, slots=True)
+class SemanticOperationTarget:
+    binding_ref: str
+    operation_id: str
+    operation_digest: str
+    approval_id: str
+    request_id: str
+    conversation_id: str
+    source_observation_ref: str
+    application_id: str
+    window_id: str
+    element_id: str
+    process_id: int
+    process_instance_id: str
+    observed_at: str
+    role: str
+    label: str
+    ax_identifier: str | None
+    bounds: Mapping[str, float] | None
+
+
+@dataclass(frozen=True, slots=True)
+class VisualOperationTarget:
+    binding_ref: str
+    operation_id: str
+    operation_digest: str
+    approval_id: str
+    request_id: str
+    conversation_id: str
+    evidence_ref: str
+    evidence_sha256: str
+    application_id: str
+    window_id: int
+    image_width: int
+    image_height: int
+    x_pixel: int
+    y_pixel: int
+    observed_at: str
+    expires_at: str
+
+
+class OperationTargetResolver:
+    """Binds AX/visual observations to the exact approved Operation identity."""
+
+    def __init__(
+        self,
+        observation_registry: ObservationSnapshotRegistry,
+        visual_evidence_store: VisualEvidenceStore,
+    ) -> None:
+        if not isinstance(observation_registry, ObservationSnapshotRegistry):
+            raise TypeError("observation_registry must be trusted")
+        if not isinstance(visual_evidence_store, VisualEvidenceStore):
+            raise TypeError("visual_evidence_store must be trusted")
+        self._observations = observation_registry
+        self._visual = visual_evidence_store
+
+    def resolve_semantic_target(
+        self,
+        *,
+        operation_record: Mapping[str, Any],
+        request_state: Mapping[str, Any],
+        conversation_id: str,
+        observation_ref: str,
+        application_id: str,
+        window_id: str,
+        element_id: str,
+    ) -> SemanticOperationTarget:
+        operation_id, digest, request_id, conversation, envelope = self._validate_context(
+            operation_record, request_state, conversation_id
+        )
+        scope = envelope.get("scope")
+        allowed = scope.get("application_targets") if isinstance(scope, Mapping) else None
+        if not isinstance(allowed, list) or application_id not in allowed:
+            raise OperationTargetResolutionError("semantic_target_outside_operation_scope")
+        binding = self._observations.bind_target(
+            observation_ref,
+            request_id=request_id,
+            application_id=application_id,
+            window_id=window_id,
+            element_id=element_id,
+        )
+        if not isinstance(binding, ObservationTargetBinding):
+            raise OperationTargetResolutionError("semantic_target_missing_stale_or_ambiguous")
+        payload = {
+            "version": "myagent.operation-semantic-target.v1",
+            "operation_id": operation_id,
+            "operation_digest": digest,
+            "approval_id": operation_record.get("approval_id"),
+            "request_id": request_id,
+            "conversation_id": conversation,
+            "observation_ref": binding.observation_ref,
+            "application_id": binding.application_id,
+            "window_id": binding.window_id,
+            "element_id": binding.element_id,
+            "process_id": binding.process_id,
+            "process_instance_id": binding.process_instance_id,
+            "observed_at": binding.observed_at,
+            "role": binding.role,
+            "label": binding.label,
+            "bounds": dict(binding.bounds) if binding.bounds is not None else None,
+            "ax_identifier": binding.ax_identifier,
+        }
+        return SemanticOperationTarget(
+            binding_ref=self._digest_ref("semantic-target:v1:", payload),
+            operation_id=operation_id,
+            operation_digest=digest,
+            approval_id=operation_record.get("approval_id"),
+            request_id=request_id,
+            conversation_id=conversation,
+            source_observation_ref=binding.observation_ref,
+            application_id=binding.application_id,
+            window_id=binding.window_id,
+            element_id=binding.element_id,
+            process_id=binding.process_id,
+            process_instance_id=binding.process_instance_id,
+            observed_at=binding.observed_at,
+            role=binding.role,
+            label=binding.label,
+            ax_identifier=binding.ax_identifier,
+            bounds=binding.bounds,
+        )
+
+    def revalidate_semantic_target(
+        self,
+        target: SemanticOperationTarget,
+        *,
+        operation_record: Mapping[str, Any],
+        request_state: Mapping[str, Any],
+        conversation_id: str,
+        live_revalidator: Callable[[ObservationTargetBinding], bool],
+    ) -> bool:
+        """Require the existing trusted live AX adapter to revalidate immediately before dispatch."""
+        if not isinstance(target, SemanticOperationTarget) or not callable(live_revalidator):
+            return False
+        try:
+            operation_id, digest, request_id, conversation, envelope = self._validate_context(
+                operation_record, request_state, conversation_id
+            )
+        except OperationTargetResolutionError:
+            return False
+        if (operation_id, digest, request_id, conversation, operation_record.get("approval_id")) != (
+            target.operation_id, target.operation_digest, target.request_id, target.conversation_id, target.approval_id
+        ):
+            return False
+        scope = envelope.get("scope")
+        allowed = scope.get("application_targets") if isinstance(scope, Mapping) else None
+        if not isinstance(allowed, list) or target.application_id not in allowed:
+            return False
+        binding = self._observations.bind_target(
+            target.source_observation_ref,
+            request_id=target.request_id,
+            application_id=target.application_id,
+            window_id=target.window_id,
+            element_id=target.element_id,
+        )
+        if not isinstance(binding, ObservationTargetBinding):
+            return False
+        if (
+            binding.process_id != target.process_id
+            or binding.process_instance_id != target.process_instance_id
+            or binding.observed_at != target.observed_at
+            or binding.ax_identifier != target.ax_identifier
+            or binding.role != target.role
+            or binding.label != target.label
+            or (dict(binding.bounds) if binding.bounds is not None else None) != (dict(target.bounds) if target.bounds is not None else None)
+        ):
+            return False
+        semantic_payload = {
+            "version": "myagent.operation-semantic-target.v1",
+            "operation_id": operation_id,
+            "operation_digest": digest,
+            "approval_id": target.approval_id,
+            "request_id": request_id,
+            "conversation_id": conversation,
+            "observation_ref": binding.observation_ref,
+            "application_id": binding.application_id,
+            "window_id": binding.window_id,
+            "element_id": binding.element_id,
+            "process_id": binding.process_id,
+            "process_instance_id": binding.process_instance_id,
+            "observed_at": binding.observed_at,
+            "role": binding.role,
+            "label": binding.label,
+            "bounds": dict(binding.bounds) if binding.bounds is not None else None,
+            "ax_identifier": binding.ax_identifier,
+        }
+        if target.binding_ref != self._digest_ref("semantic-target:v1:", semantic_payload):
+            return False
+        try:
+            return live_revalidator(binding) is True
+        except Exception:
+            return False
+
+    def resolve_visual_target(
+        self,
+        *,
+        operation_record: Mapping[str, Any],
+        request_state: Mapping[str, Any],
+        conversation_id: str,
+        evidence_ref: str,
+        application_id: str,
+        window_id: int,
+        x_pixel: int,
+        y_pixel: int,
+    ) -> VisualOperationTarget:
+        operation_id, digest, request_id, conversation, envelope = self._validate_context(
+            operation_record, request_state, conversation_id
+        )
+        scope = envelope.get("scope")
+        allowed = scope.get("application_targets") if isinstance(scope, Mapping) else None
+        visual_policy = envelope.get("visual_observation")
+        if (
+            not isinstance(application_id, str) or not application_id or len(application_id) > 256
+            or type(window_id) is not int or not 0 <= window_id <= 0xffffffff
+            or not isinstance(allowed, list)
+            or application_id not in allowed
+            or not isinstance(visual_policy, Mapping)
+            or visual_policy.get("local_capture_allowed") is not True
+            or visual_policy.get("remote_provider_disclosure_allowed") is not False
+        ):
+            raise OperationTargetResolutionError("visual_target_not_authorized_by_operation")
+        metadata = self._visual.get_metadata(
+            evidence_ref,
+            operation_id=operation_id,
+            approval_id=operation_record.get("approval_id"),
+            request_id=request_id,
+            conversation_id=conversation,
+            operation_digest=digest,
+        )
+        if (
+            not isinstance(metadata, dict)
+            or metadata.get("application_id") != application_id
+            or metadata.get("window_id") != window_id
+        ):
+            raise OperationTargetResolutionError("visual_evidence_missing_stale_or_wrong_scope")
+        width, height = metadata.get("width"), metadata.get("height")
+        if (
+            type(width) is not int or type(height) is not int
+            or type(x_pixel) is not int or type(y_pixel) is not int
+            or not 0 <= x_pixel < width or not 0 <= y_pixel < height
+        ):
+            raise OperationTargetResolutionError("visual_target_coordinates_out_of_bounds")
+        payload = {
+            "version": "myagent.operation-visual-target.v1",
+            "operation_id": operation_id,
+            "operation_digest": digest,
+            "approval_id": operation_record.get("approval_id"),
+            "request_id": request_id,
+            "conversation_id": conversation,
+            "evidence_ref": evidence_ref,
+            "evidence_sha256": metadata["sha256"],
+            "application_id": application_id,
+            "window_id": window_id,
+            "width": width,
+            "height": height,
+            "x_pixel": x_pixel,
+            "y_pixel": y_pixel,
+            "observed_at": metadata["observed_at"],
+            "expires_at": metadata["expires_at"],
+        }
+        return VisualOperationTarget(
+            binding_ref=self._digest_ref("visual-target:v1:", payload),
+            operation_id=operation_id,
+            operation_digest=digest,
+            approval_id=operation_record.get("approval_id"),
+            request_id=request_id,
+            conversation_id=conversation,
+            evidence_ref=evidence_ref,
+            evidence_sha256=metadata["sha256"],
+            application_id=application_id,
+            window_id=window_id,
+            image_width=width,
+            image_height=height,
+            x_pixel=x_pixel,
+            y_pixel=y_pixel,
+            observed_at=metadata["observed_at"],
+            expires_at=metadata["expires_at"],
+        )
+
+    def revalidate_visual_target(
+        self,
+        target: VisualOperationTarget,
+        *,
+        operation_record: Mapping[str, Any],
+        request_state: Mapping[str, Any],
+        conversation_id: str,
+        live_window_revalidator: Callable[[str, int], bool],
+    ) -> bool:
+        """Recheck evidence ownership/freshness and the live native window identity."""
+        if not isinstance(target, VisualOperationTarget) or not callable(live_window_revalidator):
+            return False
+        try:
+            operation_id, digest, request_id, conversation, envelope = self._validate_context(
+                operation_record, request_state, conversation_id
+            )
+        except OperationTargetResolutionError:
+            return False
+        visual_policy = envelope.get("visual_observation")
+        scope = envelope.get("scope")
+        allowed = scope.get("application_targets") if isinstance(scope, Mapping) else None
+        if (
+            (operation_id, digest, request_id, conversation) != (
+                target.operation_id, target.operation_digest, target.request_id, target.conversation_id
+            )
+            or operation_record.get("approval_id") != target.approval_id
+            or not isinstance(allowed, list) or target.application_id not in allowed
+            or not isinstance(visual_policy, Mapping)
+            or visual_policy.get("local_capture_allowed") is not True
+            or visual_policy.get("remote_provider_disclosure_allowed") is not False
+        ):
+            return False
+        metadata = self._visual.get_metadata(
+            target.evidence_ref,
+            operation_id=target.operation_id,
+            approval_id=target.approval_id,
+            request_id=target.request_id,
+            conversation_id=target.conversation_id,
+            operation_digest=target.operation_digest,
+        )
+        if not isinstance(metadata, dict):
+            return False
+        if (
+            metadata.get("sha256") != target.evidence_sha256
+            or metadata.get("application_id") != target.application_id
+            or metadata.get("window_id") != target.window_id
+            or metadata.get("width") != target.image_width
+            or metadata.get("height") != target.image_height
+            or metadata.get("observed_at") != target.observed_at
+            or type(target.x_pixel) is not int or type(target.y_pixel) is not int
+            or not 0 <= target.x_pixel < target.image_width
+            or not 0 <= target.y_pixel < target.image_height
+        ):
+            return False
+        visual_payload = {
+            "version": "myagent.operation-visual-target.v1",
+            "operation_id": operation_id,
+            "operation_digest": digest,
+            "approval_id": target.approval_id,
+            "request_id": request_id,
+            "conversation_id": conversation,
+            "evidence_ref": target.evidence_ref,
+            "evidence_sha256": metadata["sha256"],
+            "application_id": target.application_id,
+            "window_id": target.window_id,
+            "width": target.image_width,
+            "height": target.image_height,
+            "x_pixel": target.x_pixel,
+            "y_pixel": target.y_pixel,
+            "observed_at": metadata["observed_at"],
+            "expires_at": metadata["expires_at"],
+        }
+        if target.binding_ref != self._digest_ref("visual-target:v1:", visual_payload):
+            return False
+        try:
+            return live_window_revalidator(target.application_id, target.window_id) is True
+        except Exception:
+            return False
+
+    @staticmethod
+    def _validate_context(
+        operation_record: Mapping[str, Any],
+        request_state: Mapping[str, Any],
+        conversation_id: str,
+    ) -> tuple[str, str, str, str, Mapping[str, Any]]:
+        if not isinstance(operation_record, Mapping) or not isinstance(request_state, Mapping):
+            raise OperationTargetResolutionError("trusted_operation_context_missing")
+        operation_id = operation_record.get("operation_id")
+        digest = operation_record.get("operation_digest")
+        request_id = operation_record.get("request_id")
+        conversation = operation_record.get("conversation_id")
+        policy_version = operation_record.get("policy_version")
+        approval_id = operation_record.get("approval_id")
+        envelope = operation_record.get("envelope")
+        if (
+            operation_record.get("status") not in {"approved", "executing"}
+            or not isinstance(operation_id, str) or len(operation_id) != 32
+            or any(char not in "0123456789abcdef" for char in operation_id)
+            or not isinstance(digest, str) or len(digest) != 64
+            or not isinstance(request_id, str) or not request_id
+            or not isinstance(conversation, str) or conversation != conversation_id
+            or not isinstance(policy_version, str)
+            or not isinstance(operation_record.get("provider_id"), str) or not operation_record.get("provider_id")
+            or not isinstance(operation_record.get("model_id"), str) or not operation_record.get("model_id")
+            or not isinstance(approval_id, str) or not approval_id
+            or not isinstance(envelope, Mapping)
+            or not ComputerUseOperation.verify_digest(
+                envelope, policy_version=policy_version, expected_digest=digest
+            )
+        ):
+            raise OperationTargetResolutionError("operation_identity_or_digest_invalid")
+        if (
+            request_state.get("request_id") != request_id
+            or request_state.get("computer_use_operation_id") != operation_id
+            or request_state.get("status") != "awaiting_computer_use"
+            or request_state.get("computer_use_enabled") is not True
+            or request_state.get("provider") != operation_record.get("provider_id")
+            or request_state.get("computer_use_model_id") != operation_record.get("model_id")
+        ):
+            raise OperationTargetResolutionError("request_operation_identity_mismatch")
+        if envelope.get("operation_id") != operation_id or envelope.get("request_id") != request_id or envelope.get("conversation_id") != conversation:
+            raise OperationTargetResolutionError("operation_envelope_identity_mismatch")
+        return operation_id, digest, request_id, conversation, envelope
+
+    @staticmethod
+    def _digest_ref(prefix: str, payload: dict[str, Any]) -> str:
+        canonical = json.dumps(
+            payload, ensure_ascii=False, sort_keys=True,
+            separators=(",", ":"), allow_nan=False,
+        ).encode("utf-8")
+        return prefix + hashlib.sha256(canonical).hexdigest()

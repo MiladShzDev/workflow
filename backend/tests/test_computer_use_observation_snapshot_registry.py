@@ -1,4 +1,5 @@
 import unittest
+from datetime import datetime, timezone
 
 from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
 
@@ -9,7 +10,7 @@ def _observation(**overrides):
         "status": "complete",
         "application_id": "com.apple.TextEdit",
         "window_id": "window-1",
-        "observed_at": "2026-11-05T10:00:00+00:00",
+        "observed_at": datetime.now(timezone.utc).isoformat(),
         "text": "must not be retained",
         "elements": [
             {

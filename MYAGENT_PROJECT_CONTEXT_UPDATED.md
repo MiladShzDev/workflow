@@ -1,3 +1,16 @@
+## 2026-11-11 — ADR-076 Batch 3 Target Resolution source implemented; local validation pending
+
+- Batch 3 scope and acceptance criteria are recorded in ADR-076: Operation-bound semantic AX targets and image-relative visual targets.
+- Added backend/agent/computer_use/operation_target_resolution.py with exact Operation digest/request/conversation/Provider/model binding, application-scope checks, deterministic semantic/visual binding references, and revalidation against current trusted Operation/RequestState.
+- AX target binding now rejects source observations older than 30 seconds or more than 2 seconds in the future, even if registered moments ago. Existing registry monotonic TTL and exact AX identity requirements remain.
+- Visual Evidence metadata now exposes only exact-owner metadata, including validated PNG dimensions; image bytes remain inaccessible through the metadata method and local-only.
+- Added backend/tests/test_computer_use_operation_target_resolution.py for semantic/visual binding, stale/foreign/tampered inputs, coordinate bounds and live revalidation.
+- Batch 3 does not add Actions or dispatch native input. Image-relative pixel to Quartz coordinate conversion and native live-window verification are Batch 4 responsibilities; Action catalogue consumption is Batch 5.
+- **Validation NOT RUN:** no tests, formatter, analyzer, compile, build or macOS/TCC checks have been executed for Batch 3. Run only essential local tests after all Batch source/test edits are complete, one command at a time, per ADR-076 Amendment C.
+- Preserve backend/data/; no files there were changed.
+
+---
+
 ## 2026-11-12 — Computer Use contract authority and implementation workflow
 
 - **Only open normative Computer Use contract:** ADR-076, in `docs/03_ARCHITECTURE_DECISIONS.md`. Other Computer Use contract documents have been closed/retired or are historical explanatory/acceptance records; none may independently define runtime behavior.

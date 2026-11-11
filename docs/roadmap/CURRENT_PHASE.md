@@ -1,3 +1,15 @@
+## 2026-11-11 — ADR-076 Batch 3 Target Resolution source implemented; local validation pending
+
+- Recorded Batch 3 domain boundary, dependencies, affected files and acceptance criteria in ADR-076.
+- Implemented Operation-bound semantic AX target binding with source timestamp freshness (30-second maximum age; 2-second future skew), exact request/Operation digest/application/window/element/process identity and a trusted live-revalidation callback.
+- Implemented Operation-bound visual target binding against exact local Visual Evidence ownership and digest, with validated image dimensions and in-bounds image-relative integer pixels. The visual metadata method does not return image bytes.
+- Added direct/regression test source in backend/tests/test_computer_use_operation_target_resolution.py.
+- Batch 3 does not enable native input or add Action catalogue entries. Batch 4 owns Quartz coordinate mapping and native live-window revalidation; Batch 5 owns Action catalogue integration.
+- **LOCAL VALIDATION PENDING:** no tests, formatter, analyzer, compile, build or macOS/TCC checks were run during coding. After all Batch edits, request the minimum essential local tests one command at a time and wait for developer output.
+- Native macOS/TCC and full Computer Use E2E remain open. Preserve backend/data/.
+
+---
+
 ## 2026-11-11 — Native GGUF Debug-bundle smoke acceptance (DEVELOPER-REPORTED PASS; PHASE OPEN)
 
 - The developer validated the bundled llama.cpp runtime on macOS arm64 / Apple M4 with `dolphin3-ollama.gguf`.

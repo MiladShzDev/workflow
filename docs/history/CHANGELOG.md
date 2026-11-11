@@ -1,3 +1,14 @@
+## 2026-11-11 — ADR-076 Batch 3 Target Resolution source implementation
+
+- Recorded Batch 3 scope, dependencies, affected files and acceptance criteria in ADR-076.
+- Added Backend Operation-bound semantic AX and image-relative visual target resolution with deterministic digest references and current Operation/request revalidation.
+- Added AX source timestamp freshness enforcement and exact-owner image-free Visual Evidence metadata with validated PNG dimensions.
+- Added focused direct/regression test source for semantic/visual binding, stale and foreign evidence, Operation tampering, pixel bounds and live revalidation.
+- No Action catalogue expansion or native input dispatch. Batch 4 owns Quartz coordinate mapping/native window revalidation; Batch 5 owns catalogue integration.
+- Tests, formatter, analyzer, compile, build and macOS/TCC checks were NOT RUN. Local validation pending. No backend/data/ files changed.
+
+---
+
 ## 2026-11-12 — ADR-076 sole Computer Use contract and strict Batch workflow
 
 - Declared ADR-076 the only open normative Computer Use contract.

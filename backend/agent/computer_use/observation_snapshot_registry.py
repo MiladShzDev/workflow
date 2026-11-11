@@ -13,7 +13,7 @@ import math
 import secrets
 import threading
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from types import MappingProxyType
 from typing import Any, Callable
 
@@ -82,6 +82,9 @@ class _StoredSnapshot:
 
 class ObservationSnapshotRegistry:
     """Thread-safe, bounded, expiring registry for request-owned observations."""
+
+    MAX_OBSERVATION_AGE_SECONDS = 30
+    MAX_FUTURE_CLOCK_SKEW_SECONDS = 2
 
     def __init__(
         self,
@@ -289,6 +292,7 @@ class ObservationSnapshotRegistry:
             or snapshot.status != "complete"
             or snapshot.process_id is None
             or snapshot.process_instance_id is None
+            or not self._is_fresh(snapshot.observed_at)
         ):
             return None
         matches = [item for item in snapshot.elements if item.element_id == element_id]
@@ -368,6 +372,18 @@ class ObservationSnapshotRegistry:
         expired = [key for key, item in self._entries.items() if item.expires_at <= now]
         for key in expired:
             del self._entries[key]
+
+    @classmethod
+    def _is_fresh(cls, observed_at: str) -> bool:
+        """Reject stale/future source timestamps even when a snapshot was registered late."""
+        try:
+            parsed = datetime.fromisoformat(observed_at.replace("Z", "+00:00"))
+            if parsed.tzinfo is None or parsed.utcoffset() is None:
+                return False
+            age = (datetime.now(timezone.utc) - parsed.astimezone(timezone.utc)).total_seconds()
+            return -cls.MAX_FUTURE_CLOCK_SKEW_SECONDS <= age <= cls.MAX_OBSERVATION_AGE_SECONDS
+        except (TypeError, ValueError, OverflowError):
+            return False
 
     @staticmethod
     def _identifier(value: Any, field: str) -> str:

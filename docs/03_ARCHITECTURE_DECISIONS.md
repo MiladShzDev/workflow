@@ -441,6 +441,65 @@ The macOS process-identity hardening committed in `0df1c220541fe7d01a89ae5b16501
 This historical entry recorded a temporary default-off process gate and local opt-in. It is not a current requirement. ADR-076 Amendment A is controlling: remove `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` and every process-wide/default-off/opt-in replacement. Computer Use execution is governed by request-scoped enablement, explicit Operation approval, canonical Action validation, durable admission, cancellation, timeout, TCC and outcome/evidence verification. This historical reconciliation MUST NOT be used to reintroduce a process-level gate.
 ---
 
+
+### Batch 3 — Target Resolution: Operation-bound semantic and visual targets
+
+**Date:** 2026-11-11  
+**Status:** SCOPE ACCEPTED BY PRODUCT OWNER; SOURCE AND DIRECT/REGRESSION TESTS IMPLEMENTED; LOCAL VALIDATION PENDING; NATIVE PRE-DISPATCH CONSUMER INTEGRATION IS A BATCH 4 DEPENDENCY  
+**Domain boundary:** Convert existing request-owned AX observations and Operation-owned local Visual Evidence into immutable, Operation-scoped semantic/visual target locators. This Batch does not add or enable any Action and does not dispatch native input.
+
+#### Repository-grounded dependencies
+
+- **Batch 1:** canonical ComputerUseOperation envelope/digest, approval record, request/conversation/Provider/model identity and request-scoped lifecycle.
+- **Batch 2:** ObservationSnapshotRegistry with request ownership, AX element/process/window identity and bounded TTL; VisualEvidenceStore with exact Operation/approval/request/conversation/digest ownership, one-shot PNG retention and cleanup.
+- Existing MacOSAccessibilityObserver.revalidate_target and MacOSPointerKeyboardAdapter.revalidate_observation_target remain the trusted live AX revalidation implementation. Batch 3 reuses that boundary through a trusted callback; it does not fork the observer or weaken exact process/window/element checks.
+- Batch 4 consumes the semantic and visual binding contracts at the native-input boundary. Batch 5 may use the returned target binding references when an Action descriptor, adapter, policy and verifier are all ready. Neither is a prerequisite for resolving and testing the bindings themselves.
+
+#### Scope and decisions
+
+1. Add OperationTargetResolver as a Backend-owned service. Every resolution requires a current trusted Operation record and RequestState, exact conversation identity, approved/executing Operation state, valid canonical Operation digest, matching request/Provider/model identity and exact application_targets membership. Provider-supplied target refs, process identity, approval state, consent or digest claims are never authority.
+2. Semantic target resolution requires a complete, request-owned AX snapshot and one uniquely identified element in the exact application/window. Require both PID and process-instance identity, stable AX identifier and exact element identity. No index-path fallback is allowed in the Operation target resolver. Truncated, ambiguous, foreign, incomplete or expired snapshots fail closed.
+3. Enforce source-time freshness independently of registry insertion time: AX observed_at must be no older than 30 seconds and no more than 2 seconds in the future. The existing monotonic registry TTL remains an additional expiry bound.
+4. Produce a deterministic SHA-256 semantic-target:v1 binding reference over the exact Operation ID/digest, request/conversation, observation reference, app/window/element identity, process identity, source timestamp and semantic identity. This reference is a locator, not an authorization token.
+5. Visual target resolution requires metadata for the exact Visual Evidence reference whose Operation ID, approval ID, request ID, conversation ID and Operation digest match the current trusted record. Require the approved application target, local_capture_allowed=true and remote_provider_disclosure_allowed=false. Metadata access returns no image bytes.
+6. Store validated PNG width/height in Visual Evidence metadata. A visual target consists of integer pixel coordinates within the exact evidence image bounds, exact native window ID, image SHA-256, source timestamp and expiry. Out-of-bounds, expired, foreign, changed or mismatched evidence fails closed.
+7. Produce a deterministic SHA-256 visual-target:v1 binding reference over the exact Operation/evidence/window/image/coordinate identity. Pixel coordinates are image-relative only; they MUST NOT be dispatched as Quartz screen coordinates. Window/display geometry lookup and image-to-screen coordinate conversion belong to Batch 4.
+8. Both semantic and visual revalidation require the current Operation/RequestState context again. Semantic revalidation re-resolves the still-fresh AX binding and invokes the existing trusted live AX revalidator immediately before dispatch. Visual revalidation rechecks exact live evidence metadata and requires a trusted native callback to confirm the same live application/window identity immediately before dispatch.
+9. Revalidation failure, stale evidence, identity drift, callback exception, missing evidence, ambiguous target or Operation digest/policy/request drift returns a closed failure. A binding never bypasses Action catalogue admission, ActionValidator, Operation-scope checks, cancellation/fencing, timeout, TCC or independent outcome verification.
+10. Preserve Batch 2 one-shot visual evidence, local-only image handling, separate consent and TCC. Do not persist image bytes or add screenshot fallback, remote image disclosure, new Action types, native input, UI controls, global execution switches or changes to backend/data/.
+
+#### Affected source and test files
+
+- Modify backend/agent/computer_use/observation_snapshot_registry.py for source-timestamp freshness enforcement.
+- Modify backend/agent/computer_use/visual_evidence_store.py to expose exact-owner, image-free metadata including validated PNG dimensions.
+- Add backend/agent/computer_use/operation_target_resolution.py for Operation-bound semantic/visual binding and revalidation contracts.
+- Add backend/tests/test_computer_use_operation_target_resolution.py for positive binding, stale/foreign/tampered scope, pixel bounds and live-revalidation regressions.
+- Existing direct Batch 2 tests remain required regressions: test_computer_use_observation_snapshot_registry.py and test_computer_use_visual_evidence_store.py.
+
+#### Acceptance criteria
+
+- A semantic target resolves only from a fresh, complete, uniquely addressable AX snapshot owned by the exact active Operation request and approved application scope.
+- A visual target resolves only from live, exact-identity Visual Evidence owned by the exact approved Operation; image dimensions and integer pixel coordinates are validated.
+- Revalidation rechecks current Operation/request identity and requires a positive trusted live native callback. Stale, cancelled, changed, foreign or ambiguous state fails closed.
+- Target binding references are deterministic, immutable and include the Operation digest and source evidence identity; they are not approval or execution authority.
+- No image bytes or visual pixels cross into Provider context, Action result, conversation history, telemetry or logs.
+- Existing AX snapshot and visual evidence ownership/TTL/cleanup regressions remain intact. No Action catalogue or native input behavior changes in this Batch.
+- All production and direct/regression test-source edits are complete before validation. Essential local tests are developer-run on macOS, one command at a time. macOS/TCC and complete E2E acceptance remain separate gates.
+
+#### Explicit non-goals
+
+- Adding CLICK, TYPE_TEXT, PRESS_KEY, SCROLL, DRAG or any other Action to the durable Operation catalogue.
+- Mapping image-relative pixels to global Quartz coordinates or dispatching CGEvents; Batch 4 owns this.
+- Changing the legacy Chat Computer Use path or replacing the existing AX observer/revalidation implementation.
+- Provider-facing target identity, image bytes, screenshot URLs or remote visual inference.
+- Treating a target binding as consent, approval, policy authorization or evidence of a successful side effect.
+
+#### Implementation record
+
+- Source changes add a 30-second source-timestamp freshness check for AX target binding, exact-owner visual metadata with PNG dimensions, and a Backend Operation target resolver for semantic and image-relative visual targets.
+- Direct/regression test source covers Operation digest/scope binding, stale AX observations, exact visual evidence ownership, coordinate bounds and live revalidation.
+- **No tests, formatter, analyzer, compile, build or macOS/TCC validation have been run for Batch 3.** Status remains LOCAL VALIDATION PENDING. No runtime or user data under backend/data/ was changed.
+
 ## ADR-075 — Action-specific semantic intent binding for Computer Use
 
 **Date:** 2026-11-05
