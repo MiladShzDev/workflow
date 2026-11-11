@@ -1,3 +1,12 @@
+## 2026-11-12 — Computer Use contract authority and implementation workflow
+
+- **Only open normative Computer Use contract:** ADR-076, in `docs/03_ARCHITECTURE_DECISIONS.md`. Other Computer Use contract documents have been closed/retired or are historical explanatory/acceptance records; none may independently define runtime behavior.
+- ADR-076 Amendment C is the controlling Batch workflow: complete every code and direct/regression test-source change in the whole Batch before running tests; run no tests/format/analyze/compile/build commands during coding; after implementation, run only essential local tests on the developer's Mac, one step at a time. The developer executes each command and returns its output before the next step is issued.
+- Batch 2 source and direct/regression test changes are implemented; local validation is pending. macOS/TCC and end-to-end acceptance remain open. No PASS is inferred.
+- Security invariants remain unchanged: Backend authority, one approval per immutable Operation, per-Action validation/admission/fencing, request-scoped controls, no process-wide Execution Gate, local-only Visual Evidence, no automatic replay of unknown side effects, and preservation of `backend/data/`.
+
+---
+
 ## 2026-11-11 — Native GGUF local inference smoke acceptance (MACOS DEBUG; DEVELOPER-REPORTED PASS)
 
 - On Apple M4 / macOS arm64, the bundled llama.cpp executable passed its bundle verifier and generated text from `dolphin3-ollama.gguf` both through standalone CLI and direct Backend API.

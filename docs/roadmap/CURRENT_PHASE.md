@@ -8,15 +8,14 @@
 
 ---
 
-## 2026-11-11 — ADR-076 Batch 2: Dual Observation Runtime (PLAN ACCEPTED; SOURCE NOT IMPLEMENTED)
+## 2026-11-12 — ADR-076 is the sole open Computer Use contract; Batch 2 source implemented
 
-- Scope: coordinate the existing request-bound macOS Accessibility observer and a new bounded local Visual Capture runtime under one approved Operation, with independent modality consent/permission, lifecycle, timestamps, evidence references, cancellation, timeout and cleanup.
-- Reuse the existing AX helper, ADR-078 global inventory and `ObservationSnapshotRegistry`; do not create a parallel AX implementation.
-- The current Operation `local_capture_allowed` Boolean is not user consent proof. Desktop must collect a separate default-off explicit consent decision; Backend binds its verified scope/retention to the immutable Operation digest.
-- Visual Capture requires Screen Recording TCC for the actual responsible capture client; AX Accessibility TCC is independent. No automatic fallback, whole-display scope expansion, persistent recording or Provider image disclosure.
-- Existing text-only Evidence validation remains intact; local image bytes need a bounded, expiring, request/Operation-owned visual-evidence boundary.
-- Full dependencies, affected files, direct/regression tests and acceptance criteria are recorded in ADR-076. Prior process-identity hardening and its 34/34 focused tests are separate maintenance work, not Batch 2.
-- **Source implementation: NOT STARTED. Local validation: NOT RUN.** Native macOS/TCC and end-to-end acceptance remain open. Preserve `backend/data/`.
+- ADR-076 in `docs/03_ARCHITECTURE_DECISIONS.md` is the **only open normative Computer Use contract**. The former Phase 17 Screen Observation contract and ADR-072 standalone Computer Use contract authority are closed/retired; the old redesign proposal is closed as superseded. Historical notes and macOS acceptance checklists are not competing contracts.
+- Batch 2 — Accessibility + local Visual Capture with separate explicit consent and independent modality lifecycles — has source and direct/regression test changes committed on `main` (source/test baseline recorded in `docs/history/VALIDATION_LOG.md`). This supersedes the stale “source not implemented” status below.
+- **Batch 2 local validation has NOT been run.** No test PASS is claimed. The minimum essential tests will be selected after the complete Batch implementation and run locally by the developer, one command/step at a time, with results returned before the next instruction.
+- Batch implementation rule: finish all production code, integration and direct/regression test-source changes before running any test. No tests, formatting, analyzer, compile or build commands during coding. See ADR-076 Amendment C.
+- macOS Screen Recording TCC and Accessibility TCC remain independent. No modality fallback, whole-display capture, persistent recording or Provider image disclosure is permitted. Preserve `backend/data/`.
+- Do not infer scope for future ADR-076 batches from numbering. Define each batch from current source, dependencies and contract evidence first.
 
 ---
 

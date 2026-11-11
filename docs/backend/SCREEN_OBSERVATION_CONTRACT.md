@@ -1,4 +1,6 @@
-# Screen Observation Contract
+> **Status (2026-11-12): RETIRED / CLOSED.** This Phase 17 contract is not an active Computer Use contract. Its READ_SCREEN/PNG execution model is superseded by ADR-073's text-only Provider boundary and ADR-076's separately consented, local-only visual evidence contract. Do not implement or revive this document as a parallel authority. ADR-076 in `docs/03_ARCHITECTURE_DECISIONS.md` is the sole normative Computer Use contract.
+
+# Screen Observation Contract — RETIRED
 
 ## Purpose
 

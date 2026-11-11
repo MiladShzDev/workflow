@@ -1,6 +1,8 @@
+> **Closure (2026-11-12):** The accepted Operation-level approval and dual-observation decisions are now governed exclusively by ADR-076. This proposal is retained for historical rationale only. Do not use its old assumptions, process-gate statements, approval model or Provider-media language as implementation requirements.
+
 # Computer Use Architecture Redesign Proposal
 
-**Status:** PROPOSED DESIGN — NOT YET ACCEPTED; NO IMPLEMENTATION AUTHORIZED BY THIS DOCUMENT  
+**Status:** CLOSED — SUPERSEDED BY ACCEPTED ADR-076; NO INDEPENDENT IMPLEMENTATION AUTHORITY  
 **Baseline branch / HEAD:** `main` / `0fd37c6acb49d7b33666ff63b6fe4d68cdecc81a`  
 **Rules blob SHA:** `23f9d741fa4f6e95f73d453cbd9e1359de7e1888`  
 **Scope:** macOS-first redesign with a platform-neutral Action / Observation contract  

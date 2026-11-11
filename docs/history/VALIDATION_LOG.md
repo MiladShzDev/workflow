@@ -1,3 +1,12 @@
+## 2026-11-12 — ADR-076 contract register and developer-driven Batch governance (DOCUMENTATION ONLY)
+
+- **Repository baseline:** `main` at `0ca5eebbf09ca9ef25fac6cb751c4f539f7f58c1`.
+- **Changes:** ADR-076 Amendment C establishes a strict no-validation-during-coding rule and a developer-driven, one-command-at-a-time, essential-local-test workflow. ADR-076 is declared the only open normative Computer Use contract; the obsolete Screen Observation contract and ADR-072 standalone contract authority are retired, and the earlier redesign proposal is closed as superseded.
+- **Current implementation evidence:** Batch 2 source and direct/regression test-source changes were already committed before this documentation update; local tests/format/analyzer/build have not been run for that Batch. The existing validation record remains pending; this update does not claim a test result.
+- **Current Phase:** stale “Batch 2 source not implemented” text was corrected to source implemented / local validation pending. Native macOS/TCC and end-to-end acceptance remain open.
+- **Validation of this documentation-only change:** no local tests, formatter, analyzer, compile or build commands were run. GitHub commit/compare evidence is not a substitute for local validation.
+- **Safety:** no runtime source, test source, dependencies, `backend/data/` or other user runtime data was modified.
+
 ## 2026-11-11 — Bundled GGUF runtime and Backend API model-backed smoke test (MACOS APPLE M4; DEVELOPER-REPORTED PASS)
 
 - **Validated target:** macOS `darwin/arm64`, Apple M4, 16 GiB system RAM. Debug app bundle: `desktop/build/macos/Build/Products/Debug/desktop.app`. Backend was started with this exact `MYAGENT_APP_BUNDLE_PATH`; `GET /health` returned `status=ok`.

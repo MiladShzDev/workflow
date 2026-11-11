@@ -1,3 +1,11 @@
+## 2026-11-12 — ADR-076 sole Computer Use contract and strict Batch workflow
+
+- Declared ADR-076 the only open normative Computer Use contract.
+- Closed the legacy Phase 17 Screen Observation contract and ADR-072's standalone Computer Use contract authority; closed the earlier Computer Use redesign proposal as superseded. Historical ADRs, implementation notes and TCC acceptance procedures remain available as context/evidence, not parallel contracts.
+- Added ADR-076 Amendment C: all code and direct/regression test-source work for a Batch must be completed before any validation; no tests, formatting, analyzer, compile or build commands during coding; after implementation, only essential local tests are run by the developer on their Mac, one command/step at a time, with the output returned before the next instruction.
+- Corrected the stale Current Phase entry: Batch 2 source and direct/regression test changes are implemented; local validation remains pending. macOS/TCC and E2E acceptance remain open.
+- No runtime source, tests, dependencies or user data were changed by this documentation update.
+
 ## 2026-11-11 — macOS Apple M4 bundled GGUF CLI + Backend API smoke acceptance
 
 - Developer-reported model-backed smoke test passed for `dolphin3-ollama.gguf` using the llama.cpp executable bundled in the Debug app.

@@ -172,10 +172,12 @@ The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate remains false. No other
 ## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
 
 **Date:** 2026-11-09  
-**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; BATCH 1 CORE LIFECYCLE AND DESKTOP ACTION ORCHESTRATION SOURCE IMPLEMENTED; BATCH 2 DUAL OBSERVATION RUNTIME PLAN ACCEPTED; SOURCE NOT IMPLEMENTED; LOCAL VALIDATION NOT RUN; PRIOR PROCESS-IDENTITY HARDENING RECLASSIFIED AS SEPARATE MAINTENANCE WORK; DESKTOP RUNNER FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED, 70/70); MACOS/TCC AND END-TO-END ACCEPTANCE OPEN; AMENDMENT B ACCEPTED  
+**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; SOLE OPEN NORMATIVE COMPUTER USE CONTRACT; BATCH 1 CORE LIFECYCLE AND DESKTOP ACTION ORCHESTRATION SOURCE IMPLEMENTED; BATCH 2 DUAL OBSERVATION RUNTIME SOURCE AND DIRECT/REGRESSION TESTS IMPLEMENTED; BATCH 2 LOCAL VALIDATION NOT RUN; DESKTOP RUNNER FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED, 70/70); MACOS/TCC AND END-TO-END ACCEPTANCE OPEN; AMENDMENTS A/B/C ACCEPTED  
 **Supersedes:** The per-low-level-Action Human-in-the-Loop approval granularity in ADR-069/ADR-073/ADR-075 only; all unrelated decisions in those ADRs remain in force.  
 **Retains:** ADR-073 text-only Provider boundary, canonical ActionProtocol/ActionValidator/ActionExecutor path, identity binding, TCC, cancellation, timeout, idempotency, terminal fencing and outcome verification. The process-wide Computer Use Execution Gate is explicitly removed and MUST NOT be reintroduced; request-scoped approval and all per-Action safety controls remain mandatory.  
 **Canonical contract:** ADR-076 is the sole normative Computer Use contract. Supporting Computer Use contract documents have been retired; implementation evidence remains in source, tests, validation logs and historical records.
+
+**Normative contract register (2026-11-12):** ADR-076 is the **only open and authoritative Computer Use contract**. No parallel Computer Use contract may define approval, execution, observation, evidence, consent, lifecycle or adapter behavior. The former Phase 17 Screen Observation contract is retired and superseded by ADR-073's text-only Provider boundary and ADR-076's local-only visual-evidence rules. ADR-072 is retained as a historical architecture decision, but its standalone bidirectional-transfer contract is not an active implementation authority; any current capability must be explicitly permitted by ADR-076 and the current Backend Action catalogue. The unaccepted redesign proposal is closed as superseded by ADR-076. TCC checklists, implementation notes and historical audits are validation/evidence records, not competing contracts. ADR-073, ADR-075 and ADR-078 remain related architecture decisions only to the extent explicitly retained by ADR-076; they do not create a second normative Computer Use contract.
 
 ### Decision
 
@@ -278,6 +280,33 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 - Batch completion is measured by completed source and regression coverage first, followed by one batch-level local validation and documentation/evidence sync.
 - A source commit with pending local validation is reported as **SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING**, never as a completed or validated batch.
 - This amendment governs the implementation process for ADR-076; it does not alter the Operation contract, Action catalogue, execution authority or platform capability scope.
+
+### Amendment C — Strict developer-driven Batch implementation and validation
+
+**Date:** 2026-11-12  
+**Status:** ACCEPTED BY PRODUCT OWNER; NORMATIVE; OVERRIDES CONFLICTING VALIDATION-TIMING LANGUAGE IN AMENDMENT B
+
+#### Decision
+
+1. Every ADR-076 implementation unit MUST be a bounded Batch with an explicit architectural boundary, scope, dependencies, affected files, acceptance criteria and the smallest required regression set.
+2. Before editing, inspect the canonical project entrypoint, current context, system architecture, ADR-076, relevant domain documentation, source, dependencies, APIs/contracts and directly affected tests. Do not infer Batch scope from numbering or historical summaries.
+3. Complete **all production-code, integration, and direct/regression test-source changes for the entire Batch before running any test or validation command**. No test, formatter, analyzer, compile, build, smoke check or other validation command may be run during Batch implementation. Do not pause midway through coding to test.
+4. After all Batch code and test-source changes are complete, select only the **minimum essential tests** that directly establish the Batch's critical behavior and safety regressions. Do not run the full Backend or Flutter suite by default.
+5. Local validation is performed on the developer's Mac. The assistant provides the exact command for **one step at a time**; the developer runs it and returns the complete relevant output. The assistant must wait for that result before issuing the next validation command or interpreting the next step. Do not bundle multiple independent commands into one instruction unless they are inseparable parts of the same essential test.
+6. If a test fails, inspect the reported failure, complete all necessary code corrections for that Batch before requesting another test run, then ask the developer to rerun only the failing test and the directly necessary regression. No PASS is inferred from a command being suggested or from source inspection.
+7. Do not use GitHub Actions as the project's validation authority. Record only developer-provided local evidence, including exact command, result, test count, checkout SHA and remaining limitations. If no output is supplied, status remains **LOCAL VALIDATION PENDING**.
+8. After local evidence is received, synchronize ADR-076, the nearest domain docs, Project Context, Current Phase, Validation Log and Changelog as applicable. Documentation-only changes must explicitly say when tests were not run.
+9. Work directly on `main` using latest-SHA compare-and-swap publication. Do not create worktrees. Preserve `backend/data/`; never clean, reset, overwrite, stage or commit user runtime data.
+10. These workflow rules do not relax the security contract: no process-wide Execution Gate; request-scoped enablement; one explicit approval per bounded immutable Operation; Backend authority; per-Action canonical validation, admission and fencing; timeout/cancellation; independent TCC; local-only visual evidence; independent outcome verification; no automatic replay of unknown side effects. No Action catalogue expansion or new native capability without an accepted ADR amendment.
+11. Batches 2–7 must have repository-grounded scope and acceptance criteria recorded before implementation. Their numbering alone is never a specification.
+
+#### Consequences
+
+- Batch implementation is a coding phase with no test execution. Validation is a separate, developer-driven phase after the complete Batch is implemented.
+- The default acceptance path is a small set of essential local tests, not a broad suite. Additional checks are requested only when a concrete failure or acceptance risk makes them necessary.
+- This amendment replaces Amendment B's allowance for fast/narrow checks during implementation and its default single coherent suite. All other compatible governance and security requirements in Amendment B remain in force.
+
+---
 
 ### Batch 2 — Dual Observation Runtime: Accessibility + local visual capture
 
