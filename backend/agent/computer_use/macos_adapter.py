@@ -976,8 +976,13 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             )
 
         application = parameters.get("application")
-        if not isinstance(application, str) or not application.strip():
-            return ComputerUseResult(False, "Application name is required")
+        if (
+            not isinstance(application, str)
+            or not application.strip()
+            or len(application) > 256
+            or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in application)
+        ):
+            return ComputerUseResult(False, "A valid application name is required")
         application = application.strip()
         try:
             if action is ComputerUseAction.LAUNCH_APPLICATION:
@@ -1146,6 +1151,8 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             or not isinstance(application, str)
             or not application
             or application != application.strip()
+            or len(application) > 256
+            or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in application)
             or state_property not in {"running", "frontmost"}
             or type(timeout_seconds) is not int
             or not 1 <= timeout_seconds <= 120
@@ -1205,7 +1212,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 return None
             if count < 0:
                 return None
-            return (0, count == 0)
+            return (0, count > 0)
         parts = output.split("|")
         if len(parts) != 2 or parts[1].lower() not in {"true", "false"}:
             return None

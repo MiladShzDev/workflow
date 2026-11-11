@@ -210,6 +210,20 @@ class MacOSApplicationProcessBindingTests(unittest.TestCase):
         verification_script = manager.calls[1][1][1]
         self.assertIn("return (count of matchingProcesses) as text", verification_script)
 
+        still_running = _ProcessManager([
+            _result(stdout=""),
+            _result(stdout="1\n"),
+        ])
+        adapter = MacOSComputerAdapter(process_manager=still_running)
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+            result = adapter.execute(
+                ComputerUseAction.CLOSE_APPLICATION,
+                {"application": "Calculator"},
+                30,
+            )
+        self.assertFalse(result.success)
+        self.assertEqual(result.data["verification"]["status"], "mismatch")
+
 
 if __name__ == "__main__":
     unittest.main()
