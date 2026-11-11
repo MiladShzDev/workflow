@@ -83,7 +83,10 @@ class AppDelegate: FlutterAppDelegate {
                   png.count <= 4 * 1024 * 1024 else {
               throw NSError(domain: "MyAgentVisualCapture", code: 4)
             }
-            result(FlutterStandardTypedData(bytes: png))
+            result([
+              "image": FlutterStandardTypedData(bytes: png),
+              "window_id": Int(window.windowID),
+            ])
           } catch {
             result(FlutterError(
               code: "visual_capture_failed",

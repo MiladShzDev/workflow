@@ -564,6 +564,7 @@ class _AgentShellState extends State<AgentShell> {
                 final applicationId = targets.single as String;
                 final consent = visual is Map ? visual['desktop_consent'] : null;
                 Uint8List? imageBytes;
+                int? visualWindowId;
                 var visualStatus = 'not_requested';
                 final consentIsBound = consent is Map &&
                     consent['granted'] == true &&
@@ -577,9 +578,11 @@ class _AgentShellState extends State<AgentShell> {
                     consent['max_frames'] == 1;
                 if (consentIsBound) {
                   try {
-                    imageBytes = await MacOSVisualCaptureService.captureOneVisibleWindow(
+                    final capture = await MacOSVisualCaptureService.captureOneVisibleWindow(
                       applicationId: applicationId,
                     );
+                    imageBytes = capture.bytes;
+                    visualWindowId = capture.windowId;
                     visualStatus = 'complete';
                   } catch (_) {
                     visualStatus = 'unavailable';
@@ -594,6 +597,7 @@ class _AgentShellState extends State<AgentShell> {
                     digest: digest,
                     visualCaptureStatus: visualStatus,
                     visualImage: imageBytes,
+                    visualWindowId: visualWindowId,
                   );
                   final ax = observation['ax'];
                   final visualResult = observation['visual'];

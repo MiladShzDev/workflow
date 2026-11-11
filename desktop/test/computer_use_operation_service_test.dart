@@ -223,6 +223,7 @@ void main() {
       expect(body['digest'], digest);
       expect(body['ax_requested'], true);
       expect(body['visual_capture_status'], 'complete');
+      expect(body['visual_window_id'], 42);
       expect(base64Decode(body['visual_image_base64'] as String), image);
       return http.Response(jsonEncode({
         'success': true,
@@ -233,7 +234,7 @@ void main() {
     final result = await ComputerUseOperationService.observe(
       operationId: operationId, requestId: requestId,
       conversationId: conversationId, approvalId: approvalId, digest: digest,
-      visualCaptureStatus: 'complete', visualImage: image, client: client,
+      visualCaptureStatus: 'complete', visualImage: image, visualWindowId: 42, client: client,
     );
     expect((result['visual'] as Map)['reference'], 'opaque-ref');
   });

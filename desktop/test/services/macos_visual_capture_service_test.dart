@@ -19,12 +19,13 @@ void main() {
         .setMockMethodCallHandler(channel, (call) async {
       expect(call.method, 'captureApprovedVisualWindow');
       expect(call.arguments, {'applicationId': 'com.example.editor'});
-      return bytes;
+      return {'image': bytes, 'window_id': 42};
     });
     final result = await MacOSVisualCaptureService.captureOneVisibleWindow(
       applicationId: 'com.example.editor',
     );
-    expect(result, bytes);
+    expect(result.bytes, bytes);
+    expect(result.windowId, 42);
   });
 
   test('rejects malformed application scope before native invocation', () async {
@@ -45,7 +46,7 @@ void main() {
 
   test('rejects invalid or oversized native image bytes', () async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, (call) async => Uint8List(40));
+        .setMockMethodCallHandler(channel, (call) async => {'image': Uint8List(40), 'window_id': 42});
     await expectLater(
       MacOSVisualCaptureService.captureOneVisibleWindow(
         applicationId: 'com.example.editor',

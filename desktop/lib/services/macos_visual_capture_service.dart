@@ -3,6 +3,13 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart';
 
 /// One-shot, local-only macOS ScreenCaptureKit bridge.
+
+class MacOSVisualCapture {
+  const MacOSVisualCapture({required this.bytes, required this.windowId});
+
+  final Uint8List bytes;
+  final int windowId;
+}
 ///
 /// The native Runner checks its own Screen Recording TCC grant and requires
 /// exactly one visible window for the approved application. No disk writes,
@@ -13,7 +20,7 @@ class MacOSVisualCaptureService {
   static const MethodChannel _channel =
       MethodChannel('com.myagent/backend-supervisor');
 
-  static Future<Uint8List> captureOneVisibleWindow({
+  static Future<MacOSVisualCapture> captureOneVisibleWindow({
     required String applicationId,
   }) async {
     if (applicationId.trim().isEmpty ||
@@ -21,19 +28,24 @@ class MacOSVisualCaptureService {
         !RegExp(r'^[A-Za-z0-9.-]+$').hasMatch(applicationId)) {
       throw ArgumentError('Invalid approved application identity.');
     }
-    final result = await _channel.invokeMethod<Uint8List>(
+    final result = await _channel.invokeMapMethod<String, dynamic>(
       'captureApprovedVisualWindow',
       {'applicationId': applicationId},
     ).timeout(const Duration(seconds: 15));
-    if (result == null ||
-        result.length < 33 ||
-        result.length > 4 * 1024 * 1024 ||
-        result[0] != 0x89 ||
-        result[1] != 0x50 ||
-        result[2] != 0x4e ||
-        result[3] != 0x47) {
-      throw const FormatException('Native Visual Capture returned invalid bounded PNG data.');
+    final bytes = result?['image'];
+    final windowId = result?['window_id'];
+    if (bytes is! Uint8List ||
+        bytes.length < 33 ||
+        bytes.length > 4 * 1024 * 1024 ||
+        bytes[0] != 0x89 ||
+        bytes[1] != 0x50 ||
+        bytes[2] != 0x4e ||
+        bytes[3] != 0x47 ||
+        windowId is! int ||
+        windowId < 0 ||
+        windowId > 0xffffffff) {
+      throw const FormatException('Native Visual Capture returned invalid bounded PNG or window identity.');
     }
-    return result;
+    return MacOSVisualCapture(bytes: bytes, windowId: windowId);
   }
 }
