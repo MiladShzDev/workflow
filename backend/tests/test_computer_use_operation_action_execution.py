@@ -503,7 +503,10 @@ class OperationActionExecutionTests(unittest.TestCase):
             request_id="request-1",
             conversation_id="c" * 32,
         ))
-        self.assertEqual(result.status, OperationActionExecutionStatus.SUCCEEDED)
+        self.assertEqual(
+            result.status, OperationActionExecutionStatus.SUCCEEDED,
+            f"unexpected Operation Action result: {result.result_code}",
+        )
         self.assertEqual(verifier.requests[0].target_locator, locator)
         self.assertEqual(verifier.requests[0].postcondition_id, "checkbox_state_toggled")
         self.assertEqual(verifier.requests[0].target_id, semantic_target_verification_id(locator))

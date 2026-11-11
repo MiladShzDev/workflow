@@ -138,7 +138,7 @@ class ActionOutcomeVerificationRequest:
                     raise ValueError("expected value digest is invalid")
                 if type(self.expected_value_byte_length) is not int or not 1 <= self.expected_value_byte_length <= 40:
                     raise ValueError("expected value length is invalid")
-        elif self.action in {"click", "press_key"}:
+        elif self.action in {"click", "press_key"} and any(supplied):
             expected_postcondition = {
                 "click": "checkbox_state_toggled",
                 "press_key": "focus_moved_to_other_control",
