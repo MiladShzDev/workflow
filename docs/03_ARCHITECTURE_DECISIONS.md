@@ -215,6 +215,8 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 
 ### Batch 1 implementation progress — 2026-11-10
 
+- **Amendment A enforcement — source implemented:** commit `39b9a123e84932da82cf7ac658a71ab48ec05708` removes process-level `enabled` constructor switches, properties and dispatch guards from the legacy Computer Use executor, Operation Action executor and Operation terminal verifier; AgentContainer composition and API gate branches are removed. Request-scoped enablement and all per-request safety controls remain. Backend local validation is pending.
+
 - Enforce the approved Operation deadline at the final pre-dispatch boundary; the native Action timeout cannot exceed the remaining whole-second Operation budget.
 - If the deadline expires before dispatch, atomically mark the admitted Action as failed-with-no-dispatch and the Operation as expired. If persistence is uncertain, retain the exact request fence and do not dispatch.
 - At Backend startup, recover interrupted durable Operations before recovering interrupted RequestStateManager lifecycles. This prevents a persisted in-flight Computer Use request from remaining active after its Operation has been recovered as unknown.
@@ -252,18 +254,11 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 
 ---
 
-## 2026-11-09 — ADR-073/ADR-075 execution-gate reconciliation
+## 2026-11-09 — ADR-073/ADR-075 execution-gate reconciliation (SUPERSEDED)
 
-**Decision:** ADR-073's accepted default-off requirement controls the Computer Use execution gate. The 2026-11-09 ADR-075 amendment that removed the global gate is superseded for this gate only. Execution is disabled by default on every platform. A developer/operator may opt in only on macOS by setting the exact local process environment value `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED=true` before Backend startup. No Provider output, request field or remote API can set or modify this process-level gate.
+**Status:** SUPERSEDED BY ADR-076 AMENDMENT A.
 
-**Context:** ADR-073 explicitly requires `enabled=False` and `execution_enabled=False` until implementation, local regression, macOS permission checks and end-to-end acceptance are completed. The later ADR-075 gate-removal amendment contradicted that accepted requirement while actual Debug TCC attribution and ADR-073 E2E acceptance remained open.
-
-**Rationale:** Fail-closed default behavior is required while the real OS-control path has not passed its acceptance gates. A strict local opt-in preserves controlled developer validation without making Computer Use generally available or allowing a Provider to enable execution.
-
-**Consequences:** `computer_use_execution_enabled()` returns false unless the platform is macOS and the environment value is exactly lowercase `true`; `ComputerUseExecutionUseCase` defaults to disabled; API capability reporting reflects the composed gate. TCC permissions, action policy, request identity, approval, target revalidation and outcome verification remain independent. `RUN_PROCESS` and `CLOSE_APPLICATION` remain denied.
-
-**Status:** SOURCE UPDATED ON `main`; BATCH 0 EXECUTION-GATE VALIDATION PASS (DEVELOPER-REPORTED: 70 TESTS, COMPILEALL, DIFF-CHECK AND DIRECT macOS GATE PROBE). macOS TCC attribution, real UI dispatch and ADR-073 E2E acceptance remain OPEN. This reconciliation does not claim product-level execution acceptance.
-
+This historical entry recorded a temporary default-off process gate and local opt-in. It is not a current requirement. ADR-076 Amendment A is controlling: remove `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` and every process-wide/default-off/opt-in replacement. Computer Use execution is governed by request-scoped enablement, explicit Operation approval, canonical Action validation, durable admission, cancellation, timeout, TCC and outcome/evidence verification. This historical reconciliation MUST NOT be used to reintroduce a process-level gate.
 ---
 
 ## ADR-075 — Action-specific semantic intent binding for Computer Use

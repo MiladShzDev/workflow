@@ -1,3 +1,14 @@
+## 2026-11-10 — ADR-076 Amendment A enforcement (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- **Scope:** Removed process-wide `enabled` constructor arguments/properties and dispatch guards from `ComputerUseExecutionUseCase`, `OperationActionExecutionUseCase` and `OperationTerminalVerificationUseCase`; removed the corresponding AgentContainer configuration and API route gates.
+- **Preserved controls:** request-owned `computer_use_enabled`, explicit Operation approval/digest, request/conversation/provider/model identity, durable Action admission, request fences, cancellation, Operation deadline, TCC, trusted evidence and independent terminal verification.
+- **Compatibility:** API `execution_enabled` fields remain informational compatibility metadata only and are always true; they do not authorize or block a request. Desktop continues validating the response field shape.
+- **Regression updates:** removed tests for process-level disable overrides; retained request-level disabled-session rejection and lifecycle/failure-path coverage.
+- **Local validation:** NOT RUN by the repository agent. Run the focused Backend tests on the developer Mac; no PASS is claimed.
+- **Safety:** no global Execution Gate, environment opt-in, default-off switch or replacement process-level toggle. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-10 — ADR-076 Desktop Action lifecycle orchestration (SOURCE IMPLEMENTED; LOCAL VALIDATION NOT RUN)
 
 - **Source commit:** `ffaacc9a055292985c05818dbe8a02daf14e0b41` (local validation pending).

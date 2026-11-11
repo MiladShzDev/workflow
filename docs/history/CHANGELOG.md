@@ -1,3 +1,12 @@
+## 2026-11-10 — ADR-076 Amendment A enforcement
+
+- Removed process-level enable/disable switches from legacy Computer Use execution, Operation Action execution and Operation terminal verification.
+- Removed corresponding AgentContainer configuration and API gate branches. Request-scoped enablement and all per-request safety controls remain.
+- Updated focused Backend regressions to assert absence of process-level switches and retain per-request denial behavior.
+- Local validation pending.
+
+---
+
 ## 2026-11-10 — ADR-076 Desktop Action lifecycle orchestration
 
 - Implementation commit: `ffaacc9a055292985c05818dbe8a02daf14e0b41`.

@@ -4417,3 +4417,11 @@ Added Backend-internal terminal-success finalization for ComputerUseOperation. I
 ## 2026-11-10 — ADR-076 Desktop Operation approval surface focused validation
 
 The Desktop Operation lifecycle client and Conversation Timeline single-approval surface have passed focused local validation at `313b9ac7b9da62713bd3506cbf3361970e54ba3d`: 62/62 focused Flutter tests passed. The widget visibility regression is fixed. Analyzer completed with no errors and three pre-existing info-level lints; `git diff --check` reported no issues. This closes only the focused Desktop approval-surface validation slice, not the remaining ADR-076 Action admission/execution, trusted dispatch/finalization or broader platform/E2E work. No process-wide Execution Gate was introduced.
+
+
+## 2026-11-10 — ADR-076 Amendment A enforcement (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Commit `39b9a123e84932da82cf7ac658a71ab48ec05708` removes process-level enable/disable switches from the legacy Computer Use executor, Operation Action executor and Operation terminal verifier.
+- AgentContainer no longer exposes process-level enable parameters. Backend API Action admission, execution and finalization no longer contain process-gate branches.
+- Request-scoped `computer_use_enabled`, Operation approval/digest binding, exact identity, durable admission, request fences, cancellation, deadline, TCC and evidence verification remain mandatory.
+- Focused Backend regressions were updated; local validation is pending. Do not claim Batch 1 acceptance from source changes alone.
