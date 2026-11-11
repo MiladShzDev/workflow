@@ -279,6 +279,69 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 - A source commit with pending local validation is reported as **SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING**, never as a completed or validated batch.
 - This amendment governs the implementation process for ADR-076; it does not alter the Operation contract, Action catalogue, execution authority or platform capability scope.
 
+### Batch 2 — Fail-closed unique macOS application-process resolution
+
+**Date:** 2026-11-11  
+**Status:** APPROVED IMPLEMENTATION PLAN — SOURCE NOT YET IMPLEMENTED  
+**Domain boundary:** Backend macOS adapter process selection and independent verification for the existing `LAUNCH_APPLICATION` / `FOCUS_APPLICATION` Operation Actions only.
+
+#### Repository findings
+
+1. `MacOSComputerAdapter.execute` currently focuses an application by addressing `System Events process "<application name>"` directly, without an explicit exact-match cardinality check.
+2. `MacOSComputerAdapter.verify` and `verify_operation_state` use name-based `exists process` / `frontmost of process` queries. They do not explicitly reject multiple matching application processes before issuing a success attestation.
+3. `_verify_application_state` repeats the same name-only lookup for the adapter's immediate post-action result.
+4. The existing `MacOSPointerKeyboardAdapter` already demonstrates the required fail-closed pattern: enumerate exact-name matches, require exactly one process, capture its positive Unix PID, and check that identity remains stable around dispatch.
+5. The Operation Action descriptor catalogue intentionally accepts only the existing two application Actions and binds their approved display-name target. This batch does not change that catalogue or claim bundle-identifier identity.
+
+#### Decision and implementation scope
+
+1. Apply explicit exact-name process enumeration to the existing launch/focus dispatch and all three existing verification boundaries: Action outcome verification (`verify`), immediate adapter post-action verification (`_verify_application_state`), and independent Operation terminal verification (`verify_operation_state`).
+2. A launch/focus lookup MUST find exactly one matching System Events application process. Zero matches, multiple matches, malformed process identity, AppleScript failure, timeout or cancellation MUST fail closed and MUST NOT produce a verified-success attestation.
+3. The focus dispatch MUST resolve exactly one process before setting `frontmost`, capture its positive Unix PID, and confirm that the selected process still has the same PID before the dispatch helper returns.
+4. Verification MUST read state from the selected process object rather than re-resolving an ambiguous `process "<name>"` selector. The selected PID MUST remain stable for the duration of a multi-condition Operation terminal verification.
+5. Preserve the legacy `CLOSE_APPLICATION` behavior outside the Operation catalogue; its postcondition remains zero matching processes and must not be accidentally converted to the launch/focus exactly-one rule.
+6. Keep all evidence request-bound and local. Do not add PID, process-instance ID, executable path or raw AppleScript output to Provider-visible Action results or public evidence projections. Existing evidence schemas and target references remain unchanged unless a strictly internal test seam requires otherwise.
+7. Preserve ProcessManager request attribution, cancellation and timeout handling. Any uncertain helper result remains unverified/unknown; never retry or dispatch a second Action to resolve ambiguity.
+
+#### Dependencies
+
+- Existing `MacOSComputerAdapter`, `ProcessManager` request-scoped execution/cancellation boundary and `TrustedCapabilityRegistry`.
+- Existing `ActionOutcomeVerificationRequest` / `ActionOutcomeAttestation` and `OperationStateVerificationRequest` / `OperationStateVerificationAttestation` contracts.
+- macOS System Events Automation/TCC behavior already required by the current launch/focus implementation. This batch does not request or broaden TCC permissions.
+
+#### Affected files
+
+- Production: `backend/agent/computer_use/macos_adapter.py`.
+- New direct regression suite: `backend/tests/test_computer_use_macos_application_process_binding.py`.
+- Existing integration regressions to retain and run: `backend/tests/test_computer_use_operation_action_execution.py` and `backend/tests/test_computer_use_operation_terminal_verification.py`.
+- No Desktop, API, Action catalogue, descriptor builder, Operation store, policy, approval, or `backend/data/` changes are in scope.
+
+#### Direct and regression tests
+
+1. Exactly one process match permits focus dispatch and returns only after the selected PID is stable.
+2. Zero or multiple matches reject focus before the frontmost mutation statement is executed.
+3. Action outcome verification and immediate post-action verification accept only one exact process match and a valid boolean state response.
+4. Independent terminal verification rejects zero/multiple matches, malformed PID/state output, and a PID that changes between requested success-condition checks; no evidence is captured for these cases.
+5. Launch/focus helper failures, cancellation and timeout remain unverified and do not create success attestations.
+6. Legacy close verification still succeeds only when no matching process remains.
+7. Existing Operation Action execution and terminal-finalization regressions continue to cover durable failure/unknown handling and the no-false-success boundary.
+
+#### Acceptance criteria
+
+- No launch/focus path selects a process by a name-only AppleScript selector without first proving exactly one match.
+- Ambiguous or missing targets cannot be reported as verified success and cannot generate trusted success evidence.
+- A focus dispatch cannot switch to a different process between selection and completion.
+- All terminal success conditions in one Operation are evaluated against one stable selected process identity.
+- Existing launch/focus catalogue, Operation envelope, approval semantics, request identity, Action admission, cancellation, deadline, evidence schema and Desktop orchestration remain backward-compatible.
+- No process-wide Execution Gate, replacement global toggle, Action catalogue expansion, screenshot, native input, alternate execution path or `backend/data/` modification is introduced.
+- Batch source and direct/regression tests are completed before one coherent developer-run local validation. Validation evidence is recorded only after actual local command output is supplied.
+
+#### Explicit non-goals
+
+- Resolving or persisting bundle identifiers for every app alias; the accepted target contract remains the current display-name target, and this batch only establishes unambiguous process selection at each macOS boundary.
+- Changing the Operation Action descriptor schema or the current two-Action catalogue.
+- Adding application discovery as a new prerequisite, new approval prompts, new API routes, or new capabilities.
+
 ---
 
 ## 2026-11-09 — ADR-073/ADR-075 execution-gate reconciliation (SUPERSEDED)
