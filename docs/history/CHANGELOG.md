@@ -4,7 +4,7 @@
 - Added independent AX/Visual lifecycle metadata, a local observation API, request-owned memory-only PNG evidence storage, one-shot enforcement, dimension/byte/concurrency/TTL bounds, request-cancellation cleanup and Operation-deadline rejection.
 - Added the Desktop consent checkbox and post-Action observation orchestration. The macOS Runner uses ScreenCaptureKit only after passive Runner Screen Recording TCC preflight, only for the frontmost approved app with exactly one visible window.
 - Added direct/regression Backend and Flutter test source. No tests, formatter, analyzer or native build were run in this environment; local validation and live macOS/TCC/E2E acceptance remain open.
-- Source and test implementation commits: `fc3ab2230187611b302410f6e8d01c7e692236be` through `56269afbce8a97cc940aad8cc9f05ab37556a727`. Exact native window identity is bound into local visual evidence metadata.  No `backend/data/` artifacts, Action catalogue entries or process-wide Execution Gate were changed.
+- Source and test implementation commits: `fc3ab2230187611b302410f6e8d01c7e692236be` through `9d3340d971b7f9d55f00be72deedfabace120276`. Exact native window identity is bound into local visual evidence metadata.  No `backend/data/` artifacts, Action catalogue entries or process-wide Execution Gate were changed.
 
 ---
 
