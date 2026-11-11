@@ -133,6 +133,60 @@ void main() {
     expect(visualConsent, isFalse);
   });
 
+  testWidgets('blocks Operation approval while bound text is not fully reviewable', (tester) async {
+    var decided = false;
+    final operation = {
+      'operation_id': 't' * 32,
+      'approval_id': 'a' * 32,
+      'operation_digest': 'b' * 64,
+      'status': 'awaiting_user_approval',
+      'envelope': {
+        'intent': {'goal': 'Enter approved text', 'success_conditions': ['text_entered']},
+        'scope': {
+          'application_targets': ['com.example.editor'],
+          'allowed_effects': ['ui.type_text'],
+          'allowed_action_types': ['TYPE_TEXT'],
+          'allowed_paths': [],
+          'workspace_root_id': 'workspace-1',
+          'max_action_count': 1,
+          'deadline_seconds': 60,
+        },
+        'content_bindings': [
+          {
+            'content_id': 'payload-reference',
+            'media_type': 'text/plain',
+            'byte_length': 12,
+            'binding_mode': 'exact',
+          },
+        ],
+        'visual_observation': {
+          'local_capture_allowed': false,
+          'remote_provider_disclosure_allowed': false,
+        },
+      },
+    };
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: const [],
+            operations: [operation],
+            onOperationDecision: (_, __, ___) async { decided = true; },
+          ),
+        ),
+      ),
+    );
+
+    expect(find.textContaining('exact bound text is not displayed'), findsOneWidget);
+    final approve = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Approve Operation'),
+    );
+    expect(approve.onPressed, isNull);
+    expect(find.text('Reject Operation'), findsOneWidget);
+    expect(find.text('payload-reference: text/plain · 12 bytes · exact'), findsOneWidget);
+    expect(decided, isFalse);
+  });
+
   testWidgets('offers continuation after approval without per-Action controls', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(

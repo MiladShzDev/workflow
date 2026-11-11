@@ -254,6 +254,7 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
     final visual = envelope is Map ? envelope['visual_observation'] : null;
     final consent = visual is Map ? visual['desktop_consent'] : null;
     final contentBindings = envelope is Map ? envelope['content_bindings'] : null;
+    final contentBindingsReviewable = contentBindings is List && contentBindings.isEmpty;
     final pending = status == 'awaiting_user_approval';
     final visualRequested = visual is Map && visual['local_capture_allowed'] == true;
     final visualGranted = consent is Map && consent['granted'] == true;
@@ -345,6 +346,12 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
                   const SizedBox(height: 6),
                   const Text('Visual Capture consent: explicitly granted for one visible application window and one frame.'),
                 ],
+                if (!contentBindingsReviewable && pending) ...[
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Approval is disabled because the exact bound text is not displayed for review. Do not approve this Operation until its full text payload can be inspected.',
+                  ),
+                ],
                 if (contentBindings is List && contentBindings.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   const Text('Bound content', style: TextStyle(fontWeight: FontWeight.w600)),
@@ -381,7 +388,7 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
                     ),
                     FilledButton(
                       key: ValueKey<String>('approve-computer-use-operation-${operation['operation_id']}'),
-                      onPressed: widget.isDeciding || widget.onDecision == null ? null : () => widget.onDecision!('approved', _visualCaptureConsent),
+                      onPressed: widget.isDeciding || widget.onDecision == null || !contentBindingsReviewable ? null : () => widget.onDecision!('approved', _visualCaptureConsent),
                       child: widget.isDeciding
                           ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Text('Approve Operation'),
