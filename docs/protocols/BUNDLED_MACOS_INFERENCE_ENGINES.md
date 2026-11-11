@@ -1,3 +1,13 @@
+## 2026-11-11 — Latest developer-reported GGUF runtime/API smoke result (MACOS DEBUG; LIMITED PASS)
+
+- The tested Debug app bundle's llama.cpp executable reports `0.7.0-dev (build 11669, commit 620d2225c)`, Darwin arm64. Apple M4 device discovery reports `MTL0` with 12124 MiB total memory.
+- `dolphin3-ollama.gguf` loaded as `Q4_K - Medium` and produced non-empty text through standalone CLI (reported 20.5 tokens/s generation) and the direct Backend GGUF generation API (HTTP 200, `status=completed`, `model_loaded=true`).
+- After the API generation, status reported `BUNDLED_RUNTIME_VERIFIED`, signature/digest verified, `verified_for_generation=true` and `ready_for_generation=true`.
+- This validates one macOS Apple M4 Debug bundle, llama.cpp and one local GGUF model. It does **not** accept the Release distribution, Developer ID signing/notarization, Windows, ONNX Runtime, MLC LLM, whisper.cpp, other model families, or the full Native Inference phase. API response does not independently prove Metal device selection or API-path GPU utilization. Automated suites and complete Desktop UI E2E remain open.
+- Evidence provenance and exact request/results: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-05 — GGUF Chat generation و readiness نهایی روی Apple M4
 
 - توسعه‌دهنده اجرای Backend از طریق `backend/scripts/run_local_backend.sh` را گزارش کرد. status API runtime داخل app bundle را با `BUNDLED_RUNTIME_VERIFIED`، امضای معتبر و artifact digest تأییدشده شناسایی کرد.

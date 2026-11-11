@@ -1,3 +1,13 @@
+## 2026-11-11 — macOS Apple M4 bundled GGUF CLI + Backend API smoke acceptance
+
+- Developer-reported model-backed smoke test passed for `dolphin3-ollama.gguf` using the llama.cpp executable bundled in the Debug app.
+- Verified bundled runtime identity `0.7.0-dev / 620d2225c`, Darwin arm64, and Apple M4 Metal device discovery (`MTL0`).
+- Standalone CLI generation produced non-empty text at reported 20.5 tokens/s; direct `POST /api/v1/native-inference/gguf/generate` returned HTTP 200, `completed`, `model_loaded=true` and a non-empty response.
+- Post-generation status reported `BUNDLED_RUNTIME_VERIFIED`, signature and artifact digest verified, `verified_for_generation=true` and `ready_for_generation=true`.
+- Scope is the tested macOS Debug bundle, one Dolphin GGUF model and direct Backend API. Automated suites, complete Desktop UI E2E, Release/Developer ID/notarization, Windows, all-engine packaging, other models and broader Phase 25.7 acceptance remain open. Exact evidence and limits are recorded in `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 2 Dual Observation Runtime source implementation
 
 - Added Backend-verified, default-off per-Operation Visual Capture consent bound to the original proposal digest and exact request/conversation/Operation identity; the canonical Operation digest is recalculated after consent is attached.

@@ -1,3 +1,12 @@
+## 2026-11-11 — Native GGUF local inference smoke acceptance (MACOS DEBUG; DEVELOPER-REPORTED PASS)
+
+- On Apple M4 / macOS arm64, the bundled llama.cpp executable passed its bundle verifier and generated text from `dolphin3-ollama.gguf` both through standalone CLI and direct Backend API.
+- Direct `POST /api/v1/native-inference/gguf/generate` returned HTTP 200 with `status=completed`, `model_loaded=true`, and a non-empty response. The subsequent status reported `verified_for_generation=true` and `ready_for_generation=true`.
+- This closes only the tested Debug-bundle GGUF runtime/API smoke slice. Automated suites, full Desktop UI E2E, Release distribution signing/notarization, Windows, all-engine support and overall Native Inference / Phase 25.7 acceptance remain open.
+- Evidence, exact model/runtime identity, observed device and limitations: `docs/history/VALIDATION_LOG.md`. Runtime packaging contract: `docs/protocols/BUNDLED_MACOS_INFERENCE_ENGINES.md`.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 2 Dual Observation Runtime (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Implemented the Backend-bound AX + local Visual Capture flow on `main`.

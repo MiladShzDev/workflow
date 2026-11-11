@@ -1,3 +1,21 @@
+## 2026-11-11 — Bundled GGUF runtime and Backend API model-backed smoke test (MACOS APPLE M4; DEVELOPER-REPORTED PASS)
+
+- **Validated target:** macOS `darwin/arm64`, Apple M4, 16 GiB system RAM. Debug app bundle: `desktop/build/macos/Build/Products/Debug/desktop.app`. Backend was started with this exact `MYAGENT_APP_BUNDLE_PATH`; `GET /health` returned `status=ok`.
+- **Bundled runtime identity:** `llama-cli` reported `0.7.0-dev (build 11669, commit 620d2225c)`, built for Darwin arm64. This matches the pinned llama.cpp revision prefix used by the bundle verifier.
+- **Device discovery:** `llama-cli --list-devices` reported `MTL0: Apple M4 (12124 MiB total, 12123 MiB free)` and `BLAS: Accelerate`.
+- **Standalone CLI generation:** the developer ran the bundled executable against `~/.myagent/models/dolphin3-ollama.gguf` with `--device MTL0 --n-gpu-layers 99 --ctx-size 2048 --batch-size 256 --predict 64 --threads 4`. The model loaded as `Q4_K - Medium`, text modality, and returned non-empty generated text. CLI reported prompt processing **109.9 tokens/s** and generation **20.5 tokens/s**.
+- **Backend API generation:** the developer sent a direct HTTP request to `POST /api/v1/native-inference/gguf/generate` with `model_path=/Users/milad/.myagent/models/dolphin3-ollama.gguf`, the prompt `Explain what a local AI inference runtime does in three short sentences.`, `max_tokens=64`, `threads=4`, `gpu_layers=99`, and `context_size=2048`.
+- **Observed API response:** HTTP **200 OK**; `status=completed`; `model_loaded=true`; `generation_enabled=true`; `runtime_id=llama.cpp-cli`; non-empty response; `model_size_bytes=4920749184`.
+- **Post-generation status:** a subsequent `GET /api/v1/native-inference/status` in the same Backend process reported `reason_code=BUNDLED_RUNTIME_VERIFIED`, `signature_verified=true`, `artifact_digest_verified=true`, `verified_for_generation=true`, `ready_for_generation=true`, and top-level `generation_enabled=true`.
+- **Commands / observed results:** `llama-cli --version` returned the version/revision above; `llama-cli --list-devices` returned the MTL0/Accelerate devices above. The model-backed CLI command and exact API request/response were supplied in the developer's terminal transcript in this conversation. The API response timestamp header was `Thu, 12 Nov 2026 00:46:09 GMT`.
+- **Evidence provenance:** developer-provided macOS terminal output. The documentation agent did not execute the commands, inspect the live Mac, or independently reproduce the generation.
+- **Automated tests:** NOT RUN as part of this smoke-test report. No Backend unit-suite, Flutter suite, formatter, analyzer, or Release build PASS is claimed.
+- **Acceptance boundary:** PASS for the tested Debug app bundle's bundled-runtime verification, standalone Dolphin GGUF CLI generation, direct Backend GGUF generation endpoint, and post-generation readiness flags on this macOS Apple M4 host. The API request asked for `gpu_layers=99`; its response does not independently report the selected Metal device or measured API-path GPU utilization. Explicit `MTL0` selection and throughput evidence belong to the separate standalone CLI run.
+- **Still open:** complete Desktop UI-to-Backend Chat E2E on this exact baseline; automated regression suites; Release packaging; Developer ID distribution signing/notarization; Windows; all-engine acceptance (ONNX Runtime, MLC LLM, whisper.cpp); other GGUF model families including the 27B Qwen files; cancellation/timeout/restart acceptance and benchmark memory measurements. This smoke test does not close Native Inference / Phase 25.7 overall.
+- **Safety:** no runtime verifier/readiness bypass, model download, model replacement, engine installation, Computer Use execution, or `backend/data/` mutation was part of this validation. Preserve local `backend/data/` artifacts.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 2 Dual Observation Runtime (SOURCE AND TESTS COMMITTED; LOCAL VALIDATION NOT RUN)
 
 - **Source/test baseline before documentation sync:** `2e3ad3fa9cc50d526e50809625bbced830044644`; documentation updates are committed immediately after this source/test set.

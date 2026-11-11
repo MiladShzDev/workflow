@@ -1,3 +1,13 @@
+## 2026-11-11 — Native GGUF Debug-bundle smoke acceptance (DEVELOPER-REPORTED PASS; PHASE OPEN)
+
+- The developer validated the bundled llama.cpp runtime on macOS arm64 / Apple M4 with `dolphin3-ollama.gguf`.
+- Standalone CLI generation and direct Backend `POST /api/v1/native-inference/gguf/generate` both returned non-empty model output; the API returned HTTP 200 and the subsequent status reported `verified_for_generation=true` and `ready_for_generation=true`.
+- This is a bounded local runtime/API acceptance result for one Debug app bundle and one GGUF model. It does not close Native Inference / Phase 25.7.
+- Remaining gates include automated Backend/Flutter regressions, complete Desktop UI-to-Backend E2E, Release packaging and distribution signing/notarization, Windows, all-engine packaging, other model families, and cancellation/timeout/restart/resource acceptance.
+- Full evidence and provenance: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 2: Dual Observation Runtime (PLAN ACCEPTED; SOURCE NOT IMPLEMENTED)
 
 - Scope: coordinate the existing request-bound macOS Accessibility observer and a new bounded local Visual Capture runtime under one approved Operation, with independent modality consent/permission, lifecycle, timestamps, evidence references, cancellation, timeout and cleanup.

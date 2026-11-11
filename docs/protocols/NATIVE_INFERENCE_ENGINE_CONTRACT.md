@@ -70,7 +70,7 @@ The separate lifecycle contract is now recorded in `docs/protocols/MODEL_SOURCE_
 
 # Native Inference Engine Contract
 
-**Status:** FOUNDATION + llama.cpp CLI adapter implemented in source — developer-reported focused adapter validation passed (7 tests, 1 skipped; 6 executed passes), and full Backend validation passed (1,913 tests, 5 skipped; compileall and diff check clean) on 2026-10-24. The opt-in real-runtime smoke harness remains skipped; actual GGUF generation, runtime acquisition/install lifecycle, Provider Router integration, and packaged cross-platform E2E are not proven. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.  
+**Status (updated 2026-11-11):** FOUNDATION + llama.cpp CLI adapter implemented. Developer-reported model-backed smoke acceptance now exists on one macOS Apple M4 Debug app bundle: bundled runtime verification, standalone Dolphin GGUF generation, direct Backend GGUF API generation (HTTP 200), and post-generation readiness flags all passed. This does not establish automated-suite health for the current source, complete Desktop UI E2E, Release distribution signing/notarization, Windows, all-engine packaging, other model families, or the full acquisition/cancellation/resource lifecycle. Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.  
 **Scope:** Native local model inference for Windows and macOS, integrated with the existing MyAgent Backend / Agent Core / Provider Router.
 
 ## 1. Purpose
