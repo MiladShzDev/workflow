@@ -95,6 +95,49 @@ void main() {
     expect((result['operation'] as Map)['status'], 'approved');
   });
 
+  test('fetches exact pending Operation text through authenticated local endpoint', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/v1/computer-use/operations/$operationId/content-preview');
+      expect(request.url.queryParameters, {'conversation_id': conversationId});
+      expect(request.headers['authorization'], 'Bearer ${'a' * 64}');
+      return http.Response(jsonEncode({
+        'success': true,
+        'preview': {
+          'operation_id': operationId,
+          'operation_digest': digest,
+          'content_id': 'payload-reference',
+          'sha256': 'c' * 64,
+          'byte_length': 5,
+          'text': 'Hello',
+        },
+      }), 200);
+    });
+    final preview = await ComputerUseOperationService.previewContent(
+      operationId: operationId,
+      conversationId: conversationId,
+      client: client,
+    );
+    expect(preview['text'], 'Hello');
+    expect(preview['content_id'], 'payload-reference');
+  });
+
+  test('rejects malformed content preview response and identities', () async {
+    final malformed = MockClient((_) async => http.Response(jsonEncode({
+      'success': true,
+      'preview': {'operation_id': operationId, 'text': 'unbound'},
+    }), 200));
+    await expectLater(
+      ComputerUseOperationService.previewContent(
+        operationId: operationId, conversationId: conversationId, client: malformed,
+      ),
+      throwsA(isA<FormatException>()),
+    );
+    expect(() => ComputerUseOperationService.previewContent(
+      operationId: operationId, conversationId: 'invalid', client: malformed,
+    ), throwsA(isA<ArgumentError>()));
+  });
+
   test('admits one constituent Action without dispatching it', () async {
     final client = MockClient((request) async {
       expect(request.url.path, '/api/v1/computer-use/operations/$operationId/actions');

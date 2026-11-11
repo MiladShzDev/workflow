@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../design_system/myagent_tokens.dart';
 import '../services/computer_use_operation_runner.dart';
+import '../services/computer_use_operation_service.dart';
 
 /// Renders the persisted turns for the currently selected conversation.
 ///
@@ -229,12 +230,83 @@ class _ComputerUseOperationCard extends StatefulWidget {
 
 class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
   bool _visualCaptureConsent = false;
+  bool _contentPreviewLoading = false;
+  String? _contentPreviewText;
+  String? _contentPreviewError;
+  String? _contentPreviewIdentity;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadContentPreview();
+  }
 
   @override
   void didUpdateWidget(covariant _ComputerUseOperationCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.operation['operation_id'] != widget.operation['operation_id']) {
+    if (oldWidget.operation['operation_id'] != widget.operation['operation_id'] ||
+        oldWidget.operation['operation_digest'] != widget.operation['operation_digest'] ||
+        oldWidget.operation['status'] != widget.operation['status']) {
       _visualCaptureConsent = false;
+      _contentPreviewText = null;
+      _contentPreviewError = null;
+      _contentPreviewIdentity = null;
+      _loadContentPreview();
+    }
+  }
+
+  Future<void> _loadContentPreview() async {
+    final operation = widget.operation;
+    final envelope = operation['envelope'];
+    final bindings = envelope is Map ? envelope['content_bindings'] : null;
+    if (operation['status'] != 'awaiting_user_approval' ||
+        bindings is! List || bindings.isEmpty) {
+      _contentPreviewLoading = false;
+      return;
+    }
+    if (bindings.length != 1 || bindings.single is! Map) {
+      _contentPreviewError = 'Only one exact text binding can be reviewed.';
+      return;
+    }
+    final conversationId = operation['conversation_id'] ??
+        (envelope is Map ? envelope['conversation_id'] : null);
+    final operationId = operation['operation_id'];
+    final identity = '$operationId|$conversationId|${operation['operation_digest']}';
+    _contentPreviewIdentity = identity;
+    if (conversationId is! String || operationId is! String ||
+        operation['operation_digest'] is! String) {
+      _contentPreviewError = 'Operation identity is unavailable; approval remains disabled.';
+      return;
+    }
+    _contentPreviewLoading = true;
+    try {
+      final preview = await ComputerUseOperationService.previewContent(
+        operationId: operationId,
+        conversationId: conversationId,
+      );
+      if (!mounted || _contentPreviewIdentity != identity) return;
+      final binding = bindings.single as Map;
+      if (preview['operation_digest'] != operation['operation_digest'] ||
+          preview['content_id'] != binding['content_id'] ||
+          preview['sha256'] != binding['sha256'] ||
+          preview['byte_length'] != binding['byte_length'] ||
+          binding['media_type'] != 'text/plain' ||
+          binding['encoding'] != 'utf-8' ||
+          binding['binding_mode'] != 'exact' ||
+          (preview['text'] as String).isEmpty) {
+        throw const FormatException('Operation content preview does not match the approved binding.');
+      }
+      setState(() {
+        _contentPreviewText = preview['text'] as String;
+        _contentPreviewLoading = false;
+        _contentPreviewError = null;
+      });
+    } catch (_) {
+      if (!mounted || _contentPreviewIdentity != identity) return;
+      setState(() {
+        _contentPreviewLoading = false;
+        _contentPreviewError = 'The exact bound text could not be verified. Approval remains disabled.';
+      });
     }
   }
 
@@ -254,7 +326,8 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
     final visual = envelope is Map ? envelope['visual_observation'] : null;
     final consent = visual is Map ? visual['desktop_consent'] : null;
     final contentBindings = envelope is Map ? envelope['content_bindings'] : null;
-    final contentBindingsReviewable = contentBindings is List && contentBindings.isEmpty;
+    final contentBindingsReviewable = contentBindings is List &&
+        (contentBindings.isEmpty || (_contentPreviewText != null && _contentPreviewError == null && !_contentPreviewLoading));
     final pending = status == 'awaiting_user_approval';
     final visualRequested = visual is Map && visual['local_capture_allowed'] == true;
     final visualGranted = consent is Map && consent['granted'] == true;
@@ -346,21 +419,28 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
                   const SizedBox(height: 6),
                   const Text('Visual Capture consent: explicitly granted for one visible application window and one frame.'),
                 ],
-                if (!contentBindingsReviewable && pending) ...[
+                if (contentBindings is List && contentBindings.isNotEmpty && pending) ...[
                   const SizedBox(height: 8),
-                  const Text(
-                    'Approval is disabled because the exact bound text is not displayed for review. Do not approve this Operation until its full text payload can be inspected.',
-                  ),
-                ],
-                if (contentBindings is List && contentBindings.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  const Text('Bound content', style: TextStyle(fontWeight: FontWeight.w600)),
-                  for (final binding in contentBindings)
-                    if (binding is Map)
-                      Text(
-                        '${binding['content_id']}: ${binding['media_type']} · ${binding['byte_length']} bytes · ${binding['binding_mode']}',
-                        style: Theme.of(context).textTheme.bodySmall,
+                  const Text('Exact text to be entered', style: TextStyle(fontWeight: FontWeight.w600)),
+                  if (_contentPreviewLoading)
+                    const Text('Loading and verifying the exact text from the local Backend…')
+                  else if (_contentPreviewText != null && _contentPreviewError == null)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: MyAgentTokens.border),
+                        borderRadius: BorderRadius.circular(MyAgentTokens.radiusSmall),
                       ),
+                      child: SelectableText(
+                        _contentPreviewText!,
+                        key: ValueKey<String>('operation-content-preview-${operation['operation_id']}'),
+                      ),
+                    )
+                  else
+                    Text(
+                      _contentPreviewError ?? 'The exact bound text is not available for review. Approval remains disabled.',
+                    ),
                 ],
                 if (operation['expires_at'] is String) ...[
                   const SizedBox(height: 6),

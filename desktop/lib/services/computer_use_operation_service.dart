@@ -134,6 +134,32 @@ class ComputerUseOperationService {
     );
   }
 
+  static Future<Map<String, dynamic>> previewContent({
+    required String operationId,
+    required String conversationId,
+    http.Client? client,
+  }) async {
+    _validateOperationId(operationId);
+    _validateConversationId(conversationId);
+    final response = await _request(
+      client: client,
+      method: 'GET',
+      uri: Uri.parse('$_base/${Uri.encodeComponent(operationId)}/content-preview')
+          .replace(queryParameters: {'conversation_id': conversationId}),
+    );
+    final preview = response['preview'];
+    if (preview is! Map<String, dynamic> ||
+        preview['operation_id'] != operationId ||
+        preview['text'] is! String ||
+        preview['content_id'] is! String ||
+        preview['sha256'] is! String ||
+        preview['byte_length'] is! int ||
+        preview['operation_digest'] is! String) {
+      throw const FormatException('Invalid Operation content preview response.');
+    }
+    return preview;
+  }
+
   static Future<Map<String, dynamic>> admitAction({
     required String operationId, required String requestId,
     required String conversationId, required String approvalId,
