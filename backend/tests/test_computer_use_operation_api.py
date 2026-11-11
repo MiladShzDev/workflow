@@ -198,6 +198,9 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         with (
             patch.object(approval_api.approval_store, "get_operation", return_value=operation),
             patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
+            patch.object(approval_api.container.request_manager, "get", return_value={
+                "status": "awaiting_computer_use", "computer_use_enabled": True,
+            }),
             patch.object(approval_api.MacOSAccessibilityObserver, "observe", return_value={
                 "status": "unsupported", "application_id": "com.example.editor",
                 "window_id": None, "observed_at": None, "process_id": None,
@@ -246,6 +249,9 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         with (
             patch.object(approval_api.approval_store, "get_operation", return_value=operation),
             patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
+            patch.object(approval_api.container.request_manager, "get", return_value={
+                "status": "awaiting_computer_use", "computer_use_enabled": True,
+            }),
             patch.object(approval_api.visual_evidence_store, "put") as put,
         ):
             response = self.client.post(
