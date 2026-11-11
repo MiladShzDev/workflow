@@ -1,3 +1,14 @@
+## 2026-11-12 — ADR-076 Batch 7 semantic CLICK/PRESS_KEY receipt target handoff (VALIDATION NOT RUN)
+
+- **Source baseline:** `main` source commit `0de90668e1ae2bfaaa50788dfc096c020a40fd37`.
+- **Changed source:** `backend/agent/computer_use/macos_native_input.py` now attaches an immutable semantic target locator to semantic CLICK and PRESS_KEY dispatch receipts. Locator fields are projected from the trusted `SemanticOperationTarget`: observation ref, application/window/element IDs, PID/process-instance ID, role, label and AX identifier.
+- **Regression source:** `backend/tests/test_computer_use_macos_native_input.py` checks exact locator content and rejects mutation of the receipt locator.
+- **Validation status:** NOT RUN. No pytest, formatter, analyzer, compile, build, smoke or macOS/TCC command was executed during implementation, in accordance with ADR-076 Amendment C. GitHub source commit is not validation evidence.
+- **Acceptance boundary:** only the native adapter receipt metadata handoff is implemented. Durable Operation execution integration, independent CLICK/PRESS_KEY postcondition verification, real Quartz/UI effects, TCC attribution, cancellation/deadline and Desktop E2E remain open. The Action catalogue is unchanged and no new Action is enabled.
+- **Safety:** no `backend/data/` files were changed.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 4 Native Input source implemented; local validation pending
 
 - Added the standalone Swift/Quartz CGEvent helper, typed Python adapter and 13 focused test cases; exact source paths and security boundary are specified in ADR-076.

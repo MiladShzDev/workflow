@@ -1,3 +1,13 @@
+## 2026-11-12 — ADR-076 Batch 7 semantic CLICK/PRESS_KEY receipt target handoff (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- **Source:** commit `0de90668e1ae2bfaaa50788dfc096c020a40fd37` updates `macos_native_input.py` so semantic CLICK and PRESS_KEY dispatch receipts carry a MappingProxyType target locator from the trusted `SemanticOperationTarget`.
+- **Bound identity:** source observation reference, application/window/element IDs, process ID/instance ID, AX role, label and AX identifier. No raw event payload, Provider-supplied locator or approved text is included.
+- **Regression source:** `test_computer_use_macos_native_input.py` asserts exact locator projection and immutability for both action primitives.
+- **Validation:** NOT RUN for this increment, per ADR-076 Amendment C. Do not infer PASS from authored tests or GitHub commit creation.
+- **Not accepted:** this is not durable Operation CLICK/PRESS_KEY integration or an independent verifier. Catalogue remains closed; actual Quartz/CGEvent side effects, TCC responsible-process attribution, live cancellation/deadline and Desktop E2E remain open. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 7 TYPE_TEXT integration and verifier (SOURCE IMPLEMENTED; FOCUSED VALIDATION PASS; BATCH OPEN)
 
 - **Source state:** OperationApprovedTextResolver is composed with AgentContainer and the active payload-store lifecycle; it validates the approved Operation digest, request/conversation identity, admitted Action ledger, executing state and exact TYPE_TEXT-only Operation scope. The local authenticated content-preview API and Desktop approval UI require exact content review before approval.

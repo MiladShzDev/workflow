@@ -1,3 +1,12 @@
+## 2026-11-12 — ADR-076 Batch 7 semantic CLICK/PRESS_KEY receipt target handoff
+
+- Updated `backend/agent/computer_use/macos_native_input.py`: semantic CLICK and PRESS_KEY dispatch receipts now include an immutable exact AX target locator derived from the trusted resolved target.
+- Added direct regression assertions in `backend/tests/test_computer_use_macos_native_input.py` for locator identity fields and immutability.
+- Source commit: `0de90668e1ae2bfaaa50788dfc096c020a40fd37`. Tests were not run during implementation; local validation remains pending.
+- This increment does not implement independent verification or durable Operation integration, and does not enable any catalogue Action. Live macOS/TCC/E2E remains open.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 4 Native Input implementation source committed (VALIDATION PENDING)
 
 - Added separate `macos_native_input.swift` and `macos_native_input.py` for fixed-purpose Quartz input; no legacy adapter, AppleScript helper, Action catalogue, API route, Desktop UI or `backend/data/` file changed.
