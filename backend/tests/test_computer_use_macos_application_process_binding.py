@@ -137,8 +137,8 @@ class MacOSApplicationProcessBindingTests(unittest.TestCase):
 
     def test_focus_postcondition_rejects_pid_change_after_dispatch(self):
         manager = _ProcessManager([
-            _result(stdout="412\\n"),
-            _result(stdout="413|true\\n"),
+            _result(stdout="412\n"),
+            _result(stdout="413|true\n"),
         ])
         adapter = MacOSComputerAdapter(process_manager=manager)
 
