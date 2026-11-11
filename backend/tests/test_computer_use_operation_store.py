@@ -308,6 +308,7 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
         self.assertNotEqual(approved["operation_digest"], pending["operation_digest"])
         self.assertEqual(consent["source"], "authenticated_desktop_decision")
         self.assertEqual(consent["approved_proposal_digest"], pending["operation_digest"])
+        self.assertEqual(consent["purpose"], "Inspect one app")
         self.assertEqual(consent["operation_id"], operation.operation_id)
         self.assertEqual(consent["target_application_id"], "com.example.editor")
         self.assertEqual(consent["target_scope"], "unique_visible_application_window")

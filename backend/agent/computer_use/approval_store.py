@@ -884,6 +884,7 @@ class ComputerUseApprovalStore:
                     "request_id": request_id,
                     "conversation_id": conversation_id,
                     "approved_proposal_digest": expected_digest,
+                    "purpose": envelope["intent"]["goal"],
                     "target_application_id": targets[0],
                     "target_scope": "unique_visible_application_window",
                     "capture_mode": "one_shot",
@@ -1023,7 +1024,7 @@ class ComputerUseApprovalStore:
         if consent is not None:
             required_consent = {
                 "schema_version", "granted", "source", "operation_id", "request_id",
-                "conversation_id", "approved_proposal_digest", "target_application_id",
+                "conversation_id", "approved_proposal_digest", "purpose", "target_application_id",
                 "target_scope", "capture_mode", "max_frames", "retention_seconds", "granted_at",
             }
             if (
@@ -1034,6 +1035,7 @@ class ComputerUseApprovalStore:
                 or consent.get("request_id") != record["request_id"]
                 or consent.get("conversation_id") != record["conversation_id"]
                 or consent.get("approved_proposal_digest") != decision_request_digest
+                or consent.get("purpose") != envelope.get("intent", {}).get("goal")
                 or consent.get("target_scope") != "unique_visible_application_window"
                 or consent.get("capture_mode") != "one_shot"
                 or consent.get("max_frames") != 1

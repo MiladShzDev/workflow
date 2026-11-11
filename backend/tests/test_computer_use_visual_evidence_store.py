@@ -37,6 +37,9 @@ class VisualEvidenceStoreTests(unittest.TestCase):
             "retention_seconds": 30,
         }
 
+    def tearDown(self):
+        self.store.clear_request(self.identity["request_id"])
+
     def test_stores_one_operation_bound_png_only_in_memory(self):
         image = _png()
         metadata = self.store.put(image, **self.identity)

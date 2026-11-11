@@ -333,7 +333,7 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
                     controlAffinity: ListTileControlAffinity.leading,
                     title: const Text('Allow one local visual capture'),
                     subtitle: const Text(
-                      'Optional and separate from Operation approval. MyAgent may capture one uniquely identified visible window of the listed application, keep it in memory for up to 30 seconds, and never send image bytes to the Provider, chat history, logs, or telemetry. macOS Screen Recording permission is also required.',
+                      'Optional and separate from Operation approval. For the Operation goal shown above, MyAgent may capture one uniquely identified visible window of the listed application, keep it in memory for up to 30 seconds, and never send image bytes to the Provider, chat history, logs, or telemetry. macOS Screen Recording permission is also required.',
                     ),
                   ),
                 ],
