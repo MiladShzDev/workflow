@@ -1,3 +1,29 @@
+## 2026-11-11 — ADR-076 Batch 7 semantic CLICK-checkbox / PRESS_KEY-Tab verifier focused validation (DEVELOPER-REPORTED PASS)
+
+- **Tested checkout SHA:** not supplied in the terminal output; it is intentionally not inferred. The source baseline currently published before this documentation update is `f538373a8cd799a770d0915574e4e83d45016fee`, but that does not prove the developer's local checkout identity.
+- **Commands** (each run from `backend/`):
+  ```bash
+  pytest -q \
+    tests/test_computer_use_outcome_verification.py \
+    tests/test_computer_use_operation_action_execution.py
+  ```
+  **Result:** 29 passed in 0.13s.
+  ```bash
+  pytest -q \
+    tests/test_computer_use_observation_snapshot_registry.py \
+    tests/test_computer_use_macos_native_input.py \
+    tests/test_macos_accessibility_observer.py \
+    tests/test_macos_computer_use_verification.py
+  ```
+  **Result:** 75 passed, 1 skipped, 7 subtests passed in 0.15s.
+- **Combined focused result:** 104 passed, 1 skipped, 7 subtests passed across the six requested modules. The two commands and complete terminal outputs were supplied by the developer. The assistant did not execute these tests.
+- **Covered boundary:** generic and semantic postcondition contracts; durable Operation execution/verifier handoff; observation snapshot ownership/freshness; native input adapter restrictions and receipts; macOS AX observer state normalization; independent checkbox-toggle and Tab-focus-movement verification.
+- **Acceptance boundary:** PASS for these six focused Backend modules only. This is not full Backend validation, real Quartz/CGEvent delivery, actual UI side-effect acceptance, responsible-process TCC attribution, live cancellation/deadline behavior, Desktop E2E or overall Batch 7 acceptance. No live macOS/TCC scenario was reported.
+- **Checkout identity follow-up:** capture `git rev-parse HEAD` alongside the next local validation output. No source SHA is inferred from the current remote branch.
+- **Security/status:** semantic CLICK is restricted to an exact checkbox with independently verified state change; PRESS_KEY is restricted to Tab on a freshly revalidated focused semantic control with independently verified focus movement. Other click/key forms remain unavailable. The default durable Action catalogue remains closed; no new Action was enabled. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-12 — ADR-076 Batch 7 semantic CLICK/PRESS_KEY receipt target handoff (VALIDATION NOT RUN)
 
 - **Source baseline:** `main` source commit `0de90668e1ae2bfaaa50788dfc096c020a40fd37`.

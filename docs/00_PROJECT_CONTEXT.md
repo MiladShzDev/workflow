@@ -1,3 +1,11 @@
+## 2026-11-11 — ADR-076 Batch 7 semantic checkbox CLICK / Tab verifier validation
+
+- Semantic CLICK is restricted to AXCheckBox and requires an independently verified boolean state transition. PRESS_KEY is restricted to Tab on a freshly revalidated focused semantic control and requires independently verified movement to another focused control.
+- Developer-reported focused local validation passed across six Backend modules: **104 passed, 1 skipped, 7 subtests passed**. Exact commands and limitations: `docs/history/VALIDATION_LOG.md`.
+- Tested checkout SHA was not present in the terminal output and is not inferred. Live Quartz/CGEvent, macOS TCC, cancellation/deadline and Desktop E2E remain open. The default durable Action catalogue remains closed.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 7 TYPE_TEXT Operation integration and independent verifier (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Trusted approved text is now composed from the Operation-owned payload binding. Resolution checks exact Operation/request/conversation identity and digest, active admitted TYPE_TEXT Action ledger entry, executing Operation state, and the narrow TYPE_TEXT-only scope/effect/count envelope.

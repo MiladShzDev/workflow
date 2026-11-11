@@ -3385,7 +3385,7 @@ nables existing Computer Use capabilities; it does not expand existing Action or
 ### Amendment D — Batch 7 native Action integration and macOS end-to-end acceptance
 
 **Date:** 2026-11-12  
-**Status:** ACCEPTED BY PRODUCT OWNER; TYPE_TEXT TRUSTED OPERATION INTEGRATION AND INDEPENDENT VERIFIER SOURCE IMPLEMENTED; FOCUSED BACKEND VALIDATION PASS (47/47, DEVELOPER-REPORTED; CHECKOUT SHA NOT CAPTURED); CLICK/PRESS_KEY VERIFIERS AND LIVE MACOS/TCC/E2E PENDING  
+**Status:** ACCEPTED BY PRODUCT OWNER; TYPE_TEXT OPERATION INTEGRATION AND INDEPENDENT VERIFIER IMPLEMENTED; SEMANTIC CHECKBOX CLICK AND TAB FOCUS-MOVEMENT VERIFIERS IMPLEMENTED; FOCUSED BACKEND VALIDATION PASS (104 PASSED, 1 SKIPPED, 7 SUBTESTS; DEVELOPER-REPORTED; CHECKOUT SHA NOT CAPTURED); LIVE QUARTZ/CGEvent, TCC, CANCELLATION AND DESKTOP/macOS E2E PENDING  
 **Scope approval:** The Product Owner explicitly approved adding `TYPE_TEXT` to Batch 7 alongside `CLICK` and `PRESS_KEY`. This approval authorizes implementation within the constraints below; it does not authorize typing credentials, secrets or other sensitive values.
 
 #### Domain boundary
@@ -3464,3 +3464,14 @@ No other Action type, general-purpose keyboard automation, clipboard/pasteboard 
 - Focused local command from `backend/`: `pytest -q tests/test_computer_use_macos_native_input.py` — **23 passed, 7 subtests passed in 0.11s**.
 - This closes the focused test gate for the current Native Input adapter/semantic receipt regression set only. It does not establish real Quartz/CGEvent UI effects, live TCC responsible-process attribution, durable CLICK/PRESS_KEY execution or their independent verifiers, cancellation under live dispatch, Desktop E2E or overall Batch 7 acceptance.
 - TYPE_TEXT remains bounded to exact approved Operation content and non-sensitive editable semantic targets; all three Actions remain disabled in the default durable catalogue. Batch 7 remains incomplete.
+
+
+#### Batch 7 implementation increment — semantic checkbox CLICK and Tab focus verification (2026-11-11)
+
+- **Production source:** `backend/agent/computer_use/outcome_verification.py`, `observation_snapshot_registry.py`, `macos_native_input.py/.swift`, `macos_accessibility_observer.swift`, `macos_adapter.py` and `operation_action_execution.py` now enforce the bounded semantic action slice. Direct/regression coverage was added in the corresponding six Backend test modules recorded in the Validation Log.
+- **CLICK restriction:** only an exact semantic AX checkbox is accepted. The native adapter requires an enabled checkbox and known canonical baseline state; the Swift helper re-reads the live AX value and requires it to match the expected baseline before dispatch. The independent verifier requires a fresh same-process/window observation, stable target identity, enabled state and a changed canonical boolean value. Unchanged state is FAILED; missing, stale or ambiguous evidence is UNKNOWN/UNVERIFIED.
+- **PRESS_KEY restriction:** only Tab is accepted, and only when the baseline semantic target is enabled and focused. The independent verifier requires a fresh same-application/window/process observation with exactly one focused enabled control and a different stable AX identifier. Ambiguous focus is UNKNOWN/UNVERIFIED.
+- **Durable handoff:** the immutable semantic target locator from the native dispatch receipt is forwarded into the independent verifier. Dispatch receipts themselves are not treated as success evidence.
+- **Developer-reported local validation:** six focused Backend modules passed **104 tests, 1 skipped, 7 subtests passed** in two commands. Exact commands, times and evidence provenance are in `docs/history/VALIDATION_LOG.md`. The terminal output did not contain `git rev-parse HEAD`; tested checkout SHA remains unconfirmed.
+- **Acceptance boundary:** focused tests only. No live Quartz/CGEvent UI effects, TCC responsible-process attribution, live cancellation/deadline or Desktop E2E is evidenced. The default durable Action catalogue remains closed; CLICK, PRESS_KEY and TYPE_TEXT are not enabled by this increment. Batch 7 remains open.
+

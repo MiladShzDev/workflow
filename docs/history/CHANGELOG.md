@@ -1,3 +1,12 @@
+## 2026-11-11 — ADR-076 Batch 7 semantic checkbox CLICK and Tab verification focused validation
+
+- Added the bounded semantic CLICK-checkbox and PRESS_KEY-Tab verifier integration, including fresh AX postcondition checks and durable Operation verifier target-locator handoff. The implementation source and direct/regression tests are recorded in the preceding source commits on `main`.
+- Developer-reported focused local validation passed across six Backend modules: **104 passed, 1 skipped, 7 subtests passed**. Exact commands and limitations are recorded in `docs/history/VALIDATION_LOG.md`.
+- The developer's terminal output did not include the tested checkout SHA; it is not inferred. No full-suite, live Quartz/CGEvent, TCC, cancellation E2E or Desktop E2E acceptance is claimed.
+- The default durable Action catalogue remains closed; no new Action was enabled. No `backend/data/` changes.
+
+---
+
 ## 2026-11-12 — ADR-076 Batch 7 semantic CLICK/PRESS_KEY receipt target handoff
 
 - Updated `backend/agent/computer_use/macos_native_input.py`: semantic CLICK and PRESS_KEY dispatch receipts now include an immutable exact AX target locator derived from the trusted resolved target.

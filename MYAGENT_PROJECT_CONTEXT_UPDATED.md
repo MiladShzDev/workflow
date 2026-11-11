@@ -1,3 +1,11 @@
+## 2026-11-11 — ADR-076 Batch 7 focused validation update
+
+- Developer-reported local validation for the semantic checkbox CLICK / Tab focus verifier increment: **104 passed, 1 skipped, 7 subtests passed** across six focused Backend modules. The tested local checkout SHA was not included in the terminal output; do not infer it from the remote branch.
+- The implementation narrows semantic CLICK to a checkbox with independently verified state change and PRESS_KEY to Tab with independently verified focus movement. Other click/key variants remain unavailable; the default durable Action catalogue remains closed.
+- Live Quartz/CGEvent UI effects, TCC attribution, cancellation/deadline and Desktop/macOS E2E remain unvalidated. Batch 7 remains incomplete. Details: ADR-076, `docs/roadmap/CURRENT_PHASE.md`, and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-12 — Batch 7 first native TYPE_TEXT primitive committed; integration pending
 
 - Source commit `196c0e59449f8115e6c069b99aec5ae23f7d53ec` extends the existing Swift/Quartz native helper with a semantic Unicode text event mode and adds bounded Python adapter support. The helper revalidates process instance, window, element identity, focused/editable state, secure subrole, label/placeholder markers, and input bounds; it emits only a dispatch-unverified receipt.
