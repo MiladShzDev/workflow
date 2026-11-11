@@ -203,7 +203,6 @@ class ComputerUseOperationApiTests(unittest.TestCase):
                 "status": "awaiting_computer_use",
                 "computer_use_enabled": True,
                 "computer_use_operation_id": self.operation_id,
-                "computer_use_operation_id": self.operation_id,
             }),
             patch.object(approval_api.MacOSAccessibilityObserver, "observe", return_value={
                 "status": "unsupported", "application_id": "com.example.editor",
@@ -258,6 +257,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
             patch.object(approval_api.container.request_manager, "get", return_value={
                 "status": "awaiting_computer_use", "computer_use_enabled": True,
+                "computer_use_operation_id": self.operation_id,
             }),
             patch.object(approval_api.visual_evidence_store, "put") as put,
         ):
