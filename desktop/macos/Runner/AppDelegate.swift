@@ -54,6 +54,9 @@ class AppDelegate: FlutterAppDelegate {
         }
         Task { @MainActor in
           do {
+            guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == applicationID else {
+              throw NSError(domain: "MyAgentVisualCapture", code: 1)
+            }
             let shareable = try await SCShareableContent.excludingDesktopWindows(
               false,
               onScreenWindowsOnly: true

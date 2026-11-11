@@ -383,6 +383,13 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
         return {"success": False, "status": "invalid_request"}
     if operation is None:
         return {"success": False, "status": "not_found"}
+    request_state = container.request_manager.get(payload.request_id)
+    if (
+        not isinstance(request_state, dict)
+        or request_state.get("computer_use_enabled") is not True
+        or request_state.get("status") != "awaiting_computer_use"
+    ):
+        return {"success": False, "status": "computer_use_session_not_active"}
     if (
         operation.get("status") not in {"approved", "executing"}
         or operation.get("approval_id") != payload.approval_id

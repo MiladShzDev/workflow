@@ -14,7 +14,7 @@ void main() {
   });
 
   test('requests one bounded capture for the exact approved application', () async {
-    final bytes = Uint8List.fromList([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 1, 2, 3]);
+    final bytes = Uint8List.fromList([0x89, 0x50, 0x4e, 0x47, ...List<int>.filled(32, 1)]);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
       expect(call.method, 'captureApprovedVisualWindow');
@@ -34,8 +34,8 @@ void main() {
       invoked = true;
       return Uint8List(40);
     });
-    expect(
-      () => MacOSVisualCaptureService.captureOneVisibleWindow(
+    await expectLater(
+      MacOSVisualCaptureService.captureOneVisibleWindow(
         applicationId: '../outside',
       ),
       throwsArgumentError,
