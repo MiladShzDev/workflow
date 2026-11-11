@@ -627,6 +627,11 @@ class AgentContainer:
             self.computer_use_disclosure_store, self.computer_use_payload_store,
         )
         self.computer_use_engine._adapter._payload_transfer = self.computer_use_payload_transfer
+        self.computer_use_native_input = MacOSNativeInputAdapter(
+            target_resolver=self.computer_use_operation_target_resolver,
+            process_manager=self.process_manager,
+            approved_text_resolver=OperationApprovedTextResolver(self.computer_use_payload_store),
+        )
         self._payload_resources_closed = False
 
     def cleanup_computer_use_payloads_for_request(self, request_id: str) -> int:
@@ -643,6 +648,9 @@ class AgentContainer:
         observation_registry = getattr(self, "computer_use_observation_registry", None)
         if observation_registry is not None:
             observation_registry.clear_request(request_id)
+        visual_evidence_store = getattr(self, "computer_use_visual_evidence_store", None)
+        if visual_evidence_store is not None:
+            visual_evidence_store.clear_request(request_id)
         self.process_manager.clear_terminal_results(request_id)
         return self.computer_use_payload_store.cleanup_request(request_id)
 
