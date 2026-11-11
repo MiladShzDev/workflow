@@ -270,12 +270,6 @@ class OperationActionExecutionUseCase:
             except (KeyError, TypeError, ValueError, ActionDescriptorBuildError):
                 return self._finish_unknown(request, entry, "trusted_action_revalidation_failed")
 
-            try:
-                if runtime.authorize(spec, operation, request_state, expected_descriptor) is not True:
-                    return self._finish_unknown(request, entry, "effective_action_policy_or_capability_denied")
-            except Exception:
-                return self._finish_unknown(request, entry, "operation_runtime_preflight_failed")
-
             target_value = entry["parameters"].get(spec.target_parameter)
             target_id = self._target_strategies.scope_identity(
                 spec.target_binding_strategy, target_value
@@ -288,8 +282,62 @@ class OperationActionExecutionUseCase:
             ):
                 return self._finish_unknown(request, entry, "action_outcome_binding_invalid")
 
-            # Recheck immediately before the only side-effect boundary and
-            # shrink the native Action timeout to the remaining Operation budget.
+            # Re-read the durable Operation and request immediately before the
+            # side-effect boundary. Re-derive the descriptor from that live context.
+            try:
+                latest_operation = self._approval_store.get_operation(request.operation_id)
+                latest_state = self._request_state_getter(request.request_id)
+                latest_conversation = self._conversation_id_for_request(request.request_id)
+            except Exception:
+                return self._finish_unknown(request, entry, "operation_target_revalidation_context_unavailable")
+            if (
+                not isinstance(latest_operation, dict)
+                or latest_operation.get("status") != "executing"
+                or latest_operation.get("approval_id") != request.approval_id
+                or latest_operation.get("operation_digest") != request.expected_operation_digest
+                or latest_operation.get("request_id") != request.request_id
+                or latest_operation.get("conversation_id") != request.conversation_id
+                or latest_conversation != request.conversation_id
+                or not isinstance(latest_state, dict)
+                or latest_state.get("request_id") != request.request_id
+                or latest_state.get("status") != "awaiting_computer_use"
+                or latest_state.get("computer_use_enabled") is not True
+                or latest_state.get("computer_use_operation_id") != request.operation_id
+                or latest_state.get("computer_use_operation_action_id") != request.action_id
+                or latest_state.get("computer_use_execution_admitted") is not True
+                or latest_state.get("provider") != latest_operation.get("provider_id")
+                or latest_state.get("computer_use_model_id") != latest_operation.get("model_id")
+            ):
+                return self._finish_unknown(request, entry, "operation_target_revalidation_context_changed")
+            latest_ledger = latest_operation.get("action_ledger")
+            latest_entry = next(
+                (item for item in latest_ledger if isinstance(item, dict) and item.get("action_id") == request.action_id),
+                None,
+            ) if isinstance(latest_ledger, list) else None
+            if (
+                latest_entry is None
+                or latest_entry.get("status") != "admitted"
+                or latest_entry.get("action_digest") != entry.get("action_digest")
+            ):
+                return self._finish_unknown(request, entry, "operation_action_ledger_changed_before_dispatch")
+            try:
+                latest_descriptor = build_trusted_operation_action_descriptor(
+                    action_request,
+                    operation_record=latest_operation,
+                    request_state=latest_state,
+                    conversation_id=request.conversation_id,
+                    engine=self._engine,
+                    catalogue=self._catalogue,
+                    target_strategies=self._target_strategies,
+                    intent_guards=self._intent_guards,
+                ).to_store_dict()
+                if latest_descriptor != expected_descriptor:
+                    return self._finish_unknown(request, entry, "operation_action_descriptor_changed_before_dispatch")
+                if runtime.authorize(spec, latest_operation, latest_state, latest_descriptor) is not True:
+                    return self._finish_unknown(request, entry, "effective_action_policy_or_capability_denied")
+                operation_deadline = self._operation_deadline(latest_operation)
+            except Exception:
+                return self._finish_unknown(request, entry, "operation_runtime_preflight_failed")
             remaining_seconds = int((operation_deadline - datetime.now(timezone.utc)).total_seconds())
             if remaining_seconds < 1:
                 return self._expire_before_dispatch(request, entry)
@@ -297,7 +345,7 @@ class OperationActionExecutionUseCase:
                 action_request.parameters["timeout_seconds"], remaining_seconds
             )
             try:
-                if runtime.revalidate_target(spec, operation, request_state, expected_descriptor) is not True:
+                if runtime.revalidate_target(spec, latest_operation, latest_state, latest_descriptor) is not True:
                     return self._finish_unknown(request, entry, "operation_target_revalidation_failed")
             except Exception:
                 return self._finish_unknown(request, entry, "operation_target_revalidation_failed")

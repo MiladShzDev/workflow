@@ -399,6 +399,27 @@ class OperationActionExecutionTests(unittest.TestCase):
             self.manager.get("request-1")["computer_use_execution_admitted"], False
         )
 
+    def test_live_request_fence_is_revalidated_immediately_before_dispatch(self):
+        use_case = self._use_case()
+        original_getter = use_case._request_state_getter
+        calls = {"count": 0}
+
+        def change_before_dispatch(request_id):
+            calls["count"] += 1
+            state = original_getter(request_id)
+            if calls["count"] > 1:
+                state["computer_use_execution_admitted"] = False
+            return state
+
+        use_case._request_state_getter = change_before_dispatch
+        result = use_case.execute(self._request())
+
+        self.assertEqual(result.status, OperationActionExecutionStatus.UNKNOWN)
+        self.assertEqual(
+            result.result_code, "operation_target_revalidation_context_changed"
+        )
+        self.assertEqual(self.action_executor.calls, [])
+
     def test_wrong_action_fence_prevents_dispatch(self):
         state = self.manager.get("request-1")
         state["computer_use_operation_action_id"] = "f" * 32

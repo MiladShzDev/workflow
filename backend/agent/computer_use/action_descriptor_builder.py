@@ -88,7 +88,12 @@ def _target_binding_ref(
             separators=(",", ":"), allow_nan=False,
         ).encode("utf-8")
         return "application-target:v1:" + hashlib.sha256(canonical).hexdigest()
-    if strategy not in {"operation_binding_v1", "workspace_path_v1"}:
+    if (
+        not isinstance(strategy, str)
+        or not strategy
+        or strategy != strategy.strip()
+        or len(strategy) > 64
+    ):
         _reject("target_binding_strategy_unavailable")
     payload = {
         "version": "myagent.computer-use-target-binding.v1",

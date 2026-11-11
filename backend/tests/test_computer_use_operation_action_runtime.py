@@ -12,6 +12,7 @@ from agent.computer_use.operation_action_runtime import (
     OperationActionRuntimeBinding,
     OperationActionRuntimeRegistry,
 )
+from agent.computer_use.action_descriptor_builder import _target_binding_ref
 
 
 class OperationActionRuntimeRegistryTests(unittest.TestCase):
@@ -60,7 +61,7 @@ class OperationActionRuntimeRegistryTests(unittest.TestCase):
         self.assertEqual(catalogue.action_types(), frozenset({"INSERT_DOCUMENT"}))
         self.assertIs(catalogue.get("INSERT_DOCUMENT"), spec)
         registry = OperationActionRuntimeRegistry((self._binding(),))
-        self.assertIs(registry.resolve(spec), registry._bindings["document.insert"])
+        self.assertIs(registry.resolve(spec), registry._bindings[("document.insert", "document.postcondition.v1")])
 
     def test_missing_capability_risk_or_cancellation_fails_closed(self):
         spec = self._spec()
@@ -86,6 +87,17 @@ class OperationActionRuntimeRegistryTests(unittest.TestCase):
     def test_duplicate_adapter_operation_is_rejected(self):
         with self.assertRaises(ValueError):
             OperationActionRuntimeRegistry((self._binding(), self._binding()))
+
+    def test_custom_target_strategy_uses_generic_operation_bound_reference(self):
+        target = {"document_id": "doc-123"}
+        first = _target_binding_ref("a" * 32, "INSERT_DOCUMENT", "document_ref_v1", target)
+        second = _target_binding_ref("a" * 32, "INSERT_DOCUMENT", "document_ref_v1", target)
+        changed = _target_binding_ref(
+            "a" * 32, "INSERT_DOCUMENT", "document_ref_v1", {"document_id": "doc-456"}
+        )
+        self.assertTrue(first.startswith("operation-target:v1:"))
+        self.assertEqual(first, second)
+        self.assertNotEqual(first, changed)
 
     def test_target_binding_strategies_are_injectable_and_fail_closed(self):
         strategies = TargetBindingStrategyRegistry({

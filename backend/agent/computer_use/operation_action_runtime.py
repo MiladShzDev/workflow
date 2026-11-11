@@ -68,16 +68,17 @@ class OperationActionRuntimeRegistry:
         for binding in bindings:
             if not isinstance(binding, OperationActionRuntimeBinding):
                 raise TypeError("runtime binding has an invalid type")
-            if binding.adapter_operation in by_operation:
-                raise ValueError("adapter operation is already registered")
-            by_operation[binding.adapter_operation] = binding
+            key = (binding.adapter_operation, binding.verifier_source)
+            if key in by_operation:
+                raise ValueError("adapter/verifier runtime pair is already registered")
+            by_operation[key] = binding
         self._bindings = MappingProxyType(by_operation)
 
     def resolve(self, spec: ActionDescriptorSpec) -> OperationActionRuntimeBinding | None:
         if not isinstance(spec, ActionDescriptorSpec):
             return None
-        binding = self._bindings.get(spec.adapter_operation)
-        if binding is None or binding.verifier_source != spec.verifier_source:
+        binding = self._bindings.get((spec.adapter_operation, spec.verifier_source))
+        if binding is None:
             return None
         if not set(spec.required_capabilities).issubset(binding.capabilities):
             return None
@@ -116,7 +117,13 @@ class OperationActionRuntimeRegistry:
             raise ValueError("trusted adapter has no durable Action execution capability declaration")
 
         bindings = []
+        registered_pairs = set()
         for spec in catalogue_action_specs(catalogue):
+            runtime_pair = (spec.adapter_operation, spec.verifier_source)
+            if runtime_pair in registered_pairs:
+                continue
+            registered_pairs.add(runtime_pair)
+
             def build_request(current_spec: ActionDescriptorSpec, descriptor: Mapping[str, Any]):
                 action = ComputerUseAction[current_spec.action_type]
                 parameters = descriptor.get("parameters")
