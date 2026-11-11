@@ -343,7 +343,7 @@ void main() {
     expect(calls, ['admit', 'finalize']);
   });
 
-  test('rejects unsupported Action types, extra effects and visual capture', () {
+  test('rejects unsupported Action types and effects but treats visual flag as request metadata', () {
     expect(
       ComputerUseOperationRunner.canResume(
         _operation(actionTypes: ['LAUNCH_APPLICATION', 'CLICK']),
@@ -356,12 +356,21 @@ void main() {
       ),
       isFalse,
     );
-    final capture = _operation();
-    (capture['envelope'] as Map)['visual_observation'] = {
+    final captureRequest = _operation();
+    (captureRequest['envelope'] as Map)['visual_observation'] = {
       'local_capture_allowed': true,
       'remote_provider_disclosure_allowed': false,
     };
-    expect(ComputerUseOperationRunner.canResume(capture), isFalse);
+    // The runner does not authorize or perform capture. Desktop requires the
+    // separate Backend-authenticated consent before calling the native client.
+    expect(ComputerUseOperationRunner.canResume(captureRequest), isTrue);
+
+    final remoteDisclosure = _operation();
+    (remoteDisclosure['envelope'] as Map)['visual_observation'] = {
+      'local_capture_allowed': true,
+      'remote_provider_disclosure_allowed': true,
+    };
+    expect(ComputerUseOperationRunner.canResume(remoteDisclosure), isFalse);
   });
 
   test('runs independent observation after verified Actions and before finalization', () async {
