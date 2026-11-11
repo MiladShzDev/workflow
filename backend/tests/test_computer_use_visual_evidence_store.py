@@ -1,0 +1,91 @@
+import struct
+import unittest
+import zlib
+from datetime import timedelta
+from unittest.mock import patch
+
+from agent.computer_use.visual_evidence_store import (
+    VisualEvidenceStore,
+    VisualEvidenceValidationError,
+)
+
+
+def _chunk(kind: bytes, payload: bytes) -> bytes:
+    return (
+        struct.pack(">I", len(payload)) + kind + payload
+        + struct.pack(">I", zlib.crc32(kind + payload) & 0xffffffff)
+    )
+
+
+def _png(width: int = 1, height: int = 1) -> bytes:
+    header = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
+    raw = b"".join(b"\x00" + b"\x00\x00\x00\xff" * width for _ in range(height))
+    return b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", header) + _chunk(b"IDAT", zlib.compress(raw)) + _chunk(b"IEND", b"")
+
+
+class VisualEvidenceStoreTests(unittest.TestCase):
+    def setUp(self):
+        self.store = VisualEvidenceStore()
+        self.identity = {
+            "operation_id": "o" * 32,
+            "approval_id": "a" * 32,
+            "request_id": "request-1",
+            "conversation_id": "c" * 32,
+            "operation_digest": "d" * 64,
+            "application_id": "com.example.editor",
+            "retention_seconds": 30,
+        }
+
+    def test_stores_one_operation_bound_png_only_in_memory(self):
+        image = _png()
+        metadata = self.store.put(image, **self.identity)
+        self.assertEqual(len(metadata["sha256"]), 64)
+        self.assertEqual(
+            self.store.get(
+                metadata["reference"], operation_id=self.identity["operation_id"],
+                approval_id=self.identity["approval_id"], request_id=self.identity["request_id"],
+                conversation_id=self.identity["conversation_id"],
+                operation_digest=self.identity["operation_digest"],
+            ),
+            image,
+        )
+        self.assertIsNone(self.store.get(
+            metadata["reference"], operation_id=self.identity["operation_id"],
+            approval_id=self.identity["approval_id"], request_id="foreign-request",
+            conversation_id=self.identity["conversation_id"],
+            operation_digest=self.identity["operation_digest"],
+        ))
+
+    def test_rejects_duplicate_capture_for_one_shot_operation(self):
+        self.store.put(_png(), **self.identity)
+        with self.assertRaises(VisualEvidenceValidationError):
+            self.store.put(_png(), **self.identity)
+
+    def test_rejects_invalid_png_crc_and_oversized_pixel_dimensions(self):
+        image = bytearray(_png())
+        image[29] ^= 0x01
+        with self.assertRaises(VisualEvidenceValidationError):
+            self.store.put(bytes(image), **self.identity)
+        with self.assertRaises(VisualEvidenceValidationError):
+            self.store.put(_png(4096, 4096), **self.identity)
+
+    def test_rejects_invalid_retention_and_byte_limits(self):
+        with self.assertRaises(VisualEvidenceValidationError):
+            self.store.put(_png(), **{**self.identity, "retention_seconds": 31})
+        with self.assertRaises(VisualEvidenceValidationError):
+            self.store.put(b"x" * (VisualEvidenceStore.MAX_IMAGE_BYTES + 1), **self.identity)
+
+    def test_clear_request_releases_operation_owned_image(self):
+        metadata = self.store.put(_png(), **self.identity)
+        self.assertEqual(self.store.clear_request("request-1"), 1)
+        self.assertIsNone(self.store.get(
+            metadata["reference"], operation_id=self.identity["operation_id"],
+            approval_id=self.identity["approval_id"], request_id=self.identity["request_id"],
+            conversation_id=self.identity["conversation_id"],
+            operation_digest=self.identity["operation_digest"],
+        ))
+        self.assertEqual(self.store.clear_request("request-1"), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

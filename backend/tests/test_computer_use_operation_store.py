@@ -279,5 +279,110 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
         self.assertNotEqual(legacy["proposal_id"], operation["operation_id"])
 
 
+    def test_visual_consent_is_backend_created_bound_and_digest_committed(self):
+        proposal = {
+            "intent": {"goal": "Inspect one app", "success_conditions": ["Observation complete"]},
+            "scope": {
+                "application_targets": ["com.example.editor"], "allowed_paths": [],
+                "allowed_effects": ["application.focus"], "allowed_action_types": ["FOCUS_APPLICATION"],
+                "max_action_count": 1, "deadline_seconds": 120,
+            },
+            "content_bindings": [],
+            "visual_observation": {
+                "local_capture_allowed": True,
+                "remote_provider_disclosure_allowed": False,
+            },
+        }
+        operation = ComputerUseOperation.from_proposal(
+            proposal, request_id="request-1", conversation_id="conversation-1",
+            provider_id="provider-local", model_id="model.gguf",
+            workspace_root_id="workspace-1", policy_version="policy-v1",
+        )
+        pending = self.store.create_operation(operation, idempotency_key="visual-consent")
+        approved = self.store.decide_operation(
+            operation.operation_id, approval_id=pending["approval_id"], decision="approved",
+            expected_digest=pending["operation_digest"], request_id="request-1",
+            conversation_id="conversation-1", visual_capture_consent=True,
+        )
+        consent = approved["envelope"]["visual_observation"]["desktop_consent"]
+        self.assertNotEqual(approved["operation_digest"], pending["operation_digest"])
+        self.assertEqual(consent["source"], "authenticated_desktop_decision")
+        self.assertEqual(consent["approved_proposal_digest"], pending["operation_digest"])
+        self.assertEqual(consent["operation_id"], operation.operation_id)
+        self.assertEqual(consent["target_application_id"], "com.example.editor")
+        self.assertEqual(consent["target_scope"], "unique_visible_application_window")
+        self.assertEqual(consent["capture_mode"], "one_shot")
+        self.assertEqual(consent["max_frames"], 1)
+        self.assertEqual(consent["retention_seconds"], 30)
+        repeated = self.store.decide_operation(
+            operation.operation_id, approval_id=pending["approval_id"], decision="approved",
+            expected_digest=pending["operation_digest"], request_id="request-1",
+            conversation_id="conversation-1", visual_capture_consent=True,
+        )
+        self.assertEqual(repeated["operation_digest"], approved["operation_digest"])
+        with self.assertRaises(ApprovalConflict):
+            self.store.decide_operation(
+                operation.operation_id, approval_id=pending["approval_id"], decision="approved",
+                expected_digest=pending["operation_digest"], request_id="request-1",
+                conversation_id="conversation-1", visual_capture_consent=False,
+            )
+
+    def test_visual_hint_without_explicit_desktop_consent_never_creates_consent_record(self):
+        proposal = {
+            "intent": {"goal": "Inspect one app", "success_conditions": ["Observation complete"]},
+            "scope": {
+                "application_targets": ["com.example.editor"], "allowed_paths": [],
+                "allowed_effects": ["application.focus"], "allowed_action_types": ["FOCUS_APPLICATION"],
+                "max_action_count": 1, "deadline_seconds": 120,
+            },
+            "content_bindings": [],
+            "visual_observation": {
+                "local_capture_allowed": True,
+                "remote_provider_disclosure_allowed": False,
+            },
+        }
+        operation = ComputerUseOperation.from_proposal(
+            proposal, request_id="request-1", conversation_id="conversation-1",
+            provider_id="provider-local", model_id="model.gguf",
+            workspace_root_id="workspace-1", policy_version="policy-v1",
+        )
+        pending = self.store.create_operation(operation, idempotency_key="visual-no-consent")
+        approved = self.store.decide_operation(
+            operation.operation_id, approval_id=pending["approval_id"], decision="approved",
+            expected_digest=pending["operation_digest"], request_id="request-1",
+            conversation_id="conversation-1", visual_capture_consent=False,
+        )
+        self.assertEqual(approved["operation_digest"], pending["operation_digest"])
+        self.assertNotIn("desktop_consent", approved["envelope"]["visual_observation"])
+
+    def test_visual_consent_rejects_provider_hint_false_and_multi_application_scope(self):
+        for index, (hint, targets) in enumerate(((False, ["com.example.editor"]), (True, ["com.example.editor", "com.example.browser"]))):
+            proposal = {
+                "intent": {"goal": "Inspect apps", "success_conditions": ["Observation complete"]},
+                "scope": {
+                    "application_targets": targets, "allowed_paths": [],
+                    "allowed_effects": ["application.focus"], "allowed_action_types": ["FOCUS_APPLICATION"],
+                    "max_action_count": 1, "deadline_seconds": 120,
+                },
+                "content_bindings": [],
+                "visual_observation": {
+                    "local_capture_allowed": hint,
+                    "remote_provider_disclosure_allowed": False,
+                },
+            }
+            operation = ComputerUseOperation.from_proposal(
+                proposal, request_id="request-1", conversation_id="conversation-1",
+                provider_id="provider-local", model_id="model.gguf",
+                workspace_root_id="workspace-1", policy_version="policy-v1",
+            )
+            pending = self.store.create_operation(operation, idempotency_key=f"visual-invalid-{index}")
+            with self.assertRaises(ApprovalConflict):
+                self.store.decide_operation(
+                    operation.operation_id, approval_id=pending["approval_id"], decision="approved",
+                    expected_digest=pending["operation_digest"], request_id="request-1",
+                    conversation_id="conversation-1", visual_capture_consent=True,
+                )
+
+
 if __name__ == "__main__":
     unittest.main()
