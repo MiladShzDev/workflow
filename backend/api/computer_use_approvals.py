@@ -384,12 +384,16 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
         return {"success": False, "status": "invalid_request"}
     if operation is None:
         return {"success": False, "status": "not_found"}
+    lifecycle = DualObservationLifecycle()
     request_state = container.request_manager.get(payload.request_id)
-    if (
-        not isinstance(request_state, dict)
-        or request_state.get("computer_use_enabled") is not True
-        or request_state.get("status") != "awaiting_computer_use"
-    ):
+    if not isinstance(request_state, dict) or request_state.get("computer_use_enabled") is not True:
+        return {"success": False, "status": "computer_use_session_not_active"}
+    if request_state.get("status") == "cancelled":
+        lifecycle.cancel()
+        visual_evidence_store.clear_request(payload.request_id)
+        container.computer_use_observation_registry.clear_request(payload.request_id)
+        return {"success": False, "status": "cancelled", "lifecycle": lifecycle.to_dict()}
+    if request_state.get("status") != "awaiting_computer_use":
         return {"success": False, "status": "computer_use_session_not_active"}
     if (
         operation.get("status") not in {"approved", "executing"}
@@ -414,10 +418,15 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
     except (KeyError, TypeError, ValueError):
         return {"success": False, "status": "operation_deadline_invalid"}
     if datetime.now(timezone.utc) >= operation_deadline:
-        return {"success": False, "status": "operation_deadline_expired"}
+        lifecycle.expire()
+        visual_evidence_store.clear_request(payload.request_id)
+        container.computer_use_observation_registry.clear_request(payload.request_id)
+        return {
+            "success": False, "status": "operation_deadline_expired",
+            "lifecycle": lifecycle.to_dict(),
+        }
     visual_contract = envelope.get("visual_observation", {})
     consent = visual_contract.get("desktop_consent") if isinstance(visual_contract, dict) else None
-    lifecycle = DualObservationLifecycle()
     visual_result = {"status": "not_requested", "reference": None, "sha256": None, "expires_at": None}
     if payload.visual_image_base64 is not None and payload.visual_capture_status != "complete":
         return {"success": False, "status": "visual_capture_payload_status_mismatch"}
@@ -538,6 +547,23 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
             lifecycle.ax.transition("unavailable", metadata={"reason": "ax_observer_unavailable"})
             ax_result = {"status": "unavailable", "reference": None, "reason": "ax_observer_unavailable"}
 
+    latest_request_state = container.request_manager.get(payload.request_id)
+    if isinstance(latest_request_state, dict) and latest_request_state.get("status") == "cancelled":
+        visual_evidence_store.clear_request(payload.request_id)
+        container.computer_use_observation_registry.clear_request(payload.request_id)
+        if lifecycle.ax.status in {"complete", "partial"}:
+            lifecycle.ax.reference = None
+            lifecycle.ax.metadata["suppressed_on_parent_cancel"] = True
+        if lifecycle.visual.status == "complete":
+            lifecycle.visual.reference = None
+            lifecycle.visual.metadata["cleared_on_parent_cancel"] = True
+        return {
+            "success": False,
+            "status": "cancelled",
+            "ax": {"status": "cancelled", "reference": None},
+            "visual": {"status": "cancelled", "reference": None},
+            "lifecycle": lifecycle.to_dict(),
+        }
     return {
         "success": True,
         "operation_id": operation_id,

@@ -194,6 +194,8 @@ def _cancel_unconsumed_computer_use_proposals(request_id: str, request_state: di
         visual_evidence_store,
     )
     try:
+        # Stop any request-owned helper process before releasing its evidence.
+        container.process_manager.cancel(request_id)
         cancelled = approval_store.cancel_unconsumed_for_request(request_id)
         cancelled += approval_store.cancel_unconsumed_operations_for_request(request_id)
         container.computer_use_observation_registry.clear_request(request_id)
