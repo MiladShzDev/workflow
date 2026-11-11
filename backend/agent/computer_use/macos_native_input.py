@@ -114,7 +114,10 @@ class MacOSNativeInputAdapter:
             if dispatch_error is not None:
                 raise dispatch_error
             raise NativeInputError("semantic_target_revalidation_failed")
-        return receipt
+        return replace(
+            receipt,
+            verification_target=self._semantic_verification_target(target),
+        )
 
     def press_key_semantic(
         self,
@@ -161,7 +164,27 @@ class MacOSNativeInputAdapter:
             if dispatch_error is not None:
                 raise dispatch_error
             raise NativeInputError("semantic_target_revalidation_failed")
-        return receipt
+        return replace(
+            receipt,
+            verification_target=self._semantic_verification_target(target),
+        )
+
+    @staticmethod
+    def _semantic_verification_target(target: SemanticOperationTarget) -> Mapping[str, Any]:
+        """Expose only the exact request-owned AX identity needed by independent verification."""
+        if not isinstance(target, SemanticOperationTarget):
+            raise NativeInputError("semantic_verification_target_invalid")
+        return MappingProxyType({
+            "observation_ref": target.source_observation_ref,
+            "application_id": target.application_id,
+            "window_id": target.window_id,
+            "element_id": target.element_id,
+            "process_id": target.process_id,
+            "process_instance_id": target.process_instance_id,
+            "role": target.role,
+            "label": target.label,
+            "ax_identifier": target.ax_identifier,
+        })
 
     def type_text_for_operation(
         self,

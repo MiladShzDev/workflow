@@ -150,6 +150,19 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         self.assertEqual(receipt.status, "dispatched_unverified")
         self.assertEqual(receipt.process_id, 4321)
         self.assertEqual(receipt.event_count, 2)
+        self.assertEqual(dict(receipt.verification_target), {
+            "observation_ref": "observation-ref",
+            "application_id": "com.example.editor",
+            "window_id": "Document",
+            "element_id": "save-button",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+            "role": "AXButton",
+            "label": "Save",
+            "ax_identifier": "save-button",
+        })
+        with self.assertRaises(TypeError):
+            receipt.verification_target["label"] = "Provider supplied label"
         kwargs = run.call_args.kwargs
         payload = json.loads(kwargs["input_data"])
         self.assertEqual(payload["mode"], "semantic_click")
@@ -354,6 +367,17 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
                 conversation_id=self.conversation_id,
             )
         self.assertEqual(receipt.event_count, 2)
+        self.assertEqual(dict(receipt.verification_target), {
+            "observation_ref": "observation-ref",
+            "application_id": "com.example.editor",
+            "window_id": "Document",
+            "element_id": "save-button",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+            "role": "AXButton",
+            "label": "Save",
+            "ax_identifier": "save-button",
+        })
         payload = json.loads(run.call_args.kwargs["input_data"])
         self.assertEqual(payload["mode"], "semantic_key")
         self.assertEqual(payload["key"], "tab")
