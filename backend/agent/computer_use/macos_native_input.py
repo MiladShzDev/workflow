@@ -6,10 +6,9 @@ execution path. Callers must provide a Batch 3 Operation-bound target.
 from __future__ import annotations
 
 import json
-from dataclasses import replace
 import platform
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Callable, Mapping

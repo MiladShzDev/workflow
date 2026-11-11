@@ -11,6 +11,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from enum import Enum
+from types import MappingProxyType
 from typing import Callable, Mapping, Protocol
 
 
@@ -104,6 +105,7 @@ class ActionOutcomeVerificationRequest:
                 raise ValueError("expected value digest is invalid")
             if type(self.expected_value_byte_length) is not int or not 1 <= self.expected_value_byte_length <= 40:
                 raise ValueError("expected value length is invalid")
+            object.__setattr__(self, "target_locator", MappingProxyType(dict(self.target_locator)))
 
 
 @dataclass(frozen=True, slots=True)

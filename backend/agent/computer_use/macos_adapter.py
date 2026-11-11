@@ -8,7 +8,7 @@ import platform
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Mapping
 
 from agent.computer_use.adapter import ComputerUseAdapter
 from agent.computer_use.capability import CapabilityAccessMode, CapabilityDescriptor
@@ -440,6 +440,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             or observed.get("window_id") != locator["window_id"]
             or observed.get("process_id") != locator["process_id"]
             or observed.get("process_instance_id") != locator["process_instance_id"]
+            or not isinstance(observed.get("observed_at"), str)
             or not isinstance(observed.get("elements"), list)
         ):
             return None
@@ -480,7 +481,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             len(value_bytes) == request.expected_value_byte_length
             and observed_digest == request.expected_value_sha256
         )
-        observed_at = datetime.now(timezone.utc).isoformat()
+        observed_at = observed["observed_at"]
         evidence_payload = {
             "schema_version": 1, "request_id": request.request_id,
             "execution_id": request.execution_id, "target_id": request.target_id,

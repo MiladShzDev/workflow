@@ -164,6 +164,7 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
     def test_type_text_verifier_reads_exact_fresh_ax_value_and_stores_hash_only_evidence(self):
         import hashlib
         import json
+        from datetime import datetime, timezone
         from agent.computer_use.outcome_verification import (
             ActionOutcomeVerificationRequest, ActionOutcomeVerificationService,
             ActionOutcomeVerificationStatus, semantic_target_verification_id,
@@ -181,7 +182,7 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
             request_id="request-1", execution_id="action-1", action="type_text",
             target_kind="semantic_element", target_id=semantic_target_verification_id(locator),
             postcondition_id="target_contains_approved_text",
-            dispatched_at="2026-11-12T10:00:00+00:00", parameters_sha256="a" * 64,
+            dispatched_at="2026-11-07T10:00:00+00:00", parameters_sha256="a" * 64,
             target_locator=locator, expected_value_sha256=hashlib.sha256(encoded).hexdigest(),
             expected_value_byte_length=len(encoded),
         )
@@ -189,6 +190,7 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
             "status": "complete", "application_id": locator["application_id"],
             "window_id": locator["window_id"], "process_id": locator["process_id"],
             "process_instance_id": locator["process_instance_id"],
+            "observed_at": datetime.now(timezone.utc).isoformat(),
             "elements": [{
                 "element_id": "notes-field", "ax_identifier": "notes-field",
                 "identity_stable": True, "role": "AXTextField", "label": "Notes",
@@ -211,6 +213,7 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
 
     def test_type_text_verifier_fails_closed_for_changed_process_or_truncated_observation(self):
         import hashlib
+        from datetime import datetime, timezone
         from agent.computer_use.outcome_verification import (
             ActionOutcomeVerificationRequest, ActionOutcomeVerificationService,
             ActionOutcomeVerificationStatus, semantic_target_verification_id,
