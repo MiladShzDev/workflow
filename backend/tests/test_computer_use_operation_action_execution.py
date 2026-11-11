@@ -19,6 +19,10 @@ from agent.computer_use.operation_action_execution import (
     OperationActionExecutionStatus,
     OperationActionExecutionUseCase,
 )
+from agent.computer_use.operation_action_execution import (
+    OperationActionExecutionRequest,
+    OperationActionTrustedContext,
+)
 from agent.computer_use.outcome_verification import (
     ActionOutcomeAttestation,
     ActionOutcomeVerificationService,
@@ -249,6 +253,52 @@ class OperationActionExecutionTests(unittest.TestCase):
             request_id="request-1",
             conversation_id="c" * 32,
         )
+
+    def test_type_text_context_resolves_only_from_trusted_operation_payload(self):
+        calls = []
+        def resolver(**kwargs):
+            calls.append(kwargs)
+            return "Exact approved text"
+
+        use_case = OperationActionExecutionUseCase(
+            approval_store=self.store,
+            action_executor=_ActionExecutor(),
+            engine=_Engine(),
+            coordinator=ComputerUseExecutionCoordinator(max_concurrent=1, max_pending=0),
+            request_state_getter=self.manager.get,
+            conversation_id_for_request=lambda request_id: "c" * 32,
+            request_fence_release=self.manager.release_operation_action_admission,
+            request_scope_release=self.manager.release_operation_scope,
+            outcome_verification_service=ActionOutcomeVerificationService(
+                _EvidenceVerifier(), _EvidenceRegistry(b"evidence"),
+                clock=lambda: datetime.now(timezone.utc),
+            ),
+            operation_evidence_store=self.evidence_store,
+            evidence_reader=lambda **kwargs: b"evidence",
+            approved_text_resolver=resolver,
+        )
+        request = self._request()
+        context = use_case._build_approved_text_context(
+            request=request,
+            operation=self.record,
+            request_state=self.manager.get("request-1"),
+        )
+        self.assertIsInstance(context, OperationActionTrustedContext)
+        self.assertEqual(context.approved_text, "Exact approved text")
+        self.assertEqual(context.operation_id, self.record["operation_id"])
+        self.assertEqual(context.action_id, self.entry["action_id"])
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0]["conversation_id"], "c" * 32)
+        self.assertNotIn("approved_text", self.entry["parameters"])
+
+    def test_type_text_context_fails_closed_without_trusted_resolver(self):
+        use_case = self._use_case()
+        with self.assertRaisesRegex(ValueError, "resolver_unavailable"):
+            use_case._build_approved_text_context(
+                request=self._request(),
+                operation=self.record,
+                request_state=self.manager.get("request-1"),
+            )
 
     def test_descriptor_execution_uses_catalogue_postcondition_contract(self):
         use_case = self._use_case(matched=True)

@@ -580,6 +580,7 @@ class AgentContainer:
             outcome_verification_service=verifier,
             operation_evidence_store=self._operation_evidence_store_for(approval_store),
             evidence_reader=self.computer_use_capability_registry.read_evidence,
+            approved_text_resolver=OperationApprovedTextResolver(self.computer_use_payload_store),
         )
 
     def build_operation_terminal_verification_use_case(

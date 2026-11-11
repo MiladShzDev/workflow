@@ -7,12 +7,13 @@ outcome before releasing the exact request fence.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from enum import Enum
-from typing import Any, Callable
+from typing import Any, Callable, Mapping
 
 from agent.actions.models import ActionRequest, ActionResult
 from agent.computer_use.action_descriptor_builder import (
@@ -66,6 +67,19 @@ class OperationActionExecutionRequest:
 
 
 @dataclass(frozen=True, slots=True)
+class OperationActionTrustedContext:
+    """Ephemeral Backend-only context carried beside canonical Action parameters."""
+
+    operation_id: str
+    action_id: str
+    request_id: str
+    conversation_id: str
+    operation_record: Mapping[str, Any]
+    request_state: Mapping[str, Any]
+    approved_text: str
+
+
+@dataclass(frozen=True, slots=True)
 class OperationActionExecutionResult:
     operation_id: str
     action_id: str
@@ -94,6 +108,7 @@ class OperationActionExecutionUseCase:
         catalogue: ActionDescriptorCatalogue = DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
         target_strategies: TargetBindingStrategyRegistry = DEFAULT_TARGET_BINDING_STRATEGIES,
         intent_guards: ActionIntentGuardRegistry = DEFAULT_ACTION_INTENT_GUARDS,
+        approved_text_resolver: Callable[..., str] | None = None,
         action_timeout_seconds: int = 30,
     ) -> None:
         if not isinstance(catalogue, ActionDescriptorCatalogue):
@@ -120,6 +135,8 @@ class OperationActionExecutionUseCase:
             raise TypeError("operation_evidence_store must be a durable OperationEvidenceStore")
         if not callable(evidence_reader):
             raise TypeError("evidence_reader must be a trusted callable")
+        if approved_text_resolver is not None and not callable(approved_text_resolver):
+            raise TypeError("approved_text_resolver must be a trusted callable")
         if type(action_timeout_seconds) is not int or not 1 <= action_timeout_seconds <= 120:
             raise ValueError("action_timeout_seconds must be between 1 and 120")
         self._approval_store = approval_store
@@ -137,6 +154,7 @@ class OperationActionExecutionUseCase:
         self._catalogue = catalogue
         self._target_strategies = target_strategies
         self._intent_guards = intent_guards
+        self._approved_text_resolver = approved_text_resolver
         self._runtime_registry = runtime_registry or OperationActionRuntimeRegistry.from_trusted_dependencies(
             action_executor=action_executor,
             engine=engine,
@@ -351,6 +369,17 @@ class OperationActionExecutionUseCase:
                 return self._finish_unknown(request, entry, "operation_target_revalidation_failed")
 
             dispatched_at = datetime.now(timezone.utc).isoformat()
+            if action_type.name == "TYPE_TEXT":
+                try:
+                    action_request.trusted_context = self._build_approved_text_context(
+                        request=request,
+                        operation=latest_operation,
+                        request_state=latest_state,
+                    )
+                except Exception:
+                    return self._finish_unknown(
+                        request, entry, "approved_operation_text_context_unavailable"
+                    )
             try:
                 action_result = runtime.dispatch(action_request)
             except Exception:
@@ -451,6 +480,34 @@ class OperationActionExecutionUseCase:
             if outcome == "failed":
                 self._release_terminal_scope(request)
             return self._result(request, status, verification.result_code)
+
+    def _build_approved_text_context(
+        self,
+        *,
+        request: OperationActionExecutionRequest,
+        operation: Mapping[str, Any],
+        request_state: Mapping[str, Any],
+    ) -> OperationActionTrustedContext:
+        """Resolve exact approved text only after durable admission and live revalidation."""
+        if not callable(self._approved_text_resolver):
+            raise ValueError("approved_operation_text_resolver_unavailable")
+        text = self._approved_text_resolver(
+            operation_record=operation,
+            request_state=request_state,
+            conversation_id=request.conversation_id,
+            request_id=request.request_id,
+        )
+        if not isinstance(text, str) or not text or len(text) > 20:
+            raise ValueError("approved_operation_text_invalid")
+        return OperationActionTrustedContext(
+            operation_id=request.operation_id,
+            action_id=request.action_id,
+            request_id=request.request_id,
+            conversation_id=request.conversation_id,
+            operation_record=copy.deepcopy(dict(operation)),
+            request_state=copy.deepcopy(dict(request_state)),
+            approved_text=text,
+        )
 
     @staticmethod
     def _operation_deadline(operation: dict[str, Any]) -> datetime:

@@ -7,6 +7,8 @@ class ActionRequest:
     name: str
     parameters: dict[str, Any] = field(default_factory=dict)
     request_id: str | None = None
+    # Trusted in-process execution context; never accepted from Provider payloads.
+    trusted_context: object | None = field(default=None, repr=False, compare=False)
 
 
 @dataclass
