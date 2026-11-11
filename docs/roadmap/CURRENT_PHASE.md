@@ -1,14 +1,11 @@
-## 2026-11-11 — ADR-076 Batch 2: unique macOS application-process resolution (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-11 — ADR-076 Batch 2: unique macOS application-process resolution (FOCUSED BACKEND VALIDATION PASS; MACOS/TCC OPEN)
 
 - Batch 2 scope, dependencies, affected files, direct/regression tests and acceptance criteria are recorded in ADR-076. The source implementation is limited to the Backend macOS adapter and its tests.
 - Launch/focus dispatch and Action/Operation verification now enumerate exact-name System Events application processes and fail closed unless exactly one process matches. Focus captures a positive PID and verifies that same PID after dispatch; multi-condition terminal verification requires one stable PID across all conditions.
 - Legacy `CLOSE_APPLICATION` verification remains separate and succeeds only when zero matching processes remain. Existing Action catalogue, Operation schema, approval flow and Desktop orchestration are unchanged.
 - Latest source/test update: `25f48a0a1382275063332fca5d29216754f0d7a2`. New direct suite: `tests.test_computer_use_macos_application_process_binding`; updated suites: `tests.test_macos_computer_use_verification` and `tests.test_computer_use_operation_terminal_verification`; retain `tests.test_computer_use_operation_action_execution` as a regression.
-- **Local validation pending; no PASS is claimed.** From `backend/`, run:
-  - `python -m unittest tests.test_computer_use_macos_application_process_binding tests.test_macos_computer_use_verification tests.test_computer_use_operation_terminal_verification tests.test_computer_use_operation_action_execution -v`
-  - `python -m compileall -q agent api core tests main.py`
-  - `git diff --check`
-- Native macOS/TCC and end-to-end acceptance remain separate and open. No `backend/data/` files were touched.
+- **Developer-reported focused local validation PASS:** the four consolidated Backend modules passed **34/34 tests**. `python -m compileall -q agent api core tests main.py` and `git diff --check` both completed without reported errors. The exact checkout SHA was not included in the supplied terminal output; see `docs/history/VALIDATION_LOG.md`.
+- Native macOS/TCC, actual approved application control and end-to-end acceptance remain separate and open. No `backend/data/` files were touched.
 
 ---
 

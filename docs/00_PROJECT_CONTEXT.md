@@ -2,7 +2,7 @@
 
 - Batch 2 is defined in ADR-076 and source/direct regression tests are committed on `main`; latest source/test update: `25f48a0a1382275063332fca5d29216754f0d7a2`.
 - Scope: fail-closed unique process selection and PID-stable verification for existing macOS launch/focus Operations; preserve legacy close semantics and all current Operation/approval contracts.
-- **Local validation pending.** Run the consolidated Backend test/compile/diff-check commands in `docs/roadmap/CURRENT_PHASE.md`; no PASS is claimed. Native macOS/TCC and end-to-end acceptance remain open.
+- **Developer-reported focused Backend validation PASS:** four Batch 2 modules passed 34/34 tests; compileall and `git diff --check` completed without reported errors. Exact tested checkout SHA was not present in the supplied output. Native macOS/TCC and end-to-end acceptance remain open.
 - No global Execution Gate, Action catalogue expansion, screenshot/native input, Desktop changes or `backend/data/` modifications.
 
 ---

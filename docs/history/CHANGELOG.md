@@ -1,10 +1,10 @@
-## 2026-11-11 — ADR-076 Batch 2 macOS application-process identity hardening (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-11 — ADR-076 Batch 2 macOS application-process identity hardening (FOCUSED BACKEND VALIDATION PASS; MACOS/TCC OPEN)
 
 - Recorded the repository-grounded Batch 2 plan in ADR-076 before implementation.
 - Hardened `MacOSComputerAdapter` launch/focus dispatch, Action outcome verification, immediate post-action verification and independent Operation terminal verification to require a unique exact-name process match; focus and multi-condition verification retain stable PID checks.
 - Preserved legacy close semantics (success only with zero matching processes), current Action catalogue, evidence schemas and request-scoped ProcessManager attribution.
 - Added direct process-binding regressions and updated existing verification fixtures. Latest source/test update: `25f48a0a1382275063332fca5d29216754f0d7a2`.
-- Local validation is pending developer execution; no PASS is claimed. See `docs/roadmap/CURRENT_PHASE.md` for the consolidated commands and acceptance boundary. No `backend/data/` changes.
+- Developer-reported focused local validation passed **34/34 tests** across the four Batch 2 modules; `compileall` and `git diff --check` completed without reported errors. The exact tested checkout SHA was not included in the supplied output. See `docs/history/VALIDATION_LOG.md`. Native macOS/TCC and end-to-end acceptance remain open. No `backend/data/` changes.
 
 ---
 

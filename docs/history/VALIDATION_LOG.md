@@ -1,3 +1,21 @@
+## 2026-11-11 — ADR-076 Batch 2 macOS application-process identity hardening (FOCUSED BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
+
+- **Test scope:** four focused modules, run from `backend/`:
+  ```bash
+  python -m unittest \
+    tests.test_computer_use_macos_application_process_binding \
+    tests.test_macos_computer_use_verification \
+    tests.test_computer_use_operation_terminal_verification \
+    tests.test_computer_use_operation_action_execution -v
+  ```
+- **Result:** `Ran 34 tests in 0.129s` — **34/34 PASS**, zero failures/errors. The output lists all eight direct application-process binding tests and the relevant Action/Operation verification and execution regressions.
+- **Static/whitespace checks:** `python -m compileall -q agent api core tests main.py` completed and returned to the shell without a reported error. `git diff --check` also completed without output/error.
+- **Evidence provenance:** developer-provided macOS terminal transcript. The repository agent did not execute local tests. The transcript did not include `git rev-parse HEAD`, so the exact tested checkout SHA is **not recorded / not independently confirmed**. The validation is attributed to the Batch 2 source/test state, without asserting an unobserved SHA.
+- **Acceptance boundary:** PASS for the four focused Backend modules, compileall and whitespace check. This does not establish full Backend-suite, live macOS/TCC Automation permission, actual native application-control or end-to-end acceptance. Those remain open.
+- **Safety:** no evidence of `backend/data/` modifications was provided in this validation transcript; preserve all such local artifacts.
+
+---
+
 ## 2026-11-10 — ADR-076 Desktop Operation runner focused local validation PASS (DEVELOPER-REPORTED)
 
 - **Checkout:** `git rev-parse HEAD` returned `5ab37f64f3555e4203ba5ae2d026b1a17d58e754`, matching the then-current `main` head.

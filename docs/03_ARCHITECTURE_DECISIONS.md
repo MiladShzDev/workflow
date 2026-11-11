@@ -282,7 +282,7 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 ### Batch 2 — Fail-closed unique macOS application-process resolution
 
 **Date:** 2026-11-11  
-**Status:** SOURCE IMPLEMENTED — LOCAL VALIDATION PENDING  
+**Status:** FOCUSED BACKEND VALIDATION PASS — DEVELOPER-REPORTED (34/34); COMPILEALL AND DIFF-CHECK PASS; MACOS/TCC AND END-TO-END ACCEPTANCE OPEN  
 **Domain boundary:** Backend macOS adapter process selection and independent verification for the existing `LAUNCH_APPLICATION` / `FOCUS_APPLICATION` Operation Actions only.
 
 #### Repository findings
@@ -342,12 +342,14 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 - Changing the Operation Action descriptor schema or the current two-Action catalogue.
 - Adding application discovery as a new prerequisite, new approval prompts, new API routes, or new capabilities.
 
-#### Implementation record — source complete, local validation pending
+#### Implementation and focused validation record
 
 - Latest Batch 2 source/test update on `main`: `25f48a0a1382275063332fca5d29216754f0d7a2`. The bounded Batch source/test changes are the commits after the Batch 2 planning commit `0df1c220541fe7d01a89ae5b165013ae5ea8bc4c`.
 - Production implementation is limited to `backend/agent/computer_use/macos_adapter.py`: exact-name process enumeration, exactly-one matching for launch/focus, positive PID capture for focus dispatch, PID continuity through immediate focus verification and multi-condition terminal verification, and fail-closed evidence behavior. Legacy close remains successful only when the matching-process count is zero.
 - Added `backend/tests/test_computer_use_macos_application_process_binding.py`; updated the focused immediate-verification and terminal-verification fixtures to the PID-bound response contract.
-- **Local validation has not been run for Batch 2.** No test, compile, formatter, analyzer or macOS/TCC PASS is claimed. The developer must run the consolidated commands in `docs/roadmap/CURRENT_PHASE.md` from `backend/` and provide their output before validation evidence is recorded.
+- **Developer-reported local validation PASS:** the four focused modules completed **34/34 tests, 0 failures/errors**; `python -m compileall -q agent api core tests main.py` completed without reported errors; `git diff --check` completed without reported errors. Exact command and provenance are recorded in `docs/history/VALIDATION_LOG.md`.
+- The developer's output did not include `git rev-parse HEAD`; the exact tested checkout SHA is therefore not asserted here. The tests ran against the Batch 2 source/test state, but checkout identity is unverified from the supplied transcript.
+- This closes Batch 2's focused Backend code-validation gate only. Native macOS/TCC, real application-control and end-to-end acceptance remain open.
 - No Action catalogue, Operation/API schema, approval, Desktop, process-wide gate, screenshot/native-input capability or `backend/data/` change is included.
 
 ---
