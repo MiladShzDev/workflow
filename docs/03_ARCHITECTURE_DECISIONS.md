@@ -172,7 +172,7 @@ The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate remains false. No other
 ## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
 
 **Date:** 2026-11-09  
-**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; SOLE OPEN NORMATIVE COMPUTER USE CONTRACT; BATCH 1 CORE LIFECYCLE AND DESKTOP ACTION ORCHESTRATION SOURCE IMPLEMENTED; BATCH 2 DUAL OBSERVATION RUNTIME SOURCE AND DIRECT/REGRESSION TESTS IMPLEMENTED; BATCH 2 FOCUSED LOCAL TEST VALIDATION PASS (DEVELOPER-REPORTED, 75/75); BATCH 3 TARGET RESOLUTION SOURCE AND FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED, 48/48); DESKTOP RUNNER FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED, 70/70); LIVE MACOS/TCC AND END-TO-END ACCEPTANCE OPEN; AMENDMENTS A/B/C ACCEPTED  
+**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; SOLE OPEN NORMATIVE COMPUTER USE CONTRACT; BATCH 1 CORE LIFECYCLE AND DESKTOP ACTION ORCHESTRATION SOURCE IMPLEMENTED; BATCH 2 DUAL OBSERVATION RUNTIME SOURCE AND DIRECT/REGRESSION TESTS IMPLEMENTED; BATCH 2 FOCUSED LOCAL TEST VALIDATION PASS (DEVELOPER-REPORTED, 75/75); BATCH 3 TARGET RESOLUTION SOURCE AND FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED, 48/48); BATCH 4 NATIVE INPUT SCOPE DEFINED; DESKTOP RUNNER FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED, 70/70); LIVE MACOS/TCC AND END-TO-END ACCEPTANCE OPEN; AMENDMENTS A/B/C ACCEPTED  
 **Supersedes:** The per-low-level-Action Human-in-the-Loop approval granularity in ADR-069/ADR-073/ADR-075 only; all unrelated decisions in those ADRs remain in force.  
 **Retains:** ADR-073 text-only Provider boundary, canonical ActionProtocol/ActionValidator/ActionExecutor path, identity binding, TCC, cancellation, timeout, idempotency, terminal fencing and outcome verification. The process-wide Computer Use Execution Gate is explicitly removed and MUST NOT be reintroduced; request-scoped approval and all per-Action safety controls remain mandatory.  
 **Canonical contract:** ADR-076 is the sole normative Computer Use contract. Supporting Computer Use contract documents have been retired; implementation evidence remains in source, tests, validation logs and historical records.
@@ -501,6 +501,61 @@ This historical entry recorded a temporary default-off process gate and local op
 - **Focused local validation PASS (developer-reported): 48/48 tests** across five suites, run from the repository root on the developer's Mac, one command at a time: `pytest -q backend/tests/test_computer_use_operation_target_resolution.py` (5 passed); `pytest -q backend/tests/test_computer_use_observation_snapshot_registry.py` (19 passed); `pytest -q backend/tests/test_computer_use_visual_evidence_store.py` (7 passed); `pytest -q backend/tests/test_computer_use_operation_action_execution.py` (9 passed); `pytest -q backend/tests/test_computer_use_operation_terminal_verification.py` (8 passed). All five commands returned zero failures/errors.
 - This evidence closes the focused Batch 3 local test gate only. Formatter, analyzer, compile/build, live native macOS/TCC, actual native pre-dispatch consumer integration and full Computer Use E2E acceptance are not evidenced here and remain open. Batch 4 remains responsible for Quartz coordinate mapping and trusted native-window revalidation; Batch 5 for Action catalogue consumption.
 - No runtime or user data under backend/data/ was changed.
+
+
+### Batch 4 — Native Input: constrained Swift/Quartz event adapter
+
+**Date:** 2026-11-11  
+**Status:** SCOPE ACCEPTED BY PRODUCT OWNER; SOURCE IMPLEMENTATION NOT YET STARTED; BATCH 3 FOCUSED VALIDATION PASS (48/48); PRODUCT ACTION INTEGRATION DEFERRED TO BATCH 5  
+**Domain boundary:** Add a Backend-owned, fixed-purpose macOS native input adapter implemented by a bounded Swift helper using Quartz CGEvent. This is a low-level capability boundary only. It does not add an Action to the durable catalogue, expose an HTTP/Flutter invocation path, or wire native dispatch into the product lifecycle.
+
+#### Repository-grounded dependencies
+
+- Batch 3 `OperationTargetResolver` semantic and visual target bindings, including Operation digest/request/approval identity, AX freshness, exact Visual Evidence ownership, pixel bounds and revalidation callbacks.
+- Existing `ProcessManager` request-scoped cancellation, timeout, bounded stdin/stdout/stderr and process cleanup.
+- Existing `MacOSAccessibilityObserver` and AX observation schema: stable AXIdentifier, process-instance identity, window/element role/label and global-point bounds.
+- Existing Desktop ScreenCaptureKit capture contract: exact native `SCWindow.windowID`, bounded PNG dimensions (capture is scaled to at most 2048 points per dimension), app bundle identity and one-shot local evidence.
+- Existing `ComputerUseOperation` approval/digest and Action execution/verifier boundaries. The new adapter is not an alternate execution authority.
+
+#### Scope and decisions
+
+1. Add a new standalone Swift helper and typed Python adapter. Do not modify or repurpose the legacy `macos_unicode_input.swift`, `MacOSPointerKeyboardAdapter` or the AppleScript/System Events path. The new API must not invoke `osascript`, `NSAppleScript`, a shell, or arbitrary executable/argument values.
+2. Support exactly three internal command forms: semantic-target left click; visual-target left click; semantic-target allowlisted key press. No text insertion, arbitrary Unicode, key chords/modifiers, arbitrary virtual key codes, right/middle click, double click, drag, scroll or raw event flags. In particular, `TYPE_TEXT` is explicitly out of scope.
+3. A semantic command is constructed only from a trusted `SemanticOperationTarget`. The Python adapter must call `OperationTargetResolver.revalidate_semantic_target`; its trusted callback invokes the Swift helper, which independently checks the exact bundle ID, PID and process-instance launch identity, current frontmost process, exact AX window identity, unique stable AXIdentifier, role/label, enabled state and unchanged bounded AX geometry immediately before creating/posting events. No index-path fallback is allowed.
+4. Semantic click location is derived only from the center of the live revalidated AX element bounds. Provider-supplied or standalone coordinates are rejected. The point must be finite, bounded and contained by the same live AX window.
+5. A visual command is constructed only from a trusted `VisualOperationTarget`. The Python adapter must call `OperationTargetResolver.revalidate_visual_target`; its trusted live-window callback invokes the Swift helper. The helper must locate exactly one on-screen CoreGraphics window with the exact native window ID, owner process and approved bundle ID, require that app to be frontmost, read its current window frame, and map the in-bounds image-relative pixel to a global point using the current frame-to-image scale. Missing, duplicated, hidden, changed or out-of-frame windows fail closed.
+6. Key input is a single down/up pair for a fixed non-destructive navigation allowlist (Tab, Escape, arrows, Home, End, Page Up and Page Down). Return/Enter, Delete/Backspace, Space, modifiers and all unspecified keys are excluded. Revalidate the semantic target and frontmost process immediately before posting to the exact PID.
+7. Before any event, require passive `CGPreflightPostEventAccess()`; semantic commands additionally require `AXIsProcessTrusted()`. Never trigger permission prompts. Permission denial returns a typed failure and dispatches no event. TCC grants never substitute for Operation approval.
+8. Validate strict per-command JSON key sets and types in both Python and Swift. Bound payload to 16 KiB, output to 4 KiB, timeout to 1–15 seconds, app/identity string lengths, image dimensions/pixel budget, window bounds and all numeric values. Reject booleans where integers are required, non-finite coordinates, control characters, unknown fields and malformed JSON.
+9. Run the helper only through the injected trusted `ProcessManager`, with the current request ID set for cancellation. No direct `subprocess` fallback. Validate the helper path as a regular non-symlink file. Do not log payloads, labels, image metadata, keys or OS errors; expose only bounded typed status codes.
+10. Construct both mouse down/up events before posting either. For keys, construct both key-down/key-up events before posting. If event construction or any preflight/revalidation fails, post nothing. Once the first event is posted, report dispatch as unverified; never claim the resulting UI effect succeeded.
+11. Keep this adapter disconnected from `MacOSComputerAdapter`, the legacy Chat Action path, the durable Operation Action descriptor builder/catalogue, API routes and Desktop UI in Batch 4. Batch 5 may integrate it only after the descriptor schema, ActionProtocol adapter, policy, cancellation/fencing and independent verifier are ready.
+12. Preserve the existing text-only Provider boundary, local-only visual evidence, separate consent/TCC, one Operation approval and independent outcome verification. No Action catalogue expansion, global execution switch, app activation, screenshot fallback, Provider image disclosure, or `backend/data/` changes.
+
+#### Affected source and test files
+
+- Add `backend/agent/computer_use/macos_native_input.swift` — strict JSON protocol, process/window/AX validation, bounded coordinate conversion and fixed CGEvent event set.
+- Add `backend/agent/computer_use/macos_native_input.py` — typed request/adapter, target-resolver callback integration and ProcessManager-only helper invocation.
+- Add `backend/tests/test_computer_use_macos_native_input.py` — exact schema, input bounds, target revalidation, process cancellation/timeout/failure and no-dispatch-on-rejection tests.
+- Do not modify legacy `macos_unicode_input.swift`, `macos_adapter.py`, Action catalogue, Desktop method channel or `backend/data/` in this Batch unless source audit proves a required shared contract change and it is recorded before implementation.
+
+#### Acceptance criteria
+
+- Only the three enumerated internal command forms can be represented; every extra field or unsupported event is rejected in Python and Swift.
+- Semantic input is bound to a current Operation target and revalidated against the exact live AX element/process/window immediately before dispatch.
+- Visual input is bound to exact Operation-owned evidence and revalidated against the exact live native window; image pixels are mapped using current native window geometry, not guessed screen coordinates.
+- The helper never activates an app, invokes AppleScript/System Events, executes arbitrary commands, types text, or posts an event after failed permission/identity/geometry checks.
+- ProcessManager cancellation and timeout terminate the helper; malformed or unexpected helper output fails closed.
+- Python unit tests and macOS Swift type-check pass locally. These prove the adapter contract only; actual TCC attribution and real UI interaction remain Batch 7 E2E gates.
+- No new Action is enabled and no production Operation/Chat path can reach the adapter until Batch 5.
+
+#### Explicit non-goals
+
+- `TYPE_TEXT` or any Unicode/text injection (deferred; do not reopen it in this Batch).
+- New durable Action types, Action descriptors, policy allowlists, approvals, HTTP routes, Flutter controls or product dispatch integration.
+- Application launch/focus/activation, arbitrary shell/AppleScript, global input hooks, raw CGEvent flags, modifier combinations or unrestricted keyboard/mouse control.
+- Independent success verification; a CGEvent receipt is dispatch-only evidence.
+- Actual user-facing macOS/TCC acceptance or full E2E acceptance; Batch 7 owns those gates.
 
 ## ADR-075 — Action-specific semantic intent binding for Computer Use
 

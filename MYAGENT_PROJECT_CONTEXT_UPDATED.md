@@ -1,3 +1,13 @@
+## 2026-11-11 — ADR-076 Batch 4 Native Input scope accepted (SOURCE NOT STARTED)
+
+- Repository audit found the existing `macos_unicode_input.swift` is a legacy TYPE_TEXT helper and the current pointer/keyboard adapter uses AppleScript/System Events for click/key; neither is the new durable Operation native-input API.
+- Batch 4 will add a separate constrained Swift/Quartz helper and typed Python adapter for semantic click, visual click and a bounded non-destructive key allowlist.
+- Batch 3 Operation target revalidation and ProcessManager request cancellation/timeout are mandatory dependencies.
+- `TYPE_TEXT`, Action catalogue changes, product/API/Desktop wiring and direct Action execution are excluded. Batch 5 owns catalogue integration after policy/verifier readiness.
+- Scope and acceptance criteria are recorded in ADR-076. Source implementation has not started.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 3 Target Resolution focused local validation PASS (DEVELOPER-REPORTED)
 
 - Local developer checkout confirmed at source commit `3f3974625d018f0e18b3ee7151091d3e9f7ed4d9`.

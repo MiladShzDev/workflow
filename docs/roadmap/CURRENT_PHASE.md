@@ -1,3 +1,9 @@
+## 2026-11-11 — ADR-076 Batch 4 Native Input scope accepted; source implementation not started
+
+Batch 4 is scoped in ADR-076. The implementation will add a separate fixed-purpose Swift/Quartz CGEvent helper and a typed Python adapter for semantic click, visual click and a restricted non-destructive key allowlist. `TYPE_TEXT` remains explicitly excluded. The adapter must use Batch 3 Operation target revalidation and ProcessManager cancellation/timeout. It will not be connected to product Action execution or add catalogue entries; Batch 5 owns that integration. Native macOS/TCC and real dispatch acceptance remain Batch 7 gates. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 3 Target Resolution (FOCUSED LOCAL TEST VALIDATION PASS)
 
 The developer validated Batch 3 on the local Mac at source checkout `3f3974625d018f0e18b3ee7151091d3e9f7ed4d9`. Five focused Backend suites passed: Target Resolution 5/5, Observation Snapshot Registry 19/19, Visual Evidence Store 7/7, Operation Action Execution 9/9 and Operation Terminal Verification 8/8 — **48/48 total**. Exact commands and evidence provenance are in `docs/history/VALIDATION_LOG.md`.

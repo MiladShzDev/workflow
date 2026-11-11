@@ -1,3 +1,11 @@
+## 2026-11-11 — ADR-076 Batch 4 Native Input scope recorded
+
+- Added repository-grounded Batch 4 scope, dependencies, security constraints, affected files, acceptance criteria and explicit non-goals to ADR-076.
+- No source or test files changed in this scope-recording milestone. `TYPE_TEXT` remains excluded; product Action integration is deferred to Batch 5.
+- Batch 3 focused local validation remains 48/48 PASS. Native macOS/TCC and E2E acceptance remain open.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 3 Target Resolution focused local validation PASS
 
 - Developer ran all five focused Backend suites on the local Mac at source checkout `3f3974625d018f0e18b3ee7151091d3e9f7ed4d9`: Target Resolution 5/5, Observation Snapshot Registry 19/19, Visual Evidence Store 7/7, Operation Action Execution 9/9, Operation Terminal Verification 8/8.
