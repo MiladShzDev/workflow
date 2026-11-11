@@ -111,10 +111,15 @@ class MacOSApplicationProcessBindingTests(unittest.TestCase):
         manager = _ProcessManager([_result(success=False)])
         adapter = MacOSComputerAdapter(process_manager=manager)
 
-        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch.object(
+            adapter.capability_registry,
+            "capture_evidence",
+            wraps=adapter.capability_registry.capture_evidence,
+        ) as capture:
             attestation = adapter.verify(_action_request())
 
         self.assertIsNone(attestation)
+        capture.assert_not_called()
         self.assertEqual(len(manager.calls), 1)
         self.assertIn(
             "(count of matchingProcesses) is not 1",
@@ -160,10 +165,15 @@ class MacOSApplicationProcessBindingTests(unittest.TestCase):
         ])
         adapter = MacOSComputerAdapter(process_manager=manager)
 
-        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch.object(
+            adapter.capability_registry,
+            "capture_evidence",
+            wraps=adapter.capability_registry.capture_evidence,
+        ) as capture:
             attestation = adapter.verify_operation_state(_operation_request())
 
         self.assertIsNone(attestation)
+        capture.assert_not_called()
         self.assertEqual(len(manager.calls), 2)
         self.assertTrue(all(
             "(count of matchingProcesses) is not 1" in call[1][1]
