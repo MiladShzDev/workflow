@@ -172,7 +172,7 @@ The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate remains false. No other
 ## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
 
 **Date:** 2026-11-09  
-**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; SOLE OPEN NORMATIVE COMPUTER USE CONTRACT; BATCH 1 CORE LIFECYCLE AND DESKTOP ACTION ORCHESTRATION SOURCE IMPLEMENTED; BATCH 2 DUAL OBSERVATION RUNTIME SOURCE AND DIRECT/REGRESSION TESTS IMPLEMENTED; BATCH 2 LOCAL VALIDATION NOT RUN; DESKTOP RUNNER FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED, 70/70); MACOS/TCC AND END-TO-END ACCEPTANCE OPEN; AMENDMENTS A/B/C ACCEPTED  
+**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; SOLE OPEN NORMATIVE COMPUTER USE CONTRACT; BATCH 1 CORE LIFECYCLE AND DESKTOP ACTION ORCHESTRATION SOURCE IMPLEMENTED; BATCH 2 DUAL OBSERVATION RUNTIME SOURCE AND DIRECT/REGRESSION TESTS IMPLEMENTED; BATCH 2 FOCUSED LOCAL TEST VALIDATION PASS (DEVELOPER-REPORTED, 75/75); DESKTOP RUNNER FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED, 70/70); LIVE MACOS/TCC AND END-TO-END ACCEPTANCE OPEN; AMENDMENTS A/B/C ACCEPTED  
 **Supersedes:** The per-low-level-Action Human-in-the-Loop approval granularity in ADR-069/ADR-073/ADR-075 only; all unrelated decisions in those ADRs remain in force.  
 **Retains:** ADR-073 text-only Provider boundary, canonical ActionProtocol/ActionValidator/ActionExecutor path, identity binding, TCC, cancellation, timeout, idempotency, terminal fencing and outcome verification. The process-wide Computer Use Execution Gate is explicitly removed and MUST NOT be reintroduced; request-scoped approval and all per-Action safety controls remain mandatory.  
 **Canonical contract:** ADR-076 is the sole normative Computer Use contract. Supporting Computer Use contract documents have been retired; implementation evidence remains in source, tests, validation logs and historical records.
@@ -322,7 +322,37 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 - Desktop invokes the independent observation callback after the bounded launch/focus Actions have succeeded and before Operation terminal finalization. AX uses the existing trusted observer with the request ID bound into ProcessManager; Visual Capture runs only when the Backend-issued consent record matches the exact Operation identity and original proposal digest. A modality failure does not trigger the other modality as fallback.
 - `POST /api/v1/computer-use/operations/{operation_id}/observations` validates the active request, Operation identity/digest/deadline and consent before accepting an image. AX and Visual results have independent lifecycle state/timestamps/references. Image bytes are kept in a separate memory-only store (4 MiB per image, 4,194,304 pixels, 16 MiB aggregate, 64 entries, one capture per Operation, maximum 30-second TTL with active timer-based expiry and explicit cancellation cleanup; animated PNG chunks are rejected); the response exposes only opaque reference/digest/application/window metadata, never image bytes.
 - Parent request cancellation cancels request-owned ProcessManager helpers and clears AX snapshots and visual evidence. Operation deadline expiry rejects observation and clears request-owned evidence. Native capture is a single bounded ScreenCaptureKit call with a 15-second Desktop timeout; a late native callback is not uploaded after the Desktop call has timed out.
-- Added focused Backend and Flutter regression tests for consent binding/default-off behavior, independent modality lifecycle, image validation/ownership/cleanup, observation transport, runner ordering and native channel input validation. These tests have been committed but **have not been run** in this environment.
+- Added focused Backend and Flutter regression tests for consent binding/default-off behavior, independent modality lifecycle, image validation/ownership/cleanup, observation transport, runner ordering and native channel input validation.
+
+## 2026-11-11 — ADR-076 Batch 2 Dual Observation Runtime (FOCUSED LOCAL TEST VALIDATION PASS; DEVELOPER-REPORTED)
+
+- **Validated checkout:** `f4c46f7d3166ac2d9004d595fb61b41c7aa65926` (the developer confirmed this HEAD before running the focused suites; both test commands ran in that checkout).
+- **Backend command** (from `backend/`):
+  ```bash
+  python -m unittest \
+    tests.test_computer_use_visual_evidence_store \
+    tests.test_computer_use_dual_observation_runtime \
+    tests.test_computer_use_operation_store \
+    tests.test_computer_use_operation_api \
+    tests.test_task_api_cancellation \
+    -v
+  ```
+  **40 tests PASS**, 0 failures/errors; reported runtime `0.090s`, final result `OK`.
+- **Flutter command** (from `desktop/`):
+  ```bash
+  flutter test \
+    test/computer_use_operation_service_test.dart \
+    test/services/computer_use_operation_runner_test.dart \
+    test/services/macos_visual_capture_service_test.dart \
+    test/widgets/conversation_timeline_test.dart
+  ```
+  **35 tests PASS**; Flutter output: `+35: All tests passed!`.
+- **Combined focused result:** **75/75 tests PASS** across the five Backend modules and four Flutter suites. The initial Backend invocation used `backend.tests.*` while already inside `backend/` and failed module import; the corrected `tests.*` invocation above ran the actual tests successfully.
+- **Coverage represented:** bounded/in-memory Visual Evidence storage and PNG validation; independent AX/visual modality lifecycle, deadline and cancellation; Backend-bound explicit consent/digest checks; API result isolation and image-byte non-disclosure; cancellation cleanup; Desktop consent/runner/transport/native-channel contract and timeline regressions.
+- **Evidence provenance:** commands and outputs were supplied by the developer from the local Mac terminal. The assistant did not execute these local tests.
+- **Acceptance boundary:** focused local test validation PASS only. No full Backend/Flutter suite, formatter, analyzer, compile/build, live ScreenCaptureKit capture, actual responsible-client Screen Recording TCC attribution, or end-to-end Computer Use run is evidenced here. **Live macOS/TCC and E2E acceptance remain OPEN.**
+- **Safety:** no `backend/data/` artifacts were cleaned, reset, staged or modified by this documentation update; no runtime source or test source was changed.
+
 
 #### Repository findings (planning baseline)
 

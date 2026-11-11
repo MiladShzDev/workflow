@@ -2,7 +2,7 @@
 
 - **Only open normative Computer Use contract:** ADR-076, in `docs/03_ARCHITECTURE_DECISIONS.md`. Other Computer Use contract documents have been closed/retired or are historical explanatory/acceptance records; none may independently define runtime behavior.
 - ADR-076 Amendment C is the controlling Batch workflow: complete every code and direct/regression test-source change in the whole Batch before running tests; run no tests/format/analyze/compile/build commands during coding; after implementation, run only essential local tests on the developer's Mac, one step at a time. The developer executes each command and returns its output before the next step is issued.
-- Batch 2 source and direct/regression test changes are implemented; local validation is pending. macOS/TCC and end-to-end acceptance remain open. No PASS is inferred.
+- Batch 2 source and direct/regression test changes are implemented. Developer-reported focused local validation passed: 40/40 Backend tests and 35/35 Flutter tests (75/75 total) on checkout `f4c46f7d3166ac2d9004d595fb61b41c7aa65926`. Live macOS ScreenCaptureKit/TCC and end-to-end acceptance remain open; these are not inferred from unit/widget tests.
 - Security invariants remain unchanged: Backend authority, one approval per immutable Operation, per-Action validation/admission/fencing, request-scoped controls, no process-wide Execution Gate, local-only Visual Evidence, no automatic replay of unknown side effects, and preservation of `backend/data/`.
 
 ---
@@ -16,7 +16,7 @@
 
 ---
 
-## 2026-11-11 — ADR-076 Batch 2 Dual Observation Runtime (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-11 — ADR-076 Batch 2 Dual Observation Runtime (SOURCE IMPLEMENTED; FOCUSED LOCAL TEST VALIDATION PASS; LIVE macOS/TCC AND E2E OPEN)
 
 - Implemented the Backend-bound AX + local Visual Capture flow on `main`.
 - Visual Capture consent is a separate default-off Desktop checkbox. Backend binds it to the exact Operation identity and original proposal digest and recalculates the canonical Operation digest. Provider's `local_capture_allowed` remains request metadata only.
@@ -24,7 +24,35 @@
 - Backend runs AX and Visual results as independent modality lifecycles. Image bytes are held only in a separate bounded memory store (4 MiB/image, 4,194,304 pixels, 16 MiB aggregate, 64 entries, one-shot per Operation, max 30 seconds); they are excluded from Provider context, chat history, Action results, telemetry and logs.
 - Request cancellation cancels request-owned ProcessManager helpers and clears AX/visual evidence; deadline expiry rejects the observation and clears evidence. AX failure and Visual failure never trigger cross-modality fallback.
 - Added focused Backend and Flutter tests for consent binding, lifecycle, ownership/limits, API transport, runner order and native method-channel validation.
-- **Tests/format/analyze/native build: NOT RUN in this environment.** Developer-run commands and macOS TCC/E2E acceptance remain required. Preserve `backend/data/`; no Action catalogue expansion or global Execution Gate was introduced.
+## 2026-11-11 — ADR-076 Batch 2 Dual Observation Runtime (FOCUSED LOCAL TEST VALIDATION PASS; DEVELOPER-REPORTED)
+
+- **Validated checkout:** `f4c46f7d3166ac2d9004d595fb61b41c7aa65926` (the developer confirmed this HEAD before running the focused suites; both test commands ran in that checkout).
+- **Backend command** (from `backend/`):
+  ```bash
+  python -m unittest \
+    tests.test_computer_use_visual_evidence_store \
+    tests.test_computer_use_dual_observation_runtime \
+    tests.test_computer_use_operation_store \
+    tests.test_computer_use_operation_api \
+    tests.test_task_api_cancellation \
+    -v
+  ```
+  **40 tests PASS**, 0 failures/errors; reported runtime `0.090s`, final result `OK`.
+- **Flutter command** (from `desktop/`):
+  ```bash
+  flutter test \
+    test/computer_use_operation_service_test.dart \
+    test/services/computer_use_operation_runner_test.dart \
+    test/services/macos_visual_capture_service_test.dart \
+    test/widgets/conversation_timeline_test.dart
+  ```
+  **35 tests PASS**; Flutter output: `+35: All tests passed!`.
+- **Combined focused result:** **75/75 tests PASS** across the five Backend modules and four Flutter suites. The initial Backend invocation used `backend.tests.*` while already inside `backend/` and failed module import; the corrected `tests.*` invocation above ran the actual tests successfully.
+- **Coverage represented:** bounded/in-memory Visual Evidence storage and PNG validation; independent AX/visual modality lifecycle, deadline and cancellation; Backend-bound explicit consent/digest checks; API result isolation and image-byte non-disclosure; cancellation cleanup; Desktop consent/runner/transport/native-channel contract and timeline regressions.
+- **Evidence provenance:** commands and outputs were supplied by the developer from the local Mac terminal. The assistant did not execute these local tests.
+- **Acceptance boundary:** focused local test validation PASS only. No full Backend/Flutter suite, formatter, analyzer, compile/build, live ScreenCaptureKit capture, actual responsible-client Screen Recording TCC attribution, or end-to-end Computer Use run is evidenced here. **Live macOS/TCC and E2E acceptance remain OPEN.**
+- **Safety:** no `backend/data/` artifacts were cleaned, reset, staged or modified by this documentation update; no runtime source or test source was changed.
+- Preserve `backend/data/`; no Action catalogue expansion or global Execution Gate was introduced.
 
 ---
 ---

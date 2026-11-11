@@ -1994,3 +1994,33 @@ git diff --check
 - **Evidence provenance:** all local commands and test results were run/reported by the developer on macOS. They were not executed by the assistant.
 - **Acceptance scope:** PASS for the focused Desktop Operation lifecycle client, Operation proposal parsing, conversation approval-card widget and single-approval-surface regression tests. This is not full Flutter-suite, Backend-suite, native macOS/TCC, OS-dispatch or end-to-end Computer Use acceptance. Operation Action admission/execution UI and later lifecycle integration remain outside this batch.
 - **Safety:** no process-wide Execution Gate was introduced. No claim is made that approving an Operation dispatches an OS Action.
+
+
+## 2026-11-11 — ADR-076 Batch 2 Dual Observation Runtime (FOCUSED LOCAL TEST VALIDATION PASS; DEVELOPER-REPORTED)
+
+- **Validated checkout:** `f4c46f7d3166ac2d9004d595fb61b41c7aa65926` (the developer confirmed this HEAD before running the focused suites; both test commands ran in that checkout).
+- **Backend command** (from `backend/`):
+  ```bash
+  python -m unittest \
+    tests.test_computer_use_visual_evidence_store \
+    tests.test_computer_use_dual_observation_runtime \
+    tests.test_computer_use_operation_store \
+    tests.test_computer_use_operation_api \
+    tests.test_task_api_cancellation \
+    -v
+  ```
+  **40 tests PASS**, 0 failures/errors; reported runtime `0.090s`, final result `OK`.
+- **Flutter command** (from `desktop/`):
+  ```bash
+  flutter test \
+    test/computer_use_operation_service_test.dart \
+    test/services/computer_use_operation_runner_test.dart \
+    test/services/macos_visual_capture_service_test.dart \
+    test/widgets/conversation_timeline_test.dart
+  ```
+  **35 tests PASS**; Flutter output: `+35: All tests passed!`.
+- **Combined focused result:** **75/75 tests PASS** across the five Backend modules and four Flutter suites. The initial Backend invocation used `backend.tests.*` while already inside `backend/` and failed module import; the corrected `tests.*` invocation above ran the actual tests successfully.
+- **Coverage represented:** bounded/in-memory Visual Evidence storage and PNG validation; independent AX/visual modality lifecycle, deadline and cancellation; Backend-bound explicit consent/digest checks; API result isolation and image-byte non-disclosure; cancellation cleanup; Desktop consent/runner/transport/native-channel contract and timeline regressions.
+- **Evidence provenance:** commands and outputs were supplied by the developer from the local Mac terminal. The assistant did not execute these local tests.
+- **Acceptance boundary:** focused local test validation PASS only. No full Backend/Flutter suite, formatter, analyzer, compile/build, live ScreenCaptureKit capture, actual responsible-client Screen Recording TCC attribution, or end-to-end Computer Use run is evidenced here. **Live macOS/TCC and E2E acceptance remain OPEN.**
+- **Safety:** no `backend/data/` artifacts were cleaned, reset, staged or modified by this documentation update; no runtime source or test source was changed.

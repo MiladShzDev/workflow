@@ -1163,3 +1163,12 @@ The exact Action request fence is released only after the terminal ledger write 
 - Added an authenticated Desktop service for Operation create/list/read, explicit decision, Action admission, execution by admitted Action ID, and terminal finalization.
 - Added eight mocked HTTP Flutter tests for route/body/auth contracts, conversation scoping, validation and failure handling.
 - Desktop UI orchestration and local Flutter validation remain pending. No Backend runtime, Action catalogue, TCC, process-wide Execution Gate, or `backend/data/` change.
+
+
+## 2026-11-11 — ADR-076 Batch 2 focused local test validation PASS (DEVELOPER-REPORTED)
+
+- The developer ran the five essential Backend modules from `backend/`: **40/40 PASS**.
+- The developer ran the four focused Flutter suites from `desktop/`: **35/35 PASS**.
+- Combined focused result: **75/75 tests PASS** on checkout `f4c46f7d3166ac2d9004d595fb61b41c7aa65926`.
+- Exact commands, coverage and limitations are recorded in `docs/history/VALIDATION_LOG.md`.
+- This is focused local test validation only. Live ScreenCaptureKit/TCC responsible-client acceptance and end-to-end Computer Use acceptance remain open. No runtime source, test source, dependencies or `backend/data/` artifacts were changed by this documentation update.

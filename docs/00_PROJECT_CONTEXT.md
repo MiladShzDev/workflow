@@ -2,7 +2,7 @@
 
 - **Only open normative Computer Use contract:** ADR-076, in `docs/03_ARCHITECTURE_DECISIONS.md`. Other Computer Use contract documents have been closed/retired or are historical explanatory/acceptance records; none may independently define runtime behavior.
 - ADR-076 Amendment C is the controlling Batch workflow: complete every code and direct/regression test-source change in the whole Batch before running tests; run no tests/format/analyze/compile/build commands during coding; after implementation, run only essential local tests on the developer's Mac, one step at a time. The developer executes each command and returns its output before the next step is issued.
-- Batch 2 source and direct/regression test changes are implemented; local validation is pending. macOS/TCC and end-to-end acceptance remain open. No PASS is inferred.
+- Batch 2 source and direct/regression test changes are implemented. Developer-reported focused local validation passed: 40/40 Backend tests and 35/35 Flutter tests (75/75 total) on checkout `f4c46f7d3166ac2d9004d595fb61b41c7aa65926`. Live macOS ScreenCaptureKit/TCC and end-to-end acceptance remain open.
 - Security invariants remain unchanged: Backend authority, one approval per immutable Operation, per-Action validation/admission/fencing, request-scoped controls, no process-wide Execution Gate, local-only Visual Evidence, no automatic replay of unknown side effects, and preservation of `backend/data/`.
 
 ---
@@ -16,14 +16,42 @@
 
 ---
 
-## 2026-11-11 — ADR-076 Batch 2 corrected scope: Dual Observation Runtime (PLAN ACCEPTED; SOURCE NOT IMPLEMENTED)
+## 2026-11-11 — ADR-076 Batch 2 Dual Observation Runtime (SOURCE IMPLEMENTED; FOCUSED LOCAL TEST VALIDATION PASS; LIVE macOS/TCC AND E2E OPEN)
 
 - The controlling Batch 2 is **Accessibility + local Visual Capture with separate explicit consent and independent lifecycles**, as specified in ADR-076.
 - Existing AX implementation is reused: `MacOSAccessibilityObserver`, the trusted Swift helper, ADR-078 global inventory and request-scoped `ObservationSnapshotRegistry`.
-- Current source does not yet implement the visual runtime or complete consent flow. The Operation Boolean `local_capture_allowed` is not consent proof; Desktop currently rejects visual scope; current Evidence MIME validation is text-only.
+- Source implements the Backend-bound separate default-off consent flow, independent AX/visual lifecycle and bounded local visual-evidence store. The Operation Boolean `local_capture_allowed` remains request metadata only; text Evidence MIME validation remains unchanged.
 - Prior macOS process-identity hardening and its developer-reported 34/34 focused tests are reclassified as separate maintenance work, not Batch 2 acceptance.
 - Visual capture requires Backend-verified per-Operation Desktop consent and Screen Recording TCC for the actual capture client. AX Accessibility TCC is independent. Image bytes remain local and excluded from Provider inference/context, conversation history, logs and telemetry.
-- **Batch 2 source implementation and local validation: NOT STARTED / NOT RUN.** Native macOS/TCC and end-to-end acceptance remain open. Preserve `backend/data/`; no global Execution Gate or Action catalogue expansion.
+## 2026-11-11 — ADR-076 Batch 2 Dual Observation Runtime (FOCUSED LOCAL TEST VALIDATION PASS; DEVELOPER-REPORTED)
+
+- **Validated checkout:** `f4c46f7d3166ac2d9004d595fb61b41c7aa65926` (the developer confirmed this HEAD before running the focused suites; both test commands ran in that checkout).
+- **Backend command** (from `backend/`):
+  ```bash
+  python -m unittest \
+    tests.test_computer_use_visual_evidence_store \
+    tests.test_computer_use_dual_observation_runtime \
+    tests.test_computer_use_operation_store \
+    tests.test_computer_use_operation_api \
+    tests.test_task_api_cancellation \
+    -v
+  ```
+  **40 tests PASS**, 0 failures/errors; reported runtime `0.090s`, final result `OK`.
+- **Flutter command** (from `desktop/`):
+  ```bash
+  flutter test \
+    test/computer_use_operation_service_test.dart \
+    test/services/computer_use_operation_runner_test.dart \
+    test/services/macos_visual_capture_service_test.dart \
+    test/widgets/conversation_timeline_test.dart
+  ```
+  **35 tests PASS**; Flutter output: `+35: All tests passed!`.
+- **Combined focused result:** **75/75 tests PASS** across the five Backend modules and four Flutter suites. The initial Backend invocation used `backend.tests.*` while already inside `backend/` and failed module import; the corrected `tests.*` invocation above ran the actual tests successfully.
+- **Coverage represented:** bounded/in-memory Visual Evidence storage and PNG validation; independent AX/visual modality lifecycle, deadline and cancellation; Backend-bound explicit consent/digest checks; API result isolation and image-byte non-disclosure; cancellation cleanup; Desktop consent/runner/transport/native-channel contract and timeline regressions.
+- **Evidence provenance:** commands and outputs were supplied by the developer from the local Mac terminal. The assistant did not execute these local tests.
+- **Acceptance boundary:** focused local test validation PASS only. No full Backend/Flutter suite, formatter, analyzer, compile/build, live ScreenCaptureKit capture, actual responsible-client Screen Recording TCC attribution, or end-to-end Computer Use run is evidenced here. **Live macOS/TCC and E2E acceptance remain OPEN.**
+- **Safety:** no `backend/data/` artifacts were cleaned, reset, staged or modified by this documentation update; no runtime source or test source was changed.
+- Native macOS/TCC and end-to-end acceptance remain open. Preserve `backend/data/`; no global Execution Gate or Action catalogue expansion.
 
 ---
 

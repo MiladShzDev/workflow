@@ -12,9 +12,9 @@
 
 - ADR-076 in `docs/03_ARCHITECTURE_DECISIONS.md` is the **only open normative Computer Use contract**. The former Phase 17 Screen Observation contract and ADR-072 standalone Computer Use contract authority are closed/retired; the old redesign proposal is closed as superseded. Historical notes and macOS acceptance checklists are not competing contracts.
 - Batch 2 — Accessibility + local Visual Capture with separate explicit consent and independent modality lifecycles — has source and direct/regression test changes committed on `main` (source/test baseline recorded in `docs/history/VALIDATION_LOG.md`). This supersedes the stale “source not implemented” status below.
-- **Batch 2 local validation has NOT been run.** No test PASS is claimed. The minimum essential tests will be selected after the complete Batch implementation and run locally by the developer, one command/step at a time, with results returned before the next instruction.
+- **Batch 2 focused local test validation: PASS (developer-reported, 75/75).** The five essential Backend modules passed 40/40 and the four focused Flutter suites passed 35/35 on checkout `f4c46f7d3166ac2d9004d595fb61b41c7aa65926`; exact commands and scope are recorded in `docs/history/VALIDATION_LOG.md`.
 - Batch implementation rule: finish all production code, integration and direct/regression test-source changes before running any test. No tests, formatting, analyzer, compile or build commands during coding. See ADR-076 Amendment C.
-- macOS Screen Recording TCC and Accessibility TCC remain independent. No modality fallback, whole-display capture, persistent recording or Provider image disclosure is permitted. Preserve `backend/data/`.
+- This PASS does not establish live ScreenCaptureKit capture, actual responsible-client Screen Recording TCC attribution, packaged macOS behavior or end-to-end Computer Use acceptance; those remain OPEN. macOS Screen Recording TCC and Accessibility TCC remain independent. No modality fallback, whole-display capture, persistent recording or Provider image disclosure is permitted. Preserve `backend/data/`.
 - Do not infer scope for future ADR-076 batches from numbering. Define each batch from current source, dependencies and contract evidence first.
 
 ---
@@ -25,7 +25,7 @@
 - Added a focused regression for invalid admission response, proving no Execute or finalization call occurs.
 - Source commit: a7aad8722a0fc348fed73e42fb95dba8d96033aa.
 - **Validation:** runner 7/7, timeline 12/12, Operation transport 8/8, native inference 43/43 — **70/70 PASS**. Targeted analyzer: 0 errors, 0 warnings, 27 info notices. `git diff --check` completed without errors. Five Desktop files were formatted before testing; exact commands/results are recorded in `docs/history/VALIDATION_LOG.md`.
-- Batch 2 scope and acceptance criteria are now recorded in ADR-076 and its source/direct regressions are implemented. The current gate is the consolidated local validation listed in the Batch 2 entry above.
+- Batch 2 scope and acceptance criteria are now recorded in ADR-076 and its source/direct regressions are implemented. The focused Backend and Flutter test gate is PASS (75/75); live macOS/TCC and end-to-end acceptance remain open.
 - Native macOS/TCC and end-to-end acceptance remain open.
 - No Backend changes, Action catalogue expansion, backend/data/, process-wide Execution Gate, native input or screenshot path.
 
