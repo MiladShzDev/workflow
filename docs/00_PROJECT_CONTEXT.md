@@ -1,3 +1,14 @@
+## 2026-11-12 — ADR-076 implementation governance and Desktop runner correction
+
+- ADR-076 Amendment B now requires a bounded-batch workflow: complete all code, integration and direct/regression tests for a Batch before its primary validation run. Avoid repeated full-suite runs after individual code edits.
+- After a failure, fix the relevant boundary and rerun the failing tests plus necessary regressions. Validation PASS requires actual developer-run local evidence.
+- Work directly on main with latest-SHA compare-and-swap updates; no Worktrees; preserve backend/data/.
+- Desktop runner correction commit: a7aad8722a0fc348fed73e42fb95dba8d96033aa. Invalid admission responses before Execute are no longer reported as possible side effects; regression source added.
+- **Local validation pending** for this Desktop correction. Existing 108/108 Backend evidence remains limited to its previously validated checkout. macOS/TCC and end-to-end acceptance remain open.
+- No Action catalogue expansion, native input/screenshot path, or process-wide Execution Gate was introduced.
+
+---
+
 ## 2026-11-10 — ADR-076 Amendment A Backend focused validation PASS (DEVELOPER-REPORTED)
 
 - Tested checkout: `4f7556ce670be8b5089a7445302b4c63eeee73d5` (`main`, matching `origin/main`).

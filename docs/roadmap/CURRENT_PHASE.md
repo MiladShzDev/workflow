@@ -1,3 +1,14 @@
+## 2026-11-12 — ADR-076 Desktop runner correction and batch governance (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- The bounded Desktop Operation runner now distinguishes pre-dispatch admission rejection from an attempted/unknown Action outcome. The former does not claim a possible native side effect; the latter remains fail-stop and non-replayable.
+- Added a focused regression for invalid admission response, proving no Execute or finalization call occurs.
+- Source commit: a7aad8722a0fc348fed73e42fb95dba8d96033aa.
+- **Next validation gate:** one consolidated local Desktop validation for the completed runner slice (formatter, runner test, timeline test, Operation transport test, native inference regression and targeted analyzer), followed by diff-check. Do not rerun the full suite for individual edits.
+- ADR-076 Amendment B governs subsequent Batches. Batches 2–7 require repository-grounded scope and acceptance criteria before implementation. Native macOS/TCC and end-to-end acceptance remain open.
+- No Backend changes, Action catalogue expansion, backend/data/, process-wide Execution Gate, native input or screenshot path.
+
+---
+
 ## 2026-11-10 — ADR-076 Desktop Action lifecycle orchestration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - **Existing implementation:** Operation proposal extraction, authenticated create/list/read/decision transport, conversation-scoped reload and canonical Operation card with one approval surface. Legacy Action proposals remain available for effects outside the current Backend descriptor catalogue.

@@ -172,7 +172,7 @@ The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate remains false. No other
 ## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
 
 **Date:** 2026-11-09  
-**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; BATCH 1 PARTIAL SOURCE IMPLEMENTED; FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED); DESKTOP ACTION ORCHESTRATION SOURCE IMPLEMENTED (LOCAL VALIDATION PENDING)  
+**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; BATCH 1 CORE LIFECYCLE AND DESKTOP ACTION ORCHESTRATION SOURCE IMPLEMENTED; FOCUSED BACKEND VALIDATION PASS (DEVELOPER-REPORTED); DESKTOP RUNNER LOCAL VALIDATION PENDING; MACOS/TCC AND END-TO-END ACCEPTANCE OPEN; AMENDMENT B ACCEPTED  
 **Supersedes:** The per-low-level-Action Human-in-the-Loop approval granularity in ADR-069/ADR-073/ADR-075 only; all unrelated decisions in those ADRs remain in force.  
 **Retains:** ADR-073 text-only Provider boundary, canonical ActionProtocol/ActionValidator/ActionExecutor path, identity binding, TCC, cancellation, timeout, idempotency, terminal fencing and outcome verification. The process-wide Computer Use Execution Gate is explicitly removed and MUST NOT be reintroduced; request-scoped approval and all per-Action safety controls remain mandatory.  
 **Canonical contract:** ADR-076 is the sole normative Computer Use contract. Supporting Computer Use contract documents have been retired; implementation evidence remains in source, tests, validation logs and historical records.
@@ -228,6 +228,7 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 - Desktop Action lifecycle orchestration is now source implemented in commit `ffaacc9a055292985c05818dbe8a02daf14e0b41`. It reads only the Backend-canonical Operation envelope, supports exactly one application target and the existing `LAUNCH_APPLICATION` / `FOCUS_APPLICATION` catalogue, admits Actions with stable per-sequence idempotency keys, executes only Backend-returned durable Action IDs, and requests independent terminal verification after all Actions succeed.
 - Launch precedes focus when both are in scope. A dependent Action is not submitted unless the previous Action reports verified success. A previously admitted or unknown Action is never automatically replayed. A Continue control is exposed only when the durable Action ledger contains a verified-success prefix; it is not a second approval and does not add per-Action approval controls.
 - New runner and widget regressions are authored. **Local formatting, tests and analyzer for this orchestration source are pending**; no PASS is claimed for this batch. Native macOS/TCC and end-to-end Computer Use acceptance remain open.
+- Admission responses that fail canonical validation before the Execute call are now classified as having no possible Action side effect; only an already-unknown ledger entry or an attempted Execute remains side-effect-ambiguous. Added a focused regression. Source correction commit: a7aad8722a0fc348fed73e42fb95dba8d96033aa; local validation remains pending.
 
   
 
@@ -251,6 +252,32 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 - Product Chat inventory can be exercised through its normal proposal → approval → execution → evidence path.
 - The proposal in `docs/protocols/COMPUTER_USE_RUNNING_APPLICATIONS_VALIDATION_PERMIT_PROPOSAL.md` is withdrawn and deleted.
 - Local validation is required before claiming implementation acceptance. Preserve `backend/data/`.
+
+---
+
+### Amendment B — Normative implementation workflow for ADR-076
+
+**Date:** 2026-11-12  
+**Status:** ACCEPTED BY PRODUCT OWNER; NORMATIVE FOR ALL ADR-076 IMPLEMENTATION BATCHES
+
+#### Decision
+
+1. ADR-076 implementation MUST be delivered as bounded, independently reviewable architectural batches. Each batch has an explicit domain boundary, scope, dependencies, affected files, direct tests, regression tests and acceptance criteria.
+2. Before implementation, inspect the canonical project entrypoint, current project context, system architecture, ADR-076, relevant domain contracts, current source, dependencies and direct tests. Repository state and developer-provided local validation evidence take precedence over stale notes or assumptions.
+3. Complete **all production-code changes, integration wiring and direct/regression test changes for the entire batch before requesting its primary validation run**. Do not ask the developer to repeat the full suite after each small code edit or micro-slice.
+4. Run one coherent primary validation suite after the batch implementation is complete. Fast, narrow checks during implementation are permitted only when technically useful; they do not replace the batch-level validation.
+5. If batch validation fails, identify the failing boundary, correct the implementation, then rerun the failing tests and the directly affected regressions. Do not rerun unrelated suites without a reason.
+6. Validation is performed locally by the developer. A test, formatter, analyzer, compile check, macOS/TCC check or E2E scenario MUST NOT be reported as PASS without actual developer-provided evidence. Record the exact command, result, test count, checkout SHA, scope and remaining limitations.
+7. After successful batch validation, synchronize ADR-076, the nearest domain documentation, Project Context, Current Phase, Changelog and Validation Log as applicable. Keep source implementation commits and documentation/evidence commits separate and thematic.
+8. Work directly on main using the repository's compare-and-swap update procedure: fetch the latest main SHA immediately before publishing and use it as expected_sha. Never overwrite concurrent updates. Do not create Git worktrees. Preserve backend/data/; do not reset, clean, stash or force-update user data or unrelated work.
+9. This workflow does not relax ADR-076 security decisions: the process-wide Execution Gate remains fully removed and MUST NOT be reintroduced; request-scoped enablement, one explicit approval per bounded Operation, Backend authority, per-Action validation/admission/fencing, timeout/cancellation, TCC and independent outcome verification remain mandatory. Do not expand the Action catalogue or add screenshot/native-input capability without an explicit accepted architecture decision.
+10. Batches 2–7 MUST NOT be assigned guessed scope or implemented from their numbering alone. Their scope and acceptance criteria must first be grounded in repository evidence and made explicit in ADR-076 or its approved implementation plan.
+
+#### Consequences
+
+- Batch completion is measured by completed source and regression coverage first, followed by one batch-level local validation and documentation/evidence sync.
+- A source commit with pending local validation is reported as **SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING**, never as a completed or validated batch.
+- This amendment governs the implementation process for ADR-076; it does not alter the Operation contract, Action catalogue, execution authority or platform capability scope.
 
 ---
 

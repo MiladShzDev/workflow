@@ -1,3 +1,12 @@
+## 2026-11-12 — ADR-076 implementation governance and runner admission correction
+
+- Added ADR-076 Amendment B as the normative batch workflow: complete all source and direct/regression tests for a bounded Batch before requesting its primary validation run; after failures, rerun only the failing tests and necessary regressions.
+- Require developer-provided local evidence for PASS, sync documentation after successful validation, and publish directly to main with latest-SHA compare-and-swap. No Worktrees; preserve backend/data/.
+- Corrected Desktop runner reporting so an invalid admission response before Execute is not misclassified as a possible side effect; added a focused regression.
+- Source commit: a7aad8722a0fc348fed73e42fb95dba8d96033aa. Desktop local validation pending; no PASS claimed.
+
+---
+
 ## 2026-11-10 — ADR-076 Amendment A Backend focused validation
 
 - Developer-reported validation at checkout `4f7556ce670be8b5089a7445302b4c63eeee73d5`: six focused Backend modules passed **108/108 tests**; compileall and `git show --check` completed without reported errors.
