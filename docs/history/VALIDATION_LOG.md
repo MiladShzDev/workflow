@@ -2,7 +2,7 @@
 
 - **Source/test baseline before documentation sync:** `b63944999fdcbb06610fb4cc3dcd5a2996abdd60`; documentation updates are committed immediately after this source/test set.
 - **Scope:** Backend consent/digest binding, dual observation API and lifecycle, bounded memory-only visual evidence, request cancellation/deadline cleanup, Desktop consent UI/transport/runner callback, native macOS Runner ScreenCaptureKit one-shot capture, and direct/regression tests.
-- **Tests added/updated:** Backend `test_computer_use_operation_store.py`, `test_computer_use_operation_api.py`, `test_computer_use_visual_evidence_store.py`, `test_computer_use_dual_observation_runtime.py`; Desktop `computer_use_operation_service_test.dart`, `services/computer_use_operation_runner_test.dart`, `widgets/conversation_timeline_test.dart`, `services/macos_visual_capture_service_test.dart`.
+- **Tests added/updated:** Backend `test_computer_use_operation_store.py`, `test_computer_use_operation_api.py`, `test_computer_use_visual_evidence_store.py`, `test_computer_use_dual_observation_runtime.py`, `test_task_api_cancellation.py`; Desktop `computer_use_operation_service_test.dart`, `services/computer_use_operation_runner_test.dart`, `widgets/conversation_timeline_test.dart`, `services/macos_visual_capture_service_test.dart`.
 - **Execution status:** The repository agent did not run tests, formatting, static analysis, compile checks or native builds. This is intentional per the developer's instruction to run validation on their own system after the full code batch is complete. No PASS is claimed.
 - **Backend commands** (run from `backend/` after pulling latest `main`):
   ```bash
