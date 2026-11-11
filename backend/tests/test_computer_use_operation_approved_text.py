@@ -50,7 +50,7 @@ def _context(store, text="Hello"):
         "operation_id": operation.operation_id, "approval_id": "a" * 32,
         "operation_digest": operation.operation_digest, "policy_version": operation.policy_version,
         "request_id": operation.request_id, "conversation_id": operation.conversation_id,
-        "status": "approved", "envelope": operation.to_dict(),
+        "status": "executing", "envelope": operation.to_dict(),
         "action_ledger": [{
             "action_id": "b" * 32, "action_type": "TYPE_TEXT", "status": "admitted",
         }],
@@ -83,6 +83,12 @@ class OperationApprovedTextResolverTests(unittest.TestCase):
     def test_resolves_exact_digest_bound_request_owned_text(self):
         record, state = _context(self.store, "Approved ✓")
         self.assertEqual(self.resolve(record, state), "Approved ✓")
+
+    def test_rejects_approved_operation_before_action_execution_admission(self):
+        record, state = _context(self.store)
+        record["status"] = "approved"
+        with self.assertRaises(ApprovedOperationTextError):
+            self.resolve(record, state)
 
     def test_rejects_unapproved_operation(self):
         record, state = _context(self.store)

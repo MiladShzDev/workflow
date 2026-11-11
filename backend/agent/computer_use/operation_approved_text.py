@@ -46,7 +46,7 @@ class OperationApprovedTextResolver:
         policy_version = operation_record.get("policy_version")
         envelope = operation_record.get("envelope")
         if (
-            operation_record.get("status") not in {"approved", "executing"}
+            operation_record.get("status") != "executing"
             or not isinstance(operation_id, str)
             or not isinstance(operation_record.get("approval_id"), str)
             or not isinstance(digest, str)
