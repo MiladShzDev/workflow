@@ -62,5 +62,26 @@ class TaskApiLocalInferenceCancellationTests(unittest.TestCase):
         cancel_local.assert_not_called()
 
 
+    def test_cancelled_request_stops_processes_and_clears_ax_and_visual_evidence(self):
+        from api import computer_use_approvals as approval_api
+
+        state = {"status": "cancelled"}
+        with (
+            patch.object(task_api.container.process_manager, "cancel", return_value=1) as cancel_processes,
+            patch.object(approval_api.approval_store, "cancel_unconsumed_for_request", return_value=1) as cancel_proposals,
+            patch.object(approval_api.approval_store, "cancel_unconsumed_operations_for_request", return_value=2) as cancel_operations,
+            patch.object(task_api.container.computer_use_observation_registry, "clear_request", return_value=1) as clear_ax,
+            patch.object(approval_api.visual_evidence_store, "clear_request", return_value=1) as clear_visual,
+        ):
+            cancelled = task_api._cancel_unconsumed_computer_use_proposals("local-request-1", state)
+
+        self.assertEqual(cancelled, 3)
+        cancel_processes.assert_called_once_with("local-request-1")
+        cancel_proposals.assert_called_once_with("local-request-1")
+        cancel_operations.assert_called_once_with("local-request-1")
+        clear_ax.assert_called_once_with("local-request-1")
+        clear_visual.assert_called_once_with("local-request-1")
+
+
 if __name__ == "__main__":
     unittest.main()
