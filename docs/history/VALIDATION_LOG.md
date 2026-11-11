@@ -2057,3 +2057,22 @@ git diff --check
 - **Evidence provenance:** commands and outputs were supplied by the developer from the local Mac terminal. The assistant did not execute these local tests.
 - **Acceptance boundary:** focused local test validation PASS only. No full Backend/Flutter suite, formatter, analyzer, compile/build, live ScreenCaptureKit capture, actual responsible-client Screen Recording TCC attribution, or end-to-end Computer Use run is evidenced here. **Live macOS/TCC and E2E acceptance remain OPEN.**
 - **Safety:** no `backend/data/` artifacts were cleaned, reset, staged or modified by this documentation update; no runtime source or test source was changed.
+
+
+## 2026-11-11 — ADR-076 Batch 4 Native Input focused local validation PASS (DEVELOPER-REPORTED)
+
+- **Validated source baseline:** `4b7cefb947d4bb8b02e634d4e7dc9bdfc3261e29` on `main`; the developer confirmed the local checkout HEAD and `origin/main` matched this commit before validation.
+- **Swift command** (repository root):
+  ```bash
+  swiftc -typecheck backend/agent/computer_use/macos_native_input.swift
+  ```
+  **Result:** exited successfully with no diagnostics.
+- **Python command** (repository root):
+  ```bash
+  pytest -q backend/tests/test_computer_use_macos_native_input.py
+  ```
+  **Result:** **14 passed in 0.06s**, zero failures/errors.
+- The 14-test focused suite covers the fixed semantic/visual/key command contract, strict bounds and validation, target revalidation/no-dispatch rejection, helper response failures, ProcessManager cancellation/timeout and platform constraints. It includes the added regression that visual click dispatch passes the resolved process PID to the Swift `postClick` call.
+- **Evidence provenance:** both commands and terminal outputs were supplied by the developer from the local Mac. The assistant did not execute local tests or compilation.
+- **Acceptance boundary:** Batch 4 focused adapter validation PASS. This does not establish real CGEvent dispatch, Accessibility/Post Event TCC attribution, live window/AX behavior, UI side-effect verification, Action catalogue integration or full Computer Use E2E. Actual macOS/TCC and product E2E remain open for Batch 7. Batch 5 owns catalogue/policy/verifier integration; Batch 4 remains deliberately disconnected from production Operation/Chat execution.
+- No formatter, analyzer, broader compile/build or live native dispatch was run. No `backend/data/` files were changed.

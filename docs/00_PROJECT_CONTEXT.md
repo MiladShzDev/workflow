@@ -4504,3 +4504,8 @@ The Desktop Operation lifecycle client and Conversation Timeline single-approval
 - AgentContainer no longer exposes process-level enable parameters. Backend API Action admission, execution and finalization no longer contain process-gate branches.
 - Request-scoped `computer_use_enabled`, Operation approval/digest binding, exact identity, durable admission, request fences, cancellation, deadline, TCC and evidence verification remain mandatory.
 - Focused Backend regressions were updated; local validation is pending. Do not claim Batch 1 acceptance from source changes alone.
+
+
+## 2026-11-11 — ADR-076 Batch 4 Native Input focused local validation PASS
+
+The standalone Swift/Quartz helper passed `swiftc -typecheck` with no diagnostics, and the focused Python adapter suite passed **14/14** tests on source baseline `4b7cefb947d4bb8b02e634d4e7dc9bdfc3261e29`. This closes only Batch 4's local adapter-contract validation gate. The helper remains disconnected from product Operation execution; catalogue integration belongs to Batch 5, and actual macOS/TCC plus UI E2E remain Batch 7 gates. Evidence: `docs/history/VALIDATION_LOG.md`.

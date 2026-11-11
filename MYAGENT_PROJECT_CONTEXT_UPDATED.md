@@ -1,11 +1,13 @@
-## 2026-11-11 — ADR-076 Batch 4 Native Input source implementation (LOCAL VALIDATION PENDING)
+## 2026-11-11 — ADR-076 Batch 4 Native Input focused local validation PASS (DEVELOPER-REPORTED)
 
-- Implemented the standalone Swift/Quartz helper and typed Python adapter, bound to Batch 3 semantic/visual target revalidation and ProcessManager cancellation/timeout.
-- Added 13 focused Python tests covering schema/bounds, target revalidation, no-dispatch failures, helper response handling, cancellation/timeout and non-macOS rejection.
-- No Action catalogue expansion or product execution wiring. `TYPE_TEXT` remains excluded; legacy AppleScript/Unicode paths are untouched.
-- No tests or Swift type-check have been run. Native macOS/TCC and E2E remain open.
+- Source/test baseline: `4b7cefb947d4bb8b02e634d4e7dc9bdfc3261e29` on `main`.
+- Developer-reported local Swift validation: `swiftc -typecheck backend/agent/computer_use/macos_native_input.swift` completed with no diagnostics.
+- Developer-reported focused Python validation: `pytest -q backend/tests/test_computer_use_macos_native_input.py` — **14 passed**. This includes the added visual-click-to-resolved-PID regression.
+- The helper remains disconnected from the Action catalogue and product execution path; no Action expansion or `TYPE_TEXT`. Actual macOS TCC attribution and real UI dispatch remain Batch 7 E2E gates.
+- Exact evidence and boundaries: `docs/history/VALIDATION_LOG.md`. Preserve `backend/data/`.
 
 ---
+
 
 ## 2026-11-11 — ADR-076 Batch 4 Native Input scope accepted (SOURCE NOT STARTED)
 

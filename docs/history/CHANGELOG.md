@@ -1209,3 +1209,10 @@ The exact Action request fence is released only after the terminal ledger write 
 - Combined focused result: **75/75 tests PASS** on checkout `f4c46f7d3166ac2d9004d595fb61b41c7aa65926`.
 - Exact commands, coverage and limitations are recorded in `docs/history/VALIDATION_LOG.md`.
 - This is focused local test validation only. Live ScreenCaptureKit/TCC responsible-client acceptance and end-to-end Computer Use acceptance remain open. No runtime source, test source, dependencies or `backend/data/` artifacts were changed by this documentation update.
+
+
+## 2026-11-11 — ADR-076 Batch 4 Native Input focused validation
+
+- The standalone Swift/Quartz helper passed local `swiftc -typecheck` with no diagnostics.
+- The focused Python adapter suite passed **14/14** tests, including the resolved-PID visual-click dispatch regression.
+- Batch 4's focused adapter validation is PASS. Real macOS/TCC and UI E2E remain Batch 7 gates; Action catalogue integration remains Batch 5 scope.

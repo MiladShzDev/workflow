@@ -1,8 +1,9 @@
-## 2026-11-11 — ADR-076 Batch 4 Native Input source implementation (VALIDATION PENDING)
+## 2026-11-11 — ADR-076 Batch 4 Native Input focused local validation PASS
 
-Batch 4 now has a separate Swift/Quartz CGEvent helper, a typed Python adapter that consumes Batch 3 Operation target bindings, and 13 focused test cases. Supported internal forms are semantic left click, visual left click and a restricted non-destructive single-key press. `TYPE_TEXT` remains excluded. The adapter is not connected to the product Action catalogue or execution route. Python tests and macOS Swift type-check remain pending; actual TCC and UI E2E are Batch 7 gates. Preserve `backend/data/`.
+The developer validated source baseline `4b7cefb947d4bb8b02e634d4e7dc9bdfc3261e29` on the local Mac. Swift `swiftc -typecheck backend/agent/computer_use/macos_native_input.swift` completed without diagnostics; `pytest -q backend/tests/test_computer_use_macos_native_input.py` passed **14/14** tests. This closes Batch 4's focused adapter-contract validation gate only. No production Action catalogue or Operation execution wiring is added; Batch 5 owns catalogue integration. Actual CGEvent dispatch, macOS TCC attribution, live UI side-effect verification and full Computer Use E2E remain Batch 7 gates. Exact evidence: `docs/history/VALIDATION_LOG.md`. Preserve `backend/data/`.
 
 ---
+
 
 ## 2026-11-11 — ADR-076 Batch 4 Native Input scope accepted; source implementation not started
 
