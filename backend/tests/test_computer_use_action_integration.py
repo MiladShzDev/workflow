@@ -103,7 +103,13 @@ class ComputerUseActionIntegrationTests(unittest.TestCase):
         engine = Mock()
         native_input = Mock()
         native_input.type_text_for_operation.return_value = Mock(
-            status="dispatched_unverified", event_count=2, process_id=4321
+            status="dispatched_unverified", event_count=2, process_id=4321,
+            verification_target={
+                "observation_ref": "obs-1", "application_id": "com.example.editor",
+                "window_id": "Document", "element_id": "notes-field", "process_id": 4321,
+                "process_instance_id": "4321:1793872800000", "role": "AXTextField",
+                "label": "Notes", "ax_identifier": "notes-field",
+            },
         )
         registry = ActionRegistry()
         registry.register(ComputerUseActionExecutor(engine, native_input=native_input))
@@ -143,7 +149,12 @@ class ComputerUseActionIntegrationTests(unittest.TestCase):
         second_adapter = Mock()
         current["adapter"] = second_adapter
         second_adapter.type_text_for_operation.return_value = Mock(
-            status="dispatched_unverified", event_count=1, process_id=123
+            status="dispatched_unverified", event_count=1, process_id=123,
+            verification_target={
+                "observation_ref": "obs", "application_id": "app", "window_id": "window",
+                "element_id": "field", "process_id": 123, "process_instance_id": "123:1",
+                "role": "AXTextField", "label": "Field", "ax_identifier": "field",
+            },
         )
         request = ActionRequest(
             "computer_use",

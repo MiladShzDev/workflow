@@ -161,6 +161,91 @@ class MacOSPostActionVerificationTests(unittest.TestCase):
 
 
 class MacOSApplicationStateVerifierTests(unittest.TestCase):
+    def test_type_text_verifier_reads_exact_fresh_ax_value_and_stores_hash_only_evidence(self):
+        import hashlib
+        import json
+        from agent.computer_use.outcome_verification import (
+            ActionOutcomeVerificationRequest, ActionOutcomeVerificationService,
+            ActionOutcomeVerificationStatus, semantic_target_verification_id,
+        )
+        adapter = MacOSComputerAdapter(process_manager=Mock())
+        locator = {
+            "observation_ref": "observation-1", "application_id": "com.example.editor",
+            "window_id": "Document", "element_id": "notes-field", "process_id": 4321,
+            "process_instance_id": "4321:1793872800000", "role": "AXTextField",
+            "label": "Notes", "ax_identifier": "notes-field",
+        }
+        expected = "approved text"
+        encoded = expected.encode("utf-8")
+        request = ActionOutcomeVerificationRequest(
+            request_id="request-1", execution_id="action-1", action="type_text",
+            target_kind="semantic_element", target_id=semantic_target_verification_id(locator),
+            postcondition_id="target_contains_approved_text",
+            dispatched_at="2026-11-12T10:00:00+00:00", parameters_sha256="a" * 64,
+            target_locator=locator, expected_value_sha256=hashlib.sha256(encoded).hexdigest(),
+            expected_value_byte_length=len(encoded),
+        )
+        observed = {
+            "status": "complete", "application_id": locator["application_id"],
+            "window_id": locator["window_id"], "process_id": locator["process_id"],
+            "process_instance_id": locator["process_instance_id"],
+            "elements": [{
+                "element_id": "notes-field", "ax_identifier": "notes-field",
+                "identity_stable": True, "role": "AXTextField", "label": "Notes",
+                "value": expected, "editable": True, "focused": True,
+            }],
+        }
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
+            "agent.computer_use.macos_adapter.MacOSAccessibilityObserver.observe", return_value=observed
+        ) as readback:
+            result = ActionOutcomeVerificationService(adapter, adapter.capability_registry).verify(request)
+        self.assertEqual(result.status, ActionOutcomeVerificationStatus.VERIFIED)
+        readback.assert_called_once_with(
+            application_id=locator["application_id"], window_id=locator["window_id"], timeout_seconds=15
+        )
+        evidence = adapter.capability_registry.read_evidence(
+            request_id="request-1", content_ref=result.attestation.evidence_ref
+        )
+        self.assertTrue(json.loads(evidence)["matched"])
+        self.assertNotIn(expected.encode("utf-8"), evidence)
+
+    def test_type_text_verifier_fails_closed_for_changed_process_or_truncated_observation(self):
+        import hashlib
+        from agent.computer_use.outcome_verification import (
+            ActionOutcomeVerificationRequest, ActionOutcomeVerificationService,
+            ActionOutcomeVerificationStatus, semantic_target_verification_id,
+        )
+        adapter = MacOSComputerAdapter(process_manager=Mock())
+        locator = {
+            "observation_ref": "observation-1", "application_id": "com.example.editor",
+            "window_id": "Document", "element_id": "notes-field", "process_id": 4321,
+            "process_instance_id": "4321:1793872800000", "role": "AXTextField",
+            "label": "Notes", "ax_identifier": "notes-field",
+        }
+        expected = "approved"
+        encoded = expected.encode("utf-8")
+        request = ActionOutcomeVerificationRequest(
+            request_id="request-1", execution_id="action-1", action="type_text",
+            target_kind="semantic_element", target_id=semantic_target_verification_id(locator),
+            postcondition_id="target_contains_approved_text",
+            dispatched_at="2026-11-12T10:00:00+00:00", parameters_sha256="b" * 64,
+            target_locator=locator, expected_value_sha256=hashlib.sha256(encoded).hexdigest(),
+            expected_value_byte_length=len(encoded),
+        )
+        for observed in (
+            {"status": "complete", "application_id": locator["application_id"],
+             "window_id": locator["window_id"], "process_id": 9999,
+             "process_instance_id": locator["process_instance_id"], "elements": []},
+            {"status": "truncated", "application_id": locator["application_id"],
+             "window_id": locator["window_id"], "process_id": locator["process_id"],
+             "process_instance_id": locator["process_instance_id"], "elements": []},
+        ):
+            with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
+                "agent.computer_use.macos_adapter.MacOSAccessibilityObserver.observe", return_value=observed
+            ):
+                result = ActionOutcomeVerificationService(adapter, adapter.capability_registry).verify(request)
+            self.assertEqual(result.status, ActionOutcomeVerificationStatus.UNVERIFIED)
+
     def test_operation_action_verifier_captures_registered_fresh_evidence(self):
         from datetime import datetime, timedelta, timezone
         from unittest.mock import patch

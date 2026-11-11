@@ -15,6 +15,7 @@ from agent.computer_use.capability import CapabilityAccessMode, CapabilityDescri
 from agent.computer_use.capability_registry import TrustedCapabilityRegistry
 from agent.computer_use.evidence import EvidenceCompleteness, EvidenceSourceKind
 from agent.computer_use.outcome_verification import (
+    semantic_target_verification_id,
     ActionOutcomeAttestation,
     ActionOutcomeVerificationRequest,
 )
@@ -306,8 +307,8 @@ class MacOSComputerAdapter(ComputerUseAdapter):
     def capabilities(self) -> tuple[CapabilityDescriptor, ...]:
         return (CapabilityDescriptor(
             capability_id="ui.accessibility",
-            operations=("observe_ui_text", "verify_application_state", "discover_running_applications"),
-            target_kinds=("application", "desktop"),
+            operations=("observe_ui_text", "verify_application_state", "verify_text_value", "discover_running_applications"),
+            target_kinds=("application", "desktop", "semantic_element"),
             access_mode=CapabilityAccessMode.READ_ONLY,
         ),)
 
@@ -318,6 +319,8 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         System Events after dispatch and stores the exact bounded bytes in the
         trusted capability registry before returning an attestation.
         """
+        if isinstance(request, ActionOutcomeVerificationRequest) and request.action == "type_text":
+            return self._verify_type_text_value(request)
         if (
             not isinstance(request, ActionOutcomeVerificationRequest)
             or request.target_kind != "application"
@@ -401,6 +404,115 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             trust_class="local_source_untrusted_content",
             postcondition_id=request.postcondition_id,
             postcondition_matched=actual == expected[1],
+        )
+
+    def _verify_type_text_value(
+        self, request: ActionOutcomeVerificationRequest
+    ) -> ActionOutcomeAttestation | None:
+        """Freshly re-read one exact AX text target; persist only hashes and lengths."""
+        locator = request.target_locator
+        if (
+            not isinstance(locator, Mapping)
+            or request.target_kind != "semantic_element"
+            or request.postcondition_id != "target_contains_approved_text"
+            or request.expected_value_sha256 is None
+            or request.expected_value_byte_length is None
+            or self._process_manager is None
+            or platform.system() != "Darwin"
+            or request.target_id != semantic_target_verification_id(locator)
+        ):
+            return None
+        request_token = ProcessManager.set_request_id(request.request_id)
+        try:
+            observed = MacOSAccessibilityObserver(self._process_manager).observe(
+                application_id=locator["application_id"],
+                window_id=locator["window_id"],
+                timeout_seconds=15,
+            )
+        except Exception:
+            return None
+        finally:
+            ProcessManager.reset_request_id(request_token)
+        if (
+            not isinstance(observed, dict)
+            or observed.get("status") != "complete"
+            or observed.get("application_id") != locator["application_id"]
+            or observed.get("window_id") != locator["window_id"]
+            or observed.get("process_id") != locator["process_id"]
+            or observed.get("process_instance_id") != locator["process_instance_id"]
+            or not isinstance(observed.get("elements"), list)
+        ):
+            return None
+        if locator["ax_identifier"]:
+            matches = [
+                item for item in observed["elements"]
+                if isinstance(item, dict) and item.get("identity_stable") is True
+                and item.get("ax_identifier") == locator["ax_identifier"]
+                and item.get("element_id") == locator["element_id"]
+                and item.get("role") == locator["role"]
+                and item.get("label") == locator["label"]
+            ]
+        else:
+            matches = [
+                item for item in observed["elements"]
+                if isinstance(item, dict) and item.get("identity_stable") is False
+                and item.get("element_id") == locator["element_id"]
+                and item.get("role") == locator["role"]
+                and item.get("label") == locator["label"]
+                and item.get("editable") is True and item.get("focused") is True
+            ]
+        if len(matches) != 1:
+            return None
+        element = matches[0]
+        value = element.get("value")
+        if (
+            element.get("role") not in {"AXTextField", "AXTextArea"}
+            or element.get("editable") is not True
+            or not isinstance(value, str) or not value
+        ):
+            return None
+        try:
+            value_bytes = value.encode("utf-8", errors="strict")
+        except UnicodeEncodeError:
+            return None
+        observed_digest = hashlib.sha256(value_bytes).hexdigest()
+        matched = (
+            len(value_bytes) == request.expected_value_byte_length
+            and observed_digest == request.expected_value_sha256
+        )
+        observed_at = datetime.now(timezone.utc).isoformat()
+        evidence_payload = {
+            "schema_version": 1, "request_id": request.request_id,
+            "execution_id": request.execution_id, "target_id": request.target_id,
+            "expected_value_sha256": request.expected_value_sha256,
+            "observed_value_sha256": observed_digest,
+            "expected_value_byte_length": request.expected_value_byte_length,
+            "observed_value_byte_length": len(value_bytes),
+            "matched": matched, "observed_at": observed_at,
+        }
+        try:
+            content = json.dumps(
+                evidence_payload, sort_keys=True, separators=(",", ":"), allow_nan=False
+            ).encode("utf-8")
+            envelope = self._capability_registry.capture_evidence(
+                self, capability_id="ui.accessibility", operation="verify_text_value",
+                request_id=request.request_id, source_kind=EvidenceSourceKind.MACOS_ACCESSIBILITY,
+                target_kind="semantic_element", target_id=request.target_id,
+                locator="semantic-ax-value-readback:v1", observed_at=observed_at,
+                content=content, content_type="application/json",
+                completeness=EvidenceCompleteness.COMPLETE,
+            )
+        except (OSError, TypeError, ValueError):
+            return None
+        return ActionOutcomeAttestation(
+            request_id=request.request_id, execution_id=request.execution_id,
+            action=request.action, target_kind=request.target_kind, target_id=request.target_id,
+            parameters_sha256=request.parameters_sha256, source_adapter_id=self.adapter_id,
+            capability_id="ui.accessibility", operation="verify_text_value",
+            evidence_ref=envelope.content_ref, evidence_sha256=envelope.content_sha256,
+            observed_at=observed_at, completeness="complete",
+            trust_class="local_source_untrusted_content", postcondition_id=request.postcondition_id,
+            postcondition_matched=matched,
         )
 
     def verify_operation_state(

@@ -6,10 +6,12 @@ execution path. Callers must provide a Batch 3 Operation-bound target.
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 import platform
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any, Callable, Mapping
 
 from agent.computer_use.observation_snapshot_registry import ObservationTargetBinding
@@ -36,6 +38,7 @@ class NativeInputDispatchReceipt:
     process_id: int
     event_count: int
     verification: str = "dispatch_unverified"
+    verification_target: Mapping[str, Any] | None = None
 
 
 class MacOSNativeInputAdapter:
@@ -252,7 +255,7 @@ class MacOSNativeInputAdapter:
         ):
             raise NativeInputError("semantic_operation_target_identity_mismatch")
 
-        return self.type_text_semantic(
+        receipt = self.type_text_semantic(
             target,
             trusted_context.approved_text,
             operation_record=operation,
@@ -260,6 +263,18 @@ class MacOSNativeInputAdapter:
             conversation_id=trusted_context.conversation_id,
             timeout_seconds=timeout_seconds,
         )
+        verification_target = MappingProxyType({
+            "observation_ref": target.source_observation_ref,
+            "application_id": target.application_id,
+            "window_id": target.window_id,
+            "element_id": target.element_id,
+            "process_id": target.process_id,
+            "process_instance_id": target.process_instance_id,
+            "role": target.role,
+            "label": target.label,
+            "ax_identifier": target.ax_identifier,
+        })
+        return replace(receipt, verification_target=verification_target)
 
     def type_text_semantic(self, target, text, *, operation_record, request_state, conversation_id, timeout_seconds=10):
         if not callable(self._approved_text_resolver):

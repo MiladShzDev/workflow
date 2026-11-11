@@ -157,6 +157,10 @@ class ActionOutcomeVerificationTests(unittest.TestCase):
         self.assertEqual(request.action, "click")
         self.assertEqual(request.postcondition_id, "document_state_verified")
 
+    def test_type_text_semantic_verification_requires_complete_hash_only_binding(self):
+        with self.assertRaises(ValueError):
+            _request(target_kind="semantic_element", target_locator={"application_id": "com.example.editor"})
+
     def test_invalid_naive_timestamps_are_rejected(self):
         with self.assertRaises(ValueError):
             _request(dispatched_at="2026-11-07T10:00:00")

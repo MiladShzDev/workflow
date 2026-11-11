@@ -6,11 +6,12 @@ Action dispatch receipts are never accepted as verification evidence.
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from enum import Enum
-from typing import Callable, Protocol
+from typing import Callable, Mapping, Protocol
 
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -45,6 +46,9 @@ class ActionOutcomeVerificationRequest:
     postcondition_id: str
     dispatched_at: str
     parameters_sha256: str
+    target_locator: Mapping[str, object] | None = None
+    expected_value_sha256: str | None = None
+    expected_value_byte_length: int | None = None
 
     def __post_init__(self) -> None:
         for name, value, maximum in (
@@ -66,6 +70,40 @@ class ActionOutcomeVerificationRequest:
         if not _SHA256.fullmatch(self.parameters_sha256):
             raise ValueError("parameters_sha256 must be a lowercase SHA-256 digest")
         _parse_timestamp(self.dispatched_at)
+        supplied = (
+            self.target_locator is not None,
+            self.expected_value_sha256 is not None,
+            self.expected_value_byte_length is not None,
+        )
+        if any(supplied):
+            if not all(supplied) or self.action != "type_text" or self.target_kind != "semantic_element":
+                raise ValueError("text verification requires a complete semantic target binding")
+            if not isinstance(self.target_locator, Mapping) or set(self.target_locator) != {
+                "observation_ref", "application_id", "window_id", "element_id",
+                "process_id", "process_instance_id", "role", "label", "ax_identifier",
+            }:
+                raise ValueError("text verification target locator is invalid")
+            for name in (
+                "observation_ref", "application_id", "window_id", "element_id",
+                "process_instance_id", "role", "label",
+            ):
+                value = self.target_locator.get(name)
+                if not isinstance(value, str) or not value or value != value.strip() or len(value) > 256:
+                    raise ValueError(f"text verification target {name} is invalid")
+            if type(self.target_locator.get("process_id")) is not int or self.target_locator["process_id"] <= 0:
+                raise ValueError("text verification target process_id is invalid")
+            ax_identifier = self.target_locator.get("ax_identifier")
+            if ax_identifier is not None and (
+                not isinstance(ax_identifier, str) or not ax_identifier
+                or ax_identifier != ax_identifier.strip() or len(ax_identifier) > 256
+            ):
+                raise ValueError("text verification AX identifier is invalid")
+            if self.target_locator.get("role") not in {"AXTextField", "AXTextArea"}:
+                raise ValueError("text verification target role is unsupported")
+            if not isinstance(self.expected_value_sha256, str) or not _SHA256.fullmatch(self.expected_value_sha256):
+                raise ValueError("expected value digest is invalid")
+            if type(self.expected_value_byte_length) is not int or not 1 <= self.expected_value_byte_length <= 40:
+                raise ValueError("expected value length is invalid")
 
 
 @dataclass(frozen=True, slots=True)
@@ -142,6 +180,16 @@ def _parse_timestamp(value: str) -> datetime:
     if parsed.tzinfo is None or parsed.utcoffset() is None:
         raise ValueError("timestamp must include a timezone")
     return parsed
+
+
+def semantic_target_verification_id(locator: Mapping[str, object]) -> str:
+    """Stable opaque ID for a fully bound semantic target; contains no UI text."""
+    if not isinstance(locator, Mapping):
+        raise ValueError("semantic target locator is required")
+    canonical = json.dumps(
+        dict(locator), ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode("utf-8")
+    return "semantic-element:v1:" + hashlib.sha256(canonical).hexdigest()
 
 
 class ActionOutcomeVerifier(Protocol):

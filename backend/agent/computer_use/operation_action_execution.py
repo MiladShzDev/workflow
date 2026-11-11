@@ -40,6 +40,7 @@ from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordin
 from agent.computer_use.models import ComputerUseAction
 from agent.computer_use.operation_evidence_store import OperationEvidenceStore
 from agent.computer_use.outcome_verification import (
+    semantic_target_verification_id,
     ActionOutcomeAttestation,
     ActionOutcomeVerificationRequest,
     ActionOutcomeVerificationService,
@@ -392,6 +393,23 @@ class OperationActionExecutionUseCase:
                         allow_nan=False,
                     ).encode("utf-8")
                 ).hexdigest()
+                verification_fields = {}
+                if action_type is ComputerUseAction.TYPE_TEXT:
+                    trusted_context = action_request.trusted_context
+                    verification_target = action_result.data.get("verification_target")
+                    if (
+                        not isinstance(trusted_context, OperationActionTrustedContext)
+                        or not isinstance(verification_target, Mapping)
+                        or spec.target_kind != "semantic_element"
+                    ):
+                        raise ValueError("independent_text_verification_binding_missing")
+                    approved_bytes = trusted_context.approved_text.encode("utf-8", errors="strict")
+                    verification_fields = {
+                        "target_locator": dict(verification_target),
+                        "expected_value_sha256": hashlib.sha256(approved_bytes).hexdigest(),
+                        "expected_value_byte_length": len(approved_bytes),
+                    }
+                    target_id = semantic_target_verification_id(verification_target)
                 verification_request = ActionOutcomeVerificationRequest(
                     request_id=request.request_id,
                     execution_id=request.action_id,
@@ -401,6 +419,7 @@ class OperationActionExecutionUseCase:
                     postcondition_id=postcondition_id,
                     dispatched_at=dispatched_at,
                     parameters_sha256=parameters_sha256,
+                    **verification_fields,
                 )
                 verification = runtime.verify(verification_request)
             except Exception:

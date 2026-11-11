@@ -76,6 +76,11 @@ class ComputerUseActionExecutor(Action):
                     or getattr(receipt, "event_count", 0) < 1
                     or type(getattr(receipt, "process_id", None)) is not int
                     or getattr(receipt, "process_id", 0) < 1
+                    or not isinstance(getattr(receipt, "verification_target", None), Mapping)
+                    or set(receipt.verification_target) != {
+                        "observation_ref", "application_id", "window_id", "element_id",
+                        "process_id", "process_instance_id", "role", "label", "ax_identifier",
+                    }
                 ):
                     return ActionResult(False, "Native text-input dispatch receipt is invalid")
                 return ActionResult(
@@ -85,6 +90,7 @@ class ComputerUseActionExecutor(Action):
                         "dispatch_status": "dispatched_unverified",
                         "event_count": receipt.event_count,
                         "process_id": receipt.process_id,
+                        "verification_target": dict(receipt.verification_target),
                     },
                 )
             result = self._engine.execute(computer_request)
