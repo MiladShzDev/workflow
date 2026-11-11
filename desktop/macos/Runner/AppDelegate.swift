@@ -70,8 +70,12 @@ class AppDelegate: FlutterAppDelegate {
             }
             let filter = SCContentFilter(desktopIndependentWindow: window)
             let configuration = SCStreamConfiguration()
-            configuration.width = min(2048, max(1, Int(window.frame.width)))
-            configuration.height = min(2048, max(1, Int(window.frame.height)))
+            let scale = min(
+              CGFloat(1),
+              min(CGFloat(2048) / window.frame.width, CGFloat(2048) / window.frame.height)
+            )
+            configuration.width = max(1, Int(window.frame.width * scale))
+            configuration.height = max(1, Int(window.frame.height * scale))
             configuration.capturesAudio = false
             configuration.showsCursor = false
             let image = try await SCScreenshotManager.captureImage(

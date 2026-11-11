@@ -849,8 +849,14 @@ class ComputerUseApprovalStore:
             current = record["status"]
             if current in {"approved", "rejected"}:
                 if current == decision:
-                    granted = bool(
-                        record.get("envelope", {}).get("visual_observation", {}).get("desktop_consent", {}).get("granted")
+                    visual_record = record.get("envelope", {}).get("visual_observation")
+                    consent_record = (
+                        visual_record.get("desktop_consent")
+                        if isinstance(visual_record, dict) else None
+                    )
+                    granted = (
+                        isinstance(consent_record, dict)
+                        and consent_record.get("granted") is True
                     )
                     if granted != visual_capture_consent:
                         raise ApprovalConflict("Operation decision retry changed Visual Capture consent")
