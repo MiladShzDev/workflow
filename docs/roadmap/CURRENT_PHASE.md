@@ -9,3 +9,19 @@
 
 ---
 
+
+## 2026-11-11 — ADR-076 Batch 6 Session Orchestrator (FOCUSED LOCAL VALIDATION PASS)
+
+- **Scope delivered:** sequential multi-step execution remains within one immutable approved Operation. Desktop reuses the existing runner; Backend enforces trusted catalogue prerequisites atomically at durable Action admission.
+- **Backend evidence:** on source HEAD `e636babb4d8192730db8a0b7403769b8ecd01abe`, the focused ten-module command passed **131 tests and 48 subtests**.
+- **Desktop evidence:** on the same source HEAD, the focused runner/timeline/Operation-service command passed **32 tests**.
+- **Key invariants:** Focus depends on verified Launch success only when Launch is included in the approved scope; Focus-only remains valid. Compound intent requires explicit launch and focus of the same application. No scope expansion, new Action, API/approval surface, retry/replan, native-input/TCC change or `backend/data/` modification.
+- **Status:** Batch 6 implementation and focused local validation complete. Batch 7 owns real macOS dispatch, TCC, cancellation/recovery and end-to-end acceptance. See ADR-076 and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-11 — Batch 7 Native Input receipt regression validation (FOCUSED PASS)
+
+- Developer-confirmed checkout: `d59defd7b6acbd704cfd751e0676e1dcc3770c65`.
+- Focused command from `backend/`: `pytest -q tests/test_computer_use_macos_native_input.py` — **23 passed, 7 subtests passed in 0.11s**.
+- This validates the focused native adapter/receipt contract tests only. It does not close live Quartz/CGEvent dispatch, independent CLICK/PRESS_KEY outcome verification, TCC attribution, live cancellation/deadline or Desktop/macOS E2E gates.
+- **Batch 7 remains incomplete.** CLICK, PRESS_KEY and TYPE_TEXT remain disabled in the default durable Action catalogue. Next bounded slice was to connect semantic CLICK/PRESS_KEY receipt locators to fresh-baseline independent verifiers and the trusted Operation execution path, without enabling the Actions prematurely.
