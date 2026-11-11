@@ -150,6 +150,12 @@ class OperationActionRuntimeRegistry:
                 except Exception:
                     return False
 
+            # Resolve the verifier method at invocation time. Capturing a bound
+            # method here would freeze the service entry point and bypass trusted
+            # runtime instrumentation/replacement performed after composition.
+            def verify_outcome(request, _verifier=verifier):
+                return _verifier.verify(request)
+
             bindings.append(OperationActionRuntimeBinding(
                 adapter_operation=spec.adapter_operation,
                 verifier_source=spec.verifier_source,
@@ -161,6 +167,6 @@ class OperationActionRuntimeRegistry:
                 authorize=authorize,
                 revalidate_target=revalidate,
                 dispatch=dispatch,
-                verify=verifier.verify,
+                verify=verify_outcome,
             ))
         return cls(tuple(bindings))
