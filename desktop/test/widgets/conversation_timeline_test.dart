@@ -510,7 +510,13 @@ void main() {
     );
     final checkbox = tester.widget<CheckboxListTile>(find.byType(CheckboxListTile));
     expect(checkbox.value, isFalse);
-    await tester.tap(find.byType(CheckboxListTile));
+    final consentFinder = find.byKey(
+      const ValueKey<String>('visual-capture-consent-'
+          'vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv'),
+    );
+    await tester.ensureVisible(consentFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(consentFinder);
     await tester.pump();
     await tester.ensureVisible(find.text('Approve Operation'));
     await tester.pumpAndSettle();
