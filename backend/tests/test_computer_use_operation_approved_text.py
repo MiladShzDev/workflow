@@ -51,10 +51,15 @@ def _context(store, text="Hello"):
         "operation_digest": operation.operation_digest, "policy_version": operation.policy_version,
         "request_id": operation.request_id, "conversation_id": operation.conversation_id,
         "status": "approved", "envelope": operation.to_dict(),
+        "action_ledger": [{
+            "action_id": "b" * 32, "action_type": "TYPE_TEXT", "status": "admitted",
+        }],
     }
     state = {
         "request_id": "request-1", "status": "awaiting_computer_use",
         "computer_use_enabled": True, "computer_use_operation_id": operation.operation_id,
+        "computer_use_operation_action_id": "b" * 32,
+        "computer_use_execution_admitted": True,
     }
     return record, state
 
@@ -149,10 +154,15 @@ class OperationApprovedTextResolverTests(unittest.TestCase):
             "operation_digest": operation.operation_digest, "policy_version": operation.policy_version,
             "request_id": operation.request_id, "conversation_id": operation.conversation_id,
             "status": "approved", "envelope": operation.to_dict(),
+            "action_ledger": [{
+                "action_id": "b" * 32, "action_type": "TYPE_TEXT", "status": "admitted",
+            }],
         }
         state = {
             "request_id": "request-1", "status": "awaiting_computer_use",
             "computer_use_enabled": True, "computer_use_operation_id": operation.operation_id,
+            "computer_use_operation_action_id": "b" * 32,
+            "computer_use_execution_admitted": True,
         }
         with self.assertRaises(ApprovedOperationTextError):
             self.resolve(record, state)

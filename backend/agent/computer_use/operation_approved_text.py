@@ -62,13 +62,37 @@ class OperationApprovedTextResolver:
             )
         ):
             raise ApprovedOperationTextError("approved_operation_identity_or_digest_invalid")
+        action_id = request_state.get("computer_use_operation_action_id")
         if (
             request_state.get("request_id") != request_id
             or request_state.get("status") != "awaiting_computer_use"
             or request_state.get("computer_use_enabled") is not True
             or request_state.get("computer_use_operation_id") != operation_id
+            or request_state.get("computer_use_execution_admitted") is not True
+            or not isinstance(action_id, str)
+            or not action_id
         ):
             raise ApprovedOperationTextError("approved_operation_request_fence_missing")
+
+        scope = envelope.get("scope")
+        ledger = operation_record.get("action_ledger")
+        action_entry = next(
+            (
+                item for item in ledger
+                if isinstance(item, Mapping) and item.get("action_id") == action_id
+            ),
+            None,
+        ) if isinstance(ledger, list) else None
+        if (
+            not isinstance(scope, Mapping)
+            or scope.get("allowed_action_types") != ["TYPE_TEXT"]
+            or scope.get("allowed_effects") != ["ui.type_text"]
+            or scope.get("max_action_count") != 1
+            or not isinstance(action_entry, Mapping)
+            or action_entry.get("action_type") != "TYPE_TEXT"
+            or action_entry.get("status") != "admitted"
+        ):
+            raise ApprovedOperationTextError("approved_text_action_binding_missing")
 
         bindings = envelope.get("content_bindings")
         if not isinstance(bindings, list) or len(bindings) != 1:
