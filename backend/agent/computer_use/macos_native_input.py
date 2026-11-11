@@ -1,7 +1,8 @@
 """Constrained Swift/Quartz native input boundary for ADR-076 Batch 4.
 
-This adapter is intentionally not wired into an Action catalogue or product
-execution path. Callers must provide a Batch 3 Operation-bound target.
+TYPE_TEXT is reachable only through the admitted durable Operation Action path.
+The default Action catalogue remains disabled until all Batch 7 security and
+macOS/TCC acceptance gates are satisfied.
 """
 from __future__ import annotations
 
