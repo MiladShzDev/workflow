@@ -327,30 +327,16 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         }.get(request.action):
             return None
         application = request.target_id
-        escaped = self._escape_applescript(application)
-        if request.action == "focus_application":
-            script = (
-                'tell application "System Events" to get frontmost of '
-                f'process "{escaped}"'
-            )
-        else:
-            script = (
-                'tell application "System Events" to get exists process '
-                f'"{escaped}"'
-            )
-        token = ProcessManager.set_request_id(request.request_id)
-        try:
-            try:
-                checked = self._process_manager.run(
-                    "osascript", ["-e", script], Path.cwd(), 15
-                )
-            except (OSError, RuntimeError, TypeError, ValueError, subprocess.TimeoutExpired):
-                return None
-        finally:
-            ProcessManager.reset_request_id(token)
-        if checked.cancelled or checked.timed_out or not checked.success:
+        state_property = "frontmost" if request.action == "focus_application" else "running"
+        observed = self._read_unique_application_process_state(
+            application,
+            state_property=state_property,
+            timeout_seconds=15,
+        )
+        if observed is None:
             return None
-        actual = (checked.stdout or "").strip().lower()
+        _, matched_state = observed
+        actual = "true" if matched_state else "false"
         observed_at = datetime.now(timezone.utc).isoformat()
         evidence_payload = {
             "schema_version": 1,
@@ -428,48 +414,34 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in application)
         ):
             return None
-        condition_queries = {
-            "application_running": (
-                'tell application "System Events" to get exists process "{application}"'
-            ),
-            "application_focused": (
-                'tell application "System Events"\n'
-                ' if exists process "{application}" then\n'
-                '  return frontmost of process "{application}"\n'
-                ' else\n'
-                '  return false\n'
-                ' end if\n'
-                'end tell'
-            ),
+        allowed_conditions = {
+            "application_running": "running",
+            "application_focused": "frontmost",
         }
         if (
             not request.success_conditions
             or len(request.success_conditions) > 8
             or len(set(request.success_conditions)) != len(request.success_conditions)
-            or any(condition not in condition_queries for condition in request.success_conditions)
+            or any(condition not in allowed_conditions for condition in request.success_conditions)
         ):
             return None
 
-        escaped = self._escape_applescript(application)
         observed_values: dict[str, str] = {}
-        token = ProcessManager.set_request_id(request.request_id)
-        try:
-            for condition in request.success_conditions:
-                script = condition_queries[condition].format(application=escaped)
-                try:
-                    checked = self._process_manager.run(
-                        "osascript", ["-e", script], Path.cwd(), 15
-                    )
-                except (OSError, RuntimeError, TypeError, ValueError, subprocess.TimeoutExpired):
-                    return None
-                if checked.cancelled or checked.timed_out or not checked.success:
-                    return None
-                actual = (checked.stdout or "").strip().lower()
-                if actual not in {"true", "false"}:
-                    return None
-                observed_values[condition] = actual
-        finally:
-            ProcessManager.reset_request_id(token)
+        observed_process_id: int | None = None
+        for condition in request.success_conditions:
+            observed = self._read_unique_application_process_state(
+                application,
+                state_property=allowed_conditions[condition],
+                timeout_seconds=15,
+                request_id=request.request_id,
+            )
+            if observed is None:
+                return None
+            process_id, matched_state = observed
+            if observed_process_id is not None and process_id != observed_process_id:
+                return None
+            observed_process_id = process_id
+            observed_values[condition] = "true" if matched_state else "false"
 
         observed_at = datetime.now(timezone.utc).isoformat()
         matched = tuple(
@@ -1010,11 +982,11 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             if action is ComputerUseAction.LAUNCH_APPLICATION:
                 command = ["open", "-a", application]
             elif action is ComputerUseAction.FOCUS_APPLICATION:
-                script = (
-                    'tell application "System Events" to set frontmost of '
-                    f'process "{self._escape_applescript(application)}" to true'
-                )
-                command = ["osascript", "-e", script]
+                command = [
+                    "osascript",
+                    "-e",
+                    self._focus_application_script(application),
+                ]
             else:
                 script = f'tell application "{self._escape_applescript(application)}" to quit'
                 command = ["osascript", "-e", script]
@@ -1039,7 +1011,18 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                         False,
                         detail or managed.message or "macOS application operation failed",
                     )
-                return self._verify_application_state(action, application, timeout_seconds)
+                expected_pid = None
+                if action is ComputerUseAction.FOCUS_APPLICATION:
+                    expected_pid = self._parse_application_process_id(managed.stdout)
+                    if expected_pid is None:
+                        return ComputerUseResult(
+                            False,
+                            "macOS focus dispatch did not confirm a stable application process identity",
+                            {"verification": {"status": "unknown", "method": "unique_system_events_process"}},
+                        )
+                return self._verify_application_state(
+                    action, application, timeout_seconds, expected_pid=expected_pid
+                )
 
             completed = subprocess.run(
                 command,
@@ -1056,56 +1039,70 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         if completed.returncode != 0:
             detail = (completed.stderr or completed.stdout).strip()
             return ComputerUseResult(False, detail or "macOS application operation failed")
+        if action is ComputerUseAction.FOCUS_APPLICATION:
+            dispatch_pid = self._parse_application_process_id(completed.stdout)
+            if dispatch_pid is None:
+                return ComputerUseResult(
+                    False,
+                    "macOS focus dispatch did not confirm a stable application process identity",
+                    {"verification": {"status": "unknown", "method": "unique_system_events_process"}},
+                )
+        else:
+            dispatch_pid = None
         if self._process_manager is None:
             return ComputerUseResult(
                 True,
                 "macOS application helper completed; post-action state was not independently verified",
                 {"verification": {"status": "unavailable", "method": "no_managed_process_boundary"}},
             )
-        return self._verify_application_state(action, application, timeout_seconds)
+        return self._verify_application_state(
+            action, application, timeout_seconds, expected_pid=dispatch_pid
+        )
 
-    def _verify_application_state(self, action, application: str, timeout_seconds: int) -> ComputerUseResult:
-        escaped = self._escape_applescript(application)
-        if action is ComputerUseAction.FOCUS_APPLICATION:
-            script = (
-                'tell application "System Events" to get frontmost of '
-                f'process "{escaped}"'
+    def _verify_application_state(
+        self,
+        action,
+        application: str,
+        timeout_seconds: int,
+        *,
+        expected_pid: int | None = None,
+    ) -> ComputerUseResult:
+        if action is ComputerUseAction.CLOSE_APPLICATION:
+            observed = self._read_unique_application_process_state(
+                application,
+                state_property="running",
+                timeout_seconds=timeout_seconds,
+                require_absent=True,
+            )
+            expected = "false"
+            property_name = "closed"
+        else:
+            state_property = (
+                "frontmost" if action is ComputerUseAction.FOCUS_APPLICATION else "running"
+            )
+            observed = self._read_unique_application_process_state(
+                application,
+                state_property=state_property,
+                timeout_seconds=timeout_seconds,
+                expected_pid=expected_pid,
             )
             expected = "true"
-            property_name = "frontmost"
-        else:
-            script = (
-                'tell application "System Events" to get exists process '
-                f'"{escaped}"'
-            )
-            expected = "true" if action is ComputerUseAction.LAUNCH_APPLICATION else "false"
-            property_name = "running" if action is ComputerUseAction.LAUNCH_APPLICATION else "closed"
-        try:
-            checked = self._process_manager.run(
-                "osascript", ["-e", script], Path.cwd(), timeout_seconds
-            )
-        except (OSError, subprocess.TimeoutExpired):
+            property_name = state_property
+        if observed is None:
             return ComputerUseResult(
-                False, "macOS post-action verification failed",
-                {"verification": {"status": "unknown", "method": "system_events_process_state"}},
+                False,
+                "macOS post-action verification could not establish a unique application process",
+                {"verification": {"status": "unknown", "method": "unique_system_events_process"}},
             )
-        if checked.cancelled:
-            return ComputerUseResult(
-                False, "macOS post-action verification was cancelled", cancelled=True
-            )
-        if checked.timed_out or not checked.success:
-            return ComputerUseResult(
-                False, "macOS post-action verification could not establish application state",
-                {"verification": {"status": "unknown", "method": "system_events_process_state"}},
-            )
-        actual = checked.stdout.strip().lower()
+        _, matched_state = observed
+        actual = "true" if matched_state else "false"
         verified = actual == expected
         return ComputerUseResult(
             verified,
             "macOS application state verified" if verified else "macOS application state did not match the requested outcome",
             {"verification": {
                 "status": "verified" if verified else "mismatch",
-                "method": "system_events_process_state",
+                "method": "unique_system_events_process",
                 "source_adapter_id": "macos.accessibility",
                 "action": action.value,
                 "application": application,
@@ -1113,9 +1110,118 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 "observed_at": datetime.now(timezone.utc).isoformat(),
                 "property": property_name,
                 "expected": expected,
-                "actual": actual[:32],
+                "actual": actual,
             }},
         )
+
+    @staticmethod
+    def _focus_application_script(application: str) -> str:
+        escaped = MacOSComputerAdapter._escape_applescript(application)
+        return "\n".join((
+            'tell application "System Events"',
+            f' set matchingProcesses to every application process whose name is "{escaped}"',
+            ' if (count of matchingProcesses) is not 1 then error "Target application process is missing or ambiguous"',
+            ' set targetProcess to item 1 of matchingProcesses',
+            ' set targetPid to unix id of targetProcess',
+            ' if targetPid is not greater than 0 then error "Target application process identity is invalid"',
+            ' set frontmost of targetProcess to true',
+            ' if (unix id of targetProcess) is not targetPid then error "Target application process identity changed during focus"',
+            ' return targetPid as text',
+            'end tell',
+        ))
+
+    def _read_unique_application_process_state(
+        self,
+        application: str,
+        *,
+        state_property: str,
+        timeout_seconds: int,
+        expected_pid: int | None = None,
+        request_id: str | None = None,
+        require_absent: bool = False,
+    ) -> tuple[int, bool] | None:
+        if (
+            self._process_manager is None
+            or not isinstance(application, str)
+            or not application
+            or application != application.strip()
+            or state_property not in {"running", "frontmost"}
+            or type(timeout_seconds) is not int
+            or not 1 <= timeout_seconds <= 120
+            or (expected_pid is not None and (type(expected_pid) is not int or expected_pid <= 0))
+        ):
+            return None
+        escaped = self._escape_applescript(application)
+        if require_absent:
+            script = "\n".join((
+                'tell application "System Events"',
+                f' set matchingProcesses to every application process whose name is "{escaped}"',
+                ' return (count of matchingProcesses) as text',
+                'end tell',
+            ))
+        else:
+            observed_expression = (
+                "true" if state_property == "running" else "(frontmost of targetProcess) as text"
+            )
+            lines = [
+                'tell application "System Events"',
+                f' set matchingProcesses to every application process whose name is "{escaped}"',
+                ' if (count of matchingProcesses) is not 1 then error "Target application process is missing or ambiguous"',
+                ' set targetProcess to item 1 of matchingProcesses',
+                ' set targetPid to unix id of targetProcess',
+                ' if targetPid is not greater than 0 then error "Target application process identity is invalid"',
+            ]
+            if expected_pid is not None:
+                lines.append(
+                    f' if targetPid is not {expected_pid} then error "Target application process identity changed"'
+                )
+            lines.extend((
+                f' set observedValue to {observed_expression}',
+                ' if (unix id of targetProcess) is not targetPid then error "Target application process identity changed during verification"',
+                ' return (targetPid as text) & "|" & (observedValue as text)',
+                'end tell',
+            ))
+            script = "\n".join(lines)
+        token = ProcessManager.set_request_id(request_id) if request_id else None
+        try:
+            try:
+                checked = self._process_manager.run(
+                    "osascript", ["-e", script], Path.cwd(), timeout_seconds
+                )
+            except (OSError, RuntimeError, TypeError, ValueError, subprocess.TimeoutExpired):
+                return None
+        finally:
+            if request_id:
+                ProcessManager.reset_request_id(token)
+        if checked.cancelled or checked.timed_out or not checked.success:
+            return None
+        output = (checked.stdout or "").strip()
+        if require_absent:
+            try:
+                count = int(output)
+            except (TypeError, ValueError):
+                return None
+            if count < 0:
+                return None
+            return (0, count == 0)
+        parts = output.split("|")
+        if len(parts) != 2 or parts[1].lower() not in {"true", "false"}:
+            return None
+        try:
+            process_id = int(parts[0])
+        except (TypeError, ValueError):
+            return None
+        if process_id <= 0:
+            return None
+        return process_id, parts[1].lower() == "true"
+
+    @staticmethod
+    def _parse_application_process_id(value: str | None) -> int | None:
+        try:
+            process_id = int((value or "").strip())
+        except (TypeError, ValueError):
+            return None
+        return process_id if process_id > 0 else None
 
     @staticmethod
     def _escape_applescript(value: str) -> str:

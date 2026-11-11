@@ -119,7 +119,7 @@ class _ProcessManager:
     def run(self, executable, arguments, cwd, timeout):
         self.calls.append((executable, arguments, timeout))
         return SimpleNamespace(
-            cancelled=False, timed_out=False, success=True, stdout="true\n"
+            cancelled=False, timed_out=False, success=True, stdout="42|true\n"
         )
 
 
