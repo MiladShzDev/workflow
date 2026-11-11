@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
@@ -154,6 +155,64 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         self.assertEqual(payload["ax_identifier"], "save-button")
         self.assertNotIn("text", payload)
         self.assertEqual(run.call_args.args[:2][0], "/usr/bin/swift")
+
+    def test_semantic_type_text_dispatches_exact_bounded_unicode_to_focused_safe_field(self):
+        binding = replace(_binding(), element_id="notes-field", role="AXTextField", label="Notes",
+                          ax_identifier="notes-field", focused=True, editable=True)
+        with (
+            patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
+            patch.object(self.process_manager, "run", return_value=self._managed_success(
+                self.success_output.replace("mouse_click_posted", "unicode_text_posted")
+            )) as run,
+            patch.object(self.resolver, "revalidate_semantic_target",
+                         side_effect=lambda target, **kwargs: kwargs["live_revalidator"](binding)),
+        ):
+            receipt = self.adapter.type_text_semantic(
+                _semantic_target(), "سلام 🌱", operation_record=self.operation,
+                request_state=self.request_state, conversation_id=self.conversation_id,
+            )
+        self.assertEqual(receipt.status, "dispatched_unverified")
+        payload = json.loads(run.call_args.kwargs["input_data"])
+        self.assertEqual(payload["mode"], "semantic_type_text")
+        self.assertEqual(payload["text"], "سلام 🌱")
+        self.assertEqual(receipt.event_count, 2)
+
+    def test_semantic_type_text_rejects_sensitive_content_before_dispatch(self):
+        for text in ("my password", "API key", "رمز عبور"):
+            with self.subTest(text=text), patch.object(self.process_manager, "run") as run:
+                with self.assertRaisesRegex(NativeInputError, "text_input_rejected_by_safety_policy"):
+                    self.adapter.type_text_semantic(
+                        _semantic_target(), text, operation_record=self.operation,
+                        request_state=self.request_state, conversation_id=self.conversation_id,
+                    )
+                run.assert_not_called()
+
+    def test_semantic_type_text_rejects_oversized_and_control_input(self):
+        for text in ("x" * 21, "line\nbreak"):
+            with self.subTest(text=text), patch.object(self.process_manager, "run") as run:
+                with self.assertRaises(NativeInputError):
+                    self.adapter.type_text_semantic(
+                        _semantic_target(), text, operation_record=self.operation,
+                        request_state=self.request_state, conversation_id=self.conversation_id,
+                    )
+                run.assert_not_called()
+
+    def test_semantic_type_text_rejects_secure_or_sensitive_target(self):
+        for role, label in (("AXSecureTextField", "Notes"), ("AXTextField", "Password")):
+            binding = replace(_binding(), role=role, label=label, focused=True, editable=True)
+            with self.subTest(role=role, label=label):
+                with (
+                    patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
+                    patch.object(self.process_manager, "run") as run,
+                    patch.object(self.resolver, "revalidate_semantic_target",
+                                  side_effect=lambda target, **kwargs: kwargs["live_revalidator"](binding)),
+                ):
+                    with self.assertRaisesRegex(NativeInputError, "text_target_is_sensitive_or_ambiguous"):
+                        self.adapter.type_text_semantic(
+                            _semantic_target(), "ordinary text", operation_record=self.operation,
+                            request_state=self.request_state, conversation_id=self.conversation_id,
+                        )
+                    run.assert_not_called()
 
     def test_visual_click_uses_exact_evidence_window_and_pixel(self):
         with (
@@ -360,7 +419,8 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         content = source.read_text(encoding="utf-8")
         self.assertNotIn("NSAppleScript", content)
         self.assertNotIn("osascript", content)
-        self.assertNotIn("type_text", content)
+        self.assertIn("semantic_type_text", content)
+        self.assertIn("keyboardSetUnicodeString", content)
         self.assertIn("CGEvent", content)
 
 

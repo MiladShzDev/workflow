@@ -84,6 +84,11 @@ func boundsAttribute(_ element: AXUIElement) -> CGRect? {
     return CGRect(origin: point, size: dimensions)
 }
 
+func containsSensitiveMarker(_ value: String) -> Bool {
+    let pattern = #"(?i)(password|passcode|passwd|pin|otp|verification code|api key|access token|secret|credential|recovery|private key|credit card|cvv|cvc|iban|bank account|رمز عبور|گذرواژه|رمز یکبار مصرف|کد تایید|کد تأیید|توکن|کلید خصوصی|اطلاعات بانکی|شماره کارت)"#
+    return value.range(of: pattern, options: .regularExpression) != nil
+}
+
 func approximatelyEqual(_ left: CGRect, _ right: CGRect) -> Bool {
     abs(left.origin.x - right.origin.x) <= 0.5
         && abs(left.origin.y - right.origin.y) <= 0.5
@@ -171,24 +176,36 @@ func resolveSemanticTarget(_ object: [String: Any]) -> (pid_t, CGPoint)? {
     guard !exceeded, matches.count == 1, let element = matches.first,
           stringAttribute(element, kAXRoleAttribute as String, limit: 128) == role else { return nil }
     let mode = object["mode"] as? String ?? ""
+    let description = stringAttribute(element, kAXDescriptionAttribute as String, limit: 1024)
+    let title = stringAttribute(element, kAXTitleAttribute as String, limit: 1024)
+    let actualLabel = description.isEmpty ? title : description
     if mode == "semantic_click" {
         let clickableRoles: Set<String> = [
             "AXButton", "AXLink", "AXMenuItem", "AXCheckBox",
             "AXRadioButton", "AXPopUpButton", "AXDisclosureTriangle"
         ]
         guard clickableRoles.contains(role) else { return nil }
-    } else if mode == "semantic_key" {
+    } else if mode == "semantic_key" || mode == "semantic_type_text" {
         var rawFocused: CFTypeRef?
         guard AXUIElementCopyAttributeValue(
             element, kAXFocusedAttribute as CFString, &rawFocused
         ) == .success,
               let focused = rawFocused as? NSNumber, focused.boolValue else { return nil }
+        if mode == "semantic_type_text" {
+            guard ["AXTextField", "AXTextArea"].contains(role) else { return nil }
+            let subrole = stringAttribute(element, "AXSubrole", limit: 128)
+            let placeholder = stringAttribute(element, "AXPlaceholderValue", limit: 512)
+            guard subrole != "AXSecureTextField", !actualLabel.isEmpty,
+                  !containsSensitiveMarker(actualLabel),
+                  !containsSensitiveMarker(placeholder),
+                  !containsSensitiveMarker(axIdentifier) else { return nil }
+            var settable = DarwinBoolean(false)
+            guard AXUIElementIsAttributeSettable(element, kAXValueAttribute as CFString, &settable) == .success,
+                  settable.boolValue else { return nil }
+        }
     } else {
         return nil
     }
-    let description = stringAttribute(element, kAXDescriptionAttribute as String, limit: 1024)
-    let title = stringAttribute(element, kAXTitleAttribute as String, limit: 1024)
-    let actualLabel = description.isEmpty ? title : description
     guard actualLabel == label else { return nil }
     var rawEnabled: CFTypeRef?
     guard AXUIElementCopyAttributeValue(element, kAXEnabledAttribute as CFString, &rawEnabled) == .success,
@@ -324,12 +341,18 @@ guard CGPreflightPostEventAccess() else {
 }
 
 switch mode {
-case "semantic_click", "semantic_key":
+case "semantic_click", "semantic_key", "semantic_type_text":
     let baseKeys: Set<String> = [
         "mode", "application_id", "process_id", "process_instance_id",
         "window_id", "element_id", "role", "label", "ax_identifier", "bounds"
     ]
-    let expectedKeys = mode == "semantic_click" ? baseKeys : baseKeys.union(["key"])
+    let expectedKeys: Set<String>
+    switch mode {
+    case "semantic_click": expectedKeys = baseKeys
+    case "semantic_key": expectedKeys = baseKeys.union(["key"])
+    case "semantic_type_text": expectedKeys = baseKeys.union(["text"])
+    default: reject("unsupported_operation")
+    }
     guard Set(object.keys) == expectedKeys else { reject("invalid_request_fields") }
     guard AXIsProcessTrusted() else { reject("accessibility_permission_required") }
     guard let (pid, point) = resolveSemanticTarget(object) else {
@@ -338,12 +361,31 @@ case "semantic_click", "semantic_key":
     if mode == "semantic_click" {
         guard postClick(point, to: pid) else { reject("event_creation_failed") }
         emit("dispatched_unverified", "mouse_click_posted", processID: Int(pid), eventCount: 2)
-    } else {
+    } else if mode == "semantic_key" {
         guard let key = object["key"] as? String, keyCodes[key] != nil else {
             reject("key_not_allowed")
         }
         guard postKey(key, to: pid) else { reject("event_creation_failed") }
         emit("dispatched_unverified", "key_pair_posted", processID: Int(pid), eventCount: 2)
+    } else {
+        guard let text = object["text"] as? String, !text.isEmpty, text.count <= 20,
+              text.unicodeScalars.allSatisfy({ !CharacterSet.controlCharacters.contains($0) }),
+              (text.data(using: .utf8)?.count ?? 41) <= 40,
+              !containsSensitiveMarker(text) else { reject("text_input_rejected_by_safety_policy") }
+        let units = Array(text.utf16)
+        guard !units.isEmpty, units.count <= 20,
+              !(units.count == 20 && units.last.map { $0 >= 0xD800 && $0 <= 0xDBFF } == true),
+              let source = CGEventSource(stateID: .hidSystemState),
+              let down = CGEvent(keyboardEventSource: source, virtualKey: 0, keyDown: true),
+              let up = CGEvent(keyboardEventSource: source, virtualKey: 0, keyDown: false) else {
+            reject("text_input_event_creation_failed")
+        }
+        units.withUnsafeBufferPointer { buffer in
+            down.keyboardSetUnicodeString(stringLength: UniCharCount(buffer.count), unicodeString: buffer.baseAddress!)
+        }
+        down.postToPid(pid)
+        up.postToPid(pid)
+        emit("dispatched_unverified", "unicode_text_posted", processID: Int(pid), eventCount: 2)
     }
 case "visual_click":
     let expectedKeys: Set<String> = [

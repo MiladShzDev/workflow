@@ -45,6 +45,9 @@ class MacOSNativeInputAdapter:
         "home", "end", "pageup", "pagedown",
     })
     MAX_PAYLOAD_BYTES = 16_384
+    MAX_TEXT_CHARACTERS = 20
+    MAX_TEXT_BYTES = 40
+    _SENSITIVE_MARKER = re.compile(r"password|passcode|passwd|pin|otp|verification code|api key|access token|secret|credential|recovery|private key|credit card|cvv|cvc|iban|bank account|رمز عبور|گذرواژه|رمز یکبار مصرف|کد تایید|کد تأیید|توکن|کلید خصوصی|اطلاعات بانکی|شماره کارت", re.IGNORECASE)
     MAX_OUTPUT_BYTES = 4_096
     MIN_TIMEOUT_SECONDS = 1
     MAX_TIMEOUT_SECONDS = 15
@@ -145,6 +148,51 @@ class MacOSNativeInputAdapter:
             request_state=request_state,
             conversation_id=conversation_id,
             live_revalidator=dispatch,
+        )
+        if not valid or receipt is None:
+            if dispatch_error is not None:
+                raise dispatch_error
+            raise NativeInputError("semantic_target_revalidation_failed")
+        return receipt
+
+    def type_text_semantic(self, target, text, *, operation_record, request_state, conversation_id, timeout_seconds=10):
+        if (not isinstance(text, str) or not text or len(text) > self.MAX_TEXT_CHARACTERS
+                or self._SENSITIVE_MARKER.search(text) is not None
+                or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in text)):
+            raise NativeInputError("text_input_rejected_by_safety_policy")
+        try:
+            encoded = text.encode("utf-8", errors="strict")
+            units = len(text.encode("utf-16-le", errors="strict")) // 2
+        except UnicodeEncodeError as exc:
+            raise NativeInputError("text_input_encoding_invalid") from exc
+        if len(encoded) > self.MAX_TEXT_BYTES or not 1 <= units <= self.MAX_TEXT_CHARACTERS:
+            raise NativeInputError("text_input_out_of_bounds")
+        receipt = None
+        dispatch_error = None
+        def dispatch(binding):
+            nonlocal receipt, dispatch_error
+            if not isinstance(binding, ObservationTargetBinding):
+                return False
+            if (binding.role not in {"AXTextField", "AXTextArea"} or binding.focused is not True
+                    or binding.editable is not True or not binding.label
+                    or self._SENSITIVE_MARKER.search(binding.label) is not None
+                    or self._SENSITIVE_MARKER.search(binding.ax_identifier or "") is not None):
+                dispatch_error = NativeInputError("text_target_is_sensitive_or_ambiguous")
+                return False
+            payload = self._semantic_payload("semantic_type_text", binding)
+            payload["text"] = text
+            try:
+                receipt = self._invoke(target.request_id, payload, timeout_seconds, expected_code="unicode_text_posted")
+            except NativeInputError as exc:
+                dispatch_error = exc
+                return False
+            if receipt.process_id != binding.process_id:
+                dispatch_error = NativeInputDispatchUnknown("native_input_dispatch_identity_unconfirmed")
+                return False
+            return receipt.status == "dispatched_unverified" and receipt.event_count == 2
+        valid = self._resolver.revalidate_semantic_target(
+            target, operation_record=operation_record, request_state=request_state,
+            conversation_id=conversation_id, live_revalidator=dispatch,
         )
         if not valid or receipt is None:
             if dispatch_error is not None:
