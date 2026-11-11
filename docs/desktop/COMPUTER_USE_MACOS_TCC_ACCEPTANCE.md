@@ -1,3 +1,21 @@
+# 2026-11-11 — Dual Observation Runtime TCC acceptance (ADR-076 Batch 2; PLAN ACCEPTED, NOT IMPLEMENTED)
+
+The current AX-only path continues to require macOS Accessibility trust. The accepted Batch 2 adds local Visual Capture as an independent modality and therefore requires a separate Screen Recording TCC grant for the **actual process macOS identifies as the responsible capture client**. A Screen Recording status read from the Flutter Runner is not proof that a Backend-launched Swift helper or another capture process has the required grant.
+
+Acceptance must demonstrate, on the developer's Debug macOS checkout:
+
+- the exact responsible process/bundle identity for the native capture call and the corresponding Screen Recording TCC prompt/status;
+- a successful bounded capture only after both Backend-verified per-Operation Visual Capture consent and the responsible client's Screen Recording grant;
+- denial/revocation/unavailability failing closed before evidence is produced;
+- Accessibility denial not silently starting Visual Capture, and Screen Recording denial not disabling an otherwise permitted AX observation;
+- parent Operation cancellation/deadline cleaning up both modality lifecycles independently.
+
+TCC grants remain platform permissions, not MyAgent consent. The explicit Visual Capture consent is a separate Desktop decision bound by Backend to the immutable Operation envelope/digest. The consent must disclose target scope, capture cadence and local retention. No TCC database editing, grant inference, permission bypass, whole-display scope expansion or Provider image disclosure is permitted.
+
+This is a planning contract only. The existing statement below that Screen Recording is not required applies to the current AX/text-only path; it does not waive the new Batch 2 Visual Capture TCC requirement. Live TCC and native capture acceptance remain NOT RUN until the implementation exists and the developer supplies local evidence.
+
+---
+
 ## ADR-078 Amendment A — Read-only inventory diagnostic (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 The local Desktop diagnostic is available in source as Settings → **Running Applications Diagnostic**. It calls:

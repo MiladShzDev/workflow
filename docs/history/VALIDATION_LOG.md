@@ -1,4 +1,4 @@
-## 2026-11-11 — ADR-076 Batch 2 macOS application-process identity hardening (FOCUSED BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
+## 2026-11-11 — macOS application-process identity hardening (SEPARATE MAINTENANCE WORK; NOT ADR-076 BATCH 2 — FOCUSED BACKEND VALIDATION PASS, DEVELOPER-REPORTED)
 
 - **Test scope:** four focused modules, run from `backend/`:
   ```bash
@@ -11,7 +11,7 @@
 - **Result:** `Ran 34 tests in 0.129s` — **34/34 PASS**, zero failures/errors. The output lists all eight direct application-process binding tests and the relevant Action/Operation verification and execution regressions.
 - **Static/whitespace checks:** `python -m compileall -q agent api core tests main.py` completed and returned to the shell without a reported error. `git diff --check` also completed without output/error.
 - **Evidence provenance:** developer-provided macOS terminal transcript. The repository agent did not execute local tests. The transcript did not include `git rev-parse HEAD`, so the exact tested checkout SHA is **not recorded / not independently confirmed**. The validation is attributed to the Batch 2 source/test state, without asserting an unobserved SHA.
-- **Acceptance boundary:** PASS for the four focused Backend modules, compileall and whitespace check. This does not establish full Backend-suite, live macOS/TCC Automation permission, actual native application-control or end-to-end acceptance. Those remain open.
+- **Acceptance boundary:** PASS for the separate process-identity hardening change's four focused Backend modules, compileall and whitespace check. This is NOT validation of ADR-076 Batch 2 Dual Observation Runtime. It does not establish full Backend-suite, live macOS/TCC Automation permission, actual native application-control or end-to-end acceptance. Those remain open.
 - **Safety:** no evidence of `backend/data/` modifications was provided in this validation transcript; preserve all such local artifacts.
 
 ---

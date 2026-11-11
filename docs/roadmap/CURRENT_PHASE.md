@@ -1,11 +1,12 @@
-## 2026-11-11 — ADR-076 Batch 2: unique macOS application-process resolution (FOCUSED BACKEND VALIDATION PASS; MACOS/TCC OPEN)
+## 2026-11-11 — ADR-076 Batch 2: Dual Observation Runtime (PLAN ACCEPTED; SOURCE NOT IMPLEMENTED)
 
-- Batch 2 scope, dependencies, affected files, direct/regression tests and acceptance criteria are recorded in ADR-076. The source implementation is limited to the Backend macOS adapter and its tests.
-- Launch/focus dispatch and Action/Operation verification now enumerate exact-name System Events application processes and fail closed unless exactly one process matches. Focus captures a positive PID and verifies that same PID after dispatch; multi-condition terminal verification requires one stable PID across all conditions.
-- Legacy `CLOSE_APPLICATION` verification remains separate and succeeds only when zero matching processes remain. Existing Action catalogue, Operation schema, approval flow and Desktop orchestration are unchanged.
-- Latest source/test update: `25f48a0a1382275063332fca5d29216754f0d7a2`. New direct suite: `tests.test_computer_use_macos_application_process_binding`; updated suites: `tests.test_macos_computer_use_verification` and `tests.test_computer_use_operation_terminal_verification`; retain `tests.test_computer_use_operation_action_execution` as a regression.
-- **Developer-reported focused local validation PASS:** the four consolidated Backend modules passed **34/34 tests**. `python -m compileall -q agent api core tests main.py` and `git diff --check` both completed without reported errors. The exact checkout SHA was not included in the supplied terminal output; see `docs/history/VALIDATION_LOG.md`.
-- Native macOS/TCC, actual approved application control and end-to-end acceptance remain separate and open. No `backend/data/` files were touched.
+- Scope: coordinate the existing request-bound macOS Accessibility observer and a new bounded local Visual Capture runtime under one approved Operation, with independent modality consent/permission, lifecycle, timestamps, evidence references, cancellation, timeout and cleanup.
+- Reuse the existing AX helper, ADR-078 global inventory and `ObservationSnapshotRegistry`; do not create a parallel AX implementation.
+- The current Operation `local_capture_allowed` Boolean is not user consent proof. Desktop must collect a separate default-off explicit consent decision; Backend binds its verified scope/retention to the immutable Operation digest.
+- Visual Capture requires Screen Recording TCC for the actual responsible capture client; AX Accessibility TCC is independent. No automatic fallback, whole-display scope expansion, persistent recording or Provider image disclosure.
+- Existing text-only Evidence validation remains intact; local image bytes need a bounded, expiring, request/Operation-owned visual-evidence boundary.
+- Full dependencies, affected files, direct/regression tests and acceptance criteria are recorded in ADR-076. Prior process-identity hardening and its 34/34 focused tests are separate maintenance work, not Batch 2.
+- **Source implementation: NOT STARTED. Local validation: NOT RUN.** Native macOS/TCC and end-to-end acceptance remain open. Preserve `backend/data/`.
 
 ---
 

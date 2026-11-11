@@ -1,9 +1,11 @@
-## 2026-11-11 — ADR-076 Batch 2 source implementation status
+## 2026-11-11 — ADR-076 Batch 2 corrected scope: Dual Observation Runtime (PLAN ACCEPTED; SOURCE NOT IMPLEMENTED)
 
-- Batch 2 is defined in ADR-076 and source/direct regression tests are committed on `main`; latest source/test update: `25f48a0a1382275063332fca5d29216754f0d7a2`.
-- Scope: fail-closed unique process selection and PID-stable verification for existing macOS launch/focus Operations; preserve legacy close semantics and all current Operation/approval contracts.
-- **Developer-reported focused Backend validation PASS:** four Batch 2 modules passed 34/34 tests; compileall and `git diff --check` completed without reported errors. Exact tested checkout SHA was not present in the supplied output. Native macOS/TCC and end-to-end acceptance remain open.
-- No global Execution Gate, Action catalogue expansion, screenshot/native input, Desktop changes or `backend/data/` modifications.
+- The controlling Batch 2 is **Accessibility + local Visual Capture with separate explicit consent and independent lifecycles**, as specified in ADR-076.
+- Existing AX implementation is reused: `MacOSAccessibilityObserver`, the trusted Swift helper, ADR-078 global inventory and request-scoped `ObservationSnapshotRegistry`.
+- Current source does not yet implement the visual runtime or complete consent flow. The Operation Boolean `local_capture_allowed` is not consent proof; Desktop currently rejects visual scope; current Evidence MIME validation is text-only.
+- Prior macOS process-identity hardening and its developer-reported 34/34 focused tests are reclassified as separate maintenance work, not Batch 2 acceptance.
+- Visual capture requires Backend-verified per-Operation Desktop consent and Screen Recording TCC for the actual capture client. AX Accessibility TCC is independent. Image bytes remain local and excluded from Provider inference/context, conversation history, logs and telemetry.
+- **Batch 2 source implementation and local validation: NOT STARTED / NOT RUN.** Native macOS/TCC and end-to-end acceptance remain open. Preserve `backend/data/`; no global Execution Gate or Action catalogue expansion.
 
 ---
 

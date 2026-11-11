@@ -172,7 +172,7 @@ The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate remains false. No other
 ## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
 
 **Date:** 2026-11-09  
-**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; BATCH 1 CORE LIFECYCLE AND DESKTOP ACTION ORCHESTRATION SOURCE IMPLEMENTED; BATCH 2 MACOS PROCESS-IDENTITY HARDENING SOURCE IMPLEMENTED (LOCAL VALIDATION PENDING); FOCUSED BACKEND VALIDATION PASS (DEVELOPER-REPORTED); DESKTOP RUNNER FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED, 70/70); MACOS/TCC AND END-TO-END ACCEPTANCE OPEN; AMENDMENT B ACCEPTED  
+**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; BATCH 1 CORE LIFECYCLE AND DESKTOP ACTION ORCHESTRATION SOURCE IMPLEMENTED; BATCH 2 DUAL OBSERVATION RUNTIME PLAN ACCEPTED; SOURCE NOT IMPLEMENTED; LOCAL VALIDATION NOT RUN; PRIOR PROCESS-IDENTITY HARDENING RECLASSIFIED AS SEPARATE MAINTENANCE WORK; DESKTOP RUNNER FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED, 70/70); MACOS/TCC AND END-TO-END ACCEPTANCE OPEN; AMENDMENT B ACCEPTED  
 **Supersedes:** The per-low-level-Action Human-in-the-Loop approval granularity in ADR-069/ADR-073/ADR-075 only; all unrelated decisions in those ADRs remain in force.  
 **Retains:** ADR-073 text-only Provider boundary, canonical ActionProtocol/ActionValidator/ActionExecutor path, identity binding, TCC, cancellation, timeout, idempotency, terminal fencing and outcome verification. The process-wide Computer Use Execution Gate is explicitly removed and MUST NOT be reintroduced; request-scoped approval and all per-Action safety controls remain mandatory.  
 **Canonical contract:** ADR-076 is the sole normative Computer Use contract. Supporting Computer Use contract documents have been retired; implementation evidence remains in source, tests, validation logs and historical records.
@@ -279,79 +279,90 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 - A source commit with pending local validation is reported as **SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING**, never as a completed or validated batch.
 - This amendment governs the implementation process for ADR-076; it does not alter the Operation contract, Action catalogue, execution authority or platform capability scope.
 
-### Batch 2 — Fail-closed unique macOS application-process resolution
+### Batch 2 — Dual Observation Runtime: Accessibility + local visual capture
 
 **Date:** 2026-11-11  
-**Status:** FOCUSED BACKEND VALIDATION PASS — DEVELOPER-REPORTED (34/34); COMPILEALL AND DIFF-CHECK PASS; MACOS/TCC AND END-TO-END ACCEPTANCE OPEN  
-**Domain boundary:** Backend macOS adapter process selection and independent verification for the existing `LAUNCH_APPLICATION` / `FOCUS_APPLICATION` Operation Actions only.
+**Status:** USER-APPROVED SCOPE AND PLAN RECORDED; SOURCE IMPLEMENTATION NOT STARTED; LOCAL VALIDATION NOT RUN  
+**Domain boundary:** One Operation-bound, local-only observation runtime coordinating two independently authorized and independently managed modalities: semantic macOS Accessibility (AX) observation and bounded local visual capture. This Batch is not the earlier process-identity hardening slice.
 
 #### Repository findings
 
-1. `MacOSComputerAdapter.execute` currently focuses an application by addressing `System Events process "<application name>"` directly, without an explicit exact-match cardinality check.
-2. `MacOSComputerAdapter.verify` and `verify_operation_state` use name-based `exists process` / `frontmost of process` queries. They do not explicitly reject multiple matching application processes before issuing a success attestation.
-3. `_verify_application_state` repeats the same name-only lookup for the adapter's immediate post-action result.
-4. The existing `MacOSPointerKeyboardAdapter` already demonstrates the required fail-closed pattern: enumerate exact-name matches, require exactly one process, capture its positive Unix PID, and check that identity remains stable around dispatch.
-5. The Operation Action descriptor catalogue intentionally accepts only the existing two application Actions and binds their approved display-name target. This batch does not change that catalogue or claim bundle-identifier identity.
+1. The target-specific AX path is implemented by `MacOSAccessibilityObserver` and `macos_accessibility_observer.swift`. It reads a uniquely focused application window, returns bounded structured text/elements and process identity, and uses the request-scoped ProcessManager boundary.
+2. The global read-only application/window inventory is implemented by the same trusted Swift helper under ADR-078. Reuse it; do not create a parallel AX observer or weaken global-vs-target-specific intent validation.
+3. `ObservationSnapshotRegistry` is a bounded, expiring, in-memory registry for validated AX element snapshots. It is not an image store and must retain its element-identity and request-ownership guarantees.
+4. `ComputerUseOperation.from_proposal` includes `visual_observation.local_capture_allowed` in the canonical Operation envelope/digest, but this is currently only a Provider-originated Boolean. It is not proof of explicit user consent and MUST NOT authorize capture. `remote_provider_disclosure_allowed=true` is rejected.
+5. Desktop `ComputerUseOperationRunner` currently rejects visual-observation scope; the Operation UI/service does not complete a user-consent-to-capture lifecycle.
+6. `TrustedCapabilityRegistry` stores bounded request-owned bytes, while `EvidenceEnvelope` validates text MIME types. Do not weaken the text-only MIME boundary or expose image bytes through Provider-facing Action/evidence projections.
+7. Screenshot/capture routes and services were retired during the ADR-073 text-only migration. Runner Screen Recording status reports the Runner process's TCC state; it does not prove the actual Backend/native capture process is the responsible TCC client or that Operation consent exists.
+8. ADR-073's text-only Provider boundary remains controlling: visual bytes MUST NOT enter local/remote Provider inference, conversation history, model context, telemetry or ordinary logs.
 
 #### Decision and implementation scope
 
-1. Apply explicit exact-name process enumeration to the existing launch/focus dispatch and all three existing verification boundaries: Action outcome verification (`verify`), immediate adapter post-action verification (`_verify_application_state`), and independent Operation terminal verification (`verify_operation_state`).
-2. A launch/focus lookup MUST find exactly one matching System Events application process. Zero matches, multiple matches, malformed process identity, AppleScript failure, timeout or cancellation MUST fail closed and MUST NOT produce a verified-success attestation.
-3. The focus dispatch MUST resolve exactly one process before setting `frontmost`, capture its positive Unix PID, and confirm that the selected process still has the same PID before the dispatch helper returns.
-4. Verification MUST read state from the selected process object rather than re-resolving an ambiguous `process "<name>"` selector. The selected PID MUST remain stable for the duration of a multi-condition Operation terminal verification.
-5. Preserve the legacy `CLOSE_APPLICATION` behavior outside the Operation catalogue; its postcondition remains zero matching processes and must not be accidentally converted to the launch/focus exactly-one rule.
-6. Keep all evidence request-bound and local. Do not add PID, process-instance ID, executable path or raw AppleScript output to Provider-visible Action results or public evidence projections. Existing evidence schemas and target references remain unchanged unless a strictly internal test seam requires otherwise.
-7. Preserve ProcessManager request attribution, cancellation and timeout handling. Any uncertain helper result remains unverified/unknown; never retry or dispatch a second Action to resolve ambiguity.
+1. Implement a **Dual Observation Runtime** under the Backend-owned Operation/request identity. AX and Visual Capture are separate modality runtimes with separate result references, timestamps, capability checks, state transitions, cancellation, timeout/deadline handling and cleanup. The parent Operation coordinates them but MUST NOT collapse their lifecycle states into one shared success flag.
+2. Reuse the existing AX observer, global inventory helper, ProcessManager attribution and `ObservationSnapshotRegistry`. Preserve intent admission, unique focused-window checks, process-instance binding, element identity and AX snapshot expiry. AX unavailability MUST NOT silently trigger Visual Capture.
+3. Add a trusted local-only macOS Visual Capture adapter/helper. Before selecting its native API, verify macOS deployment target, SDK/toolchain and actual TCC responsible-process chain. Use a native bounded API supported by that target; do not use shell/screenshot CLI shortcuts or revive retired routes. Capture only the exact approved app/window/display scope. Whole-display capture requires that exact display scope in consent; never broaden an app/window request to the whole screen.
+4. Visual Capture consent is independent from AX consent/permission. Provider-supplied `local_capture_allowed` is a request hint only. Desktop presents a separate explicit, default-off consent control disclosing target/scope, purpose, one-shot or bounded cadence, local retention and no Provider image disclosure. Backend constructs and binds the consent record to the exact Operation identity/digest from an authenticated Desktop decision; it never trusts Provider-supplied consent, identity, timestamps or approval state. Consent scope is immutable after Operation approval; material changes require a new Operation approval and consent.
+5. Preserve the single Operation approval model. Visual consent is a distinct explicit decision within the Operation approval surface, not an implicit consequence of approving the Operation and not a per-Action approval prompt. The canonical Operation envelope/digest binds Backend-verified consent, scope and retention. Denied/not-requested consent disables Visual Capture without disabling eligible AX observation.
+6. Keep TCC independent from MyAgent consent. AX requires Accessibility TCC; Visual Capture requires Screen Recording TCC for the actual responsible capture client. Neither TCC grant implies user intent or Operation consent. Runner-only status is diagnostic, not acceptance. No TCC database edits, permission bypass or inferred consent.
+7. Give each modality an independent bounded lifecycle: `not_started → running → complete | partial | unavailable | failed | timed_out | cancelled | expired`. Reject illegal transitions and duplicate terminal completion. Each modality owns its timeout (bounded by Operation deadline), cancellation signal, resource owner and cleanup. Parent cancellation/deadline cancels both; a modality-local failure does not erase the other modality's valid result.
+8. Capture one bounded frame per explicit Visual Capture request by default. No audio, video recording, continuous stream or background capture. Any repeated cadence must be bounded and included in approved consent. Enforce target identity, dimensions, encoded byte size, duration, concurrency and total memory budgets before retaining bytes.
+9. Keep visual evidence local and ephemeral by default: request/Operation-bound opaque reference, digest, timestamp, exact target locator, completeness and short TTL in a bounded in-memory store; no implicit disk persistence. Use a separate visual-evidence contract/store or strictly type-separated extension. Do not broaden text-only `EvidenceEnvelope` MIME acceptance. Image bytes never appear in Provider-visible responses, Action results, logs or telemetry; only allowed bounded text/metadata may cross the text-only boundary.
+10. Correlate without conflating: retain separate AX and visual references, timestamps, target identities, completeness and provenance. Represent complete/partial/unavailable per modality. No silent AX↔visual fallback, fabricated synchronization timestamp or claim that observations represent the same instant.
+11. This Batch adds an observation runtime/Operation consent contract, not a new Action type. Do not expand Action or durable Operation Action catalogues, add native input, permit arbitrary scripts, restore a global Execution Gate or change `backend/data/`. Existing request-scoped enablement, one Operation approval, Backend authority, per-Action controls, TCC, cancellation, deadlines and independent verification remain mandatory.
 
 #### Dependencies
 
-- Existing `MacOSComputerAdapter`, `ProcessManager` request-scoped execution/cancellation boundary and `TrustedCapabilityRegistry`.
-- Existing `ActionOutcomeVerificationRequest` / `ActionOutcomeAttestation` and `OperationStateVerificationRequest` / `OperationStateVerificationAttestation` contracts.
-- macOS System Events Automation/TCC behavior already required by the current launch/focus implementation. This batch does not request or broaden TCC permissions.
+- Existing `MacOSAccessibilityObserver`, `macos_accessibility_observer.swift`, `ObservationSnapshotRegistry`, `ProcessManager` and ADR-078 global inventory.
+- Canonical Operation envelope/digest in `operation_models.py`, durable approval/Operation storage, authenticated Operation API and Backend composition.
+- `TrustedCapabilityRegistry` and evidence provenance, with a type-separated image retention/MIME boundary rather than weakening text evidence.
+- Desktop Operation service, single-approval surface, Runner orchestration and macOS `com.myagent/backend-supervisor` method channel.
+- macOS deployment target, SDK availability and actual responsible-process TCC behavior; verify these before choosing the capture API.
 
 #### Affected files
 
-- Production: `backend/agent/computer_use/macos_adapter.py`.
-- New direct regression suite: `backend/tests/test_computer_use_macos_application_process_binding.py`.
-- Existing integration regressions to retain and run: `backend/tests/test_computer_use_operation_action_execution.py` and `backend/tests/test_computer_use_operation_terminal_verification.py`.
-- No Desktop, API, Action catalogue, descriptor builder, Operation store, policy, approval, or `backend/data/` changes are in scope.
+- Backend existing integration: `backend/agent/computer_use/operation_models.py`, `capability_registry.py`, `evidence.py`, `macos_accessibility_observer.py`, `macos_accessibility_observer.swift`, `observation_snapshot_registry.py`, `backend/core/agent_container.py`, `backend/api/computer_use_approvals.py`.
+- Backend new bounded components: dedicated local visual-capture adapter/helper and request/Operation-owned visual-evidence store/contract; final module names follow package conventions and MUST NOT overload the AX snapshot registry.
+- Backend direct/regression tests: existing `backend/tests/test_macos_accessibility_observer.py`, `test_computer_use_capability_registry.py`, `test_computer_use_operation_store.py`, `test_computer_use_operation_api.py`; add focused visual-capture, consent, dual-lifecycle and visual-evidence-store suites.
+- Desktop integration: `desktop/lib/services/computer_use_operation_service.dart`, `computer_use_operation_runner.dart`, `desktop/lib/widgets/conversation_timeline.dart`, `macos_accessibility_permission_service.dart`, `desktop/macos/Runner/AppDelegate.swift`.
+- Desktop direct/regression tests: existing Operation runner, timeline, Operation service and macOS permission-service tests; add consent-default-off, disclosure/scope binding, independent modality status/cancellation and no-image-egress tests.
+- Architecture/operational contracts: this ADR, `docs/02_SYSTEM_ARCHITECTURE.md`, `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`, and a focused Dual Observation/Visual Evidence protocol document if a cross-component contract is introduced.
 
 #### Direct and regression tests
 
-1. Exactly one process match permits focus dispatch and returns only after the selected PID is stable.
-2. Zero or multiple matches reject focus before the frontmost mutation statement is executed.
-3. Action outcome verification and immediate post-action verification accept only one exact process match and a valid boolean state response.
-4. Independent terminal verification rejects zero/multiple matches, malformed PID/state output, and a PID that changes between requested success-condition checks; no evidence is captured for these cases.
-5. Launch/focus helper failures, cancellation and timeout remain unverified and do not create success attestations.
-6. Legacy close verification still succeeds only when no matching process remains.
-7. Existing Operation Action execution and terminal-finalization regressions continue to cover durable failure/unknown handling and the no-false-success boundary.
+1. AX-only Operation succeeds when Visual Capture is not requested or consent is denied; no visual helper is invoked.
+2. Visual-only observation proceeds with AX trust unavailable only when exact visual consent, target scope and responsible-client Screen Recording TCC are valid; AX failure never auto-starts it.
+3. AX and Visual Capture independently succeed, fail, become unavailable, time out or cancel; each retains its own terminal state and cleanup. Parent cancellation/deadline cancels both.
+4. Missing Backend-verified Desktop consent, Provider-forged consent, stale/foreign Operation identity, altered digest, broader target, expired consent or missing TCC fails closed before capture.
+5. AX/visual target mismatch, ambiguous app/window/display identity, unsupported API, malformed helper output and helper crash cannot produce trusted evidence.
+6. Visual evidence enforces request/Operation ownership, opaque references, SHA-256 integrity, MIME/type separation, byte/pixel/duration/concurrency limits, TTL expiry and memory cleanup; cross-request reads and replay fail closed.
+7. Image bytes never appear in Provider request/context, Action result, conversation history, telemetry or logs; only explicitly allowed text metadata crosses the existing text-only boundary.
+8. Dual results preserve independent timestamps, references, completeness and provenance. Partial success is represented accurately; no silent fallback or false synchronization.
+9. Existing AX focused-window, global inventory, snapshot identity/revalidation, Operation approval/digest, cancellation, deadline, terminal fencing and no-replay regressions remain green.
+10. Desktop consent is default-off, clearly scoped and tied to the exact Operation; approving without selecting Visual Capture never grants capture consent. TCC prompts occur only after a separate explicit user action.
 
 #### Acceptance criteria
 
-- No launch/focus path selects a process by a name-only AppleScript selector without first proving exactly one match.
-- Ambiguous or missing targets cannot be reported as verified success and cannot generate trusted success evidence.
-- A focus dispatch cannot switch to a different process between selection and completion.
-- All terminal success conditions in one Operation are evaluated against one stable selected process identity.
-- Existing launch/focus catalogue, Operation envelope, approval semantics, request identity, Action admission, cancellation, deadline, evidence schema and Desktop orchestration remain backward-compatible.
-- No process-wide Execution Gate, replacement global toggle, Action catalogue expansion, screenshot, native input, alternate execution path or `backend/data/` modification is introduced.
-- Batch source and direct/regression tests are completed before one coherent developer-run local validation. Validation evidence is recorded only after actual local command output is supplied.
+- One approved Operation can coordinate AX and local Visual Capture without merging their authorization or lifecycle state.
+- Visual Capture is impossible without explicit Backend-verified per-Operation consent AND the actual capture client's Screen Recording TCC grant.
+- AX and Visual Capture are independently startable, stoppable, cancellable, time-bounded and terminally reported; parent cancellation/deadline cleans up both.
+- AX remains the preferred semantic source; Visual Capture is explicitly requested and never an automatic fallback.
+- Capture is restricted to approved app/window/display scope and bounded frame/byte/pixel/time/resource limits.
+- Visual bytes remain local, ephemeral and inaccessible to Provider inference, conversation history, logs and telemetry.
+- Text-only Provider boundary, Action catalogue, one-Operation approval, request identity, Backend authority, Execution Gate removal and `backend/data/` preservation remain intact.
+- All production code, integration wiring and direct/regression tests are committed before one coherent developer-run local validation. macOS/TCC and E2E acceptance are separate evidence gates.
 
 #### Explicit non-goals
 
-- Resolving or persisting bundle identifiers for every app alias; the accepted target contract remains the current display-name target, and this batch only establishes unambiguous process selection at each macOS boundary.
-- Changing the Operation Action descriptor schema or the current two-Action catalogue.
-- Adding application discovery as a new prerequisite, new approval prompts, new API routes, or new capabilities.
+- Sending image bytes to local/remote Provider inference or adding multimodal Provider support.
+- Continuous video/audio, background/ambient monitoring, unbounded capture loops or implicit whole-display capture.
+- Silent AX-to-visual or visual-to-AX fallback.
+- New Computer Use Actions, native mouse/keyboard input, arbitrary shell/AppleScript, global execution gates or replacement toggles.
+- Screenshot disk persistence/history, telemetry or Provider-facing image URLs/attachments.
+- Replacing the existing AX observer, ADR-078 inventory or AX snapshot registry.
 
-#### Implementation and focused validation record
+#### Prior process-identity hardening — separate maintenance work, NOT Batch 2
 
-- Latest Batch 2 source/test update on `main`: `25f48a0a1382275063332fca5d29216754f0d7a2`. The bounded Batch source/test changes are the commits after the Batch 2 planning commit `0df1c220541fe7d01a89ae5b165013ae5ea8bc4c`.
-- Production implementation is limited to `backend/agent/computer_use/macos_adapter.py`: exact-name process enumeration, exactly-one matching for launch/focus, positive PID capture for focus dispatch, PID continuity through immediate focus verification and multi-condition terminal verification, and fail-closed evidence behavior. Legacy close remains successful only when the matching-process count is zero.
-- Added `backend/tests/test_computer_use_macos_application_process_binding.py`; updated the focused immediate-verification and terminal-verification fixtures to the PID-bound response contract.
-- **Developer-reported local validation PASS:** the four focused modules completed **34/34 tests, 0 failures/errors**; `python -m compileall -q agent api core tests main.py` completed without reported errors; `git diff --check` completed without reported errors. Exact command and provenance are recorded in `docs/history/VALIDATION_LOG.md`.
-- The developer's output did not include `git rev-parse HEAD`; the exact tested checkout SHA is therefore not asserted here. The tests ran against the Batch 2 source/test state, but checkout identity is unverified from the supplied transcript.
-- This closes Batch 2's focused Backend code-validation gate only. Native macOS/TCC, real application-control and end-to-end acceptance remain open.
-- No Action catalogue, Operation/API schema, approval, Desktop, process-wide gate, screenshot/native-input capability or `backend/data/` change is included.
-
+The macOS process-identity hardening committed in `0df1c220541fe7d01a89ae5b165013ae5ea8bc4c` / `25f48a0a1382275063332fca5d29216754f0d7a2` remains as independent adapter hardening. Its 34/34 focused Backend tests validate only exact process selection/PID continuity and related regressions. They do **not** implement, validate or close Dual Observation Runtime. Preserve that code unless a later source review demonstrates a specific conflict; do not revert it merely to relabel the Batch.
 ---
 
 ## 2026-11-09 — ADR-073/ADR-075 execution-gate reconciliation (SUPERSEDED)

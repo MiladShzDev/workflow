@@ -1,3 +1,17 @@
+# 2026-11-11 — ADR-076 Batch 2 target architecture: Dual Observation Runtime (PLAN ACCEPTED; SOURCE NOT IMPLEMENTED)
+
+The current macOS observation implementation remains Accessibility-based: `MacOSAccessibilityObserver`, its trusted Swift helper, the ADR-078 global application/window inventory and the request-scoped `ObservationSnapshotRegistry` provide bounded semantic observations. The previously retired screenshot routes are not silently re-enabled by this note.
+
+The accepted Batch 2 target adds a separate local Visual Capture runtime beside AX. The two modalities retain independent consent/permission, target scope, result references, timestamps, timeout, cancellation, terminal state and resource cleanup. The Backend coordinates them under one approved Operation but does not treat either modality as an automatic fallback for the other.
+
+Visual Capture requires a separate explicit, default-off Desktop consent decision bound by the Backend to the exact Operation digest, plus Screen Recording TCC authorization for the actual native capture client. AX continues to require Accessibility TCC independently. A Runner permission indicator alone does not prove the helper's responsible-client grant. Image bytes remain bounded, ephemeral, local-only and excluded from Provider context, conversation history, telemetry and logs. ADR-073's text-only Provider boundary remains unchanged.
+
+The existing Operation `visual_observation.local_capture_allowed` proposal Boolean is not consent evidence. Batch 2 must replace its authorization role with a Backend-verified consent record; Provider-authored values may express a request only. The current Desktop runner rejects visual scope, and the current evidence envelope validates text MIME types; implementation must add a type-separated visual evidence boundary rather than weakening those controls.
+
+See the normative Batch 2 plan, dependencies, affected files, test matrix and acceptance criteria in ADR-076 in `docs/03_ARCHITECTURE_DECISIONS.md`. No source implementation or local validation is claimed by this planning update.
+
+---
+
 > **2026-11-10 — ADR-076 Batch 1 runtime slice:** Operation Action dispatch enforces the immutable Operation deadline immediately before the native side-effect boundary and limits the Action timeout to the remaining whole-second budget. An Action that reaches its dispatch boundary after expiry is durably closed without dispatch. Startup recovery marks interrupted durable Operations unknown before recovering their persisted request lifecycles. Developer-reported local validation on `0f5130ca9c56ea458b8fa69a20589849aadd5b48`: 49/49 focused tests PASS; compileall and diff-check completed without reported errors. Remaining Batch 1 work and full Backend/macOS acceptance remain open. No process-wide Execution Gate exists or may be reintroduced.
 
 > **2026-11-11 — Computer Use execution policy update:** The process-wide `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` opt-in gate has been removed by ADR-078 Amendment F. Computer Use is enabled by default in the local runtime; ordinary per-Action approval, request admission, policy validation, cancellation and platform adapter checks remain in force. Historical references below to a default-off global gate are superseded by this update.
