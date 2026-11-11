@@ -1,0 +1,360 @@
+import AppKit
+import ApplicationServices
+import CoreGraphics
+import Foundation
+
+func emit(_ status: String, _ code: String, processID: Int = 0, eventCount: Int = 0) -> Never {
+    let payload: [String: Any] = [
+        "status": status,
+        "code": code,
+        "process_id": processID,
+        "event_count": eventCount
+    ]
+    if let data = try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys]) {
+        FileHandle.standardOutput.write(data)
+        FileHandle.standardOutput.write(Data([0x0a]))
+    }
+    exit(0)
+}
+
+func reject(_ code: String) -> Never {
+    emit("rejected", code)
+}
+
+func safeString(_ object: [String: Any], _ key: String, limit: Int) -> String? {
+    guard let value = object[key] as? String,
+          !value.isEmpty,
+          value == value.trimmingCharacters(in: .whitespacesAndNewlines),
+          value.count <= limit,
+          value.unicodeScalars.allSatisfy({ !CharacterSet.controlCharacters.contains($0) }) else {
+        return nil
+    }
+    return value
+}
+
+func strictInt(_ value: Any?) -> Int? {
+    guard let number = value as? NSNumber,
+          CFGetTypeID(number as CFTypeRef) != CFBooleanGetTypeID() else { return nil }
+    let numberType = String(cString: number.objCType)
+    guard ["c", "s", "i", "l", "q", "C", "S", "I", "L", "Q"].contains(numberType) else {
+        return nil
+    }
+    let numericValue = number.doubleValue
+    guard numericValue.isFinite, numericValue.rounded(.towardZero) == numericValue,
+          numericValue >= Double(Int.min), numericValue < Double(Int.max) else { return nil }
+    return Int(numericValue)
+}
+
+func finiteNumber(_ value: Any?) -> Double? {
+    guard let number = value as? NSNumber,
+          CFGetTypeID(number as CFTypeRef) != CFBooleanGetTypeID() else { return nil }
+    let result = number.doubleValue
+    return result.isFinite ? result : nil
+}
+
+func stringAttribute(_ element: AXUIElement, _ name: String, limit: Int = 1024) -> String {
+    var raw: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(element, name as CFString, &raw) == .success,
+          let value = raw as? String else { return "" }
+    let filtered = value.unicodeScalars.filter {
+        !CharacterSet.controlCharacters.contains($0) || $0 == "\n" || $0 == "\t"
+    }
+    return String(String.UnicodeScalarView(filtered)).prefix(limit).description
+}
+
+func boundsAttribute(_ element: AXUIElement) -> CGRect? {
+    var rawPosition: CFTypeRef?
+    var rawSize: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(element, kAXPositionAttribute as CFString, &rawPosition) == .success,
+          AXUIElementCopyAttributeValue(element, kAXSizeAttribute as CFString, &rawSize) == .success,
+          let position = rawPosition, let size = rawSize,
+          CFGetTypeID(position) == AXValueGetTypeID(),
+          CFGetTypeID(size) == AXValueGetTypeID() else { return nil }
+    let positionValue = unsafeBitCast(position, to: AXValue.self)
+    let sizeValue = unsafeBitCast(size, to: AXValue.self)
+    var point = CGPoint.zero
+    var dimensions = CGSize.zero
+    guard AXValueGetValue(positionValue, .cgPoint, &point),
+          AXValueGetValue(sizeValue, .cgSize, &dimensions),
+          point.x.isFinite, point.y.isFinite,
+          dimensions.width.isFinite, dimensions.height.isFinite,
+          dimensions.width > 0, dimensions.height > 0,
+          abs(point.x) <= 1_000_000, abs(point.y) <= 1_000_000,
+          dimensions.width <= 100_000, dimensions.height <= 100_000 else { return nil }
+    return CGRect(origin: point, size: dimensions)
+}
+
+func approximatelyEqual(_ left: CGRect, _ right: CGRect) -> Bool {
+    abs(left.origin.x - right.origin.x) <= 0.5
+        && abs(left.origin.y - right.origin.y) <= 0.5
+        && abs(left.width - right.width) <= 0.5
+        && abs(left.height - right.height) <= 0.5
+}
+
+func resolveSemanticTarget(_ object: [String: Any]) -> (pid_t, CGPoint)? {
+    guard let applicationID = safeString(object, "application_id", limit: 255),
+          applicationID.range(of: "^[A-Za-z0-9.-]{1,255}$", options: .regularExpression) != nil,
+          let expectedPID = strictInt(object["process_id"]), expectedPID > 0,
+          expectedPID <= Int(Int32.max),
+          let instanceID = safeString(object, "process_instance_id", limit: 64),
+          instanceID.hasPrefix("\(expectedPID):"),
+          let expectedWindow = safeString(object, "window_id", limit: 256),
+          let elementID = safeString(object, "element_id", limit: 256),
+          let role = safeString(object, "role", limit: 128),
+          let label = object["label"] as? String, label.count <= 1024,
+          let axIdentifier = safeString(object, "ax_identifier", limit: 256),
+          let expectedBounds = object["bounds"] as? [String: Any],
+          let x = finiteNumber(expectedBounds["x"]),
+          let y = finiteNumber(expectedBounds["y"]),
+          let width = finiteNumber(expectedBounds["width"]),
+          let height = finiteNumber(expectedBounds["height"]),
+          width > 0, height > 0 else { return nil }
+
+    let applications = NSRunningApplication.runningApplications(withBundleIdentifier: applicationID)
+    guard applications.count == 1, let app = applications.first,
+          !app.isTerminated, Int(app.processIdentifier) == expectedPID,
+          let launchDate = app.launchDate,
+          NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier else {
+        return nil
+    }
+    let actualInstance = "\(app.processIdentifier):\(Int64(launchDate.timeIntervalSince1970 * 1000))"
+    guard actualInstance == instanceID else { return nil }
+
+    let appElement = AXUIElementCreateApplication(app.processIdentifier)
+    AXUIElementSetMessagingTimeout(appElement, 0.25)
+    var rawWindows: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(appElement, kAXWindowsAttribute as CFString, &rawWindows) == .success,
+          let windows = rawWindows as? [AXUIElement], !windows.isEmpty else { return nil }
+    let matchingWindows = windows.filter {
+        stringAttribute($0, "AXIdentifier", limit: 256) == expectedWindow
+            || stringAttribute($0, kAXTitleAttribute as String, limit: 256) == expectedWindow
+    }
+    guard matchingWindows.count == 1, let window = matchingWindows.first else { return nil }
+    AXUIElementSetMessagingTimeout(window, 0.25)
+    guard let windowBounds = boundsAttribute(window) else { return nil }
+    var rawFocusedWindow: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(
+        appElement, kAXFocusedWindowAttribute as CFString, &rawFocusedWindow
+    ) == .success,
+          let focusedWindow = rawFocusedWindow,
+          CFGetTypeID(focusedWindow) == AXUIElementGetTypeID(),
+          CFEqual(unsafeBitCast(focusedWindow, to: AXUIElement.self), window) else { return nil }
+
+    let traversalDeadline = DispatchTime.now() + .seconds(8)
+    var visited = 0
+    var exceeded = false
+    var matches: [AXUIElement] = []
+    func walk(_ node: AXUIElement, _ depth: Int) {
+        visited += 1
+        AXUIElementSetMessagingTimeout(node, 0.05)
+        if visited > 128 || depth > 24 || DispatchTime.now() >= traversalDeadline {
+            exceeded = true
+            return
+        }
+        if stringAttribute(node, "AXIdentifier", limit: 256) == axIdentifier {
+            matches.append(node)
+            if matches.count > 1 { return }
+        }
+        var rawChildren: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(node, kAXChildrenAttribute as CFString, &rawChildren) == .success,
+              let children = rawChildren as? [AXUIElement] else { return }
+        for child in children {
+            if visited >= 128 || DispatchTime.now() >= traversalDeadline {
+                exceeded = true
+                break
+            }
+            if matches.count > 1 { break }
+            walk(child, depth + 1)
+        }
+    }
+    walk(window, 0)
+    guard !exceeded, matches.count == 1, let element = matches.first,
+          stringAttribute(element, kAXRoleAttribute as String, limit: 128) == role else { return nil }
+    let mode = object["mode"] as? String ?? ""
+    if mode == "semantic_click" {
+        let clickableRoles: Set<String> = [
+            "AXButton", "AXLink", "AXMenuItem", "AXCheckBox",
+            "AXRadioButton", "AXPopUpButton", "AXDisclosureTriangle"
+        ]
+        guard clickableRoles.contains(role) else { return nil }
+    } else if mode == "semantic_key" {
+        var rawFocused: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(
+            element, kAXFocusedAttribute as CFString, &rawFocused
+        ) == .success,
+              let focused = rawFocused as? NSNumber, focused.boolValue else { return nil }
+    } else {
+        return nil
+    }
+    let description = stringAttribute(element, kAXDescriptionAttribute as String, limit: 1024)
+    let title = stringAttribute(element, kAXTitleAttribute as String, limit: 1024)
+    let actualLabel = description.isEmpty ? title : description
+    guard actualLabel == label else { return nil }
+    var rawEnabled: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(element, kAXEnabledAttribute as CFString, &rawEnabled) == .success,
+          let enabled = rawEnabled as? NSNumber, enabled.boolValue,
+          let liveBounds = boundsAttribute(element) else { return nil }
+    let suppliedBounds = CGRect(x: x, y: y, width: width, height: height)
+    guard approximatelyEqual(liveBounds, suppliedBounds),
+          windowBounds.contains(liveBounds),
+          liveBounds.width > 0, liveBounds.height > 0 else { return nil }
+    let point = CGPoint(x: liveBounds.midX, y: liveBounds.midY)
+    guard let windowNumber = uniqueNativeWindowNumber(
+        ownerPID: app.processIdentifier, expectedFrame: windowBounds
+    ), topmostWindowNumber(at: point) == windowNumber else { return nil }
+    return (app.processIdentifier, point)
+}
+
+func resolveVisualTarget(_ object: [String: Any]) -> (pid_t, CGPoint)? {
+    guard let applicationID = safeString(object, "application_id", limit: 255),
+          applicationID.range(of: "^[A-Za-z0-9.-]{1,255}$", options: .regularExpression) != nil,
+          let windowID = strictInt(object["window_id"]), windowID > 0, windowID <= Int(UInt32.max),
+          let imageWidth = strictInt(object["image_width"]),
+          let imageHeight = strictInt(object["image_height"]),
+          (1...4096).contains(imageWidth), (1...4096).contains(imageHeight),
+          imageWidth * imageHeight <= 4_194_304,
+          let xPixel = strictInt(object["x_pixel"]),
+          let yPixel = strictInt(object["y_pixel"]),
+          xPixel >= 0, yPixel >= 0,
+          xPixel < imageWidth, yPixel < imageHeight else { return nil }
+
+    guard let entries = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] else {
+        return nil
+    }
+    let windows = entries.filter {
+        strictInt($0[kCGWindowNumber as String]) == windowID
+            && strictInt($0[kCGWindowLayer as String]) == 0
+            && (finiteNumber($0[kCGWindowAlpha as String]) ?? 0) > 0.5
+    }
+    guard windows.count == 1, let info = windows.first,
+          let pidValue = strictInt(info[kCGWindowOwnerPID as String]), pidValue > 0,
+          let rawBounds = info[kCGWindowBounds as String] as? NSDictionary,
+          let frame = CGRect(dictionaryRepresentation: rawBounds as CFDictionary),
+          frame.width.isFinite, frame.height.isFinite,
+          frame.width > 0, frame.height > 0,
+          frame.width <= 100_000, frame.height <= 100_000 else { return nil }
+    let pid = pid_t(pidValue)
+    guard let app = NSRunningApplication(processIdentifier: pid),
+          !app.isTerminated, app.bundleIdentifier == applicationID,
+          NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else { return nil }
+
+    let point = CGPoint(
+        x: frame.minX + (CGFloat(xPixel) + 0.5) * frame.width / CGFloat(imageWidth),
+        y: frame.minY + (CGFloat(yPixel) + 0.5) * frame.height / CGFloat(imageHeight)
+    )
+    guard point.x.isFinite, point.y.isFinite, frame.contains(point),
+          topmostWindowNumber(at: point) == CGWindowID(windowID) else { return nil }
+    return (pid, point)
+}
+
+func uniqueNativeWindowNumber(ownerPID: pid_t, expectedFrame: CGRect) -> CGWindowID? {
+    guard let entries = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] else {
+        return nil
+    }
+    var matches: [CGWindowID] = []
+    for entry in entries {
+        guard strictInt(entry[kCGWindowOwnerPID as String]) == Int(ownerPID),
+              strictInt(entry[kCGWindowLayer as String]) == 0,
+              (finiteNumber(entry[kCGWindowAlpha as String]) ?? 0) > 0.5,
+              let raw = entry[kCGWindowBounds as String] as? NSDictionary,
+              let frame = CGRect(dictionaryRepresentation: raw as CFDictionary),
+              approximatelyEqual(frame, expectedFrame),
+              let number = strictInt(entry[kCGWindowNumber as String]),
+              number > 0, number <= Int(UInt32.max) else { continue }
+        matches.append(CGWindowID(number))
+    }
+    return matches.count == 1 ? matches[0] : nil
+}
+
+func topmostWindowNumber(at point: CGPoint) -> CGWindowID? {
+    guard let entries = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] else {
+        return nil
+    }
+    for entry in entries {
+        guard strictInt(entry[kCGWindowLayer as String]) == 0,
+              (finiteNumber(entry[kCGWindowAlpha as String]) ?? 0) > 0.5,
+              let raw = entry[kCGWindowBounds as String] as? NSDictionary,
+              let frame = CGRect(dictionaryRepresentation: raw as CFDictionary),
+              frame.contains(point),
+              let number = strictInt(entry[kCGWindowNumber as String]),
+              number > 0, number <= Int(UInt32.max) else { continue }
+        return CGWindowID(number)
+    }
+    return nil
+}
+
+func postClick(_ point: CGPoint, to pid: pid_t) -> Bool {
+    guard let source = CGEventSource(stateID: .hidSystemState),
+          let down = CGEvent(mouseEventSource: source, mouseType: .leftMouseDown,
+                             mouseCursorPosition: point, mouseButton: .left),
+          let up = CGEvent(mouseEventSource: source, mouseType: .leftMouseUp,
+                           mouseCursorPosition: point, mouseButton: .left) else { return false }
+    down.setIntegerValueField(.mouseEventClickState, value: 1)
+    up.setIntegerValueField(.mouseEventClickState, value: 1)
+    down.postToPid(pid)
+    up.postToPid(pid)
+    return true
+}
+
+let keyCodes: [String: CGKeyCode] = [
+    "tab": 48, "escape": 53, "up": 126, "down": 125, "left": 123,
+    "right": 124, "home": 115, "end": 119, "pageup": 116, "pagedown": 121
+]
+
+func postKey(_ key: String, to pid: pid_t) -> Bool {
+    guard let code = keyCodes[key],
+          let source = CGEventSource(stateID: .hidSystemState),
+          let down = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: true),
+          let up = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: false) else {
+        return false
+    }
+    down.postToPid(pid)
+    up.postToPid(pid)
+    return true
+}
+
+let input = FileHandle.standardInput.readDataToEndOfFile()
+guard !input.isEmpty, input.count <= 16_384,
+      let object = try? JSONSerialization.jsonObject(with: input) as? [String: Any],
+      let mode = object["mode"] as? String else {
+    reject("invalid_request")
+}
+guard CGPreflightPostEventAccess() else {
+    reject("post_event_permission_required")
+}
+
+switch mode {
+case "semantic_click", "semantic_key":
+    let baseKeys: Set<String> = [
+        "mode", "application_id", "process_id", "process_instance_id",
+        "window_id", "element_id", "role", "label", "ax_identifier", "bounds"
+    ]
+    let expectedKeys = mode == "semantic_click" ? baseKeys : baseKeys.union(["key"])
+    guard Set(object.keys) == expectedKeys else { reject("invalid_request_fields") }
+    guard AXIsProcessTrusted() else { reject("accessibility_permission_required") }
+    guard let (pid, point) = resolveSemanticTarget(object) else {
+        reject("semantic_target_revalidation_failed")
+    }
+    if mode == "semantic_click" {
+        guard postClick(point, to: pid) else { reject("event_creation_failed") }
+        emit("dispatched_unverified", "mouse_click_posted", processID: Int(pid), eventCount: 2)
+    } else {
+        guard let key = object["key"] as? String, keyCodes[key] != nil else {
+            reject("key_not_allowed")
+        }
+        guard postKey(key, to: pid) else { reject("event_creation_failed") }
+        emit("dispatched_unverified", "key_pair_posted", processID: Int(pid), eventCount: 2)
+    }
+case "visual_click":
+    let expectedKeys: Set<String> = [
+        "mode", "application_id", "window_id", "image_width", "image_height", "x_pixel", "y_pixel"
+    ]
+    guard Set(object.keys) == expectedKeys else { reject("invalid_request_fields") }
+    guard let (pid, point) = resolveVisualTarget(object) else {
+        reject("visual_target_revalidation_failed")
+    }
+    guard postClick(point) else { reject("event_creation_failed") }
+    emit("dispatched_unverified", "mouse_click_posted", processID: Int(pid), eventCount: 2)
+default:
+    reject("unsupported_operation")
+}

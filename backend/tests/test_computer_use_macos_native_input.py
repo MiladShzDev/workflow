@@ -1,0 +1,362 @@
+from __future__ import annotations
+
+import json
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from unittest.mock import patch
+
+from agent.computer_use.macos_native_input import (
+    MacOSNativeInputAdapter,
+    NativeInputDispatchUnknown,
+    NativeInputError,
+)
+from agent.computer_use.observation_snapshot_registry import (
+    ObservationSnapshotRegistry,
+    ObservationTargetBinding,
+)
+from agent.computer_use.operation_target_resolution import (
+    OperationTargetResolver,
+    SemanticOperationTarget,
+    VisualOperationTarget,
+)
+from agent.computer_use.visual_evidence_store import VisualEvidenceStore
+from agent.process_manager import ProcessManager, ProcessResult
+
+
+def _semantic_target() -> SemanticOperationTarget:
+    return SemanticOperationTarget(
+        binding_ref="semantic-target:v1:" + "a" * 64,
+        operation_id="o" * 32,
+        operation_digest="d" * 64,
+        approval_id="a" * 32,
+        request_id="request-1",
+        conversation_id="c" * 32,
+        source_observation_ref="observation-ref",
+        application_id="com.example.editor",
+        window_id="Document",
+        element_id="save-button",
+        process_id=4321,
+        process_instance_id="4321:1793872800000",
+        observed_at=datetime.now(timezone.utc).isoformat(),
+        role="AXButton",
+        label="Save",
+        ax_identifier="save-button",
+        bounds={"x": 10.0, "y": 20.0, "width": 80.0, "height": 24.0},
+    )
+
+
+def _visual_target() -> VisualOperationTarget:
+    return VisualOperationTarget(
+        binding_ref="visual-target:v1:" + "b" * 64,
+        operation_id="o" * 32,
+        operation_digest="d" * 64,
+        approval_id="a" * 32,
+        request_id="request-1",
+        conversation_id="c" * 32,
+        evidence_ref="visual-ref",
+        evidence_sha256="e" * 64,
+        application_id="com.example.editor",
+        window_id=42,
+        image_width=100,
+        image_height=80,
+        x_pixel=50,
+        y_pixel=40,
+        observed_at=datetime.now(timezone.utc).isoformat(),
+        expires_at=datetime.now(timezone.utc).isoformat(),
+    )
+
+
+def _binding() -> ObservationTargetBinding:
+    return ObservationTargetBinding(
+        request_id="request-1",
+        observation_ref="observation-ref",
+        application_id="com.example.editor",
+        window_id="Document",
+        element_id="save-button",
+        process_id=4321,
+        process_instance_id="4321:1793872800000",
+        observed_at=datetime.now(timezone.utc).isoformat(),
+        role="AXButton",
+        label="Save",
+        ax_identifier="save-button",
+        enabled=True,
+        focused=False,
+        editable=False,
+        bounds={"x": 10.0, "y": 20.0, "width": 80.0, "height": 24.0},
+    )
+
+
+class MacOSNativeInputAdapterTests(unittest.TestCase):
+    def setUp(self):
+        self.resolver = OperationTargetResolver(
+            ObservationSnapshotRegistry(), VisualEvidenceStore()
+        )
+        self.process_manager = ProcessManager()
+        self.adapter = MacOSNativeInputAdapter(
+            target_resolver=self.resolver,
+            process_manager=self.process_manager,
+        )
+        self.operation = {"operation_id": "o" * 32}
+        self.request_state = {"request_id": "request-1"}
+        self.conversation_id = "c" * 32
+        self.success_output = json.dumps({
+            "status": "dispatched_unverified",
+            "code": "mouse_click_posted",
+            "process_id": 4321,
+            "event_count": 2,
+        })
+
+    def _managed_success(self, stdout: str | None = None):
+        return ProcessResult(
+            True, "completed", stdout if stdout is not None else self.success_output,
+            "", 0,
+        )
+
+    def _allow_semantic(self, *, result: bool = True):
+        def revalidate(target, **kwargs):
+            if not result:
+                return False
+            return kwargs["live_revalidator"](_binding()) is True
+        return patch.object(
+            self.resolver, "revalidate_semantic_target", side_effect=revalidate
+        )
+
+    def _allow_visual(self, *, result: bool = True):
+        def revalidate(target, **kwargs):
+            if not result:
+                return False
+            return kwargs["live_window_revalidator"](
+                target.application_id, target.window_id
+            ) is True
+        return patch.object(
+            self.resolver, "revalidate_visual_target", side_effect=revalidate
+        )
+
+    def test_semantic_click_dispatches_from_revalidated_ax_binding(self):
+        with (
+            patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
+            patch.object(self.process_manager, "run", return_value=self._managed_success()) as run,
+            self._allow_semantic(),
+        ):
+            receipt = self.adapter.click_semantic(
+                _semantic_target(),
+                operation_record=self.operation,
+                request_state=self.request_state,
+                conversation_id=self.conversation_id,
+            )
+        self.assertEqual(receipt.status, "dispatched_unverified")
+        self.assertEqual(receipt.process_id, 4321)
+        self.assertEqual(receipt.event_count, 2)
+        kwargs = run.call_args.kwargs
+        payload = json.loads(kwargs["input_data"])
+        self.assertEqual(payload["mode"], "semantic_click")
+        self.assertEqual(payload["ax_identifier"], "save-button")
+        self.assertNotIn("text", payload)
+        self.assertEqual(run.call_args.args[:2][0], "/usr/bin/swift")
+
+    def test_visual_click_uses_exact_evidence_window_and_pixel(self):
+        with (
+            patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
+            patch.object(self.process_manager, "run", return_value=self._managed_success()) as run,
+            self._allow_visual(),
+        ):
+            receipt = self.adapter.click_visual(
+                _visual_target(),
+                operation_record=self.operation,
+                request_state=self.request_state,
+                conversation_id=self.conversation_id,
+            )
+        self.assertEqual(receipt.event_count, 2)
+        payload = json.loads(run.call_args.kwargs["input_data"])
+        self.assertEqual(payload, {
+            "mode": "visual_click",
+            "application_id": "com.example.editor",
+            "window_id": 42,
+            "image_width": 100,
+            "image_height": 80,
+            "x_pixel": 50,
+            "y_pixel": 40,
+        })
+
+    def test_semantic_key_uses_only_allowlisted_single_key(self):
+        output = self.success_output.replace("mouse_click_posted", "key_pair_posted")
+        with (
+            patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
+            patch.object(self.process_manager, "run", return_value=self._managed_success(output)) as run,
+            self._allow_semantic(),
+        ):
+            receipt = self.adapter.press_key_semantic(
+                _semantic_target(), "tab",
+                operation_record=self.operation,
+                request_state=self.request_state,
+                conversation_id=self.conversation_id,
+            )
+        self.assertEqual(receipt.event_count, 2)
+        payload = json.loads(run.call_args.kwargs["input_data"])
+        self.assertEqual(payload["mode"], "semantic_key")
+        self.assertEqual(payload["key"], "tab")
+
+    def test_destructive_or_unknown_key_is_rejected_before_revalidation(self):
+        with patch.object(self.process_manager, "run") as run:
+            with self.assertRaisesRegex(NativeInputError, "key_not_allowed"):
+                self.adapter.press_key_semantic(
+                    _semantic_target(), "return",
+                    operation_record=self.operation,
+                    request_state=self.request_state,
+                    conversation_id=self.conversation_id,
+                )
+        run.assert_not_called()
+
+    def test_failed_semantic_revalidation_never_starts_helper(self):
+        with (
+            patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
+            patch.object(self.process_manager, "run") as run,
+            self._allow_semantic(result=False),
+        ):
+            with self.assertRaisesRegex(
+                NativeInputError, "semantic_target_revalidation_failed"
+            ):
+                self.adapter.click_semantic(
+                    _semantic_target(),
+                    operation_record=self.operation,
+                    request_state=self.request_state,
+                    conversation_id=self.conversation_id,
+                )
+        run.assert_not_called()
+
+    def test_helper_rejection_is_not_reported_as_dispatch(self):
+        rejected = json.dumps({
+            "status": "rejected", "code": "post_event_permission_required",
+            "process_id": 0, "event_count": 0,
+        })
+        with (
+            patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
+            patch.object(self.process_manager, "run", return_value=self._managed_success(rejected)),
+            self._allow_semantic(),
+        ):
+            with self.assertRaisesRegex(
+                NativeInputError, "post_event_permission_required"
+            ):
+                self.adapter.click_semantic(
+                    _semantic_target(),
+                    operation_record=self.operation,
+                    request_state=self.request_state,
+                    conversation_id=self.conversation_id,
+                )
+
+    def test_malformed_helper_output_fails_closed(self):
+        with (
+            patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
+            patch.object(self.process_manager, "run", return_value=self._managed_success("{}")),
+            self._allow_semantic(),
+        ):
+            with self.assertRaisesRegex(
+                NativeInputError, "native_input_helper_output_invalid_dispatch_unknown"
+            ):
+                self.adapter.click_semantic(
+                    _semantic_target(),
+                    operation_record=self.operation,
+                    request_state=self.request_state,
+                    conversation_id=self.conversation_id,
+                )
+
+    def test_process_cancellation_is_not_reported_as_dispatch(self):
+        cancelled = ProcessResult(
+            False, "cancelled", "", "", -15, cancelled=True
+        )
+        with (
+            patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
+            patch.object(self.process_manager, "run", return_value=cancelled),
+            self._allow_semantic(),
+        ):
+            with self.assertRaisesRegex(
+                NativeInputError, "native_input_cancelled_dispatch_unknown"
+            ):
+                self.adapter.click_semantic(
+                    _semantic_target(),
+                    operation_record=self.operation,
+                    request_state=self.request_state,
+                    conversation_id=self.conversation_id,
+                )
+
+    def test_non_macos_platform_is_rejected(self):
+        with (
+            patch("agent.computer_use.macos_native_input.platform.system", return_value="Linux"),
+            patch.object(self.process_manager, "run") as run,
+            self._allow_semantic(),
+        ):
+            with self.assertRaisesRegex(
+                NativeInputError, "native_input_requires_macos"
+            ):
+                self.adapter.click_semantic(
+                    _semantic_target(),
+                    operation_record=self.operation,
+                    request_state=self.request_state,
+                    conversation_id=self.conversation_id,
+                )
+        run.assert_not_called()
+
+    def test_timeout_and_request_identity_are_bounded(self):
+        with (
+            patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
+            patch.object(self.process_manager, "run") as run,
+            self._allow_semantic(),
+        ):
+            with self.assertRaisesRegex(
+                NativeInputError, "native_input_timeout_invalid"
+            ):
+                self.adapter.click_semantic(
+                    _semantic_target(),
+                    operation_record=self.operation,
+                    request_state=self.request_state,
+                    conversation_id=self.conversation_id,
+                    timeout_seconds=16,
+                )
+        run.assert_not_called()
+
+    def test_visual_revalidation_failure_never_starts_helper(self):
+        with (
+            patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
+            patch.object(self.process_manager, "run") as run,
+            self._allow_visual(result=False),
+        ):
+            with self.assertRaisesRegex(NativeInputError, "visual_target_revalidation_failed"):
+                self.adapter.click_visual(
+                    _visual_target(),
+                    operation_record=self.operation,
+                    request_state=self.request_state,
+                    conversation_id=self.conversation_id,
+                )
+        run.assert_not_called()
+
+    def test_helper_timeout_is_reported_as_dispatch_unknown(self):
+        timed_out = ProcessResult(
+            False, "timed out", "", "", -9, timed_out=True
+        )
+        with (
+            patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
+            patch.object(self.process_manager, "run", return_value=timed_out),
+            self._allow_semantic(),
+        ):
+            with self.assertRaisesRegex(
+                NativeInputDispatchUnknown, "native_input_timed_out_dispatch_unknown"
+            ):
+                self.adapter.click_semantic(
+                    _semantic_target(),
+                    operation_record=self.operation,
+                    request_state=self.request_state,
+                    conversation_id=self.conversation_id,
+                )
+
+    def test_helper_source_does_not_reintroduce_legacy_text_or_apple_script(self):
+        source = Path(__file__).parents[1] / "agent" / "computer_use" / "macos_native_input.swift"
+        content = source.read_text(encoding="utf-8")
+        self.assertNotIn("NSAppleScript", content)
+        self.assertNotIn("osascript", content)
+        self.assertNotIn("type_text", content)
+        self.assertIn("CGEvent", content)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,324 @@
+"""Constrained Swift/Quartz native input boundary for ADR-076 Batch 4.
+
+This adapter is intentionally not wired into an Action catalogue or product
+execution path. Callers must provide a Batch 3 Operation-bound target.
+"""
+from __future__ import annotations
+
+import json
+import platform
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Mapping
+
+from agent.computer_use.observation_snapshot_registry import ObservationTargetBinding
+from agent.computer_use.operation_target_resolution import (
+    OperationTargetResolver,
+    SemanticOperationTarget,
+    VisualOperationTarget,
+)
+from agent.process_manager import ProcessManager
+
+
+class NativeInputError(RuntimeError):
+    """A bounded native-input request was rejected or could not be dispatched."""
+
+
+class NativeInputDispatchUnknown(NativeInputError):
+    """The helper may have posted an event but could not confirm its receipt."""
+
+
+@dataclass(frozen=True, slots=True)
+class NativeInputDispatchReceipt:
+    status: str
+    process_id: int
+    event_count: int
+    verification: str = "dispatch_unverified"
+
+
+class MacOSNativeInputAdapter:
+    """Fixed-purpose native input adapter; no arbitrary events or text injection."""
+
+    ALLOWED_KEYS = frozenset({
+        "tab", "escape", "up", "down", "left", "right",
+        "home", "end", "pageup", "pagedown",
+    })
+    MAX_PAYLOAD_BYTES = 16_384
+    MAX_OUTPUT_BYTES = 4_096
+    MIN_TIMEOUT_SECONDS = 1
+    MAX_TIMEOUT_SECONDS = 15
+
+    def __init__(
+        self,
+        *,
+        target_resolver: OperationTargetResolver,
+        process_manager: ProcessManager,
+    ) -> None:
+        if not isinstance(target_resolver, OperationTargetResolver):
+            raise TypeError("target_resolver must be the trusted OperationTargetResolver")
+        if not isinstance(process_manager, ProcessManager):
+            raise TypeError("process_manager must be the trusted ProcessManager")
+        self._resolver = target_resolver
+        self._process_manager = process_manager
+
+    def click_semantic(
+        self,
+        target: SemanticOperationTarget,
+        *,
+        operation_record: Mapping[str, Any],
+        request_state: Mapping[str, Any],
+        conversation_id: str,
+        timeout_seconds: int = 10,
+    ) -> NativeInputDispatchReceipt:
+        receipt: NativeInputDispatchReceipt | None = None
+        dispatch_error: NativeInputError | None = None
+
+        def dispatch(binding: ObservationTargetBinding) -> bool:
+            nonlocal receipt, dispatch_error
+            if not isinstance(binding, ObservationTargetBinding):
+                return False
+            payload = self._semantic_payload("semantic_click", binding)
+            try:
+                receipt = self._invoke(
+                    target.request_id, payload, timeout_seconds,
+                    expected_code="mouse_click_posted",
+                )
+            except NativeInputError as exc:
+                dispatch_error = exc
+                return False
+            if receipt.process_id != binding.process_id:
+                dispatch_error = NativeInputDispatchUnknown("native_input_dispatch_identity_unconfirmed")
+                return False
+            return receipt.status == "dispatched_unverified" and receipt.event_count == 2
+
+        valid = self._resolver.revalidate_semantic_target(
+            target,
+            operation_record=operation_record,
+            request_state=request_state,
+            conversation_id=conversation_id,
+            live_revalidator=dispatch,
+        )
+        if not valid or receipt is None:
+            if dispatch_error is not None:
+                raise dispatch_error
+            raise NativeInputError("semantic_target_revalidation_failed")
+        return receipt
+
+    def press_key_semantic(
+        self,
+        target: SemanticOperationTarget,
+        key: str,
+        *,
+        operation_record: Mapping[str, Any],
+        request_state: Mapping[str, Any],
+        conversation_id: str,
+        timeout_seconds: int = 10,
+    ) -> NativeInputDispatchReceipt:
+        if not isinstance(key, str) or key != key.lower() or key not in self.ALLOWED_KEYS:
+            raise NativeInputError("key_not_allowed")
+        receipt: NativeInputDispatchReceipt | None = None
+        dispatch_error: NativeInputError | None = None
+
+        def dispatch(binding: ObservationTargetBinding) -> bool:
+            nonlocal receipt, dispatch_error
+            if not isinstance(binding, ObservationTargetBinding):
+                return False
+            payload = self._semantic_payload("semantic_key", binding)
+            payload["key"] = key
+            try:
+                receipt = self._invoke(
+                    target.request_id, payload, timeout_seconds,
+                    expected_code="key_pair_posted",
+                )
+            except NativeInputError as exc:
+                dispatch_error = exc
+                return False
+            if receipt.process_id != binding.process_id:
+                dispatch_error = NativeInputDispatchUnknown("native_input_dispatch_identity_unconfirmed")
+                return False
+            return receipt.status == "dispatched_unverified" and receipt.event_count == 2
+
+        valid = self._resolver.revalidate_semantic_target(
+            target,
+            operation_record=operation_record,
+            request_state=request_state,
+            conversation_id=conversation_id,
+            live_revalidator=dispatch,
+        )
+        if not valid or receipt is None:
+            if dispatch_error is not None:
+                raise dispatch_error
+            raise NativeInputError("semantic_target_revalidation_failed")
+        return receipt
+
+    def click_visual(
+        self,
+        target: VisualOperationTarget,
+        *,
+        operation_record: Mapping[str, Any],
+        request_state: Mapping[str, Any],
+        conversation_id: str,
+        timeout_seconds: int = 10,
+    ) -> NativeInputDispatchReceipt:
+        receipt: NativeInputDispatchReceipt | None = None
+        dispatch_error: NativeInputError | None = None
+
+        def dispatch(application_id: str, window_id: int) -> bool:
+            nonlocal receipt, dispatch_error
+            if application_id != target.application_id or window_id != target.window_id:
+                return False
+            payload = {
+                "mode": "visual_click",
+                "application_id": target.application_id,
+                "window_id": target.window_id,
+                "image_width": target.image_width,
+                "image_height": target.image_height,
+                "x_pixel": target.x_pixel,
+                "y_pixel": target.y_pixel,
+            }
+            try:
+                receipt = self._invoke(
+                    target.request_id, payload, timeout_seconds,
+                    expected_code="mouse_click_posted",
+                )
+            except NativeInputError as exc:
+                dispatch_error = exc
+                return False
+            return receipt.status == "dispatched_unverified" and receipt.event_count == 2
+
+        valid = self._resolver.revalidate_visual_target(
+            target,
+            operation_record=operation_record,
+            request_state=request_state,
+            conversation_id=conversation_id,
+            live_window_revalidator=dispatch,
+        )
+        if not valid or receipt is None:
+            if dispatch_error is not None:
+                raise dispatch_error
+            raise NativeInputError("visual_target_revalidation_failed")
+        return receipt
+
+    @staticmethod
+    def _semantic_payload(mode: str, binding: ObservationTargetBinding) -> dict[str, Any]:
+        bounds = binding.bounds
+        if (
+            not isinstance(bounds, Mapping)
+            or not binding.ax_identifier
+            or type(binding.process_id) is not int
+            or binding.process_id <= 0
+        ):
+            raise NativeInputError("semantic_target_is_not_natively_addressable")
+        return {
+            "mode": mode,
+            "application_id": binding.application_id,
+            "process_id": binding.process_id,
+            "process_instance_id": binding.process_instance_id,
+            "window_id": binding.window_id,
+            "element_id": binding.element_id,
+            "role": binding.role,
+            "label": binding.label,
+            "ax_identifier": binding.ax_identifier,
+            "bounds": {
+                "x": bounds["x"],
+                "y": bounds["y"],
+                "width": bounds["width"],
+                "height": bounds["height"],
+            },
+        }
+
+    def _invoke(
+        self,
+        request_id: str,
+        payload: dict[str, Any],
+        timeout_seconds: int,
+        *,
+        expected_code: str,
+    ) -> NativeInputDispatchReceipt:
+        if platform.system() != "Darwin":
+            raise NativeInputError("native_input_requires_macos")
+        if (
+            not isinstance(request_id, str)
+            or not request_id
+            or request_id != request_id.strip()
+            or len(request_id) > 256
+        ):
+            raise NativeInputError("request_identity_invalid")
+        if (
+            type(timeout_seconds) is not int
+            or not self.MIN_TIMEOUT_SECONDS <= timeout_seconds <= self.MAX_TIMEOUT_SECONDS
+        ):
+            raise NativeInputError("native_input_timeout_invalid")
+        try:
+            encoded = json.dumps(
+                payload,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+                allow_nan=False,
+            ).encode("utf-8", errors="strict")
+        except (TypeError, ValueError, UnicodeEncodeError) as exc:
+            raise NativeInputError("native_input_payload_invalid") from exc
+        if not encoded or len(encoded) > self.MAX_PAYLOAD_BYTES:
+            raise NativeInputError("native_input_payload_out_of_bounds")
+
+        helper = Path(__file__).resolve().with_name("macos_native_input.swift")
+        if helper.is_symlink() or not helper.is_file():
+            raise NativeInputError("native_input_helper_unavailable")
+
+        token = ProcessManager.set_request_id(request_id)
+        try:
+            result = self._process_manager.run(
+                "/usr/bin/swift",
+                [str(helper)],
+                Path(__file__).resolve().parent,
+                timeout_seconds,
+                input_data=encoded,
+            )
+        except (OSError, TypeError, ValueError) as exc:
+            raise NativeInputError("native_input_helper_failed") from exc
+        finally:
+            ProcessManager.reset_request_id(token)
+
+        if getattr(result, "cancelled", False):
+            raise NativeInputDispatchUnknown("native_input_cancelled_dispatch_unknown")
+        if getattr(result, "timed_out", False):
+            raise NativeInputDispatchUnknown("native_input_timed_out_dispatch_unknown")
+        if getattr(result, "success", False) is not True:
+            raise NativeInputDispatchUnknown("native_input_helper_failed_dispatch_unknown")
+        output = getattr(result, "stdout", None)
+        if not isinstance(output, str):
+            raise NativeInputError("native_input_helper_output_invalid")
+        try:
+            raw = output.encode("utf-8", errors="strict")
+            if not raw or len(raw) > self.MAX_OUTPUT_BYTES:
+                raise ValueError("output_size")
+            response = json.loads(raw)
+        except (UnicodeEncodeError, ValueError, json.JSONDecodeError) as exc:
+            raise NativeInputDispatchUnknown("native_input_helper_output_invalid_dispatch_unknown") from exc
+        if not isinstance(response, dict) or set(response) != {
+            "status", "code", "process_id", "event_count"
+        }:
+            raise NativeInputDispatchUnknown("native_input_helper_output_invalid_dispatch_unknown")
+        if response.get("status") == "rejected":
+            code = response.get("code")
+            if not isinstance(code, str) or re.fullmatch(r"[a-z0-9_]{1,96}", code) is None:
+                code = "native_input_rejected"
+            raise NativeInputError(code)
+        if response.get("status") != "dispatched_unverified":
+            raise NativeInputDispatchUnknown("native_input_helper_status_unknown")
+        if response.get("code") != expected_code:
+            raise NativeInputDispatchUnknown("native_input_helper_output_invalid_dispatch_unknown")
+        process_id = response.get("process_id")
+        event_count = response.get("event_count")
+        if (
+            type(process_id) is not int or not 1 <= process_id <= 2_147_483_647
+            or type(event_count) is not int or event_count != 2
+        ):
+            raise NativeInputDispatchUnknown("native_input_helper_output_invalid_dispatch_unknown")
+        return NativeInputDispatchReceipt(
+            status="dispatched_unverified",
+            process_id=process_id,
+            event_count=event_count,
+        )

@@ -1,3 +1,12 @@
+## 2026-11-11 — ADR-076 Batch 4 Native Input source implementation (LOCAL VALIDATION PENDING)
+
+- Implemented the standalone Swift/Quartz helper and typed Python adapter, bound to Batch 3 semantic/visual target revalidation and ProcessManager cancellation/timeout.
+- Added 13 focused Python tests covering schema/bounds, target revalidation, no-dispatch failures, helper response handling, cancellation/timeout and non-macOS rejection.
+- No Action catalogue expansion or product execution wiring. `TYPE_TEXT` remains excluded; legacy AppleScript/Unicode paths are untouched.
+- No tests or Swift type-check have been run. Native macOS/TCC and E2E remain open.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 4 Native Input scope accepted (SOURCE NOT STARTED)
 
 - Repository audit found the existing `macos_unicode_input.swift` is a legacy TYPE_TEXT helper and the current pointer/keyboard adapter uses AppleScript/System Events for click/key; neither is the new durable Operation native-input API.

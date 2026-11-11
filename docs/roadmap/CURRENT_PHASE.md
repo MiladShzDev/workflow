@@ -1,3 +1,9 @@
+## 2026-11-11 — ADR-076 Batch 4 Native Input source implementation (VALIDATION PENDING)
+
+Batch 4 now has a separate Swift/Quartz CGEvent helper, a typed Python adapter that consumes Batch 3 Operation target bindings, and 13 focused test cases. Supported internal forms are semantic left click, visual left click and a restricted non-destructive single-key press. `TYPE_TEXT` remains excluded. The adapter is not connected to the product Action catalogue or execution route. Python tests and macOS Swift type-check remain pending; actual TCC and UI E2E are Batch 7 gates. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 4 Native Input scope accepted; source implementation not started
 
 Batch 4 is scoped in ADR-076. The implementation will add a separate fixed-purpose Swift/Quartz CGEvent helper and a typed Python adapter for semantic click, visual click and a restricted non-destructive key allowlist. `TYPE_TEXT` remains explicitly excluded. The adapter must use Batch 3 Operation target revalidation and ProcessManager cancellation/timeout. It will not be connected to product Action execution or add catalogue entries; Batch 5 owns that integration. Native macOS/TCC and real dispatch acceptance remain Batch 7 gates. Preserve `backend/data/`.

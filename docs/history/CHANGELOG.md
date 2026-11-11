@@ -1,3 +1,12 @@
+## 2026-11-11 — ADR-076 Batch 4 Native Input implementation source committed (VALIDATION PENDING)
+
+- Added separate `macos_native_input.swift` and `macos_native_input.py` for fixed-purpose Quartz input; no legacy adapter, AppleScript helper, Action catalogue, API route, Desktop UI or `backend/data/` file changed.
+- Added 13 focused Python test cases. Test source is complete but NOT RUN.
+- The API accepts only semantic click, visual click and allowlisted single-key input. `TYPE_TEXT` remains explicitly out of scope. Native dispatch returns unverified status only.
+- Python tests and macOS Swift type-check are pending developer-machine validation. Actual TCC and UI E2E remain Batch 7 gates.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 4 Native Input scope recorded
 
 - Added repository-grounded Batch 4 scope, dependencies, security constraints, affected files, acceptance criteria and explicit non-goals to ADR-076.

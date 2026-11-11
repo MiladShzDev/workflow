@@ -1,3 +1,12 @@
+## 2026-11-11 — ADR-076 Batch 4 Native Input source implemented; local validation pending
+
+- Added the standalone Swift/Quartz CGEvent helper, typed Python adapter and 13 focused test cases; exact source paths and security boundary are specified in ADR-076.
+- The adapter is not connected to product Action execution or the durable Action catalogue. It supports only semantic click, visual click and a restricted single-key allowlist. `TYPE_TEXT` remains excluded.
+- **Validation NOT RUN:** Python tests, Swift type-check, formatter, analyzer, compile/build and native dispatch have not been run. Developer-machine validation is the next gate, one command at a time.
+- Native macOS/TCC and real UI outcome acceptance remain Batch 7 gates. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 3 Target Resolution focused local validation PASS (DEVELOPER-REPORTED)
 
 - **Validated source checkout:** `3f3974625d018f0e18b3ee7151091d3e9f7ed4d9`; the developer's local HEAD was confirmed at this exact source commit before testing.
