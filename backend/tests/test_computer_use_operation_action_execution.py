@@ -470,7 +470,7 @@ class OperationActionExecutionTests(unittest.TestCase):
         )
         self.assertTrue(admitted)
 
-        content = b'{"verified":true}'
+        content = b'{"application":"Calculator","running":true}'
         verifier = _EvidenceVerifier(matched=True)
         evidence_registry = _EvidenceRegistry(content)
         service = ActionOutcomeVerificationService(
