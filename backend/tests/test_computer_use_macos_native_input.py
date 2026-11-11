@@ -159,6 +159,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
     def test_semantic_type_text_dispatches_exact_bounded_unicode_to_focused_safe_field(self):
         binding = replace(_binding(), element_id="notes-field", role="AXTextField", label="Notes",
                           ax_identifier="notes-field", focused=True, editable=True)
+        self.adapter._approved_text_resolver = lambda **kwargs: "سلام 🌱"
         with (
             patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
             patch.object(self.process_manager, "run", return_value=self._managed_success(
@@ -176,6 +177,21 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         self.assertEqual(payload["mode"], "semantic_type_text")
         self.assertEqual(payload["text"], "سلام 🌱")
         self.assertEqual(receipt.event_count, 2)
+
+    def test_semantic_type_text_fails_closed_without_approved_operation_binding(self):
+        with self.assertRaisesRegex(NativeInputError, "approved_operation_text_binding_missing"):
+            self.adapter.type_text_semantic(
+                _semantic_target(), "ordinary text", operation_record=self.operation,
+                request_state=self.request_state, conversation_id=self.conversation_id,
+            )
+
+    def test_semantic_type_text_rejects_text_mismatching_approved_operation_binding(self):
+        self.adapter._approved_text_resolver = lambda **kwargs: "approved text"
+        with self.assertRaisesRegex(NativeInputError, "text_does_not_match_approved_operation_binding"):
+            self.adapter.type_text_semantic(
+                _semantic_target(), "different text", operation_record=self.operation,
+                request_state=self.request_state, conversation_id=self.conversation_id,
+            )
 
     def test_semantic_type_text_rejects_sensitive_content_before_dispatch(self):
         for text in ("my password", "API key", "رمز عبور"):

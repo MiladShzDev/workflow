@@ -10,7 +10,7 @@ import platform
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 from agent.computer_use.observation_snapshot_registry import ObservationTargetBinding
 from agent.computer_use.operation_target_resolution import (
@@ -57,6 +57,7 @@ class MacOSNativeInputAdapter:
         *,
         target_resolver: OperationTargetResolver,
         process_manager: ProcessManager,
+        approved_text_resolver: Callable[..., str | None] | None = None,
     ) -> None:
         if not isinstance(target_resolver, OperationTargetResolver):
             raise TypeError("target_resolver must be the trusted OperationTargetResolver")
@@ -64,6 +65,9 @@ class MacOSNativeInputAdapter:
             raise TypeError("process_manager must be the trusted ProcessManager")
         self._resolver = target_resolver
         self._process_manager = process_manager
+        if approved_text_resolver is not None and not callable(approved_text_resolver):
+            raise TypeError("approved_text_resolver must be a trusted callable")
+        self._approved_text_resolver = approved_text_resolver
 
     def click_semantic(
         self,
@@ -156,6 +160,19 @@ class MacOSNativeInputAdapter:
         return receipt
 
     def type_text_semantic(self, target, text, *, operation_record, request_state, conversation_id, timeout_seconds=10):
+        if not callable(self._approved_text_resolver):
+            raise NativeInputError("approved_operation_text_binding_missing")
+        try:
+            approved_text = self._approved_text_resolver(
+                operation_record=operation_record,
+                request_state=request_state,
+                conversation_id=conversation_id,
+                request_id=target.request_id,
+            )
+        except Exception as exc:
+            raise NativeInputError("approved_operation_text_binding_unavailable") from exc
+        if not isinstance(approved_text, str) or approved_text != text:
+            raise NativeInputError("text_does_not_match_approved_operation_binding")
         if (not isinstance(text, str) or not text or len(text) > self.MAX_TEXT_CHARACTERS
                 or self._SENSITIVE_MARKER.search(text) is not None
                 or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in text)):
