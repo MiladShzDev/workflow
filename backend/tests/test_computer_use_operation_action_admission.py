@@ -11,17 +11,17 @@ from agent.storage.request_store import RequestStore
 
 class _Engine:
     policy_version = "policy-v1"
-    allowed_operation_action_types = frozenset({"LAUNCH_APPLICATION"})
+    allowed_operation_action_types = frozenset({"LAUNCH_APPLICATION", "FOCUS_APPLICATION"})
 
     def validate_proposal_request(self, request):
         return None
 
 
-def _action():
+def _action(action_name="launch_application"):
     return ActionRequest(
         name="computer_use",
         parameters={
-            "action": "launch_application",
+            "action": action_name,
             "parameters": {"application": "Calculator"},
             "timeout_seconds": 30,
             "destructive": False,
@@ -30,17 +30,27 @@ def _action():
     )
 
 
-def _operation():
+def _operation(action_types=("LAUNCH_APPLICATION",)):
+    effects = {
+        "LAUNCH_APPLICATION": "application.launch",
+        "FOCUS_APPLICATION": "application.focus",
+    }
+    conditions = {
+        "LAUNCH_APPLICATION": "application_running",
+        "FOCUS_APPLICATION": "application_focused",
+    }
     proposal = {
         "intent": {
-            "goal": "Open Calculator",
-            "success_conditions": ["application_running"],
+            "goal": "Open and focus Calculator" if len(action_types) == 2 else (
+                "Focus Calculator" if action_types == ("FOCUS_APPLICATION",) else "Open Calculator"
+            ),
+            "success_conditions": [conditions[action] for action in action_types],
         },
         "scope": {
             "application_targets": ["Calculator"],
             "allowed_paths": [],
-            "allowed_effects": ["application.launch"],
-            "allowed_action_types": ["LAUNCH_APPLICATION"],
+            "allowed_effects": [effects[action] for action in action_types],
+            "allowed_action_types": list(action_types),
             "max_action_count": 4,
             "deadline_seconds": 120,
         },
@@ -72,7 +82,7 @@ class OperationActionAdmissionTests(unittest.TestCase):
         self.request_manager.register_local_computer_use_request(
             "request-1",
             "provider-local",
-            "User: open Calculator",
+            "User: open Calculator and focus it",
             model_id="model-local",
         )
         self.assertTrue(self.request_manager.update_status("request-1", "queued"))
@@ -145,6 +155,63 @@ class OperationActionAdmissionTests(unittest.TestCase):
         self.assertTrue(second.success)
         self.assertEqual(second.status, "admitted")
         self.assertEqual(second.action["sequence"], 2)
+
+    def test_backend_enforces_launch_before_focus_within_one_approved_operation(self):
+        operation = _operation(("LAUNCH_APPLICATION", "FOCUS_APPLICATION"))
+        self.record = self.store.create_operation(operation, idempotency_key="multi-step-operation")
+        self.record = self.store.decide_operation(
+            self.record["operation_id"],
+            approval_id=self.record["approval_id"],
+            decision="approved",
+            expected_digest=self.record["operation_digest"],
+            request_id="request-1",
+            conversation_id="c" * 32,
+        )
+
+        focus_first = self.admit(action=_action("focus_application"), key="focus-first")
+        self.assertFalse(focus_first.success)
+        self.assertEqual(focus_first.status, "conflict")
+        self.assertIn("prerequisite", focus_first.reason)
+        self.assertEqual(self.store.get_operation(self.record["operation_id"])["action_ledger"], [])
+        self.assertIsNot(
+            self.request_manager.get("request-1").get("computer_use_execution_admitted"), True
+        )
+
+        launch = self.admit(key="launch-first")
+        self.assertTrue(launch.success)
+        self.assertEqual(launch.action["action_type"], "LAUNCH_APPLICATION")
+        self.store.record_operation_action_outcome(
+            self.record["operation_id"],
+            action_id=launch.action["action_id"],
+            expected_action_digest=launch.action["action_digest"],
+            outcome="succeeded",
+            verified=True,
+            evidence_id="f" * 32,
+        )
+        self.assertTrue(self.request_manager.release_operation_action_admission(
+            "request-1", self.record["operation_id"], launch.action["action_id"]
+        ))
+
+        focus = self.admit(action=_action("focus_application"), key="focus-after-launch")
+        self.assertTrue(focus.success)
+        self.assertEqual(focus.action["action_type"], "FOCUS_APPLICATION")
+        self.assertEqual(focus.action["sequence"], 2)
+        self.assertEqual(self.store.get_operation(self.record["operation_id"])["approval_id"], self.record["approval_id"])
+
+    def test_focus_only_operation_does_not_require_launch_outside_approved_scope(self):
+        operation = _operation(("FOCUS_APPLICATION",))
+        self.record = self.store.create_operation(operation, idempotency_key="focus-only-operation")
+        self.record = self.store.decide_operation(
+            self.record["operation_id"],
+            approval_id=self.record["approval_id"],
+            decision="approved",
+            expected_digest=self.record["operation_digest"],
+            request_id="request-1",
+            conversation_id="c" * 32,
+        )
+        result = self.admit(action=_action("focus_application"), key="focus-only")
+        self.assertTrue(result.success)
+        self.assertEqual(result.action["action_type"], "FOCUS_APPLICATION")
 
     def test_terminal_idempotent_replay_does_not_reacquire_request_fence(self):
         first = self.admit()

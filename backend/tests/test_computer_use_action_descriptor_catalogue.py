@@ -1,8 +1,13 @@
 import unittest
 
+from dataclasses import replace
+import unittest
+
 from agent.computer_use.action_descriptor_catalogue import (
     ACTION_DESCRIPTOR_CATALOGUE_VERSION,
+    ActionDescriptorCatalogue,
     catalogue_action_types,
+    catalogue_action_specs,
     resolve_action_descriptor_spec,
 )
 
@@ -33,6 +38,30 @@ class ActionDescriptorCatalogueTests(unittest.TestCase):
             launch.precondition_ids,
             ("request_active", "effective_policy_allows_action"),
         )
+
+    def test_focus_declares_conditional_launch_prerequisite(self):
+        specs = {spec.action_type: spec for spec in catalogue_action_specs()}
+        self.assertEqual(specs["LAUNCH_APPLICATION"].required_prior_action_types, ())
+        self.assertEqual(specs["FOCUS_APPLICATION"].required_prior_action_types, ("LAUNCH_APPLICATION",))
+
+    def test_catalogue_rejects_unknown_or_cyclic_action_prerequisites(self):
+        specs = {spec.action_type: spec for spec in catalogue_action_specs()}
+        with self.assertRaises(ValueError):
+            ActionDescriptorCatalogue({
+                **specs,
+                "LAUNCH_APPLICATION": replace(
+                    specs["LAUNCH_APPLICATION"], required_prior_action_types=("UNKNOWN",)
+                ),
+            })
+        with self.assertRaises(ValueError):
+            ActionDescriptorCatalogue({
+                "LAUNCH_APPLICATION": replace(
+                    specs["LAUNCH_APPLICATION"], required_prior_action_types=("FOCUS_APPLICATION",)
+                ),
+                "FOCUS_APPLICATION": replace(
+                    specs["FOCUS_APPLICATION"], required_prior_action_types=("LAUNCH_APPLICATION",)
+                ),
+            })
 
     def test_operation_target_binding_schema_is_reserved_for_backend_issued_refs(self):
         from agent.computer_use.action_descriptor_catalogue import (

@@ -15,6 +15,10 @@ from agent.computer_use.action_descriptor_builder import (
     ActionDescriptorBuildError,
     build_trusted_operation_action_descriptor,
 )
+from agent.computer_use.action_descriptor_catalogue import (
+    ActionDescriptorCatalogue,
+    DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
+)
 from agent.computer_use.approval_store import (
     ApprovalConflict,
     ApprovalNotFound,
@@ -43,6 +47,7 @@ def admit_operation_action(
     approval_store: ComputerUseApprovalStore,
     conversation_id_for_request: Callable[[str], str | None],
     engine: Any,
+    catalogue: ActionDescriptorCatalogue = DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
 ) -> OperationActionAdmissionResult:
     """Validate, persist and fence one Operation Action admission atomically.
 
@@ -80,7 +85,11 @@ def admit_operation_action(
             request_state=state,
             conversation_id=conversation_id,
             engine=engine,
+            catalogue=catalogue,
         )
+        spec = catalogue.get(descriptor.action_type)
+        if spec is None:
+            raise ActionDescriptorBuildError("action_descriptor_spec_unavailable")
         entry = approval_store.admit_operation_action(
             operation_id,
             approval_id=approval_id,
@@ -89,6 +98,7 @@ def admit_operation_action(
             conversation_id=conversation_id,
             action=descriptor.to_store_dict(),
             idempotency_key=idempotency_key,
+            required_prior_action_types=spec.required_prior_action_types,
         )
         if entry.get("status") == "admitted":
             return {"action_id": entry["action_id"], "entry": entry}

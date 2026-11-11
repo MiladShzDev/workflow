@@ -101,6 +101,16 @@ _FOCUS_PERSIAN = (
     re.compile(r"(?:برنامه\s+)?(.+?)\s+را\s+بیار\s+جلو[.!؟]*"),
     re.compile(r"پنجره\s+(.+?)\s+را\s+بیار\s+جلو[.!؟]*"),
 )
+_COMPOUND_LAUNCH_FOCUS_ENGLISH = re.compile(
+    r"(?:please\s+)?(?:open|launch|start)\s+(?:the\s+)?(.+?)"
+    r"(?:\s+(?:app|application))?\s+and\s+(?:then\s+)?"
+    r"(?:focus\s+(?:it|the\s+same\s+app)|bring\s+(?:it|the\s+same\s+app)\s+to\s+the\s+front)[.!?]*",
+    re.IGNORECASE,
+)
+_COMPOUND_LAUNCH_FOCUS_PERSIAN = re.compile(
+    r"(?:لطفاً\s+)?(?:برنامه\s+)?(.+?)\s+(?:را|رو)\s+(?:باز|اجرا)\s+کن"
+    r"\s+و\s+(?:(?:آن|همان)\s+را\s+)?(?:فعال|فوکوس)\s+کن[.!؟]*"
+)
 _OBSERVE_ENGLISH = (
     re.compile(r"(?:please\s+)?(?:read|inspect|observe)\s+(?:the\s+)?(?:ui\s+text|text|ui)\s+(?:in|of)\s+(?:the\s+)?(.+?)(?:\s+(?:app|application))?[.!?]*", re.IGNORECASE),
     re.compile(r"(?:please\s+)?(?:inspect|observe)\s+(?:the\s+)?(.+?)(?:\s+(?:app|application))?\s+ui[.!?]*", re.IGNORECASE),
@@ -149,8 +159,18 @@ def _explicit_target(request_prompt: str, patterns: tuple[re.Pattern, ...]) -> s
 
 
 def requested_focus_application(request_prompt: str) -> str | None:
-    """Resolve only an explicit focus/bring-to-front command."""
-    return _explicit_target(request_prompt, _FOCUS_ENGLISH + _FOCUS_PERSIAN)
+    """Resolve an explicit focus command, including a same-target compound launch."""
+    explicit = _explicit_target(request_prompt, _FOCUS_ENGLISH + _FOCUS_PERSIAN)
+    if explicit is not None:
+        return explicit
+    message = latest_user_turn(request_prompt)
+    if message is None:
+        return None
+    normalized = " ".join(message.split())
+    match = _COMPOUND_LAUNCH_FOCUS_ENGLISH.fullmatch(normalized)
+    if match is None:
+        match = _COMPOUND_LAUNCH_FOCUS_PERSIAN.fullmatch(normalized)
+    return _normalize_name(match.group(1)) if match is not None else None
 
 
 def proposal_matches_focus_intent(request_prompt: str, proposed_application: str) -> bool:

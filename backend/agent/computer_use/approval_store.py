@@ -408,7 +408,11 @@ class ComputerUseApprovalStore:
             self._write_operation(record)
             return self._public_operation(record)
 
-    def admit_operation_action(self, operation_id: str, *, approval_id: str, expected_digest: str, request_id: str, conversation_id: str, action: dict[str, Any], idempotency_key: str) -> dict[str, Any]:
+    def admit_operation_action(
+        self, operation_id: str, *, approval_id: str, expected_digest: str,
+        request_id: str, conversation_id: str, action: dict[str, Any],
+        idempotency_key: str, required_prior_action_types: tuple[str, ...] = (),
+    ) -> dict[str, Any]:
         """Persist admission for one prevalidated Action; never dispatch side effects."""
         self._validate_opaque_id(operation_id, "operation_id")
         if any(not isinstance(v, str) or not v.strip() or len(v) > 256 for v in (approval_id, request_id, conversation_id)):
@@ -417,6 +421,15 @@ class ComputerUseApprovalStore:
             raise ValueError("Operation digest is invalid")
         if not isinstance(idempotency_key, str) or not idempotency_key.strip() or len(idempotency_key) > 128:
             raise ValueError("Action idempotency key is invalid")
+        if (
+            not isinstance(required_prior_action_types, tuple)
+            or len(set(required_prior_action_types)) != len(required_prior_action_types)
+            or any(
+                not isinstance(value, str) or not value.strip() or value != value.strip() or len(value) > 64
+                for value in required_prior_action_types
+            )
+        ):
+            raise ValueError("Action prerequisite metadata is invalid")
         fields = {"action_type", "effect", "target_binding_ref", "content_binding_ref", "parameters", "preconditions", "postconditions"}
         if not isinstance(action, dict) or set(action) != fields:
             raise ValueError("Action descriptor fields are invalid")
@@ -461,6 +474,20 @@ class ComputerUseApprovalStore:
                     return dict(prior)
             if record["status"] not in {"approved", "executing"}:
                 raise ApprovalConflict("Operation is not active for Action admission")
+            for dependency in required_prior_action_types:
+                if dependency not in scope["allowed_action_types"]:
+                    continue
+                prerequisite = next(
+                    (item for item in ledger if item.get("action_type") == dependency),
+                    None,
+                )
+                if (
+                    prerequisite is None
+                    or prerequisite.get("status") != "succeeded"
+                    or prerequisite.get("outcome_verified") is not True
+                    or not isinstance(prerequisite.get("evidence_id"), str)
+                ):
+                    raise ApprovalConflict("Action prerequisite is not independently verified")
             if len(ledger) >= scope["max_action_count"]:
                 raise ApprovalConflict("Operation Action count limit has been reached")
             if ledger and ledger[-1]["status"] != "succeeded":

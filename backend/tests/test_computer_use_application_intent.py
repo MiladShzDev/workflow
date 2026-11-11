@@ -83,6 +83,28 @@ class ApplicationIntentBindingTests(unittest.TestCase):
         self.assertFalse(proposal_matches_focus_intent("User: open TextEdit", "TextEdit"))
         self.assertFalse(proposal_matches_focus_intent("User: inspect TextEdit UI", "TextEdit"))
 
+    def test_compound_launch_and_focus_requires_both_verbs_and_same_target(self):
+        from agent.computer_use.application_intent import (
+            proposal_matches_focus_intent, requested_focus_application,
+        )
+        prompt = "User: Open Calculator and then focus it"
+        self.assertEqual(requested_focus_application(prompt), "calculator")
+        self.assertTrue(proposal_matches_launch_intent(prompt, "Calculator"))
+        self.assertTrue(proposal_matches_focus_intent(prompt, "Calculator"))
+        self.assertFalse(proposal_matches_focus_intent(prompt, "TextEdit"))
+        self.assertFalse(proposal_matches_focus_intent("User: open Calculator", "Calculator"))
+        self.assertFalse(proposal_matches_focus_intent("User: launch Calculator and inspect it", "Calculator"))
+
+    def test_persian_compound_launch_and_focus_binds_same_application(self):
+        from agent.computer_use.application_intent import (
+            proposal_matches_focus_intent, requested_focus_application,
+        )
+        prompt = "User: برنامه ماشین حساب را باز کن و فوکوس کن"
+        self.assertEqual(requested_focus_application(prompt), "calculator")
+        self.assertTrue(proposal_matches_launch_intent(prompt, "Calculator"))
+        self.assertTrue(proposal_matches_focus_intent(prompt, "Calculator"))
+        self.assertFalse(proposal_matches_focus_intent(prompt, "TextEdit"))
+
     def test_focus_rejects_mismatched_and_ambiguous_targets(self):
         from agent.computer_use.application_intent import proposal_matches_focus_intent
         self.assertFalse(proposal_matches_focus_intent("User: focus TextEdit", "Calculator"))

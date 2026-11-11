@@ -41,6 +41,7 @@ class ActionDescriptorSpec:
         "effective_policy_allows_action",
         "target_revalidated_before_dispatch",
     )
+    required_prior_action_types: tuple[str, ...] = ()
 
 
 _CATALOGUE = MappingProxyType({
@@ -58,6 +59,7 @@ _CATALOGUE = MappingProxyType({
         risk_class="low",
         max_timeout_seconds=30,
         precondition_ids=("request_active", "effective_policy_allows_action"),
+        required_prior_action_types=(),
     ),
     "FOCUS_APPLICATION": ActionDescriptorSpec(
         action_type="FOCUS_APPLICATION",
@@ -73,6 +75,7 @@ _CATALOGUE = MappingProxyType({
         risk_class="low",
         max_timeout_seconds=30,
         precondition_ids=("request_active", "effective_policy_allows_action"),
+        required_prior_action_types=("LAUNCH_APPLICATION",),
     ),
 })
 
@@ -198,6 +201,12 @@ class ActionDescriptorCatalogue:
                 or not isinstance(spec.precondition_ids, tuple)
                 or len(set(spec.precondition_ids)) != len(spec.precondition_ids)
                 or any(not _valid_normalized_text(item, maximum=128) for item in spec.precondition_ids)
+                or not isinstance(spec.required_prior_action_types, tuple)
+                or len(set(spec.required_prior_action_types)) != len(spec.required_prior_action_types)
+                or any(
+                    not _valid_normalized_text(item, maximum=64) or item == name
+                    for item in spec.required_prior_action_types
+                )
                 or not _valid_normalized_text(spec.adapter_operation, maximum=64)
                 or not _valid_normalized_text(spec.verifier_source, maximum=128)
                 or not isinstance(spec.required_capabilities, tuple)
@@ -210,6 +219,27 @@ class ActionDescriptorCatalogue:
             ):
                 raise ValueError("Action descriptor spec registration is invalid")
             normalized[name] = spec
+
+        for name, spec in normalized.items():
+            if any(dependency not in normalized for dependency in spec.required_prior_action_types):
+                raise ValueError("Action descriptor prerequisite references an unknown Action")
+
+        visiting: set[str] = set()
+        visited: set[str] = set()
+
+        def visit(name: str) -> None:
+            if name in visiting:
+                raise ValueError("Action descriptor prerequisites contain a cycle")
+            if name in visited:
+                return
+            visiting.add(name)
+            for dependency in normalized[name].required_prior_action_types:
+                visit(dependency)
+            visiting.remove(name)
+            visited.add(name)
+
+        for name in normalized:
+            visit(name)
         self._specs = MappingProxyType(normalized)
 
     def action_types(self) -> frozenset[str]:
