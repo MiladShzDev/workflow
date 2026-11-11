@@ -577,7 +577,16 @@ class _AgentShellState extends State<AgentShell> {
                     consent['target_application_id'] == applicationId &&
                     consent['capture_mode'] == 'one_shot' &&
                     consent['max_frames'] == 1;
-                if (consentIsBound) {
+                final createdAt = DateTime.tryParse(
+                  operation['created_at']?.toString() ?? '',
+                );
+                final deadlineSeconds = scope is Map ? scope['deadline_seconds'] : null;
+                final operationDeadline = createdAt != null && deadlineSeconds is int
+                    ? createdAt.add(Duration(seconds: deadlineSeconds))
+                    : null;
+                final deadlineAllowsCapture = operationDeadline != null &&
+                    operationDeadline.difference(DateTime.now()).inSeconds >= 1;
+                if (consentIsBound && deadlineAllowsCapture) {
                   try {
                     final capture = await MacOSVisualCaptureService.captureOneVisibleWindow(
                       applicationId: applicationId,
@@ -590,6 +599,8 @@ class _AgentShellState extends State<AgentShell> {
                   } catch (_) {
                     visualStatus = 'unavailable';
                   }
+                } else if (consentIsBound) {
+                  visualStatus = 'timed_out';
                 }
                 try {
                   final observation = await ComputerUseOperationService.observe(
