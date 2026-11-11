@@ -5,7 +5,7 @@
 - Implementation proceeds directly on main with latest-SHA compare-and-swap publication; no Worktrees; preserve backend/data/.
 - The process-wide Computer Use Execution Gate remains fully removed. Per-request controls, one Operation approval and Backend authority remain mandatory.
 - Desktop Operation runner correction commit: a7aad8722a0fc348fed73e42fb95dba8d96033aa. Invalid admission responses before Execute no longer imply that an Action side effect may have occurred; a regression test was added.
-- **Local validation pending:** no PASS is claimed for the corrected runner. The existing developer-reported 108/108 focused Backend tests remain scoped to their previously validated checkout; they do not validate this Desktop correction.
+- **Developer-reported focused local validation PASS:** four Flutter suites passed **70/70 tests** on checkout HEAD `5ab37f64f3555e4203ba5ae2d026b1a17d58e754`; analyzer reported 27 info notices and zero errors/warnings; `git diff --check` completed without errors. Formatting was applied to five Desktop files before testing. Native macOS/TCC and end-to-end acceptance remain open.
 - Do not infer the scope of ADR-076 Batches 2–7 from their numbering; establish scope and acceptance criteria from repository evidence before implementation.
 
 ---

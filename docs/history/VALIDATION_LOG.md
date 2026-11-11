@@ -1,3 +1,22 @@
+## 2026-11-10 — ADR-076 Desktop Operation runner focused local validation PASS (DEVELOPER-REPORTED)
+
+- **Checkout:** `git rev-parse HEAD` returned `5ab37f64f3555e4203ba5ae2d026b1a17d58e754`, matching the then-current `main` head.
+- **Formatting:** from `desktop/`, `dart format` was run over `lib/main.dart`, `lib/services/computer_use_operation_runner.dart`, `lib/widgets/conversation_timeline.dart`, `test/services/computer_use_operation_runner_test.dart`, and `test/widgets/conversation_timeline_test.dart`; the formatter reported five files formatted/changed. Tests below were run after formatting.
+- **Focused Flutter tests** (from `desktop/`):
+  - `flutter test test/services/computer_use_operation_runner_test.dart` — **7/7 PASS**.
+  - `flutter test test/widgets/conversation_timeline_test.dart` — **12/12 PASS**.
+  - `flutter test test/computer_use_operation_service_test.dart` — **8/8 PASS**.
+  - `flutter test test/native_inference_service_test.dart` — **43/43 PASS**.
+  - **Total: 70/70 PASS.** An initial attempt used the incorrect path `test/services/native_inference_service_test.dart` and did not execute a test; the corrected path above passed.
+- **Analyzer:** targeted `flutter analyze` over the five Desktop files completed with **0 errors, 0 warnings and 27 info-level notices**. These info notices are recorded as non-failing lint output, not as a clean analyzer result.
+- **Whitespace validation:** `git diff --check` completed without reported errors from the repository root.
+- **Working-tree context:** local `git status --short` showed modifications to the five formatted Desktop files and numerous generated/modified `backend/data/` artifacts. These local files were not included in this documentation update; `backend/data/` must be preserved. The formatter had changed the Desktop files before tests, so this is evidence for the tested checkout plus local formatting output, not a claim that the working tree was pristine.
+- **Evidence provenance:** all commands and outputs were run/reported by the developer on macOS; the repository agent did not run local tests.
+- **Acceptance boundary:** PASS for the focused Desktop runner, timeline, Operation transport and native inference regression suites, targeted analyzer (with info notices), and whitespace check. This is not a full Flutter suite, full Backend suite, packaged macOS/TCC validation, native OS acceptance or end-to-end Computer Use acceptance.
+- **Safety:** no Backend source or Action catalogue change is part of this validation update. No process-wide Execution Gate, native input or screenshot capability was introduced. Preserve all `backend/data/` artifacts.
+
+---
+
 ## 2026-11-10 — ADR-076 Amendment A focused Backend validation PASS (DEVELOPER-REPORTED)
 
 - **Tested checkout:** `4f7556ce670be8b5089a7445302b4c63eeee73d5`; terminal output showed `HEAD -> main, origin/main, origin/HEAD` at the same commit.

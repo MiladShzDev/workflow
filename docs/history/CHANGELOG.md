@@ -1,3 +1,12 @@
+## 2026-11-10 — ADR-076 Desktop Operation runner focused validation
+
+- Developer-reported focused Flutter validation passed **70/70 tests**: Operation runner 7/7, conversation timeline 12/12, Operation transport 8/8 and native inference 43/43.
+- Targeted analyzer reported 27 info-level notices, zero errors and zero warnings. `git diff --check` completed without reported errors.
+- Validation was performed on checkout HEAD `5ab37f64f3555e4203ba5ae2d026b1a17d58e754` after formatting five Desktop files. See `docs/history/VALIDATION_LOG.md` for exact commands, working-tree context and limitations.
+- Native macOS/TCC and end-to-end Computer Use acceptance remain open. No `backend/data/` artifacts were included or changed by this documentation update.
+
+---
+
 ## 2026-11-12 — ADR-076 implementation governance and runner admission correction
 
 - Added ADR-076 Amendment B as the normative batch workflow: complete all source and direct/regression tests for a bounded Batch before requesting its primary validation run; after failures, rerun only the failing tests and necessary regressions.

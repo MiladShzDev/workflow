@@ -4,7 +4,7 @@
 - After a failure, fix the relevant boundary and rerun the failing tests plus necessary regressions. Validation PASS requires actual developer-run local evidence.
 - Work directly on main with latest-SHA compare-and-swap updates; no Worktrees; preserve backend/data/.
 - Desktop runner correction commit: a7aad8722a0fc348fed73e42fb95dba8d96033aa. Invalid admission responses before Execute are no longer reported as possible side effects; regression source added.
-- **Local validation pending** for this Desktop correction. Existing 108/108 Backend evidence remains limited to its previously validated checkout. macOS/TCC and end-to-end acceptance remain open.
+- **Developer-reported focused local validation PASS:** four Flutter suites passed **70/70 tests** on checkout HEAD `5ab37f64f3555e4203ba5ae2d026b1a17d58e754`; analyzer reported 27 info notices, zero errors/warnings; `git diff --check` completed without errors. Five Desktop files were formatted before tests. Native macOS/TCC and end-to-end acceptance remain open.
 - No Action catalogue expansion, native input/screenshot path, or process-wide Execution Gate was introduced.
 
 ---

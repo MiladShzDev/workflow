@@ -1,9 +1,9 @@
-## 2026-11-12 — ADR-076 runner admission failure semantics (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+## 2026-11-10 — ADR-076 runner admission failure semantics (SOURCE UPDATED; FOCUSED LOCAL VALIDATION PASS)
 
 - Corrected the Desktop runner's uncertainty classification: a malformed or mismatched durable Action admission response is a pre-dispatch failure and does not by itself imply a possible native side effect. An existing unknown Action ledger entry or an Execute request already attempted remains non-replayable/ambiguous.
 - Added a runner regression proving Execute and finalization are not called and mayHaveSideEffects remains false for a malformed admission response.
 - Source commit: a7aad8722a0fc348fed73e42fb95dba8d96033aa.
-- Local formatting, focused Flutter tests and analyzer remain pending. No PASS is claimed. The Backend remains authoritative; no Action catalogue or native capability changed.
+- Developer-reported local validation: runner 7/7, timeline 12/12, Operation transport 8/8 and native inference 43/43 — 70/70 PASS; targeted analyzer had 27 info notices and zero errors/warnings; `git diff --check` completed without errors. Five Desktop files were formatted before testing. The Backend remains authoritative; no Action catalogue or native capability changed. Native macOS/TCC and end-to-end acceptance remain open.
 
 ---
 

@@ -172,7 +172,7 @@ The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate remains false. No other
 ## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
 
 **Date:** 2026-11-09  
-**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; BATCH 1 CORE LIFECYCLE AND DESKTOP ACTION ORCHESTRATION SOURCE IMPLEMENTED; FOCUSED BACKEND VALIDATION PASS (DEVELOPER-REPORTED); DESKTOP RUNNER LOCAL VALIDATION PENDING; MACOS/TCC AND END-TO-END ACCEPTANCE OPEN; AMENDMENT B ACCEPTED  
+**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; BATCH 1 CORE LIFECYCLE AND DESKTOP ACTION ORCHESTRATION SOURCE IMPLEMENTED; FOCUSED BACKEND VALIDATION PASS (DEVELOPER-REPORTED); DESKTOP RUNNER FOCUSED LOCAL VALIDATION PASS (DEVELOPER-REPORTED, 70/70); MACOS/TCC AND END-TO-END ACCEPTANCE OPEN; AMENDMENT B ACCEPTED  
 **Supersedes:** The per-low-level-Action Human-in-the-Loop approval granularity in ADR-069/ADR-073/ADR-075 only; all unrelated decisions in those ADRs remain in force.  
 **Retains:** ADR-073 text-only Provider boundary, canonical ActionProtocol/ActionValidator/ActionExecutor path, identity binding, TCC, cancellation, timeout, idempotency, terminal fencing and outcome verification. The process-wide Computer Use Execution Gate is explicitly removed and MUST NOT be reintroduced; request-scoped approval and all per-Action safety controls remain mandatory.  
 **Canonical contract:** ADR-076 is the sole normative Computer Use contract. Supporting Computer Use contract documents have been retired; implementation evidence remains in source, tests, validation logs and historical records.
@@ -227,7 +227,7 @@ The proposal's visual modality also conflicted with ADR-073. The user has accept
 - Desktop Operation proposal extraction, canonical Operation card and single approval surface are integrated. Developer-reported focused Flutter validation on source baseline `313b9ac7b9da62713bd3506cbf3361970e54ba3d` covers **62/62 tests** across parser/inference, timeline and Operation transport suites; the targeted analyzer had zero errors and three pre-existing info notices.
 - Desktop Action lifecycle orchestration is now source implemented in commit `ffaacc9a055292985c05818dbe8a02daf14e0b41`. It reads only the Backend-canonical Operation envelope, supports exactly one application target and the existing `LAUNCH_APPLICATION` / `FOCUS_APPLICATION` catalogue, admits Actions with stable per-sequence idempotency keys, executes only Backend-returned durable Action IDs, and requests independent terminal verification after all Actions succeed.
 - Launch precedes focus when both are in scope. A dependent Action is not submitted unless the previous Action reports verified success. A previously admitted or unknown Action is never automatically replayed. A Continue control is exposed only when the durable Action ledger contains a verified-success prefix; it is not a second approval and does not add per-Action approval controls.
-- New runner and widget regressions are authored. **Local formatting, tests and analyzer for this orchestration source are pending**; no PASS is claimed for this batch. Native macOS/TCC and end-to-end Computer Use acceptance remain open.
+- New runner and widget regressions are authored. **Developer-reported focused local validation PASS:** runner 7/7, timeline 12/12, Operation transport 8/8 and native inference 43/43 (70/70 total); analyzer had 27 info notices and zero errors/warnings; `git diff --check` completed without errors. Five Desktop files were formatted before testing. Native macOS/TCC and end-to-end Computer Use acceptance remain open.
 - Admission responses that fail canonical validation before the Execute call are now classified as having no possible Action side effect; only an already-unknown ledger entry or an attempted Execute remains side-effect-ambiguous. Added a focused regression. Source correction commit: a7aad8722a0fc348fed73e42fb95dba8d96033aa; local validation remains pending.
 
   
@@ -2999,3 +2999,11 @@ nables existing Computer Use capabilities; it does not expand existing Action or
 
 **Invariant:** the process-wide Execution Gate remains fully removed and MUST NOT be reintroduced, including default-off, opt-in, environment/feature-flagged equivalents. Backend remains authoritative; preserve `backend/data/`.
 
+
+
+### Batch 1 Desktop runner validation evidence — 2026-11-10
+
+- Developer-reported local validation on checkout HEAD `5ab37f64f3555e4203ba5ae2d026b1a17d58e754`, after applying `dart format` to five Desktop source/test files.
+- Focused Flutter tests: runner **7/7**, timeline **12/12**, Operation transport **8/8** and native inference **43/43** — **70/70 PASS**.
+- Targeted `flutter analyze`: **0 errors, 0 warnings, 27 info-level notices**. `git diff --check` completed without reported errors.
+- This evidence covers the Desktop Operation runner/integration regressions only. It does not establish full Flutter/Backend validation, packaged macOS/TCC behavior, native OS acceptance or end-to-end Computer Use acceptance. The local working tree also contained generated/modified `backend/data/` artifacts, which were not part of this change and must be preserved.

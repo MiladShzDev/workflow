@@ -1,10 +1,11 @@
-## 2026-11-12 — ADR-076 Desktop runner correction and batch governance (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-10 — ADR-076 Desktop runner focused validation PASS (DEVELOPER-REPORTED)
 
 - The bounded Desktop Operation runner now distinguishes pre-dispatch admission rejection from an attempted/unknown Action outcome. The former does not claim a possible native side effect; the latter remains fail-stop and non-replayable.
 - Added a focused regression for invalid admission response, proving no Execute or finalization call occurs.
 - Source commit: a7aad8722a0fc348fed73e42fb95dba8d96033aa.
-- **Next validation gate:** one consolidated local Desktop validation for the completed runner slice (formatter, runner test, timeline test, Operation transport test, native inference regression and targeted analyzer), followed by diff-check. Do not rerun the full suite for individual edits.
-- ADR-076 Amendment B governs subsequent Batches. Batches 2–7 require repository-grounded scope and acceptance criteria before implementation. Native macOS/TCC and end-to-end acceptance remain open.
+- **Validation:** runner 7/7, timeline 12/12, Operation transport 8/8, native inference 43/43 — **70/70 PASS**. Targeted analyzer: 0 errors, 0 warnings, 27 info notices. `git diff --check` completed without errors. Five Desktop files were formatted before testing; exact commands/results are recorded in `docs/history/VALIDATION_LOG.md`.
+- **Next implementation gate:** define a bounded Batch 2 from inspected source/contracts, with explicit domain boundary, dependencies, affected files, direct/regression tests and acceptance criteria, then record that scope in ADR-076 before coding. Do not infer Batches 2–7 from their numbers.
+- Native macOS/TCC and end-to-end acceptance remain open.
 - No Backend changes, Action catalogue expansion, backend/data/, process-wide Execution Gate, native input or screenshot path.
 
 ---
