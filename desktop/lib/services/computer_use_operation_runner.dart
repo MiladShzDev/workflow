@@ -146,7 +146,14 @@ class ComputerUseOperationRunner {
 
       // Observation modalities are independent from Action verification. The
       // callback owns their fail-closed lifecycle and must not dispatch Actions.
-      if (observeOperation != null) await observeOperation();
+      if (observeOperation != null) {
+        try {
+          await observeOperation();
+        } catch (_) {
+          // Observation is an independent modality. Its local failure must
+          // never rewrite the verified outcome of the approved Action ledger.
+        }
+      }
       final finalization = await finalizeOperation();
       if (finalization['success'] == true &&
           finalization['operation_id'] == plan.operationId &&

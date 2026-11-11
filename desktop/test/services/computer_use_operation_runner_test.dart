@@ -412,4 +412,44 @@ void main() {
     expect(calls, ['observe', 'finalize']);
   });
 
+
+  test('observation callback failure does not erase verified Action success', () async {
+    var finalized = false;
+    final result = await ComputerUseOperationRunner.run(
+      operation: _operation(actionTypes: ['LAUNCH_APPLICATION']),
+      admitAction: ({
+        required action,
+        required parameters,
+        required idempotencyKey,
+      }) async => {
+        'status': 'admitted',
+        'action': _entry(
+          sequence: 1,
+          actionType: 'LAUNCH_APPLICATION',
+          actionId: '2' * 32,
+          status: 'admitted',
+        ),
+      },
+      executeAction: (actionId) async => {
+        'success': true,
+        'operation_id': 'd' * 32,
+        'action_id': actionId,
+        'status': 'succeeded',
+      },
+      observeOperation: () async {
+        throw StateError('local observation unavailable');
+      },
+      finalizeOperation: () async {
+        finalized = true;
+        return {
+          'success': true,
+          'operation_id': 'd' * 32,
+          'status': 'succeeded',
+        };
+      },
+    );
+    expect(finalized, isTrue);
+    expect(result.succeeded, isTrue);
+  });
+
 }
