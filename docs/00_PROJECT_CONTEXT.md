@@ -4509,3 +4509,12 @@ The Desktop Operation lifecycle client and Conversation Timeline single-approval
 ## 2026-11-11 — ADR-076 Batch 4 Native Input focused local validation PASS
 
 The standalone Swift/Quartz helper passed `swiftc -typecheck` with no diagnostics, and the focused Python adapter suite passed **14/14** tests on source baseline `4b7cefb947d4bb8b02e634d4e7dc9bdfc3261e29`. This closes only Batch 4's local adapter-contract validation gate. The helper remains disconnected from product Operation execution; catalogue integration belongs to Batch 5, and actual macOS/TCC plus UI E2E remain Batch 7 gates. Evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-11 — ADR-076 Batch 5 Extensible durable Action runtime (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Batch 5 source commits: `750ca83b3c4d0139552398eafdd728c1b163354b`, `cb0bb3f1d3a24cba44106864e7dacd242504963c`, `22580f9081f25b0b43761c488bbf0156feb942b0`, `9bac9622355c735ac4a698e9a358725dcd3e714c`, `5a5b1e8eb065e835efdd8eed2370adf9944fb781`, `71a01efc96553a57fdb599c470be523f9c37d355`, and verifier-dispatch correction `232a12d168c9ff83ed397018ef4f5ac5da211ba7`.
+- Runtime enforcement is spec-driven and extensible: trusted Action specs resolve immutable runtime bindings for policy authorization, live target revalidation, adapter dispatch and independent outcome verification. The verifier callback resolves the service method dynamically at invocation time.
+- Developer-reported local validation on source baseline `232a12d168c9ff83ed397018ef4f5ac5da211ba7`: **57 passed, 23 subtests passed** across the five focused Backend suites; the unavailable-verifier regression also passed independently (1/1). An earlier grouped run had one transient failure that did not reproduce in the isolated or final grouped rerun.
+- No new production Action was enabled; the default catalogue remains limited to Launch/Focus. Native Input is not wired into durable Operation execution. Live CGEvent/TCC, UI side-effect verification and end-to-end acceptance remain Batch 7 gates.
+- Evidence and exact commands: `docs/history/VALIDATION_LOG.md`. Preserve all `backend/data/` artifacts.

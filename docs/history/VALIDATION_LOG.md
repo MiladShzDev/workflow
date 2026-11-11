@@ -2076,3 +2076,19 @@ git diff --check
 - **Evidence provenance:** both commands and terminal outputs were supplied by the developer from the local Mac. The assistant did not execute local tests or compilation.
 - **Acceptance boundary:** Batch 4 focused adapter validation PASS. This does not establish real CGEvent dispatch, Accessibility/Post Event TCC attribution, live window/AX behavior, UI side-effect verification, Action catalogue integration or full Computer Use E2E. Actual macOS/TCC and product E2E remain open for Batch 7. Batch 5 owns catalogue/policy/verifier integration; Batch 4 remains deliberately disconnected from production Operation/Chat execution.
 - No formatter, analyzer, broader compile/build or live native dispatch was run. No `backend/data/` files were changed.
+
+
+## 2026-11-11 — ADR-076 Batch 5 extensible durable Action runtime (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- **Validated source baseline:** `232a12d168c9ff83ed397018ef4f5ac5da211ba7`; the developer previously confirmed this exact local HEAD with `git rev-parse HEAD`. The working-tree report showed no diffs in the Batch 5 source/test files under investigation; unrelated modified and untracked `backend/data/` runtime artifacts were present and were preserved.
+- **Focused command** (repository root):
+  ```bash
+  pytest -q backend/tests/test_computer_use_action_descriptor_catalogue.py backend/tests/test_computer_use_action_descriptor_builder.py backend/tests/test_computer_use_operation_action_runtime.py backend/tests/test_computer_use_operation_action_execution.py backend/tests/test_computer_use_outcome_verification.py
+  ```
+  **Final result:** **57 passed, 23 subtests passed in 0.18s**, zero failures/errors.
+- The unavailable-verifier regression was also run independently with `pytest -vv -s backend/tests/test_computer_use_operation_action_execution.py::OperationActionExecutionTests::test_unavailable_independent_verifier_marks_unknown_without_retry` and passed (**1 passed in 0.06s**).
+- **Triage history:** an earlier grouped run on the same reported HEAD produced 56 passed, 23 subtests passed and one failure in the unavailable-verifier regression. The isolated rerun passed, then the complete five-file command was rerun and passed 57 tests. The transient failure was not reproduced; no additional source edit was made after commit `232a12d` for this rerun.
+- **Coverage represented:** descriptor catalogue and builder contracts, spec-driven runtime registration/resolution, durable Action execution, unknown outcome/no-retry behavior when the independent verifier is unavailable, and independent postcondition verification.
+- **Evidence provenance:** commands and terminal outputs were supplied by the developer from the local Mac. The assistant did not execute these local tests.
+- **Acceptance boundary:** Batch 5 focused Backend contract/runtime validation PASS. This does not establish live native input dispatch, real macOS TCC attribution, UI side-effect verification, full Computer Use E2E, or Batch 7 acceptance. The default production catalogue remains limited to the already-reviewed Launch/Focus Actions; no new Action, including CLICK/PRESS_KEY/TYPE_TEXT, was enabled. Native Input remains disconnected from durable Operation execution.
+- **Safety:** no `backend/data/` files were changed, staged, cleaned, restored or committed. No formatter, analyzer, compile/build, full Backend suite or live macOS/TCC validation is claimed.

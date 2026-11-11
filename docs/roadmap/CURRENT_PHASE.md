@@ -1658,3 +1658,12 @@ The Operation store now has an internal success-finalization boundary that requi
 The Desktop Operation lifecycle client and conversation approval surface have passed focused developer-machine validation at checkout `313b9ac7b9da62713bd3506cbf3361970e54ba3d`: 62/62 focused Flutter tests passed (43 inference/parser, 11 conversation timeline/widget, 8 Operation lifecycle service). The approval widget regression now scrolls the single Operation-level Approve control into view before tapping. `flutter analyze` completed without errors and reported three pre-existing info-level lints in `native_inference_service.dart`; `git diff --check` completed without reported output.
 
 **Status:** focused Desktop batch PASS. This does not close ADR-076 as a whole: Operation Action admission/execution orchestration, trusted dispatch/finalization integration, and broader Backend/macOS/TCC/end-to-end validation remain separate open work. No process-wide Execution Gate was introduced.
+
+
+## 2026-11-11 — ADR-076 Batch 5 Extensible durable Action runtime (FOCUSED LOCAL VALIDATION PASS)
+
+- **Status:** Batch 5 implementation and focused Backend validation complete. The spec-driven runtime resolves trusted adapter/verifier bindings, enforces authorization and target revalidation before dispatch, and records independently verified outcomes. The verifier-unavailable regression now reliably resolves the verifier at invocation time and preserves UNKNOWN/no-retry semantics.
+- **Developer-reported validation:** 57 passed, 23 subtests passed across the five focused Backend suites on `232a12d168c9ff83ed397018ef4f5ac5da211ba7`; the isolated unavailable-verifier regression passed 1/1. See `docs/history/VALIDATION_LOG.md`.
+- **Scope boundary:** production catalogue remains Launch/Focus only; no new Action is enabled and Batch 4 Native Input remains disconnected from durable Operation execution. Live native dispatch, TCC and product E2E remain Batch 7 gates.
+- **Next ADR-076 batch:** Batch 6 — Session Orchestrator. Do not begin Batch 7 acceptance or infer it from this focused Backend validation.
+- Preserve `backend/data/`; no runtime data artifacts were changed.

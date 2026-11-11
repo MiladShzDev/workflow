@@ -569,7 +569,7 @@ This historical entry recorded a temporary default-off process gate and local op
 ### Batch 5 — Extensible durable Action runtime pipeline
 
 **Date:** 2026-11-11  
-**Status:** SCOPE ACCEPTED BY PRODUCT OWNER; IMPLEMENTATION IN PROGRESS; LOCAL VALIDATION PENDING  
+**Status:** IMPLEMENTED; FOCUSED BACKEND LOCAL VALIDATION PASS (DEVELOPER-REPORTED); LIVE macOS/TCC AND E2E REMAIN OPEN  
 **Domain boundary:** Complete the backend-owned path from immutable Action descriptor specification through effective policy/capability authorization, target revalidation, trusted adapter dispatch and independent postcondition verification. This Batch establishes extension contracts; it does not authorize additional Actions by merely registering metadata.
 
 #### Decision
@@ -601,6 +601,13 @@ This historical entry recorded a temporary default-off process gate and local op
 - Treating capability metadata, target binding references or dispatch receipts as approval or success evidence.
 - Weakening Operation approval, Action admission, request fencing, TCC, evidence ownership or cancellation.
 - Adding global execution gates, Provider-facing runtime registration, arbitrary scripts, native-input fallback or changes to `backend/data/`.
+
+#### Implementation and validation outcome
+
+- Implemented the immutable/injectable spec, target-strategy, intent-guard and runtime registries; spec-driven authorization, target revalidation, dispatch and independent verifier resolution; and pre-dispatch live Operation/RequestState checks. The durable execution lifecycle no longer requires a hardcoded action switch for each extension.
+- Production runtime remains intentionally restricted to the previously reviewed Launch/Focus Actions. No additional Action was enabled; Batch 4 Native Input remains disconnected from durable Operation execution. A future Action still requires its own complete schema, intent guard, target binding, policy/capability, adapter, cancellation and independent-verifier contract.
+- Developer-reported focused validation on `232a12d168c9ff83ed397018ef4f5ac5da211ba7`: 57 passed and 23 subtests passed across the five focused Backend suites. The unavailable-verifier regression passed independently. Exact evidence and the transient first grouped-run failure are recorded in `docs/history/VALIDATION_LOG.md`.
+- This closes Batch 5's focused Backend validation gate only. Real native dispatch, macOS TCC attribution, UI side-effect verification and full Computer Use E2E remain Batch 7 gates.
 
 ---
 

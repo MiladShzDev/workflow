@@ -1216,3 +1216,11 @@ The exact Action request fence is released only after the terminal ledger write 
 - The standalone Swift/Quartz helper passed local `swiftc -typecheck` with no diagnostics.
 - The focused Python adapter suite passed **14/14** tests, including the resolved-PID visual-click dispatch regression.
 - Batch 4's focused adapter validation is PASS. Real macOS/TCC and UI E2E remain Batch 7 gates; Action catalogue integration remains Batch 5 scope.
+
+
+## 2026-11-11 — ADR-076 Batch 5 extensible durable Action runtime (FOCUSED LOCAL VALIDATION PASS)
+
+- Completed the backend-owned spec-driven Action runtime path: immutable/injectable descriptor, target-strategy and intent-guard registries; runtime bindings for authorization, target revalidation, dispatch and independent verification; pre-dispatch context/policy/capability enforcement; and dynamic verifier resolution at dispatch.
+- Added a regression ensuring that an unavailable independent verifier yields a durable UNKNOWN outcome without retry. The five focused Backend suites passed **57 tests plus 23 subtests** on source baseline `232a12d168c9ff83ed397018ef4f5ac5da211ba7`.
+- No additional production Action was enabled. The default catalogue remains Launch/Focus only; Batch 4 Native Input is not connected to durable Operation execution. Actual native dispatch/TCC and full Computer Use E2E remain Batch 7 acceptance gates.
+- Detailed command, transient failure triage, evidence provenance and limitations: `docs/history/VALIDATION_LOG.md`. Preserve `backend/data/`.
