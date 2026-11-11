@@ -430,6 +430,23 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             or self._SENSITIVE_TEXT_TARGET_MARKER.search(locator["ax_identifier"] or "")
         ):
             return None
+        baseline_binding = self._observation_registry.bind_target(
+            locator["observation_ref"],
+            request_id=request.request_id,
+            application_id=locator["application_id"],
+            window_id=locator["window_id"],
+            element_id=locator["element_id"],
+            allow_index_path_fallback=True,
+        )
+        if (
+            baseline_binding is None
+            or baseline_binding.process_id != locator["process_id"]
+            or baseline_binding.process_instance_id != locator["process_instance_id"]
+            or baseline_binding.role != locator["role"]
+            or baseline_binding.label != locator["label"]
+            or baseline_binding.ax_identifier != locator["ax_identifier"]
+        ):
+            return None
         baseline = self._observation_registry.get(
             locator["observation_ref"],
             request_id=request.request_id,
@@ -498,6 +515,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 and item.get("element_id") == locator["element_id"]
                 and item.get("role") == locator["role"]
                 and item.get("label") == locator["label"]
+                and item.get("editable") is True
             ]
         else:
             matches = [

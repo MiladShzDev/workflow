@@ -170,7 +170,7 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
             ActionOutcomeVerificationRequest, ActionOutcomeVerificationService,
             ActionOutcomeVerificationStatus, semantic_target_verification_id,
         )
-        registry = ObservationSnapshotRegistry(token_factory=lambda: "observation-1")
+        registry = ObservationSnapshotRegistry(token_factory=lambda: "o" * 43)
         observation_ref = registry.register(
             request_id="request-1",
             observation={
