@@ -2,7 +2,7 @@
 
 - Implemented the Backend-bound AX + local Visual Capture flow on `main`.
 - Visual Capture consent is a separate default-off Desktop checkbox. Backend binds it to the exact Operation identity and original proposal digest and recalculates the canonical Operation digest. Provider's `local_capture_allowed` remains request metadata only.
-- The macOS Runner performs one ScreenCaptureKit capture only when its own Screen Recording TCC is granted, the approved application is frontmost, and exactly one visible window exists. No prompt, disk persistence, audio, cursor, continuous stream or whole-display fallback occurs in the capture call.
+- The macOS Runner performs one ScreenCaptureKit capture only when its own Screen Recording TCC is granted, the approved application is frontmost, and exactly one visible window exists. The exact native window ID is retained with the local evidence metadata. No prompt, disk persistence, audio, cursor, continuous stream or whole-display fallback occurs in the capture call.
 - Backend runs AX and Visual results as independent modality lifecycles. Image bytes are held only in a separate bounded memory store (4 MiB/image, 4,194,304 pixels, 16 MiB aggregate, 64 entries, one-shot per Operation, max 30 seconds); they are excluded from Provider context, chat history, Action results, telemetry and logs.
 - Request cancellation cancels request-owned ProcessManager helpers and clears AX/visual evidence; deadline expiry rejects the observation and clears evidence. AX failure and Visual failure never trigger cross-modality fallback.
 - Added focused Backend and Flutter tests for consent binding, lifecycle, ownership/limits, API transport, runner order and native method-channel validation.

@@ -1,6 +1,6 @@
 ## 2026-11-11 — ADR-076 Batch 2 Dual Observation Runtime (SOURCE AND TESTS COMMITTED; LOCAL VALIDATION NOT RUN)
 
-- **Source baseline before documentation sync:** `d9e5f9ac012fc37acdf087b17d2f22f0d1f1089a`; documentation updates are committed immediately after this source/test set.
+- **Source/test baseline before documentation sync:** `56269afbce8a97cc940aad8cc9f05ab37556a727`; documentation updates are committed immediately after this source/test set.
 - **Scope:** Backend consent/digest binding, dual observation API and lifecycle, bounded memory-only visual evidence, request cancellation/deadline cleanup, Desktop consent UI/transport/runner callback, native macOS Runner ScreenCaptureKit one-shot capture, and direct/regression tests.
 - **Tests added/updated:** Backend `test_computer_use_operation_store.py`, `test_computer_use_operation_api.py`, `test_computer_use_visual_evidence_store.py`, `test_computer_use_dual_observation_runtime.py`; Desktop `computer_use_operation_service_test.dart`, `services/computer_use_operation_runner_test.dart`, `widgets/conversation_timeline_test.dart`, `services/macos_visual_capture_service_test.dart`.
 - **Execution status:** The repository agent did not run tests, formatting, static analysis, compile checks or native builds. This is intentional per the developer's instruction to run validation on their own system after the full code batch is complete. No PASS is claimed.
@@ -10,7 +10,8 @@
     tests.test_computer_use_operation_store \
     tests.test_computer_use_visual_evidence_store \
     tests.test_computer_use_dual_observation_runtime \
-    tests.test_computer_use_operation_api -v
+    tests.test_computer_use_operation_api \
+    tests.test_task_api_cancellation -v
   python -m compileall -q agent api core tests main.py
   ```
 - **Desktop commands** (run from `desktop/`):
@@ -29,7 +30,7 @@
   flutter test test/widgets/conversation_timeline_test.dart
   flutter analyze
   ```
-- **macOS acceptance:** Run the Debug app on macOS, independently verify Accessibility and Runner Screen Recording TCC, then exercise consent default-off, one visible target window, multiple-window fail-closed behavior, independent modality failures, request cancellation, Operation deadline, and no-image-egress/no-disk persistence. The capture call requires Runner Screen Recording TCC and never requests it implicitly.
+- **macOS acceptance:** Run the Debug app on macOS, independently verify Accessibility and Runner Screen Recording TCC, then exercise consent default-off, frontmost-app binding, exact `SCWindow.windowID`, one visible target window, multiple-window fail-closed behavior, independent modality failures, request cancellation, Operation deadline, and no-image-egress/no-disk persistence. The capture call requires Runner Screen Recording TCC and never requests it implicitly.
 - **Acceptance boundary:** Source and test files are committed. All local tests/builds/TCC/E2E remain NOT RUN. Preserve `backend/data/`; do not report PASS until the developer supplies actual output and tested checkout SHA.
 
 ---
