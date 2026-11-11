@@ -300,19 +300,9 @@ class MacOSNativeInputAdapter:
         return replace(receipt, verification_target=verification_target)
 
     def type_text_semantic(self, target, text, *, operation_record, request_state, conversation_id, timeout_seconds=10):
-        if not callable(self._approved_text_resolver):
-            raise NativeInputError("approved_operation_text_binding_missing")
-        try:
-            approved_text = self._approved_text_resolver(
-                operation_record=operation_record,
-                request_state=request_state,
-                conversation_id=conversation_id,
-                request_id=target.request_id,
-            )
-        except Exception as exc:
-            raise NativeInputError("approved_operation_text_binding_unavailable") from exc
-        if not isinstance(approved_text, str) or approved_text != text:
-            raise NativeInputError("text_does_not_match_approved_operation_binding")
+        # Reject unsafe or malformed text before consulting any approved-content
+        # resolver. This keeps the local safety boundary deterministic even when
+        # the Operation binding is absent or unavailable.
         if (not isinstance(text, str) or not text or len(text) > self.MAX_TEXT_CHARACTERS
                 or self._SENSITIVE_MARKER.search(text) is not None
                 or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in text)):
@@ -324,22 +314,51 @@ class MacOSNativeInputAdapter:
             raise NativeInputError("text_input_encoding_invalid") from exc
         if len(encoded) > self.MAX_TEXT_BYTES or not 1 <= units <= self.MAX_TEXT_CHARACTERS:
             raise NativeInputError("text_input_out_of_bounds")
+
+        if not callable(self._approved_text_resolver):
+            approved_resolver_error = NativeInputError("approved_operation_text_binding_missing")
+        else:
+            approved_resolver_error = None
+
         receipt = None
-        dispatch_error = None
+        dispatch_error = approved_resolver_error
+
         def dispatch(binding):
             nonlocal receipt, dispatch_error
             if not isinstance(binding, ObservationTargetBinding):
                 return False
+            # Validate the fresh AX target before attempting to resolve approved
+            # plaintext, and always before creating or dispatching native input.
             if (binding.role not in {"AXTextField", "AXTextArea"} or binding.focused is not True
                     or binding.editable is not True or not binding.label
                     or self._SENSITIVE_MARKER.search(binding.label) is not None
                     or self._SENSITIVE_MARKER.search(binding.ax_identifier or "") is not None):
                 dispatch_error = NativeInputError("text_target_is_sensitive_or_ambiguous")
                 return False
+            if approved_resolver_error is not None:
+                return False
+            try:
+                approved_text = self._approved_text_resolver(
+                    operation_record=operation_record,
+                    request_state=request_state,
+                    conversation_id=conversation_id,
+                    request_id=target.request_id,
+                )
+            except Exception as exc:
+                dispatch_error = NativeInputError("approved_operation_text_binding_unavailable")
+                dispatch_error.__cause__ = exc
+                return False
+            if not isinstance(approved_text, str) or approved_text != text:
+                dispatch_error = NativeInputError("text_does_not_match_approved_operation_binding")
+                return False
+
             payload = self._semantic_payload("semantic_type_text", binding)
             payload["text"] = text
             try:
-                receipt = self._invoke(target.request_id, payload, timeout_seconds, expected_code="unicode_text_posted")
+                receipt = self._invoke(
+                    target.request_id, payload, timeout_seconds,
+                    expected_code="unicode_text_posted",
+                )
             except NativeInputError as exc:
                 dispatch_error = exc
                 return False
@@ -347,6 +366,7 @@ class MacOSNativeInputAdapter:
                 dispatch_error = NativeInputDispatchUnknown("native_input_dispatch_identity_unconfirmed")
                 return False
             return receipt.status == "dispatched_unverified" and receipt.event_count == 2
+
         valid = self._resolver.revalidate_semantic_target(
             target, operation_record=operation_record, request_state=request_state,
             conversation_id=conversation_id, live_revalidator=dispatch,

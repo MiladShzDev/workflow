@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from agent.computer_use.macos_native_input import (
     MacOSNativeInputAdapter,
+    NativeInputDispatchReceipt,
     NativeInputDispatchUnknown,
     NativeInputError,
 )
@@ -237,7 +238,21 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             patch.object(self.adapter, "type_text_semantic", return_value=expected) as dispatch,
         ):
             result = self.adapter.type_text_for_operation(locator, trusted_context=context)
-        self.assertEqual(result, expected)
+        self.assertEqual(
+            (result.status, result.process_id, result.event_count),
+            ("dispatched_unverified", 4321, 2),
+        )
+        self.assertEqual(dict(result.verification_target), {
+            "observation_ref": "observation-ref",
+            "application_id": "com.example.editor",
+            "window_id": "Document",
+            "element_id": "save-button",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+            "role": "AXButton",
+            "label": "Save",
+            "ax_identifier": "save-button",
+        })
         resolve.assert_called_once()
         self.assertEqual(resolve.call_args.kwargs["observation_ref"], "observation-ref")
         dispatch.assert_called_once_with(
