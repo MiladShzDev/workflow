@@ -422,7 +422,8 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
         )
     except (KeyError, TypeError, ValueError):
         return {"success": False, "status": "operation_deadline_invalid"}
-    if datetime.now(timezone.utc) >= operation_deadline:
+    operation_remaining_seconds = (operation_deadline - datetime.now(timezone.utc)).total_seconds()
+    if operation_remaining_seconds < 1:
         lifecycle.expire()
         visual_evidence_store.clear_request(payload.request_id)
         container.computer_use_observation_registry.clear_request(payload.request_id)
@@ -457,31 +458,40 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
                 return {"success": False, "status": "visual_capture_bytes_missing"}
             try:
                 image_bytes = base64.b64decode(payload.visual_image_base64, validate=True)
-                stored = visual_evidence_store.put(
-                    image_bytes,
-                    operation_id=operation_id,
-                    approval_id=payload.approval_id,
-                    request_id=payload.request_id,
-                    conversation_id=payload.conversation_id,
-                    operation_digest=payload.digest,
-                    application_id=application_id,
-                    window_id=payload.visual_window_id,
-                    retention_seconds=consent["retention_seconds"],
+                retention_remaining = int(
+                    (operation_deadline - datetime.now(timezone.utc)).total_seconds()
                 )
-                visual_result.update({
-                    "status": "complete",
-                    "reference": stored["reference"],
-                    "sha256": stored["sha256"],
-                    "observed_at": stored["observed_at"],
-                    "expires_at": stored["expires_at"],
-                    "target_application_id": application_id,
-                    "window_id": stored["window_id"],
-                })
-                lifecycle.visual.transition("complete", reference=stored["reference"], metadata={
-                    "sha256": stored["sha256"], "target_application_id": application_id,
-                    "window_id": stored["window_id"],
-                    "observed_at": stored["observed_at"], "expires_at": stored["expires_at"],
-                })
+                if retention_remaining < 1:
+                    visual_result.update({"status": "expired", "reason": "operation_deadline_expired"})
+                    lifecycle.visual.transition("expired", metadata={"reason": "operation_deadline_expired"})
+                    stored = None
+                else:
+                    stored = visual_evidence_store.put(
+                        image_bytes,
+                        operation_id=operation_id,
+                        approval_id=payload.approval_id,
+                        request_id=payload.request_id,
+                        conversation_id=payload.conversation_id,
+                        operation_digest=payload.digest,
+                        application_id=application_id,
+                        window_id=payload.visual_window_id,
+                        retention_seconds=min(consent["retention_seconds"], retention_remaining),
+                    )
+                if stored is not None:
+                    visual_result.update({
+                        "status": "complete",
+                        "reference": stored["reference"],
+                        "sha256": stored["sha256"],
+                        "observed_at": stored["observed_at"],
+                        "expires_at": stored["expires_at"],
+                        "target_application_id": application_id,
+                        "window_id": stored["window_id"],
+                    })
+                    lifecycle.visual.transition("complete", reference=stored["reference"], metadata={
+                        "sha256": stored["sha256"], "target_application_id": application_id,
+                        "window_id": stored["window_id"],
+                        "observed_at": stored["observed_at"], "expires_at": stored["expires_at"],
+                    })
             except (ValueError, TypeError, binascii.Error, VisualEvidenceValidationError):
                 visual_result.update({"status": "failed", "reason": "visual_evidence_rejected"})
                 lifecycle.visual.transition("failed", metadata={"reason": "visual_evidence_rejected"})
@@ -515,6 +525,8 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
                 )
             finally:
                 ProcessManager.reset_request_id(process_request_token)
+            if datetime.now(timezone.utc) >= operation_deadline:
+                raise TimeoutError("Operation deadline expired")
             raw_status = observation.get("status")
             ax_status = "complete" if raw_status == "complete" else (
                 "partial" if raw_status == "truncated" else "unavailable"
