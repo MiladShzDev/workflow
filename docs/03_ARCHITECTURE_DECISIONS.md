@@ -609,6 +609,42 @@ This historical entry recorded a temporary default-off process gate and local op
 - Developer-reported focused validation on `232a12d168c9ff83ed397018ef4f5ac5da211ba7`: 57 passed and 23 subtests passed across the five focused Backend suites. The unavailable-verifier regression passed independently. Exact evidence and the transient first grouped-run failure are recorded in `docs/history/VALIDATION_LOG.md`.
 - This closes Batch 5's focused Backend validation gate only. Real native dispatch, macOS TCC attribution, UI side-effect verification and full Computer Use E2E remain Batch 7 gates.
 
+
+### Batch 6 — Operation Session Orchestrator and backend-enforced sequencing
+
+**Date:** 2026-11-11  
+**Status:** SCOPE ACCEPTED BY PRODUCT OWNER; IMPLEMENTATION IN PROGRESS; LOCAL VALIDATION PENDING  
+**Domain boundary:** Execute the already-approved multi-step Action plan as one bounded Operation session. Reuse the existing Desktop ComputerUseOperationRunner as the sequential driver; strengthen Backend admission so a Desktop caller cannot bypass trusted Action dependencies or reorder dependent steps. The Backend remains the sole authority for Operation scope, per-Action admission/dispatch, cancellation fences, deadlines and independent outcomes.
+
+#### Decision
+1. One Operation approval authorizes only the immutable Operation envelope. The session runner may execute multiple Actions only when each Action type/effect/target is already inside that envelope; it cannot add, rewrite or broaden scope.
+2. Action ordering/dependency is trusted catalogue metadata, not Provider output or a Desktop-authored plan. Add a bounded required_prior_action_types field to ActionDescriptorSpec. Dependencies are conditional: a prerequisite must already have independently verified success only when that prerequisite is also included in this Operation's allowed_action_types. This preserves a valid focus-only Operation while requiring Launch success before Focus when both are approved.
+3. Enforce prerequisites inside the durable store's atomic Action-admission lock. A dependent Action is admissible only after every in-scope prerequisite has a durable succeeded outcome, outcome_verified=true and an evidence reference. The existing one-in-flight Action/request fence and previous-ledger-entry success rule remain mandatory.
+4. The existing Desktop runner remains a bounded sequential coordinator: derive only the supported plan from the canonical Operation envelope; use stable per-sequence idempotency keys; execute only Backend-returned Action IDs; continue only after verified success; resume only a verified-success ledger prefix; stop on rejection, cancellation, deadline, failed/unknown outcome or ambiguous transport; request terminal verification only after all planned Actions succeed.
+5. Extend the existing explicit intent guard only for an unambiguous compound user request that explicitly asks to open/launch one named application and then focus that same application. A generic launch request must not imply focus intent.
+6. No new API route, approval surface, Operation identity, mutable session state, retry/reconciliation loop or execution authority is introduced. The existing request/Operation identity, approval ID/digest, workspace/policy binding, target/effect/action scope, max-action count, deadline, cancellation, TCC, evidence and terminal-verification contracts remain unchanged.
+
+#### Acceptance criteria
+- Catalogue dependency metadata is immutable, validated, references only registered Actions and rejects cycles/self-dependencies.
+- Backend rejects Focus-first admission when Launch is also in the approved Action scope, even if a caller bypasses the Desktop runner; rejection creates no ledger entry and no execution fence.
+- After Launch has independently verified success and its exact request fence is released, Focus can be admitted under the same Operation/approval/digest.
+- A Focus-only Operation remains admissible when Launch is not in its approved Action scope.
+- Compound launch-and-focus intent is accepted only when both verbs and the same target are explicit; launch-only intent cannot authorize Focus.
+- Existing Desktop sequential-runner behavior remains: verified-prefix resume, stable idempotency, no duplicate dispatch, stop-on-first-failure/unknown, and final verification after all steps.
+- Existing Operation scope, cancellation, deadline, identity, durable ledger and outcome-verification regressions remain intact. No additional production Action is enabled.
+
+#### Explicit non-goals
+- Enabling CLICK, PRESS_KEY, TYPE_TEXT, workspace mutation, destructive Actions, shell/AppleScript or arbitrary event dispatch.
+- Expanding any Operation's action/effect/target/content/path scope after approval.
+- Moving native dispatch or trusted verification into Desktop, or making Desktop execution responses authoritative.
+- Adding parallel Action execution, automatic retries, replanning, rollback or UNKNOWN reconciliation.
+- Changing backend/data/, process-wide gates, TCC permissions or visual-evidence disclosure policy.
+
+#### Planned source/test boundary
+- Backend: Action descriptor catalogue, atomic Operation Action admission/store, compound explicit intent guard.
+- Tests: catalogue dependency validation; intent parsing/guard regressions; Backend admission ordering/focus-only behavior; existing Desktop Operation runner regression suite.
+- Primary validation is developer-run locally after all source and test-source changes are complete, one command at a time.
+
 ---
 
 ## ADR-075 — Action-specific semantic intent binding for Computer Use

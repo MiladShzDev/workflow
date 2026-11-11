@@ -1,3 +1,9 @@
+## 2026-11-11 — ADR-076 Batch 6 Session Orchestrator scope accepted
+
+- Batch 6 will complete multi-step execution within one immutable approved Operation. The existing Desktop runner remains the sequential coordinator; Backend admission will enforce trusted catalogue prerequisites atomically so callers cannot bypass Action ordering.
+- The current dependency is conditional: Focus requires verified Launch success only when Launch is also included in the approved Operation. Focus-only remains supported. Compound user intent must explicitly request both launch and focus for the same application.
+- No Action catalogue expansion, new API/approval surface, retry/replan behavior, native-input/TCC change or Operation scope mutation is included. Detailed scope and acceptance criteria: docs/03_ARCHITECTURE_DECISIONS.md, ADR-076 Batch 6.
+- Status: scope accepted; implementation and local validation pending. Preserve backend/data/.
 ## 2026-11-11 — ADR-076 Batch 4 Native Input focused local validation PASS (DEVELOPER-REPORTED)
 
 - Source/test baseline: `4b7cefb947d4bb8b02e634d4e7dc9bdfc3261e29` on `main`.
