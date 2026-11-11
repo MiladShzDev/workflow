@@ -1,4 +1,5 @@
 """Chat Computer Use proposal review and fail-closed execution API."""
+import base64
 import hashlib
 import re
 import secrets
@@ -11,6 +12,8 @@ from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
 from agent.computer_use.operation_models import ComputerUseOperation, OperationValidationError
+from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
+from agent.computer_use.visual_evidence_store import VisualEvidenceStore, VisualEvidenceValidationError
 from agent.computer_use.operation_action_admission import admit_operation_action
 from agent.computer_use.operation_action_execution import OperationActionExecutionRequest
 from agent.computer_use.operation_terminal_verification import OperationTerminalVerificationRequest
@@ -38,6 +41,7 @@ router = APIRouter(
     dependencies=[Depends(require_local_desktop_client)],
 )
 approval_store = ComputerUseApprovalStore()
+visual_evidence_store = VisualEvidenceStore()
 # Computer Use execution is available by default. Each Action still follows
 # the normal proposal, explicit approval, validation and request-admission flow.
 execution_use_case = container.build_computer_use_execution_use_case(
@@ -182,6 +186,8 @@ async def complete_computer_use_session(request_id: str, payload: SessionComplet
         return {"success": False, "status": "session_not_idle"}
     approval_store.cancel_unconsumed_for_request(request_id)
     approval_store.cancel_unconsumed_operations_for_request(request_id)
+    container.computer_use_observation_registry.clear_request(request_id)
+    visual_evidence_store.clear_request(request_id)
     return {"success": True, "status": "completed"}
 
 
@@ -217,6 +223,17 @@ class OperationDecisionRequest(BaseModel):
     approval_id: str = Field(min_length=32, max_length=32)
     digest: str = Field(min_length=64, max_length=64)
     decision: str = Field(pattern="^(approved|rejected)$")
+    visual_capture_consent: bool = Field(default=False, strict=True)
+
+
+class OperationObservationRequest(BaseModel):
+    request_id: str = Field(min_length=1, max_length=256, strict=True)
+    conversation_id: str = Field(min_length=32, max_length=32, strict=True)
+    approval_id: str = Field(min_length=32, max_length=32, strict=True)
+    digest: str = Field(min_length=64, max_length=64, strict=True)
+    ax_requested: bool = Field(default=True, strict=True)
+    visual_capture_status: str = Field(default="not_requested", pattern="^(not_requested|complete|unavailable|failed|timed_out|cancelled)$")
+    visual_image_base64: str | None = Field(default=None, max_length=6 * 1024 * 1024)
 
 
 class OperationActionAdmissionRequest(BaseModel):
@@ -343,6 +360,7 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
             expected_digest=payload.digest,
             request_id=existing["request_id"],
             conversation_id=payload.conversation_id,
+            visual_capture_consent=payload.visual_capture_consent,
         )
     except ApprovalNotFound:
         return {"success": False, "status": "not_found"}
@@ -351,6 +369,118 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
     except ValueError as exc:
         return {"success": False, "status": "invalid_request", "message": str(exc)}
     return {"success": True, "operation": record, "execution_enabled": _execution_enabled()}
+
+
+@router.post("/operations/{operation_id}/observations")
+async def observe_operation_api(operation_id: str, payload: OperationObservationRequest):
+    """Run independent AX and optional one-shot visual observation under one approved Operation."""
+    try:
+        operation = await run_in_threadpool(approval_store.get_operation, operation_id)
+    except ValueError:
+        return {"success": False, "status": "invalid_request"}
+    if operation is None:
+        return {"success": False, "status": "not_found"}
+    if (
+        operation.get("status") not in {"approved", "executing"}
+        or operation.get("approval_id") != payload.approval_id
+        or operation.get("operation_digest") != payload.digest
+        or operation.get("request_id") != payload.request_id
+        or operation.get("conversation_id") != payload.conversation_id
+        or conversation_store.find_request_conversation(payload.request_id) != payload.conversation_id
+    ):
+        return {"success": False, "status": "operation_identity_or_state_mismatch"}
+
+    envelope = operation.get("envelope")
+    scope = envelope.get("scope") if isinstance(envelope, dict) else None
+    targets = scope.get("application_targets") if isinstance(scope, dict) else None
+    if not isinstance(targets, list) or len(targets) != 1 or not isinstance(targets[0], str):
+        return {"success": False, "status": "observation_requires_single_application_target"}
+    application_id = targets[0]
+    visual_contract = envelope.get("visual_observation", {})
+    consent = visual_contract.get("desktop_consent") if isinstance(visual_contract, dict) else None
+    visual_result = {"status": "not_requested", "reference": None, "sha256": None, "expires_at": None}
+    if payload.visual_capture_status != "not_requested":
+        if not isinstance(consent, dict) or consent.get("granted") is not True:
+            if payload.visual_image_base64 is not None:
+                return {"success": False, "status": "visual_capture_consent_missing"}
+            visual_result["status"] = "unavailable"
+            visual_result["reason"] = "visual_capture_consent_missing"
+        elif (
+            consent.get("target_application_id") != application_id
+            or consent.get("capture_mode") != "one_shot"
+            or consent.get("max_frames") != 1
+        ):
+            return {"success": False, "status": "visual_capture_consent_scope_mismatch"}
+        elif payload.visual_capture_status == "complete":
+            if payload.visual_image_base64 is None:
+                return {"success": False, "status": "visual_capture_bytes_missing"}
+            try:
+                image_bytes = base64.b64decode(payload.visual_image_base64, validate=True)
+                stored = visual_evidence_store.put(
+                    image_bytes,
+                    operation_id=operation_id,
+                    approval_id=payload.approval_id,
+                    request_id=payload.request_id,
+                    conversation_id=payload.conversation_id,
+                    operation_digest=payload.digest,
+                    application_id=application_id,
+                    retention_seconds=consent["retention_seconds"],
+                )
+                visual_result.update({
+                    "status": "complete",
+                    "reference": stored["reference"],
+                    "sha256": stored["sha256"],
+                    "observed_at": stored["observed_at"],
+                    "expires_at": stored["expires_at"],
+                    "target_application_id": application_id,
+                })
+            except (ValueError, TypeError, VisualEvidenceValidationError) as exc:
+                visual_result.update({"status": "failed", "reason": "visual_evidence_rejected"})
+        else:
+            visual_result["status"] = payload.visual_capture_status
+
+    ax_result = {"status": "not_requested", "reference": None}
+    if payload.ax_requested:
+        try:
+            observer = MacOSAccessibilityObserver(container.process_manager)
+            remaining = max(1, min(15, int(
+                (datetime.fromisoformat(operation["created_at"]) + timedelta(
+                    seconds=scope["deadline_seconds"]
+                ) - datetime.now(timezone.utc)).total_seconds()
+            )))
+            observation = await run_in_threadpool(
+                observer.observe, application_id=application_id, timeout_seconds=remaining
+            )
+            raw_status = observation.get("status")
+            ax_status = "complete" if raw_status == "complete" else (
+                "partial" if raw_status == "truncated" else "unavailable"
+            )
+            observation_ref = None
+            if raw_status in {"complete", "truncated"}:
+                observation_ref = container.computer_use_observation_registry.register(
+                    request_id=payload.request_id, observation=observation
+                )
+            ax_result = {
+                "status": ax_status,
+                "reference": observation_ref,
+                "observed_at": observation.get("observed_at"),
+                "application_id": observation.get("application_id"),
+                "window_id": observation.get("window_id"),
+                "process_id": observation.get("process_id"),
+                "process_instance_id": observation.get("process_instance_id"),
+                "text": observation.get("text", ""),
+                "elements": observation.get("elements", []),
+            }
+        except (OSError, RuntimeError, TypeError, ValueError):
+            ax_result = {"status": "unavailable", "reference": None, "reason": "ax_observer_unavailable"}
+
+    return {
+        "success": True,
+        "operation_id": operation_id,
+        "operation_digest": payload.digest,
+        "ax": ax_result,
+        "visual": visual_result,
+    }
 
 
 @router.post("/operations/{operation_id}/actions")

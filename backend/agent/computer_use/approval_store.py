@@ -815,9 +815,14 @@ class ComputerUseApprovalStore:
     def decide_operation(
         self, operation_id: str, *, approval_id: str, decision: str,
         expected_digest: str, request_id: str, conversation_id: str,
+        visual_capture_consent: bool = False,
     ) -> dict[str, Any]:
         if decision not in {"approved", "rejected"}:
             raise ValueError("decision must be approved or rejected")
+        if type(visual_capture_consent) is not bool:
+            raise ValueError("visual_capture_consent must be a boolean")
+        if visual_capture_consent and decision != "approved":
+            raise ApprovalConflict("Visual Capture consent cannot accompany a rejected Operation")
         for value in (approval_id, request_id, conversation_id):
             if not isinstance(value, str) or not value.strip() or len(value) > 256:
                 raise ValueError("Operation decision identity is invalid")
@@ -827,11 +832,16 @@ class ComputerUseApprovalStore:
             record = self._read_operation(operation_id)
             if record is None:
                 raise ApprovalNotFound(operation_id)
-            if (
-                record["approval_id"] != approval_id or record["request_id"] != request_id
-                or record["conversation_id"] != conversation_id
-                or record["operation_digest"] != expected_digest
-            ):
+            identity_matches = (
+                record["approval_id"] == approval_id
+                and record["request_id"] == request_id
+                and record["conversation_id"] == conversation_id
+            )
+            digest_matches = (
+                record["operation_digest"] == expected_digest
+                or record.get("decision_request_digest") == expected_digest
+            )
+            if not identity_matches or not digest_matches:
                 raise ApprovalConflict("Operation approval identity or digest mismatch")
             if self._expire_operation(record):
                 self._write_operation(record)
@@ -839,10 +849,55 @@ class ComputerUseApprovalStore:
             current = record["status"]
             if current in {"approved", "rejected"}:
                 if current == decision:
+                    granted = bool(
+                        record.get("envelope", {}).get("visual_observation", {}).get("desktop_consent", {}).get("granted")
+                    )
+                    if granted != visual_capture_consent:
+                        raise ApprovalConflict("Operation decision retry changed Visual Capture consent")
                     return self._public_operation(record)
                 raise ApprovalConflict("Operation already has a conflicting decision")
             if current != "awaiting_user_approval":
                 raise ApprovalConflict("Operation is no longer awaiting approval")
+
+            record["decision_request_digest"] = expected_digest
+            if decision == "approved" and visual_capture_consent:
+                envelope = record["envelope"]
+                visual = envelope.get("visual_observation")
+                targets = envelope.get("scope", {}).get("application_targets")
+                if (
+                    not isinstance(visual, dict)
+                    or visual.get("local_capture_allowed") is not True
+                    or visual.get("remote_provider_disclosure_allowed") is not False
+                    or not isinstance(targets, list)
+                    or len(targets) != 1
+                    or not isinstance(targets[0], str)
+                    or not targets[0].strip()
+                ):
+                    raise ApprovalConflict(
+                        "Visual Capture consent requires an explicitly requested, single-application scope"
+                    )
+                consent = {
+                    "schema_version": 1,
+                    "granted": True,
+                    "source": "authenticated_desktop_decision",
+                    "operation_id": operation_id,
+                    "request_id": request_id,
+                    "conversation_id": conversation_id,
+                    "approved_proposal_digest": expected_digest,
+                    "target_application_id": targets[0],
+                    "target_scope": "unique_visible_application_window",
+                    "capture_mode": "one_shot",
+                    "max_frames": 1,
+                    "retention_seconds": 30,
+                    "granted_at": _stamp(_now()),
+                }
+                visual["desktop_consent"] = consent
+                record["operation_digest"] = hashlib.sha256(_canonical({
+                    "contract_version": "1.0",
+                    "policy_version": record["policy_version"],
+                    "operation": envelope,
+                })).hexdigest()
+
             record["status"] = decision
             record["decision_at"] = _stamp(_now())
             self._write_operation(record)
@@ -928,7 +983,7 @@ class ComputerUseApprovalStore:
             "provider_id", "model_id", "policy_version", "operation_digest", "envelope",
             "status", "idempotency_key", "created_at", "expires_at", "decision_at", "action_ledger",
         }
-        optional = {"recovery_code", "recovered_at", "terminal_verification", "terminal_at", "verification_started_at", "terminal_failure_verification"}
+        optional = {"recovery_code", "recovered_at", "terminal_verification", "terminal_at", "verification_started_at", "terminal_failure_verification", "decision_request_digest"}
         if not isinstance(record, dict) or not required.issubset(record) or set(record) - required - optional:
             raise ValueError("Operation record fields are invalid")
         if record["schema_version"] != cls.OPERATION_SCHEMA_VERSION or record["operation_id"] != expected_id:
@@ -943,6 +998,13 @@ class ComputerUseApprovalStore:
             raise ValueError("Operation digest is invalid")
         if record.get("status") not in cls.OPERATION_STATES:
             raise ValueError("Operation state is invalid")
+        decision_request_digest = record.get("decision_request_digest")
+        if decision_request_digest is not None and (
+            not isinstance(decision_request_digest, str)
+            or len(decision_request_digest) != 64
+            or any(c not in "0123456789abcdef" for c in decision_request_digest)
+        ):
+            raise ValueError("Operation decision request digest is invalid")
         envelope = record.get("envelope")
         binding = envelope.get("provider_binding") if isinstance(envelope, dict) else None
         if (
@@ -954,6 +1016,41 @@ class ComputerUseApprovalStore:
             raise ValueError("Operation envelope ownership mismatch")
         if not ComputerUseOperation.verify_digest(envelope, policy_version=record["policy_version"], expected_digest=digest):
             raise ValueError("Operation digest does not match canonical envelope")
+        visual = envelope.get("visual_observation")
+        if not isinstance(visual, dict):
+            raise ValueError("Operation visual observation contract is invalid")
+        consent = visual.get("desktop_consent")
+        if consent is not None:
+            required_consent = {
+                "schema_version", "granted", "source", "operation_id", "request_id",
+                "conversation_id", "approved_proposal_digest", "target_application_id",
+                "target_scope", "capture_mode", "max_frames", "retention_seconds", "granted_at",
+            }
+            if (
+                not isinstance(consent, dict) or set(consent) != required_consent
+                or consent.get("schema_version") != 1 or consent.get("granted") is not True
+                or consent.get("source") != "authenticated_desktop_decision"
+                or consent.get("operation_id") != expected_id
+                or consent.get("request_id") != record["request_id"]
+                or consent.get("conversation_id") != record["conversation_id"]
+                or consent.get("approved_proposal_digest") != decision_request_digest
+                or consent.get("target_scope") != "unique_visible_application_window"
+                or consent.get("capture_mode") != "one_shot"
+                or consent.get("max_frames") != 1
+                or consent.get("retention_seconds") != 30
+                or not isinstance(consent.get("target_application_id"), str)
+                or consent["target_application_id"] not in envelope.get("scope", {}).get("application_targets", [])
+                or not isinstance(consent.get("granted_at"), str)
+            ):
+                raise ValueError("Backend Visual Capture consent record is invalid")
+            try:
+                granted_at = datetime.fromisoformat(consent["granted_at"])
+            except ValueError as exc:
+                raise ValueError("Visual Capture consent timestamp is invalid") from exc
+            if granted_at.tzinfo is None or granted_at.utcoffset() is None:
+                raise ValueError("Visual Capture consent timestamp must be timezone-aware")
+        if consent is not None and decision_request_digest is None:
+            raise ValueError("Visual Capture consent is missing its original approval digest")
         terminal_verification = record.get("terminal_verification")
         terminal_at = record.get("terminal_at")
         if record["status"] == "succeeded":
