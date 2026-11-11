@@ -256,9 +256,6 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
     final contentBindings = envelope is Map ? envelope['content_bindings'] : null;
     final pending = status == 'awaiting_user_approval';
     final visualRequested = visual is Map && visual['local_capture_allowed'] == true;
-    final visualConsentEligible = visualRequested &&
-        applicationTargets is List && applicationTargets.length == 1 &&
-        applicationTargets.single is String;
     final visualGranted = consent is Map && consent['granted'] == true;
     final statusLabel = switch (status) {
       'awaiting_user_approval' => 'Awaiting your approval',
@@ -275,6 +272,9 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
     final goal = intent is Map ? intent['goal']?.toString() ?? 'Unavailable' : 'Unavailable';
     final successConditions = intent is Map ? intent['success_conditions'] : null;
     final applicationTargets = scope is Map ? scope['application_targets'] : null;
+    final visualConsentEligible = visualRequested &&
+        applicationTargets is List && applicationTargets.length == 1 &&
+        applicationTargets.single is String;
     final allowedEffects = scope is Map ? scope['allowed_effects'] : null;
     final allowedActions = scope is Map ? scope['allowed_action_types'] : null;
     final allowedPaths = scope is Map ? scope['allowed_paths'] : null;
