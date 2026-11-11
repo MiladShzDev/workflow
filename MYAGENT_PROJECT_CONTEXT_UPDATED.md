@@ -7916,3 +7916,11 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - Developer-reported local validation on source baseline `232a12d168c9ff83ed397018ef4f5ac5da211ba7`: **57 passed, 23 subtests passed** across the five focused Backend suites; the unavailable-verifier regression also passed independently (1/1). An earlier grouped run had one transient failure that did not reproduce in the isolated or final grouped rerun.
 - No new production Action was enabled; the default catalogue remains limited to Launch/Focus. Native Input is not wired into durable Operation execution. Live CGEvent/TCC, UI side-effect verification and end-to-end acceptance remain Batch 7 gates.
 - Evidence and exact commands: `docs/history/VALIDATION_LOG.md`. Preserve all `backend/data/` artifacts.
+
+
+## 2026-11-11 — Batch 7 semantic Native Input receipt regression validation
+
+- Developer-confirmed local checkout: `d59defd7b6acbd704cfd751e0676e1dcc3770c65` (confirmed by `git rev-parse HEAD`).
+- Developer-run focused command from `backend/`: `pytest -q tests/test_computer_use_macos_native_input.py` — **23 passed, 7 subtests passed in 0.11s**.
+- This validates the focused Native Input adapter/receipt contract tests, including immutable semantic target locator handoff and TYPE_TEXT safety/revalidation fixtures. It does not prove live Quartz/CGEvent side effects, TCC attribution, durable CLICK/PRESS_KEY execution or independent verifiers, cancellation under live dispatch, Desktop E2E, or Batch 7 acceptance.
+- No Action catalogue entry was enabled. No tests or other validation were run by the assistant. Preserve `backend/data/`.

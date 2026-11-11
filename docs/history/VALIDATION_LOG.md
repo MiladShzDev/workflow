@@ -2154,3 +2154,17 @@ git diff --check
 
 ---
 
+
+
+## 2026-11-11 — ADR-076 Batch 7 Native Input adapter/receipt focused validation (DEVELOPER-REPORTED PASS)
+
+- **Tested checkout:** `d59defd7b6acbd704cfd751e0676e1dcc3770c65`. The developer supplied `git rev-parse HEAD` and it exactly matched this commit.
+- **Command** (from `backend/`):
+  ```bash
+  pytest -q tests/test_computer_use_macos_native_input.py
+  ```
+- **Result:** **23 passed, 7 subtests passed in 0.11s**, zero failures.
+- **Evidence provenance:** terminal output and checkout SHA were supplied by the developer. The assistant did not execute tests or other validation commands.
+- **Covered boundary:** focused Python Native Input adapter contract, semantic receipt target-locator handoff, and associated TYPE_TEXT safety/AX revalidation regression fixtures.
+- **Acceptance boundary:** PASS for this focused Native Input test module only. This is not evidence of real Quartz/CGEvent delivery or UI side effects, TCC responsible-process attribution, durable CLICK/PRESS_KEY Action execution, independent CLICK/PRESS_KEY postcondition verifiers, live cancellation/deadline behavior, Desktop E2E, full Backend validation or overall Batch 7 acceptance.
+- **Security/status:** no Action catalogue entry was enabled; CLICK, PRESS_KEY and TYPE_TEXT remain unavailable in the default durable catalogue. No `backend/data/` changes. Batch 7 remains open.

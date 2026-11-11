@@ -520,3 +520,11 @@ A source-only change is never called validated. A developer-reported result must
 
 ---
 
+
+
+## 2026-11-11 — Batch 7 Native Input adapter regression evidence
+
+- Confirmed developer checkout: `d59defd7b6acbd704cfd751e0676e1dcc3770c65`.
+- Developer-run command from `backend/`: `pytest -q tests/test_computer_use_macos_native_input.py` — **23 passed, 7 subtests passed in 0.11s**.
+- Evidence covers the focused Python Native Input adapter contract and semantic target receipt tests. It does not validate live OS event delivery, UI postconditions, TCC responsible-process attribution, durable CLICK/PRESS_KEY execution, independent click/key verification or E2E.
+- No runtime capability was enabled. Batch 7 remains partial; default durable catalogue remains closed for CLICK, PRESS_KEY and TYPE_TEXT.

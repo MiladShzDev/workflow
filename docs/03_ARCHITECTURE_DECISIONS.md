@@ -3456,3 +3456,11 @@ No other Action type, general-purpose keyboard automation, clipboard/pasteboard 
 - This is an evidence-handoff prerequisite only. It does not independently verify a postcondition, connect CLICK/PRESS_KEY to the durable Operation executor, change the descriptor catalogue, enable any Action, or prove that Quartz events changed the UI.
 - Direct regression assertions were added to `backend/tests/test_computer_use_macos_native_input.py` for exact locator content and immutability. Tests were not run during implementation under Amendment C; local validation is pending.
 - The default durable Action catalogue remains unchanged and closed. Live macOS dispatch, TCC attribution and end-to-end acceptance remain open.
+
+
+#### Batch 7 implementation increment — Native Input receipt regression validation (2026-11-11)
+
+- Developer-confirmed tested checkout: `d59defd7b6acbd704cfd751e0676e1dcc3770c65`; the developer supplied matching `git rev-parse HEAD` output.
+- Focused local command from `backend/`: `pytest -q tests/test_computer_use_macos_native_input.py` — **23 passed, 7 subtests passed in 0.11s**.
+- This closes the focused test gate for the current Native Input adapter/semantic receipt regression set only. It does not establish real Quartz/CGEvent UI effects, live TCC responsible-process attribution, durable CLICK/PRESS_KEY execution or their independent verifiers, cancellation under live dispatch, Desktop E2E or overall Batch 7 acceptance.
+- TYPE_TEXT remains bounded to exact approved Operation content and non-sensitive editable semantic targets; all three Actions remain disabled in the default durable catalogue. Batch 7 remains incomplete.

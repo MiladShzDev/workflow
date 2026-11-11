@@ -60,3 +60,8 @@ The former standalone Operation and Observation/Target/Visual Consent contract f
 ## Batch 7 implementation snapshot — TYPE_TEXT (2026-11-11)
 
 The current Batch 7 source includes a trusted Operation-owned approved-text resolver, exact-content local approval preview, durable TYPE_TEXT Action execution-context integration and an independent fresh AX read-back verifier. The verifier binds only the trusted approved-text SHA-256/UTF-8 byte length, requires a fresh request-owned pre-dispatch baseline, revalidates process/window/element identity, rejects sensitive/secure targets and stores hash-only evidence. A value already present in the baseline is not credited as a new dispatch effect. Developer-reported focused Backend validation passed 47/47 across four modules; the exact checkout SHA was not included in the supplied terminal output. This is not live native dispatch/TCC/UI acceptance. CLICK/PRESS_KEY independent verifiers remain incomplete and the default durable Action catalogue remains closed to these Actions. ADR-076 remains the only normative contract.
+
+
+## Batch 7 implementation snapshot — Native Input receipt validation (2026-11-11)
+
+The developer ran `pytest -q tests/test_computer_use_macos_native_input.py` from `backend/` on confirmed checkout `d59defd7b6acbd704cfd751e0676e1dcc3770c65`: **23 passed, 7 subtests passed in 0.11s**. This is focused adapter/receipt regression evidence only. It is not evidence of live Quartz/CGEvent UI side effects, TCC attribution, durable CLICK/PRESS_KEY integration, independent click/key verifiers or end-to-end acceptance. ADR-076 remains the only normative contract; Batch 7 remains open and the default durable catalogue remains closed to CLICK, PRESS_KEY and TYPE_TEXT.

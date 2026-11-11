@@ -1266,3 +1266,10 @@ The exact Action request fence is released only after the terminal ledger write 
 - Developer-reported focused Backend validation: **47/47 passed** across four modules. Exact command, provenance and limits are recorded in `docs/history/VALIDATION_LOG.md`; checkout SHA was not present in the terminal output.
 - CLICK/PRESS_KEY verifier integration and live native/TCC/UI acceptance remain open. No Action catalogue entry was enabled; no `backend/data/` change.
 
+
+
+## 2026-11-11 — Batch 7 Native Input receipt regression tests validated
+
+- Developer-confirmed checkout: `d59defd7b6acbd704cfd751e0676e1dcc3770c65`.
+- Focused Backend command `pytest -q tests/test_computer_use_macos_native_input.py` (run from `backend/`) passed: **23 tests and 7 subtests** in 0.11s.
+- This validates the Native Input adapter/receipt regression slice only. Live Quartz/CGEvent effects, TCC attribution, durable CLICK/PRESS_KEY independent verification and overall Batch 7 E2E remain pending. No Action catalogue entry was enabled.
