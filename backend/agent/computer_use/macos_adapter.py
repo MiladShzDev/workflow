@@ -310,7 +310,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
     def capabilities(self) -> tuple[CapabilityDescriptor, ...]:
         return (CapabilityDescriptor(
             capability_id="ui.accessibility",
-            operations=("observe_ui_text", "verify_application_state", "verify_text_value", "discover_running_applications"),
+            operations=("observe_ui_text", "verify_application_state", "verify_text_value", "verify_ui_action_postcondition", "discover_running_applications"),
             target_kinds=("application", "desktop", "semantic_element"),
             access_mode=CapabilityAccessMode.READ_ONLY,
         ),)
@@ -324,6 +324,8 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         """
         if isinstance(request, ActionOutcomeVerificationRequest) and request.action == "type_text":
             return self._verify_type_text_value(request)
+        if isinstance(request, ActionOutcomeVerificationRequest) and request.action in {"click", "press_key"}:
+            return self._verify_semantic_ui_action(request)
         if (
             not isinstance(request, ActionOutcomeVerificationRequest)
             or request.target_kind != "application"
@@ -579,6 +581,225 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             evidence_ref=envelope.content_ref, evidence_sha256=envelope.content_sha256,
             observed_at=observed_at, completeness="complete",
             trust_class="local_source_untrusted_content", postcondition_id=request.postcondition_id,
+            postcondition_matched=matched,
+        )
+
+    def _verify_semantic_ui_action(
+        self, request: ActionOutcomeVerificationRequest
+    ) -> ActionOutcomeAttestation | None:
+        """Verify only a checkbox toggle or a Tab focus transition from fresh AX evidence."""
+        locator = request.target_locator
+        expected_postcondition = {
+            "click": "checkbox_state_toggled",
+            "press_key": "focus_moved_to_other_control",
+        }.get(request.action)
+        if (
+            not isinstance(locator, Mapping)
+            or request.target_kind != "semantic_element"
+            or request.postcondition_id != expected_postcondition
+            or self._process_manager is None
+            or platform.system() != "Darwin"
+            or request.target_id != semantic_target_verification_id(locator)
+        ):
+            return None
+
+        baseline_binding = self._observation_registry.bind_target(
+            locator["observation_ref"],
+            request_id=request.request_id,
+            application_id=locator["application_id"],
+            window_id=locator["window_id"],
+            element_id=locator["element_id"],
+        )
+        baseline = self._observation_registry.get(
+            locator["observation_ref"],
+            request_id=request.request_id,
+            application_id=locator["application_id"],
+            window_id=locator["window_id"],
+        )
+        if (
+            baseline_binding is None
+            or baseline is None
+            or baseline.status != "complete"
+            or baseline.process_id != locator["process_id"]
+            or baseline.process_instance_id != locator["process_instance_id"]
+            or baseline_binding.process_id != locator["process_id"]
+            or baseline_binding.process_instance_id != locator["process_instance_id"]
+            or baseline_binding.role != locator["role"]
+            or baseline_binding.label != locator["label"]
+            or baseline_binding.ax_identifier != locator["ax_identifier"]
+            or not baseline_binding.ax_identifier
+        ):
+            return None
+        baseline_matches = [
+            item for item in baseline.elements
+            if item.element_id == locator["element_id"]
+            and item.role == locator["role"]
+            and item.label == locator["label"]
+            and item.identity_stable is True
+            and item.ax_identifier == locator["ax_identifier"]
+        ]
+        if len(baseline_matches) != 1:
+            return None
+        baseline_element = baseline_matches[0]
+
+        try:
+            dispatched_at = datetime.fromisoformat(request.dispatched_at.replace("Z", "+00:00"))
+            baseline_at = datetime.fromisoformat(baseline.observed_at.replace("Z", "+00:00"))
+            if (
+                dispatched_at.tzinfo is None or baseline_at.tzinfo is None
+                or baseline_at > dispatched_at
+                or (dispatched_at - baseline_at).total_seconds() > 30
+            ):
+                return None
+        except (TypeError, ValueError):
+            return None
+
+        if request.action == "click":
+            if (
+                locator["role"] != "AXCheckBox"
+                or baseline_element.enabled is not True
+                or baseline_element.value not in {"true", "false"}
+            ):
+                return None
+        elif baseline_element.focused is not True or baseline_element.enabled is not True:
+            return None
+
+        request_token = ProcessManager.set_request_id(request.request_id)
+        try:
+            observed = MacOSAccessibilityObserver(self._process_manager).observe(
+                application_id=locator["application_id"],
+                window_id=locator["window_id"],
+                timeout_seconds=15,
+            )
+        except Exception:
+            return None
+        finally:
+            ProcessManager.reset_request_id(request_token)
+
+        if (
+            not isinstance(observed, dict)
+            or observed.get("status") != "complete"
+            or observed.get("application_id") != locator["application_id"]
+            or observed.get("window_id") != locator["window_id"]
+            or observed.get("process_id") != locator["process_id"]
+            or observed.get("process_instance_id") != locator["process_instance_id"]
+            or not isinstance(observed.get("observed_at"), str)
+            or not isinstance(observed.get("elements"), list)
+        ):
+            return None
+        try:
+            observed_at = datetime.fromisoformat(observed["observed_at"].replace("Z", "+00:00"))
+            if observed_at <= dispatched_at:
+                return None
+        except (TypeError, ValueError):
+            return None
+
+        baseline_focus_digest = None
+        observed_focus_digest = None
+        baseline_value = None
+        observed_value = None
+        if request.action == "click":
+            matches = [
+                item for item in observed["elements"]
+                if isinstance(item, dict)
+                and item.get("identity_stable") is True
+                and item.get("ax_identifier") == locator["ax_identifier"]
+                and item.get("element_id") == locator["element_id"]
+                and item.get("role") == "AXCheckBox"
+                and item.get("label") == locator["label"]
+                and item.get("enabled") is True
+            ]
+            if len(matches) != 1:
+                return None
+            observed_value = matches[0].get("value")
+            if observed_value not in {"true", "false"}:
+                return None
+            baseline_value = baseline_element.value
+            matched = observed_value != baseline_value
+        else:
+            focused = [
+                item for item in observed["elements"]
+                if isinstance(item, dict) and item.get("focused") is True
+            ]
+            if (
+                len(focused) != 1
+                or focused[0].get("identity_stable") is not True
+                or not isinstance(focused[0].get("ax_identifier"), str)
+                or not focused[0].get("ax_identifier")
+                or not isinstance(focused[0].get("element_id"), str)
+                or not focused[0].get("element_id")
+                or not isinstance(focused[0].get("role"), str)
+                or focused[0].get("role") in {"", "unknown"}
+                or focused[0].get("enabled") is not True
+            ):
+                return None
+
+            def identity_digest(item):
+                identity = {
+                    "application_id": locator["application_id"],
+                    "window_id": locator["window_id"],
+                    "ax_identifier": item.get("ax_identifier"),
+                }
+                return hashlib.sha256(json.dumps(
+                    identity, sort_keys=True, separators=(",", ":"), allow_nan=False
+                ).encode("utf-8")).hexdigest()
+
+            baseline_focus_digest = identity_digest({
+                "ax_identifier": locator["ax_identifier"],
+            })
+            observed_focus_digest = identity_digest(focused[0])
+            matched = observed_focus_digest != baseline_focus_digest
+
+        evidence_payload = {
+            "schema_version": 1,
+            "request_id": request.request_id,
+            "execution_id": request.execution_id,
+            "target_id": request.target_id,
+            "action": request.action,
+            "postcondition_id": request.postcondition_id,
+            "baseline_value": baseline_value,
+            "observed_value": observed_value,
+            "baseline_focus_target_sha256": baseline_focus_digest,
+            "observed_focus_target_sha256": observed_focus_digest,
+            "matched": matched,
+            "observed_at": observed["observed_at"],
+        }
+        try:
+            content = json.dumps(
+                evidence_payload, sort_keys=True, separators=(",", ":"), allow_nan=False
+            ).encode("utf-8")
+            envelope = self._capability_registry.capture_evidence(
+                self,
+                capability_id="ui.accessibility",
+                operation="verify_ui_action_postcondition",
+                request_id=request.request_id,
+                source_kind=EvidenceSourceKind.MACOS_ACCESSIBILITY,
+                target_kind="semantic_element",
+                target_id=request.target_id,
+                locator=f"{request.action}-postcondition:v1",
+                observed_at=observed["observed_at"],
+                content=content,
+                content_type="application/json",
+                completeness=EvidenceCompleteness.COMPLETE,
+            )
+        except (OSError, TypeError, ValueError):
+            return None
+        return ActionOutcomeAttestation(
+            request_id=request.request_id,
+            execution_id=request.execution_id,
+            action=request.action,
+            target_kind=request.target_kind,
+            target_id=request.target_id,
+            parameters_sha256=request.parameters_sha256,
+            source_adapter_id=self.adapter_id,
+            capability_id="ui.accessibility",
+            operation="verify_ui_action_postcondition",
+            evidence_ref=envelope.content_ref,
+            evidence_sha256=envelope.content_sha256,
+            observed_at=observed["observed_at"],
+            completeness="complete",
+            trust_class="local_source_untrusted_content",
+            postcondition_id=request.postcondition_id,
             postcondition_matched=matched,
         )
 

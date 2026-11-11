@@ -410,6 +410,17 @@ class OperationActionExecutionUseCase:
                         "expected_value_byte_length": len(approved_bytes),
                     }
                     target_id = semantic_target_verification_id(verification_target)
+                elif action_type in {ComputerUseAction.CLICK, ComputerUseAction.PRESS_KEY}:
+                    verification_target = action_result.data.get("verification_target")
+                    if (
+                        not isinstance(verification_target, Mapping)
+                        or spec.target_kind != "semantic_element"
+                    ):
+                        raise ValueError("independent_semantic_input_verification_binding_missing")
+                    verification_fields = {
+                        "target_locator": dict(verification_target),
+                    }
+                    target_id = semantic_target_verification_id(verification_target)
                 verification_request = ActionOutcomeVerificationRequest(
                     request_id=request.request_id,
                     execution_id=request.action_id,

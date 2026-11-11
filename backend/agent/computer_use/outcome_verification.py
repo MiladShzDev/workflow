@@ -37,6 +37,53 @@ class ActionOutcomeVerificationStatus(str, Enum):
     UNVERIFIED = "unverified"
 
 
+
+def _validated_semantic_target_locator(
+    locator: Mapping[str, object],
+    *,
+    allowed_roles: frozenset[str] | None = None,
+    require_stable_identifier: bool = False,
+) -> Mapping[str, object]:
+    if not isinstance(locator, Mapping) or set(locator) != {
+        "observation_ref", "application_id", "window_id", "element_id",
+        "process_id", "process_instance_id", "role", "label", "ax_identifier",
+    }:
+        raise ValueError("semantic verification target locator is invalid")
+    for name in (
+        "observation_ref", "application_id", "window_id", "element_id",
+        "process_instance_id", "role",
+    ):
+        value = locator.get(name)
+        if (
+            not isinstance(value, str) or not value or value != value.strip()
+            or len(value) > 256
+            or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in value)
+        ):
+            raise ValueError(f"semantic verification target {name} is invalid")
+    label = locator.get("label")
+    if not isinstance(label, str) or not label or label != label.strip() or len(label) > 256:
+        raise ValueError("semantic verification target label is invalid")
+    if any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in label):
+        raise ValueError("semantic verification target label contains control characters")
+    if type(locator.get("process_id")) is not int or locator["process_id"] <= 0:
+        raise ValueError("semantic verification target process_id is invalid")
+    ax_identifier = locator.get("ax_identifier")
+    if ax_identifier is not None and (
+        not isinstance(ax_identifier, str) or not ax_identifier
+        or ax_identifier != ax_identifier.strip() or len(ax_identifier) > 256
+        or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in ax_identifier)
+    ):
+        raise ValueError("semantic verification AX identifier is invalid")
+    if allowed_roles is not None and locator.get("role") not in allowed_roles:
+        raise ValueError("semantic verification target role is unsupported")
+    if require_stable_identifier and (
+        not isinstance(ax_identifier, str) or not ax_identifier
+        or locator.get("element_id") != ax_identifier
+    ):
+        raise ValueError("semantic verification requires a stable AX identifier")
+    return MappingProxyType(dict(locator))
+
+
 @dataclass(frozen=True, slots=True)
 class ActionOutcomeVerificationRequest:
     request_id: str
@@ -76,36 +123,44 @@ class ActionOutcomeVerificationRequest:
             self.expected_value_sha256 is not None,
             self.expected_value_byte_length is not None,
         )
-        if any(supplied):
-            if not all(supplied) or self.action != "type_text" or self.target_kind != "semantic_element":
-                raise ValueError("text verification requires a complete semantic target binding")
-            if not isinstance(self.target_locator, Mapping) or set(self.target_locator) != {
-                "observation_ref", "application_id", "window_id", "element_id",
-                "process_id", "process_instance_id", "role", "label", "ax_identifier",
-            }:
-                raise ValueError("text verification target locator is invalid")
-            for name in (
-                "observation_ref", "application_id", "window_id", "element_id",
-                "process_instance_id", "role", "label",
+        if self.action == "type_text":
+            if any(supplied):
+                if not all(supplied) or self.target_kind != "semantic_element":
+                    raise ValueError("text verification requires a complete semantic target binding")
+                object.__setattr__(
+                    self, "target_locator",
+                    _validated_semantic_target_locator(
+                        self.target_locator,
+                        allowed_roles=frozenset({"AXTextField", "AXTextArea"}),
+                    ),
+                )
+                if not isinstance(self.expected_value_sha256, str) or not _SHA256.fullmatch(self.expected_value_sha256):
+                    raise ValueError("expected value digest is invalid")
+                if type(self.expected_value_byte_length) is not int or not 1 <= self.expected_value_byte_length <= 40:
+                    raise ValueError("expected value length is invalid")
+        elif self.action in {"click", "press_key"}:
+            expected_postcondition = {
+                "click": "checkbox_state_toggled",
+                "press_key": "focus_moved_to_other_control",
+            }[self.action]
+            if (
+                self.target_kind != "semantic_element"
+                or self.target_locator is None
+                or self.expected_value_sha256 is not None
+                or self.expected_value_byte_length is not None
+                or self.postcondition_id != expected_postcondition
             ):
-                value = self.target_locator.get(name)
-                if not isinstance(value, str) or not value or value != value.strip() or len(value) > 256:
-                    raise ValueError(f"text verification target {name} is invalid")
-            if type(self.target_locator.get("process_id")) is not int or self.target_locator["process_id"] <= 0:
-                raise ValueError("text verification target process_id is invalid")
-            ax_identifier = self.target_locator.get("ax_identifier")
-            if ax_identifier is not None and (
-                not isinstance(ax_identifier, str) or not ax_identifier
-                or ax_identifier != ax_identifier.strip() or len(ax_identifier) > 256
-            ):
-                raise ValueError("text verification AX identifier is invalid")
-            if self.target_locator.get("role") not in {"AXTextField", "AXTextArea"}:
-                raise ValueError("text verification target role is unsupported")
-            if not isinstance(self.expected_value_sha256, str) or not _SHA256.fullmatch(self.expected_value_sha256):
-                raise ValueError("expected value digest is invalid")
-            if type(self.expected_value_byte_length) is not int or not 1 <= self.expected_value_byte_length <= 40:
-                raise ValueError("expected value length is invalid")
-            object.__setattr__(self, "target_locator", MappingProxyType(dict(self.target_locator)))
+                raise ValueError("semantic input verification contract is incomplete")
+            object.__setattr__(
+                self, "target_locator",
+                _validated_semantic_target_locator(
+                    self.target_locator,
+                    allowed_roles=frozenset({"AXCheckBox"}) if self.action == "click" else None,
+                    require_stable_identifier=True,
+                ),
+            )
+        elif any(supplied):
+            raise ValueError("target verification fields are unsupported for this action")
 
 
 @dataclass(frozen=True, slots=True)

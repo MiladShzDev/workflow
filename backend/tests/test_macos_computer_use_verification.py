@@ -417,5 +417,175 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
         self.assertEqual(result.result_code, "action_postcondition_not_met")
 
 
+
+    def _semantic_action_fixture(self, *, action, postcondition, role, value, focused):
+        from datetime import datetime, timedelta, timezone
+        from agent.computer_use.outcome_verification import (
+            ActionOutcomeVerificationRequest, semantic_target_verification_id,
+        )
+        registry = ObservationSnapshotRegistry(token_factory=lambda: "o" * 43)
+        now = datetime.now(timezone.utc)
+        observation_ref = registry.register(
+            request_id="request-1",
+            observation={
+                "schema_version": 1, "status": "complete",
+                "application_id": "com.example.editor", "window_id": "Document",
+                "observed_at": (now - timedelta(seconds=2)).isoformat(),
+                "process_id": 4321, "process_instance_id": "4321:1793872800000",
+                "elements": [{
+                    "element_id": "target-control", "ax_identifier": "target-control",
+                    "identity_stable": True, "role": role, "label": "Target control",
+                    "value": value, "enabled": True, "focused": focused,
+                    "editable": False, "bounds": None,
+                }],
+            },
+        )
+        locator = {
+            "observation_ref": observation_ref, "application_id": "com.example.editor",
+            "window_id": "Document", "element_id": "target-control", "process_id": 4321,
+            "process_instance_id": "4321:1793872800000", "role": role,
+            "label": "Target control", "ax_identifier": "target-control",
+        }
+        request = ActionOutcomeVerificationRequest(
+            request_id="request-1", execution_id="action-1", action=action,
+            target_kind="semantic_element",
+            target_id=semantic_target_verification_id(locator),
+            postcondition_id=postcondition,
+            dispatched_at=(now - timedelta(seconds=1)).isoformat(),
+            parameters_sha256="a" * 64, target_locator=locator,
+        )
+        return registry, locator, request, now
+
+    def test_click_verifier_requires_checkbox_state_to_change(self):
+        import json
+        from agent.computer_use.outcome_verification import (
+            ActionOutcomeVerificationService, ActionOutcomeVerificationStatus,
+        )
+        registry, locator, request, now = self._semantic_action_fixture(
+            action="click", postcondition="checkbox_state_toggled",
+            role="AXCheckBox", value="false", focused=False,
+        )
+        adapter = MacOSComputerAdapter(process_manager=Mock(), observation_registry=registry)
+        observed = {
+            "status": "complete", "application_id": locator["application_id"],
+            "window_id": locator["window_id"], "process_id": locator["process_id"],
+            "process_instance_id": locator["process_instance_id"],
+            "observed_at": now.isoformat(),
+            "elements": [{
+                "element_id": locator["element_id"], "ax_identifier": locator["ax_identifier"],
+                "identity_stable": True, "role": "AXCheckBox", "label": locator["label"],
+                "value": "true", "enabled": True, "focused": False,
+            }],
+        }
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
+            "agent.computer_use.macos_adapter.MacOSAccessibilityObserver.observe", return_value=observed
+        ):
+            result = ActionOutcomeVerificationService(adapter, adapter.capability_registry).verify(request)
+        self.assertEqual(result.status, ActionOutcomeVerificationStatus.VERIFIED)
+        evidence = adapter.capability_registry.read_evidence(
+            request_id="request-1", content_ref=result.attestation.evidence_ref
+        )
+        payload = json.loads(evidence)
+        self.assertTrue(payload["matched"])
+        self.assertEqual(payload["baseline_value"], "false")
+        self.assertEqual(payload["observed_value"], "true")
+        self.assertNotIn(locator["label"].encode("utf-8"), evidence)
+
+    def test_click_verifier_reports_failed_when_checkbox_state_did_not_change(self):
+        from agent.computer_use.outcome_verification import (
+            ActionOutcomeVerificationService, ActionOutcomeVerificationStatus,
+        )
+        registry, locator, request, now = self._semantic_action_fixture(
+            action="click", postcondition="checkbox_state_toggled",
+            role="AXCheckBox", value="false", focused=False,
+        )
+        adapter = MacOSComputerAdapter(process_manager=Mock(), observation_registry=registry)
+        observed = {
+            "status": "complete", "application_id": locator["application_id"],
+            "window_id": locator["window_id"], "process_id": locator["process_id"],
+            "process_instance_id": locator["process_instance_id"],
+            "observed_at": now.isoformat(),
+            "elements": [{
+                "element_id": locator["element_id"], "ax_identifier": locator["ax_identifier"],
+                "identity_stable": True, "role": "AXCheckBox", "label": locator["label"],
+                "value": "false", "enabled": True, "focused": False,
+            }],
+        }
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
+            "agent.computer_use.macos_adapter.MacOSAccessibilityObserver.observe", return_value=observed
+        ):
+            result = ActionOutcomeVerificationService(adapter, adapter.capability_registry).verify(request)
+        self.assertEqual(result.status, ActionOutcomeVerificationStatus.FAILED)
+
+    def test_tab_verifier_requires_focus_to_move_to_a_different_stable_control(self):
+        import json
+        from agent.computer_use.outcome_verification import (
+            ActionOutcomeVerificationService, ActionOutcomeVerificationStatus,
+        )
+        registry, locator, request, now = self._semantic_action_fixture(
+            action="press_key", postcondition="focus_moved_to_other_control",
+            role="AXButton", value="", focused=True,
+        )
+        adapter = MacOSComputerAdapter(process_manager=Mock(), observation_registry=registry)
+        observed = {
+            "status": "complete", "application_id": locator["application_id"],
+            "window_id": locator["window_id"], "process_id": locator["process_id"],
+            "process_instance_id": locator["process_instance_id"],
+            "observed_at": now.isoformat(),
+            "elements": [
+                {
+                    "element_id": locator["element_id"], "ax_identifier": locator["ax_identifier"],
+                    "identity_stable": True, "role": "AXButton", "label": locator["label"],
+                    "value": "", "enabled": True, "focused": False,
+                },
+                {
+                    "element_id": "next-control", "ax_identifier": "next-control",
+                    "identity_stable": True, "role": "AXTextField", "label": "Next",
+                    "value": "", "enabled": True, "focused": True,
+                },
+            ],
+        }
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
+            "agent.computer_use.macos_adapter.MacOSAccessibilityObserver.observe", return_value=observed
+        ):
+            result = ActionOutcomeVerificationService(adapter, adapter.capability_registry).verify(request)
+        self.assertEqual(result.status, ActionOutcomeVerificationStatus.VERIFIED)
+        evidence = adapter.capability_registry.read_evidence(
+            request_id="request-1", content_ref=result.attestation.evidence_ref
+        )
+        payload = json.loads(evidence)
+        self.assertNotEqual(
+            payload["baseline_focus_target_sha256"],
+            payload["observed_focus_target_sha256"],
+        )
+
+    def test_tab_verifier_is_unverified_when_focus_is_ambiguous(self):
+        from agent.computer_use.outcome_verification import (
+            ActionOutcomeVerificationService, ActionOutcomeVerificationStatus,
+        )
+        registry, locator, request, now = self._semantic_action_fixture(
+            action="press_key", postcondition="focus_moved_to_other_control",
+            role="AXButton", value="", focused=True,
+        )
+        adapter = MacOSComputerAdapter(process_manager=Mock(), observation_registry=registry)
+        focused = {
+            "element_id": "next-control", "ax_identifier": "next-control",
+            "identity_stable": True, "role": "AXTextField", "label": "Next",
+            "value": "", "enabled": True, "focused": True,
+        }
+        observed = {
+            "status": "complete", "application_id": locator["application_id"],
+            "window_id": locator["window_id"], "process_id": locator["process_id"],
+            "process_instance_id": locator["process_instance_id"],
+            "observed_at": now.isoformat(),
+            "elements": [focused, dict(focused, element_id="other", ax_identifier="other")],
+        }
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch(
+            "agent.computer_use.macos_adapter.MacOSAccessibilityObserver.observe", return_value=observed
+        ):
+            result = ActionOutcomeVerificationService(adapter, adapter.capability_registry).verify(request)
+        self.assertEqual(result.status, ActionOutcomeVerificationStatus.UNVERIFIED)
+
+
 if __name__ == "__main__":
     unittest.main()

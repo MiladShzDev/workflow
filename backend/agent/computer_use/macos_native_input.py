@@ -44,10 +44,7 @@ class NativeInputDispatchReceipt:
 class MacOSNativeInputAdapter:
     """Fixed-purpose native input adapter; no arbitrary events or text injection."""
 
-    ALLOWED_KEYS = frozenset({
-        "tab", "escape", "up", "down", "left", "right",
-        "home", "end", "pageup", "pagedown",
-    })
+    ALLOWED_KEYS = frozenset({"tab"})
     MAX_PAYLOAD_BYTES = 16_384
     MAX_TEXT_CHARACTERS = 20
     MAX_TEXT_BYTES = 40
@@ -87,7 +84,12 @@ class MacOSNativeInputAdapter:
 
         def dispatch(binding: ObservationTargetBinding) -> bool:
             nonlocal receipt, dispatch_error
-            if not isinstance(binding, ObservationTargetBinding):
+            if (
+                not isinstance(binding, ObservationTargetBinding)
+                or binding.role != "AXCheckBox"
+                or binding.enabled is not True
+                or binding.value not in {"true", "false"}
+            ):
                 return False
             payload = self._semantic_payload("semantic_click", binding)
             try:
@@ -136,7 +138,10 @@ class MacOSNativeInputAdapter:
 
         def dispatch(binding: ObservationTargetBinding) -> bool:
             nonlocal receipt, dispatch_error
-            if not isinstance(binding, ObservationTargetBinding):
+            if (
+                not isinstance(binding, ObservationTargetBinding)
+                or binding.focused is not True
+            ):
                 return False
             payload = self._semantic_payload("semantic_key", binding)
             payload["key"] = key
@@ -435,7 +440,7 @@ class MacOSNativeInputAdapter:
             or binding.process_id <= 0
         ):
             raise NativeInputError("semantic_target_is_not_natively_addressable")
-        return {
+        payload = {
             "mode": mode,
             "application_id": binding.application_id,
             "process_id": binding.process_id,
@@ -452,6 +457,11 @@ class MacOSNativeInputAdapter:
                 "height": bounds["height"],
             },
         }
+        if mode == "semantic_click":
+            if binding.value not in {"true", "false"}:
+                raise NativeInputError("checkbox_baseline_state_unavailable")
+            payload["expected_value"] = binding.value
+        return payload
 
     def _invoke(
         self,

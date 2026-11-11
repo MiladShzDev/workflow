@@ -146,6 +146,7 @@ class ObservationSnapshotRegistryTests(unittest.TestCase):
         self.assertEqual(binding.process_id, 4321)
         self.assertEqual(binding.process_instance_id, "4321:1793872800000")
         self.assertEqual(binding.ax_identifier, "save-button")
+        self.assertEqual(binding.value, "")
         with self.assertRaises(Exception):
             binding.process_id = 9999
 

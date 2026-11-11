@@ -161,6 +161,45 @@ class ActionOutcomeVerificationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             _request(target_kind="semantic_element", target_locator={"application_id": "com.example.editor"})
 
+    def test_semantic_click_and_tab_requests_require_action_specific_target_contracts(self):
+        locator = {
+            "observation_ref": "o" * 43,
+            "application_id": "com.example.editor",
+            "window_id": "Document",
+            "element_id": "consent-checkbox",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+            "role": "AXCheckBox",
+            "label": "Enable feature",
+            "ax_identifier": "consent-checkbox",
+        }
+        click = _request(
+            action="click",
+            target_kind="semantic_element",
+            target_id="semantic-element:v1:" + "a" * 64,
+            postcondition_id="checkbox_state_toggled",
+            target_locator=locator,
+        )
+        self.assertEqual(click.target_locator["role"], "AXCheckBox")
+        with self.assertRaises(ValueError):
+            _request(
+                action="click", target_kind="semantic_element",
+                postcondition_id="target_control_state_changed",
+                target_locator=locator,
+            )
+        with self.assertRaises(ValueError):
+            _request(
+                action="click", target_kind="semantic_element",
+                postcondition_id="checkbox_state_toggled",
+                target_locator={**locator, "role": "AXButton"},
+            )
+        with self.assertRaises(ValueError):
+            _request(
+                action="press_key", target_kind="semantic_element",
+                postcondition_id="focus_moved_to_other_control",
+                target_locator={**locator, "ax_identifier": None},
+            )
+
     def test_invalid_naive_timestamps_are_rejected(self):
         with self.assertRaises(ValueError):
             _request(dispatched_at="2026-11-07T10:00:00")

@@ -180,11 +180,15 @@ func resolveSemanticTarget(_ object: [String: Any]) -> (pid_t, CGPoint)? {
     let title = stringAttribute(element, kAXTitleAttribute as String, limit: 1024)
     let actualLabel = description.isEmpty ? title : description
     if mode == "semantic_click" {
-        let clickableRoles: Set<String> = [
-            "AXButton", "AXLink", "AXMenuItem", "AXCheckBox",
-            "AXRadioButton", "AXPopUpButton", "AXDisclosureTriangle"
-        ]
-        guard clickableRoles.contains(role) else { return nil }
+        guard role == "AXCheckBox",
+              let expectedValue = object["expected_value"] as? String,
+              expectedValue == "true" || expectedValue == "false" else { return nil }
+        var rawCheckboxValue: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(
+            element, kAXValueAttribute as CFString, &rawCheckboxValue
+        ) == .success,
+              let checkboxValue = rawCheckboxValue as? NSNumber,
+              expectedValue == (checkboxValue.boolValue ? "true" : "false") else { return nil }
     } else if mode == "semantic_key" || mode == "semantic_type_text" {
         var rawFocused: CFTypeRef?
         guard AXUIElementCopyAttributeValue(
@@ -313,10 +317,7 @@ func postClick(_ point: CGPoint, to pid: pid_t) -> Bool {
     return true
 }
 
-let keyCodes: [String: CGKeyCode] = [
-    "tab": 48, "escape": 53, "up": 126, "down": 125, "left": 123,
-    "right": 124, "home": 115, "end": 119, "pageup": 116, "pagedown": 121
-]
+let keyCodes: [String: CGKeyCode] = ["tab": 48]
 
 func postKey(_ key: String, to pid: pid_t) -> Bool {
     guard let code = keyCodes[key],
@@ -348,7 +349,7 @@ case "semantic_click", "semantic_key", "semantic_type_text":
     ]
     let expectedKeys: Set<String>
     switch mode {
-    case "semantic_click": expectedKeys = baseKeys
+    case "semantic_click": expectedKeys = baseKeys.union(["expected_value"])
     case "semantic_key": expectedKeys = baseKeys.union(["key"])
     case "semantic_type_text": expectedKeys = baseKeys.union(["text"])
     default: reject("unsupported_operation")

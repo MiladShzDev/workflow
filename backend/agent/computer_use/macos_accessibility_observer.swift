@@ -26,6 +26,17 @@ func stringAttribute(_ element: AXUIElement, _ name: String, _ limit: Int) -> St
     return clean(value, limit: limit)
 }
 
+func valueAttribute(_ element: AXUIElement, _ role: String, _ limit: Int) -> String {
+    var raw: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(element, kAXValueAttribute as CFString, &raw) == .success,
+          let value = raw else { return "" }
+    if role == "AXCheckBox", let number = value as? NSNumber {
+        return number.boolValue ? "true" : "false"
+    }
+    guard let text = value as? String else { return "" }
+    return clean(text, limit: limit)
+}
+
 func boundsAttribute(_ element: AXUIElement) -> [String: Double]? {
     var rawPosition: CFTypeRef?
     var rawSize: CFTypeRef?
@@ -478,7 +489,7 @@ func walk(_ node: AXUIElement, _ path: String, _ depth: Int) {
     let label = stringAttribute(node, "AXDescription", 1024)
     let identifier = stringAttribute(node, "AXIdentifier", 256)
     let secure = role == "AXSecureTextField"
-    let value = secure ? "" : stringAttribute(node, "AXValue", 4096)
+    let value = secure ? "" : valueAttribute(node, role, 4096)
     let enabled = boolAttribute(node, "AXEnabled")
     let focused = boolAttribute(node, "AXFocused")
     let editable = editableAttribute(node, role, secure)

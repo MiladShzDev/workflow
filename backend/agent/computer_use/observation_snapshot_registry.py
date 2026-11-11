@@ -64,6 +64,7 @@ class ObservationTargetBinding:
     focused: bool | None
     editable: bool | None
     bounds: dict[str, float] | None
+    value: str = ""
 
 
 @dataclass(frozen=True)
@@ -342,6 +343,7 @@ class ObservationSnapshotRegistry:
             focused=element.focused,
             editable=element.editable,
             bounds=MappingProxyType(dict(element.bounds)) if element.bounds is not None else None,
+            value=element.value,
         )
 
     def revoke(self, observation_ref: str, *, request_id: str) -> bool:

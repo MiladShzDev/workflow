@@ -87,6 +87,7 @@ def _binding() -> ObservationTargetBinding:
         focused=False,
         editable=False,
         bounds={"x": 10.0, "y": 20.0, "width": 80.0, "height": 24.0},
+        value="false",
     )
 
 
@@ -116,11 +117,13 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             "", 0,
         )
 
-    def _allow_semantic(self, *, result: bool = True):
+    def _allow_semantic(self, *, result: bool = True, binding=None):
         def revalidate(target, **kwargs):
             if not result:
                 return False
-            return kwargs["live_revalidator"](_binding()) is True
+            return kwargs["live_revalidator"](binding or replace(
+                _binding(), role="AXCheckBox", label="Enable feature"
+            )) is True
         return patch.object(
             self.resolver, "revalidate_semantic_target", side_effect=revalidate
         )
@@ -137,13 +140,17 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         )
 
     def test_semantic_click_dispatches_from_revalidated_ax_binding(self):
+        checkbox_target = replace(_semantic_target(), role="AXCheckBox", label="Enable feature")
+        checkbox_binding = replace(
+            _binding(), role="AXCheckBox", label="Enable feature", value="false"
+        )
         with (
             patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
             patch.object(self.process_manager, "run", return_value=self._managed_success()) as run,
-            self._allow_semantic(),
+            self._allow_semantic(binding=checkbox_binding),
         ):
             receipt = self.adapter.click_semantic(
-                _semantic_target(),
+                checkbox_target,
                 operation_record=self.operation,
                 request_state=self.request_state,
                 conversation_id=self.conversation_id,
@@ -158,8 +165,8 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             "element_id": "save-button",
             "process_id": 4321,
             "process_instance_id": "4321:1793872800000",
-            "role": "AXButton",
-            "label": "Save",
+            "role": "AXCheckBox",
+            "label": "Enable feature",
             "ax_identifier": "save-button",
         })
         with self.assertRaises(TypeError):
@@ -168,6 +175,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         payload = json.loads(kwargs["input_data"])
         self.assertEqual(payload["mode"], "semantic_click")
         self.assertEqual(payload["ax_identifier"], "save-button")
+        self.assertEqual(payload["expected_value"], "false")
         self.assertNotIn("text", payload)
         self.assertEqual(run.call_args.args[:2][0], "/usr/bin/swift")
 
@@ -387,10 +395,11 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
 
     def test_semantic_key_uses_only_allowlisted_single_key(self):
         output = self.success_output.replace("mouse_click_posted", "key_pair_posted")
+        focused_binding = replace(_binding(), focused=True)
         with (
             patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
             patch.object(self.process_manager, "run", return_value=self._managed_success(output)) as run,
-            self._allow_semantic(),
+            self._allow_semantic(binding=focused_binding),
         ):
             receipt = self.adapter.press_key_semantic(
                 _semantic_target(), "tab",
@@ -413,6 +422,47 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         payload = json.loads(run.call_args.kwargs["input_data"])
         self.assertEqual(payload["mode"], "semantic_key")
         self.assertEqual(payload["key"], "tab")
+
+    def test_semantic_click_rejects_non_checkbox_before_native_dispatch(self):
+        with (
+            patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
+            patch.object(self.process_manager, "run") as run,
+            self._allow_semantic(binding=_binding()),
+        ):
+            with self.assertRaisesRegex(NativeInputError, "semantic_target_revalidation_failed"):
+                self.adapter.click_semantic(
+                    _semantic_target(),
+                    operation_record=self.operation,
+                    request_state=self.request_state,
+                    conversation_id=self.conversation_id,
+                )
+        run.assert_not_called()
+
+    def test_semantic_tab_rejects_unfocused_target_before_native_dispatch(self):
+        with (
+            patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
+            patch.object(self.process_manager, "run") as run,
+            self._allow_semantic(binding=replace(_binding(), focused=False)),
+        ):
+            with self.assertRaisesRegex(NativeInputError, "semantic_target_revalidation_failed"):
+                self.adapter.press_key_semantic(
+                    _semantic_target(), "tab",
+                    operation_record=self.operation,
+                    request_state=self.request_state,
+                    conversation_id=self.conversation_id,
+                )
+        run.assert_not_called()
+
+    def test_semantic_input_rejects_non_tab_keys(self):
+        with patch.object(self.process_manager, "run") as run:
+            with self.assertRaisesRegex(NativeInputError, "key_not_allowed"):
+                self.adapter.press_key_semantic(
+                    _semantic_target(), "return",
+                    operation_record=self.operation,
+                    request_state=self.request_state,
+                    conversation_id=self.conversation_id,
+                )
+        run.assert_not_called()
 
     def test_destructive_or_unknown_key_is_rejected_before_revalidation(self):
         with patch.object(self.process_manager, "run") as run:
@@ -579,6 +629,10 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         self.assertNotIn("osascript", content)
         self.assertIn("semantic_type_text", content)
         self.assertIn("keyboardSetUnicodeString", content)
+        self.assertIn('guard role == "AXCheckBox"', content)
+        self.assertIn('object["expected_value"]', content)
+        self.assertIn("kAXValueAttribute", content)
+        self.assertIn('let keyCodes: [String: CGKeyCode] = ["tab": 48]', content)
         self.assertIn("CGEvent", content)
 
 

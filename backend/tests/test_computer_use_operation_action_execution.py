@@ -72,8 +72,8 @@ class _EvidenceRegistry:
     def resolve(self, capability_id, *, operation, target_kind, read_only=True):
         if (
             capability_id != "ui.accessibility"
-            or operation != "verify_application_state"
-            or target_kind != "application"
+            or operation not in {"verify_application_state", "verify_ui_action_postcondition"}
+            or target_kind not in {"application", "semantic_element"}
             or read_only is not True
         ):
             return None
@@ -103,7 +103,11 @@ class _EvidenceVerifier:
             parameters_sha256=request.parameters_sha256,
             source_adapter_id="macos.accessibility",
             capability_id="ui.accessibility",
-            operation="verify_application_state",
+            operation=(
+                "verify_ui_action_postcondition"
+                if request.action in {"click", "press_key"}
+                else "verify_application_state"
+            ),
             evidence_ref="evidence-1",
             evidence_sha256=hashlib.sha256(content).hexdigest(),
             observed_at=observed,
@@ -332,6 +336,177 @@ class OperationActionExecutionTests(unittest.TestCase):
         self.assertIs(state["computer_use_execution_admitted"], False)
         self.assertEqual(state["computer_use_operation_id"], self.record["operation_id"])
         self.assertIsNone(state["computer_use_operation_action_id"])
+
+
+    def test_semantic_input_receipt_locator_is_forwarded_to_independent_verifier(self):
+        from agent.computer_use.action_descriptor_builder import ActionIntentGuardRegistry
+        from agent.computer_use.action_descriptor_catalogue import (
+            ActionDescriptorCatalogue, ActionDescriptorSpec,
+        )
+        from agent.computer_use.outcome_verification import semantic_target_verification_id
+
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        store = ComputerUseApprovalStore(temporary.name)
+        evidence_store = OperationEvidenceStore(temporary.name + "/operation-evidence")
+        manager = RequestStateManager(RequestStore(temporary.name + "/requests"))
+        manager.register_local_computer_use_request(
+            "request-1", "provider-local", "User: toggle the checkbox in Example Editor",
+            model_id="model-local",
+        )
+        manager.update_status("request-1", "queued")
+        manager.update_status("request-1", "running")
+        manager.update_status("request-1", "awaiting_computer_use")
+
+        locator = {
+            "observation_ref": "o" * 43,
+            "application_id": "com.example.editor",
+            "window_id": "Document",
+            "element_id": "consent-checkbox",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+            "role": "AXCheckBox",
+            "label": "Enable feature",
+            "ax_identifier": "consent-checkbox",
+        }
+        target = {
+            "binding_ref": "semantic-target:v1:" + "a" * 64,
+            "application_id": "com.example.editor",
+            "target_kind": "semantic_element",
+        }
+        spec = ActionDescriptorSpec(
+            action_type="CLICK",
+            effect="ui.checkbox.toggle",
+            parameter_keys=frozenset({"target"}),
+            target_kind="semantic_element",
+            target_parameter="target",
+            intent_guard="explicit_semantic_click",
+            postcondition_id="checkbox_state_toggled",
+            verifier_source="trusted_macos_semantic_input",
+            target_binding_strategy="operation_binding_v1",
+            target_scope_field="application_targets",
+            scope_identity_field="application",
+            adapter_operation="semantic_click",
+            required_capabilities=("ui.application.control",),
+            risk_class="low",
+            max_timeout_seconds=15,
+        )
+        catalogue = ActionDescriptorCatalogue({"CLICK": spec})
+        guards = ActionIntentGuardRegistry({"explicit_semantic_click": lambda prompt, value: True})
+        proposal = {
+            "intent": {
+                "goal": "Toggle the selected checkbox",
+                "success_conditions": ["checkbox_state_toggled"],
+            },
+            "scope": {
+                "application_targets": ["com.example.editor"],
+                "allowed_paths": [],
+                "allowed_effects": ["ui.checkbox.toggle"],
+                "allowed_action_types": ["CLICK"],
+                "max_action_count": 1,
+                "deadline_seconds": 60,
+            },
+            "content_bindings": [],
+            "visual_observation": {
+                "local_capture_allowed": False,
+                "remote_provider_disclosure_allowed": False,
+            },
+        }
+        operation = ComputerUseOperation.from_proposal(
+            proposal,
+            request_id="request-1",
+            conversation_id="c" * 32,
+            provider_id="provider-local",
+            model_id="model-local",
+            workspace_root_id="workspace-1",
+            policy_version="policy-v1",
+        )
+        record = store.create_operation(operation, idempotency_key="semantic-click-operation")
+        record = store.decide_operation(
+            record["operation_id"],
+            approval_id=record["approval_id"],
+            decision="approved",
+            expected_digest=record["operation_digest"],
+            request_id="request-1",
+            conversation_id="c" * 32,
+        )
+
+        class ClickEngine(_Engine):
+            allowed_operation_action_types = frozenset({"CLICK"})
+
+        engine = ClickEngine()
+        action = ActionRequest(
+            name="computer_use",
+            request_id="request-1",
+            parameters={
+                "action": "click",
+                "parameters": {"target": target},
+                "timeout_seconds": 15,
+                "destructive": False,
+                "confirmation_required": False,
+            },
+        )
+        descriptor = build_trusted_operation_action_descriptor(
+            action,
+            operation_record=record,
+            request_state=manager.get("request-1"),
+            conversation_id="c" * 32,
+            engine=engine,
+            catalogue=catalogue,
+            intent_guards=guards,
+        )
+        admitted, entry = manager.run_if_operation_action_active(
+            "request-1",
+            record["operation_id"],
+            lambda: store.admit_operation_action(
+                record["operation_id"],
+                approval_id=record["approval_id"],
+                expected_digest=record["operation_digest"],
+                request_id="request-1",
+                conversation_id="c" * 32,
+                action=descriptor.to_store_dict(),
+                idempotency_key="semantic-click-action",
+            ),
+        )
+        self.assertTrue(admitted)
+
+        content = b'{"verified":true}'
+        verifier = _EvidenceVerifier(matched=True)
+        evidence_registry = _EvidenceRegistry(content)
+        service = ActionOutcomeVerificationService(
+            verifier, evidence_registry, clock=lambda: datetime.now(timezone.utc)
+        )
+        executor = _ActionExecutor(ActionResult(
+            True, "native click dispatched",
+            {"verification_target": locator},
+        ))
+        use_case = OperationActionExecutionUseCase(
+            approval_store=store,
+            action_executor=executor,
+            engine=engine,
+            coordinator=ComputerUseExecutionCoordinator(max_concurrent=1, max_pending=0),
+            request_state_getter=manager.get,
+            conversation_id_for_request=lambda request_id: "c" * 32,
+            request_fence_release=manager.release_operation_action_admission,
+            request_scope_release=manager.release_operation_scope,
+            outcome_verification_service=service,
+            operation_evidence_store=evidence_store,
+            evidence_reader=evidence_registry.read_evidence,
+            catalogue=catalogue,
+            intent_guards=guards,
+        )
+        result = use_case.execute(OperationActionExecutionRequest(
+            operation_id=record["operation_id"],
+            action_id=entry["action_id"],
+            approval_id=record["approval_id"],
+            expected_operation_digest=record["operation_digest"],
+            request_id="request-1",
+            conversation_id="c" * 32,
+        ))
+        self.assertEqual(result.status, OperationActionExecutionStatus.SUCCEEDED)
+        self.assertEqual(verifier.requests[0].target_locator, locator)
+        self.assertEqual(verifier.requests[0].postcondition_id, "checkbox_state_toggled")
+        self.assertEqual(verifier.requests[0].target_id, semantic_target_verification_id(locator))
 
     def test_expired_operation_deadline_prevents_native_dispatch(self):
         operation = self.store._read_operation(self.record["operation_id"])
