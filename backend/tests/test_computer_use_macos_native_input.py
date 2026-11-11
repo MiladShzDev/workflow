@@ -349,6 +349,12 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
                     conversation_id=self.conversation_id,
                 )
 
+    def test_visual_click_dispatches_to_resolved_process(self):
+        source = Path(__file__).parents[1] / "agent" / "computer_use" / "macos_native_input.swift"
+        content = source.read_text(encoding="utf-8")
+        self.assertIn('guard postClick(point, to: pid)', content)
+        self.assertNotIn('guard postClick(point) ', content)
+
     def test_helper_source_does_not_reintroduce_legacy_text_or_apple_script(self):
         source = Path(__file__).parents[1] / "agent" / "computer_use" / "macos_native_input.swift"
         content = source.read_text(encoding="utf-8")

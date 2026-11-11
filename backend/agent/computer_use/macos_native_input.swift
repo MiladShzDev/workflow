@@ -99,7 +99,7 @@ func resolveSemanticTarget(_ object: [String: Any]) -> (pid_t, CGPoint)? {
           let instanceID = safeString(object, "process_instance_id", limit: 64),
           instanceID.hasPrefix("\(expectedPID):"),
           let expectedWindow = safeString(object, "window_id", limit: 256),
-          let elementID = safeString(object, "element_id", limit: 256),
+          safeString(object, "element_id", limit: 256) != nil,
           let role = safeString(object, "role", limit: 128),
           let label = object["label"] as? String, label.count <= 1024,
           let axIdentifier = safeString(object, "ax_identifier", limit: 256),
@@ -353,7 +353,7 @@ case "visual_click":
     guard let (pid, point) = resolveVisualTarget(object) else {
         reject("visual_target_revalidation_failed")
     }
-    guard postClick(point) else { reject("event_creation_failed") }
+    guard postClick(point, to: pid) else { reject("event_creation_failed") }
     emit("dispatched_unverified", "mouse_click_posted", processID: Int(pid), eventCount: 2)
 default:
     reject("unsupported_operation")
