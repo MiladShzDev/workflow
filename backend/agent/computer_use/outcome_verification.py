@@ -21,7 +21,7 @@ _ACTION_POSTCONDITIONS = {
     "launch_application": "application_running",
     "focus_application": "application_focused",
     "click": "target_control_state_changed",
-    "type_text": "focused_text_contains_expected",
+    "type_text": "target_contains_approved_text",
     "press_key": "key_effect_observed",
     "import_payload": "target_document_contains_payload",
 }

@@ -231,7 +231,7 @@ class MacOSApplicationStateVerifierTests(unittest.TestCase):
             request_id="request-1", execution_id="action-1", action="type_text",
             target_kind="semantic_element", target_id=semantic_target_verification_id(locator),
             postcondition_id="target_contains_approved_text",
-            dispatched_at="2026-11-12T10:00:00+00:00", parameters_sha256="b" * 64,
+            dispatched_at="2026-11-07T10:00:00+00:00", parameters_sha256="b" * 64,
             target_locator=locator, expected_value_sha256=hashlib.sha256(encoded).hexdigest(),
             expected_value_byte_length=len(encoded),
         )
