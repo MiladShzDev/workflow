@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -584,6 +585,8 @@ class _AgentShellState extends State<AgentShell> {
                     imageBytes = capture.bytes;
                     visualWindowId = capture.windowId;
                     visualStatus = 'complete';
+                  } on TimeoutException {
+                    visualStatus = 'timed_out';
                   } catch (_) {
                     visualStatus = 'unavailable';
                   }
