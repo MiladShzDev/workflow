@@ -255,14 +255,19 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         })
         resolve.assert_called_once()
         self.assertEqual(resolve.call_args.kwargs["observation_ref"], "observation-ref")
-        dispatch.assert_called_once_with(
-            _semantic_target(),
-            "exact approved text",
-            operation_record=context.operation_record,
-            request_state=context.request_state,
-            conversation_id=context.conversation_id,
-            timeout_seconds=10,
-        )
+        dispatch.assert_called_once()
+        dispatched_target, dispatched_text = dispatch.call_args.args
+        self.assertEqual(dispatched_text, "exact approved text")
+        self.assertEqual(dispatched_target.source_observation_ref, "observation-ref")
+        self.assertEqual(dispatched_target.application_id, "com.example.editor")
+        self.assertEqual(dispatched_target.window_id, "Document")
+        self.assertEqual(dispatched_target.element_id, "save-button")
+        self.assertEqual(dispatch.call_args.kwargs, {
+            "operation_record": context.operation_record,
+            "request_state": context.request_state,
+            "conversation_id": context.conversation_id,
+            "timeout_seconds": 10,
+        })
 
     def test_operation_type_text_rejects_provider_text_or_extra_target_fields(self):
         context = self._trusted_type_text_context()
@@ -301,7 +306,19 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
 
     def test_semantic_type_text_rejects_text_mismatching_approved_operation_binding(self):
         self.adapter._approved_text_resolver = lambda **kwargs: "approved text"
-        with self.assertRaisesRegex(NativeInputError, "text_does_not_match_approved_operation_binding"):
+        binding = replace(
+            _binding(), role="AXTextField", label="Notes",
+            focused=True, editable=True,
+        )
+        with (
+            patch.object(
+                self.resolver, "revalidate_semantic_target",
+                side_effect=lambda target, **kwargs: kwargs["live_revalidator"](binding),
+            ),
+            self.assertRaisesRegex(
+                NativeInputError, "text_does_not_match_approved_operation_binding"
+            ),
+        ):
             self.adapter.type_text_semantic(
                 _semantic_target(), "different text", operation_record=self.operation,
                 request_state=self.request_state, conversation_id=self.conversation_id,
