@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import hashlib
 import secrets
+import struct
 import threading
+import zlib
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -28,6 +30,50 @@ class VisualEvidenceStore:
     def _now() -> datetime:
         return datetime.now(timezone.utc)
 
+    @staticmethod
+    def _validate_png(image: bytes) -> tuple[int, int]:
+        if len(image) < 45 or image[:8] != b"\x89PNG\r\n\x1a\n":
+            raise VisualEvidenceValidationError("visual evidence must be a complete PNG image")
+        offset = 8
+        width = height = 0
+        saw_header = saw_data = saw_end = False
+        while offset + 12 <= len(image):
+            length = struct.unpack(">I", image[offset:offset + 4])[0]
+            chunk_type = image[offset + 4:offset + 8]
+            end = offset + 12 + length
+            if length > VisualEvidenceStore.MAX_IMAGE_BYTES or end > len(image):
+                raise VisualEvidenceValidationError("visual PNG chunk is truncated or oversized")
+            payload = image[offset + 8:offset + 8 + length]
+            expected_crc = struct.unpack(">I", image[offset + 8 + length:end])[0]
+            if zlib.crc32(chunk_type + payload) & 0xffffffff != expected_crc:
+                raise VisualEvidenceValidationError("visual PNG chunk checksum is invalid")
+            if not saw_header:
+                if chunk_type != b"IHDR" or length != 13:
+                    raise VisualEvidenceValidationError("visual PNG header is invalid")
+                width, height = struct.unpack(">II", payload[:8])
+                bit_depth, color_type, compression, filtering, interlace = payload[8:]
+                legal_depths = {
+                    0: {1, 2, 4, 8, 16}, 2: {8, 16}, 3: {1, 2, 4, 8},
+                    4: {8, 16}, 6: {8, 16},
+                }
+                if (
+                    color_type not in legal_depths or bit_depth not in legal_depths[color_type]
+                    or compression != 0 or filtering != 0 or interlace not in {0, 1}
+                ):
+                    raise VisualEvidenceValidationError("visual PNG encoding is unsupported")
+                saw_header = True
+            elif chunk_type == b"IDAT":
+                saw_data = True
+            elif chunk_type == b"IEND":
+                if length != 0 or end != len(image):
+                    raise VisualEvidenceValidationError("visual PNG end marker is invalid")
+                saw_end = True
+                break
+            offset = end
+        if not (saw_header and saw_data and saw_end):
+            raise VisualEvidenceValidationError("visual PNG is incomplete")
+        return width, height
+
     def put(
         self,
         image: bytes,
@@ -42,10 +88,7 @@ class VisualEvidenceStore:
     ) -> dict[str, str]:
         if not isinstance(image, bytes) or not 33 <= len(image) <= self.MAX_IMAGE_BYTES:
             raise VisualEvidenceValidationError("visual image byte length is outside the allowed bound")
-        if image[:8] != b"\x89PNG\r\n\x1a\n" or image[12:16] != b"IHDR":
-            raise VisualEvidenceValidationError("visual evidence must be a PNG image")
-        width = int.from_bytes(image[16:20], "big")
-        height = int.from_bytes(image[20:24], "big")
+        width, height = VisualEvidenceStore._validate_png(image)
         if (
             not 1 <= width <= 4096 or not 1 <= height <= 4096
             or width * height > self.MAX_PIXELS

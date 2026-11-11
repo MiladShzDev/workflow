@@ -15,6 +15,7 @@ from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
 from agent.computer_use.operation_models import ComputerUseOperation, OperationValidationError
 from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
 from agent.computer_use.visual_evidence_store import VisualEvidenceStore, VisualEvidenceValidationError
+from agent.computer_use.dual_observation_runtime import DualObservationLifecycle
 from agent.computer_use.operation_action_admission import admit_operation_action
 from agent.computer_use.operation_action_execution import OperationActionExecutionRequest
 from agent.computer_use.operation_terminal_verification import OperationTerminalVerificationRequest
@@ -399,13 +400,18 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
     application_id = targets[0]
     visual_contract = envelope.get("visual_observation", {})
     consent = visual_contract.get("desktop_consent") if isinstance(visual_contract, dict) else None
+    lifecycle = DualObservationLifecycle()
     visual_result = {"status": "not_requested", "reference": None, "sha256": None, "expires_at": None}
+    if payload.visual_image_base64 is not None and payload.visual_capture_status != "complete":
+        return {"success": False, "status": "visual_capture_payload_status_mismatch"}
     if payload.visual_capture_status != "not_requested":
+        lifecycle.visual.transition("running")
         if not isinstance(consent, dict) or consent.get("granted") is not True:
             if payload.visual_image_base64 is not None:
                 return {"success": False, "status": "visual_capture_consent_missing"}
             visual_result["status"] = "unavailable"
             visual_result["reason"] = "visual_capture_consent_missing"
+            lifecycle.visual.transition("unavailable", metadata={"reason": "visual_capture_consent_missing"})
         elif (
             consent.get("target_application_id") != application_id
             or consent.get("capture_mode") != "one_shot"
@@ -435,13 +441,23 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
                     "expires_at": stored["expires_at"],
                     "target_application_id": application_id,
                 })
-            except (ValueError, TypeError, VisualEvidenceValidationError) as exc:
+                lifecycle.visual.transition("complete", reference=stored["reference"], metadata={
+                    "sha256": stored["sha256"], "target_application_id": application_id,
+                    "observed_at": stored["observed_at"], "expires_at": stored["expires_at"],
+                })
+            except (ValueError, TypeError, VisualEvidenceValidationError):
                 visual_result.update({"status": "failed", "reason": "visual_evidence_rejected"})
+                lifecycle.visual.transition("failed", metadata={"reason": "visual_evidence_rejected"})
         else:
             visual_result["status"] = payload.visual_capture_status
+            terminal = payload.visual_capture_status if payload.visual_capture_status in {
+                "unavailable", "failed", "timed_out", "cancelled"
+            } else "failed"
+            lifecycle.visual.transition(terminal, metadata={"reason": "native_capture_" + terminal})
 
     ax_result = {"status": "not_requested", "reference": None}
     if payload.ax_requested:
+        lifecycle.ax.transition("running")
         try:
             observer = MacOSAccessibilityObserver(container.process_manager)
             deadline = datetime.fromisoformat(operation["created_at"]) + timedelta(
@@ -467,6 +483,11 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
                 observation_ref = container.computer_use_observation_registry.register(
                     request_id=payload.request_id, observation=observation
                 )
+            lifecycle.ax.transition(
+                "complete" if ax_status == "complete" else "partial" if ax_status == "partial" else "unavailable",
+                reference=observation_ref,
+                metadata={"application_id": application_id, "window_id": observation.get("window_id")},
+            )
             ax_result = {
                 "status": ax_status,
                 "reference": observation_ref,
@@ -479,8 +500,10 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
                 "elements": observation.get("elements", []),
             }
         except TimeoutError:
+            lifecycle.ax.transition("expired", metadata={"reason": "operation_deadline_expired"})
             ax_result = {"status": "expired", "reference": None, "reason": "operation_deadline_expired"}
         except (OSError, RuntimeError, TypeError, ValueError):
+            lifecycle.ax.transition("unavailable", metadata={"reason": "ax_observer_unavailable"})
             ax_result = {"status": "unavailable", "reference": None, "reason": "ax_observer_unavailable"}
 
     return {
@@ -489,6 +512,7 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
         "operation_digest": payload.digest,
         "ax": ax_result,
         "visual": visual_result,
+        "lifecycle": lifecycle.to_dict(),
     }
 
 

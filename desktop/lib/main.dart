@@ -1640,7 +1640,7 @@ class AgentHome extends StatelessWidget {
   final List<Map<String, dynamic>> conversationMessages;
   final List<Map<String, dynamic>> computerUseProposals;
   final List<Map<String, dynamic>> computerUseOperations;
-  final Future<void> Function(Map<String, dynamic>, String)? onComputerUseOperationDecision;
+  final Future<void> Function(Map<String, dynamic>, String, bool)? onComputerUseOperationDecision;
   final Set<String> computerUseOperationDecidingIds;
   final Future<void> Function(Map<String, dynamic>)? onComputerUseOperationContinue;
   final Set<String> computerUseOperationExecutingIds;
