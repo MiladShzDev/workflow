@@ -295,6 +295,15 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
     def test_non_destructive_policy_actions_are_explicitly_allowlisted(self):
         policy = container.computer_use_engine._policy
 
+        for action in (
+            ComputerUseAction.CLICK,
+            ComputerUseAction.TYPE_TEXT,
+            ComputerUseAction.PRESS_KEY,
+        ):
+            with self.subTest(action=action):
+                self.assertNotIn(action, policy.allowed_actions)
+                self.assertNotIn(action.name, container.computer_use_engine.allowed_operation_action_types)
+
         self.assertEqual(
             policy.allowed_actions,
             frozenset({
@@ -302,9 +311,6 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
                 ComputerUseAction.FOCUS_APPLICATION,
                 ComputerUseAction.OBSERVE_UI_TEXT,
                 ComputerUseAction.OBSERVE_RUNNING_APPLICATIONS,
-                ComputerUseAction.CLICK,
-                ComputerUseAction.TYPE_TEXT,
-                ComputerUseAction.PRESS_KEY,
                 ComputerUseAction.IMPORT_PAYLOAD,
             }),
         )
