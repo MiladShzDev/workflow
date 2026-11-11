@@ -133,6 +133,36 @@ class ComputerUseActionIntegrationTests(unittest.TestCase):
         )
         engine.execute.assert_not_called()
 
+    def test_native_input_getter_observes_recreated_payload_adapter(self):
+        engine = Mock()
+        first_adapter = Mock()
+        current = {"adapter": first_adapter}
+        executor_action = ComputerUseActionExecutor(
+            engine, native_input_getter=lambda: current["adapter"]
+        )
+        second_adapter = Mock()
+        current["adapter"] = second_adapter
+        second_adapter.type_text_for_operation.return_value = Mock(
+            status="dispatched_unverified", event_count=1, process_id=123
+        )
+        request = ActionRequest(
+            "computer_use",
+            {
+                "action": ComputerUseAction.TYPE_TEXT.value,
+                "parameters": {
+                    "observation_ref": "obs", "application_id": "app",
+                    "window_id": "window", "element_id": "field",
+                },
+                "timeout_seconds": 5,
+            },
+            request_id="request-1",
+            trusted_context=self._trusted_text_context(),
+        )
+        result = executor_action.execute(request)
+        self.assertTrue(result.success)
+        first_adapter.type_text_for_operation.assert_not_called()
+        second_adapter.type_text_for_operation.assert_called_once()
+
     def test_type_text_rejects_missing_context_and_provider_text_without_engine_fallback(self):
         engine = Mock()
         native_input = Mock()

@@ -320,7 +320,7 @@ class AgentContainer:
         self.action_registry.register(GitAction(self.git_sandbox))
         self.action_registry.register(ComputerUseActionExecutor(
             self.computer_use_engine,
-            native_input=self.computer_use_native_input,
+            native_input_getter=lambda: self.computer_use_native_input,
         ))
 
         self.action_executor = ActionExecutor(

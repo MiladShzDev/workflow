@@ -8,9 +8,28 @@ from agent.process_manager import ProcessManager
 class ComputerUseActionExecutor(Action):
     name = "computer_use"
 
-    def __init__(self, engine: ComputerUseEngine, *, native_input=None):
+    def __init__(
+        self,
+        engine: ComputerUseEngine,
+        *,
+        native_input=None,
+        native_input_getter=None,
+    ):
+        if native_input is not None and native_input_getter is not None:
+            raise ValueError("provide native_input or native_input_getter, not both")
+        if native_input_getter is not None and not callable(native_input_getter):
+            raise TypeError("native_input_getter must be callable")
         self._engine = engine
         self._native_input = native_input
+        self._native_input_getter = native_input_getter
+
+    def _current_native_input(self):
+        if self._native_input_getter is not None:
+            try:
+                return self._native_input_getter()
+            except Exception:
+                return None
+        return self._native_input
 
     def execute(self, request: ActionRequest) -> ActionResult:
         parameters = request.parameters
@@ -30,7 +49,8 @@ class ComputerUseActionExecutor(Action):
         try:
             if action is ComputerUseAction.TYPE_TEXT:
                 context = request.trusted_context
-                native_dispatch = getattr(self._native_input, "type_text_for_operation", None)
+                native_input = self._current_native_input()
+                native_dispatch = getattr(native_input, "type_text_for_operation", None)
                 if not isinstance(context, OperationActionTrustedContext) or not callable(native_dispatch):
                     return ActionResult(False, "Trusted native text-input context is unavailable")
                 locator = computer_request.parameters
