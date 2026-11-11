@@ -81,6 +81,7 @@ void main() {
       expect(jsonDecode(request.body), {
         'conversation_id': conversationId, 'approval_id': approvalId,
         'digest': digest, 'decision': 'approved',
+        'visual_capture_consent': false,
       });
       return http.Response(jsonEncode({
         'success': true, 'operation': {'operation_id': operationId, 'status': 'approved'},
@@ -187,4 +188,53 @@ void main() {
       throwsA(isA<FormatException>()),
     );
   });
+
+  test('sends separate explicit Visual Capture consent with Operation decision', () async {
+    final client = MockClient((request) async {
+      expect(jsonDecode(request.body), {
+        'conversation_id': conversationId,
+        'approval_id': approvalId,
+        'digest': digest,
+        'decision': 'approved',
+        'visual_capture_consent': true,
+      });
+      return http.Response(jsonEncode({
+        'success': true,
+        'operation': {'operation_id': operationId, 'status': 'approved'},
+      }), 200);
+    });
+    await ComputerUseOperationService.decide(
+      operationId: operationId, conversationId: conversationId,
+      approvalId: approvalId, digest: digest, decision: 'approved',
+      visualCaptureConsent: true, client: client,
+    );
+  });
+
+  test('uploads visual bytes only to the local Operation observation endpoint', () async {
+    final image = Uint8List.fromList([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3]);
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/computer-use/operations/$operationId/observations');
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(body['request_id'], requestId);
+      expect(body['conversation_id'], conversationId);
+      expect(body['approval_id'], approvalId);
+      expect(body['digest'], digest);
+      expect(body['ax_requested'], true);
+      expect(body['visual_capture_status'], 'complete');
+      expect(base64Decode(body['visual_image_base64'] as String), image);
+      return http.Response(jsonEncode({
+        'success': true,
+        'ax': {'status': 'unavailable'},
+        'visual': {'status': 'complete', 'reference': 'opaque-ref'},
+      }), 200);
+    });
+    final result = await ComputerUseOperationService.observe(
+      operationId: operationId, requestId: requestId,
+      conversationId: conversationId, approvalId: approvalId, digest: digest,
+      visualCaptureStatus: 'complete', visualImage: image, client: client,
+    );
+    expect((result['visual'] as Map)['reference'], 'opaque-ref');
+  });
+
 }

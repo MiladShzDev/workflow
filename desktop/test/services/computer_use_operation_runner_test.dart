@@ -363,4 +363,44 @@ void main() {
     };
     expect(ComputerUseOperationRunner.canResume(capture), isFalse);
   });
+
+  test('runs independent observation after verified Actions and before finalization', () async {
+    final calls = <String>[];
+    final result = await ComputerUseOperationRunner.run(
+      operation: _operation(actionTypes: ['LAUNCH_APPLICATION']),
+      admitAction: ({
+        required action,
+        required parameters,
+        required idempotencyKey,
+      }) async => {
+        'status': 'admitted',
+        'action': _entry(
+          sequence: 1,
+          actionType: 'LAUNCH_APPLICATION',
+          actionId: '1' * 32,
+          status: 'admitted',
+        ),
+      },
+      executeAction: (actionId) async => {
+        'success': true,
+        'operation_id': 'd' * 32,
+        'action_id': actionId,
+        'status': 'succeeded',
+      },
+      observeOperation: () async {
+        calls.add('observe');
+      },
+      finalizeOperation: () async {
+        calls.add('finalize');
+        return {
+          'success': true,
+          'operation_id': 'd' * 32,
+          'status': 'succeeded',
+        };
+      },
+    );
+    expect(result.succeeded, isTrue);
+    expect(calls, ['observe', 'finalize']);
+  });
+
 }

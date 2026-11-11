@@ -71,6 +71,7 @@ void main() {
   testWidgets('renders one approval surface for a bounded Operation containing multiple Action types', (tester) async {
     Map<String, dynamic>? decided;
     String? decision;
+    bool? visualConsent;
     final operation = {
       'operation_id': 'oooooooooooooooooooooooooooooooo',
       'approval_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
@@ -105,9 +106,10 @@ void main() {
             messages: const [{'role': 'user', 'content': 'Open Calculator'}],
             expand: true,
             operations: [operation],
-            onOperationDecision: (value, choice) async {
+            onOperationDecision: (value, choice, consent) async {
               decided = value;
               decision = choice;
+              visualConsent = consent;
             },
           ),
         ),
@@ -128,6 +130,7 @@ void main() {
     await tester.pump();
     expect(decided?['operation_id'], 'oooooooooooooooooooooooooooooooo');
     expect(decision, 'approved');
+    expect(visualConsent, isFalse);
   });
 
   testWidgets('offers continuation after approval without per-Action controls', (tester) async {
@@ -462,6 +465,59 @@ void main() {
     expect(find.textContaining('image/png'), findsNothing);
     expect(find.byType(Image), findsNothing);
     expect(find.text('Screen observation'), findsNothing);
+  });
+
+
+  testWidgets('Visual Capture consent is separate, default-off, and explicitly included in approval', (tester) async {
+    bool? granted;
+    String? decision;
+    final operation = {
+      'operation_id': 'v' * 32,
+      'approval_id': 'a' * 32,
+      'operation_digest': 'b' * 64,
+      'status': 'awaiting_user_approval',
+      'envelope': {
+        'intent': {'goal': 'Open and inspect Editor', 'success_conditions': ['application_focused']},
+        'scope': {
+          'application_targets': ['com.example.editor'],
+          'allowed_effects': ['application.focus'],
+          'allowed_action_types': ['FOCUS_APPLICATION'],
+          'allowed_paths': [],
+          'workspace_root_id': 'workspace-1',
+          'max_action_count': 1,
+          'deadline_seconds': 120,
+        },
+        'content_bindings': [],
+        'visual_observation': {
+          'local_capture_allowed': true,
+          'remote_provider_disclosure_allowed': false,
+        },
+      },
+    };
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: const [],
+            operations: [operation],
+            onOperationDecision: (value, choice, consent) async {
+              decision = choice;
+              granted = consent;
+            },
+          ),
+        ),
+      ),
+    );
+    final checkbox = tester.widget<CheckboxListTile>(find.byType(CheckboxListTile));
+    expect(checkbox.value, isFalse);
+    await tester.tap(find.byType(CheckboxListTile));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Approve Operation'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Approve Operation'));
+    await tester.pump();
+    expect(decision, 'approved');
+    expect(granted, isTrue);
   });
 
 }

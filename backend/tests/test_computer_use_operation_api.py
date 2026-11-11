@@ -171,5 +171,94 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 401)
 
 
+    def test_dual_observation_keeps_ax_and_visual_results_independent_and_hides_image_bytes(self):
+        import base64
+        from datetime import datetime, timezone
+
+        image = b"\x89PNG\r\n\x1a\n" + b"private-image-payload"
+        consent = {
+            "granted": True,
+            "target_application_id": "com.example.editor",
+            "capture_mode": "one_shot",
+            "max_frames": 1,
+        }
+        operation = {
+            "operation_id": self.operation_id,
+            "approval_id": self.approval_id,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "operation_digest": self.digest,
+            "status": "executing",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "envelope": {
+                "scope": {"application_targets": ["com.example.editor"], "deadline_seconds": 120},
+                "visual_observation": {"desktop_consent": consent},
+            },
+        }
+        with (
+            patch.object(approval_api.approval_store, "get_operation", return_value=operation),
+            patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
+            patch.object(approval_api.MacOSAccessibilityObserver, "observe", return_value={
+                "status": "unsupported", "application_id": "com.example.editor",
+                "window_id": None, "observed_at": None, "process_id": None,
+                "process_instance_id": None, "text": "", "elements": [],
+            }),
+            patch.object(approval_api.visual_evidence_store, "put", return_value={
+                "reference": "visual-ref", "sha256": "1" * 64,
+                "observed_at": datetime.now(timezone.utc).isoformat(),
+                "expires_at": datetime.now(timezone.utc).isoformat(),
+            }) as put,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/observations",
+                json={
+                    **self.identity_payload,
+                    "ax_requested": True,
+                    "visual_capture_status": "complete",
+                    "visual_image_base64": base64.b64encode(image).decode("ascii"),
+                },
+            )
+        self.assertTrue(response.json()["success"])
+        self.assertEqual(response.json()["ax"]["status"], "unavailable")
+        self.assertEqual(response.json()["visual"]["status"], "complete")
+        self.assertEqual(response.json()["visual"]["reference"], "visual-ref")
+        self.assertEqual(put.call_args.args[0], image)
+        self.assertNotIn("private-image-payload", response.text)
+        self.assertNotIn("visual_image_base64", response.json())
+
+    def test_visual_bytes_are_rejected_without_backend_verified_consent(self):
+        import base64
+        from datetime import datetime, timezone
+
+        operation = {
+            "operation_id": self.operation_id,
+            "approval_id": self.approval_id,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "operation_digest": self.digest,
+            "status": "approved",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "envelope": {
+                "scope": {"application_targets": ["com.example.editor"], "deadline_seconds": 120},
+                "visual_observation": {},
+            },
+        }
+        with (
+            patch.object(approval_api.approval_store, "get_operation", return_value=operation),
+            patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
+            patch.object(approval_api.visual_evidence_store, "put") as put,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/observations",
+                json={
+                    **self.identity_payload,
+                    "visual_capture_status": "complete",
+                    "visual_image_base64": base64.b64encode(b"image").decode("ascii"),
+                },
+            )
+        self.assertEqual(response.json()["status"], "visual_capture_consent_missing")
+        put.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
