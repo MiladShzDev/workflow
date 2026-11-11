@@ -19,7 +19,7 @@ def _chunk(kind: bytes, payload: bytes) -> bytes:
 
 def _png(width: int = 1, height: int = 1) -> bytes:
     header = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
-    raw = b"".join(b"\x00" + b"\x00\x00\x00\xff" * width for _ in range(height))
+    raw = b"\x00" + b"\x00\x00\x00\xff"
     return b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", header) + _chunk(b"IDAT", zlib.compress(raw)) + _chunk(b"IEND", b"")
 
 

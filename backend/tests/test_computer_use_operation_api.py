@@ -264,6 +264,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
                     **self.identity_payload,
                     "visual_capture_status": "complete",
                     "visual_image_base64": base64.b64encode(b"image").decode("ascii"),
+                    "visual_window_id": 42,
                 },
             )
         self.assertEqual(response.json()["status"], "visual_capture_consent_missing")
