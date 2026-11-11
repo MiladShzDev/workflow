@@ -146,7 +146,6 @@ class OperationTerminalVerificationUseCase:
         conversation_id_for_request,
         request_scope_release,
         request_scope_guard,
-        enabled: bool = True,
         clock=None,
     ) -> None:
         if not isinstance(approval_store, ComputerUseApprovalStore):
@@ -163,8 +162,6 @@ class OperationTerminalVerificationUseCase:
             raise TypeError("trusted request identity resolvers are required")
         if not callable(request_scope_release) or not callable(request_scope_guard):
             raise TypeError("request scope release and active-scope guard callbacks are required")
-        if type(enabled) is not bool:
-            raise TypeError("enabled must be a boolean")
         self._approval_store = approval_store
         self._evidence_store = evidence_store
         self._verifier = verifier
@@ -173,21 +170,14 @@ class OperationTerminalVerificationUseCase:
         self._conversation_id_for_request = conversation_id_for_request
         self._request_scope_release = request_scope_release
         self._request_scope_guard = request_scope_guard
-        self._enabled = enabled
         self._clock = clock or (lambda: datetime.now(timezone.utc))
         self._lock = threading.Lock()
-
-    @property
-    def enabled(self) -> bool:
-        return self._enabled
 
     def verify_and_finalize(
         self, request: OperationTerminalVerificationRequest
     ) -> OperationTerminalVerificationResult:
         if not isinstance(request, OperationTerminalVerificationRequest):
             raise TypeError("request must be OperationTerminalVerificationRequest")
-        if not self._enabled:
-            return self._result(request, OperationTerminalVerificationStatus.DISABLED, "terminal_verification_disabled")
         if not self._lock.acquire(blocking=False):
             return self._result(request, OperationTerminalVerificationStatus.BUSY, "terminal_verification_busy")
         try:

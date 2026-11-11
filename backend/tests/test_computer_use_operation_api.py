@@ -21,7 +21,6 @@ from api import local_client_auth
 
 
 class _FakeActionExecutor:
-    enabled = True
 
     def __init__(self):
         self.request = None
@@ -37,7 +36,6 @@ class _FakeActionExecutor:
 
 
 class _FakeTerminalVerifier:
-    enabled = True
 
     def __init__(self):
         self.request = None
@@ -93,9 +91,6 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             action={"action_id": self.action_id, "status": "admitted"},
         )
         with patch.object(
-            approval_api, "operation_action_execution_use_case",
-            type("Enabled", (), {"enabled": True})(),
-        ), patch.object(
             approval_api, "admit_operation_action", return_value=admitted
         ) as admit:
             response = self.client.post(
@@ -123,18 +118,6 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         self.assertEqual(admit.call_args.kwargs["operation_id"], self.operation_id)
         self.assertEqual(admit.call_args.kwargs["expected_digest"], self.digest)
 
-    def test_explicitly_disabled_action_executor_rejects_action_admission(self):
-        with patch.object(
-            approval_api, "operation_action_execution_use_case",
-            type("Disabled", (), {"enabled": False})(),
-        ), patch.object(approval_api, "admit_operation_action") as admit:
-            response = self.client.post(
-                f"/api/v1/computer-use/operations/{self.operation_id}/actions",
-                json=self.admission_payload,
-            )
-        self.assertEqual(response.json()["status"], "disabled")
-        admit.assert_not_called()
-
     def test_action_execution_passes_exact_durable_identity_to_use_case(self):
         executor = _FakeActionExecutor()
         with patch.object(approval_api, "operation_action_execution_use_case", executor):
@@ -156,17 +139,6 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             ),
         )
 
-
-    def test_explicitly_disabled_action_executor_is_not_invoked(self):
-        executor = _FakeActionExecutor()
-        executor.enabled = False
-        with patch.object(approval_api, "operation_action_execution_use_case", executor):
-            response = self.client.post(
-                f"/api/v1/computer-use/operations/{self.operation_id}/actions/{self.action_id}/execute",
-                json=self.identity_payload,
-            )
-        self.assertEqual(response.json()["status"], "disabled")
-        self.assertIsNone(executor.request)
 
     def test_terminal_finalization_passes_exact_operation_identity(self):
         verifier = _FakeTerminalVerifier()
@@ -190,21 +162,6 @@ class ComputerUseOperationApiTests(unittest.TestCase):
                 conversation_id=self.conversation_id,
             ),
         )
-
-    def test_explicitly_disabled_terminal_verifier_rejects_finalization(self):
-        verifier = _FakeTerminalVerifier()
-        verifier.enabled = False
-        with patch.object(approval_api, "operation_terminal_verification_use_case", verifier):
-            response = self.client.post(
-                f"/api/v1/computer-use/operations/{self.operation_id}/finalize",
-                json={
-                    "conversation_id": self.conversation_id,
-                    "request_id": self.request_id,
-                    "digest": self.digest,
-                },
-            )
-        self.assertEqual(response.json()["status"], "disabled")
-        self.assertIsNone(verifier.request)
 
     def test_operation_action_routes_require_local_desktop_authentication(self):
         response = self.unauthenticated_client.post(

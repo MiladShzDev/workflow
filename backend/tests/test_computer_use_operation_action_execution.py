@@ -198,7 +198,7 @@ class OperationActionExecutionTests(unittest.TestCase):
         )
         self.assertTrue(admitted)
 
-    def _use_case(self, *, matched=True, enabled=True, action_executor=None):
+    def _use_case(self, *, matched=True, action_executor=None):
         content = b'{"application":"Calculator","running":true}'
         verifier = _EvidenceVerifier(matched=matched)
         self.evidence_registry = _EvidenceRegistry(content)
@@ -221,7 +221,6 @@ class OperationActionExecutionTests(unittest.TestCase):
             outcome_verification_service=service,
             operation_evidence_store=self.evidence_store,
             evidence_reader=self.evidence_registry.read_evidence,
-            enabled=enabled,
         )
 
     def _request(self):
@@ -232,19 +231,6 @@ class OperationActionExecutionTests(unittest.TestCase):
             expected_operation_digest=self.record["operation_digest"],
             request_id="request-1",
             conversation_id="c" * 32,
-        )
-
-    def test_explicitly_disabled_use_case_never_dispatches_or_releases_fence(self):
-        use_case = self._use_case(enabled=False)
-        result = use_case.execute(self._request())
-        self.assertEqual(result.status, OperationActionExecutionStatus.DISABLED)
-        self.assertEqual(self.action_executor.calls, [])
-        self.assertIs(
-            self.manager.get("request-1")["computer_use_execution_admitted"], True
-        )
-        self.assertEqual(
-            self.store.get_operation(self.record["operation_id"])["action_ledger"][0]["status"],
-            "admitted",
         )
 
     def test_verified_success_persists_outcome_before_releasing_exact_fence(self):

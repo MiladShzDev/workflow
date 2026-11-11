@@ -299,7 +299,7 @@ class OperationTerminalVerificationTests(unittest.TestCase):
         self.request_state["computer_use_operation_id"] = None
         return True
 
-    def _use_case(self, *, enabled=True):
+    def _use_case(self):
         return OperationTerminalVerificationUseCase(
             approval_store=self.approval_store,
             evidence_store=self.evidence_store,
@@ -309,7 +309,6 @@ class OperationTerminalVerificationTests(unittest.TestCase):
             conversation_id_for_request=lambda request_id: "conversation-1",
             request_scope_release=self._release_scope,
             request_scope_guard=self._scope_guard,
-            enabled=enabled,
         )
 
     def _request(self):
@@ -396,16 +395,6 @@ class OperationTerminalVerificationTests(unittest.TestCase):
         self.assertEqual(record["status"], "unknown")
         self.assertEqual(record["recovery_code"], "terminal_verification_unknown")
         self.assertIsNone(self.request_state["computer_use_operation_id"])
-
-    def test_explicit_disabled_override_never_invokes_verifier_or_releases_scope(self):
-        result = self._use_case(enabled=False).verify_and_finalize(self._request())
-        self.assertEqual(result.status, OperationTerminalVerificationStatus.DISABLED)
-        self.assertEqual(self.verifier.calls, 0)
-        self.assertEqual(self.release_calls, 0)
-        self.assertEqual(
-            self.approval_store.get_operation(self.operation.operation_id)["status"],
-            "executing",
-        )
 
     def test_wrong_operation_digest_is_rejected_before_verification(self):
         request = OperationTerminalVerificationRequest(

@@ -43,28 +43,25 @@ approval_store = ComputerUseApprovalStore()
 execution_use_case = container.build_computer_use_execution_use_case(
     approval_store=approval_store,
     conversation_id_for_request=conversation_store.find_request_conversation,
-    enabled=True,
 )
 operation_action_execution_use_case = container.build_operation_action_execution_use_case(
     approval_store=approval_store,
     conversation_id_for_request=conversation_store.find_request_conversation,
-    enabled=True,
 )
 operation_terminal_verification_use_case = container.build_operation_terminal_verification_use_case(
     approval_store=approval_store,
     conversation_id_for_request=conversation_store.find_request_conversation,
-    enabled=True,
 )
 
 
 def _execution_enabled() -> bool:
-    """Return the actual composed legacy execution gate, never a duplicated constant."""
-    return execution_use_case.enabled is True
+    """Compatibility projection only; no process-wide execution gate exists."""
+    return True
 
 
 def _operation_execution_enabled() -> bool:
-    """Return the composed Operation Action execution gate."""
-    return operation_action_execution_use_case.enabled is True
+    """Compatibility projection only; request/Operation controls authorize execution."""
+    return True
 
 
 def _validate_payload_import_binding(
@@ -359,13 +356,6 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
 @router.post("/operations/{operation_id}/actions")
 async def admit_operation_action_api(operation_id: str, payload: OperationActionAdmissionRequest):
     """Admit one narrowly supported Action under the approved Operation envelope."""
-    if not _operation_execution_enabled():
-        return {
-            "success": False,
-            "status": "disabled",
-            "reason": "execution_disabled",
-            "execution_enabled": False,
-        }
     action = ActionRequest(
         name="computer_use",
         request_id=payload.request_id,
@@ -407,13 +397,6 @@ async def execute_operation_action_api(
     payload: OperationActionExecutionApiRequest,
 ):
     """Execute one previously admitted Action through the trusted Backend consumer."""
-    if not _operation_execution_enabled():
-        return {
-            "success": False,
-            "status": "disabled",
-            "reason": "execution_disabled",
-            "execution_enabled": False,
-        }
     request = OperationActionExecutionRequest(
         operation_id=operation_id,
         action_id=action_id,
@@ -439,13 +422,6 @@ async def finalize_operation_api(
     payload: OperationTerminalVerificationApiRequest,
 ):
     """Independently verify and durably finalize an Operation after its Actions."""
-    if operation_terminal_verification_use_case.enabled is not True:
-        return {
-            "success": False,
-            "status": "disabled",
-            "reason": "terminal_verification_disabled",
-            "execution_enabled": _operation_execution_enabled(),
-        }
     request = OperationTerminalVerificationRequest(
         operation_id=operation_id,
         expected_operation_digest=payload.digest,
@@ -659,7 +635,7 @@ class ExecuteProposalRequest(BaseModel):
 
 @router.post("/proposals/{proposal_id}/execute")
 async def execute_proposal(proposal_id: str, payload: ExecuteProposalRequest):
-    """Attempt one approved execution when the composed platform gate is enabled."""
+    """Execute one approved proposal under request-scoped admission and validation."""
     proposal = approval_store.get(proposal_id)
     if proposal is None:
         return {"success": False, "status": "not_found"}

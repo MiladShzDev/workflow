@@ -48,7 +48,6 @@ class ComputerUseExecutionUseCase:
         request_admission_release: Callable[[str], object] | None = None,
         target_revalidator: Callable[[str, str, dict, int], bool] | None = None,
         outcome_verification_service: ActionOutcomeVerificationService | None = None,
-        enabled: bool = True,
     ):
         if not callable(request_state_getter):
             raise TypeError("request_state_getter must be callable")
@@ -64,8 +63,6 @@ class ComputerUseExecutionUseCase:
             outcome_verification_service, ActionOutcomeVerificationService
         ):
             raise TypeError("outcome_verification_service must be an ActionOutcomeVerificationService")
-        if type(enabled) is not bool:
-            raise TypeError("enabled must be a boolean")
         self._approval_store = approval_store
         self._action_executor = action_executor
         self._coordinator = coordinator
@@ -75,19 +72,10 @@ class ComputerUseExecutionUseCase:
         self._request_admission_release = request_admission_release
         self._target_revalidator = target_revalidator
         self._outcome_verification_service = outcome_verification_service
-        self._enabled = enabled
-
-    @property
-    def enabled(self) -> bool:
-        """Expose the immutable runtime gate for truthful API capability reporting."""
-        return self._enabled
 
     def execute(self, request: ComputerUseExecutionRequest) -> ComputerUseExecutionResult:
         if not isinstance(request, ComputerUseExecutionRequest):
             raise TypeError("request must be ComputerUseExecutionRequest")
-        if not self._enabled:
-            return self._result(request, ComputerUseExecutionStatus.DISABLED, "execution_disabled")
-
         lease = self._coordinator.reserve()
         if lease is None:
             return self._result(request, ComputerUseExecutionStatus.BUSY, "execution_capacity_exhausted")

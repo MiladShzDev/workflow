@@ -64,7 +64,6 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
             target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
-            enabled=True,
         )
 
     def tearDown(self):
@@ -151,7 +150,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             )
         )
 
-    def test_execution_is_enabled_by_default_without_process_opt_in(self):
+    def test_execution_use_case_has_no_process_wide_enabled_switch(self):
         default_enabled = ComputerUseExecutionUseCase(
             approval_store=self.store,
             action_executor=self.executor,
@@ -165,7 +164,7 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
         )
 
-        self.assertIs(default_enabled.enabled, True)
+        self.assertFalse(hasattr(default_enabled, "enabled"))
 
     def test_observation_result_is_returned_only_with_request_bound_evidence_digest(self):
         observed_at = datetime.now(timezone.utc).isoformat()
@@ -228,7 +227,6 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
             request_admission_release=release,
-            enabled=True,
         )
         request = ComputerUseExecutionRequest(
             proposal_id=proposal["proposal_id"],
@@ -277,7 +275,6 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
             request_admission_release=release,
-            enabled=True,
         )
         request = ComputerUseExecutionRequest(
             proposal_id=proposal["proposal_id"],
@@ -338,7 +335,6 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             request_admission=lambda _request_id, operation: (True, operation()),
             request_admission_release=release,
             target_revalidator=lambda *_args: True,
-            enabled=True,
         )
         request = ComputerUseExecutionRequest(
             proposal_id=proposal["proposal_id"],
@@ -356,34 +352,6 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         self.assertEqual(self.store.get(proposal["proposal_id"])["status"], "unknown")
         release.assert_called_once_with("request-1")
 
-    def test_explicitly_disabled_use_case_does_not_claim_or_dispatch(self):
-        disabled = ComputerUseExecutionUseCase(
-            approval_store=self.store,
-            action_executor=self.executor,
-            coordinator=self.coordinator,
-            request_state_getter=lambda _request_id: {"status": "running"},
-            conversation_id_for_request=lambda _request_id: "a" * 32,
-            request_admission=lambda _request_id, operation: (True, operation()),
-            enabled=False,
-        )
-        result = disabled.execute(self._request())
-        self.assertEqual(result.status, ComputerUseExecutionStatus.DISABLED)
-        self.assertEqual(self.store.get(self.proposal["proposal_id"])["status"], "approved")
-        self.executor.execute.assert_not_called()
-
-    def test_enabled_property_reflects_the_composed_runtime_gate(self):
-        self.assertIs(self.use_case.enabled, True)
-        disabled = ComputerUseExecutionUseCase(
-            approval_store=self.store,
-            action_executor=self.executor,
-            coordinator=self.coordinator,
-            request_state_getter=lambda _request_id: {"status": "running"},
-            conversation_id_for_request=lambda _request_id: "a" * 32,
-            request_admission=lambda _request_id, operation: (True, operation()),
-            enabled=False,
-        )
-        self.assertIs(disabled.enabled, False)
-
     def test_request_level_computer_use_flag_is_required(self):
         disabled_request = ComputerUseExecutionUseCase(
             approval_store=self.store,
@@ -393,7 +361,6 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
             target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
-            enabled=True,
         )
         result = disabled_request.execute(self._request())
         self.assertEqual(result.status, ComputerUseExecutionStatus.CONFLICT)
@@ -437,7 +404,6 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
             target_revalidator=lambda _request_id, _action, _parameters, _timeout: False,
-            enabled=True,
         )
         result = use_case.execute(self._request())
         self.assertEqual(result.status, ComputerUseExecutionStatus.CONFLICT)
@@ -459,7 +425,6 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
             target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
-            enabled=True,
         )
 
         result = use_case.execute(self._request())
@@ -512,7 +477,6 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             request_state_getter=lambda _request_id: {"status": "awaiting_computer_use", "computer_use_enabled": True},
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
-            enabled=True,
         )
         request = ComputerUseExecutionRequest(
             proposal_id=proposal["proposal_id"],
@@ -580,7 +544,6 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             request_admission=lambda _request_id, operation: (True, operation()),
             target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
             outcome_verification_service=service,
-            enabled=True,
         )
 
         result = verified_use_case.execute(self._request())
@@ -607,7 +570,6 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             conversation_id_for_request=lambda _request_id: "b" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
             target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
-            enabled=True,
         )
         result = mismatched.execute(self._request())
         self.assertEqual(result.status, ComputerUseExecutionStatus.CONFLICT)
@@ -641,7 +603,6 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
             target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
-            enabled=True,
         )
         result = cancelled.execute(self._request())
         self.assertEqual(result.status, ComputerUseExecutionStatus.CANCELLED)
@@ -658,7 +619,6 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (False, None),
             target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
-            enabled=True,
         )
         result = guarded.execute(self._request())
         self.assertEqual(result.status, ComputerUseExecutionStatus.CANCELLED)
@@ -725,7 +685,6 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=request_admission or manager.run_if_computer_use_active,
             target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
-            enabled=True,
         )
 
     def test_cancel_wins_before_execution_admission_and_preserves_approval(self):
@@ -867,7 +826,6 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=restored_manager.run_if_computer_use_active,
             target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
-            enabled=True,
         )
         replay = recovered_use_case.execute(self._request())
         self.assertEqual(replay.status, ComputerUseExecutionStatus.CONFLICT)

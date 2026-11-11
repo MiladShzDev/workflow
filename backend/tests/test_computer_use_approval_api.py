@@ -125,7 +125,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json()["detail"]["code"], "LOCAL_CLIENT_AUTH_NOT_CONFIGURED")
 
-    def test_create_and_decide_are_review_only_while_runtime_gate_is_enabled(self):
+    def test_create_and_decide_are_review_only_without_process_gate(self):
         patches = self._patch_dependencies()
         for item in patches:
             item.start()
@@ -134,7 +134,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(created.status_code, 201)
         body = created.json()
         self.assertTrue(body["success"])
-        self.assertIs(body["execution_enabled"], approval_api._execution_enabled())
+        self.assertIs(body["execution_enabled"], True)
         proposal = body["proposal"]
         self.assertEqual(proposal["status"], "pending_approval")
 
@@ -148,7 +148,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         )
         self.assertEqual(decided.status_code, 200)
         self.assertEqual(decided.json()["proposal"]["status"], "approved")
-        self.assertIs(decided.json()["execution_enabled"], approval_api._execution_enabled())
+        self.assertIs(decided.json()["execution_enabled"], True)
 
     def test_global_discovery_canonicalizes_legacy_targeted_observation(self):
         prompt = (
@@ -342,10 +342,10 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(response.json()["outcome"], "unknown")
         cancel.assert_called_once_with(self.payload["request_id"])
 
-    def test_computer_use_execution_is_available_without_process_opt_in(self):
-        self.assertIs(approval_api.execution_use_case.enabled, True)
-        self.assertIs(approval_api.operation_action_execution_use_case.enabled, True)
-        self.assertIs(approval_api.operation_terminal_verification_use_case.enabled, True)
+    def test_computer_use_has_no_process_wide_enabled_switch(self):
+        self.assertFalse(hasattr(approval_api.execution_use_case, "enabled"))
+        self.assertFalse(hasattr(approval_api.operation_action_execution_use_case, "enabled"))
+        self.assertFalse(hasattr(approval_api.operation_terminal_verification_use_case, "enabled"))
 
     def test_cancel_execution_rejects_legacy_read_screen(self):
         proposal = self._create_executing_proposal(action="read_screen")
@@ -445,7 +445,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "disabled")
-        self.assertIs(response.json()["execution_enabled"], approval_api._execution_enabled())
+        self.assertIs(response.json()["execution_enabled"], True)
 
     def test_proposal_requires_a_registered_opted_in_request(self):
         with patch.object(approval_api, "approval_store", self.store), patch.object(
@@ -756,7 +756,7 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
                 },
             )
         self.assertEqual(response.json()["status"], "cancelled")
-        self.assertIs(response.json()["execution_enabled"], approval_api._execution_enabled())
+        self.assertIs(response.json()["execution_enabled"], True)
         self.assertEqual(self.store.get(created["proposal_id"])["status"], "cancelled")
 
     def test_decision_requires_matching_conversation_and_digest(self):

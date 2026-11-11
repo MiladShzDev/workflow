@@ -515,7 +515,6 @@ class AgentContainer:
         *,
         approval_store,
         conversation_id_for_request,
-        enabled: bool = True,
     ) -> ComputerUseExecutionUseCase:
         """Compose the normal Computer Use execution path.
 
@@ -539,7 +538,6 @@ class AgentContainer:
                     request_id, ComputerUseAction(action), parameters, timeout
                 )
             ),
-            enabled=enabled,
         )
 
     def build_operation_action_execution_use_case(
@@ -547,7 +545,6 @@ class AgentContainer:
         *,
         approval_store,
         conversation_id_for_request,
-        enabled: bool = True,
     ) -> OperationActionExecutionUseCase:
         """Compose the internal Operation Action executor.
 
@@ -572,7 +569,6 @@ class AgentContainer:
             outcome_verification_service=verifier,
             operation_evidence_store=self._operation_evidence_store_for(approval_store),
             evidence_reader=self.computer_use_capability_registry.read_evidence,
-            enabled=enabled,
         )
 
     def build_operation_terminal_verification_use_case(
@@ -580,7 +576,6 @@ class AgentContainer:
         *,
         approval_store,
         conversation_id_for_request,
-        enabled: bool = True,
     ) -> OperationTerminalVerificationUseCase:
         """Compose read-only Operation verification and durable finalization.
 
@@ -596,7 +591,6 @@ class AgentContainer:
             conversation_id_for_request=conversation_id_for_request,
             request_scope_release=self.request_manager.release_operation_scope,
             request_scope_guard=self.request_manager.run_if_operation_scope_active,
-            enabled=enabled,
         )
 
     def start_computer_use_payload_resources(self) -> None:

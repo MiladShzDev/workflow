@@ -94,7 +94,7 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         self.assertFalse(hasattr(adapter, "execute"))
         self.assertFalse(adapter.discover()["available"])
 
-    def test_container_composes_operation_action_executor_with_explicit_disabled_override(self):
+    def test_container_composes_operation_action_executor_without_process_gate(self):
         from agent.computer_use.operation_action_execution import OperationActionExecutionUseCase
         from agent.computer_use.operation_evidence_store import OperationEvidenceStore
         from agent.computer_use.approval_store import ComputerUseApprovalStore
@@ -105,12 +105,11 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         use_case = container.build_operation_action_execution_use_case(
             approval_store=approval_store,
             conversation_id_for_request=lambda request_id: "c" * 32,
-            enabled=False,
         )
 
         self.assertIsInstance(use_case, OperationActionExecutionUseCase)
         self.assertIsInstance(use_case._operation_evidence_store, OperationEvidenceStore)
-        self.assertFalse(use_case.enabled)
+        self.assertFalse(hasattr(use_case, "enabled"))
         registration = container.computer_use_capability_registry.resolve(
             "ui.accessibility",
             operation="verify_application_state",
@@ -132,7 +131,7 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
             container.computer_use_engine.allowed_operation_action_types,
         )
 
-    def test_container_composes_operation_terminal_verifier_with_explicit_disabled_override(self):
+    def test_container_composes_operation_terminal_verifier_without_process_gate(self):
         from agent.computer_use.operation_terminal_verification import OperationTerminalVerificationUseCase
         from agent.computer_use.approval_store import ComputerUseApprovalStore
 
@@ -142,7 +141,6 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         use_case = container.build_operation_terminal_verification_use_case(
             approval_store=approval_store,
             conversation_id_for_request=lambda request_id: "c" * 32,
-            enabled=False,
         )
 
         self.assertIsInstance(use_case, OperationTerminalVerificationUseCase)
@@ -151,11 +149,10 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         action_use_case = container.build_operation_action_execution_use_case(
             approval_store=approval_store,
             conversation_id_for_request=lambda request_id: "c" * 32,
-            enabled=False,
         )
         self.assertIs(action_use_case._operation_evidence_store, use_case._evidence_store)
-        self.assertFalse(use_case.enabled)
-        self.assertFalse(action_use_case.enabled)
+        self.assertFalse(hasattr(use_case, "enabled"))
+        self.assertFalse(hasattr(action_use_case, "enabled"))
 
     def test_macos_adapter_receives_workspace_scoped_process_boundary(self):
         adapter = container.computer_use_engine._adapter

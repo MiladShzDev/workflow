@@ -81,7 +81,6 @@ class OperationActionExecutionUseCase:
         outcome_verification_service: ActionOutcomeVerificationService,
         operation_evidence_store: OperationEvidenceStore,
         evidence_reader: Callable[..., bytes | None],
-        enabled: bool = True,
         action_timeout_seconds: int = 30,
     ) -> None:
         if not callable(getattr(action_executor, "execute", None)):
@@ -96,8 +95,6 @@ class OperationActionExecutionUseCase:
             raise TypeError("operation_evidence_store must be a durable OperationEvidenceStore")
         if not callable(evidence_reader):
             raise TypeError("evidence_reader must be a trusted callable")
-        if type(enabled) is not bool:
-            raise TypeError("enabled must be a boolean")
         if type(action_timeout_seconds) is not int or not 1 <= action_timeout_seconds <= 120:
             raise ValueError("action_timeout_seconds must be between 1 and 120")
         self._approval_store = approval_store
@@ -111,21 +108,13 @@ class OperationActionExecutionUseCase:
         self._outcome_verification_service = outcome_verification_service
         self._operation_evidence_store = operation_evidence_store
         self._evidence_reader = evidence_reader
-        self._enabled = enabled
         self._action_timeout_seconds = action_timeout_seconds
-
-    @property
-    def enabled(self) -> bool:
-        return self._enabled
 
     def execute(
         self, request: OperationActionExecutionRequest
     ) -> OperationActionExecutionResult:
         if not isinstance(request, OperationActionExecutionRequest):
             raise TypeError("request must be OperationActionExecutionRequest")
-        if not self._enabled:
-            return self._result(request, OperationActionExecutionStatus.DISABLED, "execution_disabled")
-
         lease = self._coordinator.reserve()
         if lease is None:
             return self._result(request, OperationActionExecutionStatus.BUSY, "execution_capacity_exhausted")
