@@ -34,6 +34,7 @@ class VisualEvidenceStoreTests(unittest.TestCase):
             "operation_digest": "d" * 64,
             "application_id": "com.example.editor",
             "window_id": 42,
+            "window_frame": {"x": 10.0, "y": 20.0, "width": 800.0, "height": 600.0},
             "retention_seconds": 30,
         }
 
@@ -45,6 +46,7 @@ class VisualEvidenceStoreTests(unittest.TestCase):
         metadata = self.store.put(image, **self.identity)
         self.assertEqual(len(metadata["sha256"]), 64)
         self.assertEqual(metadata["window_id"], 42)
+        self.assertEqual(metadata["window_frame"], self.identity["window_frame"])
         self.assertEqual(
             self.store.get(
                 metadata["reference"], operation_id=self.identity["operation_id"],
@@ -85,6 +87,17 @@ class VisualEvidenceStoreTests(unittest.TestCase):
         )
         with self.assertRaises(VisualEvidenceValidationError):
             self.store.put(animated, **self.identity)
+
+    def test_rejects_missing_or_invalid_capture_time_window_frame(self):
+        for frame in (
+            None,
+            {"x": 10.0, "y": 20.0, "width": 0.0, "height": 600.0},
+            {"x": 10.0, "y": 20.0, "width": float("nan"), "height": 600.0},
+            {"x": 10.0, "y": 20.0, "width": 800.0, "height": 600.0, "extra": 1.0},
+        ):
+            with self.subTest(frame=frame):
+                with self.assertRaises(VisualEvidenceValidationError):
+                    self.store.put(_png(), **{**self.identity, "window_frame": frame})
 
     def test_rejects_invalid_retention_and_byte_limits(self):
         with self.assertRaises(VisualEvidenceValidationError):

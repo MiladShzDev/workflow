@@ -2,12 +2,13 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import secrets
 import struct
 import threading
 import zlib
 from datetime import datetime, timedelta, timezone
-from typing import Any
+from typing import Any, Mapping
 
 
 class VisualEvidenceValidationError(ValueError):
@@ -87,6 +88,7 @@ class VisualEvidenceStore:
         operation_digest: str,
         application_id: str,
         window_id: int,
+        window_frame: Mapping[str, Any],
         retention_seconds: int,
     ) -> dict[str, Any]:
         if not isinstance(image, bytes) or not 33 <= len(image) <= self.MAX_IMAGE_BYTES:
@@ -106,6 +108,22 @@ class VisualEvidenceStore:
             raise VisualEvidenceValidationError("visual evidence Operation digest is invalid")
         if type(window_id) is not int or not 0 <= window_id <= 0xffffffff:
             raise VisualEvidenceValidationError("visual evidence window identity is invalid")
+        if (
+            not isinstance(window_frame, Mapping)
+            or set(window_frame) != {"x", "y", "width", "height"}
+            or any(
+                isinstance(window_frame[key], bool)
+                or not isinstance(window_frame[key], (int, float))
+                or not math.isfinite(float(window_frame[key]))
+                for key in ("x", "y", "width", "height")
+            )
+            or abs(float(window_frame["x"])) > 100_000
+            or abs(float(window_frame["y"])) > 100_000
+            or not 0 < float(window_frame["width"]) <= 100_000
+            or not 0 < float(window_frame["height"]) <= 100_000
+        ):
+            raise VisualEvidenceValidationError("visual evidence capture-time window frame is invalid")
+        normalized_frame = {key: float(window_frame[key]) for key in ("x", "y", "width", "height")}
         if type(retention_seconds) is not int or not 1 <= retention_seconds <= self.MAX_TTL_SECONDS:
             raise VisualEvidenceValidationError("visual evidence retention is outside the allowed bound")
 
@@ -130,6 +148,7 @@ class VisualEvidenceStore:
                 "operation_digest": operation_digest,
                 "application_id": application_id,
                 "window_id": window_id,
+                "window_frame": normalized_frame,
                 "width": width,
                 "height": height,
                 "sha256": digest,
@@ -148,6 +167,7 @@ class VisualEvidenceStore:
                 "observed_at": now.isoformat(),
                 "expires_at": expires.isoformat(),
                 "window_id": window_id,
+                "window_frame": dict(normalized_frame),
                 "width": width,
                 "height": height,
             }
@@ -186,6 +206,7 @@ class VisualEvidenceStore:
                 "operation_digest": entry["operation_digest"],
                 "application_id": entry["application_id"],
                 "window_id": entry["window_id"],
+                "window_frame": dict(entry["window_frame"]),
                 "width": entry["width"],
                 "height": entry["height"],
                 "sha256": entry["sha256"],
