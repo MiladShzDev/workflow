@@ -2277,3 +2277,19 @@ git diff --check
 - **Action/security status:** the production default durable Action catalogue remains Launch/Focus only. CLICK, PRESS_KEY and TYPE_TEXT remain disabled; runtime capability composition does not grant Engine policy authorization. No `backend/data/` changes.
 - **Additional validation:** no formatter, analyzer, compile, build, smoke test or other validation command was run. The subsequent documentation-only synchronization was not tested.
 - **Status:** focused four-module Backend regression validation PASS; ADR-076 Batch 7 remains OPEN.
+
+
+## 2026-11-12 — ADR-076 Batch 7 successful-helper malformed-receipt regression (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- **Validated checkout:** `04baedb302526b30c40de0dc4c845350f13594b1`, confirmed by the developer after fast-forward synchronization and before the test run.
+- **Command** (from repository root):
+  ```bash
+  pytest -q backend/tests/test_computer_use_macos_native_input.py
+  ```
+- **Result:** `30 passed, 7 subtests passed in 0.08s`; zero failures reported.
+- **Coverage represented:** Native Input adapter contract/regressions, including the new case where the helper reports `success=True` but `stdout=None`. The adapter now raises `NativeInputDispatchUnknown` for this unusable receipt because successful helper completion does not establish that native dispatch did not occur. The malformed JSON receipt test also asserts the precise exception type.
+- **Evidence provenance:** command output and exact checkout SHA were supplied by the developer from the local Mac. The assistant did not execute tests or other validation.
+- **Acceptance boundary:** PASS for this one focused Backend module only. This does not validate live Quartz/CGEvent delivery or UI effects, macOS TCC responsible-process attribution, live cancellation/deadline behavior, packaged-app behavior, Desktop/macOS E2E, the full Backend suite or overall Batch 7 acceptance.
+- **Action/security status:** default durable Action catalogue remains Launch/Focus only; CLICK, PRESS_KEY and TYPE_TEXT remain disabled. No `backend/data/` changes.
+- **Additional validation:** no formatter, analyzer, compile, build, smoke test or other validation command was run. This subsequent documentation-only commit is not tested.
+- **Status:** focused Native Input regression validation PASS; ADR-076 Batch 7 remains OPEN.

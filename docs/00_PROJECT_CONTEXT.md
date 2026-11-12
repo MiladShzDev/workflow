@@ -4610,3 +4610,10 @@ This is focused regression evidence only. Live Quartz/CGEvent effects, TCC attri
 Developer-reported local validation on the checkout reported immediately before the run (`01a94ce9c6f443e882db63b09b53f8400020fc80`) passed **59 tests in 0.23s** across the descriptor-builder, Operation-admission, Operation-execution and Action-integration Backend modules. The exact command, evidence provenance and limits are recorded in `docs/history/VALIDATION_LOG.md`.
 
 This closes only the four-module focused Backend regression slice. It does not establish full-suite acceptance, live Quartz/CGEvent UI effects, macOS TCC responsible-process attribution, live cancellation/deadline behavior, packaged-app behavior or Desktop/macOS E2E. The default durable Action catalogue remains Launch/Focus only; CLICK, PRESS_KEY and TYPE_TEXT remain disabled. **ADR-076 Batch 7 remains open.** The documentation synchronization itself was not tested.
+
+
+## 2026-11-12 — ADR-076 Batch 7 Native Input malformed-success receipt regression
+
+The Native Input adapter now classifies a successful helper process with a non-string `stdout` as `NativeInputDispatchUnknown`, because dispatch may already have occurred even when its receipt is unusable. A direct regression covers `success=True` with `stdout=None`, and malformed JSON now asserts the precise unknown-dispatch type.
+
+Developer-confirmed local checkout `04baedb302526b30c40de0dc4c845350f13594b1`; focused command `pytest -q backend/tests/test_computer_use_macos_native_input.py` returned **30 passed, 7 subtests passed in 0.08s**. This is limited to that adapter test module. It does not prove live Quartz/CGEvent effects, TCC attribution, live cancellation/deadline, packaged-app behavior, Desktop/macOS E2E or full Batch 7 acceptance. The default durable catalogue remains Launch/Focus only; CLICK, PRESS_KEY and TYPE_TEXT remain disabled. The separate documentation-only synchronization was not tested.

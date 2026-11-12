@@ -7991,3 +7991,16 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - No formatter, analyzer, compile, build, smoke test, full suite, live Quartz/CGEvent, TCC attribution, live cancellation/deadline or Desktop/macOS E2E validation was run or evidenced.
 - The production default durable Action catalogue remains Launch/Focus only; CLICK, PRESS_KEY and TYPE_TEXT remain disabled. Batch 7 remains incomplete. Preserve `backend/data/`.
 - Documentation-only synchronization follows this evidence; no tests or validation commands are run for the docs commit.
+
+
+## 2026-11-12 — ADR-076 Batch 7 successful-helper malformed-receipt regression (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Source commit: `04baedb302526b30c40de0dc4c845350f13594b1`.
+- In `MacOSNativeInputAdapter._invoke`, a helper process that reports successful completion but returns a non-string `stdout` is now classified as `NativeInputDispatchUnknown`. Successful process completion does not prove that native input was not dispatched; the durable Operation path must preserve its uncertainty/fence rather than treating this as a definite pre-dispatch rejection.
+- Added a direct regression for `success=True` with `stdout=None`; the malformed JSON receipt test now asserts the precise unknown-dispatch exception type.
+- Developer-confirmed local checkout: `04baedb302526b30c40de0dc4c845350f13594b1`.
+- Developer-run command from repository root: `pytest -q backend/tests/test_computer_use_macos_native_input.py`.
+- Result: **30 passed, 7 subtests passed in 0.08s**.
+- Evidence provenance: command output and checkout SHA were supplied by the developer. The assistant did not execute tests or other validation.
+- Acceptance boundary: focused Native Input adapter regression suite only. This does not establish live Quartz/CGEvent effects, TCC responsible-process attribution, live cancellation/deadline behavior, packaged-app behavior, Desktop/macOS E2E or overall Batch 7 acceptance. The default durable Action catalogue remains Launch/Focus only; CLICK, PRESS_KEY and TYPE_TEXT remain disabled.
+- This documentation synchronization is a separate docs-only commit and is not tested. Preserve `backend/data/`.

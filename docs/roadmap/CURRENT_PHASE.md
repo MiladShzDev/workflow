@@ -74,3 +74,14 @@
 - **Still incomplete:** full Batch 7 acceptance; real Quartz/CGEvent UI effects; TCC responsible-process attribution; live cancellation/deadline behavior; packaged-app validation; Desktop/macOS E2E. No new Action is enabled in the default durable catalogue; Launch/Focus remain the only enabled entries, and CLICK/PRESS_KEY/TYPE_TEXT remain disabled.
 - **Next:** continue the remaining Batch 7 acceptance audit and identify any unclosed verifier/native dispatch lifecycle gaps without enabling Actions ahead of complete evidence. Preserve all `backend/data/` artifacts.
 - This documentation-only synchronization was not tested.
+
+
+## 2026-11-12 — ADR-076 Batch 7 Native Input malformed-success receipt regression (FOCUSED LOCAL VALIDATION PASS)
+
+- **Source change:** commit `04baedb302526b30c40de0dc4c845350f13594b1` classifies non-string helper `stdout` after `success=True` as `NativeInputDispatchUnknown`. Since the helper may already have dispatched native input, this avoids treating an unusable receipt as proof of pre-dispatch rejection and preserves durable uncertainty/fencing semantics.
+- **Regression coverage:** added `success=True` with `stdout=None`; malformed JSON now asserts the precise unknown-dispatch exception.
+- **Developer-reported evidence:** exact checkout `04baedb302526b30c40de0dc4c845350f13594b1`; `pytest -q backend/tests/test_computer_use_macos_native_input.py` — **30 passed, 7 subtests passed in 0.08s**.
+- **Validated boundary:** focused Native Input adapter regression module only.
+- **Still incomplete:** live Quartz/CGEvent effects, TCC responsible-process attribution, live cancellation/deadline behavior, packaged-app behavior, Desktop/macOS E2E and complete Batch 7 acceptance. The default durable Action catalogue remains Launch/Focus only; CLICK, PRESS_KEY and TYPE_TEXT remain disabled.
+- **Next:** continue the remaining Batch 7 acceptance audit, including live macOS/TCC and end-to-end evidence. Preserve all `backend/data/` artifacts.
+- This is a documentation-only synchronization; no tests or validation commands were run for this docs update.

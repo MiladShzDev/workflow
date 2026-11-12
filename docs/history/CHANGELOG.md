@@ -1326,3 +1326,12 @@ The exact Action request fence is released only after the terminal ledger write 
 - This validates the focused descriptor/admission/execution/fencing/recovery/integration regression slice only. Exact command and evidence boundaries are recorded in `docs/history/VALIDATION_LOG.md`.
 - Default durable catalogue remains Launch/Focus only; CLICK, PRESS_KEY and TYPE_TEXT remain disabled. Live Quartz/CGEvent, TCC, live cancellation/deadline and Desktop/macOS E2E remain open. Batch 7 is not complete.
 - Documentation-only synchronization; no tests or other validation were run for this docs commit. Preserve `backend/data/`.
+
+
+## 2026-11-12 — Batch 7 Native Input successful-helper malformed-receipt handling
+
+- Source commit `04baedb302526b30c40de0dc4c845350f13594b1` changes non-string helper `stdout` after successful process completion from a definite `NativeInputError` to `NativeInputDispatchUnknown`. The durable execution path therefore treats the side effect as potentially dispatched and preserves its uncertainty/fence rather than permitting unsafe replay.
+- Added a regression for successful completion with `stdout=None` and tightened the malformed JSON test to assert the unknown-dispatch exception.
+- Developer-reported local validation on exact checkout `04baedb302526b30c40de0dc4c845350f13594b1`: **30 passed, 7 subtests passed in 0.08s** using `pytest -q backend/tests/test_computer_use_macos_native_input.py`.
+- This validates only the focused Native Input adapter test module. Live Quartz/CGEvent, TCC, live cancellation/deadline and Desktop/macOS E2E remain open. Default durable catalogue remains Launch/Focus only; CLICK/PRESS_KEY/TYPE_TEXT remain disabled. Batch 7 is not complete.
+- This is a docs-only synchronization commit; no tests or other validation were run for this documentation commit. Preserve `backend/data/`.
