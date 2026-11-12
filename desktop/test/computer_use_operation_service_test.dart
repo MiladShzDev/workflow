@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:desktop/services/computer_use_operation_service.dart';
+import 'package:desktop/services/macos_visual_capture_service.dart';
 import 'package:desktop/services/local_backend_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -267,8 +268,15 @@ void main() {
     );
   });
 
-  test('uploads visual bytes only to the local Operation observation endpoint', () async {
-    final image = Uint8List.fromList([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3]);
+  test('uploads visual bytes and capture-time geometry from one capture result', () async {
+    final capture = MacOSVisualCapture(
+      bytes: Uint8List.fromList([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3]),
+      windowId: 42,
+      windowFrame: const {
+        'x': 10.0, 'y': 20.0, 'width': 800.0, 'height': 600.0,
+      },
+    );
+    final image = capture.bytes;
     final client = MockClient((request) async {
       expect(request.method, 'POST');
       expect(request.url.path, '/api/v1/computer-use/operations/$operationId/observations');
@@ -293,10 +301,11 @@ void main() {
     final result = await ComputerUseOperationService.observe(
       operationId: operationId, requestId: requestId,
       conversationId: conversationId, approvalId: approvalId, digest: digest,
-      visualCaptureStatus: 'complete', visualImage: image, visualWindowId: 42,
-      visualWindowFrame: const {
-        'x': 10.0, 'y': 20.0, 'width': 800.0, 'height': 600.0,
-      }, client: client,
+      visualCaptureStatus: 'complete',
+      visualImage: capture.bytes,
+      visualWindowId: capture.windowId,
+      visualWindowFrame: capture.windowFrame,
+      client: client,
     );
     expect((result['visual'] as Map)['reference'], 'opaque-ref');
   });

@@ -686,6 +686,7 @@ class _AgentShellState extends State<AgentShell> {
                 final consent = visual is Map ? visual['desktop_consent'] : null;
                 Uint8List? imageBytes;
                 int? visualWindowId;
+                Map<String, double>? visualWindowFrame;
                 var visualStatus = 'not_requested';
                 final consentIsBound = consent is Map &&
                     consent['granted'] == true &&
@@ -713,6 +714,7 @@ class _AgentShellState extends State<AgentShell> {
                     );
                     imageBytes = capture.bytes;
                     visualWindowId = capture.windowId;
+                    visualWindowFrame = capture.windowFrame;
                     visualStatus = 'complete';
                   } on TimeoutException {
                     visualStatus = 'timed_out';
@@ -732,6 +734,7 @@ class _AgentShellState extends State<AgentShell> {
                     visualCaptureStatus: visualStatus,
                     visualImage: imageBytes,
                     visualWindowId: visualWindowId,
+                    visualWindowFrame: visualWindowFrame,
                   );
                   final ax = observation['ax'];
                   final visualResult = observation['visual'];
