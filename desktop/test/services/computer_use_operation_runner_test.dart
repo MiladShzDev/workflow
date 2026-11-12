@@ -594,4 +594,56 @@ void main() {
     expect(admitted, isFalse);
   });
 
+
+  test('rejects a Backend admission receipt that changes the resolved target', () async {
+    final requested = {
+      'target': {
+        'observation_ref': 'o' * 43,
+        'application_id': 'com.example.editor',
+        'window_id': 'Document',
+        'element_id': 'checkbox-1',
+      },
+    };
+    final returned = {
+      'target': {
+        'observation_ref': 'o' * 43,
+        'application_id': 'com.example.editor',
+        'window_id': 'Document',
+        'element_id': 'different-checkbox',
+      },
+    };
+    var executed = false;
+    final result = await ComputerUseOperationRunner.run(
+      operation: _operation(actionTypes: ['CLICK'], target: 'com.example.editor'),
+      resolveActionParameters: ({required actionType, required operation, required sequence}) async => requested,
+      admitAction: ({required action, required parameters, required idempotencyKey}) async => {
+        'status': 'admitted',
+        'action': {
+          'action_id': '1' * 32,
+          'sequence': 1,
+          'action_type': 'CLICK',
+          'effect': 'ui.checkbox.toggle',
+          'target_binding_ref': 'operation-target:v1:' + ('d' * 64),
+          'content_binding_ref': null,
+          'parameters': returned,
+          'preconditions': ['request_active', 'effective_policy_allows_action', 'target_revalidated_before_dispatch', 'explicit_user_intent_matches_target'],
+          'postconditions': ['checkbox_state_toggled'],
+          'action_digest': 'e' * 64,
+          'idempotency_key': 'd' * 32 + '-action-1',
+          'status': 'admitted',
+          'created_at': '2026-11-11T12:00:00+00:00',
+        },
+      },
+      executeAction: (_) async {
+        executed = true;
+        return {};
+      },
+      finalizeOperation: () async => {},
+    );
+    expect(result.resultCode, 'operation_action_admission_not_confirmed');
+    expect(result.mayHaveSideEffects, isFalse);
+    expect(executed, isFalse);
+  });
+
+
 }

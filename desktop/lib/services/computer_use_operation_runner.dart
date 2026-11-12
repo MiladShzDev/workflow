@@ -34,7 +34,8 @@ class ComputerUseOperationRunResult {
   bool get succeeded => status == ComputerUseOperationRunStatus.succeeded;
 }
 
-/// Runs only the closed launch/focus Action subset already catalogued by Backend.
+/// Runs the bounded application and semantic interaction Actions in an
+/// approved Operation. Backend remains the sole execution authority.
 ///
 /// This class is orchestration only. Backend remains authoritative for Action
 /// descriptor construction, intent/policy checks, durable admission, dispatch,
@@ -144,11 +145,13 @@ class ComputerUseOperationRunner {
         final entry = Map<String, dynamic>.from(rawEntry);
 
         if (admissionStatus == 'idempotent_replay' &&
-            _validSuccessfulEntry(entry, step, plan, index)) {
+            _validSuccessfulEntry(
+              entry, step, plan, index, expectedParameters: parameters)) {
           continue;
         }
         if (admissionStatus != 'admitted' ||
-            !_validAdmittedEntry(entry, step, plan, index)) {
+            !_validAdmittedEntry(
+              entry, step, plan, index, expectedParameters: parameters)) {
           return ComputerUseOperationRunResult(
             status: ComputerUseOperationRunStatus.stopped,
             resultCode: admissionStatus == 'idempotent_replay'
@@ -347,8 +350,9 @@ class ComputerUseOperationRunner {
     Map<String, dynamic> entry,
     _OperationActionStep step,
     _OperationPlan plan,
-    int index,
-  ) {
+    int index, {
+    Map<String, dynamic>? expectedParameters,
+  }) {
     final parameters = entry['parameters'];
     final preconditions = entry['preconditions'];
     final postconditions = entry['postconditions'];
@@ -372,6 +376,8 @@ class ComputerUseOperationRunner {
         entry['content_binding_ref'] == null &&
         parameters is Map && parameters.keys.every((key) => key is String) &&
         _validActionParameters(step, plan, Map<String, dynamic>.from(parameters)) &&
+        (expectedParameters == null ||
+            _deepMapEquals(Map<String, dynamic>.from(parameters), expectedParameters)) &&
         preconditions is List &&
         preconditions.every((item) => item is String) &&
         preconditions.toSet().length == preconditions.length &&
@@ -401,7 +407,7 @@ class ComputerUseOperationRunner {
         final item = value[key];
         if (item is! String || item.isEmpty || item != item.trim() || item.length > 256) return false;
       }
-      return true;
+      return value['application_id'] == plan.application;
     }
     switch (step.type) {
       case 'CLICK':
@@ -415,6 +421,37 @@ class ComputerUseOperationRunner {
       default:
         return false;
     }
+  }
+
+  static bool _deepMapEquals(
+    Map<String, dynamic> left,
+    Map<String, dynamic> right,
+  ) {
+    if (left.length != right.length ||
+        !left.keys.toSet().containsAll(right.keys)) {
+      return false;
+    }
+    for (final key in left.keys) {
+      final a = left[key];
+      final b = right[key];
+      if (a is Map && b is Map) {
+        if (!_deepMapEquals(Map<String, dynamic>.from(a), Map<String, dynamic>.from(b))) return false;
+      } else if (a is List && b is List) {
+        if (a.length != b.length) return false;
+        for (var index = 0; index < a.length; index++) {
+          final itemA = a[index];
+          final itemB = b[index];
+          if (itemA is Map && itemB is Map) {
+            if (!_deepMapEquals(Map<String, dynamic>.from(itemA), Map<String, dynamic>.from(itemB))) return false;
+          } else if (itemA != itemB) {
+            return false;
+          }
+        }
+      } else if (a != b) {
+        return false;
+      }
+    }
+    return true;
   }
 
   static bool _validExactTextBindings(List<dynamic> bindings) {
@@ -436,14 +473,16 @@ class ComputerUseOperationRunner {
     Map<String, dynamic> entry,
     _OperationActionStep step,
     _OperationPlan plan,
-    int index,
-  ) {
+    int index, {
+    Map<String, dynamic>? expectedParameters,
+  }) {
     final evidenceId = entry['evidence_id'];
     return _validAdmittedEntry(
           {...entry, 'status': 'admitted'},
           step,
           plan,
           index,
+          expectedParameters: expectedParameters,
         ) &&
         entry['status'] == 'succeeded' &&
         entry['outcome_verified'] == true &&
