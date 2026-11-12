@@ -7,16 +7,24 @@ Map<String, dynamic> _operation({
   List<Map<String, dynamic>> ledger = const [],
   List<String>? effects,
   List<String>? conditions,
+  String target = 'Calculator',
+  List<Map<String, dynamic>> contentBindings = const [],
 }) {
   final expectedEffects = effects ??
       [
         if (actionTypes.contains('LAUNCH_APPLICATION')) 'application.launch',
         if (actionTypes.contains('FOCUS_APPLICATION')) 'application.focus',
+        if (actionTypes.contains('CLICK')) 'ui.checkbox.toggle',
+        if (actionTypes.contains('PRESS_KEY')) 'test.press_key.effect',
+        if (actionTypes.contains('TYPE_TEXT')) 'ui.type_text',
       ];
   final expectedConditions = conditions ??
       [
         if (actionTypes.contains('LAUNCH_APPLICATION')) 'application_running',
         if (actionTypes.contains('FOCUS_APPLICATION')) 'application_focused',
+        if (actionTypes.contains('CLICK')) 'checkbox_state_toggled',
+        if (actionTypes.contains('PRESS_KEY')) 'focus_moved_to_other_control',
+        if (actionTypes.contains('TYPE_TEXT')) 'target_contains_approved_text',
       ];
   return {
     'operation_id': 'd' * 32,
@@ -36,14 +44,14 @@ Map<String, dynamic> _operation({
         'success_conditions': expectedConditions,
       },
       'scope': {
-        'application_targets': ['Calculator'],
+        'application_targets': [target],
         'allowed_paths': [],
         'allowed_effects': expectedEffects,
         'allowed_action_types': actionTypes,
         'max_action_count': actionTypes.length,
         'deadline_seconds': 120,
       },
-      'content_bindings': [],
+      'content_bindings': contentBindings,
       'visual_observation': {
         'local_capture_allowed': false,
         'remote_provider_disclosure_allowed': false,
@@ -343,10 +351,11 @@ void main() {
     expect(calls, ['admit', 'finalize']);
   });
 
-  test('rejects unsupported Action types and effects but treats visual flag as request metadata', () {
+  test('rejects unsupported Action types and malformed effect sets', () {
+    expect(ComputerUseOperationRunner.canResume(_operation(actionTypes: ['SCROLL'])), isFalse);
     expect(
       ComputerUseOperationRunner.canResume(
-        _operation(actionTypes: ['LAUNCH_APPLICATION', 'CLICK']),
+        _operation(actionTypes: ['CLICK'], effects: ['ui.checkbox.toggle', 'extra.effect']),
       ),
       isFalse,
     );
@@ -450,6 +459,139 @@ void main() {
     );
     expect(finalized, isTrue);
     expect(result.succeeded, isTrue);
+  });
+
+
+  final semanticTarget = {
+    'observation_ref': 'o' * 43,
+    'application_id': 'com.example.editor',
+    'window_id': 'Document',
+    'element_id': 'consent-checkbox',
+  };
+
+  Map<String, dynamic> semanticEntry(String type, String actionId, Map<String, dynamic> parameters) => {
+    'action_id': actionId,
+    'sequence': 1,
+    'action_type': type,
+    'effect': type == 'CLICK' ? 'ui.checkbox.toggle' : type == 'PRESS_KEY' ? 'test.press_key.effect' : 'ui.type_text',
+    'target_binding_ref': 'operation-target:v1:' + ('d' * 64),
+    'content_binding_ref': null,
+    'parameters': parameters,
+    'preconditions': ['request_active', 'effective_policy_allows_action', 'target_revalidated_before_dispatch', 'explicit_user_intent_matches_target'],
+    'postconditions': [type == 'CLICK' ? 'checkbox_state_toggled' : type == 'PRESS_KEY' ? 'focus_moved_to_other_control' : 'target_contains_approved_text'],
+    'action_digest': 'e' * 64,
+    'idempotency_key': 'd' * 32 + '-action-1',
+    'status': 'admitted',
+    'created_at': '2026-11-11T12:00:00+00:00',
+  };
+
+  test('resolves and admits semantic CLICK target before dispatch', () async {
+    final params = {'target': semanticTarget};
+    final order = <String>[];
+    final result = await ComputerUseOperationRunner.run(
+      operation: _operation(actionTypes: ['CLICK'], target: 'com.example.editor'),
+      resolveActionParameters: ({required actionType, required operation, required sequence}) async {
+        order.add('resolve:$actionType:$sequence');
+        return params;
+      },
+      admitAction: ({required action, required parameters, required idempotencyKey}) async {
+        order.add('admit:$action');
+        return {'status': 'admitted', 'action': semanticEntry('CLICK', '1' * 32, params)};
+      },
+      executeAction: (id) async {
+        order.add('execute');
+        return {'success': true, 'operation_id': 'd' * 32, 'action_id': id, 'status': 'succeeded'};
+      },
+      finalizeOperation: () async => {'success': true, 'operation_id': 'd' * 32, 'status': 'succeeded'},
+    );
+    expect(result.succeeded, isTrue);
+    expect(order, ['resolve:CLICK:1', 'admit:click', 'execute']);
+  });
+
+  test('PRESS_KEY resolver cannot widen the key allowlist beyond Tab', () async {
+    var admitted = false;
+    final params = {'target': semanticTarget, 'key': 'Return'};
+    final result = await ComputerUseOperationRunner.run(
+      operation: _operation(actionTypes: ['PRESS_KEY'], target: 'com.example.editor'),
+      resolveActionParameters: ({required actionType, required operation, required sequence}) async => params,
+      admitAction: ({required action, required parameters, required idempotencyKey}) async {
+        admitted = true;
+        return {};
+      },
+      executeAction: (_) async => {},
+      finalizeOperation: () async => {},
+    );
+    expect(result.resultCode, 'operation_action_parameters_invalid');
+    expect(result.mayHaveSideEffects, isFalse);
+    expect(admitted, isFalse);
+  });
+
+  test('TYPE_TEXT admits only exact bounded binding and target locator, never plaintext', () async {
+    final binding = {
+      'content_id': 'payload-reference', 'media_type': 'text/plain',
+      'encoding': 'utf-8', 'byte_length': 5, 'sha256': 'c' * 64,
+      'binding_mode': 'exact',
+    };
+    final params = Map<String, dynamic>.from(semanticTarget);
+    var executed = false;
+    final result = await ComputerUseOperationRunner.run(
+      operation: _operation(actionTypes: ['TYPE_TEXT'], target: 'com.example.editor', contentBindings: [binding]),
+      resolveActionParameters: ({required actionType, required operation, required sequence}) async => params,
+      admitAction: ({required action, required parameters, required idempotencyKey}) async =>
+          {'status': 'admitted', 'action': semanticEntry('TYPE_TEXT', '2' * 32, params)},
+      executeAction: (id) async {
+        executed = true;
+        return {'success': true, 'operation_id': 'd' * 32, 'action_id': id, 'status': 'succeeded'};
+      },
+      finalizeOperation: () async => {'success': true, 'operation_id': 'd' * 32, 'status': 'succeeded'},
+    );
+    expect(result.succeeded, isTrue);
+    expect(executed, isTrue);
+  });
+
+  test('interactive Action fails closed without a target resolver', () async {
+    var admitted = false;
+    final result = await ComputerUseOperationRunner.run(
+      operation: _operation(actionTypes: ['CLICK'], target: 'com.example.editor'),
+      admitAction: ({required action, required parameters, required idempotencyKey}) async {
+        admitted = true;
+        return {};
+      },
+      executeAction: (_) async => {},
+      finalizeOperation: () async => {},
+    );
+    expect(result.resultCode, 'operation_action_parameters_unavailable');
+    expect(result.mayHaveSideEffects, isFalse);
+    expect(admitted, isFalse);
+  });
+
+  test('rejects TYPE_TEXT content on other Actions and plaintext target parameters', () async {
+    final binding = {
+      'content_id': 'payload-reference', 'media_type': 'text/plain',
+      'encoding': 'utf-8', 'byte_length': 5, 'sha256': 'c' * 64,
+      'binding_mode': 'exact',
+    };
+    expect(
+      ComputerUseOperationRunner.canResume(
+        _operation(actionTypes: ['CLICK'], target: 'com.example.editor', contentBindings: [binding]),
+      ),
+      isFalse,
+    );
+    var admitted = false;
+    final result = await ComputerUseOperationRunner.run(
+      operation: _operation(actionTypes: ['TYPE_TEXT'], target: 'com.example.editor', contentBindings: [binding]),
+      resolveActionParameters: ({required actionType, required operation, required sequence}) async =>
+          {...semanticTarget, 'text': 'Hello'},
+      admitAction: ({required action, required parameters, required idempotencyKey}) async {
+        admitted = true;
+        return {};
+      },
+      executeAction: (_) async => {},
+      finalizeOperation: () async => {},
+    );
+    expect(result.resultCode, 'operation_action_parameters_invalid');
+    expect(result.mayHaveSideEffects, isFalse);
+    expect(admitted, isFalse);
   });
 
 }
