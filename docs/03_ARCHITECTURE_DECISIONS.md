@@ -3488,3 +3488,15 @@ No other Action type, general-purpose keyboard automation, clipboard/pasteboard 
 - **Developer-reported local validation:** six focused Backend modules passed **104 tests, 1 skipped, 7 subtests passed** in two commands. Exact commands, times and evidence provenance are in `docs/history/VALIDATION_LOG.md`. The terminal output did not contain `git rev-parse HEAD`; tested checkout SHA remains unconfirmed.
 - **Acceptance boundary:** focused tests only. No live Quartz/CGEvent UI effects, TCC responsible-process attribution, live cancellation/deadline or Desktop E2E is evidenced. The default durable Action catalogue remains closed; CLICK, PRESS_KEY and TYPE_TEXT are not enabled by this increment. Batch 7 remains open.
 
+#### Batch 7 Desktop semantic interaction orchestration — focused validation (2026-11-12)
+
+## 2026-11-12 — ADR-076 Batch 7 Desktop interaction orchestration (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Validated source checkout: `941af91b8e88fb0af905e3669a4f532befb06ace` on `main`. The developer fetched and fast-forward checked out this exact HEAD before running the focused Flutter tests.
+- Developer-run command from `desktop/`: `flutter test test/native_inference_service_test.dart test/services/computer_use_operation_runner_test.dart`.
+- Result: **60 tests passed**; Flutter reported `All tests passed!`.
+- Covered Desktop scope: bounded semantic target-resolution prompt construction and strict response parsing; AX observation sanitization; Local-provider/model identity binding; Operation Runner support for semantic CLICK, Tab-only PRESS_KEY and sole-action TYPE_TEXT; target/action parameter binding against Backend admission receipts; fail-closed behavior for malformed, changed or mismatched target data.
+- Evidence provenance: command and terminal output were supplied by the developer from the local Mac. The assistant did not execute tests. No test duration was included in the supplied output.
+- Acceptance boundary: this is focused Desktop unit-test evidence only. The Backend durable Action catalogue remains closed to CLICK, PRESS_KEY and TYPE_TEXT (Launch/Focus remain the only enabled entries); therefore this Desktop integration seam does not itself make those Actions executable. Live Quartz/CGEvent effects, macOS TCC attribution, live cancellation/deadline, packaged-app behavior and full Desktop/macOS E2E remain unvalidated. Batch 7 remains incomplete.
+- No formatter, analyzer, compile, build, smoke test or additional validation was run. This evidence does not imply full-suite acceptance. Preserve all local `backend/data/` artifacts.
+

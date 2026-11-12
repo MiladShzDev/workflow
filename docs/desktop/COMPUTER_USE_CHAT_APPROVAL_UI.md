@@ -1,3 +1,13 @@
+## 2026-11-12 — ADR-076 Batch 7 Desktop semantic interaction orchestration
+
+- `ComputerUseOperationRunner` now has a bounded interaction-parameter resolver seam for semantic CLICK, Tab-only PRESS_KEY and sole-action TYPE_TEXT. It obtains resolved parameters immediately before Backend admission and requires the admission receipt (including idempotent replay) to preserve the exact resolved parameter map. Application identity is bound to the approved Operation. TYPE_TEXT accepts only one exact `ui.type_text` effect and carries a semantic locator rather than plaintext.
+- `main.dart` supplies the resolver by obtaining a fresh Backend AX observation before each interaction. It checks the Operation's original provider/model identity and uses only the configured Local provider/model for target-resolution inference. The prompt receives a sanitized projection of AX fields; element values and observed UI text are excluded. `NativeInferenceService` strictly parses the bounded action response.
+- Focused local validation on checkout `941af91b8e88fb0af905e3669a4f532befb06ace`: `flutter test test/native_inference_service_test.dart test/services/computer_use_operation_runner_test.dart` — **60 tests passed**.
+- This is Desktop orchestration and parser/runner regression evidence only. Backend remains the sole admission/execution authority. The default durable catalogue still enables only Launch/Focus; CLICK/PRESS_KEY/TYPE_TEXT remain unavailable until their Backend catalogue/runtime acceptance gates are met. Live native dispatch, TCC and Desktop/macOS E2E remain open.
+- The docs validation command list below is historical guidance and is not a claim that those additional commands were run in this increment.
+
+---
+
 ## 2026-11-10 — ADR-076 runner admission failure semantics (SOURCE UPDATED; FOCUSED LOCAL VALIDATION PASS)
 
 - Corrected the Desktop runner's uncertainty classification: a malformed or mismatched durable Action admission response is a pre-dispatch failure and does not by itself imply a possible native side effect. An existing unknown Action ledger entry or an Execute request already attempted remains non-replayable/ambiguous.

@@ -1291,3 +1291,10 @@ The exact Action request fence is released only after the terminal ledger write 
 - Developer-confirmed checkout: `d59defd7b6acbd704cfd751e0676e1dcc3770c65`.
 - Focused Backend command `pytest -q tests/test_computer_use_macos_native_input.py` (run from `backend/`) passed: **23 tests and 7 subtests** in 0.11s.
 - This validates the Native Input adapter/receipt regression slice only. Live Quartz/CGEvent effects, TCC attribution, durable CLICK/PRESS_KEY independent verification and overall Batch 7 E2E remain pending. No Action catalogue entry was enabled.
+
+## 2026-11-12 — Desktop Batch 7 interaction orchestration focused validation
+
+- Desktop Operation Runner and NativeInference interaction orchestration changes are recorded as focused-local-validation PASS on checkout `941af91b8e88fb0af905e3669a4f532befb06ace`: 60 tests passed using `flutter test test/native_inference_service_test.dart test/services/computer_use_operation_runner_test.dart` from `desktop/`.
+- Documentation-only synchronization; no source or test code changed in this commit. No tests or other validation were run for this documentation commit.
+- The Backend durable catalogue remains closed to CLICK/PRESS_KEY/TYPE_TEXT; live native dispatch, TCC and macOS E2E remain open. Batch 7 is not complete.
+
