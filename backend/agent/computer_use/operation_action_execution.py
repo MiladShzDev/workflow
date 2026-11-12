@@ -641,6 +641,7 @@ class OperationActionExecutionUseCase:
                 expected_action_digest=entry["action_digest"],
                 outcome="unknown",
                 verified=False,
+                recovery_code=reason,
             )
         except (ApprovalConflict, ApprovalNotFound, KeyError, TypeError, ValueError, OSError):
             return self._result(request, OperationActionExecutionStatus.UNKNOWN, "unknown_outcome_persistence_uncertain")

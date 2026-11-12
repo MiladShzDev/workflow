@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import tempfile
 import threading
 import uuid
@@ -504,7 +505,11 @@ class ComputerUseApprovalStore:
             self._write_operation(record)
             return dict(entry)
 
-    def record_operation_action_outcome(self, operation_id: str, *, action_id: str, expected_action_digest: str, outcome: str, verified: bool, evidence_id: str | None = None) -> dict[str, Any]:
+    def record_operation_action_outcome(
+        self, operation_id: str, *, action_id: str, expected_action_digest: str,
+        outcome: str, verified: bool, evidence_id: str | None = None,
+        recovery_code: str | None = None,
+    ) -> dict[str, Any]:
         """Record trusted local verifier output; deliberately not Provider-facing."""
         self._validate_opaque_id(operation_id, "operation_id")
         self._validate_opaque_id(action_id, "action_id")
@@ -514,6 +519,12 @@ class ComputerUseApprovalStore:
             raise ValueError("Action digest is invalid")
         if outcome in {"succeeded", "failed"} and verified is not True:
             raise ValueError("Determinate outcome requires independent verification")
+        if recovery_code is not None and (
+            outcome != "unknown"
+            or not isinstance(recovery_code, str)
+            or re.fullmatch(r"[a-z0-9_]{1,96}", recovery_code) is None
+        ):
+            raise ValueError("Action recovery code is invalid")
         if evidence_id is not None:
             self._validate_opaque_id(evidence_id, "evidence_id")
             if verified is not True:
@@ -533,7 +544,7 @@ class ComputerUseApprovalStore:
             if outcome in {"failed", "unknown"}:
                 record["status"] = outcome
                 if outcome == "unknown":
-                    record["recovery_code"] = "action_outcome_unknown"
+                    record["recovery_code"] = recovery_code or "action_outcome_unknown"
             self._write_operation(record)
             return dict(entry)
 

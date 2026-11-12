@@ -708,6 +708,7 @@ class OperationActionExecutionTests(unittest.TestCase):
         self.assertEqual(verifier.requests, [])
         ledger = store.get_operation(record["operation_id"])["action_ledger"]
         self.assertEqual(ledger[0]["status"], "unknown")
+        self.assertEqual(store.get_operation(record["operation_id"])["recovery_code"], "native_input_rejected_before_dispatch")
         state = manager.get("request-1")
         self.assertIs(state["computer_use_execution_admitted"], False)
         self.assertIsNone(state["computer_use_operation_action_id"])
@@ -897,6 +898,7 @@ class OperationActionExecutionTests(unittest.TestCase):
         self.assertEqual(len(executor.calls), 1)
         ledger = store.get_operation(record["operation_id"])["action_ledger"]
         self.assertEqual(ledger[0]["status"], "unknown")
+        self.assertEqual(store.get_operation(record["operation_id"])["recovery_code"], "outcome_verifier_unavailable")
         state = manager.get("request-1")
         self.assertIs(state["computer_use_execution_admitted"], True)
         self.assertEqual(state["computer_use_operation_action_id"], entry["action_id"])
