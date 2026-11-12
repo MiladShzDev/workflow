@@ -265,6 +265,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             patch.object(approval_api.visual_evidence_store, "put", return_value={
                 "reference": "visual-ref", "sha256": "1" * 64,
                 "window_id": 42,
+                "window_frame": {"x": 10.0, "y": 20.0, "width": 800.0, "height": 600.0},
                 "observed_at": datetime.now(timezone.utc).isoformat(),
                 "expires_at": datetime.now(timezone.utc).isoformat(),
             }) as put,
@@ -277,6 +278,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
                     "visual_capture_status": "complete",
                     "visual_image_base64": base64.b64encode(image).decode("ascii"),
                     "visual_window_id": 42,
+                    "visual_window_frame": {"x": 10.0, "y": 20.0, "width": 800.0, "height": 600.0},
                 },
             )
         self.assertTrue(response.json()["success"])
@@ -285,6 +287,9 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         self.assertEqual(response.json()["visual"]["reference"], "visual-ref")
         self.assertEqual(put.call_args.args[0], image)
         self.assertEqual(put.call_args.kwargs["window_id"], 42)
+        self.assertEqual(put.call_args.kwargs["window_frame"], {
+            "x": 10.0, "y": 20.0, "width": 800.0, "height": 600.0,
+        })
         self.assertNotIn("private-image-payload", response.text)
         self.assertNotIn("visual_image_base64", response.json())
 
@@ -321,6 +326,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
                     "visual_capture_status": "complete",
                     "visual_image_base64": base64.b64encode(b"image").decode("ascii"),
                     "visual_window_id": 42,
+                    "visual_window_frame": {"x": 10.0, "y": 20.0, "width": 800.0, "height": 600.0},
                 },
             )
         self.assertEqual(response.json()["status"], "visual_capture_consent_missing")

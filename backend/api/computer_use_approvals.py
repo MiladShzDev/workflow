@@ -243,6 +243,7 @@ class OperationObservationRequest(BaseModel):
     visual_capture_status: str = Field(default="not_requested", pattern="^(not_requested|complete|unavailable|failed|timed_out|cancelled)$")
     visual_image_base64: str | None = Field(default=None, max_length=6 * 1024 * 1024)
     visual_window_id: int | None = Field(default=None, ge=0, le=4294967295, strict=True)
+    visual_window_frame: dict | None = None
 
 
 class OperationActionAdmissionRequest(BaseModel):
@@ -481,6 +482,7 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
     if (
         (payload.visual_image_base64 is not None) != (payload.visual_capture_status == "complete")
         or (payload.visual_window_id is not None) != (payload.visual_capture_status == "complete")
+        or (payload.visual_window_frame is not None) != (payload.visual_capture_status == "complete")
     ):
         return {"success": False, "status": "visual_capture_payload_status_mismatch"}
     if payload.visual_capture_status != "not_requested":
@@ -519,6 +521,7 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
                         operation_digest=payload.digest,
                         application_id=application_id,
                         window_id=payload.visual_window_id,
+                        window_frame=payload.visual_window_frame,
                         retention_seconds=min(consent["retention_seconds"], retention_remaining),
                     )
                 if stored is not None:
@@ -530,10 +533,12 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
                         "expires_at": stored["expires_at"],
                         "target_application_id": application_id,
                         "window_id": stored["window_id"],
+                        "window_frame": stored["window_frame"],
                     })
                     lifecycle.visual.transition("complete", reference=stored["reference"], metadata={
                         "sha256": stored["sha256"], "target_application_id": application_id,
                         "window_id": stored["window_id"],
+                        "window_frame": stored["window_frame"],
                         "observed_at": stored["observed_at"], "expires_at": stored["expires_at"],
                     })
             except (ValueError, TypeError, binascii.Error, VisualEvidenceValidationError):
