@@ -131,6 +131,32 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
             container.computer_use_engine.allowed_operation_action_types,
         )
 
+    def test_operation_runtime_receives_native_input_without_bypassing_engine_policy(self):
+        from agent.computer_use.action_descriptor_catalogue import (
+            BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
+        )
+        from agent.computer_use.approval_store import ComputerUseApprovalStore
+
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        use_case = container.build_operation_action_execution_use_case(
+            approval_store=ComputerUseApprovalStore(temp.name),
+            conversation_id_for_request=lambda request_id: "c" * 32,
+            catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
+        )
+
+        click_spec = BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE.get("CLICK")
+        binding = use_case._runtime_registry.resolve(click_spec)
+
+        self.assertIsNotNone(binding)
+        self.assertIn("ui.native.input", binding.capabilities)
+        self.assertIn("medium", binding.risk_classes)
+        self.assertFalse(binding.authorize(click_spec, {}, {}, {}))
+        self.assertNotIn(
+            ComputerUseAction.CLICK,
+            container.computer_use_engine._policy.allowed_actions,
+        )
+
     def test_container_composes_operation_terminal_verifier_without_process_gate(self):
         from agent.computer_use.operation_terminal_verification import OperationTerminalVerificationUseCase
         from agent.computer_use.approval_store import ComputerUseApprovalStore

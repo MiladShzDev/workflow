@@ -219,8 +219,6 @@ class AgentContainer:
             target_resolver=self.computer_use_operation_target_resolver,
             process_manager=self.process_manager,
             approved_text_resolver=OperationApprovedTextResolver(self.computer_use_payload_store),
-            native_input=self.computer_use_native_input,
-            catalogue=catalogue,
         )
         self._payload_resources_closed = False
         self.git_sandbox = GitSandbox(self.workspace_manager)
@@ -591,6 +589,8 @@ class AgentContainer:
             operation_evidence_store=self._operation_evidence_store_for(approval_store),
             evidence_reader=self.computer_use_capability_registry.read_evidence,
             approved_text_resolver=OperationApprovedTextResolver(self.computer_use_payload_store),
+            native_input=self.computer_use_native_input,
+            catalogue=catalogue,
         )
 
     def build_operation_terminal_verification_use_case(
