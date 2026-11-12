@@ -87,6 +87,29 @@ class ActionDescriptorCatalogueTests(unittest.TestCase):
             "target_kind": "arbitrary",
         }))
 
+    def test_semantic_action_target_strategy_accepts_only_minimal_locator_shape(self):
+        from agent.computer_use.action_descriptor_catalogue import DEFAULT_TARGET_BINDING_STRATEGIES
+
+        valid = {
+            "observation_ref": "opaque-observation-ref",
+            "application_id": "com.example.editor",
+            "window_id": "Document",
+            "element_id": "consent-checkbox",
+        }
+        self.assertTrue(DEFAULT_TARGET_BINDING_STRATEGIES.validate("semantic_action_target_v1", valid))
+        self.assertEqual(
+            DEFAULT_TARGET_BINDING_STRATEGIES.scope_identity("semantic_action_target_v1", valid),
+            "com.example.editor",
+        )
+        for invalid in (
+            {**valid, "provider_text": "ignored"},
+            {**valid, "application_id": "../outside"},
+            {**valid, "element_id": "bad\nidentity"},
+            {key: value for key, value in valid.items() if key != "observation_ref"},
+        ):
+            with self.subTest(invalid=invalid):
+                self.assertFalse(DEFAULT_TARGET_BINDING_STRATEGIES.validate("semantic_action_target_v1", invalid))
+
     def test_workspace_target_schema_rejects_escape_paths(self):
         from agent.computer_use.action_descriptor_catalogue import _valid_workspace_path
 

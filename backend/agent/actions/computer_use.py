@@ -49,6 +49,64 @@ class ComputerUseActionExecutor(Action):
         )
         request_token = ProcessManager.set_request_id(request.request_id)
         try:
+            if action in {ComputerUseAction.CLICK, ComputerUseAction.PRESS_KEY}:
+                context = request.trusted_context
+                native_input = self._current_native_input()
+                if (
+                    not isinstance(context, OperationActionTrustedContext)
+                    or context.request_id != request.request_id
+                    or native_input is None
+                ):
+                    return ActionResult(False, "Trusted native UI-action context is unavailable")
+                action_parameters = computer_request.parameters
+                timeout_seconds = computer_request.timeout_seconds
+                if type(timeout_seconds) is not int or not 1 <= timeout_seconds <= 15:
+                    return ActionResult(False, "Native UI-action timeout is invalid")
+                if action is ComputerUseAction.CLICK:
+                    if not isinstance(action_parameters, dict) or set(action_parameters) != {"target"}:
+                        return ActionResult(False, "Native checkbox target locator is invalid")
+                    dispatch = getattr(native_input, "click_for_operation", None)
+                    arguments = (action_parameters["target"],)
+                else:
+                    if (
+                        not isinstance(action_parameters, dict)
+                        or set(action_parameters) != {"target", "key"}
+                        or action_parameters.get("key") != "tab"
+                    ):
+                        return ActionResult(False, "Native Tab target or key is invalid")
+                    dispatch = getattr(native_input, "press_key_for_operation", None)
+                    arguments = (action_parameters["target"], action_parameters["key"])
+                if not callable(dispatch):
+                    return ActionResult(False, "Trusted native UI-action adapter is unavailable")
+                try:
+                    receipt = dispatch(
+                        *arguments, trusted_context=context,
+                        timeout_seconds=timeout_seconds,
+                    )
+                except Exception:
+                    return ActionResult(False, "Native UI-action dispatch failed")
+                if (
+                    getattr(receipt, "status", None) != "dispatched_unverified"
+                    or type(getattr(receipt, "event_count", None)) is not int
+                    or getattr(receipt, "event_count", None) != 2
+                    or type(getattr(receipt, "process_id", None)) is not int
+                    or getattr(receipt, "process_id", 0) < 1
+                    or not isinstance(getattr(receipt, "verification_target", None), Mapping)
+                    or set(receipt.verification_target) != {
+                        "observation_ref", "application_id", "window_id", "element_id",
+                        "process_id", "process_instance_id", "role", "label", "ax_identifier",
+                    }
+                ):
+                    return ActionResult(False, "Native UI-action dispatch receipt is invalid")
+                return ActionResult(
+                    True, "Native UI action dispatched; independent verification is pending",
+                    {
+                        "dispatch_status": "dispatched_unverified",
+                        "event_count": receipt.event_count,
+                        "process_id": receipt.process_id,
+                        "verification_target": dict(receipt.verification_target),
+                    },
+                )
             if action is ComputerUseAction.TYPE_TEXT:
                 context = request.trusted_context
                 native_input = self._current_native_input()

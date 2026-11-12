@@ -370,9 +370,10 @@ class OperationActionExecutionTests(unittest.TestCase):
             "ax_identifier": "consent-checkbox",
         }
         target = {
-            "binding_ref": "semantic-target:v1:" + "a" * 64,
+            "observation_ref": "o" * 43,
             "application_id": "com.example.editor",
-            "target_kind": "semantic_element",
+            "window_id": "Document",
+            "element_id": "consent-checkbox",
         }
         spec = ActionDescriptorSpec(
             action_type="CLICK",
@@ -383,7 +384,7 @@ class OperationActionExecutionTests(unittest.TestCase):
             intent_guard="explicit_semantic_click",
             postcondition_id="checkbox_state_toggled",
             verifier_source="trusted_macos_semantic_input",
-            target_binding_strategy="operation_binding_v1",
+            target_binding_strategy="semantic_action_target_v1",
             target_scope_field="application_targets",
             scope_identity_field="application",
             adapter_operation="semantic_click",
@@ -510,6 +511,11 @@ class OperationActionExecutionTests(unittest.TestCase):
         self.assertEqual(verifier.requests[0].target_locator, locator)
         self.assertEqual(verifier.requests[0].postcondition_id, "checkbox_state_toggled")
         self.assertEqual(verifier.requests[0].target_id, semantic_target_verification_id(locator))
+        trusted_context = executor.calls[0].trusted_context
+        self.assertIsInstance(trusted_context, OperationActionTrustedContext)
+        self.assertEqual(trusted_context.operation_id, record["operation_id"])
+        self.assertEqual(trusted_context.action_id, entry["action_id"])
+        self.assertIsNone(trusted_context.approved_text)
 
     def test_expired_operation_deadline_prevents_native_dispatch(self):
         operation = self.store._read_operation(self.record["operation_id"])

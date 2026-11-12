@@ -150,9 +150,9 @@ def build_trusted_operation_action_descriptor(
 ) -> TrustedOperationActionDescriptor:
     """Build a descriptor from canonical ActionProtocol output and trusted state.
 
-    This first implementation intentionally supports only the two application
-    Actions whose explicit intent guards and independent local postconditions
-    already exist. Unsupported or incomplete trust context is rejected.
+    Only Action types present in the injected trusted catalogue can be built.
+    The production default remains closed to the reviewed Launch/Focus subset;
+    extension metadata alone does not activate an Action.
     """
     if not isinstance(action, ActionRequest):
         _reject("canonical_action_required")

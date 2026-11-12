@@ -358,12 +358,14 @@ class OperationActionExecutionUseCase:
                 return self._finish_unknown(request, entry, "operation_target_revalidation_failed")
 
             dispatched_at = datetime.now(timezone.utc).isoformat()
-            if action_type.name == "TYPE_TEXT":
+            if action_type.name in {"CLICK", "PRESS_KEY"}:
+                action_request.trusted_context = self._build_operation_action_context(
+                    request=request, operation=latest_operation, request_state=latest_state,
+                )
+            elif action_type.name == "TYPE_TEXT":
                 try:
                     action_request.trusted_context = self._build_approved_text_context(
-                        request=request,
-                        operation=latest_operation,
-                        request_state=latest_state,
+                        request=request, operation=latest_operation, request_state=latest_state,
                     )
                 except Exception:
                     return self._finish_unknown(
@@ -499,6 +501,21 @@ class OperationActionExecutionUseCase:
                 self._release_terminal_scope(request)
             return self._result(request, status, verification.result_code)
 
+    @staticmethod
+    def _build_operation_action_context(
+        *,
+        request: OperationActionExecutionRequest,
+        operation: Mapping[str, Any],
+        request_state: Mapping[str, Any],
+    ) -> OperationActionTrustedContext:
+        """Carry Backend-owned Operation state to a native adapter without Provider authority."""
+        return OperationActionTrustedContext(
+            operation_id=request.operation_id, action_id=request.action_id,
+            request_id=request.request_id, conversation_id=request.conversation_id,
+            operation_record=copy.deepcopy(dict(operation)),
+            request_state=copy.deepcopy(dict(request_state)),
+        )
+
     def _build_approved_text_context(
         self,
         *,
@@ -517,13 +534,13 @@ class OperationActionExecutionUseCase:
         )
         if not isinstance(text, str) or not text or len(text) > 20:
             raise ValueError("approved_operation_text_invalid")
+        context = self._build_operation_action_context(
+            request=request, operation=operation, request_state=request_state,
+        )
         return OperationActionTrustedContext(
-            operation_id=request.operation_id,
-            action_id=request.action_id,
-            request_id=request.request_id,
-            conversation_id=request.conversation_id,
-            operation_record=copy.deepcopy(dict(operation)),
-            request_state=copy.deepcopy(dict(request_state)),
+            operation_id=context.operation_id, action_id=context.action_id,
+            request_id=context.request_id, conversation_id=context.conversation_id,
+            operation_record=context.operation_record, request_state=context.request_state,
             approved_text=text,
         )
 

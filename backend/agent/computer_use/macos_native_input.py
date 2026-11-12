@@ -191,6 +191,134 @@ class MacOSNativeInputAdapter:
             "ax_identifier": target.ax_identifier,
         })
 
+    def _resolve_admitted_semantic_target(
+        self,
+        target_locator: Mapping[str, Any],
+        *,
+        trusted_context: OperationActionTrustedContext,
+        action_type: str,
+        action_parameters: Mapping[str, Any],
+    ) -> SemanticOperationTarget:
+        """Resolve only the exact target in this admitted Operation ledger entry."""
+        if not isinstance(trusted_context, OperationActionTrustedContext):
+            raise NativeInputError("trusted_operation_context_missing")
+        if trusted_context.approved_text is not None:
+            raise NativeInputError("unexpected_approved_text_for_semantic_input")
+        if not isinstance(target_locator, Mapping) or set(target_locator) != {
+            "observation_ref", "application_id", "window_id", "element_id"
+        }:
+            raise NativeInputError("semantic_target_locator_invalid")
+        locator = dict(target_locator)
+        if any(
+            not isinstance(locator.get(key), str)
+            or not locator[key]
+            or locator[key] != locator[key].strip()
+            or len(locator[key]) > 256
+            for key in ("observation_ref", "application_id", "window_id", "element_id")
+        ):
+            raise NativeInputError("semantic_target_locator_invalid")
+
+        operation = trusted_context.operation_record
+        state = trusted_context.request_state
+        if (
+            not isinstance(operation, Mapping)
+            or not isinstance(state, Mapping)
+            or operation.get("status") != "executing"
+            or operation.get("operation_id") != trusted_context.operation_id
+            or operation.get("request_id") != trusted_context.request_id
+            or operation.get("conversation_id") != trusted_context.conversation_id
+            or state.get("request_id") != trusted_context.request_id
+            or state.get("status") != "awaiting_computer_use"
+            or state.get("computer_use_enabled") is not True
+            or state.get("computer_use_operation_id") != trusted_context.operation_id
+            or state.get("computer_use_operation_action_id") != trusted_context.action_id
+            or state.get("computer_use_execution_admitted") is not True
+        ):
+            raise NativeInputError("trusted_operation_context_invalid")
+        ledger = operation.get("action_ledger")
+        entry = next(
+            (
+                item for item in ledger
+                if isinstance(item, Mapping)
+                and item.get("action_id") == trusted_context.action_id
+            ),
+            None,
+        ) if isinstance(ledger, list) else None
+        if (
+            entry is None
+            or entry.get("action_type") != action_type
+            or entry.get("status") != "admitted"
+            or entry.get("parameters") != dict(action_parameters)
+        ):
+            raise NativeInputError("trusted_operation_action_not_admitted")
+        envelope = operation.get("envelope")
+        scope = envelope.get("scope") if isinstance(envelope, Mapping) else None
+        allowed_apps = scope.get("application_targets") if isinstance(scope, Mapping) else None
+        if not isinstance(allowed_apps, list) or locator["application_id"] not in allowed_apps:
+            raise NativeInputError("semantic_target_outside_operation_scope")
+        try:
+            target = self._resolver.resolve_semantic_target(
+                operation_record=operation,
+                request_state=state,
+                conversation_id=trusted_context.conversation_id,
+                observation_ref=locator["observation_ref"],
+                application_id=locator["application_id"],
+                window_id=locator["window_id"],
+                element_id=locator["element_id"],
+            )
+        except Exception as exc:
+            raise NativeInputError("semantic_operation_target_resolution_failed") from exc
+        if (
+            not isinstance(target, SemanticOperationTarget)
+            or target.operation_id != trusted_context.operation_id
+            or target.request_id != trusted_context.request_id
+            or target.conversation_id != trusted_context.conversation_id
+            or target.application_id != locator["application_id"]
+        ):
+            raise NativeInputError("semantic_operation_target_identity_mismatch")
+        return target
+
+    def click_for_operation(
+        self,
+        target_locator: Mapping[str, Any],
+        *,
+        trusted_context: OperationActionTrustedContext,
+        timeout_seconds: int = 10,
+    ) -> NativeInputDispatchReceipt:
+        locator = dict(target_locator) if isinstance(target_locator, Mapping) else target_locator
+        target = self._resolve_admitted_semantic_target(
+            locator, trusted_context=trusted_context,
+            action_type="CLICK", action_parameters={"target": locator},
+        )
+        return self.click_semantic(
+            target, operation_record=trusted_context.operation_record,
+            request_state=trusted_context.request_state,
+            conversation_id=trusted_context.conversation_id,
+            timeout_seconds=timeout_seconds,
+        )
+
+    def press_key_for_operation(
+        self,
+        target_locator: Mapping[str, Any],
+        key: str,
+        *,
+        trusted_context: OperationActionTrustedContext,
+        timeout_seconds: int = 10,
+    ) -> NativeInputDispatchReceipt:
+        if not isinstance(key, str) or key != "tab":
+            raise NativeInputError("key_not_allowed")
+        locator = dict(target_locator) if isinstance(target_locator, Mapping) else target_locator
+        target = self._resolve_admitted_semantic_target(
+            locator, trusted_context=trusted_context,
+            action_type="PRESS_KEY", action_parameters={"target": locator, "key": key},
+        )
+        return self.press_key_semantic(
+            target, key, operation_record=trusted_context.operation_record,
+            request_state=trusted_context.request_state,
+            conversation_id=trusted_context.conversation_id,
+            timeout_seconds=timeout_seconds,
+        )
+
     def type_text_for_operation(
         self,
         target_locator: Mapping[str, Any],

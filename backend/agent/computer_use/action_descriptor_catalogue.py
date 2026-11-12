@@ -7,6 +7,8 @@ postcondition contract. Admission and execution still revalidate all of them.
 """
 from __future__ import annotations
 
+import re
+
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 from types import MappingProxyType
@@ -111,6 +113,22 @@ def _valid_operation_binding(value: object) -> bool:
     )
 
 
+def _valid_semantic_action_target(value: object) -> bool:
+    """Validate the minimal request-owned locator needed to re-resolve a semantic AX target."""
+    if not isinstance(value, Mapping) or set(value) != {
+        "observation_ref", "application_id", "window_id", "element_id"
+    }:
+        return False
+    application_id = value.get("application_id")
+    return (
+        _valid_normalized_text(value.get("observation_ref"), maximum=256)
+        and _valid_normalized_text(application_id, maximum=255)
+        and re.fullmatch(r"[A-Za-z0-9.-]{1,255}", application_id) is not None
+        and _valid_normalized_text(value.get("window_id"), maximum=256)
+        and _valid_normalized_text(value.get("element_id"), maximum=256)
+    )
+
+
 def _valid_workspace_path(value: object) -> bool:
     if not _valid_normalized_text(value, maximum=512):
         return False
@@ -170,6 +188,10 @@ DEFAULT_TARGET_BINDING_STRATEGIES = TargetBindingStrategyRegistry({
     "application_target_v1": TargetBindingStrategy(_valid_normalized_text, lambda target: target),
     "operation_binding_v1": TargetBindingStrategy(
         _valid_operation_binding,
+        lambda target: target.get("application_id") if isinstance(target, Mapping) else None,
+    ),
+    "semantic_action_target_v1": TargetBindingStrategy(
+        _valid_semantic_action_target,
         lambda target: target.get("application_id") if isinstance(target, Mapping) else None,
     ),
     "workspace_path_v1": TargetBindingStrategy(_valid_workspace_path, lambda target: target),

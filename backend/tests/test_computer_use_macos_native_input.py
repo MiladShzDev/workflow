@@ -111,6 +111,103 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             "event_count": 2,
         })
 
+    def _operation_action_context(self, action_type, parameters):
+        operation_id = "o" * 32
+        action_id = "a" * 32
+        operation = {
+            "status": "executing",
+            "operation_id": operation_id,
+            "request_id": "request-1",
+            "conversation_id": "c" * 32,
+            "envelope": {"scope": {"application_targets": ["com.example.editor"]}},
+            "action_ledger": [{
+                "action_id": action_id, "action_type": action_type,
+                "status": "admitted", "parameters": parameters,
+            }],
+        }
+        state = {
+            "request_id": "request-1",
+            "status": "awaiting_computer_use",
+            "computer_use_enabled": True,
+            "computer_use_operation_id": operation_id,
+            "computer_use_operation_action_id": action_id,
+            "computer_use_execution_admitted": True,
+        }
+        return OperationActionTrustedContext(
+            operation_id=operation_id, action_id=action_id,
+            request_id="request-1", conversation_id="c" * 32,
+            operation_record=operation, request_state=state,
+        )
+
+    def test_click_for_operation_resolves_exact_admitted_semantic_target(self):
+        locator = {
+            "observation_ref": "o" * 43, "application_id": "com.example.editor",
+            "window_id": "Document", "element_id": "save-button",
+        }
+        context = self._operation_action_context("CLICK", {"target": locator})
+        target = _semantic_target()
+        receipt = NativeInputDispatchReceipt(
+            "dispatched_unverified", 4321, 2,
+            verification_target=self.adapter._semantic_verification_target(target),
+        )
+        with patch.object(self.resolver, "resolve_semantic_target", return_value=target) as resolve, \
+             patch.object(self.adapter, "click_semantic", return_value=receipt) as dispatch:
+            result = self.adapter.click_for_operation(locator, trusted_context=context, timeout_seconds=7)
+        self.assertIs(result, receipt)
+        resolve.assert_called_once_with(
+            operation_record=context.operation_record,
+            request_state=context.request_state,
+            conversation_id=context.conversation_id,
+            observation_ref=locator["observation_ref"],
+            application_id=locator["application_id"],
+            window_id=locator["window_id"],
+            element_id=locator["element_id"],
+        )
+        dispatch.assert_called_once_with(
+            target, operation_record=context.operation_record,
+            request_state=context.request_state, conversation_id=context.conversation_id,
+            timeout_seconds=7,
+        )
+
+    def test_press_key_for_operation_accepts_only_tab(self):
+        locator = {
+            "observation_ref": "o" * 43, "application_id": "com.example.editor",
+            "window_id": "Document", "element_id": "save-button",
+        }
+        context = self._operation_action_context("PRESS_KEY", {"target": locator, "key": "tab"})
+        target = _semantic_target()
+        receipt = NativeInputDispatchReceipt(
+            "dispatched_unverified", 4321, 2,
+            verification_target=self.adapter._semantic_verification_target(target),
+        )
+        with patch.object(self.resolver, "resolve_semantic_target", return_value=target), \
+             patch.object(self.adapter, "press_key_semantic", return_value=receipt) as dispatch:
+            result = self.adapter.press_key_for_operation(
+                locator, "tab", trusted_context=context, timeout_seconds=8,
+            )
+            with self.assertRaisesRegex(NativeInputError, "key_not_allowed"):
+                self.adapter.press_key_for_operation(
+                    locator, "enter", trusted_context=context, timeout_seconds=8,
+                )
+        self.assertIs(result, receipt)
+        dispatch.assert_called_once_with(
+            target, "tab", operation_record=context.operation_record,
+            request_state=context.request_state, conversation_id=context.conversation_id,
+            timeout_seconds=8,
+        )
+
+    def test_operation_native_input_rejects_ledger_target_mismatch_before_resolution(self):
+        locator = {
+            "observation_ref": "o" * 43, "application_id": "com.example.editor",
+            "window_id": "Document", "element_id": "save-button",
+        }
+        wrong = {**locator, "element_id": "different"}
+        context = self._operation_action_context("CLICK", {"target": wrong})
+        with patch.object(self.resolver, "resolve_semantic_target") as resolve:
+            with self.assertRaisesRegex(NativeInputError, "trusted_operation_action_not_admitted"):
+                self.adapter.click_for_operation(locator, trusted_context=context)
+        resolve.assert_not_called()
+
     def _managed_success(self, stdout: str | None = None):
         return ProcessResult(
             True, "completed", stdout if stdout is not None else self.success_output,

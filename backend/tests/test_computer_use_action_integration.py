@@ -201,6 +201,91 @@ class ComputerUseActionIntegrationTests(unittest.TestCase):
         native_input.type_text_for_operation.assert_not_called()
         engine.execute.assert_not_called()
 
+    def _trusted_action_context(self):
+        return OperationActionTrustedContext(
+            operation_id="o" * 32,
+            action_id="a" * 32,
+            request_id="request-1",
+            conversation_id="c" * 32,
+            operation_record={},
+            request_state={},
+        )
+
+    def _native_receipt(self):
+        return Mock(
+            status="dispatched_unverified", event_count=2, process_id=4321,
+            verification_target={
+                "observation_ref": "obs-1", "application_id": "com.example.editor",
+                "window_id": "Document", "element_id": "control-1", "process_id": 4321,
+                "process_instance_id": "4321:1793872800000", "role": "AXCheckBox",
+                "label": "Enable feature", "ax_identifier": "control-1",
+            },
+        )
+
+    def test_checkbox_click_routes_only_through_native_adapter(self):
+        engine = Mock()
+        native_input = Mock()
+        native_input.click_for_operation.return_value = self._native_receipt()
+        executor = ComputerUseActionExecutor(engine, native_input=native_input)
+        locator = {
+            "observation_ref": "obs-1", "application_id": "com.example.editor",
+            "window_id": "Document", "element_id": "control-1",
+        }
+        context = self._trusted_action_context()
+        result = executor.execute(ActionRequest(
+            "computer_use",
+            {"action": "click", "parameters": {"target": locator}, "timeout_seconds": 10},
+            request_id="request-1", trusted_context=context,
+        ))
+        self.assertTrue(result.success)
+        self.assertEqual(result.data["dispatch_status"], "dispatched_unverified")
+        native_input.click_for_operation.assert_called_once_with(
+            locator, trusted_context=context, timeout_seconds=10,
+        )
+        engine.execute.assert_not_called()
+
+    def test_tab_key_routes_only_through_native_adapter(self):
+        engine = Mock()
+        native_input = Mock()
+        native_input.press_key_for_operation.return_value = self._native_receipt()
+        executor = ComputerUseActionExecutor(engine, native_input=native_input)
+        locator = {
+            "observation_ref": "obs-1", "application_id": "com.example.editor",
+            "window_id": "Document", "element_id": "control-1",
+        }
+        context = self._trusted_action_context()
+        result = executor.execute(ActionRequest(
+            "computer_use",
+            {"action": "press_key", "parameters": {"target": locator, "key": "tab"}, "timeout_seconds": 10},
+            request_id="request-1", trusted_context=context,
+        ))
+        self.assertTrue(result.success)
+        native_input.press_key_for_operation.assert_called_once_with(
+            locator, "tab", trusted_context=context, timeout_seconds=10,
+        )
+        engine.execute.assert_not_called()
+
+    def test_semantic_input_rejects_untrusted_context_and_non_tab_keys_without_fallback(self):
+        engine = Mock()
+        native_input = Mock()
+        executor = ComputerUseActionExecutor(engine, native_input=native_input)
+        locator = {
+            "observation_ref": "obs-1", "application_id": "com.example.editor",
+            "window_id": "Document", "element_id": "control-1",
+        }
+        for action, params, context in (
+            ("click", {"target": locator}, None),
+            ("press_key", {"target": locator, "key": "enter"}, self._trusted_action_context()),
+        ):
+            result = executor.execute(ActionRequest(
+                "computer_use", {"action": action, "parameters": params, "timeout_seconds": 10},
+                request_id="request-1", trusted_context=context,
+            ))
+            self.assertFalse(result.success)
+        native_input.click_for_operation.assert_not_called()
+        native_input.press_key_for_operation.assert_not_called()
+        engine.execute.assert_not_called()
+
     def test_action_executor_fails_closed_for_invalid_computer_use_action(self):
         engine = Mock()
         registry = ActionRegistry()

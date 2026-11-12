@@ -15,4 +15,4 @@ class OperationActionTrustedContext:
     conversation_id: str
     operation_record: Mapping[str, Any]
     request_state: Mapping[str, Any]
-    approved_text: str = field(repr=False, compare=False)
+    approved_text: str | None = field(default=None, repr=False, compare=False)
