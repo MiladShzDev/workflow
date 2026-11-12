@@ -1309,3 +1309,12 @@ The exact Action request fence is released only after the terminal ledger write 
 - Documentation-only synchronization; no source or test code changed in this commit. No tests or other validation were run for this documentation commit.
 - The Backend durable catalogue remains closed to CLICK/PRESS_KEY/TYPE_TEXT; live native dispatch, TCC and macOS E2E remain open. Batch 7 is not complete.
 
+
+## 2026-11-12 — Batch 7 native-input runtime capability composition (FOCUSED LOCAL VALIDATION PASS)
+
+- Connected the trusted macOS Native Input adapter's declared ui.native.input capability and medium risk class to the extensible Operation runtime composition through AgentContainer and OperationActionExecutionUseCase.
+- Runtime resolution remains separate from Engine policy authorization. Regression coverage confirms that candidate CLICK runtime binding does not resolve without the native adapter and that Engine policy rejection still prevents authorization/dispatch when the adapter capability is present.
+- Corrected the AgentContainer payload-resource restart regression fixture to use trusted resolver/process-manager dependencies and assert the adapter's actual _resolver dependency slot. The final correction was test-only; production source was unchanged by commit 25a4b8e64eee90e52be59bc7e2c7a4963d13a59d.
+- Developer-reported focused validation on checkout 25a4b8e64eee90e52be59bc7e2c7a4963d13a59d: 38 passed, 5 subtests passed in 0.25s across three Backend modules. Exact command and limits are recorded in docs/history/VALIDATION_LOG.md.
+- This validates only runtime, Operation execution and AgentContainer composition regressions. Default durable catalogue remains Launch/Focus only; CLICK/PRESS_KEY/TYPE_TEXT remain disabled. Live Quartz/CGEvent, TCC, live cancellation/deadline and E2E acceptance remain open. Batch 7 is not complete.
+- Documentation-only synchronization; no tests or other validation were run for this documentation commit. Preserve backend/data/.

@@ -7965,3 +7965,11 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - Developer-run focused command from `backend/`: `pytest -q tests/test_computer_use_macos_native_input.py` — **23 passed, 7 subtests passed in 0.11s**.
 - This validates the focused Native Input adapter/receipt contract tests, including immutable semantic target locator handoff and TYPE_TEXT safety/revalidation fixtures. It does not prove live Quartz/CGEvent side effects, TCC attribution, durable CLICK/PRESS_KEY execution or independent verifiers, cancellation under live dispatch, Desktop E2E, or Batch 7 acceptance.
 - No Action catalogue entry was enabled. No tests or other validation were run by the assistant. Preserve `backend/data/`.
+
+## 2026-11-12 — ADR-076 Batch 7 Native Input runtime composition (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- The trusted Native Input adapter's ui.native.input capability and medium risk declaration are composed into the durable Operation runtime via AgentContainer and OperationActionExecutionUseCase.
+- Engine policy authorization remains an independent boundary; runtime capability availability does not authorize or dispatch a candidate Action. The production default durable catalogue remains Launch/Focus only; CLICK, PRESS_KEY and TYPE_TEXT remain disabled.
+- Developer-confirmed checkout 25a4b8e64eee90e52be59bc7e2c7a4963d13a59d; focused Backend validation returned 38 passed, 5 subtests passed in 0.25s across the runtime, Operation Action execution and AgentContainer composition modules.
+- The final correction was test-only and aligned the restart regression with the Native Input adapter's actual _resolver attribute. Full command, provenance and limitations are recorded in docs/history/VALIDATION_LOG.md.
+- Live Quartz/CGEvent effects, TCC attribution, live cancellation/deadline, packaged-app behavior, Desktop/macOS E2E and overall Batch 7 acceptance remain open. This documentation-only update was not tested.

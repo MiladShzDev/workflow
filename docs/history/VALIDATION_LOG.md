@@ -2243,3 +2243,17 @@ git diff --check
 - Acceptance boundary: this is focused Desktop unit-test evidence only. The Backend durable Action catalogue remains closed to CLICK, PRESS_KEY and TYPE_TEXT (Launch/Focus remain the only enabled entries); therefore this Desktop integration seam does not itself make those Actions executable. Live Quartz/CGEvent effects, macOS TCC attribution, live cancellation/deadline, packaged-app behavior and full Desktop/macOS E2E remain unvalidated. Batch 7 remains incomplete.
 - No formatter, analyzer, compile, build, smoke test or additional validation was run. This evidence does not imply full-suite acceptance. Preserve all local `backend/data/` artifacts.
 
+
+## 2026-11-12 — ADR-076 Batch 7 native-input runtime composition and payload-resource restart regression (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Validated local checkout: 25a4b8e64eee90e52be59bc7e2c7a4963d13a59d. The developer supplied the exact local git rev-parse HEAD after fast-forward synchronization; the focused test run followed on that checkout without an intervening repository change.
+- Command (from repository root):
+  pytest -q backend/tests/test_computer_use_operation_action_runtime.py backend/tests/test_computer_use_operation_action_execution.py backend/tests/test_agent_container_computer_use_composition.py
+- Result: 38 passed, 5 subtests passed in 0.25s, zero failures.
+- Coverage: native-input capability/risk composition into the trusted Operation runtime; Engine policy remains independently authoritative; Operation Action execution integration; AgentContainer native-input dependency composition and payload-resource lifecycle/restart regression, including reuse of the trusted OperationTargetResolver.
+- Regression correction: the restart test now asserts the adapter's actual private dependency slot, _resolver, matching MacOSNativeInputAdapter.__init__. This was a test assertion correction; production source was unchanged by the final fix commit 25a4b8e64eee90e52be59bc7e2c7a4963d13a59d.
+- Evidence provenance: complete command output and checkout SHA were supplied by the developer. The assistant did not execute tests or other validation.
+- Acceptance boundary: PASS for these three named Backend modules only. This does not validate live Quartz/CGEvent effects, actual UI side effects, macOS TCC responsible-process attribution, live cancellation/deadline behavior, packaged-app behavior, Desktop/macOS E2E, the full Backend suite or overall Batch 7 acceptance.
+- Runtime/action status: the production default durable Action catalogue remains Launch/Focus only. CLICK, PRESS_KEY and TYPE_TEXT remain unavailable through the default catalogue; candidate capability composition does not override Engine policy or enable dispatch. No backend/data files were changed.
+- No formatter, analyzer, compile, build, smoke test or additional validation was run. Documentation synchronization is a separate docs-only commit; no tests are run for that documentation commit.
+- Status: focused runtime/composition regression validation PASS; ADR-076 Batch 7 remains OPEN.

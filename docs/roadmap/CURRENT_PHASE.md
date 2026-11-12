@@ -57,3 +57,11 @@
 - Focused command from `backend/`: `pytest -q tests/test_computer_use_macos_native_input.py` — **23 passed, 7 subtests passed in 0.11s**.
 - This validates the focused native adapter/receipt contract tests only. It does not close live Quartz/CGEvent dispatch, independent CLICK/PRESS_KEY outcome verification, TCC attribution, live cancellation/deadline or Desktop/macOS E2E gates.
 - **Batch 7 remains incomplete.** CLICK, PRESS_KEY and TYPE_TEXT remain disabled in the default durable Action catalogue. Next bounded slice was to connect semantic CLICK/PRESS_KEY receipt locators to fresh-baseline independent verifiers and the trusted Operation execution path, without enabling the Actions prematurely.
+
+## 2026-11-12 — ADR-076 Batch 7 Native Input runtime composition (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- The trusted Native Input adapter now contributes its declared ui.native.input capability and medium risk class to Operation runtime capability composition. AgentContainer injects the trusted adapter and the configured Action descriptor catalogue into OperationActionExecutionUseCase.
+- Runtime capability binding does not grant policy authorization: the Engine policy remains an independent admission boundary. The default catalogue remains closed to CLICK, PRESS_KEY and TYPE_TEXT; Launch/Focus are the only enabled entries.
+- Developer-confirmed checkout: 25a4b8e64eee90e52be59bc7e2c7a4963d13a59d. From repository root, the three focused Backend modules passed 38 tests and 5 subtests in 0.25s. Exact command, evidence provenance and limits are recorded in docs/history/VALIDATION_LOG.md.
+- This closes only the runtime/composition regression slice. Live Quartz/CGEvent effects, actual UI side effects, TCC responsible-process attribution, live cancellation/deadline, packaged-app behavior, Desktop/macOS E2E and overall Batch 7 acceptance remain open.
+- Documentation-only synchronization; no tests or validation commands were run for this docs update. Preserve backend/data/.

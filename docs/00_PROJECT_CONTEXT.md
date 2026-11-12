@@ -4595,3 +4595,11 @@ The standalone Swift/Quartz helper passed `swiftc -typecheck` with no diagnostic
 - Developer-confirmed checkout: `d59defd7b6acbd704cfd751e0676e1dcc3770c65`.
 - From `backend/`, `pytest -q tests/test_computer_use_macos_native_input.py` returned **23 passed, 7 subtests passed in 0.11s**.
 - Scope is limited to Native Input adapter and receipt regression tests. Live native UI effects, TCC attribution, durable CLICK/PRESS_KEY verifier integration, cancellation/E2E and full Batch 7 acceptance remain open. No Action catalogue entry is enabled. Details: `docs/history/VALIDATION_LOG.md` and ADR-076.
+
+## 2026-11-12 — ADR-076 Batch 7 Native Input runtime composition validation
+
+The trusted macOS Native Input adapter's ui.native.input capability and medium risk declaration are now composed into the extensible durable Operation runtime through AgentContainer and OperationActionExecutionUseCase. This composition is not policy authorization: Engine policy remains independently authoritative, and the production default durable Action catalogue remains Launch/Focus only. CLICK, PRESS_KEY and TYPE_TEXT are not enabled.
+
+Developer-reported local validation on exact checkout 25a4b8e64eee90e52be59bc7e2c7a4963d13a59d: the three focused Backend suites for Operation runtime, Operation Action execution and AgentContainer Computer Use composition passed 38 tests plus 5 subtests in 0.25s. The final test-only correction verifies the adapter's actual _resolver dependency slot. Full command and acceptance boundaries are in docs/history/VALIDATION_LOG.md.
+
+This is focused regression evidence only. Live Quartz/CGEvent effects, TCC attribution, live cancellation/deadline, packaged-app behavior, Desktop/macOS E2E and overall Batch 7 acceptance remain open. Documentation-only synchronization; no tests were run for this documentation change.

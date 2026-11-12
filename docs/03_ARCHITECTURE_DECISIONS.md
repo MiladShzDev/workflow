@@ -3509,3 +3509,13 @@ No other Action type, general-purpose keyboard automation, clipboard/pasteboard 
 - Acceptance boundary: this is focused Desktop unit-test evidence only. The Backend durable Action catalogue remains closed to CLICK, PRESS_KEY and TYPE_TEXT (Launch/Focus remain the only enabled entries); therefore this Desktop integration seam does not itself make those Actions executable. Live Quartz/CGEvent effects, macOS TCC attribution, live cancellation/deadline, packaged-app behavior and full Desktop/macOS E2E remain unvalidated. Batch 7 remains incomplete.
 - No formatter, analyzer, compile, build, smoke test or additional validation was run. This evidence does not imply full-suite acceptance. Preserve all local `backend/data/` artifacts.
 
+
+#### Batch 7 Native Input runtime capability composition — focused Backend validation (2026-11-12)
+
+- MacOSNativeInputAdapter declares adapter identity macos.native-input, capability ui.native.input and risk class medium.
+- OperationActionExecutionUseCase accepts the trusted native-input dependency and supplies it to runtime binding composition. AgentContainer injects its trusted adapter and the configured descriptor catalogue.
+- The runtime registry validates the adapter's required operation dispatch methods before composing its declared capability/risk. Engine cancellation remains sourced from the Engine, and Engine policy authorization remains a separate mandatory decision. A runtime binding is not an authorization grant.
+- Developer-reported local validation on exact checkout 25a4b8e64eee90e52be59bc7e2c7a4963d13a59d: 38 passed, 5 subtests passed in 0.25s across the runtime, Operation Action execution and AgentContainer composition suites. See docs/history/VALIDATION_LOG.md for the exact command and evidence.
+- The final regression correction only changes a test assertion to inspect the adapter's actual _resolver dependency slot; production source was unchanged by that fix.
+- The default durable Action catalogue remains Launch/Focus only. CLICK, PRESS_KEY and TYPE_TEXT remain disabled. No live Quartz/CGEvent, TCC, live cancellation/deadline or Desktop/macOS E2E acceptance is established. Batch 7 remains open.
+- This is a docs-only synchronization commit; no tests or validation commands were run for it.
