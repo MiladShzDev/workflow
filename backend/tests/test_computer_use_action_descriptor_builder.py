@@ -15,6 +15,9 @@ class _Engine:
     allowed_operation_action_types = frozenset({
         "LAUNCH_APPLICATION", "FOCUS_APPLICATION", "CLICK", "PRESS_KEY", "TYPE_TEXT",
     })
+    operation_capabilities = ("ui.application.control", "ui.native.input")
+    operation_risk_classes = ("low", "medium")
+    supports_cancellation = True
 
     def validate_proposal_request(self, request):
         return None
@@ -256,6 +259,19 @@ class TrustedActionDescriptorBuilderTests(unittest.TestCase):
         action = ActionRequest(name="computer_use", parameters={"action": "click", "parameters": {"target": locator}, "timeout_seconds": 16, "destructive": False, "confirmation_required": False})
         with self.assertRaises(ActionDescriptorBuildError):
             self.build(action=action, operation=_operation(target="com.apple.textedit", action="CLICK", effect="ui.checkbox.toggle", postcondition="checkbox_state_toggled"), request_state=_request_state("User: Open TextEdit and click the checkbox"), catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
+
+    def test_batch7_descriptor_rejects_missing_native_capability_or_cancellation(self):
+        locator = {"observation_ref": "obs-1", "application_id": "com.apple.textedit", "window_id": "Document", "element_id": "checkbox-1"}
+        action = ActionRequest(name="computer_use", parameters={"action": "click", "parameters": {"target": locator}, "timeout_seconds": 15, "destructive": False, "confirmation_required": False})
+        operation = _operation(target="com.apple.textedit", action="CLICK", effect="ui.checkbox.toggle", postcondition="checkbox_state_toggled")
+        engine = _Engine()
+        engine.operation_capabilities = ("ui.application.control",)
+        with self.assertRaises(ActionDescriptorBuildError):
+            self.build(action=action, operation=operation, request_state=_request_state("User: Open TextEdit and click the checkbox"), engine=engine, catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
+        engine = _Engine()
+        engine.supports_cancellation = False
+        with self.assertRaises(ActionDescriptorBuildError):
+            self.build(action=action, operation=operation, request_state=_request_state("User: Open TextEdit and click the checkbox"), engine=engine, catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
 
     def test_descriptor_projection_is_defensive(self):
         descriptor = self.build()

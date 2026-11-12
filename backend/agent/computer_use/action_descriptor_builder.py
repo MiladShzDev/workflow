@@ -254,6 +254,14 @@ def build_trusted_operation_action_descriptor(
 
     if action_type.name not in getattr(engine, "allowed_operation_action_types", frozenset()):
         _reject("action_not_supported_by_effective_policy_and_adapter")
+    capabilities = frozenset(getattr(engine, "operation_capabilities", ()))
+    risk_classes = frozenset(getattr(engine, "operation_risk_classes", ()))
+    if (
+        not set(spec.required_capabilities).issubset(capabilities)
+        or spec.risk_class not in risk_classes
+        or (spec.cancellation_required and getattr(engine, "supports_cancellation", False) is not True)
+    ):
+        _reject("action_runtime_capability_or_cancellation_unavailable")
 
     try:
         request = ComputerUseRequest(
