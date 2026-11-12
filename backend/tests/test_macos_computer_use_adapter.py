@@ -1,5 +1,6 @@
 import json
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -566,7 +567,7 @@ class MacOSObservationFreshnessTests(unittest.TestCase):
             "status": "complete",
             "application_id": "com.apple.TextEdit",
             "window_id": "Document",
-            "observed_at": "2026-11-05T10:00:00+00:00",
+            "observed_at": datetime.now(timezone.utc).isoformat(),
             "process_id": 4321,
             "process_instance_id": "4321:1793872800000",
             "text": "Save",
