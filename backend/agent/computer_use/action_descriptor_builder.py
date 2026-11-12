@@ -281,6 +281,11 @@ def build_trusted_operation_action_descriptor(
         capabilities = capabilities.union(native_capabilities)
         risk_classes = risk_classes.union(native_risk_classes)
     if (
+        spec.adapter_operation == "visual_click"
+        and not callable(getattr(native_input, "click_visual_for_operation", None))
+    ):
+        _reject("trusted_visual_click_adapter_unavailable")
+    if (
         not set(spec.required_capabilities).issubset(capabilities)
         or spec.risk_class not in risk_classes
         or (spec.cancellation_required and getattr(engine, "supports_cancellation", False) is not True)

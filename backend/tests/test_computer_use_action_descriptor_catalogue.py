@@ -5,6 +5,7 @@ from agent.computer_use.action_descriptor_catalogue import (
     ACTION_DESCRIPTOR_CATALOGUE_VERSION,
     ActionDescriptorCatalogue,
     BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
+    BATCH7_VISUAL_CLICK_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
     catalogue_action_types,
     catalogue_action_specs,
     resolve_action_descriptor_spec,
@@ -36,6 +37,39 @@ class ActionDescriptorCatalogueTests(unittest.TestCase):
         for spec in (click, tab, text):
             self.assertIn("ui.native.input", spec.required_capabilities)
             self.assertEqual((spec.risk_class, spec.max_timeout_seconds), ("medium", 15))
+
+    def test_visual_click_is_candidate_only_and_requires_complete_ax_mapping_locator(self):
+        target = {
+            "evidence_ref": "visual-evidence-ref",
+            "observation_ref": "observation-ref",
+            "application_id": "com.apple.textedit",
+            "window_id": 42,
+            "ax_window_id": "Document",
+            "x_pixel": 20,
+            "y_pixel": 30,
+        }
+        spec = resolve_action_descriptor_spec(
+            "CLICK", {"target": target},
+            catalogue=BATCH7_VISUAL_CLICK_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
+        )
+        self.assertEqual(spec.adapter_operation, "visual_click")
+        self.assertEqual(spec.target_binding_strategy, "visual_semantic_action_target_v1")
+        self.assertEqual(spec.target_kind, "semantic_element")
+        self.assertEqual(spec.postcondition_id, "checkbox_state_toggled")
+        self.assertIsNone(resolve_action_descriptor_spec(
+            "CLICK", {"target": target},
+        ))
+        for invalid in (
+            {**target, "x_pixel": True},
+            {**target, "window_id": True},
+            {**target, "ax_window_id": ""},
+            {**target, "untrusted_coordinates": [20, 30]},
+        ):
+            with self.subTest(invalid=invalid):
+                self.assertIsNone(resolve_action_descriptor_spec(
+                    "CLICK", {"target": invalid},
+                    catalogue=BATCH7_VISUAL_CLICK_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
+                ))
 
     def test_current_specs_declare_adapter_policy_and_verifier_contract(self):
         launch = resolve_action_descriptor_spec(

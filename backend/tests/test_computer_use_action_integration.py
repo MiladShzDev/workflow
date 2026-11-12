@@ -244,6 +244,35 @@ class ComputerUseActionIntegrationTests(unittest.TestCase):
         )
         engine.execute.assert_not_called()
 
+    def test_visual_checkbox_click_routes_only_through_visual_native_adapter(self):
+        engine = Mock()
+        native_input = Mock()
+        native_input.click_visual_for_operation.return_value = self._native_receipt()
+        executor = ComputerUseActionExecutor(engine, native_input=native_input)
+        locator = {
+            "evidence_ref": "visual-ref",
+            "observation_ref": "obs-1",
+            "application_id": "com.example.editor",
+            "window_id": 42,
+            "ax_window_id": "Document",
+            "x_pixel": 20,
+            "y_pixel": 30,
+        }
+        context = self._trusted_action_context()
+        result = executor.execute(ActionRequest(
+            "computer_use",
+            {"action": "click", "parameters": {"target": locator}, "timeout_seconds": 10},
+            request_id="request-1", trusted_context=context,
+        ))
+        self.assertTrue(result.success)
+        self.assertEqual(result.data["dispatch_status"], "dispatched_unverified")
+        self.assertEqual(result.data["verification_target"]["role"], "AXCheckBox")
+        native_input.click_visual_for_operation.assert_called_once_with(
+            locator, trusted_context=context, timeout_seconds=10,
+        )
+        native_input.click_for_operation.assert_not_called()
+        engine.execute.assert_not_called()
+
     def test_tab_key_routes_only_through_native_adapter(self):
         engine = Mock()
         native_input = Mock()

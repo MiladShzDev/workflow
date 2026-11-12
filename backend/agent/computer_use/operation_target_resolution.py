@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Mapping
 
 from agent.computer_use.observation_snapshot_registry import (
@@ -62,6 +63,11 @@ class VisualOperationTarget:
     y_pixel: int
     observed_at: str
     expires_at: str
+    observation_ref: str | None = None
+    ax_window_id: str | None = None
+    process_id: int | None = None
+    process_instance_id: str | None = None
+    ax_observed_at: str | None = None
 
 
 class OperationTargetResolver:
@@ -227,6 +233,8 @@ class OperationTargetResolver:
         window_id: int,
         x_pixel: int,
         y_pixel: int,
+        observation_ref: str | None = None,
+        ax_window_id: str | None = None,
     ) -> VisualOperationTarget:
         operation_id, digest, request_id, conversation, envelope = self._validate_context(
             operation_record, request_state, conversation_id
@@ -244,6 +252,24 @@ class OperationTargetResolver:
             or visual_policy.get("remote_provider_disclosure_allowed") is not False
         ):
             raise OperationTargetResolutionError("visual_target_not_authorized_by_operation")
+        snapshot = None
+        if observation_ref is not None or ax_window_id is not None:
+            if (
+                not isinstance(observation_ref, str) or not observation_ref
+                or not isinstance(ax_window_id, str) or not ax_window_id
+                or len(observation_ref) > 128 or len(ax_window_id) > 256
+            ):
+                raise OperationTargetResolutionError("visual_target_ax_observation_invalid")
+            snapshot = self._observations.get(
+                observation_ref, request_id=request_id,
+                application_id=application_id, window_id=ax_window_id,
+            )
+            if (
+                snapshot is None or snapshot.status != "complete"
+                or snapshot.process_id is None or snapshot.process_instance_id is None
+                or not self._fresh_observation(snapshot.observed_at)
+            ):
+                raise OperationTargetResolutionError("visual_target_ax_observation_stale_or_unavailable")
         metadata = self._visual.get_metadata(
             evidence_ref,
             operation_id=operation_id,
@@ -282,6 +308,11 @@ class OperationTargetResolver:
             "y_pixel": y_pixel,
             "observed_at": metadata["observed_at"],
             "expires_at": metadata["expires_at"],
+            "observation_ref": observation_ref,
+            "ax_window_id": ax_window_id,
+            "process_id": snapshot.process_id if snapshot is not None else None,
+            "process_instance_id": snapshot.process_instance_id if snapshot is not None else None,
+            "ax_observed_at": snapshot.observed_at if snapshot is not None else None,
         }
         return VisualOperationTarget(
             binding_ref=self._digest_ref("visual-target:v1:", payload),
@@ -300,6 +331,11 @@ class OperationTargetResolver:
             y_pixel=y_pixel,
             observed_at=metadata["observed_at"],
             expires_at=metadata["expires_at"],
+            observation_ref=observation_ref,
+            ax_window_id=ax_window_id,
+            process_id=snapshot.process_id if snapshot is not None else None,
+            process_instance_id=snapshot.process_instance_id if snapshot is not None else None,
+            ax_observed_at=snapshot.observed_at if snapshot is not None else None,
         )
 
     def revalidate_visual_target(
@@ -356,6 +392,26 @@ class OperationTargetResolver:
             or not 0 <= target.y_pixel < target.image_height
         ):
             return False
+        if target.observation_ref is not None:
+            if (
+                not isinstance(target.ax_window_id, str)
+                or type(target.process_id) is not int
+                or not isinstance(target.process_instance_id, str)
+                or not isinstance(target.ax_observed_at, str)
+            ):
+                return False
+            snapshot = self._observations.get(
+                target.observation_ref, request_id=target.request_id,
+                application_id=target.application_id, window_id=target.ax_window_id,
+            )
+            if (
+                snapshot is None or snapshot.status != "complete"
+                or snapshot.process_id != target.process_id
+                or snapshot.process_instance_id != target.process_instance_id
+                or snapshot.observed_at != target.ax_observed_at
+                or not self._fresh_observation(snapshot.observed_at)
+            ):
+                return False
         visual_payload = {
             "version": "myagent.operation-visual-target.v1",
             "operation_id": operation_id,
@@ -373,12 +429,101 @@ class OperationTargetResolver:
             "y_pixel": target.y_pixel,
             "observed_at": metadata["observed_at"],
             "expires_at": metadata["expires_at"],
+            "observation_ref": target.observation_ref,
+            "ax_window_id": target.ax_window_id,
+            "process_id": target.process_id,
+            "process_instance_id": target.process_instance_id,
+            "ax_observed_at": target.ax_observed_at,
         }
         if target.binding_ref != self._digest_ref("visual-target:v1:", visual_payload):
             return False
         try:
             return live_window_revalidator(target.application_id, target.window_id) is True
         except Exception:
+            return False
+
+    def bind_visual_click_target(
+        self,
+        target: VisualOperationTarget,
+        *,
+        process_id: int,
+        native_ax_target: Mapping[str, Any],
+    ) -> Mapping[str, str | int | None]:
+        """Bind the helper's point hit-test to one unique AX checkbox in the exact snapshot."""
+        if (
+            not isinstance(target, VisualOperationTarget)
+            or not isinstance(target.observation_ref, str)
+            or not isinstance(target.ax_window_id, str)
+            or type(process_id) is not int or process_id <= 0
+            or not isinstance(native_ax_target, Mapping)
+            or set(native_ax_target) != {"ax_identifier", "role", "label", "value", "ax_window_id"}
+        ):
+            raise OperationTargetResolutionError("visual_click_ax_binding_invalid")
+        identifier = native_ax_target.get("ax_identifier")
+        role = native_ax_target.get("role")
+        label = native_ax_target.get("label")
+        value = native_ax_target.get("value")
+        if (
+            not isinstance(identifier, str) or not identifier or len(identifier) > 256
+            or role != "AXCheckBox"
+            or not isinstance(label, str) or not label or len(label) > 256
+            or value not in {"true", "false"}
+            or native_ax_target.get("ax_window_id") != target.ax_window_id
+            or target.process_id != process_id
+        ):
+            raise OperationTargetResolutionError("visual_click_ax_binding_mismatch")
+        snapshot = self._observations.get(
+            target.observation_ref, request_id=target.request_id,
+            application_id=target.application_id, window_id=target.ax_window_id,
+        )
+        if (
+            snapshot is None or snapshot.status != "complete"
+            or snapshot.process_id != target.process_id
+            or snapshot.process_instance_id != target.process_instance_id
+            or snapshot.observed_at != target.ax_observed_at
+            or not self._fresh_observation(snapshot.observed_at)
+        ):
+            raise OperationTargetResolutionError("visual_click_ax_snapshot_stale_or_mismatched")
+        matches = [item for item in snapshot.elements if item.ax_identifier == identifier]
+        if len(matches) != 1:
+            raise OperationTargetResolutionError("visual_click_ax_identifier_ambiguous")
+        element = matches[0]
+        if (
+            element.identity_stable is not True or element.element_id != identifier
+            or element.role != role or element.label != label
+            or element.enabled is not True or element.value != value
+        ):
+            raise OperationTargetResolutionError("visual_click_ax_target_not_bound_to_snapshot")
+        binding = self._observations.bind_target(
+            target.observation_ref, request_id=target.request_id,
+            application_id=target.application_id, window_id=target.ax_window_id,
+            element_id=identifier,
+        )
+        if binding is None:
+            raise OperationTargetResolutionError("visual_click_ax_target_no_longer_unique")
+        return {
+            "observation_ref": binding.observation_ref,
+            "application_id": binding.application_id,
+            "window_id": binding.window_id,
+            "element_id": binding.element_id,
+            "process_id": binding.process_id,
+            "process_instance_id": binding.process_instance_id,
+            "role": binding.role,
+            "label": binding.label,
+            "ax_identifier": binding.ax_identifier,
+        }
+
+    @staticmethod
+    def _fresh_observation(value: str) -> bool:
+        try:
+            observed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            now = datetime.now(timezone.utc)
+            return (
+                observed.tzinfo is not None and observed.utcoffset() is not None
+                and observed <= now + timedelta(seconds=2)
+                and now - observed <= timedelta(seconds=30)
+            )
+        except (TypeError, ValueError):
             return False
 
     @staticmethod

@@ -141,6 +141,10 @@ class OperationActionRuntimeRegistry:
         bindings = []
         registered_pairs = set()
         for spec in catalogue_action_specs(catalogue):
+            if spec.adapter_operation == "visual_click" and not callable(
+                getattr(native_input, "click_visual_for_operation", None)
+            ):
+                continue
             runtime_pair = (spec.adapter_operation, spec.verifier_source)
             if runtime_pair in registered_pairs:
                 continue

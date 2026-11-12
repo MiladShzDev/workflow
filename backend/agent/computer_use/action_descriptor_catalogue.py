@@ -129,6 +129,26 @@ def _valid_semantic_action_target(value: object) -> bool:
     )
 
 
+def _valid_visual_semantic_action_target(value: object) -> bool:
+    required = {
+        "evidence_ref", "observation_ref", "application_id", "window_id",
+        "ax_window_id", "x_pixel", "y_pixel",
+    }
+    if not isinstance(value, Mapping) or set(value) != required:
+        return False
+    application_id = value.get("application_id")
+    return (
+        _valid_normalized_text(value.get("evidence_ref"), maximum=128)
+        and _valid_normalized_text(value.get("observation_ref"), maximum=128)
+        and _valid_normalized_text(application_id, maximum=255)
+        and re.fullmatch(r"[A-Za-z0-9.-]{1,255}", application_id) is not None
+        and type(value.get("window_id")) is int and 1 <= value["window_id"] <= 0xffffffff
+        and _valid_normalized_text(value.get("ax_window_id"), maximum=256)
+        and type(value.get("x_pixel")) is int and 0 <= value["x_pixel"] < 4096
+        and type(value.get("y_pixel")) is int and 0 <= value["y_pixel"] < 4096
+    )
+
+
 def _valid_workspace_path(value: object) -> bool:
     if not _valid_normalized_text(value, maximum=512):
         return False
@@ -192,6 +212,10 @@ DEFAULT_TARGET_BINDING_STRATEGIES = TargetBindingStrategyRegistry({
     ),
     "semantic_action_target_v1": TargetBindingStrategy(
         _valid_semantic_action_target,
+        lambda target: target.get("application_id") if isinstance(target, Mapping) else None,
+    ),
+    "visual_semantic_action_target_v1": TargetBindingStrategy(
+        _valid_visual_semantic_action_target,
         lambda target: target.get("application_id") if isinstance(target, Mapping) else None,
     ),
     "workspace_path_v1": TargetBindingStrategy(_valid_workspace_path, lambda target: target),
@@ -323,6 +347,27 @@ BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE = ActionDescriptorCatalogue({
         target_binding_strategy="semantic_action_target_v1",
         target_scope_field="application_targets", scope_identity_field="application",
         adapter_operation="semantic_type_text",
+        required_capabilities=("ui.application.control", "ui.native.input"),
+        risk_class="medium", max_timeout_seconds=15,
+        precondition_ids=("request_active", "effective_policy_allows_action", "target_revalidated_before_dispatch"),
+    ),
+})
+
+
+# Visual CLICK remains a candidate-only contract. Its point is mapped by the
+# trusted native helper to one unique AX checkbox and verified through the
+# existing independent AX postcondition verifier. It is not in production.
+BATCH7_VISUAL_CLICK_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE = ActionDescriptorCatalogue({
+    **_CATALOGUE,
+    "CLICK": ActionDescriptorSpec(
+        action_type="CLICK", effect="ui.checkbox.toggle",
+        parameter_keys=frozenset({"target"}), target_kind="semantic_element",
+        target_parameter="target", intent_guard="proposal_matches_semantic_click_intent",
+        postcondition_id="checkbox_state_toggled",
+        verifier_source="trusted_macos_semantic_ui_postcondition",
+        target_binding_strategy="visual_semantic_action_target_v1",
+        target_scope_field="application_targets", scope_identity_field="application",
+        adapter_operation="visual_click",
         required_capabilities=("ui.application.control", "ui.native.input"),
         risk_class="medium", max_timeout_seconds=15,
         precondition_ids=("request_active", "effective_policy_allows_action", "target_revalidated_before_dispatch"),

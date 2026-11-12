@@ -210,5 +210,107 @@ class OperationTargetResolutionTests(unittest.TestCase):
             )
 
 
+    def test_visual_click_maps_to_one_ax_checkbox_in_the_exact_operation_snapshot(self):
+        observation = _observation()
+        observation["elements"] = [{
+            "element_id": "consent-checkbox",
+            "role": "AXCheckBox",
+            "label": "Enable feature",
+            "value": "false",
+            "enabled": True,
+            "focused": False,
+            "editable": False,
+            "bounds": {"x": 20.0, "y": 30.0, "width": 18.0, "height": 18.0},
+            "ax_identifier": "consent-checkbox",
+            "identity_stable": True,
+        }]
+        observation_ref = self.observations.register(
+            request_id="request-1", observation=observation,
+        )
+        metadata = self.visual.put(
+            _png(100, 80), operation_id=self.operation["operation_id"],
+            approval_id=self.operation["approval_id"], request_id="request-1",
+            conversation_id="c" * 32, operation_digest=self.operation["operation_digest"],
+            application_id="com.example.editor", window_id=42, retention_seconds=30,
+        )
+        target = self.resolver.resolve_visual_target(
+            operation_record=self.operation, request_state=self.state,
+            conversation_id="c" * 32, evidence_ref=metadata["reference"],
+            application_id="com.example.editor", window_id=42,
+            x_pixel=50, y_pixel=40, observation_ref=observation_ref,
+            ax_window_id="window-1",
+        )
+        self.assertEqual(target.process_id, 4321)
+        self.assertEqual(target.process_instance_id, "4321:1793872800000")
+        self.assertTrue(self.resolver.revalidate_visual_target(
+            target, operation_record=self.operation, request_state=self.state,
+            conversation_id="c" * 32, live_window_revalidator=lambda app, win: True,
+        ))
+        locator = self.resolver.bind_visual_click_target(
+            target, process_id=4321,
+            native_ax_target={
+                "ax_identifier": "consent-checkbox", "role": "AXCheckBox",
+                "label": "Enable feature", "value": "false",
+                "ax_window_id": "window-1",
+            },
+        )
+        self.assertEqual(locator["element_id"], "consent-checkbox")
+        self.assertEqual(locator["process_id"], 4321)
+        self.assertEqual(locator["ax_identifier"], "consent-checkbox")
+
+    def test_visual_click_rejects_duplicate_or_mismatched_ax_identity(self):
+        observation = _observation()
+        observation["elements"] = [
+            {
+                "element_id": "checkbox-one", "role": "AXCheckBox",
+                "label": "Enable feature", "value": "false", "enabled": True,
+                "focused": False, "editable": False,
+                "bounds": {"x": 10.0, "y": 10.0, "width": 18.0, "height": 18.0},
+                "ax_identifier": "duplicate-id", "identity_stable": True,
+            },
+            {
+                "element_id": "checkbox-two", "role": "AXCheckBox",
+                "label": "Other feature", "value": "false", "enabled": True,
+                "focused": False, "editable": False,
+                "bounds": {"x": 40.0, "y": 10.0, "width": 18.0, "height": 18.0},
+                "ax_identifier": "duplicate-id", "identity_stable": True,
+            },
+        ]
+        observation_ref = self.observations.register(
+            request_id="request-1", observation=observation,
+        )
+        metadata = self.visual.put(
+            _png(100, 80), operation_id=self.operation["operation_id"],
+            approval_id=self.operation["approval_id"], request_id="request-1",
+            conversation_id="c" * 32, operation_digest=self.operation["operation_digest"],
+            application_id="com.example.editor", window_id=42, retention_seconds=30,
+        )
+        target = self.resolver.resolve_visual_target(
+            operation_record=self.operation, request_state=self.state,
+            conversation_id="c" * 32, evidence_ref=metadata["reference"],
+            application_id="com.example.editor", window_id=42,
+            x_pixel=50, y_pixel=40, observation_ref=observation_ref,
+            ax_window_id="window-1",
+        )
+        with self.assertRaisesRegex(OperationTargetResolutionError, "identifier_ambiguous"):
+            self.resolver.bind_visual_click_target(
+                target, process_id=4321,
+                native_ax_target={
+                    "ax_identifier": "duplicate-id", "role": "AXCheckBox",
+                    "label": "Enable feature", "value": "false",
+                    "ax_window_id": "window-1",
+                },
+            )
+        with self.assertRaisesRegex(OperationTargetResolutionError, "binding_mismatch"):
+            self.resolver.bind_visual_click_target(
+                target, process_id=9999,
+                native_ax_target={
+                    "ax_identifier": "unique-id", "role": "AXCheckBox",
+                    "label": "Enable feature", "value": "false",
+                    "ax_window_id": "window-1",
+                },
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

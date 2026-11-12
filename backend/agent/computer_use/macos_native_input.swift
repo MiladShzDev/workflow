@@ -3,13 +3,14 @@ import ApplicationServices
 import CoreGraphics
 import Foundation
 
-func emit(_ status: String, _ code: String, processID: Int = 0, eventCount: Int = 0) -> Never {
-    let payload: [String: Any] = [
+func emit(_ status: String, _ code: String, processID: Int = 0, eventCount: Int = 0, axTarget: [String: Any]? = nil) -> Never {
+    var payload: [String: Any] = [
         "status": status,
         "code": code,
         "process_id": processID,
         "event_count": eventCount
     ]
+    if let axTarget { payload["ax_target"] = axTarget }
     if let data = try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys]) {
         FileHandle.standardOutput.write(data)
         FileHandle.standardOutput.write(Data([0x0a]))
@@ -60,6 +61,13 @@ func stringAttribute(_ element: AXUIElement, _ name: String, limit: Int = 1024) 
         !CharacterSet.controlCharacters.contains($0) || $0 == "\n" || $0 == "\t"
     }
     return String(String.UnicodeScalarView(filtered)).prefix(limit).description
+}
+
+func boolAttribute(_ element: AXUIElement, _ name: String) -> Bool? {
+    var raw: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(element, name as CFString, &raw) == .success,
+          let value = raw as? NSNumber else { return nil }
+    return value.boolValue
 }
 
 func boundsAttribute(_ element: AXUIElement) -> CGRect? {
@@ -229,6 +237,9 @@ func resolveSemanticTarget(_ object: [String: Any]) -> (pid_t, CGPoint)? {
 func resolveVisualTarget(_ object: [String: Any]) -> (pid_t, CGPoint)? {
     guard let applicationID = safeString(object, "application_id", limit: 255),
           applicationID.range(of: "^[A-Za-z0-9.-]{1,255}$", options: .regularExpression) != nil,
+          let expectedPID = strictInt(object["process_id"]), expectedPID > 0, expectedPID <= Int(Int32.max),
+          let instanceID = safeString(object, "process_instance_id", limit: 64),
+          instanceID.hasPrefix("\(expectedPID):"),
           let windowID = strictInt(object["window_id"]), windowID > 0, windowID <= Int(UInt32.max),
           let imageWidth = strictInt(object["image_width"]),
           let imageHeight = strictInt(object["image_height"]),
@@ -257,6 +268,9 @@ func resolveVisualTarget(_ object: [String: Any]) -> (pid_t, CGPoint)? {
     let pid = pid_t(pidValue)
     guard let app = NSRunningApplication(processIdentifier: pid),
           !app.isTerminated, app.bundleIdentifier == applicationID,
+          Int(pid) == expectedPID,
+          let launchDate = app.launchDate,
+          "\(pid):\(Int64(launchDate.timeIntervalSince1970 * 1000))" == instanceID,
           NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else { return nil }
 
     let point = CGPoint(
@@ -266,6 +280,85 @@ func resolveVisualTarget(_ object: [String: Any]) -> (pid_t, CGPoint)? {
     guard point.x.isFinite, point.y.isFinite, frame.contains(point),
           topmostWindowNumber(at: point) == CGWindowID(windowID) else { return nil }
     return (pid, point)
+}
+
+func visualCheckboxAXTarget(
+    processID: pid_t,
+    point: CGPoint,
+    expectedWindowID: String
+) -> [String: Any]? {
+    let application = AXUIElementCreateApplication(processID)
+    AXUIElementSetMessagingTimeout(application, 2.0)
+    var rawElement: AXUIElement?
+    guard AXUIElementCopyElementAtPosition(
+        application, Float(point.x), Float(point.y), &rawElement
+    ) == .success, let element = rawElement else { return nil }
+
+    let role = stringAttribute(element, kAXRoleAttribute as String, limit: 128)
+    let identifier = stringAttribute(element, "AXIdentifier", limit: 256)
+    let title = stringAttribute(element, kAXTitleAttribute as String, limit: 256)
+    let description = stringAttribute(element, "AXDescription", limit: 256)
+    let label = description.isEmpty ? title : description
+    guard role == "AXCheckBox", !identifier.isEmpty, !label.isEmpty,
+          boolAttribute(element, "AXEnabled") == true else { return nil }
+    var rawValue: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(
+        element, kAXValueAttribute as CFString, &rawValue
+    ) == .success, let number = rawValue as? NSNumber else { return nil }
+    let value = number.boolValue ? "true" : "false"
+
+    var current: AXUIElement? = element
+    var window: AXUIElement?
+    for _ in 0..<32 {
+        guard let node = current else { return nil }
+        if stringAttribute(node, kAXRoleAttribute as String, limit: 128) == "AXWindow" {
+            window = node
+            break
+        }
+        var rawParent: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(
+            node, kAXParentAttribute as CFString, &rawParent
+        ) == .success, let parent = rawParent,
+           CFGetTypeID(parent) == AXUIElementGetTypeID() else { return nil }
+        current = unsafeBitCast(parent, to: AXUIElement.self)
+    }
+    guard let window else { return nil }
+    var rawFocusedWindow: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(
+        application, kAXFocusedWindowAttribute as CFString, &rawFocusedWindow
+    ) == .success, let focusedWindow = rawFocusedWindow,
+       CFGetTypeID(focusedWindow) == AXUIElementGetTypeID(),
+       CFEqual(unsafeBitCast(focusedWindow, to: AXUIElement.self), window) else { return nil }
+    let windowIdentifier = stringAttribute(window, "AXIdentifier", limit: 256)
+    let windowTitle = stringAttribute(window, kAXTitleAttribute as String, limit: 256)
+    let actualWindowID = windowIdentifier.isEmpty ? windowTitle : windowIdentifier
+    guard !actualWindowID.isEmpty, actualWindowID == expectedWindowID else { return nil }
+
+    var stack: [AXUIElement] = [window]
+    var visited = 0
+    var identifierCount = 0
+    while !stack.isEmpty && visited < 1024 {
+        let node = stack.removeLast()
+        visited += 1
+        if stringAttribute(node, "AXIdentifier", limit: 256) == identifier {
+            identifierCount += 1
+            if identifierCount > 1 { return nil }
+        }
+        var rawChildren: CFTypeRef?
+        if AXUIElementCopyAttributeValue(
+            node, kAXChildrenAttribute as CFString, &rawChildren
+        ) == .success, let children = rawChildren as? [AXUIElement] {
+            stack.append(contentsOf: children)
+        }
+    }
+    guard stack.isEmpty, identifierCount == 1 else { return nil }
+    return [
+        "ax_identifier": identifier,
+        "role": role,
+        "label": label,
+        "value": value,
+        "ax_window_id": actualWindowID
+    ]
 }
 
 func uniqueNativeWindowNumber(ownerPID: pid_t, expectedFrame: CGRect) -> CGWindowID? {
@@ -410,17 +503,24 @@ case "semantic_click", "semantic_key", "semantic_type_text":
 case "visual_click":
     let expectedKeys: Set<String> = [
         "mode", "application_id", "window_id", "image_width", "image_height", "x_pixel", "y_pixel",
-        "operation_deadline_epoch"
+        "ax_window_id", "process_id", "process_instance_id", "operation_deadline_epoch"
     ]
     guard Set(object.keys) == expectedKeys else { reject("invalid_request_fields") }
-    guard let (pid, point) = resolveVisualTarget(object) else {
-        reject("visual_target_revalidation_failed")
+    guard AXIsProcessTrusted() else {
+        reject("accessibility_permission_required")
+    }
+    guard let axWindowID = safeString(object, "ax_window_id", limit: 256),
+          let (pid, point) = resolveVisualTarget(object),
+          let axTarget = visualCheckboxAXTarget(
+              processID: pid, point: point, expectedWindowID: axWindowID
+          ) else {
+        reject("visual_target_ax_mapping_failed")
     }
     guard postClick(point, to: pid, deadlineEpoch: deadlineEpoch) else {
         reject(Date().timeIntervalSince1970 >= deadlineEpoch
             ? "operation_deadline_expired_before_dispatch" : "event_creation_failed")
     }
-    emit("dispatched_unverified", "mouse_click_posted", processID: Int(pid), eventCount: 2)
+    emit("dispatched_unverified", "mouse_click_posted", processID: Int(pid), eventCount: 2, axTarget: axTarget)
 default:
     reject("unsupported_operation")
 }

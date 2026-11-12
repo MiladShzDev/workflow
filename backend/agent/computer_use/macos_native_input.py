@@ -42,6 +42,7 @@ class NativeInputDispatchReceipt:
     event_count: int
     verification: str = "dispatch_unverified"
     verification_target: Mapping[str, Any] | None = None
+    native_target: Mapping[str, Any] | None = None
 
 
 class MacOSNativeInputAdapter:
@@ -321,6 +322,75 @@ class MacOSNativeInputAdapter:
             timeout_seconds=timeout_seconds,
         )
 
+    def click_visual_for_operation(
+        self,
+        target_locator: Mapping[str, Any],
+        *,
+        trusted_context: OperationActionTrustedContext,
+        timeout_seconds: int = 10,
+    ) -> NativeInputDispatchReceipt:
+        locator = dict(target_locator) if isinstance(target_locator, Mapping) else target_locator
+        required = {
+            "evidence_ref", "observation_ref", "application_id", "window_id",
+            "ax_window_id", "x_pixel", "y_pixel",
+        }
+        if not isinstance(locator, dict) or set(locator) != required:
+            raise NativeInputError("visual_action_target_locator_invalid")
+        operation = getattr(trusted_context, "operation_record", None)
+        state = getattr(trusted_context, "request_state", None)
+        if (
+            not isinstance(trusted_context, OperationActionTrustedContext)
+            or not isinstance(operation, Mapping) or not isinstance(state, Mapping)
+            or operation.get("status") != "executing"
+            or operation.get("operation_id") != trusted_context.operation_id
+            or operation.get("request_id") != trusted_context.request_id
+            or operation.get("conversation_id") != trusted_context.conversation_id
+            or state.get("request_id") != trusted_context.request_id
+            or state.get("status") != "awaiting_computer_use"
+            or state.get("computer_use_enabled") is not True
+            or state.get("computer_use_operation_id") != trusted_context.operation_id
+            or state.get("computer_use_operation_action_id") != trusted_context.action_id
+            or state.get("computer_use_execution_admitted") is not True
+        ):
+            raise NativeInputError("trusted_operation_context_invalid")
+        ledger = operation.get("action_ledger")
+        entry = next((item for item in ledger if isinstance(item, Mapping)
+                      and item.get("action_id") == trusted_context.action_id), None) if isinstance(ledger, list) else None
+        if (
+            entry is None or entry.get("action_type") != "CLICK"
+            or entry.get("status") != "admitted"
+            or entry.get("parameters") != {"target": locator}
+        ):
+            raise NativeInputError("trusted_operation_action_not_admitted")
+        envelope = operation.get("envelope")
+        scope = envelope.get("scope") if isinstance(envelope, Mapping) else None
+        allowed = scope.get("application_targets") if isinstance(scope, Mapping) else None
+        if not isinstance(allowed, list) or locator["application_id"] not in allowed:
+            raise NativeInputError("visual_target_outside_operation_scope")
+        try:
+            target = self._resolver.resolve_visual_target(
+                operation_record=operation, request_state=state,
+                conversation_id=trusted_context.conversation_id,
+                evidence_ref=locator["evidence_ref"],
+                application_id=locator["application_id"], window_id=locator["window_id"],
+                x_pixel=locator["x_pixel"], y_pixel=locator["y_pixel"],
+                observation_ref=locator["observation_ref"], ax_window_id=locator["ax_window_id"],
+            )
+        except Exception as exc:
+            raise NativeInputError("visual_operation_target_resolution_failed") from exc
+        if (
+            target.operation_id != trusted_context.operation_id
+            or target.request_id != trusted_context.request_id
+            or target.conversation_id != trusted_context.conversation_id
+            or target.observation_ref != locator["observation_ref"]
+        ):
+            raise NativeInputError("visual_operation_target_identity_mismatch")
+        return self.click_visual(
+            target, operation_record=operation, request_state=state,
+            conversation_id=trusted_context.conversation_id,
+            timeout_seconds=timeout_seconds,
+        )
+
     def press_key_for_operation(
         self,
         target_locator: Mapping[str, Any],
@@ -546,6 +616,12 @@ class MacOSNativeInputAdapter:
         conversation_id: str,
         timeout_seconds: int = 10,
     ) -> NativeInputDispatchReceipt:
+        if (
+            target.observation_ref is None or target.ax_window_id is None
+            or type(target.process_id) is not int
+            or not isinstance(target.process_instance_id, str)
+        ):
+            raise NativeInputError("visual_click_requires_unique_ax_mapping")
         receipt: NativeInputDispatchReceipt | None = None
         dispatch_error: NativeInputError | None = None
 
@@ -561,6 +637,9 @@ class MacOSNativeInputAdapter:
                 "image_height": target.image_height,
                 "x_pixel": target.x_pixel,
                 "y_pixel": target.y_pixel,
+                "ax_window_id": target.ax_window_id,
+                "process_id": target.process_id,
+                "process_instance_id": target.process_instance_id,
             }
             deadline_epoch = self._operation_deadline_epoch(operation_record)
             payload["operation_deadline_epoch"] = deadline_epoch
@@ -569,6 +648,7 @@ class MacOSNativeInputAdapter:
                     target.request_id, payload, timeout_seconds,
                     deadline_epoch=deadline_epoch,
                     expected_code="mouse_click_posted",
+                    require_ax_target=True,
                 )
             except NativeInputError as exc:
                 dispatch_error = exc
@@ -586,7 +666,16 @@ class MacOSNativeInputAdapter:
             if dispatch_error is not None:
                 raise dispatch_error
             raise NativeInputError("visual_target_revalidation_failed")
-        return receipt
+        if not isinstance(receipt.native_target, Mapping):
+            raise NativeInputDispatchUnknown("visual_click_ax_target_receipt_missing")
+        try:
+            verification_target = self._resolver.bind_visual_click_target(
+                target, process_id=receipt.process_id,
+                native_ax_target=receipt.native_target,
+            )
+        except Exception as exc:
+            raise NativeInputDispatchUnknown("visual_click_ax_target_binding_unknown") from exc
+        return replace(receipt, verification_target=verification_target)
 
     @staticmethod
     def _semantic_payload(mode: str, binding: ObservationTargetBinding) -> dict[str, Any]:
@@ -647,6 +736,7 @@ class MacOSNativeInputAdapter:
         *,
         deadline_epoch: float,
         expected_code: str,
+        require_ax_target: bool = False,
     ) -> NativeInputDispatchReceipt:
         if platform.system() != "Darwin":
             raise NativeInputError("native_input_requires_macos")
@@ -725,15 +815,19 @@ class MacOSNativeInputAdapter:
             response = json.loads(raw)
         except (UnicodeEncodeError, ValueError, json.JSONDecodeError) as exc:
             raise NativeInputDispatchUnknown("native_input_helper_output_invalid_dispatch_unknown") from exc
-        if not isinstance(response, dict) or set(response) != {
-            "status", "code", "process_id", "event_count"
-        }:
+        base_response_keys = {"status", "code", "process_id", "event_count"}
+        if not isinstance(response, dict):
             raise NativeInputDispatchUnknown("native_input_helper_output_invalid_dispatch_unknown")
         if response.get("status") == "rejected":
+            if set(response) != base_response_keys:
+                raise NativeInputDispatchUnknown("native_input_helper_output_invalid_dispatch_unknown")
             code = response.get("code")
             if not isinstance(code, str) or re.fullmatch(r"[a-z0-9_]{1,96}", code) is None:
                 code = "native_input_rejected"
             raise NativeInputError(code)
+        expected_response_keys = base_response_keys | ({"ax_target"} if require_ax_target else set())
+        if set(response) != expected_response_keys:
+            raise NativeInputDispatchUnknown("native_input_helper_output_invalid_dispatch_unknown")
         if response.get("status") != "dispatched_unverified":
             raise NativeInputDispatchUnknown("native_input_helper_status_unknown")
         if response.get("code") != expected_code:
@@ -745,8 +839,24 @@ class MacOSNativeInputAdapter:
             or type(event_count) is not int or event_count != 2
         ):
             raise NativeInputDispatchUnknown("native_input_helper_output_invalid_dispatch_unknown")
+        native_target = None
+        if require_ax_target:
+            candidate = response.get("ax_target")
+            if (
+                not isinstance(candidate, dict)
+                or set(candidate) != {"ax_identifier", "role", "label", "value", "ax_window_id"}
+                or not isinstance(candidate.get("ax_identifier"), str)
+                or not candidate["ax_identifier"] or len(candidate["ax_identifier"]) > 256
+                or candidate.get("role") != "AXCheckBox"
+                or not isinstance(candidate.get("label"), str)
+                or not candidate["label"] or len(candidate["label"]) > 256
+                or candidate.get("value") not in {"true", "false"}
+                or not isinstance(candidate.get("ax_window_id"), str)
+                or not candidate["ax_window_id"] or len(candidate["ax_window_id"]) > 256
+            ):
+                raise NativeInputDispatchUnknown("native_input_helper_ax_target_invalid_dispatch_unknown")
+            native_target = MappingProxyType(dict(candidate))
         return NativeInputDispatchReceipt(
-            status="dispatched_unverified",
-            process_id=process_id,
-            event_count=event_count,
+            status="dispatched_unverified", process_id=process_id,
+            event_count=event_count, native_target=native_target,
         )

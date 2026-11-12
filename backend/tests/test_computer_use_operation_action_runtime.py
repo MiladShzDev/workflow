@@ -166,6 +166,44 @@ class OperationActionRuntimeRegistryTests(unittest.TestCase):
         self.assertFalse(binding.authorize(click_spec, {}, {}, {}))
         action_executor.execute.assert_not_called()
 
+    def test_visual_click_runtime_requires_its_dedicated_native_dispatch_method(self):
+        from agent.computer_use.action_descriptor_catalogue import (
+            BATCH7_VISUAL_CLICK_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
+        )
+
+        spec = BATCH7_VISUAL_CLICK_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE.get("CLICK")
+        engine = Mock()
+        engine.operation_capabilities = ("ui.application.control",)
+        engine.operation_risk_classes = ("low",)
+        engine.supports_cancellation = True
+        engine.adapter_id = "macos.accessibility"
+        engine.validate_request.return_value = None
+        engine.validate_proposal_request.return_value = None
+        action_executor = Mock()
+        verifier = Mock()
+        native_input = Mock()
+        native_input.operation_capabilities = ("ui.native.input",)
+        native_input.operation_risk_classes = ("medium",)
+        native_input.click_for_operation = Mock()
+        native_input.press_key_for_operation = Mock()
+        native_input.type_text_for_operation = Mock()
+        native_input.click_visual_for_operation = None
+
+        without_visual_dispatch = OperationActionRuntimeRegistry.from_trusted_dependencies(
+            action_executor=action_executor, engine=engine, verifier=verifier,
+            native_input=native_input,
+            catalogue=BATCH7_VISUAL_CLICK_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
+        )
+        self.assertIsNone(without_visual_dispatch.resolve(spec))
+
+        native_input.click_visual_for_operation = Mock()
+        with_visual_dispatch = OperationActionRuntimeRegistry.from_trusted_dependencies(
+            action_executor=action_executor, engine=engine, verifier=verifier,
+            native_input=native_input,
+            catalogue=BATCH7_VISUAL_CLICK_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
+        )
+        self.assertIsNotNone(with_visual_dispatch.resolve(spec))
+
     def test_backend_can_register_a_future_action_without_core_action_switch(self):
         spec = self._spec()
         catalogue = ActionDescriptorCatalogue({spec.action_type: spec})

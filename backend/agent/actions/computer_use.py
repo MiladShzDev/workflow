@@ -70,8 +70,16 @@ class ComputerUseActionExecutor(Action):
                 if action is ComputerUseAction.CLICK:
                     if not isinstance(action_parameters, dict) or set(action_parameters) != {"target"}:
                         return self._not_dispatched("Native checkbox target locator is invalid")
-                    dispatch = getattr(native_input, "click_for_operation", None)
-                    arguments = (action_parameters["target"],)
+                    target_locator = action_parameters["target"]
+                    visual_target_keys = {
+                        "evidence_ref", "observation_ref", "application_id", "window_id",
+                        "ax_window_id", "x_pixel", "y_pixel",
+                    }
+                    if isinstance(target_locator, Mapping) and set(target_locator) == visual_target_keys:
+                        dispatch = getattr(native_input, "click_visual_for_operation", None)
+                    else:
+                        dispatch = getattr(native_input, "click_for_operation", None)
+                    arguments = (target_locator,)
                 else:
                     if (
                         not isinstance(action_parameters, dict)

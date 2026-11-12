@@ -67,6 +67,11 @@ def _visual_target() -> VisualOperationTarget:
         y_pixel=40,
         observed_at=datetime.now(timezone.utc).isoformat(),
         expires_at=datetime.now(timezone.utc).isoformat(),
+        observation_ref="observation-ref",
+        ax_window_id="Document",
+        process_id=4321,
+        process_instance_id="4321:1793872800000",
+        ax_observed_at=datetime.now(timezone.utc).isoformat(),
     )
 
 
@@ -176,6 +181,56 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             request_state=context.request_state, conversation_id=context.conversation_id,
             timeout_seconds=7,
         )
+
+    def test_visual_click_for_operation_requires_exact_admitted_visual_target(self):
+        locator = {
+            "evidence_ref": "visual-ref", "observation_ref": "observation-ref",
+            "application_id": "com.example.editor", "window_id": 42,
+            "ax_window_id": "Document", "x_pixel": 50, "y_pixel": 40,
+        }
+        context = self._operation_action_context("CLICK", {"target": locator})
+        target = _visual_target()
+        receipt = NativeInputDispatchReceipt(
+            "dispatched_unverified", 4321, 2,
+            verification_target={
+                "observation_ref": "observation-ref",
+                "application_id": "com.example.editor", "window_id": "Document",
+                "element_id": "consent-checkbox", "process_id": 4321,
+                "process_instance_id": "4321:1793872800000", "role": "AXCheckBox",
+                "label": "Enable feature", "ax_identifier": "consent-checkbox",
+            },
+        )
+        with patch.object(self.resolver, "resolve_visual_target", return_value=target) as resolve, \
+             patch.object(self.adapter, "click_visual", return_value=receipt) as dispatch:
+            result = self.adapter.click_visual_for_operation(
+                locator, trusted_context=context, timeout_seconds=6,
+            )
+        self.assertIs(result, receipt)
+        resolve.assert_called_once_with(
+            operation_record=context.operation_record,
+            request_state=context.request_state,
+            conversation_id=context.conversation_id,
+            evidence_ref="visual-ref", application_id="com.example.editor",
+            window_id=42, x_pixel=50, y_pixel=40,
+            observation_ref="observation-ref", ax_window_id="Document",
+        )
+        dispatch.assert_called_once_with(
+            target, operation_record=context.operation_record,
+            request_state=context.request_state,
+            conversation_id=context.conversation_id, timeout_seconds=6,
+        )
+
+    def test_visual_click_for_operation_rejects_unadmitted_locator_before_resolution(self):
+        locator = {
+            "evidence_ref": "visual-ref", "observation_ref": "observation-ref",
+            "application_id": "com.example.editor", "window_id": 42,
+            "ax_window_id": "Document", "x_pixel": 50, "y_pixel": 40,
+        }
+        context = self._operation_action_context("CLICK", {"target": {**locator, "x_pixel": 51}})
+        with patch.object(self.resolver, "resolve_visual_target") as resolve:
+            with self.assertRaisesRegex(NativeInputError, "trusted_operation_action_not_admitted"):
+                self.adapter.click_visual_for_operation(locator, trusted_context=context)
+        resolve.assert_not_called()
 
     def test_press_key_for_operation_accepts_only_tab(self):
         locator = {
@@ -483,30 +538,91 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
                         )
                     run.assert_not_called()
 
-    def test_visual_click_uses_exact_evidence_window_and_pixel(self):
+    def test_visual_click_uses_exact_evidence_and_unique_ax_target(self):
+        ax_target = {
+            "ax_identifier": "consent-checkbox", "role": "AXCheckBox",
+            "label": "Enable feature", "value": "false", "ax_window_id": "Document",
+        }
+        verification_target = {
+            "observation_ref": "observation-ref", "application_id": "com.example.editor",
+            "window_id": "Document", "element_id": "consent-checkbox",
+            "process_id": 4321, "process_instance_id": "4321:1793872800000",
+            "role": "AXCheckBox", "label": "Enable feature",
+            "ax_identifier": "consent-checkbox",
+        }
+        output = json.dumps({
+            "status": "dispatched_unverified", "code": "mouse_click_posted",
+            "process_id": 4321, "event_count": 2, "ax_target": ax_target,
+        })
         with (
             patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
-            patch.object(self.process_manager, "run", return_value=self._managed_success()) as run,
+            patch.object(self.process_manager, "run", return_value=self._managed_success(output)) as run,
+            patch.object(self.resolver, "bind_visual_click_target", return_value=verification_target) as bind,
             self._allow_visual(),
         ):
             receipt = self.adapter.click_visual(
-                _visual_target(),
-                operation_record=self.operation,
-                request_state=self.request_state,
-                conversation_id=self.conversation_id,
+                _visual_target(), operation_record=self.operation,
+                request_state=self.request_state, conversation_id=self.conversation_id,
             )
         self.assertEqual(receipt.event_count, 2)
+        self.assertEqual(dict(receipt.verification_target), verification_target)
+        bind.assert_called_once()
         payload = json.loads(run.call_args.kwargs["input_data"])
         self.assertEqual(payload, {
-            "mode": "visual_click",
-            "application_id": "com.example.editor",
-            "window_id": 42,
-            "image_width": 100,
-            "image_height": 80,
-            "x_pixel": 50,
-            "y_pixel": 40,
+            "mode": "visual_click", "application_id": "com.example.editor",
+            "window_id": 42, "image_width": 100, "image_height": 80,
+            "x_pixel": 50, "y_pixel": 40, "ax_window_id": "Document",
+            "process_id": 4321, "process_instance_id": "4321:1793872800000",
             "operation_deadline_epoch": self.adapter._operation_deadline_epoch(self.operation),
         })
+
+    def test_visual_click_without_ax_snapshot_binding_is_rejected_before_helper(self):
+        target = replace(
+            _visual_target(), observation_ref=None, ax_window_id=None,
+            process_id=None, process_instance_id=None, ax_observed_at=None,
+        )
+        with patch.object(self.process_manager, "run") as run:
+            with self.assertRaisesRegex(NativeInputError, "visual_click_requires_unique_ax_mapping"):
+                self.adapter.click_visual(
+                    target, operation_record=self.operation,
+                    request_state=self.request_state, conversation_id=self.conversation_id,
+                )
+        run.assert_not_called()
+
+    def test_visual_click_rejection_without_ax_receipt_remains_definite_no_dispatch(self):
+        rejected = json.dumps({
+            "status": "rejected", "code": "visual_target_ax_mapping_failed",
+            "process_id": 0, "event_count": 0,
+        })
+        with (
+            patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
+            patch.object(self.process_manager, "run", return_value=self._managed_success(rejected)) as run,
+            self._allow_visual(),
+        ):
+            with self.assertRaisesRegex(NativeInputError, "visual_target_ax_mapping_failed"):
+                self.adapter.click_visual(
+                    _visual_target(), operation_record=self.operation,
+                    request_state=self.request_state, conversation_id=self.conversation_id,
+                )
+        run.assert_called_once()
+
+    def test_visual_click_missing_ax_mapping_after_dispatch_is_unknown(self):
+        malformed_success = json.dumps({
+            "status": "dispatched_unverified", "code": "mouse_click_posted",
+            "process_id": 4321, "event_count": 2,
+        })
+        with (
+            patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
+            patch.object(self.process_manager, "run", return_value=self._managed_success(malformed_success)),
+            self._allow_visual(),
+        ):
+            with self.assertRaisesRegex(
+                NativeInputDispatchUnknown, "native_input_helper_output_invalid_dispatch_unknown"
+            ):
+                self.adapter.click_visual(
+                    _visual_target(), operation_record=self.operation,
+                    request_state=self.request_state, conversation_id=self.conversation_id,
+                )
 
     def test_semantic_key_uses_only_allowlisted_single_key(self):
         output = self.success_output.replace("mouse_click_posted", "key_pair_posted")
@@ -810,6 +926,10 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         self.assertIn("semantic_type_text", content)
         self.assertIn("keyboardSetUnicodeString", content)
         self.assertIn('guard role == "AXCheckBox"', content)
+        self.assertIn("AXUIElementCopyElementAtPosition", content)
+        self.assertIn("kAXFocusedWindowAttribute", content)
+        self.assertIn("visualCheckboxAXTarget", content)
+        self.assertIn("identifierCount == 1", content)
         self.assertIn('object["expected_value"]', content)
         self.assertIn("kAXValueAttribute", content)
         self.assertIn('let keyCodes: [String: CGKeyCode] = ["tab": 48]', content)

@@ -6,7 +6,10 @@ from agent.computer_use.action_descriptor_builder import (
     DEFAULT_ACTION_INTENT_GUARDS,
     build_trusted_operation_action_descriptor,
 )
-from agent.computer_use.action_descriptor_catalogue import BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE
+from agent.computer_use.action_descriptor_catalogue import (
+    BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
+    BATCH7_VISUAL_CLICK_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
+)
 from agent.computer_use.operation_models import ComputerUseOperation
 
 
@@ -27,7 +30,7 @@ def _operation(*, target="Calculator", action="LAUNCH_APPLICATION",
                effect="application.launch", postcondition="application_running",
                policy_version="policy-v1", content_bindings=None,
                max_action_count=4, allowed_action_types=None, allowed_effects=None,
-               success_conditions=None):
+               success_conditions=None, visual=False):
     proposal = {
         "intent": {
             "goal": "Open the requested application",
@@ -43,7 +46,7 @@ def _operation(*, target="Calculator", action="LAUNCH_APPLICATION",
         },
         "content_bindings": content_bindings or [],
         "visual_observation": {
-            "local_capture_allowed": False,
+            "local_capture_allowed": visual,
             "remote_provider_disclosure_allowed": False,
         },
     }
@@ -235,6 +238,60 @@ class TrustedActionDescriptorBuilderTests(unittest.TestCase):
         self.assertEqual(descriptor.effect, "ui.checkbox.toggle")
         self.assertTrue(descriptor.target_binding_ref.startswith("operation-target:v1:"))
         self.assertTrue(DEFAULT_ACTION_INTENT_GUARDS.matches("proposal_matches_semantic_click_intent", "User: Open TextEdit and click the checkbox", locator))
+
+    def test_visual_click_candidate_requires_visual_adapter_and_operation_visual_scope(self):
+        from types import SimpleNamespace
+
+        locator = {
+            "evidence_ref": "visual-evidence-ref",
+            "observation_ref": "observation-ref",
+            "application_id": "com.apple.textedit",
+            "window_id": 42,
+            "ax_window_id": "Document",
+            "x_pixel": 20,
+            "y_pixel": 30,
+        }
+        action = ActionRequest(name="computer_use", parameters={
+            "action": "click", "parameters": {"target": locator},
+            "timeout_seconds": 15, "destructive": False,
+            "confirmation_required": False,
+        })
+        operation = _operation(
+            target="com.apple.textedit", action="CLICK",
+            effect="ui.checkbox.toggle", postcondition="checkbox_state_toggled",
+            visual=True,
+        )
+        native_input = SimpleNamespace(
+            operation_capabilities=("ui.native.input",),
+            operation_risk_classes=("medium",),
+            click_for_operation=lambda *args, **kwargs: None,
+            click_visual_for_operation=lambda *args, **kwargs: None,
+            press_key_for_operation=lambda *args, **kwargs: None,
+            type_text_for_operation=lambda *args, **kwargs: None,
+        )
+        descriptor = self.build(
+            action=action, operation=operation,
+            request_state=_request_state("User: Open TextEdit and click the checkbox"),
+            catalogue=BATCH7_VISUAL_CLICK_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
+            native_input=native_input,
+        )
+        self.assertEqual(descriptor.action_type, "CLICK")
+        self.assertEqual(descriptor.postconditions, ("checkbox_state_toggled",))
+        self.assertTrue(descriptor.target_binding_ref.startswith("operation-target:v1:"))
+
+        with self.assertRaisesRegex(ActionDescriptorBuildError, "visual_click_adapter_unavailable"):
+            self.build(
+                action=action, operation=operation,
+                request_state=_request_state("User: Open TextEdit and click the checkbox"),
+                catalogue=BATCH7_VISUAL_CLICK_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
+                native_input=SimpleNamespace(
+                    operation_capabilities=("ui.native.input",),
+                    operation_risk_classes=("medium",),
+                    click_for_operation=lambda *args, **kwargs: None,
+                    press_key_for_operation=lambda *args, **kwargs: None,
+                    type_text_for_operation=lambda *args, **kwargs: None,
+                ),
+            )
 
     def test_batch7_tab_descriptor_requires_explicit_tab_intent(self):
         locator = {"observation_ref": "obs-1", "application_id": "com.apple.textedit", "window_id": "Document", "element_id": "field-1"}
