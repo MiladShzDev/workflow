@@ -3385,7 +3385,7 @@ nables existing Computer Use capabilities; it does not expand existing Action or
 ### Amendment D — Batch 7 native Action integration and macOS end-to-end acceptance
 
 **Date:** 2026-11-12  
-**Status:** ACCEPTED BY PRODUCT OWNER; TYPE_TEXT OPERATION INTEGRATION AND INDEPENDENT VERIFIER IMPLEMENTED; SEMANTIC CHECKBOX CLICK AND TAB FOCUS-MOVEMENT VERIFIERS IMPLEMENTED; CANDIDATE CLICK/PRESS_KEY/TYPE_TEXT DESCRIPTOR AND INTENT CONTRACTS IMPLEMENTED WITH FOCUSED BACKEND VALIDATION PASS (45 PASSED, 27 SUBTESTS; CHECKOUT 40d0b63d0cc4367bab2956f9ce30560b7d2bf753); DEFAULT CATALOGUE STILL CLOSED TO THESE ACTIONS; LIVE QUARTZ/CGEvent, TCC, CANCELLATION AND DESKTOP/macOS E2E PENDING
+**Status:** ACCEPTED BY PRODUCT OWNER; TYPE_TEXT OPERATION INTEGRATION AND INDEPENDENT VERIFIER IMPLEMENTED; SEMANTIC CHECKBOX CLICK AND TAB FOCUS-MOVEMENT VERIFIERS IMPLEMENTED; CANDIDATE CLICK/PRESS_KEY/TYPE_TEXT DESCRIPTOR AND INTENT CONTRACTS IMPLEMENTED; FOCUSED BACKEND VALIDATION PASSED FOR CANDIDATE CONTRACTS (45 PASSED, 27 SUBTESTS) AND CANCELLATION/DEADLINE/OPERATION-FENCE REGRESSIONS (95 PASSED, 7 SUBTESTS ON CHECKOUT 87093266442336c7de321c90e35d01cd0c3f80d3); DEFAULT CATALOGUE STILL CLOSED TO THESE ACTIONS; LIVE QUARTZ/CGEvent, TCC, LIVE CANCELLATION/DEADLINE AND DESKTOP/macOS E2E PENDING
 **Scope approval:** The Product Owner explicitly approved adding `TYPE_TEXT` to Batch 7 alongside `CLICK` and `PRESS_KEY`. This approval authorizes implementation within the constraints below; it does not authorize typing credentials, secrets or other sensitive values.
 
 
@@ -3397,6 +3397,14 @@ nables existing Computer Use capabilities; it does not expand existing Action or
 - These are candidate contracts, not activation. The production default catalogue remains closed to all three Actions; Launch/Focus remain the only enabled entries. No capability is inferred from metadata.
 - This focused result does not prove live Quartz/CGEvent effects, TCC attribution, live cancellation/deadline, packaged-app behavior or Desktop/macOS E2E. Batch 7 remains incomplete.
 
+
+#### Focused validation update — request cancellation and native helper deadline fencing (2026-11-12)
+
+- Source commit `f837fa1196049880d31cdda0a8aa2a2ff098f094` adds request-scoped cancellation tombstones and serializes cancellation against helper spawn, terminates an active request-owned helper, allows cancellation during a bound durable Operation Action without dropping its Action fence, rechecks Operation/request identity and deadline after target revalidation, and passes the exact Operation deadline into the Swift helper for pre-event checks.
+- Regression correction commit `87093266442336c7de321c90e35d01cd0c3f80d3` makes synchronous RequestWorker cancellation latching idempotent and prevents release of an Operation scope after the request is cancelled.
+- Developer-reported local validation on exact checkout `87093266442336c7de321c90e35d01cd0c3f80d3`: the five focused Backend modules returned **95 passed, 7 subtests passed in 2.94s**. The preceding run exposed two regressions (duplicate latch and cancelled scope release); both were corrected before the passing rerun. Exact command and evidence: `docs/history/VALIDATION_LOG.md`.
+- This closes the focused unit/regression gate for these cancellation/deadline paths only. It does not prove live helper cancellation, actual Quartz/CGEvent delivery, real TCC responsible-process attribution, live deadline enforcement under macOS scheduling, packaged-app behavior or Desktop/macOS E2E.
+- The production default durable Action catalogue remains Launch/Focus only; CLICK, PRESS_KEY and TYPE_TEXT remain disabled. Batch 7 remains incomplete.
 
 #### Focused validation update — observation freshness fixture (2026-11-11)
 

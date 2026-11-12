@@ -1,3 +1,15 @@
+## 2026-11-12 — ADR-076 Batch 7 request cancellation and native helper deadline fencing
+
+- Added request-scoped cancellation latching so cancellation and helper spawn are serialized; an active request-owned child is terminated, while a cancellation tombstone prevents a later helper from starting.
+- Durable Operation Action requests can accept cancellation while retaining the Action admission fence. RequestWorker avoids duplicate synchronous cancellation latching, and cancelled Operation scopes cannot be released as active scopes.
+- Operation execution rechecks durable request/Operation identity and deadline after target revalidation; the fixed-purpose Swift helper checks the Operation deadline immediately before native event posting.
+- Source commit: `f837fa1196049880d31cdda0a8aa2a2ff098f094`; cancellation-latch and cancelled-scope regression correction: `87093266442336c7de321c90e35d01cd0c3f80d3`.
+- Developer-reported local validation on checkout `87093266442336c7de321c90e35d01cd0c3f80d3`: **95 passed, 7 subtests passed in 2.94s** across five focused Backend modules. Exact command and evidence boundaries: `docs/history/VALIDATION_LOG.md`.
+- This is focused unit/regression evidence only; it does not establish live Quartz/CGEvent, real TCC attribution, live macOS cancellation/deadline, packaged-app or Desktop/macOS E2E acceptance. The default durable Action catalogue remains Launch/Focus only; CLICK/PRESS_KEY/TYPE_TEXT remain disabled. Batch 7 remains open.
+- Documentation-only synchronization; no tests or other validation were run for this documentation commit. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-12 — ADR-076 Batch 7 candidate Action descriptor contracts and focused Backend validation
 
 - Source commit: `40d0b63d0cc4367bab2956f9ce30560b7d2bf753`.

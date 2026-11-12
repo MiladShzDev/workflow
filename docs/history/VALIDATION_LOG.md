@@ -2293,3 +2293,25 @@ git diff --check
 - **Action/security status:** default durable Action catalogue remains Launch/Focus only; CLICK, PRESS_KEY and TYPE_TEXT remain disabled. No `backend/data/` changes.
 - **Additional validation:** no formatter, analyzer, compile, build, smoke test or other validation command was run. This subsequent documentation-only commit is not tested.
 - **Status:** focused Native Input regression validation PASS; ADR-076 Batch 7 remains OPEN.
+
+
+## 2026-11-12 — ADR-076 Batch 7 cancellation, helper-deadline and Operation-scope regression validation (FOCUSED BACKEND PASS; DEVELOPER-REPORTED)
+
+- **Validated checkout:** `87093266442336c7de321c90e35d01cd0c3f80d3`. The developer confirmed this exact local HEAD after fast-forward synchronization immediately before running the command; no repository changes were reported between synchronization and validation.
+- **Command** (from repository root):
+  ```bash
+  pytest -q \
+    backend/tests/test_process_manager.py \
+    backend/tests/test_request_worker.py \
+    backend/tests/test_request_state_persistence.py \
+    backend/tests/test_computer_use_macos_native_input.py \
+    backend/tests/test_computer_use_operation_action_execution.py
+  ```
+- **Result:** **95 passed, 7 subtests passed in 2.94s**; zero failures.
+- **Coverage represented:** request-scoped cancellation tombstone/process-spawn race and deadline-before-spawn behavior; RequestWorker synchronous cancellation latch idempotence; cancellation while a durable Operation Action is admitted without dropping its Action fence; refusal to release a cancelled Operation scope; native helper pre-start versus post-start cancellation classification; Operation deadline and cancellation rechecks after target revalidation and immediately before dispatch; Swift helper deadline guards before native event posting.
+- **Regression history:** the preceding run on source commit `f837fa1196049880d31cdda0a8aa2a2ff098f094` reported 93 passed and two failures (duplicate cancellation latch and cancelled Operation scope release). Source/test correction commit `87093266442336c7de321c90e35d01cd0c3f80d3` addressed both; the complete five-module command above then passed.
+- **Evidence provenance:** the developer supplied the full local Mac terminal output and the synchronized checkout SHA. The assistant did not execute tests or any other validation.
+- **Acceptance boundary:** PASS for these five focused Backend modules only. This does **not** establish live Quartz/CGEvent delivery or UI side effects, real macOS TCC responsible-process attribution, live cancellation/deadline behavior against actual native dispatch, packaged-app behavior, Desktop/macOS E2E, full Backend suite health or overall Batch 7 acceptance.
+- **Action/security status:** the production default durable Action catalogue remains Launch/Focus only. CLICK, PRESS_KEY and TYPE_TEXT remain disabled. No `backend/data/` files were changed.
+- **Additional validation:** no formatter, analyzer, compile, build, smoke test, full-suite run or live macOS/TCC scenario was executed or evidenced. This subsequent documentation-only commit is not tested.
+- **Status:** focused cancellation/deadline/native-input Backend regression validation PASS; ADR-076 Batch 7 remains OPEN.

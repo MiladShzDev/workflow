@@ -1,3 +1,14 @@
+## 2026-11-12 — ADR-076 Batch 7 cancellation/deadline fencing (FOCUSED BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
+
+- **Source commits:** `f837fa1196049880d31cdda0a8aa2a2ff098f094` adds request-scoped cancellation tombstones and helper-spawn/deadline fencing, permits cancellation during a bound durable Operation Action while retaining its fence, and adds final Operation/deadline rechecks plus Swift pre-event deadline checks. `87093266442336c7de321c90e35d01cd0c3f80d3` fixes duplicate RequestWorker latch invocation and prevents release of a cancelled Operation scope.
+- **Developer-run command** (repository root): the five focused modules `test_process_manager.py`, `test_request_worker.py`, `test_request_state_persistence.py`, `test_computer_use_macos_native_input.py` and `test_computer_use_operation_action_execution.py`; exact command: `docs/history/VALIDATION_LOG.md`.
+- **Result on checkout `87093266442336c7de321c90e35d01cd0c3f80d3`:** **95 passed, 7 subtests passed in 2.94s**. The prior run had 93 passed and two regression failures; the correction commit addressed both and the full focused rerun passed.
+- **Validated boundary:** Backend unit/regression coverage for cancellation latching, process spawn race, deadline guards, Operation admission fence and native helper outcome classification.
+- **Still open:** actual Quartz/CGEvent delivery and UI effects; TCC responsible-process attribution; live cancellation/deadline against real macOS dispatch; packaged-app validation; Desktop/macOS E2E; overall Batch 7 acceptance. Default durable catalogue remains Launch/Focus only; CLICK, PRESS_KEY and TYPE_TEXT remain disabled.
+- **Evidence provenance:** terminal output and checkout identity supplied by the developer. No tests or other validation were run by the assistant. This docs-only synchronization is not tested. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-12 — ADR-076 Batch 7 candidate Action descriptor contracts (FOCUSED BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
 - **Source checkout:** `40d0b63d0cc4367bab2956f9ce30560b7d2bf753`.

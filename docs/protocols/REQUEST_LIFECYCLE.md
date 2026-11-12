@@ -38,6 +38,16 @@ RequestWorker با semaphore bounded concurrency را enforce می‌کند. ا�
 ## Cancellation
 Cancellation در `queued` و `running` قابل اعمال است. `CancelledError` از execution به worker propagate می‌شود و worker آن را swallow نمی‌کند. task مربوط به request باید پس از cancellation دیگر execution را ادامه ندهد.
 
+### Durable Operation Action cancellation and native helper fencing
+
+For a request with a durable Computer Use Operation Action admitted, cancellation is accepted only when both the bound Operation ID and Action ID are present. The synchronous cancellation latch runs while the existing admission/cancellation lock is held and before the request transitions to terminal `cancelled`; the Action admission fence is retained until the durable Action outcome is resolved. Legacy non-durable Computer Use admission remains non-cancellable through this path.
+
+The request-owned ProcessManager serializes cancellation against helper process creation. Cancellation either installs a request-scoped tombstone before a helper can spawn, or observes and terminates the registered active child. A helper start is refused while the tombstone is active. Tombstones are bounded by their TTL; they are not a process-wide execution gate.
+
+The Operation deadline is rechecked after target revalidation and immediately before native dispatch. The exact deadline is also passed to the fixed-purpose macOS helper, which checks it immediately before posting the first native event (without splitting an already-started mouse down/up pair). Cancellation before helper start is a definite no-dispatch result; cancellation after helper start is an unknown dispatch outcome and must not be replayed. An uncertain outcome or unavailable independent verifier retains the durable Action fence.
+
+The focused Backend unit/regression tests validate these state and boundary contracts; they do not establish live Quartz/CGEvent behavior, macOS TCC attribution or real-device cancellation/deadline acceptance.
+
 در Desktop Bridge، cancellation برای request فعال فوراً ثبت می‌شود؛ برای race بین ارسال cancel و فعال‌شدن `/send` نیز Bridge می‌تواند یک tombstone محدود و یک‌بارمصرف ثبت کند. در این حالت `success: true` به معنی پذیرفتن درخواست cancellation است، نه ادعای توقف اجرای Provider که هنوز شروع نشده است. `send` باید tombstone را پیش از controller lookup، فعال‌سازی و هر `await` مصرف کند و هیچ promptی را برای آن request ارسال نکند. ظرفیت tombstoneها ۲۵۶ است؛ اگر پر باشد، cancellation غیرفعال رد می‌شود. در Desktop Bridge موفقیت cancellation فقط زمانی معتبر است که پاسخ cancellation:
 - `success: true` با نوع دقیق boolean داشته باشد؛
 - `request_id` رشته‌ای و دقیقاً برابر request درخواستی باشد؛

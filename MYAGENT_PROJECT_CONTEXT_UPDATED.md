@@ -8004,3 +8004,13 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - Evidence provenance: command output and checkout SHA were supplied by the developer. The assistant did not execute tests or other validation.
 - Acceptance boundary: focused Native Input adapter regression suite only. This does not establish live Quartz/CGEvent effects, TCC responsible-process attribution, live cancellation/deadline behavior, packaged-app behavior, Desktop/macOS E2E or overall Batch 7 acceptance. The default durable Action catalogue remains Launch/Focus only; CLICK, PRESS_KEY and TYPE_TEXT remain disabled.
 - This documentation synchronization is a separate docs-only commit and is not tested. Preserve `backend/data/`.
+
+
+## 2026-11-12 — ADR-076 Batch 7 cancellation/deadline fencing focused validation
+
+- Source commit `f837fa1196049880d31cdda0a8aa2a2ff098f094` implements request-scoped cancellation tombstones, synchronized helper spawn/cancellation, active child termination, durable Operation Action cancellation with retained Action fencing, final Operation/deadline revalidation and Swift pre-event deadline checks.
+- Regression correction commit: `87093266442336c7de321c90e35d01cd0c3f80d3` makes RequestWorker cancellation latching idempotent and rejects release of a cancelled Operation scope.
+- Developer-confirmed local checkout: `87093266442336c7de321c90e35d01cd0c3f80d3`. Five focused Backend modules passed **95 tests and 7 subtests in 2.94s**. Exact command and provenance: `docs/history/VALIDATION_LOG.md`.
+- The earlier run had two failures (duplicate latch and cancelled scope release); both were corrected before the passing rerun.
+- Validation is limited to focused Backend unit/regression tests. Live Quartz/CGEvent, TCC responsible-process attribution, live macOS cancellation/deadline, packaged-app behavior and Desktop/macOS E2E remain open. Default durable catalogue remains Launch/Focus only; CLICK/PRESS_KEY/TYPE_TEXT remain disabled. Batch 7 is incomplete.
+- This documentation-only commit is not tested. Preserve `backend/data/`.

@@ -1,3 +1,14 @@
+## 2026-11-12 — ADR-076 Batch 7 cancellation/deadline fencing focused validation
+
+- Request cancellation now latches synchronously against helper spawn, records a bounded request-scoped tombstone to close the cancellation/spawn race, and terminates an active request-owned helper. Durable Operation Action cancellation is accepted while retaining the Action fence; duplicate RequestWorker latching and cancelled Operation scope release are prevented.
+- Operation execution rechecks durable request/Operation state and deadline after target revalidation. The native helper receives the exact Operation deadline and checks it immediately before native event posting.
+- Source commits: `f837fa1196049880d31cdda0a8aa2a2ff098f094`; regression correction `87093266442336c7de321c90e35d01cd0c3f80d3`.
+- Developer-reported local validation on exact checkout `87093266442336c7de321c90e35d01cd0c3f80d3`: **95 passed, 7 subtests passed in 2.94s** across five focused Backend modules. Full command and evidence boundaries: `docs/history/VALIDATION_LOG.md`.
+- This is focused unit/regression evidence, not proof of live Quartz/CGEvent delivery, real TCC attribution, live macOS cancellation/deadline, packaged-app behavior or Desktop/macOS E2E. Default durable catalogue remains Launch/Focus only; CLICK/PRESS_KEY/TYPE_TEXT remain disabled. **Batch 7 remains open.**
+- Documentation-only synchronization; no tests or other validation were run for this docs update. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-12 — ADR-076 Batch 7 candidate Action descriptor contracts (FOCUSED BACKEND VALIDATION PASS)
 
 - Backend candidate descriptors, semantic intent guards and Desktop canonical effect/postcondition mappings were added for bounded `CLICK`, Tab-only `PRESS_KEY` and `TYPE_TEXT`.
