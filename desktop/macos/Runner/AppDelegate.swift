@@ -68,6 +68,7 @@ class AppDelegate: FlutterAppDelegate {
             guard candidates.count == 1, let window = candidates.first else {
               throw NSError(domain: "MyAgentVisualCapture", code: candidates.isEmpty ? 2 : 3)
             }
+            let captureFrame = window.frame
             let filter = SCContentFilter(desktopIndependentWindow: window)
             let configuration = SCStreamConfiguration()
             let scale = min(
@@ -92,7 +93,12 @@ class AppDelegate: FlutterAppDelegate {
             }
             guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == applicationID,
                   finalCandidates.count == 1,
-                  finalCandidates.first?.windowID == window.windowID else {
+                  finalCandidates.first?.windowID == window.windowID,
+                  let finalWindow = finalCandidates.first,
+                  abs(finalWindow.frame.origin.x - captureFrame.origin.x) <= 0.5,
+                  abs(finalWindow.frame.origin.y - captureFrame.origin.y) <= 0.5,
+                  abs(finalWindow.frame.width - captureFrame.width) <= 0.5,
+                  abs(finalWindow.frame.height - captureFrame.height) <= 0.5 else {
               throw NSError(domain: "MyAgentVisualCapture", code: 5)
             }
             let representation = NSBitmapImageRep(cgImage: image)
@@ -103,6 +109,12 @@ class AppDelegate: FlutterAppDelegate {
             result([
               "image": FlutterStandardTypedData(bytes: png),
               "window_id": Int(window.windowID),
+              "window_frame": [
+                "x": Double(captureFrame.origin.x),
+                "y": Double(captureFrame.origin.y),
+                "width": Double(captureFrame.width),
+                "height": Double(captureFrame.height),
+              ],
             ])
           } catch {
             result(FlutterError(
