@@ -4647,3 +4647,11 @@ Developer-confirmed local checkout `04baedb302526b30c40de0dc4c845350f13594b1`; f
 - Important unresolved blocker: visual pixel mapping uses the current window frame at dispatch, not a frame bound at capture time. Window geometry changes can shift the mapping. Visual CLICK therefore remains candidate-only and disabled; the default durable catalogue remains Launch/Focus only.
 - Live Quartz/CGEvent effects, TCC responsible-process attribution, live cancellation/deadline, packaged-app behavior and Desktop/macOS E2E remain unvalidated. **ADR-076 Batch 7 remains OPEN.** No process-wide gate or `backend/data/` change.
 - Documentation-only synchronization; this commit is not tested.
+
+
+## 2026-11-12 — Computer Use Batch 8A source status
+
+- ADR-079 records the approved expansion plan and keeps ADR-076 as the sole normative Computer Use lifecycle contract.
+- Source commit 0947bd535e87e826d95ee5fe1f86a1566fbda83d on feat/computer-use-batch8-approved-actions-vision enables the reviewed semantic CLICK, Tab PRESS_KEY and bounded TYPE_TEXT Actions in the durable Operation policy/catalogue.
+- Durable Operation admission now trusts the exact user-approved Operation envelope/digest and scope rather than a second regex intent check. A multi-step Launch → Focus → Type Operation is supported with exact approved text binding and Backend prerequisite enforcement.
+- Regression sources were updated for Backend policy/catalogue/descriptor/content resolution and Desktop Runner sequencing. Local validation has NOT been run; no PASS is claimed. Batch 8A remains pending macOS validation. Vision disclosure and general coordinate/gesture CGEvent Actions remain unimplemented (Batches 8B/8C). ADR-076 Batch 7 remains OPEN.

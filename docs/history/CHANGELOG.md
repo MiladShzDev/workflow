@@ -1368,3 +1368,13 @@ The exact Action request fence is released only after the terminal ledger write 
 - Developer-reported focused Backend validation: **139 passed, 38 subtests passed in 0.33s** across eight modules. Exact command and limits: `docs/history/VALIDATION_LOG.md`.
 - Visual CLICK remains candidate-only and disabled. Capture-time window geometry is not yet bound; current-frame mapping can drift after a window move/resize. Live Quartz/CGEvent, TCC, live cancellation/deadline, packaged-app and Desktop/macOS E2E remain open. Batch 7 remains incomplete. Default durable catalogue remains Launch/Focus only.
 - This docs-only synchronization was not tested. Preserve `backend/data/`.
+
+
+## 2026-11-12 — Computer Use Batch 8A approved semantic Actions (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Source commit: 0947bd535e87e826d95ee5fe1f86a1566fbda83d on feat/computer-use-batch8-approved-actions-vision; architecture addendum: ADR-079.
+- Production durable Operation policy/catalogue now includes semantic CLICK (checkbox-only), PRESS_KEY (Tab-only) and bounded TYPE_TEXT. Runtime dispatch still requires the trusted macOS native-input adapter and the canonical Operation lifecycle.
+- Durable Operation descriptor admission now relies on the approved immutable Operation digest, policy version, request/provider/model identity and exact target/effect/content scope rather than repeating natural-language regex intent matching.
+- TYPE_TEXT may be one step in a multi-Action Operation, including Launch → Focus → Type. Focus is a conditional Backend prerequisite when included in the approved scope; exact text remains one request-owned content binding and the native limit remains 20 Unicode characters / 40 UTF-8 bytes.
+- Updated Backend catalogue/builder/policy/content-resolution tests and Desktop Operation Runner sequencing tests. No tests, formatter, analyzer, compile, build, smoke test or macOS validation were run for this commit.
+- Batch 8A acceptance remains pending developer-run local validation and real TCC/Quartz evidence. Vision disclosure (Batch 8B) and general coordinate/gesture CGEvent Actions (Batch 8C) are not implemented. ADR-076 Batch 7 remains OPEN. No backend/data/ or data/ changes.

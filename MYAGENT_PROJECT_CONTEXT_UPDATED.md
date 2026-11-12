@@ -8034,3 +8034,14 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - Candidate path binds fresh AX identity to visual evidence, requires a unique enabled checkbox, routes through dedicated native visual dispatch and uses independent AX state-toggle verification.
 - **Do not enable Visual CLICK:** capture-time window frame is not bound into visual evidence; current CGWindow frame is used at dispatch, so window movement/resizing can shift pixel mapping. Default durable Action catalogue remains Launch/Focus only; CLICK/PRESS_KEY/TYPE_TEXT remain disabled.
 - Live Quartz/CGEvent, TCC attribution, live cancellation/deadline, packaged-app behavior and Desktop/macOS E2E remain open. **Batch 7 remains OPEN.** No process-wide gate or `backend/data/` changes. This docs-only synchronization is not tested.
+
+
+## 2026-11-12 — Computer Use Batch 8A implementation handoff
+
+- Feature branch: feat/computer-use-batch8-approved-actions-vision
+- Source commit: 0947bd535e87e826d95ee5fe1f86a1566fbda83d
+- Architecture decision: ADR-079 (subordinate addendum; ADR-076 remains the only normative Computer Use contract).
+- Implemented: production durable Operation policy/catalogue activation for semantic CLICK (checkbox-only), PRESS_KEY (Tab-only), bounded TYPE_TEXT; removed regex intent matching from durable Operation descriptor admission in favor of the verified immutable Operation approval/digest/scope; enabled exact-content TYPE_TEXT in multi-Action Launch/Focus/Type plans; updated Backend and Desktop regression test sources.
+- Validation: NOT RUN. Developer-run Backend and Flutter validation plus real macOS TCC/Quartz acceptance are required before Batch 8A can be accepted. No test/build/analyzer/formatter/smoke command was executed by the assistant.
+- Not implemented: Batch 8B screenshot disclosure to vision-capable models; Batch 8C general coordinate click/double-click/scroll/drag/hotkey CGEvent actions. ADR-076 Batch 7 remains OPEN.
+- Preserve backend/data/ and data/; neither was changed.
