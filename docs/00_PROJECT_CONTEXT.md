@@ -1,3 +1,12 @@
+## 2026-11-12 — ADR-076 Batch 7 candidate Action descriptor contracts (FOCUSED BACKEND VALIDATION PASS)
+
+- Backend candidate descriptors, semantic intent guards and Desktop canonical effect/postcondition mappings were added for bounded `CLICK`, Tab-only `PRESS_KEY` and `TYPE_TEXT`.
+- Developer-reported local validation on source checkout `40d0b63d0cc4367bab2956f9ce30560b7d2bf753`: **45 passed, 27 subtests passed in 0.22s** across the Action descriptor builder, catalogue and Operation admission suites. Exact command and provenance: `docs/history/VALIDATION_LOG.md`.
+- Candidate metadata does **not** activate these Actions. The production default catalogue remains Launch/Focus only; CLICK, PRESS_KEY and TYPE_TEXT remain unavailable until each complete runtime, target, policy/capability, cancellation and independent-verifier contract is accepted.
+- Live Quartz/CGEvent, TCC attribution, live cancellation/deadline, packaged-app and Desktop/macOS E2E acceptance remain open. Batch 7 is incomplete. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-12 — ADR-076 Batch 7 Desktop interaction orchestration (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Validated source checkout: `941af91b8e88fb0af905e3669a4f532befb06ace` on `main`. The developer fetched and fast-forward checked out this exact HEAD before running the focused Flutter tests.

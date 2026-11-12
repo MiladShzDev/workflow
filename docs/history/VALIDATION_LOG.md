@@ -1,3 +1,23 @@
+## 2026-11-12 — ADR-076 Batch 7 candidate Action descriptor contracts (DEVELOPER-REPORTED FOCUSED LOCAL PASS)
+
+- **Validated source checkout:** `40d0b63d0cc4367bab2956f9ce30560b7d2bf753` on `main`. The developer confirmed this HEAD after fast-forward synchronization and before running the command.
+- **Command** (from repository root):
+  ```bash
+  pytest -q \
+    backend/tests/test_computer_use_action_descriptor_builder.py \
+    backend/tests/test_computer_use_action_descriptor_catalogue.py \
+    backend/tests/test_computer_use_operation_action_admission.py
+  ```
+- **Result:** **45 passed, 27 subtests passed in 0.22s**, zero failures.
+- **Coverage represented:** Backend descriptor construction and catalogue metadata regressions; Operation Action admission regressions; candidate intent/target/effect contract behavior exercised by the three named suites.
+- **Source scope:** commit `40d0b63d0cc4367bab2956f9ce30560b7d2bf753` changed `action_descriptor_builder.py`, `action_descriptor_catalogue.py`, `application_intent.py`, `operation_action_execution.py`, their three named Backend test modules, and Desktop Operation Runner effect/postcondition mapping with its regression tests.
+- **Evidence provenance:** exact command and terminal output were supplied by the developer from the local Mac. The assistant did not execute tests.
+- **Acceptance boundary:** focused Backend validation only. The production default durable Action catalogue remains closed to `CLICK`, `PRESS_KEY` and `TYPE_TEXT` (Launch/Focus remain the only enabled entries). Candidate metadata does not grant runtime capability or enable dispatch. This result does not establish live Quartz/CGEvent effects, actual macOS TCC responsible-process attribution, live cancellation/deadline, packaged-app behavior, Desktop/macOS E2E or full Batch 7 acceptance.
+- No formatter, analyzer, compile, build, smoke test or full suite was run for this increment. Documentation synchronization is a separate docs-only commit; no tests are run for that documentation commit. Preserve all local `backend/data/` artifacts.
+- **Status:** PASS for the three named Backend test suites only; Batch 7 overall remains OPEN.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 7 macOS observation freshness regression validation (DEVELOPER-REPORTED PASS)
 
 - **Tested checkout SHA:** `aed10774ec2d7b452f13fe397c06dba400b12d97`, confirmed by the developer with `git rev-parse HEAD` after a fast-forward from `859dce4d03f3fbafd92ea366c270269db54bc8a5`.

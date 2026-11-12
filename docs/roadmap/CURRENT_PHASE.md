@@ -1,3 +1,14 @@
+## 2026-11-12 — ADR-076 Batch 7 candidate Action descriptor contracts (FOCUSED BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
+
+- **Source checkout:** `40d0b63d0cc4367bab2956f9ce30560b7d2bf753`.
+- **Implementation scope:** Backend-owned candidate descriptors and semantic intent guards for bounded CLICK, Tab-only PRESS_KEY and TYPE_TEXT; Desktop Runner canonical effect/postcondition mappings and direct regressions.
+- **Validation:** from repository root, the developer ran the three focused suites `test_computer_use_action_descriptor_builder.py`, `test_computer_use_action_descriptor_catalogue.py` and `test_computer_use_operation_action_admission.py`; result **45 passed, 27 subtests passed in 0.22s**. Full command and evidence provenance: `docs/history/VALIDATION_LOG.md`.
+- **Catalogue state:** no activation. The production default durable Action catalogue remains Launch/Focus only. Candidate metadata alone is not sufficient to authorize an Action.
+- **Still open:** completion of each Action's trusted runtime/capability and target path, actual Quartz/CGEvent effects, macOS TCC attribution, live cancellation/deadline and unknown-outcome handling, packaged-app validation, and full Desktop/macOS E2E. Batch 7 remains incomplete.
+- Preserve `backend/data/`; no tests, formatter, analyzer, compile or build were run by the assistant. This record is based on developer-supplied local test output.
+
+---
+
 ## 2026-11-12 — ADR-076 Batch 7 Desktop interaction orchestration (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Validated source checkout: `941af91b8e88fb0af905e3669a4f532befb06ace` on `main`. The developer fetched and fast-forward checked out this exact HEAD before running the focused Flutter tests.

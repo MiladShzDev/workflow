@@ -172,7 +172,7 @@ The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate remains false. No other
 ## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
 
 **Date:** 2026-11-09  
-**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; SOLE OPEN NORMATIVE COMPUTER USE CONTRACT; BATCHES 1–6 SOURCE AND DIRECT/REGRESSION TESTS IMPLEMENTED AND FOCUSED VALIDATION PASS; BATCH 7 PARTIAL TYPE_TEXT OPERATION INTEGRATION AND INDEPENDENT VERIFIER SOURCE IMPLEMENTED; SEMANTIC CHECKBOX CLICK AND TAB FOCUS-MOVEMENT VERIFIERS IMPLEMENTED WITH DEVELOPER-REPORTED FOCUSED VALIDATION (104 PASSED, 1 SKIPPED, 7 SUBTESTS; CHECKOUT SHA NOT CAPTURED); OBSERVATION-FRESHNESS / ADAPTER REGRESSION VALIDATION PASS ON CHECKOUT aed10774ec2d7b452f13fe397c06dba400b12d97 (64 PASSED, 3 SUBTESTS ACROSS TWO MODULES); LIVE QUARTZ/CGEvent, TCC, CANCELLATION AND DESKTOP/macOS E2E ACCEPTANCE OPEN; AMENDMENTS A/B/C/D ACCEPTED  
+**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; SOLE OPEN NORMATIVE COMPUTER USE CONTRACT; BATCHES 1–6 SOURCE AND DIRECT/REGRESSION TESTS IMPLEMENTED AND FOCUSED VALIDATION PASS; BATCH 7 PARTIAL TYPE_TEXT OPERATION INTEGRATION AND INDEPENDENT VERIFIER SOURCE IMPLEMENTED; SEMANTIC CHECKBOX CLICK AND TAB FOCUS-MOVEMENT VERIFIERS IMPLEMENTED; CANDIDATE CLICK/PRESS_KEY/TYPE_TEXT DESCRIPTOR AND INTENT CONTRACTS IMPLEMENTED WITH FOCUSED BACKEND VALIDATION PASS (45 PASSED, 27 SUBTESTS; CHECKOUT 40d0b63d0cc4367bab2956f9ce30560b7d2bf753); DEFAULT CATALOGUE REMAINS CLOSED TO THESE ACTIONS; LIVE QUARTZ/CGEvent, TCC, CANCELLATION AND DESKTOP/macOS E2E ACCEPTANCE OPEN; AMENDMENTS A/B/C/D ACCEPTED
 **Supersedes:** The per-low-level-Action Human-in-the-Loop approval granularity in ADR-069/ADR-073/ADR-075 only; all unrelated decisions in those ADRs remain in force.  
 **Retains:** ADR-073 text-only Provider boundary, canonical ActionProtocol/ActionValidator/ActionExecutor path, identity binding, TCC, cancellation, timeout, idempotency, terminal fencing and outcome verification. The process-wide Computer Use Execution Gate is explicitly removed and MUST NOT be reintroduced; request-scoped approval and all per-Action safety controls remain mandatory.  
 **Canonical contract:** ADR-076 is the sole normative Computer Use contract. Supporting Computer Use contract documents have been retired; implementation evidence remains in source, tests, validation logs and historical records.
@@ -3385,8 +3385,17 @@ nables existing Computer Use capabilities; it does not expand existing Action or
 ### Amendment D — Batch 7 native Action integration and macOS end-to-end acceptance
 
 **Date:** 2026-11-12  
-**Status:** ACCEPTED BY PRODUCT OWNER; TYPE_TEXT OPERATION INTEGRATION AND INDEPENDENT VERIFIER IMPLEMENTED; SEMANTIC CHECKBOX CLICK AND TAB FOCUS-MOVEMENT VERIFIERS IMPLEMENTED; FOCUSED BACKEND VALIDATION PASS (104 PASSED, 1 SKIPPED, 7 SUBTESTS; DEVELOPER-REPORTED; CHECKOUT SHA NOT CAPTURED); LIVE QUARTZ/CGEvent, TCC, CANCELLATION AND DESKTOP/macOS E2E PENDING  
+**Status:** ACCEPTED BY PRODUCT OWNER; TYPE_TEXT OPERATION INTEGRATION AND INDEPENDENT VERIFIER IMPLEMENTED; SEMANTIC CHECKBOX CLICK AND TAB FOCUS-MOVEMENT VERIFIERS IMPLEMENTED; CANDIDATE CLICK/PRESS_KEY/TYPE_TEXT DESCRIPTOR AND INTENT CONTRACTS IMPLEMENTED WITH FOCUSED BACKEND VALIDATION PASS (45 PASSED, 27 SUBTESTS; CHECKOUT 40d0b63d0cc4367bab2956f9ce30560b7d2bf753); DEFAULT CATALOGUE STILL CLOSED TO THESE ACTIONS; LIVE QUARTZ/CGEvent, TCC, CANCELLATION AND DESKTOP/macOS E2E PENDING
 **Scope approval:** The Product Owner explicitly approved adding `TYPE_TEXT` to Batch 7 alongside `CLICK` and `PRESS_KEY`. This approval authorizes implementation within the constraints below; it does not authorize typing credentials, secrets or other sensitive values.
+
+
+#### Focused validation update — candidate Action descriptor and intent contracts (2026-11-12)
+
+- Source commit: `40d0b63d0cc4367bab2956f9ce30560b7d2bf753`.
+- Added Backend-owned candidate descriptor contracts and intent guards for semantic checkbox `CLICK`, Tab-only `PRESS_KEY` and bounded `TYPE_TEXT`; Desktop Operation Runner now maps these interaction types to canonical effects and postconditions.
+- Developer-reported local validation on that exact checkout: **45 passed, 27 subtests passed in 0.22s** across the Action descriptor builder, catalogue and Operation Action admission suites. Exact command and provenance are in `docs/history/VALIDATION_LOG.md`.
+- These are candidate contracts, not activation. The production default catalogue remains closed to all three Actions; Launch/Focus remain the only enabled entries. No capability is inferred from metadata.
+- This focused result does not prove live Quartz/CGEvent effects, TCC attribution, live cancellation/deadline, packaged-app behavior or Desktop/macOS E2E. Batch 7 remains incomplete.
 
 
 #### Focused validation update — observation freshness fixture (2026-11-11)

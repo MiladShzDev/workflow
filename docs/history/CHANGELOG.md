@@ -1,3 +1,14 @@
+## 2026-11-12 — ADR-076 Batch 7 candidate Action descriptor contracts and focused Backend validation
+
+- Source commit: `40d0b63d0cc4367bab2956f9ce30560b7d2bf753`.
+- Added Backend candidate descriptor metadata and deterministic intent guards for semantic checkbox CLICK, Tab-only PRESS_KEY and bounded TYPE_TEXT; extended Desktop Operation Runner canonical effect/postcondition mapping and regression coverage.
+- Production default durable Action catalogue remains Launch/Focus only. The candidate contracts do not enable dispatch or grant capabilities.
+- Developer-reported local validation on the exact source checkout: **45 passed, 27 subtests passed in 0.22s** across the Action descriptor builder, catalogue and Operation admission suites. Exact command and boundaries: `docs/history/VALIDATION_LOG.md`.
+- Live Quartz/CGEvent, TCC, cancellation/deadline, packaged-app and Desktop/macOS E2E remain open. Batch 7 is incomplete. No `backend/data/` changes.
+- This documentation synchronization is a docs-only commit; no tests are run for it.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 7 observation-freshness fixture regression validated
 
 - Corrected the macOS observation freshness test fixture to use a current UTC timestamp; Production freshness enforcement was not weakened or changed. Fixture commit: `aed10774ec2d7b452f13fe397c06dba400b12d97`.
