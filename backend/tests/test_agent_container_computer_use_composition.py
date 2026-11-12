@@ -223,6 +223,7 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         instance = AgentContainer.__new__(AgentContainer)
         instance._payload_resources_closed = True
         instance.process_manager = Mock()
+        instance.computer_use_operation_target_resolver = Mock()
         previous_store = Mock()
         previous_transfer = Mock()
         previous_store.close.return_value = True
@@ -241,6 +242,10 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
 
         self.assertIsInstance(instance.computer_use_payload_store, ComputerUsePayloadStore)
         self.assertIsInstance(instance.computer_use_payload_transfer, MacOSPayloadTransfer)
+        self.assertIs(
+            instance.computer_use_native_input._target_resolver,
+            instance.computer_use_operation_target_resolver,
+        )
         self.assertIs(
             instance.computer_use_engine._adapter._payload_transfer,
             instance.computer_use_payload_transfer,
