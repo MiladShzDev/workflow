@@ -535,7 +535,9 @@ class _AgentShellState extends State<AgentShell> {
       }
     }
     final configuration = selectedProvider?['configuration'];
-    if (configuration is! Map) {
+    if (selectedProvider == null ||
+        selectedProvider['provider_type'] != 'local' ||
+        configuration is! Map) {
       throw const FormatException('The exact Local provider is unavailable.');
     }
     final modelKind = configuration['model_kind']?.toString() ?? '';
@@ -585,7 +587,7 @@ class _AgentShellState extends State<AgentShell> {
     );
     final generated = await NativeInferenceService.generateForLocalChat(
       modelKind: modelKind,
-      model: modelId,
+      model: configuration['model_id']?.toString() ?? '',
       modelPath: modelPath,
       prompt: prompt,
       computerUseEnabled: true,
