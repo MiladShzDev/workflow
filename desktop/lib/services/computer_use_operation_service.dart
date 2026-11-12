@@ -103,6 +103,7 @@ class ComputerUseOperationService {
     required String visualCaptureStatus,
     Uint8List? visualImage,
     int? visualWindowId,
+    Map<String, double>? visualWindowFrame,
     http.Client? client,
   }) {
     _validateOperationId(operationId);
@@ -114,7 +115,8 @@ class ComputerUseOperationService {
       throw ArgumentError('Invalid Visual Capture lifecycle status.');
     }
     if ((visualCaptureStatus == 'complete') != (visualImage != null) ||
-        (visualCaptureStatus == 'complete') != (visualWindowId != null)) {
+        (visualCaptureStatus == 'complete') != (visualWindowId != null) ||
+        (visualCaptureStatus == 'complete') != (visualWindowFrame != null)) {
       throw ArgumentError('Visual Capture bytes and lifecycle status do not match.');
     }
     return _request(
@@ -130,6 +132,7 @@ class ComputerUseOperationService {
         'visual_capture_status': visualCaptureStatus,
         if (visualImage != null) 'visual_image_base64': base64Encode(visualImage),
         if (visualWindowId != null) 'visual_window_id': visualWindowId,
+        if (visualWindowFrame != null) 'visual_window_frame': visualWindowFrame,
       },
     );
   }

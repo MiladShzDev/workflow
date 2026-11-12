@@ -254,6 +254,19 @@ void main() {
     );
   });
 
+  test('requires capture-time frame for a completed visual observation', () {
+    expect(
+      () => ComputerUseOperationService.observe(
+        operationId: operationId, requestId: requestId,
+        conversationId: conversationId, approvalId: approvalId, digest: digest,
+        visualCaptureStatus: 'complete',
+        visualImage: Uint8List.fromList([1, 2, 3]),
+        visualWindowId: 42,
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+  });
+
   test('uploads visual bytes only to the local Operation observation endpoint', () async {
     final image = Uint8List.fromList([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3]);
     final client = MockClient((request) async {
@@ -267,6 +280,9 @@ void main() {
       expect(body['ax_requested'], true);
       expect(body['visual_capture_status'], 'complete');
       expect(body['visual_window_id'], 42);
+      expect(body['visual_window_frame'], {
+        'x': 10.0, 'y': 20.0, 'width': 800.0, 'height': 600.0,
+      });
       expect(base64Decode(body['visual_image_base64'] as String), image);
       return http.Response(jsonEncode({
         'success': true,
@@ -277,7 +293,10 @@ void main() {
     final result = await ComputerUseOperationService.observe(
       operationId: operationId, requestId: requestId,
       conversationId: conversationId, approvalId: approvalId, digest: digest,
-      visualCaptureStatus: 'complete', visualImage: image, visualWindowId: 42, client: client,
+      visualCaptureStatus: 'complete', visualImage: image, visualWindowId: 42,
+      visualWindowFrame: const {
+        'x': 10.0, 'y': 20.0, 'width': 800.0, 'height': 600.0,
+      }, client: client,
     );
     expect((result['visual'] as Map)['reference'], 'opaque-ref');
   });
