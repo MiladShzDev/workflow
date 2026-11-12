@@ -151,7 +151,17 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         self.assertIsNotNone(binding)
         self.assertIn("ui.native.input", binding.capabilities)
         self.assertIn("medium", binding.risk_classes)
-        self.assertFalse(binding.authorize(click_spec, {}, {}, {}))
+        descriptor = {
+            "parameters": {
+                "target": {
+                    "observation_ref": "o" * 43,
+                    "application_id": "com.example.editor",
+                    "window_id": "Document",
+                    "element_id": "consent-checkbox",
+                }
+            }
+        }
+        self.assertFalse(binding.authorize(click_spec, {}, {}, descriptor))
         self.assertNotIn(
             ComputerUseAction.CLICK,
             container.computer_use_engine._policy.allowed_actions,
