@@ -243,6 +243,15 @@ func resolveVisualTarget(_ object: [String: Any]) -> (pid_t, CGPoint)? {
           let windowID = strictInt(object["window_id"]), windowID > 0, windowID <= Int(UInt32.max),
           let imageWidth = strictInt(object["image_width"]),
           let imageHeight = strictInt(object["image_height"]),
+          let rawCaptureFrame = object["window_frame"] as? [String: Any],
+          Set(rawCaptureFrame.keys) == Set(["x", "y", "width", "height"]),
+          let captureX = finiteNumber(rawCaptureFrame["x"]),
+          let captureY = finiteNumber(rawCaptureFrame["y"]),
+          let captureWidth = finiteNumber(rawCaptureFrame["width"]),
+          let captureHeight = finiteNumber(rawCaptureFrame["height"]),
+          captureWidth > 0, captureHeight > 0,
+          abs(captureX) <= 100_000, abs(captureY) <= 100_000,
+          captureWidth <= 100_000, captureHeight <= 100_000,
           (1...4096).contains(imageWidth), (1...4096).contains(imageHeight),
           imageWidth * imageHeight <= 4_194_304,
           let xPixel = strictInt(object["x_pixel"]),
@@ -264,7 +273,9 @@ func resolveVisualTarget(_ object: [String: Any]) -> (pid_t, CGPoint)? {
           let frame = CGRect(dictionaryRepresentation: rawBounds as CFDictionary),
           frame.width.isFinite, frame.height.isFinite,
           frame.width > 0, frame.height > 0,
-          frame.width <= 100_000, frame.height <= 100_000 else { return nil }
+          frame.width <= 100_000, frame.height <= 100_000,
+          approximatelyEqual(frame, CGRect(x: captureX, y: captureY, width: captureWidth, height: captureHeight))
+    else { return nil }
     let pid = pid_t(pidValue)
     guard let app = NSRunningApplication(processIdentifier: pid),
           !app.isTerminated, app.bundleIdentifier == applicationID,
@@ -273,11 +284,12 @@ func resolveVisualTarget(_ object: [String: Any]) -> (pid_t, CGPoint)? {
           "\(pid):\(Int64(launchDate.timeIntervalSince1970 * 1000))" == instanceID,
           NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else { return nil }
 
+    let captureFrame = CGRect(x: captureX, y: captureY, width: captureWidth, height: captureHeight)
     let point = CGPoint(
-        x: frame.minX + (CGFloat(xPixel) + 0.5) * frame.width / CGFloat(imageWidth),
-        y: frame.minY + (CGFloat(yPixel) + 0.5) * frame.height / CGFloat(imageHeight)
+        x: captureFrame.minX + (CGFloat(xPixel) + 0.5) * captureFrame.width / CGFloat(imageWidth),
+        y: captureFrame.minY + (CGFloat(yPixel) + 0.5) * captureFrame.height / CGFloat(imageHeight)
     )
-    guard point.x.isFinite, point.y.isFinite, frame.contains(point),
+    guard point.x.isFinite, point.y.isFinite, captureFrame.contains(point),
           topmostWindowNumber(at: point) == CGWindowID(windowID) else { return nil }
     return (pid, point)
 }
@@ -502,7 +514,7 @@ case "semantic_click", "semantic_key", "semantic_type_text":
     }
 case "visual_click":
     let expectedKeys: Set<String> = [
-        "mode", "application_id", "window_id", "image_width", "image_height", "x_pixel", "y_pixel",
+        "mode", "application_id", "window_id", "image_width", "image_height", "window_frame", "x_pixel", "y_pixel",
         "ax_window_id", "process_id", "process_instance_id", "operation_deadline_epoch"
     ]
     guard Set(object.keys) == expectedKeys else { reject("invalid_request_fields") }

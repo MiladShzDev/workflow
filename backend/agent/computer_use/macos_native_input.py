@@ -635,6 +635,7 @@ class MacOSNativeInputAdapter:
                 "window_id": target.window_id,
                 "image_width": target.image_width,
                 "image_height": target.image_height,
+                "window_frame": dict(target.window_frame),
                 "x_pixel": target.x_pixel,
                 "y_pixel": target.y_pixel,
                 "ax_window_id": target.ax_window_id,

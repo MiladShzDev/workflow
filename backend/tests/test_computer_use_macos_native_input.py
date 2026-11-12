@@ -63,6 +63,7 @@ def _visual_target() -> VisualOperationTarget:
         window_id=42,
         image_width=100,
         image_height=80,
+        window_frame={"x": 10.0, "y": 20.0, "width": 800.0, "height": 600.0},
         x_pixel=50,
         y_pixel=40,
         observed_at=datetime.now(timezone.utc).isoformat(),
@@ -929,6 +930,9 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         self.assertIn("AXUIElementCopyElementAtPosition", content)
         self.assertIn("kAXFocusedWindowAttribute", content)
         self.assertIn("visualCheckboxAXTarget", content)
+        self.assertIn('object["window_frame"]', content)
+        self.assertIn("captureFrame", content)
+        self.assertIn("approximatelyEqual(", content)
         self.assertIn("identifierCount == 1", content)
         self.assertIn('object["expected_value"]', content)
         self.assertIn("kAXValueAttribute", content)
