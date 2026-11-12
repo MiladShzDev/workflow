@@ -225,7 +225,9 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         instance = AgentContainer.__new__(AgentContainer)
         instance._payload_resources_closed = True
-        instance.process_manager = Mock()
+        from agent.process_manager import ProcessManager
+
+        instance.process_manager = ProcessManager()
         instance.computer_use_operation_target_resolver = OperationTargetResolver(
             ObservationSnapshotRegistry(),
             VisualEvidenceStore(),
