@@ -94,6 +94,30 @@ class ProcessManagerTests(unittest.TestCase):
         self.assertFalse(result.process_started)
         self.assertIn("request-latched", manager._cancelled_requests)
 
+    def test_cancellation_tombstone_capacity_rejects_new_ids_without_evicting_live_entries(self):
+        manager = ProcessManager()
+        manager.MAX_CANCELLATION_TOMBSTONES = 2
+
+        self.assertTrue(manager.latch_cancel_request("request-one"))
+        self.assertTrue(manager.latch_cancel_request("request-two"))
+        self.assertFalse(manager.latch_cancel_request("request-three"))
+        self.assertEqual(set(manager._cancelled_requests), {"request-one", "request-two"})
+
+        # Re-latching an existing request remains idempotent at capacity.
+        self.assertTrue(manager.latch_cancel_request("request-one"))
+        self.assertEqual(len(manager._cancelled_requests), 2)
+
+    def test_active_request_cancellation_has_reserved_tombstone_capacity(self):
+        manager = ProcessManager()
+        manager.MAX_CANCELLATION_TOMBSTONES = 2
+        manager._processes["active-request"] = {Mock()}
+
+        self.assertTrue(manager.latch_cancel_request("inactive-one"))
+        self.assertFalse(manager.latch_cancel_request("inactive-two"))
+        self.assertTrue(manager.latch_cancel_request("active-request"))
+        self.assertIn("active-request", manager._cancelled_requests)
+        self.assertLessEqual(len(manager._cancelled_requests), manager.MAX_CANCELLATION_TOMBSTONES)
+
     def test_expired_deadline_prevents_process_spawn(self):
         manager = ProcessManager()
         with tempfile.TemporaryDirectory() as directory:

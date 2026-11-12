@@ -442,16 +442,44 @@ class ProcessManager:
             after = sum(len(records) for records in self._terminal_results.values())
             return before - after
 
+    MAX_CANCELLATION_TOMBSTONES = 4096
+
+    def _latch_cancel_request_locked(self, request_id: str) -> bool:
+        """Install a tombstone without evicting live cancellation state.
+
+        Capacity reserved for currently registered request-owned children ensures
+        an active child can always be latched even when inactive tombstones fill
+        the general admission budget.
+        """
+        self._purge_cancelled_requests_locked()
+        expires_at = time.monotonic() + self.CANCELLATION_TOMBSTONE_TTL_SECONDS
+        if request_id in self._cancelled_requests:
+            self._cancelled_requests[request_id] = expires_at
+            return True
+
+        active_request_ids = {
+            active_id
+            for active_id, processes in self._processes.items()
+            if active_id is not None and processes
+        }
+        reserved_for_active = len(
+            active_request_ids - self._cancelled_requests.keys() - {request_id}
+        )
+        if (
+            len(self._cancelled_requests) + 1 + reserved_for_active
+            > self.MAX_CANCELLATION_TOMBSTONES
+        ):
+            return False
+
+        self._cancelled_requests[request_id] = expires_at
+        return True
+
     def latch_cancel_request(self, request_id: str) -> bool:
         """Atomically prevent future helper starts for a cancelled request."""
         if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 256:
             return False
         with self._lock:
-            self._purge_cancelled_requests_locked()
-            self._cancelled_requests[request_id] = (
-                time.monotonic() + self.CANCELLATION_TOMBSTONE_TTL_SECONDS
-            )
-        return True
+            return self._latch_cancel_request_locked(request_id)
 
     def cancel_request(self, request_id: str) -> bool:
         """Latch cancellation and terminate every currently registered request child."""
@@ -470,9 +498,8 @@ class ProcessManager:
             processes = list(self._processes.get(request_id, set()))
             if not processes:
                 return 0
-            self._cancelled_requests[request_id] = (
-                time.monotonic() + self.CANCELLATION_TOMBSTONE_TTL_SECONDS
-            )
+            if not self._latch_cancel_request_locked(request_id):
+                return 0
         terminated = sum(
             1 for process in processes if self._terminate_process_group(process)
         )
@@ -481,9 +508,18 @@ class ProcessManager:
     def cancel_all(self) -> int:
         with self._lock:
             processes = [p for group in self._processes.values() for p in group]
-            request_ids = [request_id for request_id in self._processes if request_id is not None]
-            expires_at = time.monotonic() + self.CANCELLATION_TOMBSTONE_TTL_SECONDS
-            self._cancelled_requests.update({request_id: expires_at for request_id in request_ids})
+            request_ids = [
+                request_id
+                for request_id, group in self._processes.items()
+                if request_id is not None and group
+            ]
+            # Active request IDs have reserved capacity, so every active child
+            # receives its cancellation tombstone before any termination begins.
+            if not all(
+                self._latch_cancel_request_locked(request_id)
+                for request_id in request_ids
+            ):
+                return 0
         terminated = sum(
             1 for process in processes if self._terminate_process_group(process)
         )
