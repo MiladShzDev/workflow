@@ -82,6 +82,41 @@ class MacOSAdapterInputHardeningTests(unittest.TestCase):
         self.assertFalse(result.success)
         self.assertIn("parameters", result.message)
 
+    def test_engine_never_dispatches_native_input_outside_durable_operation_execution(self):
+        adapter = MacOSComputerAdapter()
+        policy = ComputerUsePolicy(
+            allowed_actions=frozenset({
+                ComputerUseAction.CLICK,
+                ComputerUseAction.PRESS_KEY,
+                ComputerUseAction.TYPE_TEXT,
+            }),
+            max_timeout_seconds=30,
+        )
+        engine = ComputerUseEngine(adapter, policy)
+        requests = (
+            ComputerUseRequest(ComputerUseAction.CLICK, {"target": {
+                "observation_ref": "obs", "application_id": "com.example.editor",
+                "window_id": "Document", "element_id": "checkbox",
+            }}),
+            ComputerUseRequest(ComputerUseAction.PRESS_KEY, {"target": {
+                "observation_ref": "obs", "application_id": "com.example.editor",
+                "window_id": "Document", "element_id": "field",
+            }, "key": "tab"}),
+            ComputerUseRequest(ComputerUseAction.TYPE_TEXT, {
+                "observation_ref": "obs", "application_id": "com.example.editor",
+                "window_id": "Document", "element_id": "field",
+            }),
+        )
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch.object(
+            adapter, "execute", wraps=adapter.execute
+        ) as dispatch:
+            for request in requests:
+                with self.subTest(action=request.action):
+                    result = engine.execute(request)
+                    self.assertFalse(result.success)
+                    self.assertIn("admitted durable Operation", result.message)
+        dispatch.assert_not_called()
+
     def test_engine_rejects_unsupported_capability_before_adapter_execution(self):
         adapter = MacOSComputerAdapter()
         policy = ComputerUsePolicy(

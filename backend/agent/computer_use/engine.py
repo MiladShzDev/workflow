@@ -100,6 +100,15 @@ class ComputerUseEngine:
         validation_error = self.validate_request(request)
         if validation_error is not None:
             return ComputerUseResult(False, validation_error)
+        if request.action in {
+            ComputerUseAction.CLICK,
+            ComputerUseAction.PRESS_KEY,
+            ComputerUseAction.TYPE_TEXT,
+        }:
+            return ComputerUseResult(
+                False,
+                "Native input requires an admitted durable Operation Action execution",
+            )
         return self._adapter.execute(
             request.action,
             dict(request.parameters),

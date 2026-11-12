@@ -469,6 +469,47 @@ class MacOSProposalValidationTests(unittest.TestCase):
             "process_instance_id": "4321:1793872800000",
         }
 
+    def test_semantic_checkbox_click_proposal_accepts_only_request_owned_locator(self):
+        locator = {
+            "observation_ref": "opaque-observation-ref",
+            "application_id": "com.example.editor",
+            "window_id": "Document",
+            "element_id": "consent-checkbox",
+        }
+        request = ComputerUseRequest(ComputerUseAction.CLICK, {"target": locator}, timeout_seconds=10)
+        self.assertIsNone(self.adapter.validate_proposal_request(request))
+
+    def test_tab_proposal_accepts_only_tab_and_semantic_target(self):
+        locator = {
+            "observation_ref": "opaque-observation-ref",
+            "application_id": "com.example.editor",
+            "window_id": "Document",
+            "element_id": "focused-control",
+        }
+        request = ComputerUseRequest(
+            ComputerUseAction.PRESS_KEY, {"target": locator, "key": "tab"}, timeout_seconds=10,
+        )
+        self.assertIsNone(self.adapter.validate_proposal_request(request))
+        for key in ("enter", "command-tab", "TAB"):
+            invalid = ComputerUseRequest(
+                ComputerUseAction.PRESS_KEY, {"target": locator, "key": key}, timeout_seconds=10,
+            )
+            self.assertIn("bounded Tab", self.adapter.validate_proposal_request(invalid))
+
+    def test_type_text_proposal_accepts_only_semantic_locator_without_provider_text(self):
+        locator = {
+            "observation_ref": "opaque-observation-ref",
+            "application_id": "com.example.editor",
+            "window_id": "Document",
+            "element_id": "notes-field",
+        }
+        self.assertIsNone(self.adapter.validate_proposal_request(
+            ComputerUseRequest(ComputerUseAction.TYPE_TEXT, locator, timeout_seconds=10)
+        ))
+        self.assertIsNotNone(self.adapter.validate_proposal_request(
+            ComputerUseRequest(ComputerUseAction.TYPE_TEXT, {**locator, "text": "untrusted"})
+        ))
+
     def test_click_proposal_validates_coordinates_without_executing(self):
         request = ComputerUseRequest(
             ComputerUseAction.CLICK,

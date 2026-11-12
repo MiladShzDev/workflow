@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from agent.computer_use.adapter import ComputerUseAdapter
+from agent.computer_use.action_descriptor_catalogue import DEFAULT_TARGET_BINDING_STRATEGIES
 from agent.computer_use.capability import CapabilityAccessMode, CapabilityDescriptor
 from agent.computer_use.capability_registry import TrustedCapabilityRegistry
 from agent.computer_use.evidence import EvidenceCompleteness, EvidenceSourceKind
@@ -1009,6 +1010,29 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         parameters = request.parameters
         if not isinstance(parameters, dict):
             return "Computer-use parameters must be an object"
+        if request.action is ComputerUseAction.CLICK:
+            if (
+                set(parameters) == {"target"}
+                and DEFAULT_TARGET_BINDING_STRATEGIES.validate(
+                    "semantic_action_target_v1", parameters.get("target")
+                )
+            ):
+                return None
+        if request.action is ComputerUseAction.PRESS_KEY:
+            if (
+                set(parameters) == {"target", "key"}
+                and parameters.get("key") == "tab"
+                and DEFAULT_TARGET_BINDING_STRATEGIES.validate(
+                    "semantic_action_target_v1", parameters.get("target")
+                )
+            ):
+                return None
+            if set(parameters) == {"target", "key"}:
+                return "Only the bounded Tab semantic action is supported"
+        if request.action is ComputerUseAction.TYPE_TEXT and DEFAULT_TARGET_BINDING_STRATEGIES.validate(
+            "semantic_action_target_v1", parameters
+        ):
+            return None
         if request.action in {ComputerUseAction.CLICK, ComputerUseAction.TYPE_TEXT, ComputerUseAction.PRESS_KEY}:
             operation = {
                 ComputerUseAction.CLICK: "click",
