@@ -265,8 +265,17 @@ def build_trusted_operation_action_descriptor(
             _reject("trusted_native_input_adapter_incomplete")
         native_capabilities = getattr(native_input, "operation_capabilities", ())
         native_risk_classes = getattr(native_input, "operation_risk_classes", ())
-        if not isinstance(native_capabilities, (tuple, list)) or not isinstance(
-            native_risk_classes, (tuple, list)
+        if (
+            not isinstance(native_capabilities, (tuple, list))
+            or not native_capabilities
+            or any(
+                not isinstance(value, str) or not value or value != value.strip()
+                or len(value) > 128
+                for value in native_capabilities
+            )
+            or not isinstance(native_risk_classes, (tuple, list))
+            or not native_risk_classes
+            or any(value not in {"low", "medium", "high", "critical"} for value in native_risk_classes)
         ):
             _reject("trusted_native_input_declaration_invalid")
         capabilities = capabilities.union(native_capabilities)

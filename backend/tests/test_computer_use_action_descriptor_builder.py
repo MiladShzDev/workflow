@@ -319,7 +319,8 @@ class TrustedActionDescriptorBuilderTests(unittest.TestCase):
         )
         self.assertEqual(descriptor.action_type, "CLICK")
         self.assertNotIn("ui.native.input", engine.operation_capabilities)
-        self.assertNotIn("CLICK", {"LAUNCH_APPLICATION", "FOCUS_APPLICATION"})
+        self.assertEqual(engine.operation_capabilities, ("ui.application.control",))
+        self.assertEqual(engine.operation_risk_classes, ("low",))
 
     def test_descriptor_projection_is_defensive(self):
         descriptor = self.build()
