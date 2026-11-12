@@ -919,6 +919,39 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         self.assertIn('guard postClick(point, to: pid, deadlineEpoch: deadlineEpoch)', content)
         self.assertNotIn('guard postClick(point) ', content)
 
+    def test_visual_click_dispatch_payload_contains_capture_time_frame(self):
+        native_target = {
+            "ax_identifier": "checkbox-id",
+            "role": "AXCheckBox",
+            "label": "Enable feature",
+            "value": "false",
+            "ax_window_id": "Document",
+        }
+        output = json.dumps({
+            "status": "dispatched_unverified",
+            "code": "mouse_click_posted",
+            "process_id": 4321,
+            "event_count": 2,
+            "ax_target": native_target,
+        })
+        with (
+            patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
+            patch.object(self.process_manager, "run", return_value=self._managed_success(output)) as run,
+            self._allow_visual(),
+            patch.object(self.resolver, "bind_visual_click_target", return_value={"element_id": "checkbox-id"}),
+        ):
+            receipt = self.adapter.click_visual(
+                _visual_target(),
+                operation_record=self.operation,
+                request_state=self.request_state,
+                conversation_id=self.conversation_id,
+            )
+        self.assertEqual(receipt.status, "dispatched_unverified")
+        payload = json.loads(run.call_args.kwargs["input_data"])
+        self.assertEqual(payload["window_frame"], {
+            "x": 10.0, "y": 20.0, "width": 800.0, "height": 600.0,
+        })
+
     def test_helper_source_does_not_reintroduce_legacy_text_or_apple_script(self):
         source = Path(__file__).parents[1] / "agent" / "computer_use" / "macos_native_input.swift"
         content = source.read_text(encoding="utf-8")
