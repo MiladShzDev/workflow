@@ -304,7 +304,7 @@ func topmostWindowNumber(at point: CGPoint) -> CGWindowID? {
     return nil
 }
 
-func postClick(_ point: CGPoint, to pid: pid_t) -> Bool {
+func postClick(_ point: CGPoint, to pid: pid_t, deadlineEpoch: Double) -> Bool {
     guard let source = CGEventSource(stateID: .hidSystemState),
           let down = CGEvent(mouseEventSource: source, mouseType: .leftMouseDown,
                              mouseCursorPosition: point, mouseButton: .left),
@@ -312,6 +312,7 @@ func postClick(_ point: CGPoint, to pid: pid_t) -> Bool {
                            mouseCursorPosition: point, mouseButton: .left) else { return false }
     down.setIntegerValueField(.mouseEventClickState, value: 1)
     up.setIntegerValueField(.mouseEventClickState, value: 1)
+    guard Date().timeIntervalSince1970 < deadlineEpoch else { return false }
     down.postToPid(pid)
     up.postToPid(pid)
     return true
@@ -319,13 +320,14 @@ func postClick(_ point: CGPoint, to pid: pid_t) -> Bool {
 
 let keyCodes: [String: CGKeyCode] = ["tab": 48]
 
-func postKey(_ key: String, to pid: pid_t) -> Bool {
+func postKey(_ key: String, to pid: pid_t, deadlineEpoch: Double) -> Bool {
     guard let code = keyCodes[key],
           let source = CGEventSource(stateID: .hidSystemState),
           let down = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: true),
           let up = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: false) else {
         return false
     }
+    guard Date().timeIntervalSince1970 < deadlineEpoch else { return false }
     down.postToPid(pid)
     up.postToPid(pid)
     return true
@@ -337,6 +339,13 @@ guard !input.isEmpty, input.count <= 16_384,
       let mode = object["mode"] as? String else {
     reject("invalid_request")
 }
+guard let deadlineEpoch = finiteNumber(object["operation_deadline_epoch"]),
+      deadlineEpoch > 0 else {
+    reject("operation_deadline_invalid")
+}
+guard Date().timeIntervalSince1970 < deadlineEpoch else {
+    reject("operation_deadline_expired_before_dispatch")
+}
 guard CGPreflightPostEventAccess() else {
     reject("post_event_permission_required")
 }
@@ -345,7 +354,8 @@ switch mode {
 case "semantic_click", "semantic_key", "semantic_type_text":
     let baseKeys: Set<String> = [
         "mode", "application_id", "process_id", "process_instance_id",
-        "window_id", "element_id", "role", "label", "ax_identifier", "bounds"
+        "window_id", "element_id", "role", "label", "ax_identifier", "bounds",
+        "operation_deadline_epoch"
     ]
     let expectedKeys: Set<String>
     switch mode {
@@ -360,13 +370,19 @@ case "semantic_click", "semantic_key", "semantic_type_text":
         reject("semantic_target_revalidation_failed")
     }
     if mode == "semantic_click" {
-        guard postClick(point, to: pid) else { reject("event_creation_failed") }
+        guard postClick(point, to: pid, deadlineEpoch: deadlineEpoch) else {
+            reject(Date().timeIntervalSince1970 >= deadlineEpoch
+                ? "operation_deadline_expired_before_dispatch" : "event_creation_failed")
+        }
         emit("dispatched_unverified", "mouse_click_posted", processID: Int(pid), eventCount: 2)
     } else if mode == "semantic_key" {
         guard let key = object["key"] as? String, keyCodes[key] != nil else {
             reject("key_not_allowed")
         }
-        guard postKey(key, to: pid) else { reject("event_creation_failed") }
+        guard postKey(key, to: pid, deadlineEpoch: deadlineEpoch) else {
+            reject(Date().timeIntervalSince1970 >= deadlineEpoch
+                ? "operation_deadline_expired_before_dispatch" : "event_creation_failed")
+        }
         emit("dispatched_unverified", "key_pair_posted", processID: Int(pid), eventCount: 2)
     } else {
         guard let text = object["text"] as? String, !text.isEmpty, text.count <= 20,
@@ -384,19 +400,26 @@ case "semantic_click", "semantic_key", "semantic_type_text":
         units.withUnsafeBufferPointer { buffer in
             down.keyboardSetUnicodeString(stringLength: UniCharCount(buffer.count), unicodeString: buffer.baseAddress!)
         }
+        guard Date().timeIntervalSince1970 < deadlineEpoch else {
+            reject("operation_deadline_expired_before_dispatch")
+        }
         down.postToPid(pid)
         up.postToPid(pid)
         emit("dispatched_unverified", "unicode_text_posted", processID: Int(pid), eventCount: 2)
     }
 case "visual_click":
     let expectedKeys: Set<String> = [
-        "mode", "application_id", "window_id", "image_width", "image_height", "x_pixel", "y_pixel"
+        "mode", "application_id", "window_id", "image_width", "image_height", "x_pixel", "y_pixel",
+        "operation_deadline_epoch"
     ]
     guard Set(object.keys) == expectedKeys else { reject("invalid_request_fields") }
     guard let (pid, point) = resolveVisualTarget(object) else {
         reject("visual_target_revalidation_failed")
     }
-    guard postClick(point, to: pid) else { reject("event_creation_failed") }
+    guard postClick(point, to: pid, deadlineEpoch: deadlineEpoch) else {
+        reject(Date().timeIntervalSince1970 >= deadlineEpoch
+            ? "operation_deadline_expired_before_dispatch" : "event_creation_failed")
+    }
     emit("dispatched_unverified", "mouse_click_posted", processID: Int(pid), eventCount: 2)
 default:
     reject("unsupported_operation")

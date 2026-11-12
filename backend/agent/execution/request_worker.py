@@ -245,15 +245,37 @@ class RequestWorker:
         state = request_manager.get(request_id)
         if state is None or state.get("status") in request_manager.TERMINAL_STATUSES:
             return False
-        if not request_manager.cancel(request_id):
+        latch_cancellation = getattr(self.engine, "latch_cancellation", None)
+        if callable(latch_cancellation):
+            cancelled = request_manager.cancel(
+                request_id,
+                on_cancel=lambda: latch_cancellation(request_id),
+            )
+        else:
+            cancelled = request_manager.cancel(request_id)
+        if not cancelled:
             return False
-        self._schedule_engine_cancel(request_id)
+        self._schedule_engine_cancel(
+            request_id, cancellation_already_latched=callable(latch_cancellation)
+        )
         task = self._tasks.get(request_id)
         if task is not None and not task.done():
             task.cancel()
         return True
 
-    def _schedule_engine_cancel(self, request_id: str):
+    def _schedule_engine_cancel(
+        self, request_id: str, *, cancellation_already_latched: bool = False
+    ):
+        if not cancellation_already_latched:
+            latch_cancellation = getattr(self.engine, "latch_cancellation", None)
+            if callable(latch_cancellation):
+                try:
+                    latch_cancellation(request_id)
+                except Exception:
+                    self._logger.exception(
+                        "LIFECYCLE synchronous cancellation latch failed request_id=%s",
+                        request_id,
+                    )
         if request_id in self._engine_cancellations:
             return
 

@@ -57,11 +57,25 @@ class ExecutionEngine:
         self.context_tracker = ContextTracker(context)
         self.workspace_visibility_verifier = workspace_visibility_verifier
 
+    def latch_cancellation(self, request_id: str) -> bool:
+        """Synchronously fence new helpers and stop any active request-owned child."""
+        if self.process_manager is None:
+            # No local process can cross the native helper boundary in this composition.
+            return True
+        cancel_request = getattr(self.process_manager, "cancel_request", None)
+        if not callable(cancel_request):
+            return False
+        return cancel_request(request_id) is True
+
     async def cancel(self, request_id: str) -> bool:
         """Cancel active local processes and the provider bridge request."""
         process_cancelled = False
         if self.process_manager is not None:
-            process_cancelled = self.process_manager.cancel(request_id) > 0
+            cancel_request = getattr(self.process_manager, "cancel_request", None)
+            if callable(cancel_request):
+                process_cancelled = cancel_request(request_id) is True
+            else:
+                process_cancelled = self.process_manager.cancel(request_id) > 0
         provider_cancelled = await self.bridge.cancel(request_id)
         return process_cancelled or provider_cancelled
 

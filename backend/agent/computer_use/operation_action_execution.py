@@ -366,7 +366,6 @@ class OperationActionExecutionUseCase:
             except Exception:
                 return self._finish_unknown(request, entry, "operation_target_revalidation_failed")
 
-            dispatched_at = datetime.now(timezone.utc).isoformat()
             if action_type.name in {"CLICK", "PRESS_KEY"}:
                 action_request.trusted_context = self._build_operation_action_context(
                     request=request, operation=latest_operation, request_state=latest_state,
@@ -380,6 +379,81 @@ class OperationActionExecutionUseCase:
                     return self._finish_unknown(
                         request, entry, "approved_operation_text_context_unavailable"
                     )
+
+            # Re-read the durable Operation and Request after target revalidation
+            # and trusted-context construction. ProcessManager and the native
+            # helper repeat cancellation/deadline admission at their own boundary.
+            try:
+                final_operation = self._approval_store.get_operation(request.operation_id)
+                final_state = self._request_state_getter(request.request_id)
+                final_conversation = self._conversation_id_for_request(request.request_id)
+            except Exception:
+                return self._finish_unknown(
+                    request, entry, "operation_final_dispatch_context_unavailable",
+                    release_fence=False,
+                )
+            final_ledger = final_operation.get("action_ledger") if isinstance(final_operation, dict) else None
+            final_entry = next(
+                (
+                    item for item in final_ledger
+                    if isinstance(item, dict) and item.get("action_id") == request.action_id
+                ),
+                None,
+            ) if isinstance(final_ledger, list) else None
+            if (
+                not isinstance(final_operation, dict)
+                or final_operation.get("status") != "executing"
+                or final_operation.get("approval_id") != request.approval_id
+                or final_operation.get("operation_digest") != request.expected_operation_digest
+                or final_operation.get("request_id") != request.request_id
+                or final_operation.get("conversation_id") != request.conversation_id
+                or final_conversation != request.conversation_id
+                or not isinstance(final_state, dict)
+                or final_state.get("request_id") != request.request_id
+                or final_state.get("status") != "awaiting_computer_use"
+                or final_state.get("computer_use_enabled") is not True
+                or final_state.get("computer_use_operation_id") != request.operation_id
+                or final_state.get("computer_use_operation_action_id") != request.action_id
+                or final_state.get("computer_use_execution_admitted") is not True
+                or final_state.get("provider") != final_operation.get("provider_id")
+                or final_state.get("computer_use_model_id") != final_operation.get("model_id")
+                or final_entry is None
+                or final_entry.get("status") != "admitted"
+                or final_entry.get("action_digest") != entry.get("action_digest")
+            ):
+                return self._finish_unknown(
+                    request, entry, "operation_final_dispatch_context_changed",
+                    release_fence=False,
+                )
+            try:
+                final_deadline = self._operation_deadline(final_operation)
+            except (KeyError, TypeError, ValueError):
+                return self._finish_unknown(
+                    request, entry, "operation_final_dispatch_deadline_invalid",
+                    release_fence=False,
+                )
+            final_remaining_seconds = int(
+                (final_deadline - datetime.now(timezone.utc)).total_seconds()
+            )
+            if final_remaining_seconds < 1:
+                return self._expire_before_dispatch(request, entry)
+
+            trusted_context = action_request.trusted_context
+            if isinstance(trusted_context, OperationActionTrustedContext):
+                action_request.trusted_context = OperationActionTrustedContext(
+                    operation_id=trusted_context.operation_id,
+                    action_id=trusted_context.action_id,
+                    request_id=trusted_context.request_id,
+                    conversation_id=trusted_context.conversation_id,
+                    operation_record=copy.deepcopy(final_operation),
+                    request_state=copy.deepcopy(final_state),
+                    approved_text=trusted_context.approved_text,
+                )
+            action_request.parameters["timeout_seconds"] = min(
+                action_request.parameters["timeout_seconds"],
+                final_remaining_seconds,
+            )
+            dispatched_at = datetime.now(timezone.utc).isoformat()
             try:
                 action_result = runtime.dispatch(action_request)
             except Exception:

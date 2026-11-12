@@ -9,7 +9,9 @@ from __future__ import annotations
 import json
 import platform
 import re
+import time
 from dataclasses import dataclass, replace
+from datetime import datetime, timedelta
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Callable, Mapping
@@ -108,9 +110,12 @@ class MacOSNativeInputAdapter:
             ):
                 return False
             payload = self._semantic_payload("semantic_click", binding)
+            deadline_epoch = self._operation_deadline_epoch(operation_record)
+            payload["operation_deadline_epoch"] = deadline_epoch
             try:
                 receipt = self._invoke(
                     target.request_id, payload, timeout_seconds,
+                    deadline_epoch=deadline_epoch,
                     expected_code="mouse_click_posted",
                 )
             except NativeInputError as exc:
@@ -161,9 +166,12 @@ class MacOSNativeInputAdapter:
                 return False
             payload = self._semantic_payload("semantic_key", binding)
             payload["key"] = key
+            deadline_epoch = self._operation_deadline_epoch(operation_record)
+            payload["operation_deadline_epoch"] = deadline_epoch
             try:
                 receipt = self._invoke(
                     target.request_id, payload, timeout_seconds,
+                    deadline_epoch=deadline_epoch,
                     expected_code="key_pair_posted",
                 )
             except NativeInputError as exc:
@@ -503,9 +511,12 @@ class MacOSNativeInputAdapter:
 
             payload = self._semantic_payload("semantic_type_text", binding)
             payload["text"] = text
+            deadline_epoch = self._operation_deadline_epoch(operation_record)
+            payload["operation_deadline_epoch"] = deadline_epoch
             try:
                 receipt = self._invoke(
                     target.request_id, payload, timeout_seconds,
+                    deadline_epoch=deadline_epoch,
                     expected_code="unicode_text_posted",
                 )
             except NativeInputError as exc:
@@ -551,9 +562,12 @@ class MacOSNativeInputAdapter:
                 "x_pixel": target.x_pixel,
                 "y_pixel": target.y_pixel,
             }
+            deadline_epoch = self._operation_deadline_epoch(operation_record)
+            payload["operation_deadline_epoch"] = deadline_epoch
             try:
                 receipt = self._invoke(
                     target.request_id, payload, timeout_seconds,
+                    deadline_epoch=deadline_epoch,
                     expected_code="mouse_click_posted",
                 )
             except NativeInputError as exc:
@@ -607,12 +621,31 @@ class MacOSNativeInputAdapter:
             payload["expected_value"] = binding.value
         return payload
 
+    @staticmethod
+    def _operation_deadline_epoch(operation_record: Mapping[str, Any]) -> float:
+        if not isinstance(operation_record, Mapping):
+            raise NativeInputError("operation_deadline_metadata_invalid")
+        envelope = operation_record.get("envelope")
+        scope = envelope.get("scope") if isinstance(envelope, Mapping) else None
+        try:
+            created_at = datetime.fromisoformat(operation_record["created_at"])
+            deadline_seconds = scope.get("deadline_seconds") if isinstance(scope, Mapping) else None
+        except (KeyError, TypeError, ValueError) as exc:
+            raise NativeInputError("operation_deadline_metadata_invalid") from exc
+        if (
+            created_at.tzinfo is None or created_at.utcoffset() is None
+            or type(deadline_seconds) is not int or not 1 <= deadline_seconds <= 900
+        ):
+            raise NativeInputError("operation_deadline_metadata_invalid")
+        return (created_at + timedelta(seconds=deadline_seconds)).timestamp()
+
     def _invoke(
         self,
         request_id: str,
         payload: dict[str, Any],
         timeout_seconds: int,
         *,
+        deadline_epoch: float,
         expected_code: str,
     ) -> NativeInputDispatchReceipt:
         if platform.system() != "Darwin":
@@ -629,6 +662,12 @@ class MacOSNativeInputAdapter:
             or not self.MIN_TIMEOUT_SECONDS <= timeout_seconds <= self.MAX_TIMEOUT_SECONDS
         ):
             raise NativeInputError("native_input_timeout_invalid")
+        if (
+            isinstance(deadline_epoch, bool)
+            or not isinstance(deadline_epoch, (int, float))
+            or not time.time() < float(deadline_epoch)
+        ):
+            raise NativeInputError("operation_deadline_expired_before_dispatch")
         try:
             encoded = json.dumps(
                 payload,
@@ -648,20 +687,25 @@ class MacOSNativeInputAdapter:
 
         token = ProcessManager.set_request_id(request_id)
         try:
-            result = self._process_manager.run(
+            result = self._process_manager.run_with_deadline(
                 "/usr/bin/swift",
                 [str(helper)],
                 Path(__file__).resolve().parent,
                 timeout_seconds,
                 input_data=encoded,
+                deadline_epoch=float(deadline_epoch),
             )
         except (OSError, TypeError, ValueError) as exc:
             raise NativeInputError("native_input_helper_failed") from exc
         finally:
             ProcessManager.reset_request_id(token)
 
+        if getattr(result, "deadline_expired", False):
+            raise NativeInputError("operation_deadline_expired_before_dispatch")
         if getattr(result, "cancelled", False):
-            raise NativeInputDispatchUnknown("native_input_cancelled_dispatch_unknown")
+            if getattr(result, "process_started", False) is True:
+                raise NativeInputDispatchUnknown("native_input_cancelled_dispatch_unknown")
+            raise NativeInputError("native_input_cancelled_before_dispatch")
         if getattr(result, "timed_out", False):
             raise NativeInputDispatchUnknown("native_input_timed_out_dispatch_unknown")
         if getattr(result, "success", False) is not True:

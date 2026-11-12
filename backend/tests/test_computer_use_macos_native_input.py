@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from dataclasses import replace
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -101,7 +101,11 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             target_resolver=self.resolver,
             process_manager=self.process_manager,
         )
-        self.operation = {"operation_id": "o" * 32}
+        self.operation = {
+            "operation_id": "o" * 32,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "envelope": {"scope": {"deadline_seconds": 60}},
+        }
         self.request_state = {"request_id": "request-1"}
         self.conversation_id = "c" * 32
         self.success_output = json.dumps({
@@ -119,7 +123,11 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             "operation_id": operation_id,
             "request_id": "request-1",
             "conversation_id": "c" * 32,
-            "envelope": {"scope": {"application_targets": ["com.example.editor"]}},
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "envelope": {"scope": {
+                "application_targets": ["com.example.editor"],
+                "deadline_seconds": 60,
+            }},
             "action_ledger": [{
                 "action_id": action_id, "action_type": action_type,
                 "status": "admitted", "parameters": parameters,
@@ -273,6 +281,11 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         self.assertEqual(payload["mode"], "semantic_click")
         self.assertEqual(payload["ax_identifier"], "save-button")
         self.assertEqual(payload["expected_value"], "false")
+        self.assertEqual(
+            payload["operation_deadline_epoch"],
+            self.adapter._operation_deadline_epoch(self.operation),
+        )
+        self.assertEqual(kwargs["deadline_epoch"], payload["operation_deadline_epoch"])
         self.assertNotIn("text", payload)
         self.assertEqual(run.call_args.args[:2][0], "/usr/bin/swift")
 
@@ -306,7 +319,11 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             "request_id": "request-1",
             "conversation_id": "c" * 32,
             "status": "executing",
-            "envelope": {"scope": {"application_targets": ["com.example.editor"]}},
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "envelope": {"scope": {
+                "application_targets": ["com.example.editor"],
+                "deadline_seconds": 60,
+            }},
             "action_ledger": [{
                 "action_id": "x" * 32, "action_type": "TYPE_TEXT", "status": "admitted",
             }],
@@ -488,6 +505,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             "image_height": 80,
             "x_pixel": 50,
             "y_pixel": 40,
+            "operation_deadline_epoch": self.adapter._operation_deadline_epoch(self.operation),
         })
 
     def test_semantic_key_uses_only_allowlisted_single_key(self):
@@ -649,7 +667,8 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
 
     def test_process_cancellation_is_not_reported_as_dispatch(self):
         cancelled = ProcessResult(
-            False, "cancelled", "", "", -15, cancelled=True
+            False, "cancelled", "", "", -15,
+            cancelled=True, process_started=True,
         )
         with (
             patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
@@ -665,6 +684,48 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
                     request_state=self.request_state,
                     conversation_id=self.conversation_id,
                 )
+
+    def test_process_cancellation_before_helper_start_is_definite_no_dispatch(self):
+        cancelled = ProcessResult(
+            False, "cancelled", "", "", None, cancelled=True,
+        )
+        with (
+            patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
+            patch.object(self.process_manager, "run", return_value=cancelled),
+            self._allow_semantic(),
+        ):
+            with self.assertRaisesRegex(
+                NativeInputError, "native_input_cancelled_before_dispatch"
+            ):
+                self.adapter.click_semantic(
+                    _semantic_target(),
+                    operation_record=self.operation,
+                    request_state=self.request_state,
+                    conversation_id=self.conversation_id,
+                )
+
+    def test_expired_operation_deadline_rejects_before_helper_start(self):
+        expired_operation = dict(self.operation)
+        expired_operation["created_at"] = (
+            datetime.now(timezone.utc) - timedelta(seconds=61)
+        ).isoformat()
+        with (
+            patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
+            patch.object(self.process_manager, "run") as run,
+            self._allow_semantic(binding=replace(
+                _binding(), role="AXCheckBox", label="Enable feature", value="false"
+            )),
+        ):
+            with self.assertRaisesRegex(
+                NativeInputError, "operation_deadline_expired_before_dispatch"
+            ):
+                self.adapter.click_semantic(
+                    replace(_semantic_target(), role="AXCheckBox", label="Enable feature"),
+                    operation_record=expired_operation,
+                    request_state=self.request_state,
+                    conversation_id=self.conversation_id,
+                )
+        run.assert_not_called()
 
     def test_non_macos_platform_is_rejected(self):
         with (
@@ -738,7 +799,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
     def test_visual_click_dispatches_to_resolved_process(self):
         source = Path(__file__).parents[1] / "agent" / "computer_use" / "macos_native_input.swift"
         content = source.read_text(encoding="utf-8")
-        self.assertIn('guard postClick(point, to: pid)', content)
+        self.assertIn('guard postClick(point, to: pid, deadlineEpoch: deadlineEpoch)', content)
         self.assertNotIn('guard postClick(point) ', content)
 
     def test_helper_source_does_not_reintroduce_legacy_text_or_apple_script(self):
@@ -753,6 +814,8 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         self.assertIn("kAXValueAttribute", content)
         self.assertIn('let keyCodes: [String: CGKeyCode] = ["tab": 48]', content)
         self.assertIn("CGEvent", content)
+        self.assertIn("operation_deadline_epoch", content)
+        self.assertIn("Date().timeIntervalSince1970 < deadlineEpoch", content)
 
 
 if __name__ == "__main__":

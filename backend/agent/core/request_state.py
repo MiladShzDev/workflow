@@ -374,9 +374,10 @@ class RequestStateManager:
             if not isinstance(result, dict):
                 return True, result
             # Persist the admission fence before releasing the cancellation
-            # lock. A subsequent cancel cannot report success while this Action
-            # owns the request. Startup recovery resolves an interrupted claim
-            # as unknown in the approval store.
+            # lock. A later cancellation may terminalize this Request, while its
+            # synchronous process latch and the final dispatch check prevent a
+            # not-yet-started Action from crossing the native side-effect boundary.
+            # Startup recovery resolves interrupted claims as unknown.
             updated_state = deepcopy(state)
             updated_state["computer_use_execution_admitted"] = True
             updated_state["updated_at"] = self._now()
@@ -537,18 +538,44 @@ class RequestStateManager:
             self.requests[request_id] = updated_state
             return True
 
-    def cancel(self, request_id: str, reason: str = "Request cancelled") -> bool:
+    def cancel(
+        self,
+        request_id: str,
+        reason: str = "Request cancelled",
+        *,
+        on_cancel: Callable[[], object] | None = None,
+    ) -> bool:
+        if on_cancel is not None and not callable(on_cancel):
+            raise TypeError("on_cancel must be callable")
         with self._computer_use_admission_lock:
             state = self.requests.get(request_id)
             if state is None or state["status"] in self.TERMINAL_STATUSES:
                 return False
-            if state.get("computer_use_execution_admitted") is True:
+            operation_action_in_flight = (
+                state.get("computer_use_execution_admitted") is True
+                and isinstance(state.get("computer_use_operation_id"), str)
+                and isinstance(state.get("computer_use_operation_action_id"), str)
+            )
+            if (
+                state.get("computer_use_execution_admitted") is True
+                and not operation_action_in_flight
+            ):
                 return False
             if "cancelled" not in self.ALLOWED_TRANSITIONS.get(
                 state["status"],
                 frozenset(),
             ):
                 return False
+            if on_cancel is not None:
+                try:
+                    if on_cancel() is not True:
+                        return False
+                except Exception:
+                    self._logger.exception(
+                        "REQUEST_CANCELLATION_LATCH_FAILED request_id=%s",
+                        request_id,
+                    )
+                    return False
 
             updated_state = deepcopy(state)
             updated_state["response"] = {

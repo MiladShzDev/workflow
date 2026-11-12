@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextvars
+import math
 import os
 import signal
 import subprocess
@@ -20,6 +21,8 @@ class ProcessResult:
     return_code: int | None
     timed_out: bool = False
     cancelled: bool = False
+    process_started: bool = False
+    deadline_expired: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +61,7 @@ class ProcessManager:
     MAX_TERMINAL_RESULTS_PER_REQUEST = 4
     MAX_TERMINAL_RESULTS_TOTAL = 128
     TERMINAL_RESULTS_TTL_SECONDS = 120.0
+    CANCELLATION_TOMBSTONE_TTL_SECONDS = 900.0
     _request_id = contextvars.ContextVar("myagent_process_request_id", default=None)
     _capture_terminal_evidence = contextvars.ContextVar(
         "myagent_capture_terminal_evidence", default=False
@@ -75,7 +79,7 @@ class ProcessManager:
         self._terminal_results: dict[
             str, list[tuple[float, TerminalResultSnapshot]]
         ] = {}
-        self._cancelled_requests: set[str] = set()
+        self._cancelled_requests: dict[str, float] = {}
 
     @classmethod
     def set_request_id(cls, request_id: str | None):
@@ -105,6 +109,32 @@ class ProcessManager:
         finally:
             self._capture_terminal_evidence.reset(token)
 
+    def run_with_deadline(
+        self,
+        executable: str,
+        arguments: list[str],
+        cwd: Path,
+        timeout: int,
+        *,
+        deadline_epoch: float,
+        input_data: bytes | None = None,
+    ) -> ProcessResult:
+        """Run only when this manager can enforce the exact deadline contract."""
+        if type(self).run is not ProcessManager.run:
+            return ProcessResult(
+                False,
+                "Deadline-bound execution is unavailable for this ProcessManager override",
+                "", "", None, deadline_expired=True,
+            )
+        return self.run(
+            executable,
+            arguments,
+            cwd,
+            timeout,
+            input_data=input_data,
+            deadline_epoch=deadline_epoch,
+        )
+
     def run(
         self,
         executable: str,
@@ -114,6 +144,7 @@ class ProcessManager:
         *,
         input_data: bytes | None = None,
         capture_terminal_evidence: bool = False,
+        deadline_epoch: float | None = None,
     ) -> ProcessResult:
         if not isinstance(executable, str) or not executable:
             return self._failure("Executable is required")
@@ -132,6 +163,13 @@ class ProcessManager:
             return self._failure("Process working directory is invalid")
         if not isinstance(timeout, int) or isinstance(timeout, bool) or timeout <= 0 or timeout > self.MAX_TIMEOUT_SECONDS:
             return self._failure("Invalid process timeout")
+        if deadline_epoch is not None and (
+            isinstance(deadline_epoch, bool)
+            or not isinstance(deadline_epoch, (int, float))
+            or not math.isfinite(float(deadline_epoch))
+            or deadline_epoch <= 0
+        ):
+            return self._failure("Invalid process deadline")
 
         request_id = self._request_id.get()
         if not self._semaphore.acquire(timeout=0):
@@ -139,13 +177,21 @@ class ProcessManager:
 
         process = None
         try:
-            if request_id is not None and self._is_cancelled(request_id):
-                return ProcessResult(False, "Process execution cancelled", "", "", None, cancelled=True)
-
-            # Spawn and publish the child under the same lock used by cancel().
-            # This closes the gap where cancellation observed no process after
-            # Popen had started but before the child was registered.
+            # Cancellation, deadline admission, spawn and child publication share
+            # one lock. A prior cancellation prevents Popen; a later cancellation
+            # always observes the registered child and can terminate it.
             with self._lock:
+                self._purge_cancelled_requests_locked()
+                if request_id is not None and request_id in self._cancelled_requests:
+                    return ProcessResult(
+                        False, "Process execution cancelled", "", "", None,
+                        cancelled=True,
+                    )
+                if deadline_epoch is not None and time.time() >= deadline_epoch:
+                    return ProcessResult(
+                        False, "Process deadline expired before start", "", "", None,
+                        deadline_expired=True,
+                    )
                 process = subprocess.Popen(
                     [executable, *arguments],
                     cwd=str(cwd),
@@ -167,14 +213,34 @@ class ProcessManager:
                     datetime.now(timezone.utc).isoformat(),
                 )
 
-            if request_id is not None and self._is_cancelled(request_id):
-                self._terminate_process_group(process)
+            effective_timeout = float(timeout)
+            if deadline_epoch is not None:
+                remaining = deadline_epoch - time.time()
+                if remaining <= 0:
+                    self._terminate_process_group(process)
+                    stdout, stderr = process.communicate()
+                    return self._record_terminal_result(
+                        request_id,
+                        executable,
+                        process,
+                        ProcessResult(
+                            False,
+                            "Process deadline expired after start",
+                            self._decode_output(stdout),
+                            self._decode_output(stderr),
+                            process.returncode,
+                            timed_out=True,
+                            process_started=True,
+                        ),
+                        enabled=capture_terminal_evidence,
+                    )
+                effective_timeout = min(effective_timeout, remaining)
 
             try:
                 if input_data is None:
-                    stdout, stderr = process.communicate(timeout=timeout)
+                    stdout, stderr = process.communicate(timeout=effective_timeout)
                 else:
-                    stdout, stderr = process.communicate(input=input_data, timeout=timeout)
+                    stdout, stderr = process.communicate(input=input_data, timeout=effective_timeout)
                 cancelled = self._is_cancelled(request_id)
                 if cancelled:
                     return self._record_terminal_result(
@@ -188,6 +254,7 @@ class ProcessManager:
                             self._decode_output(stderr),
                             process.returncode,
                             cancelled=True,
+                            process_started=True,
                         ),
                         enabled=capture_terminal_evidence,
                     )
@@ -201,6 +268,7 @@ class ProcessManager:
                         self._decode_output(stdout),
                         self._decode_output(stderr),
                         process.returncode,
+                        process_started=True,
                     ),
                     enabled=capture_terminal_evidence,
                 )
@@ -218,6 +286,7 @@ class ProcessManager:
                         self._decode_output(stderr),
                         process.returncode,
                         timed_out=True,
+                        process_started=True,
                     ),
                     enabled=capture_terminal_evidence,
                 )
@@ -225,7 +294,12 @@ class ProcessManager:
             result = self._failure(str(exc))
             return (
                 self._record_terminal_result(
-                    request_id, executable, process, result,
+                    request_id, executable, process,
+                    ProcessResult(
+                        result.success, result.message, result.stdout, result.stderr,
+                        result.return_code, timed_out=result.timed_out,
+                        cancelled=result.cancelled, process_started=process is not None,
+                    ),
                     enabled=capture_terminal_evidence,
                 )
                 if process is not None else result
@@ -243,9 +317,6 @@ class ProcessManager:
                         metadata.pop(process, None)
                         if not metadata:
                             self._process_metadata.pop(request_id, None)
-            if request_id is not None:
-                with self._lock:
-                    self._cancelled_requests.discard(request_id)
             self._semaphore.release()
 
     @staticmethod
@@ -371,17 +442,37 @@ class ProcessManager:
             after = sum(len(records) for records in self._terminal_results.values())
             return before - after
 
+    def latch_cancel_request(self, request_id: str) -> bool:
+        """Atomically prevent future helper starts for a cancelled request."""
+        if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 256:
+            return False
+        with self._lock:
+            self._purge_cancelled_requests_locked()
+            self._cancelled_requests[request_id] = (
+                time.monotonic() + self.CANCELLATION_TOMBSTONE_TTL_SECONDS
+            )
+        return True
+
+    def cancel_request(self, request_id: str) -> bool:
+        """Latch cancellation and terminate every currently registered request child."""
+        if not self.latch_cancel_request(request_id):
+            return False
+        with self._lock:
+            processes = list(self._processes.get(request_id, set()))
+        for process in processes:
+            self._terminate_process_group(process)
+        return True
+
     def cancel(self, request_id: str) -> int:
         if not isinstance(request_id, str) or not request_id.strip():
             return 0
         with self._lock:
             processes = list(self._processes.get(request_id, set()))
-            # Do not leave a cancellation tombstone for an Action that has no
-            # tracked child process. This API reports confirmed live-process
-            # termination only; callers may retry while the helper is active.
             if not processes:
                 return 0
-            self._cancelled_requests.add(request_id)
+            self._cancelled_requests[request_id] = (
+                time.monotonic() + self.CANCELLATION_TOMBSTONE_TTL_SECONDS
+            )
         terminated = sum(
             1 for process in processes if self._terminate_process_group(process)
         )
@@ -391,7 +482,8 @@ class ProcessManager:
         with self._lock:
             processes = [p for group in self._processes.values() for p in group]
             request_ids = [request_id for request_id in self._processes if request_id is not None]
-            self._cancelled_requests.update(request_ids)
+            expires_at = time.monotonic() + self.CANCELLATION_TOMBSTONE_TTL_SECONDS
+            self._cancelled_requests.update({request_id: expires_at for request_id in request_ids})
         terminated = sum(
             1 for process in processes if self._terminate_process_group(process)
         )
@@ -401,10 +493,17 @@ class ProcessManager:
         with self._lock:
             return sum(len(group) for group in self._processes.values())
 
+    def _purge_cancelled_requests_locked(self) -> None:
+        now = time.monotonic()
+        for request_id, expires_at in tuple(self._cancelled_requests.items()):
+            if expires_at <= now:
+                del self._cancelled_requests[request_id]
+
     def _is_cancelled(self, request_id: str | None) -> bool:
         if request_id is None:
             return False
         with self._lock:
+            self._purge_cancelled_requests_locked()
             return request_id in self._cancelled_requests
 
     @classmethod

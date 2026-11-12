@@ -15,10 +15,15 @@ class ControlledEngine:
         self.started = asyncio.Event()
         self.cancelled = False
         self.cancel_calls = []
+        self.latch_calls = []
         self.active = 0
         self.max_active = 0
         self.calls = []
         self.provider_names = []
+
+    def latch_cancellation(self, request_id):
+        self.latch_calls.append(request_id)
+        return True
 
     async def cancel(self, request_id):
         self.cancel_calls.append(request_id)
@@ -126,6 +131,7 @@ class RequestWorkerLifecycleTests(RequestStoreIsolationMixin, unittest.IsolatedA
         self.assertEqual(manager.get(request_id)["response"]["status"], "cancelled")
         self.assertTrue(engine.cancelled)
         self.assertEqual(engine.cancel_calls, [request_id])
+        self.assertEqual(engine.latch_calls, [request_id])
         self.assertEqual(engine.active, 0)
         self.assertFalse(worker.is_running(request_id))
 

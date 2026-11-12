@@ -118,7 +118,7 @@ class RequestStatePersistenceTests(unittest.TestCase):
                 True,
             )
 
-    def test_operation_action_admission_fences_cancellation_and_binds_operation(self):
+    def test_operation_action_admission_allows_cancellation_without_dropping_its_fence(self):
         with tempfile.TemporaryDirectory() as directory:
             manager = RequestStateManager(RequestStore(directory))
             manager.register_local_computer_use_request("operation-request", "local", "open editor")
@@ -126,18 +126,38 @@ class RequestStatePersistenceTests(unittest.TestCase):
             manager.update_status("operation-request", "running")
             manager.update_status("operation-request", "awaiting_computer_use")
             op_id = "a" * 32
-            admitted, claim = manager.run_if_operation_action_active("operation-request", op_id, lambda: {"action_id": "b" * 32})
+            action_id = "b" * 32
+            admitted, claim = manager.run_if_operation_action_active(
+                "operation-request", op_id, lambda: {"action_id": action_id}
+            )
             self.assertTrue(admitted)
-            self.assertFalse(manager.cancel("operation-request"))
+            self.assertEqual(claim, {"action_id": action_id})
+            cancellation_latches = []
+            self.assertTrue(manager.cancel(
+                "operation-request",
+                on_cancel=lambda: cancellation_latches.append("latched") or True,
+            ))
+            self.assertEqual(cancellation_latches, ["latched"])
+            state = manager.get("operation-request")
+            self.assertEqual(state["status"], "cancelled")
+            self.assertIs(state["computer_use_execution_admitted"], True)
+            self.assertEqual(state["computer_use_operation_id"], op_id)
+            self.assertEqual(state["computer_use_operation_action_id"], action_id)
             self.assertFalse(manager.complete_computer_use_session("operation-request"))
-            self.assertFalse(manager.release_operation_action_admission("operation-request", "c" * 32, "b" * 32))
-            self.assertTrue(manager.release_operation_action_admission("operation-request", op_id, "b" * 32))
-            self.assertTrue(manager.release_operation_scope("operation-request", op_id))
-            next_admitted, _ = manager.run_if_operation_action_active(
+            self.assertFalse(manager.release_operation_action_admission(
+                "operation-request", "c" * 32, action_id
+            ))
+            self.assertTrue(manager.release_operation_action_admission(
+                "operation-request", op_id, action_id
+            ))
+            self.assertFalse(manager.release_operation_scope("operation-request", op_id))
+            next_admitted, reason = manager.run_if_operation_action_active(
                 "operation-request", "c" * 32, lambda: {"action_id": "d" * 32},
             )
-            self.assertTrue(next_admitted)
-            self.assertFalse(manager.cancel("operation-request"))
+            self.assertFalse(next_admitted)
+            self.assertEqual(
+                reason["admission_rejected"], "request_not_found_or_cancelled"
+            )
 
     def test_terminal_idempotent_operation_action_replay_does_not_acquire_fence(self):
         with tempfile.TemporaryDirectory() as directory:

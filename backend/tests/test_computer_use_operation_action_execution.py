@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from agent.actions.models import ActionRequest, ActionResult
 from agent.computer_use.approval_store import ComputerUseApprovalStore
@@ -1039,6 +1040,57 @@ class OperationActionExecutionTests(unittest.TestCase):
             result.result_code, "operation_target_revalidation_context_changed"
         )
         self.assertEqual(self.action_executor.calls, [])
+
+    def test_operation_deadline_is_rechecked_after_target_revalidation(self):
+        use_case = self._use_case()
+
+        def expire_during_revalidation(*args):
+            operation = self.store._read_operation(self.record["operation_id"])
+            operation["created_at"] = (
+                datetime.now(timezone.utc) - timedelta(seconds=121)
+            ).isoformat()
+            self.store._write_operation(operation)
+            return True
+
+        runtime = SimpleNamespace(
+            max_timeout_seconds=120,
+            authorize=lambda *args: True,
+            revalidate_target=expire_during_revalidation,
+            dispatch=self.action_executor.execute,
+            verify=use_case._outcome_verification_service.verify,
+        )
+        with patch.object(use_case._runtime_registry, "resolve", return_value=runtime):
+            result = use_case.execute(self._request())
+
+        self.assertEqual(result.status, OperationActionExecutionStatus.FAILED)
+        self.assertEqual(result.result_code, "operation_deadline_expired_before_dispatch")
+        self.assertEqual(self.action_executor.calls, [])
+        self.assertEqual(
+            self.store.get_operation(self.record["operation_id"])["status"],
+            "expired",
+        )
+
+    def test_request_cancellation_during_target_revalidation_blocks_dispatch(self):
+        use_case = self._use_case()
+
+        def cancel_during_revalidation(*args):
+            self.assertTrue(self.manager.cancel("request-1"))
+            return True
+
+        runtime = SimpleNamespace(
+            max_timeout_seconds=120,
+            authorize=lambda *args: True,
+            revalidate_target=cancel_during_revalidation,
+            dispatch=self.action_executor.execute,
+            verify=use_case._outcome_verification_service.verify,
+        )
+        with patch.object(use_case._runtime_registry, "resolve", return_value=runtime):
+            result = use_case.execute(self._request())
+
+        self.assertEqual(result.status, OperationActionExecutionStatus.UNKNOWN)
+        self.assertEqual(result.result_code, "operation_final_dispatch_context_changed")
+        self.assertEqual(self.action_executor.calls, [])
+        self.assertEqual(self.manager.get("request-1")["status"], "cancelled")
 
     def test_wrong_action_fence_prevents_dispatch(self):
         state = self.manager.get("request-1")

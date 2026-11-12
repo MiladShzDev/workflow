@@ -4,7 +4,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from agent.process_manager import ProcessManager
 
@@ -72,6 +72,41 @@ class ProcessManagerTests(unittest.TestCase):
 
         self.assertEqual(manager.cancel("request-not-running"), 0)
         self.assertNotIn("request-not-running", manager._cancelled_requests)
+
+    def test_request_cancellation_latches_before_child_registration(self):
+        manager = ProcessManager()
+        self.assertTrue(manager.cancel_request("request-latched"))
+
+        with tempfile.TemporaryDirectory() as directory:
+            token = manager.set_request_id("request-latched")
+            try:
+                with patch("agent.process_manager.subprocess.Popen") as popen:
+                    result = manager.run(
+                        sys.executable, ["-c", "print('must not run')"],
+                        Path(directory), 10,
+                    )
+                popen.assert_not_called()
+            finally:
+                manager.reset_request_id(token)
+
+        self.assertFalse(result.success)
+        self.assertTrue(result.cancelled)
+        self.assertFalse(result.process_started)
+        self.assertIn("request-latched", manager._cancelled_requests)
+
+    def test_expired_deadline_prevents_process_spawn(self):
+        manager = ProcessManager()
+        with tempfile.TemporaryDirectory() as directory:
+            with patch("agent.process_manager.subprocess.Popen") as popen:
+                result = manager.run(
+                    sys.executable, ["-c", "print('must not run')"],
+                    Path(directory), 10, deadline_epoch=time.time() - 1,
+                )
+            popen.assert_not_called()
+
+        self.assertFalse(result.success)
+        self.assertTrue(result.deadline_expired)
+        self.assertFalse(result.process_started)
 
     def test_capacity_is_bounded(self):
         manager = ProcessManager(max_concurrent=1)
