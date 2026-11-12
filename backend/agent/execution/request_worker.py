@@ -23,6 +23,7 @@ class RequestWorker:
         self.engine = engine
         self._tasks: dict[str, asyncio.Task] = {}
         self._engine_cancellations: set[str] = set()
+        self._latched_cancellations: set[str] = set()
 
         configured_limit = max_concurrent_requests
         if configured_limit is None:
@@ -247,16 +248,23 @@ class RequestWorker:
             return False
         latch_cancellation = getattr(self.engine, "latch_cancellation", None)
         if callable(latch_cancellation):
+            def latch_request_cancellation():
+                latched = latch_cancellation(request_id)
+                if latched is True:
+                    self._latched_cancellations.add(request_id)
+                return latched
+
             cancelled = request_manager.cancel(
                 request_id,
-                on_cancel=lambda: latch_cancellation(request_id),
+                on_cancel=latch_request_cancellation,
             )
         else:
             cancelled = request_manager.cancel(request_id)
         if not cancelled:
             return False
         self._schedule_engine_cancel(
-            request_id, cancellation_already_latched=callable(latch_cancellation)
+            request_id,
+            cancellation_already_latched=request_id in self._latched_cancellations,
         )
         task = self._tasks.get(request_id)
         if task is not None and not task.done():
@@ -266,11 +274,15 @@ class RequestWorker:
     def _schedule_engine_cancel(
         self, request_id: str, *, cancellation_already_latched: bool = False
     ):
-        if not cancellation_already_latched:
+        if (
+            not cancellation_already_latched
+            and request_id not in self._latched_cancellations
+        ):
             latch_cancellation = getattr(self.engine, "latch_cancellation", None)
             if callable(latch_cancellation):
                 try:
-                    latch_cancellation(request_id)
+                    if latch_cancellation(request_id) is True:
+                        self._latched_cancellations.add(request_id)
                 except Exception:
                     self._logger.exception(
                         "LIFECYCLE synchronous cancellation latch failed request_id=%s",
@@ -317,6 +329,7 @@ class RequestWorker:
         current = self._tasks.get(request_id)
         if current is task:
             self._tasks.pop(request_id, None)
+            self._latched_cancellations.discard(request_id)
         if not task.cancelled():
             task.exception()
 

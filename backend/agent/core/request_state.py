@@ -471,6 +471,8 @@ class RequestStateManager:
             state = self.requests.get(request_id)
             if (
                 state is None
+                or state.get("status") != "awaiting_computer_use"
+                or state.get("computer_use_enabled") is not True
                 or state.get("computer_use_operation_id") != operation_id
                 or state.get("computer_use_execution_admitted") is True
             ):

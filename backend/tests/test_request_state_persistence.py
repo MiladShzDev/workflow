@@ -151,6 +151,10 @@ class RequestStatePersistenceTests(unittest.TestCase):
                 "operation-request", op_id, action_id
             ))
             self.assertFalse(manager.release_operation_scope("operation-request", op_id))
+            self.assertEqual(
+                manager.get("operation-request")["computer_use_operation_id"],
+                op_id,
+            )
             next_admitted, reason = manager.run_if_operation_action_active(
                 "operation-request", "c" * 32, lambda: {"action_id": "d" * 32},
             )
