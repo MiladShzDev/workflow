@@ -139,8 +139,8 @@ class MacOSPostActionVerificationTests(unittest.TestCase):
         request = SimpleNamespace(
             request_id="computer-use-cancel-test",
             parameters={
-                "action": "click",
-                "parameters": {"x": 1, "y": 1, "target_application": "TextEdit"},
+                "action": "launch_application",
+                "parameters": {"application": "TextEdit"},
                 "timeout_seconds": 30,
             },
         )
