@@ -668,7 +668,12 @@ class MacOSNativeInputAdapter:
             raise NativeInputDispatchUnknown("native_input_helper_failed_dispatch_unknown")
         output = getattr(result, "stdout", None)
         if not isinstance(output, str):
-            raise NativeInputError("native_input_helper_output_invalid")
+            # The helper process completed successfully, so native events may
+            # already have been posted. An unusable receipt is an uncertain
+            # outcome, never proof that dispatch did not occur.
+            raise NativeInputDispatchUnknown(
+                "native_input_helper_output_invalid_dispatch_unknown"
+            )
         try:
             raw = output.encode("utf-8", errors="strict")
             if not raw or len(raw) > self.MAX_OUTPUT_BYTES:

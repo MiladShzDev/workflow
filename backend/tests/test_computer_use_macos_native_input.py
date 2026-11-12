@@ -616,7 +616,29 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             self._allow_semantic(),
         ):
             with self.assertRaisesRegex(
-                NativeInputError, "native_input_helper_output_invalid_dispatch_unknown"
+                NativeInputDispatchUnknown, "native_input_helper_output_invalid_dispatch_unknown"
+            ):
+                self.adapter.click_semantic(
+                    _semantic_target(),
+                    operation_record=self.operation,
+                    request_state=self.request_state,
+                    conversation_id=self.conversation_id,
+                )
+
+    def test_successful_helper_with_non_string_stdout_is_dispatch_unknown(self):
+        completed_without_receipt = ProcessResult(
+            True, "completed", None, "", 0
+        )
+        with (
+            patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
+            patch.object(
+                self.process_manager, "run", return_value=completed_without_receipt
+            ),
+            self._allow_semantic(),
+        ):
+            with self.assertRaisesRegex(
+                NativeInputDispatchUnknown,
+                "native_input_helper_output_invalid_dispatch_unknown",
             ):
                 self.adapter.click_semantic(
                     _semantic_target(),
