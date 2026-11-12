@@ -276,10 +276,58 @@ class ActionDescriptorCatalogue:
         spec = self._specs.get(action_type)
         if spec is None or set(parameters) != spec.parameter_keys:
             return None
-        return spec if strategies.validate(spec.target_binding_strategy, parameters.get(spec.target_parameter)) else None
+        target = parameters if spec.target_parameter == "$self" else parameters.get(spec.target_parameter)
+        return spec if strategies.validate(spec.target_binding_strategy, target) else None
 
 
 DEFAULT_ACTION_DESCRIPTOR_CATALOGUE = ActionDescriptorCatalogue(_CATALOGUE)
+
+# Trusted candidate contracts remain separate from the production default.
+# They support bounded implementation and regression work without activating
+# any Batch 7 Action in production composition.
+BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE = ActionDescriptorCatalogue({
+    **_CATALOGUE,
+    "CLICK": ActionDescriptorSpec(
+        action_type="CLICK", effect="ui.checkbox.toggle",
+        parameter_keys=frozenset({"target"}), target_kind="semantic_element",
+        target_parameter="target", intent_guard="proposal_matches_semantic_click_intent",
+        postcondition_id="checkbox_state_toggled",
+        verifier_source="trusted_macos_semantic_ui_postcondition",
+        target_binding_strategy="semantic_action_target_v1",
+        target_scope_field="application_targets", scope_identity_field="application",
+        adapter_operation="semantic_click",
+        required_capabilities=("ui.application.control", "ui.native.input"),
+        risk_class="medium", max_timeout_seconds=15,
+        precondition_ids=("request_active", "effective_policy_allows_action", "target_revalidated_before_dispatch"),
+    ),
+    "PRESS_KEY": ActionDescriptorSpec(
+        action_type="PRESS_KEY", effect="ui.press_key.tab",
+        parameter_keys=frozenset({"target", "key"}), target_kind="semantic_element",
+        target_parameter="target", intent_guard="proposal_matches_semantic_tab_intent",
+        postcondition_id="focus_moved_to_other_control",
+        verifier_source="trusted_macos_semantic_ui_postcondition",
+        target_binding_strategy="semantic_action_target_v1",
+        target_scope_field="application_targets", scope_identity_field="application",
+        adapter_operation="semantic_tab",
+        required_capabilities=("ui.application.control", "ui.native.input"),
+        risk_class="medium", max_timeout_seconds=15,
+        precondition_ids=("request_active", "effective_policy_allows_action", "target_revalidated_before_dispatch"),
+    ),
+    "TYPE_TEXT": ActionDescriptorSpec(
+        action_type="TYPE_TEXT", effect="ui.type_text",
+        parameter_keys=frozenset({"observation_ref", "application_id", "window_id", "element_id"}),
+        target_kind="semantic_element", target_parameter="$self",
+        intent_guard="proposal_matches_semantic_type_text_intent",
+        postcondition_id="target_contains_approved_text",
+        verifier_source="trusted_macos_approved_text_readback",
+        target_binding_strategy="semantic_action_target_v1",
+        target_scope_field="application_targets", scope_identity_field="application",
+        adapter_operation="semantic_type_text",
+        required_capabilities=("ui.application.control", "ui.native.input"),
+        risk_class="medium", max_timeout_seconds=15,
+        precondition_ids=("request_active", "effective_policy_allows_action", "target_revalidated_before_dispatch"),
+    ),
+})
 
 
 def resolve_action_descriptor_spec(

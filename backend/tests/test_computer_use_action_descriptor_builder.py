@@ -3,15 +3,17 @@ import unittest
 from agent.actions.models import ActionRequest
 from agent.computer_use.action_descriptor_builder import (
     ActionDescriptorBuildError,
+    DEFAULT_ACTION_INTENT_GUARDS,
     build_trusted_operation_action_descriptor,
 )
+from agent.computer_use.action_descriptor_catalogue import BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE
 from agent.computer_use.operation_models import ComputerUseOperation
 
 
 class _Engine:
     policy_version = "policy-v1"
     allowed_operation_action_types = frozenset({
-        "LAUNCH_APPLICATION", "FOCUS_APPLICATION",
+        "LAUNCH_APPLICATION", "FOCUS_APPLICATION", "CLICK", "PRESS_KEY", "TYPE_TEXT",
     })
 
     def validate_proposal_request(self, request):
@@ -20,7 +22,8 @@ class _Engine:
 
 def _operation(*, target="Calculator", action="LAUNCH_APPLICATION",
                effect="application.launch", postcondition="application_running",
-               policy_version="policy-v1"):
+               policy_version="policy-v1", content_bindings=None,
+               max_action_count=4, allowed_action_types=None, allowed_effects=None):
     proposal = {
         "intent": {
             "goal": "Open the requested application",
@@ -29,12 +32,12 @@ def _operation(*, target="Calculator", action="LAUNCH_APPLICATION",
         "scope": {
             "application_targets": [target],
             "allowed_paths": [],
-            "allowed_effects": [effect],
-            "allowed_action_types": [action],
-            "max_action_count": 4,
+            "allowed_effects": allowed_effects or [effect],
+            "allowed_action_types": allowed_action_types or [action],
+            "max_action_count": max_action_count,
             "deadline_seconds": 120,
         },
-        "content_bindings": [],
+        "content_bindings": content_bindings or [],
         "visual_observation": {
             "local_capture_allowed": False,
             "remote_provider_disclosure_allowed": False,
@@ -88,13 +91,17 @@ def _request_state(prompt="User: open Calculator"):
 
 class TrustedActionDescriptorBuilderTests(unittest.TestCase):
     def build(self, action=None, operation=None, request_state=None, engine=None,
-              conversation_id=None):
+              conversation_id=None, catalogue=None):
+        kwargs = {}
+        if catalogue is not None:
+            kwargs["catalogue"] = catalogue
         return build_trusted_operation_action_descriptor(
             action or _request(),
             operation_record=operation or _operation(),
             request_state=request_state or _request_state(),
             conversation_id=conversation_id or "c" * 32,
             engine=engine or _Engine(),
+            **kwargs,
         )
 
     def test_launch_descriptor_is_backend_derived_and_bound_to_operation(self):
@@ -213,6 +220,42 @@ class TrustedActionDescriptorBuilderTests(unittest.TestCase):
             self.build(action=_request("click", "Calculator"))
         with self.assertRaises(ActionDescriptorBuildError):
             self.build(action=ActionRequest(name="computer_use", parameters={}))
+
+    def test_batch7_click_descriptor_binds_semantic_target_and_intent(self):
+        locator = {"observation_ref": "obs-1", "application_id": "com.apple.textedit", "window_id": "Document", "element_id": "checkbox-1"}
+        action = ActionRequest(name="computer_use", parameters={"action": "click", "parameters": {"target": locator}, "timeout_seconds": 15, "destructive": False, "confirmation_required": False})
+        descriptor = self.build(action=action, operation=_operation(target="com.apple.textedit", action="CLICK", effect="ui.checkbox.toggle", postcondition="checkbox_state_toggled"), request_state=_request_state("User: Open TextEdit and click the checkbox"), catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
+        self.assertEqual(descriptor.parameters, {"target": locator})
+        self.assertEqual(descriptor.effect, "ui.checkbox.toggle")
+        self.assertTrue(descriptor.target_binding_ref.startswith("operation-target:v1:"))
+        self.assertTrue(DEFAULT_ACTION_INTENT_GUARDS.matches("proposal_matches_semantic_click_intent", "User: Open TextEdit and click the checkbox", locator))
+
+    def test_batch7_tab_descriptor_requires_explicit_tab_intent(self):
+        locator = {"observation_ref": "obs-1", "application_id": "com.apple.textedit", "window_id": "Document", "element_id": "field-1"}
+        action = ActionRequest(name="computer_use", parameters={"action": "press_key", "parameters": {"target": locator, "key": "tab"}, "timeout_seconds": 15, "destructive": False, "confirmation_required": False})
+        operation = _operation(target="com.apple.textedit", action="PRESS_KEY", effect="ui.press_key.tab", postcondition="focus_moved_to_other_control")
+        descriptor = self.build(action=action, operation=operation, request_state=_request_state("User: press Tab in TextEdit"), catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
+        self.assertEqual(descriptor.parameters, {"target": locator, "key": "tab"})
+        with self.assertRaises(ActionDescriptorBuildError):
+            self.build(action=action, operation=operation, request_state=_request_state("User: press Return in TextEdit"), catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
+
+    def test_batch7_type_text_requires_sole_exact_content_binding_and_full_target(self):
+        locator = {"observation_ref": "obs-1", "application_id": "com.apple.textedit", "window_id": "Document", "element_id": "field-1"}
+        binding = {"content_id": "payload-ref", "media_type": "text/plain", "encoding": "utf-8", "byte_length": 5, "sha256": "c" * 64, "binding_mode": "exact"}
+        action = ActionRequest(name="computer_use", parameters={"action": "type_text", "parameters": locator, "timeout_seconds": 15, "destructive": False, "confirmation_required": False})
+        operation = _operation(target="com.apple.textedit", action="TYPE_TEXT", effect="ui.type_text", postcondition="target_contains_approved_text", content_bindings=[binding], max_action_count=1)
+        descriptor = self.build(action=action, operation=operation, request_state=_request_state("User: Open TextEdit and type hello"), catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
+        self.assertEqual(descriptor.parameters, locator)
+        self.assertTrue(descriptor.target_binding_ref.startswith("operation-target:v1:"))
+        mixed = _operation(target="com.apple.textedit", action="TYPE_TEXT", effect="ui.type_text", postcondition="target_contains_approved_text", content_bindings=[binding], max_action_count=2, allowed_action_types=["TYPE_TEXT", "CLICK"], allowed_effects=["ui.type_text", "ui.checkbox.toggle"])
+        with self.assertRaises(ActionDescriptorBuildError):
+            self.build(action=action, operation=mixed, request_state=_request_state("User: Open TextEdit and type hello"), catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
+
+    def test_batch7_descriptor_enforces_native_input_timeout_ceiling(self):
+        locator = {"observation_ref": "obs-1", "application_id": "com.apple.textedit", "window_id": "Document", "element_id": "checkbox-1"}
+        action = ActionRequest(name="computer_use", parameters={"action": "click", "parameters": {"target": locator}, "timeout_seconds": 16, "destructive": False, "confirmation_required": False})
+        with self.assertRaises(ActionDescriptorBuildError):
+            self.build(action=action, operation=_operation(target="com.apple.textedit", action="CLICK", effect="ui.checkbox.toggle", postcondition="checkbox_state_toggled"), request_state=_request_state("User: Open TextEdit and click the checkbox"), catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
 
     def test_descriptor_projection_is_defensive(self):
         descriptor = self.build()

@@ -15,7 +15,7 @@ Map<String, dynamic> _operation({
         if (actionTypes.contains('LAUNCH_APPLICATION')) 'application.launch',
         if (actionTypes.contains('FOCUS_APPLICATION')) 'application.focus',
         if (actionTypes.contains('CLICK')) 'ui.checkbox.toggle',
-        if (actionTypes.contains('PRESS_KEY')) 'test.press_key.effect',
+        if (actionTypes.contains('PRESS_KEY')) 'ui.press_key.tab',
         if (actionTypes.contains('TYPE_TEXT')) 'ui.type_text',
       ];
   final expectedConditions = conditions ??
@@ -473,7 +473,7 @@ void main() {
     'action_id': actionId,
     'sequence': 1,
     'action_type': type,
-    'effect': type == 'CLICK' ? 'ui.checkbox.toggle' : type == 'PRESS_KEY' ? 'test.press_key.effect' : 'ui.type_text',
+    'effect': type == 'CLICK' ? 'ui.checkbox.toggle' : type == 'PRESS_KEY' ? 'ui.press_key.tab' : 'ui.type_text',
     'target_binding_ref': 'operation-target:v1:' + ('d' * 64),
     'content_binding_ref': null,
     'parameters': parameters,

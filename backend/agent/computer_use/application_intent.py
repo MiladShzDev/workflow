@@ -344,6 +344,69 @@ def proposal_matches_press_key_intent(
     )
 
 
+def _requested_semantic_interaction_application(
+    request_prompt: str, *, english_verbs: frozenset[str], persian_verbs: frozenset[str]
+) -> str | None:
+    """Resolve one explicit action verb and its application; mixed intent fails closed."""
+    message = latest_user_turn(request_prompt)
+    if message is None:
+        return None
+    normalized = " ".join(message.split())
+    compound = _ENGLISH_COMPOUND_INTERACTION.fullmatch(normalized)
+    if compound is not None:
+        action = re.search(r"\band\s+(type|write|enter|paste|click|select)\b", normalized, re.IGNORECASE)
+        if action is not None and action.group(1).casefold() in english_verbs:
+            return _normalize_name(compound.group(1))
+    direct = _ENGLISH_DIRECT_INTERACTION.fullmatch(normalized)
+    if direct is not None:
+        action = re.match(r"(?:please\s+)?(type|write|enter|paste|click|select)\b", normalized, re.IGNORECASE)
+        if action is not None and action.group(1).casefold() in english_verbs:
+            return _normalize_name(direct.group(1))
+    persian_compound = _PERSIAN_COMPOUND_INTERACTION.fullmatch(normalized)
+    if persian_compound is not None:
+        action = re.search(r"(بنویس|تایپ کن|وارد کن|کلیک کن|انتخاب کن)\b", normalized)
+        if action is not None and action.group(1) in persian_verbs:
+            return _normalize_name(persian_compound.group(1))
+    persian_direct = _PERSIAN_DIRECT_INTERACTION.fullmatch(normalized)
+    if persian_direct is not None:
+        action = re.search(r"(بنویس|تایپ کن|وارد کن|کلیک کن|انتخاب کن)\b", normalized)
+        if action is not None and action.group(1) in persian_verbs:
+            return _normalize_name(persian_direct.group(1))
+    return None
+
+
+def _semantic_target_application(target: object) -> str | None:
+    if not isinstance(target, dict):
+        return None
+    application_id = target.get("application_id")
+    if not isinstance(application_id, str):
+        return None
+    return _BUNDLE_TO_NAME.get(application_id.strip().casefold())
+
+
+def proposal_matches_semantic_click_intent(request_prompt: str, target: object) -> bool:
+    expected = _requested_semantic_interaction_application(
+        request_prompt, english_verbs=frozenset({"click", "select"}),
+        persian_verbs=frozenset({"کلیک کن", "انتخاب کن"}),
+    )
+    actual = _semantic_target_application(target)
+    return expected is not None and actual is not None and expected == actual
+
+
+def proposal_matches_semantic_tab_intent(request_prompt: str, target: object) -> bool:
+    actual = _semantic_target_application(target)
+    return actual is not None and proposal_matches_press_key_intent(request_prompt, "tab", actual)
+
+
+def proposal_matches_semantic_type_text_intent(request_prompt: str, target: object) -> bool:
+    expected = _requested_semantic_interaction_application(
+        request_prompt, english_verbs=frozenset({"type", "write", "enter"}),
+        persian_verbs=frozenset({"بنویس", "تایپ کن", "وارد کن"}),
+    )
+    actual = _semantic_target_application(target)
+    return expected is not None and actual is not None and expected == actual
+
+
 _IMPORT_ENGLISH = re.compile(
     r"(?:please\s+)?(?:import|open|send|put|write|paste)\s+"
     r"(?:this|the\s+(?:text|content|file|payload))\s+"

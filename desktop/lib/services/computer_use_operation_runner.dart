@@ -59,10 +59,16 @@ class ComputerUseOperationRunner {
   static const Map<String, String> _effects = {
     'LAUNCH_APPLICATION': 'application.launch',
     'FOCUS_APPLICATION': 'application.focus',
+    'CLICK': 'ui.checkbox.toggle',
+    'PRESS_KEY': 'ui.press_key.tab',
+    'TYPE_TEXT': 'ui.type_text',
   };
   static const Map<String, String> _postconditions = {
     'LAUNCH_APPLICATION': 'application_running',
     'FOCUS_APPLICATION': 'application_focused',
+    'CLICK': 'checkbox_state_toggled',
+    'PRESS_KEY': 'focus_moved_to_other_control',
+    'TYPE_TEXT': 'target_contains_approved_text',
   };
 
   static bool canResume(Map<String, dynamic> operation) {

@@ -4,6 +4,7 @@ import unittest
 from agent.computer_use.action_descriptor_catalogue import (
     ACTION_DESCRIPTOR_CATALOGUE_VERSION,
     ActionDescriptorCatalogue,
+    BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
     catalogue_action_types,
     catalogue_action_specs,
     resolve_action_descriptor_spec,
@@ -20,6 +21,21 @@ class ActionDescriptorCatalogueTests(unittest.TestCase):
             catalogue_action_types(),
             frozenset({"LAUNCH_APPLICATION", "FOCUS_APPLICATION"}),
         )
+
+    def test_batch7_candidates_are_trusted_but_not_in_the_production_default(self):
+        self.assertEqual(catalogue_action_types(), frozenset({"LAUNCH_APPLICATION", "FOCUS_APPLICATION"}))
+        self.assertEqual(catalogue_action_types(BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE), frozenset({"LAUNCH_APPLICATION", "FOCUS_APPLICATION", "CLICK", "PRESS_KEY", "TYPE_TEXT"}))
+        locator = {"observation_ref": "obs", "application_id": "com.apple.textedit", "window_id": "Document", "element_id": "control"}
+        click = resolve_action_descriptor_spec("CLICK", {"target": locator}, catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
+        tab = resolve_action_descriptor_spec("PRESS_KEY", {"target": locator, "key": "tab"}, catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
+        text = resolve_action_descriptor_spec("TYPE_TEXT", locator, catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
+        self.assertEqual((click.effect, click.postcondition_id), ("ui.checkbox.toggle", "checkbox_state_toggled"))
+        self.assertEqual((tab.effect, tab.postcondition_id), ("ui.press_key.tab", "focus_moved_to_other_control"))
+        self.assertEqual((text.effect, text.postcondition_id), ("ui.type_text", "target_contains_approved_text"))
+        self.assertEqual(text.target_parameter, "$self")
+        for spec in (click, tab, text):
+            self.assertIn("ui.native.input", spec.required_capabilities)
+            self.assertEqual((spec.risk_class, spec.max_timeout_seconds), ("medium", 15))
 
     def test_current_specs_declare_adapter_policy_and_verifier_contract(self):
         launch = resolve_action_descriptor_spec(

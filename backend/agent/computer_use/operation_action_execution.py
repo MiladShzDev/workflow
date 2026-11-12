@@ -277,7 +277,11 @@ class OperationActionExecutionUseCase:
             except (KeyError, TypeError, ValueError, ActionDescriptorBuildError):
                 return self._finish_unknown(request, entry, "trusted_action_revalidation_failed")
 
-            target_value = entry["parameters"].get(spec.target_parameter)
+            target_value = (
+                entry["parameters"]
+                if spec.target_parameter == "$self"
+                else entry["parameters"].get(spec.target_parameter)
+            )
             target_id = self._target_strategies.scope_identity(
                 spec.target_binding_strategy, target_value
             )

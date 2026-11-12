@@ -25,6 +25,9 @@ from agent.computer_use.action_descriptor_catalogue import (
 from agent.computer_use.application_intent import (
     proposal_matches_focus_intent,
     proposal_matches_launch_intent,
+    proposal_matches_semantic_click_intent,
+    proposal_matches_semantic_tab_intent,
+    proposal_matches_semantic_type_text_intent,
 )
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
 from agent.computer_use.operation_models import ComputerUseOperation
@@ -134,6 +137,9 @@ class ActionIntentGuardRegistry:
 DEFAULT_ACTION_INTENT_GUARDS = ActionIntentGuardRegistry({
     "proposal_matches_launch_intent": proposal_matches_launch_intent,
     "proposal_matches_focus_intent": proposal_matches_focus_intent,
+    "proposal_matches_semantic_click_intent": proposal_matches_semantic_click_intent,
+    "proposal_matches_semantic_tab_intent": proposal_matches_semantic_tab_intent,
+    "proposal_matches_semantic_type_text_intent": proposal_matches_semantic_type_text_intent,
 })
 
 
@@ -192,6 +198,8 @@ def build_trusted_operation_action_descriptor(
     )
     if spec is None:
         _reject("action_descriptor_spec_unavailable")
+    if outer["timeout_seconds"] > spec.max_timeout_seconds:
+        _reject("computer_use_action_timeout_exceeds_descriptor")
     requires_confirmation = spec.risk_class in {"high", "critical"}
     if (
         outer["destructive"] is not requires_confirmation
@@ -264,7 +272,7 @@ def build_trusted_operation_action_descriptor(
         raise ActionDescriptorBuildError("computer_use_engine_validation_failed") from exc
 
     prompt = request_state.get("prompt")
-    target = parameters.get(spec.target_parameter)
+    target = parameters if spec.target_parameter == "$self" else parameters.get(spec.target_parameter)
     if not isinstance(prompt, str):
         _reject("registered_user_intent_missing")
     if not intent_guards.matches(spec.intent_guard, prompt, target):
@@ -274,6 +282,32 @@ def build_trusted_operation_action_descriptor(
     intent = envelope.get("intent")
     if not isinstance(scope, Mapping) or not isinstance(intent, Mapping):
         _reject("operation_scope_or_intent_invalid")
+    if action_type is ComputerUseAction.TYPE_TEXT:
+        bindings = envelope.get("content_bindings")
+        if (
+            scope.get("allowed_action_types") != ["TYPE_TEXT"]
+            or scope.get("allowed_effects") != ["ui.type_text"]
+            or scope.get("max_action_count") != 1
+            or not isinstance(bindings, list)
+            or len(bindings) != 1
+        ):
+            _reject("type_text_requires_sole_exact_content_bound_action")
+        binding = bindings[0]
+        if (
+            not isinstance(binding, Mapping)
+            or set(binding) != {"content_id", "media_type", "encoding", "byte_length", "sha256", "binding_mode"}
+            or not isinstance(binding.get("content_id"), str)
+            or not binding.get("content_id")
+            or binding.get("media_type") != "text/plain"
+            or binding.get("encoding") != "utf-8"
+            or binding.get("binding_mode") != "exact"
+            or type(binding.get("byte_length")) is not int
+            or not 1 <= binding["byte_length"] <= 40
+            or not isinstance(binding.get("sha256"), str)
+            or len(binding["sha256"]) != 64
+            or any(char not in "0123456789abcdef" for char in binding["sha256"])
+        ):
+            _reject("type_text_exact_content_binding_invalid")
     scope_identity = target_strategies.scope_identity(spec.target_binding_strategy, target)
     scope_values = scope.get(spec.target_scope_field)
     if (
