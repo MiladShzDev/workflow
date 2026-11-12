@@ -124,7 +124,7 @@ class TrustedActionDescriptorBuilderTests(unittest.TestCase):
         self.assertTrue(stored["target_binding_ref"].startswith("application-target:v1:"))
         self.assertEqual(len(stored["target_binding_ref"]), len("application-target:v1:") + 64)
 
-    def test_focus_descriptor_requires_focus_intent_and_exact_scope(self):
+    def test_focus_descriptor_requires_exact_approved_operation_scope(self):
         descriptor = self.build(
             action=_request("focus_application", "TextEdit"),
             operation=_operation(
@@ -142,7 +142,7 @@ class TrustedActionDescriptorBuilderTests(unittest.TestCase):
         self.assertEqual(len(descriptor.target_binding_ref), len("application-target:v1:") + 64)
         self.assertEqual(
             descriptor.preconditions,
-            ("request_active", "effective_policy_allows_action", "explicit_user_intent_matches_target"),
+            ("request_active", "effective_policy_allows_action", "operation_approval_verified"),
         )
 
     def test_executing_operation_can_build_next_sequential_action(self):
@@ -195,18 +195,18 @@ class TrustedActionDescriptorBuilderTests(unittest.TestCase):
         with self.assertRaises(ActionDescriptorBuildError):
             self.build(operation=_operation(postcondition="some other condition"))
 
-    def test_latest_registered_user_intent_must_match_exact_action(self):
-        with self.assertRaises(ActionDescriptorBuildError):
-            self.build(request_state=_request_state("User: open TextEdit"))
-        with self.assertRaises(ActionDescriptorBuildError):
-            self.build(
-                action=_request("focus_application", "TextEdit"),
-                operation=_operation(
-                    target="TextEdit", action="FOCUS_APPLICATION",
-                    effect="application.focus", postcondition="application_focused",
-                ),
-                request_state=_request_state("User: open TextEdit"),
-            )
+    def test_model_proposal_is_bound_by_the_approved_operation_not_prompt_regex(self):
+        descriptor = self.build(request_state=_request_state("User: open TextEdit"))
+        self.assertEqual(descriptor.action_type, "LAUNCH_APPLICATION")
+        focus = self.build(
+            action=_request("focus_application", "TextEdit"),
+            operation=_operation(
+                target="TextEdit", action="FOCUS_APPLICATION",
+                effect="application.focus", postcondition="application_focused",
+            ),
+            request_state=_request_state("User: open TextEdit"),
+        )
+        self.assertEqual(focus.action_type, "FOCUS_APPLICATION")
 
     def test_provider_cannot_inject_descriptor_or_parameter_metadata(self):
         with self.assertRaises(ActionDescriptorBuildError):
@@ -293,16 +293,16 @@ class TrustedActionDescriptorBuilderTests(unittest.TestCase):
                 ),
             )
 
-    def test_batch7_tab_descriptor_requires_explicit_tab_intent(self):
+    def test_tab_action_is_bound_by_approved_operation_scope_not_prompt_regex(self):
         locator = {"observation_ref": "obs-1", "application_id": "com.apple.textedit", "window_id": "Document", "element_id": "field-1"}
         action = ActionRequest(name="computer_use", parameters={"action": "press_key", "parameters": {"target": locator, "key": "tab"}, "timeout_seconds": 15, "destructive": False, "confirmation_required": False})
         operation = _operation(target="com.apple.textedit", action="PRESS_KEY", effect="ui.press_key.tab", postcondition="focus_moved_to_other_control")
         descriptor = self.build(action=action, operation=operation, request_state=_request_state("User: press Tab in TextEdit"), catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
         self.assertEqual(descriptor.parameters, {"target": locator, "key": "tab"})
-        with self.assertRaises(ActionDescriptorBuildError):
-            self.build(action=action, operation=operation, request_state=_request_state("User: press Return in TextEdit"), catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
+        mismatched_prompt = self.build(action=action, operation=operation, request_state=_request_state("User: press Return in TextEdit"), catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
+        self.assertEqual(mismatched_prompt.parameters, {"target": locator, "key": "tab"})
 
-    def test_batch7_type_text_requires_sole_exact_content_binding_and_full_target(self):
+    def test_batch7_type_text_accepts_compound_operation_with_exact_content_binding(self):
         locator = {"observation_ref": "obs-1", "application_id": "com.apple.textedit", "window_id": "Document", "element_id": "field-1"}
         binding = {"content_id": "payload-ref", "media_type": "text/plain", "encoding": "utf-8", "byte_length": 5, "sha256": "c" * 64, "binding_mode": "exact"}
         action = ActionRequest(name="computer_use", parameters={"action": "type_text", "parameters": locator, "timeout_seconds": 15, "destructive": False, "confirmation_required": False})
@@ -311,8 +311,8 @@ class TrustedActionDescriptorBuilderTests(unittest.TestCase):
         self.assertEqual(descriptor.parameters, locator)
         self.assertTrue(descriptor.target_binding_ref.startswith("operation-target:v1:"))
         mixed = _operation(target="com.apple.textedit", action="TYPE_TEXT", effect="ui.type_text", postcondition="target_contains_approved_text", content_bindings=[binding], max_action_count=2, allowed_action_types=["TYPE_TEXT", "CLICK"], allowed_effects=["ui.type_text", "ui.checkbox.toggle"])
-        with self.assertRaises(ActionDescriptorBuildError):
-            self.build(action=action, operation=mixed, request_state=_request_state("User: Open TextEdit and type hello"), catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
+        mixed_descriptor = self.build(action=action, operation=mixed, request_state=_request_state("User: Open TextEdit and type hello"), catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
+        self.assertEqual(mixed_descriptor.action_type, "TYPE_TEXT")
         extra_condition = _operation(target="com.apple.textedit", action="TYPE_TEXT", effect="ui.type_text", postcondition="target_contains_approved_text", content_bindings=[binding], max_action_count=1, success_conditions=["target_contains_approved_text", "application_focused"])
         with self.assertRaises(ActionDescriptorBuildError):
             self.build(action=action, operation=extra_condition, request_state=_request_state("User: Open TextEdit and type hello"), catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)

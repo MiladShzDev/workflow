@@ -53,7 +53,7 @@ _CATALOGUE = MappingProxyType({
         parameter_keys=frozenset({"application"}),
         target_kind="application",
         target_parameter="application",
-        intent_guard="proposal_matches_launch_intent",
+        intent_guard="operation_approval_scope",
         postcondition_id="application_running",
         verifier_source="trusted_macos_application_state_receipt",
         adapter_operation="launch_application",
@@ -69,7 +69,7 @@ _CATALOGUE = MappingProxyType({
         parameter_keys=frozenset({"application"}),
         target_kind="application",
         target_parameter="application",
-        intent_guard="proposal_matches_focus_intent",
+        intent_guard="operation_approval_scope",
         postcondition_id="application_focused",
         verifier_source="trusted_macos_application_state_receipt",
         adapter_operation="focus_application",
@@ -314,7 +314,7 @@ BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE = ActionDescriptorCatalogue({
     "CLICK": ActionDescriptorSpec(
         action_type="CLICK", effect="ui.checkbox.toggle",
         parameter_keys=frozenset({"target"}), target_kind="semantic_element",
-        target_parameter="target", intent_guard="proposal_matches_semantic_click_intent",
+        target_parameter="target", intent_guard="operation_approval_scope",
         postcondition_id="checkbox_state_toggled",
         verifier_source="trusted_macos_semantic_ui_postcondition",
         target_binding_strategy="semantic_action_target_v1",
@@ -323,11 +323,12 @@ BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE = ActionDescriptorCatalogue({
         required_capabilities=("ui.application.control", "ui.native.input"),
         risk_class="medium", max_timeout_seconds=15,
         precondition_ids=("request_active", "effective_policy_allows_action", "target_revalidated_before_dispatch"),
+        required_prior_action_types=("FOCUS_APPLICATION",),
     ),
     "PRESS_KEY": ActionDescriptorSpec(
         action_type="PRESS_KEY", effect="ui.press_key.tab",
         parameter_keys=frozenset({"target", "key"}), target_kind="semantic_element",
-        target_parameter="target", intent_guard="proposal_matches_semantic_tab_intent",
+        target_parameter="target", intent_guard="operation_approval_scope",
         postcondition_id="focus_moved_to_other_control",
         verifier_source="trusted_macos_semantic_ui_postcondition",
         target_binding_strategy="semantic_action_target_v1",
@@ -336,12 +337,13 @@ BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE = ActionDescriptorCatalogue({
         required_capabilities=("ui.application.control", "ui.native.input"),
         risk_class="medium", max_timeout_seconds=15,
         precondition_ids=("request_active", "effective_policy_allows_action", "target_revalidated_before_dispatch"),
+        required_prior_action_types=("FOCUS_APPLICATION",),
     ),
     "TYPE_TEXT": ActionDescriptorSpec(
         action_type="TYPE_TEXT", effect="ui.type_text",
         parameter_keys=frozenset({"observation_ref", "application_id", "window_id", "element_id"}),
         target_kind="semantic_element", target_parameter="$self",
-        intent_guard="proposal_matches_semantic_type_text_intent",
+        intent_guard="operation_approval_scope",
         postcondition_id="target_contains_approved_text",
         verifier_source="trusted_macos_approved_text_readback",
         target_binding_strategy="semantic_action_target_v1",
@@ -350,6 +352,7 @@ BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE = ActionDescriptorCatalogue({
         required_capabilities=("ui.application.control", "ui.native.input"),
         risk_class="medium", max_timeout_seconds=15,
         precondition_ids=("request_active", "effective_policy_allows_action", "target_revalidated_before_dispatch"),
+        required_prior_action_types=("FOCUS_APPLICATION",),
     ),
 })
 
@@ -362,7 +365,7 @@ BATCH7_VISUAL_CLICK_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE = ActionDescriptorCata
     "CLICK": ActionDescriptorSpec(
         action_type="CLICK", effect="ui.checkbox.toggle",
         parameter_keys=frozenset({"target"}), target_kind="semantic_element",
-        target_parameter="target", intent_guard="proposal_matches_semantic_click_intent",
+        target_parameter="target", intent_guard="operation_approval_scope",
         postcondition_id="checkbox_state_toggled",
         verifier_source="trusted_macos_semantic_ui_postcondition",
         target_binding_strategy="visual_semantic_action_target_v1",
@@ -373,6 +376,12 @@ BATCH7_VISUAL_CLICK_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE = ActionDescriptorCata
         precondition_ids=("request_active", "effective_policy_allows_action", "target_revalidated_before_dispatch"),
     ),
 })
+
+
+# The reviewed semantic input contracts are now production catalogue entries.
+# Runtime policy, request admission, Operation approval and native adapter checks
+# remain independent mandatory gates.
+DEFAULT_ACTION_DESCRIPTOR_CATALOGUE = BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE;
 
 
 def resolve_action_descriptor_spec(

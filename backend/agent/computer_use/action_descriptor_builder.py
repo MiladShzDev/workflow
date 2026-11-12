@@ -308,12 +308,11 @@ def build_trusted_operation_action_descriptor(
             raise
         raise ActionDescriptorBuildError("computer_use_engine_validation_failed") from exc
 
-    prompt = request_state.get("prompt")
+    # The model's proposal is not executable authority. The exact immutable
+    # Operation envelope has already been approved by the user; its digest,
+    # policy version, request/provider/model identity and bounded scope above
+    # replace brittle natural-language regex matching at Action admission.
     target = parameters if spec.target_parameter == "$self" else parameters.get(spec.target_parameter)
-    if not isinstance(prompt, str):
-        _reject("registered_user_intent_missing")
-    if not intent_guards.matches(spec.intent_guard, prompt, target):
-        _reject("explicit_user_intent_mismatch")
 
     scope = envelope.get("scope")
     intent = envelope.get("intent")
@@ -322,14 +321,18 @@ def build_trusted_operation_action_descriptor(
     if action_type is ComputerUseAction.TYPE_TEXT:
         bindings = envelope.get("content_bindings")
         if (
-            scope.get("allowed_action_types") != ["TYPE_TEXT"]
-            or scope.get("allowed_effects") != ["ui.type_text"]
-            or scope.get("max_action_count") != 1
-            or intent.get("success_conditions") != ["target_contains_approved_text"]
+            not isinstance(scope.get("allowed_action_types"), list)
+            or "TYPE_TEXT" not in scope["allowed_action_types"]
+            or not isinstance(scope.get("allowed_effects"), list)
+            or "ui.type_text" not in scope["allowed_effects"]
+            or type(scope.get("max_action_count")) is not int
+            or scope["max_action_count"] < 1
+            or not isinstance(intent.get("success_conditions"), list)
+            or "target_contains_approved_text" not in intent["success_conditions"]
             or not isinstance(bindings, list)
             or len(bindings) != 1
         ):
-            _reject("type_text_requires_sole_exact_content_bound_action")
+            _reject("type_text_requires_exact_content_bound_operation")
         binding = bindings[0]
         if (
             not isinstance(binding, Mapping)
@@ -374,7 +377,7 @@ def build_trusted_operation_action_descriptor(
             separators=(",", ":"), allow_nan=False,
         ),
         preconditions=tuple(spec.precondition_ids) + (
-            "explicit_user_intent_matches_target",
+            "operation_approval_verified",
         ),
         postconditions=(spec.postcondition_id,),
     )

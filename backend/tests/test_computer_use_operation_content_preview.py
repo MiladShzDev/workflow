@@ -26,9 +26,9 @@ def _context(store, text="Hello"):
         "scope": {
             "application_targets": ["com.example.editor"],
             "allowed_paths": [],
-            "allowed_effects": ["ui.type_text"],
-            "allowed_action_types": ["TYPE_TEXT"],
-            "max_action_count": 1,
+            "allowed_effects": ["application.launch", "application.focus", "ui.type_text"],
+            "allowed_action_types": ["LAUNCH_APPLICATION", "FOCUS_APPLICATION", "TYPE_TEXT"],
+            "max_action_count": 3,
             "deadline_seconds": 60,
         },
         "content_bindings": [{

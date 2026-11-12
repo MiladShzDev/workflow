@@ -29,8 +29,9 @@ def _context(store, text="Hello"):
         "intent": {"goal": "Enter approved text", "success_conditions": ["text_entered"]},
         "scope": {
             "application_targets": ["com.example.editor"], "allowed_paths": [],
-            "allowed_effects": ["ui.type_text"], "allowed_action_types": ["TYPE_TEXT"],
-            "max_action_count": 1, "deadline_seconds": 60,
+            "allowed_effects": ["application.launch", "application.focus", "ui.type_text"],
+            "allowed_action_types": ["LAUNCH_APPLICATION", "FOCUS_APPLICATION", "TYPE_TEXT"],
+            "max_action_count": 3, "deadline_seconds": 60,
         },
         "content_bindings": [{
             "content_id": payload.payload_ref, "media_type": payload.media_type,
@@ -80,7 +81,7 @@ class OperationApprovedTextResolverTests(unittest.TestCase):
             conversation_id="c" * 32, request_id="request-1",
         )
 
-    def test_resolves_exact_digest_bound_request_owned_text(self):
+    def test_resolves_exact_digest_bound_text_inside_compound_launch_focus_type_operation(self):
         record, state = _context(self.store, "Approved ✓")
         self.assertEqual(self.resolve(record, state), "Approved ✓")
 

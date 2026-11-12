@@ -20,11 +20,11 @@ class ActionDescriptorCatalogueTests(unittest.TestCase):
         )
         self.assertEqual(
             catalogue_action_types(),
-            frozenset({"LAUNCH_APPLICATION", "FOCUS_APPLICATION"}),
+            frozenset({"LAUNCH_APPLICATION", "FOCUS_APPLICATION", "CLICK", "PRESS_KEY", "TYPE_TEXT"}),
         )
 
-    def test_batch7_candidates_are_trusted_but_not_in_the_production_default(self):
-        self.assertEqual(catalogue_action_types(), frozenset({"LAUNCH_APPLICATION", "FOCUS_APPLICATION"}))
+    def test_reviewed_semantic_input_actions_are_in_the_production_default(self):
+        self.assertEqual(catalogue_action_types(), frozenset({"LAUNCH_APPLICATION", "FOCUS_APPLICATION", "CLICK", "PRESS_KEY", "TYPE_TEXT"}))
         self.assertEqual(catalogue_action_types(BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE), frozenset({"LAUNCH_APPLICATION", "FOCUS_APPLICATION", "CLICK", "PRESS_KEY", "TYPE_TEXT"}))
         locator = {"observation_ref": "obs", "application_id": "com.apple.textedit", "window_id": "Document", "element_id": "control"}
         click = resolve_action_descriptor_spec("CLICK", {"target": locator}, catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
@@ -86,6 +86,16 @@ class ActionDescriptorCatalogueTests(unittest.TestCase):
             launch.precondition_ids,
             ("request_active", "effective_policy_allows_action"),
         )
+
+    def test_native_semantic_input_requires_focus_when_focus_is_in_scope(self):
+        for action, parameters in (
+            ("CLICK", {"target": {"observation_ref": "obs", "application_id": "com.apple.textedit", "window_id": "Document", "element_id": "control"}}),
+            ("PRESS_KEY", {"target": {"observation_ref": "obs", "application_id": "com.apple.textedit", "window_id": "Document", "element_id": "control"}, "key": "tab"}),
+            ("TYPE_TEXT", {"observation_ref": "obs", "application_id": "com.apple.textedit", "window_id": "Document", "element_id": "field"}),
+        ):
+            with self.subTest(action=action):
+                spec = resolve_action_descriptor_spec(action, parameters)
+                self.assertEqual(spec.required_prior_action_types, ("FOCUS_APPLICATION",))
 
     def test_focus_declares_conditional_launch_prerequisite(self):
         specs = {spec.action_type: spec for spec in catalogue_action_specs()}
@@ -212,7 +222,7 @@ class ActionDescriptorCatalogueTests(unittest.TestCase):
 
     def test_unknown_and_unreviewed_actions_fail_closed(self):
         for action in (
-            "CLICK", "TYPE_TEXT", "PRESS_KEY", "IMPORT_PAYLOAD",
+            "IMPORT_PAYLOAD",
             "OBSERVE_UI_TEXT", "DOUBLE_CLICK", "DRAG", "SCROLL",
         ):
             with self.subTest(action=action):

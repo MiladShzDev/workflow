@@ -38,7 +38,7 @@ class ComputerUseOperationRunResult {
 /// approved Operation. Backend remains the sole execution authority.
 ///
 /// This class is orchestration only. Backend remains authoritative for Action
-/// descriptor construction, intent/policy checks, durable admission, dispatch,
+/// descriptor construction, Operation approval/policy checks, durable admission, dispatch,
 /// evidence and terminal verification. An admitted Action is never replayed
 /// automatically when its outcome is ambiguous.
 class ComputerUseOperationRunner {
@@ -325,8 +325,7 @@ class ComputerUseOperationRunner {
       throw const FormatException('Operation effects or success conditions do not match its Actions.');
     }
     if (types.containsKey('TYPE_TEXT')) {
-      if (types.length != 1 || maxActions != 1 ||
-          effects.keys.toSet().difference({'ui.type_text'}).isNotEmpty ||
+      if (!effects.containsKey('ui.type_text') ||
           !_validExactTextBindings(contentBindings)) {
         throw const FormatException('TYPE_TEXT Operation content binding is unsupported.');
       }
@@ -368,8 +367,8 @@ class ComputerUseOperationRunner {
     final idempotencyKey = entry['idempotency_key'];
     final targetPattern = step.isApplicationAction ? _applicationTargetRef : _operationTargetRef;
     final requiredPreconditions = step.isApplicationAction
-        ? const {'request_active', 'effective_policy_allows_action', 'explicit_user_intent_matches_target'}
-        : const {'request_active', 'effective_policy_allows_action', 'target_revalidated_before_dispatch', 'explicit_user_intent_matches_target'};
+        ? const {'request_active', 'effective_policy_allows_action', 'operation_approval_verified'}
+        : const {'request_active', 'effective_policy_allows_action', 'target_revalidated_before_dispatch', 'operation_approval_verified'};
     return entry['sequence'] == index + 1 &&
         entry['action_type'] == step.type &&
         entry['effect'] is String &&

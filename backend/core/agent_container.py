@@ -299,6 +299,9 @@ class AgentContainer:
                 allowed_actions=frozenset({
                     ComputerUseAction.LAUNCH_APPLICATION,
                     ComputerUseAction.FOCUS_APPLICATION,
+                    ComputerUseAction.CLICK,
+                    ComputerUseAction.PRESS_KEY,
+                    ComputerUseAction.TYPE_TEXT,
                     ComputerUseAction.OBSERVE_UI_TEXT,
                     ComputerUseAction.OBSERVE_RUNNING_APPLICATIONS,
                     ComputerUseAction.IMPORT_PAYLOAD,

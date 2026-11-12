@@ -350,14 +350,17 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
             ComputerUseAction.PRESS_KEY,
         ):
             with self.subTest(action=action):
-                self.assertNotIn(action, policy.allowed_actions)
-                self.assertNotIn(action.name, container.computer_use_engine.allowed_operation_action_types)
+                self.assertIn(action, policy.allowed_actions)
+                self.assertIn(action.name, container.computer_use_engine.allowed_operation_action_types)
 
         self.assertEqual(
             policy.allowed_actions,
             frozenset({
                 ComputerUseAction.LAUNCH_APPLICATION,
                 ComputerUseAction.FOCUS_APPLICATION,
+                ComputerUseAction.CLICK,
+                ComputerUseAction.PRESS_KEY,
+                ComputerUseAction.TYPE_TEXT,
                 ComputerUseAction.OBSERVE_UI_TEXT,
                 ComputerUseAction.OBSERVE_RUNNING_APPLICATIONS,
                 ComputerUseAction.IMPORT_PAYLOAD,

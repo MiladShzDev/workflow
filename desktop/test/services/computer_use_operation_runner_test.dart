@@ -82,7 +82,7 @@ Map<String, dynamic> _entry({
     'preconditions': [
       'request_active',
       'effective_policy_allows_action',
-      'explicit_user_intent_matches_target',
+      'operation_approval_verified',
     ],
     'postconditions': [postcondition],
     'action_digest': 'e' * 64,
@@ -477,7 +477,7 @@ void main() {
     'target_binding_ref': 'operation-target:v1:' + ('d' * 64),
     'content_binding_ref': null,
     'parameters': parameters,
-    'preconditions': ['request_active', 'effective_policy_allows_action', 'target_revalidated_before_dispatch', 'explicit_user_intent_matches_target'],
+    'preconditions': ['request_active', 'effective_policy_allows_action', 'target_revalidated_before_dispatch', 'operation_approval_verified'],
     'postconditions': [type == 'CLICK' ? 'checkbox_state_toggled' : type == 'PRESS_KEY' ? 'focus_moved_to_other_control' : 'target_contains_approved_text'],
     'action_digest': 'e' * 64,
     'idempotency_key': 'd' * 32 + '-action-1',
@@ -570,6 +570,48 @@ void main() {
     expect(executed, isTrue);
   });
 
+  test('runs launch focus and TYPE_TEXT within one approved Operation', () async {
+    final binding = {
+      'content_id': 'payload-reference', 'media_type': 'text/plain',
+      'encoding': 'utf-8', 'byte_length': 5, 'sha256': 'c' * 64,
+      'binding_mode': 'exact',
+    };
+    final calls = <String>[];
+    final result = await ComputerUseOperationRunner.run(
+      operation: _operation(
+        actionTypes: ['LAUNCH_APPLICATION', 'FOCUS_APPLICATION', 'TYPE_TEXT'],
+        target: 'com.example.editor', contentBindings: [binding],
+      ),
+      resolveActionParameters: ({required actionType, required operation, required sequence}) async => semanticTarget,
+      admitAction: ({required action, required parameters, required idempotencyKey}) async {
+        calls.add('admit:' + action);
+        final sequence = calls.where((value) => value.startsWith('admit:')).length;
+        final actionId = sequence.toString().padLeft(32, '0');
+        Map<String, dynamic> entry;
+        if (action == 'launch_application' || action == 'focus_application') {
+          entry = _entry(
+            sequence: sequence, actionType: action.toUpperCase(),
+            actionId: actionId, status: 'admitted',
+          );
+          entry['parameters'] = parameters;
+          entry['preconditions'] = ['request_active', 'effective_policy_allows_action', 'operation_approval_verified'];
+        } else {
+          entry = Map<String, dynamic>.from(semanticEntry('TYPE_TEXT', actionId, parameters));
+          entry['sequence'] = sequence;
+          entry['idempotency_key'] = 'd' * 32 + '-action-' + sequence.toString();
+          entry['preconditions'] = ['request_active', 'effective_policy_allows_action', 'target_revalidated_before_dispatch', 'operation_approval_verified'];
+        }
+        return {'status': 'admitted', 'action': entry};
+      },
+      executeAction: (id) async => {
+        'success': true, 'operation_id': 'd' * 32, 'action_id': id, 'status': 'succeeded',
+      },
+      finalizeOperation: () async => {'success': true, 'operation_id': 'd' * 32, 'status': 'succeeded'},
+    );
+    expect(result.succeeded, isTrue);
+    expect(calls, ['admit:launch_application', 'admit:focus_application', 'admit:type_text']);
+  });
+
   test('interactive Action fails closed without a target resolver', () async {
     var admitted = false;
     final result = await ComputerUseOperationRunner.run(
@@ -647,7 +689,7 @@ void main() {
           'target_binding_ref': 'operation-target:v1:' + ('d' * 64),
           'content_binding_ref': null,
           'parameters': returned,
-          'preconditions': ['request_active', 'effective_policy_allows_action', 'target_revalidated_before_dispatch', 'explicit_user_intent_matches_target'],
+          'preconditions': ['request_active', 'effective_policy_allows_action', 'target_revalidated_before_dispatch', 'operation_approval_verified'],
           'postconditions': ['checkbox_state_toggled'],
           'action_digest': 'e' * 64,
           'idempotency_key': 'd' * 32 + '-action-1',
