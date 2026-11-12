@@ -2,6 +2,7 @@ from collections.abc import Mapping
 
 from agent.actions.models import Action, ActionRequest, ActionResult
 from agent.computer_use.operation_action_context import OperationActionTrustedContext
+from agent.computer_use.macos_native_input import NativeInputDispatchUnknown, NativeInputError
 from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
 from agent.process_manager import ProcessManager
@@ -9,6 +10,10 @@ from agent.process_manager import ProcessManager
 
 class ComputerUseActionExecutor(Action):
     name = "computer_use"
+
+    @staticmethod
+    def _not_dispatched(message: str) -> ActionResult:
+        return ActionResult(False, message, {"native_dispatch_state": "not_dispatched"})
 
     def __init__(
         self,
@@ -57,14 +62,14 @@ class ComputerUseActionExecutor(Action):
                     or context.request_id != request.request_id
                     or native_input is None
                 ):
-                    return ActionResult(False, "Trusted native UI-action context is unavailable")
+                    return self._not_dispatched("Trusted native UI-action context is unavailable")
                 action_parameters = computer_request.parameters
                 timeout_seconds = computer_request.timeout_seconds
                 if type(timeout_seconds) is not int or not 1 <= timeout_seconds <= 15:
-                    return ActionResult(False, "Native UI-action timeout is invalid")
+                    return self._not_dispatched("Native UI-action timeout is invalid")
                 if action is ComputerUseAction.CLICK:
                     if not isinstance(action_parameters, dict) or set(action_parameters) != {"target"}:
-                        return ActionResult(False, "Native checkbox target locator is invalid")
+                        return self._not_dispatched("Native checkbox target locator is invalid")
                     dispatch = getattr(native_input, "click_for_operation", None)
                     arguments = (action_parameters["target"],)
                 else:
@@ -73,18 +78,20 @@ class ComputerUseActionExecutor(Action):
                         or set(action_parameters) != {"target", "key"}
                         or action_parameters.get("key") != "tab"
                     ):
-                        return ActionResult(False, "Native Tab target or key is invalid")
+                        return self._not_dispatched("Native Tab target or key is invalid")
                     dispatch = getattr(native_input, "press_key_for_operation", None)
                     arguments = (action_parameters["target"], action_parameters["key"])
                 if not callable(dispatch):
-                    return ActionResult(False, "Trusted native UI-action adapter is unavailable")
+                    return self._not_dispatched("Trusted native UI-action adapter is unavailable")
                 try:
                     receipt = dispatch(
                         *arguments, trusted_context=context,
                         timeout_seconds=timeout_seconds,
                     )
-                except Exception:
-                    return ActionResult(False, "Native UI-action dispatch failed")
+                except NativeInputDispatchUnknown:
+                    raise
+                except NativeInputError:
+                    return self._not_dispatched("Native UI-action rejected before dispatch")
                 if (
                     getattr(receipt, "status", None) != "dispatched_unverified"
                     or type(getattr(receipt, "event_count", None)) is not int
@@ -97,7 +104,7 @@ class ComputerUseActionExecutor(Action):
                         "process_id", "process_instance_id", "role", "label", "ax_identifier",
                     }
                 ):
-                    return ActionResult(False, "Native UI-action dispatch receipt is invalid")
+                    raise NativeInputDispatchUnknown("native_ui_action_receipt_invalid_dispatch_unknown")
                 return ActionResult(
                     True, "Native UI action dispatched; independent verification is pending",
                     {
@@ -112,24 +119,26 @@ class ComputerUseActionExecutor(Action):
                 native_input = self._current_native_input()
                 native_dispatch = getattr(native_input, "type_text_for_operation", None)
                 if not isinstance(context, OperationActionTrustedContext) or not callable(native_dispatch):
-                    return ActionResult(False, "Trusted native text-input context is unavailable")
+                    return self._not_dispatched("Trusted native text-input context is unavailable")
                 locator = computer_request.parameters
                 if not isinstance(locator, dict) or set(locator) != {
                     "observation_ref", "application_id", "window_id", "element_id"
                 }:
-                    return ActionResult(False, "Native text-input target locator is invalid")
+                    return self._not_dispatched("Native text-input target locator is invalid")
                 timeout_seconds = computer_request.timeout_seconds
                 if type(timeout_seconds) is not int or not 1 <= timeout_seconds <= 15:
-                    return ActionResult(False, "Native text-input timeout is invalid")
+                    return self._not_dispatched("Native text-input timeout is invalid")
                 try:
                     receipt = native_dispatch(
                         locator,
                         trusted_context=context,
                         timeout_seconds=timeout_seconds,
                     )
-                except Exception:
+                except NativeInputDispatchUnknown:
+                    raise
+                except NativeInputError:
                     # Do not expose payload text, target labels, or helper output.
-                    return ActionResult(False, "Native text-input dispatch failed")
+                    return self._not_dispatched("Native text-input rejected before dispatch")
                 if (
                     getattr(receipt, "status", None) != "dispatched_unverified"
                     or type(getattr(receipt, "event_count", None)) is not int
@@ -142,7 +151,7 @@ class ComputerUseActionExecutor(Action):
                         "process_id", "process_instance_id", "role", "label", "ax_identifier",
                     }
                 ):
-                    return ActionResult(False, "Native text-input dispatch receipt is invalid")
+                    raise NativeInputDispatchUnknown("native_text_input_receipt_invalid_dispatch_unknown")
                 return ActionResult(
                     True,
                     "Native text-input dispatched; independent verification is pending",

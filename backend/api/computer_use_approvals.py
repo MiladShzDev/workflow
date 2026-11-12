@@ -668,6 +668,7 @@ async def admit_operation_action_api(operation_id: str, payload: OperationAction
         approval_store=approval_store,
         conversation_id_for_request=conversation_store.find_request_conversation,
         engine=container.computer_use_engine,
+        native_input=container.computer_use_native_input,
     )
     return {
         "success": result.success,

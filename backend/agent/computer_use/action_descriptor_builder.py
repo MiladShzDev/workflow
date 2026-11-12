@@ -151,6 +151,7 @@ def build_trusted_operation_action_descriptor(
     conversation_id: str,
     engine: Any,
     catalogue: ActionDescriptorCatalogue = DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
+    native_input: Any | None = None,
     target_strategies: TargetBindingStrategyRegistry = DEFAULT_TARGET_BINDING_STRATEGIES,
     intent_guards: ActionIntentGuardRegistry = DEFAULT_ACTION_INTENT_GUARDS,
 ) -> TrustedOperationActionDescriptor:
@@ -256,6 +257,20 @@ def build_trusted_operation_action_descriptor(
         _reject("action_not_supported_by_effective_policy_and_adapter")
     capabilities = frozenset(getattr(engine, "operation_capabilities", ()))
     risk_classes = frozenset(getattr(engine, "operation_risk_classes", ()))
+    if native_input is not None:
+        native_methods = (
+            "click_for_operation", "press_key_for_operation", "type_text_for_operation",
+        )
+        if not all(callable(getattr(native_input, name, None)) for name in native_methods):
+            _reject("trusted_native_input_adapter_incomplete")
+        native_capabilities = getattr(native_input, "operation_capabilities", ())
+        native_risk_classes = getattr(native_input, "operation_risk_classes", ())
+        if not isinstance(native_capabilities, (tuple, list)) or not isinstance(
+            native_risk_classes, (tuple, list)
+        ):
+            _reject("trusted_native_input_declaration_invalid")
+        capabilities = capabilities.union(native_capabilities)
+        risk_classes = risk_classes.union(native_risk_classes)
     if (
         not set(spec.required_capabilities).issubset(capabilities)
         or spec.risk_class not in risk_classes

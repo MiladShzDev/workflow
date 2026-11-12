@@ -21,6 +21,7 @@ from agent.computer_use.operation_target_resolution import (
     VisualOperationTarget,
 )
 from agent.computer_use.operation_action_context import OperationActionTrustedContext
+from agent.actions.models import ActionExecutionOutcomeUnknown
 from agent.process_manager import ProcessManager
 
 
@@ -28,7 +29,7 @@ class NativeInputError(RuntimeError):
     """A bounded native-input request was rejected or could not be dispatched."""
 
 
-class NativeInputDispatchUnknown(NativeInputError):
+class NativeInputDispatchUnknown(NativeInputError, ActionExecutionOutcomeUnknown):
     """The helper may have posted an event but could not confirm its receipt."""
 
 

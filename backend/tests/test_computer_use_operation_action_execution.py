@@ -388,8 +388,8 @@ class OperationActionExecutionTests(unittest.TestCase):
             target_scope_field="application_targets",
             scope_identity_field="application",
             adapter_operation="semantic_click",
-            required_capabilities=("ui.application.control",),
-            risk_class="low",
+            required_capabilities=("ui.application.control", "ui.native.input"),
+            risk_class="medium",
             max_timeout_seconds=15,
         )
         catalogue = ActionDescriptorCatalogue({"CLICK": spec})
@@ -436,6 +436,14 @@ class OperationActionExecutionTests(unittest.TestCase):
             allowed_operation_action_types = frozenset({"CLICK"})
 
         engine = ClickEngine()
+        from types import SimpleNamespace
+        native_input = SimpleNamespace(
+            operation_capabilities=("ui.native.input",),
+            operation_risk_classes=("medium",),
+            click_for_operation=lambda *args, **kwargs: None,
+            press_key_for_operation=lambda *args, **kwargs: None,
+            type_text_for_operation=lambda *args, **kwargs: None,
+        )
         action = ActionRequest(
             name="computer_use",
             request_id="request-1",
@@ -453,6 +461,7 @@ class OperationActionExecutionTests(unittest.TestCase):
             request_state=manager.get("request-1"),
             conversation_id="c" * 32,
             engine=engine,
+            native_input=native_input,
             catalogue=catalogue,
             intent_guards=guards,
         )
@@ -495,6 +504,7 @@ class OperationActionExecutionTests(unittest.TestCase):
             evidence_reader=evidence_registry.read_evidence,
             catalogue=catalogue,
             intent_guards=guards,
+            native_input=native_input,
         )
         result = use_case.execute(OperationActionExecutionRequest(
             operation_id=record["operation_id"],
@@ -516,6 +526,380 @@ class OperationActionExecutionTests(unittest.TestCase):
         self.assertEqual(trusted_context.operation_id, record["operation_id"])
         self.assertEqual(trusted_context.action_id, entry["action_id"])
         self.assertIsNone(trusted_context.approved_text)
+
+    def test_semantic_click_pre_dispatch_rejection_releases_fence_without_verification(self):
+        from agent.computer_use.action_descriptor_builder import ActionIntentGuardRegistry
+        from agent.computer_use.action_descriptor_catalogue import (
+            ActionDescriptorCatalogue, ActionDescriptorSpec,
+        )
+        from agent.computer_use.outcome_verification import semantic_target_verification_id
+
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        store = ComputerUseApprovalStore(temporary.name)
+        evidence_store = OperationEvidenceStore(temporary.name + "/operation-evidence")
+        manager = RequestStateManager(RequestStore(temporary.name + "/requests"))
+        manager.register_local_computer_use_request(
+            "request-1", "provider-local", "User: toggle the checkbox in Example Editor",
+            model_id="model-local",
+        )
+        manager.update_status("request-1", "queued")
+        manager.update_status("request-1", "running")
+        manager.update_status("request-1", "awaiting_computer_use")
+
+        locator = {
+            "observation_ref": "o" * 43,
+            "application_id": "com.example.editor",
+            "window_id": "Document",
+            "element_id": "consent-checkbox",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+            "role": "AXCheckBox",
+            "label": "Enable feature",
+            "ax_identifier": "consent-checkbox",
+        }
+        target = {
+            "observation_ref": "o" * 43,
+            "application_id": "com.example.editor",
+            "window_id": "Document",
+            "element_id": "consent-checkbox",
+        }
+        spec = ActionDescriptorSpec(
+            action_type="CLICK",
+            effect="ui.checkbox.toggle",
+            parameter_keys=frozenset({"target"}),
+            target_kind="semantic_element",
+            target_parameter="target",
+            intent_guard="explicit_semantic_click",
+            postcondition_id="checkbox_state_toggled",
+            verifier_source="trusted_macos_semantic_input",
+            target_binding_strategy="semantic_action_target_v1",
+            target_scope_field="application_targets",
+            scope_identity_field="application",
+            adapter_operation="semantic_click",
+            required_capabilities=("ui.application.control", "ui.native.input"),
+            risk_class="medium",
+            max_timeout_seconds=15,
+        )
+        catalogue = ActionDescriptorCatalogue({"CLICK": spec})
+        guards = ActionIntentGuardRegistry({"explicit_semantic_click": lambda prompt, value: True})
+        proposal = {
+            "intent": {
+                "goal": "Toggle the selected checkbox",
+                "success_conditions": ["checkbox_state_toggled"],
+            },
+            "scope": {
+                "application_targets": ["com.example.editor"],
+                "allowed_paths": [],
+                "allowed_effects": ["ui.checkbox.toggle"],
+                "allowed_action_types": ["CLICK"],
+                "max_action_count": 1,
+                "deadline_seconds": 60,
+            },
+            "content_bindings": [],
+            "visual_observation": {
+                "local_capture_allowed": False,
+                "remote_provider_disclosure_allowed": False,
+            },
+        }
+        operation = ComputerUseOperation.from_proposal(
+            proposal,
+            request_id="request-1",
+            conversation_id="c" * 32,
+            provider_id="provider-local",
+            model_id="model-local",
+            workspace_root_id="workspace-1",
+            policy_version="policy-v1",
+        )
+        record = store.create_operation(operation, idempotency_key="semantic-click-operation")
+        record = store.decide_operation(
+            record["operation_id"],
+            approval_id=record["approval_id"],
+            decision="approved",
+            expected_digest=record["operation_digest"],
+            request_id="request-1",
+            conversation_id="c" * 32,
+        )
+
+        class ClickEngine(_Engine):
+            allowed_operation_action_types = frozenset({"CLICK"})
+
+        engine = ClickEngine()
+        from types import SimpleNamespace
+        native_input = SimpleNamespace(
+            operation_capabilities=("ui.native.input",),
+            operation_risk_classes=("medium",),
+            click_for_operation=lambda *args, **kwargs: None,
+            press_key_for_operation=lambda *args, **kwargs: None,
+            type_text_for_operation=lambda *args, **kwargs: None,
+        )
+        action = ActionRequest(
+            name="computer_use",
+            request_id="request-1",
+            parameters={
+                "action": "click",
+                "parameters": {"target": target},
+                "timeout_seconds": 15,
+                "destructive": False,
+                "confirmation_required": False,
+            },
+        )
+        descriptor = build_trusted_operation_action_descriptor(
+            action,
+            operation_record=record,
+            request_state=manager.get("request-1"),
+            conversation_id="c" * 32,
+            engine=engine,
+            native_input=native_input,
+            catalogue=catalogue,
+            intent_guards=guards,
+        )
+        admitted, entry = manager.run_if_operation_action_active(
+            "request-1",
+            record["operation_id"],
+            lambda: store.admit_operation_action(
+                record["operation_id"],
+                approval_id=record["approval_id"],
+                expected_digest=record["operation_digest"],
+                request_id="request-1",
+                conversation_id="c" * 32,
+                action=descriptor.to_store_dict(),
+                idempotency_key="semantic-click-action",
+            ),
+        )
+        self.assertTrue(admitted)
+
+        content = b'{"application":"Calculator","running":true}'
+        verifier = _EvidenceVerifier(matched=True)
+        evidence_registry = _EvidenceRegistry(content)
+        service = ActionOutcomeVerificationService(
+            verifier, evidence_registry, clock=lambda: datetime.now(timezone.utc)
+        )
+        executor = _ActionExecutor(ActionResult(
+            False, "native input rejected before dispatch",
+            {"native_dispatch_state": "not_dispatched"},
+        ))
+        use_case = OperationActionExecutionUseCase(
+            approval_store=store,
+            action_executor=executor,
+            engine=engine,
+            coordinator=ComputerUseExecutionCoordinator(max_concurrent=1, max_pending=0),
+            request_state_getter=manager.get,
+            conversation_id_for_request=lambda request_id: "c" * 32,
+            request_fence_release=manager.release_operation_action_admission,
+            request_scope_release=manager.release_operation_scope,
+            outcome_verification_service=service,
+            operation_evidence_store=evidence_store,
+            evidence_reader=evidence_registry.read_evidence,
+            catalogue=catalogue,
+            intent_guards=guards,
+            native_input=native_input,
+        )
+        result = use_case.execute(OperationActionExecutionRequest(
+            operation_id=record["operation_id"],
+            action_id=entry["action_id"],
+            approval_id=record["approval_id"],
+            expected_operation_digest=record["operation_digest"],
+            request_id="request-1",
+            conversation_id="c" * 32,
+        ))
+        self.assertEqual(result.status, OperationActionExecutionStatus.UNKNOWN)
+        self.assertEqual(result.result_code, "native_input_rejected_before_dispatch")
+        self.assertEqual(verifier.requests, [])
+        ledger = store.get_operation(record["operation_id"])["action_ledger"]
+        self.assertEqual(ledger[0]["status"], "unknown")
+        state = manager.get("request-1")
+        self.assertIs(state["computer_use_execution_admitted"], False)
+        self.assertIsNone(state["computer_use_operation_action_id"])
+
+    def test_semantic_click_unverified_readback_retains_operation_fence(self):
+        from agent.computer_use.action_descriptor_builder import ActionIntentGuardRegistry
+        from agent.computer_use.action_descriptor_catalogue import (
+            ActionDescriptorCatalogue, ActionDescriptorSpec,
+        )
+        from agent.computer_use.outcome_verification import semantic_target_verification_id
+
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        store = ComputerUseApprovalStore(temporary.name)
+        evidence_store = OperationEvidenceStore(temporary.name + "/operation-evidence")
+        manager = RequestStateManager(RequestStore(temporary.name + "/requests"))
+        manager.register_local_computer_use_request(
+            "request-1", "provider-local", "User: toggle the checkbox in Example Editor",
+            model_id="model-local",
+        )
+        manager.update_status("request-1", "queued")
+        manager.update_status("request-1", "running")
+        manager.update_status("request-1", "awaiting_computer_use")
+
+        locator = {
+            "observation_ref": "o" * 43,
+            "application_id": "com.example.editor",
+            "window_id": "Document",
+            "element_id": "consent-checkbox",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+            "role": "AXCheckBox",
+            "label": "Enable feature",
+            "ax_identifier": "consent-checkbox",
+        }
+        target = {
+            "observation_ref": "o" * 43,
+            "application_id": "com.example.editor",
+            "window_id": "Document",
+            "element_id": "consent-checkbox",
+        }
+        spec = ActionDescriptorSpec(
+            action_type="CLICK",
+            effect="ui.checkbox.toggle",
+            parameter_keys=frozenset({"target"}),
+            target_kind="semantic_element",
+            target_parameter="target",
+            intent_guard="explicit_semantic_click",
+            postcondition_id="checkbox_state_toggled",
+            verifier_source="trusted_macos_semantic_input",
+            target_binding_strategy="semantic_action_target_v1",
+            target_scope_field="application_targets",
+            scope_identity_field="application",
+            adapter_operation="semantic_click",
+            required_capabilities=("ui.application.control", "ui.native.input"),
+            risk_class="medium",
+            max_timeout_seconds=15,
+        )
+        catalogue = ActionDescriptorCatalogue({"CLICK": spec})
+        guards = ActionIntentGuardRegistry({"explicit_semantic_click": lambda prompt, value: True})
+        proposal = {
+            "intent": {
+                "goal": "Toggle the selected checkbox",
+                "success_conditions": ["checkbox_state_toggled"],
+            },
+            "scope": {
+                "application_targets": ["com.example.editor"],
+                "allowed_paths": [],
+                "allowed_effects": ["ui.checkbox.toggle"],
+                "allowed_action_types": ["CLICK"],
+                "max_action_count": 1,
+                "deadline_seconds": 60,
+            },
+            "content_bindings": [],
+            "visual_observation": {
+                "local_capture_allowed": False,
+                "remote_provider_disclosure_allowed": False,
+            },
+        }
+        operation = ComputerUseOperation.from_proposal(
+            proposal,
+            request_id="request-1",
+            conversation_id="c" * 32,
+            provider_id="provider-local",
+            model_id="model-local",
+            workspace_root_id="workspace-1",
+            policy_version="policy-v1",
+        )
+        record = store.create_operation(operation, idempotency_key="semantic-click-operation")
+        record = store.decide_operation(
+            record["operation_id"],
+            approval_id=record["approval_id"],
+            decision="approved",
+            expected_digest=record["operation_digest"],
+            request_id="request-1",
+            conversation_id="c" * 32,
+        )
+
+        class ClickEngine(_Engine):
+            allowed_operation_action_types = frozenset({"CLICK"})
+
+        engine = ClickEngine()
+        from types import SimpleNamespace
+        native_input = SimpleNamespace(
+            operation_capabilities=("ui.native.input",),
+            operation_risk_classes=("medium",),
+            click_for_operation=lambda *args, **kwargs: None,
+            press_key_for_operation=lambda *args, **kwargs: None,
+            type_text_for_operation=lambda *args, **kwargs: None,
+        )
+        action = ActionRequest(
+            name="computer_use",
+            request_id="request-1",
+            parameters={
+                "action": "click",
+                "parameters": {"target": target},
+                "timeout_seconds": 15,
+                "destructive": False,
+                "confirmation_required": False,
+            },
+        )
+        descriptor = build_trusted_operation_action_descriptor(
+            action,
+            operation_record=record,
+            request_state=manager.get("request-1"),
+            conversation_id="c" * 32,
+            engine=engine,
+            native_input=native_input,
+            catalogue=catalogue,
+            intent_guards=guards,
+        )
+        admitted, entry = manager.run_if_operation_action_active(
+            "request-1",
+            record["operation_id"],
+            lambda: store.admit_operation_action(
+                record["operation_id"],
+                approval_id=record["approval_id"],
+                expected_digest=record["operation_digest"],
+                request_id="request-1",
+                conversation_id="c" * 32,
+                action=descriptor.to_store_dict(),
+                idempotency_key="semantic-click-action",
+            ),
+        )
+        self.assertTrue(admitted)
+
+        content = b'{"application":"Calculator","running":true}'
+        class UnavailableVerifier:
+            def verify(self, request):
+                raise RuntimeError("fresh AX readback unavailable")
+
+        verifier = UnavailableVerifier()
+        evidence_registry = _EvidenceRegistry(content)
+        service = ActionOutcomeVerificationService(
+            verifier, evidence_registry, clock=lambda: datetime.now(timezone.utc)
+        )
+        executor = _ActionExecutor(ActionResult(
+            True, "native click dispatched",
+            {"verification_target": locator},
+        ))
+        use_case = OperationActionExecutionUseCase(
+            approval_store=store,
+            action_executor=executor,
+            engine=engine,
+            coordinator=ComputerUseExecutionCoordinator(max_concurrent=1, max_pending=0),
+            request_state_getter=manager.get,
+            conversation_id_for_request=lambda request_id: "c" * 32,
+            request_fence_release=manager.release_operation_action_admission,
+            request_scope_release=manager.release_operation_scope,
+            outcome_verification_service=service,
+            operation_evidence_store=evidence_store,
+            evidence_reader=evidence_registry.read_evidence,
+            catalogue=catalogue,
+            intent_guards=guards,
+            native_input=native_input,
+        )
+        result = use_case.execute(OperationActionExecutionRequest(
+            operation_id=record["operation_id"],
+            action_id=entry["action_id"],
+            approval_id=record["approval_id"],
+            expected_operation_digest=record["operation_digest"],
+            request_id="request-1",
+            conversation_id="c" * 32,
+        ))
+        self.assertEqual(result.status, OperationActionExecutionStatus.UNKNOWN)
+        self.assertEqual(result.result_code, "outcome_verifier_unavailable")
+        self.assertEqual(len(executor.calls), 1)
+        ledger = store.get_operation(record["operation_id"])["action_ledger"]
+        self.assertEqual(ledger[0]["status"], "unknown")
+        state = manager.get("request-1")
+        self.assertIs(state["computer_use_execution_admitted"], True)
+        self.assertEqual(state["computer_use_operation_action_id"], entry["action_id"])
 
     def test_expired_operation_deadline_prevents_native_dispatch(self):
         operation = self.store._read_operation(self.record["operation_id"])

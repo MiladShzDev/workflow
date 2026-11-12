@@ -105,7 +105,7 @@ class OperationActionAdmissionTests(unittest.TestCase):
         )
         self.engine = _Engine()
 
-    def admit(self, *, action=None, key="action-key-1"):
+    def admit(self, *, action=None, key="action-key-1", native_input=None):
         return admit_operation_action(
             action or _action(),
             operation_id=self.record["operation_id"],
@@ -120,7 +120,18 @@ class OperationActionAdmissionTests(unittest.TestCase):
                 "c" * 32 if request_id == "request-1" else None
             ),
             engine=self.engine,
+            native_input=native_input,
         )
+
+
+    def test_admission_rejects_incomplete_native_input_dependency_before_claim(self):
+        result = self.admit(native_input=object())
+        self.assertFalse(result.success)
+        self.assertEqual(result.status, "rejected")
+        self.assertEqual(result.reason, "trusted_native_input_adapter_incomplete")
+        self.assertEqual(self.store.get_operation(self.record["operation_id"])["action_ledger"], [])
+        state = self.request_manager.get("request-1")
+        self.assertIsNone(state["computer_use_operation_action_id"])
 
     def test_admission_persists_ledger_and_request_fence_without_dispatch(self):
         result = self.admit()

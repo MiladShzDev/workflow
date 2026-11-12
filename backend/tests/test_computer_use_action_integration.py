@@ -286,6 +286,31 @@ class ComputerUseActionIntegrationTests(unittest.TestCase):
         native_input.press_key_for_operation.assert_not_called()
         engine.execute.assert_not_called()
 
+
+    def test_action_executor_propagates_native_unknown_outcome_to_durable_caller(self):
+        from agent.computer_use.macos_native_input import NativeInputDispatchUnknown
+
+        engine = Mock()
+        native_input = Mock()
+        native_input.click_for_operation.side_effect = NativeInputDispatchUnknown(
+            "native_input_timed_out_dispatch_unknown"
+        )
+        registry = ActionRegistry()
+        registry.register(ComputerUseActionExecutor(engine, native_input=native_input))
+        executor = ActionExecutor(registry)
+        locator = {
+            "observation_ref": "obs-1", "application_id": "com.example.editor",
+            "window_id": "Document", "element_id": "control-1",
+        }
+        request = ActionRequest(
+            "computer_use",
+            {"action": "click", "parameters": {"target": locator}, "timeout_seconds": 10},
+            request_id="request-1", trusted_context=self._trusted_action_context(),
+        )
+        with self.assertRaises(NativeInputDispatchUnknown):
+            executor.execute(request)
+        engine.execute.assert_not_called()
+
     def test_action_executor_fails_closed_for_invalid_computer_use_action(self):
         engine = Mock()
         registry = ActionRegistry()

@@ -2,6 +2,10 @@ from dataclasses import dataclass, field
 from typing import Any
 
 
+class ActionExecutionOutcomeUnknown(RuntimeError):
+    """A side effect may have occurred, but its execution outcome is unknown."""
+
+
 @dataclass
 class ActionRequest:
     name: str

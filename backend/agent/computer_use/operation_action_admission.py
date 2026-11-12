@@ -47,6 +47,7 @@ def admit_operation_action(
     approval_store: ComputerUseApprovalStore,
     conversation_id_for_request: Callable[[str], str | None],
     engine: Any,
+    native_input: Any | None = None,
     catalogue: ActionDescriptorCatalogue = DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
 ) -> OperationActionAdmissionResult:
     """Validate, persist and fence one Operation Action admission atomically.
@@ -87,6 +88,7 @@ def admit_operation_action(
             request_state=state,
             conversation_id=conversation_id,
             engine=engine,
+            native_input=native_input,
             catalogue=catalogue,
         )
         spec = catalogue.get(descriptor.action_type)

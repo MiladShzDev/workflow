@@ -145,6 +145,7 @@ class OperationActionExecutionUseCase:
         self._target_strategies = target_strategies
         self._intent_guards = intent_guards
         self._approved_text_resolver = approved_text_resolver
+        self._native_input = native_input
         self._runtime_registry = runtime_registry or OperationActionRuntimeRegistry.from_trusted_dependencies(
             action_executor=action_executor,
             engine=engine,
@@ -261,6 +262,7 @@ class OperationActionExecutionUseCase:
                     request_state=request_state,
                     conversation_id=request.conversation_id,
                     engine=self._engine,
+                    native_input=self._native_input,
                     catalogue=self._catalogue,
                     target_strategies=self._target_strategies,
                     intent_guards=self._intent_guards,
@@ -389,7 +391,24 @@ class OperationActionExecutionUseCase:
                     release_fence=False,
                 )
             if not isinstance(action_result, ActionResult):
-                return self._finish_unknown(request, entry, "action_executor_result_invalid")
+                return self._finish_unknown(
+                    request, entry, "action_executor_result_invalid",
+                    release_fence=action_type not in {
+                        ComputerUseAction.CLICK, ComputerUseAction.PRESS_KEY, ComputerUseAction.TYPE_TEXT,
+                    },
+                )
+            native_action = action_type in {
+                ComputerUseAction.CLICK, ComputerUseAction.PRESS_KEY, ComputerUseAction.TYPE_TEXT,
+            }
+            if native_action and action_result.success is not True:
+                if action_result.data == {"native_dispatch_state": "not_dispatched"}:
+                    return self._finish_unknown(
+                        request, entry, "native_input_rejected_before_dispatch"
+                    )
+                return self._finish_unknown(
+                    request, entry, "native_input_dispatch_outcome_unknown",
+                    release_fence=False,
+                )
 
             try:
                 parameters_sha256 = hashlib.sha256(
@@ -449,6 +468,7 @@ class OperationActionExecutionUseCase:
                     request,
                     entry,
                     verification.result_code if verification is not None else "action_outcome_verification_unavailable",
+                    release_fence=not native_action,
                 )
             if verification.status is ActionOutcomeVerificationStatus.VERIFIED:
                 outcome = "succeeded"
@@ -457,11 +477,17 @@ class OperationActionExecutionUseCase:
                 outcome = "failed"
                 status = OperationActionExecutionStatus.FAILED
             else:
-                return self._finish_unknown(request, entry, "action_outcome_verification_status_invalid")
+                return self._finish_unknown(
+                    request, entry, "action_outcome_verification_status_invalid",
+                    release_fence=not native_action,
+                )
 
             attestation = getattr(verification, "attestation", None)
             if not isinstance(attestation, ActionOutcomeAttestation):
-                return self._finish_unknown(request, entry, "action_outcome_attestation_missing")
+                return self._finish_unknown(
+                    request, entry, "action_outcome_attestation_missing",
+                    release_fence=not native_action,
+                )
             try:
                 evidence_content = self._evidence_reader(
                     request_id=request.request_id,
@@ -486,7 +512,8 @@ class OperationActionExecutionUseCase:
                 )
             except Exception:
                 return self._finish_unknown(
-                    request, entry, "action_evidence_persistence_failed"
+                    request, entry, "action_evidence_persistence_failed",
+                    release_fence=not native_action,
                 )
 
             try:

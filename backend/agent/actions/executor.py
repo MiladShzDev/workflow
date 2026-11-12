@@ -1,5 +1,5 @@
 import logging
-from agent.actions.models import ActionRequest, ActionResult
+from agent.actions.models import ActionExecutionOutcomeUnknown, ActionRequest, ActionResult
 from agent.actions.registry import ActionRegistry
 from agent.actions.validator import ActionValidator
 from agent.command_executor import CommandExecutor
@@ -66,6 +66,9 @@ class ActionExecutor:
             self._logger.info("E2E ACTION_EXECUTOR START action=%s", request.name)
             result = action.execute(request)
             self._logger.info("E2E ACTION_EXECUTOR RESULT action=%s success=%s", request.name, getattr(result, "success", None))
+        except ActionExecutionOutcomeUnknown:
+            # The caller owns durable UNKNOWN recording and must retain its fence.
+            raise
         except Exception as exc:
             return ActionResult(
                 success=False,

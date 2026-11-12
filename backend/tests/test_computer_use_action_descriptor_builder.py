@@ -95,10 +95,12 @@ def _request_state(prompt="User: open Calculator"):
 
 class TrustedActionDescriptorBuilderTests(unittest.TestCase):
     def build(self, action=None, operation=None, request_state=None, engine=None,
-              conversation_id=None, catalogue=None):
+              conversation_id=None, catalogue=None, native_input=None):
         kwargs = {}
         if catalogue is not None:
             kwargs["catalogue"] = catalogue
+        if native_input is not None:
+            kwargs["native_input"] = native_input
         return build_trusted_operation_action_descriptor(
             action or _request(),
             operation_record=operation or _operation(),
@@ -276,6 +278,48 @@ class TrustedActionDescriptorBuilderTests(unittest.TestCase):
         engine.supports_cancellation = False
         with self.assertRaises(ActionDescriptorBuildError):
             self.build(action=action, operation=operation, request_state=_request_state("User: Open TextEdit and click the checkbox"), engine=engine, catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
+
+
+    def test_batch7_native_capability_is_composed_from_trusted_adapter_not_engine_policy(self):
+        from types import SimpleNamespace
+
+        locator = {
+            "observation_ref": "obs-1", "application_id": "com.apple.textedit",
+            "window_id": "Document", "element_id": "checkbox-1",
+        }
+        action = ActionRequest(name="computer_use", parameters={
+            "action": "click", "parameters": {"target": locator},
+            "timeout_seconds": 15, "destructive": False, "confirmation_required": False,
+        })
+        operation = _operation(
+            target="com.apple.textedit", action="CLICK", effect="ui.checkbox.toggle",
+            postcondition="checkbox_state_toggled",
+        )
+        engine = _Engine()
+        engine.operation_capabilities = ("ui.application.control",)
+        engine.operation_risk_classes = ("low",)
+        native_input = SimpleNamespace(
+            operation_capabilities=("ui.native.input",),
+            operation_risk_classes=("medium",),
+            click_for_operation=lambda *args, **kwargs: None,
+            press_key_for_operation=lambda *args, **kwargs: None,
+            type_text_for_operation=lambda *args, **kwargs: None,
+        )
+        with self.assertRaisesRegex(ActionDescriptorBuildError, "action_runtime_capability_or_cancellation_unavailable"):
+            self.build(
+                action=action, operation=operation,
+                request_state=_request_state("User: Open TextEdit and click the checkbox"),
+                engine=engine, catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
+            )
+        descriptor = self.build(
+            action=action, operation=operation,
+            request_state=_request_state("User: Open TextEdit and click the checkbox"),
+            engine=engine, native_input=native_input,
+            catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
+        )
+        self.assertEqual(descriptor.action_type, "CLICK")
+        self.assertNotIn("ui.native.input", engine.operation_capabilities)
+        self.assertNotIn("CLICK", {"LAUNCH_APPLICATION", "FOCUS_APPLICATION"})
 
     def test_descriptor_projection_is_defensive(self):
         descriptor = self.build()
