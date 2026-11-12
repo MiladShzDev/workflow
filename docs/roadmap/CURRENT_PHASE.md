@@ -1,3 +1,17 @@
+## 2026-11-12 — ProcessManager cancellation tombstone capacity (FOCUSED BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
+
+- **Source commit:** `f21e5fa6b4bd7bda56df5ee73baba8ff6a3b2fd1` (parent `493e934438ee731b53cd293dc2b2e90551ae143b`); changed only `backend/agent/process_manager.py` and `backend/tests/test_process_manager.py`.
+- **Contract:** ProcessManager cancellation tombstones are capped at 4,096 entries per manager and continue to expire by the existing TTL. Valid, unexpired tombstones are never evicted to admit a new ID. Existing IDs can be re-latched; active request IDs reserve capacity so inactive IDs cannot exhaust the slots needed to cancel registered helpers.
+- **Cancellation behavior:** capacity rejection fails closed. RequestWorker/RequestStateManager do not transition a request to cancelled when the synchronous latch is rejected. No process-wide execution gate was introduced; the legacy no-active-child `cancel()` behavior remains unchanged. `backend/data/` was not changed.
+- **Developer-run commands** (repository root):
+  - `pytest -q backend/tests/test_process_manager.py` — **19 passed in 1.28s**.
+  - `pytest -q backend/tests/test_request_worker.py backend/tests/test_request_state_persistence.py` — **28 passed in 1.54s**.
+- **Evidence provenance:** both complete terminal outputs and the fast-forward sync to source commit `f21e5fa6b4bd7bda56df5ee73baba8ff6a3b2fd1` were supplied by the developer. The assistant did not execute tests or other validation.
+- **Acceptance boundary:** 47 focused Backend tests passed across the three named modules. This does not prove live Quartz/CGEvent delivery, TCC attribution, live macOS cancellation/deadline, packaged-app behavior, Desktop/macOS E2E or overall ADR-076 Batch 7 acceptance. Batch 7 remains open; default durable Action catalogue remains Launch/Focus only.
+- This entry is documentation-only synchronization. The docs-only commit is not tested. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-12 — ADR-076 Batch 7 cancellation/deadline fencing (FOCUSED BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
 - **Source commits:** `f837fa1196049880d31cdda0a8aa2a2ff098f094` adds request-scoped cancellation tombstones and helper-spawn/deadline fencing, permits cancellation during a bound durable Operation Action while retaining its fence, and adds final Operation/deadline rechecks plus Swift pre-event deadline checks. `87093266442336c7de321c90e35d01cd0c3f80d3` fixes duplicate RequestWorker latch invocation and prevents release of a cancelled Operation scope.

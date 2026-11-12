@@ -1,3 +1,13 @@
+## 2026-11-12 — ProcessManager cancellation tombstone capacity focused validation
+
+- Source commit: `f21e5fa6b4bd7bda56df5ee73baba8ff6a3b2fd1`; bounded the per-manager cancellation tombstone registry at 4,096 entries while preserving TTL expiry and all unexpired cancellation state.
+- Active request IDs reserve tombstone capacity. Capacity exhaustion rejects new inactive tombstones fail-closed; RequestWorker/RequestStateManager do not falsely transition a request to cancelled when latch admission fails. No process-wide execution gate was added.
+- Developer-reported focused validation on the exact source commit: ProcessManager **19 passed in 1.28s**; RequestWorker and RequestState persistence **28 passed in 1.54s**. Exact commands and provenance: `docs/history/VALIDATION_LOG.md`.
+- This is 47 focused Backend tests only. Live Quartz/CGEvent, TCC attribution, live macOS cancellation/deadline, packaged-app behavior, Desktop/macOS E2E and overall ADR-076 Batch 7 acceptance remain open. The default durable Action catalogue remains Launch/Focus only.
+- Documentation-only synchronization; this docs commit is not tested. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-12 — ADR-076 Batch 7 cancellation/deadline fencing focused validation
 
 - Request cancellation now latches synchronously against helper spawn, records a bounded request-scoped tombstone to close the cancellation/spawn race, and terminates an active request-owned helper. Durable Operation Action cancellation is accepted while retaining the Action fence; duplicate RequestWorker latching and cancelled Operation scope release are prevented.

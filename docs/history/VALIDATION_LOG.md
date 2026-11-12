@@ -1,3 +1,26 @@
+## 2026-11-12 — ProcessManager cancellation tombstone capacity and lifecycle integration (DEVELOPER-REPORTED FOCUSED LOCAL PASS)
+
+- **Validated source checkout:** `f21e5fa6b4bd7bda56df5ee73baba8ff6a3b2fd1` on `main`; the developer supplied the successful fast-forward output from `493e934438ee731b53cd293dc2b2e90551ae143b` to this exact source commit before running the suites.
+- **Command 1** (repository root):
+  ```bash
+  pytest -q backend/tests/test_process_manager.py
+  ```
+  **Result:** **19 passed in 1.28s**, zero failures.
+- **Command 2** (repository root):
+  ```bash
+  pytest -q backend/tests/test_request_worker.py backend/tests/test_request_state_persistence.py
+  ```
+  **Result:** **28 passed in 1.54s**, zero failures.
+- **Combined result:** **47 passed** across the three named Backend modules.
+- **Covered boundary:** bounded ProcessManager cancellation tombstone admission; preservation of existing unexpired entries; idempotent re-latching; capacity reservation for active request IDs; request cancellation latching and fail-closed RequestStateManager transition; RequestWorker cancellation lifecycle and persistence regressions.
+- **Source scope:** commit `f21e5fa6b4bd7bda56df5ee73baba8ff6a3b2fd1` changed `backend/agent/process_manager.py` and `backend/tests/test_process_manager.py`. The test suites in the second command exercised the existing RequestWorker and RequestState integration against that source checkout; no source edits were made in those files by this commit.
+- **Evidence provenance:** exact commands, complete terminal output and preceding fast-forward sync output were supplied by the developer from the local Mac. The assistant did not execute tests or other validation commands.
+- **Acceptance boundary:** PASS for these three focused Backend modules only. No claim is made for the full Backend suite, live Quartz/CGEvent delivery, actual UI effects, macOS TCC responsible-process attribution, live cancellation/deadline against real dispatch, packaged-app behavior, Desktop/macOS E2E or overall ADR-076 Batch 7 acceptance. Batch 7 remains open and the production default durable Action catalogue remains Launch/Focus only.
+- No formatter, analyzer, compile, build, smoke test or full suite was run for this increment. The subsequent documentation synchronization is a separate docs-only commit and is not tested. Preserve all `backend/data/` artifacts.
+- **Status:** focused validation PASS (47 tests); overall Batch 7 OPEN.
+
+---
+
 ## 2026-11-12 — ADR-076 Batch 7 candidate Action descriptor contracts (DEVELOPER-REPORTED FOCUSED LOCAL PASS)
 
 - **Validated source checkout:** `40d0b63d0cc4367bab2956f9ce30560b7d2bf753` on `main`. The developer confirmed this HEAD after fast-forward synchronization and before running the command.

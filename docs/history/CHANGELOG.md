@@ -1,3 +1,15 @@
+## 2026-11-12 — Bound ProcessManager cancellation tombstone capacity
+
+- Added a 4,096-entry per-manager maximum for ProcessManager cancellation tombstones while preserving TTL expiry and refusing to evict unexpired cancellation state.
+- Reserved capacity for request IDs with active registered child processes so inactive tombstone admission cannot exhaust the capacity required to latch cancellation for an active helper. Existing tombstones can be re-latched; capacity rejection is fail-closed.
+- Kept cancellation request-scoped; no process-wide execution gate or `backend/data/` change.
+- Source commit: `f21e5fa6b4bd7bda56df5ee73baba8ff6a3b2fd1`.
+- Developer-reported focused validation: **19 passed in 1.28s** for `test_process_manager.py`, plus **28 passed in 1.54s** for `test_request_worker.py` and `test_request_state_persistence.py`. Exact commands and evidence boundaries: `docs/history/VALIDATION_LOG.md`.
+- These focused unit/regression tests do not establish live Quartz/CGEvent delivery, macOS TCC attribution, live macOS cancellation/deadline, packaged-app behavior, Desktop/macOS E2E or overall ADR-076 Batch 7 acceptance. Batch 7 remains open.
+- The following documentation synchronization is a docs-only commit and is not tested.
+
+---
+
 ## 2026-11-12 — ADR-076 Batch 7 request cancellation and native helper deadline fencing
 
 - Added request-scoped cancellation latching so cancellation and helper spawn are serialized; an active request-owned child is terminated, while a cancellation tombstone prevents a later helper from starting.

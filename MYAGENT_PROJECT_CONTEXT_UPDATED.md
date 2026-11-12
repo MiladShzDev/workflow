@@ -1,3 +1,14 @@
+## 2026-11-12 — ProcessManager cancellation tombstone capacity bounded and focused validation recorded
+
+- Source commit: `f21e5fa6b4bd7bda56df5ee73baba8ff6a3b2fd1`.
+- ProcessManager cancellation tombstones now have a 4,096-entry per-manager cap with existing TTL expiry. Unexpired tombstones are never evicted to make room; active request IDs reserve capacity; capacity rejection fails closed. No process-wide execution gate was introduced.
+- Developer-reported local validation on the exact source checkout: `pytest -q backend/tests/test_process_manager.py` — **19 passed in 1.28s**; `pytest -q backend/tests/test_request_worker.py backend/tests/test_request_state_persistence.py` — **28 passed in 1.54s**.
+- The 47 tests cover the named focused Backend modules only. They do not establish live Quartz/CGEvent effects, macOS TCC attribution, live cancellation/deadline, packaged-app behavior, Desktop/macOS E2E or overall ADR-076 Batch 7 acceptance. Batch 7 remains incomplete; the default durable Action catalogue remains Launch/Focus only.
+- Exact commands, source scope and evidence provenance: `docs/history/VALIDATION_LOG.md`. Current lifecycle semantics: `docs/protocols/REQUEST_LIFECYCLE.md`.
+- Documentation-only synchronization; this docs commit is not tested. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-12 — ADR-076 Batch 7 candidate Action descriptor contracts (FOCUSED BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Source commit: `40d0b63d0cc4367bab2956f9ce30560b7d2bf753`.

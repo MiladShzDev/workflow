@@ -1,3 +1,13 @@
+## ProcessManager cancellation tombstone capacity (2026-11-12)
+
+The ProcessManager cancellation tombstone registry has a hard per-manager maximum of 4,096 entries and retains its existing TTL expiry. Capacity exhaustion rejects admission of a new inactive request tombstone; it never evicts an unexpired cancellation tombstone. Re-latching an existing request refreshes its TTL and remains idempotent at capacity.
+
+Request IDs with registered active child processes reserve tombstone capacity. This reservation ensures inactive tombstone traffic cannot consume the capacity needed to latch cancellation for an active helper. Request-scoped cancellation remains serialized with helper spawn under the existing ProcessManager lock; there is no process-wide execution gate. If a cancellation latch cannot be installed, cancellation fails closed and the request must not be represented as successfully cancelled or proceed to process termination as though the latch succeeded.
+
+The legacy `cancel(request_id)` behavior remains unchanged for requests with no active child: it returns zero and does not create a stale tombstone. `cancel_all()` latches all active request IDs before beginning termination. These limits apply to the ProcessManager registry, not the separate Desktop Bridge tombstone contract.
+
+Focused developer-reported validation on source commit `f21e5fa6b4bd7bda56df5ee73baba8ff6a3b2fd1`: `pytest -q backend/tests/test_process_manager.py` — 19 passed in 1.28s; `pytest -q backend/tests/test_request_worker.py backend/tests/test_request_state_persistence.py` — 28 passed in 1.54s. This evidence covers the named Backend suites only; it does not establish live macOS dispatch/TCC or overall ADR-076 Batch 7 acceptance.
+
 # Request Lifecycle Contract
 
 ## State Machine
