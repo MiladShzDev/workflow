@@ -217,13 +217,19 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
         from agent.computer_use.payload_store import ComputerUsePayloadStore
         from agent.computer_use.disclosure_store import ComputerUseDisclosureStore
+        from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
+        from agent.computer_use.operation_target_resolution import OperationTargetResolver
+        from agent.computer_use.visual_evidence_store import VisualEvidenceStore
 
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         instance = AgentContainer.__new__(AgentContainer)
         instance._payload_resources_closed = True
         instance.process_manager = Mock()
-        instance.computer_use_operation_target_resolver = Mock()
+        instance.computer_use_operation_target_resolver = OperationTargetResolver(
+            ObservationSnapshotRegistry(),
+            VisualEvidenceStore(),
+        )
         previous_store = Mock()
         previous_transfer = Mock()
         previous_store.close.return_value = True
