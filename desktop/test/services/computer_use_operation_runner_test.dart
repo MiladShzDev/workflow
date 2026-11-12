@@ -485,6 +485,27 @@ void main() {
     'created_at': '2026-11-11T12:00:00+00:00',
   };
 
+  test('rejects semantic Actions with non-canonical effects or postconditions', () {
+    expect(
+      ComputerUseOperationRunner.canResume(
+        _operation(actionTypes: ['CLICK'], effects: ['ui.click']),
+      ),
+      isFalse,
+    );
+    expect(
+      ComputerUseOperationRunner.canResume(
+        _operation(actionTypes: ['PRESS_KEY'], effects: ['ui.press_key']),
+      ),
+      isFalse,
+    );
+    expect(
+      ComputerUseOperationRunner.canResume(
+        _operation(actionTypes: ['TYPE_TEXT'], conditions: ['application_focused']),
+      ),
+      isFalse,
+    );
+  });
+
   test('resolves and admits semantic CLICK target before dispatch', () async {
     final params = {'target': semanticTarget};
     final order = <String>[];
