@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Mapping
@@ -59,6 +60,7 @@ class VisualOperationTarget:
     window_id: int
     image_width: int
     image_height: int
+    window_frame: Mapping[str, float]
     x_pixel: int
     y_pixel: int
     observed_at: str
@@ -285,6 +287,16 @@ class OperationTargetResolver:
         ):
             raise OperationTargetResolutionError("visual_evidence_missing_stale_or_wrong_scope")
         width, height = metadata.get("width"), metadata.get("height")
+        window_frame = metadata.get("window_frame")
+        if (
+            not isinstance(window_frame, Mapping)
+            or set(window_frame) != {"x", "y", "width", "height"}
+            or any(type(window_frame.get(key)) not in {int, float} for key in ("x", "y", "width", "height"))
+            or any(not math.isfinite(float(window_frame[key])) for key in ("x", "y", "width", "height"))
+            or window_frame["width"] <= 0 or window_frame["height"] <= 0
+        ):
+            raise OperationTargetResolutionError("visual_evidence_capture_frame_missing_or_invalid")
+        normalized_frame = {key: float(window_frame[key]) for key in ("x", "y", "width", "height")}
         if (
             type(width) is not int or type(height) is not int
             or type(x_pixel) is not int or type(y_pixel) is not int
@@ -304,6 +316,7 @@ class OperationTargetResolver:
             "window_id": window_id,
             "width": width,
             "height": height,
+            "window_frame": normalized_frame,
             "x_pixel": x_pixel,
             "y_pixel": y_pixel,
             "observed_at": metadata["observed_at"],
@@ -327,6 +340,7 @@ class OperationTargetResolver:
             window_id=window_id,
             image_width=width,
             image_height=height,
+            window_frame=normalized_frame,
             x_pixel=x_pixel,
             y_pixel=y_pixel,
             observed_at=metadata["observed_at"],
@@ -386,6 +400,7 @@ class OperationTargetResolver:
             or metadata.get("window_id") != target.window_id
             or metadata.get("width") != target.image_width
             or metadata.get("height") != target.image_height
+            or metadata.get("window_frame") != dict(target.window_frame)
             or metadata.get("observed_at") != target.observed_at
             or type(target.x_pixel) is not int or type(target.y_pixel) is not int
             or not 0 <= target.x_pixel < target.image_width
@@ -425,6 +440,7 @@ class OperationTargetResolver:
             "window_id": target.window_id,
             "width": target.image_width,
             "height": target.image_height,
+            "window_frame": dict(target.window_frame),
             "x_pixel": target.x_pixel,
             "y_pixel": target.y_pixel,
             "observed_at": metadata["observed_at"],
