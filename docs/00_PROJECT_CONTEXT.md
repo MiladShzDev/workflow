@@ -4638,3 +4638,12 @@ This closes only the four-module focused Backend regression slice. It does not e
 The Native Input adapter now classifies a successful helper process with a non-string `stdout` as `NativeInputDispatchUnknown`, because dispatch may already have occurred even when its receipt is unusable. A direct regression covers `success=True` with `stdout=None`, and malformed JSON now asserts the precise unknown-dispatch type.
 
 Developer-confirmed local checkout `04baedb302526b30c40de0dc4c845350f13594b1`; focused command `pytest -q backend/tests/test_computer_use_macos_native_input.py` returned **30 passed, 7 subtests passed in 0.08s**. This is limited to that adapter test module. It does not prove live Quartz/CGEvent effects, TCC attribution, live cancellation/deadline, packaged-app behavior, Desktop/macOS E2E or full Batch 7 acceptance. The default durable catalogue remains Launch/Focus only; CLICK, PRESS_KEY and TYPE_TEXT remain disabled. The separate documentation-only synchronization was not tested.
+
+
+## 2026-11-12 — ADR-076 Batch 7 Visual CLICK candidate regression validation
+
+- Visual CLICK now has a dedicated candidate-only descriptor/dispatch path bound to fresh AX evidence and exact unique checkbox identity, with an independent post-dispatch AX state-toggle verifier. Source commit: `f69b7bd1308986b9de760019d989fa025dcb70b0`; test-fixture correction: `a719858316eb0ae26cab535fc770d143f76a61c6`.
+- Developer-reported local validation: the eight focused Backend modules listed in `docs/history/VALIDATION_LOG.md` passed **139 tests and 38 subtests in 0.33s**.
+- Important unresolved blocker: visual pixel mapping uses the current window frame at dispatch, not a frame bound at capture time. Window geometry changes can shift the mapping. Visual CLICK therefore remains candidate-only and disabled; the default durable catalogue remains Launch/Focus only.
+- Live Quartz/CGEvent effects, TCC responsible-process attribution, live cancellation/deadline, packaged-app behavior and Desktop/macOS E2E remain unvalidated. **ADR-076 Batch 7 remains OPEN.** No process-wide gate or `backend/data/` change.
+- Documentation-only synchronization; this commit is not tested.

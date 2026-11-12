@@ -1359,3 +1359,12 @@ The exact Action request fence is released only after the terminal ledger write 
 - Developer-reported local validation on exact checkout `04baedb302526b30c40de0dc4c845350f13594b1`: **30 passed, 7 subtests passed in 0.08s** using `pytest -q backend/tests/test_computer_use_macos_native_input.py`.
 - This validates only the focused Native Input adapter test module. Live Quartz/CGEvent, TCC, live cancellation/deadline and Desktop/macOS E2E remain open. Default durable catalogue remains Launch/Focus only; CLICK/PRESS_KEY/TYPE_TEXT remain disabled. Batch 7 is not complete.
 - This is a docs-only synchronization commit; no tests or other validation were run for this documentation commit. Preserve `backend/data/`.
+
+
+## 2026-11-12 — ADR-076 candidate-only Visual CLICK AX binding and regression validation
+
+- Added a dedicated visual-semantic candidate descriptor and native dispatch path that binds visual evidence to a fresh AX observation and unique stable enabled checkbox identity. The helper returns the AX hit-test identity; the Backend independently verifies a fresh checkbox state transition.
+- Source commit: `f69b7bd1308986b9de760019d989fa025dcb70b0`. Test-only trusted-request fixture correction: `a719858316eb0ae26cab535fc770d143f76a61c6`.
+- Developer-reported focused Backend validation: **139 passed, 38 subtests passed in 0.33s** across eight modules. Exact command and limits: `docs/history/VALIDATION_LOG.md`.
+- Visual CLICK remains candidate-only and disabled. Capture-time window geometry is not yet bound; current-frame mapping can drift after a window move/resize. Live Quartz/CGEvent, TCC, live cancellation/deadline, packaged-app and Desktop/macOS E2E remain open. Batch 7 remains incomplete. Default durable catalogue remains Launch/Focus only.
+- This docs-only synchronization was not tested. Preserve `backend/data/`.

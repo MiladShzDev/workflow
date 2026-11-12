@@ -110,3 +110,18 @@
 - **Still incomplete:** live Quartz/CGEvent effects, TCC responsible-process attribution, live cancellation/deadline behavior, packaged-app behavior, Desktop/macOS E2E and complete Batch 7 acceptance. The default durable Action catalogue remains Launch/Focus only; CLICK, PRESS_KEY and TYPE_TEXT remain disabled.
 - **Next:** continue the remaining Batch 7 acceptance audit, including live macOS/TCC and end-to-end evidence. Preserve all `backend/data/` artifacts.
 - This is a documentation-only synchronization; no tests or validation commands were run for this docs update.
+
+
+## 2026-11-12 — ADR-076 Batch 7 candidate-only Visual CLICK AX binding (FOCUSED BACKEND REGRESSION PASS)
+
+- **Source commit:** `f69b7bd1308986b9de760019d989fa025dcb70b0`; **test-fixture correction:** `a719858316eb0ae26cab535fc770d143f76a61c6`.
+- **Scope:** dedicated visual-semantic candidate descriptor; exact fresh AX snapshot binding; unique stable enabled AXCheckBox identity; helper AX hit-test receipt; independent fresh AX checkbox-toggle verification. Visual dispatch is isolated from semantic click and engine fallback.
+- **Developer-run command** (repository root):
+  ```bash
+  pytest -q backend/tests/test_computer_use_operation_target_resolution.py backend/tests/test_computer_use_macos_native_input.py backend/tests/test_computer_use_action_descriptor_catalogue.py backend/tests/test_computer_use_action_descriptor_builder.py backend/tests/test_computer_use_action_integration.py backend/tests/test_computer_use_operation_action_runtime.py backend/tests/test_computer_use_operation_action_execution.py backend/tests/test_macos_computer_use_verification.py
+  ```
+- **Result:** **139 passed, 38 subtests passed in 0.33s**. The initial run had 138 passed and one failure because a legacy cancellation test constructed a CLICK request without the now-required trusted context. The regression fixture was corrected to use Launch, preserving the test's request-ID/ProcessManager cancellation purpose without weakening the trusted CLICK boundary; the full focused command then passed.
+- **Validated boundary:** eight named Backend modules only. No live Quartz/CGEvent side effects, TCC responsible-process attribution, live cancellation/deadline against native dispatch, packaged-app behavior or Desktop/macOS E2E is proven.
+- **Known unresolved blocker:** visual pixel mapping uses the current CGWindow frame at dispatch; capture-time window geometry is not stored/bound. A window move/resize can therefore invalidate pixel-to-screen correspondence. Keep Visual CLICK candidate-only and disabled until geometry binding/revalidation and full acceptance.
+- **Action catalogue:** unchanged; Launch/Focus only. CLICK, PRESS_KEY and TYPE_TEXT remain disabled. No process-wide gate and no `backend/data/` changes.
+- This documentation-only synchronization is not tested.

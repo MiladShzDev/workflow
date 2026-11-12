@@ -2338,3 +2338,22 @@ git diff --check
 - **Action/security status:** the production default durable Action catalogue remains Launch/Focus only. CLICK, PRESS_KEY and TYPE_TEXT remain disabled. No `backend/data/` files were changed.
 - **Additional validation:** no formatter, analyzer, compile, build, smoke test, full-suite run or live macOS/TCC scenario was executed or evidenced. This subsequent documentation-only commit is not tested.
 - **Status:** focused cancellation/deadline/native-input Backend regression validation PASS; ADR-076 Batch 7 remains OPEN.
+
+
+## 2026-11-12 — ADR-076 Batch 7 candidate-only Visual CLICK AX binding regression validation (FOCUSED BACKEND PASS; DEVELOPER-REPORTED)
+
+- **Source implementation commit:** `f69b7bd1308986b9de760019d989fa025dcb70b0`.
+- **Test-only correction commit:** `a719858316eb0ae26cab535fc770d143f76a61c6`. The cancellation regression fixture now uses a trusted Launch request rather than an untrusted CLICK-shaped SimpleNamespace. Production source was unchanged by this correction.
+- **Developer-run command** (repository root):
+  ```bash
+  pytest -q backend/tests/test_computer_use_operation_target_resolution.py backend/tests/test_computer_use_macos_native_input.py backend/tests/test_computer_use_action_descriptor_catalogue.py backend/tests/test_computer_use_action_descriptor_builder.py backend/tests/test_computer_use_action_integration.py backend/tests/test_computer_use_operation_action_runtime.py backend/tests/test_computer_use_operation_action_execution.py backend/tests/test_macos_computer_use_verification.py
+  ```
+- **Result:** **139 passed, 38 subtests passed in 0.33s**; zero failures.
+- **Regression history:** the first run reported 138 passed and one failure in `test_action_executor_carries_exact_request_id_into_managed_os_process`. Traceback showed the fixture omitted `trusted_context`, so Executor rejected it before entering the Engine. The fixture was aligned with the trusted request boundary while retaining the test's request-ID propagation and managed-process cancellation assertion. The complete eight-module command was then rerun and passed.
+- **Coverage represented:** visual evidence/AX target resolution and uniqueness; native visual dispatch and receipt classification; candidate descriptor/catalogue constraints; native capability requirements; Action routing/runtime binding; independent AX checkbox-toggle verification; request-id propagation into managed ProcessManager cancellation.
+- **Evidence provenance:** the developer supplied the complete terminal output and confirmed successful fast-forward pull of the correction commit before rerunning. The assistant did not execute tests or other validation. The terminal output did not separately report `git rev-parse HEAD` after the test command; no post-run SHA is inferred.
+- **Acceptance boundary:** PASS for the eight named focused Backend modules only. It does not prove live Quartz/CGEvent delivery/UI side effects, macOS TCC responsible-process attribution, live cancellation/deadline against real dispatch, packaged-app behavior, Desktop/macOS E2E, full Backend suite health or overall ADR-076 Batch 7 acceptance.
+- **Known blocker:** visual pixel-to-screen mapping uses the current CGWindow frame at dispatch; capture-time frame geometry is not yet stored/bound. Window movement/resizing between capture and dispatch can shift the mapped pixel. Visual CLICK remains candidate-only and disabled pending geometry binding/revalidation and remaining acceptance evidence.
+- **Action/security status:** default durable Action catalogue remains Launch/Focus only; CLICK, PRESS_KEY and TYPE_TEXT remain disabled. No process-wide gate or `backend/data/` changes.
+- **Additional validation:** no formatter, analyzer, compile, build, smoke test, live macOS/TCC scenario or other validation was run. The following documentation-only commit is not tested.
+- **Status:** focused Visual CLICK regression validation PASS; ADR-076 Batch 7 remains OPEN.

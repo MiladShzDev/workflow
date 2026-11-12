@@ -3527,3 +3527,19 @@ No other Action type, general-purpose keyboard automation, clipboard/pasteboard 
 - The final regression correction only changes a test assertion to inspect the adapter's actual _resolver dependency slot; production source was unchanged by that fix.
 - The default durable Action catalogue remains Launch/Focus only. CLICK, PRESS_KEY and TYPE_TEXT remain disabled. No live Quartz/CGEvent, TCC, live cancellation/deadline or Desktop/macOS E2E acceptance is established. Batch 7 remains open.
 - This is a docs-only synchronization commit; no tests or validation commands were run for it.
+
+
+### Amendment — ADR-076 Batch 7 candidate-only Visual CLICK AX binding (2026-11-12)
+
+**Implementation commit:** `f69b7bd1308986b9de760019d989fa025dcb70b0`.  
+**Focused regression correction:** `a719858316eb0ae26cab535fc770d143f76a61c6`.  
+**Status:** candidate implementation and focused Backend regression PASS; production Action remains disabled; Batch 7 OPEN.
+
+- Visual CLICK uses a separate candidate descriptor catalogue and the `visual_semantic_action_target_v1` strategy. It binds the visual evidence reference, AX observation reference, application/process identity, native/AX window identity and image pixel coordinates.
+- The Backend resolver requires an exact, fresh AX snapshot and exactly one stable, enabled `AXCheckBox` with the expected label, identifier and baseline boolean value. The native helper revalidates the frontmost process/window and performs AX hit-testing at the mapped pixel; its receipt must identify the same checkbox.
+- The helper receipt is not success evidence. The existing independent semantic AX verifier performs a fresh post-dispatch observation and requires the checkbox value to toggle. Missing or malformed post-dispatch identity is uncertain and must not trigger replay.
+- Visual candidate dispatch is routed only through the dedicated native visual method. It is not a semantic-click or engine fallback. The default durable Action catalogue is unchanged: Launch/Focus only; CLICK, PRESS_KEY and TYPE_TEXT remain disabled.
+- **Unresolved geometry binding:** capture metadata does not retain the window frame used when the image was captured. Pixel-to-screen mapping therefore uses the current CGWindow frame at dispatch. A resize/move between capture and dispatch can shift the coordinate mapping. Unique AX hit-testing and independent verification do not prove that the originally observed pixel still refers to the same intended visual location after geometry changes. This candidate must remain disabled until capture-time geometry is bound and revalidated, or an explicit acceptance decision supplies equivalent evidence.
+- Developer-reported local regression validation on the synchronized source/test checkout: the eight-module command in `docs/history/VALIDATION_LOG.md` passed **139 tests and 38 subtests in 0.33s**. This is focused Backend test evidence only; no live Quartz/CGEvent, TCC attribution, live cancellation/deadline, packaged-app or Desktop/macOS E2E evidence is established.
+- The follow-up test-only correction aligns the request-id cancellation regression fixture with the trusted action boundary by using Launch rather than constructing a CLICK request without trusted context. Production source was not changed by that correction.
+- No process-wide gate or `backend/data/` modification was introduced.

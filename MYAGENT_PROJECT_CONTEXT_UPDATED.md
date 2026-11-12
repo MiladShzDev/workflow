@@ -8025,3 +8025,12 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - The earlier run had two failures (duplicate latch and cancelled scope release); both were corrected before the passing rerun.
 - Validation is limited to focused Backend unit/regression tests. Live Quartz/CGEvent, TCC responsible-process attribution, live macOS cancellation/deadline, packaged-app behavior and Desktop/macOS E2E remain open. Default durable catalogue remains Launch/Focus only; CLICK/PRESS_KEY/TYPE_TEXT remain disabled. Batch 7 is incomplete.
 - This documentation-only commit is not tested. Preserve `backend/data/`.
+
+
+## 2026-11-12 — ADR-076 Batch 7 candidate-only Visual CLICK AX binding regression validation
+
+- Visual CLICK candidate implementation: `f69b7bd1308986b9de760019d989fa025dcb70b0`; trusted-request regression fixture correction: `a719858316eb0ae26cab535fc770d143f76a61c6`.
+- Developer-reported local focused validation: **139 passed, 38 subtests passed in 0.33s** across eight Backend modules. Exact command, failure/correction history, evidence provenance and acceptance limits: `docs/history/VALIDATION_LOG.md`.
+- Candidate path binds fresh AX identity to visual evidence, requires a unique enabled checkbox, routes through dedicated native visual dispatch and uses independent AX state-toggle verification.
+- **Do not enable Visual CLICK:** capture-time window frame is not bound into visual evidence; current CGWindow frame is used at dispatch, so window movement/resizing can shift pixel mapping. Default durable Action catalogue remains Launch/Focus only; CLICK/PRESS_KEY/TYPE_TEXT remain disabled.
+- Live Quartz/CGEvent, TCC attribution, live cancellation/deadline, packaged-app behavior and Desktop/macOS E2E remain open. **Batch 7 remains OPEN.** No process-wide gate or `backend/data/` changes. This docs-only synchronization is not tested.
