@@ -122,6 +122,50 @@ class OperationActionRuntimeRegistryTests(unittest.TestCase):
         self.assertTrue(allowed.success)
         action_executor.execute.assert_called_once_with(request)
 
+    def test_candidate_native_actions_require_separately_declared_native_runtime(self):
+        from agent.computer_use.action_descriptor_catalogue import (
+            BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
+        )
+
+        click_spec = BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE.get("CLICK")
+        engine = Mock()
+        engine.operation_capabilities = ("ui.application.control",)
+        engine.operation_risk_classes = ("low",)
+        engine.supports_cancellation = True
+        engine.adapter_id = "macos.accessibility"
+        engine.validate_request.return_value = "Computer-use action is not allowed"
+        engine.validate_proposal_request.return_value = "Computer-use action is not allowed"
+        action_executor = Mock()
+        verifier = Mock()
+
+        without_native = OperationActionRuntimeRegistry.from_trusted_dependencies(
+            action_executor=action_executor,
+            engine=engine,
+            verifier=verifier,
+            catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
+        )
+        self.assertIsNone(without_native.resolve(click_spec))
+
+        native_input = Mock()
+        native_input.operation_capabilities = ("ui.native.input",)
+        native_input.operation_risk_classes = ("medium",)
+        native_input.click_for_operation = Mock()
+        native_input.press_key_for_operation = Mock()
+        native_input.type_text_for_operation = Mock()
+        with_native = OperationActionRuntimeRegistry.from_trusted_dependencies(
+            action_executor=action_executor,
+            engine=engine,
+            verifier=verifier,
+            native_input=native_input,
+            catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
+        )
+        binding = with_native.resolve(click_spec)
+        self.assertIsNotNone(binding)
+        # A complete runtime binding does not override the independent Engine
+        # policy decision; candidate Actions remain denied until policy changes.
+        self.assertFalse(binding.authorize(click_spec, {}, {}, {}))
+        action_executor.execute.assert_not_called()
+
     def test_backend_can_register_a_future_action_without_core_action_switch(self):
         spec = self._spec()
         catalogue = ActionDescriptorCatalogue({spec.action_type: spec})

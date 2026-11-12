@@ -98,6 +98,7 @@ class OperationActionRuntimeRegistry:
         action_executor: Any,
         engine: Any,
         verifier: Any,
+        native_input: Any | None = None,
         catalogue: ActionDescriptorCatalogue = DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
     ) -> "OperationActionRuntimeRegistry":
         """Compose spec-driven bindings from trusted Backend dependencies."""
@@ -121,6 +122,17 @@ class OperationActionRuntimeRegistry:
             raise TypeError("independent verifier must expose verify(request)")
         capabilities = frozenset(getattr(engine, "operation_capabilities", ()))
         risk_classes = frozenset(getattr(engine, "operation_risk_classes", ()))
+        if native_input is not None:
+            # Native dispatch capability is sourced from the separately trusted
+            # input adapter, never inferred from the read-only AX verifier.
+            native_methods = (
+                "click_for_operation", "press_key_for_operation",
+                "type_text_for_operation",
+            )
+            if not all(callable(getattr(native_input, name, None)) for name in native_methods):
+                raise TypeError("trusted native-input adapter is incomplete")
+            capabilities = capabilities.union(getattr(native_input, "operation_capabilities", ()))
+            risk_classes = risk_classes.union(getattr(native_input, "operation_risk_classes", ()))
         cancellation = getattr(engine, "supports_cancellation", False) is True
         adapter_id = getattr(engine, "adapter_id", None)
         if not capabilities or not risk_classes or not isinstance(adapter_id, str):

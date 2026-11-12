@@ -70,6 +70,21 @@ class MacOSNativeInputAdapter:
             raise TypeError("approved_text_resolver must be a trusted callable")
         self._approved_text_resolver = approved_text_resolver
 
+    @property
+    def adapter_id(self) -> str:
+        """Identity of the trusted native-input dispatch implementation."""
+        return "macos.native-input"
+
+    @property
+    def operation_capabilities(self) -> tuple[str, ...]:
+        """Capabilities this adapter can dispatch; policy admission remains separate."""
+        return ("ui.native.input",)
+
+    @property
+    def operation_risk_classes(self) -> tuple[str, ...]:
+        """Native UI input is always classified as medium risk."""
+        return ("medium",)
+
     def click_semantic(
         self,
         target: SemanticOperationTarget,

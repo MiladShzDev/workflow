@@ -87,6 +87,10 @@ from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
 from agent.computer_use.execution_use_case import ComputerUseExecutionUseCase
 from agent.computer_use.operation_action_execution import OperationActionExecutionUseCase
+from agent.computer_use.action_descriptor_catalogue import (
+    ActionDescriptorCatalogue,
+    DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
+)
 from agent.computer_use.operation_evidence_store import OperationEvidenceStore
 from agent.computer_use.operation_terminal_verification import OperationTerminalVerificationUseCase
 from agent.computer_use.outcome_verification import ActionOutcomeVerificationService
@@ -215,6 +219,8 @@ class AgentContainer:
             target_resolver=self.computer_use_operation_target_resolver,
             process_manager=self.process_manager,
             approved_text_resolver=OperationApprovedTextResolver(self.computer_use_payload_store),
+            native_input=self.computer_use_native_input,
+            catalogue=catalogue,
         )
         self._payload_resources_closed = False
         self.git_sandbox = GitSandbox(self.workspace_manager)
@@ -559,6 +565,7 @@ class AgentContainer:
         *,
         approval_store,
         conversation_id_for_request,
+        catalogue: ActionDescriptorCatalogue = DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
     ) -> OperationActionExecutionUseCase:
         """Compose the internal Operation Action executor.
 

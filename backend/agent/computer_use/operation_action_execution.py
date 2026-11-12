@@ -98,6 +98,7 @@ class OperationActionExecutionUseCase:
         target_strategies: TargetBindingStrategyRegistry = DEFAULT_TARGET_BINDING_STRATEGIES,
         intent_guards: ActionIntentGuardRegistry = DEFAULT_ACTION_INTENT_GUARDS,
         approved_text_resolver: Callable[..., str] | None = None,
+        native_input: Any | None = None,
         action_timeout_seconds: int = 30,
     ) -> None:
         if not isinstance(catalogue, ActionDescriptorCatalogue):
@@ -148,6 +149,7 @@ class OperationActionExecutionUseCase:
             action_executor=action_executor,
             engine=engine,
             verifier=outcome_verification_service,
+            native_input=native_input,
             catalogue=catalogue,
         )
 
