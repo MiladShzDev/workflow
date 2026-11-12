@@ -7973,3 +7973,21 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - Developer-confirmed checkout 25a4b8e64eee90e52be59bc7e2c7a4963d13a59d; focused Backend validation returned 38 passed, 5 subtests passed in 0.25s across the runtime, Operation Action execution and AgentContainer composition modules.
 - The final correction was test-only and aligned the restart regression with the Native Input adapter's actual _resolver attribute. Full command, provenance and limitations are recorded in docs/history/VALIDATION_LOG.md.
 - Live Quartz/CGEvent effects, TCC attribution, live cancellation/deadline, packaged-app behavior, Desktop/macOS E2E and overall Batch 7 acceptance remain open. This documentation-only update was not tested.
+
+
+## 2026-11-12 — ADR-076 Batch 7 durable native-input/verifier integration regression validation (FOCUSED PASS; DEVELOPER-REPORTED)
+
+- Validated local checkout reported immediately before the test command: `01a94ce9c6f443e882db63b09b53f8400020fc80`.
+- From repository root, the developer ran:
+  ```bash
+  pytest -q \
+    backend/tests/test_computer_use_action_descriptor_builder.py \
+    backend/tests/test_computer_use_operation_action_admission.py \
+    backend/tests/test_computer_use_operation_action_execution.py \
+    backend/tests/test_computer_use_action_integration.py
+  ```
+- Result: **59 passed in 0.23s**.
+- This validates only the four named Backend regression modules covering descriptor capability composition, durable Operation admission, execution/fencing/recovery behavior and Action integration. The checkout SHA was confirmed immediately before the run; no separate post-run `git rev-parse HEAD` was included.
+- No formatter, analyzer, compile, build, smoke test, full suite, live Quartz/CGEvent, TCC attribution, live cancellation/deadline or Desktop/macOS E2E validation was run or evidenced.
+- The production default durable Action catalogue remains Launch/Focus only; CLICK, PRESS_KEY and TYPE_TEXT remain disabled. Batch 7 remains incomplete. Preserve `backend/data/`.
+- Documentation-only synchronization follows this evidence; no tests or validation commands are run for the docs commit.

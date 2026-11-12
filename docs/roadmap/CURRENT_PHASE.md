@@ -65,3 +65,12 @@
 - Developer-confirmed checkout: 25a4b8e64eee90e52be59bc7e2c7a4963d13a59d. From repository root, the three focused Backend modules passed 38 tests and 5 subtests in 0.25s. Exact command, evidence provenance and limits are recorded in docs/history/VALIDATION_LOG.md.
 - This closes only the runtime/composition regression slice. Live Quartz/CGEvent effects, actual UI side effects, TCC responsible-process attribution, live cancellation/deadline, packaged-app behavior, Desktop/macOS E2E and overall Batch 7 acceptance remain open.
 - Documentation-only synchronization; no tests or validation commands were run for this docs update. Preserve backend/data/.
+
+
+## 2026-11-12 — ADR-076 Batch 7 durable native-input/verifier integration (FOCUSED BACKEND VALIDATION PASS)
+
+- **Local evidence:** developer-reported command from repository root covering `test_computer_use_action_descriptor_builder.py`, `test_computer_use_operation_action_admission.py`, `test_computer_use_operation_action_execution.py` and `test_computer_use_action_integration.py` returned **59 passed in 0.23s**. Checkout `01a94ce9c6f443e882db63b09b53f8400020fc80` was reported immediately before the run; no separate post-run SHA was supplied. See `docs/history/VALIDATION_LOG.md` for the exact command.
+- **Validated boundary:** focused Backend descriptor composition, durable admission, Operation execution/fencing/recovery and Action integration regressions only.
+- **Still incomplete:** full Batch 7 acceptance; real Quartz/CGEvent UI effects; TCC responsible-process attribution; live cancellation/deadline behavior; packaged-app validation; Desktop/macOS E2E. No new Action is enabled in the default durable catalogue; Launch/Focus remain the only enabled entries, and CLICK/PRESS_KEY/TYPE_TEXT remain disabled.
+- **Next:** continue the remaining Batch 7 acceptance audit and identify any unclosed verifier/native dispatch lifecycle gaps without enabling Actions ahead of complete evidence. Preserve all `backend/data/` artifacts.
+- This documentation-only synchronization was not tested.

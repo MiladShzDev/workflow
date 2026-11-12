@@ -4603,3 +4603,10 @@ The trusted macOS Native Input adapter's ui.native.input capability and medium r
 Developer-reported local validation on exact checkout 25a4b8e64eee90e52be59bc7e2c7a4963d13a59d: the three focused Backend suites for Operation runtime, Operation Action execution and AgentContainer Computer Use composition passed 38 tests plus 5 subtests in 0.25s. The final test-only correction verifies the adapter's actual _resolver dependency slot. Full command and acceptance boundaries are in docs/history/VALIDATION_LOG.md.
 
 This is focused regression evidence only. Live Quartz/CGEvent effects, TCC attribution, live cancellation/deadline, packaged-app behavior, Desktop/macOS E2E and overall Batch 7 acceptance remain open. Documentation-only synchronization; no tests were run for this documentation change.
+
+
+## 2026-11-12 — ADR-076 Batch 7 durable native-input/verifier integration focused validation
+
+Developer-reported local validation on the checkout reported immediately before the run (`01a94ce9c6f443e882db63b09b53f8400020fc80`) passed **59 tests in 0.23s** across the descriptor-builder, Operation-admission, Operation-execution and Action-integration Backend modules. The exact command, evidence provenance and limits are recorded in `docs/history/VALIDATION_LOG.md`.
+
+This closes only the four-module focused Backend regression slice. It does not establish full-suite acceptance, live Quartz/CGEvent UI effects, macOS TCC responsible-process attribution, live cancellation/deadline behavior, packaged-app behavior or Desktop/macOS E2E. The default durable Action catalogue remains Launch/Focus only; CLICK, PRESS_KEY and TYPE_TEXT remain disabled. **ADR-076 Batch 7 remains open.** The documentation synchronization itself was not tested.

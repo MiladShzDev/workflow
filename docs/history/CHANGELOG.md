@@ -1318,3 +1318,11 @@ The exact Action request fence is released only after the terminal ledger write 
 - Developer-reported focused validation on checkout 25a4b8e64eee90e52be59bc7e2c7a4963d13a59d: 38 passed, 5 subtests passed in 0.25s across three Backend modules. Exact command and limits are recorded in docs/history/VALIDATION_LOG.md.
 - This validates only runtime, Operation execution and AgentContainer composition regressions. Default durable catalogue remains Launch/Focus only; CLICK/PRESS_KEY/TYPE_TEXT remain disabled. Live Quartz/CGEvent, TCC, live cancellation/deadline and E2E acceptance remain open. Batch 7 is not complete.
 - Documentation-only synchronization; no tests or other validation were run for this documentation commit. Preserve backend/data/.
+
+
+## 2026-11-12 — Batch 7 durable native-input/verifier integration focused Backend validation
+
+- Developer-reported local validation on checkout `01a94ce9c6f443e882db63b09b53f8400020fc80` (SHA reported immediately before the run) passed **59 tests in 0.23s** across the descriptor-builder, Operation-admission, Operation-execution and Action-integration Backend modules.
+- This validates the focused descriptor/admission/execution/fencing/recovery/integration regression slice only. Exact command and evidence boundaries are recorded in `docs/history/VALIDATION_LOG.md`.
+- Default durable catalogue remains Launch/Focus only; CLICK, PRESS_KEY and TYPE_TEXT remain disabled. Live Quartz/CGEvent, TCC, live cancellation/deadline and Desktop/macOS E2E remain open. Batch 7 is not complete.
+- Documentation-only synchronization; no tests or other validation were run for this docs commit. Preserve `backend/data/`.

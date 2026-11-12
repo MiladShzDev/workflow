@@ -2257,3 +2257,23 @@ git diff --check
 - Runtime/action status: the production default durable Action catalogue remains Launch/Focus only. CLICK, PRESS_KEY and TYPE_TEXT remain unavailable through the default catalogue; candidate capability composition does not override Engine policy or enable dispatch. No backend/data files were changed.
 - No formatter, analyzer, compile, build, smoke test or additional validation was run. Documentation synchronization is a separate docs-only commit; no tests are run for that documentation commit.
 - Status: focused runtime/composition regression validation PASS; ADR-076 Batch 7 remains OPEN.
+
+
+## 2026-11-12 — ADR-076 Batch 7 durable native-input/verifier integration (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- **Validated checkout:** `01a94ce9c6f443e882db63b09b53f8400020fc80` was reported by the developer via `git rev-parse HEAD` immediately before the validation command. No separate post-run SHA was supplied.
+- **Command** (from repository root):
+  ```bash
+  pytest -q \
+    backend/tests/test_computer_use_action_descriptor_builder.py \
+    backend/tests/test_computer_use_operation_action_admission.py \
+    backend/tests/test_computer_use_operation_action_execution.py \
+    backend/tests/test_computer_use_action_integration.py
+  ```
+- **Result:** `59 passed in 0.23s`; zero failures reported.
+- **Coverage represented:** native-input capability/risk descriptor composition; durable Operation admission; Operation Action execution, dispatch-uncertainty recovery and request-fence behavior; Computer Use Action executor integration and related regressions.
+- **Evidence provenance:** the command and complete terminal result were supplied by the developer from the local Mac. The assistant did not execute tests or other validation.
+- **Acceptance boundary:** PASS for these four named Backend modules only. This is not full Backend/Flutter validation and does not prove live Quartz/CGEvent delivery or UI side effects, macOS TCC responsible-process attribution, live cancellation/deadline behavior, packaged-app behavior, Desktop/macOS E2E or overall Batch 7 acceptance.
+- **Action/security status:** the production default durable Action catalogue remains Launch/Focus only. CLICK, PRESS_KEY and TYPE_TEXT remain disabled; runtime capability composition does not grant Engine policy authorization. No `backend/data/` changes.
+- **Additional validation:** no formatter, analyzer, compile, build, smoke test or other validation command was run. The subsequent documentation-only synchronization was not tested.
+- **Status:** focused four-module Backend regression validation PASS; ADR-076 Batch 7 remains OPEN.
