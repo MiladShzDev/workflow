@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 from agent.actions.models import ActionRequest
 from agent.computer_use.operation_action_admission import OperationActionAdmissionResult
+from agent.computer_use.operation_content_preview import OperationContentPreviewResolver
 from agent.computer_use.operation_action_execution import (
     OperationActionExecutionRequest,
     OperationActionExecutionResult,
@@ -85,10 +86,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         }
 
     def test_pending_operation_content_preview_returns_exact_text_to_owning_conversation(self):
-        from agent.computer_use.operation_content_preview import (
-            OperationContentPreview,
-            OperationContentPreviewResolver,
-        )
+        from agent.computer_use.operation_content_preview import OperationContentPreview
 
         operation = {
             "operation_id": self.operation_id,

@@ -572,6 +572,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         self.assertEqual(payload, {
             "mode": "visual_click", "application_id": "com.example.editor",
             "window_id": 42, "image_width": 100, "image_height": 80,
+            "window_frame": {"x": 10.0, "y": 20.0, "width": 800.0, "height": 600.0},
             "x_pixel": 50, "y_pixel": 40, "ax_window_id": "Document",
             "process_id": 4321, "process_instance_id": "4321:1793872800000",
             "operation_deadline_epoch": self.adapter._operation_deadline_epoch(self.operation),
