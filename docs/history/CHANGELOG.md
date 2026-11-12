@@ -1,3 +1,12 @@
+## 2026-11-11 — ADR-076 Batch 7 observation-freshness fixture regression validated
+
+- Corrected the macOS observation freshness test fixture to use a current UTC timestamp; Production freshness enforcement was not weakened or changed. Fixture commit: `aed10774ec2d7b452f13fe397c06dba400b12d97`.
+- Developer-reported focused local validation on that checkout: **64 passed, 3 subtests passed in 0.11s** across `test_computer_use_adapter_hardening.py` and `test_macos_computer_use_adapter.py`.
+- This validates only those two Backend test modules. Live Quartz/CGEvent effects, TCC attribution, cancellation/deadline, Desktop/macOS E2E and overall Batch 7 acceptance remain open. No Action catalogue expansion; no `backend/data/` changes.
+- Exact command and evidence provenance: `docs/history/VALIDATION_LOG.md`. Documentation synchronization is a separate docs-only commit; tests are not run for that commit.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 7 semantic checkbox CLICK and Tab verification focused validation
 
 - Added the bounded semantic CLICK-checkbox and PRESS_KEY-Tab verifier integration, including fresh AX postcondition checks and durable Operation verifier target-locator handoff. The implementation source and direct/regression tests are recorded in the preceding source commits on `main`.

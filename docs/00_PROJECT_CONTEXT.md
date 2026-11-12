@@ -1,3 +1,12 @@
+## 2026-11-11 — ADR-076 Batch 7 observation freshness fixture regression validated
+
+- Developer-confirmed checkout: `aed10774ec2d7b452f13fe397c06dba400b12d97`.
+- From `backend/`, `pytest -q tests/test_computer_use_adapter_hardening.py tests/test_macos_computer_use_adapter.py` — **64 passed, 3 subtests passed in 0.11s**.
+- The test fixture now uses a current UTC observation timestamp; the Production 30-second freshness guard was not changed. Detailed evidence and limits: `docs/history/VALIDATION_LOG.md`.
+- This is focused validation of two Backend modules only. Live Quartz/CGEvent, TCC attribution, cancellation/deadline, Desktop/macOS E2E and full Batch 7 acceptance remain open. The default durable Action catalogue remains closed to new Actions.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 7 semantic checkbox CLICK / Tab verifier validation
 
 - Semantic CLICK is restricted to AXCheckBox and requires an independently verified boolean state transition. PRESS_KEY is restricted to Tab on a freshly revalidated focused semantic control and requires independently verified movement to another focused control.

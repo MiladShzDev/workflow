@@ -1,3 +1,12 @@
+## 2026-11-11 — ADR-076 Batch 7 observation-freshness fixture regression (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Developer-confirmed checkout: `aed10774ec2d7b452f13fe397c06dba400b12d97`.
+- From `backend/`, `pytest -q tests/test_computer_use_adapter_hardening.py tests/test_macos_computer_use_adapter.py` passed: **64 passed, 3 subtests passed in 0.11s**.
+- The fixture now supplies a current UTC observation timestamp; Production freshness enforcement remains unchanged. Exact command and evidence boundaries: `docs/history/VALIDATION_LOG.md`.
+- This closes only the two named Backend test modules. Snapshot-registry suite, live Quartz/CGEvent, TCC attribution, cancellation/deadline, Desktop/macOS E2E and overall Batch 7 acceptance remain open. No Action catalogue expansion is claimed.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 7 semantic checkbox CLICK / Tab verification (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
 - **Scope delivered in this increment:** semantic CLICK is narrowed to an exact AX checkbox and verifies an actual boolean state change from fresh AX evidence. PRESS_KEY is narrowed to Tab against a freshly revalidated focused semantic control and verifies focus movement to a different enabled control. Other click/key variants remain unavailable.

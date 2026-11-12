@@ -172,7 +172,7 @@ The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate remains false. No other
 ## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
 
 **Date:** 2026-11-09  
-**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; SOLE OPEN NORMATIVE COMPUTER USE CONTRACT; BATCHES 1–6 SOURCE AND DIRECT/REGRESSION TESTS IMPLEMENTED AND FOCUSED VALIDATION PASS; BATCH 7 PARTIAL TYPE_TEXT OPERATION INTEGRATION AND INDEPENDENT VERIFIER SOURCE IMPLEMENTED; BATCH 7 FOCUSED BACKEND VALIDATION PASS (47/47, DEVELOPER-REPORTED; EXACT CHECKOUT SHA NOT CAPTURED); CLICK/PRESS_KEY INDEPENDENT VERIFICATION AND LIVE MACOS/TCC/E2E ACCEPTANCE OPEN; AMENDMENTS A/B/C/D ACCEPTED  
+**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; SOLE OPEN NORMATIVE COMPUTER USE CONTRACT; BATCHES 1–6 SOURCE AND DIRECT/REGRESSION TESTS IMPLEMENTED AND FOCUSED VALIDATION PASS; BATCH 7 PARTIAL TYPE_TEXT OPERATION INTEGRATION AND INDEPENDENT VERIFIER SOURCE IMPLEMENTED; SEMANTIC CHECKBOX CLICK AND TAB FOCUS-MOVEMENT VERIFIERS IMPLEMENTED WITH DEVELOPER-REPORTED FOCUSED VALIDATION (104 PASSED, 1 SKIPPED, 7 SUBTESTS; CHECKOUT SHA NOT CAPTURED); OBSERVATION-FRESHNESS / ADAPTER REGRESSION VALIDATION PASS ON CHECKOUT aed10774ec2d7b452f13fe397c06dba400b12d97 (64 PASSED, 3 SUBTESTS ACROSS TWO MODULES); LIVE QUARTZ/CGEvent, TCC, CANCELLATION AND DESKTOP/macOS E2E ACCEPTANCE OPEN; AMENDMENTS A/B/C/D ACCEPTED  
 **Supersedes:** The per-low-level-Action Human-in-the-Loop approval granularity in ADR-069/ADR-073/ADR-075 only; all unrelated decisions in those ADRs remain in force.  
 **Retains:** ADR-073 text-only Provider boundary, canonical ActionProtocol/ActionValidator/ActionExecutor path, identity binding, TCC, cancellation, timeout, idempotency, terminal fencing and outcome verification. The process-wide Computer Use Execution Gate is explicitly removed and MUST NOT be reintroduced; request-scoped approval and all per-Action safety controls remain mandatory.  
 **Canonical contract:** ADR-076 is the sole normative Computer Use contract. Supporting Computer Use contract documents have been retired; implementation evidence remains in source, tests, validation logs and historical records.
@@ -3387,6 +3387,19 @@ nables existing Computer Use capabilities; it does not expand existing Action or
 **Date:** 2026-11-12  
 **Status:** ACCEPTED BY PRODUCT OWNER; TYPE_TEXT OPERATION INTEGRATION AND INDEPENDENT VERIFIER IMPLEMENTED; SEMANTIC CHECKBOX CLICK AND TAB FOCUS-MOVEMENT VERIFIERS IMPLEMENTED; FOCUSED BACKEND VALIDATION PASS (104 PASSED, 1 SKIPPED, 7 SUBTESTS; DEVELOPER-REPORTED; CHECKOUT SHA NOT CAPTURED); LIVE QUARTZ/CGEvent, TCC, CANCELLATION AND DESKTOP/macOS E2E PENDING  
 **Scope approval:** The Product Owner explicitly approved adding `TYPE_TEXT` to Batch 7 alongside `CLICK` and `PRESS_KEY`. This approval authorizes implementation within the constraints below; it does not authorize typing credentials, secrets or other sensitive values.
+
+
+#### Focused validation update — observation freshness fixture (2026-11-11)
+
+- On developer-confirmed checkout `aed10774ec2d7b452f13fe397c06dba400b12d97`, the command from `backend/`:
+  ```bash
+  pytest -q \\
+    tests/test_computer_use_adapter_hardening.py \\
+    tests/test_macos_computer_use_adapter.py
+  ```
+  reported **64 passed, 3 subtests passed in 0.11s**.
+- The preceding test-only correction replaced a fixed stale observation timestamp in the macOS adapter test fixture with a current UTC timestamp. Production freshness policy is unchanged.
+- This is evidence for the two named modules only. It does not close the separate observation-snapshot registry coverage or any live Quartz/CGEvent, TCC, cancellation/deadline or Desktop/macOS E2E gate. Full Batch 7 acceptance remains OPEN; no Action is newly enabled.
 
 #### Domain boundary
 

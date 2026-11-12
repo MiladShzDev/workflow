@@ -1,3 +1,12 @@
+## 2026-11-11 — ADR-076 Batch 7 observation freshness fixture regression validated
+
+- Developer-confirmed checkout: `aed10774ec2d7b452f13fe397c06dba400b12d97`.
+- From `backend/`, `pytest -q tests/test_computer_use_adapter_hardening.py tests/test_macos_computer_use_adapter.py` — **64 passed, 3 subtests passed in 0.11s**.
+- The test fixture now uses a current UTC observation timestamp; the Production 30-second freshness guard was not changed. Detailed evidence and limits: `docs/history/VALIDATION_LOG.md`.
+- This is focused validation of two Backend modules only. Live Quartz/CGEvent, TCC attribution, cancellation/deadline, Desktop/macOS E2E and full Batch 7 acceptance remain open. The default durable Action catalogue remains closed to new Actions.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 7 focused validation update
 
 - Developer-reported local validation for the semantic checkbox CLICK / Tab focus verifier increment: **104 passed, 1 skipped, 7 subtests passed** across six focused Backend modules. The tested local checkout SHA was not included in the terminal output; do not infer it from the remote branch.

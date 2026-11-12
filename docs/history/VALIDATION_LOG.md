@@ -1,3 +1,21 @@
+## 2026-11-11 — ADR-076 Batch 7 macOS observation freshness regression validation (DEVELOPER-REPORTED PASS)
+
+- **Tested checkout SHA:** `aed10774ec2d7b452f13fe397c06dba400b12d97`, confirmed by the developer with `git rev-parse HEAD` after a fast-forward from `859dce4d03f3fbafd92ea366c270269db54bc8a5`.
+- **Command** (run from `backend/`):
+  ```bash
+  pytest -q \\
+    tests/test_computer_use_adapter_hardening.py \\
+    tests/test_macos_computer_use_adapter.py
+  ```
+- **Result:** **64 passed, 3 subtests passed in 0.11s**, zero failures.
+- **Change under test:** the observation-freshness test fixture now uses a current UTC timestamp instead of a fixed timestamp from 2026-11-05. Production freshness enforcement was not weakened or changed by this fixture correction. The test module also exercises the adjacent adapter-hardening regressions included in the command.
+- **Evidence provenance:** the developer supplied the complete command output and the immediately preceding checkout SHA. The assistant did not execute tests or other validation commands.
+- **Acceptance boundary:** PASS for these two Backend test modules only. This is not validation of the entire Batch 7 integration, full Backend suite, live Quartz/CGEvent delivery, actual UI effects, responsible-process TCC attribution, live cancellation/deadline behavior, Desktop/macOS E2E or overall Batch 7 acceptance. The separate observation-snapshot registry suite was not included in this command.
+- **Repository scope:** the only source-tree change in the preceding fixture commit was `backend/tests/test_macos_computer_use_adapter.py`; no Production source or `backend/data/` was changed by that commit. This validation run itself changed no files.
+- **Status:** the fixture freshness regression is validated. Batch 7 remains incomplete; no Action catalogue expansion or new default-enabled Action is claimed.
+
+---
+
 ## 2026-11-11 — ADR-076 Batch 7 semantic CLICK-checkbox / PRESS_KEY-Tab verifier focused validation (DEVELOPER-REPORTED PASS)
 
 - **Tested checkout SHA:** not supplied in the terminal output; it is intentionally not inferred. The source baseline currently published before this documentation update is `f538373a8cd799a770d0915574e4e83d45016fee`, but that does not prove the developer's local checkout identity.
