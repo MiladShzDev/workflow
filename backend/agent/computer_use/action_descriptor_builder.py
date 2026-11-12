@@ -296,6 +296,7 @@ def build_trusted_operation_action_descriptor(
             scope.get("allowed_action_types") != ["TYPE_TEXT"]
             or scope.get("allowed_effects") != ["ui.type_text"]
             or scope.get("max_action_count") != 1
+            or intent.get("success_conditions") != ["target_contains_approved_text"]
             or not isinstance(bindings, list)
             or len(bindings) != 1
         ):
@@ -318,6 +319,11 @@ def build_trusted_operation_action_descriptor(
             _reject("type_text_exact_content_binding_invalid")
     scope_identity = target_strategies.scope_identity(spec.target_binding_strategy, target)
     scope_values = scope.get(spec.target_scope_field)
+    if spec.target_kind == "semantic_element" and (
+        not isinstance(scope_values, list) or len(scope_values) != 1
+        or scope.get("allowed_paths") != []
+    ):
+        _reject("semantic_action_requires_one_application_and_no_workspace_paths")
     if (
         action_type.name not in scope.get("allowed_action_types", [])
         or spec.effect not in scope.get("allowed_effects", [])

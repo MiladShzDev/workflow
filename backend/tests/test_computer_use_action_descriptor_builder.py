@@ -26,11 +26,12 @@ class _Engine:
 def _operation(*, target="Calculator", action="LAUNCH_APPLICATION",
                effect="application.launch", postcondition="application_running",
                policy_version="policy-v1", content_bindings=None,
-               max_action_count=4, allowed_action_types=None, allowed_effects=None):
+               max_action_count=4, allowed_action_types=None, allowed_effects=None,
+               success_conditions=None):
     proposal = {
         "intent": {
             "goal": "Open the requested application",
-            "success_conditions": [postcondition],
+            "success_conditions": success_conditions or [postcondition],
         },
         "scope": {
             "application_targets": [target],
@@ -253,6 +254,9 @@ class TrustedActionDescriptorBuilderTests(unittest.TestCase):
         mixed = _operation(target="com.apple.textedit", action="TYPE_TEXT", effect="ui.type_text", postcondition="target_contains_approved_text", content_bindings=[binding], max_action_count=2, allowed_action_types=["TYPE_TEXT", "CLICK"], allowed_effects=["ui.type_text", "ui.checkbox.toggle"])
         with self.assertRaises(ActionDescriptorBuildError):
             self.build(action=action, operation=mixed, request_state=_request_state("User: Open TextEdit and type hello"), catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
+        extra_condition = _operation(target="com.apple.textedit", action="TYPE_TEXT", effect="ui.type_text", postcondition="target_contains_approved_text", content_bindings=[binding], max_action_count=1, success_conditions=["target_contains_approved_text", "application_focused"])
+        with self.assertRaises(ActionDescriptorBuildError):
+            self.build(action=action, operation=extra_condition, request_state=_request_state("User: Open TextEdit and type hello"), catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
 
     def test_batch7_descriptor_enforces_native_input_timeout_ceiling(self):
         locator = {"observation_ref": "obs-1", "application_id": "com.apple.textedit", "window_id": "Document", "element_id": "checkbox-1"}
