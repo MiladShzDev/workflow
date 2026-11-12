@@ -251,7 +251,7 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         self.assertIsInstance(instance.computer_use_payload_store, ComputerUsePayloadStore)
         self.assertIsInstance(instance.computer_use_payload_transfer, MacOSPayloadTransfer)
         self.assertIs(
-            instance.computer_use_native_input._target_resolver,
+            instance.computer_use_native_input._resolver,
             instance.computer_use_operation_target_resolver,
         )
         self.assertIs(
