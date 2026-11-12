@@ -495,6 +495,73 @@ void main() {
     expect(NativeInferenceService.extractComputerUseAction('{"type":"other"}'), isNull);
   });
 
+
+  test('builds a local Operation target prompt with bounded AX metadata only', () {
+    final prompt = NativeInferenceService.buildComputerUseOperationActionPrompt(
+      actionType: 'CLICK',
+      sequence: 1,
+      userGoal: 'Click the consent checkbox',
+      axObservation: {
+        'status': 'complete',
+        'reference': 'observation-reference',
+        'application_id': 'com.example.editor',
+        'window_id': 'Document',
+        'process_id': 123,
+        'process_instance_id': 'process-instance',
+        'observed_at': '2026-11-11T12:00:00+00:00',
+        'elements': [
+          {
+            'element_id': 'checkbox-1',
+            'role': 'AXCheckBox',
+            'label': 'Consent',
+            'identifier': 'consent',
+            'enabled': true,
+            'focused': false,
+            'value': 'must-not-be-forwarded',
+          },
+        ],
+      },
+    );
+    expect(prompt, contains('observation-reference'));
+    expect(prompt, contains('checkbox-1'));
+    expect(prompt, contains('AXCheckBox'));
+    expect(prompt, isNot(contains('must-not-be-forwarded')));
+    expect(prompt, contains('local-only'));
+    expect(prompt, contains('"target"'));
+  });
+
+  test('extracts only an exact matching Operation Action target without plaintext', () {
+    const valid = '{"type":"computer_use_operation_action","action_type":"CLICK","parameters":{"target":{"observation_ref":"o","application_id":"com.example.editor","window_id":"Document","element_id":"checkbox-1"}}}';
+    expect(
+      NativeInferenceService.extractComputerUseOperationAction(
+        valid,
+        expectedActionType: 'CLICK',
+      )?['action_type'],
+      'CLICK',
+    );
+    expect(
+      NativeInferenceService.extractComputerUseOperationAction(
+        valid,
+        expectedActionType: 'PRESS_KEY',
+      ),
+      isNull,
+    );
+    expect(
+      NativeInferenceService.extractComputerUseOperationAction(
+        '{"type":"computer_use_operation_action","action_type":"TYPE_TEXT","parameters":{"observation_ref":"o","application_id":"com.example.editor","window_id":"Document","element_id":"field","text":"Hello"}}',
+        expectedActionType: 'TYPE_TEXT',
+      ),
+      isNull,
+    );
+    expect(
+      NativeInferenceService.extractComputerUseOperationAction(
+        'prefix: $valid',
+        expectedActionType: 'CLICK',
+      ),
+      isNull,
+    );
+  });
+
   test('routes a selected GGUF Chat model to the GGUF inference endpoint', () async {
     final client = MockClient((request) async {
       expect(request.method, 'POST');

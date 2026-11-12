@@ -498,6 +498,115 @@ class _AgentShellState extends State<AgentShell> {
     await _runComputerUseOperation(operation);
   }
 
+
+  Future<Map<String, dynamic>> _resolveComputerUseOperationActionParameters({
+    required Map<String, dynamic> operation,
+    required String actionType,
+    required int sequence,
+  }) async {
+    final operationId = operation['operation_id']?.toString();
+    final approvalId = operation['approval_id']?.toString();
+    final digest = operation['operation_digest']?.toString();
+    final requestId = operation['request_id']?.toString();
+    final conversationId = operation['conversation_id']?.toString();
+    final providerId = operation['provider_id']?.toString();
+    final modelId = operation['model_id']?.toString();
+    final envelope = operation['envelope'];
+    final scope = envelope is Map ? envelope['scope'] : null;
+    final intent = envelope is Map ? envelope['intent'] : null;
+    final targets = scope is Map ? scope['application_targets'] : null;
+    final allowedTypes = scope is Map ? scope['allowed_action_types'] : null;
+    if (!mounted ||
+        operationId == null || approvalId == null || digest == null ||
+        requestId == null || conversationId == null ||
+        providerId == null || modelId == null ||
+        activeConversationId != conversationId ||
+        targets is! List || targets.length != 1 || targets.single is! String ||
+        allowedTypes is! List || !allowedTypes.contains(actionType) ||
+        !const {'CLICK', 'PRESS_KEY', 'TYPE_TEXT'}.contains(actionType)) {
+      throw const FormatException('Approved Operation action context is unavailable.');
+    }
+
+    Map<String, dynamic>? selectedProvider;
+    for (final candidate in chatProviders) {
+      if (candidate['id']?.toString() == providerId) {
+        selectedProvider = candidate;
+        break;
+      }
+    }
+    final configuration = selectedProvider?['configuration'];
+    if (configuration is! Map) {
+      throw const FormatException('The exact Local provider is unavailable.');
+    }
+    final modelKind = configuration['model_kind']?.toString() ?? '';
+    if (modelKind != 'ollama' && modelKind != 'gguf') {
+      throw const FormatException('Operation continuation requires the original Local model.');
+    }
+    final modelPath = configuration['model_path']?.toString() ?? '';
+    final configuredModelId = modelKind == 'gguf'
+        ? modelPath.split('/').last
+        : configuration['model_id']?.toString() ?? '';
+    if (configuredModelId != modelId) {
+      throw const FormatException('The original Local model identity changed.');
+    }
+
+    // Obtain a new request-owned AX snapshot immediately before resolving this
+    // Action. Visual capture is deliberately not requested by this callback.
+    final observation = await ComputerUseOperationService.observe(
+      operationId: operationId,
+      requestId: requestId,
+      conversationId: conversationId,
+      approvalId: approvalId,
+      digest: digest,
+      visualCaptureStatus: 'not_requested',
+    );
+    final ax = observation['ax'];
+    final applicationId = targets.single as String;
+    if (ax is! Map<String, dynamic> ||
+        ax['status'] != 'complete' ||
+        ax['reference'] is! String ||
+        ax['application_id'] != applicationId ||
+        ax['window_id'] is! String ||
+        ax['process_id'] is! int ||
+        ax['process_instance_id'] is! String ||
+        ax['observed_at'] is! String ||
+        ax['elements'] is! List ||
+        (ax['elements'] as List).isEmpty) {
+      throw const FormatException('A complete fresh AX observation is required for target resolution.');
+    }
+
+    final goal = intent is Map ? intent['goal']?.toString() : null;
+    final originalPrompt = _computerUseRequestPrompts[requestId];
+    final prompt = NativeInferenceService.buildComputerUseOperationActionPrompt(
+      actionType: actionType,
+      sequence: sequence,
+      userGoal: originalPrompt ?? goal ?? '',
+      axObservation: Map<String, dynamic>.from(ax),
+    );
+    final generated = await NativeInferenceService.generateForLocalChat(
+      modelKind: modelKind,
+      model: modelId,
+      modelPath: modelPath,
+      prompt: prompt,
+      computerUseEnabled: true,
+      providerId: providerId,
+      conversationId: conversationId,
+      requestId: requestId,
+    );
+    if (generated['status'] != 'completed' || generated['response'] is! String) {
+      throw const FormatException('Local target-resolution inference did not complete.');
+    }
+    final decoded = NativeInferenceService.extractComputerUseOperationAction(
+      generated['response'] as String,
+      expectedActionType: actionType,
+    );
+    final parameters = decoded?['parameters'];
+    if (parameters is! Map<String, dynamic>) {
+      throw const FormatException('Local model did not return the exact bounded Operation Action parameters.');
+    }
+    return Map<String, dynamic>.from(parameters);
+  }
+
   Future<void> _runComputerUseOperation(
     Map<String, dynamic> operation,
   ) async {
@@ -555,6 +664,15 @@ class _AgentShellState extends State<AgentShell> {
             digest: digest,
           );
         },
+        resolveActionParameters: ({
+          required actionType,
+          required operation,
+          required sequence,
+        }) => _resolveComputerUseOperationActionParameters(
+          operation: operation,
+          actionType: actionType,
+          sequence: sequence,
+        ),
         observeOperation: operation['status'] == 'approved'
             ? () async {
                 final envelope = operation['envelope'];
