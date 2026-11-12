@@ -342,6 +342,7 @@ class OperationActionExecutionUseCase:
                     request_state=latest_state,
                     conversation_id=request.conversation_id,
                     engine=self._engine,
+                    native_input=self._native_input,
                     catalogue=self._catalogue,
                     target_strategies=self._target_strategies,
                     intent_guards=self._intent_guards,

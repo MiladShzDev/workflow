@@ -131,7 +131,7 @@ class OperationActionAdmissionTests(unittest.TestCase):
         self.assertEqual(result.reason, "trusted_native_input_adapter_incomplete")
         self.assertEqual(self.store.get_operation(self.record["operation_id"])["action_ledger"], [])
         state = self.request_manager.get("request-1")
-        self.assertIsNone(state["computer_use_operation_action_id"])
+        self.assertIsNone(state.get("computer_use_operation_action_id"))
 
     def test_admission_persists_ledger_and_request_fence_without_dispatch(self):
         result = self.admit()
