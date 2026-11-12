@@ -12,6 +12,9 @@ from agent.storage.request_store import RequestStore
 class _Engine:
     policy_version = "policy-v1"
     allowed_operation_action_types = frozenset({"LAUNCH_APPLICATION", "FOCUS_APPLICATION"})
+    operation_capabilities = ("ui.application.control",)
+    operation_risk_classes = ("low",)
+    supports_cancellation = True
 
     def validate_proposal_request(self, request):
         return None
