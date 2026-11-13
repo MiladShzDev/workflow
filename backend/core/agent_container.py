@@ -83,6 +83,7 @@ from agent.runtime.project_execution_application import ProjectExecutionApplicat
 from agent.runtime.software_factory_application_task_input_binding import SoftwareFactoryApplicationTaskInputBindingBoundary
 from agent.computer_use.disclosure_store import ComputerUseDisclosureStore
 from agent.computer_use.disclosure_service import ComputerUseDisclosureService
+from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
 from agent.computer_use.execution_use_case import ComputerUseExecutionUseCase
@@ -202,6 +203,7 @@ class AgentContainer:
         self.process_manager = ProcessManager()
         self.computer_use_payload_store = ComputerUsePayloadStore()
         self.computer_use_disclosure_store = ComputerUseDisclosureStore()
+        self.computer_use_session_store = ComputerUseSessionStore()
         self.computer_use_disclosure_service = ComputerUseDisclosureService(
             self.computer_use_disclosure_store, self.computer_use_payload_store,
         )
