@@ -1,14 +1,16 @@
 > **Historical record notice (2026-11-13):** Older entries below may refer to standalone Operation v1 / Observation-Target contracts or to the former process-wide execution gate. Those contract files are retired and their current rules are consolidated into [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract) and [COMPUTER_USE_SESSION_CONTRACT.md](../protocols/COMPUTER_USE_SESSION_CONTRACT.md). Historical statements about a global default-off gate are not current requirements; do not reintroduce a process-wide gate. Preserve the dated implementation and validation evidence as historical records.
 
-## 2026-11-13 — ADR-080 architecture approved; Task-level Session runtime NOT IMPLEMENTED
+## 2026-11-13 — ADR-080 architecture approved; CU-A domain/store source present, Task integration pending
 
 - ADR-080 and the unified Session Contract are the current Computer Use architecture/contract authorities.
-- Added the complete code-backed Computer Use capability inventory in `docs/computer-use/COMPUTER_USE_ARCHITECTURE.md`.
-- Existing `POST /api/v1/computer-use/sessions` is a Request-bound ingress/bootstrap registration only; it does not implement durable Session identity, iteration persistence, Tool routing or replanning.
-- Task API has the Computer Use flag and exactly-one-Provider validation. The generic ProviderBridge path remains text-oriented; no unified Provider Tool Interface is present.
+- `backend/agent/computer_use/session_domain.py` implements Session identity validation, state machine, event transitions and Provider/policy fingerprints.
+- `backend/agent/computer_use/session_store.py` implements durable snapshots, append-only event ledger, revision/idempotency checks, snapshot repair and base interrupted-work recovery.
+- Developer-reported local validation after fast-forward to `fe0524939`: `pytest -q backend/tests/test_computer_use_session_store.py` — **14 passed in 0.12s**. This evidence covers the Session Store test module only.
+- Task API/TaskRunner still do not create or manage these durable Sessions. The existing `POST /api/v1/computer-use/sessions` remains Request-bound ingress/bootstrap; it is not the Task-level Session Orchestrator.
+- The generic ProviderBridge path remains text-oriented; no unified Provider Tool Interface, generic Tool dispatch or replanning loop is present.
 - Durable Operation, approval, admission, evidence, verification, one-shot visual capture ledger, ScreenCaptureKit bridge, Local Ollama and API Vision adapters exist in source with the limitations recorded in the architecture inventory.
 - Default durable Action catalogue remains `LAUNCH_APPLICATION` and `FOCUS_APPLICATION`; candidate CLICK/PRESS_KEY/TYPE_TEXT descriptors are not production authorization.
-- CU-A through CU-H remain future implementation batches. No source code changed in this documentation increment; no runtime validation was run.
+- CU-A is PARTIAL pending Task API/TaskRunner binding, lifecycle/cancellation/recovery integration and broader validation. CU-B through CU-H remain open.
 
 
 
