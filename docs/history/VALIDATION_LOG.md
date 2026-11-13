@@ -2368,3 +2368,17 @@ git diff --check
 - **Action/security status:** default durable Action catalogue remains Launch/Focus only; CLICK, PRESS_KEY and TYPE_TEXT remain disabled. No process-wide gate or `backend/data/` changes.
 - **Additional validation:** no formatter, analyzer, compile, build, smoke test, live macOS/TCC scenario or other validation was run. The following documentation-only commit is not tested.
 - **Status:** focused Visual CLICK regression validation PASS; ADR-076 Batch 7 remains OPEN.
+
+## 2026-11-13 — ADR-079 Batch 2 Local Ollama Vision final image-egress revalidation (FOCUSED BACKEND PASS; DEVELOPER-REPORTED)
+
+- **Source checkout validated:** `a8aebc45bcfe6c0c6a7a3a0d5389884f3927df81` on `main`. The developer supplied the fast-forward from `08dfb483dc2b967d2f68e4d6922775a544041af2` to this exact HEAD immediately before the successful rerun. No non-runtime source changes were reported between synchronization and the tests.
+- **Source implementation commit:** `08dfb483dc2b967d2f68e4d6922775a544041af2`. It adds Local Ollama Operation/request/deadline/consent/evidence scope validation before evidence access and a second authorization callback after the model capability probe, immediately before the image-bearing `/api/generate` POST. The Ollama adapter rejects image inference without this callback and invokes it after confirming the model's Vision capability. Regression coverage includes expired Operation rejection, cancellation at the final dispatch boundary, missing callback rejection and callback failure before image POST.
+- **Test correction commit:** `a8aebc45bcfe6c0c6a7a3a0d5389884f3927df81`. The first run on the source commit exposed an incorrect test expectation: when RequestState is already cancelled, final scope revalidation rejects before a second visual metadata read. The test now asserts exactly one metadata read; production code was not changed by this correction.
+- **Developer-run commands** (repository root), executed separately:
+  - `pytest -q backend/tests/test_native_inference_api.py` — **45 passed, 18 subtests passed in 1.31s**.
+  - `pytest -q backend/tests/test_ollama_inference.py` — **7 passed, 3 subtests passed in 0.11s**.
+- **Result:** both focused modules passed on the synchronized checkout; zero failures in the final runs.
+- **Evidence provenance:** the developer supplied the fast-forward output, exact `git rev-parse HEAD`, branch status, and complete terminal outputs for both successful commands. The assistant did not execute tests.
+- **Acceptance boundary:** PASS for these two named Backend regression modules only. This validates Local Ollama image-egress authorization callback wiring and focused lifecycle/cancellation regressions. It does not prove live Ollama transport or actual image delivery, macOS Screen Recording TCC attribution, capture UX, remote API image disclosure, Desktop/macOS E2E, full Backend suite health, or overall ADR-079 acceptance. ADR-079 remains implementation-in-progress; no production Action is enabled by this increment.
+- **Runtime artifacts:** the developer's pre-existing modified/untracked `backend/data/` files remained present after fast-forward. They were not modified by this work and must be preserved.
+- No formatter, analyzer, compile, build, smoke test, full-suite run or live macOS/TCC scenario was executed or evidenced. This documentation-only synchronization is not tested.
