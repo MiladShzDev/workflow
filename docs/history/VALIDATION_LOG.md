@@ -2382,3 +2382,19 @@ git diff --check
 - **Acceptance boundary:** PASS for these two named Backend regression modules only. This validates Local Ollama image-egress authorization callback wiring and focused lifecycle/cancellation regressions. It does not prove live Ollama transport or actual image delivery, macOS Screen Recording TCC attribution, capture UX, remote API image disclosure, Desktop/macOS E2E, full Backend suite health, or overall ADR-079 acceptance. ADR-079 remains implementation-in-progress; no production Action is enabled by this increment.
 - **Runtime artifacts:** the developer's pre-existing modified/untracked `backend/data/` files remained present after fast-forward. They were not modified by this work and must be preserved.
 - No formatter, analyzer, compile, build, smoke test, full-suite run or live macOS/TCC scenario was executed or evidenced. This documentation-only synchronization is not tested.
+
+
+## 2026-11-13 — ADR-079 Batch 3 Desktop one-shot visual acquisition ledger (FOCUSED FLUTTER TEST PASS; DEVELOPER-REPORTED)
+
+- **Source checkout validated:** `01be8d329ea62c0d97d9387b130f7c937a00d61a` on `main`. The developer supplied the fast-forward output, exact `git rev-parse HEAD`, and clean branch synchronization status immediately before the focused test. Existing modified/untracked `backend/data/` artifacts were separately listed and remain intentionally preserved.
+- **Source commits:** `e88ab8faa454940c18c323848a8762d27273d8f2` adds `ComputerUseVisualCaptureLedger`; `408427f5d9db6de126ec2a90ad8b089810c58eac` adds direct tests; `7f6937b9d617beb22e155f91fea522f627394bcc` integrates the ledger into Desktop Operation observation and semantic-target resolution; `01be8d329ea62c0d97d9387b130f7c937a00d61a` corrects the test fixture's opaque Operation ID.
+- **Developer-run command** (from `desktop/`):
+  ```bash
+  flutter test test/services/computer_use_visual_capture_ledger_test.dart
+  ```
+- **Result:** **5 tests passed**; zero failures reported.
+- **Coverage represented:** one capture attempt per Operation, evidence-reference binding to an attempt, rejection of a second distinct reference, rejection of evidence without an attempt, terminal cleanup and malformed Operation ID rejection. Desktop integration now reuses the Operation-owned opaque evidence reference and does not initiate a second native capture in the final observation path. The semantic target-resolution path checks the Operation deadline before starting its capture attempt.
+- **Evidence provenance:** the developer supplied the complete fast-forward/HEAD/status output and Flutter test result. The assistant did not execute tests or other validation.
+- **Acceptance boundary:** PASS for the named Flutter unit-test module only. This does not validate live ScreenCaptureKit acquisition, actual macOS Screen Recording TCC attribution, capture cancellation during native work, packaged-app identity, end-to-end Desktop observe/act/verify, remote API visual disclosure, live Local Ollama image delivery or overall ADR-079 acceptance.
+- **Security/action status:** the ledger stores only an opaque Backend evidence reference, not image bytes. No production Action catalogue entry was enabled or expanded. Preserve all `backend/data/` artifacts.
+- No formatter, analyzer, full Flutter suite, Backend suite, build, smoke test or live macOS/TCC scenario was executed or evidenced. The following documentation-only synchronization is not tested.
