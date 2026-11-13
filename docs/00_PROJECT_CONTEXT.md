@@ -1,3 +1,16 @@
+# Computer Use — Current Project Context (2026-11-13)
+
+- Current architecture decision: [ADR-080](03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract).
+- Sole normative Computer Use contract: [COMPUTER_USE_SESSION_CONTRACT.md](protocols/COMPUTER_USE_SESSION_CONTRACT.md).
+- Comprehensive implementation inventory: [COMPUTER_USE_ARCHITECTURE.md](computer-use/COMPUTER_USE_ARCHITECTURE.md).
+- ADR-076 and ADR-079 are historical records, not current contract authorities.
+- Task-level durable Session orchestration, generic Provider Tool Interface and feedback/replanning loop are not implemented yet.
+- The existing `/api/v1/computer-use/sessions` endpoint registers a Request-bound bootstrap state; it is not a durable Task Session.
+- The default durable Operation Action catalogue currently enables Launch and Focus only.
+- Live TCC, API/Local image delivery and full Desktop E2E remain separate acceptance gates.
+
+
+
 ## 2026-11-13 — ADR-079 Batch 2 Local Ollama Vision final image-egress revalidation
 
 - Source commit `08dfb483dc2b967d2f68e4d6922775a544041af2` adds Local Ollama Operation/request/deadline/consent/evidence validation before visual evidence access and a mandatory final revalidation callback after model Vision-capability discovery, immediately before the image-bearing generation request. Image inference without the callback fails closed.
