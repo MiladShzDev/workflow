@@ -222,8 +222,8 @@ def build_provider_fingerprint(provider: Any, model_id: str) -> str:
         ):
             raise ValueError("API Provider endpoint must be a credential-free HTTPS URL")
         protocol = configuration.get("vision_protocol") or configuration.get("protocol")
-        if protocol is not None and (not isinstance(protocol, str) or not protocol.strip()):
-            raise ValueError("API Provider protocol configuration is invalid")
+        if not isinstance(protocol, str) or not protocol.strip():
+            raise ValueError("API Provider protocol identity is required")
     else:
         protocol = configuration.get("vision_protocol") or configuration.get("protocol")
         if endpoint is not None:
