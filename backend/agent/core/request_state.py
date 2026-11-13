@@ -72,16 +72,20 @@ class RequestStateManager:
                 "provider": provider,
                 "prompt": prompt,
                 "computer_use_enabled": computer_use_enabled,
-                "conversation_id": conversation_id,
-                "computer_use_provider_id": computer_use_provider_id,
-                "computer_use_model_id": computer_use_model_id,
-                "computer_use_provider_fingerprint": computer_use_provider_fingerprint,
                 "status": "created",
                 "response": None,
                 "progress": [],
                 "created_at": now,
                 "updated_at": now,
             }
+            if conversation_id is not None:
+                state["conversation_id"] = conversation_id
+            if computer_use_provider_id is not None:
+                state["computer_use_provider_id"] = computer_use_provider_id
+            if computer_use_model_id is not None:
+                state["computer_use_model_id"] = computer_use_model_id
+            if computer_use_provider_fingerprint is not None:
+                state["computer_use_provider_fingerprint"] = computer_use_provider_fingerprint
             self.store.save(request_id, state)
             self.requests[request_id] = state
             request_metrics.request_created(request_id)
