@@ -46,6 +46,7 @@ async def lifespan(_app: FastAPI):
                 await asyncio.sleep(30)
                 try:
                     container.cleanup_expired_computer_use_payloads()
+                    container.computer_use_session_store.expire_due_sessions()
                 except Exception:
                     logger.exception("Computer Use payload expiry sweep failed")
 
