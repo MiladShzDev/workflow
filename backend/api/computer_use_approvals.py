@@ -86,6 +86,45 @@ def _operation_execution_enabled() -> bool:
     return True
 
 
+
+def _operation_deadline_status(operation: dict) -> str | None:
+    """Fail closed when an Operation deadline is missing, invalid or too close."""
+    envelope = operation.get("envelope")
+    scope = envelope.get("scope") if isinstance(envelope, dict) else None
+    created_at_value = operation.get("created_at")
+    deadline_seconds = scope.get("deadline_seconds") if isinstance(scope, dict) else None
+    if (
+        not isinstance(created_at_value, str)
+        or type(deadline_seconds) is not int
+        or not 1 <= deadline_seconds <= 900
+    ):
+        return "operation_deadline_invalid"
+    try:
+        created_at = datetime.fromisoformat(created_at_value)
+        if created_at.tzinfo is None or created_at.utcoffset() is None:
+            return "operation_deadline_invalid"
+        deadline = created_at.astimezone(timezone.utc) + timedelta(seconds=deadline_seconds)
+    except (OverflowError, TypeError, ValueError):
+        return "operation_deadline_invalid"
+    if (deadline - datetime.now(timezone.utc)).total_seconds() < 1:
+        return "operation_deadline_expired"
+    return None
+
+
+def _api_vision_request_is_active(
+    request_id: str, operation_id: str, provider_id: str, model_id: str
+) -> bool:
+    state = container.request_manager.get(request_id)
+    return (
+        isinstance(state, dict)
+        and state.get("status") == "awaiting_computer_use"
+        and state.get("computer_use_enabled") is True
+        and state.get("computer_use_operation_id") == operation_id
+        and state.get("provider") == provider_id
+        and state.get("computer_use_model_id") == model_id
+    )
+
+
 def _api_destination_digest(
     provider_id: object,
     model_id: object,
@@ -759,6 +798,10 @@ async def infer_with_api_vision(operation_id: str, payload: OperationApiVisionRe
     ):
         return {"success": False, "status": "computer_use_session_not_active"}
 
+    deadline_status = _operation_deadline_status(operation)
+    if deadline_status is not None:
+        return {"success": False, "status": deadline_status}
+
     provider = container.provider_registry.get(operation.get("provider_id", ""))
     if provider is None or provider.provider_type is not ProviderType.API or not provider.enabled:
         return {"success": False, "status": "api_vision_provider_unavailable"}
@@ -786,6 +829,14 @@ async def infer_with_api_vision(operation_id: str, payload: OperationApiVisionRe
             "success": False,
             "status": "api_vision_destination_changed_or_model_not_supported",
         }
+    if not _api_vision_request_is_active(
+        payload.request_id, operation_id, operation.get("provider_id"), model_id
+    ):
+        return {"success": False, "status": "computer_use_session_not_active"}
+    deadline_status = _operation_deadline_status(operation)
+    if deadline_status is not None:
+        return {"success": False, "status": deadline_status}
+
     metadata = visual_evidence_store.get_metadata(
         payload.evidence_ref,
         operation_id=operation_id,
@@ -812,6 +863,34 @@ async def infer_with_api_vision(operation_id: str, payload: OperationApiVisionRe
         return {"success": False, "status": "visual_evidence_not_available"}
     try:
         credentials = container.provider_credential_resolver.resolve(provider).values
+
+        # Re-read durable Operation and RequestState immediately before remote
+        # image disclosure. Provider lookup, evidence access and credential
+        # resolution may each take time while cancellation/deadline advances.
+        latest_operation = await run_in_threadpool(
+            approval_store.get_operation, operation_id
+        )
+        if (
+            not isinstance(latest_operation, dict)
+            or latest_operation.get("status") not in {"approved", "executing"}
+            or latest_operation.get("operation_id") != operation_id
+            or latest_operation.get("request_id") != payload.request_id
+            or latest_operation.get("conversation_id") != payload.conversation_id
+            or latest_operation.get("approval_id") != payload.approval_id
+            or latest_operation.get("operation_digest") != payload.digest
+        ):
+            return {"success": False, "status": "operation_identity_or_state_mismatch"}
+        deadline_status = _operation_deadline_status(latest_operation)
+        if deadline_status is not None:
+            return {"success": False, "status": deadline_status}
+        if not _api_vision_request_is_active(
+            payload.request_id,
+            operation_id,
+            latest_operation.get("provider_id"),
+            latest_operation.get("model_id"),
+        ):
+            return {"success": False, "status": "computer_use_session_not_active"}
+
         result = await ApiVisionInferenceService().generate(
             protocol=protocol,
             model_id=model_id,
