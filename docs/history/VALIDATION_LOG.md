@@ -10,7 +10,7 @@
 - Result: **2 failed, 26 passed, 23 subtests passed in 0.80s**.
 - Failure A: the Provider type eligibility check used set membership; an unhashable test double raised `TypeError` instead of failing closed as an ineligible Provider.
 - Failure B: Task API passed three new optional Computer Use kwargs to TaskRunner even when Computer Use was disabled, breaking the established non-Computer-Use runner call contract and its test double.
-- Fix commit: pending publication. The correction uses tuple membership for safe enum/type comparison and adds the three identity kwargs only when Computer Use is enabled. Production eligibility remains fail-closed; non-Computer-Use calls retain their previous signature.
+- Fix commit: `09a4b58068f71d16cd46c29f89b944ff820a672e`. The correction uses tuple membership for safe enum/type comparison and adds the three identity kwargs only when Computer Use is enabled. Production eligibility remains fail-closed; non-Computer-Use calls retain their previous signature.
 - **Post-fix local validation is pending.** Rerun the focused command above, then `pytest -q backend/tests` if it passes. Do not infer a PASS from this correction. Preserve `backend/data/`.
 
 ---
