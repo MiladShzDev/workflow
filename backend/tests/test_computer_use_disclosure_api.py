@@ -125,6 +125,17 @@ class ComputerUseDisclosureApiTests(unittest.TestCase):
         self.assertEqual(repeated.status_code, 201, repeated.text)
         self.assertEqual(repeated.json()["session"]["session_id"], session["session_id"])
         self.assertEqual(len(self.session_store.list_events(session["session_id"])), 1)
+        fetched = self.client.get(
+            f"/api/v1/computer-use/sessions/{session['session_id']}",
+            params={"conversation_id": self.conversation_id},
+        )
+        self.assertEqual(fetched.status_code, 200)
+        self.assertEqual(fetched.json()["session"]["session_id"], session["session_id"])
+        foreign = self.client.get(
+            f"/api/v1/computer-use/sessions/{session['session_id']}",
+            params={"conversation_id": "d" * 32},
+        )
+        self.assertEqual(foreign.json()["status"], "not_found")
         register.assert_any_call(
             request_id=self.request_id, provider=self.provider_id,
             prompt="inspect this window", model_id=self.model_id,
