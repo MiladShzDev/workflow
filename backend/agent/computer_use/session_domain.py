@@ -59,7 +59,6 @@ ALLOWED_SESSION_TRANSITIONS: dict[str, frozenset[str]] = {
     }),
     SessionStatus.WAITING_APPROVAL.value: frozenset({
         SessionStatus.ACTIVE.value,
-        SessionStatus.EXECUTING.value,
         SessionStatus.FAILED.value,
         SessionStatus.CANCELLED.value,
         SessionStatus.EXPIRED.value,
@@ -340,6 +339,12 @@ def validate_session_snapshot(record: Any) -> None:
         raise ValueError("Session revision cannot be negative")
     if record.get("resource_budget") != SESSION_RESOURCE_BUDGET:
         raise ValueError("Session resource budget does not match its policy")
+    if record["iteration_number"] > SESSION_RESOURCE_BUDGET["max_iterations"]:
+        raise ValueError("Session iteration budget is exceeded")
+    if record["tool_calls_used"] > SESSION_RESOURCE_BUDGET["max_tool_calls"]:
+        raise ValueError("Session Tool Call budget is exceeded")
+    if record["operations_used"] > SESSION_RESOURCE_BUDGET["max_operations"]:
+        raise ValueError("Session Operation budget is exceeded")
     if record.get("status") not in {status.value for status in SessionStatus}:
         raise ValueError("Session status is invalid")
     if record.get("cancellation_state") not in {"not_cancelled", "cancel_requested", "cancelled"}:
@@ -369,6 +374,25 @@ def apply_session_event(
         raise ValueError("Session event payload must be an object")
     canonical_json(payload)
     current = snapshot["status"]
+    event_source_statuses = {
+        "SessionActivated": {"created", "feedback"},
+        "IterationStarted": {"active"},
+        "ProviderInteractionStarted": {"active"},
+        "ProviderInteractionCompleted": {"active"},
+        "ToolCallAdmitted": {"active"},
+        "ToolCallCompleted": {"active"},
+        "ToolCallRejected": {"active"},
+        "OperationProposed": {"active"},
+        "ApprovalDecided": {"waiting_approval"},
+        "OperationExecuting": {"active"},
+        "OperationVerified": {"executing"},
+        "EvidenceAttached": {"active", "feedback"},
+        "ReconciliationRequired": {"executing", "feedback"},
+        "Reconciled": {"reconciliation_required"},
+    }
+    allowed_sources = event_source_statuses.get(event_type)
+    if allowed_sources is not None and current not in allowed_sources:
+        raise SessionConflict(f"Event {event_type} is not valid while Session is {current}")
     target = next_status if next_status is not None else _EVENT_STATUS.get(event_type)
     if target is not None and target not in {status.value for status in SessionStatus}:
         raise ValueError("Unknown target Session status")
@@ -394,6 +418,14 @@ def apply_session_event(
         updated["cancellation_state"] = "cancelled"
     if increment_iteration or event_type == "IterationStarted":
         updated["iteration_number"] += 1
+    if event_type == "ToolCallAdmitted":
+        if snapshot["tool_calls_used"] >= snapshot["resource_budget"]["max_tool_calls"]:
+            raise SessionConflict("Session Tool Call budget is exhausted")
+        updated["tool_calls_used"] += 1
+    if event_type == "OperationProposed":
+        if snapshot["operations_used"] >= snapshot["resource_budget"]["max_operations"]:
+            raise SessionConflict("Session Operation budget is exhausted")
+        updated["operations_used"] += 1
     validate_session_snapshot(updated)
     return updated
 
