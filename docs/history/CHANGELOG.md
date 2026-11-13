@@ -1,3 +1,14 @@
+## 2026-11-13 — ADR-080 CU-A Task admission identity binding
+
+- **Source commits:** `594a14cfbe53e1a6af483640f376684cb9cd2d06` adds Task API admission checks for an existing Conversation and one enabled API/Local Provider with one unambiguous configured model; it computes the Provider fingerprint from trusted configuration and passes the binding to TaskRunner. `518e135779c20c7cbc47ca88877f9b1142b46644` persists the Conversation, Provider ID, exact Model ID and Provider fingerprint in RequestState. `fe6c1968b5d84cfb0b35e5dab70645c56a97a2b6` preserves and revalidates the binding across deferred Task execution.
+- **Regression test commits:** `d2bdf6cdb3000f32ab6874a0196db94f5918a82a` covers missing Conversation rejection, WebView Provider rejection and trusted API Provider binding; `487f70e0a7a874ed5f03b6cb9a82455686df8238` verifies the binding survives RequestStateManager restart.
+- **Security behavior:** WebView Providers are not admitted for Task-level Computer Use; Provider/Model identity comes from the Backend ProviderRegistry, not caller-supplied model/fingerprint fields. Ambiguous model configuration or invalid endpoint/protocol fingerprint fails closed. No Provider tool dispatch, OS action, Session creation or Action catalogue activation is added by this slice.
+- **Validation status:** local tests have **not yet been run** for these commits. Do not infer PASS from source inspection. The developer should fast-forward to latest `main`, run `pytest -q backend/tests/test_api_task_request_identity.py backend/tests/test_request_state_persistence.py`, then the full Backend suite if focused tests pass.
+- **Next CU-A slice:** attach the durable Session Store to Task admission using the persisted binding and a true absolute Request deadline; implement cancellation, terminal reconciliation and restart recovery before exposing Session as active.
+- **Acceptance boundary:** CU-A remains PARTIAL. This increment persists Request/Conversation/Provider/Model binding only; it does not yet create/manage a Task-level durable Session. Preserve all `backend/data/` artifacts.
+
+---
+
 ## 2026-11-13 — ADR-080 Computer Use regression fixes validated by full Backend suite
 
 - **Validated local source checkout:** `10cca4032` (the developer supplied the fast-forward from `9c0494c87` to `10cca4032` before running tests). The terminal output did not include the full `git rev-parse HEAD` value; the abbreviated fast-forward target is recorded as shown.
