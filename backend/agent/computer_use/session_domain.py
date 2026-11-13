@@ -93,6 +93,7 @@ ALLOWED_SESSION_TRANSITIONS: dict[str, frozenset[str]] = {
 
 SESSION_EVENT_TYPES = frozenset({
     "SessionCreated",
+    "SessionActivated",
     "IterationStarted",
     "ProviderInteractionStarted",
     "ProviderInteractionCompleted",
@@ -118,6 +119,12 @@ _EVENT_STATUS = {
     "SessionCompleted": SessionStatus.COMPLETED.value,
     "SessionExpired": SessionStatus.EXPIRED.value,
     "ReconciliationRequired": SessionStatus.RECONCILIATION_REQUIRED.value,
+    "SessionActivated": SessionStatus.ACTIVE.value,
+    "OperationProposed": SessionStatus.WAITING_APPROVAL.value,
+    "ApprovalDecided": SessionStatus.ACTIVE.value,
+    "OperationExecuting": SessionStatus.EXECUTING.value,
+    "OperationVerified": SessionStatus.FEEDBACK.value,
+    "Reconciled": SessionStatus.FEEDBACK.value,
 }
 
 
@@ -353,6 +360,7 @@ def apply_session_event(
     payload: dict[str, Any],
     occurred_at: datetime,
     increment_iteration: bool = False,
+    next_status: str | None = None,
 ) -> dict[str, Any]:
     validate_session_snapshot(snapshot)
     if event_type not in SESSION_EVENT_TYPES:
@@ -361,7 +369,9 @@ def apply_session_event(
         raise ValueError("Session event payload must be an object")
     canonical_json(payload)
     current = snapshot["status"]
-    target = _EVENT_STATUS.get(event_type)
+    target = next_status if next_status is not None else _EVENT_STATUS.get(event_type)
+    if target is not None and target not in {status.value for status in SessionStatus}:
+        raise ValueError("Unknown target Session status")
     if target is not None and target != current and target not in ALLOWED_SESSION_TRANSITIONS[current]:
         raise SessionConflict(f"Invalid Session transition: {current} -> {target}")
     if target is None and event_type == "IterationStarted":
@@ -371,6 +381,8 @@ def apply_session_event(
             raise SessionConflict("Session iteration budget is exhausted")
     elif increment_iteration:
         raise SessionConflict("Only IterationStarted can increment the iteration number")
+    if event_type == "ApprovalDecided" and payload.get("decision") not in {"approved", "rejected"}:
+        raise ValueError("ApprovalDecided requires an approved or rejected decision")
 
     updated = dict(snapshot)
     updated["resource_budget"] = dict(snapshot["resource_budget"])
