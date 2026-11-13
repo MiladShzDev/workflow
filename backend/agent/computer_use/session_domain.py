@@ -336,8 +336,8 @@ def validate_session_snapshot(record: Any) -> None:
     for key in ("revision", "iteration_number", "tool_calls_used", "operations_used"):
         if type(record.get(key)) is not int or record[key] < 0:
             raise ValueError(f"Session {key} is invalid")
-    if record["revision"] < 1:
-        raise ValueError("Persisted Session revision must be positive")
+    if record["revision"] < 0:
+        raise ValueError("Session revision cannot be negative")
     if record.get("resource_budget") != SESSION_RESOURCE_BUDGET:
         raise ValueError("Session resource budget does not match its policy")
     if record.get("status") not in {status.value for status in SessionStatus}:
