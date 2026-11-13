@@ -1096,7 +1096,8 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
             )
         self.assertEqual(response.status_code, 409)
         self.assertEqual(response.json()["detail"]["code"], "COMPUTER_USE_SESSION_NOT_ACTIVE")
-        self.assertEqual(get_metadata.call_count, 2)
+        # Cancellation is rejected by scope validation before a second metadata read.
+        get_metadata.assert_called_once()
         get_evidence.assert_called_once()
         generate.assert_awaited_once()
         self.assertTrue(callable(generate.await_args.kwargs["before_image_send"]))
