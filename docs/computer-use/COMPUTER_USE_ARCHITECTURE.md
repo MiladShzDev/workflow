@@ -106,7 +106,7 @@ Task
 | Scroll / Drag / Double-click / Hotkey | از وجود enum یا طرح قدیمی نباید پشتیبانی تولیدی نتیجه گرفت |
 | `RUN_PROCESS` و `CLOSE_APPLICATION` | در Default durable catalogue فعال نیستند |
 
-نکته: `ComputerUsePolicy` legacy، مجموعه‌ای شامل Launch، Focus، `OBSERVE_UI_TEXT`، `OBSERVE_RUNNING_APPLICATIONS` و `IMPORT_PAYLOAD` دارد. این Policy و مسیر Chat قدیمی با Default durable Operation Action catalogue یکسان نیستند. `READ_SCREEN` تصویرمحور در Policy رد می‌شود. نام Action در enum یا وجود adapter به‌تنهایی مجوز اجرا نیست.
+نکته: `ComputerUsePolicy` legacy، مجموعه‌ای شامل Launch، Focus، `OBSERVE_UI_TEXT`، `OBSERVE_RUNNING_APPLICATIONS` و `IMPORT_PAYLOAD` دارد. این Policy و مسیر Chat قدیمی با Default durable Operation Action catalogue یکسان نیستند. `OBSERVE_UI_TEXT` یک legacy Chat Action است و Action type معتبر Durable Operation محسوب نمی‌شود؛ افزودن آن به `action_plan` باعث `invalid_operation` می‌شود. `READ_SCREEN` تصویرمحور در Policy رد می‌شود. نام Action در enum یا وجود adapter به‌تنهایی مجوز اجرا نیست.
 
 ### 5.4 Observation و Visual Evidence
 
