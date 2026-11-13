@@ -11,6 +11,7 @@ class AppDelegate: FlutterAppDelegate {
   private var backendChannel: FlutterMethodChannel?
   private var backendProcess: Process?
   private var localClientToken: String?
+  private var visualCaptureTasks: [String: Task<Void, Never>] = [:]
 
   override func applicationDidFinishLaunching(_ notification: Notification) {
     super.applicationDidFinishLaunching(notification)
@@ -41,88 +42,131 @@ class AppDelegate: FlutterAppDelegate {
         result(AXIsProcessTrusted())
         return
       }
+      if call.method == "cancelApprovedVisualWindow" {
+        guard let arguments = call.arguments as? [String: Any],
+              let operationID = arguments["operationId"] as? String,
+              operationID.range(of: "^[A-Za-z0-9_-]{32,128}$", options: .regularExpression) != nil else {
+          result(FlutterError(code: "visual_capture_invalid_scope", message: "The Operation identity is invalid.", details: nil))
+          return
+        }
+        Task { @MainActor [weak self] in
+          guard let self = self else {
+            result(false)
+            return
+          }
+          let captureTask = self.visualCaptureTasks.removeValue(forKey: operationID)
+          captureTask?.cancel()
+          result(captureTask != nil)
+        }
+        return
+      }
       if call.method == "captureApprovedVisualWindow" {
         guard let arguments = call.arguments as? [String: Any],
               let applicationID = arguments["applicationId"] as? String,
-              applicationID.range(of: "^[A-Za-z0-9.-]{1,255}$", options: .regularExpression) != nil else {
-          result(FlutterError(code: "visual_capture_invalid_scope", message: "The approved application scope is invalid.", details: nil))
+              applicationID.range(of: "^[A-Za-z0-9.-]{1,255}$", options: .regularExpression) != nil,
+              let operationID = arguments["operationId"] as? String,
+              operationID.range(of: "^[A-Za-z0-9_-]{32,128}$", options: .regularExpression) != nil else {
+          result(FlutterError(code: "visual_capture_invalid_scope", message: "The approved application or Operation scope is invalid.", details: nil))
           return
         }
         guard CGPreflightScreenCaptureAccess() else {
           result(FlutterError(code: "visual_capture_tcc_denied", message: "Screen Recording permission is not granted to MyAgent.", details: nil))
           return
         }
-        Task { @MainActor in
-          do {
-            guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == applicationID else {
-              throw NSError(domain: "MyAgentVisualCapture", code: 1)
-            }
-            let shareable = try await SCShareableContent.excludingDesktopWindows(
-              false,
-              onScreenWindowsOnly: true
-            )
-            let candidates = shareable.windows.filter {
-              $0.isOnScreen && $0.owningApplication?.bundleIdentifier == applicationID
-                && $0.frame.width > 0 && $0.frame.height > 0
-            }
-            guard candidates.count == 1, let window = candidates.first else {
-              throw NSError(domain: "MyAgentVisualCapture", code: candidates.isEmpty ? 2 : 3)
-            }
-            let captureFrame = window.frame
-            let filter = SCContentFilter(desktopIndependentWindow: window)
-            let configuration = SCStreamConfiguration()
-            let scale = min(
-              CGFloat(1),
-              min(CGFloat(2048) / window.frame.width, CGFloat(2048) / window.frame.height)
-            )
-            configuration.width = max(1, Int(window.frame.width * scale))
-            configuration.height = max(1, Int(window.frame.height * scale))
-            configuration.capturesAudio = false
-            configuration.showsCursor = false
-            let image = try await SCScreenshotManager.captureImage(
-              contentFilter: filter,
-              configuration: configuration
-            )
-            let finalShareable = try await SCShareableContent.excludingDesktopWindows(
-              false,
-              onScreenWindowsOnly: true
-            )
-            let finalCandidates = finalShareable.windows.filter {
-              $0.isOnScreen && $0.owningApplication?.bundleIdentifier == applicationID
-                && $0.frame.width > 0 && $0.frame.height > 0
-            }
-            guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == applicationID,
-                  finalCandidates.count == 1,
-                  finalCandidates.first?.windowID == window.windowID,
-                  let finalWindow = finalCandidates.first,
-                  abs(finalWindow.frame.origin.x - captureFrame.origin.x) <= 0.5,
-                  abs(finalWindow.frame.origin.y - captureFrame.origin.y) <= 0.5,
-                  abs(finalWindow.frame.width - captureFrame.width) <= 0.5,
-                  abs(finalWindow.frame.height - captureFrame.height) <= 0.5 else {
-              throw NSError(domain: "MyAgentVisualCapture", code: 5)
-            }
-            let representation = NSBitmapImageRep(cgImage: image)
-            guard let png = representation.representation(using: .png, properties: [:]),
-                  png.count <= 4 * 1024 * 1024 else {
-              throw NSError(domain: "MyAgentVisualCapture", code: 4)
-            }
-            result([
-              "image": FlutterStandardTypedData(bytes: png),
-              "window_id": Int(window.windowID),
-              "window_frame": [
-                "x": Double(captureFrame.origin.x),
-                "y": Double(captureFrame.origin.y),
-                "width": Double(captureFrame.width),
-                "height": Double(captureFrame.height),
-              ],
-            ])
-          } catch {
-            result(FlutterError(
-              code: "visual_capture_failed",
-              message: "A bounded one-shot capture of the uniquely identified application window was unavailable.",
-              details: nil
-            ))
+        Task { @MainActor [weak self] in
+          guard let self = self else {
+            result(FlutterError(code: "visual_capture_unavailable", message: "The Runner is unavailable.", details: nil))
+            return
           }
+          guard self.visualCaptureTasks[operationID] == nil else {
+            result(FlutterError(code: "visual_capture_already_running", message: "A capture is already active for this Operation.", details: nil))
+            return
+          }
+          let captureTask = Task { @MainActor [weak self] in
+            defer { self?.visualCaptureTasks.removeValue(forKey: operationID) }
+            do {
+              try Task.checkCancellation()
+              guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == applicationID else {
+                throw NSError(domain: "MyAgentVisualCapture", code: 1)
+              }
+              let shareable = try await SCShareableContent.excludingDesktopWindows(
+                false,
+                onScreenWindowsOnly: true
+              )
+              try Task.checkCancellation()
+              let candidates = shareable.windows.filter {
+                $0.isOnScreen && $0.owningApplication?.bundleIdentifier == applicationID
+                  && $0.frame.width > 0 && $0.frame.height > 0
+              }
+              guard candidates.count == 1, let window = candidates.first else {
+                throw NSError(domain: "MyAgentVisualCapture", code: candidates.isEmpty ? 2 : 3)
+              }
+              let captureFrame = window.frame
+              let filter = SCContentFilter(desktopIndependentWindow: window)
+              let configuration = SCStreamConfiguration()
+              let scale = min(
+                CGFloat(1),
+                min(CGFloat(2048) / window.frame.width, CGFloat(2048) / window.frame.height)
+              )
+              configuration.width = max(1, Int(window.frame.width * scale))
+              configuration.height = max(1, Int(window.frame.height * scale))
+              configuration.capturesAudio = false
+              configuration.showsCursor = false
+              let image = try await SCScreenshotManager.captureImage(
+                contentFilter: filter,
+                configuration: configuration
+              )
+              try Task.checkCancellation()
+              let finalShareable = try await SCShareableContent.excludingDesktopWindows(
+                false,
+                onScreenWindowsOnly: true
+              )
+              try Task.checkCancellation()
+              let finalCandidates = finalShareable.windows.filter {
+                $0.isOnScreen && $0.owningApplication?.bundleIdentifier == applicationID
+                  && $0.frame.width > 0 && $0.frame.height > 0
+              }
+              guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == applicationID,
+                    finalCandidates.count == 1,
+                    finalCandidates.first?.windowID == window.windowID,
+                    let finalWindow = finalCandidates.first,
+                    abs(finalWindow.frame.origin.x - captureFrame.origin.x) <= 0.5,
+                    abs(finalWindow.frame.origin.y - captureFrame.origin.y) <= 0.5,
+                    abs(finalWindow.frame.width - captureFrame.width) <= 0.5,
+                    abs(finalWindow.frame.height - captureFrame.height) <= 0.5 else {
+                throw NSError(domain: "MyAgentVisualCapture", code: 5)
+              }
+              let representation = NSBitmapImageRep(cgImage: image)
+              guard let png = representation.representation(using: .png, properties: [:]),
+                    png.count <= 4 * 1024 * 1024 else {
+                throw NSError(domain: "MyAgentVisualCapture", code: 4)
+              }
+              try Task.checkCancellation()
+              result([
+                "image": FlutterStandardTypedData(bytes: png),
+                "window_id": Int(window.windowID),
+                "window_frame": [
+                  "x": Double(captureFrame.origin.x),
+                  "y": Double(captureFrame.origin.y),
+                  "width": Double(captureFrame.width),
+                  "height": Double(captureFrame.height),
+                ],
+              ])
+            } catch is CancellationError {
+              result(FlutterError(
+                code: "visual_capture_cancelled",
+                message: "The Operation visual capture was cancelled.",
+                details: nil
+              ))
+            } catch {
+              result(FlutterError(
+                code: "visual_capture_failed",
+                message: "A bounded one-shot capture of the uniquely identified application window was unavailable.",
+                details: nil
+              ))
+            }
+          }
+          self.visualCaptureTasks[operationID] = captureTask
         }
         return
       }
@@ -390,6 +434,14 @@ class AppDelegate: FlutterAppDelegate {
       process.waitUntilExit()
     }
     backendProcess = nil
+    super.applicationWillTerminate(notification)
+  }
+
+  override func applicationWillTerminate(_ notification: Notification) {
+    for task in visualCaptureTasks.values {
+      task.cancel()
+    }
+    visualCaptureTasks.removeAll()
     super.applicationWillTerminate(notification)
   }
 
