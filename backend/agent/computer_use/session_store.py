@@ -176,9 +176,12 @@ class ComputerUseSessionStore:
             if not isinstance(event, dict) or set(event) != required:
                 raise ValueError("Session event fields are invalid")
             if (
-                event["schema_version"] != self.SCHEMA_VERSION
+                type(event["schema_version"]) is not int
+                or event["schema_version"] != self.SCHEMA_VERSION
                 or event["session_id"] != session_id
+                or type(event["sequence"]) is not int
                 or event["sequence"] != expected_sequence
+                or type(event["revision"]) is not int
                 or event["revision"] != expected_sequence
                 or not isinstance(event["event_id"], str)
                 or len(event["event_id"]) != 32
@@ -367,7 +370,7 @@ class ComputerUseSessionStore:
         self._validate_idempotency_key(idempotency_key)
         if type(expected_revision) is not int or expected_revision < 1:
             raise ValueError("expected_revision must be a positive integer")
-        if event_type not in SESSION_EVENT_TYPES or event_type == "SessionCreated" or not isinstance(payload, dict):
+        if not isinstance(event_type, str) or event_type not in SESSION_EVENT_TYPES or event_type == "SessionCreated" or not isinstance(payload, dict):
             raise ValueError("Invalid Session event")
         if len(canonical_json(payload)) > self.MAX_EVENT_BYTES // 2:
             raise ValueError("Session event payload exceeds its bound")
@@ -388,7 +391,9 @@ class ComputerUseSessionStore:
             deadline = parse_utc(current["deadline_at"], "deadline_at")
             if now >= deadline and event_type != "SessionExpired":
                 raise SessionConflict("Session deadline has expired")
-            if current["cancellation_state"] != "not_cancelled" and event_type != "SessionCancelled":
+            if current["cancellation_state"] != "not_cancelled" and event_type not in {
+                "SessionCancelled", "ReconciliationRequired", "Reconciled",
+            }:
                 raise SessionConflict("Session cancellation prevents further events")
             if current["status"] in {
                 "completed", "failed", "cancelled", "expired",
