@@ -530,6 +530,21 @@ class ComputerUseSessionStore:
                     idempotency_key=f"recovery-cancelled-{snapshot['revision']}",
                 )
                 recovered["cancelled"] += 1
+            elif snapshot["active_iteration_id"] is not None and (
+                snapshot["status"] in {"active", "waiting_approval"}
+                and snapshot["active_operation_id"] is not None
+                and snapshot["active_tool_call_id"] is None
+            ):
+                self.record_event(
+                    session_id,
+                    expected_revision=snapshot["revision"],
+                    event_type="IterationCompleted",
+                    payload={
+                        "iteration_id": snapshot["active_iteration_id"],
+                        "reason": "backend_restart_after_operation_proposal",
+                    },
+                    idempotency_key=f"recovery-iteration-completed-{snapshot['revision']}",
+                )
             elif (
                 snapshot["active_iteration_id"] is not None
                 or snapshot["active_tool_call_id"] is not None
