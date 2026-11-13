@@ -429,27 +429,15 @@ class AppDelegate: FlutterAppDelegate {
   }
 
   override func applicationWillTerminate(_ notification: Notification) {
+    for task in visualCaptureTasks.values {
+      task.cancel()
+    }
+    visualCaptureTasks.removeAll()
     if let process = backendProcess, process.isRunning {
       process.terminate()
       process.waitUntilExit()
     }
     backendProcess = nil
-    super.applicationWillTerminate(notification)
-  }
-
-  override func applicationWillTerminate(_ notification: Notification) {
-    for task in visualCaptureTasks.values {
-      task.cancel()
-    }
-    visualCaptureTasks.removeAll()
-    super.applicationWillTerminate(notification)
-  }
-
-  override func applicationWillTerminate(_ notification: Notification) {
-    for task in visualCaptureTasks.values {
-      task.cancel()
-    }
-    visualCaptureTasks.removeAll()
     super.applicationWillTerminate(notification)
   }
 
