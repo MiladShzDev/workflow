@@ -1,3 +1,9 @@
+## 2026-11-13 — CU-A Task admission focused test correction (RETEST PENDING)
+
+- Developer's first focused run after the Task identity-binding commits reported 2 failures, 26 passes and 23 subtests: an unhashable Provider test double triggered a TypeError; non-Computer-Use requests received unexpected optional identity kwargs.
+- Fix: `09a4b58068f71d16cd46c29f89b944ff820a672e` uses safe tuple membership and sends identity kwargs only when Computer Use is enabled.
+- Rerun the two focused modules, then the full Backend suite if green. No post-fix PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-13 — ADR-080 CU-A Task admission identity binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Task API now requires an existing Conversation and one enabled API/Local Provider with one unambiguous configured model for Task-level Computer Use. Backend resolves the model and provider fingerprint from trusted ProviderRegistry configuration; WebView providers are rejected.
