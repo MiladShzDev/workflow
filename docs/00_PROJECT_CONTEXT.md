@@ -4666,3 +4666,10 @@ Developer-confirmed local checkout `04baedb302526b30c40de0dc4c845350f13594b1`; f
 - Important unresolved blocker: visual pixel mapping uses the current window frame at dispatch, not a frame bound at capture time. Window geometry changes can shift the mapping. Visual CLICK therefore remains candidate-only and disabled; the default durable catalogue remains Launch/Focus only.
 - Live Quartz/CGEvent effects, TCC responsible-process attribution, live cancellation/deadline, packaged-app behavior and Desktop/macOS E2E remain unvalidated. **ADR-076 Batch 7 remains OPEN.** No process-wide gate or `backend/data/` change.
 - Documentation-only synchronization; this commit is not tested.
+
+
+## 2026-11-13 — ADR-079 Desktop one-shot visual acquisition ledger focused validation
+
+The Desktop now tracks visual acquisition attempts per approved Operation. A second native capture attempt for the same Operation is rejected; only the Backend-issued opaque evidence reference is retained; conflicting references are rejected; and the ledger is cleared at terminal cleanup. The ledger is integrated into semantic target-resolution and final Operation observation so a prior capture is not repeated. Semantic target-resolution checks the Operation deadline before starting native capture.
+
+Developer-confirmed checkout `01be8d329ea62c0d97d9387b130f7c937a00d61a`; from `desktop/`, `flutter test test/services/computer_use_visual_capture_ledger_test.dart` returned **5 passed**. This is focused ledger unit-test evidence only. Live ScreenCaptureKit/TCC attribution, capture-in-flight cancellation, packaged-app behavior and full Desktop/macOS E2E remain open. ADR-079 remains implementation-in-progress; no production Action was enabled. Preserve all `backend/data/` artifacts. Full provenance and limits: `docs/history/VALIDATION_LOG.md`. This documentation-only update was not tested.
