@@ -1,0 +1,390 @@
+"""Canonical domain model and state machine for durable Computer Use Sessions."""
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+from enum import StrEnum
+import hashlib
+import ipaddress
+import json
+from typing import Any, Mapping
+from urllib.parse import urlsplit
+import uuid
+
+
+SESSION_SCHEMA_VERSION = 1
+SESSION_MAX_LIFETIME_SECONDS = 900
+SESSION_RESOURCE_BUDGET = {
+    "max_iterations": 20,
+    "max_tool_calls": 100,
+    "max_operations": 20,
+}
+SESSION_POLICY_VERSION = "adr-080-session-domain-v1"
+
+
+class SessionStatus(StrEnum):
+    CREATED = "created"
+    ACTIVE = "active"
+    WAITING_APPROVAL = "waiting_approval"
+    EXECUTING = "executing"
+    FEEDBACK = "feedback"
+    RECONCILIATION_REQUIRED = "reconciliation_required"
+    COMPLETED = "completed"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+    EXPIRED = "expired"
+
+
+TERMINAL_SESSION_STATUSES = frozenset({
+    SessionStatus.COMPLETED.value,
+    SessionStatus.FAILED.value,
+    SessionStatus.CANCELLED.value,
+    SessionStatus.EXPIRED.value,
+})
+
+ALLOWED_SESSION_TRANSITIONS: dict[str, frozenset[str]] = {
+    SessionStatus.CREATED.value: frozenset({
+        SessionStatus.ACTIVE.value,
+        SessionStatus.FAILED.value,
+        SessionStatus.CANCELLED.value,
+        SessionStatus.EXPIRED.value,
+    }),
+    SessionStatus.ACTIVE.value: frozenset({
+        SessionStatus.WAITING_APPROVAL.value,
+        SessionStatus.EXECUTING.value,
+        SessionStatus.FEEDBACK.value,
+        SessionStatus.COMPLETED.value,
+        SessionStatus.FAILED.value,
+        SessionStatus.CANCELLED.value,
+        SessionStatus.EXPIRED.value,
+    }),
+    SessionStatus.WAITING_APPROVAL.value: frozenset({
+        SessionStatus.ACTIVE.value,
+        SessionStatus.EXECUTING.value,
+        SessionStatus.FAILED.value,
+        SessionStatus.CANCELLED.value,
+        SessionStatus.EXPIRED.value,
+    }),
+    SessionStatus.EXECUTING.value: frozenset({
+        SessionStatus.FEEDBACK.value,
+        SessionStatus.RECONCILIATION_REQUIRED.value,
+        SessionStatus.FAILED.value,
+        SessionStatus.CANCELLED.value,
+        SessionStatus.EXPIRED.value,
+    }),
+    SessionStatus.FEEDBACK.value: frozenset({
+        SessionStatus.ACTIVE.value,
+        SessionStatus.RECONCILIATION_REQUIRED.value,
+        SessionStatus.COMPLETED.value,
+        SessionStatus.FAILED.value,
+        SessionStatus.CANCELLED.value,
+        SessionStatus.EXPIRED.value,
+    }),
+    SessionStatus.RECONCILIATION_REQUIRED.value: frozenset({
+        SessionStatus.FEEDBACK.value,
+        SessionStatus.FAILED.value,
+        SessionStatus.CANCELLED.value,
+        SessionStatus.EXPIRED.value,
+    }),
+    SessionStatus.COMPLETED.value: frozenset(),
+    SessionStatus.FAILED.value: frozenset(),
+    SessionStatus.CANCELLED.value: frozenset(),
+    SessionStatus.EXPIRED.value: frozenset(),
+}
+
+SESSION_EVENT_TYPES = frozenset({
+    "SessionCreated",
+    "IterationStarted",
+    "ProviderInteractionStarted",
+    "ProviderInteractionCompleted",
+    "ToolCallAdmitted",
+    "ToolCallCompleted",
+    "ToolCallRejected",
+    "OperationProposed",
+    "ApprovalDecided",
+    "OperationExecuting",
+    "OperationVerified",
+    "EvidenceAttached",
+    "ReconciliationRequired",
+    "Reconciled",
+    "SessionCancelled",
+    "SessionFailed",
+    "SessionCompleted",
+    "SessionExpired",
+})
+
+_EVENT_STATUS = {
+    "SessionCancelled": SessionStatus.CANCELLED.value,
+    "SessionFailed": SessionStatus.FAILED.value,
+    "SessionCompleted": SessionStatus.COMPLETED.value,
+    "SessionExpired": SessionStatus.EXPIRED.value,
+    "ReconciliationRequired": SessionStatus.RECONCILIATION_REQUIRED.value,
+}
+
+
+class SessionConflict(ValueError):
+    """A Session identity, revision, transition or idempotency conflict."""
+
+
+def utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def utc_stamp(value: datetime) -> str:
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError("timestamps must be timezone-aware")
+    return value.astimezone(timezone.utc).isoformat()
+
+
+def parse_utc(value: Any, field: str) -> datetime:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{field} must be a non-empty ISO-8601 timestamp")
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError(f"{field} must be a valid ISO-8601 timestamp") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError(f"{field} must include a timezone")
+    return parsed.astimezone(timezone.utc)
+
+
+def canonical_json(value: Any) -> bytes:
+    try:
+        return json.dumps(
+            value,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        ).encode("utf-8")
+    except (TypeError, ValueError) as exc:
+        raise ValueError("value is not canonical JSON data") from exc
+
+
+def sha256_fingerprint(value: Any) -> str:
+    return hashlib.sha256(canonical_json(value)).hexdigest()
+
+
+def build_provider_fingerprint(provider: Any, model_id: str) -> str:
+    """Fingerprint trusted, non-secret Provider configuration plus exact model."""
+    provider_id = getattr(provider, "id", None)
+    provider_type = getattr(getattr(provider, "provider_type", None), "value", None)
+    endpoint = getattr(provider, "endpoint", None)
+    capabilities = getattr(provider, "capabilities", ())
+    configuration = getattr(provider, "configuration", {})
+    enabled = getattr(provider, "enabled", None)
+
+    if (
+        not isinstance(provider_id, str) or not provider_id.strip()
+        or provider_type not in {"api", "local"}
+        or not isinstance(model_id, str) or not model_id.strip()
+        or enabled is not True
+        or not isinstance(configuration, Mapping)
+        or not isinstance(capabilities, (tuple, list))
+        or any(not isinstance(item, str) or not item.strip() for item in capabilities)
+    ):
+        raise ValueError("Provider is not eligible for a Computer Use Session")
+
+    if provider_type == "api":
+        if not isinstance(endpoint, str):
+            raise ValueError("API Provider endpoint is required")
+        parsed = urlsplit(endpoint)
+        if parsed.scheme.lower() != "https" or not parsed.hostname:
+            raise ValueError("API Provider endpoint must use HTTPS")
+        protocol = configuration.get("protocol")
+        if protocol is not None and (not isinstance(protocol, str) or not protocol.strip()):
+            raise ValueError("API Provider protocol configuration is invalid")
+    else:
+        protocol = configuration.get("protocol")
+        if endpoint is not None:
+            if not isinstance(endpoint, str):
+                raise ValueError("Local Provider endpoint is invalid")
+            parsed = urlsplit(endpoint)
+            if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+                raise ValueError("Local Provider endpoint must be an explicit loopback URL")
+            try:
+                loopback = ipaddress.ip_address(parsed.hostname).is_loopback
+            except ValueError:
+                loopback = parsed.hostname.lower() == "localhost"
+            if not loopback:
+                raise ValueError("Local Provider endpoint must resolve to loopback")
+        if protocol is not None and (not isinstance(protocol, str) or not protocol.strip()):
+            raise ValueError("Local Provider protocol configuration is invalid")
+
+    binding = {
+        "schema_version": SESSION_SCHEMA_VERSION,
+        "provider_id": provider_id,
+        "provider_type": provider_type,
+        "model_id": model_id,
+        "endpoint": endpoint,
+        "protocol": protocol,
+        "capabilities": sorted(capabilities),
+        "configuration": dict(configuration),
+    }
+    return sha256_fingerprint(binding)
+
+
+def build_policy_fingerprint() -> str:
+    """Fingerprint the Session admission policy, not the Operation Engine policy."""
+    return sha256_fingerprint({
+        "policy_version": SESSION_POLICY_VERSION,
+        "max_lifetime_seconds": SESSION_MAX_LIFETIME_SECONDS,
+        "resource_budget": SESSION_RESOURCE_BUDGET,
+        "eligible_provider_types": ["api", "local"],
+        "api_requires_https": True,
+        "local_endpoint_requires_loopback": True,
+        "webview_provider_tools": False,
+        "operation_approval_scope": "per_operation",
+    })
+
+
+def create_session_snapshot(
+    *,
+    session_id: str,
+    request_id: str,
+    conversation_id: str,
+    provider_id: str,
+    model_id: str,
+    provider_fingerprint: str,
+    policy_fingerprint: str,
+    created_at: datetime,
+    deadline_at: datetime,
+    workspace_id: str | None = None,
+) -> dict[str, Any]:
+    if not isinstance(session_id, str) or len(session_id) != 32 or any(c not in "0123456789abcdef" for c in session_id):
+        raise ValueError("session_id must be a 32-character lowercase opaque id")
+    for field, value, maximum in (
+        ("request_id", request_id, 256),
+        ("conversation_id", conversation_id, 128),
+        ("provider_id", provider_id, 256),
+        ("model_id", model_id, 256),
+    ):
+        if (
+            not isinstance(value, str) or not value.strip() or len(value) > maximum
+            or any(ord(char) < 32 for char in value)
+        ):
+            raise ValueError(f"{field} is invalid")
+    for field, value in (
+        ("provider_fingerprint", provider_fingerprint),
+        ("policy_fingerprint", policy_fingerprint),
+    ):
+        if not isinstance(value, str) or len(value) != 64 or any(c not in "0123456789abcdef" for c in value):
+            raise ValueError(f"{field} must be a lowercase SHA-256 fingerprint")
+    if workspace_id is not None and (
+        not isinstance(workspace_id, str) or not workspace_id.strip() or len(workspace_id) > 256
+    ):
+        raise ValueError("workspace_id is invalid")
+
+    created = parse_utc(utc_stamp(created_at), "created_at")
+    deadline = parse_utc(utc_stamp(deadline_at), "deadline_at")
+    if deadline <= created or deadline - created > timedelta(seconds=SESSION_MAX_LIFETIME_SECONDS):
+        raise ValueError("Session deadline is outside the bounded lifetime")
+
+    return {
+        "schema_version": SESSION_SCHEMA_VERSION,
+        "session_id": session_id,
+        "request_id": request_id,
+        "conversation_id": conversation_id,
+        "provider_id": provider_id,
+        "model_id": model_id,
+        "provider_fingerprint": provider_fingerprint,
+        "workspace_id": workspace_id,
+        "policy_fingerprint": policy_fingerprint,
+        "created_at": utc_stamp(created),
+        "deadline_at": utc_stamp(deadline),
+        "revision": 0,
+        "iteration_number": 0,
+        "tool_calls_used": 0,
+        "operations_used": 0,
+        "resource_budget": dict(SESSION_RESOURCE_BUDGET),
+        "status": SessionStatus.CREATED.value,
+        "cancellation_state": "not_cancelled",
+        "updated_at": utc_stamp(created),
+    }
+
+
+def validate_session_snapshot(record: Any) -> None:
+    required = {
+        "schema_version", "session_id", "request_id", "conversation_id",
+        "provider_id", "model_id", "provider_fingerprint", "workspace_id",
+        "policy_fingerprint", "created_at", "deadline_at", "revision",
+        "iteration_number", "tool_calls_used", "operations_used",
+        "resource_budget", "status", "cancellation_state", "updated_at",
+    }
+    if not isinstance(record, dict) or set(record) != required:
+        raise ValueError("Session snapshot fields are invalid")
+    if record.get("schema_version") != SESSION_SCHEMA_VERSION:
+        raise ValueError("Unsupported Session schema version")
+    expected = create_session_snapshot(
+        session_id=record["session_id"],
+        request_id=record["request_id"],
+        conversation_id=record["conversation_id"],
+        provider_id=record["provider_id"],
+        model_id=record["model_id"],
+        provider_fingerprint=record["provider_fingerprint"],
+        policy_fingerprint=record["policy_fingerprint"],
+        created_at=parse_utc(record["created_at"], "created_at"),
+        deadline_at=parse_utc(record["deadline_at"], "deadline_at"),
+        workspace_id=record["workspace_id"],
+    )
+    for key in ("revision", "iteration_number", "tool_calls_used", "operations_used"):
+        if type(record.get(key)) is not int or record[key] < 0:
+            raise ValueError(f"Session {key} is invalid")
+    if record["revision"] < 1:
+        raise ValueError("Persisted Session revision must be positive")
+    if record.get("resource_budget") != SESSION_RESOURCE_BUDGET:
+        raise ValueError("Session resource budget does not match its policy")
+    if record.get("status") not in {status.value for status in SessionStatus}:
+        raise ValueError("Session status is invalid")
+    if record.get("cancellation_state") not in {"not_cancelled", "cancel_requested", "cancelled"}:
+        raise ValueError("Session cancellation state is invalid")
+    parse_utc(record["updated_at"], "updated_at")
+    for key in (
+        "session_id", "request_id", "conversation_id", "provider_id", "model_id",
+        "provider_fingerprint", "policy_fingerprint", "created_at", "deadline_at",
+    ):
+        if record.get(key) != expected[key]:
+            raise ValueError(f"Session immutable field {key} is invalid")
+
+
+def apply_session_event(
+    snapshot: dict[str, Any],
+    *,
+    event_type: str,
+    payload: dict[str, Any],
+    occurred_at: datetime,
+    increment_iteration: bool = False,
+) -> dict[str, Any]:
+    validate_session_snapshot(snapshot)
+    if event_type not in SESSION_EVENT_TYPES:
+        raise ValueError("Unsupported Session event type")
+    if not isinstance(payload, dict):
+        raise ValueError("Session event payload must be an object")
+    canonical_json(payload)
+    current = snapshot["status"]
+    target = _EVENT_STATUS.get(event_type)
+    if target is not None and target != current and target not in ALLOWED_SESSION_TRANSITIONS[current]:
+        raise SessionConflict(f"Invalid Session transition: {current} -> {target}")
+    if target is None and event_type == "IterationStarted":
+        if current != SessionStatus.ACTIVE.value:
+            raise SessionConflict("Iterations can start only while Session is active")
+        if snapshot["iteration_number"] >= snapshot["resource_budget"]["max_iterations"]:
+            raise SessionConflict("Session iteration budget is exhausted")
+    elif increment_iteration:
+        raise SessionConflict("Only IterationStarted can increment the iteration number")
+
+    updated = dict(snapshot)
+    updated["resource_budget"] = dict(snapshot["resource_budget"])
+    updated["revision"] = snapshot["revision"] + 1
+    updated["updated_at"] = utc_stamp(occurred_at)
+    if target is not None:
+        updated["status"] = target
+    if event_type == "SessionCancelled":
+        updated["cancellation_state"] = "cancelled"
+    if increment_iteration or event_type == "IterationStarted":
+        updated["iteration_number"] += 1
+    validate_session_snapshot(updated)
+    return updated
+
+
+def new_session_id() -> str:
+    return uuid.uuid4().hex
