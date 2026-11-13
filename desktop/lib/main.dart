@@ -2492,7 +2492,16 @@ class _AgentShellState extends State<AgentShell> {
       if (operation['request_id'] != requestId) continue;
       final operationId = operation['operation_id']?.toString();
       if (operationId == null ||
-          !RegExp(r'^[A-Za-z0-9_-]{32,128}
+          !RegExp(r'^[A-Za-z0-9_-]{32,128}$').hasMatch(operationId)) {
+        continue;
+      }
+      unawaited(
+        MacOSVisualCaptureService.cancelCapture(
+          operationId,
+        ).catchError((_) => false),
+      );
+    }
+    final success = await TaskService.cancelTask(requestId);
     if (!mounted) return;
     if (!success) {
       setState(() => _taskCancellationInProgress = false);
@@ -2501,7 +2510,7 @@ class _AgentShellState extends State<AgentShell> {
       ).showSnackBar(const SnackBar(content: Text('Failed to cancel task')));
       return;
     }
-    // The backend confirmed cancellation. Stop the client polling lifecycle as
+    // The Backend confirmed cancellation. Stop the client polling lifecycle as
     // well so the sendMessage future cannot keep issuing status requests.
     _activeTaskPollingCancellation?.cancel();
     setState(() {
