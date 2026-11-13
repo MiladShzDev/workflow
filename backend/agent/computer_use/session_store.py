@@ -392,7 +392,7 @@ class ComputerUseSessionStore:
             if now >= deadline and event_type != "SessionExpired":
                 raise SessionConflict("Session deadline has expired")
             if current["cancellation_state"] != "not_cancelled" and event_type not in {
-                "SessionCancelled", "ReconciliationRequired", "Reconciled",
+                "SessionCancelled", "SessionExpired", "ReconciliationRequired", "Reconciled",
             }:
                 raise SessionConflict("Session cancellation prevents further events")
             if current["status"] in {
