@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from datetime import datetime, timezone
 from unittest.mock import patch
 
 from fastapi import FastAPI
@@ -12,6 +13,8 @@ from agent.computer_use.data_envelope import (
 )
 from agent.computer_use.disclosure_store import ComputerUseDisclosureStore
 from agent.computer_use.payload_store import ComputerUsePayloadStore
+from agent.computer_use.session_store import ComputerUseSessionStore
+from agent.providers.models import ProviderDefinition, ProviderType
 from api import computer_use_disclosures as disclosure_api
 from api import local_client_auth
 
@@ -21,6 +24,7 @@ class ComputerUseDisclosureApiTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.disclosure_store = ComputerUseDisclosureStore(self.temp.name + "/disclosures")
         self.payload_store = ComputerUsePayloadStore(self.temp.name + "/payloads")
+        self.session_store = ComputerUseSessionStore(self.temp.name + "/sessions")
         self.auth_token = "a" * 64
         self.auth_patch = patch.object(local_client_auth, "_LOCAL_CLIENT_TOKEN", self.auth_token)
         self.auth_patch.start()
@@ -67,16 +71,28 @@ class ComputerUseDisclosureApiTests(unittest.TestCase):
             patch.object(disclosure_api.conversation_api.store, "find_request_conversation", return_value=self.conversation_id),
         )
 
-    def test_create_computer_use_session_binds_prompt_provider_and_model(self):
+    def test_create_computer_use_session_persists_identity_and_is_idempotent(self):
         state = {
             "request_id": self.request_id, "status": "created",
             "computer_use_enabled": True, "provider": self.provider_id,
             "computer_use_model_id": self.model_id, "prompt": "inspect this window",
+            "created_at": datetime.now(timezone.utc).isoformat(),
         }
+        provider = ProviderDefinition(
+            id=self.provider_id,
+            display_name="Local test provider",
+            provider_type=ProviderType.LOCAL,
+            endpoint="http://127.0.0.1:11434",
+            capabilities=("text",),
+            enabled=True,
+            configuration={"protocol": "ollama"},
+        )
         patches = (
             patch.object(disclosure_api.conversation_api.store, "get", return_value={"conversation_id": self.conversation_id}),
             patch.object(disclosure_api.conversation_api.store, "find_request_conversation", return_value=self.conversation_id),
             patch.object(disclosure_api.container.request_manager, "get", return_value=state),
+            patch.object(disclosure_api.container.provider_registry, "get", return_value=provider),
+            patch.object(disclosure_api.container, "computer_use_session_store", self.session_store),
         )
         register_patch = patch.object(
             disclosure_api.container.request_manager,
@@ -88,18 +104,63 @@ class ComputerUseDisclosureApiTests(unittest.TestCase):
         for item in patches:
             item.start()
         self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
+        body = {
+            "schema_version": 1, "computer_use_enabled": True,
+            "conversation_id": self.conversation_id, "request_id": self.request_id,
+            "provider_id": self.provider_id, "model_id": self.model_id,
+            "prompt": "inspect this window",
+        }
+        response = self.client.post("/api/v1/computer-use/sessions", json=body)
+        self.assertEqual(response.status_code, 201, response.text)
+        session = response.json()["session"]
+        self.assertEqual(session["status"], "created")
+        self.assertEqual(session["revision"], 1)
+        self.assertEqual(session["request_id"], self.request_id)
+        self.assertEqual(session["conversation_id"], self.conversation_id)
+        self.assertEqual(session["provider_id"], self.provider_id)
+        self.assertEqual(session["model_id"], self.model_id)
+        self.assertEqual(len(session["provider_fingerprint"]), 64)
+
+        repeated = self.client.post("/api/v1/computer-use/sessions", json=body)
+        self.assertEqual(repeated.status_code, 201, repeated.text)
+        self.assertEqual(repeated.json()["session"]["session_id"], session["session_id"])
+        self.assertEqual(len(self.session_store.list_events(session["session_id"])), 1)
+        register.assert_any_call(
+            request_id=self.request_id, provider=self.provider_id,
+            prompt="inspect this window", model_id=self.model_id,
+        )
+        self.assertEqual(register.call_count, 2)
+
+    def test_create_computer_use_session_rejects_unregistered_provider_identity(self):
+        state = {
+            "request_id": self.request_id, "status": "created",
+            "computer_use_enabled": True, "provider": self.provider_id,
+            "computer_use_model_id": self.model_id, "prompt": "inspect this window",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        }
+        patches = (
+            patch.object(disclosure_api.conversation_api.store, "get", return_value={"conversation_id": self.conversation_id}),
+            patch.object(disclosure_api.conversation_api.store, "find_request_conversation", return_value=self.conversation_id),
+            patch.object(disclosure_api.container.request_manager, "get", return_value=state),
+            patch.object(disclosure_api.container.provider_registry, "get", return_value=None),
+        )
+        register = patch.object(
+            disclosure_api.container.request_manager,
+            "register_local_computer_use_request",
+            return_value=True,
+        )
+        register.start()
+        self.addCleanup(register.stop)
+        for item in patches:
+            item.start()
+        self.addCleanup(lambda: [item.stop() for item in reversed(patches)])
         response = self.client.post("/api/v1/computer-use/sessions", json={
             "schema_version": 1, "computer_use_enabled": True,
             "conversation_id": self.conversation_id, "request_id": self.request_id,
             "provider_id": self.provider_id, "model_id": self.model_id,
             "prompt": "inspect this window",
         })
-        self.assertEqual(response.status_code, 201)
-        self.assertEqual(response.json()["session"]["status"], "created")
-        register.assert_called_once_with(
-            request_id=self.request_id, provider=self.provider_id,
-            prompt="inspect this window", model_id=self.model_id,
-        )
+        self.assertEqual(response.json()["status"], "provider_identity_unavailable")
 
     def test_text_file_ingress_enforces_64_kib_before_staging(self):
         patches = self._patch_dependencies()
