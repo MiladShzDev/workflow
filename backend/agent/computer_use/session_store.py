@@ -159,6 +159,8 @@ class ComputerUseSessionStore:
             raise ValueError("Session event ledger has an incomplete trailing record")
         events: list[dict[str, Any]] = []
         previous_snapshot = None
+        seen_event_ids: set[str] = set()
+        seen_idempotency_keys: set[str] = set()
         for expected_sequence, line in enumerate(raw.splitlines(), start=1):
             if not line or len(line) > self.MAX_EVENT_BYTES:
                 raise ValueError("Session event ledger contains an invalid record size")
@@ -181,10 +183,14 @@ class ComputerUseSessionStore:
                 or not isinstance(event["event_id"], str)
                 or len(event["event_id"]) != 32
                 or any(char not in "0123456789abcdef" for char in event["event_id"])
+                or not isinstance(event["event_type"], str)
                 or event["event_type"] not in SESSION_EVENT_TYPES
                 or not isinstance(event["idempotency_key"], str)
                 or not event["idempotency_key"].strip()
                 or len(event["idempotency_key"]) > 128
+                or any(ord(char) < 32 for char in event["idempotency_key"])
+                or event["event_id"] in seen_event_ids
+                or event["idempotency_key"] in seen_idempotency_keys
                 or not isinstance(event["payload"], dict)
             ):
                 raise ValueError("Session event identity or sequence is invalid")
@@ -205,7 +211,30 @@ class ComputerUseSessionStore:
                     raise ValueError("Session event changed immutable identity")
                 if event["snapshot"]["revision"] != previous_snapshot["revision"] + 1:
                     raise ValueError("Session event revision is not monotonic")
+            if previous_snapshot is None:
+                if event["event_type"] != "SessionCreated":
+                    raise ValueError("Session event ledger must begin with SessionCreated")
+                base_snapshot = dict(event["snapshot"])
+                base_snapshot["revision"] = 0
+                base_snapshot["status"] = "created"
+                base_snapshot["updated_at"] = base_snapshot["created_at"]
+                base_snapshot["iteration_number"] = 0
+                base_snapshot["tool_calls_used"] = 0
+                base_snapshot["operations_used"] = 0
+                base_snapshot["cancellation_state"] = "not_cancelled"
+            else:
+                base_snapshot = previous_snapshot
+            expected_snapshot = apply_session_event(
+                base_snapshot,
+                event_type=event["event_type"],
+                payload=event["payload"],
+                occurred_at=parse_utc(event["occurred_at"], "event.occurred_at"),
+            )
+            if expected_snapshot != event["snapshot"]:
+                raise ValueError("Session event does not reproduce its durable snapshot")
             previous_snapshot = event["snapshot"]
+            seen_event_ids.add(event["event_id"])
+            seen_idempotency_keys.add(event["idempotency_key"])
             events.append(event)
         if len(events) > self.MAX_EVENTS_PER_SESSION:
             raise ValueError("Session event count exceeds its bound")
@@ -257,8 +286,12 @@ class ComputerUseSessionStore:
                 if any(existing[key] != snapshot[key] for key in immutable):
                     raise SessionConflict("Request already owns a different Computer Use Session")
                 return existing
-            if len(tuple(self.sessions_path.glob("*.json"))) >= self.MAX_SESSIONS:
+            known_ids = {path.stem for path in self.sessions_path.glob("*.json")}
+            known_ids.update(path.stem for path in self.events_path.glob("*.jsonl"))
+            if len(known_ids) >= self.MAX_SESSIONS:
                 raise ValueError("Computer Use Session store capacity has been reached")
+            if self._snapshot_path(session_id).exists() or self._events_path(session_id).exists():
+                raise SessionConflict("Generated Session id already exists")
             occurred_at = parse_utc(snapshot["created_at"], "created_at")
             created = apply_session_event(
                 snapshot,
@@ -328,7 +361,6 @@ class ComputerUseSessionStore:
         event_type: str,
         payload: dict[str, Any],
         idempotency_key: str,
-        next_status: str | None = None,
         increment_iteration: bool = False,
     ) -> dict[str, Any]:
         self._validate_session_id(session_id)
@@ -370,7 +402,6 @@ class ComputerUseSessionStore:
                 payload=payload,
                 occurred_at=now,
                 increment_iteration=increment_iteration,
-                next_status=next_status,
             )
             event = {
                 "schema_version": self.SCHEMA_VERSION,
