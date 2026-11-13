@@ -1,13 +1,13 @@
 > **Historical record notice (2026-11-13):** Older entries below may refer to standalone Operation v1 / Observation-Target contracts or to the former process-wide execution gate. Those contract files are retired and their current rules are consolidated into [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract) and [COMPUTER_USE_SESSION_CONTRACT.md](../protocols/COMPUTER_USE_SESSION_CONTRACT.md). Historical statements about a global default-off gate are not current requirements; do not reintroduce a process-wide gate. Preserve the dated implementation and validation evidence as historical records.
 
-## 2026-11-13 — ADR-080 CU-A domain/store and Task admission identity binding (LOCAL VALIDATION PENDING)
+## 2026-11-13 — ADR-080 CU-A domain/store and Task admission identity binding (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
 - ADR-080 and the unified Session Contract are the current Computer Use architecture/contract authorities.
 - `backend/agent/computer_use/session_domain.py` implements Session identity validation, state machine, event transitions and Provider/policy fingerprints; `session_store.py` implements durable snapshots, append-only event ledger, revision/idempotency checks, snapshot repair and base recovery.
 - Task API now requires an existing Conversation and one enabled API/Local Provider with one unambiguous model for `computer_use_enabled=true`. It computes the Provider fingerprint from trusted registry configuration. WebView Providers are rejected for Task-level Computer Use.
 - RequestState now persists the Conversation ID, Provider ID, exact Model ID and Provider fingerprint; TaskRunner verifies that binding remains unchanged through deferred execution.
 - Source commits: `594a14cfbe53e1a6af483640f376684cb9cd2d06`, `518e135779c20c7cbc47ca88877f9b1142b46644`, `fe6c1968b5d84cfb0b35e5dab70645c56a97a2b6`. Regression test commits: `d2bdf6cdb3000f32ab6874a0196db94f5918a82a`, `487f70e0a7a874ed5f03b6cb9a82455686df8238`.
-- **Local validation pending** for this Task admission increment. The prior developer-reported full Backend PASS applies to checkout `10cca4032), before these new commits; it does not validate this increment.
+- **Developer-reported local validation PASS** on checkout `3d23c9d72`: focused Task API identity + RequestState persistence suites returned 28 passed and 23 subtests passed; full Backend `pytest -q backend/tests` returned 2,921 passed, 11 skipped and 448 subtests passed. Exact commands/provenance are in `docs/history/VALIDATION_LOG.md`.
 - Task API/TaskRunner still do not create or manage durable Task-level Sessions. The existing `POST /api/v1/computer-use/sessions` remains Request-bound ingress/bootstrap, not the Task-level Session Orchestrator.
 - The generic ProviderBridge path remains text-oriented; no unified Provider Tool Interface, generic Tool dispatch or replanning loop is present.
 - Default durable Action catalogue remains `LAUNCH_APPLICATION` and `FOCUS_APPLICATION`; candidate CLICK/PRESS_KEY/TYPE_TEXT descriptors are not production authorization.
