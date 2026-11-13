@@ -105,6 +105,24 @@ class TaskRunner:
             if provider_names is not None
             else provider_name or "auto"
         )
+        if computer_use_enabled and (
+            not isinstance(conversation_id, str) or not conversation_id.strip()
+            or not isinstance(computer_use_provider_id, str) or not computer_use_provider_id.strip()
+            or not isinstance(computer_use_model_id, str) or not computer_use_model_id.strip()
+            or not isinstance(computer_use_provider_fingerprint, str)
+            or len(computer_use_provider_fingerprint) != 64
+            or any(char not in "0123456789abcdef" for char in computer_use_provider_fingerprint)
+        ):
+            return {
+                "success": False,
+                "id": None,
+                "task": task,
+                "status": "invalid_request",
+                "message": "Computer Use Task identity binding is incomplete",
+                "created_at": datetime.now().isoformat(),
+                "data": {},
+                "actions": [],
+            }
         if _deferred:
             existing_state = self.request_manager.get(request_id)
             if existing_state is None:
@@ -137,24 +155,6 @@ class TaskRunner:
             if existing_state.get("status") != "queued":
                 raise RuntimeError("Deferred request is not in its original queued state")
         else:
-            if computer_use_enabled and (
-                not isinstance(conversation_id, str) or not conversation_id.strip()
-                or not isinstance(computer_use_provider_id, str) or not computer_use_provider_id.strip()
-                or not isinstance(computer_use_model_id, str) or not computer_use_model_id.strip()
-                or not isinstance(computer_use_provider_fingerprint, str)
-                or len(computer_use_provider_fingerprint) != 64
-                or any(char not in "0123456789abcdef" for char in computer_use_provider_fingerprint)
-            ):
-                return {
-                    "success": False,
-                    "id": None,
-                    "task": task,
-                    "status": "invalid_request",
-                    "message": "Computer Use Task identity binding is incomplete",
-                    "created_at": datetime.now().isoformat(),
-                    "data": {},
-                    "actions": [],
-                }
             self.request_manager.create(
                 request_id,
                 request_provider,
