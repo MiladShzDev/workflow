@@ -106,6 +106,7 @@ SESSION_EVENT_TYPES = frozenset({
     "EvidenceAttached",
     "ReconciliationRequired",
     "Reconciled",
+    "SessionCancellationRequested",
     "SessionCancelled",
     "SessionFailed",
     "SessionCompleted",
@@ -346,7 +347,7 @@ def validate_session_snapshot(record: Any) -> None:
     }
     if not isinstance(record, dict) or set(record) != required:
         raise ValueError("Session snapshot fields are invalid")
-    if record.get("schema_version") != SESSION_SCHEMA_VERSION:
+    if type(record.get("schema_version")) is not int or record.get("schema_version") != SESSION_SCHEMA_VERSION:
         raise ValueError("Unsupported Session schema version")
     expected = create_session_snapshot(
         session_id=record["session_id"],
@@ -396,7 +397,7 @@ def apply_session_event(
     next_status: str | None = None,
 ) -> dict[str, Any]:
     validate_session_snapshot(snapshot)
-    if event_type not in SESSION_EVENT_TYPES:
+    if not isinstance(event_type, str) or event_type not in SESSION_EVENT_TYPES:
         raise ValueError("Unsupported Session event type")
     if not isinstance(payload, dict):
         raise ValueError("Session event payload must be an object")
@@ -417,6 +418,10 @@ def apply_session_event(
         "EvidenceAttached": {"active", "feedback"},
         "ReconciliationRequired": {"executing", "feedback"},
         "Reconciled": {"reconciliation_required"},
+        "SessionCancellationRequested": {
+            "created", "active", "waiting_approval", "executing", "feedback",
+            "reconciliation_required",
+        },
     }
     allowed_sources = event_source_statuses.get(event_type)
     if allowed_sources is not None and current not in allowed_sources:
@@ -435,6 +440,8 @@ def apply_session_event(
         raise SessionConflict("Only IterationStarted can increment the iteration number")
     if event_type == "ApprovalDecided" and payload.get("decision") not in {"approved", "rejected"}:
         raise ValueError("ApprovalDecided requires an approved or rejected decision")
+    if event_type == "SessionCancellationRequested" and current in TERMINAL_SESSION_STATUSES:
+        raise SessionConflict("Terminal Session cannot request cancellation")
 
     updated = dict(snapshot)
     updated["resource_budget"] = dict(snapshot["resource_budget"])
@@ -442,6 +449,8 @@ def apply_session_event(
     updated["updated_at"] = utc_stamp(occurred_at)
     if target is not None:
         updated["status"] = target
+    if event_type == "SessionCancellationRequested":
+        updated["cancellation_state"] = "cancel_requested"
     if event_type == "SessionCancelled":
         updated["cancellation_state"] = "cancelled"
     if increment_iteration or event_type == "IterationStarted":
