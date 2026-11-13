@@ -1,10 +1,10 @@
-> **Contract status (2026-11-12): CLOSED / SUPERSEDED.** This document remains historical decision context only. It is not an open implementation contract and cannot authorize Provider media disclosure, new transfer Actions, alternate approval flows or execution paths. ADR-076 is the sole normative Computer Use contract; only capabilities explicitly permitted by ADR-076 and the current Backend Action catalogue may be implemented.
+> **Historical status (2026-11-13): CLOSED / SUPERSEDED.** This document remains historical decision context only. It is not a current Computer Use contract and cannot authorize Provider media disclosure, transfer Actions, alternate approval flows or execution paths. ADR-080 and the unified Session Contract are the sole current Computer Use authorities.
 
 # ADR-072 — Bidirectional Computer Interaction and Data Transfer within Computer Use
 
 **Date:** 2026-11-02  
 **Status:** HISTORICAL ARCHITECTURE DECISION — STANDALONE COMPUTER USE CONTRACT SUPERSEDED / CLOSED BY ADR-076  
-**Canonical contract:** [Computer Use Bidirectional Interaction & Data Transfer Contract](backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md)  
+**Current authority:** [ADR-080](03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract) and [Computer Use Session Contract](protocols/COMPUTER_USE_SESSION_CONTRACT.md)  
 **Related:** ADR-069, ADR-070, ADR-071
 
 ## Context
