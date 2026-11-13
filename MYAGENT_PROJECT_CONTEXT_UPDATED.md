@@ -1,3 +1,12 @@
+## 2026-11-13 — ADR-080 CU-A Task identity binding validation PASS (DEVELOPER-REPORTED)
+
+- Validated local checkout: `3d23c9d72`, fast-forwarded from `89edccb70`.
+- Focused: `pytest -q backend/tests/test_api_task_request_identity.py backend/tests/test_request_state_persistence.py` — **28 passed, 23 subtests passed in 0.39s**.
+- Full Backend: `pytest -q backend/tests` — **2,921 passed, 11 skipped, 448 subtests passed in 15.62s**.
+- This validates Task API identity binding, RequestState persistence and the full Backend pytest suite at the reported checkout. It does not establish Desktop/macOS E2E or live native OS/TCC behavior.
+- The two regressions at `89edccb70` were fixed by `09a4b58068f71d16cd46c29f89b944ff820a672e`: safe Provider type comparison and preserving the old TaskRunner call signature when Computer Use is disabled.
+- CU-A remains PARTIAL: durable Task-level Session creation, absolute Request deadline (including queue wait), cancellation/terminal reconciliation and restart recovery remain open. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-13 — CU-A Task admission focused test correction (RETEST PENDING)
 
 - Developer's first focused run after the Task identity-binding commits reported 2 failures, 26 passes and 23 subtests: an unhashable Provider test double triggered a TypeError; non-Computer-Use requests received unexpected optional identity kwargs.
