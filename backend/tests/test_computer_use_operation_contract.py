@@ -14,6 +14,15 @@ def proposal():
             "allowed_action_types": ["FOCUS_APPLICATION", "TYPE_TEXT"],
             "max_action_count": 8, "deadline_seconds": 180,
         },
+        "action_plan": [
+            {"action_type": "FOCUS_APPLICATION", "target": {
+                "kind": "application", "application_id": "com.example.editor",
+            }},
+            {"action_type": "TYPE_TEXT", "target": {
+                "kind": "semantic_element", "role": "AXTextField",
+                "label": "Document", "identifier": "document-body",
+            }},
+        ],
         "content_bindings": [{
             "content_id": "source-1", "media_type": "text/x-python", "encoding": "utf-8",
             "byte_length": 12, "sha256": "a" * 64, "binding_mode": "exact",
@@ -75,6 +84,111 @@ class ComputerUseOperationContractTests(unittest.TestCase):
         op = build()
         self.assertTrue(ComputerUseOperation.verify_digest(op.to_dict(), policy_version="policy-v1", expected_digest=op.operation_digest))
         self.assertFalse(ComputerUseOperation.verify_digest(op.to_dict(), policy_version="policy-v2", expected_digest=op.operation_digest))
+
+    def test_digest_binds_exact_ordered_action_targets(self):
+        operation = build()
+        envelope = operation.to_dict()
+        envelope["action_plan"][1]["target"]["label"] = "Different field"
+        self.assertFalse(ComputerUseOperation.verify_digest(
+            envelope,
+            policy_version="policy-v1",
+            expected_digest=operation.operation_digest,
+        ))
+
+    def test_visual_click_plan_binds_coordinates_window_geometry_and_checkbox_identity(self):
+        value = proposal()
+        value["scope"]["allowed_action_types"] = ["CLICK"]
+        value["scope"]["allowed_effects"] = ["ui.checkbox.toggle"]
+        value["intent"]["success_conditions"] = ["checkbox_state_toggled"]
+        value["action_plan"] = [{
+            "action_type": "CLICK",
+            "target": {
+                "kind": "visual_point",
+                "application_id": "com.example.editor",
+                "window_id": 41,
+                "ax_window_id": "Document",
+                "image_width": 320,
+                "image_height": 200,
+                "window_frame": {"x": 20, "y": 30, "width": 640, "height": 400},
+                "x_pixel": 75,
+                "y_pixel": 90,
+                "role": "AXCheckBox",
+                "label": "Enable feature",
+                "identifier": "feature-checkbox",
+            },
+        }]
+        value["visual_observation"]["local_capture_allowed"] = True
+        operation = build(value)
+        planned = operation.to_dict()["action_plan"][0]["target"]
+        self.assertEqual(planned["window_frame"], {
+            "x": 20.0, "y": 30.0, "width": 640.0, "height": 400.0,
+        })
+        changed = operation.to_dict()
+        changed["action_plan"][0]["target"]["x_pixel"] += 1
+        self.assertFalse(ComputerUseOperation.verify_digest(
+            changed, policy_version="policy-v1",
+            expected_digest=operation.operation_digest,
+        ))
+
+    def test_visual_click_plan_requires_local_capture_and_valid_exact_geometry(self):
+        value = proposal()
+        value["scope"]["allowed_action_types"] = ["CLICK"]
+        value["scope"]["allowed_effects"] = ["ui.checkbox.toggle"]
+        value["intent"]["success_conditions"] = ["checkbox_state_toggled"]
+        value["action_plan"] = [{
+            "action_type": "CLICK",
+            "target": {
+                "kind": "visual_point", "application_id": "com.example.editor",
+                "window_id": 41, "ax_window_id": "Document",
+                "image_width": 320, "image_height": 200,
+                "window_frame": {"x": 20, "y": 30, "width": 640, "height": 400},
+                "x_pixel": 75, "y_pixel": 90, "role": "AXCheckBox",
+                "label": "Enable feature", "identifier": "feature-checkbox",
+            },
+        }]
+        value["visual_observation"]["local_capture_allowed"] = True
+        invalid_values = []
+        no_local_capture = {**value, "visual_observation": {
+            "local_capture_allowed": False,
+            "remote_provider_disclosure_allowed": False,
+        }}
+        invalid_values.append(no_local_capture)
+        outside = proposal()
+        outside["scope"]["allowed_action_types"] = ["CLICK"]
+        outside["scope"]["allowed_effects"] = ["ui.checkbox.toggle"]
+        outside["intent"]["success_conditions"] = ["checkbox_state_toggled"]
+        outside["action_plan"] = [dict(value["action_plan"][0])]
+        outside["action_plan"][0]["target"] = {
+            **value["action_plan"][0]["target"], "x_pixel": 320,
+        }
+        outside["visual_observation"]["local_capture_allowed"] = True
+        invalid_values.append(outside)
+        for invalid in invalid_values:
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(OperationValidationError):
+                    build(invalid)
+
+    def test_unverified_native_action_families_cannot_enter_an_operation_plan(self):
+        value = proposal()
+        value["scope"]["allowed_action_types"] = ["DRAG"]
+        value["scope"]["allowed_effects"] = ["ui.drag"]
+        value["intent"]["success_conditions"] = ["drag_completed"]
+        value["action_plan"] = [{
+            "action_type": "DRAG",
+            "target": {
+                "kind": "semantic_element", "role": "AXButton",
+                "label": "Move", "identifier": "move-target",
+            },
+        }]
+        with self.assertRaises(OperationValidationError):
+            build(value)
+
+    def test_interactive_action_requires_exact_non_ambiguous_selector(self):
+        value = proposal()
+        value["action_plan"][1]["target"]["label"] = ""
+        value["action_plan"][1]["target"]["identifier"] = ""
+        with self.assertRaisesRegex(OperationValidationError, "ambiguous"):
+            build(value)
 
     def test_bool_is_not_accepted_as_integer_limit(self):
         value = proposal()

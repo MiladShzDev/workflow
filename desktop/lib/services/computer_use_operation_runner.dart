@@ -1,22 +1,23 @@
-typedef OperationActionAdmissionCallback = Future<Map<String, dynamic>> Function({
-  required String action,
-  required Map<String, dynamic> parameters,
-  required String idempotencyKey,
-});
+typedef OperationActionAdmissionCallback =
+    Future<Map<String, dynamic>> Function({
+      required String action,
+      required Map<String, dynamic> parameters,
+      required String idempotencyKey,
+    });
 
-typedef OperationActionExecutionCallback = Future<Map<String, dynamic>> Function(
-  String actionId,
-);
+typedef OperationActionExecutionCallback =
+    Future<Map<String, dynamic>> Function(String actionId);
 
 typedef OperationFinalizationCallback = Future<Map<String, dynamic>> Function();
 
 /// Supplies a request-owned semantic target only; never dispatches input or
 /// supplies TYPE_TEXT plaintext.
-typedef OperationActionParametersCallback = Future<Map<String, dynamic>> Function({
-  required String actionType,
-  required Map<String, dynamic> operation,
-  required int sequence,
-});
+typedef OperationActionParametersCallback =
+    Future<Map<String, dynamic>> Function({
+      required String actionType,
+      required Map<String, dynamic> operation,
+      required int sequence,
+    });
 
 enum ComputerUseOperationRunStatus { succeeded, stopped }
 
@@ -46,8 +47,12 @@ class ComputerUseOperationRunner {
 
   static final RegExp _opaqueId = RegExp(r'^[a-f0-9]{32}$');
   static final RegExp _digest = RegExp(r'^[a-f0-9]{64}$');
-  static final RegExp _applicationTargetRef = RegExp(r'^application-target:v1:[a-f0-9]{64}$');
-  static final RegExp _operationTargetRef = RegExp(r'^operation-target:v1:[a-f0-9]{64}$');
+  static final RegExp _applicationTargetRef = RegExp(
+    r'^application-target:v1:[a-f0-9]{64}$',
+  );
+  static final RegExp _operationTargetRef = RegExp(
+    r'^operation-target:v1:[a-f0-9]{64}$',
+  );
 
   static const Map<String, String> _actionNames = {
     'LAUNCH_APPLICATION': 'launch_application',
@@ -137,7 +142,8 @@ class ComputerUseOperationRunner {
         final admission = await admitAction(
           action: step.action,
           parameters: parameters,
-          idempotencyKey: plan.operationId + '-action-' + (index + 1).toString(),
+          idempotencyKey:
+              plan.operationId + '-action-' + (index + 1).toString(),
         );
         final admissionStatus = admission['status'];
         final rawEntry = admission['action'];
@@ -152,18 +158,29 @@ class ComputerUseOperationRunner {
 
         if (admissionStatus == 'idempotent_replay' &&
             _validSuccessfulEntry(
-              entry, step, plan, index, expectedParameters: parameters)) {
+              entry,
+              step,
+              plan,
+              index,
+              expectedParameters: parameters,
+            )) {
           continue;
         }
         if (admissionStatus != 'admitted' ||
             !_validAdmittedEntry(
-              entry, step, plan, index, expectedParameters: parameters)) {
+              entry,
+              step,
+              plan,
+              index,
+              expectedParameters: parameters,
+            )) {
           return ComputerUseOperationRunResult(
             status: ComputerUseOperationRunStatus.stopped,
             resultCode: admissionStatus == 'idempotent_replay'
                 ? 'operation_action_replay_requires_reconciliation'
                 : 'operation_action_admission_not_confirmed',
-            mayHaveSideEffects: dispatchAttempted || entry['status'] == 'unknown',
+            mayHaveSideEffects:
+                dispatchAttempted || entry['status'] == 'unknown',
           );
         }
 
@@ -265,7 +282,9 @@ class ComputerUseOperationRunner {
     final scope = envelope['scope'];
     final visual = envelope['visual_observation'];
     final contentBindings = envelope['content_bindings'];
-    if (intent is! Map || scope is! Map || visual is! Map ||
+    if (intent is! Map ||
+        scope is! Map ||
+        visual is! Map ||
         contentBindings is! List) {
       throw const FormatException('Operation envelope is unsupported.');
     }
@@ -295,14 +314,18 @@ class ComputerUseOperationRunner {
         deadline > 900 ||
         visual['local_capture_allowed'] is! bool ||
         visual['remote_provider_disclosure_allowed'] != false) {
-      throw const FormatException('Operation scope is outside the Desktop runner contract.');
+      throw const FormatException(
+        'Operation scope is outside the Desktop runner contract.',
+      );
     }
 
     final target = rawTargets.single as String;
     final types = _stringSet(rawTypes);
     final effects = _stringSet(rawEffects);
     final conditions = _stringSet(rawConditions);
-    if (types == null || effects == null || conditions == null ||
+    if (types == null ||
+        effects == null ||
+        conditions == null ||
         types.isEmpty ||
         types.length != rawTypes.length ||
         effects.length != rawEffects.length ||
@@ -311,45 +334,134 @@ class ComputerUseOperationRunner {
       throw const FormatException('Operation Action catalogue is unsupported.');
     }
 
-    const actionOrder = [
-      'LAUNCH_APPLICATION', 'FOCUS_APPLICATION', 'CLICK', 'PRESS_KEY', 'TYPE_TEXT',
-    ];
-    final orderedTypes = actionOrder.where(types.containsKey).toList(growable: false);
-    final knownEffects = orderedTypes.where(_effects.containsKey).map((type) => _effects[type]!).toSet();
-    final knownConditions = orderedTypes.where(_postconditions.containsKey).map((type) => _postconditions[type]!).toSet();
+    final orderedTypes = rawTypes.cast<String>().toList(growable: false);
+    final actionPlan = envelope['action_plan'];
+    if (actionPlan == null) {
+      if (orderedTypes.any(
+        (type) => type != 'LAUNCH_APPLICATION' && type != 'FOCUS_APPLICATION',
+      )) {
+        throw const FormatException(
+          'Interactive Operation lacks its approved target plan.',
+        );
+      }
+    } else if (actionPlan is! List ||
+        actionPlan.length != orderedTypes.length ||
+        !_validActionPlan(actionPlan, orderedTypes, target)) {
+      throw const FormatException('Operation target plan is unsupported.');
+    }
+    final knownEffects = orderedTypes
+        .where(_effects.containsKey)
+        .map((type) => _effects[type]!)
+        .toSet();
+    final knownConditions = orderedTypes
+        .where(_postconditions.containsKey)
+        .map((type) => _postconditions[type]!)
+        .toSet();
     if (effects.length != orderedTypes.length ||
         !effects.keys.toSet().containsAll(knownEffects) ||
         conditions.length != orderedTypes.length ||
         !conditions.keys.toSet().containsAll(knownConditions) ||
         maxActions < orderedTypes.length) {
-      throw const FormatException('Operation effects or success conditions do not match its Actions.');
+      throw const FormatException(
+        'Operation effects or success conditions do not match its Actions.',
+      );
     }
     if (types.containsKey('TYPE_TEXT')) {
-      if (types.length != 1 || maxActions != 1 ||
-          effects.keys.toSet().difference({'ui.type_text'}).isNotEmpty ||
+      if (!effects.containsKey('ui.type_text') ||
+          maxActions < types.length ||
           !_validExactTextBindings(contentBindings)) {
-        throw const FormatException('TYPE_TEXT Operation content binding is unsupported.');
+        throw const FormatException(
+          'TYPE_TEXT Operation content binding is unsupported.',
+        );
       }
     } else if (contentBindings.isNotEmpty) {
-      throw const FormatException('Operation content bindings do not match its Actions.');
+      throw const FormatException(
+        'Operation content bindings do not match its Actions.',
+      );
     }
-    final steps = orderedTypes.map((type) => _OperationActionStep(
-      type: type, action: _actionNames[type]!,
-      effect: _effects[type], postcondition: _postconditions[type],
-    )).toList(growable: false);
+    final steps = orderedTypes
+        .map(
+          (type) => _OperationActionStep(
+            type: type,
+            action: _actionNames[type]!,
+            effect: _effects[type],
+            postcondition: _postconditions[type],
+          ),
+        )
+        .toList(growable: false);
     return _OperationPlan(
-      operationId: operationId, application: target, steps: steps,
-      allowedEffects: effects, successConditions: conditions,
+      operationId: operationId,
+      application: target,
+      steps: steps,
+      allowedEffects: effects,
+      successConditions: conditions,
       status: operation['status']?.toString() ?? '',
       actionLedger: operation['action_ledger'],
     );
   }
 
   static Map<String, bool>? _stringSet(dynamic value) {
-    if (value is! List || value.any((item) => item is! String || item.isEmpty || item != item.trim())) {
+    if (value is! List ||
+        value.any(
+          (item) => item is! String || item.isEmpty || item != item.trim(),
+        )) {
       return null;
     }
     return {for (final item in value.cast<String>()) item: true};
+  }
+
+  static bool _validActionPlan(
+    List<dynamic> plan,
+    List<String> types,
+    String application,
+  ) {
+    for (var index = 0; index < plan.length; index++) {
+      final item = plan[index];
+      if (item is! Map ||
+          item.length != 2 ||
+          item['action_type'] != types[index] ||
+          item['target'] is! Map) {
+        return false;
+      }
+      final target = item['target'] as Map;
+      if (types[index] == 'LAUNCH_APPLICATION' ||
+          types[index] == 'FOCUS_APPLICATION') {
+        if (target.length != 2 ||
+            target['kind'] != 'application' ||
+            target['application_id'] != application) {
+          return false;
+        }
+        continue;
+      }
+      const roles = <String, Set<String>>{
+        'CLICK': {'AXButton', 'AXCheckBox'},
+        'PRESS_KEY': {
+          'AXButton',
+          'AXCheckBox',
+          'AXPopUpButton',
+          'AXTextArea',
+          'AXTextField',
+        },
+        'TYPE_TEXT': {'AXTextArea', 'AXTextField'},
+      };
+      final role = target['role'];
+      final label = target['label'];
+      final identifier = target['identifier'];
+      if (target.length != 4 ||
+          target['kind'] != 'semantic_element' ||
+          role is! String ||
+          !(roles[types[index]]?.contains(role) ?? false) ||
+          label is! String ||
+          identifier is! String ||
+          label.length > 256 ||
+          identifier.length > 256 ||
+          label != label.trim() ||
+          identifier != identifier.trim() ||
+          label.isEmpty && identifier.isEmpty) {
+        return false;
+      }
+    }
+    return true;
   }
 
   static bool _validAdmittedEntry(
@@ -366,24 +478,46 @@ class ComputerUseOperationRunner {
     final actionDigest = entry['action_digest'];
     final targetRef = entry['target_binding_ref'];
     final idempotencyKey = entry['idempotency_key'];
-    final targetPattern = step.isApplicationAction ? _applicationTargetRef : _operationTargetRef;
+    final targetPattern = step.isApplicationAction
+        ? _applicationTargetRef
+        : _operationTargetRef;
     final requiredPreconditions = step.isApplicationAction
-        ? const {'request_active', 'effective_policy_allows_action', 'explicit_user_intent_matches_target'}
-        : const {'request_active', 'effective_policy_allows_action', 'target_revalidated_before_dispatch', 'explicit_user_intent_matches_target'};
+        ? const {
+            'request_active',
+            'effective_policy_allows_action',
+            'operation_approval_bound_to_digest',
+          }
+        : const {
+            'request_active',
+            'effective_policy_allows_action',
+            'target_revalidated_before_dispatch',
+            'operation_approval_bound_to_digest',
+          };
     return entry['sequence'] == index + 1 &&
         entry['action_type'] == step.type &&
         entry['effect'] is String &&
         plan.allowedEffects.containsKey(entry['effect']) &&
         (step.effect == null || entry['effect'] == step.effect) &&
         entry['status'] == 'admitted' &&
-        actionId is String && _opaqueId.hasMatch(actionId) &&
-        actionDigest is String && _digest.hasMatch(actionDigest) &&
-        targetRef is String && targetPattern.hasMatch(targetRef) &&
+        actionId is String &&
+        _opaqueId.hasMatch(actionId) &&
+        actionDigest is String &&
+        _digest.hasMatch(actionDigest) &&
+        targetRef is String &&
+        targetPattern.hasMatch(targetRef) &&
         entry['content_binding_ref'] == null &&
-        parameters is Map && parameters.keys.every((key) => key is String) &&
-        _validActionParameters(step, plan, Map<String, dynamic>.from(parameters)) &&
+        parameters is Map &&
+        parameters.keys.every((key) => key is String) &&
+        _validActionParameters(
+          step,
+          plan,
+          Map<String, dynamic>.from(parameters),
+        ) &&
         (expectedParameters == null ||
-            _deepMapEquals(Map<String, dynamic>.from(parameters), expectedParameters)) &&
+            _deepMapEquals(
+              Map<String, dynamic>.from(parameters),
+              expectedParameters,
+            )) &&
         preconditions is List &&
         preconditions.every((item) => item is String) &&
         preconditions.toSet().length == preconditions.length &&
@@ -392,8 +526,10 @@ class ComputerUseOperationRunner {
         postconditions.length == 1 &&
         postconditions.single is String &&
         plan.successConditions.containsKey(postconditions.single) &&
-        (step.postcondition == null || postconditions.single == step.postcondition) &&
-        idempotencyKey == plan.operationId + '-action-' + (index + 1).toString() &&
+        (step.postcondition == null ||
+            postconditions.single == step.postcondition) &&
+        idempotencyKey ==
+            plan.operationId + '-action-' + (index + 1).toString() &&
         entry['created_at'] is String;
   }
 
@@ -403,27 +539,45 @@ class ComputerUseOperationRunner {
     Map<String, dynamic> parameters,
   ) {
     if (step.isApplicationAction) {
-      return parameters.length == 1 && parameters['application'] == plan.application;
+      return parameters.length == 1 &&
+          parameters['application'] == plan.application;
     }
     bool validTarget(dynamic value) {
       if (value is! Map || value.length != 4) return false;
-      const keys = {'observation_ref', 'application_id', 'window_id', 'element_id'};
+      const keys = {
+        'observation_ref',
+        'application_id',
+        'window_id',
+        'element_id',
+      };
       if (!value.keys.toSet().containsAll(keys)) return false;
       for (final key in keys) {
         final item = value[key];
-        if (item is! String || item.isEmpty || item != item.trim() || item.length > 256) return false;
+        if (item is! String ||
+            item.isEmpty ||
+            item != item.trim() ||
+            item.length > 256)
+          return false;
       }
       return value['application_id'] == plan.application;
     }
+
     switch (step.type) {
       case 'CLICK':
         return parameters.length == 1 && validTarget(parameters['target']);
       case 'PRESS_KEY':
-        return parameters.length == 2 && parameters['key'] == 'tab' && validTarget(parameters['target']);
+        return parameters.length == 2 &&
+            parameters['key'] == 'tab' &&
+            validTarget(parameters['target']);
       case 'TYPE_TEXT':
-        if (parameters.containsKey('text') || parameters.containsKey('approved_text')) return false;
-        return validTarget(parameters.length == 1 && parameters.containsKey('target')
-            ? parameters['target'] : parameters);
+        if (parameters.containsKey('text') ||
+            parameters.containsKey('approved_text'))
+          return false;
+        return validTarget(
+          parameters.length == 1 && parameters.containsKey('target')
+              ? parameters['target']
+              : parameters,
+        );
       default:
         return false;
     }
@@ -441,14 +595,22 @@ class ComputerUseOperationRunner {
       final a = left[key];
       final b = right[key];
       if (a is Map && b is Map) {
-        if (!_deepMapEquals(Map<String, dynamic>.from(a), Map<String, dynamic>.from(b))) return false;
+        if (!_deepMapEquals(
+          Map<String, dynamic>.from(a),
+          Map<String, dynamic>.from(b),
+        ))
+          return false;
       } else if (a is List && b is List) {
         if (a.length != b.length) return false;
         for (var index = 0; index < a.length; index++) {
           final itemA = a[index];
           final itemB = b[index];
           if (itemA is Map && itemB is Map) {
-            if (!_deepMapEquals(Map<String, dynamic>.from(itemA), Map<String, dynamic>.from(itemB))) return false;
+            if (!_deepMapEquals(
+              Map<String, dynamic>.from(itemA),
+              Map<String, dynamic>.from(itemB),
+            ))
+              return false;
           } else if (itemA != itemB) {
             return false;
           }
@@ -464,14 +626,16 @@ class ComputerUseOperationRunner {
     if (bindings.length != 1 || bindings.single is! Map) return false;
     final binding = bindings.single as Map;
     return binding.length == 6 &&
-        binding['content_id'] is String && (binding['content_id'] as String).isNotEmpty &&
+        binding['content_id'] is String &&
+        (binding['content_id'] as String).isNotEmpty &&
         (binding['content_id'] as String).length <= 128 &&
         binding['media_type'] == 'text/plain' &&
         binding['encoding'] == 'utf-8' &&
         binding['byte_length'] is int &&
         (binding['byte_length'] as int) >= 1 &&
         (binding['byte_length'] as int) <= 40 &&
-        binding['sha256'] is String && _digest.hasMatch(binding['sha256'] as String) &&
+        binding['sha256'] is String &&
+        _digest.hasMatch(binding['sha256'] as String) &&
         binding['binding_mode'] == 'exact';
   }
 
@@ -545,6 +709,6 @@ class _OperationActionStep {
   final String action;
   final String? effect;
   final String? postcondition;
-  bool get isApplicationAction => type == 'LAUNCH_APPLICATION' || type == 'FOCUS_APPLICATION';
+  bool get isApplicationAction =>
+      type == 'LAUNCH_APPLICATION' || type == 'FOCUS_APPLICATION';
 }
-

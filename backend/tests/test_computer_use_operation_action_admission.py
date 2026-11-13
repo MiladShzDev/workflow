@@ -150,6 +150,18 @@ class OperationActionAdmissionTests(unittest.TestCase):
         self.assertEqual(self.store.get_operation(self.record["operation_id"])["status"], "executing")
 
     def test_next_action_requires_verified_success_and_released_fence(self):
+        operation = _operation(("LAUNCH_APPLICATION", "FOCUS_APPLICATION"))
+        self.record = self.store.create_operation(
+            operation, idempotency_key="verified-sequence-operation"
+        )
+        self.record = self.store.decide_operation(
+            self.record["operation_id"],
+            approval_id=self.record["approval_id"],
+            decision="approved",
+            expected_digest=self.record["operation_digest"],
+            request_id="request-1",
+            conversation_id="c" * 32,
+        )
         first = self.admit()
         self.assertTrue(first.success)
         self.assertFalse(self.request_manager.release_operation_action_admission(
@@ -161,12 +173,15 @@ class OperationActionAdmissionTests(unittest.TestCase):
             expected_action_digest=first.action["action_digest"],
             outcome="succeeded",
             verified=True,
+            evidence_id="e" * 32,
         )["outcome_verified"])
         self.assertTrue(self.request_manager.release_operation_action_admission(
             "request-1", self.record["operation_id"], first.action["action_id"]
         ))
-        second = self.admit(key="action-key-2")
-        self.assertTrue(second.success)
+        second = self.admit(
+            action=_action("focus_application"), key="action-key-2"
+        )
+        self.assertTrue(second.success, second.reason)
         self.assertEqual(second.status, "admitted")
         self.assertEqual(second.action["sequence"], 2)
 
@@ -185,7 +200,7 @@ class OperationActionAdmissionTests(unittest.TestCase):
         focus_first = self.admit(action=_action("focus_application"), key="focus-first")
         self.assertFalse(focus_first.success)
         self.assertEqual(focus_first.status, "conflict")
-        self.assertIn("prerequisite", focus_first.reason)
+        self.assertIn("operation_action_order_mismatch", focus_first.reason)
         self.assertEqual(self.store.get_operation(self.record["operation_id"])["action_ledger"], [])
         self.assertIsNot(
             self.request_manager.get("request-1").get("computer_use_execution_admitted"), True

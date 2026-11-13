@@ -292,10 +292,8 @@ class AgentContainer:
         self.computer_use_engine = ComputerUseEngine(
             self.computer_use_adapter,
             ComputerUsePolicy(
-                # Keep the effective policy aligned with the currently approved
-                # non-destructive Chat capability surface. CLOSE_APPLICATION
-                # remains destructive and RUN_PROCESS remains gated even though
-                # the adapter has guarded implementations for both.
+                # Semantic and visual input Actions remain gated until the live
+                # macOS/TCC acceptance criteria in ADR-079 pass.
                 allowed_actions=frozenset({
                     ComputerUseAction.LAUNCH_APPLICATION,
                     ComputerUseAction.FOCUS_APPLICATION,

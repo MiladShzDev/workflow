@@ -128,6 +128,7 @@ class _AgentShellState extends State<AgentShell> {
   final Set<String> _computerUseOperationExecutingIds = {};
   final Map<String, Map<String, dynamic>> _computerUseExecutionStates = {};
   final Map<String, String> _computerUseRequestPrompts = {};
+  final Map<String, String> _computerUseVisualEvidenceRefs = {};
   final Set<String> _computerUseExecutingProposalIds = {};
   final Set<String> _computerUseCancellingProposalIds = {};
 
@@ -434,10 +435,21 @@ class _AgentShellState extends State<AgentShell> {
     }
   }
 
+  Set<String> get _localOllamaProviderIds {
+    return chatProviders.where((provider) {
+      final configuration = provider['configuration'];
+      return provider['provider_type'] == 'local' &&
+          configuration is Map &&
+          configuration['model_kind'] == 'ollama' &&
+          provider['id'] is String;
+    }).map((provider) => provider['id'] as String).toSet();
+  }
+
   Future<void> _decideComputerUseOperation(
     Map<String, dynamic> operation,
     String decision,
     bool visualCaptureConsent,
+    bool visualModelProcessingConsent,
   ) async {
     final conversationId = activeConversationId;
     final operationId = operation['operation_id']?.toString();
@@ -461,6 +473,7 @@ class _AgentShellState extends State<AgentShell> {
         digest: digest,
         decision: decision,
         visualCaptureConsent: visualCaptureConsent,
+        visualModelProcessingConsent: visualModelProcessingConsent,
       );
       if (decision == 'approved') {
         final updated = decisionResult['operation'];
@@ -552,16 +565,76 @@ class _AgentShellState extends State<AgentShell> {
       throw const FormatException('The original Local model identity changed.');
     }
 
-    // Obtain a new request-owned AX snapshot immediately before resolving this
-    // Action. Visual capture is deliberately not requested by this callback.
-    final observation = await ComputerUseOperationService.observe(
-      operationId: operationId,
-      requestId: requestId,
-      conversationId: conversationId,
-      approvalId: approvalId,
-      digest: digest,
-      visualCaptureStatus: 'not_requested',
-    );
+    final visual = envelope is Map ? envelope['visual_observation'] : null;
+    final captureConsent = visual is Map ? visual['desktop_consent'] : null;
+    final modelConsent = visual is Map ? visual['local_model_consent'] : null;
+    final visualConsentBound = captureConsent is Map &&
+        captureConsent['granted'] == true &&
+        captureConsent['source'] == 'authenticated_desktop_decision' &&
+        captureConsent['operation_id'] == operationId &&
+        captureConsent['request_id'] == requestId &&
+        captureConsent['conversation_id'] == conversationId &&
+        captureConsent['approved_proposal_digest'] == operation['decision_request_digest'] &&
+        captureConsent['target_application_id'] == targets.single &&
+        captureConsent['capture_mode'] == 'one_shot' &&
+        captureConsent['max_frames'] == 1;
+    final modelConsentBound = visualConsentBound &&
+        modelConsent is Map &&
+        modelConsent['granted'] == true &&
+        modelConsent['provider_id'] == providerId &&
+        modelConsent['model_id'] == modelId &&
+        modelConsent['operation_id'] == operationId &&
+        modelConsent['approved_proposal_digest'] == operation['decision_request_digest'] &&
+        modelConsent['destination'] == 'original_local_model';
+    if (modelConsentBound && modelKind != 'ollama') {
+      throw const FormatException('Visual inference is not supported by this Local model adapter.');
+    }
+
+    String? visualEvidenceRef = _computerUseVisualEvidenceRefs[operationId];
+    Map<String, dynamic> observation;
+    if (modelConsentBound && visualEvidenceRef == null) {
+      try {
+        final capture = await MacOSVisualCaptureService.captureOneVisibleWindow(
+          applicationId: targets.single as String,
+        );
+        observation = await ComputerUseOperationService.observe(
+          operationId: operationId,
+          requestId: requestId,
+          conversationId: conversationId,
+          approvalId: approvalId,
+          digest: digest,
+          visualCaptureStatus: 'complete',
+          visualImage: capture.bytes,
+          visualWindowId: capture.windowId,
+          visualWindowFrame: capture.windowFrame,
+        );
+        final visualResult = observation['visual'];
+        if (visualResult is Map && visualResult['status'] == 'complete' &&
+            visualResult['reference'] is String) {
+          visualEvidenceRef = visualResult['reference'] as String;
+          _computerUseVisualEvidenceRefs[operationId] = visualEvidenceRef;
+        }
+      } catch (error) {
+        debugPrint('OPERATION VISUAL CAPTURE FAILED: $error');
+        observation = await ComputerUseOperationService.observe(
+          operationId: operationId,
+          requestId: requestId,
+          conversationId: conversationId,
+          approvalId: approvalId,
+          digest: digest,
+          visualCaptureStatus: 'unavailable',
+        );
+      }
+    } else {
+      observation = await ComputerUseOperationService.observe(
+        operationId: operationId,
+        requestId: requestId,
+        conversationId: conversationId,
+        approvalId: approvalId,
+        digest: digest,
+        visualCaptureStatus: 'not_requested',
+      );
+    }
     final ax = observation['ax'];
     final applicationId = targets.single as String;
     if (ax is! Map<String, dynamic> ||
@@ -584,6 +657,7 @@ class _AgentShellState extends State<AgentShell> {
       sequence: sequence,
       userGoal: originalPrompt ?? goal ?? '',
       axObservation: Map<String, dynamic>.from(ax),
+      visualEvidenceAvailable: visualEvidenceRef != null,
     );
     final generated = await NativeInferenceService.generateForLocalChat(
       modelKind: modelKind,
@@ -594,6 +668,10 @@ class _AgentShellState extends State<AgentShell> {
       providerId: providerId,
       conversationId: conversationId,
       requestId: requestId,
+      visualEvidenceRef: visualEvidenceRef,
+      operationId: visualEvidenceRef == null ? null : operationId,
+      approvalId: visualEvidenceRef == null ? null : approvalId,
+      operationDigest: visualEvidenceRef == null ? null : digest,
     );
     if (generated['status'] != 'completed' || generated['response'] is! String) {
       throw const FormatException('Local target-resolution inference did not complete.');
@@ -776,6 +854,7 @@ class _AgentShellState extends State<AgentShell> {
         'needs_reconciliation',
       };
       if (latestStatus != null && terminalStatuses.contains(latestStatus)) {
+        _computerUseVisualEvidenceRefs.remove(operationId);
         try {
           await NativeInferenceService.completeComputerUseSession(
             requestId: requestId,
@@ -1731,6 +1810,7 @@ class _AgentShellState extends State<AgentShell> {
                     computerUseProposals: computerUseProposals,
                     computerUseOperations: computerUseOperations,
                     onComputerUseOperationDecision: _decideComputerUseOperation,
+                    localOllamaProviderIds: _localOllamaProviderIds,
                     computerUseOperationDecidingIds: _computerUseOperationDecidingIds,
                     onComputerUseOperationContinue: _continueComputerUseOperation,
                     computerUseOperationExecutingIds: _computerUseOperationExecutingIds,
@@ -1781,7 +1861,8 @@ class AgentHome extends StatelessWidget {
   final List<Map<String, dynamic>> conversationMessages;
   final List<Map<String, dynamic>> computerUseProposals;
   final List<Map<String, dynamic>> computerUseOperations;
-  final Future<void> Function(Map<String, dynamic>, String, bool)? onComputerUseOperationDecision;
+  final Future<void> Function(Map<String, dynamic>, String, bool, bool)? onComputerUseOperationDecision;
+  final Set<String> localOllamaProviderIds;
   final Set<String> computerUseOperationDecidingIds;
   final Future<void> Function(Map<String, dynamic>)? onComputerUseOperationContinue;
   final Set<String> computerUseOperationExecutingIds;
@@ -1817,6 +1898,7 @@ class AgentHome extends StatelessWidget {
     this.computerUseProposals = const [],
     this.computerUseOperations = const [],
     this.onComputerUseOperationDecision,
+    this.localOllamaProviderIds = const <String>{},
     this.computerUseOperationDecidingIds = const <String>{},
     this.onComputerUseOperationContinue,
     this.computerUseOperationExecutingIds = const <String>{},
@@ -2280,6 +2362,7 @@ class AgentHome extends StatelessWidget {
                     proposals: computerUseProposals,
                     operations: computerUseOperations,
                     onOperationDecision: onComputerUseOperationDecision,
+                    localOllamaProviderIds: localOllamaProviderIds,
                     decidingOperationIds: computerUseOperationDecidingIds,
                     onOperationContinue: onComputerUseOperationContinue,
                     executingOperationIds: computerUseOperationExecutingIds,

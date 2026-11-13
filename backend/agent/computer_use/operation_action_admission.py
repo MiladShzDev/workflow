@@ -24,6 +24,7 @@ from agent.computer_use.approval_store import (
     ApprovalNotFound,
     ComputerUseApprovalStore,
 )
+from agent.computer_use.models import ComputerUseAction
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,6 +82,33 @@ def admit_operation_action(
             or record.get("conversation_id") != conversation_id
         ):
             raise ApprovalConflict("operation_approval_identity_mismatch")
+        try:
+            action_type = ComputerUseAction(
+                canonical[0].parameters["action"]
+            ).name
+        except (KeyError, TypeError, ValueError):
+            return {"admission_rejected": "unsupported_computer_use_action"}
+        envelope = record.get("envelope")
+        scope = envelope.get("scope") if isinstance(envelope, dict) else None
+        planned_types = scope.get("allowed_action_types") if isinstance(scope, dict) else None
+        ledger = record.get("action_ledger")
+        if not isinstance(planned_types, list) or not isinstance(ledger, list):
+            raise ApprovalConflict("operation_action_plan_invalid")
+        replay = next(
+            (
+                item for item in ledger
+                if isinstance(item, dict) and item.get("idempotency_key") == idempotency_key
+            ),
+            None,
+        )
+        if replay is not None:
+            if replay.get("action_type") != action_type:
+                raise ApprovalConflict("operation_action_idempotency_key_reused")
+            sequence = replay.get("sequence")
+        elif len(ledger) >= len(planned_types) or planned_types[len(ledger)] != action_type:
+            raise ApprovalConflict("operation_action_order_mismatch")
+        else:
+            sequence = len(ledger) + 1
 
         descriptor = build_trusted_operation_action_descriptor(
             canonical[0],
@@ -90,6 +118,7 @@ def admit_operation_action(
             engine=engine,
             native_input=native_input,
             catalogue=catalogue,
+            action_sequence=sequence,
         )
         spec = catalogue.get(descriptor.action_type)
         if spec is None:

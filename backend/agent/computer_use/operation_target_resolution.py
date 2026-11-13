@@ -87,6 +87,41 @@ class OperationTargetResolver:
         self._observations = observation_registry
         self._visual = visual_evidence_store
 
+    @staticmethod
+    def matches_approved_semantic_selector(
+        operation_record: Mapping[str, Any],
+        *,
+        sequence: int,
+        action_type: str,
+        target: SemanticOperationTarget,
+    ) -> bool:
+        """Require the freshly observed control to match the selector shown before approval."""
+        envelope = operation_record.get("envelope")
+        plan = envelope.get("action_plan") if isinstance(envelope, Mapping) else None
+        if not isinstance(plan, list) or type(sequence) is not int or sequence < 1:
+            return False
+        if sequence > len(plan):
+            return False
+        entry = plan[sequence - 1]
+        selector = entry.get("target") if isinstance(entry, Mapping) else None
+        if (
+            not isinstance(entry, Mapping)
+            or entry.get("action_type") != action_type
+            or not isinstance(selector, Mapping)
+            or selector.get("kind") != "semantic_element"
+            or selector.get("role") != target.role
+        ):
+            return False
+        label = selector.get("label")
+        identifier = selector.get("identifier")
+        return (
+            isinstance(label, str)
+            and isinstance(identifier, str)
+            and (not label or label == target.label)
+            and (not identifier or identifier == target.ax_identifier)
+            and bool(label or identifier)
+        )
+
     def resolve_semantic_target(
         self,
         *,
@@ -464,6 +499,7 @@ class OperationTargetResolver:
         *,
         process_id: int,
         native_ax_target: Mapping[str, Any],
+        approved_selector: Mapping[str, Any] | None = None,
     ) -> Mapping[str, str | int | None]:
         """Bind the helper's point hit-test to one unique AX checkbox in the exact snapshot."""
         if (
@@ -488,6 +524,16 @@ class OperationTargetResolver:
             or target.process_id != process_id
         ):
             raise OperationTargetResolutionError("visual_click_ax_binding_mismatch")
+        if approved_selector is not None and (
+            not isinstance(approved_selector, Mapping)
+            or approved_selector.get("kind") != "visual_point"
+            or approved_selector.get("role") != role
+            or approved_selector.get("label") != label
+            or approved_selector.get("identifier") != identifier
+        ):
+            raise OperationTargetResolutionError(
+                "visual_click_ax_target_does_not_match_approved_selector"
+            )
         snapshot = self._observations.get(
             target.observation_ref, request_id=target.request_id,
             application_id=target.application_id, window_id=target.ax_window_id,

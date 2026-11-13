@@ -13,18 +13,18 @@ from agent.computer_use.action_descriptor_catalogue import (
 
 
 class ActionDescriptorCatalogueTests(unittest.TestCase):
-    def test_catalogue_is_versioned_and_closed_to_two_verified_application_actions(self):
+    def test_production_catalogue_keeps_unaccepted_input_actions_gated(self):
         self.assertEqual(
             ACTION_DESCRIPTOR_CATALOGUE_VERSION,
-            "myagent.computer-use-action-descriptor.v1",
+            "myagent.computer-use-action-descriptor.v2",
         )
         self.assertEqual(
             catalogue_action_types(),
             frozenset({"LAUNCH_APPLICATION", "FOCUS_APPLICATION"}),
         )
 
-    def test_batch7_candidates_are_trusted_but_not_in_the_production_default(self):
-        self.assertEqual(catalogue_action_types(), frozenset({"LAUNCH_APPLICATION", "FOCUS_APPLICATION"}))
+    def test_semantic_candidate_catalogue_is_separate_from_production(self):
+        self.assertNotEqual(catalogue_action_types(), catalogue_action_types(BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE))
         self.assertEqual(catalogue_action_types(BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE), frozenset({"LAUNCH_APPLICATION", "FOCUS_APPLICATION", "CLICK", "PRESS_KEY", "TYPE_TEXT"}))
         locator = {"observation_ref": "obs", "application_id": "com.apple.textedit", "window_id": "Document", "element_id": "control"}
         click = resolve_action_descriptor_spec("CLICK", {"target": locator}, catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
@@ -45,6 +45,9 @@ class ActionDescriptorCatalogueTests(unittest.TestCase):
             "application_id": "com.apple.textedit",
             "window_id": 42,
             "ax_window_id": "Document",
+            "image_width": 100,
+            "image_height": 80,
+            "window_frame": {"x": 10, "y": 20, "width": 800, "height": 600},
             "x_pixel": 20,
             "y_pixel": 30,
         }
@@ -64,12 +67,23 @@ class ActionDescriptorCatalogueTests(unittest.TestCase):
             {**target, "window_id": True},
             {**target, "ax_window_id": ""},
             {**target, "untrusted_coordinates": [20, 30]},
+            {**target, "x_pixel": 100},
+            {**target, "window_frame": {**target["window_frame"], "width": float("inf")}},
         ):
             with self.subTest(invalid=invalid):
                 self.assertIsNone(resolve_action_descriptor_spec(
                     "CLICK", {"target": invalid},
                     catalogue=BATCH7_VISUAL_CLICK_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
                 ))
+        for action_type in ("DOUBLE_CLICK", "SCROLL", "DRAG", "HOTKEY"):
+            self.assertIsNone(resolve_action_descriptor_spec(
+                action_type, {"target": target},
+                catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
+            ))
+            self.assertIsNone(resolve_action_descriptor_spec(
+                action_type, {"target": target},
+                catalogue=BATCH7_VISUAL_CLICK_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
+            ))
 
     def test_current_specs_declare_adapter_policy_and_verifier_contract(self):
         launch = resolve_action_descriptor_spec(

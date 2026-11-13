@@ -70,6 +70,43 @@ def _reject(reason: str) -> None:
     raise ActionDescriptorBuildError(reason)
 
 
+def _approved_visual_click_target(
+    envelope: Mapping[str, Any],
+    *,
+    sequence: int,
+    action_type: str,
+    target: Any,
+) -> Mapping[str, Any] | None:
+    plan = envelope.get("action_plan")
+    if (
+        action_type != "CLICK"
+        or type(sequence) is not int
+        or sequence < 1
+        or not isinstance(plan, list)
+        or sequence > len(plan)
+    ):
+        return None
+    entry = plan[sequence - 1]
+    planned = entry.get("target") if isinstance(entry, Mapping) else None
+    if (
+        not isinstance(entry, Mapping)
+        or entry.get("action_type") != action_type
+        or not isinstance(planned, Mapping)
+        or planned.get("kind") != "visual_point"
+        or not isinstance(target, Mapping)
+        or any(
+            target.get(key) != planned.get(key)
+            for key in (
+                "application_id", "window_id", "ax_window_id",
+                "image_width", "image_height", "window_frame",
+                "x_pixel", "y_pixel",
+            )
+        )
+    ):
+        return None
+    return planned
+
+
 def _target_binding_ref(
     operation_id: str,
     action_type: str,
@@ -154,12 +191,13 @@ def build_trusted_operation_action_descriptor(
     native_input: Any | None = None,
     target_strategies: TargetBindingStrategyRegistry = DEFAULT_TARGET_BINDING_STRATEGIES,
     intent_guards: ActionIntentGuardRegistry = DEFAULT_ACTION_INTENT_GUARDS,
+    action_sequence: int | None = None,
 ) -> TrustedOperationActionDescriptor:
     """Build a descriptor from canonical ActionProtocol output and trusted state.
 
     Only Action types present in the injected trusted catalogue can be built.
-    The production default remains closed to the reviewed Launch/Focus subset;
-    extension metadata alone does not activate an Action.
+    User approval of the digest-bound Operation replaces natural-language
+    intent matching as the authorization check for its admitted Actions.
     """
     if not isinstance(action, ActionRequest):
         _reject("canonical_action_required")
@@ -285,6 +323,25 @@ def build_trusted_operation_action_descriptor(
         and not callable(getattr(native_input, "click_visual_for_operation", None))
     ):
         _reject("trusted_visual_click_adapter_unavailable")
+    if action_sequence is None:
+        ledger = operation_record.get("action_ledger")
+        action_sequence = len(ledger) + 1 if isinstance(ledger, list) else 1
+    if type(action_sequence) is not int or action_sequence < 1:
+        _reject("action_sequence_invalid")
+    if spec.adapter_operation == "visual_click":
+        visual_policy = envelope.get("visual_observation")
+        if (
+            not isinstance(visual_policy, Mapping)
+            or visual_policy.get("local_capture_allowed") is not True
+            or visual_policy.get("remote_provider_disclosure_allowed") is not False
+            or _approved_visual_click_target(
+                envelope,
+                sequence=action_sequence,
+                action_type=action_type.name,
+                target=parameters.get(spec.target_parameter),
+            ) is None
+        ):
+            _reject("visual_click_target_not_bound_to_approved_action_plan")
     if (
         not set(spec.required_capabilities).issubset(capabilities)
         or spec.risk_class not in risk_classes
@@ -308,12 +365,14 @@ def build_trusted_operation_action_descriptor(
             raise
         raise ActionDescriptorBuildError("computer_use_engine_validation_failed") from exc
 
-    prompt = request_state.get("prompt")
     target = parameters if spec.target_parameter == "$self" else parameters.get(spec.target_parameter)
-    if not isinstance(prompt, str):
-        _reject("registered_user_intent_missing")
-    if not intent_guards.matches(spec.intent_guard, prompt, target):
-        _reject("explicit_user_intent_mismatch")
+    approval_id = operation_record.get("approval_id")
+    if (
+        not isinstance(approval_id, str)
+        or len(approval_id) != 32
+        or any(char not in "0123456789abcdef" for char in approval_id)
+    ):
+        _reject("operation_approval_binding_missing")
 
     scope = envelope.get("scope")
     intent = envelope.get("intent")
@@ -321,15 +380,22 @@ def build_trusted_operation_action_descriptor(
         _reject("operation_scope_or_intent_invalid")
     if action_type is ComputerUseAction.TYPE_TEXT:
         bindings = envelope.get("content_bindings")
+        allowed_types = scope.get("allowed_action_types")
+        allowed_effects = scope.get("allowed_effects")
+        success_conditions = intent.get("success_conditions")
         if (
-            scope.get("allowed_action_types") != ["TYPE_TEXT"]
-            or scope.get("allowed_effects") != ["ui.type_text"]
-            or scope.get("max_action_count") != 1
-            or intent.get("success_conditions") != ["target_contains_approved_text"]
+            not isinstance(allowed_types, list)
+            or "TYPE_TEXT" not in allowed_types
+            or not isinstance(allowed_effects, list)
+            or "ui.type_text" not in allowed_effects
+            or type(scope.get("max_action_count")) is not int
+            or scope["max_action_count"] < len(allowed_types)
+            or not isinstance(success_conditions, list)
+            or "target_contains_approved_text" not in success_conditions
             or not isinstance(bindings, list)
             or len(bindings) != 1
         ):
-            _reject("type_text_requires_sole_exact_content_bound_action")
+            _reject("type_text_requires_approved_exact_content_binding")
         binding = bindings[0]
         if (
             not isinstance(binding, Mapping)
@@ -374,7 +440,7 @@ def build_trusted_operation_action_descriptor(
             separators=(",", ":"), allow_nan=False,
         ),
         preconditions=tuple(spec.precondition_ids) + (
-            "explicit_user_intent_matches_target",
+            "operation_approval_bound_to_digest",
         ),
         postconditions=(spec.postcondition_id,),
     )

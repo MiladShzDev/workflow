@@ -11,7 +11,7 @@ from agent.computer_use.operation_models import ComputerUseOperation
 from agent.computer_use.payload_store import ComputerUsePayloadStore
 
 
-def _context(store, text="Hello"):
+def _context(store, text="Hello", *, compound=False):
     payload = store.stage(
         data=text.encode("utf-8"),
         direction=ComputerUseDataDirection.COMPUTER_TO_AGENT,
@@ -22,15 +22,43 @@ def _context(store, text="Hello"):
         sensitivity=ComputerUseDataSensitivity.CONFIDENTIAL,
     )
     proposal = {
-        "intent": {"goal": "Enter approved text", "success_conditions": ["text_entered"]},
+        "intent": {
+            "goal": "Enter approved text",
+            "success_conditions": (
+                ["application_running", "application_focused", "text_entered"]
+                if compound else ["text_entered"]
+            ),
+        },
         "scope": {
             "application_targets": ["com.example.editor"],
             "allowed_paths": [],
-            "allowed_effects": ["ui.type_text"],
-            "allowed_action_types": ["TYPE_TEXT"],
-            "max_action_count": 1,
+            "allowed_effects": (
+                ["application.launch", "application.focus", "ui.type_text"]
+                if compound else ["ui.type_text"]
+            ),
+            "allowed_action_types": (
+                ["LAUNCH_APPLICATION", "FOCUS_APPLICATION", "TYPE_TEXT"]
+                if compound else ["TYPE_TEXT"]
+            ),
+            "max_action_count": 3 if compound else 1,
             "deadline_seconds": 60,
         },
+        "action_plan": [
+            *(
+                [
+                    {"action_type": "LAUNCH_APPLICATION", "target": {
+                        "kind": "application", "application_id": "com.example.editor",
+                    }},
+                    {"action_type": "FOCUS_APPLICATION", "target": {
+                        "kind": "application", "application_id": "com.example.editor",
+                    }},
+                ] if compound else []
+            ),
+            {"action_type": "TYPE_TEXT", "target": {
+                "kind": "semantic_element", "role": "AXTextField",
+                "label": "Editor", "identifier": "editor",
+            }},
+        ],
         "content_bindings": [{
             "content_id": payload.payload_ref,
             "media_type": payload.media_type,
@@ -91,6 +119,16 @@ class OperationContentPreviewTests(unittest.TestCase):
         self.assertEqual(preview.content_id, payload.payload_ref)
         self.assertEqual(preview.sha256, payload.sha256)
         self.assertEqual(preview.byte_length, payload.byte_length)
+
+    def test_previews_exact_text_for_a_compound_operation(self):
+        record, state, payload = _context(self.store, "Approved ✓", compound=True)
+        preview = self.resolver.resolve(
+            operation_record=record,
+            request_state=state,
+            conversation_id="c" * 32,
+        )
+        self.assertEqual(preview.text, "Approved ✓")
+        self.assertEqual(preview.content_id, payload.payload_ref)
 
     def test_rejects_operation_after_user_decision(self):
         record, state, _ = _context(self.store)

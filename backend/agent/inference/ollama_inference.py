@@ -4,6 +4,7 @@ This adapter never pulls models, invokes a shell, or connects to non-loopback ho
 """
 from __future__ import annotations
 
+import base64
 import os
 from typing import Any
 
@@ -30,7 +31,9 @@ class OllamaInferenceService:
             raise ValueError("timeout_seconds must be between 0.1 and 600 seconds")
         self.timeout_seconds = timeout_seconds
 
-    async def generate(self, *, model: str, prompt: str) -> dict[str, Any]:
+    async def generate(
+        self, *, model: str, prompt: str, image: bytes | None = None
+    ) -> dict[str, Any]:
         try:
             model = validate_ollama_model_name(model)
         except ModelSourceValidationError as exc:
@@ -42,12 +45,29 @@ class OllamaInferenceService:
             ord(char) == 0 for char in prompt
         ):
             raise OllamaInferenceError("invalid_prompt")
+        if image is not None and (
+            not isinstance(image, bytes) or not 1 <= len(image) <= 4 * 1024 * 1024
+        ):
+            raise OllamaInferenceError("invalid_visual_evidence")
 
-        payload = {"model": model, "prompt": prompt, "stream": False}
+        payload: dict[str, Any] = {"model": model, "prompt": prompt, "stream": False}
         try:
             async with httpx.AsyncClient(
                 timeout=httpx.Timeout(self.timeout_seconds), trust_env=False
             ) as client:
+                if image is not None:
+                    capability_response = await client.post(
+                        f"{self.base_url}/api/show", json={"model": model}
+                    )
+                    capability_response.raise_for_status()
+                    capability = capability_response.json()
+                    capabilities = (
+                        capability.get("capabilities")
+                        if isinstance(capability, dict) else None
+                    )
+                    if not isinstance(capabilities, list) or "vision" not in capabilities:
+                        raise OllamaInferenceError("model_not_vision_capable")
+                    payload["images"] = [base64.b64encode(image).decode("ascii")]
                 response = await client.post(
                     f"{self.base_url}/api/generate", json=payload
                 )
@@ -55,6 +75,8 @@ class OllamaInferenceService:
                 result = response.json()
         except httpx.TimeoutException as exc:
             raise OllamaInferenceError("inference_timeout") from exc
+        except OllamaInferenceError:
+            raise
         except (httpx.HTTPError, ValueError) as exc:
             raise OllamaInferenceError("ollama_inference_unavailable") from exc
 

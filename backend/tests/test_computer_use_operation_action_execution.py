@@ -408,6 +408,15 @@ class OperationActionExecutionTests(unittest.TestCase):
                 "max_action_count": 1,
                 "deadline_seconds": 60,
             },
+            "action_plan": [{
+                "action_type": "CLICK",
+                "target": {
+                    "kind": "semantic_element",
+                    "role": "AXCheckBox",
+                    "label": "Enable feature",
+                    "identifier": "consent-checkbox",
+                },
+            }],
             "content_bindings": [],
             "visual_observation": {
                 "local_capture_allowed": False,
@@ -597,6 +606,15 @@ class OperationActionExecutionTests(unittest.TestCase):
                 "max_action_count": 1,
                 "deadline_seconds": 60,
             },
+            "action_plan": [{
+                "action_type": "CLICK",
+                "target": {
+                    "kind": "semantic_element",
+                    "role": "AXCheckBox",
+                    "label": "Enable feature",
+                    "identifier": "consent-checkbox",
+                },
+            }],
             "content_bindings": [],
             "visual_observation": {
                 "local_capture_allowed": False,
@@ -783,6 +801,15 @@ class OperationActionExecutionTests(unittest.TestCase):
                 "max_action_count": 1,
                 "deadline_seconds": 60,
             },
+            "action_plan": [{
+                "action_type": "CLICK",
+                "target": {
+                    "kind": "semantic_element",
+                    "role": "AXCheckBox",
+                    "label": "Enable feature",
+                    "identifier": "consent-checkbox",
+                },
+            }],
             "content_bindings": [],
             "visual_observation": {
                 "local_capture_allowed": False,

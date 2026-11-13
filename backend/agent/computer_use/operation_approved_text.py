@@ -83,11 +83,16 @@ class OperationApprovedTextResolver:
             ),
             None,
         ) if isinstance(ledger, list) else None
+        allowed_types = scope.get("allowed_action_types") if isinstance(scope, Mapping) else None
+        allowed_effects = scope.get("allowed_effects") if isinstance(scope, Mapping) else None
         if (
             not isinstance(scope, Mapping)
-            or scope.get("allowed_action_types") != ["TYPE_TEXT"]
-            or scope.get("allowed_effects") != ["ui.type_text"]
-            or scope.get("max_action_count") != 1
+            or not isinstance(allowed_types, list)
+            or "TYPE_TEXT" not in allowed_types
+            or not isinstance(allowed_effects, list)
+            or "ui.type_text" not in allowed_effects
+            or type(scope.get("max_action_count")) is not int
+            or scope["max_action_count"] < len(allowed_types)
             or not isinstance(action_entry, Mapping)
             or action_entry.get("action_type") != "TYPE_TEXT"
             or action_entry.get("status") != "admitted"

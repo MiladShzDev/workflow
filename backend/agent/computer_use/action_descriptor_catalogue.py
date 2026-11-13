@@ -15,7 +15,7 @@ from types import MappingProxyType
 from typing import Mapping
 
 
-ACTION_DESCRIPTOR_CATALOGUE_VERSION = "myagent.computer-use-action-descriptor.v1"
+ACTION_DESCRIPTOR_CATALOGUE_VERSION = "myagent.computer-use-action-descriptor.v2"
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,11 +132,13 @@ def _valid_semantic_action_target(value: object) -> bool:
 def _valid_visual_semantic_action_target(value: object) -> bool:
     required = {
         "evidence_ref", "observation_ref", "application_id", "window_id",
-        "ax_window_id", "x_pixel", "y_pixel",
+        "ax_window_id", "image_width", "image_height", "window_frame",
+        "x_pixel", "y_pixel",
     }
     if not isinstance(value, Mapping) or set(value) != required:
         return False
     application_id = value.get("application_id")
+    frame = value.get("window_frame")
     return (
         _valid_normalized_text(value.get("evidence_ref"), maximum=128)
         and _valid_normalized_text(value.get("observation_ref"), maximum=128)
@@ -144,8 +146,23 @@ def _valid_visual_semantic_action_target(value: object) -> bool:
         and re.fullmatch(r"[A-Za-z0-9.-]{1,255}", application_id) is not None
         and type(value.get("window_id")) is int and 1 <= value["window_id"] <= 0xffffffff
         and _valid_normalized_text(value.get("ax_window_id"), maximum=256)
-        and type(value.get("x_pixel")) is int and 0 <= value["x_pixel"] < 4096
-        and type(value.get("y_pixel")) is int and 0 <= value["y_pixel"] < 4096
+        and type(value.get("image_width")) is int and 1 <= value["image_width"] <= 4096
+        and type(value.get("image_height")) is int and 1 <= value["image_height"] <= 4096
+        and value["image_width"] * value["image_height"] <= 4_194_304
+        and type(value.get("x_pixel")) is int and 0 <= value["x_pixel"] < value["image_width"]
+        and type(value.get("y_pixel")) is int and 0 <= value["y_pixel"] < value["image_height"]
+        and isinstance(frame, Mapping)
+        and set(frame) == {"x", "y", "width", "height"}
+        and all(
+            type(frame.get(key)) in {int, float}
+            and abs(float(frame[key])) <= 100_000
+            for key in ("x", "y")
+        )
+        and all(
+            type(frame.get(key)) in {int, float}
+            and 0 < float(frame[key]) <= 100_000
+            for key in ("width", "height")
+        )
     )
 
 
@@ -306,9 +323,7 @@ class ActionDescriptorCatalogue:
 
 DEFAULT_ACTION_DESCRIPTOR_CATALOGUE = ActionDescriptorCatalogue(_CATALOGUE)
 
-# Trusted candidate contracts remain separate from the production default.
-# They support bounded implementation and regression work without activating
-# any Batch 7 Action in production composition.
+# Candidate descriptors are used by tests and the local acceptance harness only.
 BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE = ActionDescriptorCatalogue({
     **_CATALOGUE,
     "CLICK": ActionDescriptorSpec(
@@ -353,7 +368,6 @@ BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE = ActionDescriptorCatalogue({
     ),
 })
 
-
 # Visual CLICK remains a candidate-only contract. Its point is mapped by the
 # trusted native helper to one unique AX checkbox and verified through the
 # existing independent AX postcondition verifier. It is not in production.
@@ -373,6 +387,8 @@ BATCH7_VISUAL_CLICK_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE = ActionDescriptorCata
         precondition_ids=("request_active", "effective_policy_allows_action", "target_revalidated_before_dispatch"),
     ),
 })
+
+DEFAULT_ACTION_DESCRIPTOR_CATALOGUE = ActionDescriptorCatalogue(_CATALOGUE)
 
 
 def resolve_action_descriptor_spec(

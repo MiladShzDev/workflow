@@ -1,4 +1,5 @@
 import unittest
+import base64
 from unittest.mock import AsyncMock, patch
 
 import httpx
@@ -41,6 +42,48 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
         with patch("agent.inference.ollama_inference.httpx.AsyncClient", return_value=manager):
             with self.assertRaisesRegex(OllamaInferenceError, "inference_timeout"):
                 await OllamaInferenceService().generate(model="llama3.2", prompt="hello")
+
+    async def test_sends_image_only_to_a_model_with_vision_capability(self):
+        image = b"bounded png bytes"
+        capability_request = httpx.Request("POST", "http://127.0.0.1:11434/api/show")
+        generation_request = httpx.Request("POST", "http://127.0.0.1:11434/api/generate")
+        client = AsyncMock()
+        client.post.side_effect = [
+            httpx.Response(200, json={"capabilities": ["completion", "vision"]}, request=capability_request),
+            httpx.Response(200, json={"response": "button"}, request=generation_request),
+        ]
+        manager = AsyncMock()
+        manager.__aenter__.return_value = client
+        manager.__aexit__.return_value = False
+
+        with patch("agent.inference.ollama_inference.httpx.AsyncClient", return_value=manager):
+            result = await OllamaInferenceService().generate(
+                model="llava:latest", prompt="Describe the screen", image=image
+            )
+
+        self.assertEqual(result["response"], "button")
+        self.assertEqual(client.post.await_count, 2)
+        self.assertEqual(
+            client.post.await_args_list[1].kwargs["json"]["images"],
+            [base64.b64encode(image).decode("ascii")],
+        )
+
+    async def test_does_not_send_image_to_a_non_vision_model(self):
+        capability_request = httpx.Request("POST", "http://127.0.0.1:11434/api/show")
+        client = AsyncMock()
+        client.post.return_value = httpx.Response(
+            200, json={"capabilities": ["completion"]}, request=capability_request
+        )
+        manager = AsyncMock()
+        manager.__aenter__.return_value = client
+        manager.__aexit__.return_value = False
+
+        with patch("agent.inference.ollama_inference.httpx.AsyncClient", return_value=manager):
+            with self.assertRaisesRegex(OllamaInferenceError, "model_not_vision_capable"):
+                await OllamaInferenceService().generate(
+                    model="llama3.2", prompt="Describe the screen", image=b"image"
+                )
+        client.post.assert_awaited_once()
 
 
 if __name__ == "__main__":

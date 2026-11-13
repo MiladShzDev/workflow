@@ -18,7 +18,7 @@ def _digest(envelope):
     return hashlib.sha256(encoded).hexdigest()
 
 
-def _context(store, text="Hello"):
+def _context(store, text="Hello", *, compound=False):
     payload = store.stage(
         data=text.encode("utf-8"), direction=ComputerUseDataDirection.COMPUTER_TO_AGENT,
         media_type="text/plain", source="desktop-user-input",
@@ -26,12 +26,41 @@ def _context(store, text="Hello"):
         sensitivity=ComputerUseDataSensitivity.CONFIDENTIAL,
     )
     proposal = {
-        "intent": {"goal": "Enter approved text", "success_conditions": ["text_entered"]},
+        "intent": {
+            "goal": "Enter approved text",
+            "success_conditions": (
+                ["application_running", "application_focused", "text_entered"]
+                if compound else ["text_entered"]
+            ),
+        },
         "scope": {
             "application_targets": ["com.example.editor"], "allowed_paths": [],
-            "allowed_effects": ["ui.type_text"], "allowed_action_types": ["TYPE_TEXT"],
-            "max_action_count": 1, "deadline_seconds": 60,
+            "allowed_effects": (
+                ["application.launch", "application.focus", "ui.type_text"]
+                if compound else ["ui.type_text"]
+            ),
+            "allowed_action_types": (
+                ["LAUNCH_APPLICATION", "FOCUS_APPLICATION", "TYPE_TEXT"]
+                if compound else ["TYPE_TEXT"]
+            ),
+            "max_action_count": 3 if compound else 1, "deadline_seconds": 60,
         },
+        "action_plan": [
+            *(
+                [
+                    {"action_type": "LAUNCH_APPLICATION", "target": {
+                        "kind": "application", "application_id": "com.example.editor",
+                    }},
+                    {"action_type": "FOCUS_APPLICATION", "target": {
+                        "kind": "application", "application_id": "com.example.editor",
+                    }},
+                ] if compound else []
+            ),
+            {"action_type": "TYPE_TEXT", "target": {
+                "kind": "semantic_element", "role": "AXTextField",
+                "label": "Editor", "identifier": "editor",
+            }},
+        ],
         "content_bindings": [{
             "content_id": payload.payload_ref, "media_type": payload.media_type,
             "encoding": "utf-8", "byte_length": payload.byte_length,
@@ -82,6 +111,10 @@ class OperationApprovedTextResolverTests(unittest.TestCase):
 
     def test_resolves_exact_digest_bound_request_owned_text(self):
         record, state = _context(self.store, "Approved ✓")
+        self.assertEqual(self.resolve(record, state), "Approved ✓")
+
+    def test_resolves_text_binding_for_a_compound_operation(self):
+        record, state = _context(self.store, "Approved ✓", compound=True)
         self.assertEqual(self.resolve(record, state), "Approved ✓")
 
     def test_rejects_approved_operation_before_action_execution_admission(self):
@@ -141,6 +174,13 @@ class OperationApprovedTextResolverTests(unittest.TestCase):
                 "allowed_effects": ["ui.type_text"], "allowed_action_types": ["TYPE_TEXT"],
                 "max_action_count": 1, "deadline_seconds": 60,
             },
+            "action_plan": [{
+                "action_type": "TYPE_TEXT",
+                "target": {
+                    "kind": "semantic_element", "role": "AXTextField",
+                    "label": "Editor", "identifier": "editor",
+                },
+            }],
             "content_bindings": [{
                 "content_id": payload.payload_ref, "media_type": "text/plain",
                 "encoding": "utf-8", "byte_length": 5, "sha256": payload.sha256,

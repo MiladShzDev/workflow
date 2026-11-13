@@ -266,6 +266,7 @@ class OperationActionExecutionUseCase:
                     catalogue=self._catalogue,
                     target_strategies=self._target_strategies,
                     intent_guards=self._intent_guards,
+                    action_sequence=entry.get("sequence"),
                 )
                 expected_descriptor = descriptor.to_store_dict()
                 stored_descriptor = {
@@ -346,6 +347,7 @@ class OperationActionExecutionUseCase:
                     catalogue=self._catalogue,
                     target_strategies=self._target_strategies,
                     intent_guards=self._intent_guards,
+                    action_sequence=entry.get("sequence"),
                 ).to_store_dict()
                 if latest_descriptor != expected_descriptor:
                     return self._finish_unknown(request, entry, "operation_action_descriptor_changed_before_dispatch")

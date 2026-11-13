@@ -3,6 +3,7 @@ import json
 
 from agent.computer_use.adapter import ComputerUseAdapter
 from agent.computer_use.action_descriptor_catalogue import (
+    ACTION_DESCRIPTOR_CATALOGUE_VERSION,
     ActionDescriptorCatalogue,
     DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
     catalogue_action_types,
@@ -68,7 +69,8 @@ class ComputerUseEngine:
             action.value for action in ComputerUseAction if self._adapter.supports(action)
         )
         payload = {
-            "format": "myagent.computer-use-effective-policy.v1",
+            "format": "myagent.computer-use-effective-policy.v2",
+            "action_descriptor_catalogue_version": ACTION_DESCRIPTOR_CATALOGUE_VERSION,
             "policy_fingerprint": self._policy.fingerprint,
             "platform": self._adapter.platform,
             "supported_actions": capabilities,

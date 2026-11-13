@@ -1070,4 +1070,45 @@ void main() {
     expect(result['response'], 'proposal');
   });
 
+  test('Local image inference sends only a bound evidence reference', () async {
+    final client = MockClient((request) async {
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(body['visual_evidence_ref'], 'evidence-reference');
+      expect(body['operation_id'], '1' * 32);
+      expect(body['approval_id'], '2' * 32);
+      expect(body['operation_digest'], 'b' * 64);
+      expect(body.keys.where((key) => key.contains('base64') || key == 'image'), isEmpty);
+      return http.Response(jsonEncode({
+        'status': 'completed',
+        'model_id': 'llava:latest',
+        'response': 'visible control',
+        'generation_enabled': true,
+        'computer_use': {
+          'schema_version': 1,
+          'status': 'untrusted_model_output',
+          'provider_id': 'provider-local',
+          'conversation_id': 'c' * 32,
+          'request_id': 'request-vision',
+          'model_id': 'llava:latest',
+          'proposal_available': false,
+          'execution_enabled': false,
+        },
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+
+    await NativeInferenceService.generateWithLocalOllama(
+      model: 'llava:latest',
+      prompt: 'Resolve one target.',
+      computerUseEnabled: true,
+      providerId: 'provider-local',
+      conversationId: 'c' * 32,
+      requestId: 'request-vision',
+      visualEvidenceRef: 'evidence-reference',
+      operationId: '1' * 32,
+      approvalId: '2' * 32,
+      operationDigest: 'b' * 64,
+      client: client,
+    );
+  });
+
 }

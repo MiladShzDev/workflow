@@ -297,7 +297,10 @@ func resolveVisualTarget(_ object: [String: Any]) -> (pid_t, CGPoint)? {
 func visualCheckboxAXTarget(
     processID: pid_t,
     point: CGPoint,
-    expectedWindowID: String
+    expectedWindowID: String,
+    expectedIdentifier: String,
+    expectedLabel: String,
+    expectedRole: String
 ) -> [String: Any]? {
     let application = AXUIElementCreateApplication(processID)
     AXUIElementSetMessagingTimeout(application, 2.0)
@@ -311,7 +314,9 @@ func visualCheckboxAXTarget(
     let title = stringAttribute(element, kAXTitleAttribute as String, limit: 256)
     let description = stringAttribute(element, "AXDescription", limit: 256)
     let label = description.isEmpty ? title : description
-    guard role == "AXCheckBox", !identifier.isEmpty, !label.isEmpty,
+    guard role == expectedRole, role == "AXCheckBox",
+          identifier == expectedIdentifier, !identifier.isEmpty,
+          label == expectedLabel, !label.isEmpty,
           boolAttribute(element, "AXEnabled") == true else { return nil }
     var rawValue: CFTypeRef?
     guard AXUIElementCopyAttributeValue(
@@ -503,7 +508,7 @@ case "semantic_click", "semantic_key", "semantic_type_text":
             reject("text_input_event_creation_failed")
         }
         units.withUnsafeBufferPointer { buffer in
-            down.keyboardSetUnicodeString(stringLength: UniCharCount(buffer.count), unicodeString: buffer.baseAddress!)
+            down.keyboardSetUnicodeString(stringLength: buffer.count, unicodeString: buffer.baseAddress!)
         }
         guard Date().timeIntervalSince1970 < deadlineEpoch else {
             reject("operation_deadline_expired_before_dispatch")
@@ -515,16 +520,23 @@ case "semantic_click", "semantic_key", "semantic_type_text":
 case "visual_click":
     let expectedKeys: Set<String> = [
         "mode", "application_id", "window_id", "image_width", "image_height", "window_frame", "x_pixel", "y_pixel",
-        "ax_window_id", "process_id", "process_instance_id", "operation_deadline_epoch"
+        "ax_window_id", "process_id", "process_instance_id", "expected_ax_identifier",
+        "expected_ax_label", "expected_ax_role", "operation_deadline_epoch"
     ]
     guard Set(object.keys) == expectedKeys else { reject("invalid_request_fields") }
     guard AXIsProcessTrusted() else {
         reject("accessibility_permission_required")
     }
     guard let axWindowID = safeString(object, "ax_window_id", limit: 256),
+          let expectedIdentifier = safeString(object, "expected_ax_identifier", limit: 256),
+          let expectedLabel = safeString(object, "expected_ax_label", limit: 256),
+          let expectedRole = safeString(object, "expected_ax_role", limit: 128),
+          expectedRole == "AXCheckBox",
           let (pid, point) = resolveVisualTarget(object),
           let axTarget = visualCheckboxAXTarget(
-              processID: pid, point: point, expectedWindowID: axWindowID
+              processID: pid, point: point, expectedWindowID: axWindowID,
+              expectedIdentifier: expectedIdentifier, expectedLabel: expectedLabel,
+              expectedRole: expectedRole
           ) else {
         reject("visual_target_ax_mapping_failed")
     }

@@ -84,6 +84,8 @@ void main() {
         'conversation_id': conversationId, 'approval_id': approvalId,
         'digest': digest, 'decision': 'approved',
         'visual_capture_consent': false,
+        'visual_model_processing_consent': false,
+        'visual_api_processing_consent': false,
       });
       return http.Response(jsonEncode({
         'success': true, 'operation': {'operation_id': operationId, 'status': 'approved'},
@@ -94,6 +96,64 @@ void main() {
       approvalId: approvalId, digest: digest, decision: 'approved', client: client,
     );
     expect((result['operation'] as Map)['status'], 'approved');
+  });
+
+  test('records separate consent for API image processing', () async {
+    final client = MockClient((request) async {
+      expect(request.url.path, '/api/v1/computer-use/operations/$operationId/decision');
+      expect(jsonDecode(request.body), {
+        'conversation_id': conversationId,
+        'approval_id': approvalId,
+        'digest': digest,
+        'decision': 'approved',
+        'visual_capture_consent': true,
+        'visual_model_processing_consent': false,
+        'visual_api_processing_consent': true,
+      });
+      return http.Response(jsonEncode({
+        'success': true, 'operation': {'operation_id': operationId, 'status': 'approved'},
+      }), 200);
+    });
+    await ComputerUseOperationService.decide(
+      operationId: operationId,
+      conversationId: conversationId,
+      approvalId: approvalId,
+      digest: digest,
+      decision: 'approved',
+      visualCaptureConsent: true,
+      visualApiProcessingConsent: true,
+      client: client,
+    );
+  });
+
+  test('sends exact API image inference binding', () async {
+    final client = MockClient((request) async {
+      expect(request.url.path, '/api/v1/computer-use/operations/$operationId/vision-inference');
+      expect(jsonDecode(request.body), {
+        'request_id': requestId,
+        'conversation_id': conversationId,
+        'approval_id': approvalId,
+        'digest': digest,
+        'evidence_ref': 'evidence-reference',
+        'prompt': 'Describe the visible state.',
+      });
+      return http.Response(jsonEncode({
+        'success': true,
+        'model_id': 'gpt-4o-mini',
+        'response': 'A text editor is open.',
+      }), 200);
+    });
+    final result = await ComputerUseOperationService.inferWithApiVision(
+      operationId: operationId,
+      requestId: requestId,
+      conversationId: conversationId,
+      approvalId: approvalId,
+      digest: digest,
+      evidenceRef: 'evidence-reference',
+      prompt: 'Describe the visible state.',
+      client: client,
+    );
+    expect(result['response'], 'A text editor is open.');
   });
 
   test('fetches exact pending Operation text through authenticated local endpoint', () async {
@@ -242,6 +302,8 @@ void main() {
         'digest': digest,
         'decision': 'approved',
         'visual_capture_consent': true,
+        'visual_model_processing_consent': false,
+        'visual_api_processing_consent': false,
       });
       return http.Response(jsonEncode({
         'success': true,

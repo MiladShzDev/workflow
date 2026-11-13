@@ -255,6 +255,9 @@ class ComputerUseActionIntegrationTests(unittest.TestCase):
             "application_id": "com.example.editor",
             "window_id": 42,
             "ax_window_id": "Document",
+            "image_width": 100,
+            "image_height": 80,
+            "window_frame": {"x": 10.0, "y": 20.0, "width": 800.0, "height": 600.0},
             "x_pixel": 20,
             "y_pixel": 30,
         }

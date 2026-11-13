@@ -301,6 +301,13 @@ class MacOSNativeInputAdapter:
             or target.application_id != locator["application_id"]
         ):
             raise NativeInputError("semantic_operation_target_identity_mismatch")
+        if not self._resolver.matches_approved_semantic_selector(
+            operation,
+            sequence=entry.get("sequence"),
+            action_type=action_type,
+            target=target,
+        ):
+            raise NativeInputError("semantic_target_does_not_match_approved_selector")
         return target
 
     def click_for_operation(
@@ -332,7 +339,8 @@ class MacOSNativeInputAdapter:
         locator = dict(target_locator) if isinstance(target_locator, Mapping) else target_locator
         required = {
             "evidence_ref", "observation_ref", "application_id", "window_id",
-            "ax_window_id", "x_pixel", "y_pixel",
+            "ax_window_id", "image_width", "image_height", "window_frame",
+            "x_pixel", "y_pixel",
         }
         if not isinstance(locator, dict) or set(locator) != required:
             raise NativeInputError("visual_action_target_locator_invalid")
@@ -363,6 +371,31 @@ class MacOSNativeInputAdapter:
         ):
             raise NativeInputError("trusted_operation_action_not_admitted")
         envelope = operation.get("envelope")
+        plan = envelope.get("action_plan") if isinstance(envelope, Mapping) else None
+        sequence = entry.get("sequence")
+        planned_entry = (
+            plan[sequence - 1]
+            if isinstance(plan, list) and type(sequence) is int
+            and 1 <= sequence <= len(plan) else None
+        )
+        approved_target = (
+            planned_entry.get("target") if isinstance(planned_entry, Mapping) else None
+        )
+        if (
+            not isinstance(planned_entry, Mapping)
+            or planned_entry.get("action_type") != "CLICK"
+            or not isinstance(approved_target, Mapping)
+            or approved_target.get("kind") != "visual_point"
+            or any(
+                locator.get(key) != approved_target.get(key)
+                for key in (
+                    "application_id", "window_id", "ax_window_id",
+                    "image_width", "image_height", "window_frame",
+                    "x_pixel", "y_pixel",
+                )
+            )
+        ):
+            raise NativeInputError("visual_target_does_not_match_approved_action_plan")
         scope = envelope.get("scope") if isinstance(envelope, Mapping) else None
         allowed = scope.get("application_targets") if isinstance(scope, Mapping) else None
         if not isinstance(allowed, list) or locator["application_id"] not in allowed:
@@ -383,12 +416,16 @@ class MacOSNativeInputAdapter:
             or target.request_id != trusted_context.request_id
             or target.conversation_id != trusted_context.conversation_id
             or target.observation_ref != locator["observation_ref"]
+            or target.image_width != locator["image_width"]
+            or target.image_height != locator["image_height"]
+            or dict(target.window_frame) != locator["window_frame"]
         ):
             raise NativeInputError("visual_operation_target_identity_mismatch")
         return self.click_visual(
             target, operation_record=operation, request_state=state,
             conversation_id=trusted_context.conversation_id,
             timeout_seconds=timeout_seconds,
+            expected_ax_target=approved_target,
         )
 
     def press_key_for_operation(
@@ -615,7 +652,42 @@ class MacOSNativeInputAdapter:
         request_state: Mapping[str, Any],
         conversation_id: str,
         timeout_seconds: int = 10,
+        expected_ax_target: Mapping[str, Any] | None = None,
     ) -> NativeInputDispatchReceipt:
+        expected_keys = {
+            "kind", "application_id", "window_id", "ax_window_id",
+            "image_width", "image_height", "window_frame", "x_pixel",
+            "y_pixel", "role", "label", "identifier",
+        }
+        if (
+            not isinstance(target, VisualOperationTarget)
+            or
+            not isinstance(expected_ax_target, Mapping)
+            or set(expected_ax_target) != expected_keys
+            or expected_ax_target.get("kind") != "visual_point"
+            or expected_ax_target.get("role") != "AXCheckBox"
+            or not isinstance(expected_ax_target.get("label"), str)
+            or not expected_ax_target["label"]
+            or not isinstance(expected_ax_target.get("identifier"), str)
+            or not expected_ax_target["identifier"]
+        ):
+            raise NativeInputError("visual_click_approved_target_missing")
+        if any(
+            expected_ax_target.get(key) != getattr(target, attr)
+            for key, attr in (
+                ("application_id", "application_id"),
+                ("window_id", "window_id"),
+                ("ax_window_id", "ax_window_id"),
+                ("image_width", "image_width"),
+                ("image_height", "image_height"),
+                ("window_frame", "window_frame"),
+                ("x_pixel", "x_pixel"),
+                ("y_pixel", "y_pixel"),
+            )
+        ):
+            raise NativeInputError("visual_click_approved_target_mismatch")
+        if dict(expected_ax_target["window_frame"]) != dict(target.window_frame):
+            raise NativeInputError("visual_click_approved_target_mismatch")
         if (
             target.observation_ref is None or target.ax_window_id is None
             or type(target.process_id) is not int
@@ -642,6 +714,9 @@ class MacOSNativeInputAdapter:
                 "process_id": target.process_id,
                 "process_instance_id": target.process_instance_id,
             }
+            payload["expected_ax_identifier"] = expected_ax_target["identifier"]
+            payload["expected_ax_label"] = expected_ax_target["label"]
+            payload["expected_ax_role"] = expected_ax_target["role"]
             deadline_epoch = self._operation_deadline_epoch(operation_record)
             payload["operation_deadline_epoch"] = deadline_epoch
             try:
@@ -673,6 +748,7 @@ class MacOSNativeInputAdapter:
             verification_target = self._resolver.bind_visual_click_target(
                 target, process_id=receipt.process_id,
                 native_ax_target=receipt.native_target,
+                approved_selector=expected_ax_target,
             )
         except Exception as exc:
             raise NativeInputDispatchUnknown("visual_click_ax_target_binding_unknown") from exc

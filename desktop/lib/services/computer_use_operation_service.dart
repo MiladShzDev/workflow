@@ -73,6 +73,8 @@ class ComputerUseOperationService {
     required String approvalId, required String digest,
     required String decision,
     bool visualCaptureConsent = false,
+    bool visualModelProcessingConsent = false,
+    bool visualApiProcessingConsent = false,
     http.Client? client,
   }) {
     _validateOperationId(operationId);
@@ -82,6 +84,12 @@ class ComputerUseOperationService {
     if (!const {'approved', 'rejected'}.contains(decision)) {
       throw ArgumentError('Operation decision must be approved or rejected.');
     }
+    if (visualModelProcessingConsent && (!visualCaptureConsent || decision != 'approved')) {
+      throw ArgumentError('Local image processing requires explicit Visual Capture consent.');
+    }
+    if (visualApiProcessingConsent && (!visualCaptureConsent || decision != 'approved')) {
+      throw ArgumentError('API image processing requires explicit Visual Capture consent.');
+    }
     return _request(
       client: client, method: 'POST',
       uri: Uri.parse('$_base/${Uri.encodeComponent(operationId)}/decision'),
@@ -89,9 +97,49 @@ class ComputerUseOperationService {
         'conversation_id': conversationId, 'approval_id': approvalId,
         'digest': digest, 'decision': decision,
         'visual_capture_consent': visualCaptureConsent,
+        'visual_model_processing_consent': visualModelProcessingConsent,
+        'visual_api_processing_consent': visualApiProcessingConsent,
       },
       resultKey: 'operation',
     );
+  }
+
+  static Future<Map<String, dynamic>> inferWithApiVision({
+    required String operationId,
+    required String requestId,
+    required String conversationId,
+    required String approvalId,
+    required String digest,
+    required String evidenceRef,
+    required String prompt,
+    http.Client? client,
+  }) async {
+    _validateOperationId(operationId);
+    _validateRequestIdentity(requestId, conversationId);
+    _validateApprovalId(approvalId);
+    _validateDigest(digest);
+    if (evidenceRef.trim().isEmpty || evidenceRef.length > 128 ||
+        prompt.trim().isEmpty || prompt.length > 100000) {
+      throw ArgumentError('Invalid API Vision evidence reference or prompt.');
+    }
+    final response = await _request(
+      client: client,
+      method: 'POST',
+      uri: Uri.parse('$_base/${Uri.encodeComponent(operationId)}/vision-inference'),
+      body: {
+        'request_id': requestId,
+        'conversation_id': conversationId,
+        'approval_id': approvalId,
+        'digest': digest,
+        'evidence_ref': evidenceRef,
+        'prompt': prompt,
+      },
+      timeout: const Duration(seconds: 150),
+    );
+    if (response['model_id'] is! String || response['response'] is! String) {
+      throw const FormatException('Invalid API Vision inference response.');
+    }
+    return response;
   }
 
   static Future<Map<String, dynamic>> observe({
@@ -228,6 +276,7 @@ class ComputerUseOperationService {
   static Future<Map<String, dynamic>> _request({
     required String method, required Uri uri,
     Map<String, dynamic>? body, String? resultKey, http.Client? client,
+    Duration? timeout,
   }) async {
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
@@ -236,9 +285,10 @@ class ComputerUseOperationService {
         if (body != null) 'content-type': 'application/json',
       });
       final response = method == 'GET'
-          ? await requestClient.get(uri, headers: headers).timeout(const Duration(seconds: 15))
+          ? await requestClient.get(uri, headers: headers)
+              .timeout(timeout ?? const Duration(seconds: 15))
           : await requestClient.post(uri, headers: headers, body: jsonEncode(body))
-              .timeout(const Duration(seconds: 30));
+              .timeout(timeout ?? const Duration(seconds: 30));
       final decoded = jsonDecode(response.body);
       if (response.statusCode != 200 ||
           decoded is! Map<String, dynamic> ||

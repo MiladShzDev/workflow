@@ -21,6 +21,7 @@ class ConversationTimeline extends StatelessWidget {
     this.proposals = const [],
     this.operations = const [],
     this.onOperationDecision,
+    this.localOllamaProviderIds = const {},
     this.onOperationContinue,
     this.decidingOperationIds = const {},
     this.executingOperationIds = const {},
@@ -42,7 +43,9 @@ class ConversationTimeline extends StatelessWidget {
   final bool isAssistantLoading;
   final List<Map<String, dynamic>> proposals;
   final List<Map<String, dynamic>> operations;
-  final Future<void> Function(Map<String, dynamic>, String, bool)? onOperationDecision;
+  final Future<void> Function(Map<String, dynamic>, String, bool, bool)?
+  onOperationDecision;
+  final Set<String> localOllamaProviderIds;
   final Future<void> Function(Map<String, dynamic>)? onOperationContinue;
   final Set<String> decidingOperationIds;
   final Set<String> executingOperationIds;
@@ -96,7 +99,10 @@ class ConversationTimeline extends StatelessWidget {
       );
     }
 
-    if (messages.isEmpty && proposals.isEmpty && operations.isEmpty && !isAssistantLoading) {
+    if (messages.isEmpty &&
+        proposals.isEmpty &&
+        operations.isEmpty &&
+        !isAssistantLoading) {
       if (!showEmptyState) return const SizedBox.expand();
       return Column(
         key: const ValueKey<String>('conversation-empty'),
@@ -120,7 +126,9 @@ class ConversationTimeline extends StatelessWidget {
       key: const ValueKey<String>('conversation-timeline'),
       margin: const EdgeInsets.only(top: 16),
       width: double.infinity,
-      constraints: expand ? const BoxConstraints() : const BoxConstraints(maxHeight: 360),
+      constraints: expand
+          ? const BoxConstraints()
+          : const BoxConstraints(maxHeight: 360),
       decoration: BoxDecoration(
         color: MyAgentTokens.glass,
         border: Border.all(color: MyAgentTokens.border),
@@ -129,7 +137,11 @@ class ConversationTimeline extends StatelessWidget {
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(12, 12, 26, 12),
         shrinkWrap: !expand,
-        itemCount: messages.length + operations.length + proposals.length + (isAssistantLoading ? 1 : 0),
+        itemCount:
+            messages.length +
+            operations.length +
+            proposals.length +
+            (isAssistantLoading ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           if (index >= messages.length &&
@@ -140,9 +152,20 @@ class ConversationTimeline extends StatelessWidget {
               operation: operation,
               onDecision: onOperationDecision == null
                   ? null
-                  : (decision, visualConsent) => onOperationDecision!(operation, decision, visualConsent),
+                  : (decision, visualConsent, modelConsent) =>
+                        onOperationDecision!(
+                          operation,
+                          decision,
+                          visualConsent,
+                          modelConsent,
+                        ),
+              supportsLocalVisionModel: localOllamaProviderIds.contains(
+                operation['provider_id'],
+              ),
               isDeciding: decidingOperationIds.contains(operationId),
-              onContinue: onOperationContinue == null ? null : () => onOperationContinue!(operation),
+              onContinue: onOperationContinue == null
+                  ? null
+                  : () => onOperationContinue!(operation),
               isExecuting: executingOperationIds.contains(operationId),
             );
           }
@@ -152,13 +175,26 @@ class ConversationTimeline extends StatelessWidget {
             final proposal = proposals[index - proposalStart];
             return _ComputerUseProposalCard(
               proposal: proposal,
-              onDecision: onProposalDecision == null ? null : (decision) => onProposalDecision!(proposal, decision),
-              onExecute: onProposalExecute == null ? null : () => onProposalExecute!(proposal),
-              onRefresh: onProposalRefresh == null ? null : () => onProposalRefresh!(proposal),
-              onCancel: onProposalCancel == null ? null : () => onProposalCancel!(proposal),
-              executionState: executionStates[proposal['proposal_id']?.toString()],
-              isExecuting: executingProposalIds.contains(proposal['proposal_id']?.toString()),
-              isCancelling: cancellingProposalIds.contains(proposal['proposal_id']?.toString()),
+              onDecision: onProposalDecision == null
+                  ? null
+                  : (decision) => onProposalDecision!(proposal, decision),
+              onExecute: onProposalExecute == null
+                  ? null
+                  : () => onProposalExecute!(proposal),
+              onRefresh: onProposalRefresh == null
+                  ? null
+                  : () => onProposalRefresh!(proposal),
+              onCancel: onProposalCancel == null
+                  ? null
+                  : () => onProposalCancel!(proposal),
+              executionState:
+                  executionStates[proposal['proposal_id']?.toString()],
+              isExecuting: executingProposalIds.contains(
+                proposal['proposal_id']?.toString(),
+              ),
+              isCancelling: cancellingProposalIds.contains(
+                proposal['proposal_id']?.toString(),
+              ),
             );
           }
           if (isAssistantLoading &&
@@ -174,7 +210,10 @@ class ConversationTimeline extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 620),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 11,
+                ),
                 decoration: BoxDecoration(
                   color: isUser
                       ? MyAgentTokens.primary.withValues(alpha: 0.12)
@@ -184,7 +223,9 @@ class ConversationTimeline extends StatelessWidget {
                         ? MyAgentTokens.primary.withValues(alpha: 0.25)
                         : MyAgentTokens.border,
                   ),
-                  borderRadius: BorderRadius.circular(MyAgentTokens.radiusLarge),
+                  borderRadius: BorderRadius.circular(
+                    MyAgentTokens.radiusLarge,
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -192,9 +233,9 @@ class ConversationTimeline extends StatelessWidget {
                     SelectableText(
                       text,
                       key: ValueKey<String>('conversation-message-$index'),
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            height: 1.45,
-                          ),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.bodyMedium?.copyWith(height: 1.45),
                     ),
                   ],
                 ),
@@ -207,29 +248,32 @@ class ConversationTimeline extends StatelessWidget {
   }
 }
 
-
-
 class _ComputerUseOperationCard extends StatefulWidget {
   const _ComputerUseOperationCard({
     required this.operation,
     this.onDecision,
+    required this.supportsLocalVisionModel,
     this.onContinue,
     this.isDeciding = false,
     this.isExecuting = false,
   });
 
   final Map<String, dynamic> operation;
-  final void Function(String decision, bool visualConsent)? onDecision;
+  final void Function(String decision, bool visualConsent, bool modelConsent)?
+  onDecision;
+  final bool supportsLocalVisionModel;
   final VoidCallback? onContinue;
   final bool isDeciding;
   final bool isExecuting;
 
   @override
-  State<_ComputerUseOperationCard> createState() => _ComputerUseOperationCardState();
+  State<_ComputerUseOperationCard> createState() =>
+      _ComputerUseOperationCardState();
 }
 
 class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
   bool _visualCaptureConsent = false;
+  bool _visualModelProcessingConsent = false;
   bool _contentPreviewLoading = false;
   String? _contentPreviewText;
   String? _contentPreviewError;
@@ -244,10 +288,13 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
   @override
   void didUpdateWidget(covariant _ComputerUseOperationCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.operation['operation_id'] != widget.operation['operation_id'] ||
-        oldWidget.operation['operation_digest'] != widget.operation['operation_digest'] ||
+    if (oldWidget.operation['operation_id'] !=
+            widget.operation['operation_id'] ||
+        oldWidget.operation['operation_digest'] !=
+            widget.operation['operation_digest'] ||
         oldWidget.operation['status'] != widget.operation['status']) {
       _visualCaptureConsent = false;
+      _visualModelProcessingConsent = false;
       _contentPreviewText = null;
       _contentPreviewError = null;
       _contentPreviewIdentity = null;
@@ -260,7 +307,8 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
     final envelope = operation['envelope'];
     final bindings = envelope is Map ? envelope['content_bindings'] : null;
     if (operation['status'] != 'awaiting_user_approval' ||
-        bindings is! List || bindings.isEmpty) {
+        bindings is! List ||
+        bindings.isEmpty) {
       _contentPreviewLoading = false;
       return;
     }
@@ -268,14 +316,18 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
       _contentPreviewError = 'Only one exact text binding can be reviewed.';
       return;
     }
-    final conversationId = operation['conversation_id'] ??
+    final conversationId =
+        operation['conversation_id'] ??
         (envelope is Map ? envelope['conversation_id'] : null);
     final operationId = operation['operation_id'];
-    final identity = '$operationId|$conversationId|${operation['operation_digest']}';
+    final identity =
+        '$operationId|$conversationId|${operation['operation_digest']}';
     _contentPreviewIdentity = identity;
-    if (conversationId is! String || operationId is! String ||
+    if (conversationId is! String ||
+        operationId is! String ||
         operation['operation_digest'] is! String) {
-      _contentPreviewError = 'Operation identity is unavailable; approval remains disabled.';
+      _contentPreviewError =
+          'Operation identity is unavailable; approval remains disabled.';
       return;
     }
     _contentPreviewLoading = true;
@@ -294,7 +346,9 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
           binding['encoding'] != 'utf-8' ||
           binding['binding_mode'] != 'exact' ||
           (preview['text'] as String).isEmpty) {
-        throw const FormatException('Operation content preview does not match the approved binding.');
+        throw const FormatException(
+          'Operation content preview does not match the approved binding.',
+        );
       }
       setState(() {
         _contentPreviewText = preview['text'] as String;
@@ -305,7 +359,8 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
       if (!mounted || _contentPreviewIdentity != identity) return;
       setState(() {
         _contentPreviewLoading = false;
-        _contentPreviewError = 'The exact bound text could not be verified. Approval remains disabled.';
+        _contentPreviewError =
+            'The exact bound text could not be verified. Approval remains disabled.';
       });
     }
   }
@@ -314,6 +369,26 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
     if (value is! List) return 'None';
     final items = value.map((item) => item.toString()).toList(growable: false);
     return items.isEmpty ? 'None' : items.join(', ');
+  }
+
+  String _actionTargetDescription(dynamic value) {
+    if (value is! Map) return 'Unavailable';
+    if (value['kind'] == 'application' && value['application_id'] is String) {
+      return 'Application ${value['application_id']}';
+    }
+    if (value['kind'] == 'semantic_element' &&
+        value['role'] is String &&
+        value['label'] is String &&
+        value['identifier'] is String) {
+      final label = (value['label'] as String).isEmpty
+          ? 'no label'
+          : '"${value['label']}"';
+      final identifier = (value['identifier'] as String).isEmpty
+          ? ''
+          : ' (${value['identifier']})';
+      return '${value['role']}: $label$identifier';
+    }
+    return 'Unrecognized target';
   }
 
   @override
@@ -325,16 +400,30 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
     final scope = envelope is Map ? envelope['scope'] : null;
     final visual = envelope is Map ? envelope['visual_observation'] : null;
     final consent = visual is Map ? visual['desktop_consent'] : null;
-    final contentBindings = envelope is Map ? envelope['content_bindings'] : null;
-    final contentBindingsReviewable = contentBindings is List &&
-        (contentBindings.isEmpty || (_contentPreviewText != null && _contentPreviewError == null && !_contentPreviewLoading));
+    final contentBindings = envelope is Map
+        ? envelope['content_bindings']
+        : null;
+    final contentBindingsReviewable =
+        contentBindings is List &&
+        (contentBindings.isEmpty ||
+            (_contentPreviewText != null &&
+                _contentPreviewError == null &&
+                !_contentPreviewLoading));
     final pending = status == 'awaiting_user_approval';
-    final visualRequested = visual is Map && visual['local_capture_allowed'] == true;
+    final visualRequested =
+        visual is Map && visual['local_capture_allowed'] == true;
     final visualGranted = consent is Map && consent['granted'] == true;
+    final modelConsent = visual is Map ? visual['local_model_consent'] : null;
+    final visualModelProcessingGranted =
+        modelConsent is Map && modelConsent['granted'] == true;
     final statusLabel = switch (status) {
       'awaiting_user_approval' => 'Awaiting your approval',
-      'approved' => widget.isExecuting ? 'Executing' : 'Approved — ready to continue',
-      'executing' => widget.isExecuting ? 'Executing' : 'Execution paused — inspect Action ledger',
+      'approved' =>
+        widget.isExecuting ? 'Executing' : 'Approved — ready to continue',
+      'executing' =>
+        widget.isExecuting
+            ? 'Executing'
+            : 'Execution paused — inspect Action ledger',
       'rejected' => 'Rejected',
       'expired' => 'Approval expired',
       'verifying' => 'Verifying outcome',
@@ -343,20 +432,56 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
       'unknown' => 'Outcome unknown — do not replay',
       _ => status,
     };
-    final goal = intent is Map ? intent['goal']?.toString() ?? 'Unavailable' : 'Unavailable';
-    final successConditions = intent is Map ? intent['success_conditions'] : null;
-    final applicationTargets = scope is Map ? scope['application_targets'] : null;
-    final visualConsentEligible = visualRequested &&
-        applicationTargets is List && applicationTargets.length == 1 &&
+    final goal = intent is Map
+        ? intent['goal']?.toString() ?? 'Unavailable'
+        : 'Unavailable';
+    final successConditions = intent is Map
+        ? intent['success_conditions']
+        : null;
+    final applicationTargets = scope is Map
+        ? scope['application_targets']
+        : null;
+    final visualConsentEligible =
+        visualRequested &&
+        applicationTargets is List &&
+        applicationTargets.length == 1 &&
         applicationTargets.single is String;
     final allowedEffects = scope is Map ? scope['allowed_effects'] : null;
     final allowedActions = scope is Map ? scope['allowed_action_types'] : null;
+    final actionPlan = envelope is Map ? envelope['action_plan'] : null;
+    final actionPlanReviewable =
+        allowedActions is List &&
+            (actionPlan is List &&
+                actionPlan.length == allowedActions.length &&
+                actionPlan.asMap().entries.every(
+                  (entry) =>
+                      entry.value is Map &&
+                      entry.value['action_type'] == allowedActions[entry.key] &&
+                      entry.value['target'] is Map,
+                )) ||
+        actionPlan == null &&
+            allowedActions is List &&
+            allowedActions.every(
+              (action) =>
+                  action == 'LAUNCH_APPLICATION' ||
+                  action == 'FOCUS_APPLICATION',
+            );
     final allowedPaths = scope is Map ? scope['allowed_paths'] : null;
-    final maxActions = scope is Map ? scope['max_action_count']?.toString() ?? '—' : '—';
-    final deadline = scope is Map ? scope['deadline_seconds']?.toString() ?? '—' : '—';
-    final workspace = scope is Map ? scope['workspace_root_id']?.toString() ?? '—' : '—';
-    final captureAllowed = visual is Map ? visual['local_capture_allowed']?.toString() ?? 'unknown' : 'unknown';
-    final remoteAllowed = visual is Map ? visual['remote_provider_disclosure_allowed']?.toString() ?? 'unknown' : 'unknown';
+    final maxActions = scope is Map
+        ? scope['max_action_count']?.toString() ?? '—'
+        : '—';
+    final deadline = scope is Map
+        ? scope['deadline_seconds']?.toString() ?? '—'
+        : '—';
+    final workspace = scope is Map
+        ? scope['workspace_root_id']?.toString() ?? '—'
+        : '—';
+    final captureAllowed = visual is Map
+        ? visual['local_capture_allowed']?.toString() ?? 'unknown'
+        : 'unknown';
+    final remoteAllowed = visual is Map
+        ? visual['remote_provider_disclosure_allowed']?.toString() ?? 'unknown'
+        : 'unknown';
     final actionLedger = operation['action_ledger'];
     final resumable = ComputerUseOperationRunner.canResume(operation);
 
@@ -365,7 +490,9 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 620),
         child: Card(
-          key: ValueKey<String>('computer-use-operation-${operation['operation_id']}'),
+          key: ValueKey<String>(
+            'computer-use-operation-${operation['operation_id']}',
+          ),
           color: MyAgentTokens.surfaceRaised,
           shape: RoundedRectangleBorder(
             side: BorderSide(color: MyAgentTokens.border),
@@ -376,19 +503,46 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(children: [
-                  const Icon(Icons.task_alt_rounded, size: 18),
-                  const SizedBox(width: 8),
-                  const Expanded(child: Text('Computer Use Operation', style: TextStyle(fontWeight: FontWeight.w600))),
-                  Flexible(child: Text(statusLabel, textAlign: TextAlign.end, style: Theme.of(context).textTheme.labelSmall)),
-                ]),
+                Row(
+                  children: [
+                    const Icon(Icons.task_alt_rounded, size: 18),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        'Computer Use Operation',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    Flexible(
+                      child: Text(
+                        statusLabel,
+                        textAlign: TextAlign.end,
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 10),
                 Text(goal, style: Theme.of(context).textTheme.titleSmall),
+                Text('Provider: ${operation['provider_id'] ?? 'Unavailable'}'),
+                Text('Model: ${operation['model_id'] ?? 'Unavailable'}'),
                 const SizedBox(height: 8),
                 Text('Success conditions: ${_values(successConditions)}'),
                 Text('Application targets: ${_values(applicationTargets)}'),
                 Text('Allowed effects: ${_values(allowedEffects)}'),
-                Text('Allowed Action types: ${_values(allowedActions)}'),
+                Text('Ordered Action types: ${_values(allowedActions)}'),
+                const SizedBox(height: 4),
+                const Text(
+                  'Exact targets for approval',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                if (actionPlan is List)
+                  for (var index = 0; index < actionPlan.length; index++)
+                    Text(
+                      '${index + 1}. ${actionPlan[index] is Map ? actionPlan[index]['action_type'] ?? 'Action' : 'Action'} → ${_actionTargetDescription(actionPlan[index] is Map ? actionPlan[index]['target'] : null)}',
+                    )
+                else
+                  const Text('Target plan unavailable.'),
                 Text('Allowed workspace paths: ${_values(allowedPaths)}'),
                 Text('Workspace identity: $workspace'),
                 Text('Action limit: $maxActions'),
@@ -398,57 +552,120 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
                 if (visualConsentEligible && !visualGranted && pending) ...[
                   const SizedBox(height: 8),
                   CheckboxListTile(
-                    key: ValueKey<String>('visual-capture-consent-${operation['operation_id']}'),
+                    key: ValueKey<String>(
+                      'visual-capture-consent-${operation['operation_id']}',
+                    ),
                     contentPadding: EdgeInsets.zero,
                     value: _visualCaptureConsent,
-                    onChanged: widget.isDeciding ? null : (value) {
-                      setState(() => _visualCaptureConsent = value == true);
-                    },
+                    onChanged: widget.isDeciding
+                        ? null
+                        : (value) {
+                            setState(
+                              () => _visualCaptureConsent = value == true,
+                            );
+                          },
                     controlAffinity: ListTileControlAffinity.leading,
                     title: const Text('Allow one local visual capture'),
                     subtitle: const Text(
-                      'Optional and separate from Operation approval. For the Operation goal shown above, MyAgent may capture one uniquely identified visible window of the listed application, keep it in memory for up to 30 seconds, and never send image bytes to the Provider, chat history, logs, or telemetry. macOS Screen Recording permission is also required.',
+                      'Optional and separate from Operation approval. MyAgent may capture one uniquely identified visible window of the listed application and keep it in memory for up to 30 seconds. This does not authorize sending the image to any model. macOS Screen Recording permission is also required.',
+                    ),
+                  ),
+                ],
+                if (visualConsentEligible &&
+                    widget.supportsLocalVisionModel &&
+                    _visualCaptureConsent &&
+                    !visualModelProcessingGranted &&
+                    pending) ...[
+                  CheckboxListTile(
+                    key: ValueKey<String>(
+                      'visual-model-processing-consent-${operation['operation_id']}',
+                    ),
+                    contentPadding: EdgeInsets.zero,
+                    value: _visualModelProcessingConsent,
+                    onChanged: widget.isDeciding
+                        ? null
+                        : (value) {
+                            setState(
+                              () =>
+                                  _visualModelProcessingConsent = value == true,
+                            );
+                          },
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: const Text(
+                      'Allow the original Local vision model to process the captured image',
+                    ),
+                    subtitle: Text(
+                      'Optional, separate consent for ${operation['model_id'] ?? 'the original model'}. Images are sent only to the local Ollama service; the model must report vision capability. API Providers and WebViews are not supported.',
                     ),
                   ),
                 ],
                 if (visualRequested && !visualConsentEligible && pending) ...[
                   const SizedBox(height: 6),
-                  const Text('Visual Capture consent is unavailable because the Operation does not identify exactly one application target.'),
+                  const Text(
+                    'Visual Capture consent is unavailable because the Operation does not identify exactly one application target.',
+                  ),
                 ],
                 if (visualGranted) ...[
                   const SizedBox(height: 6),
-                  const Text('Visual Capture consent: explicitly granted for one visible application window and one frame.'),
+                  const Text(
+                    'Visual Capture consent: explicitly granted for one visible application window and one frame.',
+                  ),
                 ],
-                if (contentBindings is List && contentBindings.isNotEmpty && pending) ...[
+                if (visualModelProcessingGranted) ...[
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Local model image-processing consent: explicitly granted for the original Provider and model.',
+                  ),
+                ],
+                if (contentBindings is List &&
+                    contentBindings.isNotEmpty &&
+                    pending) ...[
                   const SizedBox(height: 8),
-                  const Text('Exact text to be entered', style: TextStyle(fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Exact text to be entered',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   if (_contentPreviewLoading)
-                    const Text('Loading and verifying the exact text from the local Backend…')
-                  else if (_contentPreviewText != null && _contentPreviewError == null)
+                    const Text(
+                      'Loading and verifying the exact text from the local Backend…',
+                    )
+                  else if (_contentPreviewText != null &&
+                      _contentPreviewError == null)
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         border: Border.all(color: MyAgentTokens.border),
-                        borderRadius: BorderRadius.circular(MyAgentTokens.radiusSmall),
+                        borderRadius: BorderRadius.circular(
+                          MyAgentTokens.radiusSmall,
+                        ),
                       ),
                       child: SelectableText(
                         _contentPreviewText!,
-                        key: ValueKey<String>('operation-content-preview-${operation['operation_id']}'),
+                        key: ValueKey<String>(
+                          'operation-content-preview-${operation['operation_id']}',
+                        ),
                       ),
                     )
                   else
                     Text(
-                      _contentPreviewError ?? 'The exact bound text is not available for review. Approval remains disabled.',
+                      _contentPreviewError ??
+                          'The exact bound text is not available for review. Approval remains disabled.',
                     ),
                 ],
                 if (operation['expires_at'] is String) ...[
                   const SizedBox(height: 6),
-                  Text('Approval expires: ${operation['expires_at']}', style: Theme.of(context).textTheme.bodySmall),
+                  Text(
+                    'Approval expires: ${operation['expires_at']}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ],
                 if (actionLedger is List && actionLedger.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  const Text('Action lifecycle', style: TextStyle(fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Action lifecycle',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   for (final entry in actionLedger)
                     if (entry is Map)
                       Text(
@@ -458,26 +675,57 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
                 ],
                 if (pending) ...[
                   const SizedBox(height: 12),
-                  const Text('One approval covers this bounded Operation. Visual Capture is a separate optional consent; neither decision bypasses Backend policy, target validation, or macOS TCC.'),
+                  const Text(
+                    'One approval covers this bounded Operation. Visual Capture is a separate optional consent; neither decision bypasses Backend policy, target validation, or macOS TCC.',
+                  ),
                   const SizedBox(height: 10),
-                  Wrap(spacing: 8, children: [
-                    OutlinedButton(
-                      key: ValueKey<String>('reject-computer-use-operation-${operation['operation_id']}'),
-                      onPressed: widget.isDeciding || widget.onDecision == null ? null : () => widget.onDecision!('rejected', false),
-                      child: const Text('Reject Operation'),
-                    ),
-                    FilledButton(
-                      key: ValueKey<String>('approve-computer-use-operation-${operation['operation_id']}'),
-                      onPressed: widget.isDeciding || widget.onDecision == null || !contentBindingsReviewable ? null : () => widget.onDecision!('approved', _visualCaptureConsent),
-                      child: widget.isDeciding
-                          ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Text('Approve Operation'),
-                    ),
-                  ]),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      OutlinedButton(
+                        key: ValueKey<String>(
+                          'reject-computer-use-operation-${operation['operation_id']}',
+                        ),
+                        onPressed:
+                            widget.isDeciding || widget.onDecision == null
+                            ? null
+                            : () =>
+                                  widget.onDecision!('rejected', false, false),
+                        child: const Text('Reject Operation'),
+                      ),
+                      FilledButton(
+                        key: ValueKey<String>(
+                          'approve-computer-use-operation-${operation['operation_id']}',
+                        ),
+                        onPressed:
+                            widget.isDeciding ||
+                                widget.onDecision == null ||
+                                !contentBindingsReviewable ||
+                                !actionPlanReviewable
+                            ? null
+                            : () => widget.onDecision!(
+                                'approved',
+                                _visualCaptureConsent,
+                                _visualModelProcessingConsent,
+                              ),
+                        child: widget.isDeciding
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text('Approve Operation'),
+                      ),
+                    ],
+                  ),
                 ],
                 if (status == 'approved') ...[
                   const SizedBox(height: 8),
-                  const Text('One approval authorizes the bounded Action sequence. Each Action is still admitted and verified by Backend.'),
+                  const Text(
+                    'One approval authorizes the bounded Action sequence. Each Action is still admitted and verified by Backend.',
+                  ),
                 ],
                 if (status == 'executing') ...[
                   const SizedBox(height: 8),
@@ -490,24 +738,38 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
                 ],
                 if (widget.isExecuting) ...[
                   const SizedBox(height: 8),
-                  const Row(children: [
-                    SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-                    SizedBox(width: 8),
-                    Text('Running approved Operation…'),
-                  ]),
+                  const Row(
+                    children: [
+                      SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      SizedBox(width: 8),
+                      Text('Running approved Operation…'),
+                    ],
+                  ),
                 ],
                 if (resumable) ...[
                   const SizedBox(height: 10),
                   FilledButton.icon(
-                    key: ValueKey<String>('continue-computer-use-operation-' + (operation['operation_id']?.toString() ?? '')),
-                    onPressed: widget.isExecuting || widget.onContinue == null ? null : widget.onContinue,
+                    key: ValueKey<String>(
+                      'continue-computer-use-operation-' +
+                          (operation['operation_id']?.toString() ?? ''),
+                    ),
+                    onPressed: widget.isExecuting || widget.onContinue == null
+                        ? null
+                        : widget.onContinue,
                     icon: const Icon(Icons.play_arrow_rounded, size: 18),
                     label: const Text('Continue Operation'),
                   ),
                 ],
                 if (status == 'unknown') ...[
                   const SizedBox(height: 8),
-                  Text('The Operation may have produced side effects. Do not submit or replay it automatically.', style: Theme.of(context).textTheme.bodySmall),
+                  Text(
+                    'The Operation may have produced side effects. Do not submit or replay it automatically.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ],
               ],
             ),
@@ -547,18 +809,31 @@ class _ComputerUseProposalCard extends StatelessWidget {
     final parameters = proposal['parameters'];
     final pending = proposalStatus == 'pending_approval';
     final approved = proposalStatus == 'approved' && executionState == null;
-    final terminal = const {'succeeded', 'failed', 'unknown', 'disabled', 'cancelled', 'not_found', 'conflict', 'request_failed'};
-    final resultCode = executionState?['result_code'] ?? proposal['execution_result_code'];
-    final resultData = executionState?['result_data'] ?? proposal['execution_result_data'];
+    final terminal = const {
+      'succeeded',
+      'failed',
+      'unknown',
+      'disabled',
+      'cancelled',
+      'not_found',
+      'conflict',
+      'request_failed',
+    };
+    final resultCode =
+        executionState?['result_code'] ?? proposal['execution_result_code'];
+    final resultData =
+        executionState?['result_data'] ?? proposal['execution_result_data'];
     final statusLabel = switch (status) {
       'disabled' => 'Execution disabled by backend',
       'busy' => 'Execution busy',
       'succeeded' => 'Execution succeeded',
       'failed' => 'Execution failed',
-      'unknown' || 'request_failed' => 'Execution outcome unknown — do not retry',
+      'unknown' ||
+      'request_failed' => 'Execution outcome unknown — do not retry',
       'executing' => 'Executing',
       'cancellation_confirmed' => 'Cancellation confirmed — outcome unknown',
-      'cancellation_unconfirmed' => 'Cancellation unconfirmed — outcome unknown',
+      'cancellation_unconfirmed' =>
+        'Cancellation unconfirmed — outcome unknown',
       'cancellation_requested' => 'Cancellation requested — outcome unknown',
       'cancelled' => 'Execution cancelled',
       'not_found' => 'Proposal not found',
@@ -570,98 +845,177 @@ class _ComputerUseProposalCard extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 620),
         child: Card(
-          key: ValueKey<String>('computer-use-proposal-${proposal['proposal_id']}'),
+          key: ValueKey<String>(
+            'computer-use-proposal-${proposal['proposal_id']}',
+          ),
           color: MyAgentTokens.surfaceRaised,
-          shape: RoundedRectangleBorder(side: BorderSide(color: MyAgentTokens.border), borderRadius: BorderRadius.circular(MyAgentTokens.radiusLarge)),
+          shape: RoundedRectangleBorder(
+            side: BorderSide(color: MyAgentTokens.border),
+            borderRadius: BorderRadius.circular(MyAgentTokens.radiusLarge),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(14),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                const Icon(Icons.desktop_windows_outlined, size: 18),
-                const SizedBox(width: 8),
-                const Expanded(child: Text('Computer Use action proposal', style: TextStyle(fontWeight: FontWeight.w600))),
-                Flexible(child: Text(statusLabel, textAlign: TextAlign.end, style: Theme.of(context).textTheme.labelSmall)),
-              ]),
-              const SizedBox(height: 10),
-              Text(action, style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 6),
-              SelectableText(parameters is Map ? parameters.toString() : '{}'),
-              if (resultCode is String && resultCode.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                SelectableText('Result code: $resultCode', style: Theme.of(context).textTheme.bodySmall),
-              ],
-              if (resultData is Map && resultData.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                const Text('Execution details', style: TextStyle(fontWeight: FontWeight.w600)),
-                for (final entry in resultData.entries)
-                  if (entry.key != 'image_base64' &&
-                      !(entry.key == 'mime_type' &&
-                          resultData.containsKey('image_base64')))
-                    SelectableText('${entry.key}: ${entry.value}', style: Theme.of(context).textTheme.bodySmall),
-              ],
-              if (pending) ...[
-                const SizedBox(height: 10),
-                const Text('Approval records your decision only. Execution requires a separate explicit action.'),
-                const SizedBox(height: 10),
-                Wrap(spacing: 8, children: [
-                  OutlinedButton(onPressed: onDecision == null ? null : () => onDecision!('rejected'), child: const Text('Reject')),
-                  FilledButton(onPressed: onDecision == null ? null : () => onDecision!('approved'), child: const Text('Approve action')),
-                ]),
-              ],
-              if (approved) ...[
-                const SizedBox(height: 10),
-                FilledButton.icon(
-                  key: ValueKey<String>('execute-computer-use-${proposal['proposal_id']}'),
-                  onPressed: isExecuting ? null : onExecute,
-                  icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                  label: const Text('Execute approved action'),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.desktop_windows_outlined, size: 18),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        'Computer Use action proposal',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    Flexible(
+                      child: Text(
+                        statusLabel,
+                        textAlign: TextAlign.end,
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-              if (isExecuting) ...[
                 const SizedBox(height: 10),
-                const Row(children: [
-                  SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-                  SizedBox(width: 8),
-                  Text('Submitting execution request…'),
-                ]),
-              ],
-              if ((status == 'executing' || status == 'busy' ||
-                      status == 'cancellation_confirmed' ||
-                      status == 'cancellation_unconfirmed') &&
-                  (onRefresh != null || onCancel != null)) ...[
-                const SizedBox(height: 8),
-                Wrap(spacing: 8, children: [
-                  if (onRefresh != null)
-                    TextButton.icon(
-                      onPressed: onRefresh,
-                      icon: const Icon(Icons.refresh_rounded, size: 16),
-                      label: const Text('Refresh execution status'),
-                    ),
-                  if (status == 'executing' && onCancel != null)
-                    OutlinedButton.icon(
-                      key: ValueKey<String>('cancel-computer-use-${proposal['proposal_id']}'),
-                      onPressed: isCancelling ? null : onCancel,
-                      icon: isCancelling
-                          ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.stop_circle_outlined, size: 16),
-                      label: Text(isCancelling ? 'Requesting cancellation…' : 'Cancel action'),
-                    ),
-                ]),
-              ],
-              if (status == 'cancellation_requested' || status == 'cancellation_confirmed' || status == 'cancellation_unconfirmed') ...[
+                Text(action, style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 6),
-                Text('Cancellation does not prove that an OS side effect was rolled back. The final outcome remains unknown until status is refreshed.', style: Theme.of(context).textTheme.bodySmall),
-              ],
-              if (terminal.contains(status)) ...[
-                const SizedBox(height: 8),
-                Text(
-                  status == 'unknown' || status == 'request_failed'
-                      ? 'The action may have taken effect. Do not submit it again.'
-                      : 'Execution cannot be automatically repeated.',
-                  style: Theme.of(context).textTheme.bodySmall,
+                SelectableText(
+                  parameters is Map ? parameters.toString() : '{}',
                 ),
+                if (resultCode is String && resultCode.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  SelectableText(
+                    'Result code: $resultCode',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+                if (resultData is Map && resultData.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Execution details',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  for (final entry in resultData.entries)
+                    if (entry.key != 'image_base64' &&
+                        !(entry.key == 'mime_type' &&
+                            resultData.containsKey('image_base64')))
+                      SelectableText(
+                        '${entry.key}: ${entry.value}',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                ],
+                if (pending) ...[
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Approval records your decision only. Execution requires a separate explicit action.',
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      OutlinedButton(
+                        onPressed: onDecision == null
+                            ? null
+                            : () => onDecision!('rejected'),
+                        child: const Text('Reject'),
+                      ),
+                      FilledButton(
+                        onPressed: onDecision == null
+                            ? null
+                            : () => onDecision!('approved'),
+                        child: const Text('Approve action'),
+                      ),
+                    ],
+                  ),
+                ],
+                if (approved) ...[
+                  const SizedBox(height: 10),
+                  FilledButton.icon(
+                    key: ValueKey<String>(
+                      'execute-computer-use-${proposal['proposal_id']}',
+                    ),
+                    onPressed: isExecuting ? null : onExecute,
+                    icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                    label: const Text('Execute approved action'),
+                  ),
+                ],
+                if (isExecuting) ...[
+                  const SizedBox(height: 10),
+                  const Row(
+                    children: [
+                      SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      SizedBox(width: 8),
+                      Text('Submitting execution request…'),
+                    ],
+                  ),
+                ],
+                if ((status == 'executing' ||
+                        status == 'busy' ||
+                        status == 'cancellation_confirmed' ||
+                        status == 'cancellation_unconfirmed') &&
+                    (onRefresh != null || onCancel != null)) ...[
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      if (onRefresh != null)
+                        TextButton.icon(
+                          onPressed: onRefresh,
+                          icon: const Icon(Icons.refresh_rounded, size: 16),
+                          label: const Text('Refresh execution status'),
+                        ),
+                      if (status == 'executing' && onCancel != null)
+                        OutlinedButton.icon(
+                          key: ValueKey<String>(
+                            'cancel-computer-use-${proposal['proposal_id']}',
+                          ),
+                          onPressed: isCancelling ? null : onCancel,
+                          icon: isCancelling
+                              ? const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.stop_circle_outlined,
+                                  size: 16,
+                                ),
+                          label: Text(
+                            isCancelling
+                                ? 'Requesting cancellation…'
+                                : 'Cancel action',
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+                if (status == 'cancellation_requested' ||
+                    status == 'cancellation_confirmed' ||
+                    status == 'cancellation_unconfirmed') ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'Cancellation does not prove that an OS side effect was rolled back. The final outcome remains unknown until status is refreshed.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+                if (terminal.contains(status)) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    status == 'unknown' || status == 'request_failed'
+                        ? 'The action may have taken effect. Do not submit it again.'
+                        : 'Execution cannot be automatically repeated.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
               ],
-            ]),
+            ),
           ),
         ),
       ),

@@ -3,6 +3,7 @@ import asyncio
 import os
 import platform
 from pathlib import Path
+from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
@@ -537,9 +538,108 @@ def _register_local_computer_use_request(
         raise HTTPException(status_code=409, detail={"code": "REQUEST_IDENTITY_CONFLICT"})
 
 
+def _read_local_operation_visual_evidence(
+    request: dict, metadata: dict | None, *, model_id: str
+) -> bytes | None:
+    reference = request.get("visual_evidence_ref")
+    identities = {
+        "operation_id": request.get("operation_id"),
+        "approval_id": request.get("approval_id"),
+        "operation_digest": request.get("operation_digest"),
+    }
+    if reference is None and all(value is None for value in identities.values()):
+        return None
+    if (
+        metadata is None
+        or not isinstance(reference, str)
+        or not reference.strip()
+        or len(reference) > 128
+        or not isinstance(identities["operation_id"], str)
+        or len(identities["operation_id"]) != 32
+        or any(c not in "0123456789abcdef" for c in identities["operation_id"])
+        or not isinstance(identities["approval_id"], str)
+        or len(identities["approval_id"]) != 32
+        or any(c not in "0123456789abcdef" for c in identities["approval_id"])
+        or not isinstance(identities["operation_digest"], str)
+        or len(identities["operation_digest"]) != 64
+        or any(c not in "0123456789abcdef" for c in identities["operation_digest"])
+    ):
+        raise HTTPException(status_code=422, detail={"code": "INVALID_VISUAL_INFERENCE_IDENTITY"})
+    from api.computer_use_approvals import approval_store, visual_evidence_store
+
+    operation = approval_store.get_operation(identities["operation_id"])
+    if (
+        not isinstance(operation, dict)
+        or operation.get("status") not in {"approved", "executing"}
+        or operation.get("approval_id") != identities["approval_id"]
+        or operation.get("operation_digest") != identities["operation_digest"]
+        or operation.get("request_id") != metadata["request_id"]
+        or operation.get("conversation_id") != metadata["conversation_id"]
+        or operation.get("provider_id") != metadata["provider_id"]
+        or operation.get("model_id") != model_id
+    ):
+        raise HTTPException(status_code=409, detail={"code": "VISUAL_INFERENCE_OPERATION_MISMATCH"})
+    envelope = operation.get("envelope")
+    visual = envelope.get("visual_observation") if isinstance(envelope, dict) else None
+    scope = envelope.get("scope") if isinstance(envelope, dict) else None
+    targets = scope.get("application_targets") if isinstance(scope, dict) else None
+    capture_consent = visual.get("desktop_consent") if isinstance(visual, dict) else None
+    model_consent = visual.get("local_model_consent") if isinstance(visual, dict) else None
+    if (
+        not isinstance(targets, list)
+        or len(targets) != 1
+        or not isinstance(targets[0], str)
+        or not isinstance(capture_consent, dict)
+        or capture_consent.get("granted") is not True
+        or capture_consent.get("source") != "authenticated_desktop_decision"
+        or capture_consent.get("operation_id") != identities["operation_id"]
+        or capture_consent.get("request_id") != metadata["request_id"]
+        or capture_consent.get("conversation_id") != metadata["conversation_id"]
+        or capture_consent.get("approved_proposal_digest") != operation.get("decision_request_digest")
+        or capture_consent.get("target_application_id") != targets[0]
+        or capture_consent.get("capture_mode") != "one_shot"
+        or capture_consent.get("max_frames") != 1
+        or not isinstance(model_consent, dict)
+        or model_consent.get("granted") is not True
+        or model_consent.get("source") != "authenticated_desktop_decision"
+        or model_consent.get("request_id") != metadata["request_id"]
+        or model_consent.get("conversation_id") != metadata["conversation_id"]
+        or model_consent.get("provider_id") != metadata["provider_id"]
+        or model_consent.get("model_id") != model_id
+        or model_consent.get("operation_id") != identities["operation_id"]
+        or model_consent.get("approved_proposal_digest") != operation.get("decision_request_digest")
+        or model_consent.get("destination") != "original_local_model"
+    ):
+        raise HTTPException(status_code=403, detail={"code": "LOCAL_MODEL_VISUAL_CONSENT_REQUIRED"})
+    evidence_metadata = visual_evidence_store.get_metadata(
+        reference,
+        operation_id=identities["operation_id"],
+        approval_id=identities["approval_id"],
+        request_id=metadata["request_id"],
+        conversation_id=metadata["conversation_id"],
+        operation_digest=identities["operation_digest"],
+    )
+    if (
+        not isinstance(evidence_metadata, dict)
+        or evidence_metadata.get("application_id") != targets[0]
+    ):
+        raise HTTPException(status_code=409, detail={"code": "VISUAL_EVIDENCE_NOT_AVAILABLE"})
+    image = visual_evidence_store.get(
+        reference,
+        operation_id=identities["operation_id"],
+        approval_id=identities["approval_id"],
+        request_id=metadata["request_id"],
+        conversation_id=metadata["conversation_id"],
+        operation_digest=identities["operation_digest"],
+    )
+    if image is None:
+        raise HTTPException(status_code=409, detail={"code": "VISUAL_EVIDENCE_NOT_AVAILABLE"})
+    return image
+
+
 @router.post("/ollama/generate")
 async def generate_with_local_ollama(request: dict):
-    """Run one text-only prompt on a model already installed in loopback Ollama."""
+    """Run text or explicitly consented, Operation-bound vision inference in loopback Ollama."""
     from agent.inference.ollama_inference import OllamaInferenceError, OllamaInferenceService
 
     if (
@@ -548,6 +648,7 @@ async def generate_with_local_ollama(request: dict):
             "model", "prompt", "computer_use_enabled",
             "provider_id", "conversation_id", "request_id",
             "disclosure_id", "disclosure_digest",
+            "visual_evidence_ref", "operation_id", "approval_id", "operation_digest",
         }
         or not {"model", "prompt"}.issubset(request)
     ):
@@ -570,6 +671,9 @@ async def generate_with_local_ollama(request: dict):
 
     async def run_inference():
         try:
+            visual_image = _read_local_operation_visual_evidence(
+                request, metadata, model_id=request["model"]
+            )
             inference_prompt = request["prompt"]
             if disclosure_id is not None:
                 from agent.computer_use.data_envelope import MAX_COMPUTER_USE_TEXT_FILE_BYTES
@@ -614,9 +718,13 @@ async def generate_with_local_ollama(request: dict):
                     + shared_text
                     + "\n</user_selected_text_file>"
                 )
-            result = await OllamaInferenceService().generate(
-                model=request["model"], prompt=inference_prompt,
-            )
+            inference_arguments: dict[str, Any] = {
+                "model": request["model"],
+                "prompt": inference_prompt,
+            }
+            if visual_image is not None:
+                inference_arguments["image"] = visual_image
+            result = await OllamaInferenceService().generate(**inference_arguments)
             return _local_cu_response(
                 result, metadata if request.get("computer_use_enabled", False) else None,
             )

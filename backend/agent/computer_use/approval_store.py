@@ -856,13 +856,31 @@ class ComputerUseApprovalStore:
         self, operation_id: str, *, approval_id: str, decision: str,
         expected_digest: str, request_id: str, conversation_id: str,
         visual_capture_consent: bool = False,
+        visual_model_processing_consent: bool = False,
+        visual_api_processing_consent: bool = False,
     ) -> dict[str, Any]:
         if decision not in {"approved", "rejected"}:
             raise ValueError("decision must be approved or rejected")
         if type(visual_capture_consent) is not bool:
             raise ValueError("visual_capture_consent must be a boolean")
+        if type(visual_model_processing_consent) is not bool:
+            raise ValueError("visual_model_processing_consent must be a boolean")
+        if type(visual_api_processing_consent) is not bool:
+            raise ValueError("visual_api_processing_consent must be a boolean")
         if visual_capture_consent and decision != "approved":
             raise ApprovalConflict("Visual Capture consent cannot accompany a rejected Operation")
+        if visual_model_processing_consent and (
+            decision != "approved" or not visual_capture_consent
+        ):
+            raise ApprovalConflict(
+                "Local model image processing requires approved Visual Capture consent"
+            )
+        if visual_api_processing_consent and (
+            decision != "approved" or not visual_capture_consent
+        ):
+            raise ApprovalConflict(
+                "API image processing requires approved Visual Capture consent"
+            )
         for value in (approval_id, request_id, conversation_id):
             if not isinstance(value, str) or not value.strip() or len(value) > 256:
                 raise ValueError("Operation decision identity is invalid")
@@ -898,7 +916,27 @@ class ComputerUseApprovalStore:
                         isinstance(consent_record, dict)
                         and consent_record.get("granted") is True
                     )
-                    if granted != visual_capture_consent:
+                    model_consent = (
+                        visual_record.get("local_model_consent")
+                        if isinstance(visual_record, dict) else None
+                    )
+                    api_consent = (
+                        visual_record.get("api_model_consent")
+                        if isinstance(visual_record, dict) else None
+                    )
+                    model_granted = (
+                        isinstance(model_consent, dict)
+                        and model_consent.get("granted") is True
+                    )
+                    api_granted = (
+                        isinstance(api_consent, dict)
+                        and api_consent.get("granted") is True
+                    )
+                    if (
+                        granted != visual_capture_consent
+                        or model_granted != visual_model_processing_consent
+                        or api_granted != visual_api_processing_consent
+                    ):
                         raise ApprovalConflict("Operation decision retry changed Visual Capture consent")
                     return self._public_operation(record)
                 raise ApprovalConflict("Operation already has a conflicting decision")
@@ -939,6 +977,36 @@ class ComputerUseApprovalStore:
                     "granted_at": _stamp(_now()),
                 }
                 visual["desktop_consent"] = consent
+                if visual_model_processing_consent:
+                    visual["local_model_consent"] = {
+                        "schema_version": 1,
+                        "granted": True,
+                        "source": "authenticated_desktop_decision",
+                        "operation_id": operation_id,
+                        "request_id": request_id,
+                        "conversation_id": conversation_id,
+                        "approved_proposal_digest": expected_digest,
+                        "provider_id": record["provider_id"],
+                        "model_id": record["model_id"],
+                        "purpose": envelope["intent"]["goal"],
+                        "destination": "original_local_model",
+                        "granted_at": _stamp(_now()),
+                    }
+                if visual_api_processing_consent:
+                    visual["api_model_consent"] = {
+                        "schema_version": 1,
+                        "granted": True,
+                        "source": "authenticated_desktop_decision",
+                        "operation_id": operation_id,
+                        "request_id": request_id,
+                        "conversation_id": conversation_id,
+                        "approved_proposal_digest": expected_digest,
+                        "provider_id": record["provider_id"],
+                        "model_id": record["model_id"],
+                        "purpose": envelope["intent"]["goal"],
+                        "destination": "exact_api_provider_model",
+                        "granted_at": _stamp(_now()),
+                    }
                 record["operation_digest"] = hashlib.sha256(_canonical({
                     "contract_version": "1.0",
                     "policy_version": record["policy_version"],

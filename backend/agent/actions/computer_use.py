@@ -73,7 +73,8 @@ class ComputerUseActionExecutor(Action):
                     target_locator = action_parameters["target"]
                     visual_target_keys = {
                         "evidence_ref", "observation_ref", "application_id", "window_id",
-                        "ax_window_id", "x_pixel", "y_pixel",
+                        "ax_window_id", "image_width", "image_height", "window_frame",
+                        "x_pixel", "y_pixel",
                     }
                     if isinstance(target_locator, Mapping) and set(target_locator) == visual_target_keys:
                         dispatch = getattr(native_input, "click_visual_for_operation", None)

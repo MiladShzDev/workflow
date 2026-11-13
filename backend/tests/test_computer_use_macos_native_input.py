@@ -76,6 +76,24 @@ def _visual_target() -> VisualOperationTarget:
     )
 
 
+def _approved_visual_selector() -> dict:
+    target = _visual_target()
+    return {
+        "kind": "visual_point",
+        "application_id": target.application_id,
+        "window_id": target.window_id,
+        "ax_window_id": target.ax_window_id,
+        "image_width": target.image_width,
+        "image_height": target.image_height,
+        "window_frame": dict(target.window_frame),
+        "x_pixel": target.x_pixel,
+        "y_pixel": target.y_pixel,
+        "role": "AXCheckBox",
+        "label": "Enable feature",
+        "identifier": "consent-checkbox",
+    }
+
+
 def _binding() -> ObservationTargetBinding:
     return ObservationTargetBinding(
         request_id="request-1",
@@ -124,19 +142,48 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
     def _operation_action_context(self, action_type, parameters):
         operation_id = "o" * 32
         action_id = "a" * 32
+        locator = parameters.get("target") if isinstance(parameters, dict) else None
+        if isinstance(locator, dict) and "evidence_ref" in locator:
+            plan_target = {
+                "kind": "visual_point",
+                "application_id": locator["application_id"],
+                "window_id": locator["window_id"],
+                "ax_window_id": locator["ax_window_id"],
+                "image_width": locator["image_width"],
+                "image_height": locator["image_height"],
+                "window_frame": locator["window_frame"],
+                "x_pixel": locator["x_pixel"],
+                "y_pixel": locator["y_pixel"],
+                "role": "AXCheckBox",
+                "label": "Enable feature",
+                "identifier": "consent-checkbox",
+            }
+        else:
+            plan_target = {
+                "kind": "semantic_element",
+                "role": "AXButton",
+                "label": "Save",
+                "identifier": "save-button",
+            }
         operation = {
             "status": "executing",
             "operation_id": operation_id,
             "request_id": "request-1",
             "conversation_id": "c" * 32,
             "created_at": datetime.now(timezone.utc).isoformat(),
-            "envelope": {"scope": {
-                "application_targets": ["com.example.editor"],
-                "deadline_seconds": 60,
-            }},
+            "envelope": {
+                "scope": {
+                    "application_targets": ["com.example.editor"],
+                    "deadline_seconds": 60,
+                },
+                "action_plan": [{
+                    "action_type": action_type,
+                    "target": plan_target,
+                }],
+            },
             "action_ledger": [{
                 "action_id": action_id, "action_type": action_type,
-                "status": "admitted", "parameters": parameters,
+                "sequence": 1, "status": "admitted", "parameters": parameters,
             }],
         }
         state = {
@@ -187,7 +234,9 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         locator = {
             "evidence_ref": "visual-ref", "observation_ref": "observation-ref",
             "application_id": "com.example.editor", "window_id": 42,
-            "ax_window_id": "Document", "x_pixel": 50, "y_pixel": 40,
+            "ax_window_id": "Document", "image_width": 100, "image_height": 80,
+            "window_frame": {"x": 10.0, "y": 20.0, "width": 800.0, "height": 600.0},
+            "x_pixel": 50, "y_pixel": 40,
         }
         context = self._operation_action_context("CLICK", {"target": locator})
         target = _visual_target()
@@ -219,13 +268,16 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             target, operation_record=context.operation_record,
             request_state=context.request_state,
             conversation_id=context.conversation_id, timeout_seconds=6,
+            expected_ax_target=_approved_visual_selector(),
         )
 
     def test_visual_click_for_operation_rejects_unadmitted_locator_before_resolution(self):
         locator = {
             "evidence_ref": "visual-ref", "observation_ref": "observation-ref",
             "application_id": "com.example.editor", "window_id": 42,
-            "ax_window_id": "Document", "x_pixel": 50, "y_pixel": 40,
+            "ax_window_id": "Document", "image_width": 100, "image_height": 80,
+            "window_frame": {"x": 10.0, "y": 20.0, "width": 800.0, "height": 600.0},
+            "x_pixel": 50, "y_pixel": 40,
         }
         context = self._operation_action_context("CLICK", {"target": {**locator, "x_pixel": 51}})
         with patch.object(self.resolver, "resolve_visual_target") as resolve:
@@ -564,6 +616,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             receipt = self.adapter.click_visual(
                 _visual_target(), operation_record=self.operation,
                 request_state=self.request_state, conversation_id=self.conversation_id,
+                expected_ax_target=_approved_visual_selector(),
             )
         self.assertEqual(receipt.event_count, 2)
         self.assertEqual(dict(receipt.verification_target), verification_target)
@@ -575,6 +628,9 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             "window_frame": {"x": 10.0, "y": 20.0, "width": 800.0, "height": 600.0},
             "x_pixel": 50, "y_pixel": 40, "ax_window_id": "Document",
             "process_id": 4321, "process_instance_id": "4321:1793872800000",
+            "expected_ax_identifier": "consent-checkbox",
+            "expected_ax_label": "Enable feature",
+            "expected_ax_role": "AXCheckBox",
             "operation_deadline_epoch": self.adapter._operation_deadline_epoch(self.operation),
         })
 
@@ -583,11 +639,14 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             _visual_target(), observation_ref=None, ax_window_id=None,
             process_id=None, process_instance_id=None, ax_observed_at=None,
         )
+        selector = _approved_visual_selector()
+        selector["ax_window_id"] = None
         with patch.object(self.process_manager, "run") as run:
             with self.assertRaisesRegex(NativeInputError, "visual_click_requires_unique_ax_mapping"):
                 self.adapter.click_visual(
                     target, operation_record=self.operation,
                     request_state=self.request_state, conversation_id=self.conversation_id,
+                    expected_ax_target=selector,
                 )
         run.assert_not_called()
 
@@ -605,6 +664,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
                 self.adapter.click_visual(
                     _visual_target(), operation_record=self.operation,
                     request_state=self.request_state, conversation_id=self.conversation_id,
+                    expected_ax_target=_approved_visual_selector(),
                 )
         run.assert_called_once()
 
@@ -624,6 +684,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
                 self.adapter.click_visual(
                     _visual_target(), operation_record=self.operation,
                     request_state=self.request_state, conversation_id=self.conversation_id,
+                    expected_ax_target=_approved_visual_selector(),
                 )
 
     def test_semantic_key_uses_only_allowlisted_single_key(self):
@@ -892,6 +953,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
                     operation_record=self.operation,
                     request_state=self.request_state,
                     conversation_id=self.conversation_id,
+                    expected_ax_target=_approved_visual_selector(),
                 )
         run.assert_not_called()
 
@@ -946,6 +1008,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
                 operation_record=self.operation,
                 request_state=self.request_state,
                 conversation_id=self.conversation_id,
+                expected_ax_target=_approved_visual_selector(),
             )
         self.assertEqual(receipt.status, "dispatched_unverified")
         payload = json.loads(run.call_args.kwargs["input_data"])

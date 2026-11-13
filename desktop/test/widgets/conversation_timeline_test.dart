@@ -92,6 +92,22 @@ void main() {
           'max_action_count': 2,
           'deadline_seconds': 120,
         },
+        'action_plan': [
+          {
+            'action_type': 'LAUNCH_APPLICATION',
+            'target': {
+              'kind': 'application',
+              'application_id': 'Calculator',
+            },
+          },
+          {
+            'action_type': 'FOCUS_APPLICATION',
+            'target': {
+              'kind': 'application',
+              'application_id': 'Calculator',
+            },
+          },
+        ],
         'content_bindings': [],
         'visual_observation': {
           'local_capture_allowed': false,
@@ -106,7 +122,7 @@ void main() {
             messages: const [{'role': 'user', 'content': 'Open Calculator'}],
             expand: true,
             operations: [operation],
-            onOperationDecision: (value, choice, consent) async {
+            onOperationDecision: (value, choice, consent, modelConsent) async {
               decided = value;
               decision = choice;
               visualConsent = consent;
@@ -118,7 +134,8 @@ void main() {
 
     expect(find.text('Computer Use Operation'), findsOneWidget);
     expect(find.text('Open Calculator and focus it'), findsOneWidget);
-    expect(find.text('Allowed Action types: LAUNCH_APPLICATION, FOCUS_APPLICATION'), findsOneWidget);
+    expect(find.text('Ordered Action types: LAUNCH_APPLICATION, FOCUS_APPLICATION'), findsOneWidget);
+    expect(find.text('1. LAUNCH_APPLICATION → Application Calculator'), findsOneWidget);
     expect(find.text('Approve Operation'), findsOneWidget);
     expect(find.text('Reject Operation'), findsOneWidget);
     expect(find.text('Approve action'), findsNothing);
@@ -131,6 +148,52 @@ void main() {
     expect(decided?['operation_id'], 'oooooooooooooooooooooooooooooooo');
     expect(decision, 'approved');
     expect(visualConsent, isFalse);
+  });
+
+  testWidgets('blocks approval when an interactive Action lacks a visible target plan', (tester) async {
+    final operation = {
+      'operation_id': 'i' * 32,
+      'approval_id': 'a' * 32,
+      'operation_digest': 'b' * 64,
+      'status': 'awaiting_user_approval',
+      'envelope': {
+        'intent': {
+          'goal': 'Toggle the approved checkbox',
+          'success_conditions': ['checkbox_state_toggled'],
+        },
+        'scope': {
+          'application_targets': ['com.example.editor'],
+          'allowed_effects': ['ui.checkbox.toggle'],
+          'allowed_action_types': ['CLICK'],
+          'allowed_paths': [],
+          'workspace_root_id': 'workspace-1',
+          'max_action_count': 1,
+          'deadline_seconds': 60,
+        },
+        'content_bindings': [],
+        'visual_observation': {
+          'local_capture_allowed': false,
+          'remote_provider_disclosure_allowed': false,
+        },
+      },
+    };
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: const [],
+            operations: [operation],
+            onOperationDecision: (_, __, ___, ____) async {},
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Target plan unavailable.'), findsOneWidget);
+    final approve = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Approve Operation'),
+    );
+    expect(approve.onPressed, isNull);
   });
 
   testWidgets('blocks Operation approval while bound text is not fully reviewable', (tester) async {
@@ -171,7 +234,7 @@ void main() {
           body: ConversationTimeline(
             messages: const [],
             operations: [operation],
-            onOperationDecision: (_, __, ___) async { decided = true; },
+            onOperationDecision: (_, __, ___, ____) async { decided = true; },
           ),
         ),
       ),
@@ -525,11 +588,13 @@ void main() {
 
   testWidgets('Visual Capture consent is separate, default-off, and explicitly included in approval', (tester) async {
     bool? granted;
+    bool? modelGranted;
     String? decision;
     final operation = {
       'operation_id': 'v' * 32,
       'approval_id': 'a' * 32,
       'operation_digest': 'b' * 64,
+      'provider_id': 'provider-local',
       'status': 'awaiting_user_approval',
       'envelope': {
         'intent': {'goal': 'Open and inspect Editor', 'success_conditions': ['application_focused']},
@@ -555,9 +620,11 @@ void main() {
           body: ConversationTimeline(
             messages: const [],
             operations: [operation],
-            onOperationDecision: (value, choice, consent) async {
+            localOllamaProviderIds: const {'provider-local'},
+            onOperationDecision: (value, choice, consent, modelConsent) async {
               decision = choice;
               granted = consent;
+              modelGranted = modelConsent;
             },
           ),
         ),
@@ -573,12 +640,21 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(consentFinder);
     await tester.pump();
+    final modelConsentFinder = find.byKey(
+      const ValueKey<String>('visual-model-processing-consent-'
+          'vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv'),
+    );
+    await tester.ensureVisible(modelConsentFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(modelConsentFinder);
+    await tester.pump();
     await tester.ensureVisible(find.text('Approve Operation'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Approve Operation'));
     await tester.pump();
     expect(decision, 'approved');
     expect(granted, isTrue);
+    expect(modelGranted, isTrue);
   });
 
 }

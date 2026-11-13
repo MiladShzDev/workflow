@@ -48,6 +48,15 @@ def _operation(*, visual=True):
             "max_action_count": 4,
             "deadline_seconds": 120,
         },
+        "action_plan": [{
+            "action_type": "CLICK",
+            "target": {
+                "kind": "semantic_element",
+                "role": "AXButton",
+                "label": "Save",
+                "identifier": "save-button",
+            },
+        }],
         "content_bindings": [],
         "visual_observation": {
             "local_capture_allowed": visual,
@@ -96,6 +105,18 @@ class OperationTargetResolutionTests(unittest.TestCase):
             application_id="com.example.editor", window_id="window-1",
             element_id="window.0.1",
         )
+        self.assertTrue(self.resolver.matches_approved_semantic_selector(
+            self.operation,
+            sequence=1,
+            action_type="CLICK",
+            target=target,
+        ))
+        self.assertFalse(self.resolver.matches_approved_semantic_selector(
+            self.operation,
+            sequence=2,
+            action_type="CLICK",
+            target=target,
+        ))
         self.assertTrue(target.binding_ref.startswith("semantic-target:v1:"))
         self.assertTrue(self.resolver.revalidate_semantic_target(
             target, operation_record=self.operation, request_state=self.state,
@@ -277,10 +298,30 @@ class OperationTargetResolutionTests(unittest.TestCase):
                 "label": "Enable feature", "value": "false",
                 "ax_window_id": "window-1",
             },
+            approved_selector={
+                "kind": "visual_point", "role": "AXCheckBox",
+                "label": "Enable feature", "identifier": "consent-checkbox",
+            },
         )
         self.assertEqual(locator["element_id"], "consent-checkbox")
         self.assertEqual(locator["process_id"], 4321)
         self.assertEqual(locator["ax_identifier"], "consent-checkbox")
+        with self.assertRaisesRegex(
+            OperationTargetResolutionError,
+            "does_not_match_approved_selector",
+        ):
+            self.resolver.bind_visual_click_target(
+                target, process_id=4321,
+                native_ax_target={
+                    "ax_identifier": "consent-checkbox", "role": "AXCheckBox",
+                    "label": "Enable feature", "value": "false",
+                    "ax_window_id": "window-1",
+                },
+                approved_selector={
+                    "kind": "visual_point", "role": "AXCheckBox",
+                    "label": "Other feature", "identifier": "consent-checkbox",
+                },
+            )
 
     def test_visual_click_rejects_duplicate_or_mismatched_ax_identity(self):
         observation = _observation()

@@ -17,6 +17,15 @@ def make_operation(policy_version="policy-v1"):
             "allowed_effects": ["create_file"], "allowed_action_types": ["TYPE_TEXT"],
             "max_action_count": 4, "deadline_seconds": 120,
         },
+        "action_plan": [{
+            "action_type": "TYPE_TEXT",
+            "target": {
+                "kind": "semantic_element",
+                "role": "AXTextField",
+                "label": "Editor",
+                "identifier": "editor",
+            },
+        }],
         "content_bindings": [],
         "visual_observation": {"local_capture_allowed": False, "remote_provider_disclosure_allowed": False},
     }
@@ -295,7 +304,7 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
         }
         operation = ComputerUseOperation.from_proposal(
             proposal, request_id="request-1", conversation_id="conversation-1",
-            provider_id="provider-local", model_id="model.gguf",
+            provider_id="provider-local", model_id="llava:latest",
             workspace_root_id="workspace-1", policy_version="policy-v1",
         )
         pending = self.store.create_operation(operation, idempotency_key="visual-consent")
@@ -303,8 +312,10 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
             operation.operation_id, approval_id=pending["approval_id"], decision="approved",
             expected_digest=pending["operation_digest"], request_id="request-1",
             conversation_id="conversation-1", visual_capture_consent=True,
+            visual_model_processing_consent=True,
         )
         consent = approved["envelope"]["visual_observation"]["desktop_consent"]
+        model_consent = approved["envelope"]["visual_observation"]["local_model_consent"]
         self.assertNotEqual(approved["operation_digest"], pending["operation_digest"])
         self.assertEqual(consent["source"], "authenticated_desktop_decision")
         self.assertEqual(consent["approved_proposal_digest"], pending["operation_digest"])
@@ -315,10 +326,14 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
         self.assertEqual(consent["capture_mode"], "one_shot")
         self.assertEqual(consent["max_frames"], 1)
         self.assertEqual(consent["retention_seconds"], 30)
+        self.assertEqual(model_consent["granted"], True)
+        self.assertEqual(model_consent["provider_id"], "provider-local")
+        self.assertEqual(model_consent["model_id"], "llava:latest")
         repeated = self.store.decide_operation(
             operation.operation_id, approval_id=pending["approval_id"], decision="approved",
             expected_digest=pending["operation_digest"], request_id="request-1",
             conversation_id="conversation-1", visual_capture_consent=True,
+            visual_model_processing_consent=True,
         )
         self.assertEqual(repeated["operation_digest"], approved["operation_digest"])
         with self.assertRaises(ApprovalConflict):
@@ -326,6 +341,48 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
                 operation.operation_id, approval_id=pending["approval_id"], decision="approved",
                 expected_digest=pending["operation_digest"], request_id="request-1",
                 conversation_id="conversation-1", visual_capture_consent=False,
+            )
+
+    def test_api_visual_consent_is_separate_and_bound_to_exact_provider_model(self):
+        proposal = {
+            "intent": {"goal": "Inspect one app", "success_conditions": ["Observation complete"]},
+            "scope": {
+                "application_targets": ["com.example.editor"], "allowed_paths": [],
+                "allowed_effects": ["application.focus"], "allowed_action_types": ["FOCUS_APPLICATION"],
+                "max_action_count": 1, "deadline_seconds": 120,
+            },
+            "content_bindings": [],
+            "visual_observation": {
+                "local_capture_allowed": True,
+                "remote_provider_disclosure_allowed": False,
+            },
+        }
+        operation = ComputerUseOperation.from_proposal(
+            proposal, request_id="request-api", conversation_id="c" * 32,
+            provider_id="provider-api", model_id="gpt-4o-mini",
+            workspace_root_id="workspace-1", policy_version="policy-v1",
+        )
+        pending = self.store.create_operation(operation, idempotency_key="api-visual-consent")
+        approved = self.store.decide_operation(
+            operation.operation_id, approval_id=pending["approval_id"], decision="approved",
+            expected_digest=pending["operation_digest"], request_id="request-api",
+            conversation_id="c" * 32, visual_capture_consent=True,
+            visual_api_processing_consent=True,
+        )
+        visual = approved["envelope"]["visual_observation"]
+        consent = visual["api_model_consent"]
+        self.assertNotIn("local_model_consent", visual)
+        self.assertEqual(consent["source"], "authenticated_desktop_decision")
+        self.assertEqual(consent["approved_proposal_digest"], pending["operation_digest"])
+        self.assertEqual(consent["provider_id"], "provider-api")
+        self.assertEqual(consent["model_id"], "gpt-4o-mini")
+        self.assertEqual(consent["destination"], "exact_api_provider_model")
+        with self.assertRaises(ApprovalConflict):
+            self.store.decide_operation(
+                operation.operation_id, approval_id=pending["approval_id"], decision="approved",
+                expected_digest=pending["operation_digest"], request_id="request-api",
+                conversation_id="c" * 32, visual_capture_consent=False,
+                visual_api_processing_consent=True,
             )
 
     def test_visual_hint_without_explicit_desktop_consent_never_creates_consent_record(self):
@@ -365,6 +422,13 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
                     "allowed_effects": ["application.focus"], "allowed_action_types": ["FOCUS_APPLICATION"],
                     "max_action_count": 1, "deadline_seconds": 120,
                 },
+                "action_plan": [{
+                    "action_type": "FOCUS_APPLICATION",
+                    "target": {
+                        "kind": "application",
+                        "application_id": targets[0],
+                    },
+                }],
                 "content_bindings": [],
                 "visual_observation": {
                     "local_capture_allowed": hint,

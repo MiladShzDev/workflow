@@ -87,11 +87,16 @@ class OperationContentPreviewResolver:
 
         scope = envelope.get("scope")
         bindings = envelope.get("content_bindings")
+        allowed_types = scope.get("allowed_action_types") if isinstance(scope, Mapping) else None
+        allowed_effects = scope.get("allowed_effects") if isinstance(scope, Mapping) else None
         if (
             not isinstance(scope, Mapping)
-            or scope.get("allowed_action_types") != ["TYPE_TEXT"]
-            or scope.get("allowed_effects") != ["ui.type_text"]
-            or scope.get("max_action_count") != 1
+            or not isinstance(allowed_types, list)
+            or "TYPE_TEXT" not in allowed_types
+            or not isinstance(allowed_effects, list)
+            or "ui.type_text" not in allowed_effects
+            or type(scope.get("max_action_count")) is not int
+            or scope["max_action_count"] < len(allowed_types)
             or not isinstance(bindings, list)
             or len(bindings) != 1
         ):

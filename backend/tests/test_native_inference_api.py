@@ -852,6 +852,109 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
         )
         generate.assert_awaited_once_with(model="qwen2.5:0.5b", prompt="hello")
 
+    def test_ollama_image_input_requires_exact_operation_consent_and_evidence_binding(self):
+        from agent.inference.ollama_inference import OllamaInferenceService
+
+        operation_id = "1" * 32
+        approval_id = "2" * 32
+        operation_digest = "a" * 64
+        decision_digest = "b" * 64
+        evidence_ref = "one-operation-visual-reference"
+        operation = {
+            "status": "approved",
+            "operation_id": operation_id,
+            "approval_id": approval_id,
+            "operation_digest": operation_digest,
+            "decision_request_digest": decision_digest,
+            "request_id": "request-1",
+            "conversation_id": "conversation-1",
+            "provider_id": "local-provider-1",
+            "model_id": "llava:latest",
+            "envelope": {
+                "scope": {"application_targets": ["com.example.editor"]},
+                "visual_observation": {
+                    "desktop_consent": {
+                        "granted": True,
+                        "source": "authenticated_desktop_decision",
+                        "operation_id": operation_id,
+                        "request_id": "request-1",
+                        "conversation_id": "conversation-1",
+                        "approved_proposal_digest": decision_digest,
+                        "target_application_id": "com.example.editor",
+                        "target_scope": "unique_visible_application_window",
+                        "capture_mode": "one_shot",
+                        "max_frames": 1,
+                    },
+                    "local_model_consent": {
+                        "granted": True,
+                        "source": "authenticated_desktop_decision",
+                        "request_id": "request-1",
+                        "conversation_id": "conversation-1",
+                        "provider_id": "local-provider-1",
+                        "model_id": "llava:latest",
+                        "operation_id": operation_id,
+                        "approved_proposal_digest": decision_digest,
+                        "destination": "original_local_model",
+                    },
+                },
+            },
+        }
+        result = {
+            "status": "completed", "model_id": "llava:latest",
+            "response": "untrusted target", "generation_enabled": True,
+        }
+        with patch(
+            "api.conversations.store.find_request_conversation",
+            return_value="conversation-1",
+        ), patch(
+            "core.agent_container.container.request_manager.register_local_computer_use_request",
+            return_value=True,
+        ), patch(
+            "core.agent_container.container.request_manager.get",
+            return_value={"status": "queued"},
+        ), patch(
+            "core.agent_container.container.request_manager.update_status",
+            side_effect=[True, True, True],
+        ), patch(
+            "api.computer_use_approvals.approval_store.get_operation",
+            return_value=operation,
+        ), patch(
+            "api.computer_use_approvals.visual_evidence_store.get_metadata",
+            return_value={"application_id": "com.example.editor"},
+        ), patch(
+            "api.computer_use_approvals.visual_evidence_store.get",
+            return_value=b"local image bytes",
+        ) as read_evidence, patch.object(
+            OllamaInferenceService, "generate", new_callable=AsyncMock, return_value=result
+        ) as generate:
+            response = self._client().post(
+                "/api/v1/native-inference/ollama/generate",
+                json={
+                    "model": "llava:latest",
+                    "prompt": "Resolve one visible target",
+                    **self._identity(),
+                    "visual_evidence_ref": evidence_ref,
+                    "operation_id": operation_id,
+                    "approval_id": approval_id,
+                    "operation_digest": operation_digest,
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        read_evidence.assert_called_once_with(
+            evidence_ref,
+            operation_id=operation_id,
+            approval_id=approval_id,
+            request_id="request-1",
+            conversation_id="conversation-1",
+            operation_digest=operation_digest,
+        )
+        generate.assert_awaited_once_with(
+            model="llava:latest",
+            prompt="Resolve one visible target",
+            image=b"local image bytes",
+        )
+
     def test_gguf_model_identity_matches_flutter_basename_contract(self):
         from agent.inference.gguf_inference import GGUFInferenceService
 
