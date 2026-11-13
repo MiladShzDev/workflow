@@ -457,4 +457,15 @@ class ComputerUseSessionStore:
                     idempotency_key=f"recovery-unknown-{snapshot['revision']}",
                 )
                 recovered["reconciliation_required"] += 1
+            elif (
+                snapshot["cancellation_state"] == "cancel_requested"
+                and snapshot["status"] != "reconciliation_required"
+            ):
+                self.record_event(
+                    session_id,
+                    expected_revision=snapshot["revision"],
+                    event_type="SessionCancelled",
+                    payload={"reason": "cancellation_completed_during_recovery"},
+                    idempotency_key=f"recovery-cancelled-{snapshot['revision']}",
+                )
         return recovered
