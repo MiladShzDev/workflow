@@ -146,6 +146,90 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
             ["SessionCreated", "SessionActivated", "OperationExecuting", "ReconciliationRequired"],
         )
 
+    def test_resource_budgets_are_consumed_by_admitted_tool_calls_and_operations(self):
+        session = self.create()
+        active = self.store.record_event(
+            session["session_id"],
+            expected_revision=1,
+            event_type="SessionActivated",
+            payload={},
+            idempotency_key="activate",
+        )["session"]
+        tool_call = self.store.record_event(
+            session["session_id"],
+            expected_revision=active["revision"],
+            event_type="ToolCallAdmitted",
+            payload={"tool_call_id": "tool-1"},
+            idempotency_key="tool-call-1",
+        )["session"]
+        self.assertEqual(tool_call["tool_calls_used"], 1)
+        proposed = self.store.record_event(
+            session["session_id"],
+            expected_revision=tool_call["revision"],
+            event_type="OperationProposed",
+            payload={"operation_id": "operation-1"},
+            idempotency_key="operation-proposed-1",
+        )["session"]
+        self.assertEqual(proposed["operations_used"], 1)
+        self.assertEqual(proposed["status"], SessionStatus.WAITING_APPROVAL.value)
+
+    def test_cancellation_intent_blocks_new_work_but_allows_reconciliation(self):
+        session = self.create()
+        active = self.store.record_event(
+            session["session_id"],
+            expected_revision=1,
+            event_type="SessionActivated",
+            payload={},
+            idempotency_key="activate",
+        )["session"]
+        executing = self.store.record_event(
+            session["session_id"],
+            expected_revision=active["revision"],
+            event_type="OperationExecuting",
+            payload={"operation_id": "operation-1"},
+            idempotency_key="operation-executing",
+        )["session"]
+        requested = self.store.record_event(
+            session["session_id"],
+            expected_revision=executing["revision"],
+            event_type="SessionCancellationRequested",
+            payload={"reason": "user_cancelled"},
+            idempotency_key="cancel-requested",
+        )["session"]
+        self.assertEqual(requested["cancellation_state"], "cancel_requested")
+        with self.assertRaises(SessionConflict):
+            self.store.record_event(
+                session["session_id"],
+                expected_revision=requested["revision"],
+                event_type="OperationVerified",
+                payload={},
+                idempotency_key="must-not-verify-after-cancel",
+            )
+        reconciliation = self.store.record_event(
+            session["session_id"],
+            expected_revision=requested["revision"],
+            event_type="ReconciliationRequired",
+            payload={"reason": "cancel_during_execution"},
+            idempotency_key="reconciliation-required",
+        )["session"]
+        self.assertEqual(reconciliation["status"], SessionStatus.RECONCILIATION_REQUIRED.value)
+        reconciled = self.store.record_event(
+            session["session_id"],
+            expected_revision=reconciliation["revision"],
+            event_type="Reconciled",
+            payload={"outcome": "no_replay"},
+            idempotency_key="reconciled",
+        )["session"]
+        cancelled = self.store.record_event(
+            session["session_id"],
+            expected_revision=reconciled["revision"],
+            event_type="SessionCancelled",
+            payload={"reason": "user_cancelled"},
+            idempotency_key="cancelled",
+        )["session"]
+        self.assertEqual(cancelled["status"], SessionStatus.CANCELLED.value)
+        self.assertEqual(cancelled["cancellation_state"], "cancelled")
+
     def test_event_ledger_repairs_snapshot_after_interrupted_snapshot_write(self):
         session = self.create()
         self.store.record_event(
