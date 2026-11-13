@@ -1,3 +1,15 @@
+## 2026-11-13 — ADR-080 architecture approved; Task-level Session runtime NOT IMPLEMENTED
+
+- ADR-080 and the unified Session Contract are the current Computer Use architecture/contract authorities.
+- Added the complete code-backed Computer Use capability inventory in `docs/computer-use/COMPUTER_USE_ARCHITECTURE.md`.
+- Existing `POST /api/v1/computer-use/sessions` is a Request-bound ingress/bootstrap registration only; it does not implement durable Session identity, iteration persistence, Tool routing or replanning.
+- Task API has the Computer Use flag and exactly-one-Provider validation. The generic ProviderBridge path remains text-oriented; no unified Provider Tool Interface is present.
+- Durable Operation, approval, admission, evidence, verification, one-shot visual capture ledger, ScreenCaptureKit bridge, Local Ollama and API Vision adapters exist in source with the limitations recorded in the architecture inventory.
+- Default durable Action catalogue remains `LAUNCH_APPLICATION` and `FOCUS_APPLICATION`; candidate CLICK/PRESS_KEY/TYPE_TEXT descriptors are not production authorization.
+- CU-A through CU-H remain future implementation batches. No source code changed in this documentation increment; no runtime validation was run.
+
+
+
 ## 2026-11-13 — ADR-079 Batch 2 Local Ollama Vision image-egress fence (FOCUSED BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
 - **Source:** `08dfb483dc2b967d2f68e4d6922775a544041af2`; **test correction:** `a8aebc45bcfe6c0c6a7a3a0d5389884f3927df81`.
