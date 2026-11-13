@@ -358,7 +358,7 @@ The authenticated Desktop Operation lifecycle transport passed its focused 8/8 F
 - No HTTP route, Provider surface, Action allowlist expansion, OS input dispatch, execution-gate enablement or backend/data/ change.
 - Developer-reported local validation: terminal verification 9/9, Action admission 7/7 and AgentContainer composition 15/15 passed at `9bbe087f8e4e0502b2e6ec0d914f60cf901f6ac3`; compileall completed without reported errors. After pulling `f64467d28c27489d1c9567c7e805e63c624d434b`, Operation store passed 16/16 and diff-check was clean. The intervening commit changed only the test fixture and documentation whitespace. Full Backend, formatter and live macOS/TCC acceptance remain open. Status: FOCUSED LOCAL VALIDATION PASS; BROADER ACCEPTANCE OPEN.
 - Next source-backed gap: authenticated local-Desktop API integration for Action admission/execution and Operation finalization. Existing trusted builder, admission coordinator, executor and terminal verifier are internal only. Keep execution default-off, preserve local-client authentication and the two-Action allowlist, and add no Provider-facing route.
-- Contract: docs/protocols/COMPUTER_USE_OPERATION_CONTRACT.md; evidence: docs/backend/COMPUTER_USE_OPERATION_EVIDENCE_STORAGE.md; handoff: docs/implementation/IMPLEMENTATION_STATE.md.
+- Contract: docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md; evidence: docs/backend/COMPUTER_USE_OPERATION_EVIDENCE_STORAGE.md; handoff: docs/implementation/IMPLEMENTATION_STATE.md.
 
 ---
 
@@ -603,7 +603,7 @@ The exact Action request fence is released only after the terminal ledger write 
 - Flutter now feeds action/observation results into the same Local model conversation, supports explicit bounded completion responses, and keeps raw observation context out of the visible/persisted chat transcript. Execution status now accepts the explicit `unverified` state; the approval store exposes opaque execution identity for status inspection.
 - Source/test tip SHA: `fa36f0aa79fa5f42394b2f9777741a64001948cb` on `main`. Added Backend and Flutter regression coverage for sequential admission, resumable request lifecycle, observation evidence validation, session completion and unverified result handling. **No tests, formatter, analyzer, compileall or diff-check were run in this environment. LOCAL VALIDATION PENDING.**
 - No execution gate was enabled. `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` remains unset; packaged macOS TCC attribution and live TextEdit E2E acceptance remain open. Preserve local `backend/data/` artifacts and unrelated developer changes.
-- Batch acceptance commands and evidence requirements: `docs/history/VALIDATION_LOG.md`; protocol: `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`.
+- Batch acceptance commands and evidence requirements: `docs/history/VALIDATION_LOG.md`; protocol: `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`.
 
 ---
 
@@ -715,7 +715,7 @@ The exact Action request fence is released only after the terminal ledger write 
 - Desktop model instructions prohibit example/default application substitution. Developer-reported focused local validation at source tip `1b378b4bc1eb75af7754a984f0e0e784aa4152fd`: **29/29 resolver and approval API tests passed**; `python -m compileall agent api tests` completed without errors.
 - The first focused run exposed an `UnboundLocalError`; the lookup was corrected to use validated proposal parameters in commit `4c3c111406302c4301bf5abdc45a4ec2c6497514`, then the focused suites passed. Evidence and provenance: `docs/history/VALIDATION_LOG.md` and `docs/history/ADR-074_FOCUSED_VALIDATION_2026-11-06.md`.
 - Scope is launch-target semantic binding only; non-launch Computer Use actions still need action-specific intent checks. Execution gates remain disabled; live macOS/TCC and ADR-073 end-to-end acceptance remain open.
-- Details: ADR-074 in `docs/03_ARCHITECTURE_DECISIONS.md`, `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`, and `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`.
+- Details: ADR-074 in `docs/03_ARCHITECTURE_DECISIONS.md`, `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`, and `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`.
 
 ---
 
@@ -724,7 +724,7 @@ The exact Action request fence is released only after the terminal ledger write 
 - The macOS `OBSERVE_UI_TEXT` helper now selects only the unique focused window of the frontmost target app, validates explicit window selectors against that focus, and rechecks focus after reading.
 - Ambiguous/missing window identity and focus drift fail closed; the Python boundary rejects successful observations without a focused-window identity.
 - Added regression coverage. Local Python/Swift validation and real Debug TCC/read-back acceptance are pending. Each observation remains a separate approved Action; execution gates stay disabled.
-- Details: `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+- Details: `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
 
 ---
 
@@ -869,7 +869,7 @@ The exact Action request fence is released only after the terminal ledger write 
 - Existing ActionProtocol/Validator/Executor/Registry, ComputerUseEngine, trusted adapter, app/window discovery, approval/digest, Desktop authentication, request/provider/model binding, execution coordinator, cancellation/timeout and Flutter approval/status UI are designated for reuse; this is not a greenfield rewrite.
 - Required source work: remove screenshot/image-file ingress and Ollama image delivery; replace image-valued READ_SCREEN with actual local Accessibility/OCR text observation; restrict any retained payload transfer to supported UTF-8 text MIME types; align action/API/UI allowlists; define bounded shell-free process policy; revise macOS permission acceptance.
 - The source still contains image capture/disclosure/Ollama image paths and image-valued screen observation. Runtime compliance is NOT achieved. Keep `enabled=False` and `execution_enabled=False`.
-- Updated: `docs/03_ARCHITECTURE_DECISIONS.md` (ADR-073), `docs/02_SYSTEM_ARCHITECTURE.md`, `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`, and `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`.
+- Updated: `docs/03_ARCHITECTURE_DECISIONS.md` (ADR-073), `docs/02_SYSTEM_ARCHITECTURE.md`, `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`, `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`, and `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`.
 - Documentation-only change. No source implementation, automated test, macOS build, TCC acceptance or local validation was performed. See changelog; no PASS is claimed.
 
 ---
@@ -964,7 +964,7 @@ The exact Action request fence is released only after the terminal ledger write 
 - The two PermissionError traces were intentional cleanup-failure injection; both corresponding tests passed.
 - Evidence is supplied terminal output, not independently rerun here. The full-suite command invocation was not present in the supplied excerpt.
 - The landed RequestStateManager/AgentContainer terminal cleanup implementation is locally regression-validated. Workspace regression and broader CU-BD-03B/product acceptance remain separate gates. Computer Use flags remain disabled.
-- Implementation commit: `78bece7e9942a9bd58f22334098dece2548616b1`. See `docs/history/VALIDATION_LOG.md` and `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`.
+- Implementation commit: `78bece7e9942a9bd58f22334098dece2548616b1`. See `docs/history/VALIDATION_LOG.md` and `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`.
 
 ---
 
@@ -975,7 +975,7 @@ The exact Action request fence is released only after the terminal ledger write 
 - Source payload bytes are removed at Request terminal. Staged target-application copies remain until the 300-second TTL because `open -a` does not prove asynchronous application consumption has finished. Unlink failures retain in-process records for retry; expired source payload references fail closed.
 - Payload indexes and temporary roots are process-local; crash-time orphan discovery across process restarts remains outside this batch. Computer Use flags remain `enabled=False` and `execution_enabled=False`.
 - Local validation of this landed revision is pending. The developer's preceding run (before this commit existed on `main`) reported 43 passing tests plus one missing-module import error; `compileall` and `git diff --check` were clean. Those results do not validate this implementation. Rerun the focused suite after pulling this commit, then full Backend discovery and the opt-in Preview smoke.
-- Canonical details: `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+- Canonical details: `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
 
 ---
 
@@ -1029,7 +1029,7 @@ The exact Action request fence is released only after the terminal ledger write 
 ## 2026-11-02 — ADR-072: Bidirectional Computer Use contract recorded (IMPLEMENTATION PENDING)
 
 - Computer Use is one bidirectional capability: Computer → Agent/selected Provider ingress and Agent/selected Provider → Computer egress. Data capture/transfer is an internal Computer Use domain, not a separate product capability.
-- Canonical contract: `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`; decision: ADR-072 in `docs/03_ARCHITECTURE_DECISIONS.md`.
+- Canonical contract: `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`; decision: ADR-072 in `docs/03_ARCHITECTURE_DECISIONS.md`.
 - Extend the current approval/digest, ActionProtocol/ActionExecutor, ComputerUseEngine, discovery/observation, macOS adapter, ProcessManager and Workspace boundaries. Existing code is retained; no rewrite is authorized.
 - Implementation sequence: CU-BD-02 typed envelope/payload store; CU-BD-03 outbound transfer; CU-BD-04 inbound capture to selected Provider; CU-BD-05 capability negotiation; CU-BD-06 verification/acceptance.
 - Known gap: macOS TYPE_TEXT currently uses layout-dependent System Events keystroke and does not satisfy arbitrary Unicode fidelity.
@@ -1145,7 +1145,7 @@ The exact Action request fence is released only after the terminal ledger write 
 - Request creation is serialized with the Computer Use admission lock; initial Local requests can be cancelled.
 - Backend Execute response now matches Flutter's strict fail-closed DTO by including `execution_enabled=false`.
 - Focused Backend tests were added but have not been run locally. API execution remains disabled.
-- Contract: `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`; validation: `docs/history/VALIDATION_LOG.md`.
+- Contract: `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`; validation: `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-01 — Computer Use current status (documentation reconciliation)
 
@@ -1160,14 +1160,14 @@ The exact Action request fence is released only after the terminal ledger write 
 ## 2026-10-31 — CU-04C first Backend execution slice added (LOCAL VALIDATION PENDING)
 
 **Historical 2026-10-31 implementation snapshot (superseded):** At that point the typed use case had not yet been wired and no Execute endpoint existed. Current 2026-11-01 status is recorded above: AgentContainer composition and authenticated Execute/Status routes now exist, but API composition remains disabled with enabled=False. Local Chat RequestState identity and remaining runtime acceptance gates remain open.
-- Canonical contract and implementation boundaries: `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`; CU-04C checklist: `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`.
+- Canonical contract and implementation boundaries: `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`; CU-04C checklist: `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`.
 
 ## 2026-10-31 — CU-04B authentication validated; CU-04C execution runtime design started
 
 - CU-04B source is implemented and local Debug validation is **USER-REPORTED PASS**: Backend focused suites 54/54 + 14/14, Flutter auth test 2/2, Python compileall, macOS Debug build, unauthenticated auth-check 401 and Flutter-authenticated readiness 200. `flutter analyze` still reports 35 issues; packaged Release credential flow is not validated. Full evidence: `docs/history/VALIDATION_LOG.md`.
 - Debug Backend launch must retain both `MYAGENT_APP_BUNDLE_PATH` (Debug app bundle discovery) and `MYAGENT_LOCAL_CLIENT_TOKEN` (256-bit local caller credential). They serve different purposes.
 - CU-04C is now **DESIGN ONLY**. Repository review found the approval claim/finish/recovery state machine and the ComputerUseEngine/ActionExecutor boundaries, but no connected execution use case or execute endpoint. OS Action execution remains disabled.
-- Canonical CU-04C design: `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`; roadmap: `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`.
+- Canonical CU-04C design: `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`; roadmap: `docs/roadmap/CU-04C_EXECUTION_RUNTIME.md`.
 - Hard constraints: one approved proposal authorizes exactly one Action; reconstruct execution input server-side; claim before side effects; route through ActionExecutor → ComputerUseEngine → trusted adapter; never replay an unknown outcome; do not reuse multi-step workflow orchestration; preserve single-process store constraint until storage is made cross-process safe.
 
 ## 2026-10-31 — CU-04B local Desktop authentication (IMPLEMENTED; LOCAL VALIDATION PASS, DEVELOPER-REPORTED)
@@ -1245,7 +1245,7 @@ The exact Action request fence is released only after the terminal ledger write 
 ## 2026-10-31 — Computer Use Chat workstream baseline
 
 - Product decisions are fixed: Local execution, Selected provider/model only, and Every Action requires separate explicit approval.
-- The canonical design, request/proposal/approval contract, security requirements, CU-00…CU-05 plan, acceptance gates and local test-command baseline are recorded in `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`; ADR-069 records the architecture decision.
+- The canonical design, request/proposal/approval contract, security requirements, CU-00…CU-05 plan, acceptance gates and local test-command baseline are recorded in `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`; ADR-069 records the architecture decision.
 - Status: CU-00 documentation baseline only. Source inventory remains partial; implementation NOT STARTED; local validation NOT RUN.
 - Next: complete repository/test inventory, then CU-01 Chat request and Composer wiring. Do not start autonomous or batch execution before per-action approval enforcement exists.
 
@@ -4405,7 +4405,7 @@ The Hugging Face multi-file package downloader now performs bounded GGUF metadat
 - Workspace non-regression is binding: this change adds a Chat request path only; no Workspace Computer Use runtime, adapter, policy, or execution code was changed.
 - Source commits: `23b067ff9c05fc674fbabde8779f21a8476ef2e9`, `df5f98c31e9091646a8f221d6a2e275945d9bd1b`, `1f0a57093fef914576a402b7402434914eec6c35`, `2341dab6445b64a898639da041158c14c5736f63`, `b2f226278f933f5f69cda0f17ff213844501a39e`, `b1c58f824d18afbee9d98b26cda6852c47766435`, `fa73d95ba32843f28b1a4890e6838f8181bec095`, `1af590883ff0c06e6fc087afcdec5b50f47f3a96`, `f6d4b9703abb5f9ecd642af95df8278155f83ee5`, `557f29f1f1a0284853cbeb97ebb35f2898d50fff`, `223c9e36903e06b14d9996d43acfcd44a8d94582`.
 - Local validation: NOT RUN. Focused Backend/Flutter tests, full suites, analyzer, macOS build and explicit Workspace Computer Use regression checks remain required. No PASS is claimed.
-- Canonical contract: `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`; ADR-069 remains the architecture decision.
+- Canonical contract: `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`; ADR-069 remains the architecture decision.
 
 ## 2026-11-01 — CU-04C cancellation/admission and Desktop auth focused validation update
 
@@ -4486,7 +4486,7 @@ The macOS adapter's supported-capability regression fixture now includes the alr
 - Staged files handed to target applications are intentionally retained until their bounded 300-second TTL: `open -a` dispatch is not proof that the app has finished reading the file. The existing 30-second sweep handles expiry. Failed unlink operations retain records for in-process retry; the existing 30-second sweep retries failed terminal cleanup callbacks. Expired source payload references remain inaccessible. Payload records and temporary roots are process-local, so abrupt-crash orphan discovery across process restarts remains open.
 - Regression tests were added for lifecycle transitions, interrupted-request recovery, cleanup failure, request isolation and TTL retry. **No tests/compile/diff checks have been run for this branch yet.**
 - Status: terminal source-payload cleanup = SOURCE UPDATED / VALIDATION PENDING; CU-BD-03B overall = PARTIAL / NOT ACCEPTED. Computer Use flags remain `enabled=False` and `execution_enabled=False`.
-- Exact local validation commands and scope: `docs/history/VALIDATION_LOG.md`; domain rules: `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`.
+- Exact local validation commands and scope: `docs/history/VALIDATION_LOG.md`; domain rules: `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`.
 
 
 ## 2026-11-05 — ADR-075 focus and observation intent guards validated
