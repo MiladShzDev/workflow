@@ -179,7 +179,34 @@ Computer Use برای مشاهده/کنترل IDE یا Browser است؛ Local Ag
 | CU-G | Provider Capability Matrix | Local/API/WebView |
 | CU-H | End-to-End Acceptance | Task کامل و امنیت/بازیابی |
 
-## 9. مرجع و شواهد
+## 9. شواهد Validation و آزمون عملی گزارش‌شده
+
+شواهد زیر از Validation Log و نتایج محلی گزارش‌شده توسط توسعه‌دهنده استخراج شده‌اند؛ اجرای آن‌ها در این تغییر مستندات تکرار نشده است.
+
+| آزمون/رویداد | نتیجه گزارش‌شده | مرز اعتبار |
+|---|---|---|
+| `pytest -q backend/tests/test_computer_use_operation_api.py` | 20 passed، 6 subtests | فقط Operation API lifecycle؛ E2E نیست |
+| `pytest -q backend/tests/test_native_inference_api.py` | 45 passed، 18 subtests | فقط API Vision/request fencing |
+| `pytest -q backend/tests/test_ollama_inference.py` | 7 passed، 3 subtests | فقط Local Ollama adapter |
+| `flutter test test/services/computer_use_visual_capture_ledger_test.dart` | 5 passed | فقط one-shot ledger |
+| `flutter test test/services/macos_visual_capture_service_test.dart test/services/computer_use_visual_capture_ledger_test.dart` | 12 passed | فقط Flutter service/ledger tests |
+| `flutter build macos --debug` | موفق | Build، اثبات TCC یا E2E نیست |
+| `flutter analyze` | 84 مورد info و بدون error | موارد info نامرتبط در این مرحله اصلاح نشده‌اند |
+
+### آزمون عملی TextEdit
+
+در آزمون واقعی گزارش‌شده توسط کاربر، Operation مربوط به `launch_and_focus_TextEdit` با وضعیت مستقل `application_running` و `application_focused` موفق شد. در همان اجرا `Visual capture requested by proposal: false` بود؛ بنابراین هیچ screenshot یا متن قابل مشاهده‌ای استخراج و تأیید نشد. این آزمون فقط Launch/Focus را ثابت می‌کند، نه مشاهده تصویری یا چرخه کامل Task.
+
+### مواردی که هنوز PASS عملیاتی ندارند
+
+- ScreenCaptureKit live capture با TCC attribution نهایی.
+- Live image delivery برای Ollama.
+- Live remote API image disclosure به مقصد دقیق.
+- Native CLICK/TYPE_TEXT/PRESS_KEY side effects در محیط واقعی با verifier کامل.
+- Task-level Session چندمرحله‌ای، feedback/replanning و restart recovery.
+- Desktop/macOS end-to-end برای یک Task کامل.
+
+## 10. مرجع و شواهد
 
 - قرارداد جاری: [COMPUTER_USE_SESSION_CONTRACT.md](../protocols/COMPUTER_USE_SESSION_CONTRACT.md)
 - تصمیم جاری: [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract)
