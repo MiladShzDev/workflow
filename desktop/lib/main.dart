@@ -20,6 +20,7 @@ import 'services/native_inference_service.dart';
 import 'services/computer_use_ingress_service.dart';
 import 'services/computer_use_operation_service.dart';
 import 'services/computer_use_operation_runner.dart';
+import 'services/computer_use_visual_capture_ledger.dart';
 import 'services/macos_visual_capture_service.dart';
 import 'webviews/ai_webview_manager.dart';
 import 'webviews/provider_runtime.dart';
@@ -135,7 +136,8 @@ class _AgentShellState extends State<AgentShell> {
   final Set<String> _computerUseOperationExecutingIds = {};
   final Map<String, Map<String, dynamic>> _computerUseExecutionStates = {};
   final Map<String, String> _computerUseRequestPrompts = {};
-  final Map<String, String> _computerUseVisualEvidenceRefs = {};
+  final ComputerUseVisualCaptureLedger _computerUseVisualCaptureLedger =
+      ComputerUseVisualCaptureLedger();
   final Set<String> _computerUseExecutingProposalIds = {};
   final Set<String> _computerUseCancellingProposalIds = {};
 
@@ -786,10 +788,35 @@ class _AgentShellState extends State<AgentShell> {
         'The exact approved API vision model is unavailable.',
       );
     }
-    String? visualEvidenceRef = _computerUseVisualEvidenceRefs[operationId];
+    String? visualEvidenceRef =
+        _computerUseVisualCaptureLedger.evidenceReference(operationId);
     Map<String, dynamic> observation;
-    if ((modelConsentBound || apiModelConsentBound) &&
-        visualEvidenceRef == null) {
+    final visualInferenceRequested = modelConsentBound || apiModelConsentBound;
+    final captureCreatedAt = DateTime.tryParse(
+      operation['created_at']?.toString() ?? '',
+    );
+    final captureDeadlineSeconds = scope is Map
+        ? scope['deadline_seconds']
+        : null;
+    final captureDeadlineAllows =
+        captureCreatedAt != null &&
+        captureDeadlineSeconds is int &&
+        captureCreatedAt
+                .add(Duration(seconds: captureDeadlineSeconds))
+                .difference(DateTime.now())
+                .inSeconds >=
+            1;
+    final shouldCaptureVisual =
+        visualInferenceRequested &&
+        visualEvidenceRef == null &&
+        captureDeadlineAllows &&
+        _computerUseVisualCaptureLedger.beginCapture(operationId);
+    if (visualInferenceRequested && !captureDeadlineAllows) {
+      throw const FormatException(
+        'The approved Operation deadline expired before visual acquisition.',
+      );
+    }
+    if (shouldCaptureVisual) {
       try {
         final capture = await MacOSVisualCaptureService.captureOneVisibleWindow(
           applicationId: targets.single as String,
@@ -810,7 +837,10 @@ class _AgentShellState extends State<AgentShell> {
             visualResult['status'] == 'complete' &&
             visualResult['reference'] is String) {
           visualEvidenceRef = visualResult['reference'] as String;
-          _computerUseVisualEvidenceRefs[operationId] = visualEvidenceRef;
+          _computerUseVisualCaptureLedger.recordEvidenceReference(
+            operationId,
+            visualEvidenceRef,
+          );
         }
       } catch (error) {
         debugPrint('OPERATION VISUAL CAPTURE FAILED: $error');
@@ -824,13 +854,19 @@ class _AgentShellState extends State<AgentShell> {
         );
       }
     } else {
+      final visualStatus =
+          visualInferenceRequested &&
+              _computerUseVisualCaptureLedger.wasCaptureAttempted(operationId) &&
+              visualEvidenceRef == null
+          ? 'unavailable'
+          : 'not_requested';
       observation = await ComputerUseOperationService.observe(
         operationId: operationId,
         requestId: requestId,
         conversationId: conversationId,
         approvalId: approvalId,
         digest: digest,
-        visualCaptureStatus: 'not_requested',
+        visualCaptureStatus: visualStatus,
       );
     }
     final ax = observation['ax'];
@@ -1023,7 +1059,16 @@ class _AgentShellState extends State<AgentShell> {
                 final deadlineAllowsCapture =
                     operationDeadline != null &&
                     operationDeadline.difference(DateTime.now()).inSeconds >= 1;
-                if (consentIsBound && deadlineAllowsCapture) {
+                final existingVisualEvidenceRef =
+                    _computerUseVisualCaptureLedger.evidenceReference(
+                      operationId,
+                    );
+                final shouldCaptureVisual =
+                    consentIsBound &&
+                    deadlineAllowsCapture &&
+                    existingVisualEvidenceRef == null &&
+                    _computerUseVisualCaptureLedger.beginCapture(operationId);
+                if (shouldCaptureVisual) {
                   try {
                     final capture =
                         await MacOSVisualCaptureService.captureOneVisibleWindow(
@@ -1038,8 +1083,14 @@ class _AgentShellState extends State<AgentShell> {
                   } catch (_) {
                     visualStatus = 'unavailable';
                   }
-                } else if (consentIsBound) {
+                } else if (consentIsBound && !deadlineAllowsCapture) {
                   visualStatus = 'timed_out';
+                } else if (consentIsBound &&
+                    existingVisualEvidenceRef == null &&
+                    _computerUseVisualCaptureLedger.wasCaptureAttempted(
+                      operationId,
+                    )) {
+                  visualStatus = 'unavailable';
                 }
                 try {
                   final observation = await ComputerUseOperationService.observe(
@@ -1055,11 +1106,25 @@ class _AgentShellState extends State<AgentShell> {
                   );
                   final ax = observation['ax'];
                   final visualResult = observation['visual'];
+                  if (visualResult is Map &&
+                      visualResult['status'] == 'complete' &&
+                      visualResult['reference'] is String) {
+                    _computerUseVisualCaptureLedger.recordEvidenceReference(
+                      operationId,
+                      visualResult['reference'] as String,
+                    );
+                  }
                   if (mounted && activeConversationId == conversationId) {
                     final axStatus = ax is Map
                         ? ax['status']?.toString() ?? 'unknown'
                         : 'unknown';
-                    final visualResultStatus = visualResult is Map
+                    final visualResultStatus =
+                        _computerUseVisualCaptureLedger.evidenceReference(
+                              operationId,
+                            ) !=
+                            null
+                        ? 'already_captured'
+                        : visualResult is Map
                         ? visualResult['status']?.toString() ?? 'unknown'
                         : 'unknown';
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -1101,7 +1166,7 @@ class _AgentShellState extends State<AgentShell> {
         'needs_reconciliation',
       };
       if (latestStatus != null && terminalStatuses.contains(latestStatus)) {
-        _computerUseVisualEvidenceRefs.remove(operationId);
+        _computerUseVisualCaptureLedger.clear(operationId);
         try {
           await NativeInferenceService.completeComputerUseSession(
             requestId: requestId,
