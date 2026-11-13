@@ -1,4 +1,22 @@
-## 2026-11-13 — ADR-080 full Backend regression baseline and Computer Use test alignment (DEVELOPER-REPORTED; FIXES COMMITTED; RETEST PENDING)
+## 2026-11-13 — ADR-080 Computer Use regression fixes and full Backend suite PASS (DEVELOPER-REPORTED)
+
+- **Validated local source checkout:** `10cca4032` (the developer supplied the fast-forward from `9c0494c87` to `10cca4032` before running tests). The terminal output did not include the full `git rev-parse HEAD` value; the abbreviated fast-forward target is recorded as shown.
+- **Focused command** (repository root):
+  ```bash
+  pytest -q \
+    backend/tests/test_computer_use_execution_use_case.py \
+    backend/tests/test_computer_use_payload_import_action_integration.py
+  ```
+  **Result:** **26 passed in 2.20s**, zero failures.
+- **Full Backend command** (repository root): `pytest -q backend/tests`.
+  **Result:** **2,918 passed, 11 skipped, 448 subtests passed in 16.09s**, zero failures.
+- **Fix commits included in the tested fast-forward:** `3b23aa3ed55b8badcaabd652217789b7d292274d` updates the canonical-executor regression to use the supported `launch_application` Chat path while retaining the `UNVERIFIED` assertion when independent outcome evidence is absent; `690e7bec23ebe4de5d289a674821bf5ac8e8e7ef` removes the obsolete process-wide `enabled` argument from the payload integration test; `038cc7190fe7fd9df25d539980cab8ef4e3076ff` clarifies the request-scoped execution gate in the use-case docstring.
+- **Evidence provenance:** both commands, fast-forward output and complete pytest summaries were supplied by the developer from the local Mac. The assistant did not execute tests. No claim is made about tests outside `backend/tests`, Desktop/Flutter tests, live macOS/TCC behavior, or end-to-end acceptance.
+- **Acceptance boundary:** full Backend suite PASS for this checkout. This does not by itself mean ADR-080 CU-A is accepted; Task API/TaskRunner durable Session lifecycle integration and the remaining ADR-080 batches remain open. Preserve all `backend/data/` artifacts.
+
+---
+
+## 2026-11-13 — ADR-080 Computer Use regression baseline (SUPERSEDED BY POST-FIX PASS BELOW)
 
 - **Developer-run command** (repository root): `pytest -q backend/tests`.
 - **Reported result before the test-alignment commits:** **2,916 passed, 11 skipped, 448 subtests passed, 2 failed in 16.07s**.
@@ -6,7 +24,7 @@
   1. `test_use_case_dispatches_through_canonical_action_executor` used a legacy `click` Chat execution proposal. The current canonical Computer Use executor deliberately rejects native CLICK without a trusted durable Operation Action context and native-input adapter. The regression now exercises the supported Chat `launch_application` path and continues to assert `UNVERIFIED` when independent outcome evidence is absent; no native-input guard was weakened.
   2. `test_approved_payload_uses_canonical_action_path_and_remains_unverified` passed the retired process-wide `enabled` constructor argument. The global switch was intentionally removed; request-owned `computer_use_enabled`, proposal approval and atomic request admission remain authoritative. The obsolete test argument was removed without changing runtime behavior.
 - **Source/test commits:** `3b23aa3ed55b8badcaabd652217789b7d292274d` updates the canonical-executor regression; `690e7bec23ebe4de5d289a674821bf5ac8e8e7ef` removes the obsolete test argument; `038cc7190fe7fd9df25d539980cab8ef4e3076ff` corrects the stale use-case docstring to describe the request-scoped gate.
-- **Validation status:** the reported full-suite run is a pre-fix baseline, not a PASS. The updated tests and docstring have **not yet been rerun locally**. The developer must fast-forward to the latest `main` and rerun the focused Computer Use modules, then the full Backend suite if focused tests pass.
+- **Historical status:** this was the pre-fix failure baseline. It is superseded by the post-fix focused and full Backend PASS recorded above.
 - **Evidence provenance:** command and full terminal output were supplied by the developer. The assistant did not execute local tests or validation. The transcript did not include `git rev-parse HEAD`; no local checkout SHA is inferred.
 - **Acceptance boundary:** no claim of full Backend PASS or ADR-080 CU-A acceptance. Preserve all `backend/data/` artifacts.
 
