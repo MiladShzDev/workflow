@@ -2,7 +2,7 @@
 
 **نسخه:** 1.0  
 **تاریخ تصویب معماری:** 2026-11-13  
-**وضعیت:** قرارداد معماری پذیرفته‌شده؛ پیاده‌سازی Task-level هنوز آغاز نشده است  
+**وضعیت:** قرارداد معماری پذیرفته‌شده؛ پیاده‌سازی Task-level جزئی است و lifecycle پایدار Session هنوز تکمیل نشده است  
 **مرجع تصمیم:** [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract)  
 **دامنه:** Backend، Desktop، Agent Core، Provider adapters، Computer Use و Workspace boundary
 
@@ -42,6 +42,7 @@ Session جایگزین Request یا Operation نیست. Request مالک چرخ�
 ### 3.1 موجود در کد
 
 - Task API پرچم boolean به نام `computer_use_enabled` را اعتبارسنجی می‌کند و در حالت فعال دقیقاً یک Provider انتخاب‌شده می‌خواهد: `backend/api/task.py`.
+- Task API در حالت فعال، Conversation موجود و دقیقاً یک Provider فعال از نوع API یا Local را الزام می‌کند؛ Model از تنظیمات trusted Provider استخراج و fingerprint مقصد در Backend ساخته می‌شود. این binding به RequestState متصل و در اجرای deferred دوباره تطبیق داده می‌شود. WebView Provider برای Task-level Computer Use پذیرفته نمی‌شود: `backend/api/task.py`, `backend/agent/task_runner.py`, `backend/agent/core/request_state.py`.
 - مسیر Task به `TaskRunner` می‌رسد؛ مسیر عمومی `ProviderBridge.execute` فعلاً یک مسیر متنی است و قرارداد Tool فراگیر ندارد.
 - مدل دامنه، state machine، snapshot validation، fingerprint و transition logic در `backend/agent/computer_use/session_domain.py` پیاده‌سازی شده‌اند.
 - ذخیره‌سازی durable Session، append-only event ledger، revision/CAS، idempotency، snapshot repair از روی ledger و recovery پایه در `backend/agent/computer_use/session_store.py` پیاده‌سازی شده‌اند. این کد یک Session domain/store مستقل است، اما هنوز به lifecycle عمومی Task متصل نشده است.
@@ -56,7 +57,7 @@ Session جایگزین Request یا Operation نیست. Request مالک چرخ�
 
 ### 3.2 هنوز پیاده‌سازی نشده
 
-- اتصال Store و Session state machine موجود به Task admission و TaskRunner به‌عنوان Task-level Session lifecycle.
+- ایجاد و مدیریت durable Session از Task admission در TaskRunner؛ در حال حاضر فقط identity binding در RequestState persist می‌شود و Session هنوز ساخته نمی‌شود.
 - ثبت و بازیابی correlation بین Task/Request و Session در API، cancellation و terminal reconciliation.
 - Unified Provider Tool Interface برای Local و API Providerها.
 - Tool capability negotiation و Tool-call admission عمومی.
