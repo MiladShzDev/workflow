@@ -359,3 +359,44 @@ Eventها append-only هستند. Event تکراری با identity یکسان id
 - Desktop visual capture ledger: `desktop/lib/services/computer_use_visual_capture_ledger.dart`
 - macOS capture/TCC procedure: `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`
 - Architecture decision: `docs/03_ARCHITECTURE_DECISIONS.md` — ADR-080
+
+
+## 19. انتقال جزئیات قراردادهای فنی قدیمی به مرجع واحد
+
+این بخش، جزئیات فنی اسناد مستقل Phase 17 را در قرارداد جاری ادغام می‌کند. اسناد مستقل قدیمی پس از انتقال محتوا حذف شده‌اند و نباید دوباره به‌عنوان authority احیا شوند.
+
+### 19.1 Application / Window Discovery
+
+- Discovery فقط خواندنی است و به‌تنهایی مجوز launch، focus، input، process، filesystem یا Workspace mutation ایجاد نمی‌کند.
+- فهرست برنامه‌ها، Windowها و metadata باید bounded و deterministic باشد؛ timeout محدود است و پلتفرم/adapter پشتیبانی‌نشده باید fail closed شود.
+- Provider نباید adapter را انتخاب یا instantiate کند.
+- Process ID، process-instance identity، executable path و raw platform error نباید در خروجی عمومی Provider قرار گیرند.
+- کشف برنامه‌های در حال اجرا با مشاهده هدفمند یک Application/Window متفاوت است؛ هر دو باید scope و schema جداگانه داشته باشند.
+- Diagnostic inventory که از مسیر Settings اجرا می‌شود، diagnostic-only است و Product Evidence یا مجوز Tool Call محسوب نمی‌شود.
+
+### 19.2 Pointer / Keyboard
+
+- قرارداد قدیمی مختصات صفحه و AppleScript یک execution authority مستقل ایجاد نمی‌کند و مجوز اجرای Durable Operation نیست.
+- هر تعامل mutation باید در Action plan دقیق و پیش از Approval ثبت شود و target آن با observation تازه، application/window identity و selector معتبر bind شود.
+- Native adapter باید fixed-purpose، bounded، cancellation-aware و فاقد shell یا arbitrary script باشد.
+- legacy coordinate bounds یا key allowlist به‌تنهایی مجوز اجرای Action جدید ایجاد نمی‌کنند.
+- Candidateهای semantic CLICK، Tab-only PRESS_KEY و TYPE_TEXT در Default durable Action catalogue فعال نیستند؛ Visual CLICK نیز candidate-only است.
+- Double-click، Hotkey، Scroll و Drag تا زمانی که target binding، policy، adapter، cancellation و independent verifier کامل و پذیرفته نشده‌اند، unsupported باقی می‌مانند.
+
+### 19.3 Screen Observation و Visual Evidence
+
+- legacy `READ_SCREEN` با PNG payload، قرارداد فعال نیست و در ComputerUsePolicy رد می‌شود.
+- ScreenObservation قدیمی که تصویر را به Action result می‌چسباند، با Visual Evidence Store و one-shot ScreenCaptureKit lifecycle جایگزین شده است.
+- AX observation، Visual Capture و Image Processing/Disclosure مستقل‌اند؛ هیچ fallback خاموشی میان آن‌ها وجود ندارد.
+- Visual capture فقط برای Application/Window مجاز، با consent مربوط به همان Operation، TCC Runner و deadline معتبر انجام می‌شود.
+- تصویر نباید در log، telemetry، transcript یا disk غیرمجاز قرار گیرد؛ مسیرهای مجاز باید opaque evidence reference و metadata حداقلی برگردانند.
+
+### 19.4 Platform Adapter
+
+- Adapter باید platform identifier و capability reporting deterministic داشته باشد.
+- `supports()` فقط زمانی true است که همان adapter اجرای کامل capability را از مسیر trusted پشتیبانی کند.
+- capability enum، descriptor candidate یا وجود متد به‌تنهایی نشانه پشتیبانی نیست.
+- platform mismatch و capability unsupported باید fail closed شوند؛ silent fallback به adapter یا platform دیگر ممنوع است.
+- timeout، cancellation و bounded result در adapter حفظ می‌شوند.
+- وضعیت فعلی Repository عمدتاً macOS است؛ Windows Computer Use adapter در سورس بررسی‌شده وجود ندارد.
+
