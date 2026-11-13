@@ -1,3 +1,15 @@
+## 2026-11-13 — ADR-079 API Vision request-lifecycle fencing (FOCUSED BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Source commits: `53b33ef87fe0e69e5c397a4c6458646b24a09697` adds the active RequestState guard to API Vision inference; `a9e14a980ec4964171d722675c4bc99b298aaeed` adds the inactive-request regression test.
+- The Vision endpoint now requires `RequestState.status == "awaiting_computer_use"` in addition to the existing request/Operation/provider/model identity and consent checks. A non-active Request is rejected before Provider lookup or visual-evidence metadata/byte access.
+- Developer-run command from repository root: `pytest -q backend/tests/test_computer_use_operation_api.py`.
+- Result supplied by the developer: **17 passed, 6 subtests passed in 0.52s**; zero failures.
+- Evidence provenance: terminal output was supplied by the developer. The output did not include `git rev-parse HEAD`; therefore the exact local checkout SHA at test time is not independently established here.
+- Acceptance boundary: focused validation of the named API module only. It does not establish full Backend-suite health, live macOS/TCC behavior, Desktop E2E, or overall ADR-079 acceptance. No formatter, analyzer, compile, build, full suite or live scenario is claimed.
+- No `backend/data/` files were changed. ADR-079 implementation remains in progress; no production Action is enabled by this increment.
+
+---
+
 ## 2026-11-12 — ProcessManager cancellation tombstone capacity (FOCUSED BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
 - **Source commit:** `f21e5fa6b4bd7bda56df5ee73baba8ff6a3b2fd1` (parent `493e934438ee731b53cd293dc2b2e90551ae143b`); changed only `backend/agent/process_manager.py` and `backend/tests/test_process_manager.py`.
