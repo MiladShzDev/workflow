@@ -1,3 +1,22 @@
+## 2026-11-13 — ADR-080 CU-A Task admission identity binding (FOCUSED + FULL BACKEND PASS; DEVELOPER-REPORTED)
+
+- **Validated local checkout:** `3d23c9d72`, reached by the developer's fast-forward from `89edccb70` after the Task API regression correction.
+- **Focused command** (repository root):
+  ```bash
+  pytest -q \
+    backend/tests/test_api_task_request_identity.py \
+    backend/tests/test_request_state_persistence.py
+  ```
+- **Focused result:** **28 passed, 23 subtests passed in 0.39s**.
+- **Full Backend command** (repository root): `pytest -q backend/tests`.
+- **Full Backend result:** **2,921 passed, 11 skipped, 448 subtests passed in 15.62s**.
+- The preceding focused run at `89edccb70` exposed two regressions: unhashable Provider test doubles raised TypeError during eligibility checking, and non-Computer-Use requests received unexpected TaskRunner kwargs. Commit `09a4b58068f71d16cd46c29f89b944ff820a672e` fixed both without weakening the eligibility boundary or changing the non-Computer-Use runner contract.
+- **Evidence provenance:** complete terminal output and fast-forward to `3d23c9d72` were supplied by the developer. The assistant did not execute tests, compile, lint or other local validation.
+- **Validated scope:** focused Task API identity and RequestState persistence tests, plus the full Backend pytest suite at the reported checkout. This does not validate Desktop/macOS E2E or live native OS/TCC behavior.
+- **Implementation status:** Task admission identity binding is locally validated. Durable Task-level Session creation/orchestration, absolute Request deadline including queue wait, cancellation/terminal reconciliation and restart recovery remain unimplemented; CU-A remains PARTIAL. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-13 — CU-A Task admission binding focused retest exposed two integration regressions (FIX COMMITTED; RETEST PENDING)
 
 - Developer-reported local checkout: `89edccb70`, fast-forwarded from `10cca4032`.
