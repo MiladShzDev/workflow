@@ -403,6 +403,111 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         get_metadata.assert_not_called()
         generate.assert_not_awaited()
 
+    def test_api_image_inference_rejects_inactive_request_before_provider_or_evidence_access(self):
+        destination_digest = approval_api._api_destination_digest(
+            "provider-api",
+            "gpt-4o-mini",
+            "openai_chat_completions",
+            "https://api.example.test/v1/chat/completions",
+        )
+        operation = {
+            "operation_id": self.operation_id,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "provider_id": "provider-api",
+            "model_id": "gpt-4o-mini",
+            "approval_id": self.approval_id,
+            "operation_digest": self.digest,
+            "decision_request_digest": self.digest,
+            "status": "approved",
+            "envelope": {
+                "scope": {"application_targets": ["com.example.editor"]},
+                "visual_observation": {
+                    "desktop_consent": {
+                        "granted": True,
+                        "operation_id": self.operation_id,
+                        "request_id": self.request_id,
+                        "conversation_id": self.conversation_id,
+                    },
+                    "api_model_consent": {
+                        "granted": True,
+                        "source": "authenticated_desktop_decision",
+                        "operation_id": self.operation_id,
+                        "request_id": self.request_id,
+                        "conversation_id": self.conversation_id,
+                        "approved_proposal_digest": self.digest,
+                        "provider_id": "provider-api",
+                        "model_id": "gpt-4o-mini",
+                        "destination": "exact_api_provider_model",
+                        "destination_sha256": destination_digest,
+                    },
+                },
+            },
+        }
+        inactive_statuses = (
+            "created",
+            "queued",
+            "running",
+            "completed",
+            "failed",
+            "cancelled",
+        )
+
+        with (
+            patch.object(approval_api.approval_store, "get_operation", return_value=operation),
+            patch.object(
+                approval_api.conversation_store,
+                "find_request_conversation",
+                return_value=self.conversation_id,
+            ),
+            patch.object(approval_api.container.provider_registry, "get") as get_provider,
+            patch.object(approval_api.visual_evidence_store, "get_metadata") as get_metadata,
+            patch.object(approval_api.visual_evidence_store, "get") as get_evidence,
+            patch.object(
+                approval_api.ApiVisionInferenceService,
+                "generate",
+                new_callable=AsyncMock,
+            ) as generate,
+        ):
+            for status in inactive_statuses:
+                with self.subTest(request_status=status):
+                    get_provider.reset_mock()
+                    get_metadata.reset_mock()
+                    get_evidence.reset_mock()
+                    generate.reset_mock()
+                    with patch.object(
+                        approval_api.container.request_manager,
+                        "get",
+                        return_value={
+                            "request_id": self.request_id,
+                            "status": status,
+                            "computer_use_enabled": True,
+                            "computer_use_operation_id": self.operation_id,
+                            "provider": "provider-api",
+                            "computer_use_model_id": "gpt-4o-mini",
+                        },
+                    ):
+                        response = self.client.post(
+                            f"/api/v1/computer-use/operations/{self.operation_id}/vision-inference",
+                            json={
+                                "request_id": self.request_id,
+                                "conversation_id": self.conversation_id,
+                                "approval_id": self.approval_id,
+                                "digest": self.digest,
+                                "evidence_ref": "evidence-1",
+                                "prompt": "Describe the approved view.",
+                            },
+                        )
+
+                    self.assertEqual(
+                        response.json()["status"],
+                        "computer_use_session_not_active",
+                    )
+                    get_provider.assert_not_called()
+                    get_metadata.assert_not_called()
+                    get_evidence.assert_not_called()
+                    generate.assert_not_awaited()
+
     def test_api_computer_use_inference_uses_exact_configured_provider_and_advances_session(self):
         state = {
             "request_id": self.request_id,
