@@ -1,3 +1,5 @@
+> **Historical record notice (2026-11-13):** Older entries below may refer to standalone Operation v1 / Observation-Target contracts or to the former process-wide execution gate. Those contract files are retired and their current rules are consolidated into [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract) and [COMPUTER_USE_SESSION_CONTRACT.md](../protocols/COMPUTER_USE_SESSION_CONTRACT.md). Historical statements about a global default-off gate are not current requirements; do not reintroduce a process-wide gate. Preserve the dated implementation and validation evidence as historical records.
+
 ## 2026-11-13 — ADR-080 architecture approved; Task-level Session runtime NOT IMPLEMENTED
 
 - ADR-080 and the unified Session Contract are the current Computer Use architecture/contract authorities.
@@ -186,7 +188,7 @@
 - backend/tests/test_computer_use_operation_store.py
 - backend/tests/test_computer_use_operation_action_admission.py
 - backend/tests/test_agent_container_computer_use_composition.py
-- docs/protocols/COMPUTER_USE_OPERATION_CONTRACT.md
+- docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md
 - docs/backend/COMPUTER_USE_OPERATION_EVIDENCE_STORAGE.md
 - docs/03_ARCHITECTURE_DECISIONS.md (ADR-077 amendment)
 - project context, roadmap, validation log and changelog.
@@ -277,8 +279,8 @@ Read in this order before making implementation changes:
 2. [Root project context index](../../MYAGENT_PROJECT_CONTEXT_UPDATED.md) — canonical repository entrypoint.
 3. [Project context](../00_PROJECT_CONTEXT.md) and [system architecture](../02_SYSTEM_ARCHITECTURE.md).
 4. [Architecture decisions](../03_ARCHITECTURE_DECISIONS.md), especially ADR-073, ADR-075 and ADR-076.
-5. [Computer Use Operation Contract v1](../protocols/COMPUTER_USE_OPERATION_CONTRACT.md).
-6. [Observation / Target / Visual Consent Contract v1](../protocols/COMPUTER_USE_OBSERVATION_TARGET_CONTRACT.md).
+5. [Computer Use Session Contract](../protocols/COMPUTER_USE_SESSION_CONTRACT.md).
+6. [Unified Computer Use Session Contract](../protocols/COMPUTER_USE_SESSION_CONTRACT.md).
 7. [Computer Use redesign and Batch plan](../computer-use/COMPUTER_USE_ARCHITECTURE_REDESIGN_PROPOSAL.md).
 8. [Current Phase](../roadmap/CURRENT_PHASE.md), relevant runtime source and focused tests.
 9. [Validation Log](../history/VALIDATION_LOG.md), then [Changelog](../history/CHANGELOG.md).
@@ -306,9 +308,9 @@ Read in this order before making implementation changes:
 
 At `7b4d840bc8798084480aa8682b6ad66bbe3be24b` on `main`, immediately before B1A implementation:
 
-- ADR-076 and the v1 Operation and Observation/Target contracts are accepted architecture/design artifacts.
-- [Operation Contract](../protocols/COMPUTER_USE_OPERATION_CONTRACT.md) explicitly states **documentation only; runtime implementation not started**. Existing per-Action approval remains active until a fully integrated Operation path is implemented and locally validated.
-- [Observation/Target Contract](../protocols/COMPUTER_USE_OBSERVATION_TARGET_CONTRACT.md) explicitly states capture/input implementation not started; remote Provider visual disclosure is prohibited in v1.
+- ADR-076 and the v1 Operation / Observation-Target documents are historical design artifacts; ADR-080 and the unified Session Contract are the current authorities.
+- The historical Operation v1 rules have been consolidated into [Computer Use Session Contract](../protocols/COMPUTER_USE_SESSION_CONTRACT.md). Durable Operation and approval runtime components are now present; the new Task-level Session runtime remains unimplemented.
+- Historical Observation/Target/Visual Consent rules are consolidated into the unified Session Contract. Current Vision and disclosure status, including the remaining schema/acceptance gaps, is recorded in [COMPUTER_USE_ARCHITECTURE.md](../computer-use/COMPUTER_USE_ARCHITECTURE.md).
 - The redesign proposal records Batch 2A as source-updated and Batch 2B as pending. The repository context and changelog also record the Screen Recording TCC bridge and explicit Settings request control, with local macOS validation still pending.
 - Existing runtime modules include per-Action `approval_store.py`, `execution_use_case.py`, `execution_models.py`, `observation_snapshot_registry.py`, AX observer and macOS adapter. The inspected architecture history describes the execution use case as one approved proposal/one Action, not Operation-level admission.
 - No Operation-level runtime store/admission/orchestrator, ScreenCaptureKit evidence capture, visual target resolver, native CGEvent adapter or multi-Action Operation session path is evidenced as complete by the accepted contracts and current redesign status.
@@ -428,7 +430,7 @@ A source-only change is never called validated. A developer-reported result must
 
 - **Scope:** persistent sequential Action ledger within the existing Operation record; request-lock serialization for Action admission/cancellation.
 - **Dependencies:** B1A Operation store and canonical digest; B1B Workspace identity and effective ComputerUsePolicy fingerprint; RequestStateManager's Computer Use admission lock.
-- **Files:** backend/agent/computer_use/approval_store.py; backend/agent/core/request_state.py; backend/tests/test_computer_use_operation_store.py; backend/tests/test_request_state_persistence.py; docs/protocols/COMPUTER_USE_OPERATION_CONTRACT.md.
+- **Files:** backend/agent/computer_use/approval_store.py; backend/agent/core/request_state.py; backend/tests/test_computer_use_operation_store.py; backend/tests/test_request_state_persistence.py; docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md.
 - **Acceptance criteria implemented in source:** per-Operation sequence and idempotency; Action digest bound to Operation ID/digest; approved scope/count/deadline checks; next Action requires verified prior success; unknown/failed outcomes block continuation; interrupted admitted Actions recover as unknown; request cancellation is fenced by an operation-bound in-flight admission token.
 - **Security boundary:** the durable store method accepts a Backend-prevalidated descriptor only. Public HTTP Action-admission route is deferred until common ActionProtocol, ComputerUsePolicy and fresh-target validation produce that descriptor without trusting client claims.
 - **Tests:** new store and RequestStateManager regression tests; NOT RUN.
