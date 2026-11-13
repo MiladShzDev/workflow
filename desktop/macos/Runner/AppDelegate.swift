@@ -445,6 +445,14 @@ class AppDelegate: FlutterAppDelegate {
     super.applicationWillTerminate(notification)
   }
 
+  override func applicationWillTerminate(_ notification: Notification) {
+    for task in visualCaptureTasks.values {
+      task.cancel()
+    }
+    visualCaptureTasks.removeAll()
+    super.applicationWillTerminate(notification)
+  }
+
   override func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
     return true
   }
