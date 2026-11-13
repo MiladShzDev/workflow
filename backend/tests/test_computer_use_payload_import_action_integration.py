@@ -108,7 +108,6 @@ class ComputerUsePayloadImportActionIntegrationTests(unittest.TestCase):
                     },
                     conversation_id_for_request=lambda _request_id: "c" * 32,
                     request_admission=lambda _request_id, operation: (True, operation()),
-                    enabled=True,
                 )
                 try:
                     result = use_case.execute(
