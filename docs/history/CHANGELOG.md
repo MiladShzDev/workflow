@@ -1,3 +1,10 @@
+## 2026-11-13 — ADR-080 CU-A Session Store validation fixture correction
+
+- Corrected opaque identifier fixtures in `backend/tests/test_computer_use_session_store.py` to use valid lowercase hexadecimal IDs without weakening Production validation.
+- Added a negative regression for non-hex iteration IDs and verified that rejected events do not mutate the durable Session revision or event ledger.
+- Developer-reported local validation: `pytest -q backend/tests/test_computer_use_session_store.py` — **14 passed in 0.12s** after fast-forward to `fe0524939`.
+- CU-A remains partial: Session domain/store source exists, but Task API/TaskRunner integration and broader validation remain open. No Action catalogue change.
+
 ## 2026-11-13 — ADR-080 and unified Task-level Computer Use documentation
 
 - Added ADR-080 and the single normative `COMPUTER_USE_SESSION_CONTRACT.md`.
