@@ -4,7 +4,7 @@
 - Sole normative Computer Use contract: [COMPUTER_USE_SESSION_CONTRACT.md](protocols/COMPUTER_USE_SESSION_CONTRACT.md).
 - Comprehensive implementation inventory: [COMPUTER_USE_ARCHITECTURE.md](computer-use/COMPUTER_USE_ARCHITECTURE.md).
 - ADR-076 and ADR-079 are historical records, not current contract authorities.
-- Task-level durable Session orchestration, generic Provider Tool Interface and feedback/replanning loop are not implemented yet.
+- Session domain/state machine and durable snapshot/event store/recovery source exist; Task API/TaskRunner integration, generic Provider Tool Interface and feedback/replanning remain unimplemented. CU-A is partial.
 - The existing `/api/v1/computer-use/sessions` endpoint registers a Request-bound bootstrap state; it is not a durable Task Session.
 - The default durable Operation Action catalogue currently enables Launch and Focus only.
 - Live TCC, API/Local image delivery and full Desktop E2E remain separate acceptance gates.
