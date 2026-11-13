@@ -1,3 +1,12 @@
+## 2026-11-13 — ADR-079 Local Ollama Vision final image-egress revalidation (FOCUSED BACKEND VALIDATION PASS)
+
+- Added fail-closed Local Ollama visual scope validation for the approved Operation, request lifecycle, deadline, exact local model consent and persisted visual evidence before image bytes are read.
+- Added a mandatory adapter callback for image inference. After Ollama reports the selected model's Vision capability, the callback revalidates Operation/request/consent/evidence immediately before the image-bearing `/api/generate` request; absent or rejected authorization prevents that POST.
+- Source commit: `08dfb483dc2b967d2f68e4d6922775a544041af2`. Test-only assertion correction: `a8aebc45bcfe6c0c6a7a3a0d5389884f3927df81`.
+- Developer-reported local validation on exact checkout `a8aebc45bcfe6c0c6a7a3a0d5389884f3927df81`: `test_native_inference_api.py` — **45 passed, 18 subtests passed**; `test_ollama_inference.py` — **7 passed, 3 subtests passed**. Exact commands and evidence limits: `docs/history/VALIDATION_LOG.md`.
+- This is focused Backend regression evidence only. It does not establish live Ollama image delivery, TCC attribution, Desktop/macOS E2E or overall ADR-079 acceptance. No production Action was enabled. Preserve all local `backend/data/` artifacts.
+- Documentation-only synchronization; no tests or other validation were run for this docs commit.
+
 ## 2026-11-13 — Fence API Vision image disclosure by Operation deadline and Request lifecycle
 
 - Added fail-closed validation for missing, malformed and expired Operation deadlines before Provider lookup or visual-evidence access.
