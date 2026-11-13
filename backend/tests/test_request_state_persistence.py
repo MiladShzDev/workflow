@@ -48,6 +48,26 @@ class RequestStatePersistenceTests(unittest.TestCase):
             self.assertIsNotNone(state)
             self.assertIs(state["computer_use_enabled"], True)
 
+    def test_task_level_computer_use_binding_survives_manager_restart(self):
+        with tempfile.TemporaryDirectory() as directory:
+            first = RequestStateManager(RequestStore(directory))
+            first.create(
+                "request-task-cu",
+                "provider-api",
+                "inspect the application",
+                computer_use_enabled=True,
+                conversation_id="a" * 32,
+                computer_use_provider_id="provider-api",
+                computer_use_model_id="gpt-4o-mini",
+                computer_use_provider_fingerprint="b" * 64,
+            )
+            restored = RequestStateManager(RequestStore(directory))
+            state = restored.get("request-task-cu")
+            self.assertEqual(state["conversation_id"], "a" * 32)
+            self.assertEqual(state["computer_use_provider_id"], "provider-api")
+            self.assertEqual(state["computer_use_model_id"], "gpt-4o-mini")
+            self.assertEqual(state["computer_use_provider_fingerprint"], "b" * 64)
+
     def test_local_computer_use_request_registration_is_idempotent_and_persisted(self):
         with tempfile.TemporaryDirectory() as directory:
             first = RequestStateManager(RequestStore(directory))
