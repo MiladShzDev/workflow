@@ -1,4 +1,5 @@
 import unittest
+from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, Mock, patch
 
 from fastapi import FastAPI
@@ -327,8 +328,12 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "operation_digest": self.digest,
             "decision_request_digest": self.digest,
             "status": "approved",
+            "created_at": datetime.now(timezone.utc).isoformat(),
             "envelope": {
-                "scope": {"application_targets": ["com.example.editor"]},
+                "scope": {
+                    "application_targets": ["com.example.editor"],
+                    "deadline_seconds": 120,
+                },
                 "visual_observation": {
                     "desktop_consent": {
                         "granted": True,
@@ -420,8 +425,12 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "operation_digest": self.digest,
             "decision_request_digest": self.digest,
             "status": "approved",
+            "created_at": datetime.now(timezone.utc).isoformat(),
             "envelope": {
-                "scope": {"application_targets": ["com.example.editor"]},
+                "scope": {
+                    "application_targets": ["com.example.editor"],
+                    "deadline_seconds": 120,
+                },
                 "visual_observation": {
                     "desktop_consent": {
                         "granted": True,
@@ -507,6 +516,185 @@ class ComputerUseOperationApiTests(unittest.TestCase):
                     get_metadata.assert_not_called()
                     get_evidence.assert_not_called()
                     generate.assert_not_awaited()
+
+
+    def test_api_image_inference_rejects_expired_operation_before_provider_or_evidence_access(self):
+        destination_digest = approval_api._api_destination_digest(
+            "provider-api", "gpt-4o-mini", "openai_chat_completions",
+            "https://api.example.test/v1/chat/completions",
+        )
+        operation = {
+            "operation_id": self.operation_id, "request_id": self.request_id,
+            "conversation_id": self.conversation_id, "provider_id": "provider-api",
+            "model_id": "gpt-4o-mini", "approval_id": self.approval_id,
+            "operation_digest": self.digest, "decision_request_digest": self.digest,
+            "status": "approved",
+            "created_at": (datetime.now(timezone.utc) - timedelta(seconds=180)).isoformat(),
+            "envelope": {
+                "scope": {"application_targets": ["com.example.editor"], "deadline_seconds": 60},
+                "visual_observation": {
+                    "desktop_consent": {"granted": True, "operation_id": self.operation_id,
+                        "request_id": self.request_id, "conversation_id": self.conversation_id},
+                    "api_model_consent": {"granted": True, "source": "authenticated_desktop_decision",
+                        "operation_id": self.operation_id, "request_id": self.request_id,
+                        "conversation_id": self.conversation_id, "approved_proposal_digest": self.digest,
+                        "provider_id": "provider-api", "model_id": "gpt-4o-mini",
+                        "destination": "exact_api_provider_model", "destination_sha256": destination_digest},
+                },
+            },
+        }
+        with (
+            patch.object(approval_api.approval_store, "get_operation", return_value=operation),
+            patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
+            patch.object(approval_api.container.request_manager, "get", return_value={
+                "request_id": self.request_id, "status": "awaiting_computer_use",
+                "computer_use_enabled": True, "computer_use_operation_id": self.operation_id,
+                "provider": "provider-api", "computer_use_model_id": "gpt-4o-mini",
+            }),
+            patch.object(approval_api.container.provider_registry, "get") as get_provider,
+            patch.object(approval_api.visual_evidence_store, "get_metadata") as get_metadata,
+            patch.object(approval_api.visual_evidence_store, "get") as get_evidence,
+            patch.object(approval_api.ApiVisionInferenceService, "generate", new_callable=AsyncMock) as generate,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/vision-inference",
+                json={"request_id": self.request_id, "conversation_id": self.conversation_id,
+                    "approval_id": self.approval_id, "digest": self.digest,
+                    "evidence_ref": "evidence-1", "prompt": "Describe the approved view."},
+            )
+        self.assertEqual(response.json()["status"], "operation_deadline_expired")
+        get_provider.assert_not_called()
+        get_metadata.assert_not_called()
+        get_evidence.assert_not_called()
+        generate.assert_not_awaited()
+
+    def test_api_image_inference_rechecks_request_before_remote_image_disclosure(self):
+        destination_digest = approval_api._api_destination_digest(
+            "provider-api", "gpt-4o-mini", "openai_chat_completions",
+            "https://api.example.test/v1/chat/completions",
+        )
+        operation = {
+            "operation_id": self.operation_id, "request_id": self.request_id,
+            "conversation_id": self.conversation_id, "provider_id": "provider-api",
+            "model_id": "gpt-4o-mini", "approval_id": self.approval_id,
+            "operation_digest": self.digest, "decision_request_digest": self.digest,
+            "status": "approved", "created_at": datetime.now(timezone.utc).isoformat(),
+            "envelope": {
+                "scope": {"application_targets": ["com.example.editor"], "deadline_seconds": 120},
+                "visual_observation": {
+                    "desktop_consent": {"granted": True, "operation_id": self.operation_id,
+                        "request_id": self.request_id, "conversation_id": self.conversation_id},
+                    "api_model_consent": {"granted": True, "source": "authenticated_desktop_decision",
+                        "operation_id": self.operation_id, "request_id": self.request_id,
+                        "conversation_id": self.conversation_id, "approved_proposal_digest": self.digest,
+                        "provider_id": "provider-api", "model_id": "gpt-4o-mini",
+                        "destination": "exact_api_provider_model", "destination_sha256": destination_digest},
+                },
+            },
+        }
+        provider = Mock(
+            provider_type=ProviderType.API, enabled=True,
+            configuration={"vision_protocol": "openai_chat_completions",
+                "model_id": "gpt-4o-mini", "body": {"model": "gpt-4o-mini"}},
+            endpoint="https://api.example.test/v1/chat/completions",
+        )
+        active = {"request_id": self.request_id, "status": "awaiting_computer_use",
+            "computer_use_enabled": True, "computer_use_operation_id": self.operation_id,
+            "provider": "provider-api", "computer_use_model_id": "gpt-4o-mini"}
+        cancelled = {**active, "status": "cancelled"}
+        image = b"operation-owned-image"
+        with (
+            patch.object(approval_api.approval_store, "get_operation",
+                side_effect=[operation, operation]),
+            patch.object(approval_api.conversation_store, "find_request_conversation",
+                return_value=self.conversation_id),
+            patch.object(approval_api.container.request_manager, "get",
+                side_effect=[active, active, cancelled]),
+            patch.object(approval_api.container.provider_registry, "get", return_value=provider),
+            patch.object(approval_api.visual_evidence_store, "get_metadata",
+                return_value={"application_id": "com.example.editor"}) as get_metadata,
+            patch.object(approval_api.visual_evidence_store, "get", return_value=image) as get_evidence,
+            patch.object(approval_api.container.provider_credential_resolver, "resolve",
+                return_value=Mock(values={"Authorization": "Bearer test"})) as resolve_credentials,
+            patch.object(approval_api.ApiVisionInferenceService, "generate", new_callable=AsyncMock) as generate,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/vision-inference",
+                json={"request_id": self.request_id, "conversation_id": self.conversation_id,
+                    "approval_id": self.approval_id, "digest": self.digest,
+                    "evidence_ref": "evidence-1", "prompt": "Describe the approved view."},
+            )
+        self.assertEqual(response.json()["status"], "computer_use_session_not_active")
+        get_metadata.assert_called_once()
+        get_evidence.assert_called_once()
+        resolve_credentials.assert_called_once_with(provider)
+        generate.assert_not_awaited()
+
+    def test_api_image_inference_sends_only_bound_evidence_to_exact_consented_destination(self):
+        destination_digest = approval_api._api_destination_digest(
+            "provider-api", "gpt-4o-mini", "openai_chat_completions",
+            "https://api.example.test/v1/chat/completions",
+        )
+        operation = {
+            "operation_id": self.operation_id, "request_id": self.request_id,
+            "conversation_id": self.conversation_id, "provider_id": "provider-api",
+            "model_id": "gpt-4o-mini", "approval_id": self.approval_id,
+            "operation_digest": self.digest, "decision_request_digest": self.digest,
+            "status": "approved", "created_at": datetime.now(timezone.utc).isoformat(),
+            "envelope": {
+                "scope": {"application_targets": ["com.example.editor"], "deadline_seconds": 120},
+                "visual_observation": {
+                    "desktop_consent": {"granted": True, "operation_id": self.operation_id,
+                        "request_id": self.request_id, "conversation_id": self.conversation_id},
+                    "api_model_consent": {"granted": True, "source": "authenticated_desktop_decision",
+                        "operation_id": self.operation_id, "request_id": self.request_id,
+                        "conversation_id": self.conversation_id, "approved_proposal_digest": self.digest,
+                        "provider_id": "provider-api", "model_id": "gpt-4o-mini",
+                        "destination": "exact_api_provider_model", "destination_sha256": destination_digest},
+                },
+            },
+        }
+        provider = Mock(
+            provider_type=ProviderType.API, enabled=True,
+            configuration={"vision_protocol": "openai_chat_completions",
+                "model_id": "gpt-4o-mini", "body": {"model": "gpt-4o-mini"}},
+            endpoint="https://api.example.test/v1/chat/completions",
+        )
+        active = {"request_id": self.request_id, "status": "awaiting_computer_use",
+            "computer_use_enabled": True, "computer_use_operation_id": self.operation_id,
+            "provider": "provider-api", "computer_use_model_id": "gpt-4o-mini"}
+        image = b"operation-owned-image"
+        with (
+            patch.object(approval_api.approval_store, "get_operation",
+                side_effect=[operation, operation]),
+            patch.object(approval_api.conversation_store, "find_request_conversation",
+                return_value=self.conversation_id),
+            patch.object(approval_api.container.request_manager, "get",
+                side_effect=[active, active, active]),
+            patch.object(approval_api.container.provider_registry, "get", return_value=provider),
+            patch.object(approval_api.visual_evidence_store, "get_metadata",
+                return_value={"application_id": "com.example.editor"}),
+            patch.object(approval_api.visual_evidence_store, "get", return_value=image),
+            patch.object(approval_api.container.provider_credential_resolver, "resolve",
+                return_value=Mock(values={"Authorization": "Bearer test"})),
+            patch.object(approval_api.ApiVisionInferenceService, "generate", new_callable=AsyncMock,
+                return_value={"model_id": "gpt-4o-mini", "response": "visible control"}) as generate,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/vision-inference",
+                json={"request_id": self.request_id, "conversation_id": self.conversation_id,
+                    "approval_id": self.approval_id, "digest": self.digest,
+                    "evidence_ref": "evidence-1", "prompt": "Describe the approved view."},
+            )
+        self.assertEqual(response.json(), {
+            "success": True, "model_id": "gpt-4o-mini", "response": "visible control",
+        })
+        generate.assert_awaited_once_with(
+            protocol="openai_chat_completions", model_id="gpt-4o-mini",
+            endpoint="https://api.example.test/v1/chat/completions",
+            credentials={"Authorization": "Bearer test"},
+            prompt="Describe the approved view.", image=image, media_type="image/png",
+        )
 
     def test_api_computer_use_inference_uses_exact_configured_provider_and_advances_session(self):
         state = {
