@@ -274,6 +274,20 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
         with self.assertRaises(SessionConflict):
             self.store.create(conflicting, idempotency_key="create-session-2")
 
+    def test_expiry_sweep_persists_terminal_state_after_session_deadline(self):
+        old_created = utc_now() - timedelta(minutes=16)
+        snapshot = self.make_snapshot(
+            session_id=new_session_id(),
+            request_id="request-expired-session",
+            created_at=old_created,
+            deadline_at=old_created + timedelta(minutes=15),
+        )
+        session = self.store.create(snapshot, idempotency_key="create-expired-session")
+        self.assertEqual(self.store.expire_due_sessions(), 1)
+        expired = self.store.get(session["session_id"])
+        self.assertEqual(expired["status"], SessionStatus.EXPIRED.value)
+        self.assertEqual(expired["revision"], 2)
+
     def test_local_provider_fingerprint_rejects_non_loopback_destination(self):
         class Provider:
             id = "local"
