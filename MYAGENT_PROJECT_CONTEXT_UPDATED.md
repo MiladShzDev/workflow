@@ -1,3 +1,10 @@
+## 2026-11-13 — ADR-080 Computer Use regression validation update
+
+- Developer-reported fast-forward to `10cca4032`, followed by focused Computer Use validation: **26 passed in 2.20s**.
+- Developer-reported full Backend validation: `pytest -q backend/tests` — **2,918 passed, 11 skipped, 448 subtests passed in 16.09s**, zero failures.
+- Exact commands, source/test commit references and acceptance boundaries: `docs/history/VALIDATION_LOG.md`.
+- This is full Backend test-suite PASS for the reported checkout; it is not ADR-080 CU-A acceptance. Durable Task API/TaskRunner Session lifecycle integration and remaining batches remain open.
+
 ## 2026-11-13 — ADR-080 CU-A Session Store focused validation
 
 - Test correction commit: `fe05249394adadfa18cb824d217214772b6fec11`; developer-reported local run of `pytest -q backend/tests/test_computer_use_session_store.py` returned **14 passed in 0.12s** after fast-forward to `fe0524939`.
