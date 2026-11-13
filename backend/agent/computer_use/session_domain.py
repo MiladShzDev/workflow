@@ -170,6 +170,25 @@ def sha256_fingerprint(value: Any) -> str:
     return hashlib.sha256(canonical_json(value)).hexdigest()
 
 
+def _validate_public_configuration(value: Any, path: str = "configuration") -> None:
+    secret_names = {
+        "password", "token", "secret", "cookie", "api_key", "authorization",
+        "credential", "access_key", "private_key", "client_secret",
+    }
+    if isinstance(value, Mapping):
+        for key, nested in value.items():
+            if not isinstance(key, str) or not key.strip():
+                raise ValueError("Provider configuration keys must be non-empty strings")
+            if key.casefold() in secret_names:
+                raise ValueError(f"Provider configuration contains secret material at {path}.{key}")
+            _validate_public_configuration(nested, f"{path}.{key}")
+    elif isinstance(value, (list, tuple)):
+        for index, nested in enumerate(value):
+            _validate_public_configuration(nested, f"{path}[{index}]")
+    elif value is not None and not isinstance(value, (str, int, float, bool)):
+        raise ValueError("Provider configuration contains unsupported values")
+
+
 def build_provider_fingerprint(provider: Any, model_id: str) -> str:
     """Fingerprint trusted, non-secret Provider configuration plus exact model."""
     provider_id = getattr(provider, "id", None)
@@ -190,23 +209,32 @@ def build_provider_fingerprint(provider: Any, model_id: str) -> str:
     ):
         raise ValueError("Provider is not eligible for a Computer Use Session")
 
+    _validate_public_configuration(configuration)
     if provider_type == "api":
         if not isinstance(endpoint, str):
             raise ValueError("API Provider endpoint is required")
         parsed = urlsplit(endpoint)
-        if parsed.scheme.lower() != "https" or not parsed.hostname:
-            raise ValueError("API Provider endpoint must use HTTPS")
-        protocol = configuration.get("protocol")
+        if (
+            parsed.scheme.lower() != "https" or not parsed.hostname
+            or parsed.username is not None or parsed.password is not None
+            or parsed.query or parsed.fragment
+        ):
+            raise ValueError("API Provider endpoint must be a credential-free HTTPS URL")
+        protocol = configuration.get("vision_protocol") or configuration.get("protocol")
         if protocol is not None and (not isinstance(protocol, str) or not protocol.strip()):
             raise ValueError("API Provider protocol configuration is invalid")
     else:
-        protocol = configuration.get("protocol")
+        protocol = configuration.get("vision_protocol") or configuration.get("protocol")
         if endpoint is not None:
             if not isinstance(endpoint, str):
                 raise ValueError("Local Provider endpoint is invalid")
             parsed = urlsplit(endpoint)
-            if parsed.scheme not in {"http", "https"} or not parsed.hostname:
-                raise ValueError("Local Provider endpoint must be an explicit loopback URL")
+            if (
+                parsed.scheme not in {"http", "https"} or not parsed.hostname
+                or parsed.username is not None or parsed.password is not None
+                or parsed.query or parsed.fragment
+            ):
+                raise ValueError("Local Provider endpoint must be a credential-free loopback URL")
             try:
                 loopback = ipaddress.ip_address(parsed.hostname).is_loopback
             except ValueError:
