@@ -9,6 +9,18 @@ from agent.computer_use.data_envelope import (
     ComputerUseDataSensitivity,
 )
 from agent.computer_use.disclosure_store import DisclosureConflict, DisclosureNotFound
+from agent.computer_use.session_domain import (
+    SESSION_MAX_LIFETIME_SECONDS,
+    build_policy_fingerprint,
+    build_provider_fingerprint,
+    create_session_snapshot,
+    new_session_id,
+    parse_utc,
+    utc_now,
+)
+from agent.computer_use.session_store import SessionConflict
+from datetime import timedelta
+import hashlib
 from core.agent_container import container
 from api import conversations as conversation_api
 from api.local_client_auth import require_local_desktop_client
@@ -215,18 +227,73 @@ async def create_computer_use_session(payload: CreateComputerUseSessionRequest):
         or state.get("computer_use_enabled") is not True
     ):
         return {"success": False, "status": "request_identity_conflict"}
+
+    provider = container.provider_registry.get(payload.provider_id)
+    if provider is None:
+        return {"success": False, "status": "provider_identity_unavailable"}
+    try:
+        provider_fingerprint = build_provider_fingerprint(provider, payload.model_id)
+        created_at = parse_utc(state.get("created_at"), "request.created_at")
+        now = utc_now()
+        if created_at > now + timedelta(seconds=2):
+            return {"success": False, "status": "request_created_at_invalid"}
+        request_deadline_value = state.get("deadline_at")
+        request_deadline = (
+            parse_utc(request_deadline_value, "request.deadline_at")
+            if request_deadline_value is not None
+            else created_at + timedelta(seconds=SESSION_MAX_LIFETIME_SECONDS)
+        )
+        session_deadline = min(
+            request_deadline,
+            created_at + timedelta(seconds=SESSION_MAX_LIFETIME_SECONDS),
+        )
+        if session_deadline <= now:
+            return {"success": False, "status": "request_deadline_expired"}
+        snapshot = create_session_snapshot(
+            session_id=new_session_id(),
+            request_id=payload.request_id,
+            conversation_id=payload.conversation_id,
+            provider_id=payload.provider_id,
+            model_id=payload.model_id,
+            provider_fingerprint=provider_fingerprint,
+            policy_fingerprint=build_policy_fingerprint(),
+            created_at=created_at,
+            deadline_at=session_deadline,
+            workspace_id=state.get("workspace_id"),
+        )
+        session = container.computer_use_session_store.create(
+            snapshot,
+            idempotency_key=hashlib.sha256(
+                ("computer-use-session:" + payload.request_id).encode("utf-8")
+            ).hexdigest(),
+        )
+    except SessionConflict:
+        return {"success": False, "status": "session_identity_conflict"}
+    except (TypeError, ValueError, OSError):
+        return {"success": False, "status": "session_creation_failed"}
+
     return {
         "success": True,
         "session": {
-            "request_id": payload.request_id,
-            "conversation_id": payload.conversation_id,
-            "provider_id": payload.provider_id,
-            "model_id": payload.model_id,
-            "status": "created",
+            **session,
             "text_ingress_enabled": True,
             "disclosure_approval_required": True,
         },
     }
+
+
+@router.get("/sessions/{session_id}")
+async def get_computer_use_session(
+    session_id: str,
+    conversation_id: str = Query(min_length=32, max_length=32),
+):
+    try:
+        session = container.computer_use_session_store.get(session_id)
+    except ValueError:
+        return {"success": False, "status": "invalid_session_id"}
+    if session is None or session.get("conversation_id") != conversation_id:
+        return {"success": False, "status": "not_found"}
+    return {"success": True, "session": session}
 
 
 @router.post("/disclosures", status_code=201)
