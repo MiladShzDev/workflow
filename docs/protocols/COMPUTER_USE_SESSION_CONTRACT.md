@@ -43,7 +43,9 @@ Session جایگزین Request یا Operation نیست. Request مالک چرخ�
 
 - Task API پرچم boolean به نام `computer_use_enabled` را اعتبارسنجی می‌کند و در حالت فعال دقیقاً یک Provider انتخاب‌شده می‌خواهد: `backend/api/task.py`.
 - مسیر Task به `TaskRunner` می‌رسد؛ مسیر عمومی `ProviderBridge.execute` فعلاً یک مسیر متنی است و قرارداد Tool فراگیر ندارد.
-- مسیر `POST /api/v1/computer-use/sessions` در `backend/api/computer_use_disclosures.py` وجود دارد. این endpoint درخواست محلی را در RequestState ثبت می‌کند و داده‌ای مانند request/conversation/provider/model و status=created برمی‌گرداند. این یک bootstrap وابسته به Request است؛ Session پایدار با session_id، iteration ledger، Tool router یا replanning loop نیست.
+- مدل دامنه، state machine، snapshot validation، fingerprint و transition logic در `backend/agent/computer_use/session_domain.py` پیاده‌سازی شده‌اند.
+- ذخیره‌سازی durable Session، append-only event ledger، revision/CAS، idempotency، snapshot repair از روی ledger و recovery پایه در `backend/agent/computer_use/session_store.py` پیاده‌سازی شده‌اند. این کد یک Session domain/store مستقل است، اما هنوز به lifecycle عمومی Task متصل نشده است.
+- مسیر `POST /api/v1/computer-use/sessions` در `backend/api/computer_use_disclosures.py` همچنان bootstrap وابسته به Request برای ingress/disclosure است؛ این endpoint، Task-level Session Orchestrator نیست و از Store مستقل برای orchestration عمومی Task استفاده نمی‌کند.
 - Operation envelope، canonical JSON، digest و اعتبارسنجی scope در `backend/agent/computer_use/operation_models.py` وجود دارد.
 - Approval، Action admission، Action ledger، deadline/cancellation fence و terminal verification در مسیرهای Computer Use Backend پیاده‌سازی شده‌اند.
 - Desktop دارای Operation service/runner، approval UI، AX target resolution و visual capture lifecycle است.
@@ -54,8 +56,8 @@ Session جایگزین Request یا Operation نیست. Request مالک چرخ�
 
 ### 3.2 هنوز پیاده‌سازی نشده
 
-- Durable Task-level Session Store و شناسه مستقل `session_id`.
-- Session state machine و durable iteration/event ledger.
+- اتصال Store و Session state machine موجود به Task admission و TaskRunner به‌عنوان Task-level Session lifecycle.
+- ثبت و بازیابی correlation بین Task/Request و Session در API، cancellation و terminal reconciliation.
 - Unified Provider Tool Interface برای Local و API Providerها.
 - Tool capability negotiation و Tool-call admission عمومی.
 - Feedback router عمومی از نتیجه Operation به همان Provider/Session.
