@@ -2,7 +2,7 @@ import 'package:desktop/services/computer_use_visual_capture_ledger.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  const operationId = 'o' * 32;
+  const operationId = 'oooooooooooooooooooooooooooooooo';
 
   group('ComputerUseVisualCaptureLedger', () {
     test('allows only one native capture attempt per Operation', () {
