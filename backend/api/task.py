@@ -53,7 +53,7 @@ def _resolve_computer_use_provider_binding(provider_id: str) -> tuple[str, str] 
     if (
         provider is None
         or getattr(provider, "id", None) != provider_id
-        or getattr(provider, "provider_type", None) not in {ProviderType.API, ProviderType.LOCAL}
+        or getattr(provider, "provider_type", None) not in (ProviderType.API, ProviderType.LOCAL)
         or getattr(provider, "enabled", None) is not True
     ):
         return None
@@ -197,17 +197,20 @@ async def create_task(
         if appended is None:
             return {"success": False, "status": "not_found", "conversation_id": conversation_id}
 
-    return await runner.run(
-        task,
-        provider_name=provider_name,
-        provider_names=provider_names,
-        computer_use_enabled=computer_use_enabled,
-        _request_id=request_id,
-        conversation_id=conversation_id,
-        computer_use_provider_id=computer_use_provider_id,
-        computer_use_model_id=computer_use_model_id,
-        computer_use_provider_fingerprint=computer_use_provider_fingerprint,
-    )
+    runner_kwargs = {
+        "provider_name": provider_name,
+        "provider_names": provider_names,
+        "computer_use_enabled": computer_use_enabled,
+        "_request_id": request_id,
+        "conversation_id": conversation_id,
+    }
+    if computer_use_enabled:
+        runner_kwargs.update({
+            "computer_use_provider_id": computer_use_provider_id,
+            "computer_use_model_id": computer_use_model_id,
+            "computer_use_provider_fingerprint": computer_use_provider_fingerprint,
+        })
+    return await runner.run(task, **runner_kwargs)
 
 
 @router.get("/task/{request_id}/workspace-visibility")
