@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import base64
 import os
-from typing import Any
+from typing import Any, Callable
 
 import httpx
 
@@ -32,7 +32,12 @@ class OllamaInferenceService:
         self.timeout_seconds = timeout_seconds
 
     async def generate(
-        self, *, model: str, prompt: str, image: bytes | None = None
+        self,
+        *,
+        model: str,
+        prompt: str,
+        image: bytes | None = None,
+        before_image_send: Callable[[], None] | None = None,
     ) -> dict[str, Any]:
         try:
             model = validate_ollama_model_name(model)
@@ -49,6 +54,8 @@ class OllamaInferenceService:
             not isinstance(image, bytes) or not 1 <= len(image) <= 4 * 1024 * 1024
         ):
             raise OllamaInferenceError("invalid_visual_evidence")
+        if image is not None and not callable(before_image_send):
+            raise OllamaInferenceError("image_dispatch_authorization_required")
 
         payload: dict[str, Any] = {"model": model, "prompt": prompt, "stream": False}
         try:
@@ -68,6 +75,9 @@ class OllamaInferenceService:
                     if not isinstance(capabilities, list) or "vision" not in capabilities:
                         raise OllamaInferenceError("model_not_vision_capable")
                     payload["images"] = [base64.b64encode(image).decode("ascii")]
+                    # Recheck the approved Operation and active Request after
+                    # capability discovery, immediately before image-bearing POST.
+                    before_image_send()
                 response = await client.post(
                     f"{self.base_url}/api/generate", json=payload
                 )
