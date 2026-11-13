@@ -674,7 +674,7 @@ This historical entry recorded a temporary default-off process gate and local op
 - Contract: `docs/backend/COMPUTER_USE_MACOS_TCC_PREFLIGHT.md`; acceptance procedure: `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`.
 - Developer reported 9/9 focused Python tests, `compileall` and `git diff --check` successful at `0fcd9ef10f4a9608954e52cf54df79f8c272e030`. The same checkout's Swift type-check and direct execution exposed missing AppKit import and an unavailable C macro. Fixed in commit `9f0fb750dbb35922e1db66d66d91116a5f13549e` by importing AppKit and using a bounded 4,096-byte process-path buffer; Swift retest is pending.
 - This is only the first Batch 2H implementation slice. Live Debug TCC and ADR-073 E2E acceptance remain pending.
-**Related:** ADR-073, ADR-074; `backend/agent/computer_use/`, `backend/api/computer_use_approvals.py`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
+**Related:** ADR-073, ADR-074; `backend/agent/computer_use/`, `backend/api/computer_use_approvals.py`, `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`
 
 ### Context
 
@@ -899,7 +899,7 @@ A model-generated `launch_application` proposal can be structurally valid and st
 **Status:** ACCEPTED ARCHITECTURE DECISION / BATCH 6 SOURCE UPDATED; LOCAL VALIDATION PENDING (2026-11-04)
 **Supersedes:** ADR-072 (multimodal bidirectional data-transfer scope)
 **Retains:** ADR-069, ADR-070, ADR-071 and all compatible approval, identity, validation and execution boundaries
-**Related:** `docs/02_SYSTEM_ARCHITECTURE.md`, `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
+**Related:** `docs/02_SYSTEM_ARCHITECTURE.md`, `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`, `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`
 
 ### Context
 
@@ -950,7 +950,7 @@ ADR-072 expanded Computer Use to transfer arbitrary typed data, including image/
 
 **Date:** 2026-11-02
 **Status:** SUPERSEDED BY ADR-073 FOR MULTIMODAL/BINARY TRANSFER; REUSABLE EXECUTION AND APPROVAL FOUNDATIONS RETAINED
-**Related:** ADR-069, ADR-070, ADR-071; `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`
+**Related:** ADR-069, ADR-070, ADR-071; `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`
 
 ### Context
 
@@ -992,7 +992,7 @@ This gives Computer Use one coherent ownership boundary; preserves Local executi
 
 **Date:** 2026-10-31
 **Status:** PROPOSED — contract review and local validation pending; disabled Backend use-case source added
-**Related:** ADR-069, ADR-070; `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`
+**Related:** ADR-069, ADR-070; `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`
 
 ### Context
 
@@ -1055,7 +1055,7 @@ Binding FastAPI to loopback and checking the Backend health identity does not au
 
 **Date:** 2026-10-31
 **Status:** ACCEPTED AS PRODUCT / ARCHITECTURE CONTRACT; Chat proposal/review and disabled execution foundation source-implemented; end-to-end Chat execution NOT ACCEPTED
-**Contract:** `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
+**Contract:** `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`
 
 ### Context
 
