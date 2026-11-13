@@ -1,3 +1,17 @@
+## 2026-11-13 — ADR-080 full Backend regression baseline and Computer Use test alignment (DEVELOPER-REPORTED; FIXES COMMITTED; RETEST PENDING)
+
+- **Developer-run command** (repository root): `pytest -q backend/tests`.
+- **Reported result before the test-alignment commits:** **2,916 passed, 11 skipped, 448 subtests passed, 2 failed in 16.07s**.
+- **Failure analysis:**
+  1. `test_use_case_dispatches_through_canonical_action_executor` used a legacy `click` Chat execution proposal. The current canonical Computer Use executor deliberately rejects native CLICK without a trusted durable Operation Action context and native-input adapter. The regression now exercises the supported Chat `launch_application` path and continues to assert `UNVERIFIED` when independent outcome evidence is absent; no native-input guard was weakened.
+  2. `test_approved_payload_uses_canonical_action_path_and_remains_unverified` passed the retired process-wide `enabled` constructor argument. The global switch was intentionally removed; request-owned `computer_use_enabled`, proposal approval and atomic request admission remain authoritative. The obsolete test argument was removed without changing runtime behavior.
+- **Source/test commits:** `3b23aa3ed55b8badcaabd652217789b7d292274d` updates the canonical-executor regression; `690e7bec23ebe4de5d289a674821bf5ac8e8e7ef` removes the obsolete test argument; `038cc7190fe7fd9df25d539980cab8ef4e3076ff` corrects the stale use-case docstring to describe the request-scoped gate.
+- **Validation status:** the reported full-suite run is a pre-fix baseline, not a PASS. The updated tests and docstring have **not yet been rerun locally**. The developer must fast-forward to the latest `main` and rerun the focused Computer Use modules, then the full Backend suite if focused tests pass.
+- **Evidence provenance:** command and full terminal output were supplied by the developer. The assistant did not execute local tests or validation. The transcript did not include `git rev-parse HEAD`; no local checkout SHA is inferred.
+- **Acceptance boundary:** no claim of full Backend PASS or ADR-080 CU-A acceptance. Preserve all `backend/data/` artifacts.
+
+---
+
 ## 2026-11-13 — ADR-080 CU-A Session Store fixture correction (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
 - **Source commit:** `fe05249394adadfa18cb824d217214772b6fec11` on `main`; changed `backend/tests/test_computer_use_session_store.py` only.
