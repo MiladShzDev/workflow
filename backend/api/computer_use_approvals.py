@@ -751,6 +751,7 @@ async def infer_with_api_vision(operation_id: str, payload: OperationApiVisionRe
     request_state = container.request_manager.get(payload.request_id)
     if (
         not isinstance(request_state, dict)
+        or request_state.get("status") != "awaiting_computer_use"
         or request_state.get("computer_use_enabled") is not True
         or request_state.get("computer_use_operation_id") != operation_id
         or request_state.get("provider") != operation.get("provider_id")
