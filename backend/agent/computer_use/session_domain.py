@@ -380,6 +380,14 @@ def validate_session_snapshot(record: Any) -> None:
             raise ValueError(f"Session {key} is invalid")
     if record["active_tool_call_id"] is not None and record["active_iteration_id"] is None:
         raise ValueError("An active Tool Call requires an active iteration")
+    if record["status"] in {"waiting_approval", "executing", "reconciliation_required"} and record["active_operation_id"] is None:
+        raise ValueError("Session state requires an active Operation")
+    if record["status"] in {"executing", "reconciliation_required"} and record["active_operation_id"] is None:
+        raise ValueError("Executing or reconciling Session requires an active Operation")
+    if record["status"] == "waiting_approval" and record["active_tool_call_id"] is not None:
+        raise ValueError("Session cannot await approval with an active Tool Call")
+    if record["active_iteration_id"] is not None and record["status"] not in {"active", "waiting_approval"}:
+        raise ValueError("Active iteration is inconsistent with Session status")
     if record["status"] in TERMINAL_SESSION_STATUSES and any(
         record[key] is not None
         for key in ("active_iteration_id", "active_tool_call_id", "active_operation_id")
