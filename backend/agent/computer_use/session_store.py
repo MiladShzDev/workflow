@@ -222,6 +222,9 @@ class ComputerUseSessionStore:
                 base_snapshot["status"] = "created"
                 base_snapshot["updated_at"] = base_snapshot["created_at"]
                 base_snapshot["iteration_number"] = 0
+                base_snapshot["active_iteration_id"] = None
+                base_snapshot["active_tool_call_id"] = None
+                base_snapshot["active_operation_id"] = None
                 base_snapshot["tool_calls_used"] = 0
                 base_snapshot["operations_used"] = 0
                 base_snapshot["cancellation_state"] = "not_cancelled"
@@ -441,24 +444,47 @@ class ComputerUseSessionStore:
                 continue
             if now < parse_utc(snapshot["deadline_at"], "deadline_at"):
                 continue
+            if snapshot["status"] == "reconciliation_required":
+                # An unknown side effect remains non-replayable until independent
+                # reconciliation establishes its outcome, even after the deadline.
+                continue
+            event_type = (
+                "ReconciliationRequired"
+                if snapshot["status"] == "executing"
+                else "SessionExpired"
+            )
+            payload = (
+                {
+                    "operation_id": snapshot["active_operation_id"],
+                    "reason": "deadline_elapsed_during_execution",
+                }
+                if event_type == "ReconciliationRequired"
+                else {"reason": "session_deadline_elapsed"}
+            )
             try:
                 self.record_event(
                     session_id,
                     expected_revision=snapshot["revision"],
-                    event_type="SessionExpired",
-                    payload={"reason": "session_deadline_elapsed"},
-                    idempotency_key=f"deadline-expired-{snapshot['revision']}",
+                    event_type=event_type,
+                    payload=payload,
+                    idempotency_key=f"deadline-{event_type.lower()}-{snapshot['revision']}",
                 )
             except SessionConflict:
                 # A concurrent transition won the revision race; the next sweep
                 # will inspect the newly committed state.
                 continue
-            expired += 1
+            if event_type == "SessionExpired":
+                expired += 1
         return expired
 
     def recover_interrupted(self) -> dict[str, int]:
-        """Fence in-flight side effects for reconciliation; never replay them."""
-        recovered = {"reconciliation_required": 0, "expired": 0}
+        """Fence interrupted work; never replay a Tool Call or Operation."""
+        recovered = {
+            "reconciliation_required": 0,
+            "expired": 0,
+            "cancelled": 0,
+            "failed": 0,
+        }
         with self._locked():
             session_ids = sorted({path.stem for path in self.events_path.glob("*.jsonl")})
         for session_id in session_ids:
@@ -468,7 +494,25 @@ class ComputerUseSessionStore:
             }:
                 continue
             now = utc_now()
-            if now >= parse_utc(snapshot["deadline_at"], "deadline_at"):
+            if snapshot["status"] == "executing":
+                operation_id = snapshot["active_operation_id"]
+                if operation_id is None:
+                    raise ValueError("Executing Session has no bound Operation to reconcile")
+                self.record_event(
+                    session_id,
+                    expected_revision=snapshot["revision"],
+                    event_type="ReconciliationRequired",
+                    payload={
+                        "operation_id": operation_id,
+                        "reason": "backend_restart_during_execution",
+                    },
+                    idempotency_key=f"recovery-unknown-{snapshot['revision']}",
+                )
+                recovered["reconciliation_required"] += 1
+            elif snapshot["status"] == "reconciliation_required":
+                # Keep unknown side effects fenced for the independent reconciler.
+                continue
+            elif now >= parse_utc(snapshot["deadline_at"], "deadline_at"):
                 self.record_event(
                     session_id,
                     expected_revision=snapshot["revision"],
@@ -477,19 +521,7 @@ class ComputerUseSessionStore:
                     idempotency_key=f"recovery-expired-{snapshot['revision']}",
                 )
                 recovered["expired"] += 1
-            elif snapshot["status"] == "executing":
-                self.record_event(
-                    session_id,
-                    expected_revision=snapshot["revision"],
-                    event_type="ReconciliationRequired",
-                    payload={"reason": "backend_restart_during_execution"},
-                    idempotency_key=f"recovery-unknown-{snapshot['revision']}",
-                )
-                recovered["reconciliation_required"] += 1
-            elif (
-                snapshot["cancellation_state"] == "cancel_requested"
-                and snapshot["status"] != "reconciliation_required"
-            ):
+            elif snapshot["cancellation_state"] == "cancel_requested":
                 self.record_event(
                     session_id,
                     expected_revision=snapshot["revision"],
@@ -497,4 +529,17 @@ class ComputerUseSessionStore:
                     payload={"reason": "cancellation_completed_during_recovery"},
                     idempotency_key=f"recovery-cancelled-{snapshot['revision']}",
                 )
+                recovered["cancelled"] += 1
+            elif (
+                snapshot["active_iteration_id"] is not None
+                or snapshot["active_tool_call_id"] is not None
+            ):
+                self.record_event(
+                    session_id,
+                    expected_revision=snapshot["revision"],
+                    event_type="SessionFailed",
+                    payload={"reason": "backend_restart_during_iteration"},
+                    idempotency_key=f"recovery-interrupted-{snapshot['revision']}",
+                )
+                recovered["failed"] += 1
         return recovered
