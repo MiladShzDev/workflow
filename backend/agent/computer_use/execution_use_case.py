@@ -31,9 +31,10 @@ from agent.computer_use.execution_models import (
 class ComputerUseExecutionUseCase:
     """Consumes one approved proposal and dispatches exactly one canonical Action.
 
-    Execution is disabled by default; an explicit local composition opt-in,
-    proposal approval, request admission, identity binding, protocol validation
-    and outcome handling remain required.
+    There is no process-wide execution switch. Each dispatch still requires
+    request-scoped enablement, an approved immutable proposal, atomic request
+    admission, identity binding, protocol validation and conservative outcome
+    handling.
     """
 
     def __init__(
