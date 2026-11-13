@@ -1,0 +1,202 @@
+import tempfile
+import unittest
+from datetime import timedelta
+from pathlib import Path
+
+from agent.computer_use.session_domain import (
+    SessionConflict,
+    SessionStatus,
+    build_provider_fingerprint,
+    create_session_snapshot,
+    new_session_id,
+    utc_now,
+)
+from agent.computer_use.session_store import ComputerUseSessionStore
+
+
+class ComputerUseSessionStoreTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.store = ComputerUseSessionStore(self.root)
+        self.created_at = utc_now()
+        self.request_id = "request-session-1"
+        self.conversation_id = "c" * 32
+        self.provider_id = "provider-local"
+        self.model_id = "model-local"
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def make_snapshot(self, **overrides):
+        values = {
+            "session_id": new_session_id(),
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "provider_id": self.provider_id,
+            "model_id": self.model_id,
+            "provider_fingerprint": "a" * 64,
+            "policy_fingerprint": "b" * 64,
+            "created_at": self.created_at,
+            "deadline_at": self.created_at + timedelta(minutes=10),
+            "workspace_id": None,
+        }
+        values.update(overrides)
+        return create_session_snapshot(**values)
+
+    def create(self):
+        return self.store.create(self.make_snapshot(), idempotency_key="create-session-1")
+
+    def test_create_persists_independent_identity_and_initial_event(self):
+        session = self.create()
+        self.assertEqual(session["revision"], 1)
+        self.assertEqual(session["status"], SessionStatus.CREATED.value)
+        self.assertNotEqual(session["session_id"], session["request_id"])
+        events = self.store.list_events(session["session_id"])
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0]["event_type"], "SessionCreated")
+        reopened = ComputerUseSessionStore(self.root)
+        self.assertEqual(reopened.get(session["session_id"]), session)
+
+    def test_event_transition_uses_compare_and_swap_revision(self):
+        session = self.create()
+        changed = self.store.record_event(
+            session["session_id"],
+            expected_revision=1,
+            event_type="SessionActivated",
+            payload={"source": "test"},
+            idempotency_key="activate-1",
+        )["session"]
+        self.assertEqual(changed["status"], SessionStatus.ACTIVE.value)
+        self.assertEqual(changed["revision"], 2)
+        with self.assertRaises(SessionConflict):
+            self.store.record_event(
+                session["session_id"],
+                expected_revision=1,
+                event_type="ProviderInteractionStarted",
+                payload={},
+                idempotency_key="stale-event",
+            )
+
+    def test_event_idempotency_returns_existing_result_without_duplicate_append(self):
+        session = self.create()
+        first = self.store.record_event(
+            session["session_id"],
+            expected_revision=1,
+            event_type="SessionActivated",
+            payload={"source": "test"},
+            idempotency_key="activate-once",
+        )
+        repeated = self.store.record_event(
+            session["session_id"],
+            expected_revision=1,
+            event_type="SessionActivated",
+            payload={"source": "test"},
+            idempotency_key="activate-once",
+        )
+        self.assertEqual(repeated["session"], first["session"])
+        self.assertEqual(len(self.store.list_events(session["session_id"])), 2)
+        with self.assertRaises(SessionConflict):
+            self.store.record_event(
+                session["session_id"],
+                expected_revision=1,
+                event_type="SessionActivated",
+                payload={"source": "different"},
+                idempotency_key="activate-once",
+            )
+
+    def test_illegal_state_transition_is_rejected(self):
+        session = self.create()
+        with self.assertRaises(SessionConflict):
+            self.store.record_event(
+                session["session_id"],
+                expected_revision=1,
+                event_type="OperationExecuting",
+                payload={"operation_id": "opaque"},
+                idempotency_key="execute-without-approval",
+            )
+        self.assertEqual(self.store.get(session["session_id"])["revision"], 1)
+
+    def test_restart_moves_interrupted_execution_to_reconciliation_without_replay(self):
+        session = self.create()
+        active = self.store.record_event(
+            session["session_id"],
+            expected_revision=1,
+            event_type="SessionActivated",
+            payload={},
+            idempotency_key="activate",
+        )["session"]
+        executing = self.store.record_event(
+            session["session_id"],
+            expected_revision=active["revision"],
+            event_type="OperationExecuting",
+            payload={"operation_id": "operation-1"},
+            idempotency_key="operation-executing",
+        )["session"]
+        self.assertEqual(executing["status"], SessionStatus.EXECUTING.value)
+
+        recovered_store = ComputerUseSessionStore(self.root)
+        result = recovered_store.recover_interrupted()
+        recovered = recovered_store.get(session["session_id"])
+        self.assertEqual(result["reconciliation_required"], 1)
+        self.assertEqual(recovered["status"], SessionStatus.RECONCILIATION_REQUIRED.value)
+        self.assertEqual(recovered["revision"], executing["revision"] + 1)
+        self.assertEqual(
+            [event["event_type"] for event in recovered_store.list_events(session["session_id"])],
+            ["SessionCreated", "SessionActivated", "OperationExecuting", "ReconciliationRequired"],
+        )
+
+    def test_event_ledger_repairs_snapshot_after_interrupted_snapshot_write(self):
+        session = self.create()
+        self.store.record_event(
+            session["session_id"],
+            expected_revision=1,
+            event_type="SessionActivated",
+            payload={},
+            idempotency_key="activate",
+        )
+        (self.root / "sessions" / f"{session['session_id']}.json").unlink()
+        reopened = ComputerUseSessionStore(self.root)
+        restored = reopened.get(session["session_id"])
+        self.assertEqual(restored["revision"], 2)
+        self.assertEqual(restored["status"], SessionStatus.ACTIVE.value)
+        self.assertTrue((self.root / "sessions" / f"{session['session_id']}.json").is_file())
+
+    def test_one_request_cannot_be_bound_to_a_different_session_identity(self):
+        self.create()
+        conflicting = self.make_snapshot(model_id="other-model")
+        with self.assertRaises(SessionConflict):
+            self.store.create(conflicting, idempotency_key="create-session-2")
+
+    def test_local_provider_fingerprint_rejects_non_loopback_destination(self):
+        class Provider:
+            id = "local"
+            provider_type = type("ProviderTypeValue", (), {"value": "local"})()
+            endpoint = "http://192.0.2.10:11434"
+            capabilities = ("text",)
+            configuration = {}
+            enabled = True
+
+        with self.assertRaises(ValueError):
+            build_provider_fingerprint(Provider(), "model")
+
+    def test_api_provider_fingerprint_requires_https_and_binds_model(self):
+        class Provider:
+            id = "api"
+            provider_type = type("ProviderTypeValue", (), {"value": "api"})()
+            endpoint = "http://api.example.test/v1"
+            capabilities = ("text",)
+            configuration = {"protocol": "openai-chat-completions"}
+            enabled = True
+
+        with self.assertRaises(ValueError):
+            build_provider_fingerprint(Provider(), "model")
+
+        Provider.endpoint = "https://api.example.test/v1/chat/completions"
+        first = build_provider_fingerprint(Provider(), "model-a")
+        second = build_provider_fingerprint(Provider(), "model-b")
+        self.assertNotEqual(first, second)
+
+
+if __name__ == "__main__":
+    unittest.main()
