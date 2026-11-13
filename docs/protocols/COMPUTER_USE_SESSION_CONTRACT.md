@@ -1,0 +1,361 @@
+# قرارداد واحد Task-level Computer Use Session
+
+**نسخه:** 1.0  
+**تاریخ تصویب معماری:** 2026-11-13  
+**وضعیت:** قرارداد معماری پذیرفته‌شده؛ پیاده‌سازی Task-level هنوز آغاز نشده است  
+**مرجع تصمیم:** [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract)  
+**دامنه:** Backend، Desktop، Agent Core، Provider adapters، Computer Use و Workspace boundary
+
+> این فایل تنها مرجع هنجاری جاری برای رفتار Computer Use است. ADR-076 و ADR-079 سوابق تصمیم هستند؛ مستندات معماری، UI، TCC و Validation فقط توضیح یا شواهد اجرایی‌اند و قرارداد موازی ایجاد نمی‌کنند.
+
+## 1. هدف و اصل معماری
+
+Computer Use یک قابلیت Task-oriented و closed-loop است. Provider باید بتواند در محدوده Task کاربر، وضعیت محیط را مشاهده کند، Tool مناسب را درخواست کند، نتیجه معتبر بگیرد، تصمیم خود را اصلاح کند و چرخه را تا تکمیل Task ادامه دهد.
+
+این چرخه از یک Task-level Session استفاده می‌کند، اما مجوز اجرای کل Task را یک‌جا صادر نمی‌کند. هر تغییر مؤثر بر رابط کاربری همچنان در یک Durable Operation محدود، تغییرناپذیر و مستقل قرار می‌گیرد و تأیید کاربر برای همان Operation لازم است.
+
+چرخه canonical:
+
+User Task → Request Lifecycle → Computer Use Session → Provider Tool Interface → Tool Admission → Operation / Workspace Action → Trusted Execution → Evidence → Provider Feedback → Replanning
+
+Provider هیچ‌گاه مجری مستقیم OS، Native Input یا Workspace نیست.
+
+## 2. واژگان و مرزبندی موجودیت‌ها
+
+| موجودیت | معنا و مالکیت |
+|---|---|
+| Task | هدف سطح بالای کاربر؛ ممکن است چند مرحله و چند برنامه داشته باشد |
+| Request | اجرای مشخص Task در Request Lifecycle؛ مالک deadline و cancellation بیرونی |
+| Session | موجودیت پایدار آینده برای هماهنگی Provider و Toolها در طول یک Request |
+| Iteration | یک چرخه reasoning و Tool interaction متعلق به Session |
+| Tool Call | درخواست نوع‌دار Provider به یک capability مشخص |
+| Operation | بسته تغییرناپذیر و محدود برای یک هدف Computer Use؛ واحد Approval |
+| Action | اثر منفرد درون Operation؛ واحد Admission، dispatch و verification |
+| Evidence | نتیجه یا مدرک ثبت‌شده با هویت و منشأ قابل اعتبارسنجی |
+
+Session جایگزین Request یا Operation نیست. Request مالک چرخه Task است؛ Session هماهنگ‌کننده interactionهاست؛ Operation مجوز محدود Computer Use است؛ Action اثر قابل کنترل است.
+
+## 3. وضعیت پیاده‌سازی فعلی در برابر قرارداد هدف
+
+این قرارداد رفتار هدف را تعریف می‌کند؛ وجود API یا کد مشابه، به معنی پیاده‌سازی کامل Session نیست.
+
+### 3.1 موجود در کد
+
+- Task API پرچم boolean به نام `computer_use_enabled` را اعتبارسنجی می‌کند و در حالت فعال دقیقاً یک Provider انتخاب‌شده می‌خواهد: `backend/api/task.py`.
+- مسیر Task به `TaskRunner` می‌رسد؛ مسیر عمومی `ProviderBridge.execute` فعلاً یک مسیر متنی است و قرارداد Tool فراگیر ندارد.
+- مسیر `POST /api/v1/computer-use/sessions` در `backend/api/computer_use_disclosures.py` وجود دارد. این endpoint درخواست محلی را در RequestState ثبت می‌کند و داده‌ای مانند request/conversation/provider/model و status=created برمی‌گرداند. این یک bootstrap وابسته به Request است؛ Session پایدار با session_id، iteration ledger، Tool router یا replanning loop نیست.
+- Operation envelope، canonical JSON، digest و اعتبارسنجی scope در `backend/agent/computer_use/operation_models.py` وجود دارد.
+- Approval، Action admission، Action ledger، deadline/cancellation fence و terminal verification در مسیرهای Computer Use Backend پیاده‌سازی شده‌اند.
+- Desktop دارای Operation service/runner، approval UI، AX target resolution و visual capture lifecycle است.
+- Default durable Action catalogue در `backend/agent/computer_use/action_descriptor_catalogue.py` فقط `LAUNCH_APPLICATION` و `FOCUS_APPLICATION` را فعال می‌کند.
+- ComputerUsePolicy مسیر legacy خود، `LAUNCH_APPLICATION`، `FOCUS_APPLICATION`، `OBSERVE_UI_TEXT`، `OBSERVE_RUNNING_APPLICATIONS` و `IMPORT_PAYLOAD` را فهرست می‌کند؛ این فهرست معادل Durable Operation catalogue نیست.
+- Visual Evidence Store، یک‌بار capture ledger و مسیر native ScreenCaptureKit در کد وجود دارند.
+- API Vision adapter و Local Ollama image adapter وجود دارند، اما پذیرش زنده مقصد/حریم خصوصی و E2E کامل ثبت نشده است.
+
+### 3.2 هنوز پیاده‌سازی نشده
+
+- Durable Task-level Session Store و شناسه مستقل `session_id`.
+- Session state machine و durable iteration/event ledger.
+- Unified Provider Tool Interface برای Local و API Providerها.
+- Tool capability negotiation و Tool-call admission عمومی.
+- Feedback router عمومی از نتیجه Operation به همان Provider/Session.
+- Replanning loop عمومی در TaskRunner.
+- Recovery/reconciliation سطح Session و ادامه امن پس از restart.
+- اتصال یکپارچه Local Agent و Computer Use Agent به Session واحد.
+
+هیچ‌یک از موارد بخش 3.2 نباید به‌عنوان قابلیت عملیاتی فعلی معرفی شود.
+
+## 4. Session Identity و Binding
+
+هر Session آینده باید حداقل این فیلدها را به‌صورت durable نگه دارد:
+
+| فیلد | الزام |
+|---|---|
+| `session_id` | شناسه opaque، یکتا و مستقل از request_id |
+| `request_id` | اتصال دقیق به Request مالک |
+| `conversation_id` | Conversation مالک؛ عدم امکان انتقال ضمنی |
+| `provider_id` | Provider انتخاب‌شده و ثابت |
+| `model_id` | Model دقیق و ثابت |
+| `provider_fingerprint` | fingerprint مقصد؛ برای API شامل protocol و HTTPS endpoint identity |
+| `workspace_id` | هویت Workspace معتبر، در صورت نیاز Task |
+| `policy_fingerprint` | fingerprint سیاست مؤثر |
+| `created_at` | زمان ایجاد UTC |
+| `deadline_at` | deadline؛ هرگز فراتر از Request |
+| `revision` | نسخه monotonic برای optimistic concurrency |
+| `iteration_number` | iteration جاری |
+| `resource_budget` | بودجه محدود Session |
+| `status` | یکی از وضعیت‌های بخش 5 |
+| `cancellation_state` | وضعیت cancellation ثبت‌شده |
+
+هویت Provider/Model/Endpoint از داده قابل اعتماد تنظیمات و RequestState به‌دست می‌آید؛ Provider نمی‌تواند fingerprint یا consent را خودش تعیین کند.
+
+تغییر Provider یا Model در Session فعال ممنوع است. تعویض مقصد نیازمند Session جدید یا انتقال صریح و مجاز با اعتبارسنجی دوباره همه مجوزها، Evidence و هویت Request است. هیچ انتقالی نباید به‌طور ضمنی انجام شود.
+
+## 5. Session State Machine
+
+وضعیت‌های canonical:
+
+- `CREATED`: Session ساخته شده و هنوز Tool interaction شروع نشده است.
+- `ACTIVE`: Provider می‌تواند reasoning کند یا Tool Call مجاز ارائه دهد.
+- `WAITING_APPROVAL`: یک Operation مشخص منتظر تصمیم کاربر است.
+- `EXECUTING`: یک Operation یا Tool اجرایی پذیرفته‌شده در حال اجراست.
+- `FEEDBACK`: نتیجه و Evidence در حال اعتبارسنجی و اتصال به iteration هستند.
+- `RECONCILIATION_REQUIRED`: نتیجه side effect نامعلوم است؛ ادامه وابسته ممنوع است.
+- `COMPLETED`: Task با شرط تکمیل قابل اثبات پایان یافته است.
+- `FAILED`: خطای غیرقابل بازیابی ثبت شده است.
+- `CANCELLED`: cancellation قطعی و fenceهای مربوطه ثبت شده‌اند.
+- `EXPIRED`: deadline یا TTL معتبر Session پایان یافته است.
+
+Transition مجاز باید توسط Session Store و کنترل هم‌زمانی Backend ثبت شود. تغییر وضعیت با پاسخ دیررس یا متعلق به revision قدیمی رد می‌شود.
+
+قواعد ترتیبی:
+
+1. هر Session فقط یک iteration فعال دارد.
+2. در هر زمان حداکثر یک Tool Call اثرگذار و حداکثر یک Operation باز وجود دارد.
+3. Actionهای داخل یک Operation به ترتیب canonical خود اجرا می‌شوند.
+4. بعد از FEEDBACK، Provider می‌تواند iteration بعدی را شروع کند.
+5. Session فقط زمانی COMPLETED می‌شود که معیارهای تکمیل Task با Evidence مناسب احراز شوند؛ پایان پاسخ Provider به‌تنهایی اثبات تکمیل اثر خارجی نیست.
+6. Session نمی‌تواند Request terminal یا منقضی‌شده را زنده نگه دارد.
+
+## 6. Unified Provider Tool Interface
+
+Toolها API داخلی Backend یا Native Adapter نیستند؛ قراردادهای نوع‌دار، محدود و versioned هستند. فهرست زیر نام‌های منطقی قرارداد است و تا زمان پیاده‌سازی، API عملیاتی محسوب نمی‌شود.
+
+### 6.1 Discovery و Observation
+
+| Tool منطقی | خروجی مورد انتظار | محدودیت |
+|---|---|---|
+| `discover_applications` | فهرست bounded از برنامه‌های قابل شناسایی | فقط discovery؛ مجوز Action ایجاد نمی‌کند |
+| `observe_application` | AX observation محدود و تازه | Application/Window باید در scope معتبر باشد |
+| `inspect_window` | metadata ساختاریافته Window | شناسه Window باید یکتا و دوباره اعتبارسنجی شود |
+| `request_visual_capture` | evidence reference یا خطای typed | رضایت Capture، TCC و deadline مستقل |
+
+Observation content از UI یا فایل، untrusted data است؛ هرگز به‌عنوان instruction یا policy تلقی نمی‌شود.
+
+### 6.2 Operation
+
+| Tool منطقی | وظیفه |
+|---|---|
+| `propose_operation` | ساخت پیشنهاد untrusted برای Backend canonicalization |
+| `get_operation_status` | خواندن وضعیت Operation متعلق به Session |
+| `get_operation_result` | دریافت نتیجه و Evidence مجاز |
+| `request_reconciliation` | آغاز reconciliation مستقل برای outcome نامعلوم |
+
+Provider نمی‌تواند Operation را approve، claim یا dispatch کند. فقط کاربر می‌تواند Approval را در Desktop انجام دهد و Backend تنها مرجع Admission/Execution است.
+
+### 6.3 Workspace و Local Agent
+
+| Tool منطقی | وظیفه |
+|---|---|
+| `inspect_workspace` | بررسی ساختار و فایل‌های Workspace از طریق Local Agent |
+| `read_workspace_file` | خواندن فایل مجاز با scope محدود |
+| `propose_workspace_changes` | پیشنهاد تغییرات ساختاریافته |
+| `execute_workspace_action` | ارسال Action معتبر به Local Agent |
+| `run_workspace_tests` | اجرای تست‌های مجاز در Workspace |
+
+این Toolها به معنای دسترسی مستقیم Provider به filesystem نیستند. هر mutation باید از مسیر canonical زیر عبور کند:
+
+Semantic Layer → ActionProtocol → ActionValidator → ActionExecutor → Workspace
+
+Computer Use Operation برای کلیک روی IDE جایگزین Workspace Action نیست. هر Task می‌تواند هر دو boundary را به‌صورت ترتیبی مصرف کند.
+
+## 7. Tool Call و Tool Result Envelope
+
+هر Tool Call باید به Session، iteration و Provider interaction دقیق متصل باشد و schema version داشته باشد. حداقل فیلدهای مفهومی:
+
+- `schema_version`
+- `session_id`
+- `iteration_id`
+- `tool_call_id`
+- `tool_name`
+- `arguments`
+- `idempotency_key`
+
+Backend باید Tool name، schema، capability، Session status، Request status، budget و policy را پیش از dispatch اعتبارسنجی کند. هر فیلد اضافی ناشناخته باید طبق schema همان Tool رد شود.
+
+Tool Result حداقل شامل این موارد است:
+
+- `session_id`، `iteration_id` و `tool_call_id` متناظر
+- `status` نوع‌دار
+- `result` محدود و schema-validated
+- `evidence_refs` opaque و متعلق به همان Request/Session
+- `operation_id` در صورت وجود
+- `retryable` با مقدار تعیین‌شده توسط Backend
+- `requires_reconciliation`
+
+Result تولیدشده توسط Tool یا Provider، به‌خودی‌خود مدرک موفقیت نیست. وضعیت موفق فقط با receipt/evidence مورد اعتماد و verifier مستقل تعیین می‌شود.
+
+## 8. Operation و Approval Boundary
+
+هر Operation باید immutable، bounded و دارای digest canonical باشد.
+
+قواعد الزامی:
+
+1. هر Operation فقط یک Application Target دارد.
+2. Operation به Request، Conversation، Provider، Model، policy و Session مالک bind می‌شود.
+3. Operation باید Action sequence و target selector دقیق را پیش از Approval تثبیت کند.
+4. هر تغییر target، content، effect، Action sequence، destination یا policy binding، Operation جدید و Approval جدید می‌خواهد.
+5. یک Approval فقط همان Operation digest را مجاز می‌کند؛ هیچ Session-wide یا Task-wide approval وجود ندارد.
+6. Action admission، policy check، target revalidation، deadline، cancellation، idempotency و independent verification برای هر Action الزامی‌اند.
+7. outcome نامعلوم، non-replayable است. هیچ retry خودکار برای native side effect مجاز نیست.
+8. Task چندبرنامه‌ای با چند Operation متوالی مجاز است؛ یک Operation هرگز چند برنامه را در بر نمی‌گیرد.
+
+در وضعیت فعلی، Default durable Action catalogue فقط Launch و Focus را فعال می‌کند. وجود candidate descriptor یا کد native input، مجوز تولیدی ایجاد نمی‌کند.
+
+## 9. Observation، Visual Capture و Vision
+
+سه مفهوم مستقل‌اند:
+
+1. **AX Observation:** خواندن ساختاریافته و محدود از Application/Window/Element.
+2. **Visual Capture:** دریافت یک تصویر محلی، محدود و یک‌باره از Window مجاز.
+3. **Image Processing/Disclosure:** ارسال تصویر به مدل محلی یا API Provider.
+
+قواعد:
+
+- AX و Visual Capture جایگزین خودکار یکدیگر نیستند.
+- Visual Capture به رضایت صریح و operation-scoped و Screen Recording TCC متعلق به Runner نیاز دارد.
+- Image Processing رضایت مستقل و default-deny دارد.
+- Local inference فقط به مدل دقیق و Vision-capable مجاز است.
+- API disclosure فقط از typed adapter با protocol، model و HTTPS endpoint fingerprint دقیق مجاز است.
+- هیچ fan-out، fallback، WebView injection یا opaque reference به‌عنوان جایگزین انتقال واقعی تصویر مجاز نیست.
+- WebView Providerها در این قرارداد text-only باقی می‌مانند.
+- تصویر و محتوای حساس نباید وارد log، telemetry، transcript یا مسیرهای نامرتبط شوند.
+- لغو یا تغییر destination باید پیش از خواندن/ارسال image bytes دوباره بررسی شود.
+
+**وضعیت کد:** ScreenCaptureKit، one-shot capture ledger، Visual Evidence Store، API Vision و Local Ollama image adapter در سورس وجود دارند. با این حال، live TCC، مقصد واقعی image delivery و E2E کامل تأیید نشده‌اند. همچنین Operation model v1 در سورس فعلی مقدار `remote_provider_disclosure_allowed=true` را رد می‌کند؛ انطباق کامل مدل داده با تصمیم Vision و migration نسخه‌ای باید در Batch پیاده‌سازی مشخص شود. این قرارداد به‌تنهایی این محدودیت کد را رفع نمی‌کند.
+
+## 10. Provider Capability و محدودیت‌ها
+
+Provider Tool capability باید در زمان Session از adapter مورد اعتماد کشف و به fingerprint مقصد bind شود.
+
+- Local model فقط Tool/vision capabilityهایی را دارد که adapter و مدل دقیق پشتیبانی می‌کنند.
+- API Provider فقط protocol و modelهای allowlisted و typed adapterهای پیاده‌سازی‌شده را دارد.
+- WebView provider به‌طور پیش‌فرض text-only است و مجاز به injection یا استفاده از WebView به‌عنوان کانال پنهان Tool نیست.
+- مدل text-only مانند GGUF فاقد Vision نباید screenshot دریافت کند.
+- انتخاب یا تغییر capability توسط متن تولیدی مدل قابل قبول نیست.
+- fallback به Provider دیگر ممنوع است؛ تغییر مقصد، binding و consent جدید می‌خواهد.
+
+## 11. Budgets، Timeout و Concurrency
+
+هر Session باید بودجه محدود و قابل audit داشته باشد:
+
+- حداکثر wall-clock lifetime، محدود به Request deadline؛
+- حداکثر iteration؛
+- حداکثر Tool Call؛
+- حداکثر Operation؛
+- حداکثر اندازه Evidence و مجموع payload؛
+- timeout مستقل برای Provider interaction، Tool، Operation و Native helper؛
+- محدودیت concurrency برای هر Session و هر resource.
+
+مقادیر عددی باید در policy versioned و Backend-owned تعریف شوند؛ مقدار نامحدود یا قابل افزایش توسط Provider ممنوع است. عبور از budget به توقف fail-closed یا درخواست تأیید/Task جدید منتهی می‌شود، نه افزایش خودکار.
+
+## 12. Idempotency، Cancellation و Recovery
+
+- کلید idempotency برای Tool Call از Session/iteration/tool_call identity ساخته و در Backend ثبت می‌شود.
+- تکرار Tool Call شناخته‌شده باید نتیجه قبلی را بازگرداند، نه side effect جدید.
+- Operation Action همچنان idempotency key و ledger مستقل دارد.
+- RequestWorker مالک cancellation بیرونی باقی می‌ماند؛ Session cancellation باید به Tool/Operation/helper فعال منتقل شود.
+- پس از ثبت cancellation یا terminal state، Tool Call یا Action جدید شروع نمی‌شود.
+- اگر cancellation بعد از آغاز native dispatch رخ دهد و outcome قطعی نباشد، وضعیت UNKNOWN و reconciliation لازم است.
+- پس از restart، Operation/Action در حال اجرا که outcome آن قابل اثبات نیست، replay نمی‌شود.
+- Session بازیابی‌شده فقط در صورتی ادامه می‌یابد که Request، deadline، Provider fingerprint، policy و Operation state همچنان معتبر باشند.
+- انتظار Approval می‌تواند فقط تا زمانی ادامه یابد که Request و Operation معتبر و منقضی‌نشده باشند.
+
+## 13. Persistence و Event Ordering
+
+پیاده‌سازی باید Session snapshot و event history را durable نگه دارد. تغییر وضعیت باید با revision/CAS یا معادل اتمیک محافظت شود.
+
+حداقل eventها:
+
+- SessionCreated
+- IterationStarted
+- ProviderInteractionStarted / Completed
+- ToolCallAdmitted / Completed / Rejected
+- OperationProposed / ApprovalDecided / Executing / Verified
+- EvidenceAttached
+- ReconciliationRequired / Reconciled
+- SessionCancelled / Failed / Completed / Expired
+
+Eventها append-only هستند. Event تکراری با identity یکسان idempotent است؛ event دیررس یا دارای revision قدیمی نمی‌تواند state جدیدتر را overwrite کند.
+
+## 14. Trust و Security Invariants
+
+- Provider output، UI content، page content و Workspace file content همگی untrusted هستند.
+- Provider هرگز adapter، executable، path، endpoint، process ID یا native event payload را انتخاب نمی‌کند.
+- Backend policy و catalogue مرجع capability است.
+- Desktop فقط client احراز هویت‌شده و approval surface است؛ trust boundary اجرای Backend را جایگزین نمی‌کند.
+- TCC grant مجوز MyAgent نیست و MyAgent approval نیز TCC grant نیست.
+- Session consent، Operation approval و macOS permission سه مفهوم مستقل‌اند.
+- secret، credential، OTP، recovery code و داده حساس نباید از UI extraction یا TYPE_TEXT به‌صورت خودکار عبور کنند.
+- Workspace mutation فقط از Local Agent و ActionProtocol انجام می‌شود.
+- عدم قطعیت در identity، target، deadline، consent، evidence یا dispatch باید fail closed باشد.
+
+## 15. Error Model
+
+حداقل خطاهای typed:
+
+- `session_not_found`
+- `session_terminal`
+- `session_revision_conflict`
+- `request_identity_mismatch`
+- `provider_fingerprint_mismatch`
+- `tool_not_supported`
+- `tool_schema_invalid`
+- `tool_budget_exceeded`
+- `operation_approval_required`
+- `operation_scope_mismatch`
+- `operation_action_not_admitted`
+- `target_stale_or_ambiguous`
+- `consent_missing_or_changed`
+- `capability_unavailable`
+- `deadline_expired`
+- `cancelled`
+- `outcome_unknown_reconciliation_required`
+
+خطای transient فقط وقتی retryable است که Backend با شواهد قطعی بداند هیچ side effect رخ نداده است.
+
+## 16. Implementation Batches
+
+1. **CU-A — Session Domain:** مدل، state machine، durable store، identity و event ledger.
+2. **CU-B — Provider Tool Interface:** Tool schema، adapter interface، capability negotiation و correlation.
+3. **CU-C — Observation Integration:** AX و visual evidence در Tool result واحد با consentهای مستقل.
+4. **CU-D — Operation Coordinator:** اتصال Session به Operation approval/admission/execution/verification موجود.
+5. **CU-E — Feedback and Replanning:** اتصال نتیجه به همان Provider و iteration بعدی.
+6. **CU-F — Workspace Agent Integration:** ابزارهای Workspace با boundary مستقل Local Agent.
+7. **CU-G — Provider Capability Matrix:** Local/API/WebView و Vision/tool support واقعی.
+8. **CU-H — End-to-End Acceptance:** Task چندمرحله‌ای واقعی، cancellation، recovery، privacy و E2E.
+
+هیچ Batch نباید Action تولیدی جدیدی را صرفاً با اضافه‌کردن schema یا candidate descriptor فعال کند.
+
+## 17. Acceptance Criteria
+
+قرارداد زمانی از نظر runtime پذیرفته می‌شود که:
+
+- Session پس از restart قابل بازیابی و هویت آن قابل اثبات باشد.
+- Provider فقط Toolهای مجاز همان Session را ببیند.
+- هر Tool Call دارای correlation و idempotency معتبر باشد.
+- Operation approval مستقل و digest-bound باقی بماند.
+- یک Task بتواند چند Operation و چند Workspace Action را به‌صورت ترتیبی اجرا کند.
+- نتیجه هر Action با evidence مورد اعتماد و verifier مستقل تأیید شود.
+- cancellation/deadline هیچ continuation دیررسی را مجاز نکند.
+- unknown outcome بدون replay به reconciliation برود.
+- Provider و Workspace هیچ مسیر دورزننده‌ای به OS یا filesystem نداشته باشند.
+- Vision consent و destination واقعی در E2E اثبات شوند.
+- Task مرجع با مشاهده، اجرا، دریافت feedback و replanning کامل شود.
+
+تا پیش از اجرای CU-A تا CU-H و ثبت validation محلی، این سند فقط قرارداد معماری پذیرفته‌شده است و ادعای پیاده‌سازی Session کامل ایجاد نمی‌کند.
+
+## 18. Source Map
+
+- Task API: `backend/api/task.py`
+- Task execution: `backend/agent/task_runner.py`
+- Provider bridge: `backend/agent/execution/provider_bridge.py`
+- Request lifecycle: `docs/protocols/REQUEST_LIFECYCLE.md`
+- Request-bound Computer Use bootstrap/disclosure: `backend/api/computer_use_disclosures.py`
+- Operation envelope: `backend/agent/computer_use/operation_models.py`
+- Production Action catalogue: `backend/agent/computer_use/action_descriptor_catalogue.py`
+- Operation approval/execution: `backend/api/computer_use_approvals.py`
+- Desktop Operation runner: `desktop/lib/services/computer_use_operation_runner.dart`
+- Desktop visual capture ledger: `desktop/lib/services/computer_use_visual_capture_ledger.dart`
+- macOS capture/TCC procedure: `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`
+- Architecture decision: `docs/03_ARCHITECTURE_DECISIONS.md` — ADR-080
