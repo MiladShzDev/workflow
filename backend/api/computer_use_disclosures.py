@@ -210,6 +210,15 @@ async def create_computer_use_session(payload: CreateComputerUseSessionRequest):
         return {"success": False, "status": "invalid_conversation_id"}
     if conversation is None or conversation_api.store.find_request_conversation(payload.request_id) != payload.conversation_id:
         return {"success": False, "status": "request_conversation_mismatch"}
+
+    provider = container.provider_registry.get(payload.provider_id)
+    if provider is None or getattr(provider, "id", None) != payload.provider_id:
+        return {"success": False, "status": "provider_identity_unavailable"}
+    try:
+        provider_fingerprint = build_provider_fingerprint(provider, payload.model_id)
+    except (TypeError, ValueError):
+        return {"success": False, "status": "provider_destination_invalid"}
+
     if not container.request_manager.register_local_computer_use_request(
         request_id=payload.request_id,
         provider=payload.provider_id,
@@ -228,11 +237,7 @@ async def create_computer_use_session(payload: CreateComputerUseSessionRequest):
     ):
         return {"success": False, "status": "request_identity_conflict"}
 
-    provider = container.provider_registry.get(payload.provider_id)
-    if provider is None:
-        return {"success": False, "status": "provider_identity_unavailable"}
     try:
-        provider_fingerprint = build_provider_fingerprint(provider, payload.model_id)
         created_at = parse_utc(state.get("created_at"), "request.created_at")
         now = utc_now()
         if created_at > now + timedelta(seconds=2):
