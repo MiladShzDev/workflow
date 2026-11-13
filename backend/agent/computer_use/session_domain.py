@@ -94,6 +94,7 @@ SESSION_EVENT_TYPES = frozenset({
     "SessionCreated",
     "SessionActivated",
     "IterationStarted",
+    "IterationCompleted",
     "ProviderInteractionStarted",
     "ProviderInteractionCompleted",
     "ToolCallAdmitted",
@@ -328,6 +329,9 @@ def create_session_snapshot(
         "deadline_at": utc_stamp(deadline),
         "revision": 0,
         "iteration_number": 0,
+        "active_iteration_id": None,
+        "active_tool_call_id": None,
+        "active_operation_id": None,
         "tool_calls_used": 0,
         "operations_used": 0,
         "resource_budget": dict(SESSION_RESOURCE_BUDGET),
@@ -342,7 +346,8 @@ def validate_session_snapshot(record: Any) -> None:
         "schema_version", "session_id", "request_id", "conversation_id",
         "provider_id", "model_id", "provider_fingerprint", "workspace_id",
         "policy_fingerprint", "created_at", "deadline_at", "revision",
-        "iteration_number", "tool_calls_used", "operations_used",
+        "iteration_number", "active_iteration_id", "active_tool_call_id",
+        "active_operation_id", "tool_calls_used", "operations_used",
         "resource_budget", "status", "cancellation_state", "updated_at",
     }
     if not isinstance(record, dict) or set(record) != required:
@@ -366,6 +371,24 @@ def validate_session_snapshot(record: Any) -> None:
             raise ValueError(f"Session {key} is invalid")
     if record["revision"] < 0:
         raise ValueError("Session revision cannot be negative")
+    for key in ("active_iteration_id", "active_tool_call_id", "active_operation_id"):
+        value = record.get(key)
+        if value is not None and (
+            not isinstance(value, str) or len(value) != 32
+            or any(char not in "0123456789abcdef" for char in value)
+        ):
+            raise ValueError(f"Session {key} is invalid")
+    if record["active_tool_call_id"] is not None and record["active_iteration_id"] is None:
+        raise ValueError("An active Tool Call requires an active iteration")
+    if record["status"] in TERMINAL_SESSION_STATUSES and any(
+        record[key] is not None
+        for key in ("active_iteration_id", "active_tool_call_id", "active_operation_id")
+    ):
+        raise ValueError("Terminal Session cannot retain active work")
+    if record["active_operation_id"] is not None and record["status"] not in {
+        "active", "waiting_approval", "executing", "reconciliation_required",
+    }:
+        raise ValueError("Active Operation is inconsistent with Session status")
     if record.get("resource_budget") != SESSION_RESOURCE_BUDGET:
         raise ValueError("Session resource budget does not match its policy")
     if record["iteration_number"] > SESSION_RESOURCE_BUDGET["max_iterations"]:
@@ -406,6 +429,7 @@ def apply_session_event(
     event_source_statuses = {
         "SessionActivated": {"created", "feedback"},
         "IterationStarted": {"active"},
+        "IterationCompleted": {"active", "waiting_approval"},
         "ProviderInteractionStarted": {"active"},
         "ProviderInteractionCompleted": {"active"},
         "ToolCallAdmitted": {"active"},
@@ -426,6 +450,49 @@ def apply_session_event(
     allowed_sources = event_source_statuses.get(event_type)
     if allowed_sources is not None and current not in allowed_sources:
         raise SessionConflict(f"Event {event_type} is not valid while Session is {current}")
+    def require_opaque_payload_id(field: str) -> str:
+        value = payload.get(field)
+        if (
+            not isinstance(value, str) or len(value) != 32
+            or any(char not in "0123456789abcdef" for char in value)
+        ):
+            raise ValueError(f"{event_type} requires a valid {field}")
+        return value
+
+    if event_type == "IterationStarted":
+        if snapshot["active_iteration_id"] is not None:
+            raise SessionConflict("A Session iteration is already active")
+        require_opaque_payload_id("iteration_id")
+    elif event_type == "IterationCompleted":
+        if snapshot["active_iteration_id"] != require_opaque_payload_id("iteration_id"):
+            raise SessionConflict("Iteration completion does not match the active iteration")
+    elif event_type in {"ProviderInteractionStarted", "ProviderInteractionCompleted"}:
+        if snapshot["active_iteration_id"] is None:
+            raise SessionConflict("Provider interaction requires an active iteration")
+    elif event_type == "ToolCallAdmitted":
+        if snapshot["active_iteration_id"] is None or snapshot["active_tool_call_id"] is not None:
+            raise SessionConflict("A Tool Call requires an active iteration and an empty Tool Call slot")
+        require_opaque_payload_id("tool_call_id")
+    elif event_type in {"ToolCallCompleted", "ToolCallRejected"}:
+        if snapshot["active_tool_call_id"] != require_opaque_payload_id("tool_call_id"):
+            raise SessionConflict("Tool Call result does not match the active Tool Call")
+    elif event_type == "OperationProposed":
+        if snapshot["active_iteration_id"] is None or snapshot["active_operation_id"] is not None:
+            raise SessionConflict("Operation proposal requires an active iteration and an empty Operation slot")
+        require_opaque_payload_id("operation_id")
+    elif event_type in {"ApprovalDecided", "OperationExecuting", "OperationVerified", "Reconciled"}:
+        if snapshot["active_operation_id"] != require_opaque_payload_id("operation_id"):
+            raise SessionConflict("Operation event does not match the active Operation")
+    elif event_type == "ReconciliationRequired":
+        if snapshot["active_operation_id"] is None:
+            raise SessionConflict("Reconciliation requires an active Operation")
+    if event_type == "SessionCompleted" and any(
+        snapshot[key] is not None
+        for key in ("active_iteration_id", "active_tool_call_id", "active_operation_id")
+    ):
+        raise SessionConflict("Session cannot complete while work remains active")
+    if event_type in {"SessionCancelled", "SessionFailed", "SessionExpired"} and snapshot["active_operation_id"] is not None:
+        raise SessionConflict("Active Operation outcome must be reconciled before Session termination")
     target = next_status if next_status is not None else _EVENT_STATUS.get(event_type)
     if target is not None and target not in {status.value for status in SessionStatus}:
         raise ValueError("Unknown target Session status")
@@ -442,6 +509,10 @@ def apply_session_event(
         raise ValueError("ApprovalDecided requires an approved or rejected decision")
     if event_type == "SessionCancellationRequested" and current in TERMINAL_SESSION_STATUSES:
         raise SessionConflict("Terminal Session cannot request cancellation")
+    if event_type == "SessionCompleted":
+        refs = payload.get("completion_evidence_refs")
+        if not isinstance(refs, list) or not refs or any(not isinstance(ref, str) or not ref.strip() for ref in refs):
+            raise ValueError("SessionCompleted requires trusted completion evidence references")
 
     updated = dict(snapshot)
     updated["resource_budget"] = dict(snapshot["resource_budget"])
@@ -449,6 +520,23 @@ def apply_session_event(
     updated["updated_at"] = utc_stamp(occurred_at)
     if target is not None:
         updated["status"] = target
+    if event_type == "IterationStarted":
+        updated["active_iteration_id"] = payload["iteration_id"]
+    if event_type == "IterationCompleted":
+        updated["active_iteration_id"] = None
+    if event_type == "ToolCallAdmitted":
+        updated["active_tool_call_id"] = payload["tool_call_id"]
+    if event_type in {"ToolCallCompleted", "ToolCallRejected"}:
+        updated["active_tool_call_id"] = None
+    if event_type == "OperationProposed":
+        updated["active_operation_id"] = payload["operation_id"]
+    if event_type == "ApprovalDecided" and payload["decision"] == "rejected":
+        updated["active_operation_id"] = None
+    if event_type in {"OperationVerified", "Reconciled"}:
+        updated["active_operation_id"] = None
+    if event_type in {"SessionCancelled", "SessionFailed", "SessionExpired"}:
+        updated["active_iteration_id"] = None
+        updated["active_tool_call_id"] = None
     if event_type == "SessionCancellationRequested":
         updated["cancellation_state"] = "cancel_requested"
     if event_type == "SessionCancelled":
