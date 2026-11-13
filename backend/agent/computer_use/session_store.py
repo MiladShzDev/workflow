@@ -1,0 +1,420 @@
+"""Durable snapshot and append-only event ledger for Computer Use Sessions."""
+from __future__ import annotations
+
+from contextlib import contextmanager
+import fcntl
+import json
+import os
+from pathlib import Path
+import tempfile
+import threading
+from typing import Any, Iterator
+import uuid
+
+from agent.computer_use.session_domain import (
+    SESSION_EVENT_TYPES,
+    SessionConflict,
+    apply_session_event,
+    canonical_json,
+    parse_utc,
+    validate_session_snapshot,
+    utc_now,
+    utc_stamp,
+)
+
+
+class SessionNotFound(LookupError):
+    """The requested Session does not exist."""
+
+
+class ComputerUseSessionStore:
+    """Single-backend durable Session store with CAS and append-only events.
+
+    The event is fsynced before its snapshot. If the process stops between
+    those writes, the event ledger is authoritative and repairs the snapshot
+    on the next read. An uncertain or malformed ledger fails closed.
+    """
+
+    MAX_SESSIONS = 5000
+    MAX_EVENTS_PER_SESSION = 10000
+    MAX_EVENT_BYTES = 64 * 1024
+    SCHEMA_VERSION = 1
+
+    def __init__(self, storage_path: str | Path = "data/computer_use_sessions") -> None:
+        self.base_path = Path(storage_path)
+        self.base_path.mkdir(parents=True, exist_ok=True)
+        if self.base_path.is_symlink() or not self.base_path.is_dir():
+            raise ValueError("Session storage root must be a real directory")
+        self.sessions_path = self.base_path / "sessions"
+        self.events_path = self.base_path / "events"
+        self.sessions_path.mkdir(mode=0o700, exist_ok=True)
+        self.events_path.mkdir(mode=0o700, exist_ok=True)
+        for directory in (self.sessions_path, self.events_path):
+            if directory.is_symlink() or not directory.is_dir():
+                raise ValueError("Session storage directories must be real directories")
+            try:
+                directory.chmod(0o700)
+            except OSError:
+                if os.name == "posix":
+                    raise
+        self.lock_path = self.base_path / ".session-store.lock"
+        self._thread_lock = threading.RLock()
+
+    @staticmethod
+    def _validate_session_id(session_id: str) -> None:
+        if (
+            not isinstance(session_id, str) or len(session_id) != 32
+            or any(char not in "0123456789abcdef" for char in session_id)
+        ):
+            raise ValueError("Invalid Session id")
+
+    @staticmethod
+    def _validate_idempotency_key(value: str) -> None:
+        if (
+            not isinstance(value, str) or not value.strip() or len(value) > 128
+            or any(ord(char) < 32 for char in value)
+        ):
+            raise ValueError("Invalid Session event idempotency key")
+
+    @contextmanager
+    def _locked(self) -> Iterator[None]:
+        with self._thread_lock:
+            descriptor = os.open(self.lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_EX)
+                yield
+            finally:
+                fcntl.flock(descriptor, fcntl.LOCK_UN)
+                os.close(descriptor)
+
+    def _snapshot_path(self, session_id: str) -> Path:
+        self._validate_session_id(session_id)
+        return self.sessions_path / f"{session_id}.json"
+
+    def _events_path(self, session_id: str) -> Path:
+        self._validate_session_id(session_id)
+        return self.events_path / f"{session_id}.jsonl"
+
+    def _sync_directory(self, directory: Path) -> None:
+        descriptor = os.open(directory, os.O_RDONLY)
+        try:
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+
+    def _write_snapshot(self, snapshot: dict[str, Any]) -> None:
+        validate_session_snapshot(snapshot)
+        target = self._snapshot_path(snapshot["session_id"])
+        descriptor, temporary = tempfile.mkstemp(
+            prefix=".session-", suffix=".tmp", dir=self.sessions_path,
+        )
+        try:
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(canonical_json(snapshot))
+                stream.write(b"\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, target)
+            self._sync_directory(self.sessions_path)
+        finally:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
+
+    def _append_event(self, event: dict[str, Any]) -> None:
+        session_id = event["session_id"]
+        path = self._events_path(session_id)
+        encoded = canonical_json(event) + b"\n"
+        if len(encoded) > self.MAX_EVENT_BYTES:
+            raise ValueError("Session event exceeds the maximum encoded size")
+        descriptor = os.open(path, os.O_CREAT | os.O_APPEND | os.O_WRONLY, 0o600)
+        try:
+            view = memoryview(encoded)
+            while view:
+                written = os.write(descriptor, view)
+                if written <= 0:
+                    raise OSError("Could not append the complete Session event")
+                view = view[written:]
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+        self._sync_directory(self.events_path)
+
+    def _read_events(self, session_id: str) -> list[dict[str, Any]]:
+        path = self._events_path(session_id)
+        if not path.exists():
+            return []
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("Session event ledger is not a regular file")
+        raw = path.read_bytes()
+        if len(raw) > self.MAX_EVENTS_PER_SESSION * self.MAX_EVENT_BYTES:
+            raise ValueError("Session event ledger exceeds its storage bound")
+        if raw and not raw.endswith(b"\n"):
+            raise ValueError("Session event ledger has an incomplete trailing record")
+        events: list[dict[str, Any]] = []
+        previous_snapshot = None
+        for expected_sequence, line in enumerate(raw.splitlines(), start=1):
+            if not line or len(line) > self.MAX_EVENT_BYTES:
+                raise ValueError("Session event ledger contains an invalid record size")
+            try:
+                event = json.loads(line)
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                raise ValueError("Session event ledger contains invalid JSON") from exc
+            required = {
+                "schema_version", "event_id", "session_id", "sequence",
+                "revision", "event_type", "idempotency_key", "occurred_at",
+                "payload", "snapshot",
+            }
+            if not isinstance(event, dict) or set(event) != required:
+                raise ValueError("Session event fields are invalid")
+            if (
+                event["schema_version"] != self.SCHEMA_VERSION
+                or event["session_id"] != session_id
+                or event["sequence"] != expected_sequence
+                or event["revision"] != expected_sequence
+                or not isinstance(event["event_id"], str)
+                or len(event["event_id"]) != 32
+                or any(char not in "0123456789abcdef" for char in event["event_id"])
+                or event["event_type"] not in SESSION_EVENT_TYPES
+                or not isinstance(event["idempotency_key"], str)
+                or not event["idempotency_key"].strip()
+                or len(event["idempotency_key"]) > 128
+                or not isinstance(event["payload"], dict)
+            ):
+                raise ValueError("Session event identity or sequence is invalid")
+            parse_utc(event["occurred_at"], "event.occurred_at")
+            validate_session_snapshot(event["snapshot"])
+            if (
+                event["snapshot"]["session_id"] != session_id
+                or event["snapshot"]["revision"] != expected_sequence
+            ):
+                raise ValueError("Session event snapshot binding is invalid")
+            if previous_snapshot is not None:
+                immutable = (
+                    "session_id", "request_id", "conversation_id", "provider_id",
+                    "model_id", "provider_fingerprint", "workspace_id",
+                    "policy_fingerprint", "created_at", "deadline_at",
+                )
+                if any(event["snapshot"][key] != previous_snapshot[key] for key in immutable):
+                    raise ValueError("Session event changed immutable identity")
+                if event["snapshot"]["revision"] != previous_snapshot["revision"] + 1:
+                    raise ValueError("Session event revision is not monotonic")
+            previous_snapshot = event["snapshot"]
+            events.append(event)
+        if len(events) > self.MAX_EVENTS_PER_SESSION:
+            raise ValueError("Session event count exceeds its bound")
+        return events
+
+    def _load_locked(self, session_id: str) -> dict[str, Any] | None:
+        events = self._read_events(session_id)
+        snapshot_path = self._snapshot_path(session_id)
+        if not events:
+            if snapshot_path.exists():
+                raise ValueError("Session snapshot exists without an event ledger")
+            return None
+        latest = events[-1]["snapshot"]
+        if snapshot_path.exists():
+            if snapshot_path.is_symlink() or not snapshot_path.is_file():
+                raise ValueError("Session snapshot is not a regular file")
+            try:
+                snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
+                validate_session_snapshot(snapshot)
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError):
+                snapshot = None
+            if snapshot is not None and snapshot["revision"] > latest["revision"]:
+                raise ValueError("Session snapshot is ahead of its event ledger")
+            if snapshot == latest:
+                return dict(snapshot)
+        self._write_snapshot(latest)
+        return dict(latest)
+
+    def create(
+        self,
+        snapshot: dict[str, Any],
+        *,
+        idempotency_key: str,
+    ) -> dict[str, Any]:
+        validate_session_snapshot({
+            **snapshot,
+            "revision": 1,
+        }) if snapshot.get("revision") == 1 else None
+        self._validate_idempotency_key(idempotency_key)
+        session_id = snapshot.get("session_id")
+        self._validate_session_id(session_id)
+        if snapshot.get("revision") != 0:
+            raise ValueError("New Session snapshot must start at revision zero")
+        with self._locked():
+            existing = self._find_by_request_locked(snapshot["request_id"])
+            if existing is not None:
+                immutable = (
+                    "request_id", "conversation_id", "provider_id", "model_id",
+                    "provider_fingerprint", "workspace_id", "policy_fingerprint",
+                    "created_at", "deadline_at",
+                )
+                if any(existing[key] != snapshot[key] for key in immutable):
+                    raise SessionConflict("Request already owns a different Computer Use Session")
+                return existing
+            if len(tuple(self.sessions_path.glob("*.json"))) >= self.MAX_SESSIONS:
+                raise ValueError("Computer Use Session store capacity has been reached")
+            occurred_at = parse_utc(snapshot["created_at"], "created_at")
+            created = apply_session_event(
+                snapshot,
+                event_type="SessionCreated",
+                payload={"request_id": snapshot["request_id"]},
+                occurred_at=occurred_at,
+            )
+            event = {
+                "schema_version": self.SCHEMA_VERSION,
+                "event_id": uuid.uuid4().hex,
+                "session_id": session_id,
+                "sequence": 1,
+                "revision": 1,
+                "event_type": "SessionCreated",
+                "idempotency_key": idempotency_key,
+                "occurred_at": utc_stamp(occurred_at),
+                "payload": {"request_id": snapshot["request_id"]},
+                "snapshot": created,
+            }
+            self._append_event(event)
+            self._write_snapshot(created)
+            return dict(created)
+
+    def _find_by_request_locked(self, request_id: str) -> dict[str, Any] | None:
+        for path in self.sessions_path.glob("*.json"):
+            session_id = path.stem
+            self._validate_session_id(session_id)
+            snapshot = self._load_locked(session_id)
+            if snapshot is not None and snapshot["request_id"] == request_id:
+                return snapshot
+        # An event can be durable even if the first snapshot write was interrupted.
+        for path in self.events_path.glob("*.jsonl"):
+            session_id = path.stem
+            self._validate_session_id(session_id)
+            if self._snapshot_path(session_id).exists():
+                continue
+            snapshot = self._load_locked(session_id)
+            if snapshot is not None and snapshot["request_id"] == request_id:
+                return snapshot
+        return None
+
+    def get(self, session_id: str) -> dict[str, Any] | None:
+        with self._locked():
+            snapshot = self._load_locked(session_id)
+            return dict(snapshot) if snapshot is not None else None
+
+    def find_by_request(self, request_id: str) -> dict[str, Any] | None:
+        if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 256:
+            raise ValueError("Invalid Request id")
+        with self._locked():
+            snapshot = self._find_by_request_locked(request_id)
+            return dict(snapshot) if snapshot is not None else None
+
+    def list_events(self, session_id: str) -> list[dict[str, Any]]:
+        with self._locked():
+            events = self._read_events(session_id)
+            return [
+                {key: value for key, value in event.items() if key != "snapshot"}
+                for event in events
+            ]
+
+    def record_event(
+        self,
+        session_id: str,
+        *,
+        expected_revision: int,
+        event_type: str,
+        payload: dict[str, Any],
+        idempotency_key: str,
+        next_status: str | None = None,
+        increment_iteration: bool = False,
+    ) -> dict[str, Any]:
+        self._validate_session_id(session_id)
+        self._validate_idempotency_key(idempotency_key)
+        if type(expected_revision) is not int or expected_revision < 1:
+            raise ValueError("expected_revision must be a positive integer")
+        if event_type not in SESSION_EVENT_TYPES or not isinstance(payload, dict):
+            raise ValueError("Invalid Session event")
+        if len(canonical_json(payload)) > self.MAX_EVENT_BYTES // 2:
+            raise ValueError("Session event payload exceeds its bound")
+        with self._locked():
+            events = self._read_events(session_id)
+            for event in events:
+                if event["idempotency_key"] == idempotency_key:
+                    if event["event_type"] != event_type or event["payload"] != payload:
+                        raise SessionConflict("Session event idempotency key was reused")
+                    current = self._load_locked(session_id)
+                    return {"session": current, "event": {key: value for key, value in event.items() if key != "snapshot"}}
+            current = self._load_locked(session_id)
+            if current is None:
+                raise SessionNotFound(session_id)
+            if current["revision"] != expected_revision:
+                raise SessionConflict("Session revision conflict")
+            now = utc_now()
+            deadline = parse_utc(current["deadline_at"], "deadline_at")
+            if now >= deadline and event_type != "SessionExpired":
+                raise SessionConflict("Session deadline has expired")
+            if current["cancellation_state"] != "not_cancelled" and event_type != "SessionCancelled":
+                raise SessionConflict("Session cancellation prevents further events")
+            if current["status"] in {
+                "completed", "failed", "cancelled", "expired",
+            }:
+                raise SessionConflict("Terminal Session cannot accept events")
+            if len(events) >= self.MAX_EVENTS_PER_SESSION:
+                raise ValueError("Session event ledger capacity has been reached")
+            updated = apply_session_event(
+                current,
+                event_type=event_type,
+                payload=payload,
+                occurred_at=now,
+                increment_iteration=increment_iteration,
+                next_status=next_status,
+            )
+            event = {
+                "schema_version": self.SCHEMA_VERSION,
+                "event_id": uuid.uuid4().hex,
+                "session_id": session_id,
+                "sequence": updated["revision"],
+                "revision": updated["revision"],
+                "event_type": event_type,
+                "idempotency_key": idempotency_key,
+                "occurred_at": utc_stamp(now),
+                "payload": payload,
+                "snapshot": updated,
+            }
+            self._append_event(event)
+            self._write_snapshot(updated)
+            return {
+                "session": dict(updated),
+                "event": {key: value for key, value in event.items() if key != "snapshot"},
+            }
+
+    def recover_interrupted(self) -> dict[str, int]:
+        """Fence in-flight side effects for reconciliation; never replay them."""
+        recovered = {"reconciliation_required": 0, "expired": 0}
+        with self._locked():
+            session_ids = sorted({path.stem for path in self.events_path.glob("*.jsonl")})
+        for session_id in session_ids:
+            snapshot = self.get(session_id)
+            if snapshot is None or snapshot["status"] in {
+                "completed", "failed", "cancelled", "expired",
+            }:
+                continue
+            now = utc_now()
+            if now >= parse_utc(snapshot["deadline_at"], "deadline_at"):
+                self.record_event(
+                    session_id,
+                    expected_revision=snapshot["revision"],
+                    event_type="SessionExpired",
+                    payload={"reason": "deadline_elapsed_during_recovery"},
+                    idempotency_key=f"recovery-expired-{snapshot['revision']}",
+                )
+                recovered["expired"] += 1
+            elif snapshot["status"] == "executing":
+                self.record_event(
+                    session_id,
+                    expected_revision=snapshot["revision"],
+                    event_type="ReconciliationRequired",
+                    payload={"reason": "backend_restart_during_execution"},
+                    idempotency_key=f"recovery-unknown-{snapshot['revision']}",
+                )
+                recovered["reconciliation_required"] += 1
+        return recovered
