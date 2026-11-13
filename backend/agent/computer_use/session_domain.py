@@ -484,14 +484,18 @@ def apply_session_event(
         if snapshot["active_operation_id"] != require_opaque_payload_id("operation_id"):
             raise SessionConflict("Operation event does not match the active Operation")
     elif event_type == "ReconciliationRequired":
-        if snapshot["active_operation_id"] is None:
-            raise SessionConflict("Reconciliation requires an active Operation")
+        if snapshot["active_operation_id"] != require_opaque_payload_id("operation_id"):
+            raise SessionConflict("Reconciliation does not match the active Operation")
     if event_type == "SessionCompleted" and any(
         snapshot[key] is not None
         for key in ("active_iteration_id", "active_tool_call_id", "active_operation_id")
     ):
         raise SessionConflict("Session cannot complete while work remains active")
-    if event_type in {"SessionCancelled", "SessionFailed", "SessionExpired"} and snapshot["active_operation_id"] is not None:
+    if (
+        event_type in {"SessionCancelled", "SessionFailed", "SessionExpired"}
+        and snapshot["active_operation_id"] is not None
+        and current in {"executing", "reconciliation_required"}
+    ):
         raise SessionConflict("Active Operation outcome must be reconciled before Session termination")
     target = next_status if next_status is not None else _EVENT_STATUS.get(event_type)
     if target is not None and target not in {status.value for status in SessionStatus}:
@@ -537,6 +541,7 @@ def apply_session_event(
     if event_type in {"SessionCancelled", "SessionFailed", "SessionExpired"}:
         updated["active_iteration_id"] = None
         updated["active_tool_call_id"] = None
+        updated["active_operation_id"] = None
     if event_type == "SessionCancellationRequested":
         updated["cancellation_state"] = "cancel_requested"
     if event_type == "SessionCancelled":
