@@ -1,11 +1,12 @@
-## 2026-11-13 — Guard API Vision inference with active Request lifecycle
+## 2026-11-13 — Fence API Vision image disclosure by Operation deadline and Request lifecycle
 
-- Added a fail-closed `awaiting_computer_use` RequestState check to the API Vision inference endpoint before Provider lookup and visual-evidence access.
-- Added a regression covering `created`, `queued`, `running`, `completed`, `failed` and `cancelled` Request states; each must be rejected without Provider/evidence access or image inference.
-- Source commit: `53b33ef87fe0e69e5c397a4c6458646b24a09697`; regression test commit: `a9e14a980ec4964171d722675c4bc99b298aaeed`.
-- Developer-reported focused validation: `pytest -q backend/tests/test_computer_use_operation_api.py` — **17 passed, 6 subtests passed in 0.52s**. The terminal output did not include the tested checkout SHA.
-- This is focused API regression evidence only; full ADR-079, full Backend, macOS/TCC and Desktop E2E acceptance remain open. No `backend/data/` changes.
-
+- Added fail-closed validation for missing, malformed and expired Operation deadlines before Provider lookup or visual-evidence access.
+- Revalidate the bound RequestState before evidence access and again immediately before remote image disclosure; re-read the durable Operation identity, status and deadline before invoking the typed API Vision adapter.
+- Added regressions for expired Operations, cancellation during image preparation, and successful delivery only to the exact consented API destination.
+- Source commit: `3c2e38e780b528d776475879b71c8a941e3595ca`; test commit: `205dc0e4a063d0868f8d0c012cb7b6ed16c1e6e1`.
+- Developer-reported focused validation: `pytest -q backend/tests/test_computer_use_operation_api.py` — **20 passed, 6 subtests passed in 0.49s**. Exact local checkout SHA was not included in the terminal output; evidence provenance and limits are recorded in `docs/history/VALIDATION_LOG.md`.
+- Full ADR-079, Local-model image delivery, live Debug macOS/TCC, actual image privacy/destination and Desktop E2E acceptance remain open. No production Action or `backend/data/` change.
+ 
 ---
 
 ## 2026-11-12 — Bound ProcessManager cancellation tombstone capacity
