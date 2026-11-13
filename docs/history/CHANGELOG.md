@@ -1,3 +1,13 @@
+## 2026-11-13 — Guard API Vision inference with active Request lifecycle
+
+- Added a fail-closed `awaiting_computer_use` RequestState check to the API Vision inference endpoint before Provider lookup and visual-evidence access.
+- Added a regression covering `created`, `queued`, `running`, `completed`, `failed` and `cancelled` Request states; each must be rejected without Provider/evidence access or image inference.
+- Source commit: `53b33ef87fe0e69e5c397a4c6458646b24a09697`; regression test commit: `a9e14a980ec4964171d722675c4bc99b298aaeed`.
+- Developer-reported focused validation: `pytest -q backend/tests/test_computer_use_operation_api.py` — **17 passed, 6 subtests passed in 0.52s**. The terminal output did not include the tested checkout SHA.
+- This is focused API regression evidence only; full ADR-079, full Backend, macOS/TCC and Desktop E2E acceptance remain open. No `backend/data/` changes.
+
+---
+
 ## 2026-11-12 — Bound ProcessManager cancellation tombstone capacity
 
 - Added a 4,096-entry per-manager maximum for ProcessManager cancellation tombstones while preserving TTL expiry and refusing to evict unexpired cancellation state.
