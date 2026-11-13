@@ -427,6 +427,35 @@ class ComputerUseSessionStore:
                 "event": {key: value for key, value in event.items() if key != "snapshot"},
             }
 
+    def expire_due_sessions(self) -> int:
+        """Durably expire bounded Sessions whose deadline elapsed while running."""
+        with self._locked():
+            session_ids = sorted({path.stem for path in self.events_path.glob("*.jsonl")})
+        expired = 0
+        now = utc_now()
+        for session_id in session_ids:
+            snapshot = self.get(session_id)
+            if snapshot is None or snapshot["status"] in {
+                "completed", "failed", "cancelled", "expired",
+            }:
+                continue
+            if now < parse_utc(snapshot["deadline_at"], "deadline_at"):
+                continue
+            try:
+                self.record_event(
+                    session_id,
+                    expected_revision=snapshot["revision"],
+                    event_type="SessionExpired",
+                    payload={"reason": "session_deadline_elapsed"},
+                    idempotency_key=f"deadline-expired-{snapshot['revision']}",
+                )
+            except SessionConflict:
+                # A concurrent transition won the revision race; the next sweep
+                # will inspect the newly committed state.
+                continue
+            expired += 1
+        return expired
+
     def recover_interrupted(self) -> dict[str, int]:
         """Fence in-flight side effects for reconciliation; never replay them."""
         recovered = {"reconciliation_required": 0, "expired": 0}
