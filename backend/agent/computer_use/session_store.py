@@ -79,7 +79,8 @@ class ComputerUseSessionStore:
     @contextmanager
     def _locked(self) -> Iterator[None]:
         with self._thread_lock:
-            descriptor = os.open(self.lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+            flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
+            descriptor = os.open(self.lock_path, flags, 0o600)
             try:
                 fcntl.flock(descriptor, fcntl.LOCK_EX)
                 yield
@@ -126,7 +127,13 @@ class ComputerUseSessionStore:
         encoded = canonical_json(event) + b"\n"
         if len(encoded) > self.MAX_EVENT_BYTES:
             raise ValueError("Session event exceeds the maximum encoded size")
-        descriptor = os.open(path, os.O_CREAT | os.O_APPEND | os.O_WRONLY, 0o600)
+        if path.is_symlink():
+            raise ValueError("Session event ledger must not be a symlink")
+        descriptor = os.open(
+            path,
+            os.O_CREAT | os.O_APPEND | os.O_WRONLY | getattr(os, "O_NOFOLLOW", 0),
+            0o600,
+        )
         try:
             view = memoryview(encoded)
             while view:
@@ -233,10 +240,7 @@ class ComputerUseSessionStore:
         *,
         idempotency_key: str,
     ) -> dict[str, Any]:
-        validate_session_snapshot({
-            **snapshot,
-            "revision": 1,
-        }) if snapshot.get("revision") == 1 else None
+        validate_session_snapshot(snapshot)
         self._validate_idempotency_key(idempotency_key)
         session_id = snapshot.get("session_id")
         self._validate_session_id(session_id)
@@ -331,7 +335,7 @@ class ComputerUseSessionStore:
         self._validate_idempotency_key(idempotency_key)
         if type(expected_revision) is not int or expected_revision < 1:
             raise ValueError("expected_revision must be a positive integer")
-        if event_type not in SESSION_EVENT_TYPES or not isinstance(payload, dict):
+        if event_type not in SESSION_EVENT_TYPES or event_type == "SessionCreated" or not isinstance(payload, dict):
             raise ValueError("Invalid Session event")
         if len(canonical_json(payload)) > self.MAX_EVENT_BYTES // 2:
             raise ValueError("Session event payload exceeds its bound")
