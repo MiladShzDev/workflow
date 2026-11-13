@@ -12,7 +12,10 @@ import 'local_backend_auth.dart';
 class ComputerUseOperationService {
   ComputerUseOperationService._();
 
-  static const String _base = 'http://127.0.0.1:8765/api/v1/computer-use/operations';
+  static const String _base =
+      'http://127.0.0.1:8765/api/v1/computer-use/operations';
+  static const String _sessionBase =
+      'http://127.0.0.1:8765/api/v1/computer-use/sessions';
   static final RegExp _digestPattern = RegExp(r'^[0-9a-f]{64}$');
   static final RegExp _opaqueIdPattern = RegExp(r'^[A-Za-z0-9_-]{32,128}$');
 
@@ -29,23 +32,73 @@ class ComputerUseOperationService {
       throw ArgumentError('An Operation proposal is required.');
     }
     return _request(
-      client: client, method: 'POST', uri: Uri.parse(_base),
+      client: client,
+      method: 'POST',
+      uri: Uri.parse(_base),
       body: {
-        'schema_version': 1, 'request_id': requestId,
-        'conversation_id': conversationId, 'proposal': proposal,
+        'schema_version': 1,
+        'request_id': requestId,
+        'conversation_id': conversationId,
+        'proposal': proposal,
         'idempotency_key': idempotencyKey,
       },
       resultKey: 'operation',
     );
   }
 
+  static Future<Map<String, dynamic>> generateApiComputerUse({
+    required String requestId,
+    required String conversationId,
+    required String providerId,
+    required String modelId,
+    required String prompt,
+    http.Client? client,
+  }) async {
+    _validateRequestIdentity(requestId, conversationId);
+    if (providerId.trim().isEmpty ||
+        providerId.length > 256 ||
+        modelId.trim().isEmpty ||
+        modelId.length > 256 ||
+        prompt.trim().isEmpty ||
+        prompt.length > 100000) {
+      throw ArgumentError(
+        'Invalid API Computer Use inference identity or prompt.',
+      );
+    }
+    final response = await _request(
+      client: client,
+      method: 'POST',
+      uri: Uri.parse(
+        '$_sessionBase/${Uri.encodeComponent(requestId)}/api-inference',
+      ),
+      body: {
+        'request_id': requestId,
+        'conversation_id': conversationId,
+        'provider_id': providerId,
+        'model_id': modelId,
+        'prompt': prompt,
+      },
+      timeout: const Duration(seconds: 150),
+    );
+    if (response['model_id'] != modelId || response['response'] is! String) {
+      throw const FormatException(
+        'Invalid API Computer Use inference response.',
+      );
+    }
+    return response;
+  }
+
   static Future<List<Map<String, dynamic>>> list({
-    required String conversationId, http.Client? client,
+    required String conversationId,
+    http.Client? client,
   }) async {
     _validateConversationId(conversationId);
     final response = await _request(
-      client: client, method: 'GET',
-      uri: Uri.parse(_base).replace(queryParameters: {'conversation_id': conversationId}),
+      client: client,
+      method: 'GET',
+      uri: Uri.parse(
+        _base,
+      ).replace(queryParameters: {'conversation_id': conversationId}),
     );
     final value = response['operations'];
     if (value is! List || value.any((item) => item is! Map<String, dynamic>)) {
@@ -55,22 +108,27 @@ class ComputerUseOperationService {
   }
 
   static Future<Map<String, dynamic>> get({
-    required String operationId, required String conversationId, http.Client? client,
+    required String operationId,
+    required String conversationId,
+    http.Client? client,
   }) {
     _validateOperationId(operationId);
     _validateConversationId(conversationId);
     return _request(
-      client: client, method: 'GET',
-      uri: Uri.parse('$_base/${Uri.encodeComponent(operationId)}').replace(
-        queryParameters: {'conversation_id': conversationId},
-      ),
+      client: client,
+      method: 'GET',
+      uri: Uri.parse(
+        '$_base/${Uri.encodeComponent(operationId)}',
+      ).replace(queryParameters: {'conversation_id': conversationId}),
       resultKey: 'operation',
     );
   }
 
   static Future<Map<String, dynamic>> decide({
-    required String operationId, required String conversationId,
-    required String approvalId, required String digest,
+    required String operationId,
+    required String conversationId,
+    required String approvalId,
+    required String digest,
     required String decision,
     bool visualCaptureConsent = false,
     bool visualModelProcessingConsent = false,
@@ -84,18 +142,27 @@ class ComputerUseOperationService {
     if (!const {'approved', 'rejected'}.contains(decision)) {
       throw ArgumentError('Operation decision must be approved or rejected.');
     }
-    if (visualModelProcessingConsent && (!visualCaptureConsent || decision != 'approved')) {
-      throw ArgumentError('Local image processing requires explicit Visual Capture consent.');
+    if (visualModelProcessingConsent &&
+        (!visualCaptureConsent || decision != 'approved')) {
+      throw ArgumentError(
+        'Local image processing requires explicit Visual Capture consent.',
+      );
     }
-    if (visualApiProcessingConsent && (!visualCaptureConsent || decision != 'approved')) {
-      throw ArgumentError('API image processing requires explicit Visual Capture consent.');
+    if (visualApiProcessingConsent &&
+        (!visualCaptureConsent || decision != 'approved')) {
+      throw ArgumentError(
+        'API image processing requires explicit Visual Capture consent.',
+      );
     }
     return _request(
-      client: client, method: 'POST',
+      client: client,
+      method: 'POST',
       uri: Uri.parse('$_base/${Uri.encodeComponent(operationId)}/decision'),
       body: {
-        'conversation_id': conversationId, 'approval_id': approvalId,
-        'digest': digest, 'decision': decision,
+        'conversation_id': conversationId,
+        'approval_id': approvalId,
+        'digest': digest,
+        'decision': decision,
         'visual_capture_consent': visualCaptureConsent,
         'visual_model_processing_consent': visualModelProcessingConsent,
         'visual_api_processing_consent': visualApiProcessingConsent,
@@ -118,14 +185,18 @@ class ComputerUseOperationService {
     _validateRequestIdentity(requestId, conversationId);
     _validateApprovalId(approvalId);
     _validateDigest(digest);
-    if (evidenceRef.trim().isEmpty || evidenceRef.length > 128 ||
-        prompt.trim().isEmpty || prompt.length > 100000) {
+    if (evidenceRef.trim().isEmpty ||
+        evidenceRef.length > 128 ||
+        prompt.trim().isEmpty ||
+        prompt.length > 100000) {
       throw ArgumentError('Invalid API Vision evidence reference or prompt.');
     }
     final response = await _request(
       client: client,
       method: 'POST',
-      uri: Uri.parse('$_base/${Uri.encodeComponent(operationId)}/vision-inference'),
+      uri: Uri.parse(
+        '$_base/${Uri.encodeComponent(operationId)}/vision-inference',
+      ),
       body: {
         'request_id': requestId,
         'conversation_id': conversationId,
@@ -138,6 +209,41 @@ class ComputerUseOperationService {
     );
     if (response['model_id'] is! String || response['response'] is! String) {
       throw const FormatException('Invalid API Vision inference response.');
+    }
+    return response;
+  }
+
+  static Future<Map<String, dynamic>> inferWithApiText({
+    required String operationId,
+    required String requestId,
+    required String conversationId,
+    required String approvalId,
+    required String digest,
+    required String prompt,
+    http.Client? client,
+  }) async {
+    _validateOperationId(operationId);
+    _validateRequestIdentity(requestId, conversationId);
+    _validateApprovalId(approvalId);
+    _validateDigest(digest);
+    if (prompt.trim().isEmpty || prompt.length > 100000) {
+      throw ArgumentError('Invalid API Computer Use prompt.');
+    }
+    final response = await _request(
+      client: client,
+      method: 'POST',
+      uri: Uri.parse('$_base/${Uri.encodeComponent(operationId)}/text-inference'),
+      body: {
+        'request_id': requestId,
+        'conversation_id': conversationId,
+        'approval_id': approvalId,
+        'digest': digest,
+        'prompt': prompt,
+      },
+      timeout: const Duration(seconds: 150),
+    );
+    if (response['model_id'] is! String || response['response'] is! String) {
+      throw const FormatException('Invalid API text inference response.');
     }
     return response;
   }
@@ -158,14 +264,22 @@ class ComputerUseOperationService {
     _validateRequestIdentity(requestId, conversationId);
     _validateApprovalId(approvalId);
     _validateDigest(digest);
-    if (!const {'not_requested', 'complete', 'unavailable', 'failed', 'timed_out', 'cancelled'}
-        .contains(visualCaptureStatus)) {
+    if (!const {
+      'not_requested',
+      'complete',
+      'unavailable',
+      'failed',
+      'timed_out',
+      'cancelled',
+    }.contains(visualCaptureStatus)) {
       throw ArgumentError('Invalid Visual Capture lifecycle status.');
     }
     if ((visualCaptureStatus == 'complete') != (visualImage != null) ||
         (visualCaptureStatus == 'complete') != (visualWindowId != null) ||
         (visualCaptureStatus == 'complete') != (visualWindowFrame != null)) {
-      throw ArgumentError('Visual Capture bytes and lifecycle status do not match.');
+      throw ArgumentError(
+        'Visual Capture bytes and lifecycle status do not match.',
+      );
     }
     return _request(
       client: client,
@@ -178,7 +292,8 @@ class ComputerUseOperationService {
         'digest': digest,
         'ax_requested': true,
         'visual_capture_status': visualCaptureStatus,
-        if (visualImage != null) 'visual_image_base64': base64Encode(visualImage),
+        if (visualImage != null)
+          'visual_image_base64': base64Encode(visualImage),
         if (visualWindowId != null) 'visual_window_id': visualWindowId,
         if (visualWindowFrame != null) 'visual_window_frame': visualWindowFrame,
       },
@@ -195,8 +310,9 @@ class ComputerUseOperationService {
     final response = await _request(
       client: client,
       method: 'GET',
-      uri: Uri.parse('$_base/${Uri.encodeComponent(operationId)}/content-preview')
-          .replace(queryParameters: {'conversation_id': conversationId}),
+      uri: Uri.parse(
+        '$_base/${Uri.encodeComponent(operationId)}/content-preview',
+      ).replace(queryParameters: {'conversation_id': conversationId}),
     );
     final preview = response['preview'];
     if (preview is! Map<String, dynamic> ||
@@ -206,16 +322,22 @@ class ComputerUseOperationService {
         preview['sha256'] is! String ||
         preview['byte_length'] is! int ||
         preview['operation_digest'] is! String) {
-      throw const FormatException('Invalid Operation content preview response.');
+      throw const FormatException(
+        'Invalid Operation content preview response.',
+      );
     }
     return preview;
   }
 
   static Future<Map<String, dynamic>> admitAction({
-    required String operationId, required String requestId,
-    required String conversationId, required String approvalId,
-    required String digest, required String action,
-    required Map<String, dynamic> parameters, required String idempotencyKey,
+    required String operationId,
+    required String requestId,
+    required String conversationId,
+    required String approvalId,
+    required String digest,
+    required String action,
+    required Map<String, dynamic> parameters,
+    required String idempotencyKey,
     http.Client? client,
   }) {
     _validateOperationId(operationId);
@@ -227,20 +349,29 @@ class ComputerUseOperationService {
       throw ArgumentError('A bounded Operation Action name is required.');
     }
     return _request(
-      client: client, method: 'POST',
+      client: client,
+      method: 'POST',
       uri: Uri.parse('$_base/${Uri.encodeComponent(operationId)}/actions'),
       body: {
-        'request_id': requestId, 'conversation_id': conversationId,
-        'approval_id': approvalId, 'digest': digest, 'action': action,
-        'parameters': parameters, 'idempotency_key': idempotencyKey,
+        'request_id': requestId,
+        'conversation_id': conversationId,
+        'approval_id': approvalId,
+        'digest': digest,
+        'action': action,
+        'parameters': parameters,
+        'idempotency_key': idempotencyKey,
       },
     );
   }
 
   static Future<Map<String, dynamic>> executeAction({
-    required String operationId, required String actionId,
-    required String requestId, required String conversationId,
-    required String approvalId, required String digest, http.Client? client,
+    required String operationId,
+    required String actionId,
+    required String requestId,
+    required String conversationId,
+    required String approvalId,
+    required String digest,
+    http.Client? client,
   }) {
     _validateOperationId(operationId);
     _validateOperationId(actionId);
@@ -248,34 +379,48 @@ class ComputerUseOperationService {
     _validateApprovalId(approvalId);
     _validateDigest(digest);
     return _request(
-      client: client, method: 'POST',
-      uri: Uri.parse('$_base/${Uri.encodeComponent(operationId)}/actions/${Uri.encodeComponent(actionId)}/execute'),
+      client: client,
+      method: 'POST',
+      uri: Uri.parse(
+        '$_base/${Uri.encodeComponent(operationId)}/actions/${Uri.encodeComponent(actionId)}/execute',
+      ),
       body: {
-        'request_id': requestId, 'conversation_id': conversationId,
-        'approval_id': approvalId, 'digest': digest,
+        'request_id': requestId,
+        'conversation_id': conversationId,
+        'approval_id': approvalId,
+        'digest': digest,
       },
     );
   }
 
   static Future<Map<String, dynamic>> finalize({
-    required String operationId, required String requestId,
-    required String conversationId, required String digest, http.Client? client,
+    required String operationId,
+    required String requestId,
+    required String conversationId,
+    required String digest,
+    http.Client? client,
   }) {
     _validateOperationId(operationId);
     _validateRequestIdentity(requestId, conversationId);
     _validateDigest(digest);
     return _request(
-      client: client, method: 'POST',
+      client: client,
+      method: 'POST',
       uri: Uri.parse('$_base/${Uri.encodeComponent(operationId)}/finalize'),
       body: {
-        'request_id': requestId, 'conversation_id': conversationId, 'digest': digest,
+        'request_id': requestId,
+        'conversation_id': conversationId,
+        'digest': digest,
       },
     );
   }
 
   static Future<Map<String, dynamic>> _request({
-    required String method, required Uri uri,
-    Map<String, dynamic>? body, String? resultKey, http.Client? client,
+    required String method,
+    required Uri uri,
+    Map<String, dynamic>? body,
+    String? resultKey,
+    http.Client? client,
     Duration? timeout,
   }) async {
     final ownsClient = client == null;
@@ -285,10 +430,12 @@ class ComputerUseOperationService {
         if (body != null) 'content-type': 'application/json',
       });
       final response = method == 'GET'
-          ? await requestClient.get(uri, headers: headers)
-              .timeout(timeout ?? const Duration(seconds: 15))
-          : await requestClient.post(uri, headers: headers, body: jsonEncode(body))
-              .timeout(timeout ?? const Duration(seconds: 30));
+          ? await requestClient
+                .get(uri, headers: headers)
+                .timeout(timeout ?? const Duration(seconds: 15))
+          : await requestClient
+                .post(uri, headers: headers, body: jsonEncode(body))
+                .timeout(timeout ?? const Duration(seconds: 30));
       final decoded = jsonDecode(response.body);
       if (response.statusCode != 200 ||
           decoded is! Map<String, dynamic> ||
@@ -306,7 +453,10 @@ class ComputerUseOperationService {
     }
   }
 
-  static void _validateRequestIdentity(String requestId, String conversationId) {
+  static void _validateRequestIdentity(
+    String requestId,
+    String conversationId,
+  ) {
     if (requestId.trim().isEmpty || requestId.length > 256) {
       throw ArgumentError('Invalid Operation request identity.');
     }

@@ -426,6 +426,50 @@ class RequestStateManager:
             self.requests[request_id] = updated
             return True, result
 
+    def bind_computer_use_operation(
+        self,
+        request_id: str,
+        operation_id: str,
+        *,
+        provider_id: str,
+        model_id: str,
+    ) -> bool:
+        """Bind an approved Operation before its first observation or Action."""
+        if (
+            not isinstance(operation_id, str)
+            or len(operation_id) != 32
+            or any(character not in "0123456789abcdef" for character in operation_id)
+            or not isinstance(provider_id, str)
+            or not provider_id.strip()
+            or not isinstance(model_id, str)
+            or not model_id.strip()
+        ):
+            return False
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if (
+                state is None
+                or state.get("status") != "awaiting_computer_use"
+                or state.get("computer_use_enabled") is not True
+                or state.get("provider") != provider_id
+                or state.get("computer_use_model_id") != model_id
+            ):
+                return False
+            bound = state.get("computer_use_operation_id")
+            if bound not in (None, operation_id):
+                return False
+            if bound == operation_id:
+                return True
+            updated = deepcopy(state)
+            updated["computer_use_operation_id"] = operation_id
+            updated["updated_at"] = self._now()
+            try:
+                self.store.save(request_id, updated)
+            except Exception:
+                return False
+            self.requests[request_id] = updated
+            return True
+
     def release_operation_action_admission(self, request_id: str, operation_id: str, action_id: str) -> bool:
         """Release only the matching Action fence after a trusted terminal outcome."""
         with self._computer_use_admission_lock:

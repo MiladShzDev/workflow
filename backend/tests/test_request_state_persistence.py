@@ -163,6 +163,45 @@ class RequestStatePersistenceTests(unittest.TestCase):
                 reason["admission_rejected"], "request_not_found_or_cancelled"
             )
 
+    def test_approved_operation_is_bound_before_observation_and_persisted(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = RequestStore(directory)
+            manager = RequestStateManager(store)
+            manager.register_local_computer_use_request(
+                "api-operation-request",
+                "provider-api",
+                "Inspect the editor",
+                model_id="gpt-4o-mini",
+            )
+            manager.update_status("api-operation-request", "queued")
+            manager.update_status("api-operation-request", "running")
+            manager.update_status("api-operation-request", "awaiting_computer_use")
+
+            operation_id = "a" * 32
+            self.assertTrue(manager.bind_computer_use_operation(
+                "api-operation-request",
+                operation_id,
+                provider_id="provider-api",
+                model_id="gpt-4o-mini",
+            ))
+            self.assertTrue(manager.bind_computer_use_operation(
+                "api-operation-request",
+                operation_id,
+                provider_id="provider-api",
+                model_id="gpt-4o-mini",
+            ))
+            self.assertFalse(manager.bind_computer_use_operation(
+                "api-operation-request",
+                "b" * 32,
+                provider_id="provider-api",
+                model_id="gpt-4o-mini",
+            ))
+            restored = RequestStateManager(RequestStore(directory))
+            self.assertEqual(
+                restored.get("api-operation-request")["computer_use_operation_id"],
+                operation_id,
+            )
+
     def test_terminal_idempotent_operation_action_replay_does_not_acquire_fence(self):
         with tempfile.TemporaryDirectory() as directory:
             manager = RequestStateManager(RequestStore(directory))

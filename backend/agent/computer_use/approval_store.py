@@ -858,6 +858,7 @@ class ComputerUseApprovalStore:
         visual_capture_consent: bool = False,
         visual_model_processing_consent: bool = False,
         visual_api_processing_consent: bool = False,
+        visual_api_destination_sha256: str | None = None,
     ) -> dict[str, Any]:
         if decision not in {"approved", "rejected"}:
             raise ValueError("decision must be approved or rejected")
@@ -867,6 +868,15 @@ class ComputerUseApprovalStore:
             raise ValueError("visual_model_processing_consent must be a boolean")
         if type(visual_api_processing_consent) is not bool:
             raise ValueError("visual_api_processing_consent must be a boolean")
+        if visual_api_processing_consent:
+            if (
+                not isinstance(visual_api_destination_sha256, str)
+                or len(visual_api_destination_sha256) != 64
+                or any(char not in "0123456789abcdef" for char in visual_api_destination_sha256)
+            ):
+                raise ValueError("API visual consent requires an exact destination fingerprint")
+        elif visual_api_destination_sha256 is not None:
+            raise ValueError("API destination fingerprint requires explicit API visual consent")
         if visual_capture_consent and decision != "approved":
             raise ApprovalConflict("Visual Capture consent cannot accompany a rejected Operation")
         if visual_model_processing_consent and (
@@ -936,6 +946,11 @@ class ComputerUseApprovalStore:
                         granted != visual_capture_consent
                         or model_granted != visual_model_processing_consent
                         or api_granted != visual_api_processing_consent
+                        or (
+                            visual_api_processing_consent
+                            and api_consent.get("destination_sha256")
+                            != visual_api_destination_sha256
+                        )
                     ):
                         raise ApprovalConflict("Operation decision retry changed Visual Capture consent")
                     return self._public_operation(record)
@@ -1005,6 +1020,7 @@ class ComputerUseApprovalStore:
                         "model_id": record["model_id"],
                         "purpose": envelope["intent"]["goal"],
                         "destination": "exact_api_provider_model",
+                        "destination_sha256": visual_api_destination_sha256,
                         "granted_at": _stamp(_now()),
                     }
                 record["operation_digest"] = hashlib.sha256(_canonical({

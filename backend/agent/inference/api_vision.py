@@ -58,16 +58,20 @@ class ApiVisionInferenceService:
         endpoint: str,
         credentials: Mapping[str, str],
         prompt: str,
-        image: bytes,
-        media_type: str,
+        image: bytes | None = None,
+        media_type: str | None = None,
     ) -> dict[str, str]:
         if not supports_api_vision(protocol, model_id):
             raise ApiVisionInferenceError("api_model_not_allowlisted_for_vision")
         if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 100_000:
             raise ApiVisionInferenceError("invalid_prompt")
-        if not isinstance(image, bytes) or not 1 <= len(image) <= 4 * 1024 * 1024:
+        if (image is None) != (media_type is None):
+            raise ApiVisionInferenceError("incomplete_visual_evidence")
+        if image is not None and (
+            not isinstance(image, bytes) or not 1 <= len(image) <= 4 * 1024 * 1024
+        ):
             raise ApiVisionInferenceError("invalid_visual_evidence")
-        if media_type not in {"image/png", "image/jpeg"}:
+        if media_type is not None and media_type not in {"image/png", "image/jpeg"}:
             raise ApiVisionInferenceError("unsupported_visual_media_type")
         parsed = urlsplit(endpoint) if isinstance(endpoint, str) else None
         if (
@@ -106,50 +110,51 @@ class ApiVisionInferenceService:
             "x-goog-api-key": "x-goog-api-key",
         }[auth_header]
         headers = {"Content-Type": "application/json", header_name: credential_values[0]}
-        encoded_image = base64.b64encode(image).decode("ascii")
+        encoded_image = base64.b64encode(image).decode("ascii") if image is not None else None
         if protocol == "openai_chat_completions":
+            content: str | list[dict[str, Any]] = prompt
+            if encoded_image is not None and media_type is not None:
+                content = [
+                    {"type": "text", "text": prompt},
+                    {"type": "image_url", "image_url": {
+                        "url": f"data:{media_type};base64,{encoded_image}",
+                    }},
+                ]
             payload: dict[str, Any] = {
                 "model": model_id,
                 "messages": [{
                     "role": "user",
-                    "content": [
-                        {"type": "text", "text": prompt},
-                        {"type": "image_url", "image_url": {
-                            "url": f"data:{media_type};base64,{encoded_image}",
-                        }},
-                    ],
+                    "content": content,
                 }],
                 "stream": False,
             }
         elif protocol == "anthropic_messages":
             headers["anthropic-version"] = "2023-06-01"
+            content: str | list[dict[str, Any]] = prompt
+            if encoded_image is not None and media_type is not None:
+                content = [
+                    {"type": "text", "text": prompt},
+                    {"type": "image", "source": {
+                        "type": "base64", "media_type": media_type,
+                        "data": encoded_image,
+                    }},
+                ]
             payload = {
                 "model": model_id,
                 "max_tokens": 1024,
-                "messages": [{
-                    "role": "user",
-                    "content": [
-                        {"type": "text", "text": prompt},
-                        {"type": "image", "source": {
-                            "type": "base64", "media_type": media_type,
-                            "data": encoded_image,
-                        }},
-                    ],
-                }],
+                "messages": [{"role": "user", "content": content}],
             }
         elif protocol == "gemini_generate_content":
             if "{model}" not in endpoint:
                 raise ApiVisionInferenceError("gemini_endpoint_requires_model_placeholder")
             endpoint = endpoint.replace("{model}", model_id)
+            parts: list[dict[str, Any]] = [{"text": prompt}]
+            if encoded_image is not None and media_type is not None:
+                parts.append({"inline_data": {
+                    "mime_type": media_type, "data": encoded_image,
+                }})
             payload = {
-                "contents": [{
-                    "parts": [
-                        {"text": prompt},
-                        {"inline_data": {
-                            "mime_type": media_type, "data": encoded_image,
-                        }},
-                    ],
-                }],
+                "contents": [{"parts": parts}],
                 "generationConfig": {"maxOutputTokens": 1024},
             }
         else:
@@ -171,6 +176,24 @@ class ApiVisionInferenceService:
         if not text:
             raise ApiVisionInferenceError("api_vision_response_invalid")
         return {"model_id": model_id, "response": text}
+
+    async def generate_text(
+        self,
+        *,
+        protocol: str,
+        model_id: str,
+        endpoint: str,
+        credentials: Mapping[str, str],
+        prompt: str,
+    ) -> dict[str, str]:
+        """Generate Computer Use text without image disclosure."""
+        return await self.generate(
+            protocol=protocol,
+            model_id=model_id,
+            endpoint=endpoint,
+            credentials=credentials,
+            prompt=prompt,
+        )
 
 
 def _response_text(protocol: str, result: object) -> str | None:

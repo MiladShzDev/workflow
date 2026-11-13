@@ -22,6 +22,7 @@ class ConversationTimeline extends StatelessWidget {
     this.operations = const [],
     this.onOperationDecision,
     this.localOllamaProviderIds = const {},
+    this.apiVisionProviderModels = const {},
     this.onOperationContinue,
     this.decidingOperationIds = const {},
     this.executingOperationIds = const {},
@@ -43,9 +44,10 @@ class ConversationTimeline extends StatelessWidget {
   final bool isAssistantLoading;
   final List<Map<String, dynamic>> proposals;
   final List<Map<String, dynamic>> operations;
-  final Future<void> Function(Map<String, dynamic>, String, bool, bool)?
+  final Future<void> Function(Map<String, dynamic>, String, bool, bool, bool)?
   onOperationDecision;
   final Set<String> localOllamaProviderIds;
+  final Set<String> apiVisionProviderModels;
   final Future<void> Function(Map<String, dynamic>)? onOperationContinue;
   final Set<String> decidingOperationIds;
   final Set<String> executingOperationIds;
@@ -152,15 +154,19 @@ class ConversationTimeline extends StatelessWidget {
               operation: operation,
               onDecision: onOperationDecision == null
                   ? null
-                  : (decision, visualConsent, modelConsent) =>
+                  : (decision, visualConsent, modelConsent, apiConsent) =>
                         onOperationDecision!(
                           operation,
                           decision,
                           visualConsent,
                           modelConsent,
+                          apiConsent,
                         ),
               supportsLocalVisionModel: localOllamaProviderIds.contains(
                 operation['provider_id'],
+              ),
+              supportsApiVisionModel: apiVisionProviderModels.contains(
+                '${operation['provider_id']}::${operation['model_id']}',
               ),
               isDeciding: decidingOperationIds.contains(operationId),
               onContinue: onOperationContinue == null
@@ -253,15 +259,22 @@ class _ComputerUseOperationCard extends StatefulWidget {
     required this.operation,
     this.onDecision,
     required this.supportsLocalVisionModel,
+    required this.supportsApiVisionModel,
     this.onContinue,
     this.isDeciding = false,
     this.isExecuting = false,
   });
 
   final Map<String, dynamic> operation;
-  final void Function(String decision, bool visualConsent, bool modelConsent)?
+  final void Function(
+    String decision,
+    bool visualConsent,
+    bool modelConsent,
+    bool apiConsent,
+  )?
   onDecision;
   final bool supportsLocalVisionModel;
+  final bool supportsApiVisionModel;
   final VoidCallback? onContinue;
   final bool isDeciding;
   final bool isExecuting;
@@ -274,6 +287,7 @@ class _ComputerUseOperationCard extends StatefulWidget {
 class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
   bool _visualCaptureConsent = false;
   bool _visualModelProcessingConsent = false;
+  bool _visualApiProcessingConsent = false;
   bool _contentPreviewLoading = false;
   String? _contentPreviewText;
   String? _contentPreviewError;
@@ -295,6 +309,7 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
         oldWidget.operation['status'] != widget.operation['status']) {
       _visualCaptureConsent = false;
       _visualModelProcessingConsent = false;
+      _visualApiProcessingConsent = false;
       _contentPreviewText = null;
       _contentPreviewError = null;
       _contentPreviewIdentity = null;
@@ -416,6 +431,16 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
     final modelConsent = visual is Map ? visual['local_model_consent'] : null;
     final visualModelProcessingGranted =
         modelConsent is Map && modelConsent['granted'] == true;
+    final apiConsent = visual is Map ? visual['api_model_consent'] : null;
+    final visualApiProcessingGranted =
+        apiConsent is Map &&
+        apiConsent['granted'] == true &&
+        apiConsent['provider_id'] == operation['provider_id'] &&
+        apiConsent['model_id'] == operation['model_id'] &&
+        apiConsent['destination_sha256'] is String &&
+        RegExp(
+          r'^[0-9a-f]{64}$',
+        ).hasMatch(apiConsent['destination_sha256'] as String);
     final statusLabel = switch (status) {
       'awaiting_user_approval' => 'Awaiting your approval',
       'approved' =>
@@ -599,6 +624,33 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
                     ),
                   ),
                 ],
+                if (visualConsentEligible &&
+                    widget.supportsApiVisionModel &&
+                    _visualCaptureConsent &&
+                    !visualApiProcessingGranted &&
+                    pending) ...[
+                  CheckboxListTile(
+                    key: ValueKey<String>(
+                      'visual-api-processing-consent-${operation['operation_id']}',
+                    ),
+                    contentPadding: EdgeInsets.zero,
+                    value: _visualApiProcessingConsent,
+                    onChanged: widget.isDeciding
+                        ? null
+                        : (value) {
+                            setState(
+                              () => _visualApiProcessingConsent = value == true,
+                            );
+                          },
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: const Text(
+                      'Allow the exact API model to process the captured image',
+                    ),
+                    subtitle: Text(
+                      'Optional remote disclosure to ${operation['provider_id']} / ${operation['model_id']}. The image leaves this device only for that provider and model through its supported API.',
+                    ),
+                  ),
+                ],
                 if (visualRequested && !visualConsentEligible && pending) ...[
                   const SizedBox(height: 6),
                   const Text(
@@ -615,6 +667,12 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
                   const SizedBox(height: 6),
                   const Text(
                     'Local model image-processing consent: explicitly granted for the original Provider and model.',
+                  ),
+                ],
+                if (visualApiProcessingGranted) ...[
+                  const SizedBox(height: 6),
+                  const Text(
+                    'API image-processing consent: explicitly granted for this exact Provider and model.',
                   ),
                 ],
                 if (contentBindings is List &&
@@ -689,8 +747,12 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
                         onPressed:
                             widget.isDeciding || widget.onDecision == null
                             ? null
-                            : () =>
-                                  widget.onDecision!('rejected', false, false),
+                            : () => widget.onDecision!(
+                                'rejected',
+                                false,
+                                false,
+                                false,
+                              ),
                         child: const Text('Reject Operation'),
                       ),
                       FilledButton(
@@ -707,6 +769,7 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
                                 'approved',
                                 _visualCaptureConsent,
                                 _visualModelProcessingConsent,
+                                _visualApiProcessingConsent,
                               ),
                         child: widget.isDeciding
                             ? const SizedBox(

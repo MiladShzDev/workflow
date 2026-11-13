@@ -2,9 +2,11 @@
 import base64
 import binascii
 import hashlib
+import json
 import re
 import secrets
 from datetime import datetime, timedelta, timezone
+from urllib.parse import urlsplit
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -82,6 +84,50 @@ def _execution_enabled() -> bool:
 def _operation_execution_enabled() -> bool:
     """Compatibility projection only; request/Operation controls authorize execution."""
     return True
+
+
+def _api_destination_digest(
+    provider_id: object,
+    model_id: object,
+    protocol: object,
+    endpoint: object,
+) -> str | None:
+    if (
+        not isinstance(provider_id, str)
+        or not provider_id.strip()
+        or not isinstance(model_id, str)
+        or not model_id.strip()
+        or not isinstance(protocol, str)
+        or not isinstance(endpoint, str)
+        or not supports_api_vision(protocol, model_id)
+    ):
+        return None
+    try:
+        parsed = urlsplit(endpoint)
+        if (
+            parsed.scheme != "https"
+            or not parsed.hostname
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.query
+            or parsed.fragment
+        ):
+            return None
+        canonical = json.dumps(
+            {
+                "provider_id": provider_id,
+                "model_id": model_id,
+                "protocol": protocol,
+                "endpoint": endpoint,
+            },
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        ).encode("utf-8")
+    except (TypeError, ValueError, UnicodeError):
+        return None
+    return hashlib.sha256(canonical).hexdigest()
 
 
 def _validate_payload_import_binding(
@@ -288,6 +334,22 @@ class OperationApiVisionRequest(BaseModel):
     prompt: str = Field(min_length=1, max_length=100_000, strict=True)
 
 
+class OperationApiTextRequest(BaseModel):
+    request_id: str = Field(min_length=1, max_length=256, strict=True)
+    conversation_id: str = Field(min_length=32, max_length=32, strict=True)
+    approval_id: str = Field(min_length=32, max_length=32, strict=True)
+    digest: str = Field(min_length=64, max_length=64, strict=True)
+    prompt: str = Field(min_length=1, max_length=100_000, strict=True)
+
+
+class ApiComputerUseInferenceRequest(BaseModel):
+    request_id: str = Field(min_length=1, max_length=256, strict=True)
+    conversation_id: str = Field(min_length=32, max_length=32, strict=True)
+    provider_id: str = Field(min_length=1, max_length=256, strict=True)
+    model_id: str = Field(min_length=1, max_length=256, strict=True)
+    prompt: str = Field(min_length=1, max_length=100_000, strict=True)
+
+
 @router.post("/operations")
 async def create_operation(payload: OperationProposalRequest):
     """Create a canonical Operation using only trusted Backend identity and policy."""
@@ -334,6 +396,84 @@ async def create_operation(payload: OperationProposalRequest):
     except (OperationValidationError, OperationTextStagingError, ValueError, OSError) as exc:
         return {"success": False, "status": "invalid_operation", "message": str(exc)}
     return {"success": True, "operation": record, "execution_enabled": _execution_enabled()}
+
+
+@router.post("/sessions/{request_id}/api-inference")
+async def generate_api_computer_use_inference(
+    request_id: str,
+    payload: ApiComputerUseInferenceRequest,
+):
+    """Generate an untrusted Computer Use proposal with the exact configured API model."""
+    if request_id != payload.request_id:
+        return {"success": False, "status": "request_identity_mismatch"}
+    try:
+        conversation = conversation_store.get(payload.conversation_id)
+    except ValueError:
+        return {"success": False, "status": "invalid_conversation_id"}
+    if (
+        conversation is None
+        or conversation_store.find_request_conversation(request_id) != payload.conversation_id
+    ):
+        return {"success": False, "status": "request_conversation_mismatch"}
+    request_state = container.request_manager.get(request_id)
+    if (
+        not isinstance(request_state, dict)
+        or request_state.get("status") != "created"
+        or request_state.get("computer_use_enabled") is not True
+        or request_state.get("provider") != payload.provider_id
+        or request_state.get("computer_use_model_id") != payload.model_id
+        or request_state.get("prompt") != payload.prompt
+    ):
+        return {"success": False, "status": "computer_use_session_not_active"}
+    provider = container.provider_registry.get(payload.provider_id)
+    protocol = provider.configuration.get("vision_protocol") if provider is not None else None
+    body = provider.configuration.get("body") if provider is not None else None
+    configured_models = {
+        model for model in (
+            provider.configuration.get("model_id") if provider is not None else None,
+            body.get("model") if isinstance(body, dict) else None,
+        )
+        if isinstance(model, str) and model.strip()
+    }
+    if (
+        provider is None
+        or provider.provider_type is not ProviderType.API
+        or not provider.enabled
+        or configured_models != {payload.model_id}
+        or not supports_api_vision(protocol, payload.model_id)
+    ):
+        return {"success": False, "status": "api_provider_or_model_not_supported"}
+
+    manager = container.request_manager
+    if not manager.update_status(request_id, "queued") or not manager.update_status(request_id, "running"):
+        return {"success": False, "status": "computer_use_session_not_queueable"}
+    try:
+        credentials = container.provider_credential_resolver.resolve(provider).values
+        result = await ApiVisionInferenceService().generate_text(
+            protocol=protocol,
+            model_id=payload.model_id,
+            endpoint=provider.endpoint or "",
+            credentials=credentials,
+            prompt=payload.prompt,
+        )
+    except ProviderCredentialResolutionError:
+        current = manager.get(request_id)
+        if not isinstance(current, dict) or current.get("status") != "cancelled":
+            manager.update_status(request_id, "failed")
+        return {"success": False, "status": "api_vision_credentials_unavailable"}
+    except ApiVisionInferenceError as exc:
+        current = manager.get(request_id)
+        if not isinstance(current, dict) or current.get("status") != "cancelled":
+            manager.update_status(request_id, "failed")
+        return {"success": False, "status": str(exc)}
+    current = manager.get(request_id)
+    if not isinstance(current, dict) or current.get("status") == "cancelled":
+        return {"success": False, "status": "cancelled"}
+    if current.get("status") != "running" or not manager.update_status(
+        request_id, "awaiting_computer_use"
+    ):
+        return {"success": False, "status": "computer_use_session_state_conflict"}
+    return {"success": True, **result}
 
 
 @router.get("/operations")
@@ -431,16 +571,38 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
             "success": False,
             "status": "local_model_visual_processing_unavailable_for_provider",
         }
+    api_destination_digest = None
     if payload.visual_api_processing_consent:
         definition = container.provider_registry.get(existing.get("provider_id", ""))
         protocol = (
             definition.configuration.get("vision_protocol")
             if definition is not None else None
         )
+        endpoint = definition.endpoint if definition is not None else None
+        configured_body = (
+            definition.configuration.get("body")
+            if definition is not None else None
+        )
+        configured_models = {
+            model for model in (
+                definition.configuration.get("model_id") if definition is not None else None,
+                configured_body.get("model") if isinstance(configured_body, dict) else None,
+            )
+            if isinstance(model, str) and model.strip()
+        }
+        api_destination_digest = _api_destination_digest(
+            existing.get("provider_id"),
+            existing.get("model_id"),
+            protocol,
+            endpoint,
+        )
         if (
             not payload.visual_capture_consent
             or definition is None
             or definition.provider_type is not ProviderType.API
+            or not definition.enabled
+            or configured_models != {existing.get("model_id")}
+            or api_destination_digest is None
             or not supports_api_vision(protocol, existing.get("model_id"))
             or request_state.get("provider") != existing.get("provider_id")
             or request_state.get("computer_use_model_id") != existing.get("model_id")
@@ -449,6 +611,13 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
                 "success": False,
                 "status": "api_visual_processing_unavailable_for_provider_or_model",
             }
+    if payload.decision == "approved" and not container.request_manager.bind_computer_use_operation(
+        existing["request_id"],
+        operation_id,
+        provider_id=existing["provider_id"],
+        model_id=existing["model_id"],
+    ):
+        return {"success": False, "status": "computer_use_operation_bind_rejected"}
     try:
         record = await run_in_threadpool(
             approval_store.decide_operation,
@@ -461,6 +630,7 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
             visual_capture_consent=payload.visual_capture_consent,
             visual_model_processing_consent=payload.visual_model_processing_consent,
             visual_api_processing_consent=payload.visual_api_processing_consent,
+            visual_api_destination_sha256=api_destination_digest,
         )
     except ApprovalNotFound:
         return {"success": False, "status": "not_found"}
@@ -469,6 +639,74 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
     except ValueError as exc:
         return {"success": False, "status": "invalid_request", "message": str(exc)}
     return {"success": True, "operation": record, "execution_enabled": _execution_enabled()}
+
+
+@router.post("/operations/{operation_id}/text-inference")
+async def infer_with_api_text(
+    operation_id: str,
+    payload: OperationApiTextRequest,
+):
+    """Resolve an approved target from AX text without sending image evidence."""
+    try:
+        operation = await run_in_threadpool(approval_store.get_operation, operation_id)
+    except ValueError:
+        return {"success": False, "status": "invalid_request"}
+    if not isinstance(operation, dict):
+        return {"success": False, "status": "not_found"}
+    if (
+        operation.get("status") not in {"approved", "executing"}
+        or operation.get("operation_id") != operation_id
+        or operation.get("request_id") != payload.request_id
+        or operation.get("conversation_id") != payload.conversation_id
+        or operation.get("approval_id") != payload.approval_id
+        or operation.get("operation_digest") != payload.digest
+        or conversation_store.find_request_conversation(payload.request_id)
+        != payload.conversation_id
+    ):
+        return {"success": False, "status": "api_text_operation_mismatch"}
+    request_state = container.request_manager.get(payload.request_id)
+    if (
+        not isinstance(request_state, dict)
+        or request_state.get("computer_use_enabled") is not True
+        or request_state.get("status") != "awaiting_computer_use"
+        or request_state.get("computer_use_operation_id") != operation_id
+        or request_state.get("provider") != operation.get("provider_id")
+        or request_state.get("computer_use_model_id") != operation.get("model_id")
+    ):
+        return {"success": False, "status": "computer_use_session_not_active"}
+    provider = container.provider_registry.get(operation.get("provider_id", ""))
+    protocol = provider.configuration.get("vision_protocol") if provider is not None else None
+    model_id = operation.get("model_id")
+    body = provider.configuration.get("body") if provider is not None else None
+    configured_models = {
+        model for model in (
+            provider.configuration.get("model_id") if provider is not None else None,
+            body.get("model") if isinstance(body, dict) else None,
+        )
+        if isinstance(model, str) and model.strip()
+    }
+    if (
+        provider is None
+        or provider.provider_type is not ProviderType.API
+        or not provider.enabled
+        or configured_models != {model_id}
+        or not supports_api_vision(protocol, model_id)
+    ):
+        return {"success": False, "status": "api_text_provider_or_model_not_supported"}
+    try:
+        credentials = container.provider_credential_resolver.resolve(provider).values
+        result = await ApiVisionInferenceService().generate_text(
+            protocol=protocol,
+            model_id=model_id,
+            endpoint=provider.endpoint or "",
+            credentials=credentials,
+            prompt=payload.prompt,
+        )
+    except ProviderCredentialResolutionError:
+        return {"success": False, "status": "api_vision_credentials_unavailable"}
+    except ApiVisionInferenceError as exc:
+        return {"success": False, "status": str(exc)}
+    return {"success": True, **result}
 
 
 @router.post("/operations/{operation_id}/vision-inference")
@@ -525,8 +763,28 @@ async def infer_with_api_vision(operation_id: str, payload: OperationApiVisionRe
         return {"success": False, "status": "api_vision_provider_unavailable"}
     protocol = provider.configuration.get("vision_protocol")
     model_id = operation.get("model_id")
-    if not supports_api_vision(protocol, model_id):
-        return {"success": False, "status": "api_vision_model_not_supported"}
+    endpoint = provider.endpoint or ""
+    body = provider.configuration.get("body")
+    configured_models = {
+        model for model in (
+            provider.configuration.get("model_id"),
+            body.get("model") if isinstance(body, dict) else None,
+        )
+        if isinstance(model, str) and model.strip()
+    }
+    current_destination_digest = _api_destination_digest(
+        operation.get("provider_id"), model_id, protocol, endpoint
+    )
+    if (
+        not supports_api_vision(protocol, model_id)
+        or configured_models != {model_id}
+        or current_destination_digest is None
+        or api_consent.get("destination_sha256") != current_destination_digest
+    ):
+        return {
+            "success": False,
+            "status": "api_vision_destination_changed_or_model_not_supported",
+        }
     metadata = visual_evidence_store.get_metadata(
         payload.evidence_ref,
         operation_id=operation_id,

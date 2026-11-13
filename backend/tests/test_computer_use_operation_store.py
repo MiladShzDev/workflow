@@ -368,6 +368,7 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
             expected_digest=pending["operation_digest"], request_id="request-api",
             conversation_id="c" * 32, visual_capture_consent=True,
             visual_api_processing_consent=True,
+            visual_api_destination_sha256="a" * 64,
         )
         visual = approved["envelope"]["visual_observation"]
         consent = visual["api_model_consent"]
@@ -377,12 +378,22 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
         self.assertEqual(consent["provider_id"], "provider-api")
         self.assertEqual(consent["model_id"], "gpt-4o-mini")
         self.assertEqual(consent["destination"], "exact_api_provider_model")
+        self.assertEqual(consent["destination_sha256"], "a" * 64)
         with self.assertRaises(ApprovalConflict):
             self.store.decide_operation(
                 operation.operation_id, approval_id=pending["approval_id"], decision="approved",
                 expected_digest=pending["operation_digest"], request_id="request-api",
                 conversation_id="c" * 32, visual_capture_consent=False,
                 visual_api_processing_consent=True,
+                visual_api_destination_sha256="a" * 64,
+            )
+        with self.assertRaises(ApprovalConflict):
+            self.store.decide_operation(
+                operation.operation_id, approval_id=pending["approval_id"], decision="approved",
+                expected_digest=pending["operation_digest"], request_id="request-api",
+                conversation_id="c" * 32, visual_capture_consent=True,
+                visual_api_processing_consent=True,
+                visual_api_destination_sha256="b" * 64,
             )
 
     def test_visual_hint_without_explicit_desktop_consent_never_creates_consent_record(self):

@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -17,6 +17,7 @@ from agent.computer_use.operation_terminal_verification import (
     OperationTerminalVerificationResult,
     OperationTerminalVerificationStatus,
 )
+from agent.providers.models import ProviderType
 from api import computer_use_approvals as approval_api
 from api import local_client_auth
 
@@ -134,6 +135,447 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             )
         self.assertEqual(response.json()["status"], "conversation_mismatch")
         resolve.assert_not_called()
+
+    def test_approval_binds_operation_before_it_can_be_observed(self):
+        operation = {
+            "operation_id": self.operation_id,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "provider_id": "provider-api",
+            "model_id": "gpt-4o-mini",
+            "approval_id": self.approval_id,
+            "operation_digest": self.digest,
+        }
+        request_state = {
+            "request_id": self.request_id,
+            "status": "awaiting_computer_use",
+            "computer_use_enabled": True,
+            "provider": "provider-api",
+            "computer_use_model_id": "gpt-4o-mini",
+        }
+        order = []
+
+        def bind(*args, **kwargs):
+            order.append("bind")
+            return True
+
+        def decide(*args, **kwargs):
+            order.append("decide")
+            return {**operation, "status": "approved"}
+
+        with (
+            patch.object(approval_api.approval_store, "get_operation", return_value=operation),
+            patch.object(
+                approval_api.conversation_store,
+                "find_request_conversation",
+                return_value=self.conversation_id,
+            ),
+            patch.object(approval_api.container.request_manager, "get", return_value=request_state),
+            patch.object(
+                approval_api.container.request_manager,
+                "bind_computer_use_operation",
+                side_effect=bind,
+            ) as bind_operation,
+            patch.object(approval_api.approval_store, "decide_operation", side_effect=decide) as decide_operation,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/decision",
+                json={
+                    "conversation_id": self.conversation_id,
+                    "approval_id": self.approval_id,
+                    "digest": self.digest,
+                    "decision": "approved",
+                },
+            )
+
+        self.assertTrue(response.json()["success"])
+        self.assertEqual(order, ["bind", "decide"])
+        bind_operation.assert_called_once_with(
+            self.request_id,
+            self.operation_id,
+            provider_id="provider-api",
+            model_id="gpt-4o-mini",
+        )
+        decide_operation.assert_called_once()
+
+    def test_approval_stops_when_operation_cannot_be_bound_to_request(self):
+        operation = {
+            "operation_id": self.operation_id,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "provider_id": "provider-api",
+            "model_id": "gpt-4o-mini",
+            "approval_id": self.approval_id,
+            "operation_digest": self.digest,
+        }
+        with (
+            patch.object(approval_api.approval_store, "get_operation", return_value=operation),
+            patch.object(
+                approval_api.conversation_store,
+                "find_request_conversation",
+                return_value=self.conversation_id,
+            ),
+            patch.object(approval_api.container.request_manager, "get", return_value={
+                "request_id": self.request_id,
+                "status": "awaiting_computer_use",
+                "computer_use_enabled": True,
+                "provider": "provider-api",
+                "computer_use_model_id": "gpt-4o-mini",
+            }),
+            patch.object(
+                approval_api.container.request_manager,
+                "bind_computer_use_operation",
+                return_value=False,
+            ),
+            patch.object(approval_api.approval_store, "decide_operation") as decide_operation,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/decision",
+                json={
+                    "conversation_id": self.conversation_id,
+                    "approval_id": self.approval_id,
+                    "digest": self.digest,
+                    "decision": "approved",
+                },
+            )
+
+        self.assertEqual(response.json()["status"], "computer_use_operation_bind_rejected")
+        decide_operation.assert_not_called()
+
+    def test_api_image_consent_binds_the_configured_endpoint(self):
+        operation = {
+            "operation_id": self.operation_id,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "provider_id": "provider-api",
+            "model_id": "gpt-4o-mini",
+            "approval_id": self.approval_id,
+            "operation_digest": self.digest,
+        }
+        provider = Mock(
+            provider_type=ProviderType.API,
+            enabled=True,
+            configuration={
+                "vision_protocol": "openai_chat_completions",
+                "model_id": "gpt-4o-mini",
+                "body": {"model": "gpt-4o-mini"},
+            },
+            endpoint="https://api.example.test/v1/chat/completions",
+        )
+        with (
+            patch.object(approval_api.approval_store, "get_operation", return_value=operation),
+            patch.object(
+                approval_api.conversation_store,
+                "find_request_conversation",
+                return_value=self.conversation_id,
+            ),
+            patch.object(approval_api.container.request_manager, "get", return_value={
+                "request_id": self.request_id,
+                "status": "awaiting_computer_use",
+                "computer_use_enabled": True,
+                "provider": "provider-api",
+                "computer_use_model_id": "gpt-4o-mini",
+            }),
+            patch.object(
+                approval_api.container.request_manager,
+                "bind_computer_use_operation",
+                return_value=True,
+            ),
+            patch.object(approval_api.container.provider_registry, "get", return_value=provider),
+            patch.object(approval_api.approval_store, "decide_operation", return_value={
+                **operation,
+                "status": "approved",
+            }) as decide_operation,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/decision",
+                json={
+                    "conversation_id": self.conversation_id,
+                    "approval_id": self.approval_id,
+                    "digest": self.digest,
+                    "decision": "approved",
+                    "visual_capture_consent": True,
+                    "visual_api_processing_consent": True,
+                },
+            )
+
+        self.assertTrue(response.json()["success"])
+        self.assertEqual(
+            decide_operation.call_args.kwargs["visual_api_destination_sha256"],
+            approval_api._api_destination_digest(
+                "provider-api",
+                "gpt-4o-mini",
+                "openai_chat_completions",
+                "https://api.example.test/v1/chat/completions",
+            ),
+        )
+
+    def test_api_image_inference_rejects_changed_endpoint_before_reading_evidence(self):
+        original_digest = approval_api._api_destination_digest(
+            "provider-api",
+            "gpt-4o-mini",
+            "openai_chat_completions",
+            "https://api.example.test/v1/chat/completions",
+        )
+        operation = {
+            "operation_id": self.operation_id,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "provider_id": "provider-api",
+            "model_id": "gpt-4o-mini",
+            "approval_id": self.approval_id,
+            "operation_digest": self.digest,
+            "decision_request_digest": self.digest,
+            "status": "approved",
+            "envelope": {
+                "scope": {"application_targets": ["com.example.editor"]},
+                "visual_observation": {
+                    "desktop_consent": {
+                        "granted": True,
+                        "operation_id": self.operation_id,
+                        "request_id": self.request_id,
+                        "conversation_id": self.conversation_id,
+                    },
+                    "api_model_consent": {
+                        "granted": True,
+                        "source": "authenticated_desktop_decision",
+                        "operation_id": self.operation_id,
+                        "request_id": self.request_id,
+                        "conversation_id": self.conversation_id,
+                        "approved_proposal_digest": self.digest,
+                        "provider_id": "provider-api",
+                        "model_id": "gpt-4o-mini",
+                        "destination": "exact_api_provider_model",
+                        "destination_sha256": original_digest,
+                    },
+                },
+            },
+        }
+        changed_provider = Mock(
+            provider_type=ProviderType.API,
+            enabled=True,
+            configuration={
+                "vision_protocol": "openai_chat_completions",
+                "model_id": "gpt-4o-mini",
+                "body": {"model": "gpt-4o-mini"},
+            },
+            endpoint="https://other.example.test/v1/chat/completions",
+        )
+        with (
+            patch.object(approval_api.approval_store, "get_operation", return_value=operation),
+            patch.object(
+                approval_api.conversation_store,
+                "find_request_conversation",
+                return_value=self.conversation_id,
+            ),
+            patch.object(approval_api.container.request_manager, "get", return_value={
+                "request_id": self.request_id,
+                "status": "awaiting_computer_use",
+                "computer_use_enabled": True,
+                "computer_use_operation_id": self.operation_id,
+                "provider": "provider-api",
+                "computer_use_model_id": "gpt-4o-mini",
+            }),
+            patch.object(approval_api.container.provider_registry, "get", return_value=changed_provider),
+            patch.object(approval_api.visual_evidence_store, "get_metadata") as get_metadata,
+            patch.object(
+                approval_api.ApiVisionInferenceService,
+                "generate",
+                new_callable=AsyncMock,
+            ) as generate,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/vision-inference",
+                json={
+                    "request_id": self.request_id,
+                    "conversation_id": self.conversation_id,
+                    "approval_id": self.approval_id,
+                    "digest": self.digest,
+                    "evidence_ref": "evidence-1",
+                    "prompt": "Describe the approved view.",
+                },
+            )
+
+        self.assertEqual(
+            response.json()["status"],
+            "api_vision_destination_changed_or_model_not_supported",
+        )
+        get_metadata.assert_not_called()
+        generate.assert_not_awaited()
+
+    def test_api_computer_use_inference_uses_exact_configured_provider_and_advances_session(self):
+        state = {
+            "request_id": self.request_id,
+            "status": "created",
+            "computer_use_enabled": True,
+            "provider": "provider-api",
+            "computer_use_model_id": "gpt-4o-mini",
+            "prompt": "Return one bounded proposal.",
+        }
+
+        class RequestManager:
+            def __init__(self, request_id):
+                self.request_id = request_id
+
+            def get(self, request_id):
+                return dict(state) if request_id == self.request_id else None
+
+            def update_status(self, request_id, status):
+                if request_id != self.request_id:
+                    return False
+                state["status"] = status
+                return True
+
+        provider = Mock(
+            provider_type=ProviderType.API,
+            enabled=True,
+            configuration={
+                "vision_protocol": "openai_chat_completions",
+                "model_id": "gpt-4o-mini",
+                "body": {"model": "gpt-4o-mini"},
+            },
+            endpoint="https://api.example.test/v1/chat/completions",
+        )
+        with (
+            patch.object(approval_api.conversation_store, "get", return_value={"conversation_id": self.conversation_id}),
+            patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
+            patch.object(
+                approval_api.container,
+                "request_manager",
+                RequestManager(self.request_id),
+            ),
+            patch.object(approval_api.container.provider_registry, "get", return_value=provider),
+            patch.object(
+                approval_api.container.provider_credential_resolver,
+                "resolve",
+                return_value=Mock(values={"Authorization": "Bearer test"}),
+            ),
+            patch.object(
+                approval_api.ApiVisionInferenceService,
+                "generate_text",
+                new_callable=AsyncMock,
+                return_value={"model_id": "gpt-4o-mini", "response": '{"type":"computer_use_operation"}'},
+            ) as generate_text,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/sessions/{self.request_id}/api-inference",
+                json={
+                    "request_id": self.request_id,
+                    "conversation_id": self.conversation_id,
+                    "provider_id": "provider-api",
+                    "model_id": "gpt-4o-mini",
+                    "prompt": "Return one bounded proposal.",
+                },
+            )
+
+        self.assertTrue(response.json()["success"])
+        self.assertEqual(state["status"], "awaiting_computer_use")
+        generate_text.assert_awaited_once()
+        self.assertEqual(generate_text.call_args.kwargs["protocol"], "openai_chat_completions")
+        self.assertEqual(generate_text.call_args.kwargs["model_id"], "gpt-4o-mini")
+
+    def test_api_computer_use_inference_rejects_unconfigured_model_before_network(self):
+        state = {
+            "request_id": self.request_id,
+            "status": "created",
+            "computer_use_enabled": True,
+            "provider": "provider-api",
+            "computer_use_model_id": "gpt-4o",
+            "prompt": "prompt",
+        }
+        provider = Mock(
+            provider_type=ProviderType.API,
+            enabled=True,
+            configuration={
+                "vision_protocol": "openai_chat_completions",
+                "model_id": "gpt-4o-mini",
+            },
+            endpoint="https://api.example.test/v1/chat/completions",
+        )
+        with (
+            patch.object(approval_api.conversation_store, "get", return_value={"conversation_id": self.conversation_id}),
+            patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
+            patch.object(approval_api.container.request_manager, "get", return_value=state),
+            patch.object(approval_api.container.provider_registry, "get", return_value=provider),
+            patch.object(approval_api.ApiVisionInferenceService, "generate_text", new_callable=AsyncMock) as generate_text,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/sessions/{self.request_id}/api-inference",
+                json={
+                    "request_id": self.request_id,
+                    "conversation_id": self.conversation_id,
+                    "provider_id": "provider-api",
+                    "model_id": "gpt-4o",
+                    "prompt": "prompt",
+                },
+            )
+
+        self.assertEqual(response.json()["status"], "api_provider_or_model_not_supported")
+        generate_text.assert_not_awaited()
+
+    def test_api_text_target_resolution_uses_bound_operation_without_image_consent(self):
+        operation = {
+            "operation_id": self.operation_id,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "approval_id": self.approval_id,
+            "operation_digest": self.digest,
+            "provider_id": "provider-api",
+            "model_id": "gpt-4o-mini",
+            "status": "approved",
+        }
+        provider = Mock(
+            provider_type=ProviderType.API,
+            enabled=True,
+            configuration={
+                "vision_protocol": "openai_chat_completions",
+                "model_id": "gpt-4o-mini",
+                "body": {"model": "gpt-4o-mini"},
+            },
+            endpoint="https://api.example.test/v1/chat/completions",
+        )
+        with (
+            patch.object(approval_api.approval_store, "get_operation", return_value=operation),
+            patch.object(
+                approval_api.conversation_store,
+                "find_request_conversation",
+                return_value=self.conversation_id,
+            ),
+            patch.object(approval_api.container.request_manager, "get", return_value={
+                "request_id": self.request_id,
+                "status": "awaiting_computer_use",
+                "computer_use_enabled": True,
+                "computer_use_operation_id": self.operation_id,
+                "provider": "provider-api",
+                "computer_use_model_id": "gpt-4o-mini",
+            }),
+            patch.object(approval_api.container.provider_registry, "get", return_value=provider),
+            patch.object(
+                approval_api.container.provider_credential_resolver,
+                "resolve",
+                return_value=Mock(values={"Authorization": "Bearer test"}),
+            ),
+            patch.object(
+                approval_api.ApiVisionInferenceService,
+                "generate_text",
+                new_callable=AsyncMock,
+                return_value={"model_id": "gpt-4o-mini", "response": '{"parameters":{}}'},
+            ) as generate_text,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/text-inference",
+                json={
+                    "request_id": self.request_id,
+                    "conversation_id": self.conversation_id,
+                    "approval_id": self.approval_id,
+                    "digest": self.digest,
+                    "prompt": "Resolve the exact AX target.",
+                },
+            )
+
+        self.assertTrue(response.json()["success"])
+        self.assertEqual(generate_text.call_args.kwargs["prompt"], "Resolve the exact AX target.")
+        self.assertNotIn("image", generate_text.call_args.kwargs)
 
     def test_action_admission_constructs_fixed_backend_action_envelope(self):
         admitted = OperationActionAdmissionResult(

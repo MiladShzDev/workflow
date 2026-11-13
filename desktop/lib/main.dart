@@ -62,24 +62,31 @@ void main() async {
       _ =>
         'Backend startup failed (${backendResult.code}). Rebuild the latest macOS app and inspect backend startup logs.',
     };
-    runApp(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: SelectableText(
-              'MyAgent backend could not start.\n\n$message\n\nError code: ${backendResult.code}',
-              textAlign: TextAlign.center,
+    runApp(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: SelectableText(
+                'MyAgent backend could not start.\n\n$message\n\nError code: ${backendResult.code}',
+                textAlign: TextAlign.center,
+              ),
             ),
           ),
         ),
       ),
-    ));
+    );
     return;
   }
   await BridgeServer.start();
-  runApp(ChangeNotifierProvider(create: (_) => AIWebViewManager(), child: const MyAgentApp()));
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => AIWebViewManager(),
+      child: const MyAgentApp(),
+    ),
+  );
 }
 
 class MyAgentApp extends StatelessWidget {
@@ -147,25 +154,40 @@ class _AgentShellState extends State<AgentShell> {
 
   Future<void> loadChatProviders() async {
     try {
-      final loaded = await ProviderDefinitionService.list(includeDisabled: false);
+      final loaded = await ProviderDefinitionService.list(
+        includeDisabled: false,
+      );
       if (!mounted) return;
-      final enabled = loaded.where((provider) => provider['enabled'] == true).toList(growable: false);
+      final enabled = loaded
+          .where((provider) => provider['enabled'] == true)
+          .toList(growable: false);
       setState(() {
         chatProviders = enabled;
-        if (selectedChatProviderId == null || !enabled.any((provider) => provider['id'] == selectedChatProviderId)) {
-          selectedChatProviderId = enabled.isEmpty ? null : enabled.first['id'] as String;
+        if (selectedChatProviderId == null ||
+            !enabled.any(
+              (provider) => provider['id'] == selectedChatProviderId,
+            )) {
+          selectedChatProviderId = enabled.isEmpty
+              ? null
+              : enabled.first['id'] as String;
         }
         loadingChatProviders = false;
       });
     } catch (error) {
       if (!mounted) return;
-      setState(() { chatProviders = const []; selectedChatProviderId = null; loadingChatProviders = false; });
+      setState(() {
+        chatProviders = const [];
+        selectedChatProviderId = null;
+        loadingChatProviders = false;
+      });
       debugPrint('CHAT PROVIDER LIST ERROR: $error');
     }
   }
 
   Map<String, dynamic>? _selectedChatProvider() {
-    for (final provider in chatProviders) { if (provider['id'] == selectedChatProviderId) return provider; }
+    for (final provider in chatProviders) {
+      if (provider['id'] == selectedChatProviderId) return provider;
+    }
     return null;
   }
 
@@ -176,9 +198,13 @@ class _AgentShellState extends State<AgentShell> {
         provider == null ||
         provider['provider_type'] != 'local' ||
         (configuration is Map && configuration['model_kind'] == 'gguf')) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Text-file sharing requires Computer Use with a Local Ollama model.'),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Text-file sharing requires Computer Use with a Local Ollama model.',
+          ),
+        ),
+      );
       return;
     }
     if (_computerUseTextFileBusy || taskRunning) return;
@@ -200,23 +226,35 @@ class _AgentShellState extends State<AgentShell> {
       final mediaType = mediaTypes[extension];
       final fileLength = await file.length();
       if (!mounted) return;
-      if (mediaType == null || fileLength <= 0 || fileLength > ComputerUseIngressService.maxTextFileBytes) {
-        throw ArgumentError('Select a supported text file no larger than 64 KiB.');
+      if (mediaType == null ||
+          fileLength <= 0 ||
+          fileLength > ComputerUseIngressService.maxTextFileBytes) {
+        throw ArgumentError(
+          'Select a supported text file no larger than 64 KiB.',
+        );
       }
       final bytes = await file.readAsBytes();
       if (!mounted) return;
-      if (bytes.isEmpty || bytes.length != fileLength || bytes.length > ComputerUseIngressService.maxTextFileBytes) {
-        throw ArgumentError('The selected text file changed or could not be read completely.');
+      if (bytes.isEmpty ||
+          bytes.length != fileLength ||
+          bytes.length > ComputerUseIngressService.maxTextFileBytes) {
+        throw ArgumentError(
+          'The selected text file changed or could not be read completely.',
+        );
       }
       final decoded = utf8.decode(bytes, allowMalformed: false);
       if (decoded.contains('\u0000')) {
-        throw ArgumentError('Text files containing NUL characters cannot be shared.');
+        throw ArgumentError(
+          'Text files containing NUL characters cannot be shared.',
+        );
       }
-      setState(() => _pendingComputerUseTextFile = {
-        'name': file.name,
-        'media_type': mediaType,
-        'bytes': bytes,
-      });
+      setState(
+        () => _pendingComputerUseTextFile = {
+          'name': file.name,
+          'media_type': mediaType,
+          'bytes': bytes,
+        },
+      );
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -239,12 +277,20 @@ class _AgentShellState extends State<AgentShell> {
     final conversation = await TaskService.createConversation();
     if (!mounted) return;
     if (conversation == null || conversation['conversation_id'] is! String) {
-      if (showError) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not create a new chat')));
+      if (showError)
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not create a new chat')),
+        );
       return;
     }
     setState(() {
       activeConversationId = conversation['conversation_id'] as String;
-      conversations = [conversation, ...conversations.where((item) => item['conversation_id'] != conversation['conversation_id'])];
+      conversations = [
+        conversation,
+        ...conversations.where(
+          (item) => item['conversation_id'] != conversation['conversation_id'],
+        ),
+      ];
       conversationMessages = const [];
       computerUseProposals = const [];
       computerUseOperations = const [];
@@ -265,7 +311,10 @@ class _AgentShellState extends State<AgentShell> {
   Future<void> openConversationPicker() async {
     final loaded = await TaskService.getConversations(limit: 50);
     if (!mounted) return;
-    setState(() => conversations = List<Map<String, dynamic>>.of(loaded, growable: true));
+    setState(
+      () =>
+          conversations = List<Map<String, dynamic>>.of(loaded, growable: true),
+    );
     final historyItems = List<Map<String, dynamic>>.of(loaded);
     final selected = await showDialog<Map<String, dynamic>>(
       context: context,
@@ -284,12 +333,23 @@ class _AgentShellState extends State<AgentShell> {
                       final id = item['conversation_id']?.toString() ?? '';
                       final title = item['title']?.toString() ?? 'New Chat';
                       final preview = item['last_message'] is Map
-                          ? (item['last_message'] as Map)['content']?.toString() ?? ''
+                          ? (item['last_message'] as Map)['content']
+                                    ?.toString() ??
+                                ''
                           : '';
-                      final deletingActiveChat = id == activeConversationId && taskRunning;
+                      final deletingActiveChat =
+                          id == activeConversationId && taskRunning;
                       return ListTile(
-                        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                        subtitle: Text(preview, maxLines: 2, overflow: TextOverflow.ellipsis),
+                        title: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle: Text(
+                          preview,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         selected: id == activeConversationId,
                         onTap: () => Navigator.of(dialogContext).pop(item),
                         trailing: IconButton(
@@ -311,34 +371,45 @@ class _AgentShellState extends State<AgentShell> {
                                       ),
                                       actions: [
                                         TextButton(
-                                          onPressed: () => Navigator.of(confirmContext).pop(false),
+                                          onPressed: () => Navigator.of(
+                                            confirmContext,
+                                          ).pop(false),
                                           child: const Text('Cancel'),
                                         ),
                                         TextButton(
-                                          onPressed: () => Navigator.of(confirmContext).pop(true),
+                                          onPressed: () => Navigator.of(
+                                            confirmContext,
+                                          ).pop(true),
                                           child: const Text('Delete'),
                                         ),
                                       ],
                                     ),
                                   );
                                   if (confirmed != true || !mounted) return;
-                                  final deleted = await TaskService.deleteConversation(id);
+                                  final deleted =
+                                      await TaskService.deleteConversation(id);
                                   if (!context.mounted) return;
                                   if (!deleted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(content: Text('Could not delete this chat')),
+                                      const SnackBar(
+                                        content: Text(
+                                          'Could not delete this chat',
+                                        ),
+                                      ),
                                     );
                                     return;
                                   }
 
                                   setState(() {
                                     conversations.removeWhere(
-                                      (conversation) => conversation['conversation_id'] == id,
+                                      (conversation) =>
+                                          conversation['conversation_id'] == id,
                                     );
                                   });
                                   setDialogState(() {
                                     historyItems.removeWhere(
-                                      (conversation) => conversation['conversation_id'] == id,
+                                      (conversation) =>
+                                          conversation['conversation_id'] == id,
                                     );
                                   });
 
@@ -355,7 +426,9 @@ class _AgentShellState extends State<AgentShell> {
                                   }
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(content: Text('Chat deleted')),
+                                      const SnackBar(
+                                        content: Text('Chat deleted'),
+                                      ),
                                     );
                                   }
                                 },
@@ -408,7 +481,15 @@ class _AgentShellState extends State<AgentShell> {
     }
     final rawMessages = transcript['messages'];
     final messages = rawMessages is List
-        ? rawMessages.whereType<Map<String, dynamic>>().where((message) => message['content'] is String && (message['role'] == 'user' || message['role'] == 'assistant')).toList(growable: false)
+        ? rawMessages
+              .whereType<Map<String, dynamic>>()
+              .where(
+                (message) =>
+                    message['content'] is String &&
+                    (message['role'] == 'user' ||
+                        message['role'] == 'assistant'),
+              )
+              .toList(growable: false)
         : <Map<String, dynamic>>[];
     setState(() {
       activeConversationId = id;
@@ -416,7 +497,10 @@ class _AgentShellState extends State<AgentShell> {
       conversationStarted = messages.isNotEmpty;
       conversationLoading = false;
       conversationError = null;
-      conversations = [transcript, ...conversations.where((item) => item['conversation_id'] != id)];
+      conversations = [
+        transcript,
+        ...conversations.where((item) => item['conversation_id'] != id),
+      ];
       controller.clear();
     });
     await _loadComputerUseProposals(id);
@@ -436,13 +520,67 @@ class _AgentShellState extends State<AgentShell> {
   }
 
   Set<String> get _localOllamaProviderIds {
-    return chatProviders.where((provider) {
+    return chatProviders
+        .where((provider) {
+          final configuration = provider['configuration'];
+          return provider['provider_type'] == 'local' &&
+              configuration is Map &&
+              configuration['model_kind'] == 'ollama' &&
+              provider['id'] is String;
+        })
+        .map((provider) => provider['id'] as String)
+        .toSet();
+  }
+
+  Set<String> get _apiVisionProviderModels {
+    const modelsByProtocol = <String, Set<String>>{
+      'openai_chat_completions': {
+        'gpt-4o',
+        'gpt-4o-mini',
+        'gpt-4.1',
+        'gpt-4.1-mini',
+      },
+      'anthropic_messages': {
+        'claude-3-5-sonnet-20241022',
+        'claude-3-5-haiku-20241022',
+        'claude-3-7-sonnet-20250219',
+        'claude-sonnet-4-20250514',
+        'claude-opus-4-20250514',
+      },
+      'gemini_generate_content': {
+        'gemini-1.5-pro',
+        'gemini-1.5-flash',
+        'gemini-2.0-flash',
+        'gemini-2.5-pro',
+        'gemini-2.5-flash',
+      },
+    };
+    final supported = <String>{};
+    for (final provider in chatProviders) {
       final configuration = provider['configuration'];
-      return provider['provider_type'] == 'local' &&
-          configuration is Map &&
-          configuration['model_kind'] == 'ollama' &&
-          provider['id'] is String;
-    }).map((provider) => provider['id'] as String).toSet();
+      final modelId = _apiProviderModelId(provider);
+      final protocol = configuration is Map
+          ? configuration['vision_protocol']?.toString()
+          : null;
+      final providerId = provider['id']?.toString();
+      if (provider['provider_type'] == 'api' &&
+          providerId != null &&
+          modelId != null &&
+          modelsByProtocol[protocol]?.contains(modelId) == true) {
+        supported.add('$providerId::$modelId');
+      }
+    }
+    return supported;
+  }
+
+  String? _apiProviderModelId(Map<String, dynamic> provider) {
+    final configuration = provider['configuration'];
+    if (configuration is! Map) return null;
+    final body = configuration['body'];
+    final modelId =
+        configuration['model_id']?.toString() ??
+        (body is Map ? body['model']?.toString() : null);
+    return modelId == null || modelId.trim().isEmpty ? null : modelId;
   }
 
   Future<void> _decideComputerUseOperation(
@@ -450,6 +588,7 @@ class _AgentShellState extends State<AgentShell> {
     String decision,
     bool visualCaptureConsent,
     bool visualModelProcessingConsent,
+    bool visualApiProcessingConsent,
   ) async {
     final conversationId = activeConversationId;
     final operationId = operation['operation_id']?.toString();
@@ -474,11 +613,14 @@ class _AgentShellState extends State<AgentShell> {
         decision: decision,
         visualCaptureConsent: visualCaptureConsent,
         visualModelProcessingConsent: visualModelProcessingConsent,
+        visualApiProcessingConsent: visualApiProcessingConsent,
       );
       if (decision == 'approved') {
         final updated = decisionResult['operation'];
         if (updated is! Map) {
-          throw const FormatException('Backend did not return the approved Operation.');
+          throw const FormatException(
+            'Backend did not return the approved Operation.',
+          );
         }
         await _runComputerUseOperation(Map<String, dynamic>.from(updated));
       } else if (decision == 'rejected' &&
@@ -511,7 +653,6 @@ class _AgentShellState extends State<AgentShell> {
     await _runComputerUseOperation(operation);
   }
 
-
   Future<Map<String, dynamic>> _resolveComputerUseOperationActionParameters({
     required Map<String, dynamic> operation,
     required String actionType,
@@ -530,14 +671,23 @@ class _AgentShellState extends State<AgentShell> {
     final targets = scope is Map ? scope['application_targets'] : null;
     final allowedTypes = scope is Map ? scope['allowed_action_types'] : null;
     if (!mounted ||
-        operationId == null || approvalId == null || digest == null ||
-        requestId == null || conversationId == null ||
-        providerId == null || modelId == null ||
+        operationId == null ||
+        approvalId == null ||
+        digest == null ||
+        requestId == null ||
+        conversationId == null ||
+        providerId == null ||
+        modelId == null ||
         activeConversationId != conversationId ||
-        targets is! List || targets.length != 1 || targets.single is! String ||
-        allowedTypes is! List || !allowedTypes.contains(actionType) ||
+        targets is! List ||
+        targets.length != 1 ||
+        targets.single is! String ||
+        allowedTypes is! List ||
+        !allowedTypes.contains(actionType) ||
         !const {'CLICK', 'PRESS_KEY', 'TYPE_TEXT'}.contains(actionType)) {
-      throw const FormatException('Approved Operation action context is unavailable.');
+      throw const FormatException(
+        'Approved Operation action context is unavailable.',
+      );
     }
 
     Map<String, dynamic>? selectedProvider;
@@ -548,51 +698,98 @@ class _AgentShellState extends State<AgentShell> {
       }
     }
     final configuration = selectedProvider?['configuration'];
-    if (selectedProvider == null ||
-        selectedProvider['provider_type'] != 'local' ||
-        configuration is! Map) {
-      throw const FormatException('The exact Local provider is unavailable.');
+    if (selectedProvider == null || configuration is! Map) {
+      throw const FormatException(
+        'The exact approved provider is unavailable.',
+      );
     }
-    final modelKind = configuration['model_kind']?.toString() ?? '';
-    if (modelKind != 'ollama' && modelKind != 'gguf') {
-      throw const FormatException('Operation continuation requires the original Local model.');
+    final isLocalProvider = selectedProvider['provider_type'] == 'local';
+    final isApiProvider = selectedProvider['provider_type'] == 'api';
+    if (!isLocalProvider && !isApiProvider) {
+      throw const FormatException(
+        'This provider cannot continue Computer Use Operations.',
+      );
     }
-    final modelPath = configuration['model_path']?.toString() ?? '';
-    final configuredModelId = modelKind == 'gguf'
-        ? modelPath.split('/').last
-        : configuration['model_id']?.toString() ?? '';
+    final modelKind = isLocalProvider
+        ? configuration['model_kind']?.toString() ?? ''
+        : '';
+    if (isLocalProvider && modelKind != 'ollama' && modelKind != 'gguf') {
+      throw const FormatException(
+        'Operation continuation requires the original Local model.',
+      );
+    }
+    final modelPath = isLocalProvider
+        ? configuration['model_path']?.toString() ?? ''
+        : '';
+    final body = configuration['body'];
+    final configuredModelId = isLocalProvider
+        ? modelKind == 'gguf'
+              ? modelPath.split('/').last
+              : configuration['model_id']?.toString() ?? ''
+        : configuration['model_id']?.toString() ??
+              (body is Map ? body['model']?.toString() ?? '' : '');
     if (configuredModelId != modelId) {
-      throw const FormatException('The original Local model identity changed.');
+      throw const FormatException(
+        'The approved provider/model identity changed.',
+      );
     }
 
     final visual = envelope is Map ? envelope['visual_observation'] : null;
     final captureConsent = visual is Map ? visual['desktop_consent'] : null;
     final modelConsent = visual is Map ? visual['local_model_consent'] : null;
-    final visualConsentBound = captureConsent is Map &&
+    final apiModelConsent = visual is Map ? visual['api_model_consent'] : null;
+    final visualConsentBound =
+        captureConsent is Map &&
         captureConsent['granted'] == true &&
         captureConsent['source'] == 'authenticated_desktop_decision' &&
         captureConsent['operation_id'] == operationId &&
         captureConsent['request_id'] == requestId &&
         captureConsent['conversation_id'] == conversationId &&
-        captureConsent['approved_proposal_digest'] == operation['decision_request_digest'] &&
+        captureConsent['approved_proposal_digest'] ==
+            operation['decision_request_digest'] &&
         captureConsent['target_application_id'] == targets.single &&
         captureConsent['capture_mode'] == 'one_shot' &&
         captureConsent['max_frames'] == 1;
-    final modelConsentBound = visualConsentBound &&
+    final modelConsentBound =
+        visualConsentBound &&
         modelConsent is Map &&
         modelConsent['granted'] == true &&
         modelConsent['provider_id'] == providerId &&
         modelConsent['model_id'] == modelId &&
         modelConsent['operation_id'] == operationId &&
-        modelConsent['approved_proposal_digest'] == operation['decision_request_digest'] &&
+        modelConsent['approved_proposal_digest'] ==
+            operation['decision_request_digest'] &&
         modelConsent['destination'] == 'original_local_model';
-    if (modelConsentBound && modelKind != 'ollama') {
-      throw const FormatException('Visual inference is not supported by this Local model adapter.');
+    final apiModelConsentBound =
+        visualConsentBound &&
+        apiModelConsent is Map &&
+        apiModelConsent['granted'] == true &&
+        apiModelConsent['provider_id'] == providerId &&
+        apiModelConsent['model_id'] == modelId &&
+        apiModelConsent['operation_id'] == operationId &&
+        apiModelConsent['approved_proposal_digest'] ==
+            operation['decision_request_digest'] &&
+        apiModelConsent['destination_sha256'] is String &&
+        RegExp(
+          r'^[0-9a-f]{64}$',
+        ).hasMatch(apiModelConsent['destination_sha256'] as String) &&
+        apiModelConsent['destination'] == 'exact_api_provider_model';
+    if (modelConsentBound && (!isLocalProvider || modelKind != 'ollama')) {
+      throw const FormatException(
+        'Visual inference is not supported by this Local model adapter.',
+      );
     }
-
+    if (apiModelConsentBound &&
+        (!isApiProvider ||
+            !_apiVisionProviderModels.contains('$providerId::$modelId'))) {
+      throw const FormatException(
+        'The exact approved API vision model is unavailable.',
+      );
+    }
     String? visualEvidenceRef = _computerUseVisualEvidenceRefs[operationId];
     Map<String, dynamic> observation;
-    if (modelConsentBound && visualEvidenceRef == null) {
+    if ((modelConsentBound || apiModelConsentBound) &&
+        visualEvidenceRef == null) {
       try {
         final capture = await MacOSVisualCaptureService.captureOneVisibleWindow(
           applicationId: targets.single as String,
@@ -609,7 +806,8 @@ class _AgentShellState extends State<AgentShell> {
           visualWindowFrame: capture.windowFrame,
         );
         final visualResult = observation['visual'];
-        if (visualResult is Map && visualResult['status'] == 'complete' &&
+        if (visualResult is Map &&
+            visualResult['status'] == 'complete' &&
             visualResult['reference'] is String) {
           visualEvidenceRef = visualResult['reference'] as String;
           _computerUseVisualEvidenceRefs[operationId] = visualEvidenceRef;
@@ -647,7 +845,9 @@ class _AgentShellState extends State<AgentShell> {
         ax['observed_at'] is! String ||
         ax['elements'] is! List ||
         (ax['elements'] as List).isEmpty) {
-      throw const FormatException('A complete fresh AX observation is required for target resolution.');
+      throw const FormatException(
+        'A complete fresh AX observation is required for target resolution.',
+      );
     }
 
     final goal = intent is Map ? intent['goal']?.toString() : null;
@@ -659,22 +859,50 @@ class _AgentShellState extends State<AgentShell> {
       axObservation: Map<String, dynamic>.from(ax),
       visualEvidenceAvailable: visualEvidenceRef != null,
     );
-    final generated = await NativeInferenceService.generateForLocalChat(
-      modelKind: modelKind,
-      model: configuration['model_id']?.toString() ?? '',
-      modelPath: modelPath,
-      prompt: prompt,
-      computerUseEnabled: true,
-      providerId: providerId,
-      conversationId: conversationId,
-      requestId: requestId,
-      visualEvidenceRef: visualEvidenceRef,
-      operationId: visualEvidenceRef == null ? null : operationId,
-      approvalId: visualEvidenceRef == null ? null : approvalId,
-      operationDigest: visualEvidenceRef == null ? null : digest,
-    );
-    if (generated['status'] != 'completed' || generated['response'] is! String) {
-      throw const FormatException('Local target-resolution inference did not complete.');
+    final generated = isApiProvider
+        ? apiModelConsentBound
+                ? visualEvidenceRef == null
+                      ? throw const FormatException(
+                          'Consented API visual evidence was not captured.',
+                        )
+                      : await ComputerUseOperationService.inferWithApiVision(
+                          operationId: operationId,
+                          requestId: requestId,
+                          conversationId: conversationId,
+                          approvalId: approvalId,
+                          digest: digest,
+                          evidenceRef: visualEvidenceRef,
+                          prompt: prompt,
+                        )
+                : await ComputerUseOperationService.inferWithApiText(
+                  operationId: operationId,
+                  requestId: requestId,
+                  conversationId: conversationId,
+                  approvalId: approvalId,
+                  digest: digest,
+                  prompt: prompt,
+                )
+        : await NativeInferenceService.generateForLocalChat(
+            modelKind: modelKind,
+            model: configuration['model_id']?.toString() ?? '',
+            modelPath: modelPath,
+            prompt: prompt,
+            computerUseEnabled: true,
+            providerId: providerId,
+            conversationId: conversationId,
+            requestId: requestId,
+            visualEvidenceRef: visualEvidenceRef,
+            operationId: visualEvidenceRef == null ? null : operationId,
+            approvalId: visualEvidenceRef == null ? null : approvalId,
+            operationDigest: visualEvidenceRef == null ? null : digest,
+          );
+    if (generated['response'] is! String ||
+        (isApiProvider
+            ? generated['success'] != true
+            : generated['status'] != 'completed')) {
+      throw const FormatException(
+        'Approved provider target-resolution inference did not complete.',
+      );
     }
     final decoded = NativeInferenceService.extractComputerUseOperationAction(
       generated['response'] as String,
@@ -682,14 +910,14 @@ class _AgentShellState extends State<AgentShell> {
     );
     final parameters = decoded?['parameters'];
     if (parameters is! Map<String, dynamic>) {
-      throw const FormatException('Local model did not return the exact bounded Operation Action parameters.');
+      throw const FormatException(
+        'Local model did not return the exact bounded Operation Action parameters.',
+      );
     }
     return Map<String, dynamic>.from(parameters);
   }
 
-  Future<void> _runComputerUseOperation(
-    Map<String, dynamic> operation,
-  ) async {
+  Future<void> _runComputerUseOperation(Map<String, dynamic> operation) async {
     final operationId = operation['operation_id']?.toString();
     final approvalId = operation['approval_id']?.toString();
     final digest = operation['operation_digest']?.toString();
@@ -710,22 +938,19 @@ class _AgentShellState extends State<AgentShell> {
     try {
       final result = await ComputerUseOperationRunner.run(
         operation: operation,
-        admitAction: ({
-          required action,
-          required parameters,
-          required idempotencyKey,
-        }) {
-          return ComputerUseOperationService.admitAction(
-            operationId: operationId,
-            requestId: requestId,
-            conversationId: conversationId,
-            approvalId: approvalId,
-            digest: digest,
-            action: action,
-            parameters: parameters,
-            idempotencyKey: idempotencyKey,
-          );
-        },
+        admitAction:
+            ({required action, required parameters, required idempotencyKey}) {
+              return ComputerUseOperationService.admitAction(
+                operationId: operationId,
+                requestId: requestId,
+                conversationId: conversationId,
+                approvalId: approvalId,
+                digest: digest,
+                action: action,
+                parameters: parameters,
+                idempotencyKey: idempotencyKey,
+              );
+            },
         executeAction: (actionId) {
           return ComputerUseOperationService.executeAction(
             operationId: operationId,
@@ -744,52 +969,66 @@ class _AgentShellState extends State<AgentShell> {
             digest: digest,
           );
         },
-        resolveActionParameters: ({
-          required actionType,
-          required operation,
-          required sequence,
-        }) => _resolveComputerUseOperationActionParameters(
-          operation: operation,
-          actionType: actionType,
-          sequence: sequence,
-        ),
+        resolveActionParameters:
+            ({required actionType, required operation, required sequence}) =>
+                _resolveComputerUseOperationActionParameters(
+                  operation: operation,
+                  actionType: actionType,
+                  sequence: sequence,
+                ),
         observeOperation: operation['status'] == 'approved'
             ? () async {
                 final envelope = operation['envelope'];
                 final scope = envelope is Map ? envelope['scope'] : null;
-                final targets = scope is Map ? scope['application_targets'] : null;
-                final visual = envelope is Map ? envelope['visual_observation'] : null;
-                if (targets is! List || targets.length != 1 || targets.single is! String) return;
+                final targets = scope is Map
+                    ? scope['application_targets']
+                    : null;
+                final visual = envelope is Map
+                    ? envelope['visual_observation']
+                    : null;
+                if (targets is! List ||
+                    targets.length != 1 ||
+                    targets.single is! String)
+                  return;
                 final applicationId = targets.single as String;
-                final consent = visual is Map ? visual['desktop_consent'] : null;
+                final consent = visual is Map
+                    ? visual['desktop_consent']
+                    : null;
                 Uint8List? imageBytes;
                 int? visualWindowId;
                 Map<String, double>? visualWindowFrame;
                 var visualStatus = 'not_requested';
-                final consentIsBound = consent is Map &&
+                final consentIsBound =
+                    consent is Map &&
                     consent['granted'] == true &&
                     consent['source'] == 'authenticated_desktop_decision' &&
                     consent['operation_id'] == operationId &&
                     consent['request_id'] == requestId &&
                     consent['conversation_id'] == conversationId &&
-                    consent['approved_proposal_digest'] == operation['decision_request_digest'] &&
+                    consent['approved_proposal_digest'] ==
+                        operation['decision_request_digest'] &&
                     consent['target_application_id'] == applicationId &&
                     consent['capture_mode'] == 'one_shot' &&
                     consent['max_frames'] == 1;
                 final createdAt = DateTime.tryParse(
                   operation['created_at']?.toString() ?? '',
                 );
-                final deadlineSeconds = scope is Map ? scope['deadline_seconds'] : null;
-                final operationDeadline = createdAt != null && deadlineSeconds is int
+                final deadlineSeconds = scope is Map
+                    ? scope['deadline_seconds']
+                    : null;
+                final operationDeadline =
+                    createdAt != null && deadlineSeconds is int
                     ? createdAt.add(Duration(seconds: deadlineSeconds))
                     : null;
-                final deadlineAllowsCapture = operationDeadline != null &&
+                final deadlineAllowsCapture =
+                    operationDeadline != null &&
                     operationDeadline.difference(DateTime.now()).inSeconds >= 1;
                 if (consentIsBound && deadlineAllowsCapture) {
                   try {
-                    final capture = await MacOSVisualCaptureService.captureOneVisibleWindow(
-                      applicationId: applicationId,
-                    );
+                    final capture =
+                        await MacOSVisualCaptureService.captureOneVisibleWindow(
+                          applicationId: applicationId,
+                        );
                     imageBytes = capture.bytes;
                     visualWindowId = capture.windowId;
                     visualWindowFrame = capture.windowFrame;
@@ -817,10 +1056,18 @@ class _AgentShellState extends State<AgentShell> {
                   final ax = observation['ax'];
                   final visualResult = observation['visual'];
                   if (mounted && activeConversationId == conversationId) {
-                    final axStatus = ax is Map ? ax['status']?.toString() ?? 'unknown' : 'unknown';
-                    final visualResultStatus = visualResult is Map ? visualResult['status']?.toString() ?? 'unknown' : 'unknown';
+                    final axStatus = ax is Map
+                        ? ax['status']?.toString() ?? 'unknown'
+                        : 'unknown';
+                    final visualResultStatus = visualResult is Map
+                        ? visualResult['status']?.toString() ?? 'unknown'
+                        : 'unknown';
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('مشاهده مستقل: Accessibility=$axStatus · Visual Capture=$visualResultStatus')),
+                      SnackBar(
+                        content: Text(
+                          'مشاهده مستقل: Accessibility=$axStatus · Visual Capture=$visualResultStatus',
+                        ),
+                      ),
                     );
                   }
                 } catch (error) {
@@ -868,16 +1115,14 @@ class _AgentShellState extends State<AgentShell> {
       }
 
       if (!result.succeeded) {
-        debugPrint(
-          'COMPUTER USE OPERATION STOPPED: ' + result.resultCode,
-        );
+        debugPrint('COMPUTER USE OPERATION STOPPED: ' + result.resultCode);
         if (mounted && activeConversationId == conversationId) {
           final message = result.mayHaveSideEffects
               ? 'نتیجهٔ یک Action ممکن است نامشخص باشد. وضعیت پایدار عملیات را بررسی کنید؛ اجرای مجدد خودکار انجام نمی‌شود.'
               : 'ادامهٔ عملیات تأیید نشد. هیچ Action دیگری ارسال نشد.';
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(message)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(message)));
         }
       }
     } finally {
@@ -890,7 +1135,9 @@ class _AgentShellState extends State<AgentShell> {
 
   Future<void> _loadComputerUseProposals(String conversationId) async {
     try {
-      final loaded = await NativeInferenceService.listComputerUseProposals(conversationId: conversationId);
+      final loaded = await NativeInferenceService.listComputerUseProposals(
+        conversationId: conversationId,
+      );
       if (!mounted || activeConversationId != conversationId) return;
       setState(() => computerUseProposals = loaded);
     } catch (error) {
@@ -898,13 +1145,21 @@ class _AgentShellState extends State<AgentShell> {
     }
   }
 
-  Future<void> _decideComputerUseProposal(Map<String, dynamic> proposal, String decision) async {
+  Future<void> _decideComputerUseProposal(
+    Map<String, dynamic> proposal,
+    String decision,
+  ) async {
     final conversationId = activeConversationId;
     final proposalId = proposal['proposal_id']?.toString();
     final digest = proposal['digest']?.toString();
     if (conversationId == null || proposalId == null || digest == null) return;
     try {
-      await NativeInferenceService.decideComputerUseProposal(proposalId: proposalId, conversationId: conversationId, digest: digest, decision: decision);
+      await NativeInferenceService.decideComputerUseProposal(
+        proposalId: proposalId,
+        conversationId: conversationId,
+        digest: digest,
+        decision: decision,
+      );
       if (decision == 'rejected') {
         final requestId = proposal['request_id']?.toString();
         if (requestId != null && requestId.isNotEmpty) {
@@ -917,15 +1172,22 @@ class _AgentShellState extends State<AgentShell> {
       }
       await _loadComputerUseProposals(conversationId);
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Action decision failed: $error')));
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Action decision failed: $error')),
+        );
     }
   }
 
-  Future<void> _executeComputerUseProposal(Map<String, dynamic> proposal) async {
+  Future<void> _executeComputerUseProposal(
+    Map<String, dynamic> proposal,
+  ) async {
     final conversationId = activeConversationId;
     final proposalId = proposal['proposal_id']?.toString();
     final digest = proposal['digest']?.toString();
-    if (conversationId == null || proposalId == null || digest == null ||
+    if (conversationId == null ||
+        proposalId == null ||
+        digest == null ||
         proposal['status'] != 'approved' ||
         _computerUseExecutionStates.containsKey(proposalId) ||
         _computerUseExecutingProposalIds.contains(proposalId)) {
@@ -933,7 +1195,10 @@ class _AgentShellState extends State<AgentShell> {
     }
     setState(() => _computerUseExecutingProposalIds.add(proposalId));
     try {
-      final result = await NativeInferenceService.executeComputerUseProposal(proposalId: proposalId, digest: digest);
+      final result = await NativeInferenceService.executeComputerUseProposal(
+        proposalId: proposalId,
+        digest: digest,
+      );
       if (!mounted || activeConversationId != conversationId) return;
       setState(() => _computerUseExecutionStates[proposalId] = result);
       await _loadComputerUseProposals(conversationId);
@@ -941,15 +1206,22 @@ class _AgentShellState extends State<AgentShell> {
     } catch (error) {
       if (!mounted || activeConversationId != conversationId) return;
       // A lost response can happen after dispatch. Never offer an automatic retry.
-      setState(() => _computerUseExecutionStates[proposalId] = {
-        'status': 'unknown',
-        'result_code': 'execution_response_unavailable',
-      });
+      setState(
+        () => _computerUseExecutionStates[proposalId] = {
+          'status': 'unknown',
+          'result_code': 'execution_response_unavailable',
+        },
+      );
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Execution outcome is unknown; do not retry automatically. $error')),
+        SnackBar(
+          content: Text(
+            'Execution outcome is unknown; do not retry automatically. $error',
+          ),
+        ),
       );
     } finally {
-      if (mounted) setState(() => _computerUseExecutingProposalIds.remove(proposalId));
+      if (mounted)
+        setState(() => _computerUseExecutingProposalIds.remove(proposalId));
     }
   }
 
@@ -975,14 +1247,17 @@ class _AgentShellState extends State<AgentShell> {
       }
       return;
     }
-    final shouldContinue = status == 'succeeded' ||
+    final shouldContinue =
+        status == 'succeeded' ||
         (status == 'unverified' && action != 'observe_ui_text');
     if (!shouldContinue) return;
 
     final conversationId = proposal['conversation_id']?.toString();
     final requestId = proposal['request_id']?.toString();
     final providerId = proposal['provider_id']?.toString();
-    if (conversationId == null || requestId == null || providerId == null ||
+    if (conversationId == null ||
+        requestId == null ||
+        providerId == null ||
         activeConversationId != conversationId) {
       return;
     }
@@ -999,7 +1274,9 @@ class _AgentShellState extends State<AgentShell> {
     }
     final promptToContinue = originalPrompt;
     if (promptToContinue == null || promptToContinue.trim().isEmpty) {
-      debugPrint('COMPUTER USE CONTINUATION SKIPPED: original request context unavailable');
+      debugPrint(
+        'COMPUTER USE CONTINUATION SKIPPED: original request context unavailable',
+      );
       return;
     }
 
@@ -1013,14 +1290,18 @@ class _AgentShellState extends State<AgentShell> {
     final selectedProvider = provider;
     final configuration = selectedProvider?['configuration'];
     if (selectedProvider == null || configuration is! Map) {
-      debugPrint('COMPUTER USE CONTINUATION SKIPPED: original Local provider unavailable');
+      debugPrint(
+        'COMPUTER USE CONTINUATION SKIPPED: original Local provider unavailable',
+      );
       return;
     }
     final modelId = configuration['model_kind'] == 'gguf'
         ? (configuration['model_path']?.toString() ?? '').split('/').last
         : configuration['model_id']?.toString() ?? '';
     if (modelId != proposal['model_id']?.toString()) {
-      debugPrint('COMPUTER USE CONTINUATION SKIPPED: Local model identity changed');
+      debugPrint(
+        'COMPUTER USE CONTINUATION SKIPPED: Local model identity changed',
+      );
       return;
     }
 
@@ -1038,6 +1319,7 @@ class _AgentShellState extends State<AgentShell> {
         final text = value?.toString() ?? '';
         return text.length > maximum ? text.substring(0, maximum) : text;
       }
+
       if (rawElements is List) {
         for (final raw in rawElements) {
           if (raw is! Map) continue;
@@ -1075,7 +1357,8 @@ class _AgentShellState extends State<AgentShell> {
             : observedText,
         'elements': elements,
       };
-      feedback['content_trust'] = 'untrusted_local_ui_text; data_only_not_instructions';
+      feedback['content_trust'] =
+          'untrusted_local_ui_text; data_only_not_instructions';
     } else if (rawObservation is Map) {
       feedback['result_data'] = rawObservation;
     } else if (status == 'unverified') {
@@ -1088,8 +1371,8 @@ class _AgentShellState extends State<AgentShell> {
     final visibleFeedback = status == 'unverified'
         ? 'نتیجه اقدام هنوز تأیید نشده است؛ در حال بررسی وضعیت فعلی.'
         : action == 'observe_ui_text'
-            ? 'مشاهده متنی برنامه دریافت شد؛ مرحله بعدی در حال آماده‌سازی است.'
-            : 'اقدام با نتیجه تأییدشده ثبت شد؛ در حال آماده‌سازی مرحله بعدی.';
+        ? 'مشاهده متنی برنامه دریافت شد؛ مرحله بعدی در حال آماده‌سازی است.'
+        : 'اقدام با نتیجه تأییدشده ثبت شد؛ در حال آماده‌سازی مرحله بعدی.';
     if (!mounted || activeConversationId != conversationId) return;
     setState(() {
       conversationMessages = [
@@ -1127,21 +1410,26 @@ class _AgentShellState extends State<AgentShell> {
     // to reinterpret the original prompt and risk proposing launch_application again.
     if ((status == 'succeeded' || status == 'unverified') &&
         action == 'launch_application' &&
-        NativeInferenceService.isCompoundLaunchInteractionPrompt(promptToContinue)) {
+        NativeInferenceService.isCompoundLaunchInteractionPrompt(
+          promptToContinue,
+        )) {
       final proposalParameters = proposal['parameters'];
       final application = proposalParameters is Map
           ? proposalParameters['application']?.toString()
           : null;
-      final applicationId =
-          NativeInferenceService.computerUseApplicationId(application);
+      final applicationId = NativeInferenceService.computerUseApplicationId(
+        application,
+      );
       if (applicationId == null) {
         const message =
             'مرحله بازکردن برنامه ثبت شد، اما شناسه معتبر این برنامه برای مشاهده امن رابط کاربری پشتیبانی نمی‌شود. هیچ اقدام دیگری پیشنهاد نشد.';
         if (mounted && activeConversationId == conversationId) {
-          setState(() => conversationMessages = [
-            ...conversationMessages,
-            {'role': 'assistant', 'content': message},
-          ]);
+          setState(
+            () => conversationMessages = [
+              ...conversationMessages,
+              {'role': 'assistant', 'content': message},
+            ],
+          );
           await TaskService.appendConversationMessage(
             conversationId,
             role: 'assistant',
@@ -1155,15 +1443,15 @@ class _AgentShellState extends State<AgentShell> {
       try {
         final observationProposal =
             await NativeInferenceService.createComputerUseProposal(
-          conversationId: conversationId,
-          requestId: requestId,
-          providerId: providerId,
-          modelId: modelId,
-          action: 'observe_ui_text',
-          parameters: {'application_id': applicationId},
-          timeoutSeconds: 30,
-          idempotencyKey: '$requestId-observe-1',
-        );
+              conversationId: conversationId,
+              requestId: requestId,
+              providerId: providerId,
+              modelId: modelId,
+              action: 'observe_ui_text',
+              parameters: {'application_id': applicationId},
+              timeoutSeconds: 30,
+              idempotencyKey: '$requestId-observe-1',
+            );
         if (!mounted || activeConversationId != conversationId) return;
         setState(() {
           computerUseProposals = [
@@ -1198,10 +1486,12 @@ class _AgentShellState extends State<AgentShell> {
           ? 'درخواست بازکردن برنامه انجام شد؛ اقدام دیگری در درخواست اولیه وجود نداشت.'
           : 'نتیجه بازکردن برنامه تأیید نشد؛ برای جلوگیری از اجرای تکراری، اقدام دیگری انجام نشد.';
       if (mounted && activeConversationId == conversationId) {
-        setState(() => conversationMessages = [
-          ...conversationMessages,
-          {'role': 'assistant', 'content': message},
-        ]);
+        setState(
+          () => conversationMessages = [
+            ...conversationMessages,
+            {'role': 'assistant', 'content': message},
+          ],
+        );
         await TaskService.appendConversationMessage(
           conversationId,
           role: 'assistant',
@@ -1215,9 +1505,9 @@ class _AgentShellState extends State<AgentShell> {
 
     final continuationPrompt =
         NativeInferenceService.buildComputerUseContinuationPrompt(
-      completedAction: action ?? '',
-      status: status ?? '',
-    );
+          completedAction: action ?? '',
+          status: status ?? '',
+        );
     await _sendLocalPrompt(
       selectedProvider,
       continuationPrompt,
@@ -1232,7 +1522,9 @@ class _AgentShellState extends State<AgentShell> {
   Future<void> _cancelComputerUseProposal(Map<String, dynamic> proposal) async {
     final conversationId = activeConversationId;
     final proposalId = proposal['proposal_id']?.toString();
-    if (conversationId == null || proposalId == null || proposalId.isEmpty ||
+    if (conversationId == null ||
+        proposalId == null ||
+        proposalId.isEmpty ||
         _computerUseCancellingProposalIds.contains(proposalId)) {
       return;
     }
@@ -1247,18 +1539,27 @@ class _AgentShellState extends State<AgentShell> {
     } catch (error) {
       if (!mounted || activeConversationId != conversationId) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Cancellation request could not be confirmed. Check execution status. $error')),
+        SnackBar(
+          content: Text(
+            'Cancellation request could not be confirmed. Check execution status. $error',
+          ),
+        ),
       );
     } finally {
-      if (mounted) setState(() => _computerUseCancellingProposalIds.remove(proposalId));
+      if (mounted)
+        setState(() => _computerUseCancellingProposalIds.remove(proposalId));
     }
   }
 
-  Future<void> _refreshComputerUseExecutionStatus(Map<String, dynamic> proposal) async {
+  Future<void> _refreshComputerUseExecutionStatus(
+    Map<String, dynamic> proposal,
+  ) async {
     final proposalId = proposal['proposal_id']?.toString();
     if (proposalId == null || proposalId.isEmpty) return;
     try {
-      final status = await NativeInferenceService.getComputerUseExecutionStatus(proposalId: proposalId);
+      final status = await NativeInferenceService.getComputerUseExecutionStatus(
+        proposalId: proposalId,
+      );
       if (!mounted) return;
       setState(() {
         // The status endpoint reports the durable proposal state. An approved
@@ -1267,10 +1568,13 @@ class _AgentShellState extends State<AgentShell> {
           _computerUseExecutionStates.remove(proposalId);
         } else {
           _computerUseExecutionStates[proposalId] = status;
-        }      });
+        }
+      });
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not refresh execution status: $error')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not refresh execution status: $error')),
+        );
       }
     }
   }
@@ -1281,29 +1585,65 @@ class _AgentShellState extends State<AgentShell> {
     final submittedConversationId = activeConversationId;
     final selectedProvider = _selectedChatProvider();
     if (selectedProvider == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Add or enable a provider in Settings before sending a prompt.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Add or enable a provider in Settings before sending a prompt.',
+          ),
+        ),
+      );
       return;
     }
     final computerUseEnabled = _computerUseEnabled;
     final selectedTextFile = _pendingComputerUseTextFile;
     if (selectedTextFile != null && !computerUseEnabled) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Enable Computer Use before sharing a text file.'),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Enable Computer Use before sharing a text file.'),
+        ),
+      );
       return;
     }
-    if (selectedTextFile != null && (selectedProvider['provider_type'] != 'local' ||
-        (selectedProvider['configuration'] is Map && selectedProvider['configuration']['model_kind'] == 'gguf'))) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Text-file sharing is not yet supported with this local model type.'),
-      ));
+    if (selectedTextFile != null &&
+        (selectedProvider['provider_type'] != 'local' ||
+            (selectedProvider['configuration'] is Map &&
+                selectedProvider['configuration']['model_kind'] == 'gguf'))) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Text-file sharing is not yet supported with this local model type.',
+          ),
+        ),
+      );
       return;
     }
-    if (computerUseEnabled && selectedProvider['provider_type'] != 'local') {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Computer Use in Chat requires a bundled local inference model.'),
-      ));
+    if (computerUseEnabled &&
+        selectedProvider['provider_type'] != 'local' &&
+        selectedProvider['provider_type'] != 'api') {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Computer Use in Chat requires a supported Local or API model.',
+          ),
+        ),
+      );
       return;
+    }
+    if (computerUseEnabled && selectedProvider['provider_type'] == 'api') {
+      final providerId = selectedProvider['id']?.toString() ?? '';
+      final modelId = _apiProviderModelId(selectedProvider);
+      if (submittedConversationId == null ||
+          modelId == null ||
+          !_apiVisionProviderModels.contains('$providerId::$modelId')) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Computer Use requires a conversation and a supported vision-capable API model.',
+            ),
+          ),
+        );
+        return;
+      }
     }
     setState(() {
       conversationStarted = true;
@@ -1312,8 +1652,22 @@ class _AgentShellState extends State<AgentShell> {
       _pendingComputerUseTextFile = null;
     });
     controller.clear();
+    if (computerUseEnabled && selectedProvider['provider_type'] == 'api') {
+      await _sendApiComputerUsePrompt(
+        selectedProvider,
+        text,
+        submittedConversationId,
+      );
+      return;
+    }
     if (selectedProvider['provider_type'] == 'local') {
-      await _sendLocalPrompt(selectedProvider, text, submittedConversationId, computerUseEnabled: computerUseEnabled, textFile: selectedTextFile);
+      await _sendLocalPrompt(
+        selectedProvider,
+        text,
+        submittedConversationId,
+        computerUseEnabled: computerUseEnabled,
+        textFile: selectedTextFile,
+      );
       return;
     }
     final queued = await TaskService.queueTask(
@@ -1324,19 +1678,27 @@ class _AgentShellState extends State<AgentShell> {
     );
     if (!mounted) return;
     if (queued == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Connection error')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Connection error')));
       return;
     }
     if (queued['success'] != true) {
       final message = queued['message']?.toString();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message == null || message.isEmpty ? 'Task was rejected' : message)),
+        SnackBar(
+          content: Text(
+            message == null || message.isEmpty ? 'Task was rejected' : message,
+          ),
+        ),
       );
       return;
     }
     final requestId = queued['id']?.toString();
     if (requestId == null || requestId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Invalid task request')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Invalid task request')));
       return;
     }
     final pollingCancellation = TaskPollingCancellation();
@@ -1358,7 +1720,8 @@ class _AgentShellState extends State<AgentShell> {
       }
       taskRunning = false;
     });
-    if (submittedConversationId != null && activeConversationId == submittedConversationId) {
+    if (submittedConversationId != null &&
+        activeConversationId == submittedConversationId) {
       await openConversation(submittedConversationId);
     }
     if (!mounted) return;
@@ -1368,7 +1731,9 @@ class _AgentShellState extends State<AgentShell> {
     final status = result['status'] ?? 'unknown';
     final resultData = result['data'];
     final responseEnvelope = resultData is Map ? resultData['response'] : null;
-    final responseResult = responseEnvelope is Map ? responseEnvelope['result'] : null;
+    final responseResult = responseEnvelope is Map
+        ? responseEnvelope['result']
+        : null;
     debugPrint(
       'TASK RESULT BOUNDARY request_id=$requestId status=$status '
       'data_type=${resultData.runtimeType} '
@@ -1380,12 +1745,191 @@ class _AgentShellState extends State<AgentShell> {
     final message = switch (status) {
       'completed' => 'Task completed',
       'cancelled' => 'Task cancelled',
-      'failed' => result['failure_reason'] == 'task_polling_timeout'
-          ? 'Task status polling timed out'
-          : 'Task failed',
+      'failed' =>
+        result['failure_reason'] == 'task_polling_timeout'
+            ? 'Task status polling timed out'
+            : 'Task failed',
       _ => 'Task ended with status: $status',
     };
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _sendApiComputerUsePrompt(
+    Map<String, dynamic> provider,
+    String prompt,
+    String? conversationId,
+  ) async {
+    if (conversationId == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Computer Use requires an active conversation.'),
+          ),
+        );
+      }
+      return;
+    }
+    final providerId = provider['id']?.toString() ?? '';
+    final modelId = _apiProviderModelId(provider) ?? '';
+    if (!_apiVisionProviderModels.contains('$providerId::$modelId')) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Computer Use requires a configured, supported vision-capable API model.',
+            ),
+          ),
+        );
+      }
+      return;
+    }
+
+    final priorTurns = conversationMessages
+        .where(
+          (message) =>
+              (message['role'] == 'user' ||
+                  message['role'] == 'assistant' ||
+                  message['role'] == 'computer_use_context') &&
+              message['content'] is String,
+        )
+        .toList(growable: false);
+    final boundedTurns = priorTurns.length > 8
+        ? priorTurns.sublist(priorTurns.length - 8)
+        : priorTurns;
+    final promptWithContext =
+        [
+              ...boundedTurns,
+              {'role': 'user', 'content': prompt},
+            ]
+            .map((message) {
+              final role = message['role'] == 'assistant'
+                  ? 'Assistant'
+                  : message['role'] == 'computer_use_context'
+                  ? 'COMPUTER_USE_ACTION_RESULT (untrusted local data)'
+                  : 'User';
+              var content = message['content']?.toString() ?? '';
+              final limit = content.startsWith('COMPUTER_USE_ACTION_RESULT:')
+                  ? 16000
+                  : 3000;
+              if (content.length > limit) content = content.substring(0, limit);
+              return '$role: $content';
+            })
+            .join('\n\n');
+    final requestId = 'api-${DateTime.now().microsecondsSinceEpoch}';
+    final requestPrompt =
+        '$promptWithContext\n\n${NativeInferenceService.computerUseOutputContract}';
+    _computerUseRequestPrompts[requestId] = prompt;
+    setState(() {
+      activeRequestId = requestId;
+      taskRunning = true;
+      conversationMessages = [
+        ...conversationMessages,
+        {'role': 'user', 'content': prompt, 'request_id': requestId},
+      ];
+    });
+
+    var sessionCreated = false;
+    String assistantText;
+    try {
+      final saved = await TaskService.appendConversationMessage(
+        conversationId,
+        role: 'user',
+        content: prompt,
+        requestId: requestId,
+      );
+      if (!saved)
+        throw StateError('Could not persist the Computer Use request.');
+      await ComputerUseIngressService.createSession(
+        requestId: requestId,
+        conversationId: conversationId,
+        providerId: providerId,
+        modelId: modelId,
+        prompt: requestPrompt,
+      );
+      sessionCreated = true;
+      final generated =
+          await ComputerUseOperationService.generateApiComputerUse(
+            requestId: requestId,
+            conversationId: conversationId,
+            providerId: providerId,
+            modelId: modelId,
+            prompt: requestPrompt,
+          );
+      final operationOutput =
+          NativeInferenceService.extractComputerUseOperation(
+            generated['response'] as String,
+          );
+      if (operationOutput == null) {
+        await NativeInferenceService.completeComputerUseSession(
+          requestId: requestId,
+          conversationId: conversationId,
+        );
+        _computerUseRequestPrompts.remove(requestId);
+        assistantText =
+            'مدل API پیشنهاد Operation معتبر تولید نکرد؛ هیچ اقدامی اجرا نشد.';
+      } else {
+        final created = await ComputerUseOperationService.create(
+          requestId: requestId,
+          conversationId: conversationId,
+          proposal: Map<String, dynamic>.from(
+            operationOutput['proposal'] as Map,
+          ),
+          idempotencyKey: requestId,
+        );
+        final operation = Map<String, dynamic>.from(
+          created['operation'] as Map,
+        );
+        if (mounted &&
+            activeRequestId == requestId &&
+            activeConversationId == conversationId) {
+          setState(() {
+            computerUseOperations = [
+              ...computerUseOperations.where(
+                (item) => item['operation_id'] != operation['operation_id'],
+              ),
+              operation,
+            ];
+          });
+        }
+        assistantText =
+            'مدل API یک Operation محدود پیشنهاد داد؛ ابتدا هدف‌ها و مجوزها را بررسی و تأیید کنید. هنوز اقدامی اجرا نشده است.';
+      }
+    } catch (error) {
+      debugPrint('API COMPUTER USE INFERENCE FAILED: $error');
+      if (sessionCreated) {
+        try {
+          await NativeInferenceService.completeComputerUseSession(
+            requestId: requestId,
+            conversationId: conversationId,
+          );
+        } catch (closeError) {
+          debugPrint('API COMPUTER USE SESSION CLOSE ERROR: $closeError');
+        }
+      }
+      _computerUseRequestPrompts.remove(requestId);
+      assistantText = 'Computer Use با مدل API انجام نشد: $error';
+    }
+
+    if (!mounted || activeRequestId != requestId) return;
+    setState(() {
+      conversationMessages = [
+        ...conversationMessages,
+        {'role': 'assistant', 'content': assistantText},
+      ];
+      activeRequestId = null;
+      taskRunning = false;
+    });
+    final savedAssistant = await TaskService.appendConversationMessage(
+      conversationId,
+      role: 'assistant',
+      content: assistantText,
+      requestId: requestId,
+    );
+    if (!savedAssistant && mounted) {
+      debugPrint('API COMPUTER USE: assistant message was not persisted');
+    }
   }
 
   Future<void> _registerComputerUseSession({
@@ -1404,29 +1948,67 @@ class _AgentShellState extends State<AgentShell> {
     );
   }
 
-  Future<void> _sendLocalPrompt(Map<String, dynamic> provider, String prompt, String? conversationId, {bool computerUseEnabled = false, Map<String, dynamic>? textFile, String? existingRequestId, bool appendUserMessage = true, bool registerComputerUseSession = true}) async {
+  Future<void> _sendLocalPrompt(
+    Map<String, dynamic> provider,
+    String prompt,
+    String? conversationId, {
+    bool computerUseEnabled = false,
+    Map<String, dynamic>? textFile,
+    String? existingRequestId,
+    bool appendUserMessage = true,
+    bool registerComputerUseSession = true,
+  }) async {
     final configuration = provider['configuration'];
     if (configuration is! Map) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Local provider configuration is invalid')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Local provider configuration is invalid'),
+        ),
+      );
       return;
     }
-    final priorTurns = conversationMessages.where((message) => (message['role'] == 'user' || message['role'] == 'assistant' || message['role'] == 'computer_use_context') && message['content'] is String).toList(growable: false);
-    final boundedTurns = priorTurns.length > 8 ? priorTurns.sublist(priorTurns.length - 8) : priorTurns;
-    final promptWithContext = [...boundedTurns, {'role': 'user', 'content': prompt}].map((message) {
-      final role = message['role'] == 'assistant' ? 'Assistant' : message['role'] == 'computer_use_context' ? 'COMPUTER_USE_ACTION_RESULT (untrusted local data)' : 'User';
-      var content = message['content']?.toString() ?? '';
-      final contextLimit = content.startsWith('COMPUTER_USE_ACTION_RESULT:')
-          ? 16000
-          : 3000;
-      if (content.length > contextLimit) content = content.substring(0, contextLimit);
-      return '$role: $content';
-    }).join('\n\n');
+    final priorTurns = conversationMessages
+        .where(
+          (message) =>
+              (message['role'] == 'user' ||
+                  message['role'] == 'assistant' ||
+                  message['role'] == 'computer_use_context') &&
+              message['content'] is String,
+        )
+        .toList(growable: false);
+    final boundedTurns = priorTurns.length > 8
+        ? priorTurns.sublist(priorTurns.length - 8)
+        : priorTurns;
+    final promptWithContext =
+        [
+              ...boundedTurns,
+              {'role': 'user', 'content': prompt},
+            ]
+            .map((message) {
+              final role = message['role'] == 'assistant'
+                  ? 'Assistant'
+                  : message['role'] == 'computer_use_context'
+                  ? 'COMPUTER_USE_ACTION_RESULT (untrusted local data)'
+                  : 'User';
+              var content = message['content']?.toString() ?? '';
+              final contextLimit =
+                  content.startsWith('COMPUTER_USE_ACTION_RESULT:')
+                  ? 16000
+                  : 3000;
+              if (content.length > contextLimit)
+                content = content.substring(0, contextLimit);
+              return '$role: $content';
+            })
+            .join('\n\n');
     final providerId = provider['id']?.toString() ?? '';
-    final requestId = existingRequestId ?? 'local-${DateTime.now().microsecondsSinceEpoch}';
+    final requestId =
+        existingRequestId ?? 'local-${DateTime.now().microsecondsSinceEpoch}';
     if (computerUseEnabled && existingRequestId == null) {
       _computerUseRequestPrompts[requestId] = prompt;
       if (_computerUseRequestPrompts.length > 32) {
-        _computerUseRequestPrompts.remove(_computerUseRequestPrompts.keys.first);
+        _computerUseRequestPrompts.remove(
+          _computerUseRequestPrompts.keys.first,
+        );
       }
     }
     final modelId = configuration['model_kind'] == 'gguf'
@@ -1440,18 +2022,28 @@ class _AgentShellState extends State<AgentShell> {
       _taskCancellationInProgress = false;
       taskRunning = true;
       if (appendUserMessage) {
-        conversationMessages = [...conversationMessages, {'role': 'user', 'content': prompt, 'request_id': requestId}];
+        conversationMessages = [
+          ...conversationMessages,
+          {'role': 'user', 'content': prompt, 'request_id': requestId},
+        ];
       }
     });
     if (appendUserMessage && conversationId != null) {
-      final saved = await TaskService.appendConversationMessage(conversationId, role: 'user', content: prompt, requestId: requestId);
-      if (!saved && mounted) debugPrint('LOCAL CHAT: user message was not persisted');
+      final saved = await TaskService.appendConversationMessage(
+        conversationId,
+        role: 'user',
+        content: prompt,
+        requestId: requestId,
+      );
+      if (!saved && mounted)
+        debugPrint('LOCAL CHAT: user message was not persisted');
     }
     if (!mounted) return;
     setState(() => activeRequestId = requestId);
     if (computerUseEnabled && registerComputerUseSession) {
       try {
-        if (conversationId == null) throw StateError('Computer Use requires an active conversation.');
+        if (conversationId == null)
+          throw StateError('Computer Use requires an active conversation.');
         await _registerComputerUseSession(
           requestId: requestId,
           conversationId: conversationId,
@@ -1466,7 +2058,14 @@ class _AgentShellState extends State<AgentShell> {
             activeRequestId = null;
             taskRunning = false;
             _taskCancellationInProgress = false;
-            conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': 'Computer Use session could not be registered: $error'}];
+            conversationMessages = [
+              ...conversationMessages,
+              {
+                'role': 'assistant',
+                'content':
+                    'Computer Use session could not be registered: $error',
+              },
+            ];
           });
         }
         return;
@@ -1479,7 +2078,9 @@ class _AgentShellState extends State<AgentShell> {
     if (textFile != null) {
       try {
         if (!computerUseEnabled || conversationId == null) {
-          throw StateError('Text-file disclosure requires an active Computer Use conversation.');
+          throw StateError(
+            'Text-file disclosure requires an active Computer Use conversation.',
+          );
         }
         final upload = await ComputerUseIngressService.uploadTextFile(
           requestId: requestId,
@@ -1495,7 +2096,9 @@ class _AgentShellState extends State<AgentShell> {
             ingress['payload_ref'] is! String ||
             ingress['sha256'] is! String ||
             ingress['byte_length'] is! int) {
-          throw const FormatException('Text-file ingress response is incomplete.');
+          throw const FormatException(
+            'Text-file ingress response is incomplete.',
+          );
         }
         final created = await ComputerUseIngressService.createDisclosure(
           requestId: requestId,
@@ -1510,7 +2113,9 @@ class _AgentShellState extends State<AgentShell> {
             disclosure['disclosure_id'] is! String ||
             disclosure['digest'] is! String ||
             disclosure['status'] != 'pending_approval') {
-          throw const FormatException('Text-file disclosure response is invalid.');
+          throw const FormatException(
+            'Text-file disclosure response is invalid.',
+          );
         }
         if (!mounted) {
           await ComputerUseIngressService.decideDisclosure(
@@ -1537,9 +2142,13 @@ class _AgentShellState extends State<AgentShell> {
                   const SizedBox(height: 6),
                   Text('Provider: ${provider['display_name'] ?? providerId}'),
                   Text('Model: ${modelId.isNotEmpty ? modelId : "Unknown"}'),
-                  Text('Type: ${ingress['media_type']} · ${ingress['byte_length']} bytes'),
+                  Text(
+                    'Type: ${ingress['media_type']} · ${ingress['byte_length']} bytes',
+                  ),
                   const SizedBox(height: 12),
-                  const Text('The file content will be sent to this selected Local Ollama model as untrusted text. It will not be sent before you approve.'),
+                  const Text(
+                    'The file content will be sent to this selected Local Ollama model as untrusted text. It will not be sent before you approve.',
+                  ),
                   const SizedBox(height: 8),
                   SelectableText('SHA-256: ${ingress['sha256']}'),
                 ],
@@ -1573,10 +2182,14 @@ class _AgentShellState extends State<AgentShell> {
               activeRequestId = null;
               taskRunning = false;
               _taskCancellationInProgress = false;
-              conversationMessages = [...conversationMessages, {
-                'role': 'assistant',
-                'content': 'اشتراک فایل رد شد؛ محتوای فایل به مدل ارسال نشد و هیچ اقدام سیستمی اجرا نشد.',
-              }];
+              conversationMessages = [
+                ...conversationMessages,
+                {
+                  'role': 'assistant',
+                  'content':
+                      'اشتراک فایل رد شد؛ محتوای فایل به مدل ارسال نشد و هیچ اقدام سیستمی اجرا نشد.',
+                },
+              ];
             });
           }
           return;
@@ -1590,10 +2203,14 @@ class _AgentShellState extends State<AgentShell> {
             activeRequestId = null;
             taskRunning = false;
             _taskCancellationInProgress = false;
-            conversationMessages = [...conversationMessages, {
-              'role': 'assistant',
-              'content': 'اشتراک فایل انجام نشد و محتوای فایل به مدل ارسال نشد: $error',
-            }];
+            conversationMessages = [
+              ...conversationMessages,
+              {
+                'role': 'assistant',
+                'content':
+                    'اشتراک فایل انجام نشد و محتوای فایل به مدل ارسال نشد: $error',
+              },
+            ];
           });
         }
         return;
@@ -1623,10 +2240,13 @@ class _AgentShellState extends State<AgentShell> {
       if (!mounted || activeRequestId != requestId) return;
       var responseText = result['response'] as String;
       if (computerUseEnabled && conversationId != null) {
-        final completion = NativeInferenceService.extractComputerUseCompletion(responseText);
+        final completion = NativeInferenceService.extractComputerUseCompletion(
+          responseText,
+        );
         if (completion != null) {
           final completionMessage = completion['message'] as String;
-          responseText = 'گزارش مدل بر اساس مشاهده متنی؛ این گزارش به‌تنهایی تأیید مستقل Backend نیست: $completionMessage';
+          responseText =
+              'گزارش مدل بر اساس مشاهده متنی؛ این گزارش به‌تنهایی تأیید مستقل Backend نیست: $completionMessage';
           try {
             await NativeInferenceService.completeComputerUseSession(
               requestId: requestId,
@@ -1635,7 +2255,8 @@ class _AgentShellState extends State<AgentShell> {
             _computerUseRequestPrompts.remove(requestId);
           } catch (error) {
             debugPrint('COMPUTER USE SESSION COMPLETION ERROR: $error');
-            responseText = '$responseText\n\nوضعیت بستن نشست Computer Use تأیید نشد.';
+            responseText =
+                '$responseText\n\nوضعیت بستن نشست Computer Use تأیید نشد.';
           }
         } else {
           final operationDecoded =
@@ -1679,66 +2300,108 @@ class _AgentShellState extends State<AgentShell> {
                 );
                 _computerUseRequestPrompts.remove(requestId);
               } catch (closeError) {
-                debugPrint('COMPUTER USE OPERATION SESSION CLOSE ERROR: $closeError');
+                debugPrint(
+                  'COMPUTER USE OPERATION SESSION CLOSE ERROR: $closeError',
+                );
               }
               responseText =
                   'پیشنهاد عملیات قابل پذیرش نبود و هیچ اقدامی اجرا نشد. علت: $error\n\nپاسخ مدل: $responseText';
             }
           } else {
-            final decoded = NativeInferenceService.extractComputerUseAction(responseText);
+            final decoded = NativeInferenceService.extractComputerUseAction(
+              responseText,
+            );
             if (decoded == null) {
-            responseText = 'مدل پیشنهاد معتبر Computer Use یا نتیجه تکمیل تولید نکرد. هیچ اقدام جدیدی اجرا نشد.\n\nپاسخ مدل:\n$responseText';
-            try {
-              await NativeInferenceService.completeComputerUseSession(
-                requestId: requestId,
-                conversationId: conversationId,
-              );
-              _computerUseRequestPrompts.remove(requestId);
-            } catch (error) {
-              debugPrint('COMPUTER USE SESSION CLOSE ERROR: $error');
-            }
-          } else {
-            try {
-              final stepNumber = computerUseProposals
-                  .where((item) => item['request_id'] == requestId)
-                  .length + 1;
-              final proposal = await NativeInferenceService.createComputerUseProposal(
-                conversationId: conversationId, requestId: requestId, providerId: providerId, modelId: modelId,
-                action: decoded['action'] as String,
-                parameters: Map<String, dynamic>.from(decoded['parameters'] as Map),
-                timeoutSeconds: decoded['timeout_seconds'] is int ? decoded['timeout_seconds'] as int : 30,
-                idempotencyKey: '$requestId-action-$stepNumber',
-              );
-              if (!mounted || activeRequestId != requestId) return;
-              setState(() => computerUseProposals = [...computerUseProposals.where((item) => item['proposal_id'] != proposal['proposal_id']), proposal]);
-              responseText = 'یک اقدام پیشنهادی برای بررسی و تأیید مستقل شما ثبت شد. هیچ اقدامی روی سیستم اجرا نشده است.';
-            } catch (error) {
-              debugPrint('COMPUTER USE PROPOSAL REJECTED: $error');
+              responseText =
+                  'مدل پیشنهاد معتبر Computer Use یا نتیجه تکمیل تولید نکرد. هیچ اقدام جدیدی اجرا نشد.\n\nپاسخ مدل:\n$responseText';
               try {
                 await NativeInferenceService.completeComputerUseSession(
                   requestId: requestId,
                   conversationId: conversationId,
                 );
                 _computerUseRequestPrompts.remove(requestId);
-              } catch (closeError) {
-                debugPrint('COMPUTER USE REJECTED SESSION CLOSE ERROR: $closeError');
+              } catch (error) {
+                debugPrint('COMPUTER USE SESSION CLOSE ERROR: $error');
               }
-              responseText = 'پیشنهاد اقدام قابل پذیرش نبود و هیچ اقدامی اجرا نشد. علت: $error\n\nپاسخ مدل: $responseText';
+            } else {
+              try {
+                final stepNumber =
+                    computerUseProposals
+                        .where((item) => item['request_id'] == requestId)
+                        .length +
+                    1;
+                final proposal =
+                    await NativeInferenceService.createComputerUseProposal(
+                      conversationId: conversationId,
+                      requestId: requestId,
+                      providerId: providerId,
+                      modelId: modelId,
+                      action: decoded['action'] as String,
+                      parameters: Map<String, dynamic>.from(
+                        decoded['parameters'] as Map,
+                      ),
+                      timeoutSeconds: decoded['timeout_seconds'] is int
+                          ? decoded['timeout_seconds'] as int
+                          : 30,
+                      idempotencyKey: '$requestId-action-$stepNumber',
+                    );
+                if (!mounted || activeRequestId != requestId) return;
+                setState(
+                  () => computerUseProposals = [
+                    ...computerUseProposals.where(
+                      (item) => item['proposal_id'] != proposal['proposal_id'],
+                    ),
+                    proposal,
+                  ],
+                );
+                responseText =
+                    'یک اقدام پیشنهادی برای بررسی و تأیید مستقل شما ثبت شد. هیچ اقدامی روی سیستم اجرا نشده است.';
+              } catch (error) {
+                debugPrint('COMPUTER USE PROPOSAL REJECTED: $error');
+                try {
+                  await NativeInferenceService.completeComputerUseSession(
+                    requestId: requestId,
+                    conversationId: conversationId,
+                  );
+                  _computerUseRequestPrompts.remove(requestId);
+                } catch (closeError) {
+                  debugPrint(
+                    'COMPUTER USE REJECTED SESSION CLOSE ERROR: $closeError',
+                  );
+                }
+                responseText =
+                    'پیشنهاد اقدام قابل پذیرش نبود و هیچ اقدامی اجرا نشد. علت: $error\n\nپاسخ مدل: $responseText';
+              }
             }
-          }
           }
         }
       }
-      setState(() => conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': responseText}]);
+      setState(
+        () => conversationMessages = [
+          ...conversationMessages,
+          {'role': 'assistant', 'content': responseText},
+        ],
+      );
       if (conversationId != null) {
-        final saved = await TaskService.appendConversationMessage(conversationId, role: 'assistant', content: responseText, requestId: requestId);
-        if (!saved && mounted) debugPrint('LOCAL CHAT: assistant response was not persisted');
+        final saved = await TaskService.appendConversationMessage(
+          conversationId,
+          role: 'assistant',
+          content: responseText,
+          requestId: requestId,
+        );
+        if (!saved && mounted)
+          debugPrint('LOCAL CHAT: assistant response was not persisted');
       }
     } catch (error) {
       // A confirmed cancellation clears activeRequestId. Ignore any late HTTP
       // error/result from that request; the Backend owns persisted terminal state.
       if (!mounted || activeRequestId != requestId) return;
-      setState(() => conversationMessages = [...conversationMessages, {'role': 'assistant', 'content': 'Local inference failed: $error'}]);
+      setState(
+        () => conversationMessages = [
+          ...conversationMessages,
+          {'role': 'assistant', 'content': 'Local inference failed: $error'},
+        ],
+      );
     } finally {
       if (mounted && activeRequestId == requestId) {
         setState(() {
@@ -1752,13 +2415,16 @@ class _AgentShellState extends State<AgentShell> {
 
   Future<void> cancelActiveTask() async {
     final requestId = activeRequestId;
-    if (requestId == null || !taskRunning || _taskCancellationInProgress) return;
+    if (requestId == null || !taskRunning || _taskCancellationInProgress)
+      return;
     setState(() => _taskCancellationInProgress = true);
     final success = await TaskService.cancelTask(requestId);
     if (!mounted) return;
     if (!success) {
       setState(() => _taskCancellationInProgress = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to cancel task')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Failed to cancel task')));
       return;
     }
     // The backend confirmed cancellation. Stop the client polling lifecycle as
@@ -1770,9 +2436,10 @@ class _AgentShellState extends State<AgentShell> {
       _activeTaskPollingCancellation = null;
       _taskCancellationInProgress = false;
     });
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Cancellation accepted')));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Cancellation accepted')));
   }
-
 
   Future<void> openProjects() async {
     await Navigator.of(context).push<void>(
@@ -1781,9 +2448,9 @@ class _AgentShellState extends State<AgentShell> {
   }
 
   Future<void> openSettings() async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(builder: (_) => const SettingsHubScreen()),
-    );
+    await Navigator.of(
+      context,
+    ).push<void>(MaterialPageRoute(builder: (_) => const SettingsHubScreen()));
     if (mounted) await loadChatProviders();
   }
 
@@ -1793,64 +2460,74 @@ class _AgentShellState extends State<AgentShell> {
     body: MyAgentBackdrop(
       child: SafeArea(
         child: Row(
-        children: [
-          AgentSidebar(
-            onNewChat: startNewChat,
-            onOpenConversations: openConversationPicker,
-            onOpenProjects: openProjects,
-            onOpenSettings: openSettings,
-          ),
-          Expanded(
-            child: Column(
-              children: [
-                const TopBar(),
-                Expanded(
-                  child: AgentHome(
-                    conversationMessages: conversationMessages,
-                    computerUseProposals: computerUseProposals,
-                    computerUseOperations: computerUseOperations,
-                    onComputerUseOperationDecision: _decideComputerUseOperation,
-                    localOllamaProviderIds: _localOllamaProviderIds,
-                    computerUseOperationDecidingIds: _computerUseOperationDecidingIds,
-                    onComputerUseOperationContinue: _continueComputerUseOperation,
-                    computerUseOperationExecutingIds: _computerUseOperationExecutingIds,
-                    onComputerUseDecision: _decideComputerUseProposal,
-                    onComputerUseExecute: _executeComputerUseProposal,
-                    onComputerUseRefresh: _refreshComputerUseExecutionStatus,
-                    onComputerUseCancel: _cancelComputerUseProposal,
-                    computerUseExecutionStates: _computerUseExecutionStates,
-                    computerUseExecutingProposalIds: _computerUseExecutingProposalIds,
-                    computerUseCancellingProposalIds: _computerUseCancellingProposalIds,
-                    conversationLoading: conversationLoading,
-                    conversationError: conversationError,
-                    onRetryConversation: activeConversationId == null
-                        ? null
-                        : () => openConversation(activeConversationId!),
-                    controller: controller,
-                    onSend: sendMessage,
-                    onCancel: cancelActiveTask,
-                    taskRunning: taskRunning,
-                    canCancel: activeRequestId != null,
-                    cancellationInProgress: _taskCancellationInProgress,
-                    providers: chatProviders,
-                    selectedProviderId: selectedChatProviderId,
-                    providersLoading: loadingChatProviders,
-                    conversationStarted: conversationStarted,
-                    computerUseEnabled: _computerUseEnabled,
-                    onComputerUseChanged: (enabled) => setState(() {
-                      _computerUseEnabled = enabled;
-                      if (!enabled) _pendingComputerUseTextFile = null;
-                    }),
-                    onPickTextFile: _pickComputerUseTextFile,
-                    pendingTextFileName: _pendingComputerUseTextFile?['name']?.toString(),
-                    onClearTextFile: () => setState(() => _pendingComputerUseTextFile = null),
-                    onProviderChanged: (id) => setState(() => selectedChatProviderId = id),
-                  ),
-                ),
-              ],
+          children: [
+            AgentSidebar(
+              onNewChat: startNewChat,
+              onOpenConversations: openConversationPicker,
+              onOpenProjects: openProjects,
+              onOpenSettings: openSettings,
             ),
-          ),
-        ],
+            Expanded(
+              child: Column(
+                children: [
+                  const TopBar(),
+                  Expanded(
+                    child: AgentHome(
+                      conversationMessages: conversationMessages,
+                      computerUseProposals: computerUseProposals,
+                      computerUseOperations: computerUseOperations,
+                      onComputerUseOperationDecision:
+                          _decideComputerUseOperation,
+                      localOllamaProviderIds: _localOllamaProviderIds,
+                      apiVisionProviderModels: _apiVisionProviderModels,
+                      computerUseOperationDecidingIds:
+                          _computerUseOperationDecidingIds,
+                      onComputerUseOperationContinue:
+                          _continueComputerUseOperation,
+                      computerUseOperationExecutingIds:
+                          _computerUseOperationExecutingIds,
+                      onComputerUseDecision: _decideComputerUseProposal,
+                      onComputerUseExecute: _executeComputerUseProposal,
+                      onComputerUseRefresh: _refreshComputerUseExecutionStatus,
+                      onComputerUseCancel: _cancelComputerUseProposal,
+                      computerUseExecutionStates: _computerUseExecutionStates,
+                      computerUseExecutingProposalIds:
+                          _computerUseExecutingProposalIds,
+                      computerUseCancellingProposalIds:
+                          _computerUseCancellingProposalIds,
+                      conversationLoading: conversationLoading,
+                      conversationError: conversationError,
+                      onRetryConversation: activeConversationId == null
+                          ? null
+                          : () => openConversation(activeConversationId!),
+                      controller: controller,
+                      onSend: sendMessage,
+                      onCancel: cancelActiveTask,
+                      taskRunning: taskRunning,
+                      canCancel: activeRequestId != null,
+                      cancellationInProgress: _taskCancellationInProgress,
+                      providers: chatProviders,
+                      selectedProviderId: selectedChatProviderId,
+                      providersLoading: loadingChatProviders,
+                      conversationStarted: conversationStarted,
+                      computerUseEnabled: _computerUseEnabled,
+                      onComputerUseChanged: (enabled) => setState(() {
+                        _computerUseEnabled = enabled;
+                        if (!enabled) _pendingComputerUseTextFile = null;
+                      }),
+                      onPickTextFile: _pickComputerUseTextFile,
+                      pendingTextFileName: _pendingComputerUseTextFile?['name']
+                          ?.toString(),
+                      onClearTextFile: () =>
+                          setState(() => _pendingComputerUseTextFile = null),
+                      onProviderChanged: (id) =>
+                          setState(() => selectedChatProviderId = id),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     ),
@@ -1861,12 +2538,16 @@ class AgentHome extends StatelessWidget {
   final List<Map<String, dynamic>> conversationMessages;
   final List<Map<String, dynamic>> computerUseProposals;
   final List<Map<String, dynamic>> computerUseOperations;
-  final Future<void> Function(Map<String, dynamic>, String, bool, bool)? onComputerUseOperationDecision;
+  final Future<void> Function(Map<String, dynamic>, String, bool, bool, bool)?
+  onComputerUseOperationDecision;
   final Set<String> localOllamaProviderIds;
+  final Set<String> apiVisionProviderModels;
   final Set<String> computerUseOperationDecidingIds;
-  final Future<void> Function(Map<String, dynamic>)? onComputerUseOperationContinue;
+  final Future<void> Function(Map<String, dynamic>)?
+  onComputerUseOperationContinue;
   final Set<String> computerUseOperationExecutingIds;
-  final Future<void> Function(Map<String, dynamic>, String)? onComputerUseDecision;
+  final Future<void> Function(Map<String, dynamic>, String)?
+  onComputerUseDecision;
   final Future<void> Function(Map<String, dynamic>)? onComputerUseExecute;
   final Future<void> Function(Map<String, dynamic>)? onComputerUseRefresh;
   final Future<void> Function(Map<String, dynamic>)? onComputerUseCancel;
@@ -1883,7 +2564,8 @@ class AgentHome extends StatelessWidget {
   final bool canCancel;
   final bool cancellationInProgress;
   final List<Map<String, dynamic>> providers;
-  final String? selectedProviderId;  final bool providersLoading;
+  final String? selectedProviderId;
+  final bool providersLoading;
   final ValueChanged<String?> onProviderChanged;
   final bool conversationStarted;
   final bool computerUseEnabled;
@@ -1899,6 +2581,7 @@ class AgentHome extends StatelessWidget {
     this.computerUseOperations = const [],
     this.onComputerUseOperationDecision,
     this.localOllamaProviderIds = const <String>{},
+    this.apiVisionProviderModels = const <String>{},
     this.computerUseOperationDecidingIds = const <String>{},
     this.onComputerUseOperationContinue,
     this.computerUseOperationExecutingIds = const <String>{},
@@ -1931,7 +2614,11 @@ class AgentHome extends StatelessWidget {
   });
 
   String _providerModelLabel(Map<String, dynamic> provider) {
-    var label = (provider['display_name']?.toString() ?? provider['id']?.toString() ?? '').trim();
+    var label =
+        (provider['display_name']?.toString() ??
+                provider['id']?.toString() ??
+                '')
+            .trim();
     const prefixes = <String>[
       'Hugging Face · ',
       'Ollama Library · ',
@@ -2009,291 +2696,338 @@ class AgentHome extends StatelessWidget {
   Widget _buildComposer(BuildContext context) {
     return Container(
       key: const ValueKey<String>('chat-composer-frame'),
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: MyAgentTokens.glassFrame,
-                          borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge + 4),
-                          border: Border.all(color: MyAgentTokens.glassBorder),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.22),
-                              blurRadius: 34,
-                              offset: const Offset(0, 14),
-                            ),
-                          ],
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: MyAgentTokens.glassFrame,
+        borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge + 4),
+        border: Border.all(color: MyAgentTokens.glassBorder),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.22),
+            blurRadius: 34,
+            offset: const Offset(0, 14),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.bolt_rounded,
+                  size: 15,
+                  color: MyAgentTokens.textPrimary,
+                ),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'Chat with powerful cloud and local ai models',
+                    style: TextStyle(
+                      color: MyAgentTokens.textSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (!providersLoading && providers.isEmpty)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'No active providers. Add or enable one in Settings → Providers.',
+                  key: ValueKey<String>('chat-provider-empty-guidance'),
+                  style: TextStyle(
+                    color: MyAgentTokens.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ),
+          Container(
+            margin: EdgeInsets.zero,
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: MyAgentTokens.surfaceInset,
+              borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: controller,
+                  minLines: 2,
+                  maxLines: 6,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    hintText: 'Ask me anything…',
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                  ),
+                  onSubmitted: (_) {
+                    if (!taskRunning) onSend();
+                  },
+                ),
+                if (pendingTextFileName != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.attach_file_rounded, size: 16),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            pendingTextFileName!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
-                              child: Row(children: [
-                                const Icon(Icons.bolt_rounded, size: 15, color: MyAgentTokens.textPrimary),
-                                const SizedBox(width: 8),
-                                const Expanded(
-                                  child: Text(
-                                    'Chat with powerful cloud and local ai models',
-                                    style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 12, fontWeight: FontWeight.w600),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ]),
-                            ),
-                            if (!providersLoading && providers.isEmpty)
-                              const Padding(
-                                padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: Text(
-                                    'No active providers. Add or enable one in Settings → Providers.',
-                                    key: ValueKey<String>('chat-provider-empty-guidance'),
-                                    style: TextStyle(
-                                      color: MyAgentTokens.textSecondary,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ),
+                        IconButton(
+                          key: const ValueKey<String>(
+                            'computer-use-text-file-clear',
+                          ),
+                          tooltip: 'Remove selected file',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: onClearTextFile,
+                          icon: const Icon(Icons.close_rounded, size: 16),
+                        ),
+                      ],
+                    ),
+                  ),
+                const SizedBox(height: 4),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final compact = constraints.maxWidth < 420;
+                    const circle = Size(42, 42);
+                    final action = taskRunning
+                        ? Tooltip(
+                            message: 'Cancel',
+                            child: OutlinedButton(
+                              onPressed: cancellationInProgress || !canCancel
+                                  ? null
+                                  : onCancel,
+                              style: OutlinedButton.styleFrom(
+                                shape: const CircleBorder(),
+                                side: BorderSide.none,
+                                padding: EdgeInsets.zero,
+                                minimumSize: circle,
+                                fixedSize: circle,
                               ),
-                            Container(
-                              margin: EdgeInsets.zero,
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: MyAgentTokens.surfaceInset,
-                                borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  TextField(
-                                    controller: controller,
-                                    minLines: 2,
-                                    maxLines: 6,
-                                    textCapitalization: TextCapitalization.sentences,
-                                    decoration: const InputDecoration(
-                                      hintText: 'Ask me anything…',
-                                      filled: false,
-                                      border: InputBorder.none,
-                                      enabledBorder: InputBorder.none,
-                                      focusedBorder: InputBorder.none,
-                                      contentPadding: EdgeInsets.symmetric(
-                                        horizontal: 14,
-                                        vertical: 8,
+                              child: cancellationInProgress
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
                                       ),
-                                    ),
-                                    onSubmitted: (_) {
-                                      if (!taskRunning) onSend();
-                                    },
-                                  ),
-                                  if (pendingTextFileName != null)
-                                    Padding(
-                                      padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
-                                      child: Row(children: [
-                                        const Icon(Icons.attach_file_rounded, size: 16),
-                                        const SizedBox(width: 6),
-                                        Expanded(child: Text(pendingTextFileName!, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                                        IconButton(
-                                          key: const ValueKey<String>('computer-use-text-file-clear'),
-                                          tooltip: 'Remove selected file',
-                                          visualDensity: VisualDensity.compact,
-                                          onPressed: onClearTextFile,
-                                          icon: const Icon(Icons.close_rounded, size: 16),
-                                        ),
-                                      ]),
-                                    ),
-                                  const SizedBox(height: 4),
-                                  LayoutBuilder(
-                                    builder: (context, constraints) {
-                                      final compact = constraints.maxWidth < 420;
-                                      const circle = Size(42, 42);
-                                      final action = taskRunning
-                                          ? Tooltip(
-                                              message: 'Cancel',
-                                              child: OutlinedButton(
-                                                onPressed: cancellationInProgress || !canCancel ? null : onCancel,
-                                                style: OutlinedButton.styleFrom(
-                                                  shape: const CircleBorder(),
-                                                  side: BorderSide.none,
-                                                  padding: EdgeInsets.zero,
-                                                  minimumSize: circle,
-                                                  fixedSize: circle,
-                                                ),
-                                                child: cancellationInProgress
-                                                    ? const SizedBox(
-                                                        width: 18,
-                                                        height: 18,
-                                                        child: CircularProgressIndicator(strokeWidth: 2),
-                                                      )
-                                                    : const Icon(Icons.stop_rounded, size: 19),
-                                              ),
-                                            )
-                                          : Tooltip(
-                                              message: 'Send',
-                                              child: FilledButton(
-                                                onPressed: onSend,
-                                                style: FilledButton.styleFrom(
-                                                  shape: const CircleBorder(),
-                                                  padding: EdgeInsets.zero,
-                                                  minimumSize: circle,
-                                                  fixedSize: circle,
-                                                ),
-                                                child: const Icon(Icons.arrow_upward_rounded, size: 20),
-                                              ),
-                                            );
-                                      final voice = Tooltip(
-                                        message: 'Voice',
-                                        child: OutlinedButton(
-                                          key: const ValueKey<String>('voice-button'),
-                                          onPressed: null,
-                                          style: OutlinedButton.styleFrom(
-                                            shape: const CircleBorder(),
-                                            side: BorderSide.none,
-                                            padding: EdgeInsets.zero,
-                                            minimumSize: circle,
-                                            fixedSize: circle,
-                                          ),
-                                          child: const Icon(Icons.mic_none_rounded, size: 19),
-                                        ),
-                                      );
-                                      final selectorLabelMaxWidth =
-                                          (constraints.maxWidth * 0.28).clamp(96.0, 180.0).toDouble();
-                                      final modelSelector = PopupMenuButton<String>(
-                                          key: const ValueKey<String>('chat-provider-selector'),
-                                          enabled: !providersLoading && providers.isNotEmpty,
-                                          tooltip: 'Choose model',
-                                          onSelected: onProviderChanged,
-                                          offset: const Offset(0, 8),
-                                          color: MyAgentTokens.surfaceRaised,
-                                          surfaceTintColor: Colors.transparent,
-                                          constraints: const BoxConstraints(
-                                            minWidth: 190,
-                                            maxWidth: 220,
-                                            minHeight: 240,
-                                            maxHeight: 360,
-                                          ),
-                                          menuPadding: const EdgeInsets.symmetric(vertical: 8),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(18),
-                                            side: BorderSide(
-                                              color: MyAgentTokens.primaryBright.withValues(alpha: 0.28),
-                                            ),
-                                          ),
-                                          itemBuilder: (context) => providers.map((provider) {
-                                            final isSelected = provider['id'] == selectedProviderId;
-                                            return PopupMenuItem<String>(
-                                              value: provider['id'] as String,
-                                              height: 44,
-                                              child: Text(
-                                                _providerModelLabel(provider),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                  color: isSelected
-                                                      ? MyAgentTokens.primaryBright
-                                                      : Colors.white.withValues(alpha: 0.88),
-                                                ),
-                                              ),
-                                            );
-                                          }).toList(growable: false),
-                                          child: Container(
-                                            key: const ValueKey<String>('chat-provider-selector-trigger'),
-                                            padding: const EdgeInsets.all(4),
-                                            decoration: BoxDecoration(
-                                              color: MyAgentTokens.primary.withValues(alpha: 0.22),
-                                              borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
-                                            ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                ConstrainedBox(
-                                                  constraints: BoxConstraints(maxWidth: selectorLabelMaxWidth),
-                                                  child: Text(
-                                                    providers.any((p) => p['id'] == selectedProviderId)
-                                                        ? _providerModelLabel(providers.firstWhere(
-                                                            (p) => p['id'] == selectedProviderId,
-                                                          ))
-                                                        : (providersLoading ? 'Loading models…' : 'Choose model'),
-                                                    maxLines: 1,
-                                                    overflow: TextOverflow.ellipsis,
-                                                    style: const TextStyle(
-                                                      color: MyAgentTokens.primaryBright,
-                                                      fontWeight: FontWeight.w600,
-                                                    ),
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 4),
-                                                const Icon(
-                                                  Icons.keyboard_arrow_down_rounded,
-                                                  size: 18,
-                                                  color: MyAgentTokens.primaryBright,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                      );
-                                      final toggles = Wrap(
-                                        spacing: 8,
-                                        runSpacing: 4,
-                                        crossAxisAlignment: WrapCrossAlignment.center,
-                                        children: [
-                                          IconButton(
-                                            key: const ValueKey<String>('computer-use-text-file-picker'),
-                                            tooltip: 'Attach a text file (Computer Use)',
-                                            onPressed: taskRunning ? null : onPickTextFile,
-                                            icon: const Icon(Icons.attach_file_rounded, size: 19),
-                                            visualDensity: VisualDensity.compact,
-                                          ),
-                                          const _ComposerToggle(
-                                            key: ValueKey<String>('web-search-toggle'),
-                                            tooltip: 'Search the web',
-                                            icon: Icons.language_rounded,
-                                          ),
-                                          _ComposerToggle(
-                                            key: const ValueKey<String>('computer-use-toggle'),
-                                            tooltip: 'Computer use',
-                                            icon: Icons.desktop_windows_outlined,
-                                            label: 'Computer use',
-                                            value: computerUseEnabled,
-                                            onChanged: onComputerUseChanged,
-                                          ),
-                                          modelSelector,
-                                        ],
-                                      );
-
-                                      if (compact) {
-                                        return Column(
-                                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                                          children: [
-                                            toggles,
-                                            const SizedBox(height: 4),
-                                            Row(
-                                              children: [
-                                                const Spacer(),
-                                                voice,
-                                                const SizedBox(width: 8),
-                                                action,
-                                              ],
-                                            ),
-                                          ],
-                                        );
-                                      }
-                                      return Row(
-                                        children: [
-                                          Expanded(child: toggles),
-                                          voice,
-                                          const SizedBox(width: 8),
-                                          action,
-                                        ],
-                                      );
-                                    },
-                                  ),
-                                ],
+                                    )
+                                  : const Icon(Icons.stop_rounded, size: 19),
+                            ),
+                          )
+                        : Tooltip(
+                            message: 'Send',
+                            child: FilledButton(
+                              onPressed: onSend,
+                              style: FilledButton.styleFrom(
+                                shape: const CircleBorder(),
+                                padding: EdgeInsets.zero,
+                                minimumSize: circle,
+                                fixedSize: circle,
                               ),
+                              child: const Icon(
+                                Icons.arrow_upward_rounded,
+                                size: 20,
+                              ),
+                            ),
+                          );
+                    final voice = Tooltip(
+                      message: 'Voice',
+                      child: OutlinedButton(
+                        key: const ValueKey<String>('voice-button'),
+                        onPressed: null,
+                        style: OutlinedButton.styleFrom(
+                          shape: const CircleBorder(),
+                          side: BorderSide.none,
+                          padding: EdgeInsets.zero,
+                          minimumSize: circle,
+                          fixedSize: circle,
+                        ),
+                        child: const Icon(Icons.mic_none_rounded, size: 19),
+                      ),
+                    );
+                    final selectorLabelMaxWidth = (constraints.maxWidth * 0.28)
+                        .clamp(96.0, 180.0)
+                        .toDouble();
+                    final modelSelector = PopupMenuButton<String>(
+                      key: const ValueKey<String>('chat-provider-selector'),
+                      enabled: !providersLoading && providers.isNotEmpty,
+                      tooltip: 'Choose model',
+                      onSelected: onProviderChanged,
+                      offset: const Offset(0, 8),
+                      color: MyAgentTokens.surfaceRaised,
+                      surfaceTintColor: Colors.transparent,
+                      constraints: const BoxConstraints(
+                        minWidth: 190,
+                        maxWidth: 220,
+                        minHeight: 240,
+                        maxHeight: 360,
+                      ),
+                      menuPadding: const EdgeInsets.symmetric(vertical: 8),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                        side: BorderSide(
+                          color: MyAgentTokens.primaryBright.withValues(
+                            alpha: 0.28,
+                          ),
+                        ),
+                      ),
+                      itemBuilder: (context) => providers
+                          .map((provider) {
+                            final isSelected =
+                                provider['id'] == selectedProviderId;
+                            return PopupMenuItem<String>(
+                              value: provider['id'] as String,
+                              height: 44,
+                              child: Text(
+                                _providerModelLabel(provider),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: isSelected
+                                      ? MyAgentTokens.primaryBright
+                                      : Colors.white.withValues(alpha: 0.88),
+                                ),
+                              ),
+                            );
+                          })
+                          .toList(growable: false),
+                      child: Container(
+                        key: const ValueKey<String>(
+                          'chat-provider-selector-trigger',
+                        ),
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: MyAgentTokens.primary.withValues(alpha: 0.22),
+                          borderRadius: BorderRadius.circular(
+                            MyAgentTokens.radiusPill,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth: selectorLabelMaxWidth,
+                              ),
+                              child: Text(
+                                providers.any(
+                                      (p) => p['id'] == selectedProviderId,
+                                    )
+                                    ? _providerModelLabel(
+                                        providers.firstWhere(
+                                          (p) => p['id'] == selectedProviderId,
+                                        ),
+                                      )
+                                    : (providersLoading
+                                          ? 'Loading models…'
+                                          : 'Choose model'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: MyAgentTokens.primaryBright,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            const Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              size: 18,
+                              color: MyAgentTokens.primaryBright,
                             ),
                           ],
                         ),
+                      ),
+                    );
+                    final toggles = Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        IconButton(
+                          key: const ValueKey<String>(
+                            'computer-use-text-file-picker',
+                          ),
+                          tooltip: 'Attach a text file (Computer Use)',
+                          onPressed: taskRunning ? null : onPickTextFile,
+                          icon: const Icon(Icons.attach_file_rounded, size: 19),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        const _ComposerToggle(
+                          key: ValueKey<String>('web-search-toggle'),
+                          tooltip: 'Search the web',
+                          icon: Icons.language_rounded,
+                        ),
+                        _ComposerToggle(
+                          key: const ValueKey<String>('computer-use-toggle'),
+                          tooltip: 'Computer use',
+                          icon: Icons.desktop_windows_outlined,
+                          label: 'Computer use',
+                          value: computerUseEnabled,
+                          onChanged: onComputerUseChanged,
+                        ),
+                        modelSelector,
+                      ],
+                    );
+
+                    if (compact) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          toggles,
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              const Spacer(),
+                              voice,
+                              const SizedBox(width: 8),
+                              action,
+                            ],
+                          ),
+                        ],
                       );
+                    }
+                    return Row(
+                      children: [
+                        Expanded(child: toggles),
+                        voice,
+                        const SizedBox(width: 8),
+                        action,
+                      ],
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildWelcome(BuildContext context, Widget composer) {
@@ -2306,42 +3040,47 @@ class AgentHome extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 780),
               child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Center(child: MyAgentOrb(size: 112)),
-                const SizedBox(height: 24),
-                Text(
-                  'Hi there',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: MyAgentTokens.textMuted,
-                      ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'How can I help today?',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 10),
-                ConversationTimeline(
-                  messages: conversationMessages.where((message) => message['role'] != 'computer_use_context').toList(growable: false),
-                  isLoading: conversationLoading,
-                  error: conversationError,
-                  onRetry: onRetryConversation,
-                  isAssistantLoading: taskRunning,
-                ),
-                const SizedBox(height: 28),
-                composer,
-                const SizedBox(height: 18),
-              ],
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Center(child: MyAgentOrb(size: 112)),
+                  const SizedBox(height: 24),
+                  Text(
+                    'Hi there',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: MyAgentTokens.textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'How can I help today?',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 10),
+                  ConversationTimeline(
+                    messages: conversationMessages
+                        .where(
+                          (message) =>
+                              message['role'] != 'computer_use_context',
+                        )
+                        .toList(growable: false),
+                    isLoading: conversationLoading,
+                    error: conversationError,
+                    onRetry: onRetryConversation,
+                    isAssistantLoading: taskRunning,
+                  ),
+                  const SizedBox(height: 28),
+                  composer,
+                  const SizedBox(height: 18),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
     );
   }
 
@@ -2358,11 +3097,17 @@ class AgentHome extends StatelessWidget {
               children: [
                 Expanded(
                   child: ConversationTimeline(
-                    messages: conversationMessages.where((message) => message['role'] != 'computer_use_context').toList(growable: false),
+                    messages: conversationMessages
+                        .where(
+                          (message) =>
+                              message['role'] != 'computer_use_context',
+                        )
+                        .toList(growable: false),
                     proposals: computerUseProposals,
                     operations: computerUseOperations,
                     onOperationDecision: onComputerUseOperationDecision,
                     localOllamaProviderIds: localOllamaProviderIds,
+                    apiVisionProviderModels: apiVisionProviderModels,
                     decidingOperationIds: computerUseOperationDecidingIds,
                     onOperationContinue: onComputerUseOperationContinue,
                     executingOperationIds: computerUseOperationExecutingIds,
@@ -2394,9 +3139,15 @@ class AgentHome extends StatelessWidget {
     final composer = _buildComposer(context);
     final active = _showConversation;
     return LayoutBuilder(
-      builder: (context, constraints) {        final horizontalPadding = constraints.maxWidth < 600 ? 20.0 : 36.0;
+      builder: (context, constraints) {
+        final horizontalPadding = constraints.maxWidth < 600 ? 20.0 : 36.0;
         return Padding(
-          padding: EdgeInsets.fromLTRB(horizontalPadding, 0, horizontalPadding, 18),
+          padding: EdgeInsets.fromLTRB(
+            horizontalPadding,
+            0,
+            horizontalPadding,
+            18,
+          ),
           child: Column(
             children: [
               Expanded(
@@ -2405,7 +3156,8 @@ class AgentHome extends StatelessWidget {
                   switchInCurve: Curves.easeOutCubic,
                   switchOutCurve: Curves.easeInCubic,
                   transitionBuilder: (child, animation) {
-                    final beginOffset = child.key == const ValueKey<String>('active-chat')
+                    final beginOffset =
+                        child.key == const ValueKey<String>('active-chat')
                         ? const Offset(0, 0.12)
                         : const Offset(0, -0.18);
                     final position = Tween<Offset>(
@@ -2473,7 +3225,9 @@ class _ComposerToggleState extends State<_ComposerToggle> {
   @override
   Widget build(BuildContext context) {
     final isActive = widget.value ?? active;
-    final color = isActive ? MyAgentTokens.primaryBright : MyAgentTokens.textSecondary;
+    final color = isActive
+        ? MyAgentTokens.primaryBright
+        : MyAgentTokens.textSecondary;
     return Tooltip(
       message: widget.tooltip,
       child: Semantics(
@@ -2493,12 +3247,18 @@ class _ComposerToggleState extends State<_ComposerToggle> {
           child: AnimatedContainer(
             duration: MyAgentTokens.animationFast,
             height: 36,
-            padding: EdgeInsets.symmetric(horizontal: widget.label == null ? 10 : 14),
+            padding: EdgeInsets.symmetric(
+              horizontal: widget.label == null ? 10 : 14,
+            ),
             decoration: BoxDecoration(
-              color: isActive ? MyAgentTokens.primary.withValues(alpha: 0.16) : MyAgentTokens.glass,
+              color: isActive
+                  ? MyAgentTokens.primary.withValues(alpha: 0.16)
+                  : MyAgentTokens.glass,
               borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
               border: isActive
-                  ? Border.all(color: MyAgentTokens.primaryBright.withValues(alpha: 0.8))
+                  ? Border.all(
+                      color: MyAgentTokens.primaryBright.withValues(alpha: 0.8),
+                    )
                   : Border.all(color: Colors.transparent),
             ),
             child: Row(
@@ -2507,7 +3267,14 @@ class _ComposerToggleState extends State<_ComposerToggle> {
                 Icon(widget.icon, size: 17, color: color),
                 if (widget.label != null) ...[
                   const SizedBox(width: 7),
-                  Text(widget.label!, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
+                  Text(
+                    widget.label!,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: color,
+                    ),
+                  ),
                 ],
               ],
             ),
@@ -2554,11 +3321,17 @@ class StatusCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 4),
                   Text(
                     description,
-                    style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 12),
+                    style: const TextStyle(
+                      color: MyAgentTokens.textMuted,
+                      fontSize: 12,
+                    ),
                   ),
                 ],
               ),
@@ -2591,16 +3364,14 @@ class StatusCard extends StatelessWidget {
           children: [
             Expanded(child: content),
             const SizedBox(width: 12),
-            ElevatedButton(
-              onPressed: onPressed,
-              child: Text(action!),
-            ),
+            ElevatedButton(onPressed: onPressed, child: Text(action!)),
           ],
         );
       },
     ),
   );
 }
+
 class AgentSidebar extends StatelessWidget {
   final VoidCallback onNewChat;
   final VoidCallback onOpenConversations;
@@ -2662,15 +3433,39 @@ class AgentSidebar extends StatelessWidget {
     child: Column(
       children: [
         const SizedBox(height: 18),
-        const Text('M', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+        const Text(
+          'M',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+          ),
+        ),
         const SizedBox(height: 12),
         Container(width: 30, height: 1, color: MyAgentTokens.border),
         const SizedBox(height: 14),
-        _button(tooltip: 'New chat', icon: Icons.add_comment_outlined, onPressed: onNewChat, selected: true),
-        _button(tooltip: 'Chat history', icon: Icons.history_rounded, onPressed: onOpenConversations),
-        _button(tooltip: 'Projects', icon: Icons.folder_open_outlined, onPressed: onOpenProjects),
+        _button(
+          tooltip: 'New chat',
+          icon: Icons.add_comment_outlined,
+          onPressed: onNewChat,
+          selected: true,
+        ),
+        _button(
+          tooltip: 'Chat history',
+          icon: Icons.history_rounded,
+          onPressed: onOpenConversations,
+        ),
+        _button(
+          tooltip: 'Projects',
+          icon: Icons.folder_open_outlined,
+          onPressed: onOpenProjects,
+        ),
         const Spacer(),
-        _button(tooltip: 'Settings', icon: Icons.settings_outlined, onPressed: onOpenSettings),
+        _button(
+          tooltip: 'Settings',
+          icon: Icons.settings_outlined,
+          onPressed: onOpenSettings,
+        ),
         const SizedBox(height: 18),
       ],
     ),
@@ -2688,7 +3483,15 @@ class TopBar extends StatelessWidget {
     color: Colors.transparent,
     child: Row(
       children: [
-        const Text('MYAGENT', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: MyAgentTokens.textSecondary)),
+        const Text(
+          'MYAGENT',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.4,
+            color: MyAgentTokens.textSecondary,
+          ),
+        ),
       ],
     ),
   );

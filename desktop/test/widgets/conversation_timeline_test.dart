@@ -6,9 +6,7 @@ void main() {
   testWidgets('shows empty state', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: Scaffold(
-          body: ConversationTimeline(messages: []),
-        ),
+        home: Scaffold(body: ConversationTimeline(messages: [])),
       ),
     );
 
@@ -68,190 +66,218 @@ void main() {
     expect(retried, isTrue);
   });
 
-  testWidgets('renders one approval surface for a bounded Operation containing multiple Action types', (tester) async {
-    Map<String, dynamic>? decided;
-    String? decision;
-    bool? visualConsent;
-    final operation = {
-      'operation_id': 'oooooooooooooooooooooooooooooooo',
-      'approval_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-      'operation_digest': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-      'status': 'awaiting_user_approval',
-      'expires_at': '2026-11-10T12:00:00Z',
-      'envelope': {
-        'intent': {
-          'goal': 'Open Calculator and focus it',
-          'success_conditions': ['application_running', 'application_focused'],
-        },
-        'scope': {
-          'application_targets': ['Calculator'],
-          'allowed_effects': ['application.launch', 'application.focus'],
-          'allowed_action_types': ['LAUNCH_APPLICATION', 'FOCUS_APPLICATION'],
-          'allowed_paths': [],
-          'workspace_root_id': 'workspace-1',
-          'max_action_count': 2,
-          'deadline_seconds': 120,
-        },
-        'action_plan': [
-          {
-            'action_type': 'LAUNCH_APPLICATION',
-            'target': {
-              'kind': 'application',
-              'application_id': 'Calculator',
-            },
+  testWidgets(
+    'renders one approval surface for a bounded Operation containing multiple Action types',
+    (tester) async {
+      Map<String, dynamic>? decided;
+      String? decision;
+      bool? visualConsent;
+      final operation = {
+        'operation_id': 'oooooooooooooooooooooooooooooooo',
+        'approval_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+        'operation_digest':
+            'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+        'status': 'awaiting_user_approval',
+        'expires_at': '2026-11-10T12:00:00Z',
+        'envelope': {
+          'intent': {
+            'goal': 'Open Calculator and focus it',
+            'success_conditions': [
+              'application_running',
+              'application_focused',
+            ],
           },
-          {
-            'action_type': 'FOCUS_APPLICATION',
-            'target': {
-              'kind': 'application',
-              'application_id': 'Calculator',
-            },
+          'scope': {
+            'application_targets': ['Calculator'],
+            'allowed_effects': ['application.launch', 'application.focus'],
+            'allowed_action_types': ['LAUNCH_APPLICATION', 'FOCUS_APPLICATION'],
+            'allowed_paths': [],
+            'workspace_root_id': 'workspace-1',
+            'max_action_count': 2,
+            'deadline_seconds': 120,
           },
-        ],
-        'content_bindings': [],
-        'visual_observation': {
-          'local_capture_allowed': false,
-          'remote_provider_disclosure_allowed': false,
-        },
-      },
-    };
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: ConversationTimeline(
-            messages: const [{'role': 'user', 'content': 'Open Calculator'}],
-            expand: true,
-            operations: [operation],
-            onOperationDecision: (value, choice, consent, modelConsent) async {
-              decided = value;
-              decision = choice;
-              visualConsent = consent;
+          'action_plan': [
+            {
+              'action_type': 'LAUNCH_APPLICATION',
+              'target': {'kind': 'application', 'application_id': 'Calculator'},
             },
+            {
+              'action_type': 'FOCUS_APPLICATION',
+              'target': {'kind': 'application', 'application_id': 'Calculator'},
+            },
+          ],
+          'content_bindings': [],
+          'visual_observation': {
+            'local_capture_allowed': false,
+            'remote_provider_disclosure_allowed': false,
+          },
+        },
+      };
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ConversationTimeline(
+              messages: const [
+                {'role': 'user', 'content': 'Open Calculator'},
+              ],
+              expand: true,
+              operations: [operation],
+              onOperationDecision:
+                  (value, choice, consent, modelConsent, apiConsent) async {
+                    decided = value;
+                    decision = choice;
+                    visualConsent = consent;
+                  },
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    expect(find.text('Computer Use Operation'), findsOneWidget);
-    expect(find.text('Open Calculator and focus it'), findsOneWidget);
-    expect(find.text('Ordered Action types: LAUNCH_APPLICATION, FOCUS_APPLICATION'), findsOneWidget);
-    expect(find.text('1. LAUNCH_APPLICATION → Application Calculator'), findsOneWidget);
-    expect(find.text('Approve Operation'), findsOneWidget);
-    expect(find.text('Reject Operation'), findsOneWidget);
-    expect(find.text('Approve action'), findsNothing);
-    expect(find.text('Execute approved action'), findsNothing);
-
-    await tester.ensureVisible(find.text('Approve Operation'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Approve Operation'));
-    await tester.pump();
-    expect(decided?['operation_id'], 'oooooooooooooooooooooooooooooooo');
-    expect(decision, 'approved');
-    expect(visualConsent, isFalse);
-  });
-
-  testWidgets('blocks approval when an interactive Action lacks a visible target plan', (tester) async {
-    final operation = {
-      'operation_id': 'i' * 32,
-      'approval_id': 'a' * 32,
-      'operation_digest': 'b' * 64,
-      'status': 'awaiting_user_approval',
-      'envelope': {
-        'intent': {
-          'goal': 'Toggle the approved checkbox',
-          'success_conditions': ['checkbox_state_toggled'],
-        },
-        'scope': {
-          'application_targets': ['com.example.editor'],
-          'allowed_effects': ['ui.checkbox.toggle'],
-          'allowed_action_types': ['CLICK'],
-          'allowed_paths': [],
-          'workspace_root_id': 'workspace-1',
-          'max_action_count': 1,
-          'deadline_seconds': 60,
-        },
-        'content_bindings': [],
-        'visual_observation': {
-          'local_capture_allowed': false,
-          'remote_provider_disclosure_allowed': false,
-        },
-      },
-    };
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: ConversationTimeline(
-            messages: const [],
-            operations: [operation],
-            onOperationDecision: (_, __, ___, ____) async {},
-          ),
+      expect(find.text('Computer Use Operation'), findsOneWidget);
+      expect(find.text('Open Calculator and focus it'), findsOneWidget);
+      expect(
+        find.text(
+          'Ordered Action types: LAUNCH_APPLICATION, FOCUS_APPLICATION',
         ),
-      ),
-    );
+        findsOneWidget,
+      );
+      expect(
+        find.text('1. LAUNCH_APPLICATION → Application Calculator'),
+        findsOneWidget,
+      );
+      expect(find.text('Approve Operation'), findsOneWidget);
+      expect(find.text('Reject Operation'), findsOneWidget);
+      expect(find.text('Approve action'), findsNothing);
+      expect(find.text('Execute approved action'), findsNothing);
 
-    expect(find.text('Target plan unavailable.'), findsOneWidget);
-    final approve = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Approve Operation'),
-    );
-    expect(approve.onPressed, isNull);
-  });
+      await tester.ensureVisible(find.text('Approve Operation'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Approve Operation'));
+      await tester.pump();
+      expect(decided?['operation_id'], 'oooooooooooooooooooooooooooooooo');
+      expect(decision, 'approved');
+      expect(visualConsent, isFalse);
+    },
+  );
 
-  testWidgets('blocks Operation approval while bound text is not fully reviewable', (tester) async {
-    var decided = false;
-    final operation = {
-      'operation_id': 't' * 32,
-      'approval_id': 'a' * 32,
-      'operation_digest': 'b' * 64,
-      'status': 'awaiting_user_approval',
-      'envelope': {
-        'intent': {'goal': 'Enter approved text', 'success_conditions': ['text_entered']},
-        'scope': {
-          'application_targets': ['com.example.editor'],
-          'allowed_effects': ['ui.type_text'],
-          'allowed_action_types': ['TYPE_TEXT'],
-          'allowed_paths': [],
-          'workspace_root_id': 'workspace-1',
-          'max_action_count': 1,
-          'deadline_seconds': 60,
-        },
-        'content_bindings': [
-          {
-            'content_id': 'payload-reference',
-            'media_type': 'text/plain',
-            'byte_length': 12,
-            'binding_mode': 'exact',
+  testWidgets(
+    'blocks approval when an interactive Action lacks a visible target plan',
+    (tester) async {
+      final operation = {
+        'operation_id': 'i' * 32,
+        'approval_id': 'a' * 32,
+        'operation_digest': 'b' * 64,
+        'status': 'awaiting_user_approval',
+        'envelope': {
+          'intent': {
+            'goal': 'Toggle the approved checkbox',
+            'success_conditions': ['checkbox_state_toggled'],
           },
-        ],
-        'visual_observation': {
-          'local_capture_allowed': false,
-          'remote_provider_disclosure_allowed': false,
+          'scope': {
+            'application_targets': ['com.example.editor'],
+            'allowed_effects': ['ui.checkbox.toggle'],
+            'allowed_action_types': ['CLICK'],
+            'allowed_paths': [],
+            'workspace_root_id': 'workspace-1',
+            'max_action_count': 1,
+            'deadline_seconds': 60,
+          },
+          'content_bindings': [],
+          'visual_observation': {
+            'local_capture_allowed': false,
+            'remote_provider_disclosure_allowed': false,
+          },
         },
-      },
-    };
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: ConversationTimeline(
-            messages: const [],
-            operations: [operation],
-            onOperationDecision: (_, __, ___, ____) async { decided = true; },
+      };
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ConversationTimeline(
+              messages: const [],
+              operations: [operation],
+              onOperationDecision: (_, __, ___, ____, _____) async {},
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    expect(find.textContaining('approval remains disabled'), findsOneWidget);
-    final approve = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Approve Operation'),
-    );
-    expect(approve.onPressed, isNull);
-    expect(find.text('Reject Operation'), findsOneWidget);
-    expect(find.text('Exact text to be entered'), findsOneWidget);
-    expect(find.textContaining('Operation identity is unavailable'), findsOneWidget);
-    expect(decided, isFalse);
-  });
+      expect(find.text('Target plan unavailable.'), findsOneWidget);
+      final approve = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Approve Operation'),
+      );
+      expect(approve.onPressed, isNull);
+    },
+  );
 
-  testWidgets('offers continuation after approval without per-Action controls', (tester) async {
+  testWidgets(
+    'blocks Operation approval while bound text is not fully reviewable',
+    (tester) async {
+      var decided = false;
+      final operation = {
+        'operation_id': 't' * 32,
+        'approval_id': 'a' * 32,
+        'operation_digest': 'b' * 64,
+        'status': 'awaiting_user_approval',
+        'envelope': {
+          'intent': {
+            'goal': 'Enter approved text',
+            'success_conditions': ['text_entered'],
+          },
+          'scope': {
+            'application_targets': ['com.example.editor'],
+            'allowed_effects': ['ui.type_text'],
+            'allowed_action_types': ['TYPE_TEXT'],
+            'allowed_paths': [],
+            'workspace_root_id': 'workspace-1',
+            'max_action_count': 1,
+            'deadline_seconds': 60,
+          },
+          'content_bindings': [
+            {
+              'content_id': 'payload-reference',
+              'media_type': 'text/plain',
+              'byte_length': 12,
+              'binding_mode': 'exact',
+            },
+          ],
+          'visual_observation': {
+            'local_capture_allowed': false,
+            'remote_provider_disclosure_allowed': false,
+          },
+        },
+      };
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ConversationTimeline(
+              messages: const [],
+              operations: [operation],
+              onOperationDecision: (_, __, ___, ____, _____) async {
+                decided = true;
+              },
+            ),
+          ),
+        ),
+      );
+
+      expect(find.textContaining('approval remains disabled'), findsOneWidget);
+      final approve = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Approve Operation'),
+      );
+      expect(approve.onPressed, isNull);
+      expect(find.text('Reject Operation'), findsOneWidget);
+      expect(find.text('Exact text to be entered'), findsOneWidget);
+      expect(
+        find.textContaining('Operation identity is unavailable'),
+        findsOneWidget,
+      );
+      expect(decided, isFalse);
+    },
+  );
+
+  testWidgets('offers continuation after approval without per-Action controls', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -261,66 +287,12 @@ void main() {
               {
                 'operation_id': 'dddddddddddddddddddddddddddddddd',
                 'approval_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-                'operation_digest': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+                'operation_digest':
+                    'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
                 'request_id': 'request-076-widget',
                 'conversation_id': 'cccccccccccccccccccccccccccccccc',
                 'status': 'approved',
                 'action_ledger': [],
-                'envelope': {
-                  'schema_version': '1.0',
-                  'operation_id': 'dddddddddddddddddddddddddddddddd',
-                  'request_id': 'request-076-widget',
-                  'conversation_id': 'cccccccccccccccccccccccccccccccc',
-                  'intent': {'goal': 'Launch Calculator', 'success_conditions': ['application_running']},
-                  'scope': {
-                    'application_targets': ['Calculator'],
-                    'allowed_effects': ['application.launch'],
-                    'allowed_action_types': ['LAUNCH_APPLICATION'],
-                    'allowed_paths': [],
-                    'workspace_root_id': 'workspace-1',
-                    'max_action_count': 1,
-                    'deadline_seconds': 120,
-                  },
-                  'content_bindings': [],
-                  'visual_observation': {
-                    'local_capture_allowed': false,
-                    'remote_provider_disclosure_allowed': false,
-                  },
-                },
-              },
-            ],
-          ),
-        ),
-      ),
-    );
-
-    expect(find.text('Approved — ready to continue'), findsOneWidget);
-    expect(find.text('Approve Operation'), findsNothing);
-    expect(find.text('Reject Operation'), findsNothing);
-    expect(find.text('Continue Operation'), findsOneWidget);
-  });
-
-  testWidgets('does not offer continuation while an Action outcome is unresolved', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: ConversationTimeline(
-            messages: [],
-            operations: [
-              {
-                'operation_id': 'dddddddddddddddddddddddddddddddd',
-                'approval_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-                'operation_digest': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
-                'request_id': 'request-076-widget',
-                'conversation_id': 'cccccccccccccccccccccccccccccccc',
-                'status': 'executing',
-                'action_ledger': [
-                  {
-                    'sequence': 1,
-                    'action_type': 'LAUNCH_APPLICATION',
-                    'status': 'admitted',
-                  },
-                ],
                 'envelope': {
                   'schema_version': '1.0',
                   'operation_id': 'dddddddddddddddddddddddddddddddd',
@@ -352,57 +324,134 @@ void main() {
       ),
     );
 
-    expect(find.text('Continue Operation'), findsNothing);
-    expect(find.textContaining('outcome is unresolved'), findsOneWidget);
-    expect(find.textContaining('Action 1: LAUNCH_APPLICATION · admitted'), findsOneWidget);
+    expect(find.text('Approved — ready to continue'), findsOneWidget);
+    expect(find.text('Approve Operation'), findsNothing);
+    expect(find.text('Reject Operation'), findsNothing);
+    expect(find.text('Continue Operation'), findsOneWidget);
   });
 
-  testWidgets('renders each pending Computer Use proposal with an independent approval callback', (tester) async {
-    String? decidedProposal;
-    String? decision;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: ConversationTimeline(
-            messages: const [
-              {'role': 'user', 'content': 'Click the button'},
-            ],
-            expand: true,
-            proposals: const [
-              {
-                'proposal_id': 'proposal-1',
-                'status': 'pending_approval',
-                'action': 'click',
-                'parameters': {'x': 12, 'y': 34},
-              },
-              {
-                'proposal_id': 'proposal-2',
-                'status': 'pending_approval',
-                'action': 'type_text',
-                'parameters': {'text': 'hello'},
-              },
-            ],
-            onProposalDecision: (proposal, value) async {
-              decidedProposal = proposal['proposal_id'] as String;
-              decision = value;
-            },
+  testWidgets(
+    'does not offer continuation while an Action outcome is unresolved',
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: ConversationTimeline(
+              messages: [],
+              operations: [
+                {
+                  'operation_id': 'dddddddddddddddddddddddddddddddd',
+                  'approval_id': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+                  'operation_digest':
+                      'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+                  'request_id': 'request-076-widget',
+                  'conversation_id': 'cccccccccccccccccccccccccccccccc',
+                  'status': 'executing',
+                  'action_ledger': [
+                    {
+                      'sequence': 1,
+                      'action_type': 'LAUNCH_APPLICATION',
+                      'status': 'admitted',
+                    },
+                  ],
+                  'envelope': {
+                    'schema_version': '1.0',
+                    'operation_id': 'dddddddddddddddddddddddddddddddd',
+                    'request_id': 'request-076-widget',
+                    'conversation_id': 'cccccccccccccccccccccccccccccccc',
+                    'intent': {
+                      'goal': 'Launch Calculator',
+                      'success_conditions': ['application_running'],
+                    },
+                    'scope': {
+                      'application_targets': ['Calculator'],
+                      'allowed_effects': ['application.launch'],
+                      'allowed_action_types': ['LAUNCH_APPLICATION'],
+                      'allowed_paths': [],
+                      'workspace_root_id': 'workspace-1',
+                      'max_action_count': 1,
+                      'deadline_seconds': 120,
+                    },
+                    'content_bindings': [],
+                    'visual_observation': {
+                      'local_capture_allowed': false,
+                      'remote_provider_disclosure_allowed': false,
+                    },
+                  },
+                },
+              ],
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    expect(find.text('Computer Use action proposal'), findsNWidgets(2));
-    expect(find.text('Approval records your decision only. Execution requires a separate explicit action.'), findsNWidgets(2));
-    expect(find.text('click'), findsOneWidget);
-    expect(find.text('type_text'), findsOneWidget);
+      expect(find.text('Continue Operation'), findsNothing);
+      expect(find.textContaining('outcome is unresolved'), findsOneWidget);
+      expect(
+        find.textContaining('Action 1: LAUNCH_APPLICATION · admitted'),
+        findsOneWidget,
+      );
+    },
+  );
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Approve action').first);
-    await tester.pump();
-    expect(decidedProposal, 'proposal-1');
-    expect(decision, 'approved');
-  });
+  testWidgets(
+    'renders each pending Computer Use proposal with an independent approval callback',
+    (tester) async {
+      String? decidedProposal;
+      String? decision;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ConversationTimeline(
+              messages: const [
+                {'role': 'user', 'content': 'Click the button'},
+              ],
+              expand: true,
+              proposals: const [
+                {
+                  'proposal_id': 'proposal-1',
+                  'status': 'pending_approval',
+                  'action': 'click',
+                  'parameters': {'x': 12, 'y': 34},
+                },
+                {
+                  'proposal_id': 'proposal-2',
+                  'status': 'pending_approval',
+                  'action': 'type_text',
+                  'parameters': {'text': 'hello'},
+                },
+              ],
+              onProposalDecision: (proposal, value) async {
+                decidedProposal = proposal['proposal_id'] as String;
+                decision = value;
+              },
+            ),
+          ),
+        ),
+      );
 
-  testWidgets('does not show decision controls after a proposal is decided', (tester) async {
+      expect(find.text('Computer Use action proposal'), findsNWidgets(2));
+      expect(
+        find.text(
+          'Approval records your decision only. Execution requires a separate explicit action.',
+        ),
+        findsNWidgets(2),
+      );
+      expect(find.text('click'), findsOneWidget);
+      expect(find.text('type_text'), findsOneWidget);
+
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Approve action').first,
+      );
+      await tester.pump();
+      expect(decidedProposal, 'proposal-1');
+      expect(decision, 'approved');
+    },
+  );
+
+  testWidgets('does not show decision controls after a proposal is decided', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -426,60 +475,69 @@ void main() {
     expect(find.text('Reject'), findsNothing);
   });
 
-  testWidgets('shows Execute only for an approved proposal and reports backend-disabled execution', (tester) async {
-    Map<String, dynamic>? executed;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: ConversationTimeline(
-            messages: const [],
-            expand: true,
-            proposals: const [
-              {
-                'proposal_id': 'proposal-approved',
-                'status': 'approved',
-                'digest': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-                'action': 'click',
-                'parameters': {'x': 1, 'y': 2},
+  testWidgets(
+    'shows Execute only for an approved proposal and reports backend-disabled execution',
+    (tester) async {
+      Map<String, dynamic>? executed;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ConversationTimeline(
+              messages: const [],
+              expand: true,
+              proposals: const [
+                {
+                  'proposal_id': 'proposal-approved',
+                  'status': 'approved',
+                  'digest':
+                      'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+                  'action': 'click',
+                  'parameters': {'x': 1, 'y': 2},
+                },
+              ],
+              onProposalExecute: (proposal) async {
+                executed = proposal;
               },
-            ],
-            onProposalExecute: (proposal) async {
-              executed = proposal;
-            },
+            ),
           ),
         ),
-      ),
-    );
-    expect(find.text('Execute approved action'), findsOneWidget);
-    await tester.tap(find.text('Execute approved action'));
-    await tester.pump();
-    expect(executed?['proposal_id'], 'proposal-approved');
+      );
+      expect(find.text('Execute approved action'), findsOneWidget);
+      await tester.tap(find.text('Execute approved action'));
+      await tester.pump();
+      expect(executed?['proposal_id'], 'proposal-approved');
 
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: ConversationTimeline(
-            messages: [],
-            proposals: [
-              {
-                'proposal_id': 'proposal-approved',
-                'status': 'approved',
-                'action': 'click',
-                'parameters': {'x': 1, 'y': 2},
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: ConversationTimeline(
+              messages: [],
+              proposals: [
+                {
+                  'proposal_id': 'proposal-approved',
+                  'status': 'approved',
+                  'action': 'click',
+                  'parameters': {'x': 1, 'y': 2},
+                },
+              ],
+              executionStates: {
+                'proposal-approved': {
+                  'status': 'disabled',
+                  'execution_enabled': false,
+                },
               },
-            ],
-            executionStates: {
-              'proposal-approved': {'status': 'disabled', 'execution_enabled': false},
-            },
+            ),
           ),
         ),
-      ),
-    );
-    expect(find.text('Execution disabled by backend'), findsOneWidget);
-    expect(find.text('Execute approved action'), findsNothing);
-  });
+      );
+      expect(find.text('Execution disabled by backend'), findsOneWidget);
+      expect(find.text('Execute approved action'), findsNothing);
+    },
+  );
 
-  testWidgets('does not offer retry for unknown execution outcomes', (tester) async {
+  testWidgets('does not offer retry for unknown execution outcomes', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -494,119 +552,248 @@ void main() {
               },
             ],
             executionStates: {
-              'proposal-unknown': {'status': 'unknown', 'result_code': 'worker_interrupted'},
+              'proposal-unknown': {
+                'status': 'unknown',
+                'result_code': 'worker_interrupted',
+              },
             },
           ),
         ),
       ),
     );
-    expect(find.text('Execution outcome unknown — do not retry'), findsOneWidget);
+    expect(
+      find.text('Execution outcome unknown — do not retry'),
+      findsOneWidget,
+    );
     expect(find.text('Execute approved action'), findsNothing);
     expect(find.textContaining('Do not submit it again.'), findsOneWidget);
   });
 
-  testWidgets('offers cancellation only for an executing proposal and reports unknown outcome', (tester) async {
-    Map<String, dynamic>? cancelled;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: ConversationTimeline(
-            messages: const [],
-            proposals: const [
-              {'proposal_id': 'proposal-running', 'status': 'approved', 'action': 'click', 'parameters': {}},
-            ],
-            executionStates: const {
-              'proposal-running': {'status': 'executing'},
-            },
-            onProposalCancel: (proposal) async { cancelled = proposal; },
-            onProposalRefresh: (_) async {},
-          ),
-        ),
-      ),
-    );
-    expect(find.text('Cancel action'), findsOneWidget);
-    await tester.tap(find.text('Cancel action'));
-    await tester.pump();
-    expect(cancelled?['proposal_id'], 'proposal-running');
-
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: ConversationTimeline(
-            messages: [],
-            proposals: [
-              {'proposal_id': 'proposal-running', 'status': 'approved', 'action': 'click', 'parameters': {}},
-            ],
-            executionStates: {
-              'proposal-running': {'status': 'cancellation_confirmed', 'outcome': 'unknown'},
-            },
-          ),
-        ),
-      ),
-    );
-    expect(find.text('Cancellation confirmed — outcome unknown'), findsOneWidget);
-    expect(find.textContaining('does not prove that an OS side effect was rolled back'), findsOneWidget);
-    expect(find.text('Cancel action'), findsNothing);
-  });
-
-  testWidgets('renders text observations without decoding legacy image payloads', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: ConversationTimeline(
-            messages: [],
-            proposals: [
-              {
-                'proposal_id': 'proposal-text-observation',
-                'status': 'succeeded',
-                'action': 'observe_ui_text',
-                'parameters': {},
+  testWidgets(
+    'offers cancellation only for an executing proposal and reports unknown outcome',
+    (tester) async {
+      Map<String, dynamic>? cancelled;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ConversationTimeline(
+              messages: const [],
+              proposals: const [
+                {
+                  'proposal_id': 'proposal-running',
+                  'status': 'approved',
+                  'action': 'click',
+                  'parameters': {},
+                },
+              ],
+              executionStates: const {
+                'proposal-running': {'status': 'executing'},
               },
-            ],
-            executionStates: {
-              'proposal-text-observation': {
-                'status': 'succeeded',
-                'result_data': {
-                  'text': 'Settings window is open',
-                  'mime_type': 'image/png',
-                  'image_base64': 'bm90LWEtcG5n',
+              onProposalCancel: (proposal) async {
+                cancelled = proposal;
+              },
+              onProposalRefresh: (_) async {},
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Cancel action'), findsOneWidget);
+      await tester.tap(find.text('Cancel action'));
+      await tester.pump();
+      expect(cancelled?['proposal_id'], 'proposal-running');
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: ConversationTimeline(
+              messages: [],
+              proposals: [
+                {
+                  'proposal_id': 'proposal-running',
+                  'status': 'approved',
+                  'action': 'click',
+                  'parameters': {},
+                },
+              ],
+              executionStates: {
+                'proposal-running': {
+                  'status': 'cancellation_confirmed',
+                  'outcome': 'unknown',
                 },
               },
-            },
+            ),
           ),
         ),
-      ),
-    );
+      );
+      expect(
+        find.text('Cancellation confirmed — outcome unknown'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(
+          'does not prove that an OS side effect was rolled back',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Cancel action'), findsNothing);
+    },
+  );
 
-    expect(find.text('text: Settings window is open'), findsOneWidget);
-    expect(find.textContaining('image_base64'), findsNothing);
-    expect(find.textContaining('image/png'), findsNothing);
-    expect(find.byType(Image), findsNothing);
-    expect(find.text('Screen observation'), findsNothing);
-  });
+  testWidgets(
+    'renders text observations without decoding legacy image payloads',
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: ConversationTimeline(
+              messages: [],
+              proposals: [
+                {
+                  'proposal_id': 'proposal-text-observation',
+                  'status': 'succeeded',
+                  'action': 'observe_ui_text',
+                  'parameters': {},
+                },
+              ],
+              executionStates: {
+                'proposal-text-observation': {
+                  'status': 'succeeded',
+                  'result_data': {
+                    'text': 'Settings window is open',
+                    'mime_type': 'image/png',
+                    'image_base64': 'bm90LWEtcG5n',
+                  },
+                },
+              },
+            ),
+          ),
+        ),
+      );
 
+      expect(find.text('text: Settings window is open'), findsOneWidget);
+      expect(find.textContaining('image_base64'), findsNothing);
+      expect(find.textContaining('image/png'), findsNothing);
+      expect(find.byType(Image), findsNothing);
+      expect(find.text('Screen observation'), findsNothing);
+    },
+  );
 
-  testWidgets('Visual Capture consent is separate, default-off, and explicitly included in approval', (tester) async {
-    bool? granted;
-    bool? modelGranted;
-    String? decision;
+  testWidgets(
+    'Visual Capture consent is separate, default-off, and explicitly included in approval',
+    (tester) async {
+      bool? granted;
+      bool? modelGranted;
+      String? decision;
+      final operation = {
+        'operation_id': 'v' * 32,
+        'approval_id': 'a' * 32,
+        'operation_digest': 'b' * 64,
+        'provider_id': 'provider-local',
+        'status': 'awaiting_user_approval',
+        'envelope': {
+          'intent': {
+            'goal': 'Open and inspect Editor',
+            'success_conditions': ['application_focused'],
+          },
+          'scope': {
+            'application_targets': ['com.example.editor'],
+            'allowed_effects': ['application.focus'],
+            'allowed_action_types': ['FOCUS_APPLICATION'],
+            'allowed_paths': [],
+            'workspace_root_id': 'workspace-1',
+            'max_action_count': 1,
+            'deadline_seconds': 120,
+          },
+          'content_bindings': [],
+          'visual_observation': {
+            'local_capture_allowed': true,
+            'remote_provider_disclosure_allowed': false,
+          },
+        },
+      };
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ConversationTimeline(
+              messages: const [],
+              operations: [operation],
+              localOllamaProviderIds: const {'provider-local'},
+              onOperationDecision:
+                  (value, choice, consent, modelConsent, apiConsent) async {
+                    decision = choice;
+                    granted = consent;
+                    modelGranted = modelConsent;
+                  },
+            ),
+          ),
+        ),
+      );
+      final checkbox = tester.widget<CheckboxListTile>(
+        find.byType(CheckboxListTile),
+      );
+      expect(checkbox.value, isFalse);
+      final consentFinder = find.byKey(
+        const ValueKey<String>(
+          'visual-capture-consent-'
+          'vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv',
+        ),
+      );
+      await tester.ensureVisible(consentFinder);
+      await tester.pumpAndSettle();
+      await tester.tap(consentFinder);
+      await tester.pump();
+      final modelConsentFinder = find.byKey(
+        const ValueKey<String>(
+          'visual-model-processing-consent-'
+          'vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv',
+        ),
+      );
+      await tester.ensureVisible(modelConsentFinder);
+      await tester.pumpAndSettle();
+      await tester.tap(modelConsentFinder);
+      await tester.pump();
+      await tester.ensureVisible(find.text('Approve Operation'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Approve Operation'));
+      await tester.pump();
+      expect(decision, 'approved');
+      expect(granted, isTrue);
+      expect(modelGranted, isTrue);
+    },
+  );
+
+  testWidgets('API image processing requires its separate explicit consent', (
+    tester,
+  ) async {
+    bool? captureGranted;
+    bool? apiGranted;
     final operation = {
-      'operation_id': 'v' * 32,
+      'operation_id': 'p' * 32,
       'approval_id': 'a' * 32,
       'operation_digest': 'b' * 64,
-      'provider_id': 'provider-local',
+      'provider_id': 'provider-api',
+      'model_id': 'gpt-4o-mini',
       'status': 'awaiting_user_approval',
       'envelope': {
-        'intent': {'goal': 'Open and inspect Editor', 'success_conditions': ['application_focused']},
+        'intent': {
+          'goal': 'Open Calculator',
+          'success_conditions': ['application_running'],
+        },
         'scope': {
-          'application_targets': ['com.example.editor'],
-          'allowed_effects': ['application.focus'],
-          'allowed_action_types': ['FOCUS_APPLICATION'],
+          'application_targets': ['Calculator'],
+          'allowed_effects': ['application.launch'],
+          'allowed_action_types': ['LAUNCH_APPLICATION'],
           'allowed_paths': [],
           'workspace_root_id': 'workspace-1',
           'max_action_count': 1,
           'deadline_seconds': 120,
         },
+        'action_plan': [
+          {
+            'action_type': 'LAUNCH_APPLICATION',
+            'target': {'kind': 'application', 'application_id': 'Calculator'},
+          },
+        ],
         'content_bindings': [],
         'visual_observation': {
           'local_capture_allowed': true,
@@ -620,41 +807,45 @@ void main() {
           body: ConversationTimeline(
             messages: const [],
             operations: [operation],
-            localOllamaProviderIds: const {'provider-local'},
-            onOperationDecision: (value, choice, consent, modelConsent) async {
-              decision = choice;
-              granted = consent;
-              modelGranted = modelConsent;
+            apiVisionProviderModels: const {'provider-api::gpt-4o-mini'},
+            onOperationDecision: (_, choice, capture, __, api) async {
+              if (choice == 'approved') {
+                captureGranted = capture;
+                apiGranted = api;
+              }
             },
           ),
         ),
       ),
     );
-    final checkbox = tester.widget<CheckboxListTile>(find.byType(CheckboxListTile));
-    expect(checkbox.value, isFalse);
-    final consentFinder = find.byKey(
-      const ValueKey<String>('visual-capture-consent-'
-          'vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv'),
+    final captureConsent = find.byKey(
+      const ValueKey<String>(
+        'visual-capture-consent-'
+        'pppppppppppppppppppppppppppppppp',
+      ),
     );
-    await tester.ensureVisible(consentFinder);
+    await tester.ensureVisible(captureConsent);
     await tester.pumpAndSettle();
-    await tester.tap(consentFinder);
+    await tester.tap(captureConsent);
     await tester.pump();
-    final modelConsentFinder = find.byKey(
-      const ValueKey<String>('visual-model-processing-consent-'
-          'vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv'),
+
+    final apiConsent = find.byKey(
+      const ValueKey<String>(
+        'visual-api-processing-consent-'
+        'pppppppppppppppppppppppppppppppp',
+      ),
     );
-    await tester.ensureVisible(modelConsentFinder);
+    expect(apiConsent, findsOneWidget);
+    await tester.ensureVisible(apiConsent);
     await tester.pumpAndSettle();
-    await tester.tap(modelConsentFinder);
+    await tester.tap(apiConsent);
     await tester.pump();
     await tester.ensureVisible(find.text('Approve Operation'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Approve Operation'));
     await tester.pump();
-    expect(decision, 'approved');
-    expect(granted, isTrue);
-    expect(modelGranted, isTrue);
-  });
 
+    expect(captureGranted, isTrue);
+    expect(apiGranted, isTrue);
+  });
 }
