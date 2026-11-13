@@ -1,15 +1,15 @@
-## 2026-11-13 — Computer Use next phase: Task-level Session architecture
+## 2026-11-13 — Computer Use next phase: Task-level Session lifecycle integration
 
 **Current authority:** ADR-080 and `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`.
 
-- CU-A domain source exists: `session_domain.py` implements Session identity/state transitions and `session_store.py` implements durable snapshots, append-only events, revision/idempotency checks and base recovery. Task API/TaskRunner integration is still missing; CU-A is therefore PARTIAL, not accepted.
-- Developer-reported local validation after fast-forward to `fe0524939`: `pytest -q backend/tests/test_computer_use_session_store.py` — **14 passed in 0.12s**. This is focused Store coverage only; no full Backend suite or Task lifecycle integration is established.
-- Current durable Operation catalogue remains Launch/Focus only. Do not activate candidate interaction Actions.
-- Next bounded slice: connect the existing Session domain/store to Task admission with trusted Provider/Model identity, immutable Request/Conversation binding, deadline clamping, and fail-closed cancellation/terminal recovery. Do not reuse the Request-bound ingress endpoint as the Task orchestrator.
+- CU-A domain/store source exists: `session_domain.py` and `session_store.py` implement identity/state transitions, durable snapshots, append-only events, revision/idempotency checks and base recovery.
+- Task admission identity binding is now implemented in source: an enabled Computer Use Task requires an existing Conversation and one enabled API/Local Provider with one unambiguous configured Model. Backend computes the Provider fingerprint; RequestState persists Conversation/Provider/Model/fingerprint and TaskRunner checks the binding across deferred execution.
+- Source commits: `594a14cfbe53e1a6af483640f376684cb9cd2d06`, `518e135779c20c7cbc47ca88877f9b1142b46644`, `fe6c1968b5d84cfb0b35e5dab70645c56a97a2b6`; regression tests: `d2bdf6cdb3000f32ab6874a0196db94f5918a82a`, `487f70e0a7a874ed5f03b6cb9a82455686df8238`.
+- **Validation pending:** these commits are newer than the developer's last full Backend PASS at `10cca4032`. First run `pytest -q backend/tests/test_api_task_request_identity.py backend/tests/test_request_state_persistence.py`; if green, rerun `pytest -q backend/tests`.
+- Durable Task-level Session creation and correlation are still missing. Do not claim that RequestState binding is itself a Session.
+- Next bounded slice: add an absolute Request deadline that includes queue wait, create the durable Session only after all trusted bindings are present, then implement fail-closed cancellation, terminal reconciliation and restart recovery. Do not activate Provider tools or new Actions.
 - Subsequent sequence: CU-B Provider Tool Interface → CU-C Observation → CU-D Operation Coordinator → CU-E Feedback/Replanning → CU-F Workspace → CU-G Provider capability matrix → CU-H E2E acceptance.
-- Preserve the Operation approval boundary, single-application scope, per-Operation consent, independent verification, deadline/cancellation and non-replayable unknown outcomes.
-- The reported test command was run locally by the developer; the assistant did not execute it.
-
+- Preserve per-Operation approval, single-application scope, independent verification, cancellation/deadline fences and non-replayable unknown outcomes.
 
 
 ## 2026-11-13 — ADR-079 Local Ollama Vision final image-egress fence (FOCUSED BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
