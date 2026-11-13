@@ -34,6 +34,7 @@ async def lifespan(_app: FastAPI):
     try:
         approval_store.recover_interrupted_executions()
         approval_store.recover_interrupted_operations()
+        container.computer_use_session_store.recover_interrupted()
         # Close request lifecycles whose Computer Use Action was in flight at restart.
         container.request_manager.recover_interrupted_requests()
         container.computer_use_disclosure_store.recover_interrupted_releases()
