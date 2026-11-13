@@ -1,3 +1,11 @@
+## 2026-11-13 — ADR-079 Batch 2 Local Ollama Vision final image-egress revalidation
+
+- Source commit `08dfb483dc2b967d2f68e4d6922775a544041af2` adds Local Ollama Operation/request/deadline/consent/evidence validation before visual evidence access and a mandatory final revalidation callback after model Vision-capability discovery, immediately before the image-bearing generation request. Image inference without the callback fails closed.
+- Test-only correction commit: `a8aebc45bcfe6c0c6a7a3a0d5389884f3927df81`.
+- Developer-reported local validation on exact checkout `a8aebc45bcfe6c0c6a7a3a0d5389884f3927df81`: `pytest -q backend/tests/test_native_inference_api.py` — **45 passed, 18 subtests**; `pytest -q backend/tests/test_ollama_inference.py` — **7 passed, 3 subtests**.
+- Focused Backend PASS only. Live Ollama image delivery, macOS Screen Recording TCC/capture, remote API image disclosure, Desktop/macOS E2E and overall ADR-079 acceptance remain open. ADR-079 remains in progress; no production Action is enabled.
+- Exact commands, provenance and acceptance boundaries: `docs/history/VALIDATION_LOG.md`. Preserve all local `backend/data/` runtime artifacts. This documentation-only synchronization is not tested.
+
 ## 2026-11-13 — ADR-079 API Vision deadline and cancellation fences (FOCUSED BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Source implementation commits: `3c2e38e780b528d776475879b71c8a941e3595ca` adds fail-closed Operation deadline validation, RequestState revalidation before evidence access and immediately before remote image disclosure, and durable Operation identity/status/deadline revalidation before the typed API Vision adapter. Test commit: `205dc0e4a063d0868f8d0c012cb7b6ed16c1e6e1` adds expired-deadline, cancellation-race and exact-destination success regressions.
