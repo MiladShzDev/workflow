@@ -126,11 +126,39 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
             payload={},
             idempotency_key="activate",
         )["session"]
-        executing = self.store.record_event(
+        iteration = self.store.record_event(
             session["session_id"],
             expected_revision=active["revision"],
+            event_type="IterationStarted",
+            payload={"iteration_id": "i" * 32},
+            idempotency_key="iteration-started",
+        )["session"]
+        proposed = self.store.record_event(
+            session["session_id"],
+            expected_revision=iteration["revision"],
+            event_type="OperationProposed",
+            payload={"operation_id": "o" * 32},
+            idempotency_key="operation-proposed",
+        )["session"]
+        iteration_done = self.store.record_event(
+            session["session_id"],
+            expected_revision=proposed["revision"],
+            event_type="IterationCompleted",
+            payload={"iteration_id": "i" * 32},
+            idempotency_key="iteration-completed",
+        )["session"]
+        approved = self.store.record_event(
+            session["session_id"],
+            expected_revision=iteration_done["revision"],
+            event_type="ApprovalDecided",
+            payload={"operation_id": "o" * 32, "decision": "approved"},
+            idempotency_key="approval-decided",
+        )["session"]
+        executing = self.store.record_event(
+            session["session_id"],
+            expected_revision=approved["revision"],
             event_type="OperationExecuting",
-            payload={"operation_id": "operation-1"},
+            payload={"operation_id": "o" * 32},
             idempotency_key="operation-executing",
         )["session"]
         self.assertEqual(executing["status"], SessionStatus.EXECUTING.value)
@@ -143,7 +171,10 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
         self.assertEqual(recovered["revision"], executing["revision"] + 1)
         self.assertEqual(
             [event["event_type"] for event in recovered_store.list_events(session["session_id"])],
-            ["SessionCreated", "SessionActivated", "OperationExecuting", "ReconciliationRequired"],
+            [
+                "SessionCreated", "SessionActivated", "IterationStarted", "OperationProposed",
+                "IterationCompleted", "ApprovalDecided", "OperationExecuting", "ReconciliationRequired",
+            ],
         )
 
     def test_resource_budgets_are_consumed_by_admitted_tool_calls_and_operations(self):
@@ -155,19 +186,33 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
             payload={},
             idempotency_key="activate",
         )["session"]
-        tool_call = self.store.record_event(
+        iteration = self.store.record_event(
             session["session_id"],
             expected_revision=active["revision"],
+            event_type="IterationStarted",
+            payload={"iteration_id": "i" * 32},
+            idempotency_key="iteration-started",
+        )["session"]
+        tool_call = self.store.record_event(
+            session["session_id"],
+            expected_revision=iteration["revision"],
             event_type="ToolCallAdmitted",
-            payload={"tool_call_id": "tool-1"},
+            payload={"tool_call_id": "t" * 32},
             idempotency_key="tool-call-1",
         )["session"]
         self.assertEqual(tool_call["tool_calls_used"], 1)
-        proposed = self.store.record_event(
+        completed_tool_call = self.store.record_event(
             session["session_id"],
             expected_revision=tool_call["revision"],
+            event_type="ToolCallCompleted",
+            payload={"tool_call_id": "t" * 32},
+            idempotency_key="tool-call-completed",
+        )["session"]
+        proposed = self.store.record_event(
+            session["session_id"],
+            expected_revision=completed_tool_call["revision"],
             event_type="OperationProposed",
-            payload={"operation_id": "operation-1"},
+            payload={"operation_id": "o" * 32},
             idempotency_key="operation-proposed-1",
         )["session"]
         self.assertEqual(proposed["operations_used"], 1)
@@ -182,11 +227,39 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
             payload={},
             idempotency_key="activate",
         )["session"]
-        executing = self.store.record_event(
+        iteration = self.store.record_event(
             session["session_id"],
             expected_revision=active["revision"],
+            event_type="IterationStarted",
+            payload={"iteration_id": "i" * 32},
+            idempotency_key="iteration-started",
+        )["session"]
+        proposed = self.store.record_event(
+            session["session_id"],
+            expected_revision=iteration["revision"],
+            event_type="OperationProposed",
+            payload={"operation_id": "o" * 32},
+            idempotency_key="operation-proposed",
+        )["session"]
+        iteration_done = self.store.record_event(
+            session["session_id"],
+            expected_revision=proposed["revision"],
+            event_type="IterationCompleted",
+            payload={"iteration_id": "i" * 32},
+            idempotency_key="iteration-completed",
+        )["session"]
+        approved = self.store.record_event(
+            session["session_id"],
+            expected_revision=iteration_done["revision"],
+            event_type="ApprovalDecided",
+            payload={"operation_id": "o" * 32, "decision": "approved"},
+            idempotency_key="approval-decided",
+        )["session"]
+        executing = self.store.record_event(
+            session["session_id"],
+            expected_revision=approved["revision"],
             event_type="OperationExecuting",
-            payload={"operation_id": "operation-1"},
+            payload={"operation_id": "o" * 32},
             idempotency_key="operation-executing",
         )["session"]
         requested = self.store.record_event(
@@ -209,7 +282,7 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
             session["session_id"],
             expected_revision=requested["revision"],
             event_type="ReconciliationRequired",
-            payload={"reason": "cancel_during_execution"},
+            payload={"operation_id": "o" * 32, "reason": "cancel_during_execution"},
             idempotency_key="reconciliation-required",
         )["session"]
         self.assertEqual(reconciliation["status"], SessionStatus.RECONCILIATION_REQUIRED.value)
