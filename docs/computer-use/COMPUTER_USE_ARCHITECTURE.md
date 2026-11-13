@@ -147,8 +147,6 @@ Computer Use برای مشاهده/کنترل IDE یا Browser است؛ Local Ag
 
 ## 6. قابلیت‌هایی که هنوز وجود ندارند
 
-- Task-level durable Session creation/orchestration و correlation پایدار Task/Request/Session (RequestState اکنون فقط Conversation/Provider/Model binding را نگه می‌دارد)
-
 - ایجاد و مدیریت durable Session از Task admission؛ Task API اکنون Conversation و Provider/Model identity را resolve و در RequestState persist می‌کند، اما هنوز Session ایجاد نمی‌شود.
 - Unified Provider Tool Interface
 - generic tool-call dispatch برای Local و API providers
