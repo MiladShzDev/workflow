@@ -412,6 +412,22 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
         self.executor.execute.assert_not_called()
 
     def test_use_case_dispatches_through_canonical_action_executor(self):
+        proposal = self.store.create(
+            request_id="request-1",
+            conversation_id="a" * 32,
+            provider_id="provider-1",
+            model_id="model-1",
+            action="launch_application",
+            parameters={"application": "TextEdit"},
+            timeout_seconds=10,
+            destructive=False,
+            idempotency_key="request-1-launch-canonical",
+        )
+        self.store.decide(
+            proposal["proposal_id"],
+            decision="approved",
+            expected_digest=proposal["digest"],
+        )
         engine = Mock()
         engine.execute.return_value = ComputerUseResult(True, "done", {})
         registry = ActionRegistry()
@@ -424,16 +440,27 @@ class ComputerUseExecutionUseCaseTests(unittest.TestCase):
             request_state_getter=lambda _request_id: {"status": "awaiting_computer_use", "computer_use_enabled": True},
             conversation_id_for_request=lambda _request_id: "a" * 32,
             request_admission=lambda _request_id, operation: (True, operation()),
-            target_revalidator=lambda _request_id, _action, _parameters, _timeout: True,
+        )
+        request = ComputerUseExecutionRequest(
+            proposal_id=proposal["proposal_id"],
+            expected_digest=proposal["digest"],
+            request_id="request-1",
+            conversation_id="a" * 32,
+            provider_id="provider-1",
+            model_id="model-1",
         )
 
-        result = use_case.execute(self._request())
+        result = use_case.execute(request)
 
         self.assertEqual(result.status, ComputerUseExecutionStatus.UNVERIFIED)
+        self.assertEqual(
+            result.result_code,
+            "action_dispatch_succeeded_outcome_unverified",
+        )
         engine.execute.assert_called_once()
         computer_request = engine.execute.call_args.args[0]
-        self.assertEqual(computer_request.action.value, "click")
-        self.assertEqual(computer_request.parameters, self.proposal["parameters"])
+        self.assertEqual(computer_request.action.value, "launch_application")
+        self.assertEqual(computer_request.parameters, proposal["parameters"])
 
     def test_trusted_macos_launch_receipt_verifies_exact_postcondition(self):
         proposal = self.store.create(
