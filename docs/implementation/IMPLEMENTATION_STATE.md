@@ -549,3 +549,12 @@ A source-only change is never called validated. A developer-reported result must
 - Developer-run command from `backend/`: `pytest -q tests/test_computer_use_macos_native_input.py` — **23 passed, 7 subtests passed in 0.11s**.
 - Evidence covers the focused Python Native Input adapter contract and semantic target receipt tests. It does not validate live OS event delivery, UI postconditions, TCC responsible-process attribution, durable CLICK/PRESS_KEY execution, independent click/key verification or E2E.
 - No runtime capability was enabled. Batch 7 remains partial; default durable catalogue remains closed for CLICK, PRESS_KEY and TYPE_TEXT.
+
+
+## 2026-11-13 — ADR-079 Batch 3 Desktop one-shot visual acquisition ledger
+
+- **Source:** Operation-keyed `ComputerUseVisualCaptureLedger` added and integrated into `desktop/lib/main.dart` for semantic target-resolution capture and final Operation observation.
+- **Invariant:** at most one native capture attempt per Operation; only the opaque Backend evidence reference is retained; conflicting references are rejected; ledger state is cleared when the Operation becomes terminal. Semantic target-resolution checks the Operation deadline before beginning native capture.
+- **Focused local validation:** developer-reported `flutter test test/services/computer_use_visual_capture_ledger_test.dart` from `desktop/` on checkout `01be8d329ea62c0d97d9387b130f7c937a00d61a` — **5 passed**. Full evidence: `docs/history/VALIDATION_LOG.md`.
+- **Remaining:** native capture-in-flight cancellation, live ScreenCaptureKit behavior, Screen Recording TCC responsible-process attribution, packaged-app validation, full Desktop/macOS E2E and overall ADR-079 acceptance. No production Action was enabled. Preserve `backend/data/`.
+- This documentation-only synchronization was not tested.
