@@ -1,3 +1,12 @@
+## 2026-11-13 — ADR-080 CU-A Task admission identity binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Task API now requires an existing Conversation and one enabled API/Local Provider with one unambiguous configured model for Task-level Computer Use. Backend resolves the model and provider fingerprint from trusted ProviderRegistry configuration; WebView providers are rejected.
+- RequestState persists the Conversation ID, Provider ID, exact Model ID and Provider fingerprint. TaskRunner preserves and checks the binding through deferred execution.
+- Source commits: `594a14cfbe53e1a6af483640f376684cb9cd2d06`, `518e135779c20c7cbc47ca88877f9b1142b46644`, `fe6c1968b5d84cfb0b35e5dab70645c56a97a2b6`, `8ac927a35b7a8d81e0c98f10dc77aa8dd3186cc0`. Tests: `d2bdf6cdb3000f32ab6874a0196db94f5918a82a`, `487f70e0a7a874ed5f03b6cb9a82455686df8238`.
+- Local validation is pending. This does not yet create or manage durable Task-level Sessions; CU-A remains PARTIAL.
+- Next: absolute Request deadline (including queue wait), durable Session creation, cancellation/terminal reconciliation and restart recovery.
+- Exact test commands and validation boundaries: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-13 — ADR-080 Computer Use regression validation update
 
 - Developer-reported fast-forward to `10cca4032`, followed by focused Computer Use validation: **26 passed in 2.20s**.
