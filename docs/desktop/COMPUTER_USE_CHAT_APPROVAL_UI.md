@@ -1,3 +1,5 @@
+> **Architecture authority (2026-11-13):** This is a Desktop UI implementation note, not a separate protocol. The current Computer Use contract is [COMPUTER_USE_SESSION_CONTRACT.md](../protocols/COMPUTER_USE_SESSION_CONTRACT.md), and the current decision is [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract). The implemented Operation approval UI is not evidence that the Task-level Session Orchestrator or Provider Tool Interface exists.
+
 ## 2026-11-12 — ADR-076 Batch 7 Desktop semantic interaction orchestration
 
 - `ComputerUseOperationRunner` now has a bounded interaction-parameter resolver seam for semantic CLICK, Tab-only PRESS_KEY and sole-action TYPE_TEXT. It obtains resolved parameters immediately before Backend admission and requires the admission receipt (including idempotent replay) to preserve the exact resolved parameter map. Application identity is bound to the approved Operation. TYPE_TEXT accepts only one exact `ui.type_text` effect and carries a semantic locator rather than plaintext.
