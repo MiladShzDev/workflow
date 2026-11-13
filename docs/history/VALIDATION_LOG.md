@@ -1,3 +1,16 @@
+## 2026-11-13 — ADR-080 documentation consolidation (DOCUMENTATION REVIEW ONLY)
+
+- **Base repository commit:** `9bc7fbd2a3d2b9e73c02aae65b1594ddce0f1d81` on remote `main`.
+- **Working branch:** `docs/task-level-computer-use-adr-080`, created from that exact commit because no local repository checkout was available in this execution environment.
+- **Scope:** ADR-080, canonical Task-level Session Contract, comprehensive Computer Use implementation inventory, authority/index references, archival status and removal of duplicate standalone Computer Use contracts.
+- **Runtime code:** unchanged. No Action was enabled. No `backend/data/` path was accessed or modified.
+- **Validation:** no local tests, formatter, analyzer, compile, build, macOS/TCC or E2E command was run. This is a documentation-only review; do not claim runtime validation PASS.
+- **Review basis:** remote source files for Task API, TaskRunner, ProviderBridge, Operation model/catalogue, approval APIs, ingress/session bootstrap, Desktop Operation runner and visual capture ledger, Vision adapters, Request lifecycle and existing validation evidence.
+- **Acceptance boundary:** the document distinguishes source implementation from live acceptance. Task-level durable Session orchestration, generic Provider Tool Interface, iteration persistence, feedback/replanning and full E2E remain NOT IMPLEMENTED.
+- **Required next step:** developer fetches the branch, reviews the documentation diff and runs the repository's documentation/link checks locally before merge.
+
+
+
 ## 2026-11-13 — ADR-079 API Vision deadline and cancellation fences (FOCUSED BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Source implementation commits: `3c2e38e780b528d776475879b71c8a941e3595ca` adds fail-closed Operation deadline validation, RequestState revalidation before evidence access and immediately before remote image disclosure, and durable Operation identity/status/deadline revalidation before the typed API Vision adapter. Test commit: `205dc0e4a063d0868f8d0c012cb7b6ed16c1e6e1` adds expired-deadline, cancellation-race and exact-destination success regressions.

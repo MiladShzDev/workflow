@@ -1,4 +1,4 @@
-> **Closure (2026-11-12):** The accepted Operation-level approval and dual-observation decisions are now governed exclusively by ADR-076. This proposal is retained for historical rationale only. Do not use its old assumptions, process-gate statements, approval model or Provider-media language as implementation requirements.
+> **Historical closure (2026-11-13):** This proposal is retained for historical rationale only. Its current Computer Use architecture and contract authority has been superseded by ADR-080 and `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`. Do not use its old assumptions, process-gate statements, approval model or Provider-media language as current implementation requirements.
 
 # Computer Use Architecture Redesign Proposal
 

@@ -1,67 +1,219 @@
-# Cross-Platform Computer Use Architecture
+# Computer Use — معماری جامع و وضعیت واقعی پیاده‌سازی
 
-> **Implementation status (2026-11-01):** This document defines the target cross-platform capability model, not a claim that every listed operation or adapter is implemented. Current repository evidence is macOS-focused. MacOSComputerAdapter supports a bounded subset of application lifecycle, screen observation, pointer/keyboard and optional process-boundary operations. The audited Phase 17 closure matrix explicitly leaves FIND_WINDOW, DOUBLE_CLICK, HOTKEY, SCROLL, DRAG and WAIT_FOR unsupported. No Windows adapter is present in the audited source tree. See docs/history/COMPUTER_USE_FULL_REPOSITORY_AUDIT_2026-11-01.md.
+**آخرین بازبینی:** 2026-11-13  
+**مرجع هنجاری یگانه:** [قرارداد Task-level Computer Use Session](../protocols/COMPUTER_USE_SESSION_CONTRACT.md)  
+**تصمیم جاری:** [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract)
 
-## هدف
+این مستند نمای کلی محصول، مرزبندی معماری، موجودی قابلیت‌های واقعی کد، محدودیت‌های پذیرش و نقشه توسعه Computer Use است. این فایل قرارداد اجرایی مستقلی ایجاد نمی‌کند؛ هر قاعده هنجاری فقط در قرارداد واحد بالا تعریف می‌شود.
 
-Computer Use باید بتواند محیط عمومی کامپیوتر را روی macOS و Windows مشاهده و کنترل کند؛ نه اینکه به Android Studio یا یک برنامه خاص محدود باشد. این هدف معماری است و پشتیبانی عملیاتی هر سیستم‌عامل فقط پس از وجود Adapter، policy، تست و پذیرش واقعی همان پلتفرم اعلام می‌شود.
+## 1. هدف محصول
 
-## لایه‌ها
+Computer Use باید به Provider منتخب اجازه دهد برای انجام یک Task واقعی، محیط برنامه‌های کاربر را در محدوده مجاز مشاهده کند، Operationهای محدود پیشنهاد دهد، پس از تأیید کاربر اجرا کند، Evidence و نتیجه را دریافت کند و بر اساس نتیجه برنامه را اصلاح کند.
+
+نمونه Task: پیاده‌سازی Profile در یک پروژه فروشگاهی. Provider ممکن است IDE را باز کند، Workspace را بررسی کند، وجود پوشه Profile را تشخیص دهد، تغییرات را به Local Agent بسپارد، تست اجرا کند و در صورت نیاز UI برنامه را با Computer Use بررسی کند.
+
+این هدف محصول، به معنی وجود فعلی یک حلقه عمومی چندمرحله‌ای نیست. وضعیت واقعی در بخش 5 تفکیک شده است.
+
+## 2. معماری canonical
 
 ```text
-Tool Planner
- → validated Computer-Use Action
- → Computer Use Policy
- → Computer Use Engine
- → Platform Adapter
- → OS / Application
+User
+  → Flutter Desktop UI
+  → WebView Provider UI / Native Provider Adapter
+  → Flutter Bridge
+  → FastAPI Backend
+  → Task / Session Orchestration
+  → Provider Tool Interface
+       ├─ Computer Use Agent
+       │    → Operation Approval
+       │    → Action Admission / Execution
+       │    → Native macOS / Accessibility / Capture
+       └─ Local Agent
+            → Semantic Layer
+            → ActionProtocol
+            → ActionValidator
+            → ActionExecutor
+            → Workspace
 ```
 
-## قابلیت‌های هدف
+مرز مالکیت:
 
-- launch/focus/close application
-- find/read window
-- click/double-click/scroll/drag
-- type text و keyboard shortcuts
-- screen observation
-- wait-for condition
-- process start/observe/cancel
+- Provider تصمیم می‌گیرد و Tool درخواست می‌کند؛ مستقیماً OS یا Workspace را تغییر نمی‌دهد.
+- Computer Use Agent مسئول مشاهده و تعامل با رابط کاربری قابل مشاهده است.
+- Local Agent مسئول خواندن/تغییر فایل‌های Workspace و اجرای تست‌هاست.
+- Backend مرجع Session، Request، Approval، Action Admission، Evidence و verification است.
+- Desktop مسئول تجربه کاربر، نمایش Operation و دریافت تصمیم صریح است؛ مجوز Backend را جعل یا جایگزین نمی‌کند.
 
-فهرست بالا capabilityهای هدف است؛ فهرست Actionهای پشتیبانی‌شده در کد و شواهد پذیرش، مرجع وضعیت عملیاتی است.
+## 3. چرخه هدف Task
 
-## Adapterهای هدف
+```text
+Task
+ → Request
+ → Session
+ → Provider reasoning
+ → Tool call
+ → Tool admission
+ → Operation approval (when Computer Use mutation)
+ → Action admission / execution
+ → Independent verification
+ → Evidence / feedback
+ → Provider replanning
+ → next iteration or Task completion
+```
 
-- MacOSComputerAdapter — پیاده‌سازی محدود موجود؛ جزئیات capability باید از supports()، policy و closure evidence خوانده شود.
-- WindowsComputerAdapter — هدف معماری؛ در ممیزی سورس 2026-11-01 یافت نشد و نباید implemented معرفی شود.
+یک Task می‌تواند چند Operation متوالی و چند Workspace Action داشته باشد. هر Operation فقط یک Application Target دارد و Approval مستقل خودش را می‌خواهد. هیچ Session-wide approval وجود ندارد.
 
-لایه Agent نباید به API اختصاصی یک سیستم‌عامل وابسته باشد. IDEها، terminalها، مرورگرها و سایر برنامه‌ها باید از طریق همین abstraction مصرف شوند.
+## 4. تفاوت Session فعلی و Session هدف
 
-## الزامات امنیتی
+در سورس فعلی، `POST /api/v1/computer-use/sessions` در `backend/api/computer_use_disclosures.py` وجود دارد. این endpoint یک Request محلی را با RequestStateManager ثبت می‌کند و request_id، conversation_id، provider_id، model_id و status اولیه `created` را برمی‌گرداند. این مسیر bootstrap وابسته به Request و ingress/disclosure است؛ Session durable مستقل، iteration state، Tool routing، Operation coordination یا replanning را پیاده نمی‌کند.
 
-- عملیات باید allowlist و policy داشته باشند.
-- اجرای shell دلخواه و automation بدون اعتبارسنجی ممنوع است.
-- عملیات قابل مشاهده، قابل لغو و auditپذیر هستند.
-- دسترسی به filesystem و process باید از boundaryهای موجود عبور کند.
-- عملیات destructive نیازمند کنترل و تأیید مناسب هستند.
-- capabilityهای سیستم‌عامل باید پیش از اجرا بررسی شوند.
+همچنین `computer_use_enabled` در Task API یک opt-in flag است و الزام انتخاب دقیقاً یک Provider را اعمال می‌کند؛ این flag به‌تنهایی Tool Interface یا Computer Use Orchestrator ایجاد نمی‌کند.
 
-## محدوده فعلی
+## 5. موجودی قابلیت‌های واقعی در کد
 
-ProcessManager پایه اجرای محدود process است. IDE launch فعلی صرفاً یک vertical slice است و نباید قرارداد نهایی Computer Use تلقی شود. پیاده‌سازی‌های Workspace و Chat دو مسیر با lifecycle و boundary متفاوت‌اند؛ وضعیت دقیق هرکدام در ممیزی کامل Computer Use ثبت شده است.
+### 5.1 Task و Provider
 
+| قابلیت | محل کد | وضعیت واقعی |
+|---|---|---|
+| Task API و اعتبارسنجی Computer Use flag | `backend/api/task.py` | پیاده‌سازی‌شده |
+| الزام یک Provider در حالت Computer Use | `backend/api/task.py` | پیاده‌سازی‌شده |
+| TaskRunner | `backend/agent/task_runner.py` | پیاده‌سازی‌شده |
+| ProviderBridge متنی | `backend/agent/execution/provider_bridge.py` | پیاده‌سازی‌شده؛ Tool interface عمومی نیست |
+| Request-bound Computer Use bootstrap | `backend/api/computer_use_disclosures.py` | پیاده‌سازی‌شده؛ Task Session نیست |
+| Session-level durable iterations و replanning عمومی | — | پیاده‌سازی نشده |
 
-## Normative Computer Use contract
+### 5.2 Operation و Approval
 
-[ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence](../03_ARCHITECTURE_DECISIONS.md#adr-076--bounded-computer-use-operations-single-approval-and-local-visual-evidence) is the **only** normative Computer Use contract. It owns Operation approval, Action admission/execution, request identity, observation, target freshness, separate Visual Capture consent, evidence lifecycle, timeout/cancellation and verification.
+| قابلیت | محل کد | وضعیت واقعی |
+|---|---|---|
+| canonical Operation envelope و SHA-256 digest | `backend/agent/computer_use/operation_models.py` | پیاده‌سازی‌شده |
+| Operation scope و action-plan validation | همان | پیاده‌سازی‌شده |
+| Approval API و persistence | `backend/api/computer_use_approvals.py` و Storeهای مرتبط | پیاده‌سازی‌شده |
+| Durable Action admission و ledger | `backend/agent/computer_use/operation_action_execution.py` و اجزای مرتبط | پیاده‌سازی‌شده |
+| Deadline و cancellation fencing | Backend Request/Operation و native helper | پیاده‌سازی‌شده؛ پذیرش زنده کامل باز است |
+| Independent terminal verification | Operation verifier/evidence store | پیاده‌سازی‌شده |
+| چند Operation زیر Session عمومی Task | — | پیاده‌سازی نشده |
 
-The former standalone Operation and Observation/Target/Visual Consent contract files are retired; their normative content is consolidated into ADR-076. ADR-073's text-only Provider boundary remains binding. Visual evidence is local-only and must never be disclosed to a Provider under contract v1. This architecture overview is explanatory and grants no additional runtime capability.
+### 5.3 Action catalogue و تعامل UI
 
+| قابلیت | وضعیت کد |
+|---|---|
+| `LAUNCH_APPLICATION` | در Default durable Action catalogue فعال |
+| `FOCUS_APPLICATION` | در Default durable Action catalogue فعال |
+| `CLICK` | Candidate/زیرساخت‌های محدود وجود دارد؛ در Default catalogue فعال نیست |
+| `PRESS_KEY` | Candidate/زیرساخت‌های محدود وجود دارد؛ در Default catalogue فعال نیست |
+| `TYPE_TEXT` | Candidate و بخشی از resolver/verification وجود دارد؛ در Default catalogue فعال نیست |
+| Scroll / Drag / Double-click / Hotkey | از وجود enum یا طرح قدیمی نباید پشتیبانی تولیدی نتیجه گرفت |
+| `RUN_PROCESS` و `CLOSE_APPLICATION` | در Default durable catalogue فعال نیستند |
 
-## Batch 7 implementation snapshot — TYPE_TEXT (2026-11-11)
+نکته: `ComputerUsePolicy` legacy، مجموعه‌ای شامل Launch، Focus، `OBSERVE_UI_TEXT`، `OBSERVE_RUNNING_APPLICATIONS` و `IMPORT_PAYLOAD` دارد. این Policy و مسیر Chat قدیمی با Default durable Operation Action catalogue یکسان نیستند. `OBSERVE_UI_TEXT` یک legacy Chat Action است و Action type معتبر Durable Operation محسوب نمی‌شود؛ افزودن آن به `action_plan` باعث `invalid_operation` می‌شود. `READ_SCREEN` تصویرمحور در Policy رد می‌شود. نام Action در enum یا وجود adapter به‌تنهایی مجوز اجرا نیست.
 
-The current Batch 7 source includes a trusted Operation-owned approved-text resolver, exact-content local approval preview, durable TYPE_TEXT Action execution-context integration and an independent fresh AX read-back verifier. The verifier binds only the trusted approved-text SHA-256/UTF-8 byte length, requires a fresh request-owned pre-dispatch baseline, revalidates process/window/element identity, rejects sensitive/secure targets and stores hash-only evidence. A value already present in the baseline is not credited as a new dispatch effect. Developer-reported focused Backend validation for the TYPE_TEXT slice passed 47/47 across four modules; the exact checkout SHA was not included in that terminal output. Subsequent bounded semantic CLICK-checkbox and PRESS_KEY-Tab independent verifiers were implemented, with focused validation reported as 104 passed, 1 skipped and 7 subtests across six modules (checkout SHA not captured). A separate observation-freshness/adapter regression run on confirmed checkout `aed10774ec2d7b452f13fe397c06dba400b12d97` passed 64 tests and 3 subtests across two modules. These are distinct focused results, not one combined suite. This is not live native dispatch/TCC/UI acceptance. Broader CLICK variants, visual-point CLICK, general key input, live Quartz/CGEvent delivery, TCC attribution, cancellation and Desktop E2E remain open; the default durable Action catalogue remains closed to these Actions. ADR-076 remains the only normative contract.
+### 5.4 Observation و Visual Evidence
 
+| قابلیت | محل کد | وضعیت واقعی |
+|---|---|---|
+| AX observation و snapshot/target registry | Backend Computer Use modules | پیاده‌سازی‌شده |
+| target resolution | `operation_target_resolution.py` و Desktop resolver | پیاده‌سازی‌شده |
+| Visual Evidence Store | Backend Computer Use | پیاده‌سازی‌شده |
+| one-shot capture ledger | `desktop/lib/services/computer_use_visual_capture_ledger.dart` | پیاده‌سازی‌شده |
+| macOS ScreenCaptureKit Runner bridge | Desktop/macOS native code | پیاده‌سازی‌شده |
+| capture cancellation handoff | Desktop Runner و AppDelegate | پیاده‌سازی‌شده؛ توقف فوری عملیات native در حال اجرا تضمین نشده |
+| live Screen Recording TCC attribution | — | پذیرش زنده کامل ثبت نشده |
 
-## Batch 7 implementation snapshot — Native Input receipt validation (2026-11-11)
+AX و Visual Capture دو modality مستقل‌اند. نبود دسترسی به یکی نباید باعث fallback خاموش به دیگری شود.
 
-The developer ran `pytest -q tests/test_computer_use_macos_native_input.py` from `backend/` on confirmed checkout `d59defd7b6acbd704cfd751e0676e1dcc3770c65`: **23 passed, 7 subtests passed in 0.11s**. This is focused adapter/receipt regression evidence only. It is not evidence of live Quartz/CGEvent UI side effects, TCC attribution, durable CLICK/PRESS_KEY integration, independent click/key verifiers or end-to-end acceptance. ADR-076 remains the only normative contract; Batch 7 remains open and the default durable catalogue remains closed to CLICK, PRESS_KEY and TYPE_TEXT.
+### 5.5 Vision و Data Disclosure
+
+| قابلیت | وضعیت واقعی |
+|---|---|
+| Typed API Vision adapter | پیاده‌سازی‌شده برای protocol/modelهای allowlisted |
+| Local Ollama image adapter | پیاده‌سازی‌شده با capability discovery و callback اجباری قبل از image POST |
+| Provider/model/destination fencing | بخشی از مسیرهای API و Local پیاده‌سازی شده |
+| WebView Provider image/tool automation | پشتیبانی نشده؛ text-only |
+| Local text-only GGUF به‌عنوان Vision | پشتیبانی نمی‌شود |
+| Live Ollama image delivery | validation زنده ثبت نشده |
+| Live API image disclosure و privacy acceptance | validation زنده کامل ثبت نشده |
+| Operation model v1 برای remote disclosure | در سورس فعلی remote flag را رد می‌کند؛ migration/هم‌ترازی با تصمیم Vision باز است |
+
+وجود API Vision adapter به‌معنی آن نیست که هر API provider یا هر model می‌تواند تصویر دریافت کند. مقصد، protocol و model باید دقیقاً allowlisted و consent-bound باشند.
+
+### 5.6 Workspace
+
+Workspace mutation از مسیر Computer Use UI انجام نمی‌شود. Local Agent باید از Semantic Layer، ActionProtocol، ActionValidator و ActionExecutor استفاده کند. Provider نباید path یا فرمان دلخواه را مستقیماً به filesystem بدهد.
+
+Computer Use برای مشاهده/کنترل IDE یا Browser است؛ Local Agent برای فایل‌ها، کد و تست‌هاست. این تفکیک در Session آینده نیز حفظ می‌شود.
+
+## 6. قابلیت‌هایی که هنوز وجود ندارند
+
+- Task-level durable Computer Use Session
+- Unified Provider Tool Interface
+- generic tool-call dispatch برای Local و API providers
+- capability discovery در سطح Session
+- iteration persistence و feedback routing
+- provider replanning loop
+- recovery/reconciliation در سطح Session
+- اتصال end-to-end Computer Use Agent و Local Agent زیر یک Task
+- Task چندمرحله‌ای واقعی با مشاهده، عمل، تأیید نتیجه و replanning عمومی
+
+## 7. محدودیت‌های پذیرش و ریسک‌ها
+
+- تست واحد Backend/Desktop معادل live macOS/TCC یا E2E نیست.
+- ScreenCaptureKit source و ledger به‌تنهایی پذیرش TCC و حریم خصوصی را اثبات نمی‌کنند.
+- API/Local Vision adapter source به‌تنهایی اثبات image delivery واقعی به مقصد صحیح نیست.
+- مدل GGUF متنی نمی‌تواند screenshot را تحلیل کند.
+- Actionهای Candidate نباید در Production catalogue فعال شوند.
+- Operationهای دارای outcome نامعلوم قابل Replay نیستند.
+- UI text و page content untrusted هستند و نباید به‌عنوان instruction اجرا شوند.
+- یک Operation نمی‌تواند چند Application را پوشش دهد؛ Task چندبرنامه‌ای به چند Operation نیاز دارد.
+
+## 8. نقشه توسعه
+
+| Batch | دامنه | خروجی |
+|---|---|---|
+| CU-A | Session Domain | identity، state machine، persistence و event ledger |
+| CU-B | Provider Tool Interface | typed tools، adapter و capability negotiation |
+| CU-C | Observation Integration | AX/Visual evidence و consent |
+| CU-D | Operation Coordinator | Session-to-Operation lifecycle |
+| CU-E | Feedback / Replanning | بازگشت نتیجه به همان Provider |
+| CU-F | Workspace Integration | Local Agent boundary |
+| CU-G | Provider Capability Matrix | Local/API/WebView |
+| CU-H | End-to-End Acceptance | Task کامل و امنیت/بازیابی |
+
+## 9. شواهد Validation و آزمون عملی گزارش‌شده
+
+شواهد زیر از Validation Log و نتایج محلی گزارش‌شده توسط توسعه‌دهنده استخراج شده‌اند؛ اجرای آن‌ها در این تغییر مستندات تکرار نشده است.
+
+| آزمون/رویداد | نتیجه گزارش‌شده | مرز اعتبار |
+|---|---|---|
+| `pytest -q backend/tests/test_computer_use_operation_api.py` | 20 passed، 6 subtests | فقط Operation API lifecycle؛ E2E نیست |
+| `pytest -q backend/tests/test_native_inference_api.py` | 45 passed، 18 subtests | فقط API Vision/request fencing |
+| `pytest -q backend/tests/test_ollama_inference.py` | 7 passed، 3 subtests | فقط Local Ollama adapter |
+| `flutter test test/services/computer_use_visual_capture_ledger_test.dart` | 5 passed | فقط one-shot ledger |
+| `flutter test test/services/macos_visual_capture_service_test.dart test/services/computer_use_visual_capture_ledger_test.dart` | 12 passed | فقط Flutter service/ledger tests |
+| `flutter build macos --debug` | موفق | Build، اثبات TCC یا E2E نیست |
+| `flutter analyze` | 84 مورد info و بدون error | موارد info نامرتبط در این مرحله اصلاح نشده‌اند |
+
+### آزمون عملی TextEdit
+
+در آزمون واقعی گزارش‌شده توسط کاربر، Operation مربوط به `launch_and_focus_TextEdit` با وضعیت مستقل `application_running` و `application_focused` موفق شد. در همان اجرا `Visual capture requested by proposal: false` بود؛ بنابراین هیچ screenshot یا متن قابل مشاهده‌ای استخراج و تأیید نشد. این آزمون فقط Launch/Focus را ثابت می‌کند، نه مشاهده تصویری یا چرخه کامل Task.
+
+### مواردی که هنوز PASS عملیاتی ندارند
+
+- ScreenCaptureKit live capture با TCC attribution نهایی.
+- Live image delivery برای Ollama.
+- Live remote API image disclosure به مقصد دقیق.
+- Native CLICK/TYPE_TEXT/PRESS_KEY side effects در محیط واقعی با verifier کامل.
+- Task-level Session چندمرحله‌ای، feedback/replanning و restart recovery.
+- Desktop/macOS end-to-end برای یک Task کامل.
+
+## 10. مرجع و شواهد
+
+- قرارداد جاری: [COMPUTER_USE_SESSION_CONTRACT.md](../protocols/COMPUTER_USE_SESSION_CONTRACT.md)
+- تصمیم جاری: [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract)
+- UI و approval flow: [COMPUTER_USE_CHAT_APPROVAL_UI.md](../desktop/COMPUTER_USE_CHAT_APPROVAL_UI.md)
+- macOS TCC acceptance: [COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md](../desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md)
+- implementation evidence: [IMPLEMENTATION_STATE.md](../implementation/IMPLEMENTATION_STATE.md)
+- validation provenance: [VALIDATION_LOG.md](../history/VALIDATION_LOG.md)
+- Request cancellation/timeout: [REQUEST_LIFECYCLE.md](../protocols/REQUEST_LIFECYCLE.md)
+
+این مستند جایگزین شواهد Validation نیست و هیچ قابلیت جدیدی را فعال نمی‌کند.

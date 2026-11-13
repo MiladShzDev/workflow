@@ -98,7 +98,7 @@ The existing `ComputerUseDataEnvelope` describes text payload transfer and remai
 
 ## Current implementation posture
 
-The source has completed the Batch 5 screenshot/window capture retirement and retains only bounded text ingress and Accessibility text observation in the Computer Use model boundary. This is partial source conformance, not full product acceptance: text-file upload is not yet wired into the main Chat UI, and full Backend/Flutter validation, packaged macOS/TCC and end-to-end approval/execution/verification remain open. Execution composition remains disabled by default; keep `enabled=False` and `execution_enabled=False`.
+Historical Batch 5 snapshot: legacy screenshot/window READ_SCREEN transport was retired and text ingress / Accessibility observation remained. This dated status note is not a current global execution-gate rule. Current Computer Use authority is ADR-080 and its Session Contract; runtime availability is determined by request identity, explicit per-Operation approval, policy, the production Action catalogue, TCC and validation evidence.
 
 ---
 
@@ -108,7 +108,7 @@ Chat Composer Computer Use is defined as a Chat-level capability, independent of
 
 Provider output and observed screen content are untrusted. Approval is bound to the immutable canonical Action and digest; it does not bypass validation or policy. Multi-provider routing, silent fallback, direct provider OS/filesystem access, and batch execution under one approval are prohibited. Chat, Workspace and Computer contexts remain separate.
 
-Normative contract and CU-00…CU-05 acceptance plan: `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`; decision: ADR-069. This is a design/documentation baseline only: source implementation and local validation have not started.
+Historical ADR-069 design reference. Current Computer Use behavior is governed only by ADR-080 and `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`.
 
 ---
 
@@ -494,7 +494,7 @@ The target OSes are Windows and macOS. Resource planning must account for model 
 - Workspace non-regression is binding: this change adds a Chat request path only; no Workspace Computer Use runtime, adapter, policy, or execution code was changed.
 - Source commits: `23b067ff9c05fc674fbabde8779f21a8476ef2e9`, `df5f98c31e9091646a8f221d6a2e275945d9bd1b`, `1f0a57093fef914576a402b7402434914eec6c35`, `2341dab6445b64a898639da041158c14c5736f63`, `b2f226278f933f5f69cda0f17ff213844501a39e`, `b1c58f824d18afbee9d98b26cda6852c47766435`, `fa73d95ba32843f28b1a4890e6838f8181bec095`, `1af590883ff0c06e6fc087afcdec5b50f47f3a96`, `f6d4b9703abb5f9ecd642af95df8278155f83ee5`, `557f29f1f1a0284853cbeb97ebb35f2898d50fff`, `223c9e36903e06b14d9996d43acfcd44a8d94582`.
 - Local validation: NOT RUN. Focused Backend/Flutter tests, full suites, analyzer, macOS build and explicit Workspace Computer Use regression checks remain required. No PASS is claimed.
-- Canonical contract: `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`; ADR-069 remains the architecture decision.
+- Historical ADR-069 reference; current contract: `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`; current architecture decision: ADR-080.
 
 
 
@@ -522,3 +522,15 @@ Filesystem, process and UI mutations remain distinct from read/evidence capabili
 ## 2026-11-09 — Durable Computer Use Operation Action consumer
 
 The Computer Use Operation path now has an internal, gated consumer for a previously admitted Action. It revalidates the durable Operation and exact request fence, rebuilds the Backend-owned descriptor, and dispatches one canonical Action through ActionExecutor and ComputerUseEngine. The macOS adapter then captures fresh read-only application-state evidence for launch/focus; the shared outcome verification service checks identity, provenance, digest and freshness before the durable Action ledger is closed. The exact cancellation fence is released only after the outcome write. An uncertain executor unwind retains the fence. This consumer is composed internally only: no HTTP route is exposed, the factory defaults disabled, Operation-level success attestation remains separate, and all other Action types remain outside this Operation execution allowlist.
+
+
+## 2026-11-13 — Computer Use architecture authority
+
+- **Current decision:** ADR-080 — Task-Level Computer Use Session and Unified Provider Tool Contract.
+- **Only normative Computer Use contract:** [docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md](protocols/COMPUTER_USE_SESSION_CONTRACT.md).
+- **Comprehensive implementation inventory:** [docs/computer-use/COMPUTER_USE_ARCHITECTURE.md](computer-use/COMPUTER_USE_ARCHITECTURE.md).
+- ADR-076 and ADR-079 remain historical records; applicable controls are consolidated into ADR-080 and the Session Contract.
+- The existing `/api/v1/computer-use/sessions` route is Request-bound bootstrap/ingress, not the future durable Task-level Session Orchestrator.
+- Current durable production Operation Action catalogue remains Launch/Focus only. Task-level Session, generic Provider Tool Interface, iteration persistence, feedback/replanning and Workspace integration are not implemented.
+- No runtime capability is enabled by this documentation decision.
+

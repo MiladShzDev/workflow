@@ -172,12 +172,12 @@ The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate remains false. No other
 ## ADR-076 — Bounded Computer Use Operations, Single Approval and Local Visual Evidence
 
 **Date:** 2026-11-09  
-**Status:** ACCEPTED ARCHITECTURE / CONTRACT VERSION 1.0; SOLE OPEN NORMATIVE COMPUTER USE CONTRACT; BATCHES 1–6 SOURCE AND DIRECT/REGRESSION TESTS IMPLEMENTED AND FOCUSED VALIDATION PASS; BATCH 7 PARTIAL TYPE_TEXT OPERATION INTEGRATION AND INDEPENDENT VERIFIER SOURCE IMPLEMENTED; SEMANTIC CHECKBOX CLICK AND TAB FOCUS-MOVEMENT VERIFIERS IMPLEMENTED; CANDIDATE CLICK/PRESS_KEY/TYPE_TEXT DESCRIPTOR AND INTENT CONTRACTS IMPLEMENTED WITH FOCUSED BACKEND VALIDATION PASS (45 PASSED, 27 SUBTESTS; CHECKOUT 40d0b63d0cc4367bab2956f9ce30560b7d2bf753); DEFAULT CATALOGUE REMAINS CLOSED TO THESE ACTIONS; LIVE QUARTZ/CGEvent, TCC, CANCELLATION AND DESKTOP/macOS E2E ACCEPTANCE OPEN; AMENDMENTS A/B/C/D ACCEPTED
+**Status:** HISTORICAL / SUPERSEDED AS CURRENT COMPUTER USE AUTHORITY BY ADR-080; retained as decision and implementation history
 **Supersedes:** The per-low-level-Action Human-in-the-Loop approval granularity in ADR-069/ADR-073/ADR-075 only; all unrelated decisions in those ADRs remain in force.  
 **Retains:** ADR-073 text-only Provider boundary, canonical ActionProtocol/ActionValidator/ActionExecutor path, identity binding, TCC, cancellation, timeout, idempotency, terminal fencing and outcome verification. The process-wide Computer Use Execution Gate is explicitly removed and MUST NOT be reintroduced; request-scoped approval and all per-Action safety controls remain mandatory.  
-**Canonical contract:** ADR-076 is the sole normative Computer Use contract. Supporting Computer Use contract documents have been retired; implementation evidence remains in source, tests, validation logs and historical records.
+**Historical authority notice:** ADR-076 is not a current normative contract. Its applicable Operation, approval, evidence, cancellation and verification controls are consolidated into ADR-080 and the sole current [Computer Use Session Contract](protocols/COMPUTER_USE_SESSION_CONTRACT.md).
 
-**Normative contract register (2026-11-12):** ADR-076 is the base Computer Use contract and ADR-079 is its accepted amendment for bounded vision-enabled Operations and exact Provider/model image disclosure. Together they are the authoritative Computer Use contract; no other document may define approval, execution, observation, evidence, consent, lifecycle or adapter behavior. The former Phase 17 Screen Observation contract is retired. ADR-072 is historical; its standalone bidirectional-transfer contract is not active authority. TCC checklists, implementation notes and historical audits are evidence records, not competing contracts. ADR-073, ADR-075, ADR-077 and ADR-078 remain binding only to the extent retained by ADR-076/ADR-079.
+**Current Computer Use authority (2026-11-13):** ADR-080 is the sole current Computer Use architecture decision. [COMPUTER_USE_SESSION_CONTRACT.md](protocols/COMPUTER_USE_SESSION_CONTRACT.md) is the sole normative Computer Use contract. ADR-076 and ADR-079 are historical decision records; applicable security, approval, Operation, Vision, consent, evidence, cancellation and verification requirements are consolidated into ADR-080 and its contract. Standalone Computer Use contracts have been removed after consolidation. TCC acceptance, UI implementation notes, validation logs and historical audits are evidence/explanatory records only. Unrelated provisions of ADR-073, ADR-075, ADR-077 and ADR-078 remain in force outside the Computer Use authority consolidated by ADR-080.
 
 ### Decision
 
@@ -674,7 +674,7 @@ This historical entry recorded a temporary default-off process gate and local op
 - Contract: `docs/backend/COMPUTER_USE_MACOS_TCC_PREFLIGHT.md`; acceptance procedure: `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`.
 - Developer reported 9/9 focused Python tests, `compileall` and `git diff --check` successful at `0fcd9ef10f4a9608954e52cf54df79f8c272e030`. The same checkout's Swift type-check and direct execution exposed missing AppKit import and an unavailable C macro. Fixed in commit `9f0fb750dbb35922e1db66d66d91116a5f13549e` by importing AppKit and using a bounded 4,096-byte process-path buffer; Swift retest is pending.
 - This is only the first Batch 2H implementation slice. Live Debug TCC and ADR-073 E2E acceptance remain pending.
-**Related:** ADR-073, ADR-074; `backend/agent/computer_use/`, `backend/api/computer_use_approvals.py`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
+**Related:** ADR-073, ADR-074; `backend/agent/computer_use/`, `backend/api/computer_use_approvals.py`, `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`
 
 ### Context
 
@@ -899,7 +899,7 @@ A model-generated `launch_application` proposal can be structurally valid and st
 **Status:** ACCEPTED ARCHITECTURE DECISION / BATCH 6 SOURCE UPDATED; LOCAL VALIDATION PENDING (2026-11-04)
 **Supersedes:** ADR-072 (multimodal bidirectional data-transfer scope)
 **Retains:** ADR-069, ADR-070, ADR-071 and all compatible approval, identity, validation and execution boundaries
-**Related:** `docs/02_SYSTEM_ARCHITECTURE.md`, `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`, `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
+**Related:** `docs/02_SYSTEM_ARCHITECTURE.md`, `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`, `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`
 
 ### Context
 
@@ -950,7 +950,7 @@ ADR-072 expanded Computer Use to transfer arbitrary typed data, including image/
 
 **Date:** 2026-11-02
 **Status:** SUPERSEDED BY ADR-073 FOR MULTIMODAL/BINARY TRANSFER; REUSABLE EXECUTION AND APPROVAL FOUNDATIONS RETAINED
-**Related:** ADR-069, ADR-070, ADR-071; `docs/backend/COMPUTER_USE_BIDIRECTIONAL_DATA_CONTRACT.md`
+**Related:** ADR-069, ADR-070, ADR-071; `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`
 
 ### Context
 
@@ -992,7 +992,7 @@ This gives Computer Use one coherent ownership boundary; preserves Local executi
 
 **Date:** 2026-10-31
 **Status:** PROPOSED — contract review and local validation pending; disabled Backend use-case source added
-**Related:** ADR-069, ADR-070; `docs/backend/COMPUTER_USE_EXECUTION_RUNTIME_CONTRACT.md`
+**Related:** ADR-069, ADR-070; `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`
 
 ### Context
 
@@ -1055,7 +1055,7 @@ Binding FastAPI to loopback and checking the Backend health identity does not au
 
 **Date:** 2026-10-31
 **Status:** ACCEPTED AS PRODUCT / ARCHITECTURE CONTRACT; Chat proposal/review and disabled execution foundation source-implemented; end-to-end Chat execution NOT ACCEPTED
-**Contract:** `docs/protocols/COMPUTER_USE_CHAT_INTEGRATION_CONTRACT.md`
+**Contract:** `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`
 
 ### Context
 
@@ -3549,7 +3549,7 @@ No other Action type, general-purpose keyboard automation, clipboard/pasteboard 
 ## ADR-079 — Vision-Enabled, Approval-Bound Computer Use
 
 **Date:** 2026-11-12
-**Status:** ACCEPTED BY PRODUCT OWNER; IMPLEMENTATION IN PROGRESS
+**Status:** HISTORICAL / SUPERSEDED AS CURRENT COMPUTER USE AUTHORITY BY ADR-080; Vision privacy and security requirements consolidated into ADR-080
 **Supersedes:** ADR-076 v1's prohibition on remote Provider visual disclosure, and its text-only Operation proposal boundary, only as explicitly amended below. All unrelated ADR-076/ADR-077 controls remain binding.
 
 ### Context
@@ -3571,7 +3571,7 @@ The product goal is a closed-loop Computer Use experience: the selected model pr
 - The Operation contract and approval UI need separate local-model processing and remote Provider-disclosure consents, each bound to the exact selected Provider/model; local capture consent alone is insufficient.
 - The approved implementation scope is configured API and Local model adapters; WebView providers remain text-only and are not automated for image upload. Typed, HTTPS-only text/image adapters and a request-bound Chat path support allowlisted OpenAI Chat Completions, Anthropic Messages, and Gemini GenerateContent models. API target resolution may use the approved model with fresh AX text and the Operation prompt without sending a screenshot; image disclosure additionally requires separate Desktop consent bound to the exact API Provider/model/protocol/endpoint, and screenshot evidence remains Operation-owned. Other API protocols/models and non-Ollama local vision runtimes remain unsupported. Existing text-only HTTP and native inference implementations must not receive image bytes until a matching typed adapter is implemented and tested.
 - Action descriptor, policy, native macOS input, semantic target resolution, visual geometry binding and independent verifiers must be extended together. Candidate descriptors are not production authorization.
-- ADR-076 remains the base Operation, evidence, approval, cancellation and verification contract; this ADR changes only the explicitly listed visual-disclosure and proposal/action scope.
+- Historical note: ADR-076 was the base Operation, evidence, approval, cancellation and verification contract at the time. ADR-080 and the unified Session Contract now consolidate the applicable Computer Use rules; this ADR remains historical evidence for the Vision decision.
 ### Implementation progress — 2026-11-13
 
 - **Local Ollama Vision final image-egress fence — source implemented; focused Backend validation PASS (developer-reported):** source commit `08dfb483dc2b967d2f68e4d6922775a544041af2` adds Operation/request/deadline/consent/evidence revalidation before local visual evidence access and a mandatory callback after Ollama model capability discovery, immediately before the image-bearing generation POST. The callback revalidates the exact Operation scope and visual evidence metadata; image requests without an authorization callback fail closed.
@@ -3593,3 +3593,63 @@ The product goal is a closed-loop Computer Use experience: the selected model pr
 - **Desktop one-shot visual acquisition ledger — source implemented; focused Flutter validation PASS (developer-reported):** commits `e88ab8faa454940c18c323848a8762d27273d8f2`, `408427f5d9db6de126ec2a90ad8b089810c58eac`, `7f6937b9d617beb22e155f91fea522f627394bcc` and test-fixture correction `01be8d329ea62c0d97d9387b130f7c937a00d61a` add an Operation-keyed capture-attempt ledger and connect it to semantic target resolution and final observation. It prevents a second capture attempt for the same Operation, retains only the opaque Backend evidence reference, rejects conflicting references and clears state at terminal cleanup. Semantic target-resolution capture is guarded by the Operation deadline.
 - **Developer-run focused command on exact checkout `01be8d329ea62c0d97d9387b130f7c937a00d61a`:** from `desktop/`, `flutter test test/services/computer_use_visual_capture_ledger_test.dart` — **5 tests passed**.
 - This closes only the focused ledger unit-test slice. Live ScreenCaptureKit capture, TCC responsible-process attribution, cancellation during capture, packaged-app behavior, full Desktop/macOS E2E, API/Local live image delivery and overall ADR-079 acceptance remain open. ADR-079 remains **IMPLEMENTATION IN PROGRESS**; no production Action is enabled. Exact evidence and limitations: `docs/history/VALIDATION_LOG.md`.
+
+
+
+
+## ADR-080 — Task-Level Computer Use Session and Unified Provider Tool Contract
+
+**Date:** 2026-11-13  
+**Status:** ACCEPTED BY PRODUCT OWNER — ARCHITECTURE/DOCUMENTATION APPROVED; RUNTIME IMPLEMENTATION NOT STARTED  
+**Canonical contract:** [COMPUTER_USE_SESSION_CONTRACT.md](protocols/COMPUTER_USE_SESSION_CONTRACT.md) — sole normative Computer Use contract  
+**Architecture overview:** [COMPUTER_USE_ARCHITECTURE.md](computer-use/COMPUTER_USE_ARCHITECTURE.md)  
+**Supersedes:** ADR-076 and ADR-079 as the current normative Computer Use authority. Their historical decisions, security controls and implementation evidence are retained and consolidated here and in the canonical contract. This does not supersede unrelated decisions outside Computer Use.
+
+### Context
+
+The existing implementation has a durable, bounded Operation lifecycle, Backend-owned Action admission, explicit approval, deadline/cancellation fencing, evidence persistence and independent terminal verification. It also has Desktop AX/visual observation components and typed Local/API Vision adapters.
+
+However, the product Task lifecycle does not yet expose one generic Provider Tool Interface or a durable Task-level Session that coordinates repeated observe → propose → approve → execute → verify → feedback → replan cycles.
+
+The existing `POST /api/v1/computer-use/sessions` endpoint is a Request-bound ingress/bootstrap path. It registers request identity and returns an initial `created` state; it is not a durable Task-level Session Orchestrator, does not own iteration history, does not route generic Provider Tool Calls and does not implement replanning.
+
+The Task API's `computer_use_enabled` flag and single-Provider validation do not themselves create Tool integration. The inspected ProviderBridge execution path remains text-oriented. The durable production Action catalogue currently enables only `LAUNCH_APPLICATION` and `FOCUS_APPLICATION`; candidate interaction descriptors are not production authorization.
+
+### Decision
+
+1. **One durable Task-level Session:** Every Computer Use-enabled Task is coordinated by a Backend-owned Session bound to exactly one Request, Conversation, Provider/Model fingerprint, effective policy and Workspace identity where applicable. Session lifetime cannot exceed Request deadline.
+2. **Unified Provider Tool Interface:** Local and supported API Provider adapters receive a versioned, typed, allowlisted Tool surface. Tool calls are correlated to Session, iteration and Provider interaction. A Provider never chooses or instantiates an OS adapter.
+3. **Session and Operation are distinct:** Session coordinates the full Task and may contain multiple sequential Operations and Workspace Actions. A Computer Use Operation remains immutable, bounded, digest-bound and scoped to one Application Target.
+4. **No Task-wide approval:** Every UI-mutating Operation requires its own explicit user approval. Session approval, blanket consent and automatic scope expansion are prohibited. Each constituent Action still passes Backend admission, policy, target revalidation, deadline/cancellation, idempotency and independent verification.
+5. **Closed-loop feedback:** Trusted Operation results and Evidence are routed back to the same Session and original Provider fingerprint. Provider may replan only after the prior Tool/Operation outcome is resolved. Unknown side effects require reconciliation and are never automatically replayed.
+6. **Separate execution ownership:** Computer Use Agent owns visible UI observation and interaction. Local Agent owns Workspace inspection/mutation and test execution through Semantic Layer → ActionProtocol → ActionValidator → ActionExecutor → Workspace. Provider has no direct OS or filesystem authority.
+7. **Observation and Vision controls:** AX observation, Visual Capture and Image Processing/Disclosure are separate boundaries. Visual Capture requires operation-scoped user consent and macOS Screen Recording TCC. Image processing is default-deny and requires exact local model or API Provider/model/protocol/HTTPS endpoint binding plus a typed image adapter. WebView Providers remain text-only. No fan-out, fallback or WebView injection.
+8. **Capability is implementation-derived:** Provider tools and Action availability are determined by trusted Backend catalogues and adapter capability checks, not enum values, candidate descriptors, model output or documentation. No new Action is enabled by this ADR.
+9. **Durable state and recovery:** Session state and iteration events are persisted with monotonic revisions. Idempotency keys prevent duplicate Tool dispatch. Cancellation/deadline fences prevent late continuations. Interrupted operations with uncertain outcomes enter reconciliation; they are not replayed.
+10. **Bounded resources:** Each Session has finite, Backend-owned limits for lifetime, iterations, Tool Calls, Operations, evidence/payload size and concurrency. Provider cannot raise these limits.
+11. **Sequential cross-application tasks:** A Task may use multiple applications through separate Operations. Each Operation remains bound to one application and its uniquely identified visible window; cross-application Operations are prohibited.
+12. **Single normative contract:** All current Computer Use protocol rules are maintained in `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`. Architecture overview, UI notes, TCC acceptance and validation records may describe or prove behavior but cannot define competing contracts. Retired standalone contracts are removed after their relevant technical content is consolidated.
+
+### Consequences
+
+- The product architecture becomes Task-oriented without weakening Operation-level approval and execution fencing.
+- CU-A through CU-H are required before the full closed-loop product capability can be claimed.
+- Existing Request-bound ingress, Operation approval, Action ledger, Desktop capture and Vision adapters remain reusable components; they are not misrepresented as the complete Session implementation.
+- Existing legacy and candidate paths must be explicitly mapped to the unified Tool boundary; no compatibility path may bypass the canonical Backend execution authority.
+- The production durable Action catalogue remains Launch/Focus only until each additional Action completes its complete implementation and acceptance gate.
+- ADR-076 and ADR-079 remain historical records; their security/privacy constraints continue only as consolidated by this ADR and the canonical Session contract. No unrelated ADR decision is silently deleted.
+- This is an architecture/documentation decision. It does not change runtime code, enable Actions, prove live macOS/TCC behavior or establish E2E acceptance.
+
+### Implementation plan
+
+- CU-A — Session Domain, identity, state machine, durable store and event ledger.
+- CU-B — Provider Tool Interface and capability negotiation.
+- CU-C — AX/Visual Observation integration and consent.
+- CU-D — Operation Coordinator.
+- CU-E — Feedback routing and replanning.
+- CU-F — Local Agent / Workspace integration.
+- CU-G — Local/API/WebView Provider capability matrix.
+- CU-H — Task-level end-to-end, cancellation, recovery, privacy and platform acceptance.
+
+The detailed schemas, invariants, lifecycle, error model and acceptance criteria are normative only in the canonical Session Contract.
+
