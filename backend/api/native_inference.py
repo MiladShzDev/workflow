@@ -538,17 +538,16 @@ def _register_local_computer_use_request(
         raise HTTPException(status_code=409, detail={"code": "REQUEST_IDENTITY_CONFLICT"})
 
 
-def _read_local_operation_visual_evidence(
+def _validate_local_operation_visual_scope(
     request: dict, metadata: dict | None, *, model_id: str
-) -> bytes | None:
+) -> tuple[dict, list[str], Any]:
+    """Revalidate the exact approved local-model image scope and active inference."""
     reference = request.get("visual_evidence_ref")
     identities = {
         "operation_id": request.get("operation_id"),
         "approval_id": request.get("approval_id"),
         "operation_digest": request.get("operation_digest"),
     }
-    if reference is None and all(value is None for value in identities.values()):
-        return None
     if (
         metadata is None
         or not isinstance(reference, str)
@@ -565,20 +564,44 @@ def _read_local_operation_visual_evidence(
         or any(c not in "0123456789abcdef" for c in identities["operation_digest"])
     ):
         raise HTTPException(status_code=422, detail={"code": "INVALID_VISUAL_INFERENCE_IDENTITY"})
-    from api.computer_use_approvals import approval_store, visual_evidence_store
+    from api.computer_use_approvals import (
+        _operation_deadline_status,
+        approval_store,
+        visual_evidence_store,
+    )
+    from api.conversations import store as conversation_store
+    from core.agent_container import container
 
     operation = approval_store.get_operation(identities["operation_id"])
     if (
         not isinstance(operation, dict)
         or operation.get("status") not in {"approved", "executing"}
+        or operation.get("operation_id") != identities["operation_id"]
         or operation.get("approval_id") != identities["approval_id"]
         or operation.get("operation_digest") != identities["operation_digest"]
         or operation.get("request_id") != metadata["request_id"]
         or operation.get("conversation_id") != metadata["conversation_id"]
         or operation.get("provider_id") != metadata["provider_id"]
         or operation.get("model_id") != model_id
+        or conversation_store.find_request_conversation(metadata["request_id"])
+        != metadata["conversation_id"]
     ):
         raise HTTPException(status_code=409, detail={"code": "VISUAL_INFERENCE_OPERATION_MISMATCH"})
+
+    deadline_status = _operation_deadline_status(operation)
+    if deadline_status is not None:
+        raise HTTPException(status_code=409, detail={"code": deadline_status.upper()})
+
+    request_state = container.request_manager.get(metadata["request_id"])
+    if (
+        not isinstance(request_state, dict)
+        or request_state.get("status") != "running"
+        or request_state.get("computer_use_enabled") is not True
+        or request_state.get("provider") != metadata["provider_id"]
+        or request_state.get("computer_use_model_id") != model_id
+    ):
+        raise HTTPException(status_code=409, detail={"code": "COMPUTER_USE_SESSION_NOT_ACTIVE"})
+
     envelope = operation.get("envelope")
     visual = envelope.get("visual_observation") if isinstance(envelope, dict) else None
     scope = envelope.get("scope") if isinstance(envelope, dict) else None
@@ -611,26 +634,53 @@ def _read_local_operation_visual_evidence(
         or model_consent.get("destination") != "original_local_model"
     ):
         raise HTTPException(status_code=403, detail={"code": "LOCAL_MODEL_VISUAL_CONSENT_REQUIRED"})
-    evidence_metadata = visual_evidence_store.get_metadata(
-        reference,
-        operation_id=identities["operation_id"],
-        approval_id=identities["approval_id"],
+    return operation, targets, visual_evidence_store
+
+
+def _validate_local_operation_visual_evidence(
+    request: dict, metadata: dict | None, *, model_id: str
+) -> tuple[Any, list[str]]:
+    """Revalidate Operation, RequestState, consent and live evidence metadata."""
+    _, targets, evidence_store = _validate_local_operation_visual_scope(
+        request, metadata, model_id=model_id
+    )
+    evidence_metadata = evidence_store.get_metadata(
+        request["visual_evidence_ref"],
+        operation_id=request["operation_id"],
+        approval_id=request["approval_id"],
         request_id=metadata["request_id"],
         conversation_id=metadata["conversation_id"],
-        operation_digest=identities["operation_digest"],
+        operation_digest=request["operation_digest"],
     )
     if (
         not isinstance(evidence_metadata, dict)
         or evidence_metadata.get("application_id") != targets[0]
     ):
         raise HTTPException(status_code=409, detail={"code": "VISUAL_EVIDENCE_NOT_AVAILABLE"})
-    image = visual_evidence_store.get(
+    return evidence_store, targets
+
+
+def _read_local_operation_visual_evidence(
+    request: dict, metadata: dict | None, *, model_id: str
+) -> bytes | None:
+    reference = request.get("visual_evidence_ref")
+    identities = (
+        request.get("operation_id"),
+        request.get("approval_id"),
+        request.get("operation_digest"),
+    )
+    if reference is None and all(value is None for value in identities):
+        return None
+    evidence_store, _ = _validate_local_operation_visual_evidence(
+        request, metadata, model_id=model_id
+    )
+    image = evidence_store.get(
         reference,
-        operation_id=identities["operation_id"],
-        approval_id=identities["approval_id"],
+        operation_id=request["operation_id"],
+        approval_id=request["approval_id"],
         request_id=metadata["request_id"],
         conversation_id=metadata["conversation_id"],
-        operation_digest=identities["operation_digest"],
+        operation_digest=request["operation_digest"],
     )
     if image is None:
         raise HTTPException(status_code=409, detail={"code": "VISUAL_EVIDENCE_NOT_AVAILABLE"})
@@ -724,6 +774,11 @@ async def generate_with_local_ollama(request: dict):
             }
             if visual_image is not None:
                 inference_arguments["image"] = visual_image
+                inference_arguments["before_image_send"] = lambda: (
+                    _validate_local_operation_visual_evidence(
+                        request, metadata, model_id=request["model"]
+                    )
+                )
             result = await OllamaInferenceService().generate(**inference_arguments)
             return _local_cu_response(
                 result, metadata if request.get("computer_use_enabled", False) else None,
