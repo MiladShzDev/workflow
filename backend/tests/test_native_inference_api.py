@@ -1,4 +1,5 @@
 import unittest
+from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, patch
 from types import SimpleNamespace
 
@@ -803,6 +804,59 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
             "request_id": "request-1",
         }
 
+
+    def _vision_operation(self, *, expired=False):
+        operation_id = "1" * 32
+        approval_id = "2" * 32
+        operation_digest = "a" * 64
+        decision_digest = "b" * 64
+        created_at = datetime.now(timezone.utc)
+        if expired:
+            created_at -= timedelta(seconds=180)
+        return {
+            "status": "approved",
+            "operation_id": operation_id,
+            "approval_id": approval_id,
+            "operation_digest": operation_digest,
+            "decision_request_digest": decision_digest,
+            "request_id": "request-1",
+            "conversation_id": "conversation-1",
+            "provider_id": "local-provider-1",
+            "model_id": "llava:latest",
+            "created_at": created_at.isoformat(),
+            "envelope": {
+                "scope": {
+                    "application_targets": ["com.example.editor"],
+                    "deadline_seconds": 60 if expired else 120,
+                },
+                "visual_observation": {
+                    "desktop_consent": {
+                        "granted": True,
+                        "source": "authenticated_desktop_decision",
+                        "operation_id": operation_id,
+                        "request_id": "request-1",
+                        "conversation_id": "conversation-1",
+                        "approved_proposal_digest": decision_digest,
+                        "target_application_id": "com.example.editor",
+                        "target_scope": "unique_visible_application_window",
+                        "capture_mode": "one_shot",
+                        "max_frames": 1,
+                    },
+                    "local_model_consent": {
+                        "granted": True,
+                        "source": "authenticated_desktop_decision",
+                        "request_id": "request-1",
+                        "conversation_id": "conversation-1",
+                        "provider_id": "local-provider-1",
+                        "model_id": "llava:latest",
+                        "operation_id": operation_id,
+                        "approved_proposal_digest": decision_digest,
+                        "destination": "original_local_model",
+                    },
+                },
+            },
+        }
+
     def test_ollama_returns_correlated_untrusted_envelope(self):
         from agent.inference.ollama_inference import OllamaInferenceService
 
@@ -860,49 +914,15 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
         operation_digest = "a" * 64
         decision_digest = "b" * 64
         evidence_ref = "one-operation-visual-reference"
-        operation = {
-            "status": "approved",
-            "operation_id": operation_id,
-            "approval_id": approval_id,
-            "operation_digest": operation_digest,
-            "decision_request_digest": decision_digest,
-            "request_id": "request-1",
-            "conversation_id": "conversation-1",
-            "provider_id": "local-provider-1",
-            "model_id": "llava:latest",
-            "envelope": {
-                "scope": {"application_targets": ["com.example.editor"]},
-                "visual_observation": {
-                    "desktop_consent": {
-                        "granted": True,
-                        "source": "authenticated_desktop_decision",
-                        "operation_id": operation_id,
-                        "request_id": "request-1",
-                        "conversation_id": "conversation-1",
-                        "approved_proposal_digest": decision_digest,
-                        "target_application_id": "com.example.editor",
-                        "target_scope": "unique_visible_application_window",
-                        "capture_mode": "one_shot",
-                        "max_frames": 1,
-                    },
-                    "local_model_consent": {
-                        "granted": True,
-                        "source": "authenticated_desktop_decision",
-                        "request_id": "request-1",
-                        "conversation_id": "conversation-1",
-                        "provider_id": "local-provider-1",
-                        "model_id": "llava:latest",
-                        "operation_id": operation_id,
-                        "approved_proposal_digest": decision_digest,
-                        "destination": "original_local_model",
-                    },
-                },
-            },
-        }
+        operation = self._vision_operation()
         result = {
             "status": "completed", "model_id": "llava:latest",
             "response": "untrusted target", "generation_enabled": True,
         }
+        async def generate_with_revalidation(**kwargs):
+            kwargs["before_image_send"]()
+            return result
+
         with patch(
             "api.conversations.store.find_request_conversation",
             return_value="conversation-1",
@@ -911,13 +931,23 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
             return_value=True,
         ), patch(
             "core.agent_container.container.request_manager.get",
-            return_value={"status": "queued"},
+            side_effect=[
+                {"status": "queued"},
+                {
+                    "status": "running", "computer_use_enabled": True,
+                    "provider": "local-provider-1", "computer_use_model_id": "llava:latest",
+                },
+                {
+                    "status": "running", "computer_use_enabled": True,
+                    "provider": "local-provider-1", "computer_use_model_id": "llava:latest",
+                },
+            ],
         ), patch(
             "core.agent_container.container.request_manager.update_status",
             side_effect=[True, True, True],
         ), patch(
             "api.computer_use_approvals.approval_store.get_operation",
-            return_value=operation,
+            side_effect=[operation, operation],
         ), patch(
             "api.computer_use_approvals.visual_evidence_store.get_metadata",
             return_value={"application_id": "com.example.editor"},
@@ -925,7 +955,7 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
             "api.computer_use_approvals.visual_evidence_store.get",
             return_value=b"local image bytes",
         ) as read_evidence, patch.object(
-            OllamaInferenceService, "generate", new_callable=AsyncMock, return_value=result
+            OllamaInferenceService, "generate", new_callable=AsyncMock, side_effect=generate_with_revalidation
         ) as generate:
             response = self._client().post(
                 "/api/v1/native-inference/ollama/generate",
@@ -949,11 +979,123 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
             conversation_id="conversation-1",
             operation_digest=operation_digest,
         )
-        generate.assert_awaited_once_with(
-            model="llava:latest",
-            prompt="Resolve one visible target",
-            image=b"local image bytes",
+        generate.assert_awaited_once()
+        generate_kwargs = generate.await_args.kwargs
+        self.assertEqual(
+            {key: value for key, value in generate_kwargs.items() if key != "before_image_send"},
+            {
+                "model": "llava:latest",
+                "prompt": "Resolve one visible target",
+                "image": b"local image bytes",
+            },
         )
+        self.assertTrue(callable(generate_kwargs["before_image_send"]))
+
+
+    def test_ollama_image_inference_rejects_expired_operation_before_evidence_access(self):
+        from agent.inference.ollama_inference import OllamaInferenceService
+
+        operation = self._vision_operation(expired=True)
+        with patch(
+            "api.conversations.store.find_request_conversation",
+            return_value="conversation-1",
+        ), patch(
+            "core.agent_container.container.request_manager.register_local_computer_use_request",
+            return_value=True,
+        ), patch(
+            "core.agent_container.container.request_manager.get",
+            return_value={"status": "queued"},
+        ), patch(
+            "core.agent_container.container.request_manager.update_status",
+            side_effect=[True, True, True],
+        ), patch(
+            "api.computer_use_approvals.approval_store.get_operation",
+            return_value=operation,
+        ), patch(
+            "api.computer_use_approvals.visual_evidence_store.get_metadata",
+        ) as get_metadata, patch(
+            "api.computer_use_approvals.visual_evidence_store.get",
+        ) as get_evidence, patch.object(
+            OllamaInferenceService, "generate", new_callable=AsyncMock,
+        ) as generate:
+            response = self._client().post(
+                "/api/v1/native-inference/ollama/generate",
+                json={
+                    "model": "llava:latest",
+                    "prompt": "Resolve one visible target",
+                    **self._identity(),
+                    "visual_evidence_ref": "one-operation-visual-reference",
+                    "operation_id": operation["operation_id"],
+                    "approval_id": operation["approval_id"],
+                    "operation_digest": operation["operation_digest"],
+                },
+            )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["detail"]["code"], "OPERATION_DEADLINE_EXPIRED")
+        get_metadata.assert_not_called()
+        get_evidence.assert_not_called()
+        generate.assert_not_awaited()
+
+    def test_ollama_image_inference_rejects_cancellation_at_image_dispatch_boundary(self):
+        from agent.inference.ollama_inference import OllamaInferenceService
+
+        operation = self._vision_operation()
+        active = {
+            "status": "running", "computer_use_enabled": True,
+            "provider": "local-provider-1", "computer_use_model_id": "llava:latest",
+        }
+        cancelled = {**active, "status": "cancelled"}
+
+        async def invoke_authorization(**kwargs):
+            kwargs["before_image_send"]()
+            return {
+                "status": "completed", "model_id": "llava:latest",
+                "response": "untrusted target", "generation_enabled": True,
+            }
+
+        with patch(
+            "api.conversations.store.find_request_conversation",
+            return_value="conversation-1",
+        ), patch(
+            "core.agent_container.container.request_manager.register_local_computer_use_request",
+            return_value=True,
+        ), patch(
+            "core.agent_container.container.request_manager.get",
+            side_effect=[{"status": "queued"}, active, cancelled],
+        ), patch(
+            "core.agent_container.container.request_manager.update_status",
+            side_effect=[True, True, False],
+        ), patch(
+            "api.computer_use_approvals.approval_store.get_operation",
+            side_effect=[operation, operation],
+        ), patch(
+            "api.computer_use_approvals.visual_evidence_store.get_metadata",
+            return_value={"application_id": "com.example.editor"},
+        ) as get_metadata, patch(
+            "api.computer_use_approvals.visual_evidence_store.get",
+            return_value=b"local image bytes",
+        ) as get_evidence, patch.object(
+            OllamaInferenceService, "generate", new_callable=AsyncMock,
+            side_effect=invoke_authorization,
+        ) as generate:
+            response = self._client().post(
+                "/api/v1/native-inference/ollama/generate",
+                json={
+                    "model": "llava:latest",
+                    "prompt": "Resolve one visible target",
+                    **self._identity(),
+                    "visual_evidence_ref": "one-operation-visual-reference",
+                    "operation_id": operation["operation_id"],
+                    "approval_id": operation["approval_id"],
+                    "operation_digest": operation["operation_digest"],
+                },
+            )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["detail"]["code"], "COMPUTER_USE_SESSION_NOT_ACTIVE")
+        self.assertEqual(get_metadata.call_count, 2)
+        get_evidence.assert_called_once()
+        generate.assert_awaited_once()
+        self.assertTrue(callable(generate.await_args.kwargs["before_image_send"]))
 
     def test_gguf_model_identity_matches_flutter_basename_contract(self):
         from agent.inference.gguf_inference import GGUFInferenceService
