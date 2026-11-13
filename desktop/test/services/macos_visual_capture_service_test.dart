@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('com.myagent/backend-supervisor');
+  const operationId = 'oooooooooooooooooooooooooooooooo';
 
   tearDown(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -18,7 +19,10 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
       expect(call.method, 'captureApprovedVisualWindow');
-      expect(call.arguments, {'applicationId': 'com.example.editor'});
+      expect(call.arguments, {
+        'applicationId': 'com.example.editor',
+        'operationId': operationId,
+      });
       return {
         'image': bytes,
         'window_id': 42,
@@ -27,6 +31,7 @@ void main() {
     });
     final result = await MacOSVisualCaptureService.captureOneVisibleWindow(
       applicationId: 'com.example.editor',
+      operationId: operationId,
     );
     expect(result.bytes, bytes);
     expect(result.windowId, 42);
@@ -43,7 +48,7 @@ void main() {
       'window_frame': {'x': 0.0, 'y': 0.0, 'width': double.nan, 'height': 600.0},
     });
     await expectLater(
-      MacOSVisualCaptureService.captureOneVisibleWindow(applicationId: 'com.example.editor'),
+      MacOSVisualCaptureService.captureOneVisibleWindow(applicationId: 'com.example.editor', operationId: operationId),
       throwsFormatException,
     );
   });
@@ -58,6 +63,7 @@ void main() {
     await expectLater(
       MacOSVisualCaptureService.captureOneVisibleWindow(
         applicationId: '../outside',
+        operationId: operationId,
       ),
       throwsArgumentError,
     );
@@ -78,4 +84,36 @@ void main() {
       throwsFormatException,
     );
   });
+  test('cancels the native capture for the exact Operation', () async {
+    var cancelledOperationId = '';
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'cancelApprovedVisualWindow');
+      cancelledOperationId = (call.arguments as Map)['operationId'] as String;
+      return true;
+    });
+
+    final cancelled = await MacOSVisualCaptureService.cancelCapture(
+      operationId,
+    );
+
+    expect(cancelled, isTrue);
+    expect(cancelledOperationId, operationId);
+  });
+
+  test('rejects malformed Operation identity before native cancellation', () async {
+    var invoked = false;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+      invoked = true;
+      return true;
+    });
+
+    await expectLater(
+      MacOSVisualCaptureService.cancelCapture('../operation'),
+      throwsArgumentError,
+    );
+    expect(invoked, isFalse);
+  });
+
 }
