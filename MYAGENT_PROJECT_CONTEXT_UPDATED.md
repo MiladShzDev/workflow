@@ -8053,3 +8053,12 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - Candidate path binds fresh AX identity to visual evidence, requires a unique enabled checkbox, routes through dedicated native visual dispatch and uses independent AX state-toggle verification.
 - **Do not enable Visual CLICK:** capture-time window frame is not bound into visual evidence; current CGWindow frame is used at dispatch, so window movement/resizing can shift pixel mapping. Default durable Action catalogue remains Launch/Focus only; CLICK/PRESS_KEY/TYPE_TEXT remain disabled.
 - Live Quartz/CGEvent, TCC attribution, live cancellation/deadline, packaged-app behavior and Desktop/macOS E2E remain open. **Batch 7 remains OPEN.** No process-wide gate or `backend/data/` changes. This docs-only synchronization is not tested.
+
+
+## 2026-11-13 — ADR-079 Desktop one-shot visual acquisition ledger focused validation
+
+- Source/test commits: `e88ab8faa454940c18c323848a8762d27273d8f2`, `408427f5d9db6de126ec2a90ad8b089810c58eac`, `7f6937b9d617beb22e155f91fea522f627394bcc`, `01be8d329ea62c0d97d9387b130f7c937a00d61a`.
+- Desktop now tracks at most one native visual capture attempt per Operation. It retains only the opaque Backend evidence reference, rejects conflicting references, and clears state at terminal cleanup. Semantic target-resolution checks the Operation deadline before capture; final observation reuses existing evidence rather than starting a second capture.
+- Developer-confirmed exact checkout: `01be8d329ea62c0d97d9387b130f7c937a00d61a`. From `desktop/`, `flutter test test/services/computer_use_visual_capture_ledger_test.dart` returned **5 passed**.
+- Evidence is limited to the focused ledger unit tests. Live ScreenCaptureKit capture, macOS TCC responsible-process attribution, cancellation during capture, packaged-app execution, full Desktop/macOS E2E and overall ADR-079 acceptance remain open. No production Action was enabled.
+- Preserve all `backend/data/` artifacts. Exact validation provenance and limits are in `docs/history/VALIDATION_LOG.md`. This documentation-only synchronization was not tested.
