@@ -1,13 +1,12 @@
-## 2026-11-13 — ADR-079 API Vision request-lifecycle fencing (FOCUSED BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
+## 2026-11-13 — ADR-079 API Vision deadline and cancellation fences (FOCUSED BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
-- Source commits: `53b33ef87fe0e69e5c397a4c6458646b24a09697` adds the active RequestState guard to API Vision inference; `a9e14a980ec4964171d722675c4bc99b298aaeed` adds the inactive-request regression test.
-- The Vision endpoint now requires `RequestState.status == "awaiting_computer_use"` in addition to the existing request/Operation/provider/model identity and consent checks. A non-active Request is rejected before Provider lookup or visual-evidence metadata/byte access.
+- Source implementation commits: `3c2e38e780b528d776475879b71c8a941e3595ca` adds fail-closed Operation deadline validation, RequestState revalidation before evidence access and immediately before remote image disclosure, and durable Operation identity/status/deadline revalidation before the typed API Vision adapter. Test commit: `205dc0e4a063d0868f8d0c012cb7b6ed16c1e6e1` adds expired-deadline, cancellation-race and exact-destination success regressions.
+- The earlier active-RequestState guard remains in force: only `awaiting_computer_use` requests bound to the exact Operation/provider/model may proceed. Invalid or expired Operation deadlines are rejected before Provider lookup or evidence access. Cancellation or a changed/terminal Operation detected during preparation is rejected before image egress.
 - Developer-run command from repository root: `pytest -q backend/tests/test_computer_use_operation_api.py`.
-- Result supplied by the developer: **17 passed, 6 subtests passed in 0.52s**; zero failures.
-- Evidence provenance: terminal output was supplied by the developer. The output did not include `git rev-parse HEAD`; therefore the exact local checkout SHA at test time is not independently established here.
-- Acceptance boundary: focused validation of the named API module only. It does not establish full Backend-suite health, live macOS/TCC behavior, Desktop E2E, or overall ADR-079 acceptance. No formatter, analyzer, compile, build, full suite or live scenario is claimed.
-- No `backend/data/` files were changed. ADR-079 implementation remains in progress; no production Action is enabled by this increment.
-
+- Result supplied by the developer: **20 passed, 6 subtests passed in 0.49s**; zero failures.
+- Evidence provenance: terminal output and `git status --short --branch` were supplied by the developer. The branch reported `main...origin/main` with no ahead/behind marker; the output did not include `git rev-parse HEAD`, so the exact local checkout SHA at test time is not independently proven. Remote `main` was verified at `205dc0e4a063d0868f8d0c012cb7b6ed16c1e6e1`.
+- Acceptance boundary: PASS for the named Backend API test module only. This does not establish full Backend/Desktop regression, live API image delivery/privacy, Local-model vision delivery, live Debug macOS/TCC attribution, native UI effects or end-to-end observe/act/verify acceptance. ADR-079 remains in progress; no production Action is enabled by this increment.
+- No `backend/data/` files were changed. Preserve the developer's local runtime artifacts.
 ---
 
 ## 2026-11-12 — ProcessManager cancellation tombstone capacity (FOCUSED BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
