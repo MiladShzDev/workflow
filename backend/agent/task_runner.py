@@ -70,6 +70,9 @@ class TaskRunner:
         _deferred: bool = False,
         conversation_id: str | None = None,
         computer_use_enabled: bool = False,
+        computer_use_provider_id: str | None = None,
+        computer_use_model_id: str | None = None,
+        computer_use_provider_fingerprint: str | None = None,
     ) -> dict[str, Any]:
         task = task.strip()
         if not task:
@@ -111,6 +114,10 @@ class TaskRunner:
                 or existing_state.get("provider") != request_provider
                 or existing_state.get("prompt") != task
                 or existing_state.get("computer_use_enabled") is not computer_use_enabled
+                or existing_state.get("conversation_id") != conversation_id
+                or existing_state.get("computer_use_provider_id") != computer_use_provider_id
+                or existing_state.get("computer_use_model_id") != computer_use_model_id
+                or existing_state.get("computer_use_provider_fingerprint") != computer_use_provider_fingerprint
             ):
                 raise RuntimeError("Deferred request identity does not match its original admission")
             if existing_state.get("status") in self.request_manager.TERMINAL_STATUSES:
@@ -130,11 +137,33 @@ class TaskRunner:
             if existing_state.get("status") != "queued":
                 raise RuntimeError("Deferred request is not in its original queued state")
         else:
+            if computer_use_enabled and (
+                not isinstance(conversation_id, str) or not conversation_id.strip()
+                or not isinstance(computer_use_provider_id, str) or not computer_use_provider_id.strip()
+                or not isinstance(computer_use_model_id, str) or not computer_use_model_id.strip()
+                or not isinstance(computer_use_provider_fingerprint, str)
+                or len(computer_use_provider_fingerprint) != 64
+                or any(char not in "0123456789abcdef" for char in computer_use_provider_fingerprint)
+            ):
+                return {
+                    "success": False,
+                    "id": None,
+                    "task": task,
+                    "status": "invalid_request",
+                    "message": "Computer Use Task identity binding is incomplete",
+                    "created_at": datetime.now().isoformat(),
+                    "data": {},
+                    "actions": [],
+                }
             self.request_manager.create(
                 request_id,
                 request_provider,
                 task,
                 computer_use_enabled=computer_use_enabled,
+                conversation_id=conversation_id,
+                computer_use_provider_id=computer_use_provider_id,
+                computer_use_model_id=computer_use_model_id,
+                computer_use_provider_fingerprint=computer_use_provider_fingerprint,
             )
 
         # Provider-backed generic natural-language admission may take longer than
@@ -155,6 +184,9 @@ class TaskRunner:
                         request_id=request_id,
                         conversation_id=conversation_id,
                         computer_use_enabled=computer_use_enabled,
+                        computer_use_provider_id=computer_use_provider_id,
+                        computer_use_model_id=computer_use_model_id,
+                        computer_use_provider_fingerprint=computer_use_provider_fingerprint,
                     )
                 )
                 self._background_runs.add(background)
@@ -562,6 +594,9 @@ class TaskRunner:
         request_id: str,
         conversation_id: str | None = None,
         computer_use_enabled: bool = False,
+        computer_use_provider_id: str | None = None,
+        computer_use_model_id: str | None = None,
+        computer_use_provider_fingerprint: str | None = None,
     ) -> None:
         try:
             await self.run(
@@ -572,6 +607,9 @@ class TaskRunner:
                 _deferred=True,
                 conversation_id=conversation_id,
                 computer_use_enabled=computer_use_enabled,
+                computer_use_provider_id=computer_use_provider_id,
+                computer_use_model_id=computer_use_model_id,
+                computer_use_provider_fingerprint=computer_use_provider_fingerprint,
             )
         except Exception as exc:
             self.request_manager.set_response(
