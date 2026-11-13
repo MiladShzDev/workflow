@@ -1,3 +1,14 @@
+## 2026-11-13 — ADR-080 and unified Task-level Computer Use documentation
+
+- Added ADR-080 and the single normative `COMPUTER_USE_SESSION_CONTRACT.md`.
+- Rebuilt `COMPUTER_USE_ARCHITECTURE.md` as the comprehensive architecture and source-backed implementation inventory.
+- Marked ADR-076 and ADR-079 as historical authorities; their applicable controls are consolidated, not discarded.
+- Consolidated the relevant discovery, screen observation, pointer/keyboard and cross-platform adapter contract material into the canonical Session Contract and architecture overview.
+- Removed superseded standalone Computer Use contract files after consolidation.
+- Task-level Session runtime, Provider Tool Interface and replanning remain unimplemented. No runtime code or Action catalogue changed.
+
+
+
 ## 2026-11-13 — ADR-079 Local Ollama Vision final image-egress revalidation (FOCUSED BACKEND VALIDATION PASS)
 
 - Added fail-closed Local Ollama visual scope validation for the approved Operation, request lifecycle, deadline, exact local model consent and persisted visual evidence before image bytes are read.
