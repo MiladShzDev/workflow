@@ -522,3 +522,15 @@ Filesystem, process and UI mutations remain distinct from read/evidence capabili
 ## 2026-11-09 — Durable Computer Use Operation Action consumer
 
 The Computer Use Operation path now has an internal, gated consumer for a previously admitted Action. It revalidates the durable Operation and exact request fence, rebuilds the Backend-owned descriptor, and dispatches one canonical Action through ActionExecutor and ComputerUseEngine. The macOS adapter then captures fresh read-only application-state evidence for launch/focus; the shared outcome verification service checks identity, provenance, digest and freshness before the durable Action ledger is closed. The exact cancellation fence is released only after the outcome write. An uncertain executor unwind retains the fence. This consumer is composed internally only: no HTTP route is exposed, the factory defaults disabled, Operation-level success attestation remains separate, and all other Action types remain outside this Operation execution allowlist.
+
+
+## 2026-11-13 — Computer Use architecture authority
+
+- **Current decision:** ADR-080 — Task-Level Computer Use Session and Unified Provider Tool Contract.
+- **Only normative Computer Use contract:** [docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md](protocols/COMPUTER_USE_SESSION_CONTRACT.md).
+- **Comprehensive implementation inventory:** [docs/computer-use/COMPUTER_USE_ARCHITECTURE.md](computer-use/COMPUTER_USE_ARCHITECTURE.md).
+- ADR-076 and ADR-079 remain historical records; applicable controls are consolidated into ADR-080 and the Session Contract.
+- The existing `/api/v1/computer-use/sessions` route is Request-bound bootstrap/ingress, not the future durable Task-level Session Orchestrator.
+- Current durable production Operation Action catalogue remains Launch/Focus only. Task-level Session, generic Provider Tool Interface, iteration persistence, feedback/replanning and Workspace integration are not implemented.
+- No runtime capability is enabled by this documentation decision.
+
