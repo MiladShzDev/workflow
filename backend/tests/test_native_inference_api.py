@@ -941,6 +941,10 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
                     "status": "running", "computer_use_enabled": True,
                     "provider": "local-provider-1", "computer_use_model_id": "llava:latest",
                 },
+                {
+                    "status": "running", "computer_use_enabled": True,
+                    "provider": "local-provider-1", "computer_use_model_id": "llava:latest",
+                },
             ],
         ), patch(
             "core.agent_container.container.request_manager.update_status",
