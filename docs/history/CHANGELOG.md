@@ -1388,3 +1388,13 @@ The exact Action request fence is released only after the terminal ledger write 
 - Developer-reported focused Backend validation: **139 passed, 38 subtests passed in 0.33s** across eight modules. Exact command and limits: `docs/history/VALIDATION_LOG.md`.
 - Visual CLICK remains candidate-only and disabled. Capture-time window geometry is not yet bound; current-frame mapping can drift after a window move/resize. Live Quartz/CGEvent, TCC, live cancellation/deadline, packaged-app and Desktop/macOS E2E remain open. Batch 7 remains incomplete. Default durable catalogue remains Launch/Focus only.
 - This docs-only synchronization was not tested. Preserve `backend/data/`.
+
+
+## 2026-11-13 — ADR-079 Desktop one-shot visual acquisition ledger
+
+- Added `ComputerUseVisualCaptureLedger` and integrated it with Operation semantic target-resolution and final observation. The Desktop now permits one native visual capture attempt per Operation, retains only the opaque Backend evidence reference, prevents a second distinct evidence reference and clears the ledger at terminal cleanup.
+- Added five focused Flutter tests for one-shot behavior, evidence-reference binding, conflicting/missing references, terminal cleanup and malformed Operation IDs.
+- Source/test commits: `e88ab8faa454940c18c323848a8762d27273d8f2`, `408427f5d9db6de126ec2a90ad8b089810c58eac`, `7f6937b9d617beb22e155f91fea522f627394bcc`, `01be8d329ea62c0d97d9387b130f7c937a00d61a`.
+- Developer-reported focused validation on exact checkout `01be8d329ea62c0d97d9387b130f7c937a00d61a`: `flutter test test/services/computer_use_visual_capture_ledger_test.dart` — **5 passed**.
+- This does not prove live ScreenCaptureKit/TCC behavior, in-flight cancellation, packaged-app behavior or Desktop/macOS E2E. ADR-079 remains implementation-in-progress; no production Action was enabled. Preserve `backend/data/`.
+- This documentation-only synchronization is not tested.
