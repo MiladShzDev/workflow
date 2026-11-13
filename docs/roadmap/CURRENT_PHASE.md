@@ -1,3 +1,16 @@
+## 2026-11-13 — Computer Use next phase: Task-level Session architecture
+
+**Current authority:** ADR-080 and `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`.
+
+- Architecture and documentation baseline approved; Task-level Session runtime implementation has not started.
+- Current durable Operation catalogue remains Launch/Focus only. Do not activate candidate interaction Actions.
+- Next implementation sequence: CU-A Session Domain → CU-B Provider Tool Interface → CU-C Observation → CU-D Operation Coordinator → CU-E Feedback/Replanning → CU-F Workspace → CU-G Provider capability matrix → CU-H E2E acceptance.
+- Existing Request-bound `/computer-use/sessions` ingress endpoint is not the durable Session Orchestrator.
+- Preserve the Operation approval boundary, single-application scope, per-Operation consent, independent verification, deadline/cancellation and non-replayable unknown outcomes.
+- No runtime tests were run for this documentation-only change.
+
+
+
 ## 2026-11-13 — ADR-079 Local Ollama Vision final image-egress fence (FOCUSED BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Source commit `08dfb483dc2b967d2f68e4d6922775a544041af2`; test correction commit `a8aebc45bcfe6c0c6a7a3a0d5389884f3927df81`.
