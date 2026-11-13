@@ -1,17 +1,17 @@
 > **Historical record notice (2026-11-13):** Older entries below may refer to standalone Operation v1 / Observation-Target contracts or to the former process-wide execution gate. Those contract files are retired and their current rules are consolidated into [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract) and [COMPUTER_USE_SESSION_CONTRACT.md](../protocols/COMPUTER_USE_SESSION_CONTRACT.md). Historical statements about a global default-off gate are not current requirements; do not reintroduce a process-wide gate. Preserve the dated implementation and validation evidence as historical records.
 
-## 2026-11-13 — ADR-080 architecture approved; CU-A domain/store source present, Task integration pending
+## 2026-11-13 — ADR-080 CU-A domain/store and Task admission identity binding (LOCAL VALIDATION PENDING)
 
 - ADR-080 and the unified Session Contract are the current Computer Use architecture/contract authorities.
-- `backend/agent/computer_use/session_domain.py` implements Session identity validation, state machine, event transitions and Provider/policy fingerprints.
-- `backend/agent/computer_use/session_store.py` implements durable snapshots, append-only event ledger, revision/idempotency checks, snapshot repair and base interrupted-work recovery.
-- Developer-reported local validation after fast-forward to `fe0524939`: `pytest -q backend/tests/test_computer_use_session_store.py` — **14 passed in 0.12s**. This evidence covers the Session Store test module only.
-- Task API/TaskRunner still do not create or manage these durable Sessions. The existing `POST /api/v1/computer-use/sessions` remains Request-bound ingress/bootstrap; it is not the Task-level Session Orchestrator.
+- `backend/agent/computer_use/session_domain.py` implements Session identity validation, state machine, event transitions and Provider/policy fingerprints; `session_store.py` implements durable snapshots, append-only event ledger, revision/idempotency checks, snapshot repair and base recovery.
+- Task API now requires an existing Conversation and one enabled API/Local Provider with one unambiguous model for `computer_use_enabled=true`. It computes the Provider fingerprint from trusted registry configuration. WebView Providers are rejected for Task-level Computer Use.
+- RequestState now persists the Conversation ID, Provider ID, exact Model ID and Provider fingerprint; TaskRunner verifies that binding remains unchanged through deferred execution.
+- Source commits: `594a14cfbe53e1a6af483640f376684cb9cd2d06`, `518e135779c20c7cbc47ca88877f9b1142b46644`, `fe6c1968b5d84cfb0b35e5dab70645c56a97a2b6`. Regression test commits: `d2bdf6cdb3000f32ab6874a0196db94f5918a82a`, `487f70e0a7a874ed5f03b6cb9a82455686df8238`.
+- **Local validation pending** for this Task admission increment. The prior developer-reported full Backend PASS applies to checkout `10cca4032), before these new commits; it does not validate this increment.
+- Task API/TaskRunner still do not create or manage durable Task-level Sessions. The existing `POST /api/v1/computer-use/sessions` remains Request-bound ingress/bootstrap, not the Task-level Session Orchestrator.
 - The generic ProviderBridge path remains text-oriented; no unified Provider Tool Interface, generic Tool dispatch or replanning loop is present.
-- Durable Operation, approval, admission, evidence, verification, one-shot visual capture ledger, ScreenCaptureKit bridge, Local Ollama and API Vision adapters exist in source with the limitations recorded in the architecture inventory.
 - Default durable Action catalogue remains `LAUNCH_APPLICATION` and `FOCUS_APPLICATION`; candidate CLICK/PRESS_KEY/TYPE_TEXT descriptors are not production authorization.
-- CU-A is PARTIAL pending Task API/TaskRunner binding, lifecycle/cancellation/recovery integration and broader validation. CU-B through CU-H remain open.
-
+- CU-A remains PARTIAL pending durable Session creation, absolute Request deadline integration, cancellation/terminal reconciliation/restart recovery and local validation. CU-B through CU-H remain open.
 
 
 ## 2026-11-13 — ADR-079 Batch 2 Local Ollama Vision image-egress fence (FOCUSED BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
