@@ -58,6 +58,10 @@ class RequestStateManager:
         prompt: str,
         *,
         computer_use_enabled: bool = False,
+        conversation_id: str | None = None,
+        computer_use_provider_id: str | None = None,
+        computer_use_model_id: str | None = None,
+        computer_use_provider_fingerprint: str | None = None,
     ):
         with self._computer_use_admission_lock:
             if request_id in self.requests:
@@ -68,6 +72,10 @@ class RequestStateManager:
                 "provider": provider,
                 "prompt": prompt,
                 "computer_use_enabled": computer_use_enabled,
+                "conversation_id": conversation_id,
+                "computer_use_provider_id": computer_use_provider_id,
+                "computer_use_model_id": computer_use_model_id,
+                "computer_use_provider_fingerprint": computer_use_provider_fingerprint,
                 "status": "created",
                 "response": None,
                 "progress": [],
