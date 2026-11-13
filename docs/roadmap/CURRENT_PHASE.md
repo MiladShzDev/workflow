@@ -145,3 +145,14 @@
 - **Known unresolved blocker:** visual pixel mapping uses the current CGWindow frame at dispatch; capture-time window geometry is not stored/bound. A window move/resize can therefore invalidate pixel-to-screen correspondence. Keep Visual CLICK candidate-only and disabled until geometry binding/revalidation and full acceptance.
 - **Action catalogue:** unchanged; Launch/Focus only. CLICK, PRESS_KEY and TYPE_TEXT remain disabled. No process-wide gate and no `backend/data/` changes.
 - This documentation-only synchronization is not tested.
+
+
+## 2026-11-13 — ADR-079 Batch 3 Desktop one-shot visual acquisition ledger (FOCUSED FLUTTER VALIDATION PASS)
+
+- Added an Operation-keyed Desktop capture-attempt ledger. It allows only one native visual acquisition attempt per Operation, stores only the Backend-issued opaque evidence reference, rejects conflicting references and clears state at terminal cleanup.
+- Integrated the ledger into both semantic target-resolution and final Operation observation so a prior successful capture is reused by reference rather than capturing the same window again. The semantic target-resolution path checks the Operation deadline before native capture.
+- Source/test commits: `e88ab8faa454940c18c323848a8762d27273d8f2`, `408427f5d9db6de126ec2a90ad8b089810c58eac`, `7f6937b9d617beb22e155f91fea522f627394bcc`, `01be8d329ea62c0d97d9387b130f7c937a00d61a`.
+- Developer-confirmed checkout `01be8d329ea62c0d97d9387b130f7c937a00d61a`; from `desktop/`, `flutter test test/services/computer_use_visual_capture_ledger_test.dart` — **5 passed**.
+- **Validated boundary:** focused ledger unit tests only. Live macOS ScreenCaptureKit/TCC attribution, capture-time cancellation, packaged-app execution and Desktop/macOS observe/act/verify E2E remain unvalidated. No production Action was enabled; preserve `backend/data/`.
+- **Next:** audit and test the native capture cancellation/deadline/TCC handoff, including whether capture-in-flight can be interrupted and whether the responsible packaged app receives the TCC grant. ADR-079 remains in progress.
+- This is a documentation-only synchronization; no tests or validation commands were run for this docs update.
