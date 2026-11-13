@@ -290,7 +290,7 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
             session["session_id"],
             expected_revision=reconciliation["revision"],
             event_type="Reconciled",
-            payload={"outcome": "no_replay"},
+            payload={"operation_id": "o" * 32, "outcome": "no_replay"},
             idempotency_key="reconciled",
         )["session"]
         cancelled = self.store.record_event(
