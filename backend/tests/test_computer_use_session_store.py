@@ -230,6 +230,28 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
         self.assertEqual(cancelled["status"], SessionStatus.CANCELLED.value)
         self.assertEqual(cancelled["cancellation_state"], "cancelled")
 
+    def test_restart_finishes_cancellation_for_idle_session(self):
+        session = self.create()
+        active = self.store.record_event(
+            session["session_id"],
+            expected_revision=1,
+            event_type="SessionActivated",
+            payload={},
+            idempotency_key="activate",
+        )["session"]
+        self.store.record_event(
+            session["session_id"],
+            expected_revision=active["revision"],
+            event_type="SessionCancellationRequested",
+            payload={"reason": "user_cancelled"},
+            idempotency_key="cancel-requested",
+        )
+        recovered = ComputerUseSessionStore(self.root)
+        recovered.recover_interrupted()
+        result = recovered.get(session["session_id"])
+        self.assertEqual(result["status"], SessionStatus.CANCELLED.value)
+        self.assertEqual(result["cancellation_state"], "cancelled")
+
     def test_event_ledger_repairs_snapshot_after_interrupted_snapshot_write(self):
         session = self.create()
         self.store.record_event(
