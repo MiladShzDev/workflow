@@ -1,6 +1,7 @@
 import json
 import logging
 import uuid
+from collections.abc import Mapping
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
@@ -8,6 +9,8 @@ from pydantic import BaseModel, Field
 from core.agent_container import container
 from agent.task_runner import TaskRunner
 from api.conversations import store as conversation_store
+from agent.providers.models import ProviderType
+from agent.computer_use.session_domain import build_provider_fingerprint
 
 
 logger = logging.getLogger(__name__)
@@ -42,6 +45,39 @@ class HistoryMetadataRequest(BaseModel):
     title: str | None = Field(default=None, max_length=200)
     annotation: str | None = Field(default=None, max_length=2000)
     archived: bool | None = None
+
+
+def _resolve_computer_use_provider_binding(provider_id: str) -> tuple[str, str] | None:
+    """Resolve immutable Computer Use Provider/Model identity from trusted config."""
+    provider = container.provider_registry.get(provider_id)
+    if (
+        provider is None
+        or getattr(provider, "id", None) != provider_id
+        or getattr(provider, "provider_type", None) not in {ProviderType.API, ProviderType.LOCAL}
+        or getattr(provider, "enabled", None) is not True
+    ):
+        return None
+
+    configuration = getattr(provider, "configuration", None)
+    if not isinstance(configuration, Mapping):
+        return None
+    body = configuration.get("body")
+    configured_models = {
+        value
+        for value in (
+            configuration.get("model_id"),
+            body.get("model") if isinstance(body, Mapping) else None,
+        )
+        if isinstance(value, str) and value.strip()
+    }
+    if len(configured_models) != 1:
+        return None
+    model_id = next(iter(configured_models))
+    try:
+        fingerprint = build_provider_fingerprint(provider, model_id)
+    except (TypeError, ValueError):
+        return None
+    return model_id, fingerprint
 
 
 @router.post("/task")
@@ -129,6 +165,29 @@ async def create_task(
                 "message": "computer_use_enabled requires exactly one selected provider",
             }
 
+    computer_use_provider_id = None
+    computer_use_model_id = None
+    computer_use_provider_fingerprint = None
+    if computer_use_enabled:
+        if conversation_id is None:
+            return {
+                "success": False,
+                "status": "invalid_request",
+                "error_code": "computer_use_requires_conversation",
+                "message": "computer_use_enabled requires an existing conversation_id",
+            }
+        selected_provider_id = provider_name if provider_name is not None else provider_names[0]
+        binding = _resolve_computer_use_provider_binding(selected_provider_id)
+        if binding is None:
+            return {
+                "success": False,
+                "status": "invalid_request",
+                "error_code": "computer_use_provider_not_eligible",
+                "message": "Computer Use requires one enabled API or local Provider with one unambiguous configured model and a valid endpoint identity",
+            }
+        computer_use_provider_id = selected_provider_id
+        computer_use_model_id, computer_use_provider_fingerprint = binding
+
     request_id = str(uuid.uuid4())
     if conversation_id is not None:
         try:
@@ -145,6 +204,9 @@ async def create_task(
         computer_use_enabled=computer_use_enabled,
         _request_id=request_id,
         conversation_id=conversation_id,
+        computer_use_provider_id=computer_use_provider_id,
+        computer_use_model_id=computer_use_model_id,
+        computer_use_provider_fingerprint=computer_use_provider_fingerprint,
     )
 
 
