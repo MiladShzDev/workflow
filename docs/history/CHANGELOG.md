@@ -1,3 +1,21 @@
+## 2026-11-13 — ADR-080 Computer Use regression fixes validated by full Backend suite
+
+- **Validated local source checkout:** `10cca4032` (the developer supplied the fast-forward from `9c0494c87` to `10cca4032` before running tests). The terminal output did not include the full `git rev-parse HEAD` value; the abbreviated fast-forward target is recorded as shown.
+- **Focused command** (repository root):
+  ```bash
+  pytest -q \
+    backend/tests/test_computer_use_execution_use_case.py \
+    backend/tests/test_computer_use_payload_import_action_integration.py
+  ```
+  **Result:** **26 passed in 2.20s**, zero failures.
+- **Full Backend command** (repository root): `pytest -q backend/tests`.
+  **Result:** **2,918 passed, 11 skipped, 448 subtests passed in 16.09s**, zero failures.
+- **Fix commits included in the tested fast-forward:** `3b23aa3ed55b8badcaabd652217789b7d292274d` updates the canonical-executor regression to use the supported `launch_application` Chat path while retaining the `UNVERIFIED` assertion when independent outcome evidence is absent; `690e7bec23ebe4de5d289a674821bf5ac8e8e7ef` removes the obsolete process-wide `enabled` argument from the payload integration test; `038cc7190fe7fd9df25d539980cab8ef4e3076ff` clarifies the request-scoped execution gate in the use-case docstring.
+- **Evidence provenance:** both commands, fast-forward output and complete pytest summaries were supplied by the developer from the local Mac. The assistant did not execute tests. No claim is made about tests outside `backend/tests`, Desktop/Flutter tests, live macOS/TCC behavior, or end-to-end acceptance.
+- **Acceptance boundary:** full Backend suite PASS for this checkout. This does not by itself mean ADR-080 CU-A is accepted; Task API/TaskRunner durable Session lifecycle integration and the remaining ADR-080 batches remain open. Preserve all `backend/data/` artifacts.
+
+---
+
 ## 2026-11-13 — ADR-080 CU-A Session Store validation fixture correction
 
 - Corrected opaque identifier fixtures in `backend/tests/test_computer_use_session_store.py` to use valid lowercase hexadecimal IDs without weakening Production validation.
