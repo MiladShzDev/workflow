@@ -298,7 +298,7 @@ Read in this order before making implementation changes:
 - Provider must not directly mutate Workspace. Workspace mutation stays behind Local Agent.
 - `RUN_PROCESS` and `CLOSE_APPLICATION` remain denied. Do not introduce arbitrary shell, arbitrary executable, AppleScript source or unrestricted input flags.
 - Computer Use Execution Gate remains default-off. Do not enable it as part of implementation.
-- ADR-073's v1 boundary remains authoritative: screenshots, image bytes, Base64, media URLs and multimodal references MUST NOT be sent to Local or remote Provider inference through Computer Use.
+- Historical ADR-073 imposed a text-only visual-disclosure boundary; it is superseded for current Computer Use policy by ADR-080. Visual evidence may be processed or disclosed only under the exact Operation-scoped capture consent, separate image-processing consent, and exact destination/model consent required by `COMPUTER_USE_SESSION_CONTRACT.md`. No implicit consent, fanout, fallback, WebView injection or opaque destination is permitted; absent any required consent, image processing/disclosure MUST fail closed.
 - Accessibility (AX) remains the preferred semantic observation path. Screenshot capture, if later implemented, is local-only, opt-in, explicitly bound to the approved Operation and separately subject to Screen Recording TCC. No silent AX-to-screenshot fallback.
 - An Operation approval is not a session-wide grant and does not bypass per-Action policy, freshness, cancellation, timeout, idempotency or outcome verification.
 - An unknown execution outcome blocks replay and dependent continuation. No blind retry.
