@@ -1,3 +1,9 @@
+## 2026-11-13 — ADR-080 CU-A Session Store focused validation
+
+- Test correction commit: `fe05249394adadfa18cb824d217214772b6fec11`; developer-reported local run of `pytest -q backend/tests/test_computer_use_session_store.py` returned **14 passed in 0.12s** after fast-forward to `fe0524939`.
+- Session domain/state machine and durable snapshot/event store/recovery source are present; they are not yet wired into Task API/TaskRunner. CU-A remains partial.
+- Next: implement trusted Task/Request/Conversation/Provider/Model Session binding and lifecycle integration. Full Backend, Desktop/macOS and E2E acceptance remain open.
+
 # Current Computer Use Architecture Authority — 2026-11-13
 
 - **Current architecture decision:** ADR-080 — Task-Level Computer Use Session and Unified Provider Tool Contract.
