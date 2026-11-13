@@ -2,12 +2,13 @@
 
 **Current authority:** ADR-080 and `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`.
 
-- Architecture and documentation baseline approved; Task-level Session runtime implementation has not started.
+- CU-A domain source exists: `session_domain.py` implements Session identity/state transitions and `session_store.py` implements durable snapshots, append-only events, revision/idempotency checks and base recovery. Task API/TaskRunner integration is still missing; CU-A is therefore PARTIAL, not accepted.
+- Developer-reported local validation after fast-forward to `fe0524939`: `pytest -q backend/tests/test_computer_use_session_store.py` — **14 passed in 0.12s**. This is focused Store coverage only; no full Backend suite or Task lifecycle integration is established.
 - Current durable Operation catalogue remains Launch/Focus only. Do not activate candidate interaction Actions.
-- Next implementation sequence: CU-A Session Domain → CU-B Provider Tool Interface → CU-C Observation → CU-D Operation Coordinator → CU-E Feedback/Replanning → CU-F Workspace → CU-G Provider capability matrix → CU-H E2E acceptance.
-- Existing Request-bound `/computer-use/sessions` ingress endpoint is not the durable Session Orchestrator.
+- Next bounded slice: connect the existing Session domain/store to Task admission with trusted Provider/Model identity, immutable Request/Conversation binding, deadline clamping, and fail-closed cancellation/terminal recovery. Do not reuse the Request-bound ingress endpoint as the Task orchestrator.
+- Subsequent sequence: CU-B Provider Tool Interface → CU-C Observation → CU-D Operation Coordinator → CU-E Feedback/Replanning → CU-F Workspace → CU-G Provider capability matrix → CU-H E2E acceptance.
 - Preserve the Operation approval boundary, single-application scope, per-Operation consent, independent verification, deadline/cancellation and non-replayable unknown outcomes.
-- No runtime tests were run for this documentation-only change.
+- The reported test command was run locally by the developer; the assistant did not execute it.
 
 
 
