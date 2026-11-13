@@ -1,3 +1,16 @@
+## 2026-11-13 — ADR-080 CU-A Session Store fixture correction (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- **Source commit:** `fe05249394adadfa18cb824d217214772b6fec11` on `main`; changed `backend/tests/test_computer_use_session_store.py` only.
+- **Change:** replaced invalid non-hex repeated opaque IDs in iteration/operation/tool-call fixtures with valid lowercase hexadecimal IDs; added a regression proving a non-hex `IterationStarted.iteration_id` is rejected without persisting an event or advancing Session revision. Production validation was not weakened.
+- **Developer-run command** (repository root, after `git fetch origin` and `git merge --ff-only origin/main`):
+  ```bash
+  pytest -q backend/tests/test_computer_use_session_store.py
+  ```
+  **Result:** **14 passed in 0.12s**, zero failures.
+- **Evidence provenance:** fast-forward output to abbreviated commit `fe0524939` and complete focused pytest output were supplied by the developer. A full local commit SHA from `git rev-parse HEAD` was not supplied; the remote source commit SHA above is the exact commit returned by GitHub.
+- **Acceptance boundary:** focused Session Store module only. No full Backend suite, TaskRunner integration, Provider Tool Interface, Desktop/macOS, TCC or end-to-end validation is established. CU-A remains PARTIAL pending Task lifecycle integration and broader regression evidence.
+- The assistant did not execute local tests. No `backend/data/` files were changed.
+
 ## 2026-11-13 — ADR-080 documentation consolidation (DOCUMENTATION REVIEW ONLY)
 
 - **Base repository commit:** `9bc7fbd2a3d2b9e73c02aae65b1594ddce0f1d81` on remote `main`.
