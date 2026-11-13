@@ -1,3 +1,9 @@
+## 2026-11-13 — CU-A Task admission integration regression correction (LOCAL RETEST PENDING)
+
+- Developer-reported focused run at `89edccb70`: 2 failed, 26 passed, 23 subtests passed. One failure was an unhashable Provider test double in the type eligibility check; the other was passing optional Computer Use kwargs to TaskRunner even when the feature was disabled.
+- Fix commit `09a4b58068f71d16cd46c29f89b944ff820a672e` changes the type comparison to tuple membership and preserves the prior TaskRunner call signature when Computer Use is off.
+- Retest pending; exact evidence and command are in `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-13 — ADR-080 CU-A Task admission identity binding
 
 - **Source commits:** `594a14cfbe53e1a6af483640f376684cb9cd2d06` adds Task API admission checks for an existing Conversation and one enabled API/Local Provider with one unambiguous configured model; it computes the Provider fingerprint from trusted configuration and passes the binding to TaskRunner. `518e135779c20c7cbc47ca88877f9b1142b46644` persists the Conversation, Provider ID, exact Model ID and Provider fingerprint in RequestState. `fe6c1968b5d84cfb0b35e5dab70645c56a97a2b6` preserves and revalidates the binding across deferred Task execution. `8ac927a35b7a8d81e0c98f10dc77aa8dd3186cc0` applies the completeness guard before both initial and deferred execution.
