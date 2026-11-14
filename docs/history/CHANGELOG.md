@@ -1,3 +1,9 @@
+## 2026-11-13 — ADR-080 CU-A lifecycle callback regression correction
+
+- Developer reported the focused lifecycle regression set passing (**52 passed, 23 subtests**) and the full Backend suite with one failure (**2,934 passed, 1 failed, 11 skipped, 451 subtests**).
+- The failure was a stale composition assertion expecting the Request terminal callback to point directly at payload cleanup. Updated it to assert the lifecycle wrapper and added a regression test proving the wrapper delegates to payload cleanup.
+- Commits: `50c1093e039ca15d227a971e4079f8f409065b64`, `cae5bf9c75680c9e8485465a39b747adf95f6ba1`. Re-run the composition test and full Backend suite; no post-fix PASS is claimed yet.
+
 ## 2026-11-13 — ADR-080 CU-A Request/Session lifecycle reconciliation
 
 - Connected Request terminal lifecycle to the durable Task-level Computer Use Session. AgentContainer recovers interrupted Sessions before Request recovery and retries reconciliation for already-terminal Computer Use Requests during startup.
