@@ -123,6 +123,17 @@ class OperationFeedbackTests(unittest.TestCase):
         with self.assertRaises(OperationFeedbackError):
             build_operation_feedback(_session(), operation)
 
+    def test_terminal_feedback_rejects_any_unresolved_action(self):
+        operation = _operation("failed")
+        operation["action_ledger"].append({
+            "action_id": "9" * 32,
+            "status": "unknown",
+            "outcome_verified": False,
+            "evidence_id": None,
+        })
+        with self.assertRaises(OperationFeedbackError):
+            build_operation_feedback(_session(), operation)
+
     def test_tampered_persisted_feedback_is_rejected(self):
         session = _session()
         feedback = build_operation_feedback(session, _operation())
