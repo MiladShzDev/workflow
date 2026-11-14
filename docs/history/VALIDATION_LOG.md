@@ -1,23 +1,22 @@
-## 2026-11-14 — ADR-080 distinct Request rejection terminal outcome (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-14 — ADR-080 distinct Request rejection terminal outcome (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
-- Added the explicit terminal Session status `REJECTED` and append-only `SessionRejected` event. Parent Request status `rejected` now maps to this outcome rather than `SessionFailed`.
-- Operation-level `ApprovalDecided(decision=rejected)` remains distinct: it rejects only the proposed Operation and leaves the Task Session active for replanning.
-- Rejection cannot clear an executing or unknown Operation. Parent Request rejection first preserves `RECONCILIATION_REQUIRED`; after independent terminal Operation reconciliation, the Session transitions to `REJECTED`. Deadline expiry and an already accepted cancellation retain precedence.
-- Regression tests cover idempotent idle rejection, the distinction between Operation approval rejection and Task Request rejection, and the executing/unknown Operation fence through terminal reconciliation.
-- Source commits: `5058d03b69e540ecd4211f9702206d185740c04b`, `498c1bc24036a02dbef3daf40473f4591a2df0de`, `d603446559a95d7eaf46d1d273aea29b066ae62c`, `fb9ce08e222b5d392d06325f2e6755328a738622`, `c59bc4d612f461d8295aace37cebf5a8971a9327`; regression test commits: `bdf9716dcb77e8caedbf0410725eae731bdc5755`, `afc7ada77962526d1fd027eda6ece6b5ca52eaed`, `703198e3b141cd375b36fbf48e811d6d99c8ec94`.
-- **Local validation pending; no PASS is claimed.**
-- Required focused command:
-  ```bash
-  pytest -q \
-    backend/tests/test_computer_use_task_session_lifecycle.py \
-    backend/tests/test_computer_use_session_store.py \
-    backend/tests/test_computer_use_operation_terminal_verification.py
-  ```
-- If focused tests pass, run `pytest -q backend/tests`.
-- Prior developer-reported full Backend PASS on checkout `94c1a20d3ace853d06c24c667f494a683b0f5b31` predates this rejection-state batch and is not evidence for these changes.
+- Developer-supplied local Mac output for the rejection-state batch:
+  - Focused command:
+    ```bash
+    pytest -q \
+      backend/tests/test_computer_use_task_session_lifecycle.py \
+      backend/tests/test_computer_use_session_store.py \
+      backend/tests/test_computer_use_operation_terminal_verification.py
+    ```
+  - Focused result: **49 passed in 0.55s**.
+  - Full Backend command: `pytest -q backend/tests`.
+  - Full Backend result: **3,022 passed, 11 skipped, 460 subtests passed in 16.63s**; zero failures.
+- The supplied terminal output does not include `git rev-parse HEAD`; therefore the exact locally tested commit SHA is **not established by this evidence**. The output is developer-reported, not executed by the assistant.
+- **Rejection-state batch: PASS** for the focused tests and full Backend pytest suite as reported. This does not establish live macOS/TCC behavior, packaged-app responsible-process attribution, Desktop/macOS E2E, or overall ADR-080 acceptance.
 - CU-A remains PARTIAL; CU-B remains BLOCKED. Live macOS/TCC and Desktop/macOS E2E remain separate acceptance gates.
 
 ---
+
 
 ## 2026-11-14 — ADR-080 macOS Focus identity and Request terminal-cleanup regression correction (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
