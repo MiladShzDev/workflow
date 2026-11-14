@@ -413,6 +413,22 @@ class OperationTerminalVerificationTests(unittest.TestCase):
         )
         self.assertEqual(self.verifier.calls, 1)
 
+    def test_verified_operation_failure_reconciles_session_to_feedback(self):
+        self._make_reconciliation_session()
+        self.verifier.failed_conditions = ("application_focused",)
+
+        result = self._use_case(session_store=self.session_store).verify_and_finalize(self._request())
+
+        self.assertEqual(result.status, OperationTerminalVerificationStatus.FAILED)
+        operation = self.approval_store.get_operation(self.operation.operation_id)
+        self.assertEqual(operation["status"], "failed")
+        session = self.session_store.find_by_request("request-1")
+        self.assertEqual(session["status"], "feedback")
+        self.assertIsNone(session["active_operation_id"])
+        events = self.session_store.list_events(session["session_id"])
+        self.assertEqual(events[-1]["event_type"], "Reconciled")
+        self.assertEqual(events[-1]["payload"]["operation_status"], "failed")
+
     def test_terminal_operation_replay_repairs_session_after_cross_store_crash(self):
         self._make_reconciliation_session(cancelled=True)
 
