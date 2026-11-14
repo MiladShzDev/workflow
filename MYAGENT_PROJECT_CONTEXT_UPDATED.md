@@ -1,3 +1,11 @@
+## 2026-11-13 — ADR-080 CU-A Action-level unknown outcome reconciliation VALIDATED
+
+- Developer-reported focused validation: **68 passed, 6 subtests passed in 0.80s** across Action execution, Operation API, Operation Store and startup recovery.
+- Developer-reported full Backend suite: **2,945 passed, 11 skipped, 451 subtests passed in 16.65s**, zero failures.
+- Regression correction commit: `97fb00e4a93fcfa672e6132bd88ffe0e7aa89762`. A terminal Action outcome cannot be changed to a conflicting result; matching outcome/Evidence replay is idempotent.
+- Scope validated: durable single-use dispatch marker, read-only Launch/Focus Action reconciliation, durable Action Evidence, Store CAS and authenticated local reconciliation route. No Action is replayed during reconciliation.
+- Operation-level goal verification and Session finalization remain open. CU-A is PARTIAL; CU-B remains blocked. Exact commands and evidence provenance: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-13 — ADR-080 CU-A Action-level unknown outcome reconciliation (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added a durable single-use dispatch_started_at marker before Action dispatch; an existing marker prevents replay and marker persistence failure prevents dispatch.
