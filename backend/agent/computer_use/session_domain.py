@@ -97,6 +97,7 @@ ALLOWED_SESSION_TRANSITIONS: dict[str, frozenset[str]] = {
         SessionStatus.EXPIRED.value,
     }),
     SessionStatus.COMPLETED.value: frozenset(),
+    SessionStatus.REJECTED.value: frozenset(),
     SessionStatus.FAILED.value: frozenset(),
     SessionStatus.CANCELLED.value: frozenset(),
     SessionStatus.EXPIRED.value: frozenset(),
