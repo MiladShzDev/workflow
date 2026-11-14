@@ -99,6 +99,15 @@ Session جایگزین Request یا Operation نیست. Request مالک چرخ�
 
 **الزام تطبیق در بازیابی و terminal reconciliation:** پیش از هر transition از Request terminal به Session یا از terminal Operation به Session، Backend باید RequestState معتبر را با snapshot پایدار Session تطبیق دهد: `request_id`، `conversation_id`، Provider ID canonical و Computer Use، `model_id`، `computer_use_provider_fingerprint` و `computer_use_enabled=true`. مسیر read-only Operation terminal recovery علاوه بر این باید `session.request_id` و `policy_fingerprint` را با Request و fingerprint سیاست جاری Backend تطبیق دهد. هر اختلافی باید پیش از verifier یا هر mutation در Session با خطای fail-closed متوقف شود؛ recovery مجاز به بازسازی یا جایگزینی binding از داده‌ی Provider یا Request scope ناپایدار نیست. این بررسی هویت، مجوز dispatch جدید ایجاد نمی‌کند و هیچ Action نامعلومی را replay نمی‌کند.
 
+### 4.1 Immutable Task Postcondition Manifest
+
+هر Computer Use Task در Backend Task Admission یک TaskPostconditionManifest نسخه‌دار دریافت می‌کند. Manifest به SHA-256 متن Task نرمال‌شده متصل است و در RequestState، Session snapshot و تمام نسخه‌های event-ledger ثابت می‌ماند.
+
+ورودی اختیاری computer_use_postconditions در POST /api/v1/task فقط آرایه‌ای ساختاریافته از objectهای دقیق {condition, application_id} است. در نسخه فعلی فقط application_running و application_focused مجازند. Backend مقدارهای verifier_id=macos.operation_state.v1 و evidence_source=macos.accessibility را خودش تعیین می‌کند؛ caller نمی‌تواند verifier یا Evidence را انتخاب کند. تعداد، اندازه، uniqueness و کلیدهای ورودی محدود و validate می‌شوند.
+
+Manifest شامل schema_version، source، task_sha256، postconditions، verification_status و manifest_sha256 است. نبود criteria با verification_status=unverifiable و آرایه خالی ثبت می‌شود؛ این حالت هرگز مجوز completion نیست. Criteria صرفاً تعریف end-state مورد انتظار است، نه Evidence تحقق آن. پاسخ Provider، تعداد Operationها یا ادعای completion هیچ‌کدام نمی‌توانند Manifest را تغییر دهند.
+
+**محدودیت این increment:** در حال حاضر catalogue فقط postconditionهای وضعیت Application را تعریف می‌کند. Manifest admission و persistence پیاده‌سازی می‌شود؛ Task-level aggregation، verifier مستقل برای مجموعه کامل Manifest و durable completion attestation هنوز لازم‌اند. بنابراین حتی Manifest با وضعیت ready نیز به‌تنهایی اجازه SessionCompleted نمی‌دهد.
 ## 5. Session State Machine
 
 وضعیت‌های canonical:
