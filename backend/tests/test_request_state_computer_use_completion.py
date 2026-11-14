@@ -41,6 +41,20 @@ class RequestStateComputerUseCompletionTests(unittest.TestCase):
         self.assertEqual(observed_states, ["running"])
         self.assertEqual(manager.get("request-task-completion")["status"], "completed")
 
+    def test_prepared_flag_without_backend_commit_hook_fails_closed(self):
+        manager = self._active_manager(before_complete=None)
+        self.assertTrue(manager.set_response(
+            "request-task-completion",
+            {"success": True, "status": "completed"},
+            completion_prepared=True,
+        ))
+        state = manager.get("request-task-completion")
+        self.assertEqual(state["status"], "failed")
+        self.assertEqual(
+            state["response"]["reason"],
+            "computer_use_task_completion_unverified",
+        )
+
     def test_failed_completion_guard_prevents_parent_request_success(self):
         manager = self._active_manager(before_complete=lambda _request_id: False)
         self.assertTrue(manager.set_response(
