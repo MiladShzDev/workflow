@@ -38,7 +38,7 @@ from agent.computer_use.approval_store import (
 )
 from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
 from agent.computer_use.models import ComputerUseAction
-from agent.computer_use.operation_evidence_store import OperationEvidenceStore
+from agent.computer_use.operation_evidence_store import OperationEvidenceConflict, OperationEvidenceStore
 from agent.computer_use.outcome_verification import (
     semantic_target_verification_id,
     ActionOutcomeAttestation,
