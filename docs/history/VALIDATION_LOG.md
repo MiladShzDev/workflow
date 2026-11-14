@@ -11,7 +11,7 @@
   - Focused result: **49 passed in 0.55s**.
   - Full Backend command: `pytest -q backend/tests`.
   - Full Backend result: **3,022 passed, 11 skipped, 460 subtests passed in 16.63s**; zero failures.
-- The supplied terminal output does not include `git rev-parse HEAD`; therefore the exact locally tested commit SHA is **not established by this evidence**. The output is developer-reported, not executed by the assistant.
+- Exact developer-confirmed local checkout: `222bf328cef1487a983531319b0b55eb0aa9bdfa` on `main`; the developer supplied `git rev-parse HEAD` after the focused and full Backend test summaries. The test output and SHA are developer-reported from the local Mac; the assistant did not execute these tests.
 - **Rejection-state batch: PASS** for the focused tests and full Backend pytest suite as reported. This does not establish live macOS/TCC behavior, packaged-app responsible-process attribution, Desktop/macOS E2E, or overall ADR-080 acceptance.
 - CU-A remains PARTIAL; CU-B remains BLOCKED. Live macOS/TCC and Desktop/macOS E2E remain separate acceptance gates.
 
