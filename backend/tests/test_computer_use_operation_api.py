@@ -1181,7 +1181,24 @@ class ComputerUseOperationApiTests(unittest.TestCase):
 
 
 
-    def test_session_completion_rejects_client_assertion_without_mutating_request_or_evidence(self):
+    def test_session_completion_uses_backend_evidence_before_request_commit(self):
+        from types import SimpleNamespace
+
+        request_state = {
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "computer_use_enabled": True,
+            "status": "awaiting_computer_use",
+        }
+        session = {
+            "session_id": "1" * 32,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+        }
+        prepared = SimpleNamespace(
+            status="prepared",
+            reason="task_completion_attestation_persisted",
+        )
         with (
             patch.object(
                 approval_api.conversation_store,
@@ -1190,24 +1207,97 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             ),
             patch.object(
                 approval_api.container.request_manager,
-                "complete_computer_use_session",
-            ) as complete_request,
+                "get",
+                side_effect=[request_state, {**request_state, "status": "completed"}],
+            ),
             patch.object(
-                approval_api.approval_store,
-                "cancel_unconsumed_for_request",
-            ) as cancel_approvals,
+                approval_api.container.computer_use_session_store,
+                "find_by_request",
+                return_value=session,
+            ),
             patch.object(
-                approval_api.approval_store,
-                "cancel_unconsumed_operations_for_request",
-            ) as cancel_operations,
+                approval_api.container.computer_use_task_completion_finalizer,
+                "prepare",
+                return_value=prepared,
+            ) as prepare,
             patch.object(
-                approval_api.container.computer_use_observation_registry,
-                "clear_request",
-            ) as clear_observations,
+                approval_api,
+                "run_in_threadpool",
+                new=AsyncMock(return_value=prepared),
+            ) as run_capture,
             patch.object(
-                approval_api.visual_evidence_store,
-                "clear_request",
-            ) as clear_visual_evidence,
+                approval_api.container.request_manager,
+                "set_response",
+                return_value=True,
+            ) as set_response,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/sessions/{self.request_id}/complete",
+                json={"conversation_id": self.conversation_id},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["success"])
+        self.assertEqual(response.json()["status"], "completed")
+        run_capture.assert_awaited_once()
+        self.assertIs(run_capture.await_args.args[0], prepare)
+        self.assertEqual(
+            run_capture.await_args.kwargs,
+            {"session_id": session["session_id"], "request_id": self.request_id},
+        )
+        set_response.assert_called_once_with(
+            self.request_id,
+            {
+                "success": True,
+                "status": "completed",
+                "reason": "computer_use_task_completion_verified",
+            },
+            completion_prepared=True,
+        )
+
+    def test_session_completion_unverified_evidence_keeps_request_open(self):
+        from types import SimpleNamespace
+
+        request_state = {
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "computer_use_enabled": True,
+            "status": "awaiting_computer_use",
+        }
+        session = {
+            "session_id": "2" * 32,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+        }
+        unverified = SimpleNamespace(
+            status="unverified",
+            reason="task_postcondition_not_satisfied",
+        )
+        with (
+            patch.object(
+                approval_api.conversation_store,
+                "find_request_conversation",
+                return_value=self.conversation_id,
+            ),
+            patch.object(
+                approval_api.container.request_manager,
+                "get",
+                return_value=request_state,
+            ),
+            patch.object(
+                approval_api.container.computer_use_session_store,
+                "find_by_request",
+                return_value=session,
+            ),
+            patch.object(
+                approval_api,
+                "run_in_threadpool",
+                new=AsyncMock(return_value=unverified),
+            ),
+            patch.object(
+                approval_api.container.request_manager,
+                "set_response",
+            ) as set_response,
         ):
             response = self.client.post(
                 f"/api/v1/computer-use/sessions/{self.request_id}/complete",
@@ -1217,13 +1307,86 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {
             "success": False,
-            "status": "trusted_completion_evidence_required",
+            "status": "task_completion_unverified",
+            "reason": "task_postcondition_not_satisfied",
         })
-        complete_request.assert_not_called()
-        cancel_approvals.assert_not_called()
-        cancel_operations.assert_not_called()
-        clear_observations.assert_not_called()
-        clear_visual_evidence.assert_not_called()
+        set_response.assert_not_called()
+
+    def test_session_completion_rejects_non_awaiting_request_before_evidence_capture(self):
+        with (
+            patch.object(
+                approval_api.conversation_store,
+                "find_request_conversation",
+                return_value=self.conversation_id,
+            ),
+            patch.object(
+                approval_api.container.request_manager,
+                "get",
+                return_value={
+                    "request_id": self.request_id,
+                    "conversation_id": self.conversation_id,
+                    "computer_use_enabled": True,
+                    "status": "completed",
+                },
+            ),
+            patch.object(
+                approval_api.container.computer_use_task_completion_finalizer,
+                "prepare",
+            ) as prepare,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/sessions/{self.request_id}/complete",
+                json={"conversation_id": self.conversation_id},
+            )
+
+        self.assertEqual(response.json(), {
+            "success": False,
+            "status": "request_not_awaiting_computer_use",
+        })
+        prepare.assert_not_called()
+
+    def test_session_completion_rejects_mismatched_session_before_evidence_capture(self):
+        with (
+            patch.object(
+                approval_api.conversation_store,
+                "find_request_conversation",
+                return_value=self.conversation_id,
+            ),
+            patch.object(
+                approval_api.container.request_manager,
+                "get",
+                return_value={
+                    "request_id": self.request_id,
+                    "conversation_id": self.conversation_id,
+                    "computer_use_enabled": True,
+                    "status": "awaiting_computer_use",
+                },
+            ),
+            patch.object(
+                approval_api.container.computer_use_session_store,
+                "find_by_request",
+                return_value={
+                    "session_id": "3" * 32,
+                    "request_id": self.request_id,
+                    "conversation_id": "9" * 32,
+                },
+            ),
+            patch.object(
+                approval_api.container.computer_use_task_completion_finalizer,
+                "prepare",
+            ) as prepare,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/sessions/{self.request_id}/complete",
+                json={"conversation_id": self.conversation_id},
+            )
+
+        self.assertEqual(response.json(), {
+            "success": False,
+            "status": "task_session_identity_mismatch",
+        })
+        prepare.assert_not_called()
+
 
 
 if __name__ == "__main__":
