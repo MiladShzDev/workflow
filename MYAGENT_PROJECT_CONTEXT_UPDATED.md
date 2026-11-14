@@ -1,8 +1,9 @@
-## 2026-11-14 — ADR-080 Desktop trusted-completion boundary synchronization (LOCAL VALIDATION PENDING)
+## 2026-11-14 — ADR-080 Desktop trusted-completion boundary validated
 
-Desktop now treats the Backend's `trusted_completion_evidence_required` response as pending rather than successful completion. Request prompt/context is retained unless the Backend explicitly confirms trusted completion. Backend and Desktop regressions were updated to cover the fail-closed boundary. Source/test commits: `4106fb4d53a800665166009060b39ed29da9dcf9`, `3863463e7f809b9fb0b1a7b6ebc17d39dd95ace9`, `7dbb12ebdd90a7c8efd52e587893cf864bc08d88`, `934ad73f71ba3d9c2796e0d61aecdfe416d44a6b`. Local validation is pending; no PASS is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.
+Desktop regression suite now passes on exact local checkout `d832e2c143008c7e9e3406a1faa4994f5f2f61e9`: **46 passed**. The initial 45-pass/1-failure run exposed a missing explicit `local-only` phrase in the local Operation target prompt; commit `d832e2c143008c7e9e3406a1faa4994f5f2f61e9` now limits target resolution to fresh local AX evidence and rejects remote or inferred UI state. Dart format gate: 3 files, 0 changed. Developer-reported Backend results: focused **71 passed, 8 subtests**; full suite **2,959 passed, 11 skipped, 451 subtests** (Backend test checkout SHA not supplied). Local Desktop source/test edits and Backend/data runtime artifacts remain uncommitted and preserved. CU-A remains PARTIAL; CU-B remains BLOCKED. Backend-owned completion attestation, independent Task postcondition verification, distinct cancellation/rejection/failure terminal paths and Desktop/macOS E2E remain open. Exact validation provenance: `docs/history/VALIDATION_LOG.md`.
 
 ---
+
 
 ## 2026-11-14 — ADR-080 CU-A immutable Request/Session recovery identity fence validated
 
