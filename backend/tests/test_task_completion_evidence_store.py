@@ -1,0 +1,142 @@
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from agent.computer_use.task_completion_evidence_store import (
+    TaskCompletionEvidenceStore,
+    TaskEvidenceConflict,
+)
+
+
+class TaskCompletionEvidenceStoreTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.store = TaskCompletionEvidenceStore(self.root)
+        self.binding = {
+            "request_id": "request-task-1",
+            "session_id": "a" * 32,
+            "conversation_id": "conversation-task-1",
+            "task_sha256": hashlib.sha256(b"open editor").hexdigest(),
+            "manifest_sha256": hashlib.sha256(b"manifest").hexdigest(),
+            "application_id": "com.example.editor",
+            "condition": "application_running",
+            "verifier_id": "macos.operation_state.v1",
+            "evidence_source": "macos.accessibility",
+            "source_evidence_ref": "local-observation-1",
+            "observed_at": "2026-11-14T10:00:00+00:00",
+            "content": json.dumps({
+                "application_id": "com.example.editor",
+                "running": True,
+                "pid": 123,
+            }).encode(),
+            "idempotency_key": "task-observation-1",
+        }
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def store_record(self, **overrides):
+        values = dict(self.binding)
+        values.update(overrides)
+        return self.store.store_observation(**values)
+
+    def read_record(self, evidence_id, **overrides):
+        values = {
+            key: self.binding[key]
+            for key in (
+                "request_id", "session_id", "conversation_id", "task_sha256",
+                "manifest_sha256", "application_id", "condition",
+            )
+        }
+        values.update(overrides)
+        return self.store.read_observation(evidence_id=evidence_id, **values)
+
+    def test_store_and_read_are_durable_across_store_recreation(self):
+        record = self.store_record()
+        reopened = TaskCompletionEvidenceStore(self.root)
+        metadata, content = reopened.read_observation(
+            evidence_id=record["evidence_id"],
+            request_id=self.binding["request_id"],
+            session_id=self.binding["session_id"],
+            conversation_id=self.binding["conversation_id"],
+            task_sha256=self.binding["task_sha256"],
+            manifest_sha256=self.binding["manifest_sha256"],
+            application_id=self.binding["application_id"],
+            condition=self.binding["condition"],
+        )
+        self.assertEqual(metadata, record)
+        self.assertEqual(content, self.binding["content"])
+        self.assertEqual(metadata["content_sha256"], hashlib.sha256(content).hexdigest())
+
+    def test_matching_idempotent_retry_returns_same_record(self):
+        first = self.store_record()
+        second = self.store_record()
+        self.assertEqual(first, second)
+        self.assertEqual(len(list((self.root / "records").glob("*.json"))), 1)
+
+    def test_reusing_idempotency_key_with_changed_content_is_rejected(self):
+        self.store_record()
+        with self.assertRaises(TaskEvidenceConflict):
+            self.store_record(content=b'{"running":false}')
+
+    def test_reusing_idempotency_key_with_changed_manifest_is_rejected(self):
+        self.store_record()
+        with self.assertRaises(TaskEvidenceConflict):
+            self.store_record(manifest_sha256=hashlib.sha256(b"other").hexdigest())
+
+    def test_read_rejects_cross_request_session_or_manifest_binding(self):
+        record = self.store_record()
+        for override in (
+            {"request_id": "other-request"},
+            {"session_id": "b" * 32},
+            {"manifest_sha256": hashlib.sha256(b"other").hexdigest()},
+            {"application_id": "com.example.other"},
+            {"condition": "application_focused"},
+        ):
+            with self.subTest(override=override):
+                with self.assertRaises(TaskEvidenceConflict):
+                    self.read_record(record["evidence_id"], **override)
+
+    def test_invalid_verifier_source_condition_and_timestamp_fail_closed(self):
+        invalid = (
+            {"verifier_id": "provider.claim"},
+            {"evidence_source": "provider.output"},
+            {"condition": "provider_says_done"},
+            {"observed_at": "2026-11-14T10:00:00"},
+        )
+        for override in invalid:
+            with self.subTest(override=override):
+                with self.assertRaises(ValueError):
+                    self.store_record(**override)
+
+    def test_empty_and_oversized_evidence_are_rejected(self):
+        with self.assertRaises(ValueError):
+            self.store_record(content=b"")
+        with self.assertRaises(ValueError):
+            self.store_record(content=b"x" * (self.store.MAX_CONTENT_BYTES + 1))
+
+    def test_corrupted_record_is_rejected_on_read(self):
+        record = self.store_record()
+        path = self.root / "records" / f"{record['evidence_id']}.json"
+        data = json.loads(path.read_text())
+        data["content_sha256"] = "0" * 64
+        path.write_text(json.dumps(data))
+        with self.assertRaises(TaskEvidenceConflict):
+            self.read_record(record["evidence_id"])
+
+    def test_symlinked_record_is_rejected(self):
+        record = self.store_record()
+        path = self.root / "records" / f"{record['evidence_id']}.json"
+        target = self.root / "outside.json"
+        target.write_text(path.read_text())
+        path.unlink()
+        path.symlink_to(target)
+        with self.assertRaises(TaskEvidenceConflict):
+            self.read_record(record["evidence_id"])
+
+
+if __name__ == "__main__":
+    unittest.main()
