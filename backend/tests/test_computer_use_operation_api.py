@@ -1180,9 +1180,6 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         self.assertEqual(body["visual"]["status"], "unavailable")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
     def test_session_completion_rejects_client_assertion_without_mutating_request_or_evidence(self):
         with (
@@ -1227,3 +1224,7 @@ if __name__ == "__main__":
         cancel_operations.assert_not_called()
         clear_observations.assert_not_called()
         clear_visual_evidence.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()
