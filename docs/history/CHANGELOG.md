@@ -3,7 +3,8 @@
 - Added `SessionStatus.REJECTED` and the durable `SessionRejected` event for an explicitly rejected parent Request.
 - Preserved the semantic distinction between rejecting a Task Request and rejecting one approved Operation; an Operation approval rejection still returns the Session to ACTIVE.
 - Rejected Requests do not terminalize a Session while a native Operation has an unknown outcome. The existing reconciliation fence must clear first.
-- Added regression tests for idempotent rejection and rejection after Operation reconciliation.
+- Added regression tests for idempotent rejection, Operation-level approval rejection semantics, and rejection after Operation reconciliation.
+- Source/test commits: `5058d03b69e540ecd4211f9702206d185740c04b`, `498c1bc24036a02dbef3daf40473f4591a2df0de`, `d603446559a95d7eaf46d1d273aea29b066ae62c`, `fb9ce08e222b5d392d06325f2e6755328a738622`, `c59bc4d612f461d8295aace37cebf5a8971a9327`, `bdf9716dcb77e8caedbf0410725eae731bdc5755`, `afc7ada77962526d1fd027eda6ece6b5ca52eaed`, `703198e3b141cd375b36fbf48e811d6d99c8ec94`.
 - Local validation is pending; exact commands and acceptance boundaries are recorded in `docs/history/VALIDATION_LOG.md`.
 
 ---
