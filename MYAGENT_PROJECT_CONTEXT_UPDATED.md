@@ -1,3 +1,10 @@
+## 2026-11-13 — ADR-080 CU-A lifecycle callback regression correction (SOURCE TESTS COMMITTED; REVALIDATION PENDING)
+
+- Developer validation: focused lifecycle command passed (52 tests, 23 subtests). Full Backend suite reported 2,934 passed, 1 failed, 11 skipped, 451 subtests; the sole failure was an outdated assertion that expected direct payload cleanup as the Request terminal callback.
+- Updated the composition assertion to expect the Session-reconciling AgentContainer wrapper and added a regression test verifying wrapper delegation to payload cleanup.
+- Commits: `50c1093e039ca15d227a971e4079f8f409065b64`, `cae5bf9c75680c9e8485465a39b747adf95f6ba1`.
+- Re-run the composition test and full Backend suite after updating local `main`. No post-fix PASS is claimed.
+
 ## 2026-11-13 — ADR-080 CU-A Request/Session lifecycle reconciliation (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Request terminal callbacks now reconcile the durable Task Session with its parent Request and are replayed for existing terminal Computer Use Requests during startup.
