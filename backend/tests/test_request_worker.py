@@ -164,6 +164,64 @@ class RequestWorkerLifecycleTests(RequestStoreIsolationMixin, unittest.IsolatedA
         self.assertEqual(engine.max_active, 1)
         self.assertEqual(engine.active, 0)
 
+    async def test_expired_computer_use_request_never_dispatches_engine(self):
+        manager = RequestStateManager()
+        manager.create(
+            "worker-cu-expired", "provider-api", "inspect screen",
+            computer_use_enabled=True, computer_use_deadline_seconds=0.01,
+        )
+        await asyncio.sleep(0.02)
+        engine = ControlledEngine()
+        worker = RequestWorker(engine)
+        self.assertTrue(await worker.submit(
+            "worker-cu-expired", "default", "text-generation", "inspect screen", manager,
+        ))
+        result = await worker._tasks["worker-cu-expired"]
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(manager.get("worker-cu-expired")["status"], "failed")
+        self.assertEqual(engine.calls, [])
+
+    async def test_queue_wait_consumes_computer_use_request_deadline(self):
+        manager = RequestStateManager()
+        engine = ControlledEngine(delay=0.12)
+        worker = RequestWorker(engine, max_concurrent_requests=1)
+        self._create(manager, "worker-cu-queue-holder")
+        self.assertTrue(await worker.submit(
+            "worker-cu-queue-holder", "default", "coding", "holder", manager,
+        ))
+        holder = worker._tasks["worker-cu-queue-holder"]
+        await engine.started.wait()
+
+        manager.create(
+            "worker-cu-queued", "provider-api", "inspect screen",
+            computer_use_enabled=True, computer_use_deadline_seconds=0.025,
+        )
+        self.assertTrue(await worker.submit(
+            "worker-cu-queued", "default", "text-generation", "inspect screen", manager,
+        ))
+        queued = worker._tasks["worker-cu-queued"]
+        result = await queued
+        await holder
+        self.assertEqual(result["status"], "failed")
+        self.assertNotIn("worker-cu-queued", engine.calls)
+        self.assertEqual(manager.get("worker-cu-queued")["status"], "failed")
+
+    async def test_malformed_computer_use_deadline_fails_closed(self):
+        manager = RequestStateManager()
+        manager.create(
+            "worker-cu-malformed", "provider-api", "inspect screen",
+            computer_use_enabled=True,
+        )
+        manager.requests["worker-cu-malformed"].pop("deadline_at")
+        engine = ControlledEngine()
+        worker = RequestWorker(engine)
+        self.assertTrue(await worker.submit(
+            "worker-cu-malformed", "default", "text-generation", "inspect screen", manager,
+        ))
+        result = await worker._tasks["worker-cu-malformed"]
+        self.assertEqual(result["status"], "failed")
+        self.assertEqual(engine.calls, [])
+
     async def test_request_timeout_is_terminal_and_cleans_engine(self):
         manager = RequestStateManager()
         engine = ControlledEngine(delay=1.0)
