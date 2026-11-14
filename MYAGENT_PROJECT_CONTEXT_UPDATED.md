@@ -1,3 +1,10 @@
+## 2026-11-13 — ADR-080 CU-A lifecycle regression correction validation PASS (DEVELOPER-REPORTED)
+
+- Developer reran `pytest -q backend/tests/test_agent_container_computer_use_composition.py`: **17 passed, 5 subtests passed in 0.22s**.
+- Developer reran `pytest -q backend/tests`: **2,936 passed, 11 skipped, 451 subtests passed in 18.92s**, zero failures.
+- This supersedes the prior 2,934 passed / 1 failed result. Evidence is the developer's terminal output; the assistant did not execute local tests. The exact local checkout SHA was not included.
+- The lifecycle callback correction is now regression-tested and the Backend suite is green. CU-A remains PARTIAL: independent reconciliation of unknown native Operation outcomes and full end-to-end lifecycle acceptance are still open. CU-B has not started.
+
 ## 2026-11-13 — ADR-080 CU-A lifecycle callback regression correction (SOURCE TESTS COMMITTED; REVALIDATION PENDING)
 
 - Developer validation: focused lifecycle command passed (52 tests, 23 subtests). Full Backend suite reported 2,934 passed, 1 failed, 11 skipped, 451 subtests; the sole failure was an outdated assertion that expected direct payload cleanup as the Request terminal callback.
