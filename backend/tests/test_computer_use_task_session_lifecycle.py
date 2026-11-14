@@ -132,6 +132,40 @@ class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
         self.assertEqual(repeated, result)
         self.assertEqual(len(self.store.list_events(result["session_id"])), 3)
 
+    def test_rejected_operation_approval_keeps_task_session_active(self):
+        session = self.store.record_event(
+            self.session["session_id"], expected_revision=1,
+            event_type="SessionActivated", payload={},
+            idempotency_key="activate",
+        )["session"]
+        session = self.store.record_event(
+            self.session["session_id"], expected_revision=session["revision"],
+            event_type="IterationStarted", payload={"iteration_id": "1" * 32},
+            idempotency_key="iteration-start",
+        )["session"]
+        session = self.store.record_event(
+            self.session["session_id"], expected_revision=session["revision"],
+            event_type="OperationProposed", payload={"operation_id": "2" * 32},
+            idempotency_key="operation-proposed",
+        )["session"]
+        session = self.store.record_event(
+            self.session["session_id"], expected_revision=session["revision"],
+            event_type="IterationCompleted", payload={"iteration_id": "1" * 32},
+            idempotency_key="iteration-completed",
+        )["session"]
+        rejected = self.store.record_event(
+            self.session["session_id"], expected_revision=session["revision"],
+            event_type="ApprovalDecided",
+            payload={"operation_id": "2" * 32, "decision": "rejected"},
+            idempotency_key="approval-rejected",
+        )["session"]
+
+        self.assertEqual(rejected["status"], SessionStatus.ACTIVE.value)
+        self.assertIsNone(rejected["active_operation_id"])
+        self.assertNotIn("SessionRejected", [
+            event["event_type"] for event in self.store.list_events(rejected["session_id"])
+        ])
+
     def test_rejected_request_uses_distinct_terminal_session_event_idempotently(self):
         state = self._request_state("rejected")
         result = reconcile_terminal_request_session(self.store, state)
