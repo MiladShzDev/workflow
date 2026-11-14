@@ -1,8 +1,13 @@
-## 2026-11-13 — ADR-080 CU-A durable Task Session admission (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-13 — ADR-080 CU-A Request/Session lifecycle reconciliation (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
-- TaskRunner now creates a distinct durable Computer Use Session after RequestState persists the trusted Conversation/Provider/Model/fingerprint binding. Session deadline is bounded by the absolute Request deadline and the 900-second Session policy maximum; admission fails closed when the Store is unavailable or persistence fails.
-- Regression tests were added for identity binding and fail-closed admission. Local validation remains pending; exact commands are in `docs/history/VALIDATION_LOG.md`.
-- Cancellation propagation, terminal reconciliation and startup recovery orchestration remain open. CU-A is PARTIAL; CU-B has not started.
+- Request terminal callbacks now reconcile the durable Task Session with its parent Request and are replayed for existing terminal Computer Use Requests during startup.
+- Cancellation of an idle Session is durably recorded as `SessionCancellationRequested` followed by `SessionCancelled`. If a native Operation is executing or already has an unknown outcome, the Session is fenced in `RECONCILIATION_REQUIRED`; its active Operation is retained and never replayed or falsely marked terminal.
+- Request completion alone is not treated as proof that the Computer Use Task completed. Without trusted Session completion Evidence, the Session fails closed. An executing Operation remains under independent reconciliation even if its Request becomes terminal.
+- AgentContainer now runs Session interruption recovery before Request recovery, then retries reconciliation for already-terminal Requests. Request terminal callbacks run Session reconciliation and payload cleanup outside the Request admission lock.
+- Regression tests cover cancellation idempotency, missing completion Evidence, in-flight Operation fencing, restart recovery preservation and startup callback retry.
+- Source commits: `ba940082bcd8ec545d59cec0218ca5897dc99e0f`, `80dd4fdc684152ac534747e64e460b916082214f`, `6abea6eb8c6cd8b6367f8994875deb92e4f9993b`, `475e765b20b8fbb8fed128a46a557486205d604e`, `9327f967d3c9d03458cd85c92ff5cca50498941e`, `7e97ba7489167cdecf62298ea0db30b1932bbf09`.
+- Regression test commits: `2da0870ffe3b94cf3f371fb840b6c0739c3669bc`, `a1b7cff61ca0c8b021c48bca37ec86816757ae7f`.
+- Local validation for this new batch is pending. CU-A remains PARTIAL; independent reconciliation of unknown native outcomes and full end-to-end lifecycle acceptance remain open. CU-B has not started.
 
 ## 2026-11-13 — ADR-080 CU-A absolute Request deadline source committed (LOCAL VALIDATION PENDING)
 
