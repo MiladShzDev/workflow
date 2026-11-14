@@ -1,3 +1,15 @@
+## 2026-11-14 — ADR-080 CU-A immutable Request/Session recovery identity fence
+
+- Terminal Request and Operation-to-Session reconciliation now require the complete immutable RequestState/Session admission identity: Request, Conversation, Provider ID, Model ID, Provider fingerprint and Computer Use opt-in.
+- Read-only Operation recovery additionally checks the durable Session Request ID and current policy fingerprint before invoking the existing independent terminal verifier. Identity/policy drift fails closed; no Action dispatch or replay was added.
+- Added regressions for Provider fingerprint mismatch, Provider ID mismatch and policy fingerprint drift, including assertions that verifier/Session mutation do not occur on mismatch.
+- Source/test commits: 2323f6ed258e3ca894f54feb3af16f47c12118e8, 30aa17edd8500518e1a2018175c5a2506eaf54c2, f2d81391ab2104cdb86d5fb2c2402b22a7f1d3f6, aad9cdd00c410cb634ac2a26202b5ba96d46cc03, 623c5bedcfcbfc0df4c04903954bce5cc5cc26bb, 43e0d6cf8374b4bc819451879121d2718c13d54d.
+- Developer-reported validation on exact checkout `43e0d6cf8374b4bc819451879121d2718c13d54d`: focused nine-module suite **134 passed, 11 subtests passed**; full `pytest -q backend/tests` **2,959 passed, 11 skipped, 451 subtests passed**. Full provenance and acceptance limits: `docs/history/VALIDATION_LOG.md`.
+- CU-A remains PARTIAL; CU-B remains BLOCKED. Live macOS/TCC and full Task-level Provider feedback/replanning remain outside this validation.
+- This documentation-only synchronization was not tested. Preserve all local `backend/data/` and `data/` runtime artifacts.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A Operation terminal recovery and Session reconciliation (FOCUSED + FULL BACKEND PASS; DEVELOPER-REPORTED)
 
 - Validated local checkout: `0ff03dce9b5206be18b155bc399b255073fe5d68` on `main`; developer supplied the successful fast-forward output and exact `git rev-parse HEAD` before running tests.
