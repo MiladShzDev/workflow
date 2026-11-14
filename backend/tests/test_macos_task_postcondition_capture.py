@@ -27,6 +27,7 @@ class MacOSTaskPostconditionCaptureTests(unittest.TestCase):
             state_property="frontmost",
             timeout_seconds=15,
             request_id="request-task-1",
+            identity_property="bundle identifier",
         )
         self.assertEqual(result["application_id"], "com.example.editor")
         self.assertEqual(result["condition"], "application_focused")
