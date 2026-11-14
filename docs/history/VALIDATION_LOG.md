@@ -1,3 +1,15 @@
+## 2026-11-13 — ADR-080 CU-A lifecycle batch developer validation (FOCUSED PASS; FULL SUITE 1 FAILURE REPORTED)
+
+- Focused command: `pytest -q backend/tests/test_computer_use_task_session_lifecycle.py backend/tests/test_computer_use_session_store.py backend/tests/test_task_runner_computer_use_session_admission.py backend/tests/test_api_task_request_identity.py backend/tests/test_request_state_persistence.py`
+- Result reported by developer: **52 passed, 23 subtests passed in 0.59s**.
+- Full Backend command: `pytest -q backend/tests`
+- Result reported by developer: **2,934 passed, 1 failed, 11 skipped, 451 subtests passed in 16.95s**.
+- The single failure was `AgentContainerComputerUseCompositionTests.test_request_manager_uses_container_terminal_payload_cleanup`. Its assertion still expected RequestStateManager's callback to be the cleanup method directly. The implementation intentionally registers `AgentContainer._on_request_terminal`, which first reconciles the durable Session and then delegates to payload cleanup.
+- Corrected the stale composition assertion and added direct regression coverage that the wrapper delegates to payload cleanup. Test changes are committed in `50c1093e039ca15d227a971e4079f8f409065b64` and `cae5bf9c75680c9e8485465a39b747adf95f6ba1`.
+- Re-run the composition test and full Backend suite on the updated `main` checkout. The latest full-suite result is **not PASS** until that rerun succeeds.
+
+---
+
 ## 2026-11-13 — ADR-080 CU-A Task Session admission validation PASS (DEVELOPER-REPORTED; CHECKOUT SHA NOT PROVIDED)
 
 - Focused command: `pytest -q backend/tests/test_task_runner_computer_use_session_admission.py backend/tests/test_computer_use_session_store.py backend/tests/test_api_task_request_identity.py backend/tests/test_request_state_persistence.py`
