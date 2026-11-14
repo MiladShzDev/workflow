@@ -2,7 +2,7 @@
 
 **نسخه:** 1.0  
 **تاریخ تصویب معماری:** 2026-11-13  
-**وضعیت:** قرارداد معماری پذیرفته‌شده؛ Task-level durable Session admission و Request/Session lifecycle پیاده‌سازی شده؛ Action-level Launch/Focus و Operation-level terminal recovery به‌صورت read-only در سورس پیاده‌سازی شده‌اند؛ اتصال terminal Operation به Session با CAS/idempotency افزوده شده؛ identity-fence batch در 2026-11-14 با تست‌های متمرکز و کل Backend suite اعتبارسنجی محلی شده است؛ پذیرش end-to-end همچنان باز است  
+**وضعیت:** قرارداد معماری پذیرفته‌شده؛ Task admission و Request/Session lifecycle پیاده‌سازی شده؛ Action-level Launch/Focus و Operation terminal recovery و identity fence اعتبارسنجی محلی شده‌اند؛ Task evidence store، verifier، durable completion attestation و Backend finalizer در سورس پیاده‌سازی شده‌اند (اعتبارسنجی محلی batch نهایی در انتظار است)؛ native macOS evidence capture و پذیرش end-to-end همچنان باز است  
 **مرجع تصمیم:** [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract)  
 **دامنه:** Backend، Desktop، Agent Core، Provider adapters، Computer Use و Workspace boundary
 
@@ -107,7 +107,7 @@ Session جایگزین Request یا Operation نیست. Request مالک چرخ�
 
 Manifest شامل schema_version، source، task_sha256، postconditions، verification_status و manifest_sha256 است. نبود criteria با verification_status=unverifiable و آرایه خالی ثبت می‌شود؛ این حالت هرگز مجوز completion نیست. Criteria صرفاً تعریف end-state مورد انتظار است، نه Evidence تحقق آن. پاسخ Provider، تعداد Operationها یا ادعای completion هیچ‌کدام نمی‌توانند Manifest را تغییر دهند.
 
-**محدودیت این increment:** در حال حاضر catalogue فقط postconditionهای وضعیت Application را تعریف می‌کند. Manifest admission و persistence پیاده‌سازی می‌شود؛ Task-level aggregation، verifier مستقل برای مجموعه کامل Manifest و durable completion attestation هنوز لازم‌اند. بنابراین حتی Manifest با وضعیت ready نیز به‌تنهایی اجازه SessionCompleted نمی‌دهد. خود transition فعلی SessionCompleted نیز Evidence reference تنها را رد می‌کند و تا اتصال verifier/finalizer مورد اعتماد Backend بسته می‌ماند.
+**وضعیت تکمیل Task در Backend:** catalogue فعلی فقط postconditionهای وضعیت Application را تعریف می‌کند. Task evidence store و verifier مستقل، exact coverage و freshness را بررسی می‌کنند؛ candidate حاصل در یک attestation ledger پایدار و immutable ذخیره می‌شود. TaskCompletionFinalizer پس از بازیابی یا تولید attestation، از مسیر اختصاصی SessionStore و CAS، event مربوط به SessionCompleted را ثبت می‌کند. مسیر عمومی record_event اجازه ثبت SessionCompleted ندارد و SessionStore وجود attestation پایدار با binding دقیق Request/Session/Conversation/Task/Manifest را دوباره بررسی می‌کند. تکرار finalization پس از crash با همان attestation قابل بازیابی است. این batch هنوز روی Mac اعتبارسنجی نشده است. **محدودیت اعتماد:** native macOS observation capture هنوز به store_observation متصل نشده؛ بنابراین این پیاده‌سازی به‌تنهایی اثبات capture واقعی یا اصالت رمزنگاری‌شده منبع OS نیست. هیچ Provider claim یا Evidence reference خام مجوز completion نیست.
 ## 5. Session State Machine
 
 وضعیت‌های canonical:
