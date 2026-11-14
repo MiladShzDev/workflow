@@ -73,6 +73,7 @@ def _operation(status="succeeded"):
             "status": "succeeded",
             "outcome_verified": True,
             "evidence_id": "8" * 32,
+            "outcome_at": now,
         }],
         "terminal_verification": verification,
         "terminal_failure_verification": failure,
@@ -103,6 +104,7 @@ class OperationFeedbackTests(unittest.TestCase):
     def test_failure_without_terminal_verifier_requires_verified_failed_action(self):
         operation = _operation("failed")
         operation["terminal_failure_verification"] = None
+        operation.pop("terminal_at")
         operation["action_ledger"][0]["status"] = "failed"
         feedback = build_operation_feedback(_session(), operation)
         self.assertEqual(feedback["failure_kind"], "action_execution_failed")
