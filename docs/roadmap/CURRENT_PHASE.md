@@ -1,3 +1,14 @@
+## 2026-11-13 — ADR-080 CU-A Request/Session lifecycle reconciliation (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Terminal Request callbacks now reconcile their durable Session and clean request-scoped resources. Startup runs Session interruption recovery before Request recovery, then retries callbacks for existing terminal Computer Use Requests.
+- Cancellation of a safe/idle Session records cancellation intent and then terminalizes it. A dispatched/unknown Operation is never cancelled or replayed blindly: the Session remains `RECONCILIATION_REQUIRED`, with the active Operation identity retained.
+- A terminal Request with status `completed` does not prove Computer Use Task completion. Without trusted completion Evidence, the Session fails closed. An executing Operation takes precedence and remains fenced for independent reconciliation.
+- SessionStore now accepts safety-critical `ReconciliationRequired`, `Reconciled` and cancellation-intent events after the Session deadline so expiry cannot prevent recording an unknown side effect or cancellation fence.
+- Request terminal callbacks run after releasing the Request admission lock; startup reconciliation retries existing terminal Request callbacks.
+- Source commits: `ba940082bcd8ec545d59cec0218ca5897dc99e0f`, `80dd4fdc684152ac534747e64e460b916082214f`, `6abea6eb8c6cd8b6367f8994875deb92e4f9993b`, `475e765b20b8fbb8fed128a46a557486205d604e`, `9327f967d3c9d03458cd85c92ff5cca50498941e`, `7e97ba7489167cdecf62298ea0db30b1932bbf09`.
+- Regression test commits: `2da0870ffe3b94cf3f371fb840b6c0739c3669bc`, `a1b7cff61ca0c8b021c48bca37ec86816757ae7f`.
+- Local validation is pending. CU-A remains PARTIAL; independent native outcome reconciliation and full end-to-end acceptance remain open. CU-B must not start.
+
 ## 2026-11-13 — ADR-080 CU-A absolute Request deadline source committed (LOCAL VALIDATION PENDING)
 
 - RequestState now persists a Backend-generated UTC `deadline_at` at Task Request creation for Computer Use only; its duration is taken from the configured RequestWorker timeout.
