@@ -1,3 +1,10 @@
+## 2026-11-13 — ADR-080 CU-A lifecycle callback regression correction validated
+
+- Developer reran `backend/tests/test_agent_container_computer_use_composition.py`: **17 passed, 5 subtests**.
+- Developer reran the full `backend/tests` suite: **2,936 passed, 11 skipped, 451 subtests**, zero failures.
+- This supersedes the earlier pre-fix full-suite failure. The test results are developer-reported; no local execution is claimed by the assistant.
+- CU-A remains PARTIAL pending independent reconciliation of unknown native Operation outcomes and full end-to-end lifecycle acceptance. CU-B remains blocked.
+
 ## 2026-11-13 — ADR-080 CU-A lifecycle callback regression correction
 
 - Developer reported the focused lifecycle regression set passing (**52 passed, 23 subtests**) and the full Backend suite with one failure (**2,934 passed, 1 failed, 11 skipped, 451 subtests**).
