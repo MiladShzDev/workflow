@@ -30,6 +30,14 @@ final class OperationVisualCaptureTaskRegistry {
   func finish(_ operationID: String) {
     tasks.removeValue(forKey: operationID)
   }
+
+  /// Signals every outstanding capture to stop without releasing its reservation.
+  /// Each reservation is removed only by that Task's defer after it exits.
+  func cancelAll() {
+    for task in tasks.values {
+      task.cancel()
+    }
+  }
 }
 
 @main
@@ -456,10 +464,7 @@ class AppDelegate: FlutterAppDelegate {
   }
 
   override func applicationWillTerminate(_ notification: Notification) {
-    for task in visualCaptureTasks.values {
-      task.cancel()
-    }
-    visualCaptureTasks.removeAll()
+    visualCaptureTasks.cancelAll()
     if let process = backendProcess, process.isRunning {
       process.terminate()
       process.waitUntilExit()
