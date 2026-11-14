@@ -107,7 +107,7 @@ Session جایگزین Request یا Operation نیست. Request مالک چرخ�
 
 Manifest شامل schema_version، source، task_sha256، postconditions، verification_status و manifest_sha256 است. نبود criteria با verification_status=unverifiable و آرایه خالی ثبت می‌شود؛ این حالت هرگز مجوز completion نیست. Criteria صرفاً تعریف end-state مورد انتظار است، نه Evidence تحقق آن. پاسخ Provider، تعداد Operationها یا ادعای completion هیچ‌کدام نمی‌توانند Manifest را تغییر دهند.
 
-**محدودیت این increment:** در حال حاضر catalogue فقط postconditionهای وضعیت Application را تعریف می‌کند. Manifest admission و persistence پیاده‌سازی می‌شود؛ Task-level aggregation، verifier مستقل برای مجموعه کامل Manifest و durable completion attestation هنوز لازم‌اند. بنابراین حتی Manifest با وضعیت ready نیز به‌تنهایی اجازه SessionCompleted نمی‌دهد.
+**محدودیت این increment:** در حال حاضر catalogue فقط postconditionهای وضعیت Application را تعریف می‌کند. Manifest admission و persistence پیاده‌سازی می‌شود؛ Task-level aggregation، verifier مستقل برای مجموعه کامل Manifest و durable completion attestation هنوز لازم‌اند. بنابراین حتی Manifest با وضعیت ready نیز به‌تنهایی اجازه SessionCompleted نمی‌دهد. خود transition فعلی SessionCompleted نیز Evidence reference تنها را رد می‌کند و تا اتصال verifier/finalizer مورد اعتماد Backend بسته می‌ماند.
 ## 5. Session State Machine
 
 وضعیت‌های canonical:
