@@ -662,6 +662,17 @@ class OperationActionExecutionUseCase:
             if entry is None:
                 return self._result(request, OperationActionExecutionStatus.NOT_FOUND, "operation_action_not_found")
             if (
+                entry.get("status") in {"succeeded", "failed"}
+                and entry.get("outcome_verified") is True
+                and isinstance(entry.get("evidence_id"), str)
+            ):
+                replay_status = (
+                    OperationActionExecutionStatus.SUCCEEDED
+                    if entry["status"] == "succeeded"
+                    else OperationActionExecutionStatus.FAILED
+                )
+                return self._result(request, replay_status, "reconciled_action_replay")
+            if (
                 operation.get("status") != "unknown"
                 or entry.get("status") != "unknown"
                 or entry.get("outcome_verified") is not False
