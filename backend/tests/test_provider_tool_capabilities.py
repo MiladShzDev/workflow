@@ -11,7 +11,6 @@ from agent.computer_use.provider_tool_capabilities import (
 )
 from agent.computer_use.provider_tool_registry import (
     ProviderToolDefinition,
-    ProviderToolRegistryError,
     ProviderToolSchemaRegistry,
 )
 
@@ -195,7 +194,7 @@ class ProviderToolCapabilityNegotiationTests(unittest.TestCase):
         invalid = (
             [("observe_application", "1.0")],
             (("observe_application", "1.0"), ("observe_application", "1.0")),
-            (("observe_application", "1.0"), ("propose_operation", "1.0")),
+            (("propose_operation", "1.0"), ("observe_application", "1.0")),
         )
         for entries in invalid:
             with self.subTest(entries=entries), self.assertRaises(ProviderToolCapabilityError):
@@ -207,6 +206,24 @@ class ProviderToolCapabilityNegotiationTests(unittest.TestCase):
                     tool_schema_versions=entries,
                 )
 
+    def test_declaration_direct_construction_cannot_bypass_validation(self):
+        invalid = (
+            [("observe_application", "1.0")],
+            (("observe_application", "1.0"), ("observe_application", "1.0")),
+            (("observe_application", "bad"),),
+        )
+        for entries in invalid:
+            with self.subTest(entries=entries), self.assertRaises(ProviderToolCapabilityError):
+                ProviderToolCapabilityDeclaration(entries)
+
+    def test_provider_may_narrow_support_by_omitting_a_tool(self):
+        result = ProviderToolCapabilityNegotiator.negotiate(
+            self.profile,
+            self.declaration([{"name": "observe_application", "schema_version": "1.0"}]),
+            self.registry,
+        )
+        self.assertEqual(result.advertised_tool_names, ("observe_application",))
+        self.assertNotIn("propose_operation", result.advertised_tool_names)
     def test_negotiated_result_is_not_an_execution_authority(self):
         result = ProviderToolCapabilityNegotiator.negotiate(
             self.profile,

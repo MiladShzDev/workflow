@@ -20,7 +20,7 @@ from agent.computer_use.provider_tool_registry import (
 
 _PROVIDER_ID = re.compile(r"^[a-z][a-z0-9_.-]{0,63}$")
 _TOOL_NAME = re.compile(r"^[a-z][a-z0-9_.]{0,63}$")
-_SCHEMA_VERSION = re.compile(r"^[0-9]{1,3}\\.[0-9]{1,3}$")
+_SCHEMA_VERSION = re.compile(r"^[0-9]{1,3}\.[0-9]{1,3}$")
 _FINGERPRINT = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -130,6 +130,25 @@ class ProviderToolCapabilityDeclaration:
     """Parsed but untrusted Provider handshake declaration."""
 
     tool_schema_versions: tuple[tuple[str, str], ...]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.tool_schema_versions, tuple) or len(self.tool_schema_versions) > MAX_TOOL_DEFINITIONS:
+            raise ProviderToolCapabilityError("Provider Tool capabilities must be a bounded immutable tuple")
+        pairs: list[tuple[str, str]] = []
+        for item in self.tool_schema_versions:
+            if not isinstance(item, tuple) or len(item) != 2:
+                raise ProviderToolCapabilityError("Provider Tool capability entry is invalid")
+            name, version = item
+            if not isinstance(name, str) or not _TOOL_NAME.fullmatch(name):
+                raise ProviderToolCapabilityError("Provider-declared Tool name is invalid")
+            if not isinstance(version, str) or not _SCHEMA_VERSION.fullmatch(version):
+                raise ProviderToolCapabilityError("Provider-declared Tool schema version is invalid")
+            pairs.append((name, version))
+        names = [name for name, _ in pairs]
+        if len(names) != len(set(names)):
+            raise ProviderToolCapabilityError("Provider Tool declaration contains duplicate names")
+        if tuple(sorted(pairs)) != self.tool_schema_versions:
+            raise ProviderToolCapabilityError("Provider Tool capabilities must be canonically sorted")
 
     @classmethod
     def from_untrusted(
