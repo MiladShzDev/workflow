@@ -1,3 +1,14 @@
+## 2026-11-14 — ADR-080 CU-A Task evidence primitives and AgentContainer composition (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Exact checkout: `9e28f8a0329a0aa6f8d5736dfbd9e0f537ea7c1b`.
+- AgentContainer composition regression: **18 passed, 5 subtests**.
+- Focused ADR-080 suite: **135 passed, 34 subtests**.
+- Full `pytest -q backend/tests`: **2,982 passed, 11 skipped, 460 subtests**.
+- These developer-reported local results supersede the immediately preceding “LOCAL VALIDATION PENDING” entry below. Full commands and provenance are recorded in `docs/history/VALIDATION_LOG.md`.
+- CU-A remains PARTIAL; CU-B remains BLOCKED. Native macOS evidence capture, durable completion-attestation persistence/finalization, dedicated non-success terminal transitions and Desktop/macOS E2E remain open. `SessionCompleted` remains fail-closed.
+
+---
+
 ## 2026-11-14 — ADR-080 AgentContainer durable evidence-store path wiring correction (LOCAL VALIDATION PENDING)
 
 - The developer-reported focused run on checkout `2fb59f95fe018978b3669abb020593234db6ed46` passed the two new primitive modules (**17 passed, 9 subtests passed**). The subsequent ADR-080 focused suite failed during collection in two API modules because `AgentContainer` instantiated `TaskCompletionEvidenceStore` without its required `storage_path`.
