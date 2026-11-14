@@ -492,6 +492,15 @@ class OperationTerminalVerificationTests(unittest.TestCase):
         events = self.session_store.list_events(session["session_id"])
         self.assertEqual(events[-1]["event_type"], "Reconciled")
         self.assertEqual(events[-1]["payload"]["operation_status"], "failed")
+        feedback = events[-1]["payload"]["feedback"]
+        self.assertEqual(feedback["operation_id"], self.operation.operation_id)
+        self.assertEqual(feedback["operation_status"], "failed")
+        self.assertEqual(feedback["failure_kind"], "postcondition_mismatch")
+        self.assertEqual(feedback["failed_conditions"], ["application_focused"])
+        self.assertIn(
+            operation["terminal_failure_verification"]["evidence_ref"],
+            feedback["evidence_refs"],
+        )
 
     def test_terminal_operation_replay_repairs_session_after_cross_store_crash(self):
         self._make_reconciliation_session(cancelled=True)
@@ -661,6 +670,15 @@ class OperationTerminalVerificationTests(unittest.TestCase):
             evidence["success_conditions"],
             ["application_running", "application_focused"],
         )
+        session = self.session_store.find_by_request("request-1")
+        session_events = self.session_store.list_events(session["session_id"])
+        feedback = session_events[-1]["payload"]["feedback"]
+        self.assertEqual(feedback["operation_status"], "succeeded")
+        self.assertEqual(
+            feedback["verified_conditions"],
+            ["application_running", "application_focused"],
+        )
+        self.assertIn(record["terminal_verification"]["evidence_ref"], feedback["evidence_refs"])
         self.assertIsNone(self.request_state["computer_use_operation_id"])
         replay = self._use_case().verify_and_finalize(self._request())
         self.assertEqual(replay.status, OperationTerminalVerificationStatus.SUCCEEDED)
