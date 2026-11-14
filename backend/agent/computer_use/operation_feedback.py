@@ -275,13 +275,11 @@ def validate_operation_feedback(
     _digest(value.get("operation_digest"), "operation_digest")
     _digest(value.get("provider_fingerprint"), "provider_fingerprint")
     _digest(value.get("policy_fingerprint"), "policy_fingerprint")
-    for field in (
-        "request_id", "conversation_id", "provider_id", "model_id",
-        "provider_fingerprint", "policy_fingerprint",
-    ):
-        _text(value.get(field), field, 256) if field in {
-            "request_id", "conversation_id", "provider_id", "model_id"
-        } else None
+    for field in ("request_id", "conversation_id", "provider_id", "model_id"):
+        _text(value.get(field), field, 256)
+        if value[field] != session.get(field):
+            raise OperationFeedbackError(f"Persisted feedback {field} does not match Session")
+    for field in ("provider_fingerprint", "policy_fingerprint"):
         if value[field] != session.get(field):
             raise OperationFeedbackError(f"Persisted feedback {field} does not match Session")
     if (
