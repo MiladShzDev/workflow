@@ -1,3 +1,12 @@
+## 2026-11-14 — ADR-080 AgentContainer durable evidence-store path wiring correction
+
+- Fixed AgentContainer composition to provide `TaskCompletionEvidenceStore` with a persistent path adjacent to the Computer Use Session store under the same runtime data root.
+- Added a composition regression for the configured evidence-store path and verifier dependency identity.
+- Developer-reported focused primitive tests on the preceding checkout passed **17 tests and 9 subtests**; the next focused suite exposed a constructor-argument error during collection. The correction is committed, but local rerun is pending and no PASS is claimed.
+- Commits: `5bdd4f69e6299d00fdf60b662f779b83cd8ac37e`, `04b5cd62369fa063f618d94c3e8fbad01c79d472`, `57f6aa8d407dc15139b4a47f57e0c2f8d76a5478`, `5c873e3a0ffcf691e91f263d7d653bfa018550bf`.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A durable Task evidence and independent verifier primitives
 
 - Added immutable durable Task completion evidence persistence with strict Request/Session/Conversation/Task/Manifest binding, bounded content, digest validation, idempotency conflict detection and atomic writes.
