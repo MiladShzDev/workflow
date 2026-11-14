@@ -79,6 +79,24 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
         with self.assertRaises(SessionConflict):
             self.store.create(conflicting, idempotency_key="conflicting-task-manifest")
 
+    def test_session_completion_rejects_unverified_evidence_references(self):
+        session = self.create()
+        active = self.store.record_event(
+            session["session_id"],
+            expected_revision=session["revision"],
+            event_type="SessionActivated",
+            payload={},
+            idempotency_key="activate-before-unverified-completion",
+        )["session"]
+        with self.assertRaises(SessionConflict):
+            self.store.record_event(
+                session["session_id"],
+                expected_revision=active["revision"],
+                event_type="SessionCompleted",
+                payload={"completion_evidence_refs": ["provider-claimed-ref"]},
+                idempotency_key="reject-provider-claimed-completion",
+            )
+
     def test_event_transition_uses_compare_and_swap_revision(self):
         session = self.create()
         changed = self.store.record_event(
