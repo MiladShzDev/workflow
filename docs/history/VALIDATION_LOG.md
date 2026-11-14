@@ -2652,3 +2652,12 @@ git diff --check
 - **Acceptance boundary:** PASS for the named Flutter unit-test module only. This does not validate live ScreenCaptureKit acquisition, actual macOS Screen Recording TCC attribution, capture cancellation during native work, packaged-app identity, end-to-end Desktop observe/act/verify, remote API visual disclosure, live Local Ollama image delivery or overall ADR-079 acceptance.
 - **Security/action status:** the ledger stores only an opaque Backend evidence reference, not image bytes. No production Action catalogue entry was enabled or expanded. Preserve all `backend/data/` artifacts.
 - No formatter, analyzer, full Flutter suite, Backend suite, build, smoke test or live macOS/TCC scenario was executed or evidenced. The following documentation-only synchronization is not tested.
+
+## 2026-11-14 — ADR-080 CU-A client-asserted Session completion rejection (FOCUSED BACKEND PASS; DEVELOPER-REPORTED)
+
+- **Source checkout:** 50ee7ea1ab15c7edb1ce053da0a627e3274efd1c on main. Source implementation commit: b7288ac232fac26a8de6b9ee80bd895765fbb7ab; regression test commit: 50ee7ea1ab15c7edb1ce053da0a627e3274efd1c.
+- **Change:** POST /api/v1/computer-use/sessions/{request_id}/complete now rejects a Desktop/client completion assertion with trusted_completion_evidence_required after Request/Conversation correlation. It no longer terminalizes the Request or cancels approvals/Operations or clears request-scoped observation/visual Evidence.
+- **Developer-run command:** pytest -q backend/tests/test_computer_use_operation_api.py — **23 passed, 6 subtests passed in 0.56s**.
+- **Evidence provenance:** the developer supplied the complete terminal output. The assistant did not execute tests. No full Backend suite, formatter, type check, build, Flutter test or live Desktop/macOS validation is claimed.
+- **Acceptance boundary:** PASS for the named API regression module only. This proves the unauthorised client-assertion path is fail-closed and non-mutating under the tested conditions. It does not implement Backend-owned Task completion attestation, prove successful Session completion, validate Desktop caller behavior after the rejection, or establish overall CU-A/ADR-080 acceptance. Completion attestation and distinct cancellation/rejection lifecycle handling remain open.
+- **Documentation-only synchronization:** this follow-up documentation commit is not tested. Preserve all local backend/data/ and data/ runtime artifacts.
