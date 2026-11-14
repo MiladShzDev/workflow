@@ -61,6 +61,9 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         )
 
     def test_complete_session_rejects_client_assertion_without_mutating_request_or_evidence(self):
+        from types import SimpleNamespace
+
+        session_id = "b" * 32
         with (
             patch.object(
                 approval_api.conversation_store,
@@ -69,8 +72,35 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             ),
             patch.object(
                 approval_api.container.request_manager,
-                "complete_computer_use_session",
-            ) as complete_request,
+                "get",
+                return_value={
+                    "request_id": "local-request-1",
+                    "conversation_id": self.conversation_id,
+                    "computer_use_enabled": True,
+                    "status": "awaiting_computer_use",
+                },
+            ),
+            patch.object(
+                approval_api.container.computer_use_session_store,
+                "find_by_request",
+                return_value={
+                    "request_id": "local-request-1",
+                    "conversation_id": self.conversation_id,
+                    "session_id": session_id,
+                },
+            ) as find_session,
+            patch.object(
+                approval_api.container.computer_use_task_completion_finalizer,
+                "prepare",
+                return_value=SimpleNamespace(
+                    status="unverified",
+                    reason="task_postcondition_evidence_required",
+                ),
+            ) as prepare_completion,
+            patch.object(
+                approval_api.container.request_manager,
+                "set_response",
+            ) as set_response,
             patch.object(
                 approval_api.approval_store,
                 "cancel_unconsumed_for_request",
@@ -96,9 +126,15 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {
             "success": False,
-            "status": "trusted_completion_evidence_required",
+            "status": "task_completion_unverified",
+            "reason": "task_postcondition_evidence_required",
         })
-        complete_request.assert_not_called()
+        find_session.assert_called_once_with("local-request-1")
+        prepare_completion.assert_called_once_with(
+            session_id=session_id,
+            request_id="local-request-1",
+        )
+        set_response.assert_not_called()
         cancel_approvals.assert_not_called()
         cancel_operations.assert_not_called()
         clear_observations.assert_not_called()
