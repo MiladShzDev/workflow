@@ -119,6 +119,15 @@ class ProviderToolSchemaRegistryTests(unittest.TestCase):
                     name="inspect_workspace", description="Inspect", input_schema=schema,
                 )
 
+    def test_definition_direct_construction_cannot_bypass_schema_validation(self):
+        with self.assertRaises(ProviderToolRegistryError):
+            ProviderToolDefinition(
+                name="inspect_workspace",
+                description="Inspect",
+                schema_version="1.0",
+                _input_schema_json='{"type":"object","properties":{},"required":[]}',
+            )
+
     def test_registry_rejects_mutable_or_duplicate_registration_sets(self):
         with self.assertRaises(ProviderToolRegistryError):
             ProviderToolSchemaRegistry([self.definition])
