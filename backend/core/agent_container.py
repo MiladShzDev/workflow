@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Any
 
 from agent.actions.command import CommandAction
 from agent.actions.computer_use import ComputerUseActionExecutor
@@ -560,6 +561,10 @@ class AgentContainer:
         base_path = getattr(approval_store, "base_path", None)
         if not isinstance(base_path, Path):
             raise TypeError("approval_store must expose its trusted Path storage root")
+        if not callable(getattr(approval_store, "cancel_unconsumed_for_request", None)) or not callable(
+            getattr(approval_store, "cancel_unconsumed_operations_for_request", None)
+        ):
+            raise TypeError("approval_store must support Request-scoped approval cancellation")
         key = str(base_path.absolute())
         existing = self._computer_use_approval_stores.get(key)
         if existing is not None and existing is not approval_store:
