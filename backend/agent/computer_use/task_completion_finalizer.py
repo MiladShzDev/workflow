@@ -14,6 +14,7 @@ from agent.computer_use.task_completion_attestation_store import (
     TaskCompletionAttestationStore,
 )
 from agent.computer_use.task_postcondition_verifier import TaskPostconditionVerifier
+from agent.computer_use.task_postcondition_evidence_capture import TaskPostconditionEvidenceCapture
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,6 +77,18 @@ class TaskCompletionFinalizer:
             return TaskCompletionFinalizationResult(
                 "unverified", "task_session_not_found", None, None,
             )
+        if session.get("request_id") != request_id:
+            return TaskCompletionFinalizationResult(
+                "unverified", "task_session_identity_mismatch", session, None,
+            )
+        if (
+            session.get("status") not in {"active", "feedback"}
+            or session.get("active_operation_id") is not None
+            or session.get("active_tool_call_id") is not None
+        ):
+            return TaskCompletionFinalizationResult(
+                "unverified", "task_session_not_ready_for_completion", session, None,
+            )
         manifest = session.get("task_postcondition_manifest")
         if not isinstance(manifest, dict):
             return TaskCompletionFinalizationResult(
@@ -93,6 +106,16 @@ class TaskCompletionFinalizer:
                 manifest_sha256=manifest["manifest_sha256"],
             )
         except TaskCompletionAttestationNotFound:
+            if evidence_ids is None and self._evidence_capture is not None:
+                capture = self._evidence_capture.capture(
+                    session=session,
+                    request_id=request_id,
+                )
+                if capture.status != "captured":
+                    return TaskCompletionFinalizationResult(
+                        "unverified", capture.reason, session, None,
+                    )
+                evidence_ids = capture.evidence_ids
             if not isinstance(evidence_ids, dict):
                 return TaskCompletionFinalizationResult(
                     "unverified", "task_postcondition_evidence_required", session, None,
