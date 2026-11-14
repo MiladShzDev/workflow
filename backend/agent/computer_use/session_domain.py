@@ -458,6 +458,7 @@ def create_session_snapshot(
         "revision": 0,
         "iteration_number": 0,
         "active_iteration_id": None,
+        "active_provider_interaction_id": None,
         "active_tool_call_id": None,
         "active_operation_id": None,
         "tool_calls_used": 0,
@@ -481,7 +482,9 @@ def validate_session_snapshot(record: Any) -> None:
     if (
         not isinstance(record, dict)
         or not required.issubset(record)
-        or set(record) - required not in (set(), {"task_postcondition_manifest"})
+        or not (set(record) - required).issubset({
+            "task_postcondition_manifest", "active_provider_interaction_id",
+        })
     ):
         raise ValueError("Session snapshot fields are invalid")
     if type(record.get("schema_version")) is not int or record.get("schema_version") != SESSION_SCHEMA_VERSION:
@@ -510,7 +513,10 @@ def validate_session_snapshot(record: Any) -> None:
             raise ValueError(f"Session {key} is invalid")
     if record["revision"] < 0:
         raise ValueError("Session revision cannot be negative")
-    for key in ("active_iteration_id", "active_tool_call_id", "active_operation_id"):
+    for key in (
+        "active_iteration_id", "active_tool_call_id", "active_operation_id",
+        "active_provider_interaction_id",
+    ):
         value = record.get(key)
         if value is not None and (
             not isinstance(value, str) or len(value) != 32
@@ -519,6 +525,17 @@ def validate_session_snapshot(record: Any) -> None:
             raise ValueError(f"Session {key} is invalid")
     if record["active_tool_call_id"] is not None and record["active_iteration_id"] is None:
         raise ValueError("An active Tool Call requires an active iteration")
+    if (
+        record.get("active_provider_interaction_id") is not None
+        and record["active_iteration_id"] is None
+    ):
+        raise ValueError("An active Provider interaction requires an active iteration")
+    if (
+        "active_provider_interaction_id" in record
+        and record["active_tool_call_id"] is not None
+        and record.get("active_provider_interaction_id") is None
+    ):
+        raise ValueError("A current-schema Tool Call requires an active Provider interaction")
     if record["status"] in {"waiting_approval", "executing", "reconciliation_required"} and record["active_operation_id"] is None:
         raise ValueError("Session state requires an active Operation")
     if record["status"] in {"executing", "reconciliation_required"} and record["active_operation_id"] is None:
@@ -579,7 +596,7 @@ def apply_session_event(
         "IterationStarted": {"active"},
         "IterationCompleted": {"active", "waiting_approval"},
         "ProviderInteractionStarted": {"active"},
-        "ProviderInteractionCompleted": {"active"},
+        "ProviderInteractionCompleted": {"active", "waiting_approval"},
         "ToolCallAdmitted": {"active"},
         "ToolCallCompleted": {"active"},
         "ToolCallRejected": {"active"},
@@ -614,16 +631,40 @@ def apply_session_event(
     elif event_type == "IterationCompleted":
         if snapshot["active_iteration_id"] != require_opaque_payload_id("iteration_id"):
             raise SessionConflict("Iteration completion does not match the active iteration")
-    elif event_type in {"ProviderInteractionStarted", "ProviderInteractionCompleted"}:
-        if snapshot["active_iteration_id"] is None:
-            raise SessionConflict("Provider interaction requires an active iteration")
+    elif event_type == "ProviderInteractionStarted":
+        if snapshot["active_iteration_id"] != require_opaque_payload_id("iteration_id"):
+            raise SessionConflict("Provider interaction does not match the active iteration")
+        if snapshot.get("active_provider_interaction_id") is not None:
+            raise SessionConflict("A Provider interaction is already active")
+        if snapshot["active_tool_call_id"] is not None:
+            raise SessionConflict("Provider interaction cannot start while a Tool Call is active")
+        require_opaque_payload_id("provider_interaction_id")
+    elif event_type == "ProviderInteractionCompleted":
+        if snapshot["active_iteration_id"] != require_opaque_payload_id("iteration_id"):
+            raise SessionConflict("Provider interaction completion does not match the active iteration")
+        if snapshot.get("active_provider_interaction_id") != require_opaque_payload_id("provider_interaction_id"):
+            raise SessionConflict("Provider interaction completion does not match the active interaction")
+        if snapshot["active_tool_call_id"] is not None:
+            raise SessionConflict("Provider interaction cannot complete while a Tool Call is active")
     elif event_type == "ToolCallAdmitted":
-        if snapshot["active_iteration_id"] is None or snapshot["active_tool_call_id"] is not None:
-            raise SessionConflict("A Tool Call requires an active iteration and an empty Tool Call slot")
+        if snapshot["active_iteration_id"] != require_opaque_payload_id("iteration_id"):
+            raise SessionConflict("Tool Call does not match the active iteration")
+        if snapshot["active_tool_call_id"] is not None:
+            raise SessionConflict("A Tool Call requires an empty Tool Call slot")
+        if "active_provider_interaction_id" in snapshot:
+            if snapshot.get("active_provider_interaction_id") != require_opaque_payload_id("provider_interaction_id"):
+                raise SessionConflict("Tool Call does not match the active Provider interaction")
+        elif "provider_interaction_id" in payload:
+            raise SessionConflict("Legacy Session cannot bind a Provider interaction")
         require_opaque_payload_id("tool_call_id")
     elif event_type in {"ToolCallCompleted", "ToolCallRejected"}:
+        if snapshot["active_iteration_id"] != require_opaque_payload_id("iteration_id"):
+            raise SessionConflict("Tool Call result does not match the active iteration")
         if snapshot["active_tool_call_id"] != require_opaque_payload_id("tool_call_id"):
             raise SessionConflict("Tool Call result does not match the active Tool Call")
+        if "active_provider_interaction_id" in snapshot:
+            if snapshot.get("active_provider_interaction_id") != require_opaque_payload_id("provider_interaction_id"):
+                raise SessionConflict("Tool Call result does not match the active Provider interaction")
     elif event_type == "OperationProposed":
         if snapshot["active_iteration_id"] is None or snapshot["active_operation_id"] is not None:
             raise SessionConflict("Operation proposal requires an active iteration and an empty Operation slot")
@@ -635,8 +676,11 @@ def apply_session_event(
         if snapshot["active_operation_id"] != require_opaque_payload_id("operation_id"):
             raise SessionConflict("Reconciliation does not match the active Operation")
     if event_type == "SessionCompleted" and any(
-        snapshot[key] is not None
-        for key in ("active_iteration_id", "active_tool_call_id", "active_operation_id")
+        snapshot.get(key) is not None
+        for key in (
+            "active_iteration_id", "active_provider_interaction_id",
+            "active_tool_call_id", "active_operation_id",
+        )
     ):
         raise SessionConflict("Session cannot complete while work remains active")
     if (
@@ -709,7 +753,13 @@ def apply_session_event(
         updated["status"] = target
     if event_type == "IterationStarted":
         updated["active_iteration_id"] = payload["iteration_id"]
+    if event_type == "ProviderInteractionStarted":
+        updated["active_provider_interaction_id"] = payload["provider_interaction_id"]
+    if event_type == "ProviderInteractionCompleted":
+        updated["active_provider_interaction_id"] = None
     if event_type == "IterationCompleted":
+        if snapshot.get("active_provider_interaction_id") is not None or snapshot["active_tool_call_id"] is not None:
+            raise SessionConflict("Iteration cannot complete while Provider interaction or Tool Call remains active")
         updated["active_iteration_id"] = None
     if event_type == "ToolCallAdmitted":
         updated["active_tool_call_id"] = payload["tool_call_id"]
@@ -723,6 +773,8 @@ def apply_session_event(
         updated["active_operation_id"] = None
     if event_type in {"SessionCancelled", "SessionFailed", "SessionRejected", "SessionExpired"}:
         updated["active_iteration_id"] = None
+        if "active_provider_interaction_id" in updated:
+            updated["active_provider_interaction_id"] = None
         updated["active_tool_call_id"] = None
         updated["active_operation_id"] = None
     if event_type == "SessionCancellationRequested":
