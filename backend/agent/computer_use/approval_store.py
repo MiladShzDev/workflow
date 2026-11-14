@@ -762,7 +762,14 @@ class ComputerUseApprovalStore:
                 raise ApprovalConflict("Operation verification identity or digest mismatch")
             if record["status"] == "verifying":
                 return self._public_operation(record)
-            if record["status"] != "executing":
+            recovery = (
+                record["status"] == "unknown"
+                and record.get("recovery_code") in {
+                    "operation_terminal_verification_required",
+                    "terminal_verification_unknown",
+                }
+            )
+            if record["status"] != "executing" and not recovery:
                 raise ApprovalConflict("Operation is not eligible for terminal verification")
             ledger = record["action_ledger"]
             if not ledger or any(
@@ -775,7 +782,10 @@ class ComputerUseApprovalStore:
             deadline = datetime.fromisoformat(record["created_at"]) + timedelta(
                 seconds=record["envelope"]["scope"]["deadline_seconds"]
             )
-            if _now() >= deadline:
+            # Reconciliation is read-only and may be required after a native
+            # dispatch has already crossed the non-replayable boundary. The
+            # deadline blocks new Actions, not safety-critical outcome discovery.
+            if not recovery and _now() >= deadline:
                 record["status"] = "expired"
                 self._write_operation(record)
                 raise ApprovalConflict("Operation deadline has expired")
