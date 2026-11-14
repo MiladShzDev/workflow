@@ -921,3 +921,11 @@ A source-only change is never called validated. A developer-reported result must
 - Exact developer-confirmed local checkout: `b36ec43bafe97c3ba8d7023c80c7c5f42a69f69a` on `main`. Developer-reported focused Backend validation: **95 passed, 15 subtests passed in 1.11s** across the nine completion API/finalizer/evidence/lifecycle modules. Command: `pytest -q backend/tests/test_computer_use_operation_api.py backend/tests/test_task_completion_finalizer.py backend/tests/test_task_postcondition_evidence_capture.py backend/tests/test_task_postcondition_verifier.py backend/tests/test_task_completion_evidence_store.py backend/tests/test_task_completion_attestation_store.py backend/tests/test_computer_use_task_session_lifecycle.py backend/tests/test_computer_use_session_store.py backend/tests/test_request_worker_task_completion_preparation.py`. Also, `python -m compileall -q backend/agent/computer_use backend/api backend/core backend/tests` completed without reported errors. Evidence provenance: local Mac terminal output supplied by the developer; the assistant did not execute these checks. Full Backend suite, live macOS/TCC and Desktop/macOS E2E were not run. CU-A remains PARTIAL; CU-B remains BLOCKED. Preserve local runtime artifacts.
 - The endpoint reports success only after reading back durable Request status `completed`. This evidence is limited to focused Backend regressions and compileall; full-suite and live platform acceptance remain open.
 - Status: CU-A PARTIAL; CU-B BLOCKED.
+
+
+## 2026-11-15 — ADR-080 native visual capture cancellation registry correction
+
+- AppDelegate termination cleanup now uses the registry-owned `cancelAll()` API rather than accessing dictionary internals. It cancels in-flight Tasks but intentionally retains each Operation reservation until the Task exits and its `defer` invokes `finish`.
+- Source commit: `b649978059b775598888f6f8a0d8521de7ddd9ac`.
+- The preceding developer Xcode run failed at Swift compile time on stale `values/removeAll` calls; XCTest did not run. Local macOS build and XCTest validation remain pending. No PASS is claimed.
+- CU-A remains PARTIAL; CU-B remains BLOCKED.

@@ -3011,3 +3011,13 @@ git diff --check
 
 ---
 
+
+
+## 2026-11-15 — ADR-080 macOS capture registry termination build failure and correction
+
+- **Developer-reported command:** `xcodebuild test -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS'` (run from `desktop/`).
+- **Result:** FAIL during Swift compilation of `AppDelegate.swift`: `OperationVisualCaptureTaskRegistry` had no member `values` and no member `removeAll`. Xcode reported testing cancelled because the build failed. The XCTest suite did not execute; this is not a test assertion failure.
+- **Cause:** AppDelegate termination cleanup retained dictionary-specific access after the task dictionary was encapsulated by `OperationVisualCaptureTaskRegistry`.
+- **Correction:** source commit `b649978059b775598888f6f8a0d8521de7ddd9ac` adds `cancelAll()`, which cancels registered Tasks while retaining reservations until each Task's `defer` calls `finish`.
+- **Evidence provenance:** complete compiler diagnostics supplied by the developer. The assistant did not run Xcode or XCTest.
+- **Status:** macOS build/XCTest retest PENDING. No native PASS. CU-A remains PARTIAL; CU-B remains BLOCKED.

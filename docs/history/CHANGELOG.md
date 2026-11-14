@@ -1860,3 +1860,11 @@ The exact Action request fence is released only after the terminal ledger write 
 - Exact developer-confirmed local checkout: `b36ec43bafe97c3ba8d7023c80c7c5f42a69f69a` on `main`. Developer-reported focused Backend validation: **95 passed, 15 subtests passed in 1.11s** across the nine completion API/finalizer/evidence/lifecycle modules. Command: `pytest -q backend/tests/test_computer_use_operation_api.py backend/tests/test_task_completion_finalizer.py backend/tests/test_task_postcondition_evidence_capture.py backend/tests/test_task_postcondition_verifier.py backend/tests/test_task_completion_evidence_store.py backend/tests/test_task_completion_attestation_store.py backend/tests/test_computer_use_task_session_lifecycle.py backend/tests/test_computer_use_session_store.py backend/tests/test_request_worker_task_completion_preparation.py`. Also, `python -m compileall -q backend/agent/computer_use backend/api backend/core backend/tests` completed without reported errors. Evidence provenance: local Mac terminal output supplied by the developer; the assistant did not execute these checks. Full Backend suite, live macOS/TCC and Desktop/macOS E2E were not run. CU-A remains PARTIAL; CU-B remains BLOCKED. Preserve local runtime artifacts.
 - The authenticated Desktop completion route is a trigger only. Backend-owned evidence capture and independent postcondition verification must prepare an attestation before the cancellation-serialized Request/Session completion commit. Unverified evidence leaves the Request open; invalid Request/Session identity is rejected before capture.
 - Documentation-only synchronization; no tests were run for this docs commit.
+
+
+## 2026-11-15 — macOS visual capture registry termination API correction
+
+- Added `OperationVisualCaptureTaskRegistry.cancelAll()` and replaced stale dictionary-specific termination cleanup in AppDelegate.
+- Cancellation signals outstanding capture Tasks but does not clear reservations; Task-local `defer` remains the only release point.
+- Source commit: `b649978059b775598888f6f8a0d8521de7ddd9ac`.
+- Developer-reported prior Xcode build failed at compile time due to stale `values/removeAll` calls; XCTest did not run. Retest pending; no PASS claimed.
