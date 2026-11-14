@@ -450,6 +450,26 @@ class RequestStateManager:
             self.requests[request_id] = updated_state
             return True, result
 
+    def run_if_computer_use_completion_active(self, request_id: str, operation):
+        """Serialize Task completion persistence against Request terminalization/cancellation.
+
+        The callback must be a bounded local persistence operation. Unlike Action
+        admission, completion does not create a new execution-admission fence.
+        """
+        if not callable(operation):
+            raise TypeError("operation must be callable")
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if state is None:
+                return False, {"completion_rejected": "request_not_found"}
+            if state.get("computer_use_enabled") is not True:
+                return False, {"completion_rejected": "computer_use_not_enabled"}
+            if state.get("status") not in {"running", "awaiting_computer_use"}:
+                return False, {"completion_rejected": "parent_request_not_active"}
+            if state.get("computer_use_execution_admitted") is True:
+                return False, {"completion_rejected": "computer_use_execution_still_admitted"}
+            return True, operation()
+
     def run_if_operation_action_active(self, request_id: str, operation_id: str, operation):
         """Atomically persist one Operation Action admission against request cancellation."""
         if not callable(operation):
