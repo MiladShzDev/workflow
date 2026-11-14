@@ -2,7 +2,7 @@
 
 **نسخه:** 1.0  
 **تاریخ تصویب معماری:** 2026-11-13  
-**وضعیت:** قرارداد معماری پذیرفته‌شده؛ Task admission و Request/Session lifecycle پیاده‌سازی شده؛ Action-level Launch/Focus و Operation terminal recovery و identity fence اعتبارسنجی محلی شده‌اند؛ Task evidence store، verifier، durable completion attestation، native macOS capture و pre-terminal Backend finalizer در سورس پیاده‌سازی شده‌اند (اعتبارسنجی محلی batch نهایی در انتظار است)؛ live macOS/TCC و پذیرش end-to-end همچنان باز است  
+**وضعیت:** قرارداد معماری پذیرفته‌شده؛ Task admission، Request/Session lifecycle، Task evidence capture/verifier و durable completion finalizer در سورس پیاده‌سازی شده‌اند؛ checkout `94c1a20d3ace853d06c24c667f494a683b0f5b31` با کل Backend suite (۳٬۰۱۹ تست موفق، ۱۱ مورد Skip) اعتبارسنجی محلی توسعه‌دهنده را گذرانده است؛ تفکیک terminal rejection در سورس و تست پیاده‌سازی شده و validation محلی آن pending است؛ live macOS/TCC و پذیرش end-to-end همچنان باز است  
 **مرجع تصمیم:** [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract)  
 **دامنه:** Backend، Desktop، Agent Core، Provider adapters، Computer Use و Workspace boundary
 
@@ -47,7 +47,7 @@ Session جایگزین Request یا Operation نیست. Request مالک چرخ�
 - مدل دامنه، state machine، snapshot validation، fingerprint و transition logic در `backend/agent/computer_use/session_domain.py` پیاده‌سازی شده‌اند.
 - ذخیره‌سازی durable Session، append-only event ledger، revision/CAS، idempotency، snapshot repair از روی ledger و recovery پایه در `backend/agent/computer_use/session_store.py` پیاده‌سازی شده‌اند. این Store اکنون در startup پیش از Request recovery اجرا می‌شود.
 - TaskRunner پس از persist شدن RequestState، Session مستقل را با idempotency key مبتنی بر Request ایجاد می‌کند. binding از RequestState trusted خوانده می‌شود و deadline Session برابر کمینه deadline درخواست و سقف 900 ثانیه است. Store از طریق AgentContainer تزریق می‌شود.
-- `RequestStateManager` و `AgentContainer` terminal/cancellation lifecycle را به Session متصل می‌کنند: Session recovery پیش از Request recovery اجرا می‌شود؛ terminal Requestها در startup دوباره reconcile می‌شوند؛ cancellation بدون Operation در حال اجرا به `SessionCancelled` می‌رسد و Operation دارای outcome نامعلوم در `RECONCILIATION_REQUIRED` باقی می‌ماند. callbackهای terminal پس از آزاد شدن admission lock، Session را reconcile و منابع Request را cleanup می‌کنند.
+- `RequestStateManager` و `AgentContainer` terminal/cancellation lifecycle را به Session متصل می‌کنند: Session recovery پیش از Request recovery اجرا می‌شود؛ terminal Requestها در startup دوباره reconcile می‌شوند؛ cancellation بدون Operation در حال اجرا به `SessionCancelled` می‌رسد، Request صریحاً rejected به `SessionRejected` می‌رسد و failure اجرایی به `SessionFailed`؛ Operation دارای outcome نامعلوم در `RECONCILIATION_REQUIRED` باقی می‌ماند تا نتیجه مستقل آن reconcile شود. callbackهای terminal پس از آزاد شدن admission lock، Session را reconcile و منابع Request را cleanup می‌کنند.
 - پس از Action-level reconciliation موفق، همان `OperationTerminalVerificationUseCase` می‌تواند فقط با recovery marker مجاز، Action Evidenceهای durable و binding دقیق Session، بررسی read-only تمام Success Conditionهای Operation را از وضعیت unknown/verifying ادامه دهد. این مسیر پس از deadline نیز فقط برای کشف نتیجه‌ی side effect قبلاً dispatch‌شده مجاز است و هیچ Action جدیدی اجرا نمی‌کند.
 - در startup، `recover_interrupted_operations` فقط وقتی recovery marker مربوط به terminal verification را حفظ می‌کند که تمام Actionها از قبل `succeeded`، independently verified و دارای Evidence durable باشند؛ Operationهای دارای Action نامعلوم همچنان با `interrupted_by_restart` fail-closed می‌مانند.
 - پس از ثبت durable وضعیت terminal در Operation Store، Session با eventهای `OperationVerified` یا `Reconciled` و revision/CAS به‌روزرسانی می‌شود. replay وضعیت terminal Operation، شکست بین دو Store را repair می‌کند. اگر Request والد terminal باشد، cancellation/failure/expiry فقط پس از رفع active Operation اعمال می‌شود؛ Request completed بدون Session completion Evidence به‌صورت fail-closed به SessionFailed می‌رسد.
@@ -122,8 +122,11 @@ Manifest شامل schema_version، source، task_sha256، postconditions، verif
 - `FAILED`: خطای غیرقابل بازیابی ثبت شده است.
 - `CANCELLED`: cancellation قطعی و fenceهای مربوطه ثبت شده‌اند.
 - `EXPIRED`: deadline یا TTL معتبر Session پایان یافته است.
+- `REJECTED`: Request والد به‌صورت صریح رد شده است؛ این وضعیت با رد یک Operation در `ApprovalDecided(decision=rejected)` متفاوت است. رد Operation فقط همان Operation را می‌بندد و Session برای تصمیم‌گیری/iteration بعدی در `ACTIVE` می‌ماند.
 
 Transition مجاز باید توسط Session Store و کنترل هم‌زمانی Backend ثبت شود. تغییر وضعیت با پاسخ دیررس یا متعلق به revision قدیمی رد می‌شود.
+
+رد صریح Request باید به event مستقل `SessionRejected` نگاشت شود و نباید در `SessionFailed` ادغام شود. اگر Operation در حال اجرا یا دارای outcome نامعلوم باشد، Session ابتدا در `RECONCILIATION_REQUIRED` باقی می‌ماند؛ فقط پس از اثبات terminal outcome و آزاد شدن Operation fence می‌توان `SessionRejected` را ثبت کرد. در مقابل، رد یک Operation در Approval صرفاً همان Operation را خاتمه می‌دهد و Task Session را terminal نمی‌کند.
 
 قواعد ترتیبی:
 
@@ -305,7 +308,7 @@ Provider Tool capability باید در زمان Session از adapter مورد ا
 - OperationProposed / ApprovalDecided / Executing / Verified
 - EvidenceAttached
 - ReconciliationRequired / Reconciled
-- SessionCancelled / Failed / Completed / Expired
+- SessionCancelled / Failed / Rejected / Completed / Expired
 
 Eventها append-only هستند. Event تکراری با identity یکسان idempotent است؛ event دیررس یا دارای revision قدیمی نمی‌تواند state جدیدتر را overwrite کند.
 
