@@ -278,18 +278,20 @@ class SessionCompletionRequest(BaseModel):
 
 @router.post("/sessions/{request_id}/complete")
 async def complete_computer_use_session(request_id: str, payload: SessionCompletionRequest):
-    """Close an idle multi-step Computer Use request and release request-scoped evidence."""
+    """Reject client-asserted completion until Backend-owned Task evidence exists.
+
+    Desktop/model output is not a completion authority. In particular, this
+    endpoint must not terminalize the parent Request or release request-scoped
+    evidence merely because an authenticated client asks it to do so.
+    """
     if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 256:
         return {"success": False, "status": "invalid_request"}
     if conversation_store.find_request_conversation(request_id) != payload.conversation_id:
         return {"success": False, "status": "conversation_mismatch"}
-    if not container.request_manager.complete_computer_use_session(request_id):
-        return {"success": False, "status": "session_not_idle"}
-    approval_store.cancel_unconsumed_for_request(request_id)
-    approval_store.cancel_unconsumed_operations_for_request(request_id)
-    container.computer_use_observation_registry.clear_request(request_id)
-    visual_evidence_store.clear_request(request_id)
-    return {"success": True, "status": "completed"}
+    return {
+        "success": False,
+        "status": "trusted_completion_evidence_required",
+    }
 
 
 class ProposalRequest(BaseModel):
