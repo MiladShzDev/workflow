@@ -61,28 +61,32 @@ class ComputerUseSessionStore:
         self._thread_lock = threading.RLock()
         self._completion_attestation_store = None
         self._completion_request_state_getter = None
+        self._completion_request_guard = None
 
     def bind_completion_attestation_store(
         self,
         store: Any,
         *,
         request_state_getter: Any,
+        request_completion_guard: Any,
     ) -> None:
         """Bind the durable attestation ledger and authoritative parent Request lookup."""
         if not callable(getattr(store, "read_for_session", None)):
             raise TypeError("completion attestation store must support read_for_session")
-        if not callable(request_state_getter):
-            raise TypeError("request_state_getter must be callable")
+        if not callable(request_state_getter) or not callable(request_completion_guard):
+            raise TypeError("completion Request callbacks must be callable")
         if (
             self._completion_attestation_store is not None
             and (
                 self._completion_attestation_store is not store
                 or self._completion_request_state_getter is not request_state_getter
+                or self._completion_request_guard is not request_completion_guard
             )
         ):
             raise SessionConflict("A different completion trust boundary is already bound")
         self._completion_attestation_store = store
         self._completion_request_state_getter = request_state_getter
+        self._completion_request_guard = request_completion_guard
 
     @staticmethod
     def _validate_session_id(session_id: str) -> None:
@@ -476,7 +480,35 @@ class ComputerUseSessionStore:
         attestation_sha256: str,
         idempotency_key: str,
     ) -> dict[str, Any]:
-        """Complete a Session only from its persisted, identity-bound Backend attestation."""
+        """Serialize trusted completion against parent Request cancellation/terminalization."""
+        self._validate_session_id(session_id)
+        guard = self._completion_request_guard
+        if not callable(guard):
+            raise SessionConflict("Backend Task completion Request guard is unavailable")
+        session = self.get(session_id)
+        if session is None:
+            raise SessionNotFound(session_id)
+        accepted, result = guard(
+            session["request_id"],
+            lambda: self._record_completed_event_under_request_lock(
+                session_id,
+                expected_revision=expected_revision,
+                attestation_sha256=attestation_sha256,
+                idempotency_key=idempotency_key,
+            ),
+        )
+        if accepted is not True:
+            raise SessionConflict("Parent Request is not active for Task completion")
+        return result
+
+    def _record_completed_event_under_request_lock(
+        self,
+        session_id: str,
+        *,
+        expected_revision: int,
+        attestation_sha256: str,
+        idempotency_key: str,
+    ) -> dict[str, Any]:
         self._validate_session_id(session_id)
         self._validate_idempotency_key(idempotency_key)
         if type(expected_revision) is not int or expected_revision < 1:
