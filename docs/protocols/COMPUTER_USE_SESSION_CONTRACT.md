@@ -2,7 +2,7 @@
 
 **نسخه:** 1.0  
 **تاریخ تصویب معماری:** 2026-11-13  
-**وضعیت:** قرارداد معماری پذیرفته‌شده؛ Task admission، Request/Session lifecycle، Task evidence capture/verifier و durable completion finalizer در سورس پیاده‌سازی شده‌اند؛ checkout `94c1a20d3ace853d06c24c667f494a683b0f5b31` با کل Backend suite (۳٬۰۱۹ تست موفق، ۱۱ مورد Skip) اعتبارسنجی محلی توسعه‌دهنده را گذرانده است؛ تفکیک terminal rejection در سورس و تست پیاده‌سازی شده و validation محلی آن pending است؛ live macOS/TCC و پذیرش end-to-end همچنان باز است  
+**وضعیت:** قرارداد معماری پذیرفته‌شده؛ Task admission، Request/Session lifecycle، Task evidence capture/verifier و durable completion finalizer در سورس پیاده‌سازی شده‌اند؛ checkout `94c1a20d3ace853d06c24c667f494a683b0f5b31` با کل Backend suite (۳٬۰۱۹ تست موفق، ۱۱ مورد Skip) اعتبارسنجی محلی توسعه‌دهنده را گذرانده است؛ تفکیک terminal rejection در سورس و تست پیاده‌سازی شده و تست‌های متمرکز (۴۹ passed) و کل Backend (۳٬۰۲۲ passed، ۱۱ skipped، ۴۶۰ subtests) طبق گزارش محلی توسعه‌دهنده PASS شده‌اند؛ SHA checkout تست‌شده در خروجی ارائه نشده است؛ live macOS/TCC و پذیرش end-to-end همچنان باز است  
 **مرجع تصمیم:** [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract)  
 **دامنه:** Backend، Desktop، Agent Core، Provider adapters، Computer Use و Workspace boundary
 
