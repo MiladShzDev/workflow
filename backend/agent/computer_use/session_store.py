@@ -696,7 +696,6 @@ class ComputerUseSessionStore:
             "reconciliation_required": 0,
             "expired": 0,
             "cancelled": 0,
-            "rejected": 0,
             "failed": 0,
         }
         with self._locked():
