@@ -153,6 +153,23 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
             [],
         )
 
+    def test_active_iteration_blocks_completion_before_observation_capture(self):
+        self.sessions.record_event(
+            self.session["session_id"],
+            expected_revision=self.session["revision"],
+            event_type="IterationStarted",
+            payload={"iteration_id": "b" * 32},
+            idempotency_key="active-task-finalizer-iteration",
+            increment_iteration=True,
+        )
+        result = self.finalizer.finalize(
+            session_id=self.session["session_id"],
+            request_id=self.session["request_id"],
+        )
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(result.reason, "task_session_not_ready_for_completion")
+        self.assertEqual(list(self.evidence.records_path.glob("*.json")), [])
+
     def test_finalizer_captures_native_observations_when_evidence_ids_are_omitted(self):
         result = self.finalizer.finalize(
             session_id=self.session["session_id"],
