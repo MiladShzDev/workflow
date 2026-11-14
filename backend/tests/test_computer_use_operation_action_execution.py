@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from agent.actions.models import ActionRequest, ActionResult
-from agent.computer_use.approval_store import ComputerUseApprovalStore
+from agent.computer_use.approval_store import ApprovalConflict, ComputerUseApprovalStore
 from agent.computer_use.action_descriptor_builder import build_trusted_operation_action_descriptor
 from agent.computer_use.operation_models import ComputerUseOperation
 from agent.computer_use.operation_evidence_store import (
@@ -1214,7 +1214,7 @@ class OperationActionExecutionTests(unittest.TestCase):
             request_id="request-1",
             conversation_id="c" * 32,
         )
-        with self.assertRaisesRegex(Exception, "already started"):
+        with self.assertRaisesRegex(ApprovalConflict, "already started"):
             self.store.mark_operation_action_dispatch_started(
                 self.record["operation_id"],
                 action_id=self.entry["action_id"],
