@@ -1,3 +1,13 @@
+## 2026-11-14 — ADR-080 CU-A durable Task evidence and independent verifier primitives
+
+- Added immutable durable Task completion evidence persistence with strict Request/Session/Conversation/Task/Manifest binding, bounded content, digest validation, idempotency conflict detection and atomic writes.
+- Added independent Task postcondition verification for exact Manifest coverage, trusted source/verifier identity, strict observation schema, positive process identity and bounded freshness.
+- Composed the new services in AgentContainer and added focused evidence-store/verifier regression modules.
+- The verifier emits an attestation candidate only. Native macOS capture wiring, durable attestation persistence, Session finalizer and non-success terminal paths remain unimplemented. No completion transition was opened.
+- Source/test commits: `8567c6f2883e445ce804213f013b2568f5749afa`, `16de8cfcbb594737cf755a629322d05981433d7f`, `975e2bd6aae5e5ac715521fef20386c6d842f418`, `733b327a8c84e7b0c4ab480e1d03e0b7959f7a33`, `b02217e7bcbc6ee8541b13462199c9d346ab47e1`, `e136303a2cde41f3dc87ed505ef893ba27b0f9e2`, `db00beb86888284dfe49bef7b591fdf3e4ee8527`.
+- Local validation pending; no PASS is claimed.
+
+---
 ## 2026-11-14 — ADR-080 CU-A immutable Task Postcondition Manifest (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added a versioned Backend canonicalizer for Task postconditions. The manifest binds the normalized original Task text SHA-256 to a closed, bounded set of user-declared application state postconditions (application_running, application_focused). Backend—not the caller or Provider—assigns the verifier (macos.operation_state.v1) and evidence source (macos.accessibility).
