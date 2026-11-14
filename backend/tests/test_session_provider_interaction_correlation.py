@@ -173,6 +173,17 @@ class ProviderInteractionCorrelationTests(unittest.TestCase):
             )
         self.assertEqual(self.session["active_iteration_id"], "1" * 32)
 
+    def test_terminal_session_clears_active_provider_interaction(self):
+        self.start_interaction()
+        terminal = self.record(
+            "SessionFailed",
+            {"reason": "request-terminal"},
+            "terminal-with-active-provider-interaction",
+        )
+        self.assertEqual(terminal["status"], "failed")
+        self.assertIsNone(terminal["active_iteration_id"])
+        self.assertIsNone(terminal["active_provider_interaction_id"])
+
     def test_legacy_snapshot_and_tool_events_remain_recoverable(self):
         now = utc_now()
         legacy_snapshot = create_session_snapshot(
