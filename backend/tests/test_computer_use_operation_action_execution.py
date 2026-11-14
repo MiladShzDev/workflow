@@ -1142,7 +1142,7 @@ class OperationActionExecutionTests(unittest.TestCase):
         )
         if request_terminal:
             self.assertTrue(self.manager.cancel("request-1"))
-        self.assertEqual(self.store.recover_interrupted(), 1)
+        self.assertEqual(self.store.recover_interrupted_operations(), 1)
         recovered = self.store.get_operation(self.record["operation_id"])
         self.assertEqual(recovered["status"], "unknown")
         self.assertEqual(recovered["action_ledger"][0]["status"], "unknown")
