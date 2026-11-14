@@ -1,3 +1,9 @@
+## 2026-11-14 — ADR-080 Desktop trusted-completion boundary synchronization (LOCAL VALIDATION PENDING)
+
+Desktop now treats the Backend's `trusted_completion_evidence_required` response as pending rather than successful completion. Request prompt/context is retained unless the Backend explicitly confirms trusted completion. Backend and Desktop regressions were updated to cover the fail-closed boundary. Source/test commits: `4106fb4d53a800665166009060b39ed29da9dcf9`, `3863463e7f809b9fb0b1a7b6ebc17d39dd95ace9`, `7dbb12ebdd90a7c8efd52e587893cf864bc08d88`, `934ad73f71ba3d9c2796e0d61aecdfe416d44a6b`. Local validation is pending; no PASS is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A immutable Request/Session recovery identity fence validated
 
 The durable RequestState and Session must retain and match the complete admission identity before terminal reconciliation. The Backend now checks Request ID, Conversation ID, Provider ID, Computer Use Provider ID, Model ID, Provider fingerprint and Computer Use opt-in; read-only Operation recovery additionally checks Session Request ID and current policy fingerprint. Mismatches fail closed before verifier invocation or Session mutation.
