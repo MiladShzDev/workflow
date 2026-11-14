@@ -1,6 +1,8 @@
 import asyncio
 import logging
 import os
+from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 
 from agent.core.request_metrics import request_metrics
 from agent.execution.execution_engine import ExecutionEngine
@@ -61,6 +63,38 @@ class RequestWorker:
             raise ValueError("timeout_seconds must be greater than 0")
         self.timeout_seconds = configured_timeout
 
+    @staticmethod
+    def _remaining_computer_use_seconds(state: dict) -> float:
+        deadline_at = state.get("deadline_at")
+        if not isinstance(deadline_at, str) or not deadline_at.strip():
+            raise ValueError("Computer Use Request deadline is missing")
+        try:
+            deadline = datetime.fromisoformat(deadline_at)
+        except ValueError as exc:
+            raise ValueError("Computer Use Request deadline is invalid") from exc
+        if deadline.tzinfo is None or deadline.utcoffset() is None:
+            raise ValueError("Computer Use Request deadline must be timezone-aware")
+        remaining = (deadline.astimezone(timezone.utc) - datetime.now(timezone.utc)).total_seconds()
+        if remaining <= 0:
+            raise asyncio.TimeoutError
+        return remaining
+
+    @asynccontextmanager
+    async def _execution_slot(self, state: dict):
+        timeout = (
+            self._remaining_computer_use_seconds(state)
+            if state.get("computer_use_enabled") is True
+            else None
+        )
+        if timeout is None:
+            await self._semaphore.acquire()
+        else:
+            await asyncio.wait_for(self._semaphore.acquire(), timeout=timeout)
+        try:
+            yield
+        finally:
+            self._semaphore.release()
+
     async def process(
         self,
         request_id: str,
@@ -81,7 +115,7 @@ class RequestWorker:
         execution_started = False
         try:
             self._logger.info("LIFECYCLE execution START request_id=%s", request_id)
-            async with self._semaphore:
+            async with self._execution_slot(state):
                 state = request_manager.get(request_id)
                 if state is None:
                     return {"success": False, "status": "failed", "error": "Request not found"}
@@ -100,6 +134,11 @@ class RequestWorker:
                 if semantic_intent is not None:
                     execute_kwargs["semantic_intent"] = semantic_intent
 
+                execution_timeout = (
+                    self._remaining_computer_use_seconds(state)
+                    if state.get("computer_use_enabled") is True
+                    else self.timeout_seconds
+                )
                 result = await asyncio.wait_for(
                     self.engine.execute(
                         project_id,
@@ -108,7 +147,7 @@ class RequestWorker:
                         request_id,
                         **execute_kwargs,
                     ),
-                    timeout=self.timeout_seconds,
+                    timeout=execution_timeout,
                 )
 
                 state = request_manager.get(request_id)
