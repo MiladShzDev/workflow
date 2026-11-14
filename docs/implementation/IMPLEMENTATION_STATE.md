@@ -2,14 +2,16 @@
 
 - Added `task_completion_attestation_store.py`: one immutable, digest-checked, fsynced completion attestation per Session, bound to Request, Session, Conversation, Task and Manifest identities. Conflicting replacement is rejected.
 - Added `task_completion_finalizer.py`: reuses an existing durable attestation after a crash, or runs the independent Task verifier and persists its candidate before asking SessionStore to terminalize the Session.
-- SessionStore now binds the attestation ledger and exposes `record_completed_event`. Generic `record_event(..., event_type="SessionCompleted")` is rejected. The dedicated method reloads the persisted attestation, validates exact Session identity/digest, rechecks the parent Request is still Computer Use-enabled and active (running or awaiting_computer_use), applies CAS/revision/deadline/cancellation checks and appends the terminal event idempotently.
+- SessionStore now binds the attestation ledger and exposes `record_completed_event`. Generic `record_event(..., event_type="SessionCompleted")` is rejected. The dedicated method reloads the persisted attestation, validates exact Session identity/digest, rechecks the parent Request is still Computer Use-enabled and active (running or awaiting_computer_use), with the RequestStateManager completion callback serialized under its cancellation/admission lock; it also applies CAS/revision/deadline/cancellation checks and appends the terminal event idempotently.
 - Session domain completion validation additionally requires exact non-empty coverage of the immutable Task Manifest. AgentContainer composes the store, verifier and finalizer under the existing runtime data root.
-- Added `backend/tests/test_task_completion_finalizer.py` for successful finalization, generic-event rejection, missing evidence, crash recovery and immutable-attestation conflict; expanded AgentContainer composition regression.
-- **Trust boundary:** native macOS observation capture is still not wired to `store_observation`; this increment does not prove live OS state or cryptographically authenticate the evidence source. No public completion endpoint or Provider Tool Interface is added.
+- Added `backend/tests/test_task_completion_finalizer.py`, `backend/tests/test_task_postcondition_evidence_capture.py` and `backend/tests/test_request_completion_guard.py` for finalization, trusted native-adapter capture, fail-closed identity/Request checks, crash recovery and immutable-attestation conflict; expanded AgentContainer composition regression.
+- **Trust boundary:** source wiring now connects `TaskPostconditionEvidenceCapture` to the trusted `MacOSComputerAdapter.capture_task_postcondition` method and persists exact observations. Capture fails closed when the host adapter cannot obtain a unique process state. Live macOS/TCC behavior has not yet been validated locally, and the evidence source is not cryptographically signed. No public completion endpoint or Provider Tool Interface is added.
 - **Local validation commands required on Mac (from repository root):**
   ```bash
   pytest -q \
     backend/tests/test_task_completion_finalizer.py \
+    backend/tests/test_task_postcondition_evidence_capture.py \
+    backend/tests/test_request_completion_guard.py \
     backend/tests/test_task_completion_evidence_store.py \
     backend/tests/test_task_postcondition_verifier.py \
     backend/tests/test_computer_use_session_store.py \
