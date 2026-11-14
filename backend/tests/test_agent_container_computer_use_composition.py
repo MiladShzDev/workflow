@@ -25,6 +25,7 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         from agent.computer_use.task_completion_attestation_store import TaskCompletionAttestationStore
         from agent.computer_use.task_postcondition_verifier import TaskPostconditionVerifier
         from agent.computer_use.task_completion_finalizer import TaskCompletionFinalizer
+        from agent.computer_use.task_postcondition_evidence_capture import TaskPostconditionEvidenceCapture
 
         expected_root = container.computer_use_session_store.base_path.parent
         expected_path = expected_root / "computer_use_task_evidence"
@@ -51,8 +52,16 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
             expected_attestation_path,
         )
         self.assertIsInstance(
+            container.computer_use_task_postcondition_evidence_capture,
+            TaskPostconditionEvidenceCapture,
+        )
+        self.assertIsInstance(
             container.computer_use_task_completion_finalizer,
             TaskCompletionFinalizer,
+        )
+        self.assertIs(
+            container.computer_use_task_completion_finalizer._evidence_capture,
+            container.computer_use_task_postcondition_evidence_capture,
         )
         self.assertIs(
             container.computer_use_session_store._completion_attestation_store,
