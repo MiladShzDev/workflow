@@ -2,7 +2,7 @@
 
 **نسخه:** 1.0  
 **تاریخ تصویب معماری:** 2026-11-13  
-**وضعیت:** قرارداد معماری پذیرفته‌شده؛ durable Session در Task admission ایجاد می‌شود؛ cancellation/terminal reconciliation و startup recovery بین Request و Session به Backend متصل شده‌اند؛ unknown side effect تا reconciliation مستقل در RECONCILIATION_REQUIRED می‌ماند؛ CU-A همچنان به validation محلی نیاز دارد  
+**وضعیت:** قرارداد معماری پذیرفته‌شده؛ Task-level durable Session admission و Request/Session terminal recovery پیاده‌سازی شده؛ Action-level reconciliation برای dispatched Launch/Focus به‌صورت read-only اضافه شده؛ Operation-level terminal reconciliation و Session finalization همچنان باز و validation محلی batch جدید pending است  
 **مرجع تصمیم:** [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract)  
 **دامنه:** Backend، Desktop، Agent Core، Provider adapters، Computer Use و Workspace boundary
 
@@ -63,7 +63,7 @@ Session جایگزین Request یا Operation نیست. Request مالک چرخ�
 - Tool capability negotiation و Tool-call admission عمومی.
 - Feedback router عمومی از نتیجه Operation به همان Provider/Session.
 - Replanning loop عمومی در TaskRunner.
-- independent reconciliation برای Operationهایی که outcome آن‌ها پس از dispatch نامعلوم مانده است؛ این وضعیت فعلاً در `RECONCILIATION_REQUIRED` fence می‌شود و replay نمی‌شود.
+- independent Action-level reconciliation برای Launch/Focus پس از dispatch اکنون در Backend وجود دارد؛ تکمیل Operation-level verification و transition نهایی Session از `RECONCILIATION_REQUIRED` همچنان پیاده‌سازی نشده است.
 - اتصال یکپارچه Local Agent و Computer Use Agent به Session واحد.
 
 هیچ‌یک از موارد بخش 3.2 نباید به‌عنوان قابلیت عملیاتی فعلی معرفی شود.
@@ -269,6 +269,12 @@ Provider Tool capability باید در زمان Session از adapter مورد ا
 - پس از ثبت cancellation یا terminal state، Tool Call یا Action جدید شروع نمی‌شود.
 - اگر cancellation بعد از آغاز native dispatch رخ دهد و outcome قطعی نباشد، وضعیت UNKNOWN و reconciliation لازم است.
 - پس از restart، Operation/Action در حال اجرا که outcome آن قابل اثبات نیست، replay نمی‌شود.
+- Backend پیش از هر Action dispatch، timestamp پایدار `dispatch_started_at` را در همان Operation Action ledger ثبت می‌کند. این marker single-use است؛ اگر ثبت آن نامطمئن باشد، dispatch آغاز نمی‌شود. اجرای مجدد Action دارای marker ممنوع است.
+- پس از restart، `recover_interrupted_operations` وضعیت admitted را به unknown تبدیل می‌کند، اما dispatch marker را حفظ می‌کند. Action بدون marker قابل reconciliation نیست، چون وقوع dispatch اثبات نشده است.
+- `POST /api/v1/computer-use/operations/{operation_id}/actions/{action_id}/reconcile` فقط برای Action نامعلوم و دارای dispatch marker کار می‌کند. این مسیر هیچ Actionی را dispatch نمی‌کند و صرفاً از verifier مستقل و Evidence تازه استفاده می‌کند.
+- دامنه‌ی فعلی reconciliation عمداً به `LAUNCH_APPLICATION` و `FOCUS_APPLICATION` محدود است؛ Actionهایی که برای verification به AX locator یا متن/target receipt نیاز دارند، تا زمان durable شدن آن bindingها در زمان dispatch، در وضعیت unknown باقی می‌مانند.
+- نتیجه‌ی verified موفق Action به‌تنهایی Operation را موفق نمی‌کند: Operation در وضعیت unknown باقی می‌ماند تا تمام success conditionهای canonical آن با verifier مستقل تأیید شوند. نتیجه‌ی verified ناموفق، Operation را failed می‌کند. Session تا تکمیل Operation-level و Session-level reconciliation در `RECONCILIATION_REQUIRED` می‌ماند.
+- Reconciliation باید idempotent و CAS-bound به Operation/Action digest، request/conversation identity و evidence ID باشد؛ replay side effect در هیچ حالت مجاز نیست.
 - Session بازیابی‌شده فقط در صورتی ادامه می‌یابد که Request، deadline، Provider fingerprint، policy و Operation state همچنان معتبر باشند.
 - انتظار Approval می‌تواند فقط تا زمانی ادامه یابد که Request و Operation معتبر و منقضی‌نشده باشند.
 
