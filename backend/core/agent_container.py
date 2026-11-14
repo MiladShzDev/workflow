@@ -287,6 +287,9 @@ class AgentContainer:
             verifier=self.computer_use_task_postcondition_verifier,
             attestation_store=self.computer_use_task_attestation_store,
             request_state_getter=lambda request_id: self.request_manager.get(request_id),
+            request_completion_guard=lambda request_id, operation: (
+                self.request_manager.run_if_computer_use_completion_active(request_id, operation)
+            ),
             evidence_capture=self.computer_use_task_postcondition_evidence_capture,
         )
         self.computer_use_capability_registry = self.computer_use_adapter.capability_registry
