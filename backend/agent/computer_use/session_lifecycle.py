@@ -87,7 +87,6 @@ def reconcile_terminal_request_session(
             if (
                 request_status == "cancelled"
                 and cancellation_state != "cancel_requested"
-                and not deadline_elapsed
             ):
                 try:
                     return session_store.record_event(
