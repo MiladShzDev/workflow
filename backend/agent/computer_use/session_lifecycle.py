@@ -143,3 +143,161 @@ def reconcile_terminal_request_session(
             continue
 
     raise SessionConflict("Request-to-Session terminal reconciliation did not converge")
+
+
+def reconcile_terminal_operation_session(
+    session_store,
+    request_state: dict[str, Any],
+    operation: dict[str, Any],
+) -> dict[str, Any] | None:
+    """Release a Session's Operation fence only after durable terminal Operation proof.
+
+    Operation finalization is authoritative; the Session event ledger advances
+    with revision/CAS. Replays repair a crash between stores without replaying
+    native side effects.
+    """
+    if not isinstance(request_state, dict) or not isinstance(operation, dict):
+        raise ValueError("Request state and Operation must be objects")
+    request_id = request_state.get("request_id")
+    operation_id = operation.get("operation_id")
+    operation_status = operation.get("status")
+    if (
+        not isinstance(request_id, str) or not request_id.strip()
+        or request_id != operation.get("request_id")
+        or not isinstance(operation_id, str) or len(operation_id) != 32
+        or any(char not in "0123456789abcdef" for char in operation_id)
+        or operation_status not in {"succeeded", "failed"}
+    ):
+        raise SessionConflict("Terminal Operation identity or outcome is invalid")
+    if operation_status == "succeeded" and not isinstance(operation.get("terminal_verification"), dict):
+        raise SessionConflict("Succeeded Operation has no terminal verification")
+    if operation_status == "failed":
+        failure_verified = isinstance(operation.get("terminal_failure_verification"), dict)
+        action_failed = any(
+            isinstance(entry, dict)
+            and entry.get("status") == "failed"
+            and entry.get("outcome_verified") is True
+            and isinstance(entry.get("evidence_id"), str)
+            for entry in operation.get("action_ledger", [])
+        )
+        if not failure_verified and not action_failed:
+            raise SessionConflict("Failed Operation has no independently verified failure evidence")
+
+    terminal_request_statuses = {
+        "completed", "failed", "cancelled", "intelligence_proposed",
+        "planning_review_required", "clarify", "rejected",
+    }
+    for _ in range(8):
+        session = session_store.find_by_request(request_id)
+        if session is None:
+            raise SessionConflict("Durable Session for terminal Operation was not found")
+        if (
+            session.get("conversation_id") != operation.get("conversation_id")
+            or session.get("provider_id") != operation.get("provider_id")
+            or session.get("model_id") != operation.get("model_id")
+        ):
+            raise SessionConflict("Session and Operation immutable bindings do not match")
+        if session.get("status") in TERMINAL_SESSION_STATUSES:
+            return session
+
+        session_id = session["session_id"]
+        revision = session["revision"]
+        session_status = session["status"]
+        cancellation_state = session["cancellation_state"]
+        deadline_elapsed = utc_now() >= parse_utc(session["deadline_at"], "deadline_at")
+
+        if session.get("active_operation_id") == operation_id:
+            if session_status == "executing":
+                if deadline_elapsed or cancellation_state != "not_cancelled":
+                    event_type = "ReconciliationRequired"
+                    payload = {
+                        "operation_id": operation_id,
+                        "reason": "terminal_operation_verified_after_deadline_or_cancellation",
+                    }
+                else:
+                    event_type = "OperationVerified"
+                    payload = {
+                        "operation_id": operation_id,
+                        "operation_status": operation_status,
+                    }
+            elif session_status == "reconciliation_required":
+                event_type = "Reconciled"
+                payload = {
+                    "operation_id": operation_id,
+                    "operation_status": operation_status,
+                }
+            else:
+                raise SessionConflict("Session is not awaiting this Operation's terminal outcome")
+            try:
+                session = session_store.record_event(
+                    session_id,
+                    expected_revision=revision,
+                    event_type=event_type,
+                    payload=payload,
+                    idempotency_key=f"terminal-operation-{event_type.lower()}-{operation_id}",
+                )["session"]
+            except SessionConflict:
+                continue
+            if event_type == "ReconciliationRequired":
+                continue
+            continue
+
+        if session.get("active_operation_id") is not None:
+            raise SessionConflict("Session is bound to a different active Operation")
+        prior = session_store.list_events(session_id)
+        if not any(
+            event.get("event_type") in {"OperationVerified", "Reconciled"}
+            and isinstance(event.get("payload"), dict)
+            and event["payload"].get("operation_id") == operation_id
+            for event in prior
+        ):
+            raise SessionConflict("Session has no durable reconciliation event for this Operation")
+        if session_status != "feedback":
+            return session
+
+        request_status = request_state.get("status")
+        if deadline_elapsed:
+            event_type = "SessionExpired"
+            payload = {"reason": "session_deadline_elapsed_after_operation_reconciliation"}
+            idempotency_key = f"terminal-operation-session-expired-{operation_id}"
+        elif cancellation_state == "cancel_requested" or request_status == "cancelled":
+            if cancellation_state != "cancel_requested":
+                try:
+                    session_store.record_event(
+                        session_id,
+                        expected_revision=session["revision"],
+                        event_type="SessionCancellationRequested",
+                        payload={"reason": "parent_request_cancelled"},
+                        idempotency_key="parent-request-cancel-requested",
+                    )
+                except SessionConflict:
+                    continue
+                continue
+            event_type = "SessionCancelled"
+            payload = {"reason": "parent_request_cancelled_after_operation_reconciliation"}
+            idempotency_key = f"terminal-operation-session-cancelled-{operation_id}"
+        elif request_status in terminal_request_statuses:
+            event_type = "SessionFailed"
+            payload = {
+                "reason": (
+                    "request_completed_without_session_completion_evidence"
+                    if request_status == "completed"
+                    else f"parent_request_terminated:{request_status}"
+                )
+            }
+            idempotency_key = f"terminal-operation-session-failed-{operation_id}-{request_status}"
+        else:
+            return session
+
+        try:
+            return session_store.record_event(
+                session_id,
+                expected_revision=session["revision"],
+                event_type=event_type,
+                payload=payload,
+                idempotency_key=idempotency_key,
+            )["session"]
+        except SessionConflict:
+            continue
+
+    raise SessionConflict("Operation-to-Session reconciliation did not converge")
