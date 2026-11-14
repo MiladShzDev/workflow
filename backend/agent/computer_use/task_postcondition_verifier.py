@@ -94,6 +94,9 @@ class TaskPostconditionVerifier:
             return rejected("task_session_identity_mismatch", manifest_sha256)
         if manifest.get("verification_status") != "ready" or not manifest["postconditions"]:
             return rejected("task_postconditions_unverifiable", manifest_sha256)
+        revision = session.get("revision")
+        if type(revision) is not int or revision < 1:
+            return rejected("task_session_revision_invalid", manifest_sha256)
         expected_keys = {
             f"{item['condition']}:{item['application_id']}"
             for item in manifest["postconditions"]
@@ -169,7 +172,7 @@ class TaskPostconditionVerifier:
             "schema_version": 1,
             "request_id": request_id,
             "session_id": session_id,
-            "session_revision": session["revision"],
+            "session_revision": revision,
             "conversation_id": conversation_id,
             "task_sha256": task_sha256,
             "manifest_sha256": manifest_sha256,
