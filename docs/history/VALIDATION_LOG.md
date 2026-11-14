@@ -3,7 +3,7 @@
 - Added the explicit terminal Session status `REJECTED` and append-only `SessionRejected` event. Parent Request status `rejected` now maps to this outcome rather than `SessionFailed`.
 - Operation-level `ApprovalDecided(decision=rejected)` remains distinct: it rejects only the proposed Operation and leaves the Task Session active for replanning.
 - Rejection cannot clear an executing or unknown Operation. Parent Request rejection first preserves `RECONCILIATION_REQUIRED`; after independent terminal Operation reconciliation, the Session transitions to `REJECTED`. Deadline expiry and an already accepted cancellation retain precedence.
-- Regression tests cover idempotent idle rejection and the executing/unknown Operation fence through terminal reconciliation.
+- Regression tests cover idempotent idle rejection, the distinction between Operation approval rejection and Task Request rejection, and the executing/unknown Operation fence through terminal reconciliation.
 - **Local validation pending; no PASS is claimed.**
 - Required focused command:
   ```bash
