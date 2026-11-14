@@ -207,7 +207,7 @@ class ComputerUseSessionStore:
             if previous_snapshot is not None:
                 immutable = (
                     "session_id", "request_id", "conversation_id", "provider_id",
-                    "model_id", "provider_fingerprint", "workspace_id",
+                    "model_id", "provider_fingerprint", "workspace_id", "task_postcondition_manifest",
                     "policy_fingerprint", "created_at", "deadline_at",
                 )
                 if any(event["snapshot"][key] != previous_snapshot[key] for key in immutable):
@@ -286,7 +286,7 @@ class ComputerUseSessionStore:
             if existing is not None:
                 immutable = (
                     "request_id", "conversation_id", "provider_id", "model_id",
-                    "provider_fingerprint", "workspace_id", "policy_fingerprint",
+                    "provider_fingerprint", "workspace_id", "task_postcondition_manifest", "policy_fingerprint",
                     "created_at", "deadline_at",
                 )
                 if any(existing[key] != snapshot[key] for key in immutable):
