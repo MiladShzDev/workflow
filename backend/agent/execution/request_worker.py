@@ -203,6 +203,16 @@ class RequestWorker:
                                 "reason": "computer_use_task_completion_unverified",
                             }
                             completion_prepared = False
+                    if completion_prepared is False and self._should_prepare_computer_use_completion(
+                        result if isinstance(result, dict) else None,
+                        state,
+                        request_manager,
+                    ):
+                        result = {
+                            "success": False,
+                            "status": "failed",
+                            "reason": "computer_use_task_completion_unverified",
+                        }
                 return self._store_response(
                     request_id,
                     result,
