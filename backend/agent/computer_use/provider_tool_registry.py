@@ -57,7 +57,7 @@ def _validate_schema_node(schema: Any, *, depth: int = 0) -> None:
     if set(schema) - _SCHEMA_KEYS:
         raise ProviderToolRegistryError("Tool schema contains unsupported keywords")
     schema_type = schema.get("type")
-    if schema_type not in _SUPPORTED_TYPES:
+    if not isinstance(schema_type, str) or schema_type not in _SUPPORTED_TYPES:
         raise ProviderToolRegistryError("Tool schema type is unsupported")
     if "description" in schema and (
         not isinstance(schema["description"], str)
@@ -75,6 +75,17 @@ def _validate_schema_node(schema: Any, *, depth: int = 0) -> None:
         if len(set(encoded)) != len(encoded):
             raise ProviderToolRegistryError("Tool schema enum values must be unique")
 
+    allowed_for_type = {
+        "object": {"properties", "required", "additionalProperties"},
+        "array": {"items", "minItems", "maxItems"},
+        "string": {"minLength", "maxLength"},
+        "integer": {"minimum", "maximum"},
+        "number": {"minimum", "maximum"},
+        "boolean": set(),
+    }[schema_type]
+    if set(schema) - {"type", "enum", "description"} - allowed_for_type:
+        raise ProviderToolRegistryError("Tool schema keyword is not valid for its declared type")
+
     if schema_type == "object":
         properties = schema.get("properties")
         required = schema.get("required")
@@ -84,8 +95,9 @@ def _validate_schema_node(schema: Any, *, depth: int = 0) -> None:
             or type(schema.get("additionalProperties")) is not bool
             or schema["additionalProperties"] is not False
             or not isinstance(required, list)
+            or any(not isinstance(key, str) for key in required)
             or len(required) != len(set(required))
-            or any(not isinstance(key, str) or key not in properties for key in required)
+            or any(key not in properties for key in required)
         ):
             raise ProviderToolRegistryError(
                 "Object schemas require bounded properties, explicit required fields and additionalProperties=false"
