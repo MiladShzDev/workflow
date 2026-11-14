@@ -1188,11 +1188,24 @@ class ComputerUseApprovalStore:
                     continue
                 if record["status"] not in {"executing", "verifying"}:
                     continue
+                actions_fully_verified = bool(record["action_ledger"]) and all(
+                    entry.get("status") == "succeeded"
+                    and entry.get("outcome_verified") is True
+                    and isinstance(entry.get("evidence_id"), str)
+                    for entry in record["action_ledger"]
+                )
                 for entry in record["action_ledger"]:
                     if entry["status"] == "admitted":
                         entry.update({"status": "unknown", "outcome_verified": False, "outcome_at": _stamp(_now())})
                 record["status"] = "unknown"
-                record["recovery_code"] = "interrupted_by_restart"
+                # An interrupted terminal verifier is safe to resume only when
+                # every native Action already has durable independently verified
+                # success. All other interrupted Operations stay fenced.
+                record["recovery_code"] = (
+                    "terminal_verification_unknown"
+                    if actions_fully_verified
+                    else "interrupted_by_restart"
+                )
                 record["recovered_at"] = _stamp(_now())
                 self._write_operation(record)
                 recovered += 1
