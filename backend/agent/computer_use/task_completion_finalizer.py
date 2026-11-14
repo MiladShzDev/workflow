@@ -1,0 +1,106 @@
+"""Backend-owned finalization of a Computer Use Task Session.
+
+The finalizer verifies all immutable Task postconditions, durably persists the
+resulting attestation, then asks SessionStore to perform its CAS terminal event.
+An attestation written before a crash is safe to replay and cannot be replaced.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+from agent.computer_use.task_completion_attestation_store import (
+    TaskCompletionAttestationNotFound,
+    TaskCompletionAttestationStore,
+)
+from agent.computer_use.task_postcondition_verifier import TaskPostconditionVerifier
+
+
+@dataclass(frozen=True, slots=True)
+class TaskCompletionFinalizationResult:
+    status: str
+    reason: str
+    session: dict[str, Any] | None
+    attestation_id: str | None
+
+
+class TaskCompletionFinalizer:
+    """Persist verified Task completion and CAS-transition its owning Session."""
+
+    def __init__(
+        self,
+        *,
+        session_store: Any,
+        verifier: TaskPostconditionVerifier,
+        attestation_store: TaskCompletionAttestationStore,
+    ) -> None:
+        if not callable(getattr(session_store, "get", None)) or not callable(
+            getattr(session_store, "record_completed_event", None)
+        ):
+            raise TypeError("session_store does not support trusted completion")
+        if not isinstance(verifier, TaskPostconditionVerifier):
+            raise TypeError("verifier must be a TaskPostconditionVerifier")
+        if not isinstance(attestation_store, TaskCompletionAttestationStore):
+            raise TypeError("attestation_store must be a TaskCompletionAttestationStore")
+        self._sessions = session_store
+        self._verifier = verifier
+        self._attestations = attestation_store
+        self._sessions.bind_completion_attestation_store(attestation_store)
+
+    def finalize(
+        self,
+        *,
+        session_id: str,
+        request_id: str,
+        evidence_ids: dict[str, str] | None = None,
+    ) -> TaskCompletionFinalizationResult:
+        session = self._sessions.get(session_id)
+        if session is None:
+            return TaskCompletionFinalizationResult(
+                "unverified", "task_session_not_found", None, None,
+            )
+        manifest = session.get("task_postcondition_manifest")
+        if not isinstance(manifest, dict):
+            return TaskCompletionFinalizationResult(
+                "unverified", "task_postconditions_missing", session, None,
+            )
+
+        # A prior durable attestation is authoritative for crash recovery.
+        # It is immutable and already records the verifier's successful check.
+        try:
+            record = self._attestations.read_for_session(
+                session_id=session_id,
+                request_id=request_id,
+                conversation_id=session["conversation_id"],
+                task_sha256=manifest["task_sha256"],
+                manifest_sha256=manifest["manifest_sha256"],
+            )
+        except TaskCompletionAttestationNotFound:
+            if not isinstance(evidence_ids, dict):
+                return TaskCompletionFinalizationResult(
+                    "unverified", "task_postcondition_evidence_required", session, None,
+                )
+            verification = self._verifier.verify(
+                session=session,
+                request_id=request_id,
+                evidence_ids=evidence_ids,
+            )
+            if verification.status != "verified" or verification.attestation_candidate is None:
+                return TaskCompletionFinalizationResult(
+                    "unverified", verification.reason, session, None,
+                )
+            record = self._attestations.persist(verification.attestation_candidate)
+
+        attestation = record["attestation"]
+        result = self._sessions.record_completed_event(
+            session_id,
+            expected_revision=session["revision"],
+            attestation_sha256=attestation["attestation_sha256"],
+            idempotency_key=f"task-completed:{attestation['attestation_sha256']}",
+        )
+        return TaskCompletionFinalizationResult(
+            "completed",
+            "all_task_postconditions_satisfied",
+            result["session"],
+            record["attestation_id"],
+        )
