@@ -1,4 +1,4 @@
-## 2026-11-14 — ADR-080 CU-A Operation terminal recovery and Session reconciliation (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-14 — ADR-080 CU-A Operation terminal recovery and Session reconciliation (FOCUSED + FULL BACKEND PASS; DEVELOPER-REPORTED)
 
 - Reused the existing OperationTerminalVerificationUseCase to resume a durable Operation in the narrow unknown/verifying recovery state after all Actions have been reconciled as independently succeeded with durable Evidence.
 - Recovery validates the exact durable Session active Operation and Request/Conversation/Provider/Model bindings. It supports terminal parent Requests after volatile Request scope release without weakening normal active-Request guards.
@@ -8,7 +8,8 @@
 - Startup recovery promotes an interrupted Operation to terminal-verification recovery only when every Action is already succeeded with independent durable Evidence; otherwise the Operation remains fail-closed under `interrupted_by_restart`.
 - Regression tests: terminal Request recovery, verifier retry, Session binding mismatch, verified Operation failure feedback and cross-store crash repair.
 - Source/test commits: see docs/implementation/IMPLEMENTATION_STATE.md.
-- Status: local validation NOT RUN. CU-A remains PARTIAL; CU-B must not start.
+- Developer-reported validation on exact checkout `0ff03dce9b5206be18b155bc399b255073fe5d68`: focused Computer Use regressions **129 passed, 11 subtests passed in 1.20s**; full `pytest -q backend/tests` **2,954 passed, 11 skipped, 451 subtests passed in 17.86s**; zero failures. Exact commands and evidence provenance: `docs/history/VALIDATION_LOG.md`.
+- Status: this recovery slice is locally validated. CU-A remains PARTIAL; CU-B must not start until CU-A is complete and accepted. Documentation-only synchronization is not tested.
 
 ## 2026-11-13 — ADR-080 CU-A bounded unknown Action reconciliation (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
