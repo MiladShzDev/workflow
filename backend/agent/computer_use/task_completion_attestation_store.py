@@ -101,7 +101,7 @@ class TaskCompletionAttestationStore:
     @classmethod
     def _validate_candidate(cls, candidate: Any) -> dict[str, Any]:
         required = {
-            "schema_version", "request_id", "session_id", "conversation_id",
+            "schema_version", "request_id", "session_id", "session_revision", "conversation_id",
             "task_sha256", "manifest_sha256", "verifier_id", "evidence_source",
             "verified_at", "postconditions", "attestation_sha256",
         }
@@ -112,6 +112,8 @@ class TaskCompletionAttestationStore:
         cls._validate_text(candidate["request_id"], "request_id")
         if not isinstance(candidate["session_id"], str) or not _OPAQUE_ID.fullmatch(candidate["session_id"]):
             raise ValueError("session_id must be a 32-character lowercase hexadecimal ID")
+        if type(candidate["session_revision"]) is not int or candidate["session_revision"] < 1:
+            raise ValueError("session_revision must be a positive integer")
         cls._validate_text(candidate["conversation_id"], "conversation_id")
         for field in ("task_sha256", "manifest_sha256", "attestation_sha256"):
             cls._validate_digest(candidate[field], field)
