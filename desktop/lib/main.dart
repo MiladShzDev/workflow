@@ -628,11 +628,12 @@ class _AgentShellState extends State<AgentShell> {
       } else if (decision == 'rejected' &&
           requestId != null &&
           requestId.isNotEmpty) {
-        await NativeInferenceService.completeComputerUseSession(
+        if (await NativeInferenceService.completeComputerUseSession(
           requestId: requestId,
           conversationId: conversationId,
-        );
-        _computerUseRequestPrompts.remove(requestId);
+        )) {
+          _computerUseRequestPrompts.remove(requestId);
+        }
       }
       await _loadComputerUseOperations(conversationId);
     } catch (error) {
@@ -1170,11 +1171,12 @@ class _AgentShellState extends State<AgentShell> {
       if (latestStatus != null && terminalStatuses.contains(latestStatus)) {
         _computerUseVisualCaptureLedger.clear(operationId);
         try {
-          await NativeInferenceService.completeComputerUseSession(
+          if (await NativeInferenceService.completeComputerUseSession(
             requestId: requestId,
             conversationId: conversationId,
-          );
-          _computerUseRequestPrompts.remove(requestId);
+          )) {
+            _computerUseRequestPrompts.remove(requestId);
+          }
         } catch (error) {
           // A retained request fence deliberately prevents session closure.
           debugPrint('COMPUTER USE OPERATION SESSION CLOSE ERROR: $error');
@@ -1230,11 +1232,12 @@ class _AgentShellState extends State<AgentShell> {
       if (decision == 'rejected') {
         final requestId = proposal['request_id']?.toString();
         if (requestId != null && requestId.isNotEmpty) {
-          await NativeInferenceService.completeComputerUseSession(
+          if (await NativeInferenceService.completeComputerUseSession(
             requestId: requestId,
             conversationId: conversationId,
-          );
-          _computerUseRequestPrompts.remove(requestId);
+          )) {
+            _computerUseRequestPrompts.remove(requestId);
+          }
         }
       }
       await _loadComputerUseProposals(conversationId);
@@ -1303,11 +1306,12 @@ class _AgentShellState extends State<AgentShell> {
       final failedRequestId = proposal['request_id']?.toString();
       if (failedConversationId != null && failedRequestId != null) {
         try {
-          await NativeInferenceService.completeComputerUseSession(
+          if (await NativeInferenceService.completeComputerUseSession(
             requestId: failedRequestId,
             conversationId: failedConversationId,
-          );
-          _computerUseRequestPrompts.remove(failedRequestId);
+          )) {
+            _computerUseRequestPrompts.remove(failedRequestId);
+          }
         } catch (error) {
           debugPrint('COMPUTER USE FAILED SESSION CLOSE ERROR: $error');
         }
@@ -1461,14 +1465,13 @@ class _AgentShellState extends State<AgentShell> {
 
     Future<void> closeContinuationSession() async {
       try {
-        await NativeInferenceService.completeComputerUseSession(
+        final completed = await NativeInferenceService.completeComputerUseSession(
           requestId: requestId,
           conversationId: conversationId,
         );
+        if (completed) _computerUseRequestPrompts.remove(requestId);
       } catch (error) {
         debugPrint('COMPUTER USE CONTINUATION SESSION CLOSE ERROR: $error');
-      } finally {
-        _computerUseRequestPrompts.remove(requestId);
       }
     }
 
@@ -1929,11 +1932,12 @@ class _AgentShellState extends State<AgentShell> {
             generated['response'] as String,
           );
       if (operationOutput == null) {
-        await NativeInferenceService.completeComputerUseSession(
+        if (await NativeInferenceService.completeComputerUseSession(
           requestId: requestId,
           conversationId: conversationId,
-        );
-        _computerUseRequestPrompts.remove(requestId);
+        )) {
+          _computerUseRequestPrompts.remove(requestId);
+        }
         assistantText =
             'مدل API پیشنهاد Operation معتبر تولید نکرد؛ هیچ اقدامی اجرا نشد.';
       } else {
@@ -1967,15 +1971,18 @@ class _AgentShellState extends State<AgentShell> {
       debugPrint('API COMPUTER USE INFERENCE FAILED: $error');
       if (sessionCreated) {
         try {
-          await NativeInferenceService.completeComputerUseSession(
+          if (await NativeInferenceService.completeComputerUseSession(
             requestId: requestId,
             conversationId: conversationId,
-          );
+          )) {
+            _computerUseRequestPrompts.remove(requestId);
+          }
         } catch (closeError) {
           debugPrint('API COMPUTER USE SESSION CLOSE ERROR: $closeError');
         }
+      } else {
+        _computerUseRequestPrompts.remove(requestId);
       }
-      _computerUseRequestPrompts.remove(requestId);
       assistantText = 'Computer Use با مدل API انجام نشد: $error';
     }
 
@@ -2315,11 +2322,16 @@ class _AgentShellState extends State<AgentShell> {
           responseText =
               'گزارش مدل بر اساس مشاهده متنی؛ این گزارش به‌تنهایی تأیید مستقل Backend نیست: $completionMessage';
           try {
-            await NativeInferenceService.completeComputerUseSession(
+            final completed = await NativeInferenceService.completeComputerUseSession(
               requestId: requestId,
               conversationId: conversationId,
             );
-            _computerUseRequestPrompts.remove(requestId);
+            if (completed) {
+              _computerUseRequestPrompts.remove(requestId);
+            } else {
+              responseText =
+                  '$responseText\n\nBackend هنوز شواهد مستقل تکمیل Task را صادر نکرده است؛ نشست باز و نتیجه تأییدنشده باقی می‌ماند.';
+            }
           } catch (error) {
             debugPrint('COMPUTER USE SESSION COMPLETION ERROR: $error');
             responseText =
@@ -2361,11 +2373,12 @@ class _AgentShellState extends State<AgentShell> {
             } catch (error) {
               debugPrint('COMPUTER USE OPERATION PROPOSAL REJECTED: $error');
               try {
-                await NativeInferenceService.completeComputerUseSession(
+                if (await NativeInferenceService.completeComputerUseSession(
                   requestId: requestId,
                   conversationId: conversationId,
-                );
-                _computerUseRequestPrompts.remove(requestId);
+                )) {
+                  _computerUseRequestPrompts.remove(requestId);
+                }
               } catch (closeError) {
                 debugPrint(
                   'COMPUTER USE OPERATION SESSION CLOSE ERROR: $closeError',
@@ -2382,11 +2395,12 @@ class _AgentShellState extends State<AgentShell> {
               responseText =
                   'مدل پیشنهاد معتبر Computer Use یا نتیجه تکمیل تولید نکرد. هیچ اقدام جدیدی اجرا نشد.\n\nپاسخ مدل:\n$responseText';
               try {
-                await NativeInferenceService.completeComputerUseSession(
+                if (await NativeInferenceService.completeComputerUseSession(
                   requestId: requestId,
                   conversationId: conversationId,
-                );
-                _computerUseRequestPrompts.remove(requestId);
+                )) {
+                  _computerUseRequestPrompts.remove(requestId);
+                }
               } catch (error) {
                 debugPrint('COMPUTER USE SESSION CLOSE ERROR: $error');
               }
@@ -2426,11 +2440,12 @@ class _AgentShellState extends State<AgentShell> {
               } catch (error) {
                 debugPrint('COMPUTER USE PROPOSAL REJECTED: $error');
                 try {
-                  await NativeInferenceService.completeComputerUseSession(
+                  if (await NativeInferenceService.completeComputerUseSession(
                     requestId: requestId,
                     conversationId: conversationId,
-                  );
-                  _computerUseRequestPrompts.remove(requestId);
+                  )) {
+                    _computerUseRequestPrompts.remove(requestId);
+                  }
                 } catch (closeError) {
                   debugPrint(
                     'COMPUTER USE REJECTED SESSION CLOSE ERROR: $closeError',
