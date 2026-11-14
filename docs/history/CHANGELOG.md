@@ -1,3 +1,12 @@
+## 2026-11-14 — ADR-080 rejected Task Session terminal outcome validated
+
+- Developer-reported local focused lifecycle/store/operation-verification suite: **49 passed in 0.55s**.
+- Developer-reported full Backend suite: **3,022 passed, 11 skipped, 460 subtests passed in 16.63s**, with zero failures.
+- The terminal output did not include the exact tested checkout SHA; validation provenance and this limitation are recorded in `docs/history/VALIDATION_LOG.md`.
+- Live macOS/TCC and Desktop/macOS E2E remain separate acceptance gates. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-14 — ADR-080 distinct rejected Task Session terminal outcome (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added `SessionStatus.REJECTED` and the durable `SessionRejected` event for an explicitly rejected parent Request.
