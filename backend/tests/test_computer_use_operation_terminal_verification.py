@@ -413,6 +413,36 @@ class OperationTerminalVerificationTests(unittest.TestCase):
         )
         self.assertEqual(self.verifier.calls, 1)
 
+    def test_terminal_operation_replay_repairs_session_after_cross_store_crash(self):
+        self._make_reconciliation_session(cancelled=True)
+        self._mark_operation_unknown_after_action_reconciliation()
+
+        # Simulate a crash after the Operation terminal write but before its
+        # independent Session event is appended.
+        first = self._use_case().verify_and_finalize(self._request())
+        self.assertEqual(first.status, OperationTerminalVerificationStatus.SUCCEEDED)
+        self.assertEqual(
+            self.session_store.find_by_request("request-1")["status"],
+            "reconciliation_required",
+        )
+        self.request_state.update({
+            "status": "cancelled",
+            "computer_use_operation_id": None,
+        })
+
+        replay = self._use_case(session_store=self.session_store).verify_and_finalize(self._request())
+
+        self.assertEqual(replay.status, OperationTerminalVerificationStatus.SUCCEEDED)
+        self.assertEqual(replay.result_code, "terminal_operation_replay")
+        session = self.session_store.find_by_request("request-1")
+        self.assertEqual(session["status"], "cancelled")
+        events = self.session_store.list_events(session["session_id"])
+        self.assertEqual(
+            [event["event_type"] for event in events][-2:],
+            ["Reconciled", "SessionCancelled"],
+        )
+        self.assertEqual(self.verifier.calls, 1)
+
     def test_terminal_verifier_unknown_can_be_retried_without_replaying_action(self):
         self._make_reconciliation_session(cancelled=True)
         self._mark_operation_unknown_after_action_reconciliation()
