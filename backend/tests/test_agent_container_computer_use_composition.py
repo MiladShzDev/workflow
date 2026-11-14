@@ -16,7 +16,7 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         self.assertIs(callback.__self__, container)
         self.assertIs(
             callback.__func__,
-            AgentContainer.cleanup_computer_use_payloads_for_request,
+            AgentContainer._on_request_terminal,
         )
         self.assertIs(container.computer_use_disclosure_service._payloads, container.computer_use_payload_store)
 
