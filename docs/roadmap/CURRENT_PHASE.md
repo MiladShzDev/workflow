@@ -1,3 +1,22 @@
+## 2026-11-14 — ADR-080 CU-A parent Request terminal approval invalidation (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Wired the durable Computer Use approval store into AgentContainer terminal lifecycle. When a Computer Use parent Request becomes terminal, unconsumed legacy proposals and Operations in `awaiting_user_approval` or `approved` are invalidated before terminal Session reconciliation.
+- The cleanup path deliberately leaves `executing`, `unknown` and other dispatched/uncertain Operation states untouched. Their native side-effect reconciliation fence remains authoritative; no cancellation path claims rollback or replays an Action.
+- If durable approval cleanup fails, Session terminal reconciliation is deferred and the existing RequestStateManager terminal-cleanup retry path retries the callback. Registering the approval store also replays terminal callbacks after AgentContainer's earlier startup recovery, so already-terminal Requests cannot retain stale pending approvals.
+- Regression coverage: approval-store cancellation affects only pending/approved Operations; AgentContainer invokes both legacy and Operation approval cleanup before Session reconciliation; cleanup failure prevents Session terminalization; late store registration retries durable terminal cleanup.
+- Source/test commits: `8d6fe39d7bd8d1d1bf4005fa3b2bfd4ee8a1c87f`, `5fdf57fc466222fbac87c8641dff81148120b592`, `cd552153fc333c0b733a4c65b702f593f0d67110`, `d762fc5ee67e9461b61f58aa69a6862344d4b3c6`, `e7dbcedb6f4a220821d71ab43ad55eddf511d30f`, `60faebd357e167d965dceea0b207b174b7332577`.
+- Focused local validation (repository root):
+  ```bash
+  pytest -q \
+    backend/tests/test_computer_use_operation_store.py \
+    backend/tests/test_agent_container_computer_use_composition.py \
+    backend/tests/test_computer_use_task_session_lifecycle.py \
+    backend/tests/test_computer_use_approval_api.py \
+    backend/tests/test_computer_use_operation_terminal_verification.py
+  ```
+- If focused validation passes, run `pytest -q backend/tests`.
+- **Validation:** not yet run on the developer Mac; no PASS is claimed. Live macOS/TCC and Desktop E2E remain separate gates. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
 ## 2026-11-14 — ADR-080 CU-A distinct rejected Task Session terminal outcome (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
 - `SessionStatus.REJECTED` and durable `SessionRejected` event distinguish explicit parent Request rejection from execution failure.
