@@ -240,6 +240,14 @@ Provider Tool capability باید در زمان Session از adapter مورد ا
 
 ## 11. Budgets، Timeout و Concurrency
 
+برای Task-level Computer Use، Backend در لحظه ایجاد Request یک `deadline_at` مطلق و UTC را در RequestState پایدار می‌کند. این مقدار از timeout پیکربندی‌شده RequestWorker مشتق می‌شود و ورودی کاربر یا Provider نیست.
+
+- زمان انتظار برای semantic/deferred admission و صف/semaphore از همان deadline مصرف می‌شود؛ اجرای deferred مجاز به ساخت deadline تازه یا تمدید آن نیست.
+- RequestWorker پیش از ورود به صف اجرا deadline را اعتبارسنجی می‌کند، انتظار semaphore را به remaining budget محدود می‌کند و پس از اخذ slot، timeout اجرای Provider را از همان deadline محاسبه می‌کند.
+- deadline مفقود، malformed، بدون timezone یا منقضی‌شده باید fail-closed باشد و هیچ engine dispatch جدیدی آغاز نشود.
+- Requestهای غیر Computer Use رفتار timeout پیشین خود را حفظ می‌کنند.
+- Session deadline باید از Request deadline فراتر نرود؛ timeoutهای Tool/Operation/Native helper نیز فقط می‌توانند budget باقی‌مانده را محدودتر کنند، نه اینکه deadline والد را تمدید کنند.
+
 هر Session باید بودجه محدود و قابل audit داشته باشد:
 
 - حداکثر wall-clock lifetime، محدود به Request deadline؛
