@@ -488,6 +488,19 @@ class OperationTerminalVerificationTests(unittest.TestCase):
         )
         self.assertEqual(self.verifier.calls, 1)
 
+    def test_unknown_operation_recovery_uses_session_after_active_request_scope_release(self):
+        self._make_reconciliation_session()
+        self._mark_operation_unknown_after_action_reconciliation()
+        self.request_state["computer_use_operation_id"] = None
+
+        result = self._use_case(session_store=self.session_store).verify_and_finalize(self._request())
+
+        self.assertEqual(result.status, OperationTerminalVerificationStatus.SUCCEEDED)
+        session = self.session_store.find_by_request("request-1")
+        self.assertEqual(session["status"], "feedback")
+        self.assertIsNone(session["active_operation_id"])
+        self.assertEqual(self.verifier.calls, 1)
+
     def test_unknown_operation_recovery_rejects_session_binding_mismatch(self):
         self._make_reconciliation_session(provider_id="different-provider")
         self._mark_operation_unknown_after_action_reconciliation()
