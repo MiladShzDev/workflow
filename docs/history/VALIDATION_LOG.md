@@ -1,5 +1,15 @@
 ## 2026-11-14 — ADR-080 native visual-capture cancellation reservation (SOURCE + SWIFT REGRESSION TEST COMMITTED; VALIDATION PENDING)
 
+- Runner source commit: `c7b1a2721a0323e34cb491e37e98f3a9b7b9bd28`; regression-test refinement commit: `21b45f99c4e7067fba646ae87e18108800df59e0`.
+- Corrected the Runner's Operation-scoped capture task lifecycle: cancellation signals the task without releasing its reservation. The reservation remains held while ScreenCaptureKit may still be awaiting a system call and is released only when the original Task exits.
+- The Swift regression awaits the cancelled Task and verifies that its completion defer releases the reservation; the same Operation can then be registered again.
+- **Local validation pending:** run the Runner XCTest target and launch the Debug Runner. No Swift build/test or live TCC PASS is claimed.
+- Scope: no changes to capture consent, TCC permissions, image scope/retention, Provider disclosure or Backend authority. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
+## 2026-11-14 — ADR-080 native visual-capture cancellation reservation (SOURCE + SWIFT REGRESSION TEST COMMITTED; VALIDATION PENDING)
+
 - Corrected the Runner's Operation-scoped capture task lifecycle: cancellation now signals the task without releasing its reservation. The reservation remains held while ScreenCaptureKit may still be awaiting a system call and is released only when the original Task exits.
 - Added `OperationVisualCaptureTaskRegistry` and `RunnerTests.testCancelledVisualCaptureRemainsReservedUntilTaskFinishes`.
 - This prevents same-Operation capture overlap during cancellation unwind and prevents stale Task cleanup from removing a later Task's reservation.

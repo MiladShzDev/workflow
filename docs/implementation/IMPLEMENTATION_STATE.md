@@ -1,5 +1,15 @@
 ## 2026-11-14 — ADR-080 native visual-capture cancellation reservation (SOURCE + SWIFT REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
 
+- Source commit: `c7b1a2721a0323e34cb491e37e98f3a9b7b9bd28`; regression-test refinement: `21b45f99c4e7067fba646ae87e18108800df59e0`.
+- The Runner's per-Operation capture reservation is retained after cancellation until the original ScreenCaptureKit Task exits. This prevents same-Operation overlapping captures while a cancelled system call is still unwinding and prevents stale Task cleanup from clearing a later reservation.
+- `OperationVisualCaptureTaskRegistry` owns reservation/cancellation/finish semantics. `RunnerTests.testCancelledVisualCaptureRemainsReservedUntilTaskFinishes` awaits the cancelled Task and verifies that the reservation is released by its completion defer.
+- No capture scope, TCC behavior, consent policy, image retention, Provider disclosure, or Backend authority was changed.
+- **Validation pending:** macOS Runner XCTest and Debug Runner launch/build on the developer Mac. No Swift build/test or live TCC PASS is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
+## 2026-11-14 — ADR-080 native visual-capture cancellation reservation (SOURCE + SWIFT REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+
 - Fixed an Operation-scoped native capture race in the macOS Runner. Cancelling a capture no longer removes its task reservation before the ScreenCaptureKit Task exits; the reservation is released only by the Task's completion defer.
 - This prevents a second capture for the same Operation from starting while the cancelled system capture is still unwinding, and prevents an older Task's defer from removing a newer capture's reservation.
 - Added `OperationVisualCaptureTaskRegistry` and `RunnerTests.testCancelledVisualCaptureRemainsReservedUntilTaskFinishes`.

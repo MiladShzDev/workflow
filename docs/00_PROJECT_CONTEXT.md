@@ -1,3 +1,13 @@
+## 2026-11-14 — ADR-080 native visual-capture cancellation reservation hardening
+
+- Source commit: `c7b1a2721a0323e34cb491e37e98f3a9b7b9bd28`; regression-test refinement: `21b45f99c4e7067fba646ae87e18108800df59e0`.
+- The macOS Runner now retains an Operation's visual-capture task reservation after cancellation is requested. The reservation is released only by the capture Task's completion defer, after any awaited ScreenCaptureKit call unwinds.
+- The Swift XCTest now awaits the cancelled Task and verifies the reservation remains present before Task exit and is released by its defer afterward.
+- Local macOS Runner XCTest, Debug Runner compilation/launch and live TCC attribution remain pending. CU-A remains PARTIAL; CU-B remains BLOCKED.
+- Latest developer-reported Flutter test result remains **47 passed** at checkout `1c18c528d30c556f5a761c3316b10a17e59d8454`; it predates these native commits and does not validate Swift Runner code.
+
+---
+
 ## Latest ADR-080 implementation checkpoint — 2026-11-14
 
 - Backend completion-endpoint regression and full Backend suite were developer-validated at `ca618128e7eed3e8c611794236d420c579ea6e77`: **3,083 passed, 11 skipped, 522 subtests passed**.

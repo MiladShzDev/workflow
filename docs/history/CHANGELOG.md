@@ -1,5 +1,14 @@
 ## 2026-11-14 — ADR-080 native visual-capture cancellation reservation (SOURCE + SWIFT REGRESSION TEST; VALIDATION PENDING)
 
+- Commits: `c7b1a2721a0323e34cb491e37e98f3a9b7b9bd28` (Runner lifecycle fix), `21b45f99c4e7067fba646ae87e18108800df59e0` (test refinement).
+- Prevented overlapping native visual captures for one Operation after cancellation. The Runner retains the task reservation until the original capture Task exits and releases it from its completion defer.
+- The Runner XCTest awaits cancellation unwind and verifies reservation release at Task completion.
+- No TCC grant, capture consent, capture scope, Provider disclosure, or Backend authority changed. Local macOS Runner XCTest, Debug Runner compilation/launch and live TCC acceptance remain pending. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
+## 2026-11-14 — ADR-080 native visual-capture cancellation reservation (SOURCE + SWIFT REGRESSION TEST; VALIDATION PENDING)
+
 - Prevented overlapping native visual captures for one Operation after cancellation. The Runner now retains the task reservation until the original capture Task exits and releases it from its completion defer.
 - Added an isolated OperationVisualCaptureTaskRegistry and a Runner XCTest regression for cancellation/reservation lifetime.
 - No TCC grant, capture consent, capture scope, Provider disclosure, or Backend authority changed.

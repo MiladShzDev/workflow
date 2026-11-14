@@ -1,5 +1,13 @@
 ## 2026-11-14 — ADR-080 native capture cancellation race hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
+- Source commit: `c7b1a2721a0323e34cb491e37e98f3a9b7b9bd28`; Swift regression-test refinement: `21b45f99c4e7067fba646ae87e18108800df59e0`.
+- The native Runner retains the per-Operation visual-capture reservation until the actual capture Task exits, even after cancellation is requested. The test awaits Task exit and checks completion-defer cleanup.
+- Local Runner XCTest and Debug Runner compilation/launch remain pending. This does not prove live TCC attribution, actual capture acceptance, or Desktop/macOS E2E. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
+## 2026-11-14 — ADR-080 native capture cancellation race hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
 - The native Runner now retains the per-Operation visual-capture reservation until the actual capture Task exits, even after cancellation is requested. This closes the overlap window created by removing the reservation while ScreenCaptureKit may still be awaiting a system call.
 - Added a Swift regression test for cancellation/reservation lifetime. Local Runner XCTest and Debug Runner compilation/launch remain pending.
 - This is a native lifecycle hardening slice only; it does not prove live TCC attribution, actual capture acceptance, or Desktop/macOS E2E. CU-A remains PARTIAL; CU-B remains BLOCKED.
