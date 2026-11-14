@@ -540,8 +540,14 @@ class ComputerUseApprovalStore:
             )
             if entry is None:
                 raise ApprovalNotFound(action_id)
-            if entry["action_digest"] != expected_action_digest or entry["status"] != "admitted":
-                raise ApprovalConflict("Action dispatch binding or state mismatch")
+            if (
+                entry["action_digest"] != expected_action_digest
+                or entry["status"] != "admitted"
+                or not record["action_ledger"]
+                or record["action_ledger"][-1]["action_id"] != action_id
+                or any(item["status"] != "succeeded" for item in record["action_ledger"][:-1])
+            ):
+                raise ApprovalConflict("Action dispatch binding, sequence or state mismatch")
             if "dispatch_started_at" in entry:
                 raise ApprovalConflict("Action dispatch was already started; replay is forbidden")
             created_at = datetime.fromisoformat(record["created_at"])
@@ -597,6 +603,12 @@ class ComputerUseApprovalStore:
                 entry.get("dispatch_started_at"), str
             ):
                 raise ApprovalConflict("Action has no matching durable dispatch marker")
+            if (
+                not record["action_ledger"]
+                or record["action_ledger"][-1]["action_id"] != action_id
+                or any(item["status"] != "succeeded" for item in record["action_ledger"][:-1])
+            ):
+                raise ApprovalConflict("Action reconciliation sequence is invalid")
             if entry["status"] in {"succeeded", "failed"}:
                 if (
                     entry["status"] == outcome
