@@ -866,3 +866,12 @@ A source-only change is never called validated. A developer-reported result must
 - Source commit: b7288ac232fac26a8de6b9ee80bd895765fbb7ab; final test commit/checkout: 50ee7ea1ab15c7edb1ce053da0a627e3274efd1c.
 - **Developer-reported focused validation:** pytest -q backend/tests/test_computer_use_operation_api.py — **23 passed, 6 subtests passed in 0.56s**. The assistant did not execute the tests.
 - **Boundary:** only the tested API fail-closed path is validated. Backend-owned completion attestation issuance/verification, successful Session finalization and Desktop caller lifecycle adaptation remain unimplemented/unvalidated. CU-A remains PARTIAL; CU-B remains BLOCKED. Docs-only synchronization is not tested.
+
+## 2026-11-14 — ADR-080 CU-A Desktop-triggered Backend completion verification (SOURCE + TESTS COMMITTED; BACKEND VALIDATION PENDING)
+
+- The local authenticated Session completion route is now a trigger for the Backend-owned TaskCompletionFinalizer, not a trusted client completion assertion. It requires an awaiting_computer_use parent Request and exact Request/Session/Conversation identity binding.
+- Evidence capture and independent postcondition verification execute in a worker thread. Only a prepared attestation reaches RequestStateManager.set_response(..., completion_prepared=True), which performs the existing serialized SessionCompleted/Request completion commit under cancellation fencing.
+- If evidence is missing or unverified, the endpoint returns task_completion_unverified and leaves the Request open. Invalid Request state and Session identity mismatch are rejected before capture.
+- Added four API regressions. Source/test commits are recorded in docs/history/VALIDATION_LOG.md.
+- Developer-reported Desktop validation on the prior synchronized checkout: flutter test test/native_inference_service_test.dart — 47 passed; formatter check — 3 files, 0 changed. Backend tests for this new endpoint are pending.
+- CU-A remains PARTIAL; CU-B remains BLOCKED. Live macOS/TCC and Desktop E2E acceptance remain open.
