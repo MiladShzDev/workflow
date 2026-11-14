@@ -2,7 +2,7 @@
 
 - Developer-reported local focused lifecycle/store/operation-verification suite: **49 passed in 0.55s**.
 - Developer-reported full Backend suite: **3,022 passed, 11 skipped, 460 subtests passed in 16.63s**, with zero failures.
-- The terminal output did not include the exact tested checkout SHA; validation provenance and this limitation are recorded in `docs/history/VALIDATION_LOG.md`.
+- Exact tested checkout subsequently confirmed by the developer with `git rev-parse HEAD`: `222bf328cef1487a983531319b0b55eb0aa9bdfa`. Full provenance and acceptance limits are recorded in `docs/history/VALIDATION_LOG.md`.
 - Live macOS/TCC and Desktop/macOS E2E remain separate acceptance gates. CU-A remains PARTIAL; CU-B remains BLOCKED.
 
 ---
