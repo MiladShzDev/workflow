@@ -49,7 +49,10 @@ class TaskCompletionFinalizer:
         self._sessions = session_store
         self._verifier = verifier
         self._attestations = attestation_store
-        self._sessions.bind_completion_attestation_store(attestation_store)
+        self._sessions.bind_completion_attestation_store(
+            attestation_store,
+            request_state_getter=request_state_getter,
+        )
 
     def finalize(
         self,
