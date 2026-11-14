@@ -18,7 +18,12 @@ from agent.computer_use.operation_terminal_verification import (
 )
 from agent.computer_use.operation_models import ComputerUseOperation
 from agent.computer_use.outcome_verification import ActionOutcomeAttestation
-from agent.computer_use.session_domain import (\n    build_policy_fingerprint,\n    create_session_snapshot,\n    new_session_id,\n    utc_now,\n)
+from agent.computer_use.session_domain import (
+    build_policy_fingerprint,
+    create_session_snapshot,
+    new_session_id,
+    utc_now,
+)
 from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
 
