@@ -1569,6 +1569,50 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             'end tell',
         ))
 
+    def capture_task_postcondition(
+        self,
+        *,
+        request_id: str,
+        application_id: str,
+        condition: str,
+    ) -> dict[str, Any] | None:
+        """Capture one fresh Task postcondition through the trusted local adapter."""
+        if (
+            platform.system() != "Darwin"
+            or self._process_manager is None
+            or not isinstance(request_id, str)
+            or not request_id
+            or request_id != request_id.strip()
+            or len(request_id) > 256
+            or condition not in {"application_running", "application_focused"}
+        ):
+            return None
+        state_property = {
+            "application_running": "running",
+            "application_focused": "frontmost",
+        }[condition]
+        observed = self._read_unique_application_process_state(
+            application_id,
+            state_property=state_property,
+            timeout_seconds=15,
+            request_id=request_id,
+        )
+        if observed is None:
+            return None
+        process_id, matched = observed
+        if type(process_id) is not int or process_id <= 0 or type(matched) is not bool:
+            return None
+        return {
+            "application_id": application_id,
+            "condition": condition,
+            "observed": matched,
+            "pid": process_id,
+            "observed_at": datetime.now(timezone.utc).isoformat(),
+            "source_adapter_id": "macos.accessibility",
+            "capability_id": "ui.accessibility",
+            "capability_operation": "verify_application_state",
+        }
+
     def _read_unique_application_process_state(
         self,
         application: str,
