@@ -6,7 +6,30 @@
 - Session domain completion validation additionally requires exact non-empty coverage of the immutable Task Manifest. AgentContainer composes the store, verifier and finalizer under the existing runtime data root.
 - Added `backend/tests/test_task_completion_finalizer.py` for successful finalization, generic-event rejection, missing evidence, crash recovery and immutable-attestation conflict; expanded AgentContainer composition regression.
 - **Trust boundary:** native macOS observation capture is still not wired to `store_observation`; this increment does not prove live OS state or cryptographically authenticate the evidence source. No public completion endpoint or Provider Tool Interface is added.
-- **Validation:** local Mac execution pending. Run the new finalizer module, attestation/evidence/verifier and SessionStore/composition regressions, then the ADR-080 focused suite and full `backend/tests`. No PASS is claimed.
+- **Local validation commands required on Mac (from repository root):**
+  ```bash
+  pytest -q \
+    backend/tests/test_task_completion_finalizer.py \
+    backend/tests/test_task_completion_evidence_store.py \
+    backend/tests/test_task_postcondition_verifier.py \
+    backend/tests/test_computer_use_session_store.py \
+    backend/tests/test_agent_container_computer_use_composition.py
+  ```
+  ```bash
+  pytest -q \
+    backend/tests/test_task_completion_finalizer.py \
+    backend/tests/test_task_completion_evidence_store.py \
+    backend/tests/test_task_postcondition_verifier.py \
+    backend/tests/test_task_runner_computer_use_session_admission.py \
+    backend/tests/test_computer_use_session_store.py \
+    backend/tests/test_api_task_request_identity.py \
+    backend/tests/test_request_state_persistence.py \
+    backend/tests/test_computer_use_approval_api.py \
+    backend/tests/test_computer_use_operation_terminal_verification.py \
+    backend/tests/test_agent_container_computer_use_composition.py
+  ```
+  If both focused runs pass: `pytest -q backend/tests`.
+- No PASS is claimed until the developer supplies the actual terminal output.
 - **Status:** CU-A PARTIAL; CU-B BLOCKED. `SessionCompleted` is reachable in source only through the dedicated Backend finalizer and persisted attestation path. Desktop/macOS E2E and trusted native evidence capture remain open.
 
 ---
