@@ -10,7 +10,10 @@ from agent.computer_use.session_domain import (
     new_session_id,
     utc_now,
 )
-from agent.computer_use.session_lifecycle import reconcile_terminal_request_session
+from agent.computer_use.session_lifecycle import (
+    reconcile_terminal_operation_session,
+    reconcile_terminal_request_session,
+)
 from agent.computer_use.session_store import ComputerUseSessionStore
 
 
@@ -128,6 +131,50 @@ class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
         )
         self.assertEqual(repeated, result)
         self.assertEqual(len(self.store.list_events(result["session_id"])), 3)
+
+    def test_rejected_request_uses_distinct_terminal_session_event_idempotently(self):
+        state = self._request_state("rejected")
+        result = reconcile_terminal_request_session(self.store, state)
+
+        self.assertEqual(result["status"], SessionStatus.REJECTED.value)
+        self.assertEqual(result["active_operation_id"], None)
+        events = self.store.list_events(result["session_id"])
+        self.assertEqual(events[-1]["event_type"], "SessionRejected")
+        self.assertEqual(events[-1]["payload"]["reason"], "parent_request_rejected")
+
+        repeated = reconcile_terminal_request_session(self.store, state)
+        self.assertEqual(repeated, result)
+        self.assertEqual(len(self.store.list_events(result["session_id"])), 2)
+
+    def test_rejected_request_waits_for_unknown_operation_reconciliation(self):
+        executing = self._make_executing()
+        state = self._request_state("rejected")
+        fenced = reconcile_terminal_request_session(self.store, state)
+
+        self.assertEqual(fenced["status"], SessionStatus.RECONCILIATION_REQUIRED.value)
+        self.assertEqual(fenced["active_operation_id"], executing["active_operation_id"])
+        with self.assertRaises(SessionConflict):
+            self.store.record_event(
+                fenced["session_id"],
+                expected_revision=fenced["revision"],
+                event_type="SessionRejected",
+                payload={"reason": "premature"},
+                idempotency_key="premature-session-rejection",
+            )
+
+        operation = {
+            "operation_id": executing["active_operation_id"],
+            "request_id": self.request_id,
+            "conversation_id": "c" * 32,
+            "provider_id": "provider-local",
+            "model_id": "model-local",
+            "status": "succeeded",
+            "terminal_verification": {"verified": True},
+        }
+        terminal = reconcile_terminal_operation_session(self.store, state, operation)
+        self.assertEqual(terminal["status"], SessionStatus.REJECTED.value)
+        self.assertIsNone(terminal["active_operation_id"])
+        self.assertEqual(self.store.list_events(terminal["session_id"])[-1]["event_type"], "SessionRejected")
 
     def test_completed_request_without_completion_evidence_fails_session_closed(self):
         result = reconcile_terminal_request_session(
