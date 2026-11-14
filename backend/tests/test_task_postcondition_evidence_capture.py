@@ -46,6 +46,7 @@ class TaskPostconditionEvidenceCaptureTests(unittest.TestCase):
             "session_id": "a" * 32,
             "request_id": "request-capture-1",
             "conversation_id": "conversation-capture-1",
+            "revision": 1,
             "task_postcondition_manifest": self.manifest,
         }
 
