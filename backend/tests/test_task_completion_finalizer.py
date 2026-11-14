@@ -289,6 +289,37 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
             "active",
         )
 
+    def test_attestation_cannot_be_reused_after_session_revision_changes(self):
+        evidence_ids = self.add_evidence()
+        verification = self.verifier.verify(
+            session=self.session,
+            request_id=self.session["request_id"],
+            evidence_ids=evidence_ids,
+        )
+        self.attestations.persist(verification.attestation_candidate)
+        iteration_id = "d" * 32
+        started = self.sessions.record_event(
+            self.session["session_id"],
+            expected_revision=self.session["revision"],
+            event_type="IterationStarted",
+            payload={"iteration_id": iteration_id},
+            idempotency_key="attestation-revision-iteration-start",
+            increment_iteration=True,
+        )["session"]
+        self.sessions.record_event(
+            self.session["session_id"],
+            expected_revision=started["revision"],
+            event_type="IterationCompleted",
+            payload={"iteration_id": iteration_id},
+            idempotency_key="attestation-revision-iteration-complete",
+        )
+        result = self.finalizer.prepare(
+            session_id=self.session["session_id"],
+            request_id=self.session["request_id"],
+        )
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(result.reason, "task_session_changed_since_attestation")
+
     def test_persisted_attestation_recovers_crash_before_session_event(self):
         evidence_ids = self.add_evidence()
         verification = self.verifier.verify(
