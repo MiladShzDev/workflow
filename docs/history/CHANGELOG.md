@@ -1,3 +1,13 @@
+## 2026-11-14 — ADR-080 CU-A Task evidence primitives and AgentContainer composition (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Developer-confirmed checkout `9e28f8a0329a0aa6f8d5736dfbd9e0f537ea7c1b`.
+- AgentContainer composition regression: **18 passed, 5 subtests**; focused ADR-080 regression suite: **135 passed, 34 subtests**; full Backend suite: **2,982 passed, 11 skipped, 460 subtests**.
+- The earlier AgentContainer missing-`storage_path` collection failure is resolved by the configured persistent evidence-store path and regression coverage.
+- Evidence and exact commands: `docs/history/VALIDATION_LOG.md`. Results are developer-reported local Mac output; documentation-only commits are not tested.
+- CU-A remains PARTIAL; CU-B remains BLOCKED. Session completion remains fail-closed pending the remaining trusted completion lifecycle work.
+
+---
+
 ## 2026-11-14 — ADR-080 AgentContainer durable evidence-store path wiring correction
 
 - Fixed AgentContainer composition to provide `TaskCompletionEvidenceStore` with a persistent path adjacent to the Computer Use Session store under the same runtime data root.
