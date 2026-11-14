@@ -38,7 +38,7 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
             TaskPostconditionVerifier,
         )
         self.assertIs(
-            container.computer_use_task_postcondition_verifier._evidence_store,
+            container.computer_use_task_postcondition_verifier._store,
             container.computer_use_task_evidence_store,
         )
 
