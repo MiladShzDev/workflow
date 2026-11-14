@@ -1,3 +1,14 @@
+## 2026-11-14 — ADR-080 CU-A Operation terminal verification recovery and Session reconciliation (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Reused OperationTerminalVerificationUseCase; no parallel verifier was introduced. Its recovery entry accepts only unknown/verifying Operations carrying operation_terminal_verification_required or terminal_verification_unknown, and only with a durable Session whose active Operation and immutable Request/Conversation/Provider/Model binding match.
+- The Store permits the read-only verification claim after Operation deadline only for that recovery state; the deadline continues to block new Action dispatch. All Actions must be succeeded, independently verified and backed by durable Action Evidence before whole-Operation verification begins.
+- Terminal Request recovery bypasses the volatile Request scope guard only after the durable Session binding is validated. Normal active Request verification retains the existing Request scope guard.
+- After Operation terminal persistence, reconcile_terminal_operation_session advances the Session via revision/CAS and idempotent OperationVerified / Reconciled events. It then applies cancellation, failure or expiry from the parent Request. A completed Request without Session completion Evidence fails closed.
+- Terminal Operation replay retries Session reconciliation, repairing a crash between the Operation Store and Session Store. Verifier-unavailable recovery remains retryable; native Action dispatch is never repeated.
+- Regression tests cover terminal Request recovery, verifier-unavailable retry, mismatched Session binding, verified Operation failure feedback and cross-store crash repair.
+- Commits: d5f9df742f40f89f63648ca3ed87d2d8a97cbb73, dd7afc6fa8de7bcb71c301dcbb81c4189cc77eb2, c4c4337f500f14b7fa61c7f8685692319c5f8e22, b7936a2baf8178ae98e15215a0f1d1041f3d1253, 9e4d0612164d446282c37772fcce7e2ca1f84ccc, f7ea26873ce22fcebacf559891b9e368234c2b60, f6d5867cc8b63fa8a59024cc1fa2f781824271f7, 06270959b733ec4e5f2f3249e41fe418275e0438, 7cd78e3e441b82bb7275a927b4610cbc3a2f90ea, 339b5f06dc117b511b05c13f0aac332fe79f7681, 13e79e8ab44d4cbb3163779f1a262b4e076b7508.
+- Validation: NOT RUN locally. Do not infer PASS from committed tests. CU-A remains PARTIAL; CU-B remains blocked.
+
 ## 2026-11-13 — ADR-080 CU-A Action-level unknown outcome reconciliation (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
 - The bounded Action reconciliation implementation and regression tests are committed. The follow-up test correction is `97fb00e4a93fcfa672e6132bd88ffe0e7aa89762`.
