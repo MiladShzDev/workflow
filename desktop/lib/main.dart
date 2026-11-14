@@ -2263,10 +2263,6 @@ class _AgentShellState extends State<AgentShell> {
               responseText =
                   '$responseText\n\nوضعیت بستن نشست Computer Use تأیید نشد.';
             }
-              debugPrint('COMPUTER USE SESSION COMPLETION ERROR: $error');
-              responseText =
-                  '$responseText\n\nوضعیت بستن نشست Computer Use تأیید نشد.';
-            }
           }
         } else {
           final operationDecoded =
