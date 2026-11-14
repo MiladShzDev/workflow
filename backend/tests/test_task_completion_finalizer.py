@@ -1,0 +1,182 @@
+import json
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from agent.computer_use.session_domain import (
+    SessionConflict,
+    build_task_postcondition_manifest,
+    create_session_snapshot,
+    utc_now,
+)
+from agent.computer_use.session_store import ComputerUseSessionStore
+from agent.computer_use.task_completion_attestation_store import (
+    TaskCompletionAttestationConflict,
+    TaskCompletionAttestationStore,
+)
+from agent.computer_use.task_completion_evidence_store import TaskCompletionEvidenceStore
+from agent.computer_use.task_completion_finalizer import TaskCompletionFinalizer
+from agent.computer_use.task_postcondition_verifier import TaskPostconditionVerifier
+
+
+class TaskCompletionFinalizerTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.now = datetime.now(timezone.utc)
+        self.sessions = ComputerUseSessionStore(self.root / "sessions")
+        self.evidence = TaskCompletionEvidenceStore(self.root / "evidence")
+        self.attestations = TaskCompletionAttestationStore(self.root / "attestations")
+        self.manifest = build_task_postcondition_manifest(
+            "Open the editor",
+            [{"condition": "application_running", "application_id": "com.example.editor"}],
+        )
+        self.session = self.sessions.create(
+            create_session_snapshot(
+                session_id="a" * 32,
+                request_id="request-task-finalize",
+                conversation_id="conversation-task-finalize",
+                provider_id="provider-local",
+                model_id="model-local",
+                provider_fingerprint="b" * 64,
+                policy_fingerprint="c" * 64,
+                created_at=self.now,
+                deadline_at=self.now + timedelta(minutes=10),
+                task_postcondition_manifest=self.manifest,
+            ),
+            idempotency_key="create-task-finalize",
+        )
+        self.session = self.sessions.record_event(
+            self.session["session_id"],
+            expected_revision=self.session["revision"],
+            event_type="SessionActivated",
+            payload={},
+            idempotency_key="activate-task-finalize",
+        )["session"]
+        self.verifier = TaskPostconditionVerifier(
+            self.evidence,
+            clock=lambda: datetime.now(timezone.utc),
+        )
+        self.finalizer = TaskCompletionFinalizer(
+            session_store=self.sessions,
+            verifier=self.verifier,
+            attestation_store=self.attestations,
+        )
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def add_evidence(self):
+        observed_at = datetime.now(timezone.utc).isoformat()
+        payload = {
+            "application_id": "com.example.editor",
+            "condition": "application_running",
+            "observed": True,
+            "pid": 123,
+            "observed_at": observed_at,
+            "source_adapter_id": "macos.accessibility",
+            "capability_id": "ui.accessibility",
+            "capability_operation": "verify_application_state",
+        }
+        record = self.evidence.store_observation(
+            request_id=self.session["request_id"],
+            session_id=self.session["session_id"],
+            conversation_id=self.session["conversation_id"],
+            task_sha256=self.manifest["task_sha256"],
+            manifest_sha256=self.manifest["manifest_sha256"],
+            application_id="com.example.editor",
+            condition="application_running",
+            verifier_id="macos.operation_state.v1",
+            evidence_source="macos.accessibility",
+            source_evidence_ref="local-observation-1",
+            observed_at=observed_at,
+            content=json.dumps(payload).encode(),
+            idempotency_key="task-finalizer-evidence-1",
+        )
+        return {"application_running:com.example.editor": record["evidence_id"]}
+
+    def test_finalizer_persists_attestation_before_session_completion(self):
+        result = self.finalizer.finalize(
+            session_id=self.session["session_id"],
+            request_id=self.session["request_id"],
+            evidence_ids=self.add_evidence(),
+        )
+        self.assertEqual(result.status, "completed")
+        self.assertEqual(result.session["status"], "completed")
+        self.assertIsNotNone(result.attestation_id)
+        events = self.sessions.list_events(self.session["session_id"])
+        self.assertEqual(events[-1]["event_type"], "SessionCompleted")
+        persisted = self.attestations.read_for_session(
+            session_id=self.session["session_id"],
+            request_id=self.session["request_id"],
+            conversation_id=self.session["conversation_id"],
+            task_sha256=self.manifest["task_sha256"],
+            manifest_sha256=self.manifest["manifest_sha256"],
+        )
+        self.assertEqual(persisted["attestation_id"], result.attestation_id)
+
+    def test_generic_event_api_cannot_complete_session(self):
+        with self.assertRaises(SessionConflict):
+            self.sessions.record_event(
+                self.session["session_id"],
+                expected_revision=self.session["revision"],
+                event_type="SessionCompleted",
+                payload={"attestation_sha256": "d" * 64},
+                idempotency_key="untrusted-completion",
+            )
+        self.assertEqual(
+            self.sessions.get(self.session["session_id"])["status"],
+            "active",
+        )
+
+    def test_missing_evidence_fails_closed_without_session_mutation(self):
+        result = self.finalizer.finalize(
+            session_id=self.session["session_id"],
+            request_id=self.session["request_id"],
+            evidence_ids={},
+        )
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(result.reason, "task_postcondition_evidence_coverage_mismatch")
+        self.assertEqual(
+            self.sessions.get(self.session["session_id"])["status"],
+            "active",
+        )
+
+    def test_persisted_attestation_recovers_crash_before_session_event(self):
+        evidence_ids = self.add_evidence()
+        verification = self.verifier.verify(
+            session=self.session,
+            request_id=self.session["request_id"],
+            evidence_ids=evidence_ids,
+        )
+        self.attestations.persist(verification.attestation_candidate)
+        result = self.finalizer.finalize(
+            session_id=self.session["session_id"],
+            request_id=self.session["request_id"],
+        )
+        self.assertEqual(result.status, "completed")
+        self.assertEqual(result.session["status"], "completed")
+
+    def test_attestation_store_rejects_conflicting_second_attestation(self):
+        evidence_ids = self.add_evidence()
+        verification = self.verifier.verify(
+            session=self.session,
+            request_id=self.session["request_id"],
+            evidence_ids=evidence_ids,
+        )
+        candidate = dict(verification.attestation_candidate)
+        self.attestations.persist(candidate)
+        conflicting = dict(candidate)
+        conflicting["verified_at"] = (datetime.now(timezone.utc) + timedelta(seconds=1)).isoformat()
+        import hashlib
+        body = {key: value for key, value in conflicting.items() if key != "attestation_sha256"}
+        conflicting["attestation_sha256"] = hashlib.sha256(json.dumps(
+            body, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False,
+        ).encode()).hexdigest()
+        with self.assertRaises(TaskCompletionAttestationConflict):
+            self.attestations.persist(conflicting)
+
+
+if __name__ == "__main__":
+    unittest.main()
