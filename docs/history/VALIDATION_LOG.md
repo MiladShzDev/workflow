@@ -9,7 +9,7 @@
 ## 2026-11-13 — ADR-080 CU-A Request/Session lifecycle reconciliation (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Source commits: `ba940082bcd8ec545d59cec0218ca5897dc99e0f` (terminal Session reconciliation helper), `80dd4fdc684152ac534747e64e460b916082214f` (startup retry for terminal Request callbacks), `6abea6eb8c6cd8b6367f8994875deb92e4f9993b` (AgentContainer lifecycle wiring), `475e765b20b8fbb8fed128a46a557486205d604e` and `9327f967d3c9d03458cd85c92ff5cca50498941e` (deadline safety fence), `7e97ba7489167cdecf62298ea0db30b1932bbf09` (run terminal callback I/O outside admission lock).
-- Regression test commits: `2da0870ffe3b94cf3f371fb840b6c0739c3669bc`, `a1b7cff61ca0c8b021c48bca37ec86816757ae7f`.
+- Regression test commits: `2da0870ffe3b94cf3f371fb840b6c0739c3669bc`, `a1b7cff61ca0c8b021c48bca37ec86816757ae7f`, `3de1380566ef67caefcf1505e8999ad6c9cb4223`.
 - Focused command to run on developer machine: `pytest -q backend/tests/test_computer_use_task_session_lifecycle.py backend/tests/test_computer_use_session_store.py backend/tests/test_request_state_persistence.py`.
 - Full regression after focused PASS: `pytest -q backend/tests`.
 - Validation status for this new batch: **NOT RUN by the assistant; developer run required**. No PASS is claimed. CU-A remains PARTIAL pending validation and independent reconciliation of unknown native outcomes.
