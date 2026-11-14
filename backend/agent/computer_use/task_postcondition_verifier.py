@@ -169,6 +169,7 @@ class TaskPostconditionVerifier:
             "schema_version": 1,
             "request_id": request_id,
             "session_id": session_id,
+            "session_revision": session["revision"],
             "conversation_id": conversation_id,
             "task_sha256": task_sha256,
             "manifest_sha256": manifest_sha256,
