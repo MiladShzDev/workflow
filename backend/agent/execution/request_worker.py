@@ -119,6 +119,7 @@ class RequestWorker:
             return {"success": False, "status": "cancelled", "reason": "Request cancelled before execution"}
 
         execution_started = False
+        engine_dispatched = False
         try:
             self._logger.info("LIFECYCLE execution START request_id=%s", request_id)
             async with self._execution_slot(state):
@@ -145,6 +146,7 @@ class RequestWorker:
                     if state.get("computer_use_enabled") is True
                     else self.timeout_seconds
                 )
+                engine_dispatched = True
                 result = await asyncio.wait_for(
                     self.engine.execute(
                         project_id,
@@ -168,7 +170,8 @@ class RequestWorker:
 
         except asyncio.TimeoutError:
             self._logger.warning("LIFECYCLE execution TIMEOUT request_id=%s", request_id)
-            self._schedule_engine_cancel(request_id)
+            if engine_dispatched:
+                self._schedule_engine_cancel(request_id)
             state = request_manager.get(request_id)
             if state is not None and state.get("status") == "cancelled":
                 return state.get("response") or {"success": False, "status": "cancelled", "reason": "Request cancelled"}
