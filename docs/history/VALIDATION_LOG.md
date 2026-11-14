@@ -1,3 +1,22 @@
+## 2026-11-14 — ADR-080 macOS Focus identity and Request terminal-cleanup regression correction (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Exact developer-confirmed local checkout: `94c1a20d3ace853d06c24c667f494a683b0f5b31` on `main`; fast-forward from `d0aaa4048` completed successfully.
+- Focused command:
+  ```bash
+  pytest -q \
+    backend/tests/test_computer_use_macos_application_process_binding.py \
+    backend/tests/test_macos_computer_use_verification.py \
+    backend/tests/test_computer_use_request_terminal_cleanup.py
+  ```
+- Focused result: **32 passed, 4 subtests passed in 0.14s**.
+- Full Backend command: `pytest -q backend/tests`.
+- Full Backend result: **3,019 passed, 11 skipped, 460 subtests passed in 16.02s**; zero failures.
+- Evidence provenance: exact checkout SHA, commands and terminal output were supplied by the developer from the local Mac. The assistant did not execute these tests.
+- This validates the two reported regression corrections and the complete Backend pytest suite at this exact checkout. It does not establish live macOS/TCC behavior, packaged-app responsible-process attribution, Desktop/macOS E2E, or overall CU-A/CU-B acceptance.
+- **Correction slice: PASS.** ADR-080 CU-A remains PARTIAL; CU-B remains BLOCKED. Preserve local runtime artifacts under `backend/data/` and `data/`.
+
+---
+
 ## 2026-11-14 — ADR-080 macOS Focus identity and Request terminal-cleanup regression correction (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Corrected `MacOSComputerAdapter._focus_application_script` to explicitly use the existing application-process identity key `name`, matching the adapter's default process lookup and the Focus dispatch contract. This removes the undefined `identity_property` reference without changing process uniqueness checks, PID stability checks or frontmost-state verification.
