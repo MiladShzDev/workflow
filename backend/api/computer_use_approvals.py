@@ -278,19 +278,68 @@ class SessionCompletionRequest(BaseModel):
 
 @router.post("/sessions/{request_id}/complete")
 async def complete_computer_use_session(request_id: str, payload: SessionCompletionRequest):
-    """Reject client-asserted completion until Backend-owned Task evidence exists.
+    """Run Backend-owned Task verification; never trust the Desktop assertion.
 
-    Desktop/model output is not a completion authority. In particular, this
-    endpoint must not terminalize the parent Request or release request-scoped
-    evidence merely because an authenticated client asks it to do so.
+    The authenticated Desktop call is only a trigger. The Backend captures fresh
+    postcondition Evidence, verifies it and persists an attestation before the
+    RequestStateManager may commit SessionCompleted and Request completed.
     """
     if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 256:
         return {"success": False, "status": "invalid_request"}
     if conversation_store.find_request_conversation(request_id) != payload.conversation_id:
         return {"success": False, "status": "conversation_mismatch"}
+
+    request_state = container.request_manager.get(request_id)
+    if (
+        not isinstance(request_state, dict)
+        or request_state.get("request_id") != request_id
+        or request_state.get("conversation_id") not in {None, payload.conversation_id}
+        or request_state.get("computer_use_enabled") is not True
+        or request_state.get("status") != "awaiting_computer_use"
+    ):
+        return {"success": False, "status": "request_not_awaiting_computer_use"}
+
+    session = container.computer_use_session_store.find_by_request(request_id)
+    if (
+        not isinstance(session, dict)
+        or session.get("request_id") != request_id
+        or session.get("conversation_id") != payload.conversation_id
+    ):
+        return {"success": False, "status": "task_session_identity_mismatch"}
+
+    prepared = await run_in_threadpool(
+        container.computer_use_task_completion_finalizer.prepare,
+        session_id=session["session_id"],
+        request_id=request_id,
+    )
+    if prepared.status != "prepared":
+        return {
+            "success": False,
+            "status": "task_completion_unverified",
+            "reason": prepared.reason,
+        }
+
+    # RequestStateManager serializes cancellation against the final Session
+    # commit. This flag is internal and is set only after Backend preparation.
+    committed = container.request_manager.set_response(
+        request_id,
+        {
+            "success": True,
+            "status": "completed",
+            "reason": "computer_use_task_completion_verified",
+        },
+        completion_prepared=True,
+    )
+    if not committed:
+        latest = container.request_manager.get(request_id)
+        if isinstance(latest, dict) and latest.get("status") == "cancelled":
+            return {"success": False, "status": "request_cancelled"}
+        return {"success": False, "status": "task_completion_commit_rejected"}
+
     return {
-        "success": False,
-        "status": "trusted_completion_evidence_required",
+        "success": True,
+        "status": "completed",
+        "request": container.request_manager.get(request_id),
     }
 
 
