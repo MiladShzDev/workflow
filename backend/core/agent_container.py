@@ -88,6 +88,7 @@ from agent.computer_use.task_completion_evidence_store import TaskCompletionEvid
 from agent.computer_use.task_completion_attestation_store import TaskCompletionAttestationStore
 from agent.computer_use.task_postcondition_verifier import TaskPostconditionVerifier
 from agent.computer_use.task_completion_finalizer import TaskCompletionFinalizer
+from agent.computer_use.task_postcondition_evidence_capture import TaskPostconditionEvidenceCapture
 from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
 from agent.computer_use.execution_use_case import ComputerUseExecutionUseCase
@@ -219,12 +220,6 @@ class AgentContainer:
         self.computer_use_task_postcondition_verifier = TaskPostconditionVerifier(
             self.computer_use_task_evidence_store,
         )
-        self.computer_use_task_completion_finalizer = TaskCompletionFinalizer(
-            session_store=self.computer_use_session_store,
-            verifier=self.computer_use_task_postcondition_verifier,
-            attestation_store=self.computer_use_task_attestation_store,
-            request_state_getter=lambda request_id: self.request_manager.get(request_id),
-        )
         # Recover interrupted Session work before Request recovery terminalizes its parent.
         self.computer_use_session_store.recover_interrupted()
         self.computer_use_disclosure_service = ComputerUseDisclosureService(
@@ -282,6 +277,17 @@ class AgentContainer:
             workspace_manager=self.workspace_manager,
             payload_transfer=self.computer_use_payload_transfer,
             observation_registry=self.computer_use_observation_registry,
+        )
+        self.computer_use_task_postcondition_evidence_capture = TaskPostconditionEvidenceCapture(
+            adapter=self.computer_use_adapter,
+            evidence_store=self.computer_use_task_evidence_store,
+        )
+        self.computer_use_task_completion_finalizer = TaskCompletionFinalizer(
+            session_store=self.computer_use_session_store,
+            verifier=self.computer_use_task_postcondition_verifier,
+            attestation_store=self.computer_use_task_attestation_store,
+            request_state_getter=lambda request_id: self.request_manager.get(request_id),
+            evidence_capture=self.computer_use_task_postcondition_evidence_capture,
         )
         self.computer_use_capability_registry = self.computer_use_adapter.capability_registry
         self.computer_use_workspace_evidence_adapter = WorkspaceEvidenceAdapter(
