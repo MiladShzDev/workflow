@@ -1417,24 +1417,6 @@ class _AgentShellState extends State<AgentShell> {
     }
     if (!mounted || activeConversationId != conversationId) return;
 
-    Future<void> closeContinuationSession() async {
-      if (!NativeInferenceService.maySubmitComputerUseCompletionAssertion(
-        ComputerUseSessionCompletionTrigger.modelCompletionSignal,
-      )) {
-        return;
-      }
-      try {
-        final completed =
-            await NativeInferenceService.completeComputerUseSession(
-          requestId: requestId,
-          conversationId: conversationId,
-        );
-        if (completed) _computerUseRequestPrompts.remove(requestId);
-      } catch (error) {
-        debugPrint('COMPUTER USE CONTINUATION SESSION CLOSE ERROR: $error');
-      }
-    }
-
     // A compound launch-and-interact request has a deterministic next step:
     // propose a separately approved read-only observation. Do not ask the model
     // to reinterpret the original prompt and risk proposing launch_application again.
@@ -1467,7 +1449,6 @@ class _AgentShellState extends State<AgentShell> {
             requestId: requestId,
           );
         }
-        await closeContinuationSession();
         return;
       }
       try {
@@ -1504,7 +1485,6 @@ class _AgentShellState extends State<AgentShell> {
             ),
           );
         }
-        await closeContinuationSession();
         return;
       }
     }
@@ -1529,7 +1509,6 @@ class _AgentShellState extends State<AgentShell> {
           requestId: requestId,
         );
       }
-      await closeContinuationSession();
       return;
     }
 
@@ -2264,7 +2243,10 @@ class _AgentShellState extends State<AgentShell> {
           final completionMessage = completion['message'] as String;
           responseText =
               'گزارش مدل بر اساس مشاهده متنی؛ این گزارش به‌تنهایی تأیید مستقل Backend نیست: $completionMessage';
-          try {
+          if (NativeInferenceService.maySubmitComputerUseCompletionAssertion(
+            ComputerUseSessionCompletionTrigger.modelCompletionSignal,
+          )) {
+            try {
             final completed =
                 await NativeInferenceService.completeComputerUseSession(
               requestId: requestId,
@@ -2276,10 +2258,11 @@ class _AgentShellState extends State<AgentShell> {
               responseText =
                   '$responseText\n\nBackend هنوز شواهد مستقل تکمیل Task را صادر نکرده است؛ نشست باز و نتیجه تأییدنشده باقی می‌ماند.';
             }
-          } catch (error) {
-            debugPrint('COMPUTER USE SESSION COMPLETION ERROR: $error');
-            responseText =
-                '$responseText\n\nوضعیت بستن نشست Computer Use تأیید نشد.';
+            } catch (error) {
+              debugPrint('COMPUTER USE SESSION COMPLETION ERROR: $error');
+              responseText =
+                  '$responseText\n\nوضعیت بستن نشست Computer Use تأیید نشد.';
+            }
           }
         } else {
           final operationDecoded =
