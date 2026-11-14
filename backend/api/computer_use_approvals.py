@@ -1196,6 +1196,50 @@ async def execute_operation_action_api(
     }
 
 
+@router.post("/operations/{operation_id}/actions/{action_id}/reconcile")
+async def reconcile_operation_action_api(
+    operation_id: str,
+    action_id: str,
+    payload: OperationActionExecutionApiRequest,
+):
+    """Reconcile an unknown dispatched Action using trusted read-only verification only."""
+    try:
+        operation = await run_in_threadpool(approval_store.get_operation, operation_id)
+    except (TypeError, ValueError, OSError):
+        return {"success": False, "status": "invalid_request"}
+    if not isinstance(operation, dict):
+        return {"success": False, "status": "not_found"}
+    if (
+        operation.get("approval_id") != payload.approval_id
+        or operation.get("operation_digest") != payload.digest
+        or operation.get("request_id") != payload.request_id
+        or operation.get("conversation_id") != payload.conversation_id
+    ):
+        return {"success": False, "status": "operation_identity_mismatch"}
+    if conversation_store.find_request_conversation(payload.request_id) != payload.conversation_id:
+        return {"success": False, "status": "request_conversation_mismatch"}
+    request = OperationActionExecutionRequest(
+        operation_id=operation_id,
+        action_id=action_id,
+        approval_id=payload.approval_id,
+        expected_operation_digest=payload.digest,
+        request_id=payload.request_id,
+        conversation_id=payload.conversation_id,
+    )
+    result = await run_in_threadpool(
+        operation_action_execution_use_case.reconcile_unknown_action,
+        request,
+    )
+    return {
+        "success": result.status.value in {"succeeded", "failed"},
+        "operation_id": result.operation_id,
+        "action_id": result.action_id,
+        "status": result.status.value,
+        "result_code": result.result_code,
+        "execution_enabled": _operation_execution_enabled(),
+    }
+
+
 @router.post("/operations/{operation_id}/finalize")
 async def finalize_operation_api(
     operation_id: str,
