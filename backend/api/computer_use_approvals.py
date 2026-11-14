@@ -326,7 +326,7 @@ async def complete_computer_use_session(request_id: str, payload: SessionComplet
 
     # RequestStateManager serializes cancellation against the final Session
     # commit. This flag is internal and is set only after Backend preparation.
-    committed = container.request_manager.set_response(
+    container.request_manager.set_response(
         request_id,
         {
             "success": True,
@@ -335,13 +335,12 @@ async def complete_computer_use_session(request_id: str, payload: SessionComplet
         },
         completion_prepared=True,
     )
-    if not committed:
-        latest = container.request_manager.get(request_id)
-        if isinstance(latest, dict) and latest.get("status") == "cancelled":
-            return {"success": False, "status": "request_cancelled"}
-        return {"success": False, "status": "task_completion_commit_rejected"}
-
-    return {"success": True, "status": "completed"}
+    latest = container.request_manager.get(request_id)
+    if isinstance(latest, dict) and latest.get("status") == "completed":
+        return {"success": True, "status": "completed"}
+    if isinstance(latest, dict) and latest.get("status") == "cancelled":
+        return {"success": False, "status": "request_cancelled"}
+    return {"success": False, "status": "task_completion_commit_rejected"}
 
 
 class ProposalRequest(BaseModel):
