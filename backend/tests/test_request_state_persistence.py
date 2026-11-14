@@ -68,6 +68,21 @@ class RequestStatePersistenceTests(unittest.TestCase):
             self.assertEqual(state["computer_use_model_id"], "gpt-4o-mini")
             self.assertEqual(state["computer_use_provider_fingerprint"], "b" * 64)
 
+    def test_task_computer_use_deadline_is_persisted_from_admission(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = RequestStateManager(RequestStore(directory))
+            manager.create(
+                "request-cu-deadline", "provider-api", "inspect screen",
+                computer_use_enabled=True,
+                computer_use_deadline_seconds=45,
+            )
+            restored = RequestStateManager(RequestStore(directory))
+            state = restored.get("request-cu-deadline")
+            self.assertIsInstance(state.get("deadline_at"), str)
+            deadline = __import__("datetime").datetime.fromisoformat(state["deadline_at"])
+            created = __import__("datetime").datetime.fromisoformat(state["created_at"])
+            self.assertAlmostEqual((deadline - created).total_seconds(), 45, delta=0.01)
+
     def test_local_computer_use_request_registration_is_idempotent_and_persisted(self):
         with tempfile.TemporaryDirectory() as directory:
             first = RequestStateManager(RequestStore(directory))
