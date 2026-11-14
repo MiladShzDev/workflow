@@ -1,3 +1,14 @@
+## 2026-11-13 — ADR-080 CU-A Action-level unknown outcome reconciliation (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- `ComputerUseApprovalStore.mark_operation_action_dispatch_started` persists a UTC dispatch marker against the exact Operation and Action digest before native dispatch. It is single-use, checks the Operation deadline, and prevents execution replay if a marker already exists.
+- `OperationActionExecutionUseCase.reconcile_unknown_action` is read-only. It currently supports only catalogue-backed Launch/Focus Actions, verifies fresh post-dispatch application state through the existing trusted runtime verifier, persists bound Action Evidence, and uses a Store CAS to resolve the unknown Action.
+- Unknown Actions lacking a durable dispatch marker, unsupported Action types, invalid/stale evidence, or mismatched identity remain unknown. No Action dispatch occurs during reconciliation.
+- The API exposes the operation through the authenticated local Desktop route `/operations/{operation_id}/actions/{action_id}/reconcile`.
+- A verified Action success deliberately leaves the parent Operation unknown with `operation_terminal_verification_required`; a verified Action failure makes the Operation failed. This batch does not independently verify the whole Operation goal or transition its Session out of `RECONCILIATION_REQUIRED`.
+- Tests authored for dispatch-marker single-use, restart recovery preservation, successful/failed read-only reconciliation, pre-dispatch rejection and API identity mismatch. No local test execution is claimed.
+- Commits: `252cdfb135d3445bdc18bf1f6ff0e7ec8fdfa9be`, `2a5b4ddc7d2d20c5d3c536deb889d7c789c8af45`, `425f9d99f89204bdb0fe0272c5328247897279e8`, `6c8f5627d6544d52f2f5d6b3861280152897e3d9`, `762b4990efb13fc446519636d19b2849e03fbdf4`, `49d3e51678d7ca12827db52977ae9bea4020361b`, `e62109ce8fc0febb7f4ce8845675a3a25bc64aca`.
+- **Status:** source + regression tests committed; local validation pending. CU-A remains PARTIAL. CU-B remains blocked.
+
 ## 2026-11-13 — ADR-080 CU-A Request/Session lifecycle reconciliation (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added `session_lifecycle.py` to reconcile terminal Request states with the durable Task Session using revision/CAS and idempotent events.
