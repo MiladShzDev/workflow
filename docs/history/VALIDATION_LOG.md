@@ -1,3 +1,13 @@
+## 2026-11-14 — ADR-080 native visual-capture cancellation reservation (SOURCE + SWIFT REGRESSION TEST COMMITTED; VALIDATION PENDING)
+
+- Corrected the Runner's Operation-scoped capture task lifecycle: cancellation now signals the task without releasing its reservation. The reservation remains held while ScreenCaptureKit may still be awaiting a system call and is released only when the original Task exits.
+- Added `OperationVisualCaptureTaskRegistry` and `RunnerTests.testCancelledVisualCaptureRemainsReservedUntilTaskFinishes`.
+- This prevents same-Operation capture overlap during cancellation unwind and prevents stale Task cleanup from removing a later Task's reservation.
+- **Validation pending:** local macOS Runner XCTest, Debug Runner compilation/launch and live TCC attribution. No PASS is claimed for these checks.
+- Scope: no changes to capture consent, TCC permissions, image scope/retention, Provider disclosure or Backend authority. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A Backend completion endpoint regression contract correction (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Corrected the completion API regression test to exercise the current Backend-owned finalizer contract with an explicitly valid awaiting Request and exact durable Session identity. The test now expects `task_completion_unverified` with `task_postcondition_evidence_required` and proves no Request completion or approval/evidence cleanup occurs without trusted postcondition evidence.

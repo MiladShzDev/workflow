@@ -11,6 +11,30 @@ class RunnerTests: XCTestCase {
     return directory
   }
 
+  @MainActor
+  func testCancelledVisualCaptureRemainsReservedUntilTaskFinishes() async {
+    let registry = OperationVisualCaptureTaskRegistry()
+    let operationID = String(repeating: "a", count: 32)
+    let originalTask = Task<Void, Never> {
+      try? await Task.sleep(nanoseconds: 60_000_000_000)
+    }
+
+    registry.register(originalTask, for: operationID)
+    XCTAssertTrue(registry.contains(operationID))
+    XCTAssertTrue(registry.cancel(operationID))
+    XCTAssertTrue(registry.contains(operationID))
+
+    originalTask.cancel()
+    registry.finish(operationID)
+    XCTAssertFalse(registry.contains(operationID))
+
+    let replacementTask = Task<Void, Never> {}
+    registry.register(replacementTask, for: operationID)
+    XCTAssertTrue(registry.contains(operationID))
+    replacementTask.cancel()
+    registry.finish(operationID)
+  }
+
   func testMissingResourceFailsClosed() {
     XCTAssertNil(RuntimeAcquisitionConfigResource.read(from: nil))
   }

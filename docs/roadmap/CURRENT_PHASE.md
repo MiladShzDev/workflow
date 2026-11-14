@@ -1,3 +1,11 @@
+## 2026-11-14 — ADR-080 native capture cancellation race hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- The native Runner now retains the per-Operation visual-capture reservation until the actual capture Task exits, even after cancellation is requested. This closes the overlap window created by removing the reservation while ScreenCaptureKit may still be awaiting a system call.
+- Added a Swift regression test for cancellation/reservation lifetime. Local Runner XCTest and Debug Runner compilation/launch remain pending.
+- This is a native lifecycle hardening slice only; it does not prove live TCC attribution, actual capture acceptance, or Desktop/macOS E2E. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A Backend completion endpoint regression validated (FOCUSED + FULL BACKEND PASS; DEVELOPER-REPORTED)
 
 - The stale completion API regression now models a valid `awaiting_computer_use` Request and exact Session identity, then verifies that missing trusted postcondition Evidence returns `task_completion_unverified` without completing the Request or clearing approvals/evidence.

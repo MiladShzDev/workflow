@@ -5,13 +5,40 @@ import ApplicationServices
 import CoreGraphics
 import ScreenCaptureKit
 
+/// Keeps one native capture reservation per Operation until its Task actually exits.
+/// Cancellation signals the Task but never releases the reservation prematurely.
+@MainActor
+final class OperationVisualCaptureTaskRegistry {
+  private var tasks: [String: Task<Void, Never>] = [:]
+
+  func contains(_ operationID: String) -> Bool {
+    tasks[operationID] != nil
+  }
+
+  func register(_ task: Task<Void, Never>, for operationID: String) {
+    precondition(tasks[operationID] == nil, "A visual capture is already registered for this Operation.")
+    tasks[operationID] = task
+  }
+
+  @discardableResult
+  func cancel(_ operationID: String) -> Bool {
+    guard let task = tasks[operationID] else { return false }
+    task.cancel()
+    return true
+  }
+
+  func finish(_ operationID: String) {
+    tasks.removeValue(forKey: operationID)
+  }
+}
+
 @main
 class AppDelegate: FlutterAppDelegate {
   private let backendChannelName = "com.myagent/backend-supervisor"
   private var backendChannel: FlutterMethodChannel?
   private var backendProcess: Process?
   private var localClientToken: String?
-  private var visualCaptureTasks: [String: Task<Void, Never>] = [:]
+  private let visualCaptureTasks = OperationVisualCaptureTaskRegistry()
 
   override func applicationDidFinishLaunching(_ notification: Notification) {
     super.applicationDidFinishLaunching(notification)
@@ -54,9 +81,9 @@ class AppDelegate: FlutterAppDelegate {
             result(false)
             return
           }
-          let captureTask = self.visualCaptureTasks.removeValue(forKey: operationID)
-          captureTask?.cancel()
-          result(captureTask != nil)
+          // Keep the Operation reserved until the capture Task's defer runs.
+          // ScreenCaptureKit may still be awaiting a system call after cancellation.
+          result(self.visualCaptureTasks.cancel(operationID))
         }
         return
       }
@@ -78,12 +105,12 @@ class AppDelegate: FlutterAppDelegate {
             result(FlutterError(code: "visual_capture_unavailable", message: "The Runner is unavailable.", details: nil))
             return
           }
-          guard self.visualCaptureTasks[operationID] == nil else {
+          guard !self.visualCaptureTasks.contains(operationID) else {
             result(FlutterError(code: "visual_capture_already_running", message: "A capture is already active for this Operation.", details: nil))
             return
           }
           let captureTask = Task { @MainActor [weak self] in
-            defer { self?.visualCaptureTasks.removeValue(forKey: operationID) }
+            defer { self?.visualCaptureTasks.finish(operationID) }
             do {
               try Task.checkCancellation()
               guard NSWorkspace.shared.frontmostApplication?.bundleIdentifier == applicationID else {
@@ -166,7 +193,7 @@ class AppDelegate: FlutterAppDelegate {
               ))
             }
           }
-          self.visualCaptureTasks[operationID] = captureTask
+          self.visualCaptureTasks.register(captureTask, for: operationID)
         }
         return
       }

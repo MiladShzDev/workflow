@@ -1,3 +1,13 @@
+## Latest ADR-080 implementation checkpoint — 2026-11-14
+
+- Backend completion-endpoint regression and full Backend suite were developer-validated at `ca618128e7eed3e8c611794236d420c579ea6e77`: **3,083 passed, 11 skipped, 522 subtests passed**.
+- Desktop native inference Flutter tests were developer-validated at `1c18c528d30c556f5a761c3316b10a17e59d8454`: **47 passed**. The subsequent formatter reported two files changed locally; those local edits must be preserved and reconciled, not overwritten.
+- Latest native source batch on `main`: macOS Runner capture cancellation retains the exact Operation reservation until the native Task exits; a Swift XCTest regression was added. Local XCTest and Debug Runner validation are pending.
+- Overall ADR-080 remains **CU-A PARTIAL / CU-B BLOCKED**. Backend/Flutter unit-test success does not establish live macOS TCC attribution or Desktop E2E.
+- See [Current Phase](docs/roadmap/CURRENT_PHASE.md), [Implementation State](docs/implementation/IMPLEMENTATION_STATE.md), [macOS TCC Acceptance](docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md), [Validation Log](docs/history/VALIDATION_LOG.md) and [Changelog](docs/history/CHANGELOG.md).
+
+---
+
 ## 2026-11-14 — Latest validated ADR-080 checkpoint
 
 - **Checkout:** `ca618128e7eed3e8c611794236d420c579ea6e77` on `main`.

@@ -1,3 +1,13 @@
+## 2026-11-14 — Native visual-capture cancellation reservation
+
+The Runner maintains an Operation-scoped capture reservation until the native capture Task exits. A cancellation request signals the Task but does not remove the reservation immediately: ScreenCaptureKit may still be inside an awaited system capture call, and the Task checks cancellation after that await before returning any image. A second capture for the same Operation is rejected while the cancelled Task is still unwinding. The reservation is released only by the Task's completion defer. This prevents overlapping native captures and prevents an older Task from clearing a newer Task's reservation.
+
+Regression coverage: `RunnerTests.testCancelledVisualCaptureRemainsReservedUntilTaskFinishes`.
+
+**Validation:** source and regression test committed; local macOS Runner/XCTest validation pending. This code-level concurrency guard does not establish live Screen Recording TCC attribution or end-to-end acceptance.
+
+---
+
 > **Authority notice (2026-11-13):** This file is a macOS TCC/host acceptance procedure, not a Computer Use contract. Apply [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract) and the [unified Session Contract](../protocols/COMPUTER_USE_SESSION_CONTRACT.md) for current behavior. Dated references below to legacy feature flags or process-wide default-off gates are historical and must not be reintroduced; per-Operation approval, explicit consent, TCC and Action catalogue controls remain mandatory.
 
 # 2026-11-11 — Dual Observation Runtime TCC acceptance (ADR-076 Batch 2; SOURCE IMPLEMENTED; LOCAL ACCEPTANCE NOT RUN)
