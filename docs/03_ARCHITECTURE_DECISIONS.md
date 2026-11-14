@@ -3600,7 +3600,7 @@ The product goal is a closed-loop Computer Use experience: the selected model pr
 ## ADR-080 — Task-Level Computer Use Session and Unified Provider Tool Contract
 
 **Date:** 2026-11-13  
-**Status:** ACCEPTED BY PRODUCT OWNER — CU-A PARTIALLY IMPLEMENTED; Task admission and Request/Session lifecycle are source-complete with developer-reported Backend validation; dispatched Launch/Focus Action reconciliation source + tests committed, local validation pending; Operation/Session terminal reconciliation remains open  
+**Status:** ACCEPTED BY PRODUCT OWNER — CU-A PARTIALLY IMPLEMENTED; Task admission, Request/Session lifecycle and Action-level Launch/Focus reconciliation are developer-validated; Operation terminal recovery and Operation-to-Session CAS reconciliation source + regression tests committed, local validation pending  
 **Canonical contract:** [COMPUTER_USE_SESSION_CONTRACT.md](protocols/COMPUTER_USE_SESSION_CONTRACT.md) — sole normative Computer Use contract  
 **Architecture overview:** [COMPUTER_USE_ARCHITECTURE.md](computer-use/COMPUTER_USE_ARCHITECTURE.md)  
 **Supersedes:** ADR-076 and ADR-079 as the current normative Computer Use authority. Their historical decisions, security controls and implementation evidence are retained and consolidated here and in the canonical contract. This does not supersede unrelated decisions outside Computer Use.
@@ -3638,7 +3638,7 @@ The Task API's `computer_use_enabled` flag and single-Provider validation do not
 - Existing legacy and candidate paths must be explicitly mapped to the unified Tool boundary; no compatibility path may bypass the canonical Backend execution authority.
 - The production durable Action catalogue remains Launch/Focus only until each additional Action completes its complete implementation and acceptance gate.
 - ADR-076 and ADR-079 remain historical records; their security/privacy constraints continue only as consolidated by this ADR and the canonical Session contract. No unrelated ADR decision is silently deleted.
-- This is the accepted architecture decision; implementation progress is tracked in CU-A. The current reconciliation increment adds a durable single-use dispatch marker and read-only Launch/Focus Action recovery only. It does not replay Actions, enable new Action types, establish Operation/Session terminal completion, prove live macOS/TCC behavior or establish E2E acceptance.
+- This is the accepted architecture decision; implementation progress is tracked in CU-A. The current recovery increment reuses the existing independent Operation verifier after Action-level recovery, and persists the resulting Session transition with CAS/idempotency. It is read-only after native dispatch, does not replay Actions or enable new Action types, and does not prove live macOS/TCC behavior, Task completion Evidence, Provider feedback/replanning or E2E acceptance. Local validation of this increment remains pending.
 
 ### Implementation plan
 
