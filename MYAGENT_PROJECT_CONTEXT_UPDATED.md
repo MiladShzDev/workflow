@@ -1,3 +1,12 @@
+## 2026-11-14 — ADR-080 macOS Focus and Request completion regression correction (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Fixed the macOS Focus AppleScript process identity NameError using the established `name` identity property; unique process and PID-stability safeguards remain intact.
+- Aligned the Request cleanup test with the required trusted Task completion callbacks and added explicit fail-closed coverage when no finalizer is configured.
+- Source/test commits: `c3190069580e79b4998f6fcac0a2fdb76163a60f`, `e53cc38bf1f27baf5fed78ccdd6ff793f1961598`.
+- Local validation is pending. Run the focused three-module regression command recorded in `docs/history/VALIDATION_LOG.md`, then the full Backend suite. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-14 — ADR-080 native Task evidence capture and preterminal completion finalizer (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 Backend now captures each declared Task postcondition through the trusted local `MacOSComputerAdapter.capture_task_postcondition` path and persists the observation with exact Request/Session/Conversation/Task/Manifest binding. The independent Task verifier checks exact coverage, source identity, observation schema, positive PID and freshness. The immutable attestation also binds the exact Session revision at verification; any intervening Session mutation makes the attestation stale and prevents completion. TaskCompletionFinalizer persists the verified result before SessionStore's dedicated CAS `SessionCompleted` event.
