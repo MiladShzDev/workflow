@@ -58,15 +58,18 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
             self.evidence,
             clock=lambda: datetime.now(timezone.utc),
         )
+        self.request_state = {
+            "request_id": self.session["request_id"],
+            "computer_use_enabled": True,
+            "status": "awaiting_computer_use",
+        }
         self.finalizer = TaskCompletionFinalizer(
             session_store=self.sessions,
             verifier=self.verifier,
             attestation_store=self.attestations,
-            request_state_getter=lambda request_id: {
-                "request_id": request_id,
-                "computer_use_enabled": True,
-                "status": "awaiting_computer_use",
-            },
+            request_state_getter=lambda request_id: (
+                self.request_state if request_id == self.request_state["request_id"] else None
+            ),
         )
 
     def tearDown(self):
@@ -102,17 +105,8 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
         return {"application_running:com.example.editor": record["evidence_id"]}
 
     def test_terminal_parent_request_cannot_be_completed_by_finalizer(self):
-        finalizer = TaskCompletionFinalizer(
-            session_store=self.sessions,
-            verifier=self.verifier,
-            attestation_store=self.attestations,
-            request_state_getter=lambda request_id: {
-                "request_id": request_id,
-                "computer_use_enabled": True,
-                "status": "completed",
-            },
-        )
-        result = finalizer.finalize(
+        self.request_state["status"] = "completed"
+        result = self.finalizer.finalize(
             session_id=self.session["session_id"],
             request_id=self.session["request_id"],
             evidence_ids=self.add_evidence(),
