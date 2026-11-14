@@ -22,12 +22,13 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
 
     def test_container_composes_durable_task_evidence_store(self):
         from agent.computer_use.task_completion_evidence_store import TaskCompletionEvidenceStore
+        from agent.computer_use.task_completion_attestation_store import TaskCompletionAttestationStore
         from agent.computer_use.task_postcondition_verifier import TaskPostconditionVerifier
+        from agent.computer_use.task_completion_finalizer import TaskCompletionFinalizer
 
-        expected_path = (
-            container.computer_use_session_store.base_path.parent
-            / "computer_use_task_evidence"
-        )
+        expected_root = container.computer_use_session_store.base_path.parent
+        expected_path = expected_root / "computer_use_task_evidence"
+        expected_attestation_path = expected_root / "computer_use_task_attestations"
         self.assertIsInstance(
             container.computer_use_task_evidence_store,
             TaskCompletionEvidenceStore,
@@ -40,6 +41,22 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         self.assertIs(
             container.computer_use_task_postcondition_verifier._store,
             container.computer_use_task_evidence_store,
+        )
+        self.assertIsInstance(
+            container.computer_use_task_attestation_store,
+            TaskCompletionAttestationStore,
+        )
+        self.assertEqual(
+            container.computer_use_task_attestation_store.base_path,
+            expected_attestation_path,
+        )
+        self.assertIsInstance(
+            container.computer_use_task_completion_finalizer,
+            TaskCompletionFinalizer,
+        )
+        self.assertIs(
+            container.computer_use_session_store._completion_attestation_store,
+            container.computer_use_task_attestation_store,
         )
 
     def test_terminal_callback_delegates_to_container_payload_cleanup(self):
