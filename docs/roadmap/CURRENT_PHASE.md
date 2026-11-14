@@ -4,7 +4,7 @@
 - Operation approval rejection remains operation-scoped and leaves the Task Session ACTIVE for replanning.
 - An executing or unknown native Operation remains fenced in `RECONCILIATION_REQUIRED` until independent terminal reconciliation.
 - Developer-reported focused validation: **49 passed in 0.55s**. Full `pytest -q backend/tests` validation: **3,022 passed, 11 skipped, 460 subtests passed in 16.63s**, zero failures.
-- The supplied output did not include `git rev-parse HEAD`; the exact tested checkout SHA is not established. See `docs/history/VALIDATION_LOG.md`.
+- The developer subsequently supplied `git rev-parse HEAD` and confirmed the exact tested checkout as `222bf328cef1487a983531319b0b55eb0aa9bdfa` on `main`. See `docs/history/VALIDATION_LOG.md` for commands, results and acceptance boundaries.
 - **Status:** rejection-state Backend regression slice PASS; CU-A remains PARTIAL and CU-B remains BLOCKED. Live macOS/TCC and Desktop/macOS E2E remain open.
 
 ---
