@@ -1582,8 +1582,12 @@ Fresh local AX evidence:
     }
   }
 
-  /// Closes an idle multi-step Computer Use request and releases its evidence.
-  static Future<void> completeComputerUseSession({
+  /// Requests Task completion from the Backend.
+  ///
+  /// Returns true only when the Backend confirms a trusted completion.
+  /// A client/model assertion is expected to return false until the Backend
+  /// owns and verifies the Task postconditions.
+  static Future<bool> completeComputerUseSession({
     required String requestId,
     required String conversationId,
     http.Client? client,
@@ -1608,14 +1612,21 @@ Fresh local AX evidence:
           )
           .timeout(const Duration(seconds: 10));
       final decoded = jsonDecode(response.body);
-      if (response.statusCode != 200 ||
-          decoded is! Map<String, dynamic> ||
-          decoded['success'] != true ||
-          decoded['status'] != 'completed') {
-        throw FormatException(
-          'Computer Use session completion failed: ${decoded is Map ? decoded['status'] : 'invalid_response'}',
+      if (response.statusCode != 200 || decoded is! Map<String, dynamic>) {
+        throw const FormatException(
+          'Computer Use session completion returned an invalid response.',
         );
       }
+      if (decoded['success'] == false &&
+          decoded['status'] == 'trusted_completion_evidence_required') {
+        return false;
+      }
+      if (decoded['success'] == true && decoded['status'] == 'completed') {
+        return true;
+      }
+      throw FormatException(
+        'Computer Use session completion failed: ${decoded['status'] ?? 'invalid_response'}',
+      );
     } finally {
       if (ownsClient) requestClient.close();
     }
