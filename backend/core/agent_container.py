@@ -220,8 +220,6 @@ class AgentContainer:
         self.computer_use_task_postcondition_verifier = TaskPostconditionVerifier(
             self.computer_use_task_evidence_store,
         )
-        # Recover interrupted Session work before Request recovery terminalizes its parent.
-        self.computer_use_session_store.recover_interrupted()
         self.computer_use_disclosure_service = ComputerUseDisclosureService(
             self.computer_use_disclosure_store, self.computer_use_payload_store,
         )
@@ -292,6 +290,9 @@ class AgentContainer:
             ),
             evidence_capture=self.computer_use_task_postcondition_evidence_capture,
         )
+        # Bind the attestation ledger before replaying SessionCompleted events.
+        # Session recovery must precede parent Request recovery/terminal callbacks.
+        self.computer_use_session_store.recover_interrupted()
         self.computer_use_capability_registry = self.computer_use_adapter.capability_registry
         self.computer_use_workspace_evidence_adapter = WorkspaceEvidenceAdapter(
             self.workspace_manager,
