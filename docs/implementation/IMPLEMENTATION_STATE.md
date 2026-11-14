@@ -1,3 +1,13 @@
+## 2026-11-13 — ADR-080 CU-A Request/Session lifecycle reconciliation (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `session_lifecycle.py` to reconcile terminal Request states with the durable Task Session using revision/CAS and idempotent events.
+- Cancellation of a Session without an in-flight native Operation records `SessionCancellationRequested` and `SessionCancelled`. If an Operation is executing or already has unknown outcome, the Session is kept in `RECONCILIATION_REQUIRED`; the active Operation is retained and never replayed or falsely terminalized.
+- Request `completed` does not automatically complete the Session: the contract requires trusted completion Evidence. Without it, the Session fails closed. Unknown native outcomes remain fenced for independent reconciliation.
+- AgentContainer now runs Session recovery before Request recovery and reconciles existing terminal Requests at startup. Request terminal callback retries are supported by RequestStateManager. Callback I/O runs outside the admission lock.
+- SessionStore permits safety-critical reconciliation/cancellation events after deadline, fixing the expiry-vs-unknown-outcome fence.
+- Regression tests cover idle cancellation/idempotency, missing completion Evidence, in-flight Operation cancellation/failure, restart fence preservation and startup callback retry.
+- New batch local validation is pending. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-13 — ADR-080 CU-A durable Task Session admission (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - `TaskRunner` now creates a durable Session after the RequestState has persisted the immutable Conversation/Provider/Model/fingerprint binding. The Session Store is injected from `AgentContainer` through the Task API composition.
