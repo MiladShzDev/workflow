@@ -1,3 +1,23 @@
+## 2026-11-14 — ADR-080 CU-A Operation terminal recovery and Session reconciliation (NOT RUN)
+
+- Scope: resume the existing independent Operation terminal verifier from a narrowly marked unknown/verifying state after successful Action reconciliation; bind recovery to the exact durable Session active Operation and immutable Request/Conversation/Provider/Model identity; reconcile Operation terminal outcome into Session with CAS/idempotent events.
+- Native Action dispatch is not part of this recovery path. Operation deadline blocks new Action dispatch but does not block read-only terminal verification of an already-dispatched Operation.
+- Regression tests added in backend/tests/test_computer_use_operation_terminal_verification.py; lifecycle transition helper is in backend/agent/computer_use/session_lifecycle.py.
+- Required focused command (repository root):
+  ```bash
+  pytest -q \
+    backend/tests/test_computer_use_operation_terminal_verification.py \
+    backend/tests/test_computer_use_task_session_lifecycle.py \
+    backend/tests/test_computer_use_operation_action_execution.py \
+    backend/tests/test_computer_use_operation_api.py \
+    backend/tests/test_computer_use_operation_store.py \
+    backend/tests/test_main_lifespan_recovery.py
+  ```
+- After focused PASS, run: pytest -q backend/tests.
+- Command result: NOT RUN. No PASS/FAIL is claimed. Assistant did not execute local tests; developer local validation is required.
+- Acceptance boundaries: this increment does not establish local test PASS, live macOS native UI effects, TCC attribution, Desktop E2E, Task completion Evidence, full closed-loop Provider feedback/replanning or overall ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains blocked.
+- Commits: d5f9df742f40f89f63648ca3ed87d2d8a97cbb73, dd7afc6fa8de7bcb71c301dcbb81c4189cc77eb2, c4c4337f500f14b7fa61c7f8685692319c5f8e22, b7936a2baf8178ae98e15215a0f1d1041f3d1253, 9e4d0612164d446282c37772fcce7e2ca1f84ccc, f7ea26873ce22fcebacf559891b9e368234c2b60, f6d5867cc8b63fa8a59024cc1fa2f781824271f7, 06270959b733ec4e5f2f3249e41fe418275e0438, 7cd78e3e441b82bb7275a927b4610cbc3a2f90ea, 339b5f06dc117b511b05c13f0aac332fe79f7681, 13e79e8ab44d4cbb3163779f1a262b4e076b7508.
+
 ## 2026-11-13 — ADR-080 CU-A Action-level unknown outcome reconciliation (FOCUSED + FULL BACKEND PASS; DEVELOPER-REPORTED)
 
 - Developer-run focused command (repository root): `pytest -q backend/tests/test_computer_use_operation_action_execution.py backend/tests/test_computer_use_operation_api.py backend/tests/test_computer_use_operation_store.py backend/tests/test_main_lifespan_recovery.py`.
