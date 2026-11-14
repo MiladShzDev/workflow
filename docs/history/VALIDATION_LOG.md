@@ -16,7 +16,7 @@
 - After focused PASS, run: pytest -q backend/tests.
 - Command result: NOT RUN. No PASS/FAIL is claimed. Assistant did not execute local tests; developer local validation is required.
 - Acceptance boundaries: this increment does not establish local test PASS, live macOS native UI effects, TCC attribution, Desktop E2E, Task completion Evidence, full closed-loop Provider feedback/replanning or overall ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains blocked.
-- Commits: d5f9df742f40f89f63648ca3ed87d2d8a97cbb73, dd7afc6fa8de7bcb71c301dcbb81c4189cc77eb2, c4c4337f500f14b7fa61c7f8685692319c5f8e22, b7936a2baf8178ae98e15215a0f1d1041f3d1253, 9e4d0612164d446282c37772fcce7e2ca1f84ccc, f7ea26873ce22fcebacf559891b9e368234c2b60, f6d5867cc8b63fa8a59024cc1fa2f781824271f7, 06270959b733ec4e5f2f3249e41fe418275e0438, 7cd78e3e441b82bb7275a927b4610cbc3a2f90ea, 339b5f06dc117b511b05c13f0aac332fe79f7681, 13e79e8ab44d4cbb3163779f1a262b4e076b7508, d3fc299e4c1ff5993cc7f17f56423661d76fe79d, 2c7a1efb249ddc2fa14f971d79b5d9f2b118bcd6.
+- Commits: d5f9df742f40f89f63648ca3ed87d2d8a97cbb73, dd7afc6fa8de7bcb71c301dcbb81c4189cc77eb2, c4c4337f500f14b7fa61c7f8685692319c5f8e22, b7936a2baf8178ae98e15215a0f1d1041f3d1253, 9e4d0612164d446282c37772fcce7e2ca1f84ccc, f7ea26873ce22fcebacf559891b9e368234c2b60, f6d5867cc8b63fa8a59024cc1fa2f781824271f7, 06270959b733ec4e5f2f3249e41fe418275e0438, 7cd78e3e441b82bb7275a927b4610cbc3a2f90ea, 339b5f06dc117b511b05c13f0aac332fe79f7681, 13e79e8ab44d4cbb3163779f1a262b4e076b7508, d3fc299e4c1ff5993cc7f17f56423661d76fe79d, 2c7a1efb249ddc2fa14f971d79b5d9f2b118bcd6, 091fcd143130e9d7d0f0f87d8638ae95f750ba17.
 
 ## 2026-11-13 — ADR-080 CU-A Action-level unknown outcome reconciliation (FOCUSED + FULL BACKEND PASS; DEVELOPER-REPORTED)
 
