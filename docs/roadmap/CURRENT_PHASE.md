@@ -499,3 +499,5 @@
 - Added four API regression cases. Exact commits and pending validation command are in docs/history/VALIDATION_LOG.md.
 - Desktop focused test validation is developer-reported: 47 passed in test/native_inference_service_test.dart; formatter check reported 3 files unchanged. This does not validate Backend completion or live macOS/TCC.
 - Next: run focused Backend completion/finalizer/lifecycle regressions. Keep CU-A PARTIAL and CU-B BLOCKED until local Backend and live Desktop/macOS acceptance evidence is available. Preserve all backend/data/ artifacts.
+
+- Completion response hardening now confirms persisted Request status is completed before returning success; a failed Session commit cannot be misreported as Task completion. Source/test commits: 7a0190f83432722489a123607a24e9853a89dfb3 and a44901990c0b091159a19f14c48dc2b4fe0ee9fb. Backend validation remains pending.
