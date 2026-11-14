@@ -1556,6 +1556,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
     @staticmethod
     def _focus_application_script(application: str) -> str:
         escaped = MacOSComputerAdapter._escape_applescript(application)
+        identity_property = "name"
         return "\n".join((
             'tell application "System Events"',
             f' set matchingProcesses to every application process whose {identity_property} is "{escaped}"',
