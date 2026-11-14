@@ -1,3 +1,11 @@
+## 2026-11-13 — ADR-080 CU-A Request/Session lifecycle reconciliation
+
+- Connected Request terminal lifecycle to the durable Task-level Computer Use Session. AgentContainer recovers interrupted Sessions before Request recovery and retries reconciliation for already-terminal Computer Use Requests during startup.
+- Idle cancellation is persisted through `SessionCancellationRequested` and `SessionCancelled`. If a native Operation is executing or its outcome is unknown, the Session is fenced in `RECONCILIATION_REQUIRED`; its active Operation is retained and never replayed or falsely terminalized.
+- Request completion alone is not accepted as Computer Use Task completion; trusted Session completion Evidence is still required. A terminal Request without that Evidence fails the Session closed unless an in-flight Operation requires reconciliation.
+- SessionStore now allows safety-critical reconciliation/cancellation-intent events after deadline. Request terminal callbacks execute Session reconciliation and payload cleanup outside the Request admission lock.
+- Added regression coverage for cancellation idempotency, completion Evidence requirements, in-flight Operation fencing, restart recovery and terminal callback retry. Local validation is pending.
+
 ## 2026-11-13 — ADR-080 CU-A durable Task-level Session admission
 
 - Connected the existing durable `ComputerUseSessionStore` to TaskRunner through AgentContainer/Task API composition.
