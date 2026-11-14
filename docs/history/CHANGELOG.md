@@ -1,3 +1,28 @@
+## 2026-11-14 — ADR-080 CU-A Operation terminal recovery and Session reconciliation (FOCUSED + FULL BACKEND PASS; DEVELOPER-REPORTED)
+
+- Validated local checkout: `0ff03dce9b5206be18b155bc399b255073fe5d68` on `main`; developer supplied the successful fast-forward output and exact `git rev-parse HEAD` before running tests.
+- Focused command (repository root):
+  ```bash
+  pytest -q \
+    backend/tests/test_computer_use_operation_terminal_verification.py \
+    backend/tests/test_computer_use_task_session_lifecycle.py \
+    backend/tests/test_computer_use_operation_action_execution.py \
+    backend/tests/test_computer_use_operation_api.py \
+    backend/tests/test_computer_use_operation_store.py \
+    backend/tests/test_main_lifespan_recovery.py \
+    backend/tests/test_agent_container_computer_use_composition.py \
+    backend/tests/test_task_runner_computer_use_session_admission.py \
+    backend/tests/test_request_state_persistence.py
+  ```
+- Focused result: **129 passed, 11 subtests passed in 1.20s**; zero failures.
+- Full Backend command: `pytest -q backend/tests`.
+- Full Backend result: **2,954 passed, 11 skipped, 451 subtests passed in 17.86s**; zero failures.
+- Evidence provenance: complete terminal summaries, the successful fast-forward and exact tested HEAD were supplied by the developer. The assistant did not execute local tests.
+- Acceptance boundary: PASS for the named focused Computer Use regression modules and the complete `backend/tests` suite at the exact checkout above. This validates the Operation terminal recovery and Operation-to-Session reconciliation regression slice. It does not establish live macOS native UI effects, TCC attribution, Desktop E2E, Task completion Evidence or overall ADR-080 acceptance.
+- **Status:** this CU-A recovery slice is locally validated. CU-A remains PARTIAL; CU-B remains blocked until CU-A is completed and accepted. Documentation synchronization itself is not tested.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A Operation terminal recovery and Session reconciliation
 
 - Extended the existing Operation terminal verifier to resume read-only verification from the narrowly marked recovery state after all Actions have durable independently verified success.
