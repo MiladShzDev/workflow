@@ -1,5 +1,5 @@
 from copy import deepcopy
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import logging
 import threading
 from typing import Any, Callable
@@ -62,7 +62,14 @@ class RequestStateManager:
         computer_use_provider_id: str | None = None,
         computer_use_model_id: str | None = None,
         computer_use_provider_fingerprint: str | None = None,
+        computer_use_deadline_seconds: float = 180.0,
     ):
+        if computer_use_enabled and (
+            isinstance(computer_use_deadline_seconds, bool)
+            or not isinstance(computer_use_deadline_seconds, (int, float))
+            or computer_use_deadline_seconds <= 0
+        ):
+            raise ValueError("computer_use_deadline_seconds must be positive")
         with self._computer_use_admission_lock:
             if request_id in self.requests:
                 raise ValueError("request_id_already_exists")
@@ -78,6 +85,10 @@ class RequestStateManager:
                 "created_at": now,
                 "updated_at": now,
             }
+            if computer_use_enabled:
+                state["deadline_at"] = (
+                    datetime.fromisoformat(now) + timedelta(seconds=float(computer_use_deadline_seconds))
+                ).isoformat()
             if conversation_id is not None:
                 state["conversation_id"] = conversation_id
             if computer_use_provider_id is not None:
