@@ -39,6 +39,10 @@ class TaskRunnerComputerUseSessionAdmissionTests(unittest.IsolatedAsyncioTestCas
             computer_use_provider_id="provider-local",
             computer_use_model_id="model-local",
             computer_use_provider_fingerprint="a" * 64,
+            computer_use_postconditions=[{
+                "condition": "application_running",
+                "application_id": "Calculator",
+            }],
         )
 
         self.assertTrue(result["success"])
@@ -54,10 +58,52 @@ class TaskRunnerComputerUseSessionAdmissionTests(unittest.IsolatedAsyncioTestCas
         self.assertEqual(session["model_id"], "model-local")
         self.assertEqual(session["provider_fingerprint"], "a" * 64)
         self.assertEqual(session["status"], "created")
+        manifest = session["task_postcondition_manifest"]
+        self.assertEqual(manifest["verification_status"], "ready")
+        self.assertEqual(manifest["postconditions"][0]["condition"], "application_running")
+        self.assertEqual(manifest["postconditions"][0]["application_id"], "Calculator")
+        self.assertEqual(manifest, request["computer_use_task_postcondition_manifest"])
         self.assertLessEqual(
             session["deadline_at"],
             request["deadline_at"],
         )
+        for background in tuple(self.runner._background_runs):
+            background.cancel()
+        if self.runner._background_runs:
+            await asyncio.gather(*tuple(self.runner._background_runs), return_exceptions=True)
+
+    async def test_unsupported_task_postcondition_is_rejected_before_request_creation(self):
+        result = await self.runner.run(
+            "Open the target application",
+            provider_name="provider-local",
+            conversation_id="c" * 32,
+            computer_use_enabled=True,
+            computer_use_provider_id="provider-local",
+            computer_use_model_id="model-local",
+            computer_use_provider_fingerprint="a" * 64,
+            computer_use_postconditions=[{
+                "condition": "file_was_written",
+                "application_id": "TextEdit",
+            }],
+        )
+        self.assertFalse(result["success"])
+        self.assertEqual(result["status"], "invalid_request")
+        self.assertEqual(self.request_manager.requests, {})
+
+    async def test_missing_task_postconditions_are_persisted_as_unverifiable(self):
+        result = await self.runner.run(
+            "Open the target application",
+            provider_name="provider-local",
+            conversation_id="c" * 32,
+            computer_use_enabled=True,
+            computer_use_provider_id="provider-local",
+            computer_use_model_id="model-local",
+            computer_use_provider_fingerprint="a" * 64,
+        )
+        self.assertTrue(result["success"])
+        session = self.session_store.find_by_request(result["id"])
+        self.assertEqual(session["task_postcondition_manifest"]["verification_status"], "unverifiable")
+        self.assertEqual(session["task_postcondition_manifest"]["postconditions"], [])
         for background in tuple(self.runner._background_runs):
             background.cancel()
         if self.runner._background_runs:
