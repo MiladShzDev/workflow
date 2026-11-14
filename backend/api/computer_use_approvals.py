@@ -293,7 +293,10 @@ async def complete_computer_use_session(request_id: str, payload: SessionComplet
     if (
         not isinstance(request_state, dict)
         or request_state.get("request_id") != request_id
-        or request_state.get("conversation_id") not in {None, payload.conversation_id}
+        or (
+            request_state.get("conversation_id") is not None
+            and request_state.get("conversation_id") != payload.conversation_id
+        )
         or request_state.get("computer_use_enabled") is not True
         or request_state.get("status") != "awaiting_computer_use"
     ):
@@ -304,6 +307,8 @@ async def complete_computer_use_session(request_id: str, payload: SessionComplet
         not isinstance(session, dict)
         or session.get("request_id") != request_id
         or session.get("conversation_id") != payload.conversation_id
+        or not isinstance(session.get("session_id"), str)
+        or not session["session_id"]
     ):
         return {"success": False, "status": "task_session_identity_mismatch"}
 
@@ -336,11 +341,7 @@ async def complete_computer_use_session(request_id: str, payload: SessionComplet
             return {"success": False, "status": "request_cancelled"}
         return {"success": False, "status": "task_completion_commit_rejected"}
 
-    return {
-        "success": True,
-        "status": "completed",
-        "request": container.request_manager.get(request_id),
-    }
+    return {"success": True, "status": "completed"}
 
 
 class ProposalRequest(BaseModel):
