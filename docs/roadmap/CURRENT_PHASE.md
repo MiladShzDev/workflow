@@ -1,3 +1,14 @@
+## 2026-11-13 — ADR-080 CU-A bounded unknown Action reconciliation (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Operation Action ledger now persists a single-use `dispatch_started_at` marker before dispatch. A marker already present blocks a second execution attempt; failure to persist the marker blocks dispatch.
+- Startup Operation recovery preserves the marker while changing interrupted admitted Actions to unknown.
+- Added read-only reconciliation for dispatched `LAUNCH_APPLICATION` and `FOCUS_APPLICATION` only. It reuses the trusted Action verifier and durable Evidence store, validates exact Operation/Action/request/conversation identity, and CAS-persists a determinate Action outcome without executing the Action again.
+- Added authenticated local Desktop endpoint: `POST /api/v1/computer-use/operations/{operation_id}/actions/{action_id}/reconcile`.
+- A reconciled successful Action does not mark its Operation or Session complete. The Operation remains unknown pending independent verification of its complete success-condition set; the Session remains `RECONCILIATION_REQUIRED`. Unsupported Action types and Actions without a durable dispatch marker remain fail-closed.
+- Regression tests cover single-use dispatch markers, restart preservation, read-only success/failure reconciliation, pre-dispatch unknown rejection and API identity binding.
+- Source commits: `252cdfb135d3445bdc18bf1f6ff0e7ec8fdfa9be`, `2a5b4ddc7d2d20c5d3c536deb889d7c789c8af45`, `425f9d99f89204bdb0fe0272c5328247897279e8`. Test commits: `6c8f5627d6544d52f2f5d6b3861280152897e3d9`, `762b4990efb13fc446519636d19b2849e03fbdf4`, `49d3e51678d7ca12827db52977ae9bea4020361b`, `e62109ce8fc0febb7f4ce8845675a3a25bc64aca`.
+- Validation has not been run. CU-A remains PARTIAL; Operation-level reconciliation, Session finalization and full end-to-end lifecycle acceptance remain open. CU-B must not start.
+
 ## 2026-11-13 — ADR-080 CU-A Request/Session lifecycle reconciliation (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Terminal Request callbacks now reconcile their durable Session and clean request-scoped resources. Startup runs Session interruption recovery before Request recovery, then retries callbacks for existing terminal Computer Use Requests.
