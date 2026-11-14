@@ -233,6 +233,8 @@ def build_operation_feedback(
         "conversation_id": session["conversation_id"],
         "provider_id": session["provider_id"],
         "model_id": session["model_id"],
+        "provider_fingerprint": session["provider_fingerprint"],
+        "policy_fingerprint": session["policy_fingerprint"],
         "operation_id": operation_id,
         "operation_digest": operation_digest,
         "operation_status": status,
@@ -258,8 +260,8 @@ def validate_operation_feedback(
     """Validate persisted feedback when a Session event ledger is replayed."""
     required = {
         "schema_version", "session_id", "request_id", "conversation_id",
-        "provider_id", "model_id", "operation_id", "operation_digest",
-        "operation_status", "verified_at", "verified_conditions",
+        "provider_id", "model_id", "provider_fingerprint", "policy_fingerprint",
+        "operation_id", "operation_digest", "operation_status", "verified_at", "verified_conditions",
         "failed_conditions", "failure_kind", "action_outcomes",
         "verification_evidence_ref", "source_verification_digest",
         "evidence_refs", "feedback_digest",
@@ -271,8 +273,15 @@ def validate_operation_feedback(
     _opaque(value.get("session_id"), "session_id")
     _opaque(value.get("operation_id"), "operation_id")
     _digest(value.get("operation_digest"), "operation_digest")
-    for field in ("request_id", "conversation_id", "provider_id", "model_id"):
-        _text(value.get(field), field, 256)
+    _digest(value.get("provider_fingerprint"), "provider_fingerprint")
+    _digest(value.get("policy_fingerprint"), "policy_fingerprint")
+    for field in (
+        "request_id", "conversation_id", "provider_id", "model_id",
+        "provider_fingerprint", "policy_fingerprint",
+    ):
+        _text(value.get(field), field, 256) if field in {
+            "request_id", "conversation_id", "provider_id", "model_id"
+        } else None
         if value[field] != session.get(field):
             raise OperationFeedbackError(f"Persisted feedback {field} does not match Session")
     if (
