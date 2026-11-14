@@ -196,7 +196,7 @@ class ProviderToolResult:
         )
         tool_call_id = _opaque_id(value.get("tool_call_id"), "tool_call_id")
         status = value.get("status")
-        if status not in _RESULT_STATUSES:
+        if not isinstance(status, str) or status not in _RESULT_STATUSES:
             raise ProviderToolContractError("Tool Result status is invalid")
         result = _object(value.get("result"), "result")
         if len(_canonical_bytes(result)) > MAX_TOOL_RESULT_BYTES:
