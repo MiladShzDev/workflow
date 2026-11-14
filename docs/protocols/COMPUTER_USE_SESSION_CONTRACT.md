@@ -2,7 +2,7 @@
 
 **نسخه:** 1.0  
 **تاریخ تصویب معماری:** 2026-11-13  
-**وضعیت:** قرارداد معماری پذیرفته‌شده؛ Task-level durable Session admission و Request/Session terminal recovery پیاده‌سازی شده؛ Action-level reconciliation برای dispatched Launch/Focus به‌صورت read-only اضافه شده؛ Operation-level terminal reconciliation و Session finalization همچنان باز و validation محلی batch جدید pending است  
+**وضعیت:** قرارداد معماری پذیرفته‌شده؛ Task-level durable Session admission و Request/Session lifecycle پیاده‌سازی شده؛ Action-level Launch/Focus و Operation-level terminal recovery به‌صورت read-only در سورس پیاده‌سازی شده‌اند؛ اتصال terminal Operation به Session با CAS/idempotency افزوده شده؛ validation محلی batch جدید pending است  
 **مرجع تصمیم:** [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract)  
 **دامنه:** Backend، Desktop، Agent Core، Provider adapters، Computer Use و Workspace boundary
 
@@ -48,6 +48,8 @@ Session جایگزین Request یا Operation نیست. Request مالک چرخ�
 - ذخیره‌سازی durable Session، append-only event ledger، revision/CAS، idempotency، snapshot repair از روی ledger و recovery پایه در `backend/agent/computer_use/session_store.py` پیاده‌سازی شده‌اند. این Store اکنون در startup پیش از Request recovery اجرا می‌شود.
 - TaskRunner پس از persist شدن RequestState، Session مستقل را با idempotency key مبتنی بر Request ایجاد می‌کند. binding از RequestState trusted خوانده می‌شود و deadline Session برابر کمینه deadline درخواست و سقف 900 ثانیه است. Store از طریق AgentContainer تزریق می‌شود.
 - `RequestStateManager` و `AgentContainer` terminal/cancellation lifecycle را به Session متصل می‌کنند: Session recovery پیش از Request recovery اجرا می‌شود؛ terminal Requestها در startup دوباره reconcile می‌شوند؛ cancellation بدون Operation در حال اجرا به `SessionCancelled` می‌رسد و Operation دارای outcome نامعلوم در `RECONCILIATION_REQUIRED` باقی می‌ماند. callbackهای terminal پس از آزاد شدن admission lock، Session را reconcile و منابع Request را cleanup می‌کنند.
+- پس از Action-level reconciliation موفق، همان `OperationTerminalVerificationUseCase` می‌تواند فقط با recovery marker مجاز، Action Evidenceهای durable و binding دقیق Session، بررسی read-only تمام Success Conditionهای Operation را از وضعیت unknown/verifying ادامه دهد. این مسیر پس از deadline نیز فقط برای کشف نتیجه‌ی side effect قبلاً dispatch‌شده مجاز است و هیچ Action جدیدی اجرا نمی‌کند.
+- پس از ثبت durable وضعیت terminal در Operation Store، Session با eventهای `OperationVerified` یا `Reconciled` و revision/CAS به‌روزرسانی می‌شود. replay وضعیت terminal Operation، شکست بین دو Store را repair می‌کند. اگر Request والد terminal باشد، cancellation/failure/expiry فقط پس از رفع active Operation اعمال می‌شود؛ Request completed بدون Session completion Evidence به‌صورت fail-closed به SessionFailed می‌رسد.
 - مسیر `POST /api/v1/computer-use/sessions` در `backend/api/computer_use_disclosures.py` همچنان bootstrap وابسته به Request برای ingress/disclosure است؛ این endpoint، Task-level Session Orchestrator نیست و از Store مستقل برای orchestration عمومی Task استفاده نمی‌کند.
 - Operation envelope، canonical JSON، digest و اعتبارسنجی scope در `backend/agent/computer_use/operation_models.py` وجود دارد.
 - Approval، Action admission، Action ledger، deadline/cancellation fence و terminal verification در مسیرهای Computer Use Backend پیاده‌سازی شده‌اند.
@@ -63,7 +65,7 @@ Session جایگزین Request یا Operation نیست. Request مالک چرخ�
 - Tool capability negotiation و Tool-call admission عمومی.
 - Feedback router عمومی از نتیجه Operation به همان Provider/Session.
 - Replanning loop عمومی در TaskRunner.
-- independent Action-level reconciliation برای Launch/Focus پس از dispatch اکنون در Backend وجود دارد؛ تکمیل Operation-level verification و transition نهایی Session از `RECONCILIATION_REQUIRED` همچنان پیاده‌سازی نشده است.
+- independent Action-level reconciliation برای Launch/Focus پس از dispatch و بازیابی read-only Operation terminal verification از recovery marker در Backend وجود دارد؛ اتصال نتیجه‌ی terminal Operation به Session نیز در سورس پیاده‌سازی شده است. validation محلی این batch و E2E هنوز لازم است.
 - اتصال یکپارچه Local Agent و Computer Use Agent به Session واحد.
 
 هیچ‌یک از موارد بخش 3.2 نباید به‌عنوان قابلیت عملیاتی فعلی معرفی شود.
