@@ -1,3 +1,15 @@
+## 2026-11-14 — ADR-080 CU-A distinct rejected Task Session terminal outcome (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `SessionStatus.REJECTED` and durable `SessionRejected` event. A terminal parent Request with status `rejected` is no longer conflated with `SessionFailed`.
+- Operation approval rejection remains operation-scoped: `ApprovalDecided(decision=rejected)` clears only that proposal and returns the Session to ACTIVE for replanning.
+- If the parent Request is rejected while a native Operation is executing or unknown, the Session remains `RECONCILIATION_REQUIRED`. Only independently verified terminal Operation reconciliation can release the active Operation fence and allow `SessionRejected`.
+- Deadline expiry and an already accepted cancellation retain precedence. Generic `SessionCompleted` remains exclusively attestation-backed.
+- Regression coverage: idle rejection/idempotency; premature rejection is blocked while an Operation outcome is unknown; successful transition to REJECTED after Operation reconciliation.
+- Local validation is pending. Required focused command is in `docs/history/VALIDATION_LOG.md`; then run the full Backend suite.
+- **Status:** source/tests committed; no PASS claimed for this batch. CU-A remains PARTIAL; CU-B remains BLOCKED. Live macOS/TCC and Desktop/macOS E2E remain open.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A durable Task completion attestation and finalizer (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added `task_completion_attestation_store.py`: one immutable, digest-checked, fsynced completion attestation per Session, bound to Request, Session, Conversation, the exact Session revision at verification, Task and Manifest identities. Conflicting replacement is rejected.
@@ -6,7 +18,7 @@
 - Session domain completion validation additionally requires exact non-empty coverage of the immutable Task Manifest and an attestation revision equal to the Session revision being completed; stale attestations are rejected. On startup, Request recovery attempts only an idempotent commit from an already persisted attestation before marking an interrupted active Computer Use Request failed; it never performs fresh OS capture during recovery. AgentContainer binds the attestation store before Session event replay and Request recovery.
 - Added `backend/tests/test_task_completion_attestation_store.py`, `backend/tests/test_task_completion_finalizer.py`, `backend/tests/test_task_postcondition_evidence_capture.py`, `backend/tests/test_macos_task_postcondition_capture.py`, `backend/tests/test_request_completion_guard.py`, `backend/tests/test_request_state_computer_use_completion.py` and `backend/tests/test_request_worker_task_completion_preparation.py` for native-adapter capture, preterminal Request gating, cancellation during capture, crash recovery and fail-closed identity checks; expanded AgentContainer composition regression.
 - **Trust boundary:** source wiring now connects `TaskPostconditionEvidenceCapture` to the trusted `MacOSComputerAdapter.capture_task_postcondition` method and persists exact observations. Capture fails closed when the host adapter cannot obtain a unique process state. Live macOS/TCC behavior has not yet been validated locally, and the evidence source is not cryptographically signed. No public completion endpoint or Provider Tool Interface is added.
-- **Latest developer-reported validation attempt:** checkout `2eb8ad663010b2468f670fddeb51a16ccde3ad81` produced **3 failed, 80 passed, 14 subtests passed** across the requested focused modules. The failures exposed missing Session `revision` in verifier/capture fixtures (the verifier previously raised `KeyError` instead of failing closed) and a RequestWorker path that did not explicitly downgrade a rejected preparation result. Corrections are committed in `48f13fb86d06b127c51f174bb4118d41e6ece863`, `fa00fba38cb20960364984070fb89351a723ad1a`, `2dc661f8a1753ece4f4a8806afdb6088b2fbb790` and `cb61f2c5a98277767cd45b8395c564eb109ce0ee`. **All local validation remains pending on the corrected HEAD; no PASS is claimed for these fixes.**
+- **Latest developer-reported validation attempt:** checkout `2eb8ad663010b2468f670fddeb51a16ccde3ad81` produced **3 failed, 80 passed, 14 subtests passed** across the requested focused modules. The failures exposed missing Session `revision` in verifier/capture fixtures (the verifier previously raised `KeyError` instead of failing closed) and a RequestWorker path that did not explicitly downgrade a rejected preparation result. Corrections are committed in `48f13fb86d06b127c51f174bb4118d41e6ece863`, `fa00fba38cb20960364984070fb89351a723ad1a`, `2dc661f8a1753ece4f4a8806afdb6088b2fbb790` and `cb61f2c5a98277767cd45b8395c564eb109ce0ee`. Developer-reported full Backend validation on checkout `94c1a20d3ace853d06c24c667f494a683b0f5b31` subsequently passed 3,019 tests, 11 skipped and 460 subtests with zero failures; this supersedes the pending Backend-regression status for the corrected finalizer/capture slice. The dedicated focused command was not run separately. Live macOS/TCC remains unvalidated.
 - **Local validation commands required on Mac (from repository root):**
   ```bash
   pytest -q \
@@ -42,7 +54,7 @@
   ```
   If both focused runs pass: `pytest -q backend/tests`.
 - No PASS is claimed until the developer supplies the actual terminal output.
-- **Status:** CU-A PARTIAL; CU-B BLOCKED. `SessionCompleted` is reachable in source only through the dedicated Backend finalizer and persisted attestation path. Live macOS/TCC behavior and Desktop/macOS E2E remain open; the native capture path is source-wired but not locally validated.
+- **Status:** Backend regression coverage for the finalizer/capture slice is PASS on the stated checkout; live macOS/TCC behavior and Desktop/macOS E2E remain open. `SessionCompleted` is reachable only through the dedicated Backend finalizer and persisted attestation path. CU-A PARTIAL; CU-B BLOCKED.
 
 ---
 
