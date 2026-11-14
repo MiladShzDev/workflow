@@ -1,3 +1,13 @@
+## 2026-11-13 — ADR-080 CU-A absolute Request deadline source committed (LOCAL VALIDATION PENDING)
+
+- RequestState now persists a Backend-generated UTC `deadline_at` at Task Request creation for Computer Use only; its duration is taken from the configured RequestWorker timeout.
+- Deferred Task execution retains the original persisted deadline. RequestWorker applies the remaining budget to semaphore/queue acquisition and recomputes the remaining budget before Provider execution; missing, malformed, timezone-naiv̈e or expired deadlines fail closed before engine dispatch.
+- Non-Computer-Use requests retain the previous timeout behavior.
+- Source commits: `2aa4416a4fe2cb5b5e50292e2ea123dc607ac90b`, `d685c1227d6a06991b7b2ad0d44651430e209567`, `387e48f2c03bb02877f8683651eec96e8b729d1d`, `c07a... ` (finite-deadline validation follow-up; see Git history).
+- Regression test commits: `3034dec8ee1c94f3db7a940db3f26677d6cc8438`, `95ae703581e40ae7bd955aa855014b756ded30a5`.
+- Tests have not been run by the assistant. Developer local validation is required; exact focused command is recorded in `docs/history/VALIDATION_LOG.md`.
+- CU-A remains PARTIAL: durable Task-level Session creation/correlation, cancellation and terminal reconciliation, restart recovery and local validation remain open.
+
 ## 2026-11-13 — Computer Use next phase: Task-level Session lifecycle integration
 
 **Current authority:** ADR-080 and `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`.
