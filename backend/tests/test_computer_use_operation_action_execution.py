@@ -971,6 +971,17 @@ class OperationActionExecutionTests(unittest.TestCase):
         self.assertEqual(operation["status"], "failed")
         self.assertEqual(operation["action_ledger"][0]["status"], "failed")
         self.assertIn("evidence_id", operation["action_ledger"][0])
+        replayed = self.store.reconcile_operation_action_outcome(
+            self.record["operation_id"],
+            action_id=self.entry["action_id"],
+            expected_action_digest=self.entry["action_digest"],
+            expected_operation_digest=self.record["operation_digest"],
+            request_id="request-1",
+            conversation_id="c" * 32,
+            outcome="succeeded",
+            evidence_id=operation["action_ledger"][0]["evidence_id"],
+        )
+        self.assertEqual(replayed["status"], "succeeded")
         state = self.manager.get("request-1")
         self.assertIs(state["computer_use_execution_admitted"], False)
         self.assertIsNone(state["computer_use_operation_id"])
