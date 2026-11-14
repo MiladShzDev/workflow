@@ -1,3 +1,9 @@
+## 2026-11-14 — ADR-080 Desktop trusted-completion boundary validated
+
+Developer-reported validation on local checkout `d832e2c143008c7e9e3406a1faa4994f5f2f61e9`: `flutter test test/native_inference_service_test.dart` returned **46 passed**; `dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart` reported **3 files, 0 changed**. Backend focused approval/Operation API tests returned **71 passed, 8 subtests** and full `backend/tests` returned **2,959 passed, 11 skipped, 451 subtests** in developer-supplied terminal output; exact Backend test checkout SHA was not included. The initial Desktop run's one prompt wording failure was corrected by commit `d832e2c143008c7e9e3406a1faa4994f5f2f61e9`. Local edits in `desktop/lib/main.dart`, `desktop/test/native_inference_service_test.dart`, and generated `backend/data/` / `data/` artifacts were preserved and remain uncommitted. CU-A remains PARTIAL; CU-B remains BLOCKED. Backend-owned completion attestation, independent Task postcondition verification, dedicated non-success terminal transitions and Desktop/macOS E2E remain open. Full provenance: `history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A immutable Request/Session recovery identity fence validated
 
 The durable RequestState and Session must retain and match the complete admission identity before terminal reconciliation. The Backend now checks Request ID, Conversation ID, Provider ID, Computer Use Provider ID, Model ID, Provider fingerprint and Computer Use opt-in; read-only Operation recovery additionally checks Session Request ID and current policy fingerprint. Mismatches fail closed before verifier invocation or Session mutation.
