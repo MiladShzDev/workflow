@@ -92,14 +92,16 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
                 return False, {"completion_rejected": "parent_request_not_active"}
             return True, operation()
 
+        self.request_state_getter = lambda request_id: (
+            self.request_state if request_id == self.request_state["request_id"] else None
+        )
+        self.completion_guard = completion_guard
         self.finalizer = TaskCompletionFinalizer(
             session_store=self.sessions,
             verifier=self.verifier,
             attestation_store=self.attestations,
-            request_state_getter=lambda request_id: (
-                self.request_state if request_id == self.request_state["request_id"] else None
-            ),
-            request_completion_guard=completion_guard,
+            request_state_getter=self.request_state_getter,
+            request_completion_guard=self.completion_guard,
             evidence_capture=self.capture,
         )
 
@@ -198,6 +200,23 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
             manifest_sha256=self.manifest["manifest_sha256"],
         )
         self.assertEqual(persisted["attestation_id"], result.attestation_id)
+
+    def test_completed_session_replays_after_store_restart_with_durable_attestation(self):
+        result = self.finalizer.finalize(
+            session_id=self.session["session_id"],
+            request_id=self.session["request_id"],
+            evidence_ids=self.add_evidence(),
+        )
+        self.assertEqual(result.status, "completed")
+        restarted = ComputerUseSessionStore(self.root / "sessions")
+        restarted.bind_completion_attestation_store(
+            self.attestations,
+            request_state_getter=self.request_state_getter,
+            request_completion_guard=self.completion_guard,
+        )
+        recovered = restarted.get(self.session["session_id"])
+        self.assertEqual(recovered["status"], "completed")
+        self.assertEqual(recovered["revision"], result.session["revision"])
 
     def test_generic_event_api_cannot_complete_session(self):
         with self.assertRaises(SessionConflict):
