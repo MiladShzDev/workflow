@@ -413,6 +413,31 @@ class OperationTerminalVerificationTests(unittest.TestCase):
         )
         self.assertEqual(self.verifier.calls, 1)
 
+    def test_terminal_request_after_session_resumed_from_operation_feedback_is_reconciled(self):
+        self._make_reconciliation_session()
+        first = self._use_case(session_store=self.session_store).verify_and_finalize(self._request())
+        self.assertEqual(first.status, OperationTerminalVerificationStatus.SUCCEEDED)
+        session = self.session_store.find_by_request("request-1")
+        self.assertEqual(session["status"], "feedback")
+        session = self.session_store.record_event(
+            session["session_id"], expected_revision=session["revision"],
+            event_type="SessionActivated", payload={}, idempotency_key="resume-after-feedback",
+        )["session"]
+        self.request_state.update({
+            "status": "cancelled",
+            "computer_use_operation_id": None,
+        })
+
+        replay = self._use_case(session_store=self.session_store).verify_and_finalize(self._request())
+
+        self.assertEqual(replay.status, OperationTerminalVerificationStatus.SUCCEEDED)
+        final_session = self.session_store.find_by_request("request-1")
+        self.assertEqual(final_session["status"], "cancelled")
+        self.assertEqual(
+            [event["event_type"] for event in self.session_store.list_events(final_session["session_id"])][-2:],
+            ["SessionCancellationRequested", "SessionCancelled"],
+        )
+
     def test_verified_operation_failure_reconciles_session_to_feedback(self):
         self._make_reconciliation_session()
         self.verifier.failed_conditions = ("application_focused",)
