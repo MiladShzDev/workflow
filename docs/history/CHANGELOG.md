@@ -1,3 +1,13 @@
+## 2026-11-14 — ADR-080 distinct rejected Task Session terminal outcome (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `SessionStatus.REJECTED` and the durable `SessionRejected` event for an explicitly rejected parent Request.
+- Preserved the semantic distinction between rejecting a Task Request and rejecting one approved Operation; an Operation approval rejection still returns the Session to ACTIVE.
+- Rejected Requests do not terminalize a Session while a native Operation has an unknown outcome. The existing reconciliation fence must clear first.
+- Added regression tests for idempotent rejection and rejection after Operation reconciliation.
+- Local validation is pending; exact commands and acceptance boundaries are recorded in `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-14 — ADR-080 macOS Focus and Request terminal-cleanup corrections validated
 
 - Developer-confirmed local checkout `94c1a20d3ace853d06c24c667f494a683b0f5b31` on `main`.
