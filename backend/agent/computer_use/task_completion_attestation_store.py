@@ -107,7 +107,7 @@ class TaskCompletionAttestationStore:
         }
         if not isinstance(candidate, dict) or set(candidate) != required:
             raise ValueError("Task completion attestation fields are invalid")
-        if candidate["schema_version"] != cls.SCHEMA_VERSION:
+        if type(candidate["schema_version"]) is not int or candidate["schema_version"] != cls.SCHEMA_VERSION:
             raise ValueError("Unsupported Task completion attestation schema")
         cls._validate_text(candidate["request_id"], "request_id")
         if not isinstance(candidate["session_id"], str) or not _OPAQUE_ID.fullmatch(candidate["session_id"]):
@@ -136,7 +136,9 @@ class TaskCompletionAttestationStore:
                 "condition", "application_id", "evidence_id", "content_sha256", "observed_at",
             }:
                 raise ValueError("Task completion attestation postcondition is invalid")
-            if item["condition"] not in {"application_running", "application_focused"}:
+            if not isinstance(item["condition"], str) or item["condition"] not in {
+                "application_running", "application_focused",
+            }:
                 raise ValueError("Unsupported Task completion postcondition")
             cls._validate_text(item["application_id"], "application_id")
             if not isinstance(item["evidence_id"], str) or not _OPAQUE_ID.fullmatch(item["evidence_id"]):
