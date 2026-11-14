@@ -1,3 +1,14 @@
+## 2026-11-14 — ADR-080 macOS Focus identity and Request terminal-cleanup regression correction (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Corrected `MacOSComputerAdapter._focus_application_script` to explicitly use the existing application-process identity key `name`, matching the adapter's default process lookup and the Focus dispatch contract. This removes the undefined `identity_property` reference without changing process uniqueness checks, PID stability checks or frontmost-state verification.
+- Corrected the Request terminal-cleanup unit fixture to provide the Backend completion-preparation and finalization callbacks required for a valid Computer Use completion transition. Added a separate regression asserting that a successful-looking response without the trusted Task finalizer still transitions to `failed` with `computer_use_task_completion_unverified` and invokes terminal cleanup. The fail-closed completion boundary is unchanged.
+- Source commit: `c3190069580e79b4998f6fcac0a2fdb76163a60f`. Regression-test commit: `e53cc38bf1f27baf5fed78ccdd6ff793f1961598`.
+- Developer-reported pre-correction checkout: `d0aaa40487b21cc869751876bef8f9b12e910a2b`. Focused ADR-080 suite: **88 passed, 14 subtests passed**. Full `pytest -q backend/tests`: **5 failed, 3,013 passed, 11 skipped, 460 subtests passed**. The five reported failures were the four macOS Focus NameErrors and the Request terminal-cleanup fixture expecting completion without a finalizer. These are developer-supplied local results, not tests executed by the assistant.
+- **Required local validation on the updated main:** `pytest -q backend/tests/test_computer_use_macos_application_process_binding.py backend/tests/test_macos_computer_use_verification.py backend/tests/test_computer_use_request_terminal_cleanup.py`, followed by `pytest -q backend/tests` if the focused suite passes.
+- **Validation status:** pending local execution; no PASS is claimed. The source/test commits are committed, but acceptance remains pending the developer's local macOS/backend test run.
+
+---
+
 ## 2026-11-14 — ADR-080 native Task postcondition capture and preterminal Request finalization (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Source/test implementation baseline: `3e7a9b8f7d2199ccae51218dceff059dbd6258ab`, with the Task evidence capture, finalizer composition, active-Request completion guard and preterminal RequestStateManager integration committed in the preceding source commits.
