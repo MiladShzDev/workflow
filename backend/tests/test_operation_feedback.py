@@ -1,0 +1,135 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import unittest
+from datetime import datetime, timezone
+
+from agent.computer_use.operation_feedback import (
+    OperationFeedbackError,
+    build_operation_feedback,
+    validate_operation_feedback,
+)
+
+
+def _canonical(value):
+    return json.dumps(
+        value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode("utf-8")
+
+
+def _source_digest(operation_id, operation_digest, verification):
+    return hashlib.sha256(_canonical({
+        "contract_version": "1.0",
+        "operation_id": operation_id,
+        "operation_digest": operation_digest,
+        "verification": verification,
+    })).hexdigest()
+
+
+def _session():
+    return {
+        "session_id": "1" * 32,
+        "request_id": "request-1",
+        "conversation_id": "2" * 32,
+        "provider_id": "provider-local",
+        "model_id": "model-local",
+    }
+
+
+def _operation(status="succeeded"):
+    operation_id = "3" * 32
+    operation_digest = "4" * 64
+    now = datetime.now(timezone.utc).isoformat()
+    verification = None
+    failure = None
+    if status == "succeeded":
+        verification = {
+            "verifier_id": "macos.operation_state.v1",
+            "evidence_ref": "5" * 32,
+            "verified_success_conditions": ["application_running"],
+            "verified_at": now,
+        }
+        verification["verification_digest"] = _source_digest(
+            operation_id, operation_digest, verification
+        )
+    elif status == "failed":
+        failure = {
+            "evidence_ref": "6" * 32,
+            "failed_conditions": ["application_running"],
+            "verified_at": now,
+        }
+        failure["verification_digest"] = _source_digest(
+            operation_id, operation_digest, failure
+        )
+    return {
+        **_session(),
+        "operation_id": operation_id,
+        "operation_digest": operation_digest,
+        "status": status,
+        "envelope": {"intent": {"success_conditions": ["application_running"]}},
+        "action_ledger": [{
+            "action_id": "7" * 32,
+            "status": "succeeded",
+            "outcome_verified": True,
+            "evidence_id": "8" * 32,
+        }],
+        "terminal_verification": verification,
+        "terminal_failure_verification": failure,
+        "terminal_at": now,
+    }
+
+
+class OperationFeedbackTests(unittest.TestCase):
+    def test_success_feedback_is_digest_bound_and_contains_only_verified_metadata(self):
+        session = _session()
+        feedback = build_operation_feedback(session, _operation())
+        self.assertEqual(feedback["operation_status"], "succeeded")
+        self.assertEqual(feedback["verified_conditions"], ["application_running"])
+        self.assertEqual(feedback["failed_conditions"], [])
+        self.assertEqual(feedback["evidence_refs"], ["5" * 32, "8" * 32])
+        self.assertNotIn("raw_observation", feedback)
+        validate_operation_feedback(
+            feedback, session=session, operation_id="3" * 32, operation_status="succeeded"
+        )
+
+    def test_failure_feedback_contains_only_verified_failed_conditions(self):
+        feedback = build_operation_feedback(_session(), _operation("failed"))
+        self.assertEqual(feedback["operation_status"], "failed")
+        self.assertEqual(feedback["failure_kind"], "postcondition_mismatch")
+        self.assertEqual(feedback["failed_conditions"], ["application_running"])
+        self.assertEqual(feedback["verified_conditions"], [])
+
+    def test_failure_without_terminal_verifier_requires_verified_failed_action(self):
+        operation = _operation("failed")
+        operation["terminal_failure_verification"] = None
+        operation["action_ledger"][0]["status"] = "failed"
+        feedback = build_operation_feedback(_session(), operation)
+        self.assertEqual(feedback["failure_kind"], "action_execution_failed")
+        self.assertIsNone(feedback["verification_evidence_ref"])
+
+    def test_provider_or_session_identity_mismatch_is_rejected(self):
+        session = _session()
+        operation = _operation()
+        operation["provider_id"] = "different-provider"
+        with self.assertRaises(OperationFeedbackError):
+            build_operation_feedback(session, operation)
+
+    def test_success_with_incomplete_action_evidence_is_rejected(self):
+        operation = _operation()
+        operation["action_ledger"][0]["outcome_verified"] = False
+        with self.assertRaises(OperationFeedbackError):
+            build_operation_feedback(_session(), operation)
+
+    def test_tampered_persisted_feedback_is_rejected(self):
+        session = _session()
+        feedback = build_operation_feedback(session, _operation())
+        feedback["verified_conditions"] = []
+        with self.assertRaises(OperationFeedbackError):
+            validate_operation_feedback(
+                feedback, session=session, operation_id="3" * 32, operation_status="succeeded"
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
