@@ -34,6 +34,8 @@ def _session():
         "conversation_id": "2" * 32,
         "provider_id": "provider-local",
         "model_id": "model-local",
+        "provider_fingerprint": "a" * 64,
+        "policy_fingerprint": "b" * 64,
     }
 
 
