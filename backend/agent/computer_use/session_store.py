@@ -392,7 +392,10 @@ class ComputerUseSessionStore:
                 raise SessionConflict("Session revision conflict")
             now = utc_now()
             deadline = parse_utc(current["deadline_at"], "deadline_at")
-            if now >= deadline and event_type != "SessionExpired":
+            if now >= deadline and event_type not in {
+                "SessionExpired", "ReconciliationRequired", "Reconciled",
+                "SessionCancellationRequested",
+            }:
                 raise SessionConflict("Session deadline has expired")
             if current["cancellation_state"] != "not_cancelled" and event_type not in {
                 "SessionCancelled", "SessionExpired", "ReconciliationRequired", "Reconciled",
