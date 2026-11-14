@@ -1,3 +1,16 @@
+## 2026-11-13 — ADR-080 CU-A lifecycle regression correction validation PASS (DEVELOPER-REPORTED)
+
+- Validated checkout: developer reports the updated local checkout after pulling the corrected `main`; a full local `git rev-parse HEAD` SHA was not included in the terminal report.
+- Composition regression command: `pytest -q backend/tests/test_agent_container_computer_use_composition.py`.
+- Result: **17 passed, 5 subtests passed in 0.22s**.
+- Full Backend command: `pytest -q backend/tests`.
+- Result: **2,936 passed, 11 skipped, 451 subtests passed in 18.92s**; zero failures.
+- Evidence provenance: both complete command summaries were supplied by the developer from the local Mac. The assistant did not execute local tests. This validates the corrected composition callback plus the complete `backend/tests` suite at the developer's reported checkout; it does not establish Desktop/macOS, live TCC, native OS side-effect or end-to-end acceptance.
+- The earlier 2,934 passed / 1 failed report is superseded by this post-fix run. The callback wrapper expectation and delegation regression are covered by commits `50c1093e039ca15d227a971e4079f8f409065b64` and `cae5bf9c75680c9e8485465a39b747adf95f6ba1`.
+- Acceptance boundary: the Request/Session lifecycle regression batch is locally validated. CU-A remains PARTIAL because independent reconciliation of unknown native Operation outcomes and full end-to-end lifecycle acceptance remain open. CU-B remains blocked.
+
+---
+
 ## 2026-11-13 — ADR-080 CU-A lifecycle batch developer validation (FOCUSED PASS; FULL SUITE 1 FAILURE REPORTED)
 
 - Focused command: `pytest -q backend/tests/test_computer_use_task_session_lifecycle.py backend/tests/test_computer_use_session_store.py backend/tests/test_task_runner_computer_use_session_admission.py backend/tests/test_api_task_request_identity.py backend/tests/test_request_state_persistence.py`
