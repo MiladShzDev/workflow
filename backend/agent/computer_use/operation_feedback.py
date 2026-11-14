@@ -126,8 +126,10 @@ def build_operation_feedback(
         })
         if action_outcomes[-1]["status"] not in _ALLOWED_ACTION_STATUSES:
             raise OperationFeedbackError("Verified Action outcome status is invalid")
-    if not action_outcomes:
-        raise OperationFeedbackError("Operation has no independently verified Action outcomes")
+    if not action_outcomes or len(action_outcomes) != len(ledger):
+        raise OperationFeedbackError(
+            "Terminal Operation contains an unverified or missing Action outcome"
+        )
 
     verification_evidence_ref = None
     source_verification_digest = None
@@ -321,6 +323,8 @@ def validate_operation_feedback(
         failed_action = failed_action or item["status"] == "failed"
     if operation_status == "succeeded" and failed_action:
         raise OperationFeedbackError("Persisted success feedback contains a failed Action")
+    if failure_kind == "postcondition_mismatch" and failed_action:
+        raise OperationFeedbackError("Postcondition feedback contains an Action failure")
     if failure_kind == "action_execution_failed" and not failed_action:
         raise OperationFeedbackError("Persisted action-failure feedback has no failed Action")
 
