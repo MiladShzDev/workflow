@@ -30,6 +30,14 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
             preparation_callback.__func__,
             AgentContainer._prepare_request_completion,
         )
+        self.assertIs(
+            container.request_worker._prepare_computer_use_completion.__self__,
+            container,
+        )
+        self.assertIs(
+            container.request_worker._prepare_computer_use_completion.__func__,
+            AgentContainer._prepare_request_completion,
+        )
         self.assertIs(container.computer_use_disclosure_service._payloads, container.computer_use_payload_store)
 
     def test_container_composes_durable_task_evidence_store(self):
