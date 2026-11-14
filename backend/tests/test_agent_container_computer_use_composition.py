@@ -20,6 +20,17 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         )
         self.assertIs(container.computer_use_disclosure_service._payloads, container.computer_use_payload_store)
 
+    def test_terminal_callback_delegates_to_container_payload_cleanup(self):
+        from core.agent_container import AgentContainer
+
+        instance = AgentContainer.__new__(AgentContainer)
+        instance.request_manager = Mock()
+        instance.request_manager.get.return_value = {"computer_use_enabled": False}
+        instance.cleanup_computer_use_payloads_for_request = Mock(return_value=4)
+
+        self.assertEqual(AgentContainer._on_request_terminal(instance, "request-1"), 4)
+        instance.cleanup_computer_use_payloads_for_request.assert_called_once_with("request-1")
+
     def test_container_registers_exact_workspace_evidence_adapter(self):
         from agent.computer_use.capability import CapabilityAccessMode
 
