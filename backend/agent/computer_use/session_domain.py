@@ -667,6 +667,15 @@ def apply_session_event(
             completion_attestation.get("task_sha256"),
             completion_attestation.get("manifest_sha256"),
         )
+        expected_conditions = {
+            (item["condition"], item["application_id"])
+            for item in manifest.get("postconditions", [])
+        }
+        attested_conditions = {
+            (item.get("condition"), item.get("application_id"))
+            for item in completion_attestation.get("postconditions", [])
+            if isinstance(item, dict)
+        }
         if (
             actual_binding != expected_binding
             or completion_attestation.get("verifier_id") != "macos.operation_state.v1"
@@ -674,8 +683,11 @@ def apply_session_event(
             or completion_attestation.get("attestation_sha256") != payload.get("attestation_sha256")
             or payload.get("attestation_id") != payload.get("attestation_sha256")
             or payload.get("manifest_sha256") != manifest.get("manifest_sha256")
+            or not expected_conditions
+            or attested_conditions != expected_conditions
+            or len(attested_conditions) != len(completion_attestation.get("postconditions", []))
         ):
-            raise SessionConflict("Task completion attestation binding is invalid")
+            raise SessionConflict("Task completion attestation binding or Manifest coverage is invalid")
 
     updated = dict(snapshot)
     updated["resource_budget"] = dict(snapshot["resource_budget"])
