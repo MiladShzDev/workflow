@@ -505,6 +505,123 @@ class ComputerUseApprovalStore:
             self._write_operation(record)
             return dict(entry)
 
+    def mark_operation_action_dispatch_started(
+        self, operation_id: str, *, action_id: str, expected_action_digest: str,
+        expected_operation_digest: str, request_id: str, conversation_id: str,
+    ) -> dict[str, Any]:
+        """Durably fence the non-replayable dispatch boundary before native work starts."""
+        self._validate_opaque_id(operation_id, "operation_id")
+        self._validate_opaque_id(action_id, "action_id")
+        for value, field in (
+            (expected_action_digest, "expected_action_digest"),
+            (expected_operation_digest, "expected_operation_digest"),
+        ):
+            if not isinstance(value, str) or len(value) != 64 or any(
+                char not in "0123456789abcdef" for char in value
+            ):
+                raise ValueError(f"{field} is invalid")
+        for value, field in ((request_id, "request_id"), (conversation_id, "conversation_id")):
+            if not isinstance(value, str) or not value.strip() or len(value) > 256:
+                raise ValueError(f"{field} is invalid")
+        with self._lock:
+            record = self._read_operation(operation_id)
+            if record is None:
+                raise ApprovalNotFound(operation_id)
+            if (
+                record["status"] != "executing"
+                or record["operation_digest"] != expected_operation_digest
+                or record["request_id"] != request_id
+                or record["conversation_id"] != conversation_id
+            ):
+                raise ApprovalConflict("Operation dispatch identity or state mismatch")
+            entry = next(
+                (item for item in record["action_ledger"] if item["action_id"] == action_id),
+                None,
+            )
+            if entry is None:
+                raise ApprovalNotFound(action_id)
+            if entry["action_digest"] != expected_action_digest or entry["status"] != "admitted":
+                raise ApprovalConflict("Action dispatch binding or state mismatch")
+            if "dispatch_started_at" in entry:
+                raise ApprovalConflict("Action dispatch was already started; replay is forbidden")
+            created_at = datetime.fromisoformat(record["created_at"])
+            deadline = created_at + timedelta(
+                seconds=record["envelope"]["scope"]["deadline_seconds"]
+            )
+            now = _now()
+            if now >= deadline:
+                raise ApprovalConflict("Operation deadline expired before dispatch marker")
+            entry["dispatch_started_at"] = _stamp(now)
+            self._write_operation(record)
+            return dict(entry)
+
+    def reconcile_operation_action_outcome(
+        self, operation_id: str, *, action_id: str, expected_action_digest: str,
+        expected_operation_digest: str, request_id: str, conversation_id: str,
+        outcome: str, evidence_id: str,
+    ) -> dict[str, Any]:
+        """CAS an unknown dispatched Action to a read-only independently verified outcome."""
+        self._validate_opaque_id(operation_id, "operation_id")
+        self._validate_opaque_id(action_id, "action_id")
+        self._validate_opaque_id(evidence_id, "evidence_id")
+        if outcome not in {"succeeded", "failed"}:
+            raise ValueError("reconciled Action outcome must be succeeded or failed")
+        for value, field in (
+            (expected_action_digest, "expected_action_digest"),
+            (expected_operation_digest, "expected_operation_digest"),
+        ):
+            if not isinstance(value, str) or len(value) != 64 or any(
+                char not in "0123456789abcdef" for char in value
+            ):
+                raise ValueError(f"{field} is invalid")
+        for value, field in ((request_id, "request_id"), (conversation_id, "conversation_id")):
+            if not isinstance(value, str) or not value.strip() or len(value) > 256:
+                raise ValueError(f"{field} is invalid")
+        with self._lock:
+            record = self._read_operation(operation_id)
+            if record is None:
+                raise ApprovalNotFound(operation_id)
+            if (
+                record["operation_digest"] != expected_operation_digest
+                or record["request_id"] != request_id
+                or record["conversation_id"] != conversation_id
+            ):
+                raise ApprovalConflict("Action reconciliation identity or digest mismatch")
+            entry = next(
+                (item for item in record["action_ledger"] if item["action_id"] == action_id),
+                None,
+            )
+            if entry is None:
+                raise ApprovalNotFound(action_id)
+            if entry["action_digest"] != expected_action_digest or not isinstance(
+                entry.get("dispatch_started_at"), str
+            ):
+                raise ApprovalConflict("Action has no matching durable dispatch marker")
+            if entry["status"] in {"succeeded", "failed"}:
+                if (
+                    entry["status"] == outcome
+                    and entry.get("outcome_verified") is True
+                    and entry.get("evidence_id") == evidence_id
+                ):
+                    return dict(entry)
+                raise ApprovalConflict("Action already has a conflicting reconciled outcome")
+            if record["status"] != "unknown" or entry["status"] != "unknown":
+                raise ApprovalConflict("Only an unknown Operation Action can be reconciled")
+            entry.update({
+                "status": outcome,
+                "outcome_verified": True,
+                "outcome_at": _stamp(_now()),
+                "evidence_id": evidence_id,
+            })
+            if outcome == "failed":
+                record["status"] = "failed"
+                record.pop("recovery_code", None)
+            else:
+                # Keep the Operation unknown until its complete goal is independently verified.
+                record["recovery_code"] = "operation_terminal_verification_required"
+            self._write_operation(record)
+            return dict(entry)
+
     def record_operation_action_outcome(
         self, operation_id: str, *, action_id: str, expected_action_digest: str,
         outcome: str, verified: bool, evidence_id: str | None = None,
@@ -1246,7 +1363,7 @@ class ComputerUseApprovalStore:
         required_action = {"action_id", "sequence", "action_type", "effect", "target_binding_ref", "content_binding_ref", "parameters", "preconditions", "postconditions", "action_digest", "idempotency_key", "status", "created_at"}
         previous = 0
         for entry in ledger:
-            if not isinstance(entry, dict) or not required_action.issubset(entry) or set(entry) - required_action - {"outcome_verified", "outcome_at", "evidence_id"}:
+            if not isinstance(entry, dict) or not required_action.issubset(entry) or set(entry) - required_action - {"outcome_verified", "outcome_at", "evidence_id", "dispatch_started_at"}:
                 raise ValueError("Operation Action ledger entry fields are invalid")
             cls._validate_opaque_id(entry["action_id"], "action_id")
             if type(entry["sequence"]) is not int or entry["sequence"] != previous + 1:
@@ -1265,6 +1382,13 @@ class ComputerUseApprovalStore:
                 cls._validate_opaque_id(entry["evidence_id"], "evidence_id")
                 if entry.get("outcome_verified") is not True:
                     raise ValueError("Unverified Action cannot reference durable evidence")
+            if "dispatch_started_at" in entry:
+                try:
+                    dispatch_started_at = datetime.fromisoformat(entry["dispatch_started_at"])
+                except (TypeError, ValueError) as exc:
+                    raise ValueError("Action dispatch timestamp is invalid") from exc
+                if dispatch_started_at.tzinfo is None or dispatch_started_at.utcoffset() is None:
+                    raise ValueError("Action dispatch timestamp must be timezone-aware")
             if entry["status"] == "admitted" and ("outcome_at" in entry or "outcome_verified" in entry or "evidence_id" in entry):
                 raise ValueError("Admitted Action cannot contain an outcome")
             if entry["status"] != "admitted" and (not isinstance(entry.get("outcome_at"), str) or type(entry.get("outcome_verified")) is not bool):
