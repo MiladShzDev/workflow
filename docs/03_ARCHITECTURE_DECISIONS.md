@@ -3658,6 +3658,12 @@ The Task API's `computer_use_enabled` flag and single-Provider validation do not
 - ADR-076 and ADR-079 remain historical records; their security/privacy constraints continue only as consolidated by this ADR and the canonical Session contract. No unrelated ADR decision is silently deleted.
 - This is the accepted architecture decision; implementation progress is tracked in CU-A. Task admission, Request/Session lifecycle reconciliation, Action-level Launch/Focus outcome reconciliation, read-only Operation terminal recovery, Operation-to-Session CAS reconciliation and immutable identity fences have developer-reported focused/full Backend validation recorded in the Validation Log. The Session completion API now rejects client-asserted completion and preserves Request/Approval/Operation/Evidence state, with focused API regression validation. This is only a fail-closed boundary: Backend-owned Task completion attestation, independently verified Task postconditions, Desktop cancellation/rejection/failure lifecycle adaptation, Provider feedback/replanning, live macOS/TCC and E2E acceptance remain open. CU-A remains PARTIAL; CU-B remains BLOCKED.
 
+### CU-B-02 implementation note — trusted Tool Schema Registry (2026-11-14)
+
+- Source implementation adds an immutable, Backend-composed closed registry for reviewed Tool definitions and a bounded strict JSON-schema subset. Unknown Tool names and invalid arguments fail closed.
+- The registry is a validation and schema-projection boundary only. Its default instance contains no definitions; the logical Tool names listed in the Session Contract are not thereby enabled. Each Tool still requires an individually reviewed schema, capability requirements, trusted handler, policy checks and execution lifecycle.
+- No Provider capability negotiation, adapter, dispatch, OS/Workspace access or Action catalogue expansion is included. Local validation is pending; no acceptance claim is made.
+
 ### Implementation plan
 
 - CU-A — Session Domain, identity, state machine, durable store and event ledger.
