@@ -1,3 +1,13 @@
+## 2026-11-14 — Latest ADR-080 Backend regression status
+
+- The completion endpoint regression now uses a valid active Request and exact Session binding and asserts fail-closed behavior when trusted Task postcondition Evidence is missing.
+- Exact developer-confirmed checkout: `ca618128e7eed3e8c611794236d420c579ea6e77` on `main`.
+- Local Mac validation reported: focused API regression **1 passed**; complete approval API module **48 passed, 2 subtests passed**; full Backend suite **3,083 passed, 11 skipped, 522 subtests passed**, zero failures.
+- This correction changed the regression test only; the Backend completion/finalizer production path was not modified.
+- Remaining acceptance gates: Desktop completion lifecycle validation at the current checkout; native macOS/TCC evidence capture and packaged-app process attribution; Desktop/macOS end-to-end acceptance. CU-A remains PARTIAL and CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A terminal Request reconciliation must not emit Provider feedback (SOURCE + REGRESSION TEST COMMITTED; VALIDATION PENDING)
 
 - Corrected `reconcile_terminal_operation_session` so terminal parent Requests, cancelled Sessions, and elapsed Session deadlines can durably reconcile an Operation fence without constructing or persisting a Provider feedback projection. Feedback is built only while the parent Request and Session remain eligible to continue.

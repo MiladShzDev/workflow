@@ -1,3 +1,16 @@
+## 2026-11-14 — ADR-080 CU-A Backend completion endpoint regression contract correction (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Corrected the completion API regression test to exercise the current Backend-owned finalizer contract with an explicitly valid awaiting Request and exact durable Session identity. The test now expects `task_completion_unverified` with `task_postcondition_evidence_required` and proves no Request completion or approval/evidence cleanup occurs without trusted postcondition evidence.
+- Production behavior was not changed in this correction; only `backend/tests/test_computer_use_approval_api.py` was updated.
+- **Exact developer-confirmed local checkout:** `ca618128e7eed3e8c611794236d420c579ea6e77` on `main`.
+- **Focused test:** `pytest -q backend/tests/test_computer_use_approval_api.py::ComputerUseApprovalApiTests::test_complete_session_rejects_client_assertion_without_mutating_request_or_evidence` — **1 passed in 0.44s**.
+- **Approval API module:** `pytest -q backend/tests/test_computer_use_approval_api.py` — **48 passed, 2 subtests passed in 0.72s**.
+- **Full Backend:** `pytest -q backend/tests` — **3,083 passed, 11 skipped, 522 subtests passed in 17.57s**; zero failures.
+- Evidence provenance: exact checkout, commands and terminal output supplied by the developer from the local Mac. The assistant did not execute these tests.
+- **Acceptance boundary:** the API regression and complete Backend pytest suite pass at this checkout. This does not establish live macOS/TCC behavior, packaged-app responsible-process attribution, Desktop/macOS E2E, or overall ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED pending CU-A acceptance.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A terminal Request reconciliation regression correction (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Corrected `reconcile_terminal_operation_session`: terminal parent Requests, cancelled Sessions, and elapsed Session deadlines durably reconcile an Operation fence without constructing or persisting Provider feedback. Strict digest/evidence requirements remain enforced for resumable feedback.

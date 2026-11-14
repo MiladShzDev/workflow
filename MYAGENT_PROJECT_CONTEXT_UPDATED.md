@@ -1,3 +1,13 @@
+## 2026-11-14 — Latest validated ADR-080 checkpoint
+
+- **Checkout:** `ca618128e7eed3e8c611794236d420c579ea6e77` on `main`.
+- **Backend validation (developer-reported, local Mac):** focused completion-endpoint regression **1 passed**; `backend/tests/test_computer_use_approval_api.py` **48 passed, 2 subtests passed**; full `pytest -q backend/tests` **3,083 passed, 11 skipped, 522 subtests passed, zero failures**.
+- The latest change corrected a stale API regression test to model a valid awaiting Request and exact Session, and to assert fail-closed behavior when Backend postcondition Evidence is unavailable. No production code changed in that correction.
+- **Scope boundary:** this is Backend test-suite evidence, not live macOS/TCC, packaged-app attribution, Desktop/macOS E2E, or overall ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED until CU-A acceptance.
+- Canonical detail: [Implementation state](docs/implementation/IMPLEMENTATION_STATE.md), [Current phase](docs/roadmap/CURRENT_PHASE.md), [Validation log](docs/history/VALIDATION_LOG.md), [Changelog](docs/history/CHANGELOG.md).
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A terminal Request reconciliation regression correction (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Corrected `reconcile_terminal_operation_session`: terminal parent Requests, cancelled Sessions, and elapsed Session deadlines durably reconcile an Operation fence without constructing or persisting Provider feedback. Strict digest/evidence requirements remain enforced for resumable feedback.

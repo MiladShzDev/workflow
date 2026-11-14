@@ -1,3 +1,14 @@
+## 2026-11-14 — ADR-080 CU-A Backend completion endpoint regression validated (FOCUSED + FULL BACKEND PASS; DEVELOPER-REPORTED)
+
+- The stale completion API regression now models a valid `awaiting_computer_use` Request and exact Session identity, then verifies that missing trusted postcondition Evidence returns `task_completion_unverified` without completing the Request or clearing approvals/evidence.
+- Exact local checkout: `ca618128e7eed3e8c611794236d420c579ea6e77`.
+- Developer-reported local validation: focused regression **1 passed**; approval API module **48 passed, 2 subtests passed**; full Backend suite **3,083 passed, 11 skipped, 522 subtests passed**, zero failures.
+- No production code changed in this correction. Evidence is local Mac output supplied by the developer; the assistant did not run tests.
+- **Next bounded acceptance work:** finish CU-A validation across the Desktop completion-caller lifecycle and live macOS/TCC/native evidence path, then Desktop/macOS end-to-end acceptance. Do not start CU-B Provider Tool integration or enable new Actions before CU-A is accepted.
+- CU-A remains PARTIAL; CU-B remains BLOCKED. Backend pytest success alone does not establish live macOS/TCC, packaged-app responsible-process attribution or Desktop/macOS E2E.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A terminal Request reconciliation must not emit Provider feedback (SOURCE + REGRESSION TEST COMMITTED; VALIDATION PENDING)
 
 - Corrected `reconcile_terminal_operation_session` so terminal parent Requests, cancelled Sessions, and elapsed Session deadlines can durably reconcile an Operation fence without constructing or persisting a Provider feedback projection. Feedback is built only while the parent Request and Session remain eligible to continue.
