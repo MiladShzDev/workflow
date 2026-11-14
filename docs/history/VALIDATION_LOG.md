@@ -1,3 +1,16 @@
+## 2026-11-13 — ADR-080 CU-A Action-level unknown outcome reconciliation (FOCUSED + FULL BACKEND PASS; DEVELOPER-REPORTED)
+
+- Developer-run focused command (repository root): `pytest -q backend/tests/test_computer_use_operation_action_execution.py backend/tests/test_computer_use_operation_api.py backend/tests/test_computer_use_operation_store.py backend/tests/test_main_lifespan_recovery.py`.
+- Focused result: **68 passed, 6 subtests passed in 0.80s**; zero failures.
+- Developer-run full Backend command: `pytest -q backend/tests`.
+- Full Backend result: **2,945 passed, 11 skipped, 451 subtests passed in 16.65s**; zero failures.
+- The first focused run exposed one incorrect regression expectation: a postcondition-miss Action had already been durably recorded as `failed`, while the test attempted to replay the same Evidence as `succeeded`. Production Store behavior correctly rejected the conflicting terminal outcome. Test correction commit: `97fb00e4a93fcfa672e6132bd88ffe0e7aa89762`; it now verifies conflicting-outcome rejection, same-outcome idempotency and replay of the persisted `FAILED` result.
+- Evidence provenance: both complete command summaries were supplied by the developer from the local Mac after the test correction. The assistant did not execute local tests. The terminal report did not include `git rev-parse HEAD`; therefore the exact local checkout SHA is not asserted. The test correction is present on remote `main` at `97fb00e4a93fcfa672e6132bd88ffe0e7aa89762`.
+- Acceptance boundary: **PASS** for the focused Action execution/API/Store/startup recovery modules and the complete `backend/tests` suite at the developer-reported checkout. This does not establish Desktop/macOS E2E, live native UI side effects, TCC attribution, whole-Operation goal verification, Session finalization or overall ADR-080 acceptance.
+- CU-A remains PARTIAL. Next bounded slice: independently verify terminal Operation goal conditions after Action reconciliation, then reconcile the durable Session without replaying native side effects. CU-B remains blocked.
+
+---
+
 ## 2026-11-13 — ADR-080 CU-A unknown Action reconciliation source batch (NOT RUN)
 
 - Scope: durable single-use dispatch marker; read-only reconciliation for LAUNCH_APPLICATION / FOCUS_APPLICATION; authenticated local reconciliation API; Store CAS and durable Evidence.
