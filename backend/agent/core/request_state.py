@@ -193,7 +193,7 @@ class RequestStateManager:
             return True
 
     def recover_interrupted_requests(self) -> int:
-        """Fail closed interrupted requests and admitted Computer Use actions."""
+        """Recover durable Task completions before failing interrupted Requests."""
         recovered = 0
         for request_id, state in list(self.requests.items()):
             current = state.get("status")
@@ -205,6 +205,15 @@ class RequestStateManager:
                 current not in self.RECOVERABLE_INTERRUPTED_STATUSES
                 and not admitted_computer_use
             ):
+                continue
+
+            if (
+                state.get("computer_use_enabled") is True
+                and current in {"running", "awaiting_computer_use"}
+                and not admitted_computer_use
+                and self._recover_durable_computer_use_completion(request_id, current)
+            ):
+                recovered += 1
                 continue
 
             if "failed" not in self.ALLOWED_TRANSITIONS.get(current, frozenset()):
@@ -226,6 +235,48 @@ class RequestStateManager:
             recovered += 1
 
         return recovered
+
+    def _recover_durable_computer_use_completion(
+        self,
+        request_id: str,
+        expected_status: str,
+    ) -> bool:
+        """Replay only a previously persisted Task attestation; never capture on startup."""
+        if self._before_complete is None:
+            return False
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if (
+                not isinstance(state, dict)
+                or state.get("status") != expected_status
+                or state.get("computer_use_enabled") is not True
+                or state.get("computer_use_execution_admitted") is True
+            ):
+                return False
+            try:
+                if self._before_complete(request_id) is not True:
+                    return False
+            except Exception as exc:
+                self._logger.error(
+                    "COMPUTER_USE_TASK_COMPLETION_RECOVERY_FAILED request_id=%s error_type=%s",
+                    request_id,
+                    type(exc).__name__,
+                )
+                return False
+            updated_state = deepcopy(state)
+            updated_state["response"] = {
+                "success": True,
+                "status": "completed",
+                "reason": "computer_use_task_completion_recovered",
+            }
+            updated_state["progress"] = []
+            updated_state["status"] = "completed"
+            updated_state["updated_at"] = self._now()
+            self.store.save(request_id, updated_state)
+            self.requests[request_id] = updated_state
+            request_metrics.status_changed(request_id, expected_status, "completed")
+        self._notify_terminal(request_id, updated_state)
+        return True
 
     def update_status(self, request_id: str, status: str) -> bool:
         state = self.requests.get(request_id)
