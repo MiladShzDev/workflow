@@ -1,12 +1,11 @@
-## 2026-11-14 — ADR-080 CU-A active Task rejection transition (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-14 — ADR-080 CU-A active Task rejection transition (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
-- `RequestStateManager.ALLOWED_TRANSITIONS` now permits explicit parent Task rejection from both `running` and `awaiting_computer_use`, and declares `rejected` as a terminal state with no outgoing transitions.
-- This closes the mismatch between the existing `set_response(status="rejected", success=false)` classifier and the Request transition table. A valid explicit Task rejection can now persist as terminal Request state and invoke the existing terminal callback, which performs approval cleanup and maps the parent outcome to durable `SessionRejected`.
-- The change does not alter Operation-level approval rejection: that remains scoped to the Operation and does not reject the parent Task Session. If a native Operation is executing or uncertain, the existing reconciliation fence remains authoritative.
-- Regression test: `backend/tests/test_request_state_computer_use_completion.py::test_explicit_task_rejection_is_terminal_from_running_and_awaiting_states` covers both active Request states and terminal callback invocation.
-- Source commit: `dfd59ea527c9f9956887f62f86bb77ab85fe5d03`; test commit: `b17ffb8ec6912d4af299192baa88893af45c5411`.
-- **Validation:** local Mac tests have not yet been run on this HEAD. No PASS is claimed. After pulling, run the focused command and then the full Backend suite if focused tests pass.
-- **Status:** source + regression test committed; local validation PENDING. CU-A remains PARTIAL; CU-B remains BLOCKED. Live macOS/TCC and full Desktop/macOS E2E remain separate acceptance gates.
+- Explicit parent Task rejection is now allowed from `running` and `awaiting_computer_use`; `rejected` is terminal. The regression covers both active states and terminal callback invocation. Operation-level approval rejection remains operation-scoped; uncertain native Operations remain fenced.
+- Exact developer-confirmed local checkout: `c84f1c092ce86a9b303749e13bc3185a1c822e0a` on `main`.
+- Focused Computer Use/Request State suite: **131 passed, 9 subtests passed in 1.41s**.
+- Full `pytest -q backend/tests`: **3,027 passed, 11 skipped, 462 subtests passed in 16.36s**, zero failures.
+- Evidence is developer-reported local Mac terminal output; the assistant did not execute the tests. Full commands and provenance are recorded in `docs/history/VALIDATION_LOG.md`.
+- **Backend regression batch: PASS.** This does not establish live macOS/TCC behavior, packaged-app responsible-process attribution, Desktop/macOS E2E or overall ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
 
 ---
 
