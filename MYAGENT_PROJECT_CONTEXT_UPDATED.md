@@ -2,7 +2,7 @@
 
 The Backend now composes a durable Task evidence store and independent Manifest-driven postcondition verifier. This is a source-level increment only: local tests have not yet run on this checkout; native macOS evidence capture is not connected; the verifier emits a candidate, not a durable completion attestation. `SessionCompleted` remains fail-closed. CU-A remains PARTIAL and CU-B BLOCKED. Implementation details and required validation: `docs/implementation/IMPLEMENTATION_STATE.md` and `docs/roadmap/CURRENT_PHASE.md`.
 
-Source head at this documentation update: `fdc211e409fc19b66f90d31667b93588e636db4a` (documentation commits continue after this point).
+Latest implementation commit: `db00beb86888284dfe49bef7b591fdf3e4ee8527`; documentation synchronization commits follow it.
 
 ---
 
