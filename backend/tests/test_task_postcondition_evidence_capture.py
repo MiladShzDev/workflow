@@ -1,0 +1,119 @@
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from agent.computer_use.session_domain import build_task_postcondition_manifest
+from agent.computer_use.task_completion_evidence_store import TaskCompletionEvidenceStore
+from agent.computer_use.task_postcondition_evidence_capture import TaskPostconditionEvidenceCapture
+from agent.computer_use.task_postcondition_verifier import TaskPostconditionVerifier
+
+
+class FakeTaskObservationAdapter:
+    def __init__(self, *, missing_condition=None, observed=True):
+        self.missing_condition = missing_condition
+        self.observed = observed
+        self.calls = []
+
+    def capture_task_postcondition(self, *, request_id, application_id, condition):
+        self.calls.append((request_id, application_id, condition))
+        if condition == self.missing_condition:
+            return None
+        return {
+            "application_id": application_id,
+            "condition": condition,
+            "observed": self.observed,
+            "pid": 321,
+            "observed_at": datetime.now(timezone.utc).isoformat(),
+            "source_adapter_id": "macos.accessibility",
+            "capability_id": "ui.accessibility",
+            "capability_operation": "verify_application_state",
+        }
+
+
+class TaskPostconditionEvidenceCaptureTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.store = TaskCompletionEvidenceStore(Path(self.temp.name))
+        self.manifest = build_task_postcondition_manifest(
+            "Open and focus the editor",
+            [
+                {"condition": "application_running", "application_id": "com.example.editor"},
+                {"condition": "application_focused", "application_id": "com.example.editor"},
+            ],
+        )
+        self.session = {
+            "session_id": "a" * 32,
+            "request_id": "request-capture-1",
+            "conversation_id": "conversation-capture-1",
+            "task_postcondition_manifest": self.manifest,
+        }
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_capture_persists_exact_manifest_coverage_and_verifier_accepts_it(self):
+        adapter = FakeTaskObservationAdapter()
+        capture = TaskPostconditionEvidenceCapture(
+            adapter=adapter,
+            evidence_store=self.store,
+        )
+        result = capture.capture(
+            session=self.session,
+            request_id=self.session["request_id"],
+        )
+        self.assertEqual(result.status, "captured")
+        self.assertEqual(
+            set(result.evidence_ids),
+            {
+                "application_running:com.example.editor",
+                "application_focused:com.example.editor",
+            },
+        )
+        verification = TaskPostconditionVerifier(self.store).verify(
+            session=self.session,
+            request_id=self.session["request_id"],
+            evidence_ids=result.evidence_ids,
+        )
+        self.assertEqual(verification.status, "verified")
+        self.assertEqual(len(adapter.calls), 2)
+
+    def test_capture_is_all_or_nothing_when_one_observation_is_unavailable(self):
+        adapter = FakeTaskObservationAdapter(missing_condition="application_focused")
+        capture = TaskPostconditionEvidenceCapture(
+            adapter=adapter,
+            evidence_store=self.store,
+        )
+        result = capture.capture(
+            session=self.session,
+            request_id=self.session["request_id"],
+        )
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(result.reason, "task_postcondition_capture_unavailable")
+        self.assertEqual(list(self.store.records_path.glob("*.json")), [])
+
+    def test_capture_rejects_malformed_pid_before_persisting_any_observation(self):
+        class MalformedAdapter(FakeTaskObservationAdapter):
+            def capture_task_postcondition(self, *, request_id, application_id, condition):
+                value = super().capture_task_postcondition(
+                    request_id=request_id,
+                    application_id=application_id,
+                    condition=condition,
+                )
+                value["pid"] = True
+                return value
+
+        capture = TaskPostconditionEvidenceCapture(
+            adapter=MalformedAdapter(),
+            evidence_store=self.store,
+        )
+        result = capture.capture(
+            session=self.session,
+            request_id=self.session["request_id"],
+        )
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(list(self.store.records_path.glob("*.json")), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
