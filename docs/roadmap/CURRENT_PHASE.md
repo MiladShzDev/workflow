@@ -3,7 +3,7 @@
 - RequestState now persists a Backend-generated UTC `deadline_at` at Task Request creation for Computer Use only; its duration is taken from the configured RequestWorker timeout.
 - Deferred Task execution retains the original persisted deadline. RequestWorker applies the remaining budget to semaphore/queue acquisition and recomputes the remaining budget before Provider execution; missing, malformed, timezone-naive or expired deadlines fail closed before engine dispatch.
 - Non-Computer-Use requests retain the previous timeout behavior.
-- Source commits: `2aa4416a4fe2cb5b5e50292e2ea123dc607ac90b`, `d685c1227d6a06991b7b2ad0d44651430e209567`, `bf0828e245dc7f8800b7a5024b5d27600b75b956`, `387e48f2c03bb02877f8683651eec96e8b729d1d`, `62b6459c619ad764483bce8ce9d664b361c3a83e` and `5926899376a0070e1def1e68e06e0e869d48f880` (finite-duration and RequestWorker timeout configuration hardening).
+- Source commits: `2aa4416a4fe2cb5b5e50292e2ea123dc607ac90b`, `d685c1227d6a06991b7b2ad0d44651430e209567`, `bf0828e245dc7f8800b7a5024b5d27600b75b956`, `36ae7b8c87be4bce39f047344084192ed9402010`, `387e48f2c03bb02877f8683651eec96e8b729d1d`, `62b6459c619ad764483bce8ce9d664b361c3a83e` and `5926899376a0070e1def1e68e06e0e869d48f880` (finite-duration and RequestWorker timeout configuration hardening).
 - Regression test commits: `3034dec8ee1c94f3db7a940db3f26677d6cc8438`, `95ae703581e40ae7bd955aa855014b756ded30a5`.
 - Tests have not been run by the assistant. Developer local validation is required; exact focused command is recorded in `docs/history/VALIDATION_LOG.md`.
 - CU-A remains PARTIAL: durable Task-level Session creation/correlation, cancellation and terminal reconciliation, restart recovery and local validation remain open.
