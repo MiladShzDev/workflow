@@ -272,6 +272,13 @@ class TaskCompletionEvidenceStore:
                 raise ValueError("record identity mismatch")
             self._validate_opaque_id(record["evidence_id"], "evidence_id")
             self._validate_opaque_id(record["session_id"], "session_id")
+            expected_id = hashlib.sha256(_canonical({
+                "request_id": record["request_id"],
+                "session_id": record["session_id"],
+                "idempotency_key": record["idempotency_key"],
+            })).hexdigest()[:32]
+            if record["evidence_id"] != expected_id:
+                raise ValueError("evidence idempotency identity mismatch")
             self._validate_digest(record["task_sha256"], "task_sha256")
             self._validate_digest(record["manifest_sha256"], "manifest_sha256")
             self._validate_digest(record["content_sha256"], "content_sha256")
