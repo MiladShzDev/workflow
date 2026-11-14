@@ -491,3 +491,11 @@
 - **Validated boundary:** focused API rejection/non-mutation regression only. No successful completion attestation path exists yet, and Desktop call sites have not yet been adapted to distinguish success, cancellation, rejection and failure. CU-A remains PARTIAL; CU-B remains BLOCKED.
 - **Next:** implement Backend-owned, durable Task completion attestation bound to immutable Request/Session identity and trusted Task/Operation postconditions; then separate cancellation/rejection/failure transitions from successful completion and adapt Desktop callers. Do not accept model text or client-provided Evidence references as authority.
 - This documentation-only synchronization is not tested. Preserve local backend/data/ and data/ artifacts.
+
+## 2026-11-14 — ADR-080 CU-A Backend completion trigger handoff (SOURCE COMMITTED; BACKEND VALIDATION PENDING)
+
+- The local Desktop completion route now invokes Backend-owned Task postcondition Evidence capture and verification. It is not trusted as proof of completion.
+- Only a prepared immutable attestation may enter the RequestStateManager's serialized SessionCompleted + Request completed commit. Unverified Evidence leaves the Request open; invalid parent state and Request/Session/Conversation mismatch fail closed before capture.
+- Added four API regression cases. Exact commits and pending validation command are in docs/history/VALIDATION_LOG.md.
+- Desktop focused test validation is developer-reported: 47 passed in test/native_inference_service_test.dart; formatter check reported 3 files unchanged. This does not validate Backend completion or live macOS/TCC.
+- Next: run focused Backend completion/finalizer/lifecycle regressions. Keep CU-A PARTIAL and CU-B BLOCKED until local Backend and live Desktop/macOS acceptance evidence is available. Preserve all backend/data/ artifacts.
