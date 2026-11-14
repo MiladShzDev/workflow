@@ -1,3 +1,10 @@
+## 2026-11-13 — ADR-080 CU-A Action-level reconciliation validated
+
+- Corrected the regression test to reject changing an already-persisted `failed` Action outcome to `succeeded` with the same Evidence, while accepting an idempotent replay of the matching `failed` outcome. Commit: `97fb00e4a93fcfa672e6132bd88ffe0e7aa89762`.
+- Developer-reported focused validation: **68 passed, 6 subtests passed in 0.80s** across Action execution, Operation API, Operation Store and startup recovery modules.
+- Developer-reported full Backend validation: **2,945 passed, 11 skipped, 451 subtests passed in 16.65s**, zero failures.
+- CU-A remains PARTIAL. Whole-Operation terminal verification and Session finalization remain open; CU-B remains blocked.
+
 ## 2026-11-13 — ADR-080 CU-A unknown Action reconciliation source increment
 
 - Added a durable pre-dispatch marker for Operation Actions and a single-use replay fence.
