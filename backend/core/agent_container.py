@@ -223,6 +223,7 @@ class AgentContainer:
             session_store=self.computer_use_session_store,
             verifier=self.computer_use_task_postcondition_verifier,
             attestation_store=self.computer_use_task_attestation_store,
+            request_state_getter=lambda request_id: self.request_manager.get(request_id),
         )
         # Recover interrupted Session work before Request recovery terminalizes its parent.
         self.computer_use_session_store.recover_interrupted()
