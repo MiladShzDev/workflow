@@ -778,13 +778,18 @@ class OperationActionExecutionUseCase:
                 )
             except (ApprovalConflict, ApprovalNotFound, OperationEvidenceConflict, KeyError, TypeError, ValueError, OSError):
                 return self._result(request, OperationActionExecutionStatus.UNKNOWN, "action_reconciliation_persistence_failed")
-            if not self._release_fence(request):
-                return self._result(request, OperationActionExecutionStatus.UNKNOWN, "request_action_fence_release_failed")
-            return self._result(
-                request, status,
+            fence_released = self._release_fence(request)
+            if outcome == "failed":
+                self._release_terminal_scope(request)
+            result_code = (
                 "action_outcome_reconciled_operation_still_requires_terminal_verification"
-                if outcome == "succeeded" else "action_outcome_reconciled_failed",
+                if outcome == "succeeded" else "action_outcome_reconciled_failed"
             )
+            if not fence_released:
+                # The original unknown path may already have released this fence.
+                # A failed cleanup retry is restrictive; it cannot undo the durable outcome.
+                result_code += "_request_fence_cleanup_pending"
+            return self._result(request, status, result_code)
 
     @staticmethod
     def _build_operation_action_context(
