@@ -1,9 +1,9 @@
 ## 2026-11-14 — ADR-080 native Task postcondition capture and preterminal Request finalization (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
-- Source/test implementation baseline: `752beefcd5d476638e406c37ebb72653bb9f03b6`, with the Task evidence capture, finalizer composition, active-Request completion guard and preterminal RequestStateManager integration committed in the preceding source commits.
+- Source/test implementation baseline: `a373a8fd85b2cf0d3da262b2e1e6813c9de59dd8`, with the Task evidence capture, finalizer composition, active-Request completion guard and preterminal RequestStateManager integration committed in the preceding source commits.
 - The trusted `MacOSComputerAdapter.capture_task_postcondition` path now reads one unique local application process state for each Manifest criterion. `TaskPostconditionEvidenceCapture` persists exact observations; the independent Task verifier checks exact Manifest coverage, observation schema, PID and freshness.
-- RequestStateManager invokes the Backend finalizer before persisting a successful Computer Use Request terminal transition. The callback is serialized under the Request cancellation/admission lock; SessionStore's `request_completion_guard` uses the same lock and rejects inactive Requests or in-flight Computer Use execution admission. Finalizer failure prevents the parent Request from becoming completed.
-- Added/expanded regressions: `test_task_postcondition_evidence_capture.py`, `test_macos_task_postcondition_capture.py`, `test_task_completion_finalizer.py`, `test_request_completion_guard.py`, `test_request_state_computer_use_completion.py` and AgentContainer composition coverage.
+- RequestWorker offloads native observation capture and Task verification to a worker thread. RequestStateManager prepares outside the cancellation lock, then invokes the bounded commit callback under the Request cancellation/admission lock; SessionStore's `request_completion_guard` uses the same lock and rejects inactive Requests or in-flight Computer Use execution admission. Finalizer failure prevents the parent Request from becoming completed.
+- Added/expanded regressions: `test_task_postcondition_evidence_capture.py`, `test_macos_task_postcondition_capture.py`, `test_task_completion_finalizer.py`, `test_request_completion_guard.py`, `test_request_state_computer_use_completion.py`, `test_request_worker_task_completion_preparation.py` and AgentContainer composition coverage.
 - **Focused validation command (repository root; not yet run):**
   ```bash
   pytest -q \
@@ -12,6 +12,7 @@
     backend/tests/test_task_completion_finalizer.py \
     backend/tests/test_request_completion_guard.py \
     backend/tests/test_request_state_computer_use_completion.py \
+    backend/tests/test_request_worker_task_completion_preparation.py \
     backend/tests/test_task_completion_evidence_store.py \
     backend/tests/test_task_postcondition_verifier.py \
     backend/tests/test_computer_use_session_store.py \
