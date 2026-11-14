@@ -1,6 +1,6 @@
 ## 2026-11-14 — ADR-080 CU-A durable verified Operation feedback handoff (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
-- Added a bounded, versioned, digest-bound feedback projection for terminal Operations. It carries exact Session/Request/Conversation/Provider/Model/Operation identity, independently verified Action outcomes, verified success/failure conditions and opaque evidence references only.
+- Added a bounded, versioned, digest-bound feedback projection for terminal Operations. It carries exact Session/Request/Conversation/Provider/Model/Operation identity, including Provider and policy fingerprints, independently verified Action outcomes, verified success/failure conditions and opaque evidence references only.
 - Wired the projection into durable `OperationVerified` / `Reconciled` Session events and validates it during event replay. Legacy events without the optional feedback field remain readable.
 - Added focused unit and terminal-verification integration regressions. No raw UI text, screenshots, prompts, Provider output or evidence contents are included.
 - Provider adapter delivery and generic replanning remain unimplemented. No Tool dispatch or execution capability is enabled.
