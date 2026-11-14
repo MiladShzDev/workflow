@@ -272,12 +272,12 @@ class OperationTerminalVerificationUseCase:
                 or session.get("conversation_id") != request.conversation_id
                 or session.get("provider_id") != operation.get("provider_id")
                 or session.get("model_id") != operation.get("model_id")
+                or request_state.get("computer_use_operation_id") not in {
+                    None, request.operation_id,
+                }
                 or (
                     not terminal_request
-                    and (
-                        request_state.get("status") != "awaiting_computer_use"
-                        or request_state.get("computer_use_operation_id") != request.operation_id
-                    )
+                    and request_state.get("status") != "awaiting_computer_use"
                 )
             ):
                 return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "durable_session_operation_binding_mismatch")
