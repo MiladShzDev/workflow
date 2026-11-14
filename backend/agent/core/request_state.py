@@ -740,6 +740,18 @@ class RequestStateManager:
             self._notify_terminal(request_id, state)
         return len(pending)
 
+    def reconcile_terminal_requests(self) -> int:
+        """Re-run terminal callbacks for durable Computer Use Requests at startup."""
+        reconciled = 0
+        for request_id, state in list(self.requests.items()):
+            if (
+                state.get("computer_use_enabled") is True
+                and state.get("status") in self.TERMINAL_STATUSES
+            ):
+                self._notify_terminal(request_id, state)
+                reconciled += 1
+        return reconciled
+
     def _notify_terminal(self, request_id: str, state: dict[str, Any]) -> None:
         if (
             self._on_terminal is None
