@@ -982,6 +982,10 @@ class OperationActionExecutionTests(unittest.TestCase):
             evidence_id=operation["action_ledger"][0]["evidence_id"],
         )
         self.assertEqual(replayed["status"], "succeeded")
+        replay_result = use_case.reconcile_unknown_action(self._request())
+        self.assertEqual(replay_result.status, OperationActionExecutionStatus.SUCCEEDED)
+        self.assertEqual(replay_result.result_code, "reconciled_action_replay")
+        self.assertEqual(len(self.verifier.requests), 1)
         state = self.manager.get("request-1")
         self.assertIs(state["computer_use_execution_admitted"], False)
         self.assertIsNone(state["computer_use_operation_id"])
