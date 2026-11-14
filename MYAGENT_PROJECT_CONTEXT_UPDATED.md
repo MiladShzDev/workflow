@@ -8404,3 +8404,5 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - Source/test commits: 70dcf98d2cb347244a02005cc4717a3828884151, 294c93e047f8c4a386390d739ccbe04647aad97c, aa348239c702c11eca36690f80619ee96f9d8142, a0fbd3df52f2169f29099a4dede0861f2e928790. Backend validation is pending; exact command and evidence limits are in docs/history/VALIDATION_LOG.md.
 - Developer-reported Desktop test: 47 passed; formatter check: 3 files, 0 changed on the prior synchronized checkout. This does not prove the new Backend endpoint or live macOS/TCC.
 - CU-A remains PARTIAL; CU-B remains BLOCKED. Preserve local backend/data/ and data/ artifacts.
+
+- Completion response hardening checks persisted RequestState after the serialized commit and returns success only for completed. Regression coverage prevents a failed Session commit from being reported as success. Commits: 7a0190f83432722489a123607a24e9853a89dfb3 and a44901990c0b091159a19f14c48dc2b4fe0ee9fb. Backend validation pending.
