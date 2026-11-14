@@ -1,3 +1,16 @@
+## 2026-11-14 — ADR-080 CU-A durable Task completion attestation and finalizer (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `task_completion_attestation_store.py`: one immutable, digest-checked, fsynced completion attestation per Session, bound to Request, Session, Conversation, Task and Manifest identities. Conflicting replacement is rejected.
+- Added `task_completion_finalizer.py`: reuses an existing durable attestation after a crash, or runs the independent Task verifier and persists its candidate before asking SessionStore to terminalize the Session.
+- SessionStore now binds the attestation ledger and exposes `record_completed_event`. Generic `record_event(..., event_type="SessionCompleted")` is rejected. The dedicated method reloads the persisted attestation, validates exact Session identity/digest, applies CAS/revision/deadline/cancellation checks and appends the terminal event idempotently.
+- Session domain completion validation additionally requires exact non-empty coverage of the immutable Task Manifest. AgentContainer composes the store, verifier and finalizer under the existing runtime data root.
+- Added `backend/tests/test_task_completion_finalizer.py` for successful finalization, generic-event rejection, missing evidence, crash recovery and immutable-attestation conflict; expanded AgentContainer composition regression.
+- **Trust boundary:** native macOS observation capture is still not wired to `store_observation`; this increment does not prove live OS state or cryptographically authenticate the evidence source. No public completion endpoint or Provider Tool Interface is added.
+- **Validation:** local Mac execution pending. Run the new finalizer module, attestation/evidence/verifier and SessionStore/composition regressions, then the ADR-080 focused suite and full `backend/tests`. No PASS is claimed.
+- **Status:** CU-A PARTIAL; CU-B BLOCKED. `SessionCompleted` is reachable in source only through the dedicated Backend finalizer and persisted attestation path. Desktop/macOS E2E and trusted native evidence capture remain open.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A Task evidence primitives and AgentContainer composition (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Exact checkout: `9e28f8a0329a0aa6f8d5736dfbd9e0f537ea7c1b`.
