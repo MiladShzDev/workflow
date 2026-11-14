@@ -458,6 +458,18 @@ class OperationTerminalVerificationTests(unittest.TestCase):
         self.assertEqual(first.status, OperationTerminalVerificationStatus.SUCCEEDED)
         session = self.session_store.find_by_request("request-1")
         self.assertEqual(session["status"], "feedback")
+        session_events = self.session_store.list_events(session["session_id"])
+        feedback = session_events[-1]["payload"]["feedback"]
+        operation = self.approval_store.get_operation(self.operation.operation_id)
+        self.assertEqual(feedback["operation_status"], "succeeded")
+        self.assertEqual(
+            feedback["verified_conditions"],
+            ["application_running", "application_focused"],
+        )
+        self.assertIn(
+            operation["terminal_verification"]["evidence_ref"],
+            feedback["evidence_refs"],
+        )
         session = self.session_store.record_event(
             session["session_id"], expected_revision=session["revision"],
             event_type="SessionActivated", payload={}, idempotency_key="resume-after-feedback",
@@ -670,15 +682,6 @@ class OperationTerminalVerificationTests(unittest.TestCase):
             evidence["success_conditions"],
             ["application_running", "application_focused"],
         )
-        session = self.session_store.find_by_request("request-1")
-        session_events = self.session_store.list_events(session["session_id"])
-        feedback = session_events[-1]["payload"]["feedback"]
-        self.assertEqual(feedback["operation_status"], "succeeded")
-        self.assertEqual(
-            feedback["verified_conditions"],
-            ["application_running", "application_focused"],
-        )
-        self.assertIn(record["terminal_verification"]["evidence_ref"], feedback["evidence_refs"])
         self.assertIsNone(self.request_state["computer_use_operation_id"])
         replay = self._use_case().verify_and_finalize(self._request())
         self.assertEqual(replay.status, OperationTerminalVerificationStatus.SUCCEEDED)
