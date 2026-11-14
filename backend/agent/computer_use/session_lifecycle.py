@@ -252,10 +252,14 @@ def reconcile_terminal_operation_session(
             for event in prior
         ):
             raise SessionConflict("Session has no durable reconciliation event for this Operation")
-        if session_status != "feedback":
+        request_status = request_state.get("status")
+        if (
+            session_status != "feedback"
+            and request_status not in terminal_request_statuses
+            and cancellation_state != "cancel_requested"
+        ):
             return session
 
-        request_status = request_state.get("status")
         if deadline_elapsed:
             event_type = "SessionExpired"
             payload = {"reason": "session_deadline_elapsed_after_operation_reconciliation"}
