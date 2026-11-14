@@ -266,6 +266,7 @@ async def create_computer_use_session(payload: CreateComputerUseSessionRequest):
             created_at=created_at,
             deadline_at=session_deadline,
             workspace_id=state.get("workspace_id"),
+            task_postcondition_manifest=state.get("computer_use_task_postcondition_manifest"),
         )
         session = container.computer_use_session_store.create(
             snapshot,
