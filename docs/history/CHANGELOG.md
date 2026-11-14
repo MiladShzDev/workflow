@@ -1,3 +1,11 @@
+## 2026-11-15 — ADR-080 remove orphaned macOS backend-locator tests
+
+- The developer's attached Runner build log showed three unresolved `DevelopmentBackendLocator` references in legacy XCTest methods.
+- Confirmed the type has no implementation in the tracked repository and no current production use; current Debug backend startup is intentionally external to the Runner.
+- Removed the three orphaned locator tests only. Production startup behavior is unchanged. Local Xcode retest is pending; no Swift PASS is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 Swift actor-isolation compile correction
 
 - Developer-reported Runner build error: a synchronous AppDelegate property initializer attempted to initialize a type-wide `@MainActor` registry.

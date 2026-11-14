@@ -1,3 +1,11 @@
+## 2026-11-15 — ADR-080 macOS Runner test-target compile correction (LOCAL RETEST PENDING)
+
+- The attached `xcodebuild test` log failed before XCTest execution because three legacy `RunnerTests.swift` methods referenced `DevelopmentBackendLocator`, which is absent from the tracked repository and unused by current production startup.
+- Removed those orphaned tests without changing production behavior. The short-form `OperationVisualCaptureTaskRegistry.values/removeAll` diagnostic is not present in the attached full log and is not reproduced by current `AppDelegate.swift` call sites; it remains unverified pending an exact diagnostic/location.
+- Corrective source/docs commit is recorded in the repository. Local Xcode retest, Debug Runner launch and live TCC attribution remain pending. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 macOS Runner Swift compile correction (LOCAL RETEST PENDING)
 
 - Developer-reported `xcodebuild test -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS'` failed during Swift module emission: calling the `@MainActor` registry's initializer from AppDelegate's synchronous stored-property initializer is not allowed.

@@ -1,3 +1,13 @@
+## 2026-11-15 — ADR-080 macOS Runner test-target compile failure: stale backend locator tests removed (LOCAL RETEST PENDING)
+
+- Developer supplied an `xcodebuild test -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS'` log. The attached full log's actual Swift diagnostics are three `Cannot find 'DevelopmentBackendLocator' in scope` errors in `RunnerTests.swift` (the tests that assert checkout virtualenv discovery, symlink rejection and incomplete-checkout rejection). Build failed before XCTest execution.
+- Repository inspection at the then-current `main` showed no `DevelopmentBackendLocator` implementation in the complete tracked tree, and no production call site. Current Debug startup explicitly expects developers to start the source-checkout backend externally; the three old tests were orphaned from that design.
+- Corrective change: removed only those three obsolete locator tests. No production backend-launch behavior or runtime artifacts were changed.
+- The user's short terminal summary also mentions `OperationVisualCaptureTaskRegistry` missing `values`/`removeAll` members; those exact diagnostics do not appear in the attached full log. Current `AppDelegate.swift` encapsulates dictionary access inside the registry (`tasks.values` and `tasks.removeValue`) and has no call sites asking the registry itself for `values` or `removeAll`. That separate report is therefore not treated as fixed without a matching current compiler diagnostic/source location.
+- **Validation:** no Xcode build or XCTest was run by the assistant. The developer must rerun the local Runner command after fast-forward. No Swift PASS is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 macOS Runner Swift compile failure and correction (RETEST PENDING)
 
 - Developer-reported command: `xcodebuild test -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS'`.

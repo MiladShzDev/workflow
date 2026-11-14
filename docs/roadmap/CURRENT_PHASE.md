@@ -1,3 +1,11 @@
+## 2026-11-15 — ADR-080 remove orphaned Runner locator tests (SOURCE COMMITTED; LOCAL RETEST PENDING)
+
+- Removed three stale XCTest methods referencing the absent, unused `DevelopmentBackendLocator` type. Current Debug startup remains external-backend mode.
+- Re-run the Runner XCTest target locally after fast-forwarding to the corrective commit. No test/build PASS is claimed until the developer supplies output.
+- CU-A remains PARTIAL; CU-B remains BLOCKED. Live TCC attribution and Desktop/macOS E2E remain unaccepted.
+
+---
+
 ## 2026-11-15 — ADR-080 macOS Swift compile correction (SOURCE COMMITTED; RETEST PENDING)
 
 - Fixed the reported actor-isolated initializer error by removing type-wide `@MainActor` from the registry; all production operations remain called from explicit main-actor Tasks.

@@ -1,3 +1,12 @@
+## 2026-11-15 — ADR-080 macOS Runner test-target compile correction (SOURCE COMMITTED; LOCAL RETEST PENDING)
+
+- The attached local `xcodebuild test` log failed compiling `RunnerTests.swift` because three legacy tests referenced `DevelopmentBackendLocator`, a type absent from the tracked source tree and unused by current production startup.
+- Removed those orphaned tests; the Debug Runner continues to require the source-checkout backend to be started externally. No production behavior changed.
+- The additional short-form report about registry `values`/`removeAll` members is not present in the attached full log. Current registry keeps its dictionary private and exposes `contains`, `register`, `cancel`, `finish` and `cancelAll`; no current call site invokes `values` or `removeAll` on the registry object.
+- **Retest required:** macOS Runner build/XCTest on the developer Mac. The assistant did not run Xcode; no Swift PASS is claimed. Live TCC and Desktop E2E remain unverified. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 Swift actor-isolation compile correction (SOURCE COMMITTED; LOCAL RETEST PENDING)
 
 - Developer reported the Runner test build failed at Swift module emission because the `@MainActor` registry initializer was called by AppDelegate's synchronous stored-property initializer.
