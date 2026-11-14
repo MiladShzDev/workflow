@@ -35,6 +35,7 @@ class TaskCompletionFinalizer:
         verifier: TaskPostconditionVerifier,
         attestation_store: TaskCompletionAttestationStore,
         request_state_getter: Callable[[str], dict[str, Any] | None],
+        request_completion_guard: Callable[[str, Callable[[], Any]], tuple[bool, Any]],
         evidence_capture: TaskPostconditionEvidenceCapture | None = None,
     ) -> None:
         if not callable(getattr(session_store, "get", None)) or not callable(
@@ -45,18 +46,20 @@ class TaskCompletionFinalizer:
             raise TypeError("verifier must be a TaskPostconditionVerifier")
         if not isinstance(attestation_store, TaskCompletionAttestationStore):
             raise TypeError("attestation_store must be a TaskCompletionAttestationStore")
-        if not callable(request_state_getter):
-            raise TypeError("request_state_getter must be callable")
+        if not callable(request_state_getter) or not callable(request_completion_guard):
+            raise TypeError("completion Request callbacks must be callable")
         if evidence_capture is not None and not callable(getattr(evidence_capture, "capture", None)):
             raise TypeError("evidence_capture must support capture")
         self._evidence_capture = evidence_capture
         self._request_state_getter = request_state_getter
+        self._request_completion_guard = request_completion_guard
         self._sessions = session_store
         self._verifier = verifier
         self._attestations = attestation_store
         self._sessions.bind_completion_attestation_store(
             attestation_store,
             request_state_getter=request_state_getter,
+            request_completion_guard=request_completion_guard,
         )
 
     def finalize(
