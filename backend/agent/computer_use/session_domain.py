@@ -33,6 +33,7 @@ class SessionStatus(StrEnum):
     FEEDBACK = "feedback"
     RECONCILIATION_REQUIRED = "reconciliation_required"
     COMPLETED = "completed"
+    REJECTED = "rejected"
     FAILED = "failed"
     CANCELLED = "cancelled"
     EXPIRED = "expired"
@@ -40,6 +41,7 @@ class SessionStatus(StrEnum):
 
 TERMINAL_SESSION_STATUSES = frozenset({
     SessionStatus.COMPLETED.value,
+    SessionStatus.REJECTED.value,
     SessionStatus.FAILED.value,
     SessionStatus.CANCELLED.value,
     SessionStatus.EXPIRED.value,
@@ -50,6 +52,7 @@ ALLOWED_SESSION_TRANSITIONS: dict[str, frozenset[str]] = {
         SessionStatus.ACTIVE.value,
         SessionStatus.FAILED.value,
         SessionStatus.CANCELLED.value,
+        SessionStatus.REJECTED.value,
         SessionStatus.EXPIRED.value,
     }),
     SessionStatus.ACTIVE.value: frozenset({
@@ -59,12 +62,14 @@ ALLOWED_SESSION_TRANSITIONS: dict[str, frozenset[str]] = {
         SessionStatus.COMPLETED.value,
         SessionStatus.FAILED.value,
         SessionStatus.CANCELLED.value,
+        SessionStatus.REJECTED.value,
         SessionStatus.EXPIRED.value,
     }),
     SessionStatus.WAITING_APPROVAL.value: frozenset({
         SessionStatus.ACTIVE.value,
         SessionStatus.FAILED.value,
         SessionStatus.CANCELLED.value,
+        SessionStatus.REJECTED.value,
         SessionStatus.EXPIRED.value,
     }),
     SessionStatus.EXECUTING.value: frozenset({
@@ -72,6 +77,7 @@ ALLOWED_SESSION_TRANSITIONS: dict[str, frozenset[str]] = {
         SessionStatus.RECONCILIATION_REQUIRED.value,
         SessionStatus.FAILED.value,
         SessionStatus.CANCELLED.value,
+        SessionStatus.REJECTED.value,
         SessionStatus.EXPIRED.value,
     }),
     SessionStatus.FEEDBACK.value: frozenset({
@@ -80,12 +86,14 @@ ALLOWED_SESSION_TRANSITIONS: dict[str, frozenset[str]] = {
         SessionStatus.COMPLETED.value,
         SessionStatus.FAILED.value,
         SessionStatus.CANCELLED.value,
+        SessionStatus.REJECTED.value,
         SessionStatus.EXPIRED.value,
     }),
     SessionStatus.RECONCILIATION_REQUIRED.value: frozenset({
         SessionStatus.FEEDBACK.value,
         SessionStatus.FAILED.value,
         SessionStatus.CANCELLED.value,
+        SessionStatus.REJECTED.value,
         SessionStatus.EXPIRED.value,
     }),
     SessionStatus.COMPLETED.value: frozenset(),
@@ -114,6 +122,7 @@ SESSION_EVENT_TYPES = frozenset({
     "SessionCancellationRequested",
     "SessionCancelled",
     "SessionFailed",
+    "SessionRejected",
     "SessionCompleted",
     "SessionExpired",
 })
@@ -121,6 +130,7 @@ SESSION_EVENT_TYPES = frozenset({
 _EVENT_STATUS = {
     "SessionCancelled": SessionStatus.CANCELLED.value,
     "SessionFailed": SessionStatus.FAILED.value,
+    "SessionRejected": SessionStatus.REJECTED.value,
     "SessionCompleted": SessionStatus.COMPLETED.value,
     "SessionExpired": SessionStatus.EXPIRED.value,
     "ReconciliationRequired": SessionStatus.RECONCILIATION_REQUIRED.value,
@@ -629,7 +639,7 @@ def apply_session_event(
     ):
         raise SessionConflict("Session cannot complete while work remains active")
     if (
-        event_type in {"SessionCancelled", "SessionFailed", "SessionExpired"}
+        event_type in {"SessionCancelled", "SessionFailed", "SessionRejected", "SessionExpired"}
         and snapshot["active_operation_id"] is not None
         and current in {"executing", "reconciliation_required"}
     ):
@@ -710,7 +720,7 @@ def apply_session_event(
         updated["active_operation_id"] = None
     if event_type in {"OperationVerified", "Reconciled"}:
         updated["active_operation_id"] = None
-    if event_type in {"SessionCancelled", "SessionFailed", "SessionExpired"}:
+    if event_type in {"SessionCancelled", "SessionFailed", "SessionRejected", "SessionExpired"}:
         updated["active_iteration_id"] = None
         updated["active_tool_call_id"] = None
         updated["active_operation_id"] = None
