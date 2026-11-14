@@ -1,0 +1,295 @@
+"""Durable, immutable evidence records for ADR-080 Task postconditions.
+
+This store preserves Backend-captured local observations and their complete
+Task/Session/Manifest binding. It does not decide whether a postcondition is
+satisfied; that decision belongs to the independent Task verifier.
+"""
+from __future__ import annotations
+
+import base64
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import tempfile
+import threading
+from typing import Any
+
+
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_OPAQUE_ID = re.compile(r"^[0-9a-f]{32}$")
+_IDEMPOTENCY_KEY = re.compile(r"^[A-Za-z0-9_.:-]{1,128}$")
+
+
+class TaskEvidenceConflict(ValueError):
+    """Task evidence identity, digest, or idempotency conflict."""
+
+
+class TaskEvidenceNotFound(LookupError):
+    """No Task evidence record exists for the requested identity."""
+
+
+def _canonical(value: Any) -> bytes:
+    return json.dumps(
+        value, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+        allow_nan=False,
+    ).encode("utf-8")
+
+
+class TaskCompletionEvidenceStore:
+    """Single-Backend durable evidence store with atomic immutable JSON records."""
+
+    SCHEMA_VERSION = 1
+    MAX_RECORDS = 10_000
+    MAX_RECORD_BYTES = 1_500_000
+    MAX_CONTENT_BYTES = 1_048_576
+
+    def __init__(self, storage_path: str | Path):
+        if not isinstance(storage_path, (str, Path)) or not str(storage_path).strip():
+            raise ValueError("storage_path must be a non-empty path")
+        self.base_path = Path(storage_path)
+        self.base_path.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if self.base_path.is_symlink() or not self.base_path.is_dir():
+            raise ValueError("Task evidence storage root must be a real directory")
+        self.records_path = self.base_path / "records"
+        self.records_path.mkdir(mode=0o700, exist_ok=True)
+        if self.records_path.is_symlink() or not self.records_path.is_dir():
+            raise ValueError("Task evidence records path must be a real directory")
+        self.lock_path = self.base_path / ".task-evidence.lock"
+        self._thread_lock = threading.RLock()
+
+    def _locked(self):
+        class _Lock:
+            def __init__(inner, store):
+                inner.store = store
+                inner.fd = None
+
+            def __enter__(inner):
+                inner.store._thread_lock.acquire()
+                try:
+                    flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
+                    inner.fd = os.open(inner.store.lock_path, flags, 0o600)
+                    fcntl.flock(inner.fd, fcntl.LOCK_EX)
+                except Exception:
+                    inner.store._thread_lock.release()
+                    raise
+                return None
+
+            def __exit__(inner, exc_type, exc, tb):
+                try:
+                    if inner.fd is not None:
+                        fcntl.flock(inner.fd, fcntl.LOCK_UN)
+                        os.close(inner.fd)
+                finally:
+                    inner.store._thread_lock.release()
+        return _Lock(self)
+
+    @staticmethod
+    def _validate_text(value: Any, field: str, maximum: int) -> None:
+        if (
+            not isinstance(value, str) or not value or value != value.strip()
+            or len(value) > maximum
+            or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in value)
+        ):
+            raise ValueError(f"{field} must be normalized bounded text")
+
+    @staticmethod
+    def _validate_digest(value: Any, field: str) -> None:
+        if not isinstance(value, str) or not _SHA256.fullmatch(value):
+            raise ValueError(f"{field} must be a lowercase SHA-256 digest")
+
+    @staticmethod
+    def _validate_opaque_id(value: Any, field: str) -> None:
+        if not isinstance(value, str) or not _OPAQUE_ID.fullmatch(value):
+            raise ValueError(f"{field} must be a 32-character lowercase hexadecimal ID")
+
+    def store_observation(
+        self,
+        *,
+        request_id: str,
+        session_id: str,
+        conversation_id: str,
+        task_sha256: str,
+        manifest_sha256: str,
+        application_id: str,
+        condition: str,
+        verifier_id: str,
+        evidence_source: str,
+        source_evidence_ref: str,
+        observed_at: str,
+        content: bytes,
+        idempotency_key: str,
+    ) -> dict[str, Any]:
+        """Persist one complete local observation without asserting its truth."""
+        self._validate_text(request_id, "request_id", 256)
+        self._validate_opaque_id(session_id, "session_id")
+        self._validate_text(conversation_id, "conversation_id", 256)
+        self._validate_digest(task_sha256, "task_sha256")
+        self._validate_digest(manifest_sha256, "manifest_sha256")
+        self._validate_text(application_id, "application_id", 256)
+        if condition not in {"application_running", "application_focused"}:
+            raise ValueError("unsupported Task postcondition")
+        if verifier_id != "macos.operation_state.v1":
+            raise ValueError("unsupported Task postcondition verifier")
+        if evidence_source != "macos.accessibility":
+            raise ValueError("unsupported Task postcondition evidence source")
+        self._validate_text(source_evidence_ref, "source_evidence_ref", 256)
+        self._validate_text(observed_at, "observed_at", 64)
+        try:
+            from datetime import datetime
+            parsed = datetime.fromisoformat(observed_at.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ValueError("observed_at must be timezone-aware ISO-8601") from exc
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            raise ValueError("observed_at must include a timezone")
+        if not isinstance(content, bytes) or not content or len(content) > self.MAX_CONTENT_BYTES:
+            raise ValueError("Task evidence content must be non-empty and at most 1 MiB")
+        if not isinstance(idempotency_key, str) or not _IDEMPOTENCY_KEY.fullmatch(idempotency_key):
+            raise ValueError("Task evidence idempotency_key is invalid")
+
+        content_sha256 = hashlib.sha256(content).hexdigest()
+        binding = {
+            "request_id": request_id,
+            "session_id": session_id,
+            "conversation_id": conversation_id,
+            "task_sha256": task_sha256,
+            "manifest_sha256": manifest_sha256,
+            "application_id": application_id,
+            "condition": condition,
+            "verifier_id": verifier_id,
+            "evidence_source": evidence_source,
+            "source_evidence_ref": source_evidence_ref,
+            "observed_at": observed_at,
+            "content_sha256": content_sha256,
+        }
+        evidence_id = hashlib.sha256(
+            _canonical({"idempotency_key": idempotency_key, **binding})
+        ).hexdigest()[:32]
+        record = {
+            "schema_version": self.SCHEMA_VERSION,
+            "evidence_id": evidence_id,
+            "idempotency_key": idempotency_key,
+            **binding,
+            "content_base64": base64.b64encode(content).decode("ascii"),
+        }
+        encoded = _canonical(record)
+        if len(encoded) > self.MAX_RECORD_BYTES:
+            raise ValueError("Task evidence record exceeds its storage bound")
+        target = self.records_path / f"{evidence_id}.json"
+
+        with self._locked():
+            if target.exists() or target.is_symlink():
+                existing = self._read_path(target)
+                if existing != record:
+                    raise TaskEvidenceConflict("Task evidence idempotency identity was reused")
+                return self._public(existing)
+            records = list(self.records_path.glob("*.json"))
+            if any(path.is_symlink() for path in records):
+                raise TaskEvidenceConflict("Task evidence records cannot be symlinks")
+            if len(records) >= self.MAX_RECORDS:
+                raise ValueError("Task evidence record capacity has been reached")
+            fd, temporary = tempfile.mkstemp(prefix=".task-evidence-", suffix=".tmp", dir=self.records_path)
+            try:
+                with os.fdopen(fd, "wb") as stream:
+                    os.fchmod(stream.fileno(), 0o600)
+                    stream.write(encoded)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                os.replace(temporary, target)
+                directory_fd = os.open(self.records_path, os.O_RDONLY)
+                try:
+                    os.fsync(directory_fd)
+                finally:
+                    os.close(directory_fd)
+            finally:
+                if os.path.exists(temporary):
+                    os.unlink(temporary)
+        return self._public(record)
+
+    def read_observation(
+        self,
+        *,
+        evidence_id: str,
+        request_id: str,
+        session_id: str,
+        conversation_id: str,
+        task_sha256: str,
+        manifest_sha256: str,
+        application_id: str,
+        condition: str,
+    ) -> tuple[dict[str, Any], bytes]:
+        self._validate_opaque_id(evidence_id, "evidence_id")
+        path = self.records_path / f"{evidence_id}.json"
+        if path.is_symlink():
+            raise TaskEvidenceConflict("Task evidence record cannot be a symlink")
+        if not path.exists():
+            raise TaskEvidenceNotFound(evidence_id)
+        record = self._read_path(path)
+        expected = (
+            request_id, session_id, conversation_id, task_sha256,
+            manifest_sha256, application_id, condition,
+        )
+        actual = (
+            record["request_id"], record["session_id"], record["conversation_id"],
+            record["task_sha256"], record["manifest_sha256"],
+            record["application_id"], record["condition"],
+        )
+        if actual != expected:
+            raise TaskEvidenceConflict("Task evidence does not match the requested Task/Session binding")
+        try:
+            content = base64.b64decode(record["content_base64"], validate=True)
+        except (ValueError, TypeError) as exc:
+            raise TaskEvidenceConflict("Task evidence content encoding is corrupt") from exc
+        if (
+            not content or len(content) > self.MAX_CONTENT_BYTES
+            or hashlib.sha256(content).hexdigest() != record["content_sha256"]
+        ):
+            raise TaskEvidenceConflict("Task evidence content digest mismatch")
+        return self._public(record), content
+
+    def _read_path(self, path: Path) -> dict[str, Any]:
+        if path.is_symlink() or path.stat().st_size > self.MAX_RECORD_BYTES:
+            raise TaskEvidenceConflict("Task evidence record path or size is invalid")
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+            required = {
+                "schema_version", "evidence_id", "idempotency_key", "request_id",
+                "session_id", "conversation_id", "task_sha256", "manifest_sha256",
+                "application_id", "condition", "verifier_id", "evidence_source",
+                "source_evidence_ref", "observed_at", "content_sha256", "content_base64",
+            }
+            if not isinstance(record, dict) or set(record) != required:
+                raise ValueError("record fields mismatch")
+            if record["schema_version"] != self.SCHEMA_VERSION or path.stem != record["evidence_id"]:
+                raise ValueError("record identity mismatch")
+            self._validate_opaque_id(record["evidence_id"], "evidence_id")
+            self._validate_opaque_id(record["session_id"], "session_id")
+            self._validate_digest(record["task_sha256"], "task_sha256")
+            self._validate_digest(record["manifest_sha256"], "manifest_sha256")
+            self._validate_digest(record["content_sha256"], "content_sha256")
+            for field, maximum in (
+                ("request_id", 256), ("conversation_id", 256), ("application_id", 256),
+                ("verifier_id", 192), ("evidence_source", 128),
+                ("source_evidence_ref", 256), ("observed_at", 64),
+                ("idempotency_key", 128),
+            ):
+                self._validate_text(record[field], field, maximum)
+            if record["condition"] not in {"application_running", "application_focused"}:
+                raise ValueError("condition mismatch")
+            if record["verifier_id"] != "macos.operation_state.v1" or record["evidence_source"] != "macos.accessibility":
+                raise ValueError("verifier/source mismatch")
+            encoded = record["content_base64"]
+            if not isinstance(encoded, str) or len(encoded) > ((self.MAX_CONTENT_BYTES + 2) // 3) * 4:
+                raise ValueError("content encoding is oversized")
+            content = base64.b64decode(encoded, validate=True)
+            if not content or hashlib.sha256(content).hexdigest() != record["content_sha256"]:
+                raise ValueError("content digest mismatch")
+            return record
+        except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
+            raise TaskEvidenceConflict("stored Task evidence record is corrupt") from exc
+
+    @staticmethod
+    def _public(record: dict[str, Any]) -> dict[str, Any]:
+        return {key: value for key, value in record.items() if key != "content_base64"}
