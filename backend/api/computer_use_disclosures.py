@@ -16,6 +16,7 @@ from agent.computer_use.session_domain import (
     SESSION_MAX_LIFETIME_SECONDS,
     build_policy_fingerprint,
     build_provider_fingerprint,
+    build_task_postcondition_manifest,
     create_session_snapshot,
     new_session_id,
     parse_utc,
@@ -266,7 +267,10 @@ async def create_computer_use_session(payload: CreateComputerUseSessionRequest):
             created_at=created_at,
             deadline_at=session_deadline,
             workspace_id=state.get("workspace_id"),
-            task_postcondition_manifest=state.get("computer_use_task_postcondition_manifest"),
+            task_postcondition_manifest=(
+                state.get("computer_use_task_postcondition_manifest")
+                or build_task_postcondition_manifest(state.get("prompt", ""))
+            ),
         )
         session = container.computer_use_session_store.create(
             snapshot,
