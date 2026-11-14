@@ -64,7 +64,7 @@ Session جایگزین Request یا Operation نیست. Request مالک چرخ�
 
 - Primitiveهای immutable و versioned برای Provider Tool Call/Result در `backend/agent/computer_use/provider_tool_contract.py` پیاده‌سازی شده‌اند؛ تست متمرکز آن طبق گزارش محلی توسعه‌دهنده PASS شده است. Trusted Provider Tool Schema Registry در `backend/agent/computer_use/provider_tool_registry.py` نیز source-implemented است و تست متمرکز آن طبق گزارش محلی توسعه‌دهنده PASS شده است؛ Registry پیش‌فرض خالی می‌ماند و هیچ Tool عملیاتی را فعال نمی‌کند.
 - Unified Provider Tool Interface، Provider adapter، Tool capability negotiation و Tool-call admission عمومی هنوز پیاده‌سازی نشده‌اند.
-- Feedback router عمومی از نتیجه Operation به همان Provider/Session.
+- پس از terminal verification، Session event ledger یک feedback projection محدود و digest-bound از نتیجه Operation، Action outcomeهای independently verified و opaque evidence referenceها را ذخیره می‌کند. ارسال این feedback به Provider و replanning loop عمومی هنوز پیاده‌سازی نشده‌اند.
 - Replanning loop عمومی در TaskRunner.
 - independent Action-level reconciliation برای Launch/Focus پس از dispatch و بازیابی read-only Operation terminal verification از recovery marker در Backend وجود دارد؛ اتصال نتیجه‌ی terminal Operation به Session نیز در سورس پیاده‌سازی شده است. validation محلی این batch و E2E هنوز لازم است.
 - اتصال یکپارچه Local Agent و Computer Use Agent به Session واحد.
@@ -208,6 +208,8 @@ Tool Result حداقل شامل این موارد است:
 - `requires_reconciliation`
 
 Result تولیدشده توسط Tool یا Provider، به‌خودی‌خود مدرک موفقیت نیست. وضعیت موفق فقط با receipt/evidence مورد اعتماد و verifier مستقل تعیین می‌شود. در Envelope v1، outcome نامعلوم باید `retryable=false` و `requires_reconciliation=true` داشته باشد؛ نتیجه موفق یا ردشده نمی‌تواند retry یا reconciliation ادعا کند. این مدل‌ها صرفاً envelope را validate می‌کنند و dispatch یا مجوز اجرا ایجاد نمی‌کنند.
+
+**Durable Operation feedback handoff:** پس از ثبت terminal Operation، Backend باید یک projection نسخه‌دار و digest-bound را در همان Session event ledger ثبت کند. این projection فقط هویت Session/Request/Conversation/Provider/Model/Operation، وضعیت terminal، success conditionهای independently verified یا failed conditionهای independently verified، Action outcomeهای دارای evidence و opaque evidence referenceها را حمل می‌کند. متن خام UI، screenshot، prompt، محتوای Evidence، Provider output و داده آزاد از این مرز عبور نمی‌کنند. replay باید digest و binding دقیق projection را دوباره اعتبارسنجی کند. این handoff ذخیره‌شده هنوز Provider dispatch، capability یا replanning را مجاز نمی‌کند.
 
 **Trusted Tool Schema Registry:** نام Tool و schema آرگومان باید از Registry immutableای resolve شوند که فقط Backend composition مورد اعتماد آن را می‌سازد. Registry با مجموعه ثبت‌شده بسته است؛ Tool ثبت‌نشده یا آرگومان خارج از schema دقیق رد می‌شود. Schema projection برای Provider صرفاً توصیفی است و مجوز اجرا نیست. Registry پیش‌فرض خالی است؛ نام‌های منطقی فهرست‌شده در این قرارداد تا زمان تعریف و ثبت schema، capability و handler مورد اعتماد به Provider عرضه یا فعال نمی‌شوند. Capability profile عمومی Provider جایگزین مجوز اجرای Tool نیست.
 
