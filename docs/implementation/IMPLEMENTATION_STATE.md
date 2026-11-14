@@ -1,3 +1,12 @@
+## 2026-11-13 — ADR-080 CU-A Action-level unknown outcome reconciliation (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
+
+- The bounded Action reconciliation implementation and regression tests are committed. The follow-up test correction is `97fb00e4a93fcfa672e6132bd88ffe0e7aa89762`.
+- Developer-reported focused validation: **68 passed, 6 subtests passed in 0.80s** for Action execution, Operation API, Operation Store and startup recovery.
+- Developer-reported full Backend suite: **2,945 passed, 11 skipped, 451 subtests passed in 16.65s**, zero failures.
+- The test correction preserves the Store invariant: a terminal Action outcome cannot be rewritten to a conflicting outcome; only an identical outcome/Evidence replay is idempotent.
+- Validation evidence and checkout-identity limitation are recorded in `docs/history/VALIDATION_LOG.md`.
+- **Status:** Action-level Launch/Focus reconciliation is locally validated. CU-A remains PARTIAL because independent whole-Operation goal verification, Session finalization from `RECONCILIATION_REQUIRED`, other Action target-receipt recovery and full E2E acceptance remain open. CU-B remains blocked.
+
 ## 2026-11-13 — ADR-080 CU-A Action-level unknown outcome reconciliation (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - `ComputerUseApprovalStore.mark_operation_action_dispatch_started` persists a UTC dispatch marker against the exact Operation and Action digest before native dispatch. It is single-use, checks the Operation deadline, and prevents execution replay if a marker already exists.
