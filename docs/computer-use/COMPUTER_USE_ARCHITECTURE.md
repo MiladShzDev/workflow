@@ -80,6 +80,7 @@ Task
 | TaskRunner | `backend/agent/task_runner.py` | پیاده‌سازی‌شده |
 | ProviderBridge متنی | `backend/agent/execution/provider_bridge.py` | پیاده‌سازی‌شده؛ Tool interface عمومی نیست |
 | Provider Tool Call/Result envelope v1 | `backend/agent/computer_use/provider_tool_contract.py` | مدل immutable و validation/correlation پیاده‌سازی‌شده؛ تست متمرکز طبق گزارش توسعه‌دهنده PASS؛ بدون registry/dispatch |
+| Trusted Provider Tool Capability Negotiation | `backend/agent/computer_use/provider_tool_capabilities.py` | Trusted profile bound to Provider/Model/fingerprint; strict Provider claim parsing and intersection with closed Registry; source/test committed; local validation pending; no execution authority |
 | Trusted Provider Tool Schema Registry | `backend/agent/computer_use/provider_tool_registry.py` | Registry immutable و بسته با validation محدود JSON Schema پیاده‌سازی‌شده؛ default خالی؛ تست متمرکز طبق گزارش محلی توسعه‌دهنده ۱۳ passed و ۱۵ subtests؛ بدون capability negotiation/dispatch |
 | Request-bound Computer Use bootstrap | `backend/api/computer_use_disclosures.py` | پیاده‌سازی‌شده؛ Task Session نیست |
 | Session domain و state machine | `backend/agent/computer_use/session_domain.py` | هم‌بستگی durable شناسه Provider interaction با iteration و Tool Call source-implemented؛ تست‌های متمرکز طبق گزارش محلی توسعه‌دهنده ۲۴ passed؛ orchestration عمومی Provider هنوز متصل نیست |
@@ -153,7 +154,7 @@ Computer Use برای مشاهده/کنترل IDE یا Browser است؛ Local Ag
 ## 6. قابلیت‌هایی که هنوز وجود ندارند
 
 - cancellation و terminal reconciliation بین RequestState و Session و startup recovery orchestration اکنون پیاده‌سازی شده‌اند. Operation در حال اجرا با outcome نامعلوم در `RECONCILIATION_REQUIRED` fence می‌شود و تا independent reconciliation قابل terminalize یا replay نیست.
-- primitiveهای Typed و immutable برای Provider Tool Call/Result در `provider_tool_contract.py` پیاده‌سازی شده‌اند و تست متمرکز آن طبق گزارش توسعه‌دهنده PASS شده است. هم‌بستگی durable Provider interaction در Session domain source-implemented و تست‌های متمرکز آن طبق گزارش محلی توسعه‌دهنده ۲۴ passed است. Registry مورد اعتماد پیاده‌سازی‌شده و تست متمرکز آن PASS گزارش شده است؛ capability negotiation، Provider adapter و dispatch هنوز پیاده‌سازی نشده‌اند.
+- primitiveهای Typed و immutable برای Provider Tool Call/Result در `provider_tool_contract.py` پیاده‌سازی شده‌اند و تست متمرکز آن طبق گزارش توسعه‌دهنده PASS شده است. هم‌بستگی durable Provider interaction در Session domain source-implemented و تست‌های متمرکز آن طبق گزارش محلی توسعه‌دهنده ۲۴ passed است. Registry مورد اعتماد پیاده‌سازی‌شده و تست متمرکز آن PASS گزارش شده است؛ primitive مذاکره capability source/test committed و local validation pending است؛ Provider adapter handshake و dispatch هنوز پیاده‌سازی نشده‌اند.
 - generic tool-call dispatch برای Local و API providers
 - capability discovery در سطح Session
 - iteration persistence و feedback routing
@@ -178,7 +179,7 @@ Computer Use برای مشاهده/کنترل IDE یا Browser است؛ Local Ag
 | Batch | دامنه | خروجی |
 |---|---|---|
 | CU-A | Session Domain | identity، state machine، persistence و event ledger |
-| CU-B | Provider Tool Interface | typed envelope primitives پیاده‌سازی‌شده؛ schema registry، adapter و capability negotiation در انتظار پیاده‌سازی و validation |
+| CU-B | Provider Tool Interface | typed envelope و trusted schema registry با focused validation PASS؛ capability negotiation source/test committed و local validation pending؛ adapter و dispatch باقی است |
 | CU-C | Observation Integration | AX/Visual evidence و consent |
 | CU-D | Operation Coordinator | Session-to-Operation lifecycle |
 | CU-E | Feedback / Replanning | بازگشت نتیجه به همان Provider |

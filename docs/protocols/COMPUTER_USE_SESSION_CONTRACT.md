@@ -254,6 +254,16 @@ Result تولیدشده توسط Tool یا Provider، به‌خودی‌خود �
 
 Provider Tool capability باید در زمان Session از adapter مورد اعتماد کشف و به fingerprint مقصد bind شود.
 
+**الزامات negotiation:**
+
+- Backend یک immutable trusted profile از adapter مورد اعتماد می‌سازد که به Provider ID، Model ID، Provider fingerprint و adapter ID دقیق bind شده و برای هر Tool فقط schema version مجاز را فهرست می‌کند.
+- capability declaration دریافتی از Provider untrusted است؛ parser باید envelope version، فیلدهای دقیق، تعداد، نام‌ها و schema version هر Tool را validate کند. Provider حق ارسال یا تعیین Provider ID، Model ID، endpoint، fingerprint، adapter ID یا policy را ندارد.
+- مجموعه قابل advertisement فقط اشتراک سه مجموعه است: Toolهای اعلام‌شده توسط Provider، Toolهای مجاز در trusted adapter profile و Toolهای ثبت‌شده در Trusted Tool Schema Registry با schema version دقیقاً برابر.
+- Tool ناشناخته یا خارج از trusted profile advertise نمی‌شود؛ schema version ناسازگار حذف و به‌صورت incompatibility گزارش می‌شود. ناسازگاری میان trusted profile و Registry خطای Backend و fail-closed است.
+- profile باید پیش از استفاده با Provider ID، Model ID و Provider fingerprint Session تطبیق داده شود. تغییر destination نیازمند profile جدید و negotiation تازه است.
+- نتیجه negotiation فقط فهرست Toolهای قابل توصیف/advertisement است؛ به‌هیچ‌وجه مجوز Tool Call، Operation، Action، OS یا Workspace ایجاد نمی‌کند. تمام این مرزها همچنان نیازمند Tool admission و Backend policy مستقل‌اند.
+- capabilityهای تخصصی عمومی Provider و registry مربوط به local Computer Use adapters، جایگزین trusted Provider Tool profile نیستند.
+
 - Local model فقط Tool/vision capabilityهایی را دارد که adapter و مدل دقیق پشتیبانی می‌کنند.
 - API Provider فقط protocol و modelهای allowlisted و typed adapterهای پیاده‌سازی‌شده را دارد.
 - WebView provider به‌طور پیش‌فرض text-only است و مجاز به injection یا استفاده از WebView به‌عنوان کانال پنهان Tool نیست.

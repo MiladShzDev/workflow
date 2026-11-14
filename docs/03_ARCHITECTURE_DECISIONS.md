@@ -3662,7 +3662,14 @@ The Task API's `computer_use_enabled` flag and single-Provider validation do not
 
 - Source implementation adds an immutable, Backend-composed closed registry for reviewed Tool definitions and a bounded strict JSON-schema subset. Unknown Tool names and invalid arguments fail closed.
 - The registry is a validation and schema-projection boundary only. Its default instance contains no definitions; the logical Tool names listed in the Session Contract are not thereby enabled. Each Tool still requires an individually reviewed schema, capability requirements, trusted handler, policy checks and execution lifecycle.
-- No Provider capability negotiation, adapter, dispatch, OS/Workspace access or Action catalogue expansion is included. Local validation is pending; no acceptance claim is made.
+- Developer-reported focused local Mac validation on checkout `aad78d626621f5c853193541644db710c104d26f`: `pytest -q backend/tests/test_provider_tool_registry.py` — **13 passed, 15 subtests passed in 0.09s**. Exact checkout matched `origin/main`; full Backend suite and live macOS/TCC were not run.
+
+### CU-B-03 implementation note — Provider Tool Capability Negotiation (2026-11-14)
+
+- Source/test implementation adds a trusted adapter capability profile bound to exact Provider, Model and Provider fingerprint, strict untrusted Provider declaration parsing, and deterministic intersection with the trusted Tool Schema Registry.
+- Provider claims cannot expand trusted adapter support. Unknown Tools are unsupported; schema mismatches are not advertised; trusted profile/Registry disagreement and destination mismatch fail closed.
+- Negotiation output is advertisement metadata only. It does not authorize Tool Calls, Operations, Actions, OS execution or Workspace access.
+- Source/test commits: `b70ef98494969836990f6743a7e995f356c19b8a`, `3ccb43a5bf12aa2ff8e0abc44a48e801b4168946`. Local validation is pending; no PASS is claimed.
 
 ### Implementation plan
 
