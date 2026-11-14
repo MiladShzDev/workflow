@@ -239,3 +239,11 @@
 - **Validated boundary:** focused ledger unit tests only. Live macOS ScreenCaptureKit/TCC attribution, capture-time cancellation, packaged-app execution and Desktop/macOS observe/act/verify E2E remain unvalidated. No production Action was enabled; preserve `backend/data/`.
 - **Next:** audit and test the native capture cancellation/deadline/TCC handoff, including whether capture-in-flight can be interrupted and whether the responsible packaged app receives the TCC grant. ADR-079 remains in progress.
 - This is a documentation-only synchronization; no tests or validation commands were run for this docs update.
+
+## 2026-11-14 — ADR-080 CU-A reject client-asserted Session completion
+
+- The authenticated Session completion endpoint now refuses to treat a Desktop/client request as Task completion evidence. It verifies Request/Conversation correlation and returns trusted_completion_evidence_required without mutating Request state, pending approvals/Operations or request-scoped observation/visual Evidence.
+- Regression test: backend/tests/test_computer_use_operation_api.py. Developer-reported local run on exact source checkout 50ee7ea1ab15c7edb1ce053da0a627e3274efd1c: **23 passed, 6 subtests passed in 0.56s**.
+- **Validated boundary:** focused API rejection/non-mutation regression only. No successful completion attestation path exists yet, and Desktop call sites have not yet been adapted to distinguish success, cancellation, rejection and failure. CU-A remains PARTIAL; CU-B remains BLOCKED.
+- **Next:** implement Backend-owned, durable Task completion attestation bound to immutable Request/Session identity and trusted Task/Operation postconditions; then separate cancellation/rejection/failure transitions from successful completion and adapt Desktop callers. Do not accept model text or client-provided Evidence references as authority.
+- This documentation-only synchronization is not tested. Preserve local backend/data/ and data/ artifacts.
