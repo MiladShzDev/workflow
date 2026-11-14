@@ -1208,7 +1208,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             patch.object(
                 approval_api.container.request_manager,
                 "get",
-                side_effect=[request_state, {**request_state, "status": "completed"}],
+                return_value=request_state,
             ),
             patch.object(
                 approval_api.container.computer_use_session_store,
