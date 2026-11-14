@@ -1189,6 +1189,28 @@ class OperationActionExecutionTests(unittest.TestCase):
         self.assertEqual(state["status"], "cancelled")
         self.assertIs(state["computer_use_execution_admitted"], False)
 
+    def test_reconciliation_survives_request_scope_already_released_by_unknown_path(self):
+        self._recover_dispatched_action()
+        self.assertTrue(self.manager.release_operation_action_admission(
+            "request-1", self.record["operation_id"], self.entry["action_id"]
+        ))
+        self.assertTrue(self.manager.release_operation_scope(
+            "request-1", self.record["operation_id"]
+        ))
+        use_case = self._use_case(matched=True)
+
+        result = use_case.reconcile_unknown_action(self._request())
+
+        self.assertEqual(result.status, OperationActionExecutionStatus.SUCCEEDED)
+        self.assertEqual(
+            result.result_code,
+            "action_outcome_reconciled_operation_still_requires_terminal_verification_request_fence_cleanup_pending",
+        )
+        self.assertEqual(self.action_executor.calls, [])
+        operation = self.store.get_operation(self.record["operation_id"])
+        self.assertEqual(operation["status"], "unknown")
+        self.assertEqual(operation["action_ledger"][0]["status"], "succeeded")
+
     def test_restart_reconciliation_records_verified_postcondition_miss(self):
         self._recover_dispatched_action()
         use_case = self._use_case(matched=False)
