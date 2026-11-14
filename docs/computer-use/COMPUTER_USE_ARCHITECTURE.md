@@ -230,3 +230,9 @@ Computer Use برای مشاهده/کنترل IDE یا Browser است؛ Local Ag
 - مسیر read-only Operation recovery علاوه بر آن Session Request ID و policy fingerprint جاری را بررسی می‌کند. هر mismatch پیش از اجرای verifier یا تغییر Session fail-closed است.
 - توسعه‌دهنده روی checkout دقیق `43e0d6cf8374b4bc819451879121d2718c13d54d` گزارش کرد: focused suite **134 passed, 11 subtests passed** و کل `backend/tests` برابر **2,959 passed, 11 skipped, 451 subtests passed**. جزئیات و محدودیت شواهد در Validation Log است.
 - این نتایج Backend regression هستند؛ live macOS/TCC، Desktop E2E و حلقه کامل Provider feedback/replanning را اثبات نمی‌کنند. CU-A همچنان PARTIAL و CU-B مسدود است.
+
+## 12. Session completion trust boundary — 2026-11-14
+
+The authenticated Desktop endpoint POST /api/v1/computer-use/sessions/{request_id}/complete no longer treats the client's completion assertion as proof of Task success. It returns trusted_completion_evidence_required and leaves Request state, pending approvals/Operations and request-scoped observation/visual Evidence unchanged. The focused API regression module was developer-run with 23 passed and 6 subtests passed on checkout 50ee7ea1ab15c7edb1ce053da0a627e3274efd1c.
+
+This is a fail-closed safety boundary, not a completed completion workflow. Backend-owned Task completion attestation, independently verified postconditions, recovery semantics and Desktop lifecycle adaptation remain open. Model text and client-provided references are not trusted completion proof.
