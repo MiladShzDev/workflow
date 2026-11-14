@@ -1,3 +1,20 @@
+## 2026-11-13 — ADR-080 CU-A absolute Request deadline (SOURCE/TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- **Source commits:** `2aa4416a4fe2cb5b5e50292e2ea123dc607ac90b` adds durable admission-time Request deadline to RequestState; `d685c1227d6a06991b7b2ad0d44651430e209567` passes the configured RequestWorker timeout from TaskRunner; `387e48f2c03bb02877f8683651eec96e8b729d1d` makes RequestWorker enforce remaining budget across semaphore wait and Provider execution. A subsequent hardening commit rejects non-finite deadline durations.
+- **Regression tests:** `3034dec8ee1c94f3db7a940db3f26677d6cc8438` covers expired-before-dispatch, queue-wait budget consumption and malformed-deadline fail-closed behavior; `95ae703581e40ae7bd955aa855014b756ded30a5` verifies durable deadline persistence.
+- **Focused command** (repository root; NOT YET RUN):
+  ```bash
+  pytest -q \
+    backend/tests/test_request_worker.py \
+    backend/tests/test_request_state_persistence.py \
+    backend/tests/test_api_task_request_identity.py
+  ```
+- **Validation status:** NOT RUN by the assistant. Developer must run the focused command first, then `pytest -q backend/tests` if focused tests pass. Do not infer PASS from source or test commits.
+- **Contract:** `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md` §11. Deadline is Backend-owned, UTC, absolute and persisted at Request creation; deferred work reuses it; queue wait and execution consume the same budget; invalid/expired deadline prevents new engine dispatch; non-Computer-Use behavior is unchanged.
+- **Acceptance boundary:** this closes only the absolute Request deadline source slice. Durable Task-level Session creation, cancellation/terminal reconciliation, restart recovery, CU-B through CU-H, Desktop/macOS E2E and overall ADR-080 acceptance remain open. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-13 — ADR-080 CU-A Task admission identity binding (FOCUSED + FULL BACKEND PASS; DEVELOPER-REPORTED)
 
 - **Validated local checkout:** `3d23c9d72`, reached by the developer's fast-forward from `89edccb70` after the Task API regression correction.
