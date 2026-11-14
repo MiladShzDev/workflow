@@ -128,7 +128,7 @@ def reconcile_terminal_request_session(
             event_type = "SessionExpired"
             payload = {"reason": "session_deadline_elapsed_before_request_reconciliation"}
             idempotency_key = "parent-request-session-expired"
-        elif request_status == "cancelled":
+        elif cancellation_state == "cancel_requested" or request_status == "cancelled":
             if cancellation_state != "cancel_requested":
                 try:
                     session_store.record_event(
@@ -144,6 +144,10 @@ def reconcile_terminal_request_session(
             event_type = "SessionCancelled"
             payload = {"reason": "parent_request_cancelled"}
             idempotency_key = "parent-request-session-cancelled"
+        elif request_status == "rejected":
+            event_type = "SessionRejected"
+            payload = {"reason": "parent_request_rejected"}
+            idempotency_key = "parent-request-session-rejected"
         else:
             event_type = "SessionFailed"
             payload = {
@@ -306,15 +310,19 @@ def reconcile_terminal_operation_session(
             payload = {"reason": "parent_request_cancelled_after_operation_reconciliation"}
             idempotency_key = f"terminal-operation-session-cancelled-{operation_id}"
         elif request_status in terminal_request_statuses:
-            event_type = "SessionFailed"
-            payload = {
-                "reason": (
-                    "request_completed_without_session_completion_evidence"
-                    if request_status == "completed"
-                    else f"parent_request_terminated:{request_status}"
-                )
-            }
-            idempotency_key = f"terminal-operation-session-failed-{operation_id}-{request_status}"
+            if request_status == "rejected":
+                event_type = "SessionRejected"
+                payload = {"reason": "parent_request_rejected_after_operation_reconciliation"}
+            else:
+                event_type = "SessionFailed"
+                payload = {
+                    "reason": (
+                        "request_completed_without_session_completion_evidence"
+                        if request_status == "completed"
+                        else f"parent_request_terminated:{request_status}"
+                    )
+                }
+            idempotency_key = f"terminal-operation-{event_type.lower()}-{operation_id}-{request_status}"
         else:
             return session
 
