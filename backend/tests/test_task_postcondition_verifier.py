@@ -61,7 +61,9 @@ class TaskPostconditionVerifierTests(unittest.TestCase):
             source_evidence_ref=f"local-{condition}",
             observed_at=observed_at,
             content=json.dumps(payload).encode(),
-            idempotency_key=f"evidence-{condition}-{observed}-{observed_at}",
+            idempotency_key="evidence-" + hashlib.sha256(
+                f"{condition}:{application_id}:{observed}:{observed_at}".encode()
+            ).hexdigest(),
         )
         return key, record["evidence_id"]
 
