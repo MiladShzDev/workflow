@@ -1,3 +1,14 @@
+## 2026-11-14 — ADR-080 macOS Focus and Request terminal-cleanup corrections validated
+
+- Developer-confirmed local checkout `94c1a20d3ace853d06c24c667f494a683b0f5b31` on `main`.
+- Focused macOS Focus / Request terminal-cleanup regressions: **32 passed, 4 subtests passed in 0.14s**.
+- Full `pytest -q backend/tests`: **3,019 passed, 11 skipped, 460 subtests passed in 16.02s**; zero failures.
+- The undefined Focus process identity and the invalid completion-cleanup test fixture are corrected. The explicit fail-closed regression without a trusted Task finalizer passes.
+- Exact commands, checkout provenance and acceptance boundaries: `docs/history/VALIDATION_LOG.md`. Results are developer-reported local Mac output; documentation synchronization is not tested.
+- Live macOS/TCC and Desktop E2E remain separate acceptance gates. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-14 — ADR-080 macOS Focus identity and Request terminal-cleanup regression correction (LOCAL VALIDATION PENDING)
 
 - Fixed the undefined process identity variable in the native macOS Focus AppleScript builder by explicitly selecting the established `name` property. Existing unique-process selection, PID continuity and independent frontmost verification remain enforced.
