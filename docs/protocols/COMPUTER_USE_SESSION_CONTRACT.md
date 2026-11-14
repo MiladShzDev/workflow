@@ -2,7 +2,7 @@
 
 **نسخه:** 1.0  
 **تاریخ تصویب معماری:** 2026-11-13  
-**وضعیت:** قرارداد معماری پذیرفته‌شده؛ Task admission، Request/Session lifecycle، Task evidence capture/verifier و durable completion finalizer در سورس پیاده‌سازی شده‌اند. تفکیک terminal rejection در checkout `c84f1c092ce86a9b303749e13bc3185a1c822e0a` با تست متمرکز (۱۳۱ passed، ۹ subtests) و کل Backend (۳٬۰۲۷ passed، ۱۱ skipped، ۴۶۲ subtests) طبق خروجی محلی توسعه‌دهنده PASS شده است. Provider Tool Call/Result envelope v1 اکنون در سورس و regression tests وجود دارد، اما validation محلی آن pending است. شواهد در `docs/history/VALIDATION_LOG.md` ثبت می‌شوند؛ live macOS/TCC و پذیرش end-to-end همچنان باز است  
+**وضعیت:** قرارداد معماری پذیرفته‌شده؛ Task admission، Request/Session lifecycle، Task evidence capture/verifier و durable completion finalizer در سورس پیاده‌سازی شده‌اند. تفکیک terminal rejection در checkout `c84f1c092ce86a9b303749e13bc3185a1c822e0a` طبق شواهد محلی توسعه‌دهنده PASS شده است. Provider Tool Call/Result envelope v1 در checkout `f6c558a2092c4a08150a5140b9c1e565a70112e3` با ۱۱ تست و ۳۰ subtests طبق گزارش محلی توسعه‌دهنده PASS شده است. هم‌بستگی durable شناسه Provider interaction با iteration و Tool Call در سورس و regression tests اضافه شده، اما validation محلی آن pending است. شواهد در `docs/history/VALIDATION_LOG.md` ثبت می‌شوند؛ live macOS/TCC و پذیرش end-to-end همچنان باز است  
 **مرجع تصمیم:** [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract)  
 **دامنه:** Backend، Desktop، Agent Core، Provider adapters، Computer Use و Workspace boundary
 
@@ -89,6 +89,7 @@ Session جایگزین Request یا Operation نیست. Request مالک چرخ�
 | `deadline_at` | deadline؛ هرگز فراتر از Request |
 | `revision` | نسخه monotonic برای optimistic concurrency |
 | `iteration_number` | iteration جاری |
+| `active_provider_interaction_id` | شناسه opaque interaction فعال؛ در snapshotهای جدید ثبت می‌شود و در snapshotهای legacy غایب می‌تواند باقی بماند |
 | `resource_budget` | بودجه محدود Session |
 | `status` | یکی از وضعیت‌های بخش 5 |
 | `cancellation_state` | وضعیت cancellation ثبت‌شده |
@@ -314,6 +315,16 @@ Provider Tool capability باید در زمان Session از adapter مورد ا
 - SessionCancelled / Failed / Rejected / Completed / Expired
 
 Eventها append-only هستند. Event تکراری با identity یکسان idempotent است؛ event دیررس یا دارای revision قدیمی نمی‌تواند state جدیدتر را overwrite کند.
+
+**قواعد هم‌بستگی Provider interaction در Session جدید:**
+
+- `ProviderInteractionStarted` باید `iteration_id` فعال و `provider_interaction_id` opaque را ثبت کند؛ در هر لحظه فقط یک Provider interaction فعال مجاز است.
+- `ProviderInteractionCompleted` باید دقیقاً همان دو شناسه را تطبیق دهد و تا وقتی Tool Call فعال است پذیرفته نمی‌شود.
+- `ToolCallAdmitted`، `ToolCallCompleted` و `ToolCallRejected` باید هر سه شناسه `iteration_id`، `provider_interaction_id` و `tool_call_id` را با slotهای فعال Session تطبیق دهند.
+- `IterationCompleted` و `SessionCompleted` تا زمانی که Provider interaction یا Tool Call فعال باقی مانده باشد مجاز نیستند. Terminal cleanup مجاز است interaction را فقط در مسیر terminal شدن Session پاک کند.
+- برای سازگاری، snapshotها و event ledgerهای legacy که فاقد `active_provider_interaction_id` هستند همچنان با payload قدیمی Tool Call قابل replay می‌مانند؛ Sessionهای جدید این مسیر legacy را نمی‌پذیرند.
+
+این هم‌بستگی فقط state و event persistence را ایمن می‌کند؛ Tool registry، capability negotiation یا dispatch ایجاد نمی‌کند.
 
 ## 14. Trust و Security Invariants
 
