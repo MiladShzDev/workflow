@@ -40,6 +40,7 @@ class TaskCompletionAttestationStore:
 
     SCHEMA_VERSION = 1
     MAX_RECORD_BYTES = 64 * 1024
+    MAX_RECORDS = 10_000
 
     def __init__(self, storage_path: str | Path):
         if not isinstance(storage_path, (str, Path)) or not str(storage_path).strip():
@@ -183,6 +184,8 @@ class TaskCompletionAttestationStore:
                         "Session already has a different immutable completion attestation"
                     )
                 return existing
+            if len(list(self.records_path.glob("*.json"))) >= self.MAX_RECORDS:
+                raise ValueError("Task completion attestation store capacity has been reached")
             fd, temporary = tempfile.mkstemp(
                 prefix=".task-attestation-", suffix=".tmp", dir=self.records_path,
             )
