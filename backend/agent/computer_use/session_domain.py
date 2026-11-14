@@ -462,7 +462,7 @@ def validate_session_snapshot(record: Any) -> None:
     required = {
         "schema_version", "session_id", "request_id", "conversation_id",
         "provider_id", "model_id", "provider_fingerprint", "workspace_id",
-        "task_postcondition_manifest", "policy_fingerprint", "created_at", "deadline_at", "revision",
+        "policy_fingerprint", "created_at", "deadline_at", "revision",
         "iteration_number", "active_iteration_id", "active_tool_call_id",
         "active_operation_id", "tool_calls_used", "operations_used",
         "resource_budget", "status", "cancellation_state", "updated_at",
