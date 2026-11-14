@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from agent.computer_use.operation_feedback import build_operation_feedback
 from agent.computer_use.session_domain import (
     SessionConflict,
     TERMINAL_SESSION_STATUSES,
@@ -248,12 +249,14 @@ def reconcile_terminal_operation_session(
                     payload = {
                         "operation_id": operation_id,
                         "operation_status": operation_status,
+                        "feedback": build_operation_feedback(session, operation),
                     }
             elif session_status == "reconciliation_required":
                 event_type = "Reconciled"
                 payload = {
                     "operation_id": operation_id,
                     "operation_status": operation_status,
+                    "feedback": build_operation_feedback(session, operation),
                 }
             else:
                 raise SessionConflict("Session is not awaiting this Operation's terminal outcome")
