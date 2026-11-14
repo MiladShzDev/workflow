@@ -1,9 +1,10 @@
-## 2026-11-14 — ADR-080 Task evidence/verifier primitives committed; local validation pending
+## 2026-11-14 — ADR-080 Task evidence/verifier primitives and AgentContainer composition correction (LOCAL VALIDATION PENDING)
 
-The Backend now composes a durable Task evidence store and independent Manifest-driven postcondition verifier. This is a source-level increment only: local tests have not yet run on this checkout; native macOS evidence capture is not connected; the verifier emits a candidate, not a durable completion attestation. `SessionCompleted` remains fail-closed. CU-A remains PARTIAL and CU-B BLOCKED. Implementation details and required validation: `docs/implementation/IMPLEMENTATION_STATE.md` and `docs/roadmap/CURRENT_PHASE.md`.
+The Backend composes a durable Task evidence store and independent Manifest-driven postcondition verifier. The developer reported **17 passed, 9 subtests passed** for the primitive modules on checkout `2fb59f95fe018978b3669abb020593234db6ed46`. The next ADR-080 focused suite exposed an AgentContainer initialization error: the evidence store was constructed without its required storage path. AgentContainer now places `computer_use_task_evidence` beside the Computer Use Session store under the same runtime data root, with a composition regression test. The correction has not yet been locally validated. Native macOS evidence capture is not connected; the verifier emits a candidate, not a durable completion attestation. `SessionCompleted` remains fail-closed. CU-A remains PARTIAL and CU-B BLOCKED. Implementation details: `docs/implementation/IMPLEMENTATION_STATE.md` and `docs/roadmap/CURRENT_PHASE.md`.
 
-Latest implementation commit: `29ac91bf39c2d32337885b8ad0a68636f099d4d6`; documentation synchronization commits follow it.
+Latest correction/documentation commit: `8841a6566f832d18c0672ae49992afc704780bf7`.
 
+---
 ---
 
 ## 2026-11-14 — ADR-080 CU-A immutable Task Postcondition Manifest (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
