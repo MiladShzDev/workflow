@@ -1,3 +1,14 @@
+## 2026-11-14 — ADR-080 CU-A Operation terminal recovery and Session reconciliation (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Reused the existing OperationTerminalVerificationUseCase to resume a durable Operation in the narrow unknown/verifying recovery state after all Actions have been reconciled as independently succeeded with durable Evidence.
+- Recovery validates the exact durable Session active Operation and Request/Conversation/Provider/Model bindings. It supports terminal parent Requests after volatile Request scope release without weakening normal active-Request guards.
+- The existing read-only Operation verifier checks the complete canonical success-condition set. No Action dispatch occurs during recovery; deadline expiry blocks new dispatch but does not block safety-critical read-only reconciliation.
+- Durable Operation success/failure is followed by CAS/idempotent Session OperationVerified / Reconciled events. Terminal Request cancellation/failure/expiry is applied only after the active Operation fence is cleared. Completed Request without Session completion Evidence fails closed.
+- Terminal Operation replay retries Session event persistence after a crash between stores. Verifier-unavailable recovery remains retryable.
+- Regression tests: terminal Request recovery, verifier retry, Session binding mismatch, verified Operation failure feedback and cross-store crash repair.
+- Source/test commits: see docs/implementation/IMPLEMENTATION_STATE.md.
+- Status: local validation NOT RUN. CU-A remains PARTIAL; CU-B must not start.
+
 ## 2026-11-13 — ADR-080 CU-A bounded unknown Action reconciliation (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Operation Action ledger persists a single-use `dispatch_started_at` marker before dispatch. A marker already present blocks a second execution attempt; failure to persist the marker blocks dispatch.
