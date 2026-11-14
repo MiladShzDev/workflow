@@ -269,7 +269,7 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
                 self.session["session_id"],
                 expected_revision=self.session["revision"],
                 attestation_sha256=record["attestation_id"],
-                idempotency_key="direct-store-terminal-request",
+                idempotency_key=f"task-completed:{record['attestation_id']}",
             )
         self.assertEqual(
             self.sessions.get(self.session["session_id"])["status"],
