@@ -18,7 +18,7 @@ from agent.computer_use.operation_terminal_verification import (
 )
 from agent.computer_use.operation_models import ComputerUseOperation
 from agent.computer_use.outcome_verification import ActionOutcomeAttestation
-from agent.computer_use.session_domain import create_session_snapshot, new_session_id, utc_now
+from agent.computer_use.session_domain import (\n    build_policy_fingerprint,\n    create_session_snapshot,\n    new_session_id,\n    utc_now,\n)
 from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
 
@@ -284,7 +284,9 @@ class OperationTerminalVerificationTests(unittest.TestCase):
             "computer_use_enabled": True,
             "computer_use_operation_id": self.operation.operation_id,
             "provider": "provider-local",
+            "computer_use_provider_id": "provider-local",
             "computer_use_model_id": "model-local",
+            "computer_use_provider_fingerprint": "a" * 64,
         }
         self.release_calls = 0
 
@@ -317,7 +319,10 @@ class OperationTerminalVerificationTests(unittest.TestCase):
             session_store=session_store,
         )
 
-    def _make_reconciliation_session(self, *, cancelled=False, provider_id="provider-local"):
+    def _make_reconciliation_session(
+        self, *, cancelled=False, provider_id="provider-local",
+        policy_fingerprint=None,
+    ):
         now = utc_now()
         snapshot = create_session_snapshot(
             session_id=new_session_id(),
@@ -326,7 +331,7 @@ class OperationTerminalVerificationTests(unittest.TestCase):
             provider_id=provider_id,
             model_id="model-local",
             provider_fingerprint="a" * 64,
-            policy_fingerprint="b" * 64,
+            policy_fingerprint=policy_fingerprint or build_policy_fingerprint(),
             created_at=now,
             deadline_at=now + timedelta(minutes=10),
             workspace_id=None,
@@ -589,6 +594,42 @@ class OperationTerminalVerificationTests(unittest.TestCase):
             "status": "cancelled",
             "computer_use_operation_id": None,
         })
+
+        result = self._use_case(session_store=self.session_store).verify_and_finalize(self._request())
+
+        self.assertEqual(result.status, OperationTerminalVerificationStatus.CONFLICT)
+        self.assertEqual(result.result_code, "durable_session_operation_binding_mismatch")
+        self.assertEqual(self.verifier.calls, 0)
+
+    def test_unknown_operation_recovery_rejects_provider_fingerprint_mismatch(self):
+        self._make_reconciliation_session()
+        self._mark_operation_unknown_after_action_reconciliation()
+        self.request_state["computer_use_provider_fingerprint"] = "c" * 64
+
+        result = self._use_case(session_store=self.session_store).verify_and_finalize(self._request())
+
+        self.assertEqual(result.status, OperationTerminalVerificationStatus.CONFLICT)
+        self.assertEqual(result.result_code, "durable_session_operation_binding_mismatch")
+        self.assertEqual(self.verifier.calls, 0)
+        self.assertEqual(
+            self.approval_store.get_operation(self.operation.operation_id)["status"],
+            "unknown",
+        )
+
+    def test_unknown_operation_recovery_rejects_request_provider_id_mismatch(self):
+        self._make_reconciliation_session()
+        self._mark_operation_unknown_after_action_reconciliation()
+        self.request_state["computer_use_provider_id"] = "different-provider"
+
+        result = self._use_case(session_store=self.session_store).verify_and_finalize(self._request())
+
+        self.assertEqual(result.status, OperationTerminalVerificationStatus.CONFLICT)
+        self.assertEqual(result.result_code, "durable_session_operation_binding_mismatch")
+        self.assertEqual(self.verifier.calls, 0)
+
+    def test_unknown_operation_recovery_rejects_session_policy_drift(self):
+        self._make_reconciliation_session(policy_fingerprint="b" * 64)
+        self._mark_operation_unknown_after_action_reconciliation()
 
         result = self._use_case(session_store=self.session_store).verify_and_finalize(self._request())
 
