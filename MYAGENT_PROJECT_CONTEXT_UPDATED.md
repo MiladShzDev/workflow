@@ -1,3 +1,11 @@
+## 2026-11-14 — ADR-080 Task evidence/verifier primitives committed; local validation pending
+
+The Backend now composes a durable Task evidence store and independent Manifest-driven postcondition verifier. This is a source-level increment only: local tests have not yet run on this checkout; native macOS evidence capture is not connected; the verifier emits a candidate, not a durable completion attestation. `SessionCompleted` remains fail-closed. CU-A remains PARTIAL and CU-B BLOCKED. Implementation details and required validation: `docs/implementation/IMPLEMENTATION_STATE.md` and `docs/roadmap/CURRENT_PHASE.md`.
+
+Source head at this documentation update: `fdc211e409fc19b66f90d31667b93588e636db4a` (documentation commits continue after this point).
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A immutable Task Postcondition Manifest (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added a versioned Backend canonicalizer for Task postconditions. The manifest binds the normalized original Task text SHA-256 to a closed, bounded set of user-declared application state postconditions (application_running, application_focused). Backend—not the caller or Provider—assigns the verifier (macos.operation_state.v1) and evidence source (macos.accessibility).
