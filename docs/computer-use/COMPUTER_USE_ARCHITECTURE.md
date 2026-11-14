@@ -79,9 +79,9 @@ Task
 | الزام یک Provider در حالت Computer Use | `backend/api/task.py` | پیاده‌سازی‌شده |
 | TaskRunner | `backend/agent/task_runner.py` | پیاده‌سازی‌شده |
 | ProviderBridge متنی | `backend/agent/execution/provider_bridge.py` | پیاده‌سازی‌شده؛ Tool interface عمومی نیست |
-| Provider Tool Call/Result envelope v1 | `backend/agent/computer_use/provider_tool_contract.py` | مدل immutable و validation/correlation source-implemented؛ local validation pending؛ بدون registry/dispatch |
+| Provider Tool Call/Result envelope v1 | `backend/agent/computer_use/provider_tool_contract.py` | مدل immutable و validation/correlation پیاده‌سازی‌شده؛ تست متمرکز طبق گزارش توسعه‌دهنده PASS؛ بدون registry/dispatch |
 | Request-bound Computer Use bootstrap | `backend/api/computer_use_disclosures.py` | پیاده‌سازی‌شده؛ Task Session نیست |
-| Session domain و state machine | `backend/agent/computer_use/session_domain.py` | پیاده‌سازی‌شده؛ orchestration عمومی Provider هنوز متصل نیست |
+| Session domain و state machine | `backend/agent/computer_use/session_domain.py` | هم‌بستگی durable شناسه Provider interaction با iteration و Tool Call source-implemented؛ validation محلی pending؛ orchestration عمومی Provider هنوز متصل نیست |
 | Durable Session snapshot/event store و recovery | `backend/agent/computer_use/session_store.py`, `backend/agent/computer_use/session_lifecycle.py` | startup و Request recovery، Action-level Launch/Focus و Operation-to-Session terminal reconciliation با CAS/idempotency در سورس پیاده‌سازی‌شده؛ `SessionRejected` برای Request صریحاً rejected از `SessionFailed` تفکیک شده و unknown Operation همچنان تا reconciliation fence می‌ماند؛ rejection batch با ۴۹ تست متمرکز و کل Backend (۳٬۰۲۲ تست موفق، ۱۱ Skip و ۴۶۰ subtests) طبق گزارش محلی توسعه‌دهنده PASS شده است؛ checkout تست‌شده با `git rev-parse HEAD` توسط توسعه‌دهنده تأیید شد: `222bf328cef1487a983531319b0b55eb0aa9bdfa`؛ E2E همچنان باز است؛ terminal Request callback اکنون legacy pending approvals و Operationهای `awaiting_user_approval`/`approved` را پیش از Session terminalization لغو می‌کند و در صورت شکست cleanup، Session reconciliation را تا retry متوقف نگه می‌دارد؛ Operationهای executing/unknown دست‌نخورده می‌مانند؛ validation محلی این batch pending است |
 | Task-level Session lifecycle | `backend/agent/task_runner.py`, `backend/api/task.py`, `backend/core/agent_container.py` | admission، cancellation/terminal reconciliation و startup recovery orchestration پیاده‌سازی‌شده؛ validation محلی و independent Operation reconciliation باز است |
 | Session-level Provider interaction، Tool routing و replanning | — | پیاده‌سازی نشده |
@@ -152,7 +152,7 @@ Computer Use برای مشاهده/کنترل IDE یا Browser است؛ Local Ag
 ## 6. قابلیت‌هایی که هنوز وجود ندارند
 
 - cancellation و terminal reconciliation بین RequestState و Session و startup recovery orchestration اکنون پیاده‌سازی شده‌اند. Operation در حال اجرا با outcome نامعلوم در `RECONCILIATION_REQUIRED` fence می‌شود و تا independent reconciliation قابل terminalize یا replay نیست.
-- primitiveهای Typed و immutable برای Provider Tool Call/Result در `provider_tool_contract.py` پیاده‌سازی شده‌اند؛ اعتبارسنجی محلی pending است. Registry مورد اعتماد، capability negotiation، adapter و dispatch هنوز پیاده‌سازی نشده‌اند.
+- primitiveهای Typed و immutable برای Provider Tool Call/Result در `provider_tool_contract.py` پیاده‌سازی شده‌اند و تست متمرکز آن طبق گزارش توسعه‌دهنده PASS شده است. هم‌بستگی durable Provider interaction در Session domain source-implemented و validation محلی آن pending است. Registry مورد اعتماد، capability negotiation، adapter و dispatch هنوز پیاده‌سازی نشده‌اند.
 - generic tool-call dispatch برای Local و API providers
 - capability discovery در سطح Session
 - iteration persistence و feedback routing
