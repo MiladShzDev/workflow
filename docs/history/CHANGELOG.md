@@ -1,3 +1,10 @@
+## 2026-11-13 — ADR-080 CU-A unknown Action reconciliation source increment
+
+- Added a durable pre-dispatch marker for Operation Actions and a single-use replay fence.
+- Added read-only unknown Action reconciliation for Launch/Focus, durable trusted Evidence persistence, and a local authenticated API route.
+- Added restart, success/failure, pre-dispatch rejection and API identity regression tests.
+- Local validation pending; no PASS is claimed. Operation-level terminal reconciliation and Session finalization remain open.
+
 ## 2026-11-13 — ADR-080 CU-A lifecycle callback regression correction validated
 
 - Developer reran `backend/tests/test_agent_container_computer_use_composition.py`: **17 passed, 5 subtests**.
