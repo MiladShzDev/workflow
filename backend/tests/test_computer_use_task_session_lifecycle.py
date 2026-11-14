@@ -137,6 +137,19 @@ class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
             ["SessionCancellationRequested", "ReconciliationRequired"],
         )
 
+    def test_deadline_expiry_keeps_executing_operation_in_reconciliation(self):
+        from unittest.mock import patch
+        from datetime import datetime
+
+        self._make_executing()
+        future = datetime.fromisoformat(self.session["deadline_at"]) + timedelta(seconds=1)
+        with patch("agent.computer_use.session_store.utc_now", return_value=future):
+            self.store.expire_due_sessions()
+
+        recovered = self.store.get(self.session["session_id"])
+        self.assertEqual(recovered["status"], SessionStatus.RECONCILIATION_REQUIRED.value)
+        self.assertIsNotNone(recovered["active_operation_id"])
+
     def test_failed_request_during_execution_preserves_unknown_side_effect(self):
         self._make_executing()
         result = reconcile_terminal_request_session(
