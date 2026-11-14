@@ -596,7 +596,6 @@ class _AgentShellState extends State<AgentShell> {
     final operationId = operation['operation_id']?.toString();
     final approvalId = operation['approval_id']?.toString();
     final digest = operation['operation_digest']?.toString();
-    final requestId = operation['request_id']?.toString();
     if (conversationId == null ||
         operationId == null ||
         approvalId == null ||
