@@ -331,7 +331,7 @@ class OperationTerminalVerificationTests(unittest.TestCase):
             deadline_at=now + timedelta(minutes=10),
             workspace_id=None,
         )
-        session = self.session_store.create(snapshot, idempotency_key="task-session")["session"]
+        session = self.session_store.create(snapshot, idempotency_key="task-session")
         session = self.session_store.record_event(
             session["session_id"], expected_revision=session["revision"],
             event_type="SessionActivated", payload={}, idempotency_key="activate",
