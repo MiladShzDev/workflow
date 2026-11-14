@@ -80,9 +80,9 @@ Task
 | TaskRunner | `backend/agent/task_runner.py` | پیاده‌سازی‌شده |
 | ProviderBridge متنی | `backend/agent/execution/provider_bridge.py` | پیاده‌سازی‌شده؛ Tool interface عمومی نیست |
 | Request-bound Computer Use bootstrap | `backend/api/computer_use_disclosures.py` | پیاده‌سازی‌شده؛ Task Session نیست |
-| Session domain و state machine | `backend/agent/computer_use/session_domain.py` | پیاده‌سازی‌شده؛ هنوز به TaskRunner متصل نیست |
-| Durable Session snapshot/event store و recovery پایه | `backend/agent/computer_use/session_store.py` | پیاده‌سازی‌شده؛ Task lifecycle integration و cross-store reconciliation باز است |
-| Task-level Session admission | `backend/agent/task_runner.py`, `backend/api/task.py` | ایجاد durable Session پس از RequestState با idempotency بر مبنای Request؛ terminal/cancellation reconciliation باز است |
+| Session domain و state machine | `backend/agent/computer_use/session_domain.py` | پیاده‌سازی‌شده؛ orchestration عمومی Provider هنوز متصل نیست |
+| Durable Session snapshot/event store و recovery پایه | `backend/agent/computer_use/session_store.py`, `backend/agent/computer_use/session_lifecycle.py` | recovery در startup و Request-to-Session terminal reconciliation پیاده‌سازی‌شده؛ independent resolution برای outcome نامعلوم باز است |
+| Task-level Session lifecycle | `backend/agent/task_runner.py`, `backend/api/task.py`, `backend/core/agent_container.py` | admission، cancellation/terminal reconciliation و startup recovery orchestration پیاده‌سازی‌شده؛ validation محلی و independent Operation reconciliation باز است |
 | Session-level Provider interaction، Tool routing و replanning | — | پیاده‌سازی نشده |
 
 ### 5.2 Operation و Approval
@@ -148,13 +148,13 @@ Computer Use برای مشاهده/کنترل IDE یا Browser است؛ Local Ag
 
 ## 6. قابلیت‌هایی که هنوز وجود ندارند
 
-- cancellation و terminal reconciliation بین RequestState و Session، و restart recovery در سطح Task هنوز تکمیل نشده‌اند؛ Session admission اکنون در TaskRunner ایجاد durable دارد.
+- cancellation و terminal reconciliation بین RequestState و Session و startup recovery orchestration اکنون پیاده‌سازی شده‌اند. Operation در حال اجرا با outcome نامعلوم در `RECONCILIATION_REQUIRED` fence می‌شود و تا independent reconciliation قابل terminalize یا replay نیست.
 - Unified Provider Tool Interface
 - generic tool-call dispatch برای Local و API providers
 - capability discovery در سطح Session
 - iteration persistence و feedback routing
 - provider replanning loop
-- recovery/reconciliation در سطح Session
+- independent reconciliation و resolution برای native Operationهای دارای outcome نامعلوم
 - اتصال end-to-end Computer Use Agent و Local Agent زیر یک Task
 - Task چندمرحله‌ای واقعی با مشاهده، عمل، تأیید نتیجه و replanning عمومی
 
