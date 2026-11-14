@@ -401,7 +401,10 @@ class AgentContainer:
             intelligence=self.local_intelligence,
             materialization=self.mission_project_plan_materialization,
         )
-        self.request_worker = RequestWorker(self.execution_engine)
+        self.request_worker = RequestWorker(
+            self.execution_engine,
+            prepare_computer_use_completion=self._prepare_request_completion,
+        )
 
         checkpoint_store = ProjectLifecycleCheckpointStore(
             Path(__file__).resolve().parent.parent / "data" / "project_lifecycle_checkpoints.json"
