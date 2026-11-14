@@ -415,7 +415,6 @@ class OperationTerminalVerificationTests(unittest.TestCase):
 
     def test_terminal_operation_replay_repairs_session_after_cross_store_crash(self):
         self._make_reconciliation_session(cancelled=True)
-        self._mark_operation_unknown_after_action_reconciliation()
 
         # Simulate a crash after the Operation terminal write but before its
         # independent Session event is appended.
