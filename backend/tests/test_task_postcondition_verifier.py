@@ -34,7 +34,7 @@ class TaskPostconditionVerifierTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def add_evidence(self, condition, *, observed=True, observed_at=None, application_id=None):
+    def add_evidence(self, condition, *, observed=True, observed_at=None, application_id=None, source_adapter_id="macos.accessibility"):
         application_id = application_id or "com.example.editor"
         observed_at = observed_at or self.now.isoformat()
         payload = {
@@ -43,7 +43,7 @@ class TaskPostconditionVerifierTests(unittest.TestCase):
             "observed": observed,
             "pid": 123,
             "observed_at": observed_at,
-            "source_adapter_id": "macos.accessibility",
+            "source_adapter_id": source_adapter_id,
             "capability_id": "ui.accessibility",
             "capability_operation": "verify_application_state",
         }
@@ -61,7 +61,7 @@ class TaskPostconditionVerifierTests(unittest.TestCase):
             source_evidence_ref=f"local-{condition}",
             observed_at=observed_at,
             content=json.dumps(payload).encode(),
-            idempotency_key=f"evidence-{condition}",
+            idempotency_key=f"evidence-{condition}-{observed}-{observed_at}",
         )
         return key, record["evidence_id"]
 
@@ -148,27 +148,17 @@ class TaskPostconditionVerifierTests(unittest.TestCase):
         self.assertEqual(result.reason, "task_postcondition_manifest_invalid")
 
     def test_provider_or_unknown_evidence_source_fails_closed(self):
-        evidence_ids = self.complete_evidence_set()
-        key, evidence_id = self.add_evidence("application_running")
-        metadata, _ = self.store.read_observation(
-            evidence_id=evidence_id,
-            request_id=self.session["request_id"],
-            session_id=self.session["session_id"],
-            conversation_id=self.session["conversation_id"],
-            task_sha256=self.manifest["task_sha256"],
-            manifest_sha256=self.manifest["manifest_sha256"],
-            application_id="com.example.editor",
-            condition="application_running",
+        running_key, running_id = self.add_evidence(
+            "application_running", source_adapter_id="provider.claim"
         )
-        self.assertEqual(metadata["evidence_source"], "macos.accessibility")
-        evidence_ids[key] = evidence_id
+        focused_key, focused_id = self.add_evidence("application_focused")
         result = self.verifier.verify(
             session=self.session,
             request_id=self.session["request_id"],
-            evidence_ids=evidence_ids,
+            evidence_ids={running_key: running_id, focused_key: focused_id},
         )
-        self.assertEqual(result.reason, "task_postcondition_evidence_binding_invalid")
-
+        self.assertEqual(result.reason, "task_postcondition_evidence_identity_invalid")
+        self.assertIsNone(result.attestation_candidate)
     def test_unverifiable_empty_manifest_never_completes(self):
         session = dict(self.session)
         session["task_postcondition_manifest"] = build_task_postcondition_manifest(self.task)
