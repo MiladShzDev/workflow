@@ -88,6 +88,11 @@ class TaskCompletionAttestationStoreTests(unittest.TestCase):
         with self.assertRaises(TaskCompletionAttestationConflict):
             self.store.persist(second)
 
+    def test_attestation_record_count_is_bounded(self):
+        self.store.MAX_RECORDS = 0
+        with self.assertRaisesRegex(ValueError, "capacity"):
+            self.store.persist(candidate())
+
     def test_corrupt_durable_attestation_fails_closed(self):
         record = self.store.persist(candidate())
         path = self.store.records_path / ("a" * 32 + ".json")
