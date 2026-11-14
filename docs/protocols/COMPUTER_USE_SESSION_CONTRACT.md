@@ -2,7 +2,7 @@
 
 **نسخه:** 1.0  
 **تاریخ تصویب معماری:** 2026-11-13  
-**وضعیت:** قرارداد معماری پذیرفته‌شده؛ Task-level durable Session admission و Request/Session lifecycle پیاده‌سازی شده؛ Action-level Launch/Focus و Operation-level terminal recovery به‌صورت read-only در سورس پیاده‌سازی شده‌اند؛ اتصال terminal Operation به Session با CAS/idempotency افزوده شده؛ validation محلی batch جدید pending است  
+**وضعیت:** قرارداد معماری پذیرفته‌شده؛ Task-level durable Session admission و Request/Session lifecycle پیاده‌سازی شده؛ Action-level Launch/Focus و Operation-level terminal recovery به‌صورت read-only در سورس پیاده‌سازی شده‌اند؛ اتصال terminal Operation به Session با CAS/idempotency افزوده شده؛ identity-fence batch در 2026-11-14 با تست‌های متمرکز و کل Backend suite اعتبارسنجی محلی شده است؛ پذیرش end-to-end همچنان باز است  
 **مرجع تصمیم:** [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract)  
 **دامنه:** Backend، Desktop، Agent Core، Provider adapters، Computer Use و Workspace boundary
 
@@ -96,6 +96,8 @@ Session جایگزین Request یا Operation نیست. Request مالک چرخ�
 هویت Provider/Model/Endpoint از داده قابل اعتماد تنظیمات و RequestState به‌دست می‌آید؛ Provider نمی‌تواند fingerprint یا consent را خودش تعیین کند.
 
 تغییر Provider یا Model در Session فعال ممنوع است. تعویض مقصد نیازمند Session جدید یا انتقال صریح و مجاز با اعتبارسنجی دوباره همه مجوزها، Evidence و هویت Request است. هیچ انتقالی نباید به‌طور ضمنی انجام شود.
+
+**الزام تطبیق در بازیابی و terminal reconciliation:** پیش از هر transition از Request terminal به Session یا از terminal Operation به Session، Backend باید RequestState معتبر را با snapshot پایدار Session تطبیق دهد: `request_id`، `conversation_id`، Provider ID canonical و Computer Use، `model_id`، `computer_use_provider_fingerprint` و `computer_use_enabled=true`. مسیر read-only Operation terminal recovery علاوه بر این باید `session.request_id` و `policy_fingerprint` را با Request و fingerprint سیاست جاری Backend تطبیق دهد. هر اختلافی باید پیش از verifier یا هر mutation در Session با خطای fail-closed متوقف شود؛ recovery مجاز به بازسازی یا جایگزینی binding از داده‌ی Provider یا Request scope ناپایدار نیست. این بررسی هویت، مجوز dispatch جدید ایجاد نمی‌کند و هیچ Action نامعلومی را replay نمی‌کند.
 
 ## 5. Session State Machine
 
