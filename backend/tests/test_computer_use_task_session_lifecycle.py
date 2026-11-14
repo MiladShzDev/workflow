@@ -37,6 +37,18 @@ class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
+    def _request_state(self, status):
+        return {
+            "request_id": self.request_id,
+            "conversation_id": "c" * 32,
+            "status": status,
+            "computer_use_enabled": True,
+            "provider": "provider-local",
+            "computer_use_provider_id": "provider-local",
+            "computer_use_model_id": "model-local",
+            "computer_use_provider_fingerprint": "a" * 64,
+        }
+
     def _make_executing(self):
         session = self.store.record_event(
             self.session["session_id"], expected_revision=1,
@@ -102,7 +114,7 @@ class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
 
     def test_cancelled_request_cancels_idle_session_idempotently(self):
         result = reconcile_terminal_request_session(
-            self.store, {"request_id": self.request_id, "status": "cancelled"},
+            self.store, self._request_state("cancelled"),
         )
         self.assertEqual(result["status"], SessionStatus.CANCELLED.value)
         self.assertEqual(result["cancellation_state"], "cancelled")
@@ -111,23 +123,45 @@ class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
             ["SessionCreated", "SessionCancellationRequested", "SessionCancelled"],
         )
         repeated = reconcile_terminal_request_session(
-            self.store, {"request_id": self.request_id, "status": "cancelled"},
+            self.store, self._request_state("cancelled"),
         )
         self.assertEqual(repeated, result)
         self.assertEqual(len(self.store.list_events(result["session_id"])), 3)
 
     def test_completed_request_without_completion_evidence_fails_session_closed(self):
         result = reconcile_terminal_request_session(
-            self.store, {"request_id": self.request_id, "status": "completed"},
+            self.store, self._request_state("completed"),
         )
         self.assertEqual(result["status"], SessionStatus.FAILED.value)
         event = self.store.list_events(result["session_id"])[-1]
         self.assertEqual(event["payload"]["reason"], "request_completed_without_session_completion_evidence")
 
+    def test_terminal_request_reconciliation_rejects_provider_fingerprint_mismatch(self):
+        state = self._request_state("cancelled")
+        state["computer_use_provider_fingerprint"] = "c" * 64
+
+        with self.assertRaises(SessionConflict):
+            reconcile_terminal_request_session(self.store, state)
+
+        unchanged = self.store.get(self.session["session_id"])
+        self.assertEqual(unchanged["revision"], self.session["revision"])
+        self.assertEqual(unchanged["status"], SessionStatus.CREATED.value)
+
+    def test_terminal_request_reconciliation_rejects_provider_identity_mismatch(self):
+        state = self._request_state("failed")
+        state["computer_use_provider_id"] = "different-provider"
+
+        with self.assertRaises(SessionConflict):
+            reconcile_terminal_request_session(self.store, state)
+
+        unchanged = self.store.get(self.session["session_id"])
+        self.assertEqual(unchanged["revision"], self.session["revision"])
+        self.assertEqual(unchanged["status"], SessionStatus.CREATED.value)
+
     def test_cancel_during_execution_requires_reconciliation_and_never_cancels_operation(self):
         executing = self._make_executing()
         result = reconcile_terminal_request_session(
-            self.store, {"request_id": self.request_id, "status": "cancelled"},
+            self.store, self._request_state("cancelled"),
         )
         self.assertEqual(result["status"], SessionStatus.RECONCILIATION_REQUIRED.value)
         self.assertEqual(result["cancellation_state"], "cancel_requested")
@@ -153,7 +187,7 @@ class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
     def test_failed_request_during_execution_preserves_unknown_side_effect(self):
         self._make_executing()
         result = reconcile_terminal_request_session(
-            self.store, {"request_id": self.request_id, "status": "failed"},
+            self.store, self._request_state("failed"),
         )
         self.assertEqual(result["status"], SessionStatus.RECONCILIATION_REQUIRED.value)
         self.assertIsNotNone(result["active_operation_id"])
@@ -163,7 +197,7 @@ class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
         recovered = self.store.recover_interrupted()
         self.assertEqual(recovered["reconciliation_required"], 1)
         result = reconcile_terminal_request_session(
-            self.store, {"request_id": self.request_id, "status": "cancelled"},
+            self.store, self._request_state("cancelled"),
         )
         self.assertEqual(result["status"], SessionStatus.RECONCILIATION_REQUIRED.value)
         self.assertEqual(result["cancellation_state"], "cancel_requested")
