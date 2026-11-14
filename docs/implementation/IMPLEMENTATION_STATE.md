@@ -1,3 +1,15 @@
+## 2026-11-14 — ADR-080 CU-A durable Task evidence store and verifier primitives (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `backend/agent/computer_use/task_completion_evidence_store.py`. It stores bounded immutable JSON evidence records with atomic replace/fsync, POSIX file locking, restrictive permissions, content SHA-256, and exact Request/Session/Conversation/Task/Manifest/application/condition binding. Same Task/Session idempotency-key reuse with changed content or metadata conflicts.
+- Added `backend/agent/computer_use/task_postcondition_verifier.py`. It validates the immutable Task Manifest, exact evidence coverage, identity binding, evidence source/verifier metadata, strict observation schema, positive PID, true postcondition and a 30-second freshness window (2-second future skew). It emits only an attestation candidate.
+- AgentContainer composes both services. The store is durable; the verifier is read-only. Neither changes Session state. The attestation candidate is not persisted and cannot authorize `SessionCompleted`.
+- Added focused tests in `backend/tests/test_task_completion_evidence_store.py` and `backend/tests/test_task_postcondition_verifier.py`.
+- Source/test commits: `8567c6f2883e445ce804213f013b2568f5749afa`, `16de8cfcbb594737cf755a629322d05981433d7f`, `975e2bd6aae5e5ac715521fef20386c6d842f418`, `733b327a8c84e7b0c4ab480e1d03e0b7959f7a33`, `b02217e7bcbc6ee8541b13462199c9d346ab47e1`, `e136303a2cde41f3dc87ed505ef893ba27b0f9e2`, `db00beb86888284dfe49bef7b591fdf3e4ee8527`.
+- **Known boundary:** native macOS observation capture has not yet been wired to `store_observation`; the new module is a Backend-owned persistence/verification primitive, not proof of a live macOS state. No finalizer, durable attestation ledger, or completion transition is enabled.
+- **Validation:** pending local execution. Do not mark PASS until the developer runs the new tests, ADR-080 focused regressions and full `backend/tests` on the exact resulting checkout.
+- **Status:** CU-A PARTIAL; CU-B BLOCKED.
+
+---
 ## 2026-11-14 — ADR-080 CU-A immutable Task Postcondition Manifest (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added a versioned Backend canonicalizer for Task postconditions. The manifest binds the normalized original Task text SHA-256 to a closed, bounded set of user-declared application state postconditions (application_running, application_focused). Backend—not the caller or Provider—assigns the verifier (macos.operation_state.v1) and evidence source (macos.accessibility).
