@@ -1804,3 +1804,12 @@ The exact Action request fence is released only after the terminal ledger write 
 - Source commit: b7288ac232fac26a8de6b9ee80bd895765fbb7ab; final test commit/checkout: 50ee7ea1ab15c7edb1ce053da0a627e3274efd1c.
 - Developer-reported focused validation: pytest -q backend/tests/test_computer_use_operation_api.py — **23 passed, 6 subtests passed in 0.56s**. This is one focused API module only; full-suite and Desktop behavior remain unvalidated.
 - Trusted Backend-owned Task completion attestation is not implemented yet. The endpoint intentionally remains fail-closed; this does not close CU-A. This documentation-only synchronization is not tested. Preserve backend/data/ and data/.
+
+## 2026-11-14 — ADR-080 CU-A Backend-owned completion trigger
+
+- The authenticated local Desktop Session completion route now triggers independent Backend Task postcondition capture and verification rather than unconditionally rejecting or trusting a client assertion.
+- Only a persisted completion attestation can authorize the RequestStateManager's serialized SessionCompleted + Request completion commit. Unverified evidence keeps the Request open; Request/Session identity and awaiting-state checks happen before capture.
+- Added four API regression tests for prepared completion, unverified evidence, non-awaiting Request rejection and Session identity mismatch. Backend validation is pending; see docs/history/VALIDATION_LOG.md.
+- Source/test commits: 70dcf98d2cb347244a02005cc4717a3828884151, 294c93e047f8c4a386390d739ccbe04647aad97c, aa348239c702c11eca36690f80619ee96f9d8142, a0fbd3df52f2169f29099a4dede0861f2e928790.
+- Developer-reported Desktop focused validation: 47 tests passed; formatter checked 3 files with 0 changes on the last synchronized source checkout. This does not validate the new Backend path or live macOS/TCC.
+- CU-A remains PARTIAL; CU-B remains BLOCKED. Preserve backend/data/ and data/.
