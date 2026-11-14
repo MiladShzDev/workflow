@@ -1182,3 +1182,48 @@ class ComputerUseOperationApiTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_session_completion_rejects_client_assertion_without_mutating_request_or_evidence(self):
+        with (
+            patch.object(
+                approval_api.conversation_store,
+                "find_request_conversation",
+                return_value=self.conversation_id,
+            ),
+            patch.object(
+                approval_api.container.request_manager,
+                "complete_computer_use_session",
+            ) as complete_request,
+            patch.object(
+                approval_api.approval_store,
+                "cancel_unconsumed_for_request",
+            ) as cancel_approvals,
+            patch.object(
+                approval_api.approval_store,
+                "cancel_unconsumed_operations_for_request",
+            ) as cancel_operations,
+            patch.object(
+                approval_api.container.computer_use_observation_registry,
+                "clear_request",
+            ) as clear_observations,
+            patch.object(
+                approval_api.visual_evidence_store,
+                "clear_request",
+            ) as clear_visual_evidence,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/sessions/{self.request_id}/complete",
+                json={"conversation_id": self.conversation_id},
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {
+            "success": False,
+            "status": "trusted_completion_evidence_required",
+        })
+        complete_request.assert_not_called()
+        cancel_approvals.assert_not_called()
+        cancel_operations.assert_not_called()
+        clear_observations.assert_not_called()
+        clear_visual_evidence.assert_not_called()
