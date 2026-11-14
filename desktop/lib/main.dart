@@ -2247,18 +2247,22 @@ class _AgentShellState extends State<AgentShell> {
             ComputerUseSessionCompletionTrigger.modelCompletionSignal,
           )) {
             try {
-            final completed =
-                await NativeInferenceService.completeComputerUseSession(
-              requestId: requestId,
-              conversationId: conversationId,
-            );
-            if (completed) {
-              _computerUseRequestPrompts.remove(requestId);
-            } else {
-              responseText =
-                  '$responseText\n\nBackend هنوز شواهد مستقل تکمیل Task را صادر نکرده است؛ نشست باز و نتیجه تأییدنشده باقی می‌ماند.';
-            }
+              final completed =
+                  await NativeInferenceService.completeComputerUseSession(
+                requestId: requestId,
+                conversationId: conversationId,
+              );
+              if (completed) {
+                _computerUseRequestPrompts.remove(requestId);
+              } else {
+                responseText =
+                    '$responseText\n\nBackend هنوز شواهد مستقل تکمیل Task را صادر نکرده است؛ نشست باز و نتیجه تأییدنشده باقی می‌ماند.';
+              }
             } catch (error) {
+              debugPrint('COMPUTER USE SESSION COMPLETION ERROR: $error');
+              responseText =
+                  '$responseText\n\nوضعیت بستن نشست Computer Use تأیید نشد.';
+            }
               debugPrint('COMPUTER USE SESSION COMPLETION ERROR: $error');
               responseText =
                   '$responseText\n\nوضعیت بستن نشست Computer Use تأیید نشد.';
