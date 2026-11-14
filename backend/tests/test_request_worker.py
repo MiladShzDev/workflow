@@ -186,6 +186,7 @@ class RequestWorkerLifecycleTests(RequestStoreIsolationMixin, unittest.IsolatedA
         self.assertEqual(result["status"], "failed")
         self.assertEqual(manager.get("worker-cu-expired")["status"], "failed")
         self.assertEqual(engine.calls, [])
+        self.assertEqual(engine.cancel_calls, [])
 
     async def test_queue_wait_consumes_computer_use_request_deadline(self):
         manager = RequestStateManager()
@@ -211,6 +212,7 @@ class RequestWorkerLifecycleTests(RequestStoreIsolationMixin, unittest.IsolatedA
         self.assertEqual(result["status"], "failed")
         self.assertNotIn("worker-cu-queued", engine.calls)
         self.assertEqual(manager.get("worker-cu-queued")["status"], "failed")
+        self.assertNotIn("worker-cu-queued", engine.cancel_calls)
 
     async def test_malformed_computer_use_deadline_fails_closed(self):
         manager = RequestStateManager()
