@@ -1,3 +1,23 @@
+## 2026-11-14 — ADR-080 distinct Request rejection terminal outcome (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added the explicit terminal Session status `REJECTED` and append-only `SessionRejected` event. Parent Request status `rejected` now maps to this outcome rather than `SessionFailed`.
+- Operation-level `ApprovalDecided(decision=rejected)` remains distinct: it rejects only the proposed Operation and leaves the Task Session active for replanning.
+- Rejection cannot clear an executing or unknown Operation. Parent Request rejection first preserves `RECONCILIATION_REQUIRED`; after independent terminal Operation reconciliation, the Session transitions to `REJECTED`. Deadline expiry and an already accepted cancellation retain precedence.
+- Regression tests cover idempotent idle rejection and the executing/unknown Operation fence through terminal reconciliation.
+- **Local validation pending; no PASS is claimed.**
+- Required focused command:
+  ```bash
+  pytest -q \
+    backend/tests/test_computer_use_task_session_lifecycle.py \
+    backend/tests/test_computer_use_session_store.py \
+    backend/tests/test_computer_use_operation_terminal_verification.py
+  ```
+- If focused tests pass, run `pytest -q backend/tests`.
+- Prior developer-reported full Backend PASS on checkout `94c1a20d3ace853d06c24c667f494a683b0f5b31` predates this rejection-state batch and is not evidence for these changes.
+- CU-A remains PARTIAL; CU-B remains BLOCKED. Live macOS/TCC and Desktop/macOS E2E remain separate acceptance gates.
+
+---
+
 ## 2026-11-14 — ADR-080 macOS Focus identity and Request terminal-cleanup regression correction (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Exact developer-confirmed local checkout: `94c1a20d3ace853d06c24c667f494a683b0f5b31` on `main`; fast-forward from `d0aaa4048` completed successfully.
