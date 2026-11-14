@@ -467,7 +467,11 @@ def validate_session_snapshot(record: Any) -> None:
         "active_operation_id", "tool_calls_used", "operations_used",
         "resource_budget", "status", "cancellation_state", "updated_at",
     }
-    if not isinstance(record, dict) or set(record) != required:
+    if (
+        not isinstance(record, dict)
+        or not required.issubset(record)
+        or set(record) - required not in (set(), {"task_postcondition_manifest"})
+    ):
         raise ValueError("Session snapshot fields are invalid")
     if type(record.get("schema_version")) is not int or record.get("schema_version") != SESSION_SCHEMA_VERSION:
         raise ValueError("Unsupported Session schema version")
@@ -482,13 +486,14 @@ def validate_session_snapshot(record: Any) -> None:
         created_at=parse_utc(record["created_at"], "created_at"),
         deadline_at=parse_utc(record["deadline_at"], "deadline_at"),
         workspace_id=record["workspace_id"],
-        task_postcondition_manifest=record["task_postcondition_manifest"],
+        task_postcondition_manifest=record.get("task_postcondition_manifest"),
     )
-    validate_task_postcondition_manifest(
-        record["task_postcondition_manifest"],
-        record["task_postcondition_manifest"].get("task_sha256")
-        if isinstance(record["task_postcondition_manifest"], dict) else None,
-    )
+    if "task_postcondition_manifest" in record:
+        validate_task_postcondition_manifest(
+            record["task_postcondition_manifest"],
+            record["task_postcondition_manifest"].get("task_sha256")
+            if isinstance(record["task_postcondition_manifest"], dict) else None,
+        )
     for key in ("revision", "iteration_number", "tool_calls_used", "operations_used"):
         if type(record.get(key)) is not int or record[key] < 0:
             raise ValueError(f"Session {key} is invalid")
