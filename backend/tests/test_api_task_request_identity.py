@@ -184,9 +184,11 @@ class TaskApiRequestIdentityTests(unittest.TestCase):
             computer_use_provider_id=None,
             computer_use_model_id=None,
             computer_use_provider_fingerprint=None,
+            computer_use_postconditions=None,
         ):
             captured.update({
                 "computer_use_enabled": computer_use_enabled,
+                "computer_use_postconditions": computer_use_postconditions,
                 "provider_names": provider_names,
                 "conversation_id": conversation_id,
                 "provider_id": computer_use_provider_id,
@@ -206,11 +208,21 @@ class TaskApiRequestIdentityTests(unittest.TestCase):
                                 "conversation_id": "a" * 32,
                                 "provider_name": "provider-api",
                                 "computer_use_enabled": True,
+                                "computer_use_postconditions": [
+                                    {
+                                        "condition": "application_running",
+                                        "application_id": "com.example.editor",
+                                    },
+                                ],
                             },
                         )
 
         self.assertTrue(response.json()["success"])
         self.assertTrue(captured["computer_use_enabled"])
+        self.assertEqual(
+            captured["computer_use_postconditions"],
+            [{"condition": "application_running", "application_id": "com.example.editor"}],
+        )
         self.assertEqual(captured["conversation_id"], "a" * 32)
         self.assertEqual(captured["provider_id"], "provider-api")
         self.assertEqual(captured["model_id"], "gpt-4o-mini")
