@@ -6,7 +6,7 @@
 - SessionStore now accepts safety-critical `ReconciliationRequired`, `Reconciled` and cancellation-intent events after the Session deadline so expiry cannot prevent recording an unknown side effect or cancellation fence.
 - Request terminal callbacks run after releasing the Request admission lock; startup reconciliation retries existing terminal Request callbacks.
 - Source commits: `ba940082bcd8ec545d59cec0218ca5897dc99e0f`, `80dd4fdc684152ac534747e64e460b916082214f`, `6abea6eb8c6cd8b6367f8994875deb92e4f9993b`, `475e765b20b8fbb8fed128a46a557486205d604e`, `9327f967d3c9d03458cd85c92ff5cca50498941e`, `7e97ba7489167cdecf62298ea0db30b1932bbf09`.
-- Regression test commits: `2da0870ffe3b94cf3f371fb840b6c0739c3669bc`, `a1b7cff61ca0c8b021c48bca37ec86816757ae7f`.
+- Regression test commits: `2da0870ffe3b94cf3f371fb840b6c0739c3669bc`, `a1b7cff61ca0c8b021c48bca37ec86816757ae7f`, `3de1380566ef67caefcf1505e8999ad6c9cb4223`.
 - Local validation is pending. CU-A remains PARTIAL; independent native outcome reconciliation and full end-to-end acceptance remain open. CU-B must not start.
 
 ## 2026-11-13 — ADR-080 CU-A absolute Request deadline source committed (LOCAL VALIDATION PENDING)
