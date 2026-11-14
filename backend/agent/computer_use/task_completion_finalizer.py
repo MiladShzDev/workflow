@@ -219,6 +219,15 @@ class TaskCompletionFinalizer:
             return TaskCompletionFinalizationResult(
                 "unverified", "task_session_not_ready_for_completion", session, None,
             )
+        manifest = session.get("task_postcondition_manifest")
+        if (
+            not isinstance(manifest, dict)
+            or manifest.get("verification_status") != "ready"
+            or not manifest.get("postconditions")
+        ):
+            return TaskCompletionFinalizationResult(
+                "unverified", "task_postconditions_unverifiable", session, None,
+            )
         try:
             record = self._load_attestation(session=session, request_id=request_id)
         except TaskCompletionAttestationNotFound:
