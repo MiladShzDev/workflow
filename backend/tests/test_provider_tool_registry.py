@@ -107,6 +107,18 @@ class ProviderToolSchemaRegistryTests(unittest.TestCase):
                     name="inspect_workspace", description="Inspect", input_schema=schema,
                 )
 
+    def test_malformed_schema_types_and_keyword_misuse_fail_closed(self):
+        invalid_schemas = (
+            {"type": [], "properties": {}, "required": [], "additionalProperties": False},
+            {"type": "object", "properties": {}, "required": [[]], "additionalProperties": False},
+            object_schema({"path": {"type": "string", "minimum": 1}}),
+        )
+        for schema in invalid_schemas:
+            with self.subTest(schema=schema), self.assertRaises(ProviderToolRegistryError):
+                ProviderToolDefinition.from_trusted(
+                    name="inspect_workspace", description="Inspect", input_schema=schema,
+                )
+
     def test_registry_rejects_mutable_or_duplicate_registration_sets(self):
         with self.assertRaises(ProviderToolRegistryError):
             ProviderToolSchemaRegistry([self.definition])
