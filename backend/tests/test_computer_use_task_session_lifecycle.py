@@ -171,7 +171,7 @@ class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
         result = reconcile_terminal_request_session(self.store, state)
 
         self.assertEqual(result["status"], SessionStatus.REJECTED.value)
-        self.assertEqual(result["active_operation_id"], None)
+        self.assertIsNone(result["active_operation_id"])
         events = self.store.list_events(result["session_id"])
         self.assertEqual(events[-1]["event_type"], "SessionRejected")
         self.assertEqual(events[-1]["payload"]["reason"], "parent_request_rejected")
@@ -208,7 +208,10 @@ class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
         terminal = reconcile_terminal_operation_session(self.store, state, operation)
         self.assertEqual(terminal["status"], SessionStatus.REJECTED.value)
         self.assertIsNone(terminal["active_operation_id"])
-        self.assertEqual(self.store.list_events(terminal["session_id"])[-1]["event_type"], "SessionRejected")
+        self.assertEqual(
+            self.store.list_events(terminal["session_id"])[-1]["event_type"],
+            "SessionRejected",
+        )
 
     def test_completed_request_without_completion_evidence_fails_session_closed(self):
         result = reconcile_terminal_request_session(
