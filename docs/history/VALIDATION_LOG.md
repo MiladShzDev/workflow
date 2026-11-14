@@ -1,3 +1,18 @@
+## 2026-11-14 — ADR-080 CU-B Provider Tool envelope primitives (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Source: `backend/agent/computer_use/provider_tool_contract.py`; tests: `backend/tests/test_provider_tool_contract.py`.
+- Contract v1 defines immutable Tool Call/Result envelopes with exact schemas, version checks, bounded canonical JSON, 32-character lowercase hexadecimal correlation IDs, unique opaque Evidence refs and strict result-state semantics.
+- Unknown Tool outcomes must be non-retryable and require reconciliation. A success result is not trusted execution evidence and cannot complete a Session.
+- Source commits: `f726528b2f9977cbd1ef5aca50e9f3afa8717cfa`, `b95947514493009b6f03b5bc418dd981fbf25a99`; test commit: `7d76cfc63ad7ac4c8826420ea33b2aa759b8abe7`.
+- **Required local validation (repository root):**
+  ```bash
+  pytest -q backend/tests/test_provider_tool_contract.py
+  ```
+- **Validation status:** PENDING developer-run local Mac output. The assistant did not execute tests. No PASS is claimed.
+- **Scope limitation:** envelope primitives only; no registry, capability negotiation, provider interaction persistence, dispatch or runtime capability activation. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A active Task rejection transition (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
 - `RequestStateManager.ALLOWED_TRANSITIONS` permits explicit parent Task rejection from both `running` and `awaiting_computer_use`, and declares `rejected` terminal with no outgoing transitions. This allows the existing rejected-response classifier to persist the terminal Request state and invoke the terminal callback that reconciles approval cleanup and durable `SessionRejected`.
