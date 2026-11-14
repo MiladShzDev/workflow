@@ -27,6 +27,7 @@ class TaskPostconditionVerifierTests(unittest.TestCase):
             "session_id": "a" * 32,
             "request_id": "request-task-1",
             "conversation_id": "conversation-task-1",
+            "revision": 1,
             "task_postcondition_manifest": self.manifest,
         }
         self.verifier = TaskPostconditionVerifier(self.store, clock=lambda: self.now)
@@ -161,6 +162,18 @@ class TaskPostconditionVerifierTests(unittest.TestCase):
         )
         self.assertEqual(result.reason, "task_postcondition_evidence_identity_invalid")
         self.assertIsNone(result.attestation_candidate)
+    def test_missing_session_revision_fails_closed(self):
+        session = dict(self.session)
+        session.pop("revision")
+        result = self.verifier.verify(
+            session=session,
+            request_id=self.session["request_id"],
+            evidence_ids=self.complete_evidence_set(),
+        )
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(result.reason, "task_session_revision_invalid")
+        self.assertIsNone(result.attestation_candidate)
+
     def test_unverifiable_empty_manifest_never_completes(self):
         session = dict(self.session)
         session["task_postcondition_manifest"] = build_task_postcondition_manifest(self.task)
