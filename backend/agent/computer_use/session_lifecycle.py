@@ -10,6 +10,27 @@ from agent.computer_use.session_domain import (
 )
 
 
+def assert_request_session_binding(
+    request_state: dict[str, Any],
+    session: dict[str, Any],
+) -> None:
+    """Reject a Request/Session pair whose persisted admission identity diverged."""
+    if not isinstance(request_state, dict) or not isinstance(session, dict):
+        raise SessionConflict("Request and durable Session identity are unavailable")
+    expected = {
+        "request_id": session.get("request_id"),
+        "conversation_id": session.get("conversation_id"),
+        "provider": session.get("provider_id"),
+        "computer_use_provider_id": session.get("provider_id"),
+        "computer_use_model_id": session.get("model_id"),
+        "computer_use_provider_fingerprint": session.get("provider_fingerprint"),
+    }
+    if request_state.get("computer_use_enabled") is not True or any(
+        request_state.get(field) != value for field, value in expected.items()
+    ):
+        raise SessionConflict("Request and durable Session immutable bindings do not match")
+
+
 def reconcile_terminal_request_session(
     session_store,
     request_state: dict[str, Any],
@@ -36,7 +57,10 @@ def reconcile_terminal_request_session(
 
     for _ in range(8):
         session = session_store.find_by_request(request_id)
-        if session is None or session.get("status") in TERMINAL_SESSION_STATUSES:
+        if session is None:
+            return None
+        assert_request_session_binding(request_state, session)
+        if session.get("status") in TERMINAL_SESSION_STATUSES:
             return session
 
         session_id = session["session_id"]
@@ -191,6 +215,7 @@ def reconcile_terminal_operation_session(
         session = session_store.find_by_request(request_id)
         if session is None:
             raise SessionConflict("Durable Session for terminal Operation was not found")
+        assert_request_session_binding(request_state, session)
         if (
             session.get("conversation_id") != operation.get("conversation_id")
             or session.get("provider_id") != operation.get("provider_id")
