@@ -256,11 +256,25 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
             payload={"iteration_id": "1" * 32},
             idempotency_key="iteration-started",
         )["session"]
-        tool_call = self.store.record_event(
+        interaction = self.store.record_event(
             session["session_id"],
             expected_revision=iteration["revision"],
+            event_type="ProviderInteractionStarted",
+            payload={
+                "iteration_id": "1" * 32,
+                "provider_interaction_id": "4" * 32,
+            },
+            idempotency_key="provider-interaction-started",
+        )["session"]
+        tool_call = self.store.record_event(
+            session["session_id"],
+            expected_revision=interaction["revision"],
             event_type="ToolCallAdmitted",
-            payload={"tool_call_id": "3" * 32},
+            payload={
+                "iteration_id": "1" * 32,
+                "provider_interaction_id": "4" * 32,
+                "tool_call_id": "3" * 32,
+            },
             idempotency_key="tool-call-1",
         )["session"]
         self.assertEqual(tool_call["tool_calls_used"], 1)
@@ -268,7 +282,11 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
             session["session_id"],
             expected_revision=tool_call["revision"],
             event_type="ToolCallCompleted",
-            payload={"tool_call_id": "3" * 32},
+            payload={
+                "iteration_id": "1" * 32,
+                "provider_interaction_id": "4" * 32,
+                "tool_call_id": "3" * 32,
+            },
             idempotency_key="tool-call-completed",
         )["session"]
         proposed = self.store.record_event(
