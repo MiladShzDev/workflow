@@ -62,6 +62,11 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
             session_store=self.sessions,
             verifier=self.verifier,
             attestation_store=self.attestations,
+            request_state_getter=lambda request_id: {
+                "request_id": request_id,
+                "computer_use_enabled": True,
+                "status": "awaiting_computer_use",
+            },
         )
 
     def tearDown(self):
@@ -95,6 +100,33 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
             idempotency_key="task-finalizer-evidence-1",
         )
         return {"application_running:com.example.editor": record["evidence_id"]}
+
+    def test_terminal_parent_request_cannot_be_completed_by_finalizer(self):
+        finalizer = TaskCompletionFinalizer(
+            session_store=self.sessions,
+            verifier=self.verifier,
+            attestation_store=self.attestations,
+            request_state_getter=lambda request_id: {
+                "request_id": request_id,
+                "computer_use_enabled": True,
+                "status": "completed",
+            },
+        )
+        result = finalizer.finalize(
+            session_id=self.session["session_id"],
+            request_id=self.session["request_id"],
+            evidence_ids=self.add_evidence(),
+        )
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(result.reason, "parent_request_not_active")
+        self.assertEqual(
+            self.sessions.get(self.session["session_id"])["status"],
+            "active",
+        )
+        self.assertEqual(
+            list(self.attestations.records_path.glob("*.json")),
+            [],
+        )
 
     def test_finalizer_persists_attestation_before_session_completion(self):
         result = self.finalizer.finalize(
