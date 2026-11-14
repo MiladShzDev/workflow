@@ -1,3 +1,11 @@
+## 2026-11-14 — ADR-080 CU-A Operation terminal recovery and Session reconciliation (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Existing Operation terminal verification now resumes from a narrowly marked unknown/verifying state after Action-level reconciliation. Every Action must remain independently succeeded and backed by exact durable Evidence.
+- Recovery validates the durable Session active Operation and immutable Request/Conversation/Provider/Model bindings. It does not replay native Actions and permits read-only verification after the Operation deadline.
+- After durable Operation success/failure, Session state is advanced with revision/CAS using OperationVerified or Reconciled; a terminal parent Request is then applied. Crash replay repairs the Operation/Session cross-store gap.
+- Regression coverage includes terminal Request recovery, verifier retry, binding mismatch, verified Operation failure and cross-store crash repair.
+- Source and test commits: see implementation/IMPLEMENTATION_STATE.md. Local validation is pending; CU-A remains PARTIAL and CU-B remains blocked.
+
 ## 2026-11-13 — ADR-080 CU-A Action-level reconciliation validation PASS (DEVELOPER-REPORTED)
 
 - Focused Backend tests: **68 passed, 6 subtests passed in 0.80s**.
@@ -19,7 +27,7 @@
 - Sole normative Computer Use contract: [COMPUTER_USE_SESSION_CONTRACT.md](protocols/COMPUTER_USE_SESSION_CONTRACT.md).
 - Comprehensive implementation inventory: [COMPUTER_USE_ARCHITECTURE.md](computer-use/COMPUTER_USE_ARCHITECTURE.md).
 - ADR-076 and ADR-079 are historical records, not current contract authorities.
-- Session domain/state machine and durable snapshot/event store/recovery source exist; Task API/TaskRunner integration, generic Provider Tool Interface and feedback/replanning remain unimplemented. CU-A is partial.
+- Session domain/state machine, durable snapshot/event store, Task API/TaskRunner admission, Request lifecycle recovery and Operation-to-Session terminal reconciliation exist in source; generic Provider Tool Interface and feedback/replanning remain unimplemented. CU-A is partial.
 - The existing `/api/v1/computer-use/sessions` endpoint registers a Request-bound bootstrap state; it is not a durable Task Session.
 - The default durable Operation Action catalogue currently enables Launch and Focus only.
 - Live TCC, API/Local image delivery and full Desktop E2E remain separate acceptance gates.
