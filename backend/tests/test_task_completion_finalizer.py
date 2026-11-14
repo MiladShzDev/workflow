@@ -83,6 +83,15 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
             adapter=FakeTaskCompletionCaptureAdapter(),
             evidence_store=self.evidence,
         )
+        def completion_guard(request_id, operation):
+            if (
+                request_id != self.request_state["request_id"]
+                or self.request_state["status"] not in {"running", "awaiting_computer_use"}
+                or self.request_state.get("computer_use_execution_admitted") is True
+            ):
+                return False, {"completion_rejected": "parent_request_not_active"}
+            return True, operation()
+
         self.finalizer = TaskCompletionFinalizer(
             session_store=self.sessions,
             verifier=self.verifier,
@@ -90,6 +99,7 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
             request_state_getter=lambda request_id: (
                 self.request_state if request_id == self.request_state["request_id"] else None
             ),
+            request_completion_guard=completion_guard,
             evidence_capture=self.capture,
         )
 
