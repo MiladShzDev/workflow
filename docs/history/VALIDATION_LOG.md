@@ -5,7 +5,7 @@
 - Command: NOT RUN. Per project rules, source commits and authored tests are not local validation evidence.
 - Result: NOT RUN; no PASS/FAIL claim.
 - Status: source/test batch committed, local developer validation required. Operation-level verification, Session finalization, other Action target receipt recovery and E2E remain open.
-- Source commits: 252cdfb135d3445bdc18bf1f6ff0e7ec8fdfa9be, 2a5b4ddc7d2d20c5d3c536deb889d7c789c8af45, 425f9d99f89204bdb0fe0272c5328247897279e8, b938d710130f8188c758192c412eb28ff0ea5d9b, 204310b72fcaf9d3a989e6e551d6d2e858840ee6, 4eb5dd19d0c3356db0320a3ca9a0b1ff67b630bc.
+- Source commits: 252cdfb135d3445bdc18bf1f6ff0e7ec8fdfa9be, 2a5b4ddc7d2d20c5d3c536deb889d7c789c8af45, 425f9d99f89204bdb0fe0272c5328247897279e8, b938d710130f8188c758192c412eb28ff0ea5d9b, 204310b72fcaf9d3a989e6e551d6d2e858840ee6, 4eb5dd19d0c3356db0320a3ca9a0b1ff67b630bc, 7ab658e685ad7a74b25dddeb76a3b56eab07b011.
 - Test commits: 6c8f5627d6544d52f2f5d6b3861280152897e3d9, 762b4990efb13fc446519636d19b2849e03fbdf4, 49d3e51678d7ca12827db52977ae9bea4020361b, e62109ce8fc0febb7f4ce8845675a3a25bc64aca.
 
 ## 2026-11-13 — ADR-080 CU-A lifecycle regression correction validation PASS (DEVELOPER-REPORTED)
