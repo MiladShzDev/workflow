@@ -1,3 +1,14 @@
+## 2026-11-14 — ADR-080 CU-A immutable Request/Session recovery identity fence (VALIDATED)
+
+- Closed the RequestState-to-Session identity gap in terminal Request reconciliation and terminal Operation-to-Session reconciliation.
+- Recovery now fails closed on Request/Conversation/Provider/Model/Provider-fingerprint/Computer-Use binding drift and, for read-only Operation recovery, Session Request ID or policy-fingerprint drift.
+- Exact developer-validated checkout: `43e0d6cf8374b4bc819451879121d2718c13d54d`. Focused nine-module suite: **134 passed, 11 subtests passed**. Full Backend suite: **2,959 passed, 11 skipped, 451 subtests passed**.
+- Source/test commits: 2323f6ed258e3ca894f54feb3af16f47c12118e8, 30aa17edd8500518e1a2018175c5a2506eaf54c2, f2d81391ab2104cdb86d5fb2c2402b22a7f1d3f6, aad9cdd00c410cb634ac2a26202b5ba96d46cc03, 623c5bedcfcbfc0df4c04903954bce5cc5cc26bb, 43e0d6cf8374b4bc819451879121d2718c13d54d. Full commands and provenance: `docs/history/VALIDATION_LOG.md`.
+- **Next boundary:** continue CU-A audit for remaining Session lifecycle and trusted Task completion Evidence gaps. Do not start CU-B until CU-A is complete and accepted. Live macOS/TCC, Desktop E2E and full Provider feedback/replanning are not validated by these Backend tests.
+- Documentation-only sync is not tested; preserve `backend/data/` and `data/`.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A Operation terminal recovery and Session reconciliation (FOCUSED + FULL BACKEND PASS; DEVELOPER-REPORTED)
 
 - Reused the existing OperationTerminalVerificationUseCase to resume a durable Operation in the narrow unknown/verifying recovery state after all Actions have been reconciled as independently succeeded with durable Evidence.
