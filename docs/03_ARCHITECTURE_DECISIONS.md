@@ -192,6 +192,11 @@ The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate remains false. No other
 9. **Platform permissions are independent:** MyAgent Operation approval does not grant macOS Accessibility, Screen Recording or Automation permissions. TCC grants do not imply user intent or Operation approval.
 10. **No implicit capability enablement:** This ADR does not itself enable screenshots, CGEvent input, new Actions or any macOS capability. The process-wide Computer Use Execution Gate is fully removed: no global environment-variable switch, platform-wide opt-in, replacement global gate or equivalent process-level kill switch may gate Computer Use execution. Every operation still requires explicit user approval, and every Action remains subject to canonical validation, immutable Operation-scope authorization, policy checks, target revalidation, durable admission, timeout/cancellation, TCC permissions and outcome/evidence verification. Per-request and per-Operation controls are not global execution gates.
 
+
+### ADR-080 amendment — immutable Task Postcondition Manifest (2026-11-14)
+
+11. **Task completion criteria are declared and frozen at Backend Task Admission:** a versioned, canonical TaskPostconditionManifest is bound to the exact normalized Task text digest. The user may provide only supported structured postconditions; Backend assigns verifier and evidence-source identities from a closed catalogue. Provider output, Operation count, and natural-language completion claims cannot create or satisfy Task postconditions. An absent criteria list is persisted as unverifiable and can never authorize SessionCompleted. The manifest is immutable across RequestState, Session snapshot and event-ledger recovery. This amendment defines the admission contract only; Task-level evidence aggregation, independent verification and durable completion attestation remain required before successful completion.
+
 ### Context and rationale
 
 The prior approval model treated each low-level Action as a separate approval unit. That causes repeated prompts for a single coherent task such as creating one Python file and entering the exact source content. The new Operation envelope expresses the user's actual intent and bounds all constituent effects once, while retaining deterministic enforcement at every Action boundary.
