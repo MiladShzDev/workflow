@@ -13,6 +13,7 @@ import uuid
 
 from agent.computer_use.session_domain import (
     SESSION_EVENT_TYPES,
+    TERMINAL_SESSION_STATUSES,
     SessionConflict,
     apply_session_event,
     canonical_json,
@@ -476,9 +477,7 @@ class ComputerUseSessionStore:
                 "SessionCancelled", "SessionExpired", "ReconciliationRequired", "Reconciled",
             }:
                 raise SessionConflict("Session cancellation prevents further events")
-            if current["status"] in {
-                "completed", "failed", "cancelled", "expired",
-            }:
+            if current["status"] in TERMINAL_SESSION_STATUSES:
                 raise SessionConflict("Terminal Session cannot accept events")
             if len(events) >= self.MAX_EVENTS_PER_SESSION:
                 raise ValueError("Session event ledger capacity has been reached")
@@ -616,7 +615,7 @@ class ComputerUseSessionStore:
                 raise SessionConflict("Session deadline has expired")
             if current["cancellation_state"] != "not_cancelled":
                 raise SessionConflict("Session cancellation prevents completion")
-            if current["status"] in {"completed", "failed", "cancelled", "expired"}:
+            if current["status"] in TERMINAL_SESSION_STATUSES:
                 raise SessionConflict("Terminal Session cannot accept events")
             if len(events) >= self.MAX_EVENTS_PER_SESSION:
                 raise ValueError("Session event ledger capacity has been reached")
@@ -654,9 +653,7 @@ class ComputerUseSessionStore:
         now = utc_now()
         for session_id in session_ids:
             snapshot = self.get(session_id)
-            if snapshot is None or snapshot["status"] in {
-                "completed", "failed", "cancelled", "expired",
-            }:
+            if snapshot is None or snapshot["status"] in TERMINAL_SESSION_STATUSES:
                 continue
             if now < parse_utc(snapshot["deadline_at"], "deadline_at"):
                 continue
@@ -699,15 +696,14 @@ class ComputerUseSessionStore:
             "reconciliation_required": 0,
             "expired": 0,
             "cancelled": 0,
+            "rejected": 0,
             "failed": 0,
         }
         with self._locked():
             session_ids = sorted({path.stem for path in self.events_path.glob("*.jsonl")})
         for session_id in session_ids:
             snapshot = self.get(session_id)
-            if snapshot is None or snapshot["status"] in {
-                "completed", "failed", "cancelled", "expired",
-            }:
+            if snapshot is None or snapshot["status"] in TERMINAL_SESSION_STATUSES:
                 continue
             now = utc_now()
             if snapshot["status"] == "executing":
