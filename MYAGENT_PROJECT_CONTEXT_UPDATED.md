@@ -1,3 +1,11 @@
+## 2026-11-14 — ADR-080 macOS Focus and Request terminal-cleanup regression correction validated
+
+The developer confirmed local checkout `94c1a20d3ace853d06c24c667f494a683b0f5b31` on `main`. Focused regressions for macOS application-process binding, macOS Computer Use verification and Request terminal cleanup passed **32 tests and 4 subtests**. The full Backend suite passed **3,019 tests, 460 subtests**, with **11 skipped** and zero failures (16.02s). The results are developer-reported local Mac output; provenance and exact commands are in `docs/history/VALIDATION_LOG.md`.
+
+This validates the correction slice and full Backend pytest suite at the stated checkout only. Live macOS/TCC, packaged-app responsible-process attribution and Desktop/macOS E2E remain unvalidated. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-14 — ADR-080 macOS Focus and Request completion regression correction (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Fixed the macOS Focus AppleScript process identity NameError using the established `name` identity property; unique process and PID-stability safeguards remain intact.
