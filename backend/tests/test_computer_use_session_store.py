@@ -58,6 +58,18 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
         reopened = ComputerUseSessionStore(self.root)
         self.assertEqual(reopened.get(session["session_id"]), session)
 
+    def test_task_postcondition_manifest_is_immutable_for_request_session_binding(self):
+        self.create()
+        from agent.computer_use.session_domain import build_task_postcondition_manifest
+        conflicting = self.make_snapshot(
+            task_postcondition_manifest=build_task_postcondition_manifest(
+                "different task",
+                [{"condition": "application_running", "application_id": "Calculator"}],
+            ),
+        )
+        with self.assertRaises(SessionConflict):
+            self.store.create(conflicting, idempotency_key="conflicting-task-manifest")
+
     def test_event_transition_uses_compare_and_swap_revision(self):
         session = self.create()
         changed = self.store.record_event(
