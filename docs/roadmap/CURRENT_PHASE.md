@@ -1,11 +1,12 @@
-## 2026-11-14 — ADR-080 CU-A durable verified Operation feedback handoff (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-14 — ADR-080 CU-A durable verified Operation feedback handoff (FOCUSED LOCAL REGRESSION VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Added `backend/agent/computer_use/operation_feedback.py`: a bounded, versioned feedback projection built only from terminal Operation records and independently verified Action/evidence metadata. It binds the exact Session, Request, Conversation, Provider, Model, Operation ID and Operation digest, including the Session's Provider and policy fingerprints.
 - Success feedback requires the trusted terminal-verifier digest and exact success-condition coverage. Failure feedback distinguishes independently verified postcondition mismatch from independently verified Action failure. Unknown outcomes produce no feedback and remain in reconciliation.
 - `session_lifecycle.py` attaches the projection to durable `OperationVerified` / `Reconciled` Session events. Session event replay validates the projection schema, identity binding, evidence references and feedback digest. Legacy events without this optional projection remain replay-compatible.
 - The projection excludes raw UI text, screenshots, prompts, Provider output and evidence contents. This is a durable handoff primitive only; it does not enable Provider dispatch, Tool authorization or replanning.
 - Added `backend/tests/test_operation_feedback.py` and extended terminal-verification integration assertions.
-- **Validation pending:** run `pytest -q backend/tests/test_operation_feedback.py backend/tests/test_computer_use_operation_terminal_verification.py backend/tests/test_computer_use_task_session_lifecycle.py backend/tests/test_computer_use_session_store.py`, then `pytest -q backend/tests`. No local PASS is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.
+- **Focused validation (developer-reported, local Mac):** exact checkout `2713b4f10f2d1a6579aa7166250dc0a819fe423d` on `main`; the developer confirmed this SHA with `git rev-parse HEAD` after fast-forward synchronization. Command: `pytest -q backend/tests/test_operation_feedback.py backend/tests/test_computer_use_operation_terminal_verification.py backend/tests/test_computer_use_session_store.py` — **44 passed in 0.48s**.
+- Evidence provenance: terminal output and checkout SHA supplied by the developer; the assistant did not execute the tests. This is focused regression evidence for these three modules only. `backend/tests/test_computer_use_task_session_lifecycle.py` and the full `pytest -q backend/tests` suite were not run for this validation. CU-A remains PARTIAL; CU-B remains BLOCKED.
 
 ---
 
