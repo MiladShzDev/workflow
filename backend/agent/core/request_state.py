@@ -31,11 +31,12 @@ class RequestStateManager:
     ALLOWED_TRANSITIONS = {
         "created": frozenset({"queued", "failed", "intelligence_proposed", "planning_review_required", "clarify", "rejected"}),
         "queued": frozenset({"running", "failed", "cancelled", "intelligence_proposed", "planning_review_required", "clarify", "rejected"}),
-        "running": frozenset({"completed", "failed", "cancelled", "planning_review_required", "awaiting_computer_use"}),
-        "awaiting_computer_use": frozenset({"queued", "completed", "failed", "cancelled"}),
+        "running": frozenset({"completed", "failed", "cancelled", "planning_review_required", "awaiting_computer_use", "rejected"}),
+        "awaiting_computer_use": frozenset({"queued", "completed", "failed", "cancelled", "rejected"}),
         "completed": frozenset(),
         "failed": frozenset(),
         "cancelled": frozenset(),
+        "rejected": frozenset(),
     }
 
     def __init__(
