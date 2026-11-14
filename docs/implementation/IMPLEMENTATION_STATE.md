@@ -875,3 +875,5 @@ A source-only change is never called validated. A developer-reported result must
 - Added four API regressions. Source/test commits are recorded in docs/history/VALIDATION_LOG.md.
 - Developer-reported Desktop validation on the prior synchronized checkout: flutter test test/native_inference_service_test.dart — 47 passed; formatter check — 3 files, 0 changed. Backend tests for this new endpoint are pending.
 - CU-A remains PARTIAL; CU-B remains BLOCKED. Live macOS/TCC and Desktop E2E acceptance remain open.
+
+- Follow-up hardening reads back the durable RequestState after the completion setter and returns success only for status completed. A regression ensures a failed Session commit is never reported as successful. Commits: 7a0190f83432722489a123607a24e9853a89dfb3 and a44901990c0b091159a19f14c48dc2b4fe0ee9fb. Backend validation pending.
