@@ -1,0 +1,185 @@
+import hashlib
+import json
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+
+from agent.computer_use.session_domain import build_task_postcondition_manifest
+from agent.computer_use.task_completion_evidence_store import TaskCompletionEvidenceStore
+from agent.computer_use.task_postcondition_verifier import TaskPostconditionVerifier
+
+
+class TaskPostconditionVerifierTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.store = TaskCompletionEvidenceStore(Path(self.temp.name))
+        self.now = datetime(2026, 11, 14, 10, 0, 20, tzinfo=timezone.utc)
+        self.task = "Open the editor and focus it"
+        self.manifest = build_task_postcondition_manifest(
+            self.task,
+            [
+                {"condition": "application_running", "application_id": "com.example.editor"},
+                {"condition": "application_focused", "application_id": "com.example.editor"},
+            ],
+        )
+        self.session = {
+            "session_id": "a" * 32,
+            "request_id": "request-task-1",
+            "conversation_id": "conversation-task-1",
+            "task_postcondition_manifest": self.manifest,
+        }
+        self.verifier = TaskPostconditionVerifier(self.store, clock=lambda: self.now)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def add_evidence(self, condition, *, observed=True, observed_at=None, application_id=None):
+        application_id = application_id or "com.example.editor"
+        observed_at = observed_at or self.now.isoformat()
+        payload = {
+            "application_id": application_id,
+            "condition": condition,
+            "observed": observed,
+            "pid": 123,
+            "observed_at": observed_at,
+            "source_adapter_id": "macos.accessibility",
+            "capability_id": "ui.accessibility",
+            "capability_operation": "verify_application_state",
+        }
+        key = f"{condition}:{application_id}"
+        record = self.store.store_observation(
+            request_id=self.session["request_id"],
+            session_id=self.session["session_id"],
+            conversation_id=self.session["conversation_id"],
+            task_sha256=self.manifest["task_sha256"],
+            manifest_sha256=self.manifest["manifest_sha256"],
+            application_id=application_id,
+            condition=condition,
+            verifier_id="macos.operation_state.v1",
+            evidence_source="macos.accessibility",
+            source_evidence_ref=f"local-{condition}",
+            observed_at=observed_at,
+            content=json.dumps(payload).encode(),
+            idempotency_key=f"evidence-{condition}",
+        )
+        return key, record["evidence_id"]
+
+    def complete_evidence_set(self):
+        return dict((
+            self.add_evidence("application_running"),
+            self.add_evidence("application_focused"),
+        ))
+
+    def test_all_manifest_postconditions_produce_backend_attestation_candidate(self):
+        evidence_ids = self.complete_evidence_set()
+        result = self.verifier.verify(
+            session=self.session,
+            request_id=self.session["request_id"],
+            evidence_ids=evidence_ids,
+        )
+        self.assertEqual(result.status, "verified")
+        self.assertEqual(result.reason, "all_task_postconditions_satisfied")
+        self.assertEqual(len(result.evidence_ids), 2)
+        self.assertEqual(
+            result.attestation_candidate["manifest_sha256"],
+            self.manifest["manifest_sha256"],
+        )
+        self.assertEqual(
+            len(result.attestation_candidate["attestation_sha256"]), 64
+        )
+
+    def test_missing_manifest_evidence_fails_closed(self):
+        key, evidence_id = self.add_evidence("application_running")
+        result = self.verifier.verify(
+            session=self.session,
+            request_id=self.session["request_id"],
+            evidence_ids={key: evidence_id},
+        )
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(result.reason, "task_postcondition_evidence_coverage_mismatch")
+        self.assertIsNone(result.attestation_candidate)
+
+    def test_false_postcondition_fails_closed(self):
+        evidence_ids = self.complete_evidence_set()
+        key, evidence_id = self.add_evidence("application_focused", observed=False)
+        evidence_ids[key] = evidence_id
+        result = self.verifier.verify(
+            session=self.session,
+            request_id=self.session["request_id"],
+            evidence_ids=evidence_ids,
+        )
+        self.assertEqual(result.reason, "task_postcondition_not_satisfied")
+        self.assertIsNone(result.attestation_candidate)
+
+    def test_stale_observation_fails_closed(self):
+        old = "2026-11-14T09:59:00+00:00"
+        evidence_ids = dict((
+            self.add_evidence("application_running", observed_at=old),
+            self.add_evidence("application_focused", observed_at=old),
+        ))
+        result = self.verifier.verify(
+            session=self.session,
+            request_id=self.session["request_id"],
+            evidence_ids=evidence_ids,
+        )
+        self.assertEqual(result.reason, "task_postcondition_evidence_stale")
+
+    def test_wrong_request_identity_fails_closed(self):
+        evidence_ids = self.complete_evidence_set()
+        result = self.verifier.verify(
+            session=self.session,
+            request_id="different-request",
+            evidence_ids=evidence_ids,
+        )
+        self.assertEqual(result.reason, "task_session_identity_mismatch")
+
+    def test_manifest_digest_tampering_fails_closed(self):
+        evidence_ids = self.complete_evidence_set()
+        tampered = dict(self.session)
+        tampered_manifest = dict(self.manifest)
+        tampered_manifest["postconditions"] = []
+        tampered["task_postcondition_manifest"] = tampered_manifest
+        result = self.verifier.verify(
+            session=tampered,
+            request_id=self.session["request_id"],
+            evidence_ids=evidence_ids,
+        )
+        self.assertEqual(result.reason, "task_postcondition_manifest_invalid")
+
+    def test_provider_or_unknown_evidence_source_fails_closed(self):
+        evidence_ids = self.complete_evidence_set()
+        key, evidence_id = self.add_evidence("application_running")
+        metadata, _ = self.store.read_observation(
+            evidence_id=evidence_id,
+            request_id=self.session["request_id"],
+            session_id=self.session["session_id"],
+            conversation_id=self.session["conversation_id"],
+            task_sha256=self.manifest["task_sha256"],
+            manifest_sha256=self.manifest["manifest_sha256"],
+            application_id="com.example.editor",
+            condition="application_running",
+        )
+        self.assertEqual(metadata["evidence_source"], "macos.accessibility")
+        evidence_ids[key] = evidence_id
+        result = self.verifier.verify(
+            session=self.session,
+            request_id=self.session["request_id"],
+            evidence_ids=evidence_ids,
+        )
+        self.assertEqual(result.reason, "task_postcondition_evidence_binding_invalid")
+
+    def test_unverifiable_empty_manifest_never_completes(self):
+        session = dict(self.session)
+        session["task_postcondition_manifest"] = build_task_postcondition_manifest(self.task)
+        result = self.verifier.verify(
+            session=session,
+            request_id=self.session["request_id"],
+            evidence_ids={},
+        )
+        self.assertEqual(result.reason, "task_postconditions_unverifiable")
+        self.assertIsNone(result.attestation_candidate)
+
+
+if __name__ == "__main__":
+    unittest.main()
