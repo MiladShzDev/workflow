@@ -1,3 +1,13 @@
+## 2026-11-14 — ADR-080 CU-A Operation terminal recovery and Session reconciliation
+
+- Extended the existing Operation terminal verifier to resume read-only verification from the narrowly marked recovery state after all Actions have durable independently verified success.
+- Added durable Session identity checks and Request-terminal recovery when the volatile Request scope is already released.
+- Added revision/CAS Session OperationVerified / Reconciled transitions after durable Operation finalization, including terminal parent Request disposition and cross-store replay repair.
+- Added regression coverage for terminal Request recovery, verifier retry, Session binding mismatch, verified Operation failure and cross-store crash repair.
+- Native Actions are never replayed; deadline expiry does not prevent read-only verification of an already-dispatched Operation.
+- Source/test commits: see docs/implementation/IMPLEMENTATION_STATE.md.
+- Local validation pending; CU-A remains PARTIAL and CU-B remains blocked.
+
 ## 2026-11-13 — ADR-080 CU-A Action-level reconciliation validated
 
 - Corrected the regression test to reject changing an already-persisted `failed` Action outcome to `succeeded` with the same Evidence, while accepting an idempotent replay of the matching `failed` outcome. Commit: `97fb00e4a93fcfa672e6132bd88ffe0e7aa89762`.
