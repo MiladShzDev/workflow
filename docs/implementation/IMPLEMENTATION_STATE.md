@@ -1,3 +1,15 @@
+## 2026-11-14 — ADR-080 CU-A immutable Request/Session identity fence (FOCUSED + FULL BACKEND PASS; DEVELOPER-REPORTED)
+
+- Added `assert_request_session_binding` to validate Request ID, Conversation ID, canonical Provider ID, Computer Use Provider ID, Model ID, Provider fingerprint and `computer_use_enabled` against the durable Session before terminal Request or Operation-to-Session reconciliation.
+- Read-only Operation terminal recovery additionally requires Session Request ID equality and equality between persisted Session policy fingerprint and the current Backend policy fingerprint. Mismatch fails closed before terminal verifier invocation.
+- Regression tests cover Provider ID/fingerprint drift and policy fingerprint drift; mismatch paths must not mutate Session or call the verifier.
+- Exact validated checkout: `43e0d6cf8374b4bc819451879121d2718c13d54d`; focused nine-module result: **134 passed, 11 subtests passed**; full `backend/tests`: **2,959 passed, 11 skipped, 451 subtests passed**. Full evidence is in `docs/history/VALIDATION_LOG.md`.
+- Source/test commits: 2323f6ed258e3ca894f54feb3af16f47c12118e8, 30aa17edd8500518e1a2018175c5a2506eaf54c2, f2d81391ab2104cdb86d5fb2c2402b22a7f1d3f6, aad9cdd00c410cb634ac2a26202b5ba96d46cc03, 623c5bedcfcbfc0df4c04903954bce5cc5cc26bb, 43e0d6cf8374b4bc819451879121d2718c13d54d.
+- Validation is developer-reported. The docs-only sync itself is not tested.
+- **Status:** this identity-fence slice is validated. CU-A remains PARTIAL; CU-B remains BLOCKED. No new Action type or dispatch capability was enabled; preserve local `backend/data/` and `data/`.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A Operation terminal verification recovery and Session reconciliation (FOCUSED + FULL BACKEND PASS; DEVELOPER-REPORTED)
 
 - Reused OperationTerminalVerificationUseCase; no parallel verifier was introduced. Its recovery entry accepts only unknown/verifying Operations carrying operation_terminal_verification_required or terminal_verification_unknown, and only with a durable Session whose active Operation and immutable Request/Conversation/Provider/Model binding match.
