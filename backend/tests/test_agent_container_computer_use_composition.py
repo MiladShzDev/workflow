@@ -20,6 +20,28 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         )
         self.assertIs(container.computer_use_disclosure_service._payloads, container.computer_use_payload_store)
 
+    def test_container_composes_durable_task_evidence_store(self):
+        from agent.computer_use.task_completion_evidence_store import TaskCompletionEvidenceStore
+        from agent.computer_use.task_postcondition_verifier import TaskPostconditionVerifier
+
+        expected_path = (
+            container.computer_use_session_store.base_path.parent
+            / "computer_use_task_evidence"
+        )
+        self.assertIsInstance(
+            container.computer_use_task_evidence_store,
+            TaskCompletionEvidenceStore,
+        )
+        self.assertEqual(container.computer_use_task_evidence_store.base_path, expected_path)
+        self.assertIsInstance(
+            container.computer_use_task_postcondition_verifier,
+            TaskPostconditionVerifier,
+        )
+        self.assertIs(
+            container.computer_use_task_postcondition_verifier._evidence_store,
+            container.computer_use_task_evidence_store,
+        )
+
     def test_terminal_callback_delegates_to_container_payload_cleanup(self):
         from core.agent_container import AgentContainer
 
