@@ -1,7 +1,7 @@
 import asyncio
 import logging
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from agent.workspace import WorkspaceManager
@@ -17,6 +17,12 @@ from agent.project.project_control_plane_materializer import ProjectControlPlane
 from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
 from agent.execution.coding_task_decomposer import CodingTaskDecomposer
 from agent.storage.conversation_store import ConversationStore
+from agent.computer_use.session_domain import (
+    build_policy_fingerprint,
+    create_session_snapshot,
+    new_session_id,
+)
+from agent.computer_use.session_store import ComputerUseSessionStore
 
 
 class TaskRunner:
@@ -39,6 +45,7 @@ class TaskRunner:
         project_execution_application: ProjectExecutionApplicationBoundary | None = None,
         project_control_plane_materializer: ProjectControlPlaneMaterializer | None = None,
         conversation_store: ConversationStore | None = None,
+        computer_use_session_store: ComputerUseSessionStore | None = None,
     ):
         self._workspace_manager = workspace_manager
         self._orchestrator = orchestrator
@@ -52,10 +59,45 @@ class TaskRunner:
         self.project_execution_application = project_execution_application
         self.project_control_plane_materializer = project_control_plane_materializer
         self.conversation_store = conversation_store
+        self.computer_use_session_store = computer_use_session_store
         self._coding_task_decomposer = CodingTaskDecomposer()
         self._background_runs: set[asyncio.Task] = set()
         self._project_resume_locks: dict[str, asyncio.Lock] = {}
         self._project_resume_pending: set[str] = set()
+
+    def _create_task_computer_use_session(self, request_id: str) -> dict[str, Any]:
+        """Create the durable Task-level Session from the persisted Request identity."""
+        store = self.computer_use_session_store
+        if store is None:
+            raise RuntimeError("Computer Use Session Store is not configured")
+        state = self.request_manager.get(request_id)
+        if not isinstance(state, dict) or state.get("request_id") != request_id:
+            raise RuntimeError("Computer Use Request state is unavailable")
+        if state.get("computer_use_enabled") is not True:
+            raise RuntimeError("Request is not admitted for Computer Use")
+
+        created_at = datetime.fromisoformat(state["created_at"])
+        request_deadline = datetime.fromisoformat(state["deadline_at"])
+        session_deadline = min(request_deadline, created_at + timedelta(seconds=900))
+        if session_deadline <= created_at:
+            raise RuntimeError("Computer Use Request deadline has already elapsed")
+
+        snapshot = create_session_snapshot(
+            session_id=new_session_id(),
+            request_id=request_id,
+            conversation_id=state["conversation_id"],
+            provider_id=state["computer_use_provider_id"],
+            model_id=state["computer_use_model_id"],
+            provider_fingerprint=state["computer_use_provider_fingerprint"],
+            policy_fingerprint=build_policy_fingerprint(),
+            created_at=created_at,
+            deadline_at=session_deadline,
+            workspace_id=None,
+        )
+        return store.create(
+            snapshot,
+            idempotency_key=f"task-admission:{request_id}",
+        )
 
     def _set_progress(self, request_id: str, progress_id: str, label: str, *, active: bool = True) -> None:
         self.request_manager.set_progress(request_id, progress_id, label, active=active)
@@ -170,6 +212,28 @@ class TaskRunner:
                     else {}
                 ),
             )
+
+        if computer_use_enabled and not _deferred:
+            try:
+                self._create_task_computer_use_session(request_id)
+            except Exception as exc:
+                self._logger.exception(
+                    "Computer Use Session admission failed request_id=%s", request_id,
+                )
+                self.request_manager.update_status(request_id, "failed")
+                return {
+                    "success": False,
+                    "id": request_id,
+                    "task": task,
+                    "status": "failed",
+                    "message": "Computer Use Session could not be durably admitted",
+                    "error": type(exc).__name__,
+                    "created_at": (self.request_manager.get(request_id) or {}).get(
+                        "created_at", datetime.now().isoformat(),
+                    ),
+                    "data": {},
+                    "actions": [],
+                }
 
         # Provider-backed generic natural-language admission may take longer than
         # the HTTP submission SLA because it waits for a WebView provider. The
