@@ -1,3 +1,10 @@
+## 2026-11-13 — ADR-080 CU-A durable Task Session admission (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- `TaskRunner` now creates a durable Session after the RequestState has persisted the immutable Conversation/Provider/Model/fingerprint binding. The Session Store is injected from `AgentContainer` through the Task API composition.
+- Session identity is independently generated; Request ID is the idempotent ownership key. Session deadline is bounded by the persisted absolute Request deadline and the 900-second Session maximum. Missing Store or failed durable admission fails the Task closed before deferred execution/Provider work is queued.
+- Regression coverage added for successful Request-to-Session binding and fail-closed behavior when the Store is unavailable.
+- Local validation has not been run by the assistant. See `docs/history/VALIDATION_LOG.md`; cancellation/terminal reconciliation and restart recovery remain open.
+
 > **Historical record notice (2026-11-13):** Older entries below may refer to standalone Operation v1 / Observation-Target contracts or to the former process-wide execution gate. Those contract files are retired and their current rules are consolidated into [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract) and [COMPUTER_USE_SESSION_CONTRACT.md](../protocols/COMPUTER_USE_SESSION_CONTRACT.md). Historical statements about a global default-off gate are not current requirements; do not reintroduce a process-wide gate. Preserve the dated implementation and validation evidence as historical records.
 
 ## 2026-11-13 — ADR-080 CU-A absolute Request deadline (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
