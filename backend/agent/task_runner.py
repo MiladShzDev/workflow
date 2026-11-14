@@ -18,6 +18,7 @@ from agent.runtime.project_execution_application import ProjectExecutionApplicat
 from agent.execution.coding_task_decomposer import CodingTaskDecomposer
 from agent.storage.conversation_store import ConversationStore
 from agent.computer_use.session_domain import (
+    SESSION_MAX_LIFETIME_SECONDS,
     build_policy_fingerprint,
     create_session_snapshot,
     new_session_id,
@@ -78,7 +79,7 @@ class TaskRunner:
 
         created_at = datetime.fromisoformat(state["created_at"])
         request_deadline = datetime.fromisoformat(state["deadline_at"])
-        session_deadline = min(request_deadline, created_at + timedelta(seconds=900))
+        session_deadline = min(request_deadline, created_at + timedelta(seconds=SESSION_MAX_LIFETIME_SECONDS))
         if session_deadline <= created_at:
             raise RuntimeError("Computer Use Request deadline has already elapsed")
 
