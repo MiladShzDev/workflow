@@ -60,17 +60,29 @@ class ComputerUseSessionStore:
         self.lock_path = self.base_path / ".session-store.lock"
         self._thread_lock = threading.RLock()
         self._completion_attestation_store = None
+        self._completion_request_state_getter = None
 
-    def bind_completion_attestation_store(self, store: Any) -> None:
-        """Bind the durable Backend attestation ledger used by the completion gate."""
+    def bind_completion_attestation_store(
+        self,
+        store: Any,
+        *,
+        request_state_getter: Any,
+    ) -> None:
+        """Bind the durable attestation ledger and authoritative parent Request lookup."""
         if not callable(getattr(store, "read_for_session", None)):
             raise TypeError("completion attestation store must support read_for_session")
+        if not callable(request_state_getter):
+            raise TypeError("request_state_getter must be callable")
         if (
             self._completion_attestation_store is not None
-            and self._completion_attestation_store is not store
+            and (
+                self._completion_attestation_store is not store
+                or self._completion_request_state_getter is not request_state_getter
+            )
         ):
-            raise SessionConflict("A different completion attestation store is already bound")
+            raise SessionConflict("A different completion trust boundary is already bound")
         self._completion_attestation_store = store
+        self._completion_request_state_getter = request_state_getter
 
     @staticmethod
     def _validate_session_id(session_id: str) -> None:
@@ -483,6 +495,18 @@ class ComputerUseSessionStore:
             current = self._load_locked(session_id)
             if current is None:
                 raise SessionNotFound(session_id)
+            request_state_getter = self._completion_request_state_getter
+            request_state = (
+                request_state_getter(current["request_id"])
+                if callable(request_state_getter) else None
+            )
+            if (
+                not isinstance(request_state, dict)
+                or request_state.get("request_id") != current["request_id"]
+                or request_state.get("computer_use_enabled") is not True
+                or request_state.get("status") not in {"running", "awaiting_computer_use"}
+            ):
+                raise SessionConflict("Parent Request is not active for Task completion")
             manifest = current.get("task_postcondition_manifest")
             if not isinstance(manifest, dict):
                 raise SessionConflict("Session has no verifiable Task postcondition manifest")
