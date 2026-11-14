@@ -1,3 +1,46 @@
+## 2026-11-14 — ADR-080 native Task postcondition capture and preterminal Request finalization (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Source/test implementation baseline: `752beefcd5d476638e406c37ebb72653bb9f03b6`, with the Task evidence capture, finalizer composition, active-Request completion guard and preterminal RequestStateManager integration committed in the preceding source commits.
+- The trusted `MacOSComputerAdapter.capture_task_postcondition` path now reads one unique local application process state for each Manifest criterion. `TaskPostconditionEvidenceCapture` persists exact observations; the independent Task verifier checks exact Manifest coverage, observation schema, PID and freshness.
+- RequestStateManager invokes the Backend finalizer before persisting a successful Computer Use Request terminal transition. The callback is serialized under the Request cancellation/admission lock; SessionStore's `request_completion_guard` uses the same lock and rejects inactive Requests or in-flight Computer Use execution admission. Finalizer failure prevents the parent Request from becoming completed.
+- Added/expanded regressions: `test_task_postcondition_evidence_capture.py`, `test_macos_task_postcondition_capture.py`, `test_task_completion_finalizer.py`, `test_request_completion_guard.py`, `test_request_state_computer_use_completion.py` and AgentContainer composition coverage.
+- **Focused validation command (repository root; not yet run):**
+  ```bash
+  pytest -q \
+    backend/tests/test_macos_task_postcondition_capture.py \
+    backend/tests/test_task_postcondition_evidence_capture.py \
+    backend/tests/test_task_completion_finalizer.py \
+    backend/tests/test_request_completion_guard.py \
+    backend/tests/test_request_state_computer_use_completion.py \
+    backend/tests/test_task_completion_evidence_store.py \
+    backend/tests/test_task_postcondition_verifier.py \
+    backend/tests/test_computer_use_session_store.py \
+    backend/tests/test_agent_container_computer_use_composition.py
+  ```
+- **Integrated ADR-080 validation command (repository root; not yet run):**
+  ```bash
+  pytest -q \
+    backend/tests/test_task_completion_finalizer.py \
+    backend/tests/test_task_postcondition_evidence_capture.py \
+    backend/tests/test_macos_task_postcondition_capture.py \
+    backend/tests/test_request_completion_guard.py \
+    backend/tests/test_request_state_computer_use_completion.py \
+    backend/tests/test_task_completion_evidence_store.py \
+    backend/tests/test_task_postcondition_verifier.py \
+    backend/tests/test_task_runner_computer_use_session_admission.py \
+    backend/tests/test_computer_use_session_store.py \
+    backend/tests/test_api_task_request_identity.py \
+    backend/tests/test_request_state_persistence.py \
+    backend/tests/test_computer_use_approval_api.py \
+    backend/tests/test_computer_use_operation_terminal_verification.py \
+    backend/tests/test_agent_container_computer_use_composition.py
+  ```
+- If both focused commands pass, run `pytest -q backend/tests`.
+- **Validation status:** not run by the assistant; no local Mac output has been supplied for this source baseline. No PASS is claimed. Live macOS/TCC, packaged-app responsible-process attribution and Desktop/macOS E2E remain unvalidated; evidence source is not cryptographically signed.
+- **ADR status:** CU-A remains PARTIAL; CU-B remains BLOCKED. SessionCompleted is only reachable through the dedicated Backend attestation/finalizer path; the client completion endpoint remains reject-only.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A Task evidence primitives and AgentContainer composition (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Exact developer-confirmed checkout: `9e28f8a0329a0aa6f8d5736dfbd9e0f537ea7c1b` (`git rev-parse HEAD`).
