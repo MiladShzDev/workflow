@@ -1,3 +1,32 @@
+## 2026-11-14 — ADR-080 CU-A immutable Request/Session recovery identity fence (FOCUSED + FULL BACKEND PASS; DEVELOPER-REPORTED)
+
+- Scope: enforce the complete immutable RequestState-to-Session admission binding before terminal Request reconciliation, terminal Operation-to-Session reconciliation, and read-only Operation recovery.
+- The fence checks Request ID, Conversation ID, Provider ID in both canonical Request fields, Model ID, Provider fingerprint, and Computer Use opt-in. Operation recovery additionally checks the durable Session Request ID and current policy fingerprint. Identity drift fails closed before invoking the independent terminal verifier or mutating Session state.
+- Regression coverage: Provider fingerprint drift, Provider ID drift, and policy fingerprint drift are rejected without verifier execution or Session mutation.
+- Source/test commits: 2323f6ed258e3ca894f54feb3af16f47c12118e8, 30aa17edd8500518e1a2018175c5a2506eaf54c2, f2d81391ab2104cdb86d5fb2c2402b22a7f1d3f6, aad9cdd00c410cb634ac2a26202b5ba96d46cc03, 623c5bedcfcbfc0df4c04903954bce5cc5cc26bb, 43e0d6cf8374b4bc819451879121d2718c13d54d.
+- Exact developer-validated checkout: `43e0d6cf8374b4bc819451879121d2718c13d54d` on `main`. Developer supplied `git status --short --branch`, `git pull --ff-only origin main` output (`Already up to date`), and `git rev-parse HEAD`; HEAD matched the expected SHA. Existing modified/untracked `backend/data/` and `data/` runtime artifacts were preserved and not included in source changes.
+- Focused command (repository root):
+  ```bash
+pytest -q \
+  backend/tests/test_computer_use_operation_terminal_verification.py \
+  backend/tests/test_computer_use_task_session_lifecycle.py \
+  backend/tests/test_computer_use_operation_action_execution.py \
+  backend/tests/test_computer_use_operation_api.py \
+  backend/tests/test_computer_use_operation_store.py \
+  backend/tests/test_main_lifespan_recovery.py \
+  backend/tests/test_agent_container_computer_use_composition.py \
+  backend/tests/test_task_runner_computer_use_session_admission.py \
+  backend/tests/test_request_state_persistence.py
+  ```
+- Focused result: **134 passed, 11 subtests passed in 1.20s**; zero failures.
+- Full Backend command: `pytest -q backend/tests`.
+- Full Backend result: **2,959 passed, 11 skipped, 451 subtests passed in 17.03s**; zero failures.
+- Evidence provenance: complete command summaries and checkout synchronization output were supplied by the developer. The assistant did not execute local tests.
+- Acceptance boundary: PASS for the nine named regression modules and complete `backend/tests` suite on the exact checkout above. This does not establish live macOS native UI effects, TCC attribution, Desktop E2E, Task completion Evidence, full closed-loop Provider feedback/replanning, or overall ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
+- Documentation synchronization below is a separate docs-only change and was not covered by these test results.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A Operation terminal recovery and Session reconciliation (FOCUSED + FULL BACKEND PASS; DEVELOPER-REPORTED)
 
 - Scope: resume the existing independent Operation terminal verifier from a narrowly marked unknown/verifying state after successful Action reconciliation; bind recovery to the exact durable Session active Operation and immutable Request/Conversation/Provider/Model identity; reconcile Operation terminal outcome into Session with CAS/idempotent events.
