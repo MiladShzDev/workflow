@@ -8186,3 +8186,12 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - Developer-confirmed exact checkout: `01be8d329ea62c0d97d9387b130f7c937a00d61a`. From `desktop/`, `flutter test test/services/computer_use_visual_capture_ledger_test.dart` returned **5 passed**.
 - Evidence is limited to the focused ledger unit tests. Live ScreenCaptureKit capture, macOS TCC responsible-process attribution, cancellation during capture, packaged-app execution, full Desktop/macOS E2E and overall ADR-079 acceptance remain open. No production Action was enabled.
 - Preserve all `backend/data/` artifacts. Exact validation provenance and limits are in `docs/history/VALIDATION_LOG.md`. This documentation-only synchronization was not tested.
+
+## 2026-11-14 — ADR-080 CU-A Session completion trust boundary
+
+- Source checkout: 50ee7ea1ab15c7edb1ce053da0a627e3274efd1c (main).
+- The Session completion API now rejects client-asserted completion with trusted_completion_evidence_required. It does not terminalize Request state or cancel/clear pending Approval, Operation or request-scoped observation/visual Evidence.
+- Developer-run command: pytest -q backend/tests/test_computer_use_operation_api.py — **23 passed, 6 subtests passed in 0.56s**.
+- Evidence is developer-reported and scoped to this one API regression module. The assistant did not run tests.
+- Backend-owned Task completion attestation, successful Session finalization and Desktop handling of cancellation/rejection/failure remain open. CU-A remains PARTIAL; CU-B remains BLOCKED.
+- Exact validation provenance and acceptance limits are recorded in docs/history/VALIDATION_LOG.md. This documentation-only synchronization is not tested. Preserve all local backend/data/ and data/ artifacts.
