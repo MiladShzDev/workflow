@@ -81,7 +81,7 @@ Task
 | ProviderBridge متنی | `backend/agent/execution/provider_bridge.py` | پیاده‌سازی‌شده؛ Tool interface عمومی نیست |
 | Request-bound Computer Use bootstrap | `backend/api/computer_use_disclosures.py` | پیاده‌سازی‌شده؛ Task Session نیست |
 | Session domain و state machine | `backend/agent/computer_use/session_domain.py` | پیاده‌سازی‌شده؛ orchestration عمومی Provider هنوز متصل نیست |
-| Durable Session snapshot/event store و recovery پایه | `backend/agent/computer_use/session_store.py`, `backend/agent/computer_use/session_lifecycle.py` | recovery در startup و Request-to-Session terminal reconciliation پیاده‌سازی‌شده؛ Action-level Launch/Focus reconciliation افزوده شده؛ Operation/Session finalization باز است |
+| Durable Session snapshot/event store و recovery | `backend/agent/computer_use/session_store.py`, `backend/agent/computer_use/session_lifecycle.py` | startup و Request recovery، Action-level Launch/Focus و Operation-to-Session terminal reconciliation با CAS/idempotency در سورس پیاده‌سازی‌شده؛ validation محلی batch جدید pending است |
 | Task-level Session lifecycle | `backend/agent/task_runner.py`, `backend/api/task.py`, `backend/core/agent_container.py` | admission، cancellation/terminal reconciliation و startup recovery orchestration پیاده‌سازی‌شده؛ validation محلی و independent Operation reconciliation باز است |
 | Session-level Provider interaction، Tool routing و replanning | — | پیاده‌سازی نشده |
 
@@ -94,8 +94,8 @@ Task
 | Approval API و persistence | `backend/api/computer_use_approvals.py` و Storeهای مرتبط | پیاده‌سازی‌شده |
 | Durable Action admission و ledger | `backend/agent/computer_use/operation_action_execution.py` و اجزای مرتبط | پیاده‌سازی‌شده |
 | Deadline و cancellation fencing | Backend Request/Operation و native helper | پیاده‌سازی‌شده؛ پذیرش زنده کامل باز است |
-| Independent terminal verification | Operation verifier/evidence store | مسیر عادی پیاده‌سازی‌شده؛ terminal recovery پس از Request termination هنوز کامل نیست |
-| Unknown Action reconciliation | `operation_action_execution.py`, `approval_store.py`, `/actions/{action_id}/reconcile` | read-only reconciliation برای dispatched Launch/Focus؛ سایر Actionها fail-closed و Operation-level completion باز است |
+| Independent terminal verification | `operation_terminal_verification.py`, `approval_store.py` | مسیر عادی و recovery read-only از recovery marker پیاده‌سازی‌شده؛ validation محلی recovery pending است |
+| Unknown Action reconciliation | `operation_action_execution.py`, `approval_store.py`, `/actions/{action_id}/reconcile` | read-only reconciliation برای dispatched Launch/Focus؛ سایر Actionها fail-closed باقی می‌مانند |
 | چند Operation زیر Session عمومی Task | — | پیاده‌سازی نشده |
 
 ### 5.3 Action catalogue و تعامل UI
