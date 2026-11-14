@@ -209,6 +209,8 @@ Tool Result حداقل شامل این موارد است:
 
 Result تولیدشده توسط Tool یا Provider، به‌خودی‌خود مدرک موفقیت نیست. وضعیت موفق فقط با receipt/evidence مورد اعتماد و verifier مستقل تعیین می‌شود. در Envelope v1، outcome نامعلوم باید `retryable=false` و `requires_reconciliation=true` داشته باشد؛ نتیجه موفق یا ردشده نمی‌تواند retry یا reconciliation ادعا کند. این مدل‌ها صرفاً envelope را validate می‌کنند و dispatch یا مجوز اجرا ایجاد نمی‌کنند.
 
+**Trusted Tool Schema Registry:** نام Tool و schema آرگومان باید از Registry immutableای resolve شوند که فقط Backend composition مورد اعتماد آن را می‌سازد. Registry با مجموعه ثبت‌شده بسته است؛ Tool ثبت‌نشده یا آرگومان خارج از schema دقیق رد می‌شود. Schema projection برای Provider صرفاً توصیفی است و مجوز اجرا نیست. Registry پیش‌فرض خالی است؛ نام‌های منطقی فهرست‌شده در این قرارداد تا زمان تعریف و ثبت schema، capability و handler مورد اعتماد به Provider عرضه یا فعال نمی‌شوند. Capability profile عمومی Provider جایگزین مجوز اجرای Tool نیست.
+
 ## 8. Operation و Approval Boundary
 
 هر Operation باید immutable، bounded و دارای digest canonical باشد.
