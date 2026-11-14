@@ -391,6 +391,35 @@ class OperationTerminalVerificationTests(unittest.TestCase):
             conversation_id="conversation-1",
         )
 
+    def test_restart_recovery_preserves_verifiable_operation_terminal_state(self):
+        self._make_reconciliation_session(cancelled=True)
+        self.request_state.update({
+            "status": "cancelled",
+            "computer_use_operation_id": None,
+        })
+
+        self.assertEqual(self.approval_store.recover_interrupted_operations(), 1)
+        recovered = self.approval_store.get_operation(self.operation.operation_id)
+        self.assertEqual(recovered["status"], "unknown")
+        self.assertEqual(recovered["recovery_code"], "terminal_verification_unknown")
+        self.assertTrue(all(
+            entry["status"] == "succeeded" and entry["outcome_verified"] is True
+            for entry in recovered["action_ledger"]
+        ))
+
+        result = self._use_case(session_store=self.session_store).verify_and_finalize(self._request())
+
+        self.assertEqual(result.status, OperationTerminalVerificationStatus.SUCCEEDED)
+        self.assertEqual(
+            self.approval_store.get_operation(self.operation.operation_id)["status"],
+            "succeeded",
+        )
+        self.assertEqual(
+            self.session_store.find_by_request("request-1")["status"],
+            "cancelled",
+        )
+        self.assertEqual(self.verifier.calls, 1)
+
     def test_reconciled_unknown_operation_finalizes_and_cancels_terminal_session(self):
         self._make_reconciliation_session(cancelled=True)
         self._mark_operation_unknown_after_action_reconciliation()
