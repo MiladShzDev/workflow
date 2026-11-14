@@ -125,7 +125,8 @@ Otherwise return one safe Action proposal. Never claim an OS action was executed
         : 'No screenshot is available. Do not use coordinates or infer an unobserved target.';
     return '''
 You are resolving exactly one Action inside an already user-approved immutable Operation using only its exact approved Provider and model.
-This is a target-resolution step, not a new approval and not permission to widen the Operation.
+This is a local-only target-resolution step: use only the fresh local AX evidence supplied below; do not use remote or inferred UI state.
+This is not a new approval and not permission to widen the Operation.
 Original user goal: $userGoal
 Approved Action type: $actionType
 Action sequence: $sequence
