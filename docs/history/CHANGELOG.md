@@ -1,3 +1,11 @@
+## 2026-11-13 — ADR-080 CU-A durable Task-level Session admission
+
+- Connected the existing durable `ComputerUseSessionStore` to TaskRunner through AgentContainer/Task API composition.
+- Computer Use Task admission now persists RequestState first, then creates a distinct durable Session bound to the trusted Request, Conversation, Provider, Model and Provider fingerprint. The Session deadline cannot exceed the Request deadline or the 900-second Session policy maximum.
+- Admission fails closed if the Session Store is unavailable or durable Session creation fails. Deferred execution does not create a second Session.
+- Added regression tests for durable Request-to-Session identity binding and fail-closed admission.
+- Local validation is pending; no test PASS is claimed. Cancellation, terminal reconciliation and restart orchestration remain open.
+
 ## 2026-11-13 — ADR-080 CU-A absolute Request deadline implementation (SOURCE/TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - RequestState stores a Backend-generated absolute UTC `deadline_at` when a Computer Use Task Request is created. TaskRunner derives its duration from the configured RequestWorker timeout and deferred execution reuses the original persisted Request.
