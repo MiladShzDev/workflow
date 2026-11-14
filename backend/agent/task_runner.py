@@ -164,7 +164,9 @@ class TaskRunner:
                 computer_use_provider_id=computer_use_provider_id,
                 computer_use_model_id=computer_use_model_id,
                 computer_use_provider_fingerprint=computer_use_provider_fingerprint,
-                computer_use_deadline_seconds=self._request_worker.timeout_seconds,
+                computer_use_deadline_seconds=(
+                    self._request_worker.timeout_seconds if computer_use_enabled else 180.0
+                ),
             )
 
         # Provider-backed generic natural-language admission may take longer than
