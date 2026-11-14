@@ -422,3 +422,11 @@ Eventها append-only هستند. Event تکراری با identity یکسان id
 - timeout، cancellation و bounded result در adapter حفظ می‌شوند.
 - وضعیت فعلی Repository عمدتاً macOS است؛ Windows Computer Use adapter در سورس بررسی‌شده وجود ندارد.
 
+### Session completion endpoint — trusted authority boundary (2026-11-14)
+
+- POST /api/v1/computer-use/sessions/{request_id}/complete is not an authority to declare Task completion. The Desktop/client supplies Request and Conversation correlation only; that assertion is not trusted completion Evidence.
+- Until a Backend-owned completion attestation flow is implemented, the endpoint MUST return trusted_completion_evidence_required and MUST NOT terminalize Request/Session state, cancel pending Approval/Operation records, or clear request-scoped observation/visual Evidence.
+- Provider/model text, a Desktop completion marker, a client-supplied Evidence reference, and an authenticated client request are each insufficient by themselves to complete a Task.
+- Successful completion requires a future Backend-owned, durable attestation bound to the immutable Request/Session identity and independently verified Task postconditions. The issuance, verification, persistence and recovery contract for that attestation remains an implementation gap; no caller may infer success from the current endpoint.
+- Cancellation, user rejection and execution failure are distinct lifecycle outcomes. They MUST NOT be represented as successful Task completion. Their dedicated transition paths and Desktop integration remain to be completed.
+- Focused developer-reported validation of the current rejection path: pytest -q backend/tests/test_computer_use_operation_api.py — 23 passed, 6 subtests passed on checkout 50ee7ea1ab15c7edb1ce053da0a627e3274efd1c. This is regression evidence for the rejection boundary only, not acceptance of the completion workflow.
