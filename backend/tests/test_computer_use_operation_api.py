@@ -1208,7 +1208,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             patch.object(
                 approval_api.container.request_manager,
                 "get",
-                return_value=request_state,
+                side_effect=[request_state, {**request_state, "status": "completed"}],
             ),
             patch.object(
                 approval_api.container.computer_use_session_store,
@@ -1254,6 +1254,59 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             },
             completion_prepared=True,
         )
+
+
+    def test_session_completion_does_not_claim_success_when_request_commit_fails(self):
+        from types import SimpleNamespace
+
+        request_state = {
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "computer_use_enabled": True,
+            "status": "awaiting_computer_use",
+        }
+        session = {
+            "session_id": "4" * 32,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+        }
+        prepared = SimpleNamespace(status="prepared", reason="attestation_persisted")
+        with (
+            patch.object(
+                approval_api.conversation_store,
+                "find_request_conversation",
+                return_value=self.conversation_id,
+            ),
+            patch.object(
+                approval_api.container.request_manager,
+                "get",
+                side_effect=[request_state, {**request_state, "status": "failed"}],
+            ),
+            patch.object(
+                approval_api.container.computer_use_session_store,
+                "find_by_request",
+                return_value=session,
+            ),
+            patch.object(
+                approval_api,
+                "run_in_threadpool",
+                new=AsyncMock(return_value=prepared),
+            ),
+            patch.object(
+                approval_api.container.request_manager,
+                "set_response",
+                return_value=True,
+            ),
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/sessions/{self.request_id}/complete",
+                json={"conversation_id": self.conversation_id},
+            )
+
+        self.assertEqual(response.json(), {
+            "success": False,
+            "status": "task_completion_commit_rejected",
+        })
 
     def test_session_completion_unverified_evidence_keeps_request_open(self):
         from types import SimpleNamespace
