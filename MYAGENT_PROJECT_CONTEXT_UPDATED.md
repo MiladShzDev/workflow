@@ -1,5 +1,7 @@
 ## 2026-11-13 — ADR-080 CU-A absolute Request deadline source committed (LOCAL VALIDATION PENDING)
 
+- Compatibility follow-up `bf0828e245dc7f8800b7a5024b5d27600b75b956` avoids reading RequestWorker timeout configuration for non-Computer-Use Tasks; their TaskRunner compatibility remains unchanged.
+
 - RequestState now persists a Backend-owned absolute UTC deadline at Task Request creation for Computer Use, derived from configured RequestWorker timeout.
 - Deferred execution reuses the persisted deadline; RequestWorker accounts for semaphore queue wait and Provider execution using the remaining wall-clock budget. Invalid or expired deadline fails closed before engine dispatch. Non-Computer-Use timeout behavior is unchanged.
 - Source commits: `2aa4416a4fe2cb5b5e50292e2ea123dc607ac90b`, `d685c1227d6a06991b7b2ad0d44651430e209567`, `387e48f2c03bb02877f8683651eec96e8b729d1d`, plus finite-duration hardening.
