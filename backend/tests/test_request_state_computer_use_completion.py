@@ -7,12 +7,13 @@ from agent.storage.request_store import RequestStore
 
 
 class RequestStateComputerUseCompletionTests(unittest.TestCase):
-    def _active_manager(self, *, before_complete):
+    def _active_manager(self, *, before_complete, prepare_complete=None):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         manager = RequestStateManager(
             RequestStore(temporary.name),
             before_complete=before_complete,
+            prepare_complete=prepare_complete,
         )
         manager.create(
             "request-task-completion",
@@ -89,6 +90,47 @@ class RequestStateComputerUseCompletionTests(unittest.TestCase):
         self.assertTrue(results["complete"])
         self.assertFalse(results["cancel"])
         self.assertEqual(manager.get("request-task-completion")["status"], "completed")
+
+    def test_observation_preparation_runs_outside_lock_so_cancellation_can_win(self):
+        preparation_entered = threading.Event()
+        release_preparation = threading.Event()
+        cancellation_finished = threading.Event()
+        results = {}
+
+        def prepare(_request_id):
+            preparation_entered.set()
+            self.assertTrue(release_preparation.wait(2))
+            return True
+
+        manager = self._active_manager(
+            before_complete=lambda _request_id: True,
+            prepare_complete=prepare,
+        )
+
+        def complete():
+            results["complete"] = manager.set_response(
+                "request-task-completion",
+                {"success": True, "status": "completed"},
+            )
+
+        def cancel():
+            results["cancel"] = manager.cancel("request-task-completion")
+            cancellation_finished.set()
+
+        completion_thread = threading.Thread(target=complete)
+        completion_thread.start()
+        self.assertTrue(preparation_entered.wait(2))
+        cancellation_thread = threading.Thread(target=cancel)
+        cancellation_thread.start()
+        self.assertTrue(cancellation_finished.wait(0.5))
+        self.assertTrue(results["cancel"])
+        release_preparation.set()
+        completion_thread.join(2)
+        cancellation_thread.join(2)
+        self.assertFalse(completion_thread.is_alive())
+        self.assertFalse(cancellation_thread.is_alive())
+        self.assertFalse(results["complete"])
+        self.assertEqual(manager.get("request-task-completion")["status"], "cancelled")
 
     def test_non_computer_use_completion_does_not_call_guard(self):
         calls = []
