@@ -1,14 +1,14 @@
-## 2026-11-14 — ADR-080 Desktop trusted-completion boundary synchronization (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-14 — ADR-080 Desktop trusted-completion boundary validated; local-only prompt wording corrected
 
-- Backend remains authoritative: `POST /api/v1/computer-use/sessions/{request_id}/complete` returns `trusted_completion_evidence_required` until a Backend-owned attestation and independently verified Task postconditions exist.
-- Desktop's completion client now returns `false` for that explicit refusal and returns `true` only for a Backend-confirmed `completed` result. Request prompt/context is removed only after a confirmed completion; model completion claims remain explicitly unverified.
-- Updated the Backend approval API regression to assert that a client completion assertion does not terminalize Request state, cancel Approval/Operation records, or clear observation/visual Evidence. Updated the Desktop service regression to assert the pending result.
-- Source/test commits: `4106fb4d53a800665166009060b39ed29da9dcf9`, `3863463e7f809b9fb0b1a7b6ebc17d39dd95ace9`, `7dbb12ebdd90a7c8efd52e587893cf864bc08d88`, `934ad73f71ba3d9c2796e0d61aecdfe416d44a6b`.
-- **Validation: NOT RUN by the assistant.** Required local commands: `pytest -q backend/tests/test_computer_use_approval_api.py backend/tests/test_computer_use_operation_api.py`; then `pytest -q backend/tests`; from `desktop/`, `flutter test test/native_inference_service_test.dart`; and `dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart`.
-- No PASS is claimed. CU-A remains PARTIAL; the Backend-owned completion attestation, independent Task postcondition verifier, dedicated cancellation/rejection/failure transitions and Desktop E2E remain open. CU-B remains BLOCKED.
-- Preserve all local `backend/data/` and `data/` runtime artifacts.
+- Desktop completion handling remains fail-closed: `trusted_completion_evidence_required` is pending, and Request prompt/context is cleared only after Backend-confirmed `success=true, status=completed`.
+- Backend approval/Operation API regressions: **71 passed, 8 subtests passed**; full Backend suite: **2,959 passed, 11 skipped, 451 subtests passed** (developer-reported).
+- The initial Desktop run exposed one prompt-wording assertion failure (45 passed, 1 failed). Commit `d832e2c143008c7e9e3406a1faa4994f5f2f61e9` now states explicitly that Operation target resolution is local-only and uses only fresh local AX evidence, excluding remote or inferred UI state.
+- Desktop rerun at exact HEAD `d832e2c143008c7e9e3406a1faa4994f5f2f61e9`: **46 passed**. Dart formatting check: **3 files, 0 changed**.
+- Developer-local edits in `desktop/lib/main.dart` and `desktop/test/native_inference_service_test.dart`, plus runtime artifacts under `backend/data/` and `data/`, remain uncommitted and preserved. They are not included in this change.
+- CU-A remains PARTIAL and CU-B remains BLOCKED. Backend-owned completion attestation, independent Task postcondition verification, dedicated non-success terminal transitions and Desktop/macOS E2E remain open. Full evidence and provenance: `docs/history/VALIDATION_LOG.md`.
 
 ---
+
 
 ## 2026-11-14 — ADR-080 CU-A immutable Request/Session recovery identity fence
 
