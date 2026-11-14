@@ -58,6 +58,15 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
         reopened = ComputerUseSessionStore(self.root)
         self.assertEqual(reopened.get(session["session_id"]), session)
 
+    def test_legacy_session_without_task_manifest_remains_recoverable(self):
+        snapshot = self.make_snapshot()
+        snapshot.pop("task_postcondition_manifest")
+        session = self.store.create(snapshot, idempotency_key="legacy-session-create")
+        reopened = ComputerUseSessionStore(self.root)
+        restored = reopened.get(session["session_id"])
+        self.assertEqual(restored, session)
+        self.assertNotIn("task_postcondition_manifest", restored)
+
     def test_task_postcondition_manifest_is_immutable_for_request_session_binding(self):
         self.create()
         from agent.computer_use.session_domain import build_task_postcondition_manifest
