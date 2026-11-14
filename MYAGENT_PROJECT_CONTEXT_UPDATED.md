@@ -1,3 +1,13 @@
+## 2026-11-14 — ADR-080 CU-A immutable Request/Session recovery identity fence validated
+
+The durable RequestState and Session must retain and match the complete admission identity before terminal reconciliation. The Backend now checks Request ID, Conversation ID, Provider ID, Computer Use Provider ID, Model ID, Provider fingerprint and Computer Use opt-in; read-only Operation recovery additionally checks Session Request ID and current policy fingerprint. Mismatches fail closed before verifier invocation or Session mutation.
+
+Developer-confirmed checkout: `43e0d6cf8374b4bc819451879121d2718c13d54d`. Focused regression suite: **134 passed, 11 subtests passed**. Full `pytest -q backend/tests`: **2,959 passed, 11 skipped, 451 subtests passed**. Exact commands, commit provenance and acceptance limits are recorded in `docs/history/VALIDATION_LOG.md`. This is Backend regression evidence only—not live macOS/TCC or Desktop E2E acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. Existing local `backend/data/` and `data/` artifacts were preserved.
+
+Source/test commits: 2323f6ed258e3ca894f54feb3af16f47c12118e8, 30aa17edd8500518e1a2018175c5a2506eaf54c2, f2d81391ab2104cdb86d5fb2c2402b22a7f1d3f6, aad9cdd00c410cb634ac2a26202b5ba96d46cc03, 623c5bedcfcbfc0df4c04903954bce5cc5cc26bb, 43e0d6cf8374b4bc819451879121d2718c13d54d. The following documentation-only synchronization is not tested.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A Operation terminal recovery and Session reconciliation (FOCUSED + FULL BACKEND PASS; DEVELOPER-REPORTED)
 
 - Extended the existing Operation terminal verifier to resume read-only verification from durable unknown/verifying states only when all Actions are independently succeeded with bound durable Evidence and the Operation carries the expected recovery marker.
