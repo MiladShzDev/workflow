@@ -170,6 +170,41 @@ class RequestStateComputerUseCompletionTests(unittest.TestCase):
             "Execution interrupted by process restart",
         )
 
+    def test_explicit_task_rejection_is_terminal_from_running_and_awaiting_states(self):
+        for initial_status in ("running", "awaiting_computer_use"):
+            with self.subTest(initial_status=initial_status):
+                with tempfile.TemporaryDirectory() as directory:
+                    terminal_requests = []
+                    manager = RequestStateManager(
+                        RequestStore(directory),
+                        on_terminal=terminal_requests.append,
+                    )
+                    request_id = f"request-task-rejected-{initial_status}"
+                    manager.create(
+                        request_id,
+                        "provider-api",
+                        "open and verify editor",
+                        computer_use_enabled=True,
+                    )
+                    self.assertTrue(manager.update_status(request_id, "queued"))
+                    self.assertTrue(manager.update_status(request_id, "running"))
+                    if initial_status == "awaiting_computer_use":
+                        self.assertTrue(manager.update_status(request_id, "awaiting_computer_use"))
+
+                    self.assertTrue(manager.set_response(
+                        request_id,
+                        {
+                            "success": False,
+                            "status": "rejected",
+                            "reason": "user_rejected_task",
+                        },
+                    ))
+
+                    state = manager.get(request_id)
+                    self.assertEqual(state["status"], "rejected")
+                    self.assertEqual(state["response"]["reason"], "user_rejected_task")
+                    self.assertEqual(terminal_requests, [request_id])
+
     def test_non_computer_use_completion_does_not_call_guard(self):
         calls = []
         temporary = tempfile.TemporaryDirectory()
