@@ -1,3 +1,11 @@
+## 2026-11-14 — ADR-080 Task completion attestation and finalizer source implementation (LOCAL VALIDATION PENDING)
+
+Backend now has a durable immutable Task completion attestation ledger and a TaskCompletionFinalizer. SessionStore rejects generic SessionCompleted events and permits completion only through its dedicated CAS path after reloading an attestation bound to the exact Request, Session, Conversation, Task and Manifest. The finalizer can resume after a crash between attestation persistence and Session event append. AgentContainer composes the evidence store, verifier, attestation store and finalizer. This is source implementation only: latest local Mac validation is pending. Native macOS observation capture is still not connected to the evidence store, so no live OS evidence or cryptographic source authenticity is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED. Contract and implementation detail: `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md` and `docs/implementation/IMPLEMENTATION_STATE.md`.
+
+Latest implementation/test commits: `f5cd93c6efe45cc11a61cfc8ce1ddb1140a7b051`, `8324c7cb79c1af3449892458c6e4dc5148985e3a`, `c736a4e4f74b871d32cf19807162cd618f0996a0`, `fd725e3fce1891f401ec37c7d7ce641c6a2f2b90`, `ec45c100e860ebb04b195e709dcea0ae4173626f`, `6b055f1e7f822c6ce25281f2bdf77c17d483e8fa`, `8e9bb062e7a5a2423fca7470edaf0b04a4f1f688`, `c391d48ab9e5dd47d329f377f078b0fe2c0df1e0`, `b71a57bb340cf83c4f5335ac50682297c369f9c1`.
+
+---
+
 ## 2026-11-14 — ADR-080 Task evidence/verifier primitives committed; local validation pending
 
 The Backend now composes a durable Task evidence store and independent Manifest-driven postcondition verifier. This is a source-level increment only: local tests have not yet run on this checkout; native macOS evidence capture is not connected; the verifier emits a candidate, not a durable completion attestation. `SessionCompleted` remains fail-closed. CU-A remains PARTIAL and CU-B BLOCKED. Implementation details and required validation: `docs/implementation/IMPLEMENTATION_STATE.md` and `docs/roadmap/CURRENT_PHASE.md`.
