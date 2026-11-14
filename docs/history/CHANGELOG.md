@@ -1,3 +1,12 @@
+## 2026-11-14 — ADR-080 macOS Focus identity and Request terminal-cleanup regression correction (LOCAL VALIDATION PENDING)
+
+- Fixed the undefined process identity variable in the native macOS Focus AppleScript builder by explicitly selecting the established `name` property. Existing unique-process selection, PID continuity and independent frontmost verification remain enforced.
+- Updated the Request terminal-cleanup test fixture to supply the required completion-preparation/finalization callbacks and added a regression proving that a successful-looking Computer Use response without a trusted finalizer remains fail-closed.
+- Source commit: `c3190069580e79b4998f6fcac0a2fdb76163a60f`; test commit: `e53cc38bf1f27baf5fed78ccdd6ff793f1961598`.
+- Local validation is pending. Required focused command: `pytest -q backend/tests/test_computer_use_macos_application_process_binding.py backend/tests/test_macos_computer_use_verification.py backend/tests/test_computer_use_request_terminal_cleanup.py`; then run `pytest -q backend/tests`. No PASS is claimed.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A durable Task completion attestation and finalizer (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added `task_completion_attestation_store.py`: one immutable, digest-checked, fsynced completion attestation per Session, bound to Request, Session, Conversation, the exact Session revision at verification, Task and Manifest identities. Conflicting replacement is rejected.
