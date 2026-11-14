@@ -1,3 +1,7 @@
+## 2026-11-14 — ADR-080 Request rejection terminal outcome (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+در چرخه‌ی durable Task Session، Request والد با status=`rejected` اکنون به `SessionRejected` نگاشت می‌شود و دیگر به‌عنوان `SessionFailed` ثبت نمی‌شود. رد یک Operation از مسیر `ApprovalDecided(decision=rejected)` همچنان فقط همان Operation را می‌بندد و Session را برای replanning فعال نگه می‌دارد. اگر Operation در حال اجرا یا دارای outcome نامعلوم باشد، Session تا reconciliation مستقل در `RECONCILIATION_REQUIRED` باقی می‌ماند. تست‌های regression اضافه شده‌اند؛ validation محلی این batch هنوز انجام نشده است. CU-A همچنان PARTIAL و CU-B همچنان BLOCKED است.
+
 ## 2026-11-14 — ADR-080 macOS Focus and Request terminal-cleanup regression correction validated
 
 The developer confirmed local checkout `94c1a20d3ace853d06c24c667f494a683b0f5b31` on `main`. Focused regressions for macOS application-process binding, macOS Computer Use verification and Request terminal cleanup passed **32 tests and 4 subtests**. The full Backend suite passed **3,019 tests, 460 subtests**, with **11 skipped** and zero failures (16.02s). The results are developer-reported local Mac output; provenance and exact commands are in `docs/history/VALIDATION_LOG.md`.
