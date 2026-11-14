@@ -24,7 +24,11 @@ from agent.computer_use.operation_evidence_store import (
     OperationEvidenceNotFound,
     OperationEvidenceStore,
 )
-from agent.computer_use.session_lifecycle import reconcile_terminal_operation_session
+from agent.computer_use.session_domain import SessionConflict, build_policy_fingerprint
+from agent.computer_use.session_lifecycle import (
+    assert_request_session_binding,
+    reconcile_terminal_operation_session,
+)
 
 
 class OperationTerminalVerificationStatus(str, Enum):
@@ -261,12 +265,23 @@ class OperationTerminalVerificationUseCase:
                 "completed", "failed", "cancelled", "intelligence_proposed",
                 "planning_review_required", "clarify", "rejected",
             }
+            if isinstance(session, dict):
+                try:
+                    assert_request_session_binding(request_state, session)
+                except SessionConflict:
+                    return self._result(
+                        request,
+                        OperationTerminalVerificationStatus.CONFLICT,
+                        "durable_session_operation_binding_mismatch",
+                    )
             if (
                 request_state.get("request_id") != request.request_id
                 or request_state.get("computer_use_enabled") is not True
                 or request_state.get("provider") != operation.get("provider_id")
                 or request_state.get("computer_use_model_id") != operation.get("model_id")
                 or not isinstance(session, dict)
+                or session.get("request_id") != request.request_id
+                or session.get("policy_fingerprint") != build_policy_fingerprint()
                 or session.get("active_operation_id") != request.operation_id
                 or session.get("status") not in {"executing", "reconciliation_required"}
                 or session.get("conversation_id") != request.conversation_id
