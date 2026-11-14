@@ -79,6 +79,7 @@ Task
 | الزام یک Provider در حالت Computer Use | `backend/api/task.py` | پیاده‌سازی‌شده |
 | TaskRunner | `backend/agent/task_runner.py` | پیاده‌سازی‌شده |
 | ProviderBridge متنی | `backend/agent/execution/provider_bridge.py` | پیاده‌سازی‌شده؛ Tool interface عمومی نیست |
+| Provider Tool Call/Result envelope v1 | `backend/agent/computer_use/provider_tool_contract.py` | مدل immutable و validation/correlation source-implemented؛ local validation pending؛ بدون registry/dispatch |
 | Request-bound Computer Use bootstrap | `backend/api/computer_use_disclosures.py` | پیاده‌سازی‌شده؛ Task Session نیست |
 | Session domain و state machine | `backend/agent/computer_use/session_domain.py` | پیاده‌سازی‌شده؛ orchestration عمومی Provider هنوز متصل نیست |
 | Durable Session snapshot/event store و recovery | `backend/agent/computer_use/session_store.py`, `backend/agent/computer_use/session_lifecycle.py` | startup و Request recovery، Action-level Launch/Focus و Operation-to-Session terminal reconciliation با CAS/idempotency در سورس پیاده‌سازی‌شده؛ `SessionRejected` برای Request صریحاً rejected از `SessionFailed` تفکیک شده و unknown Operation همچنان تا reconciliation fence می‌ماند؛ rejection batch با ۴۹ تست متمرکز و کل Backend (۳٬۰۲۲ تست موفق، ۱۱ Skip و ۴۶۰ subtests) طبق گزارش محلی توسعه‌دهنده PASS شده است؛ checkout تست‌شده با `git rev-parse HEAD` توسط توسعه‌دهنده تأیید شد: `222bf328cef1487a983531319b0b55eb0aa9bdfa`؛ E2E همچنان باز است؛ terminal Request callback اکنون legacy pending approvals و Operationهای `awaiting_user_approval`/`approved` را پیش از Session terminalization لغو می‌کند و در صورت شکست cleanup، Session reconciliation را تا retry متوقف نگه می‌دارد؛ Operationهای executing/unknown دست‌نخورده می‌مانند؛ validation محلی این batch pending است |
@@ -176,7 +177,7 @@ Computer Use برای مشاهده/کنترل IDE یا Browser است؛ Local Ag
 | Batch | دامنه | خروجی |
 |---|---|---|
 | CU-A | Session Domain | identity، state machine، persistence و event ledger |
-| CU-B | Provider Tool Interface | typed tools، adapter و capability negotiation |
+| CU-B | Provider Tool Interface | typed envelope primitives پیاده‌سازی‌شده؛ schema registry، adapter و capability negotiation در انتظار پیاده‌سازی و validation |
 | CU-C | Observation Integration | AX/Visual evidence و consent |
 | CU-D | Operation Coordinator | Session-to-Operation lifecycle |
 | CU-E | Feedback / Replanning | بازگشت نتیجه به همان Provider |
