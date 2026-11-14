@@ -1,3 +1,11 @@
+## 2026-11-13 — ADR-080 CU-A Action reconciliation increment (LOCAL VALIDATION PENDING)
+
+- Added a durable single-use dispatch marker and a read-only recovery path for unknown dispatched Launch/Focus Actions. Reconciliation never replays an Action and persists exact verifier Evidence.
+- Unknown Action without a dispatch marker and unsupported Action types remain fenced. A successful Action reconciliation does not imply Operation or Session completion; whole-Operation verification and Session finalization remain open.
+- Authenticated local endpoint: /api/v1/computer-use/operations/{operation_id}/actions/{action_id}/reconcile.
+- Source/test commits and boundaries: see implementation/IMPLEMENTATION_STATE.md and roadmap/CURRENT_PHASE.md.
+- CU-A remains PARTIAL; local validation of this increment is pending. CU-B is blocked.
+
 # Computer Use — Current Project Context (2026-11-13)
 
 - Current architecture decision: [ADR-080](03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract).
