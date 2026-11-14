@@ -4,7 +4,7 @@
 - Added independent Task postcondition verification for exact Manifest coverage, trusted source/verifier identity, strict observation schema, positive process identity and bounded freshness.
 - Composed the new services in AgentContainer and added focused evidence-store/verifier regression modules.
 - The verifier emits an attestation candidate only. Native macOS capture wiring, durable attestation persistence, Session finalizer and non-success terminal paths remain unimplemented. No completion transition was opened.
-- Source/test commits: `8567c6f2883e445ce804213f013b2568f5749afa`, `16de8cfcbb594737cf755a629322d05981433d7f`, `975e2bd6aae5e5ac715521fef20386c6d842f418`, `733b327a8c84e7b0c4ab480e1d03e0b7959f7a33`, `b02217e7bcbc6ee8541b13462199c9d346ab47e1`, `e136303a2cde41f3dc87ed505ef893ba27b0f9e2`, `db00beb86888284dfe49bef7b591fdf3e4ee8527`.
+- Source/test commits: `8567c6f2883e445ce804213f013b2568f5749afa`, `16de8cfcbb594737cf755a629322d05981433d7f`, `975e2bd6aae5e5ac715521fef20386c6d842f418`, `733b327a8c84e7b0c4ab480e1d03e0b7959f7a33`, `b02217e7bcbc6ee8541b13462199c9d346ab47e1`, `e136303a2cde41f3dc87ed505ef893ba27b0f9e2`, `db00beb86888284dfe49bef7b591fdf3e4ee8527`, `29ac91bf39c2d32337885b8ad0a68636f099d4d6`.
 - Local validation pending; no PASS is claimed.
 
 ---
