@@ -19,6 +19,10 @@ SESSION_RESOURCE_BUDGET = {
     "max_operations": 20,
 }
 SESSION_POLICY_VERSION = "adr-080-session-domain-v1"
+TASK_POSTCONDITION_MANIFEST_VERSION = 1
+TASK_POSTCONDITION_VERIFIER_ID = "macos.operation_state.v1"
+TASK_POSTCONDITION_EVIDENCE_SOURCE = "macos.accessibility"
+SUPPORTED_TASK_POSTCONDITIONS = frozenset({"application_running", "application_focused"})
 
 
 class SessionStatus(StrEnum):
@@ -273,6 +277,109 @@ def build_policy_fingerprint() -> str:
     })
 
 
+def build_task_postcondition_manifest(
+    task: str,
+    postconditions: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Canonicalize explicit user-declared Task postconditions at Backend admission.
+
+    Declarations express the requested end state, never proof that it was reached.
+    Verifier and evidence-source identities are fixed by Backend policy.
+    """
+    if not isinstance(task, str) or not task.strip() or len(task) > 100_000:
+        raise ValueError("Task text for the postcondition manifest is invalid")
+    if postconditions is not None and (
+        not isinstance(postconditions, list) or not postconditions or len(postconditions) > 8
+    ):
+        raise ValueError("computer_use_postconditions must be a non-empty bounded list")
+    canonical_conditions: list[dict[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for item in postconditions or []:
+        if not isinstance(item, dict) or set(item) != {"condition", "application_id"}:
+            raise ValueError("Task postcondition fields are invalid")
+        condition = item.get("condition")
+        application_id = item.get("application_id")
+        if condition not in SUPPORTED_TASK_POSTCONDITIONS:
+            raise ValueError("Task postcondition is not supported by an independent verifier")
+        if (
+            not isinstance(application_id, str) or not application_id.strip()
+            or len(application_id) > 256
+            or any(ord(char) < 32 for char in application_id)
+        ):
+            raise ValueError("Task postcondition application_id is invalid")
+        identity = (condition, application_id)
+        if identity in seen:
+            raise ValueError("Task postconditions must be unique")
+        seen.add(identity)
+        canonical_conditions.append({
+            "condition": condition,
+            "application_id": application_id,
+            "verifier_id": TASK_POSTCONDITION_VERIFIER_ID,
+            "evidence_source": TASK_POSTCONDITION_EVIDENCE_SOURCE,
+        })
+    canonical_conditions.sort(key=lambda item: (item["application_id"], item["condition"]))
+    manifest = {
+        "schema_version": TASK_POSTCONDITION_MANIFEST_VERSION,
+        "source": "user_declaration_at_backend_task_admission",
+        "task_sha256": hashlib.sha256(task.strip().encode("utf-8")).hexdigest(),
+        "postconditions": canonical_conditions,
+        "verification_status": "ready" if canonical_conditions else "unverifiable",
+    }
+    manifest["manifest_sha256"] = sha256_fingerprint(manifest)
+    return manifest
+
+
+def validate_task_postcondition_manifest(manifest: Any, task_sha256: str) -> None:
+    if not isinstance(task_sha256, str) or len(task_sha256) != 64 or any(
+        char not in "0123456789abcdef" for char in task_sha256
+    ):
+        raise ValueError("Task digest for postcondition manifest is invalid")
+    if not isinstance(manifest, dict) or set(manifest) != {
+        "schema_version", "source", "task_sha256", "postconditions",
+        "verification_status", "manifest_sha256",
+    }:
+        raise ValueError("Task postcondition manifest fields are invalid")
+    conditions = manifest.get("postconditions")
+    if not isinstance(conditions, list) or len(conditions) > 8:
+        raise ValueError("Task postcondition manifest conditions are invalid")
+    canonical: list[dict[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for item in conditions:
+        if not isinstance(item, dict) or set(item) != {
+            "condition", "application_id", "verifier_id", "evidence_source",
+        }:
+            raise ValueError("Task postcondition manifest entry is invalid")
+        condition, application_id = item["condition"], item["application_id"]
+        if (
+            condition not in SUPPORTED_TASK_POSTCONDITIONS
+            or not isinstance(application_id, str) or not application_id.strip()
+            or len(application_id) > 256 or any(ord(char) < 32 for char in application_id)
+            or item["verifier_id"] != TASK_POSTCONDITION_VERIFIER_ID
+            or item["evidence_source"] != TASK_POSTCONDITION_EVIDENCE_SOURCE
+        ):
+            raise ValueError("Task postcondition manifest contains an unsupported condition")
+        if (condition, application_id) in seen:
+            raise ValueError("Task postcondition manifest contains duplicate conditions")
+        seen.add((condition, application_id))
+        canonical.append({
+            "condition": condition,
+            "application_id": application_id,
+            "verifier_id": TASK_POSTCONDITION_VERIFIER_ID,
+            "evidence_source": TASK_POSTCONDITION_EVIDENCE_SOURCE,
+        })
+    canonical.sort(key=lambda item: (item["application_id"], item["condition"]))
+    expected = {
+        "schema_version": TASK_POSTCONDITION_MANIFEST_VERSION,
+        "source": "user_declaration_at_backend_task_admission",
+        "task_sha256": task_sha256,
+        "postconditions": canonical,
+        "verification_status": "ready" if canonical else "unverifiable",
+    }
+    expected["manifest_sha256"] = sha256_fingerprint(expected)
+    if manifest != expected:
+        raise ValueError("Task postcondition manifest digest or canonical form is invalid")
+
+
 def create_session_snapshot(
     *,
     session_id: str,
@@ -285,6 +392,7 @@ def create_session_snapshot(
     created_at: datetime,
     deadline_at: datetime,
     workspace_id: str | None = None,
+    task_postcondition_manifest: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     if not isinstance(session_id, str) or len(session_id) != 32 or any(c not in "0123456789abcdef" for c in session_id):
         raise ValueError("session_id must be a 32-character lowercase opaque id")
@@ -310,6 +418,14 @@ def create_session_snapshot(
     ):
         raise ValueError("workspace_id is invalid")
 
+    if task_postcondition_manifest is None:
+        task_postcondition_manifest = build_task_postcondition_manifest("unprovided task")
+    validate_task_postcondition_manifest(
+        task_postcondition_manifest,
+        task_postcondition_manifest.get("task_sha256")
+        if isinstance(task_postcondition_manifest, dict) else None,
+    )
+
     created = parse_utc(utc_stamp(created_at), "created_at")
     deadline = parse_utc(utc_stamp(deadline_at), "deadline_at")
     if deadline <= created or deadline - created > timedelta(seconds=SESSION_MAX_LIFETIME_SECONDS):
@@ -324,6 +440,7 @@ def create_session_snapshot(
         "model_id": model_id,
         "provider_fingerprint": provider_fingerprint,
         "workspace_id": workspace_id,
+        "task_postcondition_manifest": task_postcondition_manifest,
         "policy_fingerprint": policy_fingerprint,
         "created_at": utc_stamp(created),
         "deadline_at": utc_stamp(deadline),
@@ -345,7 +462,7 @@ def validate_session_snapshot(record: Any) -> None:
     required = {
         "schema_version", "session_id", "request_id", "conversation_id",
         "provider_id", "model_id", "provider_fingerprint", "workspace_id",
-        "policy_fingerprint", "created_at", "deadline_at", "revision",
+        "task_postcondition_manifest", "policy_fingerprint", "created_at", "deadline_at", "revision",
         "iteration_number", "active_iteration_id", "active_tool_call_id",
         "active_operation_id", "tool_calls_used", "operations_used",
         "resource_budget", "status", "cancellation_state", "updated_at",
@@ -365,6 +482,12 @@ def validate_session_snapshot(record: Any) -> None:
         created_at=parse_utc(record["created_at"], "created_at"),
         deadline_at=parse_utc(record["deadline_at"], "deadline_at"),
         workspace_id=record["workspace_id"],
+        task_postcondition_manifest=record["task_postcondition_manifest"],
+    )
+    validate_task_postcondition_manifest(
+        record["task_postcondition_manifest"],
+        record["task_postcondition_manifest"].get("task_sha256")
+        if isinstance(record["task_postcondition_manifest"], dict) else None,
     )
     for key in ("revision", "iteration_number", "tool_calls_used", "operations_used"):
         if type(record.get(key)) is not int or record[key] < 0:
