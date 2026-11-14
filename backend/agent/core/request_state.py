@@ -584,8 +584,11 @@ class RequestStateManager:
                 return False
             self.requests[request_id] = updated_state
             request_metrics.status_changed(request_id, current, "completed")
-            self._notify_terminal(request_id, updated_state)
-            return True
+
+        # Session reconciliation and payload cleanup perform durable/filesystem
+        # I/O and must run after releasing the admission/cancellation lock.
+        self._notify_terminal(request_id, updated_state)
+        return True
 
     def release_computer_use_execution_admission(self, request_id: str) -> bool:
         """Release the in-flight fence after one Action reaches a durable terminal result.
