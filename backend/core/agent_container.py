@@ -389,6 +389,7 @@ class AgentContainer:
 
         self.request_manager = RequestStateManager(
             on_terminal=self._on_request_terminal,
+            before_complete=self._before_request_completion,
         )
         self.request_manager.recover_interrupted_requests()
         self.request_manager.reconcile_terminal_requests()
@@ -672,6 +673,20 @@ class AgentContainer:
             approved_text_resolver=OperationApprovedTextResolver(self.computer_use_payload_store),
         )
         self._payload_resources_closed = False
+
+    def _before_request_completion(self, request_id: str) -> bool:
+        """Finalize an admitted Computer Use Task before its parent Request becomes terminal."""
+        state = self.request_manager.get(request_id)
+        if not isinstance(state, dict) or state.get("computer_use_enabled") is not True:
+            return True
+        session = self.computer_use_session_store.find_by_request(request_id)
+        if not isinstance(session, dict):
+            return False
+        result = self.computer_use_task_completion_finalizer.finalize(
+            session_id=session["session_id"],
+            request_id=request_id,
+        )
+        return result.status == "completed"
 
     def _on_request_terminal(self, request_id: str) -> int:
         """Reconcile the durable Session and clean Request-scoped resources."""
