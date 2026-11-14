@@ -539,6 +539,8 @@ class OperationTerminalVerificationUseCase:
     def _reconcile_session(self, request, operation) -> bool:
         if self._session_store is None or not isinstance(operation, dict):
             return self._session_store is None
+        if operation.get("status") not in {"succeeded", "failed"}:
+            return True
         try:
             request_state = self._request_state_getter(request.request_id)
             if not isinstance(request_state, dict):
