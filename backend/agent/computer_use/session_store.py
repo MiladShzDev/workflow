@@ -265,11 +265,44 @@ class ComputerUseSessionStore:
                 base_snapshot["cancellation_state"] = "not_cancelled"
             else:
                 base_snapshot = previous_snapshot
+            completion_attestation = None
+            if event["event_type"] == "SessionCompleted":
+                store = self._completion_attestation_store
+                manifest = base_snapshot.get("task_postcondition_manifest")
+                if store is None or not isinstance(manifest, dict):
+                    raise ValueError(
+                        "Completed Session cannot be replayed without its Backend attestation store"
+                    )
+                try:
+                    attestation_record = store.read_for_session(
+                        session_id=session_id,
+                        request_id=base_snapshot["request_id"],
+                        conversation_id=base_snapshot["conversation_id"],
+                        task_sha256=manifest["task_sha256"],
+                        manifest_sha256=manifest["manifest_sha256"],
+                    )
+                except (LookupError, ValueError, OSError) as exc:
+                    raise ValueError(
+                        "Completed Session durable Task attestation is unavailable or invalid"
+                    ) from exc
+                candidate = attestation_record["attestation"]
+                expected_payload = {
+                    "attestation_id": attestation_record["attestation_id"],
+                    "attestation_sha256": candidate["attestation_sha256"],
+                    "manifest_sha256": manifest["manifest_sha256"],
+                    "evidence_ids": [
+                        item["evidence_id"] for item in candidate["postconditions"]
+                    ],
+                }
+                if event["payload"] != expected_payload:
+                    raise ValueError("SessionCompleted event does not match its durable attestation")
+                completion_attestation = candidate
             expected_snapshot = apply_session_event(
                 base_snapshot,
                 event_type=event["event_type"],
                 payload=event["payload"],
                 occurred_at=parse_utc(event["occurred_at"], "event.occurred_at"),
+                completion_attestation=completion_attestation,
             )
             if expected_snapshot != event["snapshot"]:
                 raise ValueError("Session event does not reproduce its durable snapshot")
