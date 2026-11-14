@@ -2,7 +2,7 @@
 
 **نسخه:** 1.0  
 **تاریخ تصویب معماری:** 2026-11-13  
-**وضعیت:** قرارداد معماری پذیرفته‌شده؛ durable Session در Task admission ایجاد می‌شود؛ cancellation، terminal reconciliation و restart recovery در سطح Task هنوز تکمیل نشده‌اند  
+**وضعیت:** قرارداد معماری پذیرفته‌شده؛ durable Session در Task admission ایجاد می‌شود؛ cancellation/terminal reconciliation و startup recovery بین Request و Session به Backend متصل شده‌اند؛ unknown side effect تا reconciliation مستقل در RECONCILIATION_REQUIRED می‌ماند؛ CU-A همچنان به validation محلی نیاز دارد  
 **مرجع تصمیم:** [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract)  
 **دامنه:** Backend، Desktop، Agent Core، Provider adapters، Computer Use و Workspace boundary
 
@@ -45,8 +45,8 @@ Session جایگزین Request یا Operation نیست. Request مالک چرخ�
 - Task API در حالت فعال، Conversation موجود و دقیقاً یک Provider فعال از نوع API یا Local را الزام می‌کند؛ Model از تنظیمات trusted Provider استخراج و fingerprint مقصد در Backend ساخته می‌شود. این binding به RequestState متصل و در اجرای deferred دوباره تطبیق داده می‌شود. WebView Provider برای Task-level Computer Use پذیرفته نمی‌شود: `backend/api/task.py`, `backend/agent/task_runner.py`, `backend/agent/core/request_state.py`.
 - مسیر Task به `TaskRunner` می‌رسد؛ مسیر عمومی `ProviderBridge.execute` فعلاً یک مسیر متنی است و قرارداد Tool فراگیر ندارد.
 - مدل دامنه، state machine، snapshot validation، fingerprint و transition logic در `backend/agent/computer_use/session_domain.py` پیاده‌سازی شده‌اند.
-- ذخیره‌سازی durable Session، append-only event ledger، revision/CAS، idempotency، snapshot repair از روی ledger و recovery پایه در `backend/agent/computer_use/session_store.py` پیاده‌سازی شده‌اند. این کد یک Session domain/store مستقل است، اما هنوز به lifecycle عمومی Task متصل نشده است.
-- TaskRunner اکنون پس از persist شدن RequestState، Session مستقل را با `create_session_snapshot` و idempotency key مبتنی بر Request ایجاد می‌کند. binding از RequestState trusted خوانده می‌شود و deadline Session برابر کمینه deadline درخواست و سقف 900 ثانیه است. Store از طریق AgentContainer به TaskRunner تزریق می‌شود؛ این اتصال فقط admission را پوشش می‌دهد.
+- ذخیره‌سازی durable Session، append-only event ledger، revision/CAS، idempotency، snapshot repair از روی ledger و recovery پایه در `backend/agent/computer_use/session_store.py` پیاده‌سازی شده‌اند. این Store اکنون در startup پیش از Request recovery اجرا می‌شود.
+- TaskRunner پس از persist شدن RequestState، Session مستقل را با idempotency key مبتنی بر Request ایجاد می‌کند. binding از RequestState trusted خوانده می‌شود و deadline Session برابر کمینه deadline درخواست و سقف 900 ثانیه است. Store از طریق AgentContainer تزریق می‌شود.
 - مسیر `POST /api/v1/computer-use/sessions` در `backend/api/computer_use_disclosures.py` همچنان bootstrap وابسته به Request برای ingress/disclosure است؛ این endpoint، Task-level Session Orchestrator نیست و از Store مستقل برای orchestration عمومی Task استفاده نمی‌کند.
 - Operation envelope، canonical JSON، digest و اعتبارسنجی scope در `backend/agent/computer_use/operation_models.py` وجود دارد.
 - Approval، Action admission، Action ledger، deadline/cancellation fence و terminal verification در مسیرهای Computer Use Backend پیاده‌سازی شده‌اند.
@@ -58,13 +58,11 @@ Session جایگزین Request یا Operation نیست. Request مالک چرخ�
 
 ### 3.2 هنوز پیاده‌سازی نشده
 
-- هم‌بستگی durable Session با terminal/cancellation lifecycle درخواست و Task؛ Session در admission ساخته می‌شود، اما terminal reconciliation هنوز به‌صورت عمومی متصل نیست.
-- ثبت و بازیابی correlation بین Task/Request و Session در API، cancellation و terminal reconciliation.
 - Unified Provider Tool Interface برای Local و API Providerها.
 - Tool capability negotiation و Tool-call admission عمومی.
 - Feedback router عمومی از نتیجه Operation به همان Provider/Session.
 - Replanning loop عمومی در TaskRunner.
-- Recovery/reconciliation سطح Session و ادامه امن پس از restart.
+- independent reconciliation برای Operationهایی که outcome آن‌ها پس از dispatch نامعلوم مانده است؛ این وضعیت فعلاً در `RECONCILIATION_REQUIRED` fence می‌شود و replay نمی‌شود.
 - اتصال یکپارچه Local Agent و Computer Use Agent به Session واحد.
 
 هیچ‌یک از موارد بخش 3.2 نباید به‌عنوان قابلیت عملیاتی فعلی معرفی شود.
