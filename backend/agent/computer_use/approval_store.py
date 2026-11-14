@@ -844,7 +844,9 @@ class ComputerUseApprovalStore:
             record["status"] = outcome
             if outcome == "unknown":
                 record["recovery_code"] = "terminal_verification_unknown"
-            elif evidence_ref is not None and failed_conditions is not None:
+            else:
+                record.pop("recovery_code", None)
+            if outcome == "failed" and evidence_ref is not None and failed_conditions is not None:
                 failure = {
                     "evidence_ref": evidence_ref,
                     "failed_conditions": list(failed_conditions),
@@ -932,6 +934,7 @@ class ComputerUseApprovalStore:
             if record["status"] != "verifying":
                 raise ApprovalConflict("Operation must be in verifying state before successful finalization")
             record["status"] = "succeeded"
+            record.pop("recovery_code", None)
             record["terminal_at"] = _stamp(_now())
             record["terminal_verification"] = verification
             self._write_operation(record)
