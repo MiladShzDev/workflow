@@ -249,10 +249,9 @@ class RequestStateManager:
         self._notify_terminal(request_id, updated_state)
         return True
 
-    def set_response(self, request_id: str, response):
-        completion_prepared = None
-        if isinstance(response, dict) and response.get("success") is True and response.get("status") in {
-            "completed", "response_completed",
+    def set_response(self, request_id: str, response, *, completion_prepared: bool | None = None):
+        if completion_prepared is None and isinstance(response, dict) and response.get("success") is True and response.get("status") in {
+            "completed", "response_completed", None,
         }:
             with self._computer_use_admission_lock:
                 state = self.requests.get(request_id)
