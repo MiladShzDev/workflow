@@ -82,6 +82,7 @@ Task
 | Request-bound Computer Use bootstrap | `backend/api/computer_use_disclosures.py` | پیاده‌سازی‌شده؛ Task Session نیست |
 | Session domain و state machine | `backend/agent/computer_use/session_domain.py` | پیاده‌سازی‌شده؛ هنوز به TaskRunner متصل نیست |
 | Durable Session snapshot/event store و recovery پایه | `backend/agent/computer_use/session_store.py` | پیاده‌سازی‌شده؛ Task lifecycle integration و cross-store reconciliation باز است |
+| Task-level Session admission | `backend/agent/task_runner.py`, `backend/api/task.py` | ایجاد durable Session پس از RequestState با idempotency بر مبنای Request؛ terminal/cancellation reconciliation باز است |
 | Session-level Provider interaction، Tool routing و replanning | — | پیاده‌سازی نشده |
 
 ### 5.2 Operation و Approval
@@ -147,7 +148,7 @@ Computer Use برای مشاهده/کنترل IDE یا Browser است؛ Local Ag
 
 ## 6. قابلیت‌هایی که هنوز وجود ندارند
 
-- ایجاد و مدیریت durable Session از Task admission؛ Task API اکنون Conversation و Provider/Model identity را resolve و در RequestState persist می‌کند، اما هنوز Session ایجاد نمی‌شود.
+- cancellation و terminal reconciliation بین RequestState و Session، و restart recovery در سطح Task هنوز تکمیل نشده‌اند؛ Session admission اکنون در TaskRunner ایجاد durable دارد.
 - Unified Provider Tool Interface
 - generic tool-call dispatch برای Local و API providers
 - capability discovery در سطح Session
