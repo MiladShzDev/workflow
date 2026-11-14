@@ -6,7 +6,7 @@
 - AgentContainer now runs Session interruption recovery before Request recovery, then retries reconciliation for already-terminal Requests. Request terminal callbacks run Session reconciliation and payload cleanup outside the Request admission lock.
 - Regression tests cover cancellation idempotency, missing completion Evidence, in-flight Operation fencing, restart recovery preservation and startup callback retry.
 - Source commits: `ba940082bcd8ec545d59cec0218ca5897dc99e0f`, `80dd4fdc684152ac534747e64e460b916082214f`, `6abea6eb8c6cd8b6367f8994875deb92e4f9993b`, `475e765b20b8fbb8fed128a46a557486205d604e`, `9327f967d3c9d03458cd85c92ff5cca50498941e`, `7e97ba7489167cdecf62298ea0db30b1932bbf09`.
-- Regression test commits: `2da0870ffe3b94cf3f371fb840b6c0739c3669bc`, `a1b7cff61ca0c8b021c48bca37ec86816757ae7f`.
+- Regression test commits: `2da0870ffe3b94cf3f371fb840b6c0739c3669bc`, `a1b7cff61ca0c8b021c48bca37ec86816757ae7f`, `3de1380566ef67caefcf1505e8999ad6c9cb4223`.
 - Local validation for this new batch is pending. CU-A remains PARTIAL; independent reconciliation of unknown native outcomes and full end-to-end lifecycle acceptance remain open. CU-B has not started.
 
 ## 2026-11-13 — ADR-080 CU-A absolute Request deadline source committed (LOCAL VALIDATION PENDING)
