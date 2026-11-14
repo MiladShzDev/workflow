@@ -1892,12 +1892,6 @@ class _AgentShellState extends State<AgentShell> {
             generated['response'] as String,
           );
       if (operationOutput == null) {
-        if (await NativeInferenceService.completeComputerUseSession(
-          requestId: requestId,
-          conversationId: conversationId,
-        )) {
-          _computerUseRequestPrompts.remove(requestId);
-        }
         assistantText =
             'مدل API پیشنهاد Operation معتبر تولید نکرد؛ هیچ اقدامی اجرا نشد.';
       } else {
@@ -1929,18 +1923,7 @@ class _AgentShellState extends State<AgentShell> {
       }
     } catch (error) {
       debugPrint('API COMPUTER USE INFERENCE FAILED: $error');
-      if (sessionCreated) {
-        try {
-          if (await NativeInferenceService.completeComputerUseSession(
-            requestId: requestId,
-            conversationId: conversationId,
-          )) {
-            _computerUseRequestPrompts.remove(requestId);
-          }
-        } catch (closeError) {
-          debugPrint('API COMPUTER USE SESSION CLOSE ERROR: $closeError');
-        }
-      } else {
+      if (!sessionCreated) {
         _computerUseRequestPrompts.remove(requestId);
       }
       assistantText = 'Computer Use با مدل API انجام نشد: $error';
@@ -2333,18 +2316,6 @@ class _AgentShellState extends State<AgentShell> {
                   'یک عملیات محدود برای بررسی و تأیید شما ثبت شد. این تأیید فقط یک‌بار برای محدودهٔ نمایش‌داده‌شده است؛ هنوز هیچ Action اجرا نشده است.';
             } catch (error) {
               debugPrint('COMPUTER USE OPERATION PROPOSAL REJECTED: $error');
-              try {
-                if (await NativeInferenceService.completeComputerUseSession(
-                  requestId: requestId,
-                  conversationId: conversationId,
-                )) {
-                  _computerUseRequestPrompts.remove(requestId);
-                }
-              } catch (closeError) {
-                debugPrint(
-                  'COMPUTER USE OPERATION SESSION CLOSE ERROR: $closeError',
-                );
-              }
               responseText =
                   'پیشنهاد عملیات قابل پذیرش نبود و هیچ اقدامی اجرا نشد. علت: $error\n\nپاسخ مدل: $responseText';
             }
@@ -2355,16 +2326,6 @@ class _AgentShellState extends State<AgentShell> {
             if (decoded == null) {
               responseText =
                   'مدل پیشنهاد معتبر Computer Use یا نتیجه تکمیل تولید نکرد. هیچ اقدام جدیدی اجرا نشد.\n\nپاسخ مدل:\n$responseText';
-              try {
-                if (await NativeInferenceService.completeComputerUseSession(
-                  requestId: requestId,
-                  conversationId: conversationId,
-                )) {
-                  _computerUseRequestPrompts.remove(requestId);
-                }
-              } catch (error) {
-                debugPrint('COMPUTER USE SESSION CLOSE ERROR: $error');
-              }
             } else {
               try {
                 final stepNumber =
@@ -2400,18 +2361,6 @@ class _AgentShellState extends State<AgentShell> {
                     'یک اقدام پیشنهادی برای بررسی و تأیید مستقل شما ثبت شد. هیچ اقدامی روی سیستم اجرا نشده است.';
               } catch (error) {
                 debugPrint('COMPUTER USE PROPOSAL REJECTED: $error');
-                try {
-                  if (await NativeInferenceService.completeComputerUseSession(
-                    requestId: requestId,
-                    conversationId: conversationId,
-                  )) {
-                    _computerUseRequestPrompts.remove(requestId);
-                  }
-                } catch (closeError) {
-                  debugPrint(
-                    'COMPUTER USE REJECTED SESSION CLOSE ERROR: $closeError',
-                  );
-                }
                 responseText =
                     'پیشنهاد اقدام قابل پذیرش نبود و هیچ اقدامی اجرا نشد. علت: $error\n\nپاسخ مدل: $responseText';
               }
