@@ -59,6 +59,18 @@ class ComputerUseSessionStore:
                     raise
         self.lock_path = self.base_path / ".session-store.lock"
         self._thread_lock = threading.RLock()
+        self._completion_attestation_store = None
+
+    def bind_completion_attestation_store(self, store: Any) -> None:
+        """Bind the durable Backend attestation ledger used by the completion gate."""
+        if not callable(getattr(store, "read_for_session", None)):
+            raise TypeError("completion attestation store must support read_for_session")
+        if (
+            self._completion_attestation_store is not None
+            and self._completion_attestation_store is not store
+        ):
+            raise SessionConflict("A different completion attestation store is already bound")
+        self._completion_attestation_store = store
 
     @staticmethod
     def _validate_session_id(session_id: str) -> None:
@@ -382,6 +394,10 @@ class ComputerUseSessionStore:
             raise ValueError("expected_revision must be a positive integer")
         if not isinstance(event_type, str) or event_type not in SESSION_EVENT_TYPES or event_type == "SessionCreated" or not isinstance(payload, dict):
             raise ValueError("Invalid Session event")
+        if event_type == "SessionCompleted":
+            raise SessionConflict(
+                "Use record_completed_event with a persisted Backend Task attestation"
+            )
         if len(canonical_json(payload)) > self.MAX_EVENT_BYTES // 2:
             raise ValueError("Session event payload exceeds its bound")
         with self._locked():
@@ -428,6 +444,102 @@ class ComputerUseSessionStore:
                 "sequence": updated["revision"],
                 "revision": updated["revision"],
                 "event_type": event_type,
+                "idempotency_key": idempotency_key,
+                "occurred_at": utc_stamp(now),
+                "payload": payload,
+                "snapshot": updated,
+            }
+            self._append_event(event)
+            self._write_snapshot(updated)
+            return {
+                "session": dict(updated),
+                "event": {key: value for key, value in event.items() if key != "snapshot"},
+            }
+
+    def record_completed_event(
+        self,
+        session_id: str,
+        *,
+        expected_revision: int,
+        attestation_sha256: str,
+        idempotency_key: str,
+    ) -> dict[str, Any]:
+        """Complete a Session only from its persisted, identity-bound Backend attestation."""
+        self._validate_session_id(session_id)
+        self._validate_idempotency_key(idempotency_key)
+        if type(expected_revision) is not int or expected_revision < 1:
+            raise ValueError("expected_revision must be a positive integer")
+        if (
+            not isinstance(attestation_sha256, str) or len(attestation_sha256) != 64
+            or any(char not in "0123456789abcdef" for char in attestation_sha256)
+        ):
+            raise ValueError("attestation_sha256 must be a lowercase SHA-256 digest")
+        store = self._completion_attestation_store
+        if store is None:
+            raise SessionConflict("Backend Task completion attestation store is unavailable")
+
+        with self._locked():
+            events = self._read_events(session_id)
+            current = self._load_locked(session_id)
+            if current is None:
+                raise SessionNotFound(session_id)
+            manifest = current.get("task_postcondition_manifest")
+            if not isinstance(manifest, dict):
+                raise SessionConflict("Session has no verifiable Task postcondition manifest")
+            try:
+                record = store.read_for_session(
+                    session_id=session_id,
+                    request_id=current["request_id"],
+                    conversation_id=current["conversation_id"],
+                    task_sha256=manifest["task_sha256"],
+                    manifest_sha256=manifest["manifest_sha256"],
+                )
+            except (LookupError, ValueError, OSError) as exc:
+                raise SessionConflict("Persisted Task completion attestation is unavailable or invalid") from exc
+            attestation = record["attestation"]
+            if attestation["attestation_sha256"] != attestation_sha256:
+                raise SessionConflict("Task completion attestation digest does not match")
+            payload = {
+                "attestation_id": record["attestation_id"],
+                "attestation_sha256": attestation_sha256,
+                "manifest_sha256": manifest["manifest_sha256"],
+                "evidence_ids": [
+                    item["evidence_id"] for item in attestation["postconditions"]
+                ],
+            }
+            for event in events:
+                if event["idempotency_key"] == idempotency_key:
+                    if event["event_type"] != "SessionCompleted" or event["payload"] != payload:
+                        raise SessionConflict("Session completion idempotency key was reused")
+                    return {
+                        "session": self._load_locked(session_id),
+                        "event": {key: value for key, value in event.items() if key != "snapshot"},
+                    }
+            if current["revision"] != expected_revision:
+                raise SessionConflict("Session revision conflict")
+            now = utc_now()
+            if now >= parse_utc(current["deadline_at"], "deadline_at"):
+                raise SessionConflict("Session deadline has expired")
+            if current["cancellation_state"] != "not_cancelled":
+                raise SessionConflict("Session cancellation prevents completion")
+            if current["status"] in {"completed", "failed", "cancelled", "expired"}:
+                raise SessionConflict("Terminal Session cannot accept events")
+            if len(events) >= self.MAX_EVENTS_PER_SESSION:
+                raise ValueError("Session event ledger capacity has been reached")
+            updated = apply_session_event(
+                current,
+                event_type="SessionCompleted",
+                payload=payload,
+                occurred_at=now,
+                completion_attestation=attestation,
+            )
+            event = {
+                "schema_version": self.SCHEMA_VERSION,
+                "event_id": uuid.uuid4().hex,
+                "session_id": session_id,
+                "sequence": updated["revision"],
+                "revision": updated["revision"],
+                "event_type": "SessionCompleted",
                 "idempotency_key": idempotency_key,
                 "occurred_at": utc_stamp(now),
                 "payload": payload,
