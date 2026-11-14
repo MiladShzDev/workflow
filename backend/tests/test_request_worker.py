@@ -164,6 +164,12 @@ class RequestWorkerLifecycleTests(RequestStoreIsolationMixin, unittest.IsolatedA
         self.assertEqual(engine.max_active, 1)
         self.assertEqual(engine.active, 0)
 
+    async def test_non_finite_request_timeout_is_rejected(self):
+        for timeout in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(timeout=timeout):
+                with self.assertRaises(ValueError):
+                    RequestWorker(ControlledEngine(), timeout_seconds=timeout)
+
     async def test_expired_computer_use_request_never_dispatches_engine(self):
         manager = RequestStateManager()
         manager.create(
