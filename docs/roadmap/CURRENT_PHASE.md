@@ -1,3 +1,15 @@
+## 2026-11-13 — ADR-080 CU-A bounded unknown Action reconciliation (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Operation Action ledger persists a single-use `dispatch_started_at` marker before dispatch. A marker already present blocks a second execution attempt; failure to persist the marker blocks dispatch.
+- Startup Operation recovery preserves the marker while changing interrupted admitted Actions to unknown.
+- Read-only reconciliation supports dispatched `LAUNCH_APPLICATION` and `FOCUS_APPLICATION` only. It reuses the trusted Action verifier and durable Evidence store, validates exact Operation/Action/request/conversation identity, and CAS-persists a determinate Action outcome without executing the Action again.
+- Authenticated local Desktop endpoint: `POST /api/v1/computer-use/operations/{operation_id}/actions/{action_id}/reconcile`.
+- A reconciled successful Action does not mark its Operation or Session complete. The Operation remains unknown pending independent verification of its complete success-condition set; the Session remains `RECONCILIATION_REQUIRED`. Unsupported Action types and Actions without a durable dispatch marker remain fail-closed.
+- Regression test correction commit: `97fb00e4a93fcfa672e6132bd88ffe0e7aa89762`; conflicting terminal outcome replay is rejected, matching outcome/Evidence replay is idempotent.
+- Developer-reported focused validation: **68 passed, 6 subtests passed in 0.80s**. Full `backend/tests`: **2,945 passed, 11 skipped, 451 subtests passed in 16.65s**, zero failures.
+- Evidence provenance and commands: `docs/history/VALIDATION_LOG.md`. The exact local checkout SHA was not included in the developer terminal report.
+- **Status:** this Action-level slice is validated. CU-A remains PARTIAL. Next: independent Operation-level terminal verification and Session finalization. CU-B must not start.
+
 ## 2026-11-13 — ADR-080 CU-A bounded unknown Action reconciliation (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Operation Action ledger now persists a single-use `dispatch_started_at` marker before dispatch. A marker already present blocks a second execution attempt; failure to persist the marker blocks dispatch.
