@@ -4,6 +4,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from agent.computer_use.session_domain import (
+    SessionConflict,
     SessionStatus,
     create_session_snapshot,
     new_session_id,
