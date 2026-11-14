@@ -1560,3 +1560,11 @@ The exact Action request fence is released only after the terminal ledger write 
 - Developer-reported focused validation on exact checkout `01be8d329ea62c0d97d9387b130f7c937a00d61a`: `flutter test test/services/computer_use_visual_capture_ledger_test.dart` — **5 passed**.
 - This does not prove live ScreenCaptureKit/TCC behavior, in-flight cancellation, packaged-app behavior or Desktop/macOS E2E. ADR-079 remains implementation-in-progress; no production Action was enabled. Preserve `backend/data/`.
 - This documentation-only synchronization is not tested.
+
+## 2026-11-14 — ADR-080 reject client-asserted Computer Use Session completion
+
+- The Session completion endpoint now returns trusted_completion_evidence_required rather than terminalizing a Request from a Desktop assertion. The rejection path preserves approval records and request-scoped observation/visual Evidence.
+- Added an API regression test proving the endpoint does not call Request completion, cancel pending approvals/Operations or clear Evidence on this path.
+- Source commit: b7288ac232fac26a8de6b9ee80bd895765fbb7ab; final test commit/checkout: 50ee7ea1ab15c7edb1ce053da0a627e3274efd1c.
+- Developer-reported focused validation: pytest -q backend/tests/test_computer_use_operation_api.py — **23 passed, 6 subtests passed in 0.56s**. This is one focused API module only; full-suite and Desktop behavior remain unvalidated.
+- Trusted Backend-owned Task completion attestation is not implemented yet. The endpoint intentionally remains fail-closed; this does not close CU-A. This documentation-only synchronization is not tested. Preserve backend/data/ and data/.
