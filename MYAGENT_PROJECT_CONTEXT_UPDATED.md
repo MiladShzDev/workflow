@@ -1,3 +1,12 @@
+## 2026-11-13 — ADR-080 CU-A Action-level unknown outcome reconciliation (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a durable single-use dispatch_started_at marker before Action dispatch; an existing marker prevents replay and marker persistence failure prevents dispatch.
+- Added independent read-only reconciliation for LAUNCH_APPLICATION / FOCUS_APPLICATION only, using the trusted existing verifier and durable Action Evidence. Restart recovery preserves the marker; Action outcomes are resolved with Operation/Action digest and ownership CAS.
+- Added authenticated local endpoint POST /api/v1/computer-use/operations/{operation_id}/actions/{action_id}/reconcile.
+- A reconciled Action does not complete its Operation or Session. Operation-level goal verification and Session transition out of RECONCILIATION_REQUIRED remain open. Other Action types and unknowns without a dispatch marker remain fail-closed.
+- Source commits: 252cdfb135d3445bdc18bf1f6ff0e7ec8fdfa9be, 2a5b4ddc7d2d20c5d3c536deb889d7c789c8af45, 425f9d99f89204bdb0fe0272c5328247897279e8; regression tests: 6c8f5627d6544d52f2f5d6b3861280152897e3d9, 762b4990efb13fc446519636d19b2849e03fbdf4, 49d3e51678d7ca12827db52977ae9bea4020361b, e62109ce8fc0febb7f4ce8845675a3a25bc64aca.
+- Local validation is pending; CU-A remains PARTIAL and CU-B remains blocked.
+
 ## 2026-11-13 — ADR-080 CU-A lifecycle regression correction validation PASS (DEVELOPER-REPORTED)
 
 - Developer reran `pytest -q backend/tests/test_agent_container_computer_use_composition.py`: **17 passed, 5 subtests passed in 0.22s**.
