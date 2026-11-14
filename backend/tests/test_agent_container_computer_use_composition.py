@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+import unittest.mock
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -98,6 +99,60 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
 
         self.assertEqual(AgentContainer._on_request_terminal(instance, "request-1"), 4)
         instance.cleanup_computer_use_payloads_for_request.assert_called_once_with("request-1")
+
+    def test_terminal_callback_cancels_unconsumed_approval_records_before_session_reconcile(self):
+        from pathlib import Path
+        from core.agent_container import AgentContainer
+
+        instance = AgentContainer.__new__(AgentContainer)
+        instance.request_manager = Mock()
+        instance.request_manager.get.return_value = {
+            "request_id": "request-terminal",
+            "computer_use_enabled": True,
+            "status": "rejected",
+        }
+        instance.computer_use_session_store = Mock()
+        instance.cleanup_computer_use_payloads_for_request = Mock(return_value=0)
+        store = Mock()
+        instance._computer_use_approval_stores = {str(Path("/tmp/approval-store")): store}
+
+        with unittest.mock.patch(
+            "core.agent_container.reconcile_terminal_request_session"
+        ) as reconcile:
+            AgentContainer._on_request_terminal(instance, "request-terminal")
+
+        store.cancel_unconsumed_for_request.assert_called_once_with("request-terminal")
+        store.cancel_unconsumed_operations_for_request.assert_called_once_with("request-terminal")
+        reconcile.assert_called_once_with(
+            instance.computer_use_session_store,
+            instance.request_manager.get.return_value,
+        )
+        instance.cleanup_computer_use_payloads_for_request.assert_called_once_with("request-terminal")
+
+    def test_terminal_callback_does_not_terminalize_session_if_approval_cleanup_fails(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        from core.agent_container import AgentContainer
+
+        instance = AgentContainer.__new__(AgentContainer)
+        instance.request_manager = Mock()
+        instance.request_manager.get.return_value = {
+            "request_id": "request-terminal",
+            "computer_use_enabled": True,
+            "status": "rejected",
+        }
+        instance.computer_use_session_store = Mock()
+        instance.cleanup_computer_use_payloads_for_request = Mock(return_value=0)
+        store = Mock()
+        store.cancel_unconsumed_operations_for_request.side_effect = OSError("storage unavailable")
+        instance._computer_use_approval_stores = {str(Path("/tmp/approval-store")): store}
+
+        with patch("core.agent_container.reconcile_terminal_request_session") as reconcile:
+            with self.assertRaisesRegex(RuntimeError, "terminal reconciliation or cleanup failed"):
+                AgentContainer._on_request_terminal(instance, "request-terminal")
+
+        reconcile.assert_not_called()
+        instance.cleanup_computer_use_payloads_for_request.assert_called_once_with("request-terminal")
 
     def test_container_registers_exact_workspace_evidence_adapter(self):
         from agent.computer_use.capability import CapabilityAccessMode
