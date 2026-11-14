@@ -154,7 +154,7 @@ Computer Use برای مشاهده/کنترل IDE یا Browser است؛ Local Ag
 ## 6. قابلیت‌هایی که هنوز وجود ندارند
 
 - cancellation و terminal reconciliation بین RequestState و Session و startup recovery orchestration اکنون پیاده‌سازی شده‌اند. Operation در حال اجرا با outcome نامعلوم در `RECONCILIATION_REQUIRED` fence می‌شود و تا independent reconciliation قابل terminalize یا replay نیست.
-- primitiveهای Typed و immutable برای Provider Tool Call/Result در `provider_tool_contract.py` پیاده‌سازی شده‌اند و تست متمرکز آن طبق گزارش توسعه‌دهنده PASS شده است. هم‌بستگی durable Provider interaction در Session domain source-implemented و تست‌های متمرکز آن طبق گزارش محلی توسعه‌دهنده ۲۴ passed است. Registry مورد اعتماد پیاده‌سازی‌شده و تست متمرکز آن PASS گزارش شده است؛ primitive مذاکره capability source/test committed و local validation pending است؛ Provider adapter handshake و dispatch هنوز پیاده‌سازی نشده‌اند.
+- primitiveهای Typed و immutable برای Provider Tool Call/Result در `provider_tool_contract.py` پیاده‌سازی شده‌اند و تست متمرکز آن طبق گزارش توسعه‌دهنده PASS شده است. هم‌بستگی durable Provider interaction در Session domain source-implemented و تست‌های متمرکز آن طبق گزارش محلی توسعه‌دهنده ۲۴ passed است. Registry مورد اعتماد پیاده‌سازی‌شده و تست متمرکز آن PASS گزارش شده است؛ primitive مذاکره capability source/test committed و تست متمرکز آن طبق گزارش محلی توسعه‌دهنده ۳۸ passed و ۶۰ subtests PASS شده است؛ Provider adapter handshake و dispatch هنوز پیاده‌سازی نشده‌اند.
 - generic tool-call dispatch برای Local و API providers
 - capability discovery در سطح Session
 - iteration persistence و feedback routing
