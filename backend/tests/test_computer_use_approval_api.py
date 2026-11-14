@@ -60,45 +60,49 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
             patch.object(approval_api.container.computer_use_engine, "validate_proposal_request", return_value=None),
         )
 
-    def test_complete_session_closes_only_an_idle_owned_computer_use_request(self):
-        with patch.object(
-            approval_api, "approval_store", self.store,
-        ), patch.object(
-            approval_api.conversation_store,
-            "find_request_conversation",
-            return_value=self.conversation_id,
-        ), patch.object(
-            approval_api.container.request_manager,
-            "complete_computer_use_session",
-            return_value=True,
-        ) as complete_session:
+    def test_complete_session_rejects_client_assertion_without_mutating_request_or_evidence(self):
+        with (
+            patch.object(
+                approval_api.conversation_store,
+                "find_request_conversation",
+                return_value=self.conversation_id,
+            ),
+            patch.object(
+                approval_api.container.request_manager,
+                "complete_computer_use_session",
+            ) as complete_request,
+            patch.object(
+                approval_api.approval_store,
+                "cancel_unconsumed_for_request",
+            ) as cancel_approvals,
+            patch.object(
+                approval_api.approval_store,
+                "cancel_unconsumed_operations_for_request",
+            ) as cancel_operations,
+            patch.object(
+                approval_api.container.computer_use_observation_registry,
+                "clear_request",
+            ) as clear_observations,
+            patch.object(
+                approval_api.visual_evidence_store,
+                "clear_request",
+            ) as clear_visual_evidence,
+        ):
             response = self.client.post(
                 "/api/v1/computer-use/sessions/local-request-1/complete",
                 json={"conversation_id": self.conversation_id},
             )
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json(), {"success": True, "status": "completed"})
-        complete_session.assert_called_once_with("local-request-1")
 
-    def test_complete_session_refuses_to_close_while_an_action_is_admitted(self):
-        with patch.object(
-            approval_api, "approval_store", self.store,
-        ), patch.object(
-            approval_api.conversation_store,
-            "find_request_conversation",
-            return_value=self.conversation_id,
-        ), patch.object(
-            approval_api.container.request_manager,
-            "complete_computer_use_session",
-            return_value=False,
-        ) as complete_session:
-            response = self.client.post(
-                "/api/v1/computer-use/sessions/local-request-1/complete",
-                json={"conversation_id": self.conversation_id},
-            )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["status"], "session_not_idle")
-        complete_session.assert_called_once_with("local-request-1")
+        self.assertEqual(response.json(), {
+            "success": False,
+            "status": "trusted_completion_evidence_required",
+        })
+        complete_request.assert_not_called()
+        cancel_approvals.assert_not_called()
+        cancel_operations.assert_not_called()
+        clear_observations.assert_not_called()
+        clear_visual_evidence.assert_not_called()
 
     def test_computer_use_api_rejects_missing_or_invalid_bearer_token(self):
         response = self.unauthenticated_client.get(
