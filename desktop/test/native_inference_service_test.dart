@@ -973,6 +973,26 @@ void main() {
     expect(completed, isFalse);
   });
 
+  test('only a model completion signal may probe Task completion', () {
+    expect(
+      NativeInferenceService.maySubmitComputerUseCompletionAssertion(
+        ComputerUseSessionCompletionTrigger.modelCompletionSignal,
+      ),
+      isTrue,
+    );
+    for (final trigger in [
+      ComputerUseSessionCompletionTrigger.operationDecision,
+      ComputerUseSessionCompletionTrigger.operationOutcome,
+      ComputerUseSessionCompletionTrigger.actionFailure,
+      ComputerUseSessionCompletionTrigger.parentRequestTerminal,
+    ]) {
+      expect(
+        NativeInferenceService.maySubmitComputerUseCompletionAssertion(trigger),
+        isFalse,
+      );
+    }
+  });
+
   test('accepts an explicitly enabled execution gate from the authenticated Backend', () async {
     await _initializeLocalBackendAuthForTest();
     final client = MockClient((request) async {

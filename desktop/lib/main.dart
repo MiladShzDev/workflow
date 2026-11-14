@@ -625,15 +625,6 @@ class _AgentShellState extends State<AgentShell> {
           );
         }
         await _runComputerUseOperation(Map<String, dynamic>.from(updated));
-      } else if (decision == 'rejected' &&
-          requestId != null &&
-          requestId.isNotEmpty) {
-        if (await NativeInferenceService.completeComputerUseSession(
-          requestId: requestId,
-          conversationId: conversationId,
-        )) {
-          _computerUseRequestPrompts.remove(requestId);
-        }
       }
       await _loadComputerUseOperations(conversationId);
     } catch (error) {
@@ -1170,17 +1161,6 @@ class _AgentShellState extends State<AgentShell> {
       };
       if (latestStatus != null && terminalStatuses.contains(latestStatus)) {
         _computerUseVisualCaptureLedger.clear(operationId);
-        try {
-          if (await NativeInferenceService.completeComputerUseSession(
-            requestId: requestId,
-            conversationId: conversationId,
-          )) {
-            _computerUseRequestPrompts.remove(requestId);
-          }
-        } catch (error) {
-          // A retained request fence deliberately prevents session closure.
-          debugPrint('COMPUTER USE OPERATION SESSION CLOSE ERROR: $error');
-        }
       }
 
       if (!result.succeeded) {
@@ -1229,17 +1209,6 @@ class _AgentShellState extends State<AgentShell> {
         digest: digest,
         decision: decision,
       );
-      if (decision == 'rejected') {
-        final requestId = proposal['request_id']?.toString();
-        if (requestId != null && requestId.isNotEmpty) {
-          if (await NativeInferenceService.completeComputerUseSession(
-            requestId: requestId,
-            conversationId: conversationId,
-          )) {
-            _computerUseRequestPrompts.remove(requestId);
-          }
-        }
-      }
       await _loadComputerUseProposals(conversationId);
     } catch (error) {
       if (mounted)
@@ -1302,20 +1271,6 @@ class _AgentShellState extends State<AgentShell> {
     final action = proposal['action']?.toString();
     final status = result['status']?.toString();
     if (status == 'failed') {
-      final failedConversationId = proposal['conversation_id']?.toString();
-      final failedRequestId = proposal['request_id']?.toString();
-      if (failedConversationId != null && failedRequestId != null) {
-        try {
-          if (await NativeInferenceService.completeComputerUseSession(
-            requestId: failedRequestId,
-            conversationId: failedConversationId,
-          )) {
-            _computerUseRequestPrompts.remove(failedRequestId);
-          }
-        } catch (error) {
-          debugPrint('COMPUTER USE FAILED SESSION CLOSE ERROR: $error');
-        }
-      }
       return;
     }
     final shouldContinue =
@@ -1464,6 +1419,11 @@ class _AgentShellState extends State<AgentShell> {
     if (!mounted || activeConversationId != conversationId) return;
 
     Future<void> closeContinuationSession() async {
+      if (!NativeInferenceService.maySubmitComputerUseCompletionAssertion(
+        ComputerUseSessionCompletionTrigger.modelCompletionSignal,
+      )) {
+        return;
+      }
       try {
         final completed =
             await NativeInferenceService.completeComputerUseSession(

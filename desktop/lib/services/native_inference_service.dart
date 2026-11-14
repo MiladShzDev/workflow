@@ -5,6 +5,15 @@ import 'package:http/http.dart' as http;
 
 import 'local_backend_auth.dart';
 
+/// Why Desktop is considering the reject-only client completion endpoint.
+enum ComputerUseSessionCompletionTrigger {
+  modelCompletionSignal,
+  operationDecision,
+  operationOutcome,
+  actionFailure,
+  parentRequestTerminal,
+}
+
 /// Read-only view of the native inference readiness contract.
 ///
 /// This client exposes model lifecycle operations and read-only runtime readiness.
@@ -1582,6 +1591,12 @@ Fresh local AX evidence:
       if (ownsClient) requestClient.close();
     }
   }
+
+  /// Only a model completion signal may probe the reject-only client endpoint.
+  /// Operation decisions/outcomes and Action failures are not Task terminal events.
+  static bool maySubmitComputerUseCompletionAssertion(
+    ComputerUseSessionCompletionTrigger trigger,
+  ) => trigger == ComputerUseSessionCompletionTrigger.modelCompletionSignal;
 
   /// Requests Task completion from the Backend.
   ///
