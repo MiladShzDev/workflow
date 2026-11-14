@@ -1813,3 +1813,5 @@ The exact Action request fence is released only after the terminal ledger write 
 - Source/test commits: 70dcf98d2cb347244a02005cc4717a3828884151, 294c93e047f8c4a386390d739ccbe04647aad97c, aa348239c702c11eca36690f80619ee96f9d8142, a0fbd3df52f2169f29099a4dede0861f2e928790.
 - Developer-reported Desktop focused validation: 47 tests passed; formatter checked 3 files with 0 changes on the last synchronized source checkout. This does not validate the new Backend path or live macOS/TCC.
 - CU-A remains PARTIAL; CU-B remains BLOCKED. Preserve backend/data/ and data/.
+
+- Follow-up hardening verifies the persisted Request status after the completion setter and adds a regression preventing a failed Session commit from being reported as successful. Commits: 7a0190f83432722489a123607a24e9853a89dfb3, a44901990c0b091159a19f14c48dc2b4fe0ee9fb. Backend validation pending.
