@@ -128,12 +128,12 @@
 
 ---
 
-## 2026-11-14 — ADR-080 AgentContainer durable evidence-store path wiring correction (LOCAL VALIDATION PENDING)
+## 2026-11-14 — ADR-080 AgentContainer durable evidence-store path wiring correction (BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
-- The developer-reported focused run on checkout `2fb59f95fe018978b3669abb020593234db6ed46` passed the two new primitive modules (**17 passed, 9 subtests passed**). The subsequent ADR-080 focused suite failed during collection in two API modules because `AgentContainer` instantiated `TaskCompletionEvidenceStore` without its required `storage_path`.
 - Corrected composition to place `computer_use_task_evidence` beside the configured Computer Use Session store under the same runtime data root, and added a composition regression asserting the store path and verifier/store identity.
-- Fix commits: `5bdd4f69e6299d00fdf60b662f779b83cd8ac37e`, `04b5cd62369fa063f618d94c3e8fbad01c79d472`, `57f6aa8d407dc15139b4a47f57e0c2f8d76a5478`.
-- **Validation:** pending developer-local rerun. The collection failure is not considered resolved until the focused ADR-080 suite completes. No PASS is claimed for this correction.
+- Fix commits: `5bdd4f69e6299d00fdf60b662f779b83cd8ac37e`, `04b5cd62369fa063f618d94c3e8fbad01c79d472`, `57f6aa8d407dc15139b4a47f57e0c2f8d76a5478`, `5c873e3a0ffcf691e91f263d7d653bfa018550bf`.
+- The later developer-confirmed full Backend run on checkout `c84f1c092ce86a9b303749e13bc3185a1c822e0a` passed **3,027 tests, 11 skipped and 462 subtests**, zero failures. This suite includes the AgentContainer composition regression. Evidence provenance: developer-supplied local Mac terminal output; the assistant did not execute the tests.
+- **Status:** Backend composition correction covered by the full Backend PASS above. Live macOS/TCC capture, source authenticity and Desktop/macOS E2E remain unvalidated.
 
 ---
 
