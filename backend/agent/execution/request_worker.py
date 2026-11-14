@@ -22,8 +22,12 @@ class RequestWorker:
         max_concurrent_requests: int | None = None,
         timeout_seconds: float | None = None,
         max_pending_requests: int | None = None,
+        prepare_computer_use_completion=None,
     ):
         self.engine = engine
+        if prepare_computer_use_completion is not None and not callable(prepare_computer_use_completion):
+            raise TypeError("prepare_computer_use_completion must be callable")
+        self._prepare_computer_use_completion = prepare_computer_use_completion
         self._tasks: dict[str, asyncio.Task] = {}
         self._engine_cancellations: set[str] = set()
         self._latched_cancellations: set[str] = set()
@@ -166,7 +170,45 @@ class RequestWorker:
                     request_id,
                     result.get("status") if isinstance(result, dict) else None,
                 )
-                return self._store_response(request_id, result, request_manager)
+                completion_prepared = None
+                if self._should_prepare_computer_use_completion(result, state, request_manager):
+                    if self._prepare_computer_use_completion is None:
+                        completion_prepared = False
+                    else:
+                        try:
+                            completion_prepared = await asyncio.wait_for(
+                                asyncio.to_thread(
+                                    self._prepare_computer_use_completion,
+                                    request_id,
+                                ),
+                                timeout=self._remaining_computer_use_seconds(state),
+                            )
+                        except asyncio.TimeoutError:
+                            self._schedule_engine_cancel(request_id)
+                            result = {
+                                "success": False,
+                                "status": "failed",
+                                "reason": "computer_use_task_completion_timed_out",
+                            }
+                            completion_prepared = False
+                        except Exception as exc:
+                            self._logger.error(
+                                "COMPUTER_USE_TASK_COMPLETION_PREPARATION_FAILED request_id=%s error_type=%s",
+                                request_id,
+                                type(exc).__name__,
+                            )
+                            result = {
+                                "success": False,
+                                "status": "failed",
+                                "reason": "computer_use_task_completion_unverified",
+                            }
+                            completion_prepared = False
+                return self._store_response(
+                    request_id,
+                    result,
+                    request_manager,
+                    completion_prepared=completion_prepared,
+                )
 
         except asyncio.TimeoutError:
             self._logger.warning("LIFECYCLE execution TIMEOUT request_id=%s", request_id)
@@ -207,8 +249,37 @@ class RequestWorker:
                 request_metrics.request_finished(request_id, status)
 
     @staticmethod
-    def _store_response(request_id: str, result, request_manager):
-        if request_manager.set_response(request_id, result):
+    def _should_prepare_computer_use_completion(result, state, request_manager) -> bool:
+        if (
+            not isinstance(state, dict)
+            or state.get("computer_use_enabled") is not True
+            or not isinstance(result, dict)
+            or result.get("success") is not True
+        ):
+            return False
+        status = result.get("status")
+        if status == "response_completed":
+            rejection = getattr(request_manager, "_response_completed_rejection_code", None)
+            return callable(rejection) and rejection(result) is None
+        return status in {"completed", None}
+
+    @staticmethod
+    def _store_response(
+        request_id: str,
+        result,
+        request_manager,
+        *,
+        completion_prepared: bool | None = None,
+    ):
+        if completion_prepared is None:
+            stored = request_manager.set_response(request_id, result)
+        else:
+            stored = request_manager.set_response(
+                request_id,
+                result,
+                completion_prepared=completion_prepared,
+            )
+        if stored:
             return result
 
         state = request_manager.get(request_id)
