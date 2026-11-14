@@ -8406,3 +8406,9 @@ Desktop Chat can now use an explicitly selected PNG/JPEG file or selected macOS 
 - CU-A remains PARTIAL; CU-B remains BLOCKED. Preserve local backend/data/ and data/ artifacts.
 
 - Completion response hardening checks persisted RequestState after the serialized commit and returns success only for completed. Regression coverage prevents a failed Session commit from being reported as success. Commits: 7a0190f83432722489a123607a24e9853a89dfb3 and a44901990c0b091159a19f14c48dc2b4fe0ee9fb. Backend validation pending.
+
+## 2026-11-14 — ADR-080 CU-A Backend completion verification focused validation
+
+Exact developer-confirmed local checkout: `b36ec43bafe97c3ba8d7023c80c7c5f42a69f69a` on `main`. Developer-reported focused Backend validation: **95 passed, 15 subtests passed in 1.11s** across the nine completion API/finalizer/evidence/lifecycle modules. Command: `pytest -q backend/tests/test_computer_use_operation_api.py backend/tests/test_task_completion_finalizer.py backend/tests/test_task_postcondition_evidence_capture.py backend/tests/test_task_postcondition_verifier.py backend/tests/test_task_completion_evidence_store.py backend/tests/test_task_completion_attestation_store.py backend/tests/test_computer_use_task_session_lifecycle.py backend/tests/test_computer_use_session_store.py backend/tests/test_request_worker_task_completion_preparation.py`. Also, `python -m compileall -q backend/agent/computer_use backend/api backend/core backend/tests` completed without reported errors. Evidence provenance: local Mac terminal output supplied by the developer; the assistant did not execute these checks. Full Backend suite, live macOS/TCC and Desktop/macOS E2E were not run. CU-A remains PARTIAL; CU-B remains BLOCKED. Preserve local runtime artifacts.
+
+The full Backend suite and live macOS/TCC/Desktop E2E remain unvalidated. Do not infer overall ADR-080 acceptance from this focused result.

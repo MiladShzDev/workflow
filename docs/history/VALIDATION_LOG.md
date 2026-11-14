@@ -2959,3 +2959,12 @@ git diff --check
 - Evidence provenance: the developer supplied the terminal output; the assistant did not execute local tests. Preserve all local backend/data/ and data/ artifacts.
 
 - Completion response hardening: Backend now re-reads the persisted RequestState after the serialized setter and returns success only when the durable status is completed; this prevents a failed Session commit that terminalizes the Request as failed from being reported as success. Source commit: 7a0190f83432722489a123607a24e9853a89dfb3; regression commit: a44901990c0b091159a19f14c48dc2b4fe0ee9fb. Validation remains pending.
+
+## 2026-11-14 — ADR-080 CU-A Desktop-triggered Backend Task completion verification (FOCUSED BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Exact developer-confirmed local checkout: `b36ec43bafe97c3ba8d7023c80c7c5f42a69f69a` on `main`. Developer-reported focused Backend validation: **95 passed, 15 subtests passed in 1.11s** across the nine completion API/finalizer/evidence/lifecycle modules. Command: `pytest -q backend/tests/test_computer_use_operation_api.py backend/tests/test_task_completion_finalizer.py backend/tests/test_task_postcondition_evidence_capture.py backend/tests/test_task_postcondition_verifier.py backend/tests/test_task_completion_evidence_store.py backend/tests/test_task_completion_attestation_store.py backend/tests/test_computer_use_task_session_lifecycle.py backend/tests/test_computer_use_session_store.py backend/tests/test_request_worker_task_completion_preparation.py`. Also, `python -m compileall -q backend/agent/computer_use backend/api backend/core backend/tests` completed without reported errors. Evidence provenance: local Mac terminal output supplied by the developer; the assistant did not execute these checks. Full Backend suite, live macOS/TCC and Desktop/macOS E2E were not run. CU-A remains PARTIAL; CU-B remains BLOCKED. Preserve local runtime artifacts.
+- Focused result has zero reported failures. This validates only the named focused regression modules and Python bytecode compilation; it does not establish live Accessibility capture, actual postcondition success, TCC responsible-process attribution, packaged-app behavior or overall ADR-080 acceptance.
+- This documentation-only synchronization is not tested.
+
+---
+
