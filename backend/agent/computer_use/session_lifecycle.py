@@ -235,6 +235,16 @@ def reconcile_terminal_operation_session(
         session_status = session["status"]
         cancellation_state = session["cancellation_state"]
         deadline_elapsed = utc_now() >= parse_utc(session["deadline_at"], "deadline_at")
+        # A terminal parent Request, cancellation, or elapsed Session deadline
+        # can only be reconciled to release the Operation fence. Its outcome
+        # must not be handed back to a Provider for further planning.
+        feedback_payload = {}
+        if (
+            not deadline_elapsed
+            and cancellation_state == "not_cancelled"
+            and request_state.get("status") not in terminal_request_statuses
+        ):
+            feedback_payload["feedback"] = build_operation_feedback(session, operation)
 
         if session.get("active_operation_id") == operation_id:
             if session_status == "executing":
@@ -249,14 +259,14 @@ def reconcile_terminal_operation_session(
                     payload = {
                         "operation_id": operation_id,
                         "operation_status": operation_status,
-                        "feedback": build_operation_feedback(session, operation),
+                        **feedback_payload,
                     }
             elif session_status == "reconciliation_required":
                 event_type = "Reconciled"
                 payload = {
                     "operation_id": operation_id,
                     "operation_status": operation_status,
-                    "feedback": build_operation_feedback(session, operation),
+                    **feedback_payload,
                 }
             else:
                 raise SessionConflict("Session is not awaiting this Operation's terminal outcome")
