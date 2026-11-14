@@ -128,6 +128,8 @@ Transition مجاز باید توسط Session Store و کنترل هم‌زما�
 
 رد صریح Request باید به event مستقل `SessionRejected` نگاشت شود و نباید در `SessionFailed` ادغام شود. اگر Operation در حال اجرا یا دارای outcome نامعلوم باشد، Session ابتدا در `RECONCILIATION_REQUIRED` باقی می‌ماند؛ فقط پس از اثبات terminal outcome و آزاد شدن Operation fence می‌توان `SessionRejected` را ثبت کرد. در مقابل، رد یک Operation در Approval صرفاً همان Operation را خاتمه می‌دهد و Task Session را terminal نمی‌کند.
 
+هنگام terminal شدن parent Request، Backend باید approvalهای مصرف‌نشده‌ی legacy و Operationهای دارای وضعیت `awaiting_user_approval` یا `approved` را پیش از terminal reconciliation مربوط به Session به‌صورت durable لغو کند. Operationهای `executing`، `unknown` یا دارای side effect احتمالی نباید با این cleanup تغییر وضعیت داده شوند؛ fence و independent reconciliation آن‌ها حفظ می‌شود. اگر لغو durable approvalها شکست بخورد، terminal reconciliation مربوط به Session باید تا retry موفق cleanup به تعویق بیفتد.
+
 قواعد ترتیبی:
 
 1. هر Session فقط یک iteration فعال دارد.
