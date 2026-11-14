@@ -971,19 +971,28 @@ class OperationActionExecutionTests(unittest.TestCase):
         self.assertEqual(operation["status"], "failed")
         self.assertEqual(operation["action_ledger"][0]["status"], "failed")
         self.assertIn("evidence_id", operation["action_ledger"][0])
+        reconciliation_args = {
+            "action_id": self.entry["action_id"],
+            "expected_action_digest": self.entry["action_digest"],
+            "expected_operation_digest": self.record["operation_digest"],
+            "request_id": "request-1",
+            "conversation_id": "c" * 32,
+            "evidence_id": operation["action_ledger"][0]["evidence_id"],
+        }
+        with self.assertRaises(ApprovalConflict):
+            self.store.reconcile_operation_action_outcome(
+                self.record["operation_id"],
+                **reconciliation_args,
+                outcome="succeeded",
+            )
         replayed = self.store.reconcile_operation_action_outcome(
             self.record["operation_id"],
-            action_id=self.entry["action_id"],
-            expected_action_digest=self.entry["action_digest"],
-            expected_operation_digest=self.record["operation_digest"],
-            request_id="request-1",
-            conversation_id="c" * 32,
-            outcome="succeeded",
-            evidence_id=operation["action_ledger"][0]["evidence_id"],
+            **reconciliation_args,
+            outcome="failed",
         )
-        self.assertEqual(replayed["status"], "succeeded")
+        self.assertEqual(replayed["status"], "failed")
         replay_result = use_case.reconcile_unknown_action(self._request())
-        self.assertEqual(replay_result.status, OperationActionExecutionStatus.SUCCEEDED)
+        self.assertEqual(replay_result.status, OperationActionExecutionStatus.FAILED)
         self.assertEqual(replay_result.result_code, "reconciled_action_replay")
         self.assertEqual(len(self.verifier.requests), 1)
         state = self.manager.get("request-1")
