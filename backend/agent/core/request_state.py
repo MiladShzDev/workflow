@@ -439,8 +439,11 @@ class RequestStateManager:
             return False, None
 
         if target_status == "completed" and state.get("computer_use_enabled") is True:
-            completion_verified = completion_prepared is not False
-            if completion_verified and self._before_complete is not None:
+            # A prepared flag is not a substitute for the Backend-owned Session commit.
+            completion_verified = (
+                completion_prepared is not False and self._before_complete is not None
+            )
+            if completion_verified:
                 try:
                     completion_verified = self._before_complete(request_id) is True
                 except Exception as exc:
