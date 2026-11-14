@@ -1,3 +1,13 @@
+## 2026-11-13 — ADR-080 CU-A unknown Action reconciliation source batch (NOT RUN)
+
+- Scope: durable single-use dispatch marker; read-only reconciliation for LAUNCH_APPLICATION / FOCUS_APPLICATION; authenticated local reconciliation API; Store CAS and durable Evidence.
+- Regression tests authored in backend/tests/test_computer_use_operation_action_execution.py and backend/tests/test_computer_use_operation_api.py.
+- Command: NOT RUN. Per project rules, source commits and authored tests are not local validation evidence.
+- Result: NOT RUN; no PASS/FAIL claim.
+- Status: source/test batch committed, local developer validation required. Operation-level verification, Session finalization, other Action target receipt recovery and E2E remain open.
+- Source commits: 252cdfb135d3445bdc18bf1f6ff0e7ec8fdfa9be, 2a5b4ddc7d2d20c5d3c536deb889d7c789c8af45, 425f9d99f89204bdb0fe0272c5328247897279e8.
+- Test commits: 6c8f5627d6544d52f2f5d6b3861280152897e3d9, 762b4990efb13fc446519636d19b2849e03fbdf4, 49d3e51678d7ca12827db52977ae9bea4020361b, e62109ce8fc0febb7f4ce8845675a3a25bc64aca.
+
 ## 2026-11-13 — ADR-080 CU-A lifecycle regression correction validation PASS (DEVELOPER-REPORTED)
 
 - Validated checkout: developer reports the updated local checkout after pulling the corrected `main`; a full local `git rev-parse HEAD` SHA was not included in the terminal report.
