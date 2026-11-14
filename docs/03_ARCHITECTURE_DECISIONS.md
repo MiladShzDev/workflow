@@ -3600,7 +3600,7 @@ The product goal is a closed-loop Computer Use experience: the selected model pr
 ## ADR-080 — Task-Level Computer Use Session and Unified Provider Tool Contract
 
 **Date:** 2026-11-13  
-**Status:** ACCEPTED BY PRODUCT OWNER — CU-A PARTIALLY IMPLEMENTED; Task admission, Request/Session lifecycle and Action-level Launch/Focus reconciliation are developer-validated; Operation terminal recovery and Operation-to-Session CAS reconciliation source + regression tests committed, local validation pending  
+**Status:** ACCEPTED BY PRODUCT OWNER — CU-A PARTIALLY IMPLEMENTED; Task admission, Request/Session lifecycle, Action-level Launch/Focus reconciliation, Operation terminal recovery, Operation-to-Session CAS reconciliation and immutable Request/Session recovery identity fence are developer-validated by focused and full Backend suites. Trusted Task completion Evidence, Provider Tool Interface, feedback/replanning and overall end-to-end acceptance remain open; CU-B is blocked until CU-A is complete.  
 **Canonical contract:** [COMPUTER_USE_SESSION_CONTRACT.md](protocols/COMPUTER_USE_SESSION_CONTRACT.md) — sole normative Computer Use contract  
 **Architecture overview:** [COMPUTER_USE_ARCHITECTURE.md](computer-use/COMPUTER_USE_ARCHITECTURE.md)  
 **Supersedes:** ADR-076 and ADR-079 as the current normative Computer Use authority. Their historical decisions, security controls and implementation evidence are retained and consolidated here and in the canonical contract. This does not supersede unrelated decisions outside Computer Use.
