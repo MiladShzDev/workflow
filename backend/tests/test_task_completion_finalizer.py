@@ -156,6 +156,27 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
             "active",
         )
 
+    def test_session_store_rechecks_parent_request_before_terminal_event(self):
+        evidence_ids = self.add_evidence()
+        verification = self.verifier.verify(
+            session=self.session,
+            request_id=self.session["request_id"],
+            evidence_ids=evidence_ids,
+        )
+        record = self.attestations.persist(verification.attestation_candidate)
+        self.request_state["status"] = "completed"
+        with self.assertRaisesRegex(SessionConflict, "Parent Request is not active"):
+            self.sessions.record_completed_event(
+                self.session["session_id"],
+                expected_revision=self.session["revision"],
+                attestation_sha256=record["attestation_id"],
+                idempotency_key="direct-store-terminal-request",
+            )
+        self.assertEqual(
+            self.sessions.get(self.session["session_id"])["status"],
+            "active",
+        )
+
     def test_missing_evidence_fails_closed_without_session_mutation(self):
         result = self.finalizer.finalize(
             session_id=self.session["session_id"],
