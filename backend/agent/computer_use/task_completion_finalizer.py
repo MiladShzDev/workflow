@@ -7,7 +7,7 @@ An attestation written before a crash is safe to replay and cannot be replaced.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Callable
 
 from agent.computer_use.task_completion_attestation_store import (
     TaskCompletionAttestationNotFound,
@@ -33,6 +33,7 @@ class TaskCompletionFinalizer:
         session_store: Any,
         verifier: TaskPostconditionVerifier,
         attestation_store: TaskCompletionAttestationStore,
+        request_state_getter: Callable[[str], dict[str, Any] | None],
     ) -> None:
         if not callable(getattr(session_store, "get", None)) or not callable(
             getattr(session_store, "record_completed_event", None)
@@ -42,6 +43,9 @@ class TaskCompletionFinalizer:
             raise TypeError("verifier must be a TaskPostconditionVerifier")
         if not isinstance(attestation_store, TaskCompletionAttestationStore):
             raise TypeError("attestation_store must be a TaskCompletionAttestationStore")
+        if not callable(request_state_getter):
+            raise TypeError("request_state_getter must be callable")
+        self._request_state_getter = request_state_getter
         self._sessions = session_store
         self._verifier = verifier
         self._attestations = attestation_store
@@ -54,6 +58,16 @@ class TaskCompletionFinalizer:
         request_id: str,
         evidence_ids: dict[str, str] | None = None,
     ) -> TaskCompletionFinalizationResult:
+        request_state = self._request_state_getter(request_id)
+        if (
+            not isinstance(request_state, dict)
+            or request_state.get("request_id") != request_id
+            or request_state.get("computer_use_enabled") is not True
+            or request_state.get("status") not in {"running", "awaiting_computer_use"}
+        ):
+            return TaskCompletionFinalizationResult(
+                "unverified", "parent_request_not_active", None, None,
+            )
         session = self._sessions.get(session_id)
         if session is None:
             return TaskCompletionFinalizationResult(
