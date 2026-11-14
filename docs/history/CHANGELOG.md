@@ -5,6 +5,7 @@
 - Added revision/CAS Session OperationVerified / Reconciled transitions after durable Operation finalization, including terminal parent Request disposition and cross-store replay repair.
 - Added regression coverage for terminal Request recovery, verifier retry, Session binding mismatch, verified Operation failure and cross-store crash repair.
 - Native Actions are never replayed; deadline expiry does not prevent read-only verification of an already-dispatched Operation.
+- Startup recovery preserves terminal-verification eligibility only for Operations whose complete Action ledger is already independently verified with durable Evidence; all other interrupted Operations remain fenced.
 - Source/test commits: see docs/implementation/IMPLEMENTATION_STATE.md.
 - Local validation pending; CU-A remains PARTIAL and CU-B remains blocked.
 
