@@ -87,6 +87,68 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "digest": self.digest,
         }
 
+    def test_unknown_action_reconciliation_route_uses_exact_backend_operation_identity(self):
+        operation = {
+            "operation_id": self.operation_id,
+            "approval_id": self.approval_id,
+            "operation_digest": self.digest,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "status": "unknown",
+        }
+        result = OperationActionExecutionResult(
+            operation_id=self.operation_id,
+            action_id=self.action_id,
+            status=OperationActionExecutionStatus.SUCCEEDED,
+            result_code="action_outcome_reconciled_operation_still_requires_terminal_verification",
+        )
+        with (
+            patch.object(approval_api.approval_store, "get_operation", return_value=operation),
+            patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
+            patch.object(
+                approval_api.operation_action_execution_use_case,
+                "reconcile_unknown_action",
+                return_value=result,
+            ) as reconcile,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/actions/{self.action_id}/reconcile",
+                json=self.identity_payload,
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["success"])
+        self.assertEqual(response.json()["status"], "succeeded")
+        request = reconcile.call_args.args[0]
+        self.assertEqual(request.operation_id, self.operation_id)
+        self.assertEqual(request.action_id, self.action_id)
+        self.assertEqual(request.approval_id, self.approval_id)
+        self.assertEqual(request.expected_operation_digest, self.digest)
+        self.assertEqual(request.request_id, self.request_id)
+        self.assertEqual(request.conversation_id, self.conversation_id)
+
+    def test_unknown_action_reconciliation_route_rejects_operation_identity_mismatch(self):
+        operation = {
+            "operation_id": self.operation_id,
+            "approval_id": self.approval_id,
+            "operation_digest": "0" * 64,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "status": "unknown",
+        }
+        with (
+            patch.object(approval_api.approval_store, "get_operation", return_value=operation),
+            patch.object(
+                approval_api.operation_action_execution_use_case,
+                "reconcile_unknown_action",
+            ) as reconcile,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/actions/{self.action_id}/reconcile",
+                json=self.identity_payload,
+            )
+        self.assertEqual(response.json()["status"], "operation_identity_mismatch")
+        reconcile.assert_not_called()
+
     def test_pending_operation_content_preview_returns_exact_text_to_owning_conversation(self):
         from agent.computer_use.operation_content_preview import OperationContentPreview
 
