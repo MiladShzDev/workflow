@@ -1131,5 +1131,103 @@ class OperationActionExecutionTests(unittest.TestCase):
         self.assertEqual(self.action_executor.calls, [])
 
 
+    def _recover_dispatched_action(self, *, request_terminal=False):
+        self.store.mark_operation_action_dispatch_started(
+            self.record["operation_id"],
+            action_id=self.entry["action_id"],
+            expected_action_digest=self.entry["action_digest"],
+            expected_operation_digest=self.record["operation_digest"],
+            request_id="request-1",
+            conversation_id="c" * 32,
+        )
+        if request_terminal:
+            self.assertTrue(self.manager.cancel("request-1"))
+        self.assertEqual(self.store.recover_interrupted(), 1)
+        recovered = self.store.get_operation(self.record["operation_id"])
+        self.assertEqual(recovered["status"], "unknown")
+        self.assertEqual(recovered["action_ledger"][0]["status"], "unknown")
+        self.assertIsInstance(recovered["action_ledger"][0].get("dispatch_started_at"), str)
+
+    def test_restart_reconciliation_verifies_unknown_launch_without_redispatch(self):
+        self._recover_dispatched_action(request_terminal=True)
+        use_case = self._use_case(matched=True)
+        result = use_case.reconcile_unknown_action(self._request())
+
+        self.assertEqual(result.status, OperationActionExecutionStatus.SUCCEEDED)
+        self.assertEqual(
+            result.result_code,
+            "action_outcome_reconciled_operation_still_requires_terminal_verification",
+        )
+        self.assertEqual(self.action_executor.calls, [])
+        self.assertEqual(len(self.verifier.requests), 1)
+        self.assertEqual(
+            self.verifier.requests[0].dispatched_at,
+            self.store.get_operation(self.record["operation_id"])["action_ledger"][0]["dispatch_started_at"],
+        )
+        operation = self.store.get_operation(self.record["operation_id"])
+        self.assertEqual(operation["status"], "unknown")
+        self.assertEqual(operation["recovery_code"], "operation_terminal_verification_required")
+        self.assertEqual(operation["action_ledger"][0]["status"], "succeeded")
+        self.assertIs(operation["action_ledger"][0]["outcome_verified"], True)
+        self.assertIn("evidence_id", operation["action_ledger"][0])
+        state = self.manager.get("request-1")
+        self.assertEqual(state["status"], "cancelled")
+        self.assertIs(state["computer_use_execution_admitted"], False)
+
+    def test_restart_reconciliation_records_verified_postcondition_miss(self):
+        self._recover_dispatched_action()
+        use_case = self._use_case(matched=False)
+        result = use_case.reconcile_unknown_action(self._request())
+
+        self.assertEqual(result.status, OperationActionExecutionStatus.FAILED)
+        self.assertEqual(result.result_code, "action_outcome_reconciled_failed")
+        self.assertEqual(self.action_executor.calls, [])
+        operation = self.store.get_operation(self.record["operation_id"])
+        self.assertEqual(operation["status"], "failed")
+        self.assertEqual(operation["action_ledger"][0]["status"], "failed")
+        self.assertIs(operation["action_ledger"][0]["outcome_verified"], True)
+        self.assertIn("evidence_id", operation["action_ledger"][0])
+
+    def test_unknown_action_without_dispatch_marker_cannot_be_reconciled(self):
+        self.store.record_operation_action_outcome(
+            self.record["operation_id"],
+            action_id=self.entry["action_id"],
+            expected_action_digest=self.entry["action_digest"],
+            outcome="unknown",
+            verified=False,
+            recovery_code="pre_dispatch_failure",
+        )
+        use_case = self._use_case(matched=True)
+        result = use_case.reconcile_unknown_action(self._request())
+
+        self.assertEqual(result.status, OperationActionExecutionStatus.CONFLICT)
+        self.assertEqual(result.result_code, "action_not_eligible_for_reconciliation")
+        self.assertEqual(self.action_executor.calls, [])
+        self.assertEqual(self.verifier.requests, [])
+
+    def test_dispatch_marker_is_single_use_and_never_replaced(self):
+        first = self.store.mark_operation_action_dispatch_started(
+            self.record["operation_id"],
+            action_id=self.entry["action_id"],
+            expected_action_digest=self.entry["action_digest"],
+            expected_operation_digest=self.record["operation_digest"],
+            request_id="request-1",
+            conversation_id="c" * 32,
+        )
+        with self.assertRaisesRegex(Exception, "already started"):
+            self.store.mark_operation_action_dispatch_started(
+                self.record["operation_id"],
+                action_id=self.entry["action_id"],
+                expected_action_digest=self.entry["action_digest"],
+                expected_operation_digest=self.record["operation_digest"],
+                request_id="request-1",
+                conversation_id="c" * 32,
+            )
+        self.assertEqual(
+            self.store.get_operation(self.record["operation_id"])["action_ledger"][0]["dispatch_started_at"],
+            first["dispatch_started_at"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
