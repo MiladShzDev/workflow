@@ -1465,7 +1465,8 @@ class _AgentShellState extends State<AgentShell> {
 
     Future<void> closeContinuationSession() async {
       try {
-        final completed = await NativeInferenceService.completeComputerUseSession(
+        final completed =
+            await NativeInferenceService.completeComputerUseSession(
           requestId: requestId,
           conversationId: conversationId,
         );
@@ -2322,7 +2323,8 @@ class _AgentShellState extends State<AgentShell> {
           responseText =
               'گزارش مدل بر اساس مشاهده متنی؛ این گزارش به‌تنهایی تأیید مستقل Backend نیست: $completionMessage';
           try {
-            final completed = await NativeInferenceService.completeComputerUseSession(
+            final completed =
+                await NativeInferenceService.completeComputerUseSession(
               requestId: requestId,
               conversationId: conversationId,
             );
