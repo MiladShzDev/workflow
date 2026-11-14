@@ -650,9 +650,11 @@ def apply_session_event(
     if event_type == "SessionCancellationRequested" and current in TERMINAL_SESSION_STATUSES:
         raise SessionConflict("Terminal Session cannot request cancellation")
     if event_type == "SessionCompleted":
-        refs = payload.get("completion_evidence_refs")
-        if not isinstance(refs, list) or not refs or any(not isinstance(ref, str) or not ref.strip() for ref in refs):
-            raise ValueError("SessionCompleted requires trusted completion evidence references")
+        # Evidence references alone are not an attestation. Keep this transition
+        # closed until the Backend-owned Task verifier/finalizer is composed.
+        raise SessionConflict(
+            "SessionCompleted requires a Backend-owned Task completion attestation"
+        )
 
     updated = dict(snapshot)
     updated["resource_budget"] = dict(snapshot["resource_budget"])
