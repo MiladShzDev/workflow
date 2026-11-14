@@ -158,10 +158,21 @@ class TaskCompletionFinalizer:
             return TaskCompletionFinalizationResult(
                 "unverified", verification.reason, session, None,
             )
-        # Cancellation may have won while the bounded local observation ran.
+        # Reject Session or Request drift that occurred during local observation.
+        latest_session = self._sessions.get(session_id)
+        if (
+            latest_session is None
+            or latest_session.get("revision") != session.get("revision")
+            or latest_session.get("request_id") != request_id
+            or not self._session_ready(latest_session)
+            or latest_session.get("task_postcondition_manifest") != manifest
+        ):
+            return TaskCompletionFinalizationResult(
+                "unverified", "task_session_changed_during_verification", latest_session, None,
+            )
         if not self._active_request(request_id):
             return TaskCompletionFinalizationResult(
-                "unverified", "parent_request_not_active", session, None,
+                "unverified", "parent_request_not_active", latest_session, None,
             )
         record = self._attestations.persist(verification.attestation_candidate)
         return TaskCompletionFinalizationResult(
