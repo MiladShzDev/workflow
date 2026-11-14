@@ -2,7 +2,7 @@
 
 **نسخه:** 1.0  
 **تاریخ تصویب معماری:** 2026-11-13  
-**وضعیت:** قرارداد معماری پذیرفته‌شده؛ Task admission، Request/Session lifecycle، Task evidence capture/verifier و durable completion finalizer در سورس پیاده‌سازی شده‌اند. تفکیک terminal rejection در checkout `c84f1c092ce86a9b303749e13bc3185a1c822e0a` طبق شواهد محلی توسعه‌دهنده PASS شده است. Provider Tool Call/Result envelope v1 در checkout `f6c558a2092c4a08150a5140b9c1e565a70112e3` با ۱۱ تست و ۳۰ subtests طبق گزارش محلی توسعه‌دهنده PASS شده است. هم‌بستگی durable شناسه Provider interaction با iteration و Tool Call در checkout `1b69ae772be8904e37626f1ee0cfe324d1ce0710` طبق گزارش محلی توسعه‌دهنده با ۲۴ تست PASS شده است؛ این شواهد فقط تست‌های متمرکز Session و Provider Interaction را پوشش می‌دهد. شواهد در `docs/history/VALIDATION_LOG.md` ثبت می‌شوند؛ live macOS/TCC و پذیرش end-to-end همچنان باز است  
+**وضعیت:** قرارداد معماری پذیرفته‌شده؛ Task admission، Request/Session lifecycle، Task evidence capture/verifier و durable completion finalizer در سورس پیاده‌سازی شده‌اند. تفکیک terminal rejection در checkout `c84f1c092ce86a9b303749e13bc3185a1c822e0a` طبق شواهد محلی توسعه‌دهنده PASS شده است. Provider Tool Call/Result envelope v1 در checkout `f6c558a2092c4a08150a5140b9c1e565a70112e3` با ۱۱ تست و ۳۰ subtests طبق گزارش محلی توسعه‌دهنده PASS شده است. هم‌بستگی durable شناسه Provider interaction با iteration و Tool Call در checkout `1b69ae772be8904e37626f1ee0cfe324d1ce0710` طبق گزارش محلی توسعه‌دهنده با ۲۴ تست PASS شده است؛ این شواهد فقط تست‌های متمرکز Session و Provider Interaction را پوشش می‌دهد. Trusted Provider Tool Schema Registry در checkout `aad78d626621f5c853193541644db710c104d26f` با ۱۳ تست و ۱۵ subtests طبق گزارش محلی توسعه‌دهنده PASS شده است؛ این شواهد فقط validation متمرکز Registry را پوشش می‌دهد و capability negotiation یا dispatch را اثبات نمی‌کند. شواهد در `docs/history/VALIDATION_LOG.md` ثبت می‌شوند؛ live macOS/TCC و پذیرش end-to-end همچنان باز است  
 **مرجع تصمیم:** [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract)  
 **دامنه:** Backend، Desktop، Agent Core، Provider adapters، Computer Use و Workspace boundary
 
@@ -62,8 +62,8 @@ Session جایگزین Request یا Operation نیست. Request مالک چرخ�
 
 ### 3.2 هنوز پیاده‌سازی نشده
 
-- Primitiveهای immutable و versioned برای Provider Tool Call/Result در `backend/agent/computer_use/provider_tool_contract.py` پیاده‌سازی شده‌اند؛ تست متمرکز آن طبق گزارش محلی توسعه‌دهنده PASS شده است. Unified Provider Tool Interface و dispatch برای Local و API Providerها هنوز پیاده‌سازی نشده‌اند.
-- Tool capability negotiation و Tool-call admission عمومی.
+- Primitiveهای immutable و versioned برای Provider Tool Call/Result در `backend/agent/computer_use/provider_tool_contract.py` پیاده‌سازی شده‌اند؛ تست متمرکز آن طبق گزارش محلی توسعه‌دهنده PASS شده است. Trusted Provider Tool Schema Registry در `backend/agent/computer_use/provider_tool_registry.py` نیز source-implemented است و تست متمرکز آن طبق گزارش محلی توسعه‌دهنده PASS شده است؛ Registry پیش‌فرض خالی می‌ماند و هیچ Tool عملیاتی را فعال نمی‌کند.
+- Unified Provider Tool Interface، Provider adapter، Tool capability negotiation و Tool-call admission عمومی هنوز پیاده‌سازی نشده‌اند.
 - Feedback router عمومی از نتیجه Operation به همان Provider/Session.
 - Replanning loop عمومی در TaskRunner.
 - independent Action-level reconciliation برای Launch/Focus پس از dispatch و بازیابی read-only Operation terminal verification از recovery marker در Backend وجود دارد؛ اتصال نتیجه‌ی terminal Operation به Session نیز در سورس پیاده‌سازی شده است. validation محلی این batch و E2E هنوز لازم است.

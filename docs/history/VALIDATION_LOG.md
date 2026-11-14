@@ -1,3 +1,14 @@
+## 2026-11-14 — ADR-080 CU-B-02 trusted Provider Tool Schema Registry (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Source: `backend/agent/computer_use/provider_tool_registry.py`; tests: `backend/tests/test_provider_tool_registry.py`.
+- The registry is immutable and closed, uses trusted Backend definitions only, enumerates deterministically, resolves exact Tool names, validates a bounded strict JSON Schema subset and returns defensive Provider-facing schema projections. The default registry remains empty; no Tool is enabled or advertised by this batch.
+- Developer-confirmed local Mac checkout: `aad78d626621f5c853193541644db710c104d26f` on `main`; `git rev-parse HEAD` and `git rev-parse origin/main` matched immediately before validation.
+- Focused command: `pytest -q backend/tests/test_provider_tool_registry.py` — **13 passed, 15 subtests passed in 0.09s**.
+- Evidence provenance: developer-supplied local Mac terminal output. The assistant did not execute the tests. Full Backend suite was not run.
+- **CU-B-02 Registry regression: PASS** for this focused test module only. This does not validate capability negotiation, Provider adapters, Tool dispatch, OS execution, Workspace access, live macOS/TCC or end-to-end acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A durable Provider interaction correlation (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added `active_provider_interaction_id` to newly created Session snapshots and bound ProviderInteractionStarted/Completed plus ToolCallAdmitted/Completed/Rejected events to the exact active iteration and Provider interaction. A single Provider interaction may be active per iteration; interaction completion is rejected while a Tool Call remains active; an iteration cannot complete while either remains active.
