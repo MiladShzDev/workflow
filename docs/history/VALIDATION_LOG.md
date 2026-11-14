@@ -3031,3 +3031,19 @@ git diff --check
 - **Correction:** source commit `b649978059b775598888f6f8a0d8521de7ddd9ac` adds `cancelAll()`, which cancels registered Tasks while retaining reservations until each Task's `defer` calls `finish`.
 - **Evidence provenance:** complete compiler diagnostics supplied by the developer. The assistant did not run Xcode or XCTest.
 - **Status:** macOS build/XCTest retest PENDING. No native PASS. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — ADR-080 macOS Runner XCTest validation PASS (DEVELOPER-REPORTED)
+
+- **Developer-run validation:** the macOS Runner Xcode test target completed successfully. The supplied output shows the `RunnerTests` suite started and all **10 reported test cases passed**, including `testCancelledVisualCaptureRemainsReservedUntilTaskFinishes()`.
+- **Result:** Xcode reported `** TEST SUCCEEDED **`; no compile failure or cancelled test session occurred in this run.
+- **Command previously provided for this retest** (from `desktop/`):
+  ```bash
+  xcodebuild test \
+    -project macos/Runner.xcodeproj \
+    -scheme Runner \
+    -destination 'platform=macOS'
+  ```
+- **Evidence provenance:** complete terminal result supplied by the developer. The output did not include `git rev-parse HEAD`; therefore this entry does not claim an independently confirmed local checkout SHA. The assistant did not run Xcode or XCTest.
+- **Validated boundary:** macOS Runner build and the 10 reported XCTest cases PASS for the developer's local run. This does not establish Debug Runner launch, live ScreenCaptureKit capture, macOS TCC responsible-process attribution, packaged-app behavior, Desktop/macOS E2E or overall ADR-080 acceptance.
+- **Status:** the previous Runner test-target compile blocker is no longer present in this successful run. CU-A remains PARTIAL; CU-B remains BLOCKED. Preserve all local runtime artifacts. This documentation-only synchronization was not tested.

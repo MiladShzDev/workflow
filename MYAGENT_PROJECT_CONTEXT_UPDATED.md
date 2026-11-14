@@ -8466,3 +8466,10 @@ The full Backend suite and live macOS/TCC/Desktop E2E remain unvalidated. Do not
 - Developer-reported Xcode build on the preceding checkout failed during Swift compilation because AppDelegate still called the former dictionary API (`values`, `removeAll`) on `OperationVisualCaptureTaskRegistry`. XCTest did not run; this is a build failure, not a test assertion failure.
 - Source correction: `b649978059b775598888f6f8a0d8521de7ddd9ac`. The registry now exposes `cancelAll()`, which signals all outstanding Tasks without clearing reservations; each reservation is still released only by its Task's `defer` via `finish`.
 - Local Xcode retest is pending. No macOS build or XCTest PASS is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED. Preserve local runtime artifacts.
+
+
+## 2026-11-15 — ADR-080 macOS Runner XCTest result
+
+- Developer supplied a successful local Xcode Runner test result: **10 reported RunnerTests passed**, including `testCancelledVisualCaptureRemainsReservedUntilTaskFinishes()`; Xcode ended with `** TEST SUCCEEDED **`.
+- This validates the Runner test-target build and the reported XCTest cases only. The output did not include the local checkout SHA, so the exact tested commit is not independently confirmed.
+- Debug Runner launch, live ScreenCaptureKit/TCC attribution, packaged-app behavior and Desktop/macOS E2E remain open. CU-A remains PARTIAL; CU-B remains BLOCKED. Preserve local runtime artifacts.

@@ -938,3 +938,10 @@ A source-only change is never called validated. A developer-reported result must
 - Source commit: `b649978059b775598888f6f8a0d8521de7ddd9ac`.
 - The preceding developer Xcode run failed at Swift compile time on stale `values/removeAll` calls; XCTest did not run. Local macOS build and XCTest validation remain pending. No PASS is claimed.
 - CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — ADR-080 macOS Runner test validation update
+
+- The developer supplied a successful Xcode Runner test result: all 10 reported `RunnerTests` cases passed, including the regression that keeps a cancelled visual-capture reservation until its Task exits. Xcode reported `TEST SUCCEEDED`.
+- This closes the immediate local Runner compile/XCTest retest gate for the reported run. The local checkout SHA was not supplied, so no exact validated commit is asserted.
+- Debug Runner launch, live ScreenCaptureKit behavior, TCC responsible-process attribution, packaged-app behavior and Desktop/macOS E2E remain unverified. CU-A remains PARTIAL; CU-B remains BLOCKED.

@@ -551,3 +551,8 @@ Exact developer-confirmed local checkout: `b36ec43bafe97c3ba8d7023c80c7c5f42a69f
 
 The focused evidence and its limitations are recorded in `docs/history/VALIDATION_LOG.md`. Documentation-only synchronization; no tests were run for this docs update.
 undefined
+
+## 2026-11-15 — ADR-080 macOS Runner XCTest retest passed
+
+- The developer's local Xcode Runner test run succeeded with all 10 reported XCTest cases passing, including capture-reservation cancellation lifecycle coverage.
+- Next validation remains Debug Runner launch and live macOS ScreenCaptureKit/TCC attribution, followed by the required Desktop/macOS integration evidence. Do not promote CU-A beyond PARTIAL or unblock CU-B based on unit tests alone.

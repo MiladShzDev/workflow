@@ -1876,3 +1876,10 @@ The exact Action request fence is released only after the terminal ledger write 
 - Cancellation signals outstanding capture Tasks but does not clear reservations; Task-local `defer` remains the only release point.
 - Source commit: `b649978059b775598888f6f8a0d8521de7ddd9ac`.
 - Developer-reported prior Xcode build failed at compile time due to stale `values/removeAll` calls; XCTest did not run. Retest pending; no PASS claimed.
+
+
+## 2026-11-15 — ADR-080 macOS Runner XCTest validation
+
+- Developer-reported Xcode Runner test execution succeeded: all 10 test cases shown in the supplied `RunnerTests` output passed, including the cancellation-reservation regression.
+- Xcode reported `** TEST SUCCEEDED **`. This confirms the test-target build and reported XCTest run, not live capture/TCC or end-to-end acceptance.
+- Exact local checkout SHA was not included in the supplied output. CU-A remains PARTIAL; CU-B remains BLOCKED.
