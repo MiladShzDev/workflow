@@ -100,6 +100,28 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         self.assertEqual(AgentContainer._on_request_terminal(instance, "request-1"), 4)
         instance.cleanup_computer_use_payloads_for_request.assert_called_once_with("request-1")
 
+    def test_registering_approval_store_replays_durable_terminal_cleanup(self):
+        from pathlib import Path
+        from core.agent_container import AgentContainer
+
+        instance = AgentContainer.__new__(AgentContainer)
+        instance._computer_use_approval_stores = {}
+        instance.request_manager = Mock()
+        store = SimpleNamespace(
+            base_path=Path("/tmp/myagent-approval-store-registration"),
+            cancel_unconsumed_for_request=Mock(),
+            cancel_unconsumed_operations_for_request=Mock(),
+        )
+
+        AgentContainer._register_computer_use_approval_store(instance, store)
+        instance.request_manager.reconcile_terminal_requests.assert_called_once_with()
+        self.assertIs(
+            instance._computer_use_approval_stores[str(store.base_path.absolute())],
+            store,
+        )
+        AgentContainer._register_computer_use_approval_store(instance, store)
+        instance.request_manager.reconcile_terminal_requests.assert_called_once_with()
+
     def test_terminal_callback_cancels_unconsumed_approval_records_before_session_reconcile(self):
         from pathlib import Path
         from core.agent_container import AgentContainer
