@@ -90,6 +90,7 @@ class TaskCompletionFinalizer:
             )
         if (
             session.get("status") not in {"active", "feedback", "completed"}
+            or session.get("active_iteration_id") is not None
             or session.get("active_operation_id") is not None
             or session.get("active_tool_call_id") is not None
         ):
