@@ -18,6 +18,8 @@ from agent.computer_use.operation_terminal_verification import (
 )
 from agent.computer_use.operation_models import ComputerUseOperation
 from agent.computer_use.outcome_verification import ActionOutcomeAttestation
+from agent.computer_use.session_domain import create_session_snapshot, new_session_id, utc_now
+from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
 
 
@@ -188,6 +190,7 @@ class OperationTerminalVerificationTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.approval_store = ComputerUseApprovalStore(self.temp.name)
         self.evidence_store = OperationEvidenceStore(self.temp.name + "/operation_evidence")
+        self.session_store = ComputerUseSessionStore(self.temp.name + "/sessions")
         self.registry = _CapabilityRegistry()
         self.verifier = _Verifier(self.registry)
         self.operation = ComputerUseOperation.from_proposal(
@@ -275,6 +278,8 @@ class OperationTerminalVerificationTests(unittest.TestCase):
             evidence_id=action_evidence["evidence_id"],
         )
         self.request_state = {
+            "request_id": "request-1",
+            "conversation_id": "conversation-1",
             "status": "awaiting_computer_use",
             "computer_use_enabled": True,
             "computer_use_operation_id": self.operation.operation_id,
@@ -299,7 +304,7 @@ class OperationTerminalVerificationTests(unittest.TestCase):
         self.request_state["computer_use_operation_id"] = None
         return True
 
-    def _use_case(self):
+    def _use_case(self, *, session_store=None):
         return OperationTerminalVerificationUseCase(
             approval_store=self.approval_store,
             evidence_store=self.evidence_store,
@@ -309,7 +314,74 @@ class OperationTerminalVerificationTests(unittest.TestCase):
             conversation_id_for_request=lambda request_id: "conversation-1",
             request_scope_release=self._release_scope,
             request_scope_guard=self._scope_guard,
+            session_store=session_store,
         )
+
+    def _make_reconciliation_session(self, *, cancelled=False, provider_id="provider-local"):
+        now = utc_now()
+        snapshot = create_session_snapshot(
+            session_id=new_session_id(),
+            request_id="request-1",
+            conversation_id="conversation-1",
+            provider_id=provider_id,
+            model_id="model-local",
+            provider_fingerprint="a" * 64,
+            policy_fingerprint="b" * 64,
+            created_at=now,
+            deadline_at=now + timedelta(minutes=10),
+            workspace_id=None,
+        )
+        session = self.session_store.create(snapshot, idempotency_key="task-session")["session"]
+        session = self.session_store.record_event(
+            session["session_id"], expected_revision=session["revision"],
+            event_type="SessionActivated", payload={}, idempotency_key="activate",
+        )["session"]
+        session = self.session_store.record_event(
+            session["session_id"], expected_revision=session["revision"],
+            event_type="IterationStarted", payload={"iteration_id": "1" * 32},
+            idempotency_key="iteration-start",
+        )["session"]
+        session = self.session_store.record_event(
+            session["session_id"], expected_revision=session["revision"],
+            event_type="OperationProposed", payload={"operation_id": self.operation.operation_id},
+            idempotency_key="operation-proposed",
+        )["session"]
+        session = self.session_store.record_event(
+            session["session_id"], expected_revision=session["revision"],
+            event_type="IterationCompleted", payload={"iteration_id": "1" * 32},
+            idempotency_key="iteration-completed",
+        )["session"]
+        session = self.session_store.record_event(
+            session["session_id"], expected_revision=session["revision"],
+            event_type="ApprovalDecided",
+            payload={"operation_id": self.operation.operation_id, "decision": "approved"},
+            idempotency_key="approval",
+        )["session"]
+        session = self.session_store.record_event(
+            session["session_id"], expected_revision=session["revision"],
+            event_type="OperationExecuting",
+            payload={"operation_id": self.operation.operation_id},
+            idempotency_key="operation-executing",
+        )["session"]
+        if cancelled:
+            session = self.session_store.record_event(
+                session["session_id"], expected_revision=session["revision"],
+                event_type="SessionCancellationRequested",
+                payload={"reason": "parent_request_cancelled"},
+                idempotency_key="cancel-requested",
+            )["session"]
+        return self.session_store.record_event(
+            session["session_id"], expected_revision=session["revision"],
+            event_type="ReconciliationRequired",
+            payload={"operation_id": self.operation.operation_id, "reason": "request_terminal"},
+            idempotency_key="reconciliation-required",
+        )["session"]
+
+    def _mark_operation_unknown_after_action_reconciliation(self):
+        record = self.approval_store._read_operation(self.operation.operation_id)
+        record["status"] = "unknown"
+        record["recovery_code"] = "operation_terminal_verification_required"
+        self.approval_store._write_operation(record)
 
     def _request(self):
         return OperationTerminalVerificationRequest(
@@ -318,6 +390,72 @@ class OperationTerminalVerificationTests(unittest.TestCase):
             request_id="request-1",
             conversation_id="conversation-1",
         )
+
+    def test_reconciled_unknown_operation_finalizes_and_cancels_terminal_session(self):
+        self._make_reconciliation_session(cancelled=True)
+        self._mark_operation_unknown_after_action_reconciliation()
+        self.request_state.update({
+            "status": "cancelled",
+            "computer_use_operation_id": None,
+        })
+
+        result = self._use_case(session_store=self.session_store).verify_and_finalize(self._request())
+
+        self.assertEqual(result.status, OperationTerminalVerificationStatus.SUCCEEDED)
+        operation = self.approval_store.get_operation(self.operation.operation_id)
+        self.assertEqual(operation["status"], "succeeded")
+        session = self.session_store.find_by_request("request-1")
+        self.assertEqual(session["status"], "cancelled")
+        events = self.session_store.list_events(session["session_id"])
+        self.assertEqual(
+            [event["event_type"] for event in events][-2:],
+            ["Reconciled", "SessionCancelled"],
+        )
+        self.assertEqual(self.verifier.calls, 1)
+
+    def test_terminal_verifier_unknown_can_be_retried_without_replaying_action(self):
+        self._make_reconciliation_session(cancelled=True)
+        self._mark_operation_unknown_after_action_reconciliation()
+        self.request_state.update({
+            "status": "cancelled",
+            "computer_use_operation_id": None,
+        })
+        original = self.verifier.verify_operation_state
+        self.verifier.verify_operation_state = lambda request: None
+
+        first = self._use_case(session_store=self.session_store).verify_and_finalize(self._request())
+        self.assertEqual(first.status, OperationTerminalVerificationStatus.UNKNOWN)
+        self.assertEqual(
+            self.approval_store.get_operation(self.operation.operation_id)["recovery_code"],
+            "terminal_verification_unknown",
+        )
+        self.assertEqual(
+            self.session_store.find_by_request("request-1")["status"],
+            "reconciliation_required",
+        )
+
+        self.verifier.verify_operation_state = original
+        second = self._use_case(session_store=self.session_store).verify_and_finalize(self._request())
+        self.assertEqual(second.status, OperationTerminalVerificationStatus.SUCCEEDED)
+        self.assertEqual(
+            self.session_store.find_by_request("request-1")["status"],
+            "cancelled",
+        )
+        self.assertEqual(self.verifier.calls, 1)
+
+    def test_unknown_operation_recovery_rejects_session_binding_mismatch(self):
+        self._make_reconciliation_session(provider_id="different-provider")
+        self._mark_operation_unknown_after_action_reconciliation()
+        self.request_state.update({
+            "status": "cancelled",
+            "computer_use_operation_id": None,
+        })
+
+        result = self._use_case(session_store=self.session_store).verify_and_finalize(self._request())
+
+        self.assertEqual(result.status, OperationTerminalVerificationStatus.CONFLICT)
+        self.assertEqual(result.result_code, "durable_session_operation_binding_mismatch")
+        self.assertEqual(self.verifier.calls, 0)
 
     def test_verified_operation_evidence_atomically_finalizes_and_releases_scope(self):
         result = self._use_case().verify_and_finalize(self._request())
