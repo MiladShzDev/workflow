@@ -1,5 +1,6 @@
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
+import math
 import logging
 import threading
 from typing import Any, Callable
@@ -67,6 +68,7 @@ class RequestStateManager:
         if computer_use_enabled and (
             isinstance(computer_use_deadline_seconds, bool)
             or not isinstance(computer_use_deadline_seconds, (int, float))
+            or not math.isfinite(float(computer_use_deadline_seconds))
             or computer_use_deadline_seconds <= 0
         ):
             raise ValueError("computer_use_deadline_seconds must be positive")
