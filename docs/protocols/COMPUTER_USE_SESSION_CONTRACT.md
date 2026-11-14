@@ -2,7 +2,7 @@
 
 **نسخه:** 1.0  
 **تاریخ تصویب معماری:** 2026-11-13  
-**وضعیت:** قرارداد معماری پذیرفته‌شده؛ Task admission، Request/Session lifecycle، Task evidence capture/verifier و durable completion finalizer در سورس پیاده‌سازی شده‌اند. تفکیک terminal rejection نیز در سورس و تست پیاده‌سازی و در checkout `c84f1c092ce86a9b303749e13bc3185a1c822e0a` با تست متمرکز (۱۳۱ passed، ۹ subtests) و کل Backend (۳٬۰۲۷ passed، ۱۱ skipped، ۴۶۲ subtests) طبق خروجی محلی توسعه‌دهنده PASS شده است. شواهد کامل در `docs/history/VALIDATION_LOG.md` ثبت شده‌اند؛ live macOS/TCC و پذیرش end-to-end همچنان باز است  
+**وضعیت:** قرارداد معماری پذیرفته‌شده؛ Task admission، Request/Session lifecycle، Task evidence capture/verifier و durable completion finalizer در سورس پیاده‌سازی شده‌اند. تفکیک terminal rejection در checkout `c84f1c092ce86a9b303749e13bc3185a1c822e0a` با تست متمرکز (۱۳۱ passed، ۹ subtests) و کل Backend (۳٬۰۲۷ passed، ۱۱ skipped، ۴۶۲ subtests) طبق خروجی محلی توسعه‌دهنده PASS شده است. Provider Tool Call/Result envelope v1 اکنون در سورس و regression tests وجود دارد، اما validation محلی آن pending است. شواهد در `docs/history/VALIDATION_LOG.md` ثبت می‌شوند؛ live macOS/TCC و پذیرش end-to-end همچنان باز است  
 **مرجع تصمیم:** [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract)  
 **دامنه:** Backend، Desktop، Agent Core، Provider adapters، Computer Use و Workspace boundary
 
@@ -62,7 +62,7 @@ Session جایگزین Request یا Operation نیست. Request مالک چرخ�
 
 ### 3.2 هنوز پیاده‌سازی نشده
 
-- Unified Provider Tool Interface برای Local و API Providerها.
+- Primitiveهای immutable و versioned برای Provider Tool Call/Result در `backend/agent/computer_use/provider_tool_contract.py` اضافه شده‌اند؛ validation محلی pending است. Unified Provider Tool Interface و dispatch برای Local و API Providerها هنوز پیاده‌سازی نشده‌اند.
 - Tool capability negotiation و Tool-call admission عمومی.
 - Feedback router عمومی از نتیجه Operation به همان Provider/Session.
 - Replanning loop عمومی در TaskRunner.
@@ -188,6 +188,7 @@ Computer Use Operation برای کلیک روی IDE جایگزین Workspace Act
 - `schema_version`
 - `session_id`
 - `iteration_id`
+- `provider_interaction_id`
 - `tool_call_id`
 - `tool_name`
 - `arguments`
@@ -197,7 +198,7 @@ Backend باید Tool name، schema، capability، Session status، Request stat
 
 Tool Result حداقل شامل این موارد است:
 
-- `session_id`، `iteration_id` و `tool_call_id` متناظر
+- `session_id`، `iteration_id`، `provider_interaction_id` و `tool_call_id` متناظر
 - `status` نوع‌دار
 - `result` محدود و schema-validated
 - `evidence_refs` opaque و متعلق به همان Request/Session
@@ -205,7 +206,7 @@ Tool Result حداقل شامل این موارد است:
 - `retryable` با مقدار تعیین‌شده توسط Backend
 - `requires_reconciliation`
 
-Result تولیدشده توسط Tool یا Provider، به‌خودی‌خود مدرک موفقیت نیست. وضعیت موفق فقط با receipt/evidence مورد اعتماد و verifier مستقل تعیین می‌شود.
+Result تولیدشده توسط Tool یا Provider، به‌خودی‌خود مدرک موفقیت نیست. وضعیت موفق فقط با receipt/evidence مورد اعتماد و verifier مستقل تعیین می‌شود. در Envelope v1، outcome نامعلوم باید `retryable=false` و `requires_reconciliation=true` داشته باشد؛ نتیجه موفق یا ردشده نمی‌تواند retry یا reconciliation ادعا کند. این مدل‌ها صرفاً envelope را validate می‌کنند و dispatch یا مجوز اجرا ایجاد نمی‌کنند.
 
 ## 8. Operation و Approval Boundary
 
