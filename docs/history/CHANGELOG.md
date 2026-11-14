@@ -1883,3 +1883,10 @@ The exact Action request fence is released only after the terminal ledger write 
 - Developer-reported Xcode Runner test execution succeeded: all 10 test cases shown in the supplied `RunnerTests` output passed, including the cancellation-reservation regression.
 - Xcode reported `** TEST SUCCEEDED **`. This confirms the test-target build and reported XCTest run, not live capture/TCC or end-to-end acceptance.
 - Exact local checkout SHA was not included in the supplied output. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — ADR-080 Debug Runner launch and local authentication correction
+
+- Removed the redundant AppDelegate.applicationDidFinishLaunching override whose superclass call caused the reported Objective-C unrecognized-selector exception during Debug launch.
+- Documented the Debug requirement to provide the same 64-character lowercase-hex MYAGENT_LOCAL_CLIENT_TOKEN to the external Backend process and Xcode Runner process. The token remains local and must not be committed.
+- Local Xcode/Backend retest is pending; no runtime PASS is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.

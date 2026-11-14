@@ -945,3 +945,11 @@ A source-only change is never called validated. A developer-reported result must
 - The developer supplied a successful Xcode Runner test result: all 10 reported `RunnerTests` cases passed, including the regression that keeps a cancelled visual-capture reservation until its Task exits. Xcode reported `TEST SUCCEEDED`.
 - This closes the immediate local Runner compile/XCTest retest gate for the reported run. The local checkout SHA was not supplied, so no exact validated commit is asserted.
 - Debug Runner launch, live ScreenCaptureKit behavior, TCC responsible-process attribution, packaged-app behavior and Desktop/macOS E2E remain unverified. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — macOS Debug Runner launch correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Removed the redundant AppDelegate applicationDidFinishLaunching override. Its only statement called super.applicationDidFinishLaunching(notification), which raised the developer-reported Objective-C unrecognized-selector exception at launch.
+- Debug local authentication remains fail-closed: both the separately launched source Backend and Xcode-launched Runner must receive the same MYAGENT_LOCAL_CLIENT_TOKEN value matching ^[0-9a-f]{64}$.
+- No authentication bypass, fallback token, hard-coded secret or Backend lifecycle change was introduced.
+- Validation pending: local Runner launch with the shared token, Backend health/authenticated Desktop handshake, and live ScreenCaptureKit/TCC attribution. CU-A remains PARTIAL; CU-B remains BLOCKED.

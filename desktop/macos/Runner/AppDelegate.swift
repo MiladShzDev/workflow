@@ -48,10 +48,6 @@ class AppDelegate: FlutterAppDelegate {
   private var localClientToken: String?
   private let visualCaptureTasks = OperationVisualCaptureTaskRegistry()
 
-  override func applicationDidFinishLaunching(_ notification: Notification) {
-    super.applicationDidFinishLaunching(notification)
-  }
-
   // Register against the actual Flutter engine created by MainFlutterWindow.
   // FlutterAppDelegate is not itself a FlutterPluginRegistry.
   func registerBackendChannel(binaryMessenger: FlutterBinaryMessenger) {

@@ -556,3 +556,10 @@ undefined
 
 - The developer's local Xcode Runner test run succeeded with all 10 reported XCTest cases passing, including capture-reservation cancellation lifecycle coverage.
 - Next validation remains Debug Runner launch and live macOS ScreenCaptureKit/TCC attribution, followed by the required Desktop/macOS integration evidence. Do not promote CU-A beyond PARTIAL or unblock CU-B based on unit tests alone.
+
+
+## 2026-11-15 — ADR-080 Debug Runner launch correction (SOURCE COMMITTED; LOCAL RETEST PENDING)
+
+- Removed the redundant AppDelegate launch override that caused applicationDidFinishLaunching: unrecognized-selector failure.
+- Debug startup requires the same 64-character lowercase-hex MYAGENT_LOCAL_CLIENT_TOKEN in the external Backend and Xcode Runner environments. Setup is documented in docs/desktop/BACKEND_SUPERVISOR.md.
+- Next validation: start Backend with the token, set the identical value in the Runner Run scheme, launch Runner, confirm Backend health and authenticated Desktop connection, then continue live ScreenCaptureKit/TCC validation. No PASS is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.

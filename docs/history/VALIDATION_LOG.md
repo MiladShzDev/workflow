@@ -3047,3 +3047,12 @@ git diff --check
 - **Evidence provenance:** complete terminal result supplied by the developer. The output did not include `git rev-parse HEAD`; therefore this entry does not claim an independently confirmed local checkout SHA. The assistant did not run Xcode or XCTest.
 - **Validated boundary:** macOS Runner build and the 10 reported XCTest cases PASS for the developer's local run. This does not establish Debug Runner launch, live ScreenCaptureKit capture, macOS TCC responsible-process attribution, packaged-app behavior, Desktop/macOS E2E or overall ADR-080 acceptance.
 - **Status:** the previous Runner test-target compile blocker is no longer present in this successful run. CU-A remains PARTIAL; CU-B remains BLOCKED. Preserve all local runtime artifacts. This documentation-only synchronization was not tested.
+
+
+## 2026-11-15 — ADR-080 Debug Runner launch failure and lifecycle correction (LOCAL RETEST PENDING)
+
+- Developer supplied a Debug Runner launch log. The Runner reached Flutter VM startup, then raised NSInvalidArgumentException: -[desktop.AppDelegate applicationDidFinishLaunching:]: unrecognized selector sent to instance. The Swift stack entered the AppDelegate override; the override's only behavior was calling super.applicationDidFinishLaunching(notification).
+- The same launch reported local_client_auth_unavailable. Current Debug contract requires a 64-character lowercase-hex MYAGENT_LOCAL_CLIENT_TOKEN in both the separately launched Backend and the Xcode-launched Runner process.
+- Source correction: removed the redundant applicationDidFinishLaunching override from desktop/macos/Runner/AppDelegate.swift; no startup behavior depended on its body. Documented the shared Debug token setup in docs/desktop/BACKEND_SUPERVISOR.md.
+- The repeated com.apple.linkd.autoShortcut Code 4097 diagnostics are not identified as the fatal exception in the supplied log. The primary crash was the AppDelegate selector exception.
+- Validation: source/docs committed only. No Xcode build, Runner launch, Backend launch or ScreenCaptureKit/TCC test was run by the assistant. Await developer retest; do not claim runtime PASS. CU-A remains PARTIAL; CU-B remains BLOCKED.

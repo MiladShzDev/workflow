@@ -8473,3 +8473,10 @@ The full Backend suite and live macOS/TCC/Desktop E2E remain unvalidated. Do not
 - Developer supplied a successful local Xcode Runner test result: **10 reported RunnerTests passed**, including `testCancelledVisualCaptureRemainsReservedUntilTaskFinishes()`; Xcode ended with `** TEST SUCCEEDED **`.
 - This validates the Runner test-target build and the reported XCTest cases only. The output did not include the local checkout SHA, so the exact tested commit is not independently confirmed.
 - Debug Runner launch, live ScreenCaptureKit/TCC attribution, packaged-app behavior and Desktop/macOS E2E remain open. CU-A remains PARTIAL; CU-B remains BLOCKED. Preserve local runtime artifacts.
+
+
+## 2026-11-15 — ADR-080 Debug Runner launch correction (SOURCE COMMITTED; LOCAL RETEST PENDING)
+
+- Removed the redundant AppDelegate.applicationDidFinishLaunching override after the developer's Debug launch raised NSInvalidArgumentException for the selector. The override only called a superclass method unavailable at runtime.
+- Documented the shared Debug MYAGENT_LOCAL_CLIENT_TOKEN requirement for the external Backend and Xcode Runner process.
+- Local retest is pending; no Xcode/Backend/runtime PASS is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED. See docs/desktop/BACKEND_SUPERVISOR.md and docs/history/VALIDATION_LOG.md.

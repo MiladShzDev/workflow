@@ -20,3 +20,12 @@ The backend process is terminated when the app exits. stdout/stderr are currentl
 ## Required validation
 
 From `desktop/`, run `flutter test test/backend_supervisor_test.dart`, then `flutter analyze` and the full Flutter test suite. On macOS, compile the Runner and test both cases: an already healthy development backend is reused, and a packaged backend executable starts, becomes healthy, and exits with the app. Until the packaged executable exists, do not claim packaged backend launch acceptance.
+
+
+## Debug authentication and process ownership
+
+In macOS Debug, the Runner intentionally does not spawn the Backend. Start the source-checkout Backend separately and make the same MYAGENT_LOCAL_CLIENT_TOKEN available to both processes. The token must be exactly 64 lowercase hexadecimal characters. The Runner's getLocalClientToken MethodChannel handler reads this value from the Runner process environment and fails closed with local_client_auth_unavailable when it is missing or malformed; the Backend must receive the identical value for local Desktop authentication.
+
+For an Xcode-launched Runner, configure MYAGENT_LOCAL_CLIENT_TOKEN under Product → Scheme → Edit Scheme → Run → Arguments → Environment Variables. In the Backend terminal, export the same generated token before starting Uvicorn. Keep the token local; do not commit it, place it in source, or include it in logs or screenshots.
+
+The AppDelegate does not need an applicationDidFinishLaunching override. The previous override called a superclass selector that was not implemented by the runtime superclass and caused an Objective-C unrecognized-selector exception during app launch; the redundant override was removed.
