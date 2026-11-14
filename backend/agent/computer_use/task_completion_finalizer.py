@@ -69,6 +69,7 @@ class TaskCompletionFinalizer:
             and state.get("request_id") == request_id
             and state.get("computer_use_enabled") is True
             and state.get("status") in {"running", "awaiting_computer_use"}
+            and state.get("computer_use_execution_admitted") is not True
         )
 
     @staticmethod
