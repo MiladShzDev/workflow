@@ -678,6 +678,7 @@ def apply_session_event(
         }
         if (
             actual_binding != expected_binding
+            or completion_attestation.get("session_revision") != snapshot["revision"]
             or completion_attestation.get("verifier_id") != "macos.operation_state.v1"
             or completion_attestation.get("evidence_source") != "macos.accessibility"
             or completion_attestation.get("attestation_sha256") != payload.get("attestation_sha256")
