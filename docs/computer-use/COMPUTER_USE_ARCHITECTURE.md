@@ -152,7 +152,7 @@ Computer Use برای مشاهده/کنترل IDE یا Browser است؛ Local Ag
 ## 6. قابلیت‌هایی که هنوز وجود ندارند
 
 - cancellation و terminal reconciliation بین RequestState و Session و startup recovery orchestration اکنون پیاده‌سازی شده‌اند. Operation در حال اجرا با outcome نامعلوم در `RECONCILIATION_REQUIRED` fence می‌شود و تا independent reconciliation قابل terminalize یا replay نیست.
-- Unified Provider Tool Interface
+- Typed Provider Tool Call/Result envelope primitives source-implemented in `provider_tool_contract.py`; local validation pending. Trusted schema registry, capability negotiation, adapter and dispatch remain unimplemented.
 - generic tool-call dispatch برای Local و API providers
 - capability discovery در سطح Session
 - iteration persistence و feedback routing
