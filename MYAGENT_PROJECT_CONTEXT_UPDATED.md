@@ -1,9 +1,11 @@
-## 2026-11-14 — ADR-080 CU-B Provider Tool envelope primitives (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-14 — ADR-080 CU-B Provider Tool envelope primitives (FOCUSED VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Added versioned immutable Provider Tool Call/Result envelopes with exact field validation, opaque identity correlation, bounded canonical JSON, typed result statuses and explicit non-replayable unknown-outcome semantics.
-- Source: `backend/agent/computer_use/provider_tool_contract.py`; regression tests: `backend/tests/test_provider_tool_contract.py`.
-- Source commits: `f726528b2f9977cbd1ef5aca50e9f3afa8717cfa`, `b95947514493009b6f03b5bc418dd981fbf25a99`; test commit: `7d76cfc63ad7ac4c8826420ea33b2aa759b8abe7`.
-- Local validation is pending. No Tool registry, capability negotiation, Provider dispatch, OS execution or Workspace access is added. CU-A remains PARTIAL; CU-B remains BLOCKED.
+- Source: `backend/agent/computer_use/provider_tool_contract.py`; tests: `backend/tests/test_provider_tool_contract.py`.
+- Developer-confirmed local Mac checkout: `f6c558a2092c4a08150a5140b9c1e565a70112e3` on `main`.
+- Focused command: `pytest -q backend/tests/test_provider_tool_contract.py` — **11 passed, 30 subtests passed in 0.08s**.
+- Evidence provenance: developer-reported terminal output; the assistant did not execute the tests. Full Backend suite not run for this batch.
+- **Focused envelope regression: PASS.** No Tool registry, capability negotiation, Provider interaction persistence, dispatch, OS execution or Workspace access is added. CU-A remains PARTIAL; CU-B remains BLOCKED.
 
 ---
 
