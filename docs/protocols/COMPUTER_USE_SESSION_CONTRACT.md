@@ -64,7 +64,7 @@ Session جایگزین Request یا Operation نیست. Request مالک چرخ�
 
 - Primitiveهای immutable و versioned برای Provider Tool Call/Result در `backend/agent/computer_use/provider_tool_contract.py` پیاده‌سازی شده‌اند؛ تست متمرکز آن طبق گزارش محلی توسعه‌دهنده PASS شده است. Trusted Provider Tool Schema Registry در `backend/agent/computer_use/provider_tool_registry.py` نیز source-implemented است و تست متمرکز آن طبق گزارش محلی توسعه‌دهنده PASS شده است؛ Registry پیش‌فرض خالی می‌ماند و هیچ Tool عملیاتی را فعال نمی‌کند.
 - Unified Provider Tool Interface، Provider adapter، Tool capability negotiation و Tool-call admission عمومی هنوز پیاده‌سازی نشده‌اند.
-- پس از terminal verification، Session event ledger یک feedback projection محدود و digest-bound از نتیجه Operation، Action outcomeهای independently verified و opaque evidence referenceها را ذخیره می‌کند. ارسال این feedback به Provider و replanning loop عمومی هنوز پیاده‌سازی نشده‌اند.
+- پس از terminal verification، Session event ledger یک feedback projection محدود و digest-bound از نتیجه Operation، هویت دقیق Provider/Model به‌همراه Provider و policy fingerprint، Action outcomeهای independently verified و opaque evidence referenceها را ذخیره می‌کند. ارسال این feedback به Provider و replanning loop عمومی هنوز پیاده‌سازی نشده‌اند.
 - Replanning loop عمومی در TaskRunner.
 - independent Action-level reconciliation برای Launch/Focus پس از dispatch و بازیابی read-only Operation terminal verification از recovery marker در Backend وجود دارد؛ اتصال نتیجه‌ی terminal Operation به Session نیز در سورس پیاده‌سازی شده است. validation محلی این batch و E2E هنوز لازم است.
 - اتصال یکپارچه Local Agent و Computer Use Agent به Session واحد.
