@@ -1,6 +1,6 @@
 # Computer Use — معماری جامع و وضعیت واقعی پیاده‌سازی
 
-**آخرین بازبینی:** 2026-11-13  
+**آخرین بازبینی:** 2026-11-14  
 **مرجع هنجاری یگانه:** [قرارداد Task-level Computer Use Session](../protocols/COMPUTER_USE_SESSION_CONTRACT.md)  
 **تصمیم جاری:** [ADR-080](../03_ARCHITECTURE_DECISIONS.md#adr-080--task-level-computer-use-session-and-unified-provider-tool-contract)
 
@@ -81,7 +81,7 @@ Task
 | ProviderBridge متنی | `backend/agent/execution/provider_bridge.py` | پیاده‌سازی‌شده؛ Tool interface عمومی نیست |
 | Request-bound Computer Use bootstrap | `backend/api/computer_use_disclosures.py` | پیاده‌سازی‌شده؛ Task Session نیست |
 | Session domain و state machine | `backend/agent/computer_use/session_domain.py` | پیاده‌سازی‌شده؛ orchestration عمومی Provider هنوز متصل نیست |
-| Durable Session snapshot/event store و recovery | `backend/agent/computer_use/session_store.py`, `backend/agent/computer_use/session_lifecycle.py` | startup و Request recovery، Action-level Launch/Focus و Operation-to-Session terminal reconciliation با CAS/idempotency در سورس پیاده‌سازی‌شده؛ validation محلی batch جدید pending است |
+| Durable Session snapshot/event store و recovery | `backend/agent/computer_use/session_store.py`, `backend/agent/computer_use/session_lifecycle.py` | startup و Request recovery، Action-level Launch/Focus و Operation-to-Session terminal reconciliation با CAS/idempotency در سورس پیاده‌سازی‌شده؛ identity-fence recovery batch با 134 تست متمرکز و کل Backend suite با 2,959 تست موفق اعتبارسنجی شده است؛ E2E همچنان باز است |
 | Task-level Session lifecycle | `backend/agent/task_runner.py`, `backend/api/task.py`, `backend/core/agent_container.py` | admission، cancellation/terminal reconciliation و startup recovery orchestration پیاده‌سازی‌شده؛ validation محلی و independent Operation reconciliation باز است |
 | Session-level Provider interaction، Tool routing و replanning | — | پیاده‌سازی نشده |
 
@@ -222,3 +222,11 @@ Computer Use برای مشاهده/کنترل IDE یا Browser است؛ Local Ag
 - Request cancellation/timeout: [REQUEST_LIFECYCLE.md](../protocols/REQUEST_LIFECYCLE.md)
 
 این مستند جایگزین شواهد Validation نیست و هیچ قابلیت جدیدی را فعال نمی‌کند.
+
+
+## 11. آخرین تغییر اعتبارسنجی‌شده در CU-A — 2026-11-14
+
+- Terminal Request و terminal Operation-to-Session reconciliation اکنون پیش از mutation، هویت immutable بین RequestState و Session را برای Request، Conversation، Provider ID، Computer Use Provider ID، Model ID، Provider fingerprint و opt-in تطبیق می‌دهند.
+- مسیر read-only Operation recovery علاوه بر آن Session Request ID و policy fingerprint جاری را بررسی می‌کند. هر mismatch پیش از اجرای verifier یا تغییر Session fail-closed است.
+- توسعه‌دهنده روی checkout دقیق `43e0d6cf8374b4bc819451879121d2718c13d54d` گزارش کرد: focused suite **134 passed, 11 subtests passed** و کل `backend/tests` برابر **2,959 passed, 11 skipped, 451 subtests passed**. جزئیات و محدودیت شواهد در Validation Log است.
+- این نتایج Backend regression هستند؛ live macOS/TCC، Desktop E2E و حلقه کامل Provider feedback/replanning را اثبات نمی‌کنند. CU-A همچنان PARTIAL و CU-B مسدود است.
