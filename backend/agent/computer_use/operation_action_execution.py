@@ -192,6 +192,8 @@ class OperationActionExecutionUseCase:
             )
             if entry is None:
                 return self._result(request, OperationActionExecutionStatus.NOT_FOUND, "operation_action_not_found")
+            if entry.get("status") == "admitted" and isinstance(entry.get("dispatch_started_at"), str):
+                return self._result(request, OperationActionExecutionStatus.UNKNOWN, "action_dispatch_already_started_requires_reconciliation")
             if entry.get("status") in {"succeeded", "failed", "unknown"}:
                 status = {
                     "succeeded": OperationActionExecutionStatus.SUCCEEDED,
@@ -455,7 +457,21 @@ class OperationActionExecutionUseCase:
                 action_request.parameters["timeout_seconds"],
                 final_remaining_seconds,
             )
-            dispatched_at = datetime.now(timezone.utc).isoformat()
+            try:
+                dispatch_entry = self._approval_store.mark_operation_action_dispatch_started(
+                    request.operation_id,
+                    action_id=request.action_id,
+                    expected_action_digest=entry["action_digest"],
+                    expected_operation_digest=request.expected_operation_digest,
+                    request_id=request.request_id,
+                    conversation_id=request.conversation_id,
+                )
+                dispatched_at = dispatch_entry["dispatch_started_at"]
+            except (ApprovalConflict, ApprovalNotFound, KeyError, TypeError, ValueError, OSError):
+                return self._finish_unknown(
+                    request, entry, "action_dispatch_marker_persistence_failed",
+                    release_fence=False,
+                )
             try:
                 action_result = runtime.dispatch(action_request)
             except Exception:
@@ -610,6 +626,154 @@ class OperationActionExecutionUseCase:
             if outcome == "failed":
                 self._release_terminal_scope(request)
             return self._result(request, status, verification.result_code)
+
+    def reconcile_unknown_action(
+        self, request: OperationActionExecutionRequest
+    ) -> OperationActionExecutionResult:
+        """Resolve an unknown Launch/Focus Action using fresh read-only evidence only.
+
+        This method never dispatches an Action. Other Action types require durable
+        target-locator capture at dispatch and intentionally remain fenced.
+        """
+        if not isinstance(request, OperationActionExecutionRequest):
+            raise TypeError("request must be OperationActionExecutionRequest")
+        lease = self._coordinator.reserve()
+        if lease is None:
+            return self._result(request, OperationActionExecutionStatus.BUSY, "reconciliation_capacity_exhausted")
+        with lease:
+            try:
+                operation = self._approval_store.get_operation(request.operation_id)
+            except (TypeError, ValueError, OSError):
+                return self._result(request, OperationActionExecutionStatus.CONFLICT, "operation_record_invalid")
+            if operation is None:
+                return self._result(request, OperationActionExecutionStatus.NOT_FOUND, "operation_not_found")
+            if (
+                operation.get("approval_id") != request.approval_id
+                or operation.get("operation_digest") != request.expected_operation_digest
+                or operation.get("request_id") != request.request_id
+                or operation.get("conversation_id") != request.conversation_id
+            ):
+                return self._result(request, OperationActionExecutionStatus.CONFLICT, "operation_identity_mismatch")
+            ledger = operation.get("action_ledger")
+            entry = next(
+                (item for item in ledger if isinstance(item, dict) and item.get("action_id") == request.action_id),
+                None,
+            ) if isinstance(ledger, list) else None
+            if entry is None:
+                return self._result(request, OperationActionExecutionStatus.NOT_FOUND, "operation_action_not_found")
+            if (
+                operation.get("status") != "unknown"
+                or entry.get("status") != "unknown"
+                or entry.get("outcome_verified") is not False
+                or not isinstance(entry.get("dispatch_started_at"), str)
+            ):
+                return self._result(request, OperationActionExecutionStatus.CONFLICT, "action_not_eligible_for_reconciliation")
+            action_type = entry.get("action_type")
+            if action_type not in {"LAUNCH_APPLICATION", "FOCUS_APPLICATION"}:
+                return self._result(request, OperationActionExecutionStatus.UNKNOWN, "action_reconciliation_not_supported_without_durable_target_receipt")
+            try:
+                spec = resolve_action_descriptor_spec(
+                    action_type, entry.get("parameters", {}), catalogue=self._catalogue,
+                    strategies=self._target_strategies,
+                )
+                runtime = self._runtime_registry.resolve(spec) if spec is not None else None
+                target_value = entry["parameters"].get(spec.target_parameter) if spec is not None else None
+                target_id = self._target_strategies.scope_identity(
+                    spec.target_binding_strategy, target_value
+                ) if spec is not None else None
+                parameters_sha256 = hashlib.sha256(
+                    json.dumps(
+                        entry["parameters"], ensure_ascii=False, sort_keys=True,
+                        separators=(",", ":"), allow_nan=False,
+                    ).encode("utf-8")
+                ).hexdigest()
+                if (
+                    spec is None or runtime is None or spec.target_kind != "application"
+                    or not isinstance(target_id, str) or not target_id
+                    or entry.get("postconditions") != [spec.postcondition_id]
+                ):
+                    raise ValueError("trusted action reconciliation binding is invalid")
+                verification_request = ActionOutcomeVerificationRequest(
+                    request_id=request.request_id,
+                    execution_id=request.action_id,
+                    action=ComputerUseAction[action_type].value,
+                    target_kind=spec.target_kind,
+                    target_id=target_id,
+                    postcondition_id=spec.postcondition_id,
+                    dispatched_at=entry["dispatch_started_at"],
+                    parameters_sha256=parameters_sha256,
+                )
+                verification = runtime.verify(verification_request)
+            except Exception:
+                verification = None
+            if (
+                verification is None
+                or verification.status is ActionOutcomeVerificationStatus.UNVERIFIED
+            ):
+                return self._result(
+                    request, OperationActionExecutionStatus.UNKNOWN,
+                    getattr(verification, "result_code", "action_reconciliation_unavailable"),
+                )
+            if verification.status is ActionOutcomeVerificationStatus.VERIFIED:
+                outcome = "succeeded"
+                status = OperationActionExecutionStatus.SUCCEEDED
+            elif verification.status is ActionOutcomeVerificationStatus.FAILED:
+                outcome = "failed"
+                status = OperationActionExecutionStatus.FAILED
+            else:
+                return self._result(request, OperationActionExecutionStatus.UNKNOWN, "action_reconciliation_status_invalid")
+            attestation = getattr(verification, "attestation", None)
+            if (
+                not isinstance(attestation, ActionOutcomeAttestation)
+                or attestation.request_id != request.request_id
+                or attestation.execution_id != request.action_id
+                or attestation.action != ComputerUseAction[action_type].value
+                or attestation.target_kind != spec.target_kind
+                or attestation.target_id != target_id
+                or attestation.parameters_sha256 != parameters_sha256
+                or attestation.postcondition_id != spec.postcondition_id
+                or attestation.postcondition_matched is not (outcome == "succeeded")
+            ):
+                return self._result(request, OperationActionExecutionStatus.UNKNOWN, "action_reconciliation_attestation_mismatch")
+            try:
+                evidence_content = self._evidence_reader(
+                    request_id=request.request_id, content_ref=attestation.evidence_ref,
+                )
+                if (
+                    not isinstance(evidence_content, bytes) or not evidence_content
+                    or hashlib.sha256(evidence_content).hexdigest() != attestation.evidence_sha256
+                ):
+                    raise ValueError("reconciliation evidence is unavailable or changed")
+                durable_evidence = self._operation_evidence_store.store_action_evidence(
+                    operation_id=request.operation_id,
+                    operation_digest=request.expected_operation_digest,
+                    request_id=request.request_id,
+                    conversation_id=request.conversation_id,
+                    action_id=request.action_id,
+                    action_digest=entry["action_digest"],
+                    attestation=attestation,
+                    dispatched_at=entry["dispatch_started_at"],
+                    content=evidence_content,
+                )
+                self._approval_store.reconcile_operation_action_outcome(
+                    request.operation_id,
+                    action_id=request.action_id,
+                    expected_action_digest=entry["action_digest"],
+                    expected_operation_digest=request.expected_operation_digest,
+                    request_id=request.request_id,
+                    conversation_id=request.conversation_id,
+                    outcome=outcome,
+                    evidence_id=durable_evidence["evidence_id"],
+                )
+            except (ApprovalConflict, ApprovalNotFound, OperationEvidenceConflict, KeyError, TypeError, ValueError, OSError):
+                return self._result(request, OperationActionExecutionStatus.UNKNOWN, "action_reconciliation_persistence_failed")
+            if not self._release_fence(request):
+                return self._result(request, OperationActionExecutionStatus.UNKNOWN, "request_action_fence_release_failed")
+            return self._result(
+                request, status,
+                "action_outcome_reconciled_operation_still_requires_terminal_verification"
+                if outcome == "succeeded" else "action_outcome_reconciled_failed",
+            )
 
     @staticmethod
     def _build_operation_action_context(
