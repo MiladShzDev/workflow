@@ -1,3 +1,10 @@
+## 2026-11-13 — ADR-080 CU-A Action-level reconciliation validation PASS (DEVELOPER-REPORTED)
+
+- Focused Backend tests: **68 passed, 6 subtests passed in 0.80s**.
+- Full `backend/tests`: **2,945 passed, 11 skipped, 451 subtests passed in 16.65s**, zero failures.
+- Action-level Launch/Focus unknown-outcome reconciliation is validated. Conflicting terminal outcome rewrites remain rejected; identical outcome/Evidence replay is idempotent.
+- Whole-Operation goal verification and Session finalization remain open. CU-A remains PARTIAL; CU-B remains blocked. Full evidence: `history/VALIDATION_LOG.md`.
+
 ## 2026-11-13 — ADR-080 CU-A Action reconciliation increment (LOCAL VALIDATION PENDING)
 
 - Added a durable single-use dispatch marker and a read-only recovery path for unknown dispatched Launch/Focus Actions. Reconciliation never replays an Action and persists exact verifier Evidence.
