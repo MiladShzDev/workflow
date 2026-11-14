@@ -33,6 +33,7 @@ runner = TaskRunner(
     project_execution_application=container.project_execution_application,
     project_control_plane_materializer=container.project_control_plane_materializer,
     conversation_store=conversation_store,
+    computer_use_session_store=container.computer_use_session_store,
 )
 
 
