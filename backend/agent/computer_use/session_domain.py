@@ -647,22 +647,20 @@ def apply_session_event(
         if snapshot["active_tool_call_id"] is not None:
             raise SessionConflict("Provider interaction cannot complete while a Tool Call is active")
     elif event_type == "ToolCallAdmitted":
-        if snapshot["active_iteration_id"] != require_opaque_payload_id("iteration_id"):
-            raise SessionConflict("Tool Call does not match the active iteration")
         if snapshot["active_tool_call_id"] is not None:
             raise SessionConflict("A Tool Call requires an empty Tool Call slot")
         if "active_provider_interaction_id" in snapshot:
+            if snapshot["active_iteration_id"] != require_opaque_payload_id("iteration_id"):
+                raise SessionConflict("Tool Call does not match the active iteration")
             if snapshot.get("active_provider_interaction_id") != require_opaque_payload_id("provider_interaction_id"):
                 raise SessionConflict("Tool Call does not match the active Provider interaction")
-        elif "provider_interaction_id" in payload:
-            raise SessionConflict("Legacy Session cannot bind a Provider interaction")
         require_opaque_payload_id("tool_call_id")
     elif event_type in {"ToolCallCompleted", "ToolCallRejected"}:
-        if snapshot["active_iteration_id"] != require_opaque_payload_id("iteration_id"):
-            raise SessionConflict("Tool Call result does not match the active iteration")
         if snapshot["active_tool_call_id"] != require_opaque_payload_id("tool_call_id"):
             raise SessionConflict("Tool Call result does not match the active Tool Call")
         if "active_provider_interaction_id" in snapshot:
+            if snapshot["active_iteration_id"] != require_opaque_payload_id("iteration_id"):
+                raise SessionConflict("Tool Call result does not match the active iteration")
             if snapshot.get("active_provider_interaction_id") != require_opaque_payload_id("provider_interaction_id"):
                 raise SessionConflict("Tool Call result does not match the active Provider interaction")
     elif event_type == "OperationProposed":
