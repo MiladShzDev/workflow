@@ -70,6 +70,36 @@ class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
             idempotency_key="operation-executing",
         )["session"]
 
+    def test_startup_reconciliation_retries_existing_terminal_request_callback(self):
+        from unittest.mock import Mock
+
+        from agent.core.request_state import RequestStateManager
+        from agent.storage.request_store import RequestStore
+
+        request_store = RequestStore(self.root / "requests")
+        original = RequestStateManager(store=request_store)
+        original.create(
+            self.request_id,
+            "provider-local",
+            "task",
+            computer_use_enabled=True,
+            conversation_id="c" * 32,
+            computer_use_provider_id="provider-local",
+            computer_use_model_id="model-local",
+            computer_use_provider_fingerprint="a" * 64,
+        )
+        self.assertTrue(original.update_status(self.request_id, "queued"))
+        self.assertTrue(original.update_status(self.request_id, "running"))
+        self.assertTrue(original.update_status(self.request_id, "failed"))
+
+        callback = Mock()
+        restarted = RequestStateManager(
+            store=RequestStore(self.root / "requests"),
+            on_terminal=callback,
+        )
+        self.assertEqual(restarted.reconcile_terminal_requests(), 1)
+        callback.assert_called_once_with(self.request_id)
+
     def test_cancelled_request_cancels_idle_session_idempotently(self):
         result = reconcile_terminal_request_session(
             self.store, {"request_id": self.request_id, "status": "cancelled"},
