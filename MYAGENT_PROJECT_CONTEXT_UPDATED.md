@@ -1,4 +1,4 @@
-## 2026-11-14 — ADR-080 CU-A Operation terminal recovery and Session reconciliation (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-14 — ADR-080 CU-A Operation terminal recovery and Session reconciliation (FOCUSED + FULL BACKEND PASS; DEVELOPER-REPORTED)
 
 - Extended the existing Operation terminal verifier to resume read-only verification from durable unknown/verifying states only when all Actions are independently succeeded with bound durable Evidence and the Operation carries the expected recovery marker.
 - Recovery is bound to the exact Request, Conversation, Provider, Model and durable Session active Operation. It remains available after the volatile Request Operation scope is released, whether the parent Request is still awaiting Computer Use or already terminal; a conflicting non-null scope binding is rejected.
@@ -7,7 +7,8 @@
 Restart recovery now preserves terminal-verification eligibility only when every Action is already independently succeeded with durable Evidence; interrupted Actions remain unknown and fenced. Recovery can also retry after verifier unavailability and after a crash between Operation terminal commit and Session event append. Read-only reconciliation may continue after Operation deadline; no new Action is authorized.
 - Regression tests cover terminal Request recovery, verifier retry, Session identity mismatch, Operation failure feedback, cross-store crash repair, deadline-safe read-only verification and terminal Request reconciliation after Session feedback resumes.
 - Source/test commits: d5f9df742f40f89f63648ca3ed87d2d8a97cbb73, dd7afc6fa8de7bcb71c301dcbb81c4189cc77eb2, c4c4337f500f14b7fa61c7f8685692319c5f8e22, b7936a2baf8178ae98e15215a0f1d1041f3d1253, 9e4d0612164d446282c37772fcce7e2ca1f84ccc, f7ea26873ce22fcebacf559891b9e368234c2b60, f6d5867cc8b63fa8a59024cc1fa2f781824271f7, 06270959b733ec4e5f2f3249e41fe418275e0438, 7cd78e3e441b82bb7275a927b4610cbc3a2f90ea, 339b5f06dc117b511b05c13f0aac332fe79f7681, 13e79e8ab44d4cbb3163779f1a262b4e076b7508, d3fc299e4c1ff5993cc7f17f56423661d76fe79d, 2c7a1efb249ddc2fa14f971d79b5d9f2b118bcd6, 091fcd143130e9d7d0f0f87d8638ae95f750ba17, aff3cdfe914a547bd4c63f512555634aa5ae94fd, cb21d2d1d3a9a5aac5d3b0eb5c0cd2f067a877d2, 750fdadc7e4d179f6ce8dcf145332d4b8ad0ac09, ac7807b8b52863ee4c2e4f595105f3023b386b70.
-- Local validation has NOT RUN. CU-A remains PARTIAL; CU-B remains blocked. Exact commands and acceptance boundary: docs/history/VALIDATION_LOG.md.
+- Developer-reported local validation on exact checkout `0ff03dce9b5206be18b155bc399b255073fe5d68`: focused Computer Use regressions **129 passed, 11 subtests passed in 1.20s**; full `pytest -q backend/tests` **2,954 passed, 11 skipped, 451 subtests passed in 17.86s**; zero failures. Exact commands, provenance and acceptance boundary: `docs/history/VALIDATION_LOG.md`.
+- This recovery slice is validated; CU-A remains PARTIAL and CU-B remains blocked. Documentation-only synchronization is not tested.
 
 ## 2026-11-13 — ADR-080 CU-A Action-level unknown outcome reconciliation VALIDATED
 
