@@ -1,3 +1,9 @@
+## 2026-11-13 — ADR-080 CU-A durable Task Session admission (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- TaskRunner now creates a distinct durable Computer Use Session after RequestState persists the trusted Conversation/Provider/Model/fingerprint binding. Session deadline is bounded by the absolute Request deadline and the 900-second Session policy maximum; admission fails closed when the Store is unavailable or persistence fails.
+- Regression tests were added for identity binding and fail-closed admission. Local validation remains pending; exact commands are in `docs/history/VALIDATION_LOG.md`.
+- Cancellation propagation, terminal reconciliation and startup recovery orchestration remain open. CU-A is PARTIAL; CU-B has not started.
+
 ## 2026-11-13 — ADR-080 CU-A absolute Request deadline source committed (LOCAL VALIDATION PENDING)
 
 - Compatibility follow-ups `bf0828e245dc7f8800b7a5024b5d27600b75b956` and `36ae7b8c87be4bce39f047344084192ed9402010` preserve the non-Computer-Use TaskRunner call contract by scoping the deadline timeout argument to Computer Use Tasks.
