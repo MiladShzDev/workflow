@@ -545,8 +545,11 @@ def validate_session_snapshot(record: Any) -> None:
     if record["active_iteration_id"] is not None and record["status"] not in {"active", "waiting_approval"}:
         raise ValueError("Active iteration is inconsistent with Session status")
     if record["status"] in TERMINAL_SESSION_STATUSES and any(
-        record[key] is not None
-        for key in ("active_iteration_id", "active_tool_call_id", "active_operation_id")
+        record.get(key) is not None
+        for key in (
+            "active_iteration_id", "active_provider_interaction_id",
+            "active_tool_call_id", "active_operation_id",
+        )
     ):
         raise ValueError("Terminal Session cannot retain active work")
     if record["active_operation_id"] is not None and record["status"] not in {
