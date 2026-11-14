@@ -488,6 +488,33 @@ class OperationTerminalVerificationTests(unittest.TestCase):
         )
         self.assertEqual(self.verifier.calls, 1)
 
+    def test_read_only_terminal_recovery_is_allowed_after_operation_deadline(self):
+        self._make_reconciliation_session(cancelled=True)
+        self._mark_operation_unknown_after_action_reconciliation()
+        self.request_state.update({
+            "status": "cancelled",
+            "computer_use_operation_id": None,
+        })
+        record = self.approval_store.get_operation(self.operation.operation_id)
+        operation_deadline = datetime.fromisoformat(record["created_at"]) + timedelta(
+            seconds=record["envelope"]["scope"]["deadline_seconds"]
+        )
+        with patch(
+            "agent.computer_use.approval_store._now",
+            return_value=operation_deadline + timedelta(seconds=1),
+        ):
+            result = self._use_case(session_store=self.session_store).verify_and_finalize(self._request())
+
+        self.assertEqual(result.status, OperationTerminalVerificationStatus.SUCCEEDED)
+        self.assertEqual(
+            self.approval_store.get_operation(self.operation.operation_id)["status"],
+            "succeeded",
+        )
+        self.assertEqual(
+            self.session_store.find_by_request("request-1")["status"],
+            "cancelled",
+        )
+
     def test_unknown_operation_recovery_uses_session_after_active_request_scope_release(self):
         self._make_reconciliation_session()
         self._mark_operation_unknown_after_action_reconciliation()
