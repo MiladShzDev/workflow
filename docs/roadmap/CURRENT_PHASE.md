@@ -1,3 +1,12 @@
+## 2026-11-14 — ADR-080 AgentContainer durable evidence-store path wiring correction (LOCAL VALIDATION PENDING)
+
+- The developer-reported focused run on checkout `2fb59f95fe018978b3669abb020593234db6ed46` passed the two new primitive modules (**17 passed, 9 subtests passed**). The subsequent ADR-080 focused suite failed during collection in two API modules because `AgentContainer` instantiated `TaskCompletionEvidenceStore` without its required `storage_path`.
+- Corrected composition to place `computer_use_task_evidence` beside the configured Computer Use Session store under the same runtime data root, and added a composition regression asserting the store path and verifier/store identity.
+- Fix commits: `5bdd4f69e6299d00fdf60b662f779b83cd8ac37e`, `04b5cd62369fa063f618d94c3e8fbad01c79d472`, `57f6aa8d407dc15139b4a47f57e0c2f8d76a5478`.
+- **Validation:** pending developer-local rerun. The collection failure is not considered resolved until the focused ADR-080 suite completes. No PASS is claimed for this correction.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A durable Task evidence and verifier primitives (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added `TaskCompletionEvidenceStore`: immutable, bounded, atomic local evidence records bound to Request, Session, Conversation, Task digest, Manifest digest, application and condition; readback verifies content digest and exact binding. Idempotency key reuse with changed payload is rejected.
