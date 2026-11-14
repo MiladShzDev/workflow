@@ -111,6 +111,72 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
                 )
         self.assertEqual(self.store.get_operation(self.operation.operation_id)["status"], "expired")
 
+    def test_terminal_request_cancels_pending_and_approved_operations_only(self):
+        pending = self.create("terminal-pending")
+        approved_operation = ComputerUseOperation.from_proposal(
+            self.operation.to_dict()["envelope"]["proposal"]
+            if hasattr(self.operation, "to_dict") else {
+                "intent": {"goal": "Create one file", "success_conditions": ["File exists"]},
+                "scope": {
+                    "application_targets": ["com.example.editor"], "allowed_paths": ["src/main.py"],
+                    "allowed_effects": ["create_file"], "allowed_action_types": ["TYPE_TEXT"],
+                    "max_action_count": 4, "deadline_seconds": 120,
+                },
+                "action_plan": [{
+                    "action_type": "TYPE_TEXT",
+                    "target": {"kind": "semantic_element", "role": "AXTextField", "label": "Editor", "identifier": "editor"},
+                }],
+                "content_bindings": [],
+                "visual_observation": {"local_capture_allowed": False, "remote_provider_disclosure_allowed": False},
+            },
+            request_id="request-1", conversation_id="conversation-1",
+            provider_id="provider-local", model_id="model.gguf",
+            workspace_root_id="workspace-1", policy_version="policy-v1",
+        )
+        approved = self.store.create_operation(approved_operation, idempotency_key="terminal-approved")
+        self.store.decide_operation(
+            approved_operation.operation_id, approval_id=approved["approval_id"],
+            decision="approved", expected_digest=approved["operation_digest"],
+            request_id="request-1", conversation_id="conversation-1",
+        )
+        executing_operation = ComputerUseOperation.from_proposal(
+            {
+                "intent": {"goal": "Create one file", "success_conditions": ["File exists"]},
+                "scope": {
+                    "application_targets": ["com.example.editor"], "allowed_paths": ["src/main.py"],
+                    "allowed_effects": ["create_file"], "allowed_action_types": ["TYPE_TEXT"],
+                    "max_action_count": 4, "deadline_seconds": 120,
+                },
+                "action_plan": [{
+                    "action_type": "TYPE_TEXT",
+                    "target": {"kind": "semantic_element", "role": "AXTextField", "label": "Editor", "identifier": "editor"},
+                }],
+                "content_bindings": [],
+                "visual_observation": {"local_capture_allowed": False, "remote_provider_disclosure_allowed": False},
+            },
+            request_id="request-1", conversation_id="conversation-1",
+            provider_id="provider-local", model_id="model.gguf",
+            workspace_root_id="workspace-1", policy_version="policy-v1",
+        )
+        executing = self.store.create_operation(executing_operation, idempotency_key="terminal-executing")
+        self.store.decide_operation(
+            executing_operation.operation_id, approval_id=executing["approval_id"],
+            decision="approved", expected_digest=executing["operation_digest"],
+            request_id="request-1", conversation_id="conversation-1",
+        )
+        self.store.admit_operation_action(
+            executing_operation.operation_id,
+            approval_id=executing["approval_id"],
+            expected_digest=executing["operation_digest"],
+            request_id="request-1", conversation_id="conversation-1",
+            action=self.action(), idempotency_key="terminal-executing-action",
+        )
+
+        self.assertEqual(self.store.cancel_unconsumed_operations_for_request("request-1"), 2)
+        self.assertEqual(self.store.get_operation(self.operation.operation_id)["status"], "cancelled")
+        self.assertEqual(self.store.get_operation(approved_operation.operation_id)["status"], "cancelled")
+        self.assertEqual(self.store.get_operation(executing_operation.operation_id)["status"], "executing")
+
     def test_restart_recovers_inflight_operation_as_unknown(self):
         self.create("recovery")
         path = Path(self.temp.name) / "operations" / f"{self.operation.operation_id}.json"
