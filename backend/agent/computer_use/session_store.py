@@ -294,7 +294,10 @@ class ComputerUseSessionStore:
                         item["evidence_id"] for item in candidate["postconditions"]
                     ],
                 }
-                if event["payload"] != expected_payload:
+                if (
+                    event["payload"] != expected_payload
+                    or event["idempotency_key"] != f"task-completed:{candidate['attestation_sha256']}"
+                ):
                     raise ValueError("SessionCompleted event does not match its durable attestation")
                 completion_attestation = candidate
             expected_snapshot = apply_session_event(
@@ -551,6 +554,8 @@ class ComputerUseSessionStore:
             or any(char not in "0123456789abcdef" for char in attestation_sha256)
         ):
             raise ValueError("attestation_sha256 must be a lowercase SHA-256 digest")
+        if idempotency_key != f"task-completed:{attestation_sha256}":
+            raise ValueError("Session completion idempotency key must bind the attestation digest")
         store = self._completion_attestation_store
         if store is None:
             raise SessionConflict("Backend Task completion attestation store is unavailable")
