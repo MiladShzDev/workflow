@@ -16,6 +16,7 @@ class RunnerTests: XCTestCase {
     let registry = OperationVisualCaptureTaskRegistry()
     let operationID = String(repeating: "a", count: 32)
     let originalTask = Task<Void, Never> {
+      defer { registry.finish(operationID) }
       try? await Task.sleep(nanoseconds: 60_000_000_000)
     }
 
@@ -24,15 +25,16 @@ class RunnerTests: XCTestCase {
     XCTAssertTrue(registry.cancel(operationID))
     XCTAssertTrue(registry.contains(operationID))
 
-    originalTask.cancel()
-    registry.finish(operationID)
+    await originalTask.value
     XCTAssertFalse(registry.contains(operationID))
 
-    let replacementTask = Task<Void, Never> {}
+    let replacementTask = Task<Void, Never> {
+      defer { registry.finish(operationID) }
+    }
     registry.register(replacementTask, for: operationID)
     XCTAssertTrue(registry.contains(operationID))
-    replacementTask.cancel()
-    registry.finish(operationID)
+    await replacementTask.value
+    XCTAssertFalse(registry.contains(operationID))
   }
 
   func testMissingResourceFailsClosed() {
