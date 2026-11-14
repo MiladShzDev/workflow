@@ -112,6 +112,7 @@ from agent.context.context_event_listener import ContextEventListener
 from agent.context.context_tracker import ContextTracker
 from agent.context.project_context import ProjectContext
 from agent.core.request_state import RequestStateManager
+from agent.computer_use.session_lifecycle import reconcile_terminal_request_session
 from agent.events.event_manager import event_manager
 from agent.execution.execution_engine import ExecutionEngine
 from agent.execution.workspace_visibility_verifier import WorkspaceVisibilityVerifier
@@ -204,6 +205,8 @@ class AgentContainer:
         self.computer_use_payload_store = ComputerUsePayloadStore()
         self.computer_use_disclosure_store = ComputerUseDisclosureStore()
         self.computer_use_session_store = ComputerUseSessionStore()
+        # Recover interrupted Session work before Request recovery terminalizes its parent.
+        self.computer_use_session_store.recover_interrupted()
         self.computer_use_disclosure_service = ComputerUseDisclosureService(
             self.computer_use_disclosure_store, self.computer_use_payload_store,
         )
@@ -359,9 +362,10 @@ class AgentContainer:
         )
 
         self.request_manager = RequestStateManager(
-            on_terminal=self.cleanup_computer_use_payloads_for_request,
+            on_terminal=self._on_request_terminal,
         )
         self.request_manager.recover_interrupted_requests()
+        self.request_manager.reconcile_terminal_requests()
         self.application_intent_integration = ApplicationIntentIntegrationBoundary(
             intelligence=self.local_intelligence,
             materialization=self.mission_project_plan_materialization,
@@ -641,6 +645,24 @@ class AgentContainer:
             approved_text_resolver=OperationApprovedTextResolver(self.computer_use_payload_store),
         )
         self._payload_resources_closed = False
+
+    def _on_request_terminal(self, request_id: str) -> int:
+        """Reconcile the durable Session and clean Request-scoped resources."""
+        errors: list[Exception] = []
+        try:
+            state = self.request_manager.get(request_id)
+            if isinstance(state, dict) and state.get("computer_use_enabled") is True:
+                reconcile_terminal_request_session(self.computer_use_session_store, state)
+        except Exception as exc:
+            errors.append(exc)
+        cleaned = 0
+        try:
+            cleaned = self.cleanup_computer_use_payloads_for_request(request_id)
+        except Exception as exc:
+            errors.append(exc)
+        if errors:
+            raise RuntimeError("Computer Use terminal reconciliation or cleanup failed") from errors[0]
+        return cleaned
 
     def cleanup_computer_use_payloads_for_request(self, request_id: str) -> int:
         """Remove source bytes; keep app-staged copies until their bounded TTL.
