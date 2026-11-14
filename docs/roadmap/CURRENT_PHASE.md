@@ -1,14 +1,14 @@
-## 2026-11-14 — ADR-080 CU-A distinct rejected Task Session terminal outcome (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-14 — ADR-080 CU-A distinct rejected Task Session terminal outcome (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
-- Added `SessionStatus.REJECTED` and durable `SessionRejected` event. A terminal parent Request with status `rejected` is no longer conflated with `SessionFailed`.
-- Operation approval rejection remains operation-scoped: `ApprovalDecided(decision=rejected)` clears only that proposal and returns the Session to ACTIVE for replanning.
-- If the parent Request is rejected while a native Operation is executing or unknown, the Session remains `RECONCILIATION_REQUIRED`. Only independently verified terminal Operation reconciliation can release the active Operation fence and allow `SessionRejected`.
-- Deadline expiry and an already accepted cancellation retain precedence. Generic `SessionCompleted` remains exclusively attestation-backed.
-- Regression coverage: idle rejection/idempotency; premature rejection is blocked while an Operation outcome is unknown; successful transition to REJECTED after Operation reconciliation.
-- Local validation is pending. Required focused command is in `docs/history/VALIDATION_LOG.md`; then run the full Backend suite.
-- **Status:** source/tests committed; no PASS claimed for this batch. CU-A remains PARTIAL; CU-B remains BLOCKED. Live macOS/TCC and Desktop/macOS E2E remain open.
+- `SessionStatus.REJECTED` and durable `SessionRejected` event distinguish explicit parent Request rejection from execution failure.
+- Operation approval rejection remains operation-scoped and leaves the Task Session ACTIVE for replanning.
+- An executing or unknown native Operation remains fenced in `RECONCILIATION_REQUIRED` until independent terminal reconciliation.
+- Developer-reported focused validation: **49 passed in 0.55s**. Full `pytest -q backend/tests` validation: **3,022 passed, 11 skipped, 460 subtests passed in 16.63s**, zero failures.
+- The supplied output did not include `git rev-parse HEAD`; the exact tested checkout SHA is not established. See `docs/history/VALIDATION_LOG.md`.
+- **Status:** rejection-state Backend regression slice PASS; CU-A remains PARTIAL and CU-B remains BLOCKED. Live macOS/TCC and Desktop/macOS E2E remain open.
 
 ---
+
 
 ## 2026-11-14 — ADR-080 CU-A durable Task completion attestation and finalizer (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
