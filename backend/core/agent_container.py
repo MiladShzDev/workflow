@@ -85,7 +85,9 @@ from agent.computer_use.disclosure_store import ComputerUseDisclosureStore
 from agent.computer_use.disclosure_service import ComputerUseDisclosureService
 from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.computer_use.task_completion_evidence_store import TaskCompletionEvidenceStore
+from agent.computer_use.task_completion_attestation_store import TaskCompletionAttestationStore
 from agent.computer_use.task_postcondition_verifier import TaskPostconditionVerifier
+from agent.computer_use.task_completion_finalizer import TaskCompletionFinalizer
 from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
 from agent.computer_use.execution_use_case import ComputerUseExecutionUseCase
@@ -207,15 +209,20 @@ class AgentContainer:
         self.computer_use_payload_store = ComputerUsePayloadStore()
         self.computer_use_disclosure_store = ComputerUseDisclosureStore()
         self.computer_use_session_store = ComputerUseSessionStore()
-        task_evidence_path = (
-            self.computer_use_session_store.base_path.parent
-            / "computer_use_task_evidence"
-        )
+        task_evidence_root = self.computer_use_session_store.base_path.parent
         self.computer_use_task_evidence_store = TaskCompletionEvidenceStore(
-            task_evidence_path,
+            task_evidence_root / "computer_use_task_evidence",
+        )
+        self.computer_use_task_attestation_store = TaskCompletionAttestationStore(
+            task_evidence_root / "computer_use_task_attestations",
         )
         self.computer_use_task_postcondition_verifier = TaskPostconditionVerifier(
             self.computer_use_task_evidence_store,
+        )
+        self.computer_use_task_completion_finalizer = TaskCompletionFinalizer(
+            session_store=self.computer_use_session_store,
+            verifier=self.computer_use_task_postcondition_verifier,
+            attestation_store=self.computer_use_task_attestation_store,
         )
         # Recover interrupted Session work before Request recovery terminalizes its parent.
         self.computer_use_session_store.recover_interrupted()
