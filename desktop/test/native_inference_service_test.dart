@@ -950,20 +950,27 @@ void main() {
     expect(result['status'], 'unverified');
   });
 
-  test('completes only the exact authenticated Computer Use session', () async {
+  test('does not treat a client completion request as trusted Task evidence', () async {
     await _initializeLocalBackendAuthForTest();
     final client = MockClient((request) async {
       expect(request.method, 'POST');
       expect(request.url.path, '/api/v1/computer-use/sessions/local-request-1/complete');
       expect(request.headers['Authorization'], startsWith('Bearer '));
       expect(jsonDecode(request.body), {'conversation_id': 'c' * 32});
-      return http.Response(jsonEncode({'success': true, 'status': 'completed'}), 200);
+      return http.Response(
+        jsonEncode({
+          'success': false,
+          'status': 'trusted_completion_evidence_required',
+        }),
+        200,
+      );
     });
-    await NativeInferenceService.completeComputerUseSession(
+    final completed = await NativeInferenceService.completeComputerUseSession(
       requestId: 'local-request-1',
       conversationId: 'c' * 32,
       client: client,
     );
+    expect(completed, isFalse);
   });
 
   test('accepts an explicitly enabled execution gate from the authenticated Backend', () async {
