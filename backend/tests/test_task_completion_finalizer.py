@@ -155,6 +155,29 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
             [],
         )
 
+    def test_session_revision_drift_during_capture_does_not_persist_attestation(self):
+        class MutatingCapture:
+            def capture(inner, *, session, request_id):
+                result = self.capture.capture(session=session, request_id=request_id)
+                self.sessions.record_event(
+                    session["session_id"],
+                    expected_revision=session["revision"],
+                    event_type="IterationStarted",
+                    payload={"iteration_id": "c" * 32},
+                    idempotency_key="session-drift-during-capture",
+                    increment_iteration=True,
+                )
+                return result
+
+        self.finalizer._evidence_capture = MutatingCapture()
+        result = self.finalizer.finalize(
+            session_id=self.session["session_id"],
+            request_id=self.session["request_id"],
+        )
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(result.reason, "task_session_changed_during_verification")
+        self.assertEqual(list(self.attestations.records_path.glob("*.json")), [])
+
     def test_active_iteration_blocks_completion_before_observation_capture(self):
         self.sessions.record_event(
             self.session["session_id"],
