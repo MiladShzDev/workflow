@@ -1,10 +1,10 @@
-## 2026-11-14 — ADR-080 CU-A Operation terminal recovery and Session reconciliation (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-14 — ADR-080 CU-A Operation terminal recovery and Session reconciliation (FOCUSED + FULL BACKEND PASS; DEVELOPER-REPORTED)
 
 - Existing Operation terminal verification now resumes from a narrowly marked unknown/verifying state after Action-level reconciliation. Every Action must remain independently succeeded and backed by exact durable Evidence.
 - Recovery validates the durable Session active Operation and immutable Request/Conversation/Provider/Model bindings. It does not replay native Actions and permits read-only verification after the Operation deadline.
 - After durable Operation success/failure, Session state is advanced with revision/CAS using OperationVerified or Reconciled; a terminal parent Request is then applied. Crash replay repairs the Operation/Session cross-store gap.
 - Regression coverage includes terminal Request recovery, verifier retry, binding mismatch, verified Operation failure and cross-store crash repair.
-- Source and test commits: see implementation/IMPLEMENTATION_STATE.md. Local validation is pending; CU-A remains PARTIAL and CU-B remains blocked.
+- Source and test commits: see implementation/IMPLEMENTATION_STATE.md. Developer-reported validation on exact checkout `0ff03dce9b5206be18b155bc399b255073fe5d68`: focused regressions **129 passed, 11 subtests passed**; full Backend suite **2,954 passed, 11 skipped, 451 subtests passed**. CU-A remains PARTIAL and CU-B remains blocked; exact commands and provenance are in `history/VALIDATION_LOG.md`.
 
 ## 2026-11-13 — ADR-080 CU-A Action-level reconciliation validation PASS (DEVELOPER-REPORTED)
 
