@@ -5,7 +5,7 @@
 - Task RequestState persists a Backend-generated absolute UTC `deadline_at` at Request creation for Computer Use. Duration comes from the configured RequestWorker timeout; non-finite/non-positive durations are rejected.
 - TaskRunner supplies the configured timeout when creating the Request. Deferred execution checks and reuses the original Request identity and does not create a fresh deadline.
 - RequestWorker accounts for semaphore queue wait, validates deadline timezone/format, limits the Provider execution timeout to remaining wall-clock budget, and fails closed on missing/malformed/expired deadlines before engine dispatch. Non-Computer-Use timeout semantics remain unchanged.
-- Source commits: `2aa4416a4fe2cb5b5e50292e2ea123dc607ac90b`, `d685c1227d6a06991b7b2ad0d44651430e209567`, `387e48f2c03bb02877f8683651eec96e8b729d1d` plus finite-duration and RequestWorker configuration hardening commits `62b6459c619ad764483bce8ce9d664b361c3a83e` and `5926899376a0070e1def1e68e06e0e869d48f880`.
+- Source commits: `2aa4416a4fe2cb5b5e50292e2ea123dc607ac90b`, `d685c1227d6a06991b7b2ad0d44651430e209567`, `bf0828e245dc7f8800b7a5024b5d27600b75b956`, `387e48f2c03bb02877f8683651eec96e8b729d1d` plus finite-duration and RequestWorker configuration hardening commits `62b6459c619ad764483bce8ce9d664b361c3a83e` and `5926899376a0070e1def1e68e06e0e869d48f880`.
 - Regression tests: `3034dec8ee1c94f3db7a940db3f26677d6cc8438` and `95ae703581e40ae7bd955aa855014b756ded30a5`.
 - Local validation has not been run. Do not infer PASS from authored tests or GitHub commits. See `docs/history/VALIDATION_LOG.md`.
 - This is Request deadline infrastructure only; it does not create a durable Task-level Session or resolve cancellation/reconciliation/restart recovery. CU-A remains PARTIAL.
