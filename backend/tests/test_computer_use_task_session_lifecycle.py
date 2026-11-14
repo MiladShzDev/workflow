@@ -1,0 +1,130 @@
+import tempfile
+import unittest
+from datetime import timedelta
+from pathlib import Path
+
+from agent.computer_use.session_domain import (
+    SessionStatus,
+    create_session_snapshot,
+    new_session_id,
+    utc_now,
+)
+from agent.computer_use.session_lifecycle import reconcile_terminal_request_session
+from agent.computer_use.session_store import ComputerUseSessionStore
+
+
+class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.store = ComputerUseSessionStore(self.root)
+        self.request_id = "request-terminal-lifecycle"
+        now = utc_now()
+        snapshot = create_session_snapshot(
+            session_id=new_session_id(),
+            request_id=self.request_id,
+            conversation_id="c" * 32,
+            provider_id="provider-local",
+            model_id="model-local",
+            provider_fingerprint="a" * 64,
+            policy_fingerprint="b" * 64,
+            created_at=now,
+            deadline_at=now + timedelta(minutes=10),
+            workspace_id=None,
+        )
+        self.session = self.store.create(snapshot, idempotency_key="create-task-session")
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def _make_executing(self):
+        session = self.store.record_event(
+            self.session["session_id"], expected_revision=1,
+            event_type="SessionActivated", payload={},
+            idempotency_key="activate",
+        )["session"]
+        session = self.store.record_event(
+            self.session["session_id"], expected_revision=session["revision"],
+            event_type="IterationStarted", payload={"iteration_id": "1" * 32},
+            idempotency_key="iteration-start",
+        )["session"]
+        session = self.store.record_event(
+            self.session["session_id"], expected_revision=session["revision"],
+            event_type="OperationProposed", payload={"operation_id": "2" * 32},
+            idempotency_key="operation-proposed",
+        )["session"]
+        session = self.store.record_event(
+            self.session["session_id"], expected_revision=session["revision"],
+            event_type="IterationCompleted", payload={"iteration_id": "1" * 32},
+            idempotency_key="iteration-completed",
+        )["session"]
+        session = self.store.record_event(
+            self.session["session_id"], expected_revision=session["revision"],
+            event_type="ApprovalDecided",
+            payload={"operation_id": "2" * 32, "decision": "approved"},
+            idempotency_key="approval",
+        )["session"]
+        return self.store.record_event(
+            self.session["session_id"], expected_revision=session["revision"],
+            event_type="OperationExecuting", payload={"operation_id": "2" * 32},
+            idempotency_key="operation-executing",
+        )["session"]
+
+    def test_cancelled_request_cancels_idle_session_idempotently(self):
+        result = reconcile_terminal_request_session(
+            self.store, {"request_id": self.request_id, "status": "cancelled"},
+        )
+        self.assertEqual(result["status"], SessionStatus.CANCELLED.value)
+        self.assertEqual(result["cancellation_state"], "cancelled")
+        self.assertEqual(
+            [event["event_type"] for event in self.store.list_events(result["session_id"])],
+            ["SessionCreated", "SessionCancellationRequested", "SessionCancelled"],
+        )
+        repeated = reconcile_terminal_request_session(
+            self.store, {"request_id": self.request_id, "status": "cancelled"},
+        )
+        self.assertEqual(repeated, result)
+        self.assertEqual(len(self.store.list_events(result["session_id"])), 3)
+
+    def test_completed_request_without_completion_evidence_fails_session_closed(self):
+        result = reconcile_terminal_request_session(
+            self.store, {"request_id": self.request_id, "status": "completed"},
+        )
+        self.assertEqual(result["status"], SessionStatus.FAILED.value)
+        event = self.store.list_events(result["session_id"])[-1]
+        self.assertEqual(event["payload"]["reason"], "request_completed_without_session_completion_evidence")
+
+    def test_cancel_during_execution_requires_reconciliation_and_never_cancels_operation(self):
+        executing = self._make_executing()
+        result = reconcile_terminal_request_session(
+            self.store, {"request_id": self.request_id, "status": "cancelled"},
+        )
+        self.assertEqual(result["status"], SessionStatus.RECONCILIATION_REQUIRED.value)
+        self.assertEqual(result["cancellation_state"], "cancel_requested")
+        self.assertEqual(result["active_operation_id"], executing["active_operation_id"])
+        self.assertEqual(
+            [event["event_type"] for event in self.store.list_events(result["session_id"])][-2:],
+            ["SessionCancellationRequested", "ReconciliationRequired"],
+        )
+
+    def test_failed_request_during_execution_preserves_unknown_side_effect(self):
+        self._make_executing()
+        result = reconcile_terminal_request_session(
+            self.store, {"request_id": self.request_id, "status": "failed"},
+        )
+        self.assertEqual(result["status"], SessionStatus.RECONCILIATION_REQUIRED.value)
+        self.assertIsNotNone(result["active_operation_id"])
+
+    def test_existing_reconciliation_fence_is_preserved_for_terminal_request(self):
+        self._make_executing()
+        recovered = self.store.recover_interrupted()
+        self.assertEqual(recovered["reconciliation_required"], 1)
+        result = reconcile_terminal_request_session(
+            self.store, {"request_id": self.request_id, "status": "cancelled"},
+        )
+        self.assertEqual(result["status"], SessionStatus.RECONCILIATION_REQUIRED.value)
+        self.assertEqual(result["cancellation_state"], "cancel_requested")
+
+
+if __name__ == "__main__":
+    unittest.main()
