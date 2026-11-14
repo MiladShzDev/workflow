@@ -4,6 +4,7 @@
 - Operation-level `ApprovalDecided(decision=rejected)` remains distinct: it rejects only the proposed Operation and leaves the Task Session active for replanning.
 - Rejection cannot clear an executing or unknown Operation. Parent Request rejection first preserves `RECONCILIATION_REQUIRED`; after independent terminal Operation reconciliation, the Session transitions to `REJECTED`. Deadline expiry and an already accepted cancellation retain precedence.
 - Regression tests cover idempotent idle rejection, the distinction between Operation approval rejection and Task Request rejection, and the executing/unknown Operation fence through terminal reconciliation.
+- Source commits: `5058d03b69e540ecd4211f9702206d185740c04b`, `498c1bc24036a02dbef3daf40473f4591a2df0de`, `d603446559a95d7eaf46d1d273aea29b066ae62c`, `fb9ce08e222b5d392d06325f2e6755328a738622`, `c59bc4d612f461d8295aace37cebf5a8971a9327`; regression test commits: `bdf9716dcb77e8caedbf0410725eae731bdc5755`, `afc7ada77962526d1fd027eda6ece6b5ca52eaed`, `703198e3b141cd375b36fbf48e811d6d99c8ec94`.
 - **Local validation pending; no PASS is claimed.**
 - Required focused command:
   ```bash
