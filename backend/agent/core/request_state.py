@@ -251,133 +251,133 @@ class RequestStateManager:
         return succeeded
 
     def _set_response_locked(self, request_id: str, response):
-            state = self.requests.get(request_id)
-            if state is None or state["status"] in self.TERMINAL_STATUSES:
-                return False, None
+        state = self.requests.get(request_id)
+        if state is None or state["status"] in self.TERMINAL_STATUSES:
+            return False, None
 
-            if isinstance(response, dict):
-                execution_status = response.get("status")
-                success = response.get("success")
+        if isinstance(response, dict):
+            execution_status = response.get("status")
+            success = response.get("success")
 
-                if execution_status == "completed":
-                    if success is not True:
-                        response = self._invalid_execution_response(response)
-                        target_status = "failed"
-                    else:
-                        target_status = "completed"
-                elif execution_status == "cancelled":
-                    if success is not False:
-                        response = self._invalid_execution_response(response)
-                        target_status = "failed"
-                    else:
-                        target_status = "cancelled"
-                elif execution_status == "failed":
-                    if success is not False:
-                        response = self._invalid_execution_response(response)
-                        target_status = "failed"
-                    else:
-                        target_status = "failed"
-                elif execution_status == "response_completed":
-                    response_payload = response.get("response")
-                    rejection_code = self._response_completed_rejection_code(response)
-                    if rejection_code is None:
-                        # CHAT/QUESTION returns ordinary text and must not enter the
-                        # Action execution contract. Normalize only the outer request
-                        # lifecycle status; preserve the provider response payload.
-                        target_status = "completed"
-                    else:
-                        result_value = (
-                            response_payload.get("result")
-                            if isinstance(response_payload, dict)
-                            else None
-                        )
-                        self._logger.error(
-                            "REQUEST_RESPONSE_CONTRACT_REJECTED request_id=%s code=%s "
-                            "outer_success=%s response_type=%s inner_success=%s "
-                            "result_type=%s result_chars=%s actions_type=%s "
-                            "interaction_kind=%s",
-                            request_id,
-                            rejection_code,
-                            success is True,
-                            type(response_payload).__name__,
-                            (
-                                response_payload.get("success") is True
-                                if isinstance(response_payload, dict)
-                                else False
-                            ),
-                            type(result_value).__name__,
-                            len(result_value) if isinstance(result_value, str) else 0,
-                            (
-                                type(response_payload.get("actions")).__name__
-                                if isinstance(response_payload, dict)
-                                else "missing"
-                            ),
-                            (
-                                response_payload.get("interaction_kind")
-                                if isinstance(response_payload, dict)
-                                else None
-                            ),
-                        )
-                        response = self._invalid_execution_response(response)
-                        target_status = "failed"
-                elif execution_status in {"intelligence_proposed", "planning_review_required", "clarify", "rejected"}:
-                    if execution_status in {"intelligence_proposed", "planning_review_required"} and success is not True:
-                        response = self._invalid_execution_response(response)
-                        target_status = "failed"
-                    elif execution_status in {"clarify", "rejected"} and success is not False:
-                        response = self._invalid_execution_response(response)
-                        target_status = "failed"
-                    else:
-                        target_status = execution_status
-                elif execution_status in {"no_provider_available", "provider_required"}:
-                    target_status = "failed"
-                elif execution_status is None and isinstance(success, bool):
-                    target_status = "completed" if success else "failed"
-                else:
+            if execution_status == "completed":
+                if success is not True:
                     response = self._invalid_execution_response(response)
                     target_status = "failed"
+                else:
+                    target_status = "completed"
+            elif execution_status == "cancelled":
+                if success is not False:
+                    response = self._invalid_execution_response(response)
+                    target_status = "failed"
+                else:
+                    target_status = "cancelled"
+            elif execution_status == "failed":
+                if success is not False:
+                    response = self._invalid_execution_response(response)
+                    target_status = "failed"
+                else:
+                    target_status = "failed"
+            elif execution_status == "response_completed":
+                response_payload = response.get("response")
+                rejection_code = self._response_completed_rejection_code(response)
+                if rejection_code is None:
+                    # CHAT/QUESTION returns ordinary text and must not enter the
+                    # Action execution contract. Normalize only the outer request
+                    # lifecycle status; preserve the provider response payload.
+                    target_status = "completed"
+                else:
+                    result_value = (
+                        response_payload.get("result")
+                        if isinstance(response_payload, dict)
+                        else None
+                    )
+                    self._logger.error(
+                        "REQUEST_RESPONSE_CONTRACT_REJECTED request_id=%s code=%s "
+                        "outer_success=%s response_type=%s inner_success=%s "
+                        "result_type=%s result_chars=%s actions_type=%s "
+                        "interaction_kind=%s",
+                        request_id,
+                        rejection_code,
+                        success is True,
+                        type(response_payload).__name__,
+                        (
+                            response_payload.get("success") is True
+                            if isinstance(response_payload, dict)
+                            else False
+                        ),
+                        type(result_value).__name__,
+                        len(result_value) if isinstance(result_value, str) else 0,
+                        (
+                            type(response_payload.get("actions")).__name__
+                            if isinstance(response_payload, dict)
+                            else "missing"
+                        ),
+                        (
+                            response_payload.get("interaction_kind")
+                            if isinstance(response_payload, dict)
+                            else None
+                        ),
+                    )
+                    response = self._invalid_execution_response(response)
+                    target_status = "failed"
+            elif execution_status in {"intelligence_proposed", "planning_review_required", "clarify", "rejected"}:
+                if execution_status in {"intelligence_proposed", "planning_review_required"} and success is not True:
+                    response = self._invalid_execution_response(response)
+                    target_status = "failed"
+                elif execution_status in {"clarify", "rejected"} and success is not False:
+                    response = self._invalid_execution_response(response)
+                    target_status = "failed"
+                else:
+                    target_status = execution_status
+            elif execution_status in {"no_provider_available", "provider_required"}:
+                target_status = "failed"
+            elif execution_status is None and isinstance(success, bool):
+                target_status = "completed" if success else "failed"
             else:
                 response = self._invalid_execution_response(response)
                 target_status = "failed"
+        else:
+            response = self._invalid_execution_response(response)
+            target_status = "failed"
 
-            if target_status not in self.ALLOWED_TRANSITIONS.get(
-                state["status"],
-                frozenset(),
-            ):
-                return False, None
+        if target_status not in self.ALLOWED_TRANSITIONS.get(
+            state["status"],
+            frozenset(),
+        ):
+            return False, None
 
-            if target_status == "completed" and state.get("computer_use_enabled") is True:
-                if self._before_complete is not None:
-                    try:
-                        completion_verified = self._before_complete(request_id)
-                    except Exception as exc:
-                        self._logger.error(
-                            "COMPUTER_USE_TASK_COMPLETION_FINALIZATION_FAILED request_id=%s error_type=%s",
-                            request_id,
-                            type(exc).__name__,
-                        )
-                        completion_verified = False
-                    if completion_verified is not True:
-                        response = {
-                            "success": False,
-                            "status": "failed",
-                            "reason": "computer_use_task_completion_unverified",
-                        }
-                        target_status = "failed"
+        if target_status == "completed" and state.get("computer_use_enabled") is True:
+            if self._before_complete is not None:
+                try:
+                    completion_verified = self._before_complete(request_id)
+                except Exception as exc:
+                    self._logger.error(
+                        "COMPUTER_USE_TASK_COMPLETION_FINALIZATION_FAILED request_id=%s error_type=%s",
+                        request_id,
+                        type(exc).__name__,
+                    )
+                    completion_verified = False
+                if completion_verified is not True:
+                    response = {
+                        "success": False,
+                        "status": "failed",
+                        "reason": "computer_use_task_completion_unverified",
+                    }
+                    target_status = "failed"
 
-            updated_state = deepcopy(state)
-            updated_state["response"] = response
-            updated_state["progress"] = []
-            updated_state["status"] = target_status
-            updated_state["updated_at"] = self._now()
-            self.store.save(request_id, updated_state)
-            self.requests[request_id] = updated_state
-            request_metrics.status_changed(
-                request_id,
-                state["status"],
-                target_status,
-            )
-            return True, updated_state
+        updated_state = deepcopy(state)
+        updated_state["response"] = response
+        updated_state["progress"] = []
+        updated_state["status"] = target_status
+        updated_state["updated_at"] = self._now()
+        self.store.save(request_id, updated_state)
+        self.requests[request_id] = updated_state
+        request_metrics.status_changed(
+            request_id,
+            state["status"],
+            target_status,
+        )
+        return True, updated_state
 
 
     @staticmethod
