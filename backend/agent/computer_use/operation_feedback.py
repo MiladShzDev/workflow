@@ -204,7 +204,17 @@ def build_operation_feedback(
         else:
             if not any(item["status"] == "failed" for item in action_outcomes):
                 raise OperationFeedbackError("Failed Operation has no verified failure outcome")
-            verified_at = _timestamp(operation.get("terminal_at"), "terminal_at")
+            failed_action_times = [
+                entry.get("outcome_at")
+                for entry in ledger
+                if isinstance(entry, Mapping)
+                and entry.get("outcome_verified") is True
+                and entry.get("status") == "failed"
+            ]
+            terminal_time = operation.get("terminal_at") or (
+                failed_action_times[-1] if failed_action_times else None
+            )
+            verified_at = _timestamp(terminal_time, "terminal_at")
             failure_kind = "action_execution_failed"
 
     evidence_refs = sorted(
