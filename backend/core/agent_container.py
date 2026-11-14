@@ -179,6 +179,7 @@ class AgentContainer:
 
     def __init__(self):
         self._operation_evidence_stores: dict[str, OperationEvidenceStore] = {}
+        self._computer_use_approval_stores: dict[str, Any] = {}
         self.intent_intake_boundary = IntentIntakeBoundary()
         self.intent_understanding_boundary = IntentUnderstandingBoundary()
         self.intent_understanding = DeterministicIntentUnderstanding()
@@ -554,8 +555,27 @@ class AgentContainer:
             verification_by_reference=verification_by_reference,
         )
 
+    def _register_computer_use_approval_store(self, approval_store) -> None:
+        """Register the durable approval store for parent-Request terminal cleanup."""
+        base_path = getattr(approval_store, "base_path", None)
+        if not isinstance(base_path, Path):
+            raise TypeError("approval_store must expose its trusted Path storage root")
+        key = str(base_path.absolute())
+        existing = self._computer_use_approval_stores.get(key)
+        if existing is not None and existing is not approval_store:
+            raise ValueError("A different approval store is already registered for this path")
+        if existing is None:
+            self._computer_use_approval_stores[key] = approval_store
+            # AgentContainer's Request recovery runs before API modules compose
+            # their durable approval store. Re-run terminal callbacks once the
+            # store is known so stale pending approvals are invalidated on startup.
+            request_manager = getattr(self, "request_manager", None)
+            if request_manager is not None:
+                request_manager.reconcile_terminal_requests()
+
     def _operation_evidence_store_for(self, approval_store) -> OperationEvidenceStore:
         """Share one evidence-store lock per approval-store path in this process."""
+        self._register_computer_use_approval_store(approval_store)
         base_path = getattr(approval_store, "base_path", None)
         if not isinstance(base_path, Path):
             raise TypeError("approval_store must expose its trusted Path storage root")
@@ -578,6 +598,7 @@ class AgentContainer:
         The request manager's admission lock serializes approval consumption
         with cancellation. The API layer supplies conversation ownership.
         """
+        self._register_computer_use_approval_store(approval_store)
         coordinator = ComputerUseExecutionCoordinator(
             max_concurrent=1,
             max_pending=0,
@@ -711,14 +732,32 @@ class AgentContainer:
         return result.status == "completed"
 
     def _on_request_terminal(self, request_id: str) -> int:
-        """Reconcile the durable Session and clean Request-scoped resources."""
+        """Invalidate unconsumed approvals, reconcile Session, then clean scoped resources."""
         errors: list[Exception] = []
-        try:
-            state = self.request_manager.get(request_id)
-            if isinstance(state, dict) and state.get("computer_use_enabled") is True:
-                reconcile_terminal_request_session(self.computer_use_session_store, state)
-        except Exception as exc:
-            errors.append(exc)
+        state = self.request_manager.get(request_id)
+        approval_cleanup_failed = False
+        if isinstance(state, dict) and state.get("computer_use_enabled") is True:
+            for approval_store in tuple(self._computer_use_approval_stores.values()):
+                for method_name in (
+                    "cancel_unconsumed_for_request",
+                    "cancel_unconsumed_operations_for_request",
+                ):
+                    method = getattr(approval_store, method_name, None)
+                    if not callable(method):
+                        continue
+                    try:
+                        method(request_id)
+                    except Exception as exc:
+                        errors.append(exc)
+                        approval_cleanup_failed = True
+            # Do not terminalize the Session while a pending/approved durable
+            # Operation may still be awaiting a user decision. A failed cleanup
+            # is retried by RequestStateManager's existing terminal-cleanup path.
+            if not approval_cleanup_failed:
+                try:
+                    reconcile_terminal_request_session(self.computer_use_session_store, state)
+                except Exception as exc:
+                    errors.append(exc)
         cleaned = 0
         try:
             cleaned = self.cleanup_computer_use_payloads_for_request(request_id)
