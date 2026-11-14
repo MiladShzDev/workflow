@@ -12,6 +12,8 @@ class ComputerUseRequestTerminalCleanupTests(unittest.TestCase):
             manager = RequestStateManager(
                 RequestStore(directory),
                 on_terminal=cleaned.append,
+                before_complete=lambda _request_id: True,
+                prepare_complete=lambda _request_id: True,
             )
             manager.create("request-completed", "local", "prompt", computer_use_enabled=True)
             self.assertTrue(manager.update_status("request-completed", "queued"))
@@ -24,6 +26,30 @@ class ComputerUseRequestTerminalCleanupTests(unittest.TestCase):
 
             self.assertEqual(manager.get("request-completed")["status"], "completed")
             self.assertEqual(cleaned, ["request-completed"])
+
+    def test_set_response_fails_closed_without_task_finalizer(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cleaned = []
+            manager = RequestStateManager(
+                RequestStore(directory),
+                on_terminal=cleaned.append,
+            )
+            manager.create("request-unverified", "local", "prompt", computer_use_enabled=True)
+            self.assertTrue(manager.update_status("request-unverified", "queued"))
+            self.assertTrue(manager.update_status("request-unverified", "running"))
+
+            self.assertTrue(manager.set_response("request-unverified", {
+                "success": True,
+                "result": "done",
+            }))
+
+            state = manager.get("request-unverified")
+            self.assertEqual(state["status"], "failed")
+            self.assertEqual(
+                state["response"]["reason"],
+                "computer_use_task_completion_unverified",
+            )
+            self.assertEqual(cleaned, ["request-unverified"])
 
     def test_cancel_cleans_after_persisting_cancelled_state(self):
         with tempfile.TemporaryDirectory() as directory:
