@@ -10,7 +10,10 @@ from core.agent_container import container
 from agent.task_runner import TaskRunner
 from api.conversations import store as conversation_store
 from agent.providers.models import ProviderType
-from agent.computer_use.session_domain import build_provider_fingerprint
+from agent.computer_use.session_domain import (
+    build_provider_fingerprint,
+    build_task_postcondition_manifest,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -86,6 +89,7 @@ async def create_task(
     payload: dict,
 ):
     computer_use_enabled = payload.get("computer_use_enabled", False)
+    computer_use_postconditions = payload.get("computer_use_postconditions")
     if type(computer_use_enabled) is not bool:
         return {
             "success": False,
@@ -101,6 +105,22 @@ async def create_task(
             "status": "invalid_request",
             "error_code": "empty_task",
             "message": "task must be a non-empty string",
+        }
+
+    if computer_use_enabled:
+        try:
+            build_task_postcondition_manifest(task, computer_use_postconditions)
+        except (TypeError, ValueError) as exc:
+            return {
+                "success": False, "status": "invalid_request",
+                "error_code": "invalid_computer_use_postconditions",
+                "message": str(exc),
+            }
+    elif computer_use_postconditions is not None:
+        return {
+            "success": False, "status": "invalid_request",
+            "error_code": "computer_use_postconditions_require_computer_use",
+            "message": "computer_use_postconditions require computer_use_enabled",
         }
 
     conversation_id = payload.get("conversation_id")
@@ -205,6 +225,8 @@ async def create_task(
         "_request_id": request_id,
         "conversation_id": conversation_id,
     }
+    if computer_use_enabled:
+        runner_kwargs["computer_use_postconditions"] = computer_use_postconditions
     if computer_use_enabled:
         runner_kwargs.update({
             "computer_use_provider_id": computer_use_provider_id,
