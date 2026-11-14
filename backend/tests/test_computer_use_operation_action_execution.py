@@ -1205,6 +1205,40 @@ class OperationActionExecutionTests(unittest.TestCase):
         self.assertEqual(self.action_executor.calls, [])
         self.assertEqual(self.verifier.requests, [])
 
+    def test_dispatch_marker_persistence_failure_prevents_action_dispatch(self):
+        use_case = self._use_case()
+        with patch.object(
+            self.store,
+            "mark_operation_action_dispatch_started",
+            side_effect=OSError("durable marker unavailable"),
+        ):
+            result = use_case.execute(self._request())
+        self.assertEqual(result.status, OperationActionExecutionStatus.UNKNOWN)
+        self.assertEqual(result.result_code, "action_dispatch_marker_persistence_failed")
+        self.assertEqual(self.action_executor.calls, [])
+        operation = self.store.get_operation(self.record["operation_id"])
+        self.assertEqual(operation["status"], "unknown")
+        self.assertEqual(operation["action_ledger"][0]["status"], "unknown")
+        self.assertNotIn("dispatch_started_at", operation["action_ledger"][0])
+
+    def test_execute_never_replays_an_action_with_existing_dispatch_marker(self):
+        self.store.mark_operation_action_dispatch_started(
+            self.record["operation_id"],
+            action_id=self.entry["action_id"],
+            expected_action_digest=self.entry["action_digest"],
+            expected_operation_digest=self.record["operation_digest"],
+            request_id="request-1",
+            conversation_id="c" * 32,
+        )
+        use_case = self._use_case()
+        result = use_case.execute(self._request())
+        self.assertEqual(result.status, OperationActionExecutionStatus.UNKNOWN)
+        self.assertEqual(
+            result.result_code,
+            "action_dispatch_already_started_requires_reconciliation",
+        )
+        self.assertEqual(self.action_executor.calls, [])
+
     def test_dispatch_marker_is_single_use_and_never_replaced(self):
         first = self.store.mark_operation_action_dispatch_started(
             self.record["operation_id"],
