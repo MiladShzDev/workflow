@@ -81,6 +81,15 @@ class TaskCompletionFinalizer:
             and session.get("active_tool_call_id") is None
         )
 
+    @staticmethod
+    def _attestation_revision_matches(session: dict[str, Any], attestation: dict[str, Any]) -> bool:
+        expected_revision = (
+            session["revision"] - 1
+            if session.get("status") == "completed"
+            else session["revision"]
+        )
+        return attestation.get("session_revision") == expected_revision
+
     def _load_attestation(self, *, session: dict[str, Any], request_id: str):
         manifest = session["task_postcondition_manifest"]
         return self._attestations.read_for_session(
@@ -128,6 +137,11 @@ class TaskCompletionFinalizer:
 
         try:
             record = self._load_attestation(session=session, request_id=request_id)
+            if not self._attestation_revision_matches(session, record["attestation"]):
+                return TaskCompletionFinalizationResult(
+                    "unverified", "task_session_changed_since_attestation", session,
+                    record["attestation_id"],
+                )
             return TaskCompletionFinalizationResult(
                 "prepared", "existing_task_completion_attestation", session,
                 record["attestation_id"],
@@ -211,6 +225,11 @@ class TaskCompletionFinalizer:
                 "unverified", "task_completion_attestation_required", session, None,
             )
         attestation = record["attestation"]
+        if not self._attestation_revision_matches(session, attestation):
+            return TaskCompletionFinalizationResult(
+                "unverified", "task_session_changed_since_attestation", session,
+                record["attestation_id"],
+            )
         try:
             result = self._sessions.record_completed_event(
                 session_id,
