@@ -20,6 +20,7 @@ from agent.storage.conversation_store import ConversationStore
 from agent.computer_use.session_domain import (
     SESSION_MAX_LIFETIME_SECONDS,
     build_policy_fingerprint,
+    build_task_postcondition_manifest,
     create_session_snapshot,
     new_session_id,
 )
@@ -94,6 +95,7 @@ class TaskRunner:
             created_at=created_at,
             deadline_at=session_deadline,
             workspace_id=None,
+            task_postcondition_manifest=state.get("computer_use_task_postcondition_manifest"),
         )
         return store.create(
             snapshot,
@@ -116,6 +118,7 @@ class TaskRunner:
         computer_use_provider_id: str | None = None,
         computer_use_model_id: str | None = None,
         computer_use_provider_fingerprint: str | None = None,
+        computer_use_postconditions: list[dict[str, Any]] | None = None,
     ) -> dict[str, Any]:
         task = task.strip()
         if not task:
@@ -140,6 +143,28 @@ class TaskRunner:
                 "created_at": datetime.now().isoformat(),
                 "data": {},
                 "actions": [],
+            }
+
+        task_postcondition_manifest = None
+        if computer_use_enabled:
+            try:
+                task_postcondition_manifest = build_task_postcondition_manifest(
+                    task, computer_use_postconditions,
+                )
+            except (TypeError, ValueError) as exc:
+                return {
+                    "success": False, "id": None, "task": task,
+                    "status": "invalid_request",
+                    "message": "Computer Use Task postconditions are invalid or unverifiable",
+                    "error": str(exc), "created_at": datetime.now().isoformat(),
+                    "data": {}, "actions": [],
+                }
+        elif computer_use_postconditions is not None:
+            return {
+                "success": False, "id": None, "task": task,
+                "status": "invalid_request",
+                "message": "Computer Use postconditions require computer_use_enabled",
+                "created_at": datetime.now().isoformat(), "data": {}, "actions": [],
             }
 
         request_id = _request_id or str(uuid.uuid4())
@@ -179,6 +204,7 @@ class TaskRunner:
                 or existing_state.get("computer_use_provider_id") != computer_use_provider_id
                 or existing_state.get("computer_use_model_id") != computer_use_model_id
                 or existing_state.get("computer_use_provider_fingerprint") != computer_use_provider_fingerprint
+                or existing_state.get("computer_use_task_postcondition_manifest") != task_postcondition_manifest
             ):
                 raise RuntimeError("Deferred request identity does not match its original admission")
             if existing_state.get("status") in self.request_manager.TERMINAL_STATUSES:
@@ -207,6 +233,7 @@ class TaskRunner:
                 computer_use_provider_id=computer_use_provider_id,
                 computer_use_model_id=computer_use_model_id,
                 computer_use_provider_fingerprint=computer_use_provider_fingerprint,
+                computer_use_task_postcondition_manifest=task_postcondition_manifest,
                 **(
                     {"computer_use_deadline_seconds": self._request_worker.timeout_seconds}
                     if computer_use_enabled
@@ -257,6 +284,7 @@ class TaskRunner:
                         computer_use_provider_id=computer_use_provider_id,
                         computer_use_model_id=computer_use_model_id,
                         computer_use_provider_fingerprint=computer_use_provider_fingerprint,
+                        computer_use_postconditions=computer_use_postconditions,
                     )
                 )
                 self._background_runs.add(background)
@@ -667,6 +695,7 @@ class TaskRunner:
         computer_use_provider_id: str | None = None,
         computer_use_model_id: str | None = None,
         computer_use_provider_fingerprint: str | None = None,
+        computer_use_postconditions: list[dict[str, Any]] | None = None,
     ) -> None:
         try:
             await self.run(
@@ -680,6 +709,7 @@ class TaskRunner:
                 computer_use_provider_id=computer_use_provider_id,
                 computer_use_model_id=computer_use_model_id,
                 computer_use_provider_fingerprint=computer_use_provider_fingerprint,
+                computer_use_postconditions=computer_use_postconditions,
             )
         except Exception as exc:
             self.request_manager.set_response(
