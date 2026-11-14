@@ -14,6 +14,7 @@
     backend/tests/test_macos_task_postcondition_capture.py \
     backend/tests/test_request_completion_guard.py \
     backend/tests/test_request_state_computer_use_completion.py \
+    backend/tests/test_request_worker_task_completion_preparation.py \
     backend/tests/test_task_completion_evidence_store.py \
     backend/tests/test_task_postcondition_verifier.py \
     backend/tests/test_computer_use_session_store.py \
@@ -26,6 +27,7 @@
     backend/tests/test_macos_task_postcondition_capture.py \
     backend/tests/test_request_completion_guard.py \
     backend/tests/test_request_state_computer_use_completion.py \
+    backend/tests/test_request_worker_task_completion_preparation.py \
     backend/tests/test_task_completion_evidence_store.py \
     backend/tests/test_task_postcondition_verifier.py \
     backend/tests/test_task_runner_computer_use_session_admission.py \
