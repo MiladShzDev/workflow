@@ -44,6 +44,7 @@ class RequestStateManager:
         *,
         on_terminal: Callable[[str], object] | None = None,
         before_complete: Callable[[str], bool] | None = None,
+        prepare_complete: Callable[[str], bool] | None = None,
     ):
         # Serializes cancellation with Computer Use execution admission. The
         # approval claim callback must run while this lock is held.
@@ -53,7 +54,12 @@ class RequestStateManager:
         self._on_terminal = on_terminal
         if before_complete is not None and not callable(before_complete):
             raise TypeError("before_complete must be callable")
+        if prepare_complete is not None and not callable(prepare_complete):
+            raise TypeError("prepare_complete must be callable")
+        if prepare_complete is not None and before_complete is None:
+            raise ValueError("prepare_complete requires before_complete")
         self._before_complete = before_complete
+        self._prepare_complete = prepare_complete
         self._terminal_cleanup_pending: set[str] = set()
 
     def create(
@@ -244,13 +250,49 @@ class RequestStateManager:
         return True
 
     def set_response(self, request_id: str, response):
+        completion_prepared = None
+        if isinstance(response, dict) and response.get("success") is True and response.get("status") in {
+            "completed", "response_completed",
+        }:
+            with self._computer_use_admission_lock:
+                state = self.requests.get(request_id)
+                should_prepare = bool(
+                    state is not None
+                    and state.get("status") not in self.TERMINAL_STATUSES
+                    and state.get("computer_use_enabled") is True
+                    and self._prepare_complete is not None
+                    and (
+                        response.get("status") != "response_completed"
+                        or self._response_completed_rejection_code(response) is None
+                    )
+                )
+            if should_prepare:
+                try:
+                    completion_prepared = self._prepare_complete(request_id) is True
+                except Exception as exc:
+                    self._logger.error(
+                        "COMPUTER_USE_TASK_COMPLETION_PREPARATION_FAILED request_id=%s error_type=%s",
+                        request_id,
+                        type(exc).__name__,
+                    )
+                    completion_prepared = False
         with self._computer_use_admission_lock:
-            succeeded, terminal_state = self._set_response_locked(request_id, response)
+            succeeded, terminal_state = self._set_response_locked(
+                request_id,
+                response,
+                completion_prepared=completion_prepared,
+            )
         if terminal_state is not None:
             self._notify_terminal(request_id, terminal_state)
         return succeeded
 
-    def _set_response_locked(self, request_id: str, response):
+    def _set_response_locked(
+        self,
+        request_id: str,
+        response,
+        *,
+        completion_prepared: bool | None = None,
+    ):
         state = self.requests.get(request_id)
         if state is None or state["status"] in self.TERMINAL_STATUSES:
             return False, None
@@ -347,9 +389,10 @@ class RequestStateManager:
             return False, None
 
         if target_status == "completed" and state.get("computer_use_enabled") is True:
-            if self._before_complete is not None:
+            completion_verified = completion_prepared is not False
+            if completion_verified and self._before_complete is not None:
                 try:
-                    completion_verified = self._before_complete(request_id)
+                    completion_verified = self._before_complete(request_id) is True
                 except Exception as exc:
                     self._logger.error(
                         "COMPUTER_USE_TASK_COMPLETION_FINALIZATION_FAILED request_id=%s error_type=%s",
@@ -357,13 +400,13 @@ class RequestStateManager:
                         type(exc).__name__,
                     )
                     completion_verified = False
-                if completion_verified is not True:
-                    response = {
-                        "success": False,
-                        "status": "failed",
-                        "reason": "computer_use_task_completion_unverified",
-                    }
-                    target_status = "failed"
+            if not completion_verified:
+                response = {
+                    "success": False,
+                    "status": "failed",
+                    "reason": "computer_use_task_completion_unverified",
+                }
+                target_status = "failed"
 
         updated_state = deepcopy(state)
         updated_state["response"] = response
