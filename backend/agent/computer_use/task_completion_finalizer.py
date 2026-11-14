@@ -82,7 +82,7 @@ class TaskCompletionFinalizer:
                 "unverified", "task_session_identity_mismatch", session, None,
             )
         if (
-            session.get("status") not in {"active", "feedback"}
+            session.get("status") not in {"active", "feedback", "completed"}
             or session.get("active_operation_id") is not None
             or session.get("active_tool_call_id") is not None
         ):
