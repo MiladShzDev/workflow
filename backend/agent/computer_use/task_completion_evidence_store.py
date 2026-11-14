@@ -164,8 +164,14 @@ class TaskCompletionEvidenceStore:
             "observed_at": observed_at,
             "content_sha256": content_sha256,
         }
+        # The same idempotency key within a Task/Session always addresses the
+        # same immutable record, even if a retry attempts different evidence.
         evidence_id = hashlib.sha256(
-            _canonical({"idempotency_key": idempotency_key, **binding})
+            _canonical({
+                "request_id": request_id,
+                "session_id": session_id,
+                "idempotency_key": idempotency_key,
+            })
         ).hexdigest()[:32]
         record = {
             "schema_version": self.SCHEMA_VERSION,
