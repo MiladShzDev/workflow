@@ -207,7 +207,13 @@ class AgentContainer:
         self.computer_use_payload_store = ComputerUsePayloadStore()
         self.computer_use_disclosure_store = ComputerUseDisclosureStore()
         self.computer_use_session_store = ComputerUseSessionStore()
-        self.computer_use_task_evidence_store = TaskCompletionEvidenceStore()
+        task_evidence_path = (
+            self.computer_use_session_store.base_path.parent
+            / "computer_use_task_evidence"
+        )
+        self.computer_use_task_evidence_store = TaskCompletionEvidenceStore(
+            task_evidence_path,
+        )
         self.computer_use_task_postcondition_verifier = TaskPostconditionVerifier(
             self.computer_use_task_evidence_store,
         )
