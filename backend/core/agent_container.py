@@ -617,6 +617,7 @@ class AgentContainer:
             conversation_id_for_request=conversation_id_for_request,
             request_scope_release=self.request_manager.release_operation_scope,
             request_scope_guard=self.request_manager.run_if_operation_scope_active,
+            session_store=self.computer_use_session_store,
         )
 
     def start_computer_use_payload_resources(self) -> None:
