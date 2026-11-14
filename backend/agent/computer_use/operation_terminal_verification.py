@@ -24,6 +24,7 @@ from agent.computer_use.operation_evidence_store import (
     OperationEvidenceNotFound,
     OperationEvidenceStore,
 )
+from agent.computer_use.session_lifecycle import reconcile_terminal_operation_session
 
 
 class OperationTerminalVerificationStatus(str, Enum):
@@ -146,6 +147,7 @@ class OperationTerminalVerificationUseCase:
         conversation_id_for_request,
         request_scope_release,
         request_scope_guard,
+        session_store=None,
         clock=None,
     ) -> None:
         if not isinstance(approval_store, ComputerUseApprovalStore):
@@ -169,7 +171,13 @@ class OperationTerminalVerificationUseCase:
         self._request_state_getter = request_state_getter
         self._conversation_id_for_request = conversation_id_for_request
         self._request_scope_release = request_scope_release
+        if session_store is not None and not all(
+            callable(getattr(session_store, name, None))
+            for name in ("find_by_request", "record_event", "list_events")
+        ):
+            raise TypeError("session_store must expose durable Session lookup and event APIs")
         self._request_scope_guard = request_scope_guard
+        self._session_store = session_store
         self._clock = clock or (lambda: datetime.now(timezone.utc))
         self._lock = threading.Lock()
 
@@ -206,6 +214,14 @@ class OperationTerminalVerificationUseCase:
         except Exception:
             return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "request_conversation_unavailable")
 
+        recovery_codes = {
+            "operation_terminal_verification_required",
+            "terminal_verification_unknown",
+        }
+        recovery = (
+            operation.get("status") in {"unknown", "verifying"}
+            and operation.get("recovery_code") in recovery_codes
+        )
         terminal = {
             "succeeded": OperationTerminalVerificationStatus.SUCCEEDED,
             "failed": OperationTerminalVerificationStatus.FAILED,
@@ -215,13 +231,17 @@ class OperationTerminalVerificationUseCase:
             "rejected": OperationTerminalVerificationStatus.CONFLICT,
             "needs_reconciliation": OperationTerminalVerificationStatus.UNKNOWN,
         }
-        if operation["status"] in terminal:
+        if operation["status"] in terminal and not recovery:
             status = terminal[operation["status"]]
+            session_reconciled = self._reconcile_session(request, operation)
             released = self._release_terminal_scope(request)
-            code = "terminal_operation_replay" if released else "terminal_operation_scope_release_failed"
+            if not session_reconciled:
+                code = "terminal_operation_session_reconciliation_pending"
+            else:
+                code = "terminal_operation_replay" if released else "terminal_operation_scope_release_failed"
             return self._result(request, status, code)
 
-        if operation["status"] not in {"executing", "verifying"}:
+        if operation["status"] not in {"executing", "verifying"} and not recovery:
             return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "operation_not_ready_for_verification")
         try:
             request_state = self._request_state_getter(request.request_id)
@@ -229,7 +249,39 @@ class OperationTerminalVerificationUseCase:
             return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "request_state_unavailable")
         if not isinstance(request_state, dict):
             return self._result(request, OperationTerminalVerificationStatus.NOT_FOUND, "request_not_found")
-        if (
+
+        if recovery:
+            if self._session_store is None:
+                return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "durable_session_recovery_unavailable")
+            try:
+                session = self._session_store.find_by_request(request.request_id)
+            except Exception:
+                return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "durable_session_lookup_failed")
+            terminal_request = request_state.get("status") in {
+                "completed", "failed", "cancelled", "intelligence_proposed",
+                "planning_review_required", "clarify", "rejected",
+            }
+            if (
+                request_state.get("request_id") != request.request_id
+                or request_state.get("computer_use_enabled") is not True
+                or request_state.get("provider") != operation.get("provider_id")
+                or request_state.get("computer_use_model_id") != operation.get("model_id")
+                or not isinstance(session, dict)
+                or session.get("active_operation_id") != request.operation_id
+                or session.get("status") not in {"executing", "reconciliation_required"}
+                or session.get("conversation_id") != request.conversation_id
+                or session.get("provider_id") != operation.get("provider_id")
+                or session.get("model_id") != operation.get("model_id")
+                or (
+                    not terminal_request
+                    and (
+                        request_state.get("status") != "awaiting_computer_use"
+                        or request_state.get("computer_use_operation_id") != request.operation_id
+                    )
+                )
+            ):
+                return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "durable_session_operation_binding_mismatch")
+        elif (
             request_state.get("status") != "awaiting_computer_use"
             or request_state.get("computer_use_enabled") is not True
             or request_state.get("computer_use_operation_id") != request.operation_id
@@ -306,16 +358,25 @@ class OperationTerminalVerificationUseCase:
             return self._mark_unknown(request, "durable_action_evidence_unavailable_or_invalid")
 
         try:
-            claimed, operation = self._request_scope_guard(
-                request.request_id,
-                request.operation_id,
-                lambda: self._approval_store.begin_operation_verification(
+            if recovery:
+                claimed = True
+                operation = self._approval_store.begin_operation_verification(
                     request.operation_id,
                     expected_digest=request.expected_operation_digest,
                     request_id=request.request_id,
                     conversation_id=request.conversation_id,
-                ),
-            )
+                )
+            else:
+                claimed, operation = self._request_scope_guard(
+                    request.request_id,
+                    request.operation_id,
+                    lambda: self._approval_store.begin_operation_verification(
+                        request.operation_id,
+                        expected_digest=request.expected_operation_digest,
+                        request_id=request.request_id,
+                        conversation_id=request.conversation_id,
+                    ),
+                )
             if not claimed:
                 return self._mark_unknown(request, "operation_scope_cancelled_before_terminal_verification")
         except (ApprovalConflict, ApprovalNotFound, OSError, TypeError, ValueError):
@@ -392,10 +453,9 @@ class OperationTerminalVerificationUseCase:
 
         if attestation.failed_conditions:
             try:
-                guarded, _ = self._request_scope_guard(
-                    request.request_id,
-                    request.operation_id,
-                    lambda: self._approval_store.finish_operation_verification(
+                if recovery:
+                    guarded = True
+                    self._approval_store.finish_operation_verification(
                         request.operation_id,
                         expected_digest=request.expected_operation_digest,
                         request_id=request.request_id,
@@ -403,24 +463,41 @@ class OperationTerminalVerificationUseCase:
                         outcome="failed",
                         evidence_ref=durable["evidence_id"],
                         failed_conditions=list(attestation.failed_conditions),
-                    ),
-                )
+                    )
+                else:
+                    guarded, _ = self._request_scope_guard(
+                        request.request_id,
+                        request.operation_id,
+                        lambda: self._approval_store.finish_operation_verification(
+                            request.operation_id,
+                            expected_digest=request.expected_operation_digest,
+                            request_id=request.request_id,
+                            conversation_id=request.conversation_id,
+                            outcome="failed",
+                            evidence_ref=durable["evidence_id"],
+                            failed_conditions=list(attestation.failed_conditions),
+                        ),
+                    )
                 if not guarded:
                     return self._mark_unknown(request, "request_cancelled_before_operation_failure_commit")
             except (ApprovalConflict, ApprovalNotFound, OSError, TypeError, ValueError):
                 return self._result(request, OperationTerminalVerificationStatus.UNKNOWN, "operation_failure_persistence_uncertain")
+            finalized = self._approval_store.get_operation(request.operation_id)
+            session_reconciled = self._reconcile_session(request, finalized)
             released = self._release_terminal_scope(request)
+            code = "operation_success_condition_not_met" if released else "operation_scope_release_failed"
+            if not session_reconciled:
+                code = "operation_terminal_session_reconciliation_pending"
             return self._result(
                 request,
                 OperationTerminalVerificationStatus.FAILED,
-                "operation_success_condition_not_met" if released else "operation_scope_release_failed",
+                code,
             )
 
         try:
-            guarded, _ = self._request_scope_guard(
-                request.request_id,
-                request.operation_id,
-                lambda: self._approval_store.finalize_operation_success(
+            if recovery:
+                guarded = True
+                self._approval_store.finalize_operation_success(
                     request.operation_id,
                     expected_digest=request.expected_operation_digest,
                     request_id=request.request_id,
@@ -428,18 +505,54 @@ class OperationTerminalVerificationUseCase:
                     verifier_id=attestation.verifier_id,
                     evidence_ref=durable["evidence_id"],
                     verified_success_conditions=list(attestation.matched_conditions),
-                ),
-            )
+                )
+            else:
+                guarded, _ = self._request_scope_guard(
+                    request.request_id,
+                    request.operation_id,
+                    lambda: self._approval_store.finalize_operation_success(
+                        request.operation_id,
+                        expected_digest=request.expected_operation_digest,
+                        request_id=request.request_id,
+                        conversation_id=request.conversation_id,
+                        verifier_id=attestation.verifier_id,
+                        evidence_ref=durable["evidence_id"],
+                        verified_success_conditions=list(attestation.matched_conditions),
+                    ),
+                )
             if not guarded:
                 return self._mark_unknown(request, "request_cancelled_before_operation_success_commit")
         except (ApprovalConflict, ApprovalNotFound, OSError, TypeError, ValueError):
             return self._result(request, OperationTerminalVerificationStatus.UNKNOWN, "operation_finalization_persistence_uncertain")
+        finalized = self._approval_store.get_operation(request.operation_id)
+        session_reconciled = self._reconcile_session(request, finalized)
         released = self._release_terminal_scope(request)
+        code = "operation_terminal_verified" if released else "operation_scope_release_failed"
+        if not session_reconciled:
+            code = "operation_terminal_session_reconciliation_pending"
         return self._result(
             request,
             OperationTerminalVerificationStatus.SUCCEEDED,
-            "operation_terminal_verified" if released else "operation_scope_release_failed",
+            code,
         )
+
+    def _reconcile_session(self, request, operation) -> bool:
+        if self._session_store is None or not isinstance(operation, dict):
+            return self._session_store is None
+        try:
+            request_state = self._request_state_getter(request.request_id)
+            if not isinstance(request_state, dict):
+                return False
+            reconcile_terminal_operation_session(
+                self._session_store,
+                request_state,
+                operation,
+            )
+            return True
+        except Exception:
+            # Operation terminal state is already durable. Startup/API replay
+            # retries this cross-store Session event without rerunning effects.
+            return False
 
     @staticmethod
     def _validate_attestation(
