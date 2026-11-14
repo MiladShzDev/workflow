@@ -1,3 +1,14 @@
+## 2026-11-13 — ADR-080 CU-A durable Task Session admission (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- **Source commits:** `041926d78a13d998d247f50c3a8fc198c0fd5779` (TaskRunner durable Session admission), `6dbb68bf14aa591490091f9bb3440dde39037c4e` (Task API Store injection).
+- **Regression test commit:** `c074afdbdcf902d8600d21c9c1bd48b75fc41259` adds successful binding and fail-closed Store-unavailable tests.
+- **Focused command required on developer machine:** `pytest -q backend/tests/test_task_runner_computer_use_session_admission.py backend/tests/test_computer_use_session_store.py backend/tests/test_api_task_request_identity.py backend/tests/test_request_state_persistence.py`.
+- **Broader regression command after focused PASS:** `pytest -q backend/tests`.
+- **Validation status:** NOT RUN by the assistant. No PASS is claimed. Report exact command output and checkout SHA before acceptance.
+- **Acceptance boundary:** This slice creates and durably correlates Session to Request during admission. Cancellation propagation, terminal reconciliation, startup recovery orchestration, CU-B Provider Tool Interface, Desktop/macOS and end-to-end acceptance remain open. Do not modify or delete `backend/data/` artifacts.
+
+---
+
 ## 2026-11-13 — ADR-080 CU-A absolute Request deadline (SOURCE/TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - **Source commits:** `2aa4416a4fe2cb5b5e50292e2ea123dc607ac90b` adds durable admission-time Request deadline to RequestState; `d685c1227d6a06991b7b2ad0d44651430e209567`, `bf0828e245dc7f8800b7a5024b5d27600b75b956`, `36ae7b8c87be4bce39f047344084192ed9402010`, `770fc75421c301aa2bd869f09a20589059027c19` passes the configured RequestWorker timeout from TaskRunner; `387e48f2c03bb02877f8683651eec96e8b729d1d` makes RequestWorker enforce remaining budget across semaphore wait and Provider execution. Hardening commits `62b6459c619ad764483bce8ce9d664b361c3a83e` and `5926899376a0070e1def1e68e06e0e869d48f880` reject non-finite Request deadlines and RequestWorker timeout configuration.
