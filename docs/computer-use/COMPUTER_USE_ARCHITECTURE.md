@@ -95,6 +95,7 @@ Task
 | Durable Action admission و ledger | `backend/agent/computer_use/operation_action_execution.py` و اجزای مرتبط | پیاده‌سازی‌شده |
 | Deadline و cancellation fencing | Backend Request/Operation و native helper | پیاده‌سازی‌شده؛ پذیرش زنده کامل باز است |
 | Independent terminal verification | `operation_terminal_verification.py`, `approval_store.py` | مسیر عادی و recovery read-only از recovery marker پیاده‌سازی‌شده؛ validation محلی recovery pending است |
+| Startup Operation verification recovery | `approval_store.py`, `backend/main.py` | فقط ledger کاملاً verified به terminal-verification recovery ارتقا می‌یابد؛ Action نامعلوم همچنان non-replayable و fenced می‌ماند |
 | Unknown Action reconciliation | `operation_action_execution.py`, `approval_store.py`, `/actions/{action_id}/reconcile` | read-only reconciliation برای dispatched Launch/Focus؛ سایر Actionها fail-closed باقی می‌مانند |
 | چند Operation زیر Session عمومی Task | — | پیاده‌سازی نشده |
 
