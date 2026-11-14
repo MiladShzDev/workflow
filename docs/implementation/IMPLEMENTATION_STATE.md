@@ -1,3 +1,15 @@
+## 2026-11-14 — ADR-080 CU-A active Task rejection transition (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+- `RequestStateManager.ALLOWED_TRANSITIONS` now permits explicit parent Task rejection from both `running` and `awaiting_computer_use`, and declares `rejected` as a terminal state with no outgoing transitions.
+- This closes the mismatch between the existing `set_response(status="rejected", success=false)` classifier and the Request transition table. A valid explicit Task rejection can now persist as terminal Request state and invoke the existing terminal callback, which performs approval cleanup and maps the parent outcome to durable `SessionRejected`.
+- The change does not alter Operation-level approval rejection: that remains scoped to the Operation and does not reject the parent Task Session. If a native Operation is executing or uncertain, the existing reconciliation fence remains authoritative.
+- Regression test: `backend/tests/test_request_state_computer_use_completion.py::test_explicit_task_rejection_is_terminal_from_running_and_awaiting_states` covers both active Request states and terminal callback invocation.
+- Source commit: `dfd59ea527c9f9956887f62f86bb77ab85fe5d03`; test commit: `b17ffb8ec6912d4af299192baa88893af45c5411`.
+- **Validation:** local Mac tests have not yet been run on this HEAD. No PASS is claimed. After pulling, run the focused command and then the full Backend suite if focused tests pass.
+- **Status:** source + regression test committed; local validation PENDING. CU-A remains PARTIAL; CU-B remains BLOCKED. Live macOS/TCC and full Desktop/macOS E2E remain separate acceptance gates.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A parent Request terminal approval invalidation (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
 - The terminal Request cleanup path invalidates unconsumed legacy approval proposals and Operations in `awaiting_user_approval` or `approved` before Session terminal reconciliation. Operations in `executing`, `unknown` or other dispatched/uncertain states remain fenced and are not cancelled or replayed.
