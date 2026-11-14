@@ -7,7 +7,7 @@ import ScreenCaptureKit
 
 /// Keeps one native capture reservation per Operation until its Task actually exits.
 /// Cancellation signals the Task but never releases the reservation prematurely.
-@MainActor
+/// All access is confined to the Runner's main-actor capture handlers.
 final class OperationVisualCaptureTaskRegistry {
   private var tasks: [String: Task<Void, Never>] = [:]
 
