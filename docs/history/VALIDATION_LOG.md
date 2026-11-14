@@ -1,3 +1,13 @@
+## 2026-11-15 — ADR-080 macOS Runner Swift compile failure and correction (RETEST PENDING)
+
+- Developer-reported command: `xcodebuild test -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS'`.
+- Result: **FAILED during Swift module emission** with `Call to main actor-isolated initializer 'init()' in a synchronous nonisolated context`. Testing was cancelled because the build failed; no XCTest ran.
+- Root cause: `OperationVisualCaptureTaskRegistry` had type-wide `@MainActor`, but AppDelegate initialized it from a synchronous stored-property initializer.
+- Corrective source commit: `39ccbfe3821d41d11b2a6f60490eca660ac66ac3` removes the type-wide annotation. Production accesses remain inside explicit `Task { @MainActor ... }` handlers; the regression XCTest is main-actor isolated.
+- **Validation pending:** rerun Runner XCTest/build after this commit, then Debug Runner launch. No PASS is claimed. Live TCC attribution remains pending; CU-A remains PARTIAL and CU-B BLOCKED.
+
+---
+
 ## 2026-11-14 — ADR-080 native visual-capture cancellation reservation (SOURCE + SWIFT REGRESSION TEST COMMITTED; VALIDATION PENDING)
 
 - Runner source commit: `c7b1a2721a0323e34cb491e37e98f3a9b7b9bd28`; regression-test refinement commit: `21b45f99c4e7067fba646ae87e18108800df59e0`.

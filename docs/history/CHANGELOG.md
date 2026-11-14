@@ -1,3 +1,11 @@
+## 2026-11-15 — ADR-080 Swift actor-isolation compile correction
+
+- Developer-reported Runner build error: a synchronous AppDelegate property initializer attempted to initialize a type-wide `@MainActor` registry.
+- Removed the registry's global actor annotation in commit `39ccbfe3821d41d11b2a6f60490eca660ac66ac3`. Production registry calls stay inside explicit main-actor capture/cancellation Tasks, and the regression XCTest remains main-actor isolated.
+- The failed compile is recorded as a failure; macOS retest, Debug Runner launch and live TCC validation remain pending. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-14 — ADR-080 native visual-capture cancellation reservation (SOURCE + SWIFT REGRESSION TEST; VALIDATION PENDING)
 
 - Commits: `c7b1a2721a0323e34cb491e37e98f3a9b7b9bd28` (Runner lifecycle fix), `21b45f99c4e7067fba646ae87e18108800df59e0` (test refinement).

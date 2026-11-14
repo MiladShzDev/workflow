@@ -1,3 +1,11 @@
+## 2026-11-15 — ADR-080 macOS Swift compile correction (SOURCE COMMITTED; RETEST PENDING)
+
+- Fixed the reported actor-isolated initializer error by removing type-wide `@MainActor` from the registry; all production operations remain called from explicit main-actor Tasks.
+- Re-run the Runner XCTest target after fast-forwarding to `39ccbfe3821d41d11b2a6f60490eca660ac66ac3`. The prior attempt failed at compile time, so the test is still pending.
+- CU-A remains PARTIAL; CU-B remains BLOCKED. Live TCC attribution and Desktop/macOS E2E have not been accepted.
+
+---
+
 ## 2026-11-14 — ADR-080 native capture cancellation race hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Source commit: `c7b1a2721a0323e34cb491e37e98f3a9b7b9bd28`; Swift regression-test refinement: `21b45f99c4e7067fba646ae87e18108800df59e0`.

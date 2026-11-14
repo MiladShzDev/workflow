@@ -1,3 +1,12 @@
+## 2026-11-15 — ADR-080 macOS Runner Swift compile correction (LOCAL RETEST PENDING)
+
+- Developer-reported `xcodebuild test -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS'` failed during Swift module emission: calling the `@MainActor` registry's initializer from AppDelegate's synchronous stored-property initializer is not allowed.
+- Corrective source commit: `39ccbfe3821d41d11b2a6f60490eca660ac66ac3`. The registry type is no longer globally actor-isolated; its only call sites remain inside the Runner's explicit `Task { @MainActor ... }` capture/cancellation handlers and the main-actor XCTest. This keeps access serialized on the main actor while allowing AppDelegate property initialization.
+- **Not yet validated:** macOS Runner XCTest/build after the correction, Debug Runner launch, and live TCC attribution. Do not treat the prior failed build as a test result or claim a Swift PASS.
+- CU-A remains PARTIAL; CU-B remains BLOCKED. Preserve local formatter changes and all runtime artifacts.
+
+---
+
 ## 2026-11-14 — ADR-080 native visual-capture cancellation reservation hardening
 
 - Source commit: `c7b1a2721a0323e34cb491e37e98f3a9b7b9bd28`; regression-test refinement: `21b45f99c4e7067fba646ae87e18108800df59e0`.
