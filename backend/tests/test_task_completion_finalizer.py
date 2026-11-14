@@ -17,7 +17,23 @@ from agent.computer_use.task_completion_attestation_store import (
 )
 from agent.computer_use.task_completion_evidence_store import TaskCompletionEvidenceStore
 from agent.computer_use.task_completion_finalizer import TaskCompletionFinalizer
+from agent.computer_use.task_postcondition_evidence_capture import TaskPostconditionEvidenceCapture
 from agent.computer_use.task_postcondition_verifier import TaskPostconditionVerifier
+
+
+class FakeTaskCompletionCaptureAdapter:
+    def capture_task_postcondition(self, *, request_id, application_id, condition):
+        observed_at = datetime.now(timezone.utc).isoformat()
+        return {
+            "application_id": application_id,
+            "condition": condition,
+            "observed": True,
+            "pid": 456,
+            "observed_at": observed_at,
+            "source_adapter_id": "macos.accessibility",
+            "capability_id": "ui.accessibility",
+            "capability_operation": "verify_application_state",
+        }
 
 
 class TaskCompletionFinalizerTests(unittest.TestCase):
@@ -63,6 +79,10 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
             "computer_use_enabled": True,
             "status": "awaiting_computer_use",
         }
+        self.capture = TaskPostconditionEvidenceCapture(
+            adapter=FakeTaskCompletionCaptureAdapter(),
+            evidence_store=self.evidence,
+        )
         self.finalizer = TaskCompletionFinalizer(
             session_store=self.sessions,
             verifier=self.verifier,
@@ -70,6 +90,7 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
             request_state_getter=lambda request_id: (
                 self.request_state if request_id == self.request_state["request_id"] else None
             ),
+            evidence_capture=self.capture,
         )
 
     def tearDown(self):
@@ -121,6 +142,15 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
             list(self.attestations.records_path.glob("*.json")),
             [],
         )
+
+    def test_finalizer_captures_native_observations_when_evidence_ids_are_omitted(self):
+        result = self.finalizer.finalize(
+            session_id=self.session["session_id"],
+            request_id=self.session["request_id"],
+        )
+        self.assertEqual(result.status, "completed")
+        self.assertEqual(result.session["status"], "completed")
+        self.assertEqual(len(list(self.evidence.records_path.glob("*.json"))), 1)
 
     def test_finalizer_persists_attestation_before_session_completion(self):
         result = self.finalizer.finalize(
