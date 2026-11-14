@@ -132,6 +132,30 @@ class RequestStateComputerUseCompletionTests(unittest.TestCase):
         self.assertFalse(results["complete"])
         self.assertEqual(manager.get("request-task-completion")["status"], "cancelled")
 
+    def test_restart_recovers_durable_task_completion_before_failing_request(self):
+        calls = []
+        manager = self._active_manager(
+            before_complete=lambda request_id: calls.append(request_id) or True,
+        )
+        self.assertEqual(manager.recover_interrupted_requests(), 1)
+        state = manager.get("request-task-completion")
+        self.assertEqual(state["status"], "completed")
+        self.assertEqual(
+            state["response"]["reason"],
+            "computer_use_task_completion_recovered",
+        )
+        self.assertEqual(calls, ["request-task-completion"])
+
+    def test_restart_still_fails_closed_without_durable_task_completion(self):
+        manager = self._active_manager(before_complete=lambda _request_id: False)
+        self.assertEqual(manager.recover_interrupted_requests(), 1)
+        state = manager.get("request-task-completion")
+        self.assertEqual(state["status"], "failed")
+        self.assertEqual(
+            state["response"]["reason"],
+            "Execution interrupted by process restart",
+        )
+
     def test_non_computer_use_completion_does_not_call_guard(self):
         calls = []
         temporary = tempfile.TemporaryDirectory()
