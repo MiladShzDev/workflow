@@ -187,6 +187,32 @@ class ProviderToolDefinition:
     schema_version: str
     _input_schema_json: str
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.name, str) or not _TOOL_NAME.fullmatch(self.name):
+            raise ProviderToolRegistryError("Tool name is invalid")
+        if (
+            not isinstance(self.description, str) or not self.description
+            or self.description != self.description.strip() or len(self.description) > 256
+        ):
+            raise ProviderToolRegistryError("Tool description must be normalized bounded text")
+        if self.schema_version != PROVIDER_TOOL_SCHEMA_VERSION:
+            raise ProviderToolRegistryError("Unsupported Tool schema version")
+        if not isinstance(self._input_schema_json, str):
+            raise ProviderToolRegistryError("Tool schema must be canonical JSON text")
+        try:
+            schema = json.loads(self._input_schema_json)
+        except (TypeError, json.JSONDecodeError) as exc:
+            raise ProviderToolRegistryError("Tool schema JSON is invalid") from exc
+        _validate_schema_node(schema)
+        if schema.get("type") != "object":
+            raise ProviderToolRegistryError("Tool argument schema root must be an object")
+        canonical = _canonical_json(schema)
+        if (
+            canonical != self._input_schema_json
+            or len(canonical.encode("utf-8")) > MAX_SCHEMA_BYTES
+        ):
+            raise ProviderToolRegistryError("Tool schema must be canonical and bounded")
+
     @classmethod
     def from_trusted(
         cls,
