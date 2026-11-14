@@ -80,7 +80,7 @@ Task
 | TaskRunner | `backend/agent/task_runner.py` | پیاده‌سازی‌شده |
 | ProviderBridge متنی | `backend/agent/execution/provider_bridge.py` | پیاده‌سازی‌شده؛ Tool interface عمومی نیست |
 | Provider Tool Call/Result envelope v1 | `backend/agent/computer_use/provider_tool_contract.py` | مدل immutable و validation/correlation پیاده‌سازی‌شده؛ تست متمرکز طبق گزارش توسعه‌دهنده PASS؛ بدون registry/dispatch |
-| Trusted Provider Tool Capability Negotiation | `backend/agent/computer_use/provider_tool_capabilities.py` | Trusted profile bound to Provider/Model/fingerprint; strict Provider claim parsing and intersection with closed Registry; source/test committed; local validation pending; no execution authority |
+| Trusted Provider Tool Capability Negotiation | `backend/agent/computer_use/provider_tool_capabilities.py` | Trusted profile bound to Provider/Model/fingerprint; strict Provider claim parsing and intersection with closed Registry; focused local Mac regression PASS (38 passed, 60 subtests); no execution authority |
 | Trusted Provider Tool Schema Registry | `backend/agent/computer_use/provider_tool_registry.py` | Registry immutable و بسته با validation محدود JSON Schema پیاده‌سازی‌شده؛ default خالی؛ تست متمرکز طبق گزارش محلی توسعه‌دهنده ۱۳ passed و ۱۵ subtests؛ بدون capability negotiation/dispatch |
 | Request-bound Computer Use bootstrap | `backend/api/computer_use_disclosures.py` | پیاده‌سازی‌شده؛ Task Session نیست |
 | Session domain و state machine | `backend/agent/computer_use/session_domain.py` | هم‌بستگی durable شناسه Provider interaction با iteration و Tool Call source-implemented؛ تست‌های متمرکز طبق گزارش محلی توسعه‌دهنده ۲۴ passed؛ orchestration عمومی Provider هنوز متصل نیست |

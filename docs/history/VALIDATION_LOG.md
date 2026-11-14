@@ -1,3 +1,13 @@
+## 2026-11-14 — ADR-080 CU-B-03 Provider Tool Capability Negotiation (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Source: `backend/agent/computer_use/provider_tool_capabilities.py`; tests: `backend/tests/test_provider_tool_capabilities.py`.
+- Exact developer-reported local Mac checkout: `59d83f4c69f4a2a679db726dfbf2c8931a23884b` on `main`; immediately before validation, `git rev-parse HEAD` and `git rev-parse origin/main` both returned this exact SHA.
+- Focused regression command: `pytest -q backend/tests/test_provider_tool_capabilities.py backend/tests/test_provider_tool_registry.py backend/tests/test_provider_tool_contract.py` — **38 passed, 60 subtests passed in 0.11s**.
+- Evidence provenance: terminal output supplied by the developer from the local Mac. The assistant did not execute the tests.
+- **CU-B-03 capability negotiation regression: PASS** for these three focused modules only. The full Backend suite, Provider adapter handshake, live Provider integration, Tool dispatch, OS execution, Workspace access, live macOS/TCC and end-to-end acceptance were not run. CU-B remains BLOCKED pending remaining integration and acceptance gates.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-B-02 trusted Provider Tool Schema Registry (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Source: `backend/agent/computer_use/provider_tool_registry.py`; tests: `backend/tests/test_provider_tool_registry.py`.

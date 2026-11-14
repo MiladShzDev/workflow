@@ -3669,7 +3669,7 @@ The Task API's `computer_use_enabled` flag and single-Provider validation do not
 - Source/test implementation adds a trusted adapter capability profile bound to exact Provider, Model and Provider fingerprint, strict untrusted Provider declaration parsing, and deterministic intersection with the trusted Tool Schema Registry.
 - Provider claims cannot expand trusted adapter support. Unknown Tools are unsupported; schema mismatches are not advertised; trusted profile/Registry disagreement and destination mismatch fail closed.
 - Negotiation output is advertisement metadata only. It does not authorize Tool Calls, Operations, Actions, OS execution or Workspace access.
-- Source/test commits: `b70ef98494969836990f6743a7e995f356c19b8a`, `3ccb43a5bf12aa2ff8e0abc44a48e801b4168946`. Local validation is pending; no PASS is claimed.
+- Source/test commits: `b70ef98494969836990f6743a7e995f356c19b8a`, `3ccb43a5bf12aa2ff8e0abc44a48e801b4168946`. Developer-reported focused local Mac validation on checkout `59d83f4c69f4a2a679db726dfbf2c8931a23884b`: capability, registry and envelope regression modules — **38 passed, 60 subtests passed in 0.11s**. Full Backend suite and live macOS/TCC were not run.
 
 ### Implementation plan
 
