@@ -1,3 +1,21 @@
+## 2026-11-13 — ADR-080 CU-A absolute Request deadline implementation (SOURCE/TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- RequestState stores a Backend-generated absolute UTC `deadline_at` when a Computer Use Task Request is created. TaskRunner derives its duration from the configured RequestWorker timeout and deferred execution reuses the original persisted Request.
+- RequestWorker includes semaphore queue wait in the deadline budget and recalculates remaining time before Provider execution. Missing, malformed, timezone-naive and expired deadlines fail closed before a new engine dispatch. Non-Computer-Use timeout behavior is unchanged.
+- **Source commits:** `2aa4416a4fe2cb5b5e50292e2ea123dc607ac90b`, `d685c1227d6a06991b7b2ad0d44651430e209567`, `387e48f2c03bb02877f8683651eec96e8b729d1d`, `62b6459c619ad764483bce8ce9d664b361c3a83e`.
+- **Regression test commits:** `3034dec8ee1c94f3db7a940db3f26677d6cc8438`, `95ae703581e40ae7bd955aa855014b756ded30a5`.
+- **Focused validation command (NOT YET RUN; repository root):**
+  ```bash
+  pytest -q \
+    backend/tests/test_request_worker.py \
+    backend/tests/test_request_state_persistence.py \
+    backend/tests/test_api_task_request_identity.py
+  ```
+- The assistant did not execute local tests. Run the focused command first; if it passes, run `pytest -q backend/tests`. Do not infer PASS from source/test commits.
+- This increment does not create a Task-level durable Session and does not complete cancellation/terminal reconciliation or restart recovery. CU-A remains PARTIAL. Preserve `backend/data/`.
+
+---
+
 ## 2026-11-13 — CU-A Task admission integration regression correction (LOCAL RETEST PENDING)
 
 - Developer-reported focused run at `89edccb70`: 2 failed, 26 passed, 23 subtests passed. One failure was an unhashable Provider test double in the type eligibility check; the other was passing optional Computer Use kwargs to TaskRunner even when the feature was disabled.
