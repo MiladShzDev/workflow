@@ -2,7 +2,7 @@
 
 در چرخه‌ی durable Task Session، Request والد با status=`rejected` به `SessionRejected` نگاشت می‌شود و با `SessionFailed` اشتباه گرفته نمی‌شود. رد یک Operation از مسیر `ApprovalDecided(decision=rejected)` فقط همان Operation را می‌بندد و Session را برای replanning در وضعیت `ACTIVE` نگه می‌دارد. اگر Operation در حال اجرا یا دارای outcome نامعلوم باشد، Session تا reconciliation مستقل در `RECONCILIATION_REQUIRED` باقی می‌ماند.
 
-توسعه‌دهنده خروجی تست محلی را گزارش کرده است: تست‌های متمرکز **۴۹ passed در ۰٫۵۵ ثانیه** و کل Backend **۳٬۰۲۲ passed، ۱۱ skipped و ۴۶۰ subtests در ۱۶٫۶۳ ثانیه**، بدون failure. خروجی ارسالی شامل `git rev-parse HEAD` نبود؛ بنابراین SHA دقیق checkout تست‌شده مشخص نیست. این PASS فقط Backend regression این batch را پوشش می‌دهد؛ live macOS/TCC و Desktop/macOS E2E همچنان اعتبارسنجی نشده‌اند. CU-A همچنان PARTIAL و CU-B همچنان BLOCKED است. جزئیات در `docs/history/VALIDATION_LOG.md` ثبت شده است.
+توسعه‌دهنده خروجی تست محلی را گزارش کرده است: تست‌های متمرکز **۴۹ passed در ۰٫۵۵ ثانیه** و کل Backend **۳٬۰۲۲ passed، ۱۱ skipped و ۴۶۰ subtests در ۱۶٫۶۳ ثانیه**، بدون failure. توسعه‌دهنده سپس با اجرای `git rev-parse HEAD` تأیید کرد checkout تست‌شده دقیقاً `222bf328cef1487a983531319b0b55eb0aa9bdfa` روی `main` بوده است. این PASS فقط Backend regression این batch را پوشش می‌دهد؛ live macOS/TCC و Desktop/macOS E2E همچنان اعتبارسنجی نشده‌اند. CU-A همچنان PARTIAL و CU-B همچنان BLOCKED است. جزئیات در `docs/history/VALIDATION_LOG.md` ثبت شده است.
 
 ## 2026-11-14 — ADR-080 macOS Focus and Request terminal-cleanup regression correction validated
 
