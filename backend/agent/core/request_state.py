@@ -63,6 +63,7 @@ class RequestStateManager:
         computer_use_provider_id: str | None = None,
         computer_use_model_id: str | None = None,
         computer_use_provider_fingerprint: str | None = None,
+        computer_use_task_postcondition_manifest: dict[str, Any] | None = None,
         computer_use_deadline_seconds: float = 180.0,
     ):
         if computer_use_enabled and (
@@ -99,6 +100,10 @@ class RequestStateManager:
                 state["computer_use_model_id"] = computer_use_model_id
             if computer_use_provider_fingerprint is not None:
                 state["computer_use_provider_fingerprint"] = computer_use_provider_fingerprint
+            if computer_use_task_postcondition_manifest is not None:
+                state["computer_use_task_postcondition_manifest"] = deepcopy(
+                    computer_use_task_postcondition_manifest
+                )
             self.store.save(request_id, state)
             self.requests[request_id] = state
             request_metrics.request_created(request_id)
