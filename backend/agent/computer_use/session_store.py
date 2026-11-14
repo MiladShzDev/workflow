@@ -210,7 +210,14 @@ class ComputerUseSessionStore:
                     "model_id", "provider_fingerprint", "workspace_id", "task_postcondition_manifest",
                     "policy_fingerprint", "created_at", "deadline_at",
                 )
-                if any(event["snapshot"][key] != previous_snapshot[key] for key in immutable):
+                if any(
+                    (key in event["snapshot"]) != (key in previous_snapshot)
+                    or (
+                        key in event["snapshot"]
+                        and event["snapshot"][key] != previous_snapshot[key]
+                    )
+                    for key in immutable
+                ):
                     raise ValueError("Session event changed immutable identity")
                 if event["snapshot"]["revision"] != previous_snapshot["revision"] + 1:
                     raise ValueError("Session event revision is not monotonic")
@@ -289,7 +296,7 @@ class ComputerUseSessionStore:
                     "provider_fingerprint", "workspace_id", "task_postcondition_manifest", "policy_fingerprint",
                     "created_at", "deadline_at",
                 )
-                if any(existing[key] != snapshot[key] for key in immutable):
+                if any(existing.get(key) != snapshot.get(key) for key in immutable):
                     raise SessionConflict("Request already owns a different Computer Use Session")
                 return existing
             known_ids = {path.stem for path in self.sessions_path.glob("*.json")}
