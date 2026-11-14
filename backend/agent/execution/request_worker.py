@@ -173,7 +173,7 @@ class RequestWorker:
                 completion_prepared = None
                 if self._should_prepare_computer_use_completion(result, state, request_manager):
                     if self._prepare_computer_use_completion is None:
-                        completion_prepared = False
+                        completion_prepared = None
                     else:
                         try:
                             completion_prepared = await asyncio.wait_for(
