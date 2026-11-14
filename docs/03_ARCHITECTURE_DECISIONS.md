@@ -3646,6 +3646,7 @@ The Task API's `computer_use_enabled` flag and single-Provider validation do not
 10. **Bounded resources:** Each Session has finite, Backend-owned limits for lifetime, iterations, Tool Calls, Operations, evidence/payload size and concurrency. Provider cannot raise these limits.
 11. **Sequential cross-application tasks:** A Task may use multiple applications through separate Operations. Each Operation remains bound to one application and its uniquely identified visible window; cross-application Operations are prohibited.
 12. **Single normative contract:** All current Computer Use protocol rules are maintained in `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`. Architecture overview, UI notes, TCC acceptance and validation records may describe or prove behavior but cannot define competing contracts. Retired standalone contracts are removed after their relevant technical content is consolidated.
+13. **Durable Provider interaction correlation:** A newly created Session snapshot MUST persist at most one active `provider_interaction_id`, bound to its active `iteration_id`. ProviderInteractionCompleted and ToolCall lifecycle events MUST match the exact active interaction and iteration; an interaction cannot complete while a Tool Call remains active, and an iteration cannot complete while either remains active. Existing snapshots/event ledgers without this optional field remain replayable under their legacy Tool Call payload shape. This state-machine primitive does not authorize Tool dispatch or capability activation.
 
 ### Consequences
 
@@ -3668,5 +3669,5 @@ The Task API's `computer_use_enabled` flag and single-Provider validation do not
 - CU-G — Local/API/WebView Provider capability matrix.
 - CU-H — Task-level end-to-end, cancellation, recovery, privacy and platform acceptance.
 
-The detailed schemas, invariants, lifecycle, error model and acceptance criteria are normative only in the canonical Session Contract.
+The detailed schemas, invariants, lifecycle, error model and acceptance criteria are normative only in the canonical Session Contract. Provider interaction correlation state is source-implemented with regression tests; local validation is pending.
 
