@@ -1558,7 +1558,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         escaped = MacOSComputerAdapter._escape_applescript(application)
         return "\n".join((
             'tell application "System Events"',
-            f' set matchingProcesses to every application process whose name is "{escaped}"',
+            f' set matchingProcesses to every application process whose {identity_property} is "{escaped}"',
             ' if (count of matchingProcesses) is not 1 then error "Target application process is missing or ambiguous"',
             ' set targetProcess to item 1 of matchingProcesses',
             ' set targetPid to unix id of targetProcess',
@@ -1596,6 +1596,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             state_property=state_property,
             timeout_seconds=15,
             request_id=request_id,
+            identity_property="bundle identifier",
         )
         if observed is None:
             return None
@@ -1622,6 +1623,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         expected_pid: int | None = None,
         request_id: str | None = None,
         require_absent: bool = False,
+        identity_property: str = "name",
     ) -> tuple[int, bool] | None:
         if (
             self._process_manager is None
@@ -1631,6 +1633,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             or len(application) > 256
             or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in application)
             or state_property not in {"running", "frontmost"}
+            or identity_property not in {"name", "bundle identifier"}
             or type(timeout_seconds) is not int
             or not 1 <= timeout_seconds <= 120
             or (expected_pid is not None and (type(expected_pid) is not int or expected_pid <= 0))
@@ -1640,7 +1643,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         if require_absent:
             script = "\n".join((
                 'tell application "System Events"',
-                f' set matchingProcesses to every application process whose name is "{escaped}"',
+                f' set matchingProcesses to every application process whose {identity_property} is "{escaped}"',
                 ' return (count of matchingProcesses) as text',
                 'end tell',
             ))
@@ -1650,7 +1653,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             )
             lines = [
                 'tell application "System Events"',
-                f' set matchingProcesses to every application process whose name is "{escaped}"',
+                f' set matchingProcesses to every application process whose {identity_property} is "{escaped}"',
                 ' if (count of matchingProcesses) is not 1 then error "Target application process is missing or ambiguous"',
                 ' set targetProcess to item 1 of matchingProcesses',
                 ' set targetPid to unix id of targetProcess',
