@@ -645,3 +645,11 @@ A source-only change is never called validated. A developer-reported result must
 - **Focused local validation:** developer-reported `flutter test test/services/computer_use_visual_capture_ledger_test.dart` from `desktop/` on checkout `01be8d329ea62c0d97d9387b130f7c937a00d61a` — **5 passed**. Full evidence: `docs/history/VALIDATION_LOG.md`.
 - **Remaining:** native capture-in-flight cancellation, live ScreenCaptureKit behavior, Screen Recording TCC responsible-process attribution, packaged-app validation, full Desktop/macOS E2E and overall ADR-079 acceptance. No production Action was enabled. Preserve `backend/data/`.
 - This documentation-only synchronization was not tested.
+
+## 2026-11-14 — ADR-080 CU-A completion endpoint fail-closed boundary
+
+- backend/api/computer_use_approvals.py no longer accepts a Desktop/client assertion as proof that a Computer Use Task completed. After checking Request/Conversation correlation, the completion endpoint returns trusted_completion_evidence_required.
+- The rejected path does not complete the parent Request, cancel pending Approval/Operation records or clear request-scoped observation/visual Evidence. Regression coverage is in backend/tests/test_computer_use_operation_api.py.
+- Source commit: b7288ac232fac26a8de6b9ee80bd895765fbb7ab; final test commit/checkout: 50ee7ea1ab15c7edb1ce053da0a627e3274efd1c.
+- **Developer-reported focused validation:** pytest -q backend/tests/test_computer_use_operation_api.py — **23 passed, 6 subtests passed in 0.56s**. The assistant did not execute the tests.
+- **Boundary:** only the tested API fail-closed path is validated. Backend-owned completion attestation issuance/verification, successful Session finalization and Desktop caller lifecycle adaptation remain unimplemented/unvalidated. CU-A remains PARTIAL; CU-B remains BLOCKED. Docs-only synchronization is not tested.
