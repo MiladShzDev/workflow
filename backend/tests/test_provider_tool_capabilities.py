@@ -224,6 +224,7 @@ class ProviderToolCapabilityNegotiationTests(unittest.TestCase):
         )
         self.assertEqual(result.advertised_tool_names, ("observe_application",))
         self.assertNotIn("propose_operation", result.advertised_tool_names)
+
     def test_negotiated_result_is_not_an_execution_authority(self):
         result = ProviderToolCapabilityNegotiator.negotiate(
             self.profile,
