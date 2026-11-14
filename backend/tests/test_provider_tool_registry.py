@@ -134,6 +134,10 @@ class ProviderToolSchemaRegistryTests(unittest.TestCase):
         with self.assertRaises(ProviderToolRegistryError):
             ProviderToolSchemaRegistry((self.definition, self.definition))
 
+    def test_registry_mapping_cannot_be_replaced_after_construction(self):
+        with self.assertRaises(AttributeError):
+            self.registry._definitions = {}
+
     def test_advertised_schema_is_a_defensive_copy(self):
         advertised = self.registry.advertised_tools()
         advertised[0]["input_schema"]["properties"]["path"]["maxLength"] = 1
