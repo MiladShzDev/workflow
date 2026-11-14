@@ -98,11 +98,11 @@ Latest relevant source/test commits: `2370cb4482791cc319a576a8eb49ac955d1574dd`,
 
 ---
 
-## 2026-11-14 — ADR-080 Task evidence/verifier primitives and AgentContainer composition correction (LOCAL VALIDATION PENDING)
+## 2026-11-14 — ADR-080 Task evidence store composition and Backend completion path (BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
-The Backend composes a durable Task evidence store and independent Manifest-driven postcondition verifier. The developer reported **17 passed, 9 subtests passed** for the primitive modules on checkout `2fb59f95fe018978b3669abb020593234db6ed46`. The next ADR-080 focused suite exposed an AgentContainer initialization error: the evidence store was constructed without its required storage path. AgentContainer now places `computer_use_task_evidence` beside the Computer Use Session store under the same runtime data root, with a composition regression test. The correction has not yet been locally validated. Native macOS evidence capture is not connected; the verifier emits a candidate, not a durable completion attestation. `SessionCompleted` remains fail-closed. CU-A remains PARTIAL and CU-B BLOCKED. Implementation details: `docs/implementation/IMPLEMENTATION_STATE.md` and `docs/roadmap/CURRENT_PHASE.md`.
+AgentContainer now composes the durable Task evidence store beside the Computer Use Session store under the shared runtime data root. The composition regression, Task evidence capture/verifier/finalizer and Request completion guards are included in the developer-confirmed full Backend suite at checkout `c84f1c092ce86a9b303749e13bc3185a1c822e0a`: **3,027 passed, 11 skipped, 462 subtests**, zero failures. The evidence is developer-reported local Mac output; the assistant did not execute the tests. Live macOS/TCC evidence capture, source authenticity and Desktop/macOS E2E remain separate unvalidated acceptance gates. `SessionCompleted` remains fail-closed unless the persisted Backend attestation path succeeds. CU-A remains PARTIAL and CU-B BLOCKED. See `docs/history/VALIDATION_LOG.md` and `docs/implementation/IMPLEMENTATION_STATE.md`.
 
-Latest correction/documentation commit: `8841a6566f832d18c0672ae49992afc704780bf7`.
+Original correction commit: `8841a6566f832d18c0672ae49992afc704780bf7`.
 
 ---
 ---
