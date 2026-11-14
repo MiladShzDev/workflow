@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import math
 import os
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -59,8 +60,13 @@ class RequestWorker:
                     str(self.DEFAULT_TIMEOUT_SECONDS),
                 )
             )
-        if configured_timeout <= 0:
-            raise ValueError("timeout_seconds must be greater than 0")
+        if (
+            isinstance(configured_timeout, bool)
+            or not isinstance(configured_timeout, (int, float))
+            or not math.isfinite(float(configured_timeout))
+            or configured_timeout <= 0
+        ):
+            raise ValueError("timeout_seconds must be a finite positive number")
         self.timeout_seconds = configured_timeout
 
     @staticmethod
