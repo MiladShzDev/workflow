@@ -10,6 +10,8 @@ from typing import Any, Mapping
 from urllib.parse import urlsplit
 import uuid
 
+from agent.computer_use.operation_feedback import validate_operation_feedback
+
 
 SESSION_SCHEMA_VERSION = 1
 SESSION_MAX_LIFETIME_SECONDS = 900
@@ -676,6 +678,16 @@ def apply_session_event(
     elif event_type == "ReconciliationRequired":
         if snapshot["active_operation_id"] != require_opaque_payload_id("operation_id"):
             raise SessionConflict("Reconciliation does not match the active Operation")
+    if event_type in {"OperationVerified", "Reconciled"} and "feedback" in payload:
+        try:
+            validate_operation_feedback(
+                payload["feedback"],
+                session=snapshot,
+                operation_id=require_opaque_payload_id("operation_id"),
+                operation_status=payload.get("operation_status"),
+            )
+        except ValueError as exc:
+            raise SessionConflict("Operation feedback payload is invalid") from exc
     if event_type == "SessionCompleted" and any(
         snapshot.get(key) is not None
         for key in (
