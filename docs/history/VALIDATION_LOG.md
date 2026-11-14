@@ -1,11 +1,16 @@
-## 2026-11-14 — ADR-080 CU-A terminal Request reconciliation must not emit Provider feedback (SOURCE + REGRESSION TEST COMMITTED; VALIDATION PENDING)
+## 2026-11-14 — ADR-080 CU-A terminal Request reconciliation regression correction (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
 
-- Corrected `reconcile_terminal_operation_session` so terminal parent Requests, cancelled Sessions, and elapsed Session deadlines can durably reconcile an Operation fence without constructing or persisting a Provider feedback projection. Feedback is built only while the parent Request and Session remain eligible to continue.
-- This preserves strict digest/evidence requirements for resumable Provider feedback; it does not weaken `operation_feedback.py` or synthesize missing Operation digests for legacy/minimal terminal records.
-- Regression: `test_rejected_request_waits_for_unknown_operation_reconciliation` now asserts the `Reconciled` event contains no feedback before the parent rejection is applied.
-- **Prior full-suite evidence (developer-reported, exact checkout `93a9253fbc73d6262d4103bb3dff43383d5f51f9`):** `pytest -q backend/tests` reported **3,078 passed, 11 skipped, 522 subtests passed, 1 failed**. The single failure was this lifecycle regression; traceback showed `build_operation_feedback` rejected the legacy/minimal fixture because `operation_digest` was absent.
-- **Validation pending after correction:** `pytest -q backend/tests/test_computer_use_task_session_lifecycle.py backend/tests/test_operation_feedback.py backend/tests/test_computer_use_operation_terminal_verification.py backend/tests/test_computer_use_session_store.py`, followed by `pytest -q backend/tests`. The assistant did not execute these tests. CU-A remains PARTIAL; CU-B remains BLOCKED.
+- Corrected `reconcile_terminal_operation_session`: terminal parent Requests, cancelled Sessions, and elapsed Session deadlines durably reconcile an Operation fence without constructing or persisting Provider feedback. Strict digest/evidence requirements remain enforced for resumable feedback.
+- Regression: `test_rejected_request_waits_for_unknown_operation_reconciliation` verifies the `Reconciled` event has no feedback before the parent rejection is applied.
+- **Exact developer-confirmed local checkout:** `968e0c2f52adfd2fbc81bc621a4e3018218f5ed6` on `main`; the developer supplied successful fetch, fast-forward merge, and `git rev-parse HEAD` output.
+- **Focused command:** `pytest -q backend/tests/test_computer_use_task_session_lifecycle.py backend/tests/test_operation_feedback.py backend/tests/test_computer_use_operation_terminal_verification.py backend/tests/test_computer_use_session_store.py`.
+- **Focused result:** **56 passed in 0.59s**.
+- **Full Backend command:** `pytest -q backend/tests`.
+- **Full Backend result:** **3,079 passed, 11 skipped, 522 subtests passed in 17.55s**; zero failures.
+- Evidence provenance: exact checkout SHA, commands, and terminal output supplied by the developer from the local Mac. The assistant did not execute these tests.
+- **Regression correction batch: PASS** for the four focused modules and complete Backend pytest suite at this exact checkout. This does not establish live macOS/TCC behavior, packaged-app attribution, Desktop/macOS E2E, or overall ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
 
+---
 ---
 
 ## 2026-11-14 — ADR-080 CU-A durable verified Operation feedback handoff (FOCUSED LOCAL REGRESSION VALIDATION PASS; DEVELOPER-REPORTED)
