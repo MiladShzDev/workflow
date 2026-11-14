@@ -79,6 +79,7 @@ class TaskCompletionFinalizer:
             and session.get("active_iteration_id") is None
             and session.get("active_operation_id") is None
             and session.get("active_tool_call_id") is None
+            and session.get("cancellation_state") == "not_cancelled"
         )
 
     @staticmethod
