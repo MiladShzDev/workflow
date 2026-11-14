@@ -244,8 +244,11 @@ class ProviderToolDefinition:
         return json.loads(self._input_schema_json)
 
 
+@dataclass(frozen=True, slots=True, init=False)
 class ProviderToolSchemaRegistry:
-    """Closed registry; only definitions supplied by trusted composition exist."""
+    """Closed immutable registry; only trusted composition supplies definitions."""
+
+    _definitions: Mapping[str, ProviderToolDefinition]
 
     def __init__(self, definitions: tuple[ProviderToolDefinition, ...] = ()) -> None:
         if not isinstance(definitions, tuple) or len(definitions) > MAX_TOOL_DEFINITIONS:
@@ -255,7 +258,10 @@ class ProviderToolSchemaRegistry:
         names = [item.name for item in definitions]
         if len(names) != len(set(names)):
             raise ProviderToolRegistryError("Tool names must be unique")
-        self._definitions = MappingProxyType({item.name: item for item in definitions})
+        object.__setattr__(
+            self, "_definitions",
+            MappingProxyType({item.name: item for item in definitions}),
+        )
 
     @property
     def names(self) -> tuple[str, ...]:
