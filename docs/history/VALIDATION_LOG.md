@@ -1,3 +1,27 @@
+## 2026-11-14 — ADR-080 CU-A Task evidence primitives and AgentContainer composition (FOCUSED + FULL BACKEND VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Exact developer-confirmed checkout: `9e28f8a0329a0aa6f8d5736dfbd9e0f537ea7c1b` (`git rev-parse HEAD`).
+- Composition regression command: `pytest -q backend/tests/test_agent_container_computer_use_composition.py` — **18 passed, 5 subtests passed in 0.21s**.
+- Focused ADR-080 command:
+  ```bash
+  pytest -q \
+    backend/tests/test_task_completion_evidence_store.py \
+    backend/tests/test_task_postcondition_verifier.py \
+    backend/tests/test_task_runner_computer_use_session_admission.py \
+    backend/tests/test_computer_use_session_store.py \
+    backend/tests/test_api_task_request_identity.py \
+    backend/tests/test_request_state_persistence.py \
+    backend/tests/test_computer_use_approval_api.py \
+    backend/tests/test_computer_use_operation_terminal_verification.py
+  ```
+- Focused result: **135 passed, 34 subtests passed in 1.27s**.
+- Full Backend command: `pytest -q backend/tests` — **2,982 passed, 11 skipped, 460 subtests passed in 16.19s**; zero failures.
+- Evidence provenance: exact checkout SHA, commands and terminal summaries were supplied by the developer from the local Mac. The assistant did not execute these tests.
+- This validates the evidence-store path composition correction, the focused evidence/verifier and ADR-080 regressions, and the complete Backend pytest suite at the exact checkout. It does not establish native macOS evidence capture, durable completion-attestation persistence/finalization, SessionCompleted authorization, cancellation/rejection/failure terminal transitions, or Desktop/macOS E2E.
+- **Status remains CU-A PARTIAL; CU-B BLOCKED. SessionCompleted remains fail-closed.** Preserve local Desktop changes and runtime artifacts under `backend/data/` and `data/`. Documentation synchronization is not tested.
+
+---
+
 ## 2026-11-14 — ADR-080 CU-A immutable Task Postcondition Manifest (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added a versioned Backend canonicalizer for Task postconditions. The manifest binds the normalized original Task text SHA-256 to a closed, bounded set of user-declared application state postconditions (application_running, application_focused). Backend—not the caller or Provider—assigns the verifier (macos.operation_state.v1) and evidence source (macos.accessibility).
