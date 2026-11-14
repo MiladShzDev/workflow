@@ -554,6 +554,7 @@ def apply_session_event(
     occurred_at: datetime,
     increment_iteration: bool = False,
     next_status: str | None = None,
+    completion_attestation: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     validate_session_snapshot(snapshot)
     if not isinstance(event_type, str) or event_type not in SESSION_EVENT_TYPES:
@@ -650,11 +651,31 @@ def apply_session_event(
     if event_type == "SessionCancellationRequested" and current in TERMINAL_SESSION_STATUSES:
         raise SessionConflict("Terminal Session cannot request cancellation")
     if event_type == "SessionCompleted":
-        # Evidence references alone are not an attestation. Keep this transition
-        # closed until the Backend-owned Task verifier/finalizer is composed.
-        raise SessionConflict(
-            "SessionCompleted requires a Backend-owned Task completion attestation"
+        manifest = snapshot.get("task_postcondition_manifest")
+        if not isinstance(manifest, dict) or not isinstance(completion_attestation, dict):
+            raise SessionConflict(
+                "SessionCompleted requires a persisted Backend Task completion attestation"
+            )
+        expected_binding = (
+            snapshot["request_id"], snapshot["session_id"], snapshot["conversation_id"],
+            manifest.get("task_sha256"), manifest.get("manifest_sha256"),
         )
+        actual_binding = (
+            completion_attestation.get("request_id"),
+            completion_attestation.get("session_id"),
+            completion_attestation.get("conversation_id"),
+            completion_attestation.get("task_sha256"),
+            completion_attestation.get("manifest_sha256"),
+        )
+        if (
+            actual_binding != expected_binding
+            or completion_attestation.get("verifier_id") != "macos.operation_state.v1"
+            or completion_attestation.get("evidence_source") != "macos.accessibility"
+            or completion_attestation.get("attestation_sha256") != payload.get("attestation_sha256")
+            or payload.get("attestation_id") != payload.get("attestation_sha256")
+            or payload.get("manifest_sha256") != manifest.get("manifest_sha256")
+        ):
+            raise SessionConflict("Task completion attestation binding is invalid")
 
     updated = dict(snapshot)
     updated["resource_budget"] = dict(snapshot["resource_budget"])
