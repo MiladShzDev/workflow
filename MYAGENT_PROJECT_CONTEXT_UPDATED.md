@@ -1,3 +1,9 @@
+## 2026-11-15 — CU-A Desktop validation update
+
+- Local developer report: `flutter test test/services/task_service_test.dart` passed **36 tests**; `flutter test test/native_inference_service_test.dart` passed **53 tests**.
+- Dart format modified the five target files on the initial invocation; a subsequent format invocation reported **0 changed**. The test runs preceded the final formatter pass, and no post-format test rerun is claimed.
+- Focused unit/regression evidence only; no live macOS/TCC/E2E acceptance. CU-A PARTIAL; CU-B BLOCKED.
+
 ## 2026-11-15 — CU-A Desktop terminal prompt cleanup follow-up
 
 - Fixed the cancellation/terminal-state race for Local Computer Use parent Requests. After cancellation is not confirmed, the Desktop checks the exact Backend Request status and removes the retained prompt only when that same Request is confirmed terminal. Unavailable/live/mismatched state retains the prompt.
