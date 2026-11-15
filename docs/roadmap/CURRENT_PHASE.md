@@ -1,3 +1,11 @@
+## 2026-11-15 — ADR-080 CU-A completion identity fence (FOCUSED LOCAL PASS; DEVELOPER-REPORTED)
+
+- The focused Backend suite covering completion finalization, attestation, Session persistence and Request completion guard passed: **71 passed, 12 subtests passed in 0.62s**.
+- Remaining CU-A work is not considered accepted by this focused test result; live macOS/TCC and end-to-end acceptance evidence remain open.
+- CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A completion Request/Session identity fence (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added fail-closed Request/Session immutable binding checks before and after Task postcondition capture and again at the SessionStore completion persistence boundary.
