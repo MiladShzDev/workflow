@@ -584,3 +584,11 @@ undefined
 - Local developer validation at checkout `1fb7a330aa6785d0ea93d633fb7208f12926ad48`: **49 Flutter tests passed**; formatter clean rerun **2 files, 0 changed**.
 - The first VS Code attempt was rejected by Desktop and does not prove observation. Next gate is a repeat of the exact no-activation/no-focus request, verifying the accepted Action and Backend result; if the observer cannot capture without focus, it must report unavailable.
 - CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — VS Code observation intent mismatch corrected
+
+- Corrected strict read-only observation intent recognition for “currently visible UI text” and the explicit com.microsoft.VSCode bundle ID; the parser now binds the leading user observation directive rather than requiring later safety paragraphs to match the same expression.
+- Added unit and proposal API regressions, including rejection of a mismatched application target.
+- Developer-reported focused Backend validation: **79 passed, 27 subtests passed** using pytest -q backend/tests/test_computer_use_application_intent.py backend/tests/test_computer_use_approval_api.py.
+- Next gate: repeat the exact VS Code request and inspect the real Backend Observer result. A proposal accepted by the API is not proof of capture or no-focus behavior. CU-A remains PARTIAL; CU-B remains BLOCKED.
