@@ -551,3 +551,11 @@ When recovery encounters an active/waiting-approval Session with a durable activ
 - Regression coverage: `test_recovery_defers_operation_proposal_with_active_provider_interaction`.
 - Commits: `4f20e89489414ba44bb5d2dc4c8299a6e295e53f`, `83fd3ee5175b03232851a97fe1f7605d98b86c59`.
 - Developer-reported validation: three focused Backend suites, **37 passed**; targeted `compileall` completed without reported error. Overall CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+### Active Request reconciliation after transient Operation-scope release (2026-11-15)
+
+- An `awaiting_computer_use` Request may have `computer_use_operation_id=None` after the transient Request-side Operation scope has been durably released, while its durable Session still retains the exact `active_operation_id` in `reconciliation_required`.
+- The cancellation-serialized Request reconciliation guard may invoke the reconciliation callback when the Request binding is either absent or equal to the requested Operation ID. A different non-empty binding and an in-flight Action admission MUST be rejected.
+- Absence of the Request-side binding is not Operation authorization. Before writing a Session event, the callback MUST validate immutable Request/Session identity and require the Session's `active_operation_id` to equal the exact terminal Operation ID. This validation runs under the Request admission/cancellation lock, preventing a concurrent Action admission from racing the reconciliation.
+- Terminal Request reconciliation retains its existing separate rules and must not emit resumable Provider feedback.
