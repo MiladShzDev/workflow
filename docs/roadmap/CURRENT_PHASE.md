@@ -35,3 +35,8 @@
 - Developer-reported focused Flutter tests for the cancellation-resolution service and native inference regressions: **58 passed**.
 - The three HTTP 409 messages are expected mocked conflict responses in race/unresolved cases; the test run ended successfully.
 - Dart formatter validation remains pending. Continue remaining CU-A implementation and focused non-E2E validation. CU-A remains PARTIAL; CU-B remains BLOCKED; all ADR-080 E2E remains deferred until the full CU-A through CU-H contract implementation and required dependencies are complete.
+
+## 2026-11-15 — CU-A terminal cleanup focused backend suite passed
+
+- Developer-reported result for the focused Approval Store, Operation Store, Agent Container composition, Session lifecycle and Request terminal cleanup suite: **82 passed, 5 subtests passed**.
+- Corrupt-record fail-closed regressions are included. Continue CU-A implementation and targeted tests; CU-A remains PARTIAL, CU-B remains BLOCKED, and ADR-080 E2E remains deferred until full CU-A through CU-H implementation and dependencies are complete.
