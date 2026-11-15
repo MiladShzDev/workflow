@@ -54,3 +54,9 @@
 
 - Developer-reported Session Store, Session lifecycle, Provider interaction correlation and Task Runner Session admission suites: **44 passed**.
 - Bounded no-follow Session file reading and symlink/oversize regressions are now locally validated. Continue CU-A implementation with targeted tests; CU-A remains PARTIAL, CU-B remains BLOCKED, and ADR-080 E2E remains deferred until full CU-A through CU-H implementation and required dependencies are complete.
+
+
+## 2026-11-15 — Next CU-A hardening slice: Session Store special-file boundaries
+
+- Implemented no-follow/nonblocking regular-file opens for Session lock, snapshot and event-ledger paths and preflight aggregate-size checks on append.
+- Added focused FIFO and append-overflow regressions. Run targeted Session Store/lifecycle tests before marking this slice validated. CU-A remains PARTIAL; CU-B remains BLOCKED; E2E remains deferred.
