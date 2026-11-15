@@ -226,19 +226,16 @@ class ComputerUseSessionStore:
         """
         if type(max_bytes) is not int or max_bytes < 0:
             raise ValueError("max_bytes must be a non-negative integer")
-        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
         try:
-            descriptor = os.open(path, flags)
+            descriptor = ComputerUseSessionStore._open_regular_file(
+                path,
+                flags=os.O_RDONLY,
+                label=label,
+            )
         except FileNotFoundError:
             return None
-        except OSError as exc:
-            if exc.errno == errno.ELOOP:
-                raise ValueError(f"{label} must not be a symlink") from exc
-            raise
         try:
             metadata = os.fstat(descriptor)
-            if not stat.S_ISREG(metadata.st_mode):
-                raise ValueError(f"{label} is not a regular file")
             if metadata.st_size > max_bytes:
                 raise ValueError(f"{label} exceeds its storage bound")
             chunks: list[bytes] = []
