@@ -310,6 +310,30 @@ class OperationActionAdmissionTests(unittest.TestCase):
         self.assertFalse(cancelled)
         self.assertEqual(called, [])
 
+    def test_reconciliation_guard_uses_fresh_active_or_terminal_request_state(self):
+        admitted = self.admit()
+        self.assertTrue(admitted.success)
+        self.assertTrue(self.request_manager.release_operation_action_admission(
+            "request-1", self.record["operation_id"], admitted.action["action_id"]
+        ))
+
+        active, active_status = self.request_manager.run_if_operation_reconciliation_allowed(
+            "request-1",
+            self.record["operation_id"],
+            lambda state: state["status"],
+        )
+        self.assertTrue(active)
+        self.assertEqual(active_status, "awaiting_computer_use")
+
+        self.assertTrue(self.request_manager.update_status("request-1", "cancelled"))
+        terminal, terminal_status = self.request_manager.run_if_operation_reconciliation_allowed(
+            "request-1",
+            self.record["operation_id"],
+            lambda state: state["status"],
+        )
+        self.assertTrue(terminal)
+        self.assertEqual(terminal_status, "cancelled")
+
     def test_conversation_binding_mismatch_rejects_without_claim(self):
         result = admit_operation_action(
             _action(),
