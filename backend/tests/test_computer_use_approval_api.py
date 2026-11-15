@@ -1100,6 +1100,30 @@ class ComputerUseApprovalApiTests(unittest.TestCase):
         self.assertEqual(accepted.status_code, 201)
         self.assertEqual(accepted.json()["proposal"]["action"], "observe_ui_text")
 
+    def test_observe_ui_text_accepts_explicit_visual_studio_code_bundle_intent(self):
+        prompt = (
+            "User: Observe the currently visible UI text in Visual Studio Code "
+            "(application bundle ID: com.microsoft.VSCode).\n\n"
+            "This is a strictly read-only observation request.\n\n"
+            "Do not launch, activate, focus, click, type, press keys, or modify any application.\n\n"
+            "Do not switch windows or change the active application.\n\n"
+            "If the visible UI text cannot be observed without activating or focusing the application, "
+            "stop and report that observation is unavailable.\n\n"
+            "Return only the text actually captured by the trusted local observation mechanism."
+        )
+        accepted = self._post_intent_bound_action(
+            "observe_ui_text",
+            {"application_id": "com.microsoft.VSCode"},
+            prompt,
+        )
+        self.assertEqual(accepted.status_code, 201)
+        proposal = accepted.json()["proposal"]
+        self.assertEqual(proposal["action"], "observe_ui_text")
+        self.assertEqual(
+            proposal["parameters"],
+            {"application_id": "com.microsoft.VSCode"},
+        )
+
     def test_observe_ui_text_rejects_model_supplied_window_selector(self):
         denied = self._post_intent_bound_action(
             "observe_ui_text",
