@@ -8591,3 +8591,9 @@ A typed ComputerUseSessionCompletionTrigger is now required by the Desktop compl
 - Developer-reported `flutter test test/native_inference_service_test.dart`: **50 passed** before formatting.
 - The following Dart formatter invocation changed the three target files. Clean formatter verification and a post-format Flutter test rerun remain pending.
 - This is focused Service-boundary evidence only; CU-A remains PARTIAL and CU-B remains BLOCKED.
+
+## 2026-11-15 — ADR-080 CU-A Desktop completion-trigger guard post-format validation
+
+- Developer-reported `dart format --set-exit-if-changed` result: **3 files, 0 changed**.
+- Developer-reported post-format `flutter test test/native_inference_service_test.dart`: **50 passed**.
+- The focused completion-trigger guard validation is closed. This does not complete CU-A; CU-A remains PARTIAL and CU-B remains BLOCKED.
