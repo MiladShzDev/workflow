@@ -434,12 +434,38 @@ void main() {
     expect(prompt, contains('"application":"TextEdit"'));
     expect(prompt, contains('"observe_ui_text"'));
     expect(prompt, contains('"application_id":"com.apple.textedit"'));
+    expect(prompt, contains('GLOBAL RUNNING-APPLICATION INVENTORY'));
+    expect(
+      prompt,
+      contains('NEVER return a computer_use_operation for this goal'),
+    );
+    expect(
+      prompt,
+      contains(
+        '{"type":"computer_use_action","action":"observe_running_applications","parameters":{},"timeout_seconds":30}',
+      ),
+    );
     expect(prompt, contains('"type_text"'));
     expect(prompt, contains('"observation_ref"'));
     expect(prompt, contains('Never invent aliases such as "open_application"'));
     expect(prompt, isNot(contains('"action":"open_application"')));
     expect(prompt, contains('Never propose TYPE_TEXT before a successful observation'));
     expect(prompt, contains('plus target_application, integer x and integer y'));
+  });
+
+  test('extracts target-free global running-application inventory Action', () {
+    const proposal = {
+      'type': 'computer_use_action',
+      'action': 'observe_running_applications',
+      'parameters': <String, dynamic>{},
+      'timeout_seconds': 30,
+    };
+    final decoded = NativeInferenceService.extractComputerUseAction(
+      jsonEncode(proposal),
+    );
+    expect(decoded, proposal);
+    expect(decoded?['action'], 'observe_running_applications');
+    expect(decoded?['parameters'], isEmpty);
   });
 
   test('extracts only structurally valid Operation proposal envelopes', () {
