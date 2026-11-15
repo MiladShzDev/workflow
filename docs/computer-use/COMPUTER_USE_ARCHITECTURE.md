@@ -250,3 +250,12 @@ Computer Use برای مشاهده/کنترل IDE یا Browser است؛ Local Ag
 The authenticated Desktop endpoint POST /api/v1/computer-use/sessions/{request_id}/complete no longer treats the client's completion assertion as proof of Task success. It returns trusted_completion_evidence_required and leaves Request state, pending approvals/Operations and request-scoped observation/visual Evidence unchanged. The focused API regression module was developer-run with 23 passed and 6 subtests passed on checkout 50ee7ea1ab15c7edb1ce053da0a627e3274efd1c.
 
 This is a fail-closed safety boundary, not a completed completion workflow. Backend-owned Task completion attestation, independently verified postconditions, recovery semantics and Desktop lifecycle adaptation remain open. Model text and client-provided references are not trusted completion proof.
+
+## 2026-11-15 — CU-A Desktop parent-cancellation terminal-race reconciliation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- Desktop Task cancellation now distinguishes Backend-confirmed cancellation, a cancellation race resolved by a validated terminal status read for the exact Request ID, and unresolved cancellation.
+- Only the first two outcomes release the exact Request's retained Computer Use prompt and stop local polling. If cancellation is not confirmed and the follow-up status is unavailable, malformed, mismatched or non-terminal, the prompt remains retained and the UI reports that cancellation could not be confirmed.
+- The shared resolution is used by both the normal parent-Task cancellation path and the pre-existing cleanup path used after Computer Use session/disclosure setup failures.
+- Source commits: TaskService a4561681d1dbc36e5fbd4e5df94e5f5ddbf37737; Desktop integration 172a15f61d3cd71aaf8bc3b40e404bc6575e8f88; regression test 871949513472223e29e7526e5a8cfa9f37fe8296.
+- Validation pending from desktop/: flutter test test/task_service_computer_use_cancellation_test.dart test/native_inference_service_test.dart; dart format --set-exit-if-changed lib/services/task_service.dart lib/main.dart test/task_service_computer_use_cancellation_test.dart.
+- This is Desktop parent-Request lifecycle cleanup only. It does not create/terminalize Backend Session state, prove macOS/TCC attribution, or establish overall CU-A/ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED; all ADR-080 E2E remains deferred.
