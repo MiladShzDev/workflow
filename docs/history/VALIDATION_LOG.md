@@ -57,3 +57,11 @@
 - This validates the targeted Approval Store and Operation Store regression coverage, Agent Container composition, Session lifecycle, and Request terminal cleanup suite after adding fail-closed behavior for corrupt/non-regular persisted approval records.
 - Evidence provenance: terminal output supplied by the developer. The assistant did not execute the command; no local checkout SHA was supplied.
 - Scope: focused backend regression tests only. No E2E, full ADR-080 acceptance, or live macOS/TCC attribution is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED. ADR-080 E2E remains deferred until complete CU-A through CU-H contract implementation and required dependencies are finished.
+
+
+## 2026-11-15 — CU-A durable Session file read hardening (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Replaced check-then-read access for Session event ledgers and snapshots with a bounded regular-file reader using `O_NOFOLLOW`, `fstat` regular-file validation and a bounded read loop. This closes the symlink time-of-check/time-of-use gap and rejects oversized records before reading their contents.
+- Added focused regressions for symlinked event ledgers, symlinked snapshots and oversized regular files.
+- Source commits: `c730183f9610fa52c986bb9d828a2526bfd8d184`, `7f5f3bdd91502090c32653cde53c97554ee543ce`; test commit: `f83aaeb718a4b5fcf7f1d981f9e67991c8fdb882`.
+- Local validation is pending. No PASS is claimed. Run the focused Session Store and lifecycle regression modules before treating this hardening as validated. This is not E2E or full ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
