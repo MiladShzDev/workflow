@@ -161,13 +161,24 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
         )
 
     def test_request_session_identity_drift_fails_before_observation_capture(self):
-        self.request_state["computer_use_provider_fingerprint"] = "d" * 64
-        result = self.finalizer.prepare(
-            session_id=self.session["session_id"],
-            request_id=self.session["request_id"],
-        )
-        self.assertEqual(result.status, "unverified")
-        self.assertEqual(result.reason, "task_session_identity_mismatch")
+        mismatches = {
+            "conversation_id": "different-conversation",
+            "provider": "different-provider",
+            "computer_use_provider_id": "different-provider",
+            "computer_use_model_id": "different-model",
+            "computer_use_provider_fingerprint": "d" * 64,
+        }
+        for field, value in mismatches.items():
+            with self.subTest(field=field):
+                original = self.request_state[field]
+                self.request_state[field] = value
+                result = self.finalizer.prepare(
+                    session_id=self.session["session_id"],
+                    request_id=self.session["request_id"],
+                )
+                self.assertEqual(result.status, "unverified")
+                self.assertEqual(result.reason, "task_session_identity_mismatch")
+                self.request_state[field] = original
         self.assertEqual(list(self.evidence.records_path.glob("*.json")), [])
         self.assertEqual(list(self.attestations.records_path.glob("*.json")), [])
 
