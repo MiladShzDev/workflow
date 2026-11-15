@@ -579,3 +579,7 @@ When recovery encounters an active/waiting-approval Session with a durable activ
 - Platform-specific prerequisites or diagnostics (including macOS TCC permission/process-attribution checks) may be investigated during implementation only as bounded technical checks; do not run the end-to-end Task workflow or label such checks E2E acceptance before the final gate.
 - At the final gate, execute the complete planned E2E matrix across the required Task lifecycle, multi-step observe/act/verify, completion evidence and attestation, cancellation, rejection, failure, recovery, privacy/disclosure and platform/TCC scenarios. Record exact environment, commands, results and failures in `docs/history/VALIDATION_LOG.md`.
 - Until the final E2E matrix passes, do not claim overall ADR-080 acceptance. CU-A/CU-B status remains governed by the implementation state and its non-E2E regression evidence; CU-B must not be unblocked prematurely.
+
+### CU-A evidence batch rollback journal retention (2026-11-15)
+
+If an in-process batch publication fails, the store attempts to remove every record already published by that call. The durable transaction marker is removed only when this rollback completes; if any published-record cleanup fails, the marker is retained so the next Store initialization can retry recovery. This prevents a failed cleanup from discarding the only recovery record. Focused regression coverage was added; local validation of this hardening is pending. This remains recoverable batch publication, not crash-atomic multi-file visibility.
