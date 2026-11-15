@@ -11,6 +11,7 @@ import threading
 from typing import Any, Iterator
 import uuid
 
+from agent.computer_use.session_lifecycle import assert_request_session_binding
 from agent.computer_use.session_domain import (
     SESSION_EVENT_TYPES,
     TERMINAL_SESSION_STATUSES,
@@ -576,6 +577,12 @@ class ComputerUseSessionStore:
                 or request_state.get("status") not in {"running", "awaiting_computer_use"}
             ):
                 raise SessionConflict("Parent Request is not active for Task completion")
+            try:
+                assert_request_session_binding(request_state, current)
+            except SessionConflict as exc:
+                raise SessionConflict(
+                    "Parent Request and Session identity do not match for Task completion"
+                ) from exc
             manifest = current.get("task_postcondition_manifest")
             if not isinstance(manifest, dict):
                 raise SessionConflict("Session has no verifiable Task postcondition manifest")
