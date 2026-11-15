@@ -1863,7 +1863,16 @@ class _AgentShellState extends State<AgentShell> {
     final requestId = 'api-${DateTime.now().microsecondsSinceEpoch}';
     final requestPrompt =
         '$promptWithContext\n\n${NativeInferenceService.computerUseOutputContract}';
-    _computerUseRequestPrompts.store(requestId, prompt);
+    if (!_computerUseRequestPrompts.store(requestId, prompt)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Too many active Computer Use sessions; finish or cancel one before starting another.',
+          ),
+        ),
+      );
+      return;
+    }
     setState(() {
       activeRequestId = requestId;
       taskRunning = true;
@@ -2034,7 +2043,16 @@ class _AgentShellState extends State<AgentShell> {
     final requestId =
         existingRequestId ?? 'local-${DateTime.now().microsecondsSinceEpoch}';
     if (computerUseEnabled && existingRequestId == null) {
-      _computerUseRequestPrompts.store(requestId, prompt);
+      if (!_computerUseRequestPrompts.store(requestId, prompt)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Too many active Computer Use sessions; finish or cancel one before starting another.',
+            ),
+          ),
+        );
+        return;
+      }
     }
     final modelId = configuration['model_kind'] == 'gguf'
         ? (configuration['model_path']?.toString() ?? '').split('/').last
