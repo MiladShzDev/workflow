@@ -48,3 +48,9 @@
 - Added focused regressions for symlinked event ledgers, symlinked snapshots and oversized regular files.
 - Source commits: `c730183f9610fa52c986bb9d828a2526bfd8d184`, `7f5f3bdd91502090c32653cde53c97554ee543ce`; test commit: `f83aaeb718a4b5fcf7f1d981f9e67991c8fdb882`.
 - Local validation is pending. No PASS is claimed. Run the focused Session Store and lifecycle regression modules before treating this hardening as validated. This is not E2E or full ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
+
+
+### CU-A durable Session bounded no-follow reads — focused tests passed (2026-11-15; DEVELOPER-REPORTED)
+
+- Backend focused suites for Session Store, Session lifecycle, Provider interaction correlation and Task Runner Session admission: **44 passed**.
+- This validates symlink and oversized-file rejection for durable Session files. Focused validation only; CU-A remains PARTIAL, CU-B remains BLOCKED and ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and dependencies. See `docs/history/VALIDATION_LOG.md`.
