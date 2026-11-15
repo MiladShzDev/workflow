@@ -18,3 +18,14 @@
 - Source commits: `1f233ffc48f4fcee2c5f7c91f9ffc97061765516`, `651d5d7732072bd11477b1db6fdc1714eb383c8f`; test commit: `52ff31f0d93c11310d0fc2fab852b3e7872d0213`.
 - Validation required from `backend/`: `pytest -q tests/test_macos_accessibility_observer.py tests/test_macos_task_postcondition_capture.py`; `swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift`; and `python -m compileall -q agent/computer_use/macos_accessibility_observer.py agent/computer_use/macos_adapter.py`.
 - No PASS is claimed. The assistant did not execute the developer's local macOS commands. This source hardening does not prove TCC responsible-process attribution; that requires bounded live Debug-build diagnostics and remains separate from final ADR-080 E2E.
+
+## 2026-11-15 — ADR-080 CU-A AX process-identity binding (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- From `backend/`, developer-reported command:
+  `pytest -q tests/test_macos_accessibility_observer.py tests/test_macos_task_postcondition_capture.py`
+- Result: **24 passed, 1 skipped in 0.07s**.
+- From `backend/`, `swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift` returned to the shell without reported errors.
+- From `backend/`, `python -m compileall -q agent/computer_use/macos_accessibility_observer.py agent/computer_use/macos_adapter.py` completed without reported errors.
+- Evidence provenance: terminal output supplied by the developer; the assistant did not execute these local commands. The exact local checkout SHA was not supplied.
+- This closes the focused local pytest, Swift type-check and Python compilation gate for the AX process-identity binding change. It does not prove live TCC responsible-process attribution, packaged Debug-build behavior, full CU-A acceptance, or overall ADR-080 acceptance.
+- **Status: FOCUSED LOCAL PASS (developer-reported). CU-A remains PARTIAL; CU-B remains BLOCKED.** All ADR-080 E2E remains deferred until the complete CU-A through CU-H contract implementation and required dependencies are finished.
