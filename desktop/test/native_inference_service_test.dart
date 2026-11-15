@@ -45,7 +45,10 @@ void main() {
     });
 
     test('rejects invalid registry bounds and empty context', () {
-      expect(() => ComputerUseRequestPromptRegistry(maxEntries: 0), throwsArgumentError);
+      expect(
+        () => ComputerUseRequestPromptRegistry(maxEntries: 0),
+        throwsArgumentError,
+      );
       final registry = ComputerUseRequestPromptRegistry();
       expect(() => registry.store(' ', 'prompt'), throwsArgumentError);
       expect(() => registry.store('request-1', ' '), throwsArgumentError);
