@@ -678,3 +678,9 @@ undefined
 - Focused Flutter regression reported by developer: **50 passed** before formatting.
 - Formatter then changed the three targeted Desktop files. Clean formatter verification and post-format focused test rerun are the next local validation gates.
 - CU-A remains PARTIAL; do not begin CU-B until CU-A acceptance criteria are met.
+
+## 2026-11-15 — CU-A Desktop completion-trigger guard validation closed
+
+- Clean formatter check: developer-reported **3 files, 0 changed**.
+- Post-format focused Flutter test: developer-reported **50 passed**.
+- The focused validation gate for this hardening slice is closed. CU-A overall remains PARTIAL; continue with remaining CU-A acceptance work before CU-B.
