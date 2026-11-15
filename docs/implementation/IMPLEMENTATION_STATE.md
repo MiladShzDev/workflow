@@ -1000,3 +1000,12 @@ A source-only change is never called validated. A developer-reported result must
 - Observer source reads the target process's own `AXFocusedWindow` and does not activate/focus the target application. The returned elements have `focused=false`. Evidence is still local-source untrusted content.
 - Opaque observation ref `G9dgaLkOUy7IKtQ_em8nYuk9b9KZU1NItNi9jMVHbOI`; content SHA-256 `f014d7e704c38bccc29fe22182453272a47f9aaa598d0656addf8a0b89a9c37f`.
 - Scope: live observer invocation and target binding are demonstrated; meaningful editor text extraction and full CU-A acceptance are not. CU-A PARTIAL; CU-B BLOCKED.
+
+## 2026-11-15 — VS Code Accessibility child traversal diagnostics (FOCUSED BACKEND PASS)
+
+- Root cause candidate: macos_accessibility_observer.swift previously returned from a node whenever AXChildren could not be read or cast, treating all such cases as normal leaves. That could silently produce a sparse tree marked complete. The prior live VS Code evidence did not include per-node AX status, so the cause of that exact result remains unconfirmed.
+- Observer now treats AXError .noValue as a normal leaf; any other AXChildren read error or malformed child value sets truncated = true. This corrects completeness reporting, not the underlying availability of editor text.
+- Commits: source a1ac289f1ac857ef3c88f2d51d93b99761947e3e; regression guard 31c72a5d59ed3d962958eb10e5e934206384c365.
+- Developer-reported local checks from backend/: pytest -q tests/test_macos_accessibility_observer.py — 15 passed, 1 skipped; swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift — no reported errors.
+- No application focus, activation, click, typing or setting change was performed. AXEnhancedUserInterface was not enabled. Repeat the same read-only VS Code observation to learn whether the result is now truncated or remains complete with sparse content.
+- Scope is focused regression validation and Swift type-check only. Useful/full editor text extraction remains unproven. CU-A remains PARTIAL; CU-B remains BLOCKED.
