@@ -980,3 +980,14 @@ A source-only change is never called validated. A developer-reported result must
 - Developer-reported local validation at exact checkout `1fb7a330aa6785d0ea93d633fb7208f12926ad48`: native inference Flutter suite **49 passed**; formatter clean rerun **2 files, 0 changed**.
 - The attempted VS Code observation did not produce an accepted Action/Backend completion; the model's raw `computer_use_complete` text was rejected. No successful targeted UI capture is claimed.
 - CU-A remains PARTIAL; CU-B remains BLOCKED. The actual macOS no-focus observer capability and full Backend-owned completion acceptance remain open gates.
+
+
+## 2026-11-15 — VS Code explicit observation intent binding (BACKEND FOCUSED PASS)
+
+- Failure observed: Backend rejected the correctly formed observe_ui_text proposal for com.microsoft.VSCode as observation_target_does_not_match_explicit_user_intent.
+- Cause: the observation-intent recognizer did not accept “currently visible UI text”, lacked the VS Code bundle-ID mapping, and matched against the complete multi-paragraph user turn rather than its leading explicit directive.
+- Fix: recognize the visible UI-text phrase and com.microsoft.VSCode; resolve the leading observation directive independently of subsequent read-only constraints. Exact application matching and fail-closed behavior remain in place.
+- Regression tests added for the full user wording, exact VS Code bundle, wrong-bundle rejection, and API proposal admission.
+- Source commits: 2ba95ee55b82e6c5d3df0f91ea517fb02f4dca3c, 1f9928545d1cf1d9a0ac87906f6d82678c32a775, 92ac0c5d017ff082a5717477aabcf6930bf64630, befd066f8a52cc37dabe3e49310912bf38c3b715, 4ca61a819e8d8af6cab11f71db37a204452f4362.
+- Developer-reported local validation: pytest -q backend/tests/test_computer_use_application_intent.py backend/tests/test_computer_use_approval_api.py — **79 passed, 27 subtests passed in 0.85s**.
+- Scope is limited to parser/intent binding and proposal API admission. No live macOS observation or no-focus capability is established. CU-A remains PARTIAL; CU-B remains BLOCKED.
