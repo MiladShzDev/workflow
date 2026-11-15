@@ -2083,3 +2083,11 @@ The exact Action request fence is released only after the terminal ledger write 
 - Developer-reported focused Backend validation: **63 passed in 0.66s** across the four Operation admission, terminal verification, Task/Session lifecycle and Session-store suites.
 - Targeted `compileall` for the four affected Backend modules completed without reported errors.
 - Validation provenance and limits are recorded in `docs/history/VALIDATION_LOG.md`. No exact local checkout SHA was supplied; no full Backend, live macOS/TCC, Desktop/macOS E2E or overall ADR-080 acceptance is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+## 2026-11-15 — ADR-080 CU-A Task postcondition evidence provenance and process-instance binding
+
+- Corrected Task completion evidence capture to use the trusted read-only Swift Accessibility helper instead of the osascript / System Events process query. The helper requires Accessibility trust, resolves the exact bundle ID, reads the AX application role, and for application_focused cross-checks NSWorkspace.frontmostApplication with the target application's AX focused window. It does not activate or focus the target.
+- Capture now binds PID and launch-date-derived process-instance identity, re-resolves the bundle ID after observation, and fails closed if the process instance changes. The independent Task verifier requires the exact process-instance field in the persisted evidence.
+- The public evidence provenance remains macos.accessibility / ui.accessibility, now aligned with the actual capture mechanism. Operation-level System Events paths are unchanged.
+- Source commits: Swift helper a6da902751c849a812267c8c412552dc6436ec1e, Python observer 3a80209b97a8d287f6da51c607f61b519980c6bf, adapter d1bb727f36f0b23781d1d313e69396a176504890, evidence capture/verifier b2d60900a40b6ce7af9f40ce9de9e32a2fb94f80 and 17d504c4ea7ee65be6d66fbb57aedb5297831799; regression commits are recorded in the Validation Log.
+- Local validation pending: focused Backend pytest modules, Swift helper type-check and compileall must be run on the developer Mac. No test/build PASS is claimed. Live helper TCC responsible-process attribution and Desktop/macOS E2E remain open. CU-A remains PARTIAL; CU-B remains BLOCKED.
