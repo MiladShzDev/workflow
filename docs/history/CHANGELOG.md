@@ -2002,3 +2002,9 @@ The exact Action request fence is released only after the terminal ledger write 
 - Developer-reported focused Flutter test: `flutter test test/native_inference_service_test.dart` — **50 passed**.
 - The subsequent Dart formatter invocation changed all three targeted Desktop files. A clean formatter rerun and a post-format Flutter test rerun remain pending.
 - This validates the focused trigger-guard regression before formatting only; it does not establish overall CU-A acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+## 2026-11-15 — ADR-080 CU-A completion-trigger guard post-format validation
+
+- Developer-reported clean formatter check: **3 files, 0 changed**.
+- Developer reran `flutter test test/native_inference_service_test.dart` after formatting: **50 passed**.
+- The focused Desktop regression is now validated after formatting. No local checkout SHA was supplied. Overall CU-A remains PARTIAL; CU-B remains BLOCKED.
