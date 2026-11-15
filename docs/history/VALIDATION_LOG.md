@@ -3088,3 +3088,13 @@ git diff --check
 - **Result:** first formatter invocation changed the test file; developer reran both test and formatter, with clean result `Formatted 2 files (0 changed)`. Local formatter change to `desktop/test/native_inference_service_test.dart` is retained and is not part of documentation commits.
 - **Behavioral attempt:** VS Code read-only UI text request returned raw model-authored `computer_use_complete` JSON claiming completion and repetitive IntelliSense text, but Desktop reported no valid Computer Use proposal/completion and no action. This is a rejected model response, not Backend observation evidence; no UI text result is validated.
 - **Scope:** prompt-routing regression validation PASS only. No claim of macOS no-focus UI capture or end-to-end Computer Use acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. Evidence supplied by developer; assistant did not run local tests.
+
+
+## 2026-11-15 — VS Code observation intent binding (LOCAL BACKEND PASS; DEVELOPER-REPORTED)
+
+- **Failure reproduced by developer:** observe_ui_text proposal targeting com.microsoft.VSCode was rejected with observation_target_does_not_match_explicit_user_intent. No action executed.
+- **Correction:** observation intent parsing now recognizes “currently visible UI text”, maps the explicit VS Code bundle ID, and extracts the leading observation directive separately from later safety constraints.
+- **Regression coverage:** complete multi-paragraph request parsing, exact bundle acceptance, wrong-bundle rejection, and proposal API admission.
+- **Command:** pytest -q backend/tests/test_computer_use_application_intent.py backend/tests/test_computer_use_approval_api.py.
+- **Developer-supplied result:** **79 passed, 27 subtests passed in 0.85s**.
+- **Evidence scope:** Backend parser and API proposal admission only. No live macOS Observer result, UI text capture, or no-focus capability has been demonstrated. CU-A remains PARTIAL; CU-B remains BLOCKED.
