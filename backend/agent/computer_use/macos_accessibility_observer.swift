@@ -244,6 +244,11 @@ if input.count <= 4096,
     let processInstanceID = "\(processID):\(Int64(launchDate.timeIntervalSince1970 * 1000))"
     let appElement = AXUIElementCreateApplication(application.processIdentifier)
     AXUIElementSetMessagingTimeout(appElement, Float(timeout))
+    var accessibilityProcessID: pid_t = 0
+    guard AXUIElementGetPid(appElement, &accessibilityProcessID) == .success,
+          accessibilityProcessID == application.processIdentifier else {
+        emitTaskPostcondition("unavailable", applicationID, condition)
+    }
     var rawRole: CFTypeRef?
     guard AXUIElementCopyAttributeValue(
         appElement, kAXRoleAttribute as CFString, &rawRole
@@ -265,6 +270,13 @@ if input.count <= 4096,
             ) == .success,
                   let focusedWindow = rawFocusedWindow,
                   CFGetTypeID(focusedWindow) == AXUIElementGetTypeID() else {
+                emitTaskPostcondition("unavailable", applicationID, condition)
+            }
+            var focusedWindowProcessID: pid_t = 0
+            guard AXUIElementGetPid(
+                focusedWindow as! AXUIElement, &focusedWindowProcessID
+            ) == .success,
+                  focusedWindowProcessID == application.processIdentifier else {
                 emitTaskPostcondition("unavailable", applicationID, condition)
             }
         }
