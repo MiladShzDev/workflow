@@ -14,6 +14,38 @@ enum ComputerUseSessionCompletionTrigger {
   parentRequestTerminal,
 }
 
+/// Bounded Desktop cache for the original prompt needed by Session continuation.
+///
+/// Entries are retained while a Task Session may continue, but terminal cleanup
+/// can remove them explicitly. The bound also covers API-provider Sessions.
+class ComputerUseRequestPromptRegistry {
+  ComputerUseRequestPromptRegistry({this.maxEntries = 32}) {
+    if (maxEntries < 1) {
+      throw ArgumentError.value(maxEntries, 'maxEntries', 'must be positive');
+    }
+  }
+
+  final int maxEntries;
+  final Map<String, String> _prompts = <String, String>{};
+
+  int get length => _prompts.length;
+
+  String? get(String requestId) => _prompts[requestId];
+
+  void store(String requestId, String prompt) {
+    if (requestId.trim().isEmpty || prompt.trim().isEmpty) {
+      throw ArgumentError('A request ID and original prompt are required.');
+    }
+    _prompts.remove(requestId);
+    _prompts[requestId] = prompt;
+    while (_prompts.length > maxEntries) {
+      _prompts.remove(_prompts.keys.first);
+    }
+  }
+
+  String? remove(String requestId) => _prompts.remove(requestId);
+}
+
 /// Read-only view of the native inference readiness contract.
 ///
 /// This client exposes model lifecycle operations and read-only runtime readiness.
