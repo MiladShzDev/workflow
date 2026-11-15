@@ -161,6 +161,13 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     self.store_record(**override)
 
+    def test_batch_rejects_unknown_record_fields_before_writing(self):
+        values = dict(self.binding)
+        values["provider_claim"] = True
+        with self.assertRaises(ValueError):
+            self.store.store_observations([values])
+        self.assertEqual(list((self.root / "records").glob("*.json")), [])
+
     def test_empty_and_oversized_evidence_are_rejected(self):
         with self.assertRaises(ValueError):
             self.store_record(content=b"")
