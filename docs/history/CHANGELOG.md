@@ -1890,3 +1890,11 @@ The exact Action request fence is released only after the terminal ledger write 
 - Removed the redundant AppDelegate.applicationDidFinishLaunching override whose superclass call caused the reported Objective-C unrecognized-selector exception during Debug launch.
 - Documented the Debug requirement to provide the same 64-character lowercase-hex MYAGENT_LOCAL_CLIENT_TOKEN to the external Backend process and Xcode Runner process. The token remains local and must not be committed.
 - Local Xcode/Backend retest is pending; no runtime PASS is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — macOS Debug Runner startup smoke test
+
+- Developer confirmed successful Debug Runner launch, main-screen display and basic UI interactivity with the separately started Backend.
+- Backend startup was confirmed by Uvicorn's application-startup-complete message on `127.0.0.1:8765`.
+- This is an initial startup/UI smoke test only; authenticated Computer Use, live capture/TCC, native Action execution and end-to-end acceptance remain unverified. CU-A remains PARTIAL; CU-B remains BLOCKED.
+- The locally generated token was exposed in conversation and must be rotated before continued testing; never commit or log token values.
