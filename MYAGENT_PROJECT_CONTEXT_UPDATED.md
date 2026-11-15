@@ -1,3 +1,12 @@
+## 2026-11-15 — ADR-080 CU-A evidence batch rollback recovery validation
+
+- Developer-reported local validation from `backend/`: the focused four-module pytest suite passed **46 tests and 14 subtests in 0.24s**; `python -m compileall -q agent/computer_use/task_completion_evidence_store.py agent/computer_use/task_postcondition_evidence_capture.py` completed without reported errors.
+- This run includes the rollback-failure recovery regression added after the earlier 45-test run. The test covers retaining the durable journal when immediate rollback cannot remove a published record, then recovering on Store initialization.
+- Source/test commits: `3e09db30062cc2c783a929f576e990ebe73ed287` and `d1775c21ca672ef2dc235f140b3d280b9624067c`.
+- Evidence is developer-reported; no assistant-side local execution or exact local checkout SHA is claimed. Focused validation only. CU-A remains PARTIAL; CU-B remains BLOCKED; ADR-080 E2E remains deferred to the final CU-A–CU-H acceptance gate.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A Task evidence batch persistence
 
 - Implemented bounded batch persistence for Task postcondition Evidence. The Store prevalidates and stages all records before publishing, checks capacity/idempotency under one lock, uses a durable transaction marker for startup rollback after interrupted batches, removes abandoned staging files, and rolls back records published by the current call when publication fails. Single-record API compatibility is retained.
