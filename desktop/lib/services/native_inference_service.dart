@@ -226,6 +226,11 @@ Fresh local AX evidence:
     };
   }
 
+  /// Global inventory is a terminal read-only Action; its result must not
+  /// trigger another model proposal that could introduce unrelated side effects.
+  static bool isTerminalComputerUseAction(String action) =>
+      action == 'observe_running_applications';
+
   /// Gives the model a stage-specific continuation instead of replaying the original user turn.
   static String buildComputerUseContinuationPrompt({
     required String completedAction,
