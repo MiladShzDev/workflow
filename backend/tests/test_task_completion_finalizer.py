@@ -25,6 +25,7 @@ class FakeTaskCompletionCaptureAdapter:
     def capture_task_postcondition(self, *, request_id, application_id, condition):
         observed_at = datetime.now(timezone.utc).isoformat()
         return {
+            "schema_version": 1,
             "application_id": application_id,
             "condition": condition,
             "observed": True,
@@ -117,6 +118,7 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
     def add_evidence(self):
         observed_at = datetime.now(timezone.utc).isoformat()
         payload = {
+            "schema_version": 1,
             "application_id": "com.example.editor",
             "condition": "application_running",
             "observed": True,
