@@ -8683,7 +8683,7 @@ The Backend reconciliation guard now permits a still-active Computer Use Request
 
 - Developer-reported local validation at checkout `77e18d4413eb35c0b87bede4036c16131e81565e` on `main`: focused Backend suite **88 passed, 1 skipped, 19 subtests passed**; Swift Accessibility helper type-check, targeted Python compileall and `git diff --check` completed without reported errors.
 - This closes focused local validation for Task postcondition evidence provenance and process-instance binding. It does not establish live Debug helper TCC responsible-process attribution or Desktop/macOS E2E.
-- **Current status:** CU-A PARTIAL; CU-B BLOCKED. Next gate is live Debug macOS TCC attribution and end-to-end Backend-owned Task completion validation. Do not start CU-B or enable new Actions before CU-A acceptance.
+- **Current status:** CU-A PARTIAL; CU-B BLOCKED. Next intermediate work is focused non-E2E implementation validation. Bounded TCC attribution diagnostics are permitted, but defer the Backend-owned Task-completion E2E workflow until the final ADR-080 acceptance gate. Do not start CU-B or enable new Actions before CU-A acceptance.
 - Detailed evidence: `docs/history/VALIDATION_LOG.md`; implementation status: `docs/implementation/IMPLEMENTATION_STATE.md`; next work: `docs/roadmap/CURRENT_PHASE.md`.
 
 
