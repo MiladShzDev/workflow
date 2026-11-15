@@ -688,8 +688,14 @@ class RequestStateManager:
                 return False, {"reconciliation_rejected": "computer_use_request_unavailable"}
             status = state.get("status")
             if status == "awaiting_computer_use":
+                # The Request scope may already have been released after the
+                # Operation's terminal outcome became durable. In that case,
+                # the callback must independently prove the exact Operation
+                # against the durable Session while this lock excludes a new
+                # Action admission. A different non-empty Request binding is
+                # never eligible for reconciliation.
                 if (
-                    state.get("computer_use_operation_id") != operation_id
+                    state.get("computer_use_operation_id") not in (None, operation_id)
                     or state.get("computer_use_execution_admitted") is True
                 ):
                     return False, {"reconciliation_rejected": "active_operation_scope_mismatch"}
