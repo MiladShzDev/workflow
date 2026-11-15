@@ -114,7 +114,7 @@ _COMPOUND_LAUNCH_FOCUS_PERSIAN = re.compile(
     r"\s+و\s+(?:(?:آن|همان)\s+را\s+)?(?:فعال|فوکوس)\s+کن[.!؟]*"
 )
 _OBSERVE_ENGLISH = (
-    re.compile(r"(?:please\s+)?(?:read|inspect|observe)\s+(?:the\s+)?(?:ui\s+text|text|ui)\s+(?:in|of)\s+(?:the\s+)?(.+?)(?:\s*\(application\s+bundle\s+id:\s*[A-Za-z0-9.-]+\))?(?:\s+(?:app|application))?[.!?]*", re.IGNORECASE),
+    re.compile(r"(?:please\s+)?(?:read|inspect|observe)\s+(?:the\s+)?(?:(?:currently\s+)?visible\s+)?(?:ui\s+text|text|ui)\s+(?:in|of)\s+(?:the\s+)?(.+?)(?:\s*\(application\s+bundle\s+id:\s*[A-Za-z0-9.-]+\))?(?:\s+(?:app|application))?[.!?]*", re.IGNORECASE),
     re.compile(r"(?:please\s+)?(?:inspect|observe)\s+(?:the\s+)?(.+?)(?:\s+(?:app|application))?\s+ui[.!?]*", re.IGNORECASE),
 )
 _OBSERVE_PERSIAN = (
