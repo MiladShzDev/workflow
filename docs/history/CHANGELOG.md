@@ -26,3 +26,10 @@
 - Desktop now releases the matching retained Session prompt and stops polling only for confirmed cancellation or a validated terminal Request status. Unknown/live/mismatched status preserves the context and reports unresolved cancellation.
 - Added focused TaskService regressions for confirmed cancellation, terminal-race resolution, live Request, mismatched Request identity and blank ID.
 - Local Flutter test/formatter validation is pending; CU-A remains PARTIAL, CU-B remains BLOCKED and ADR-080 E2E remains deferred.
+
+
+## 2026-11-15 — CU-A Desktop parent-cancellation reconciliation focused tests passed
+
+- Developer-reported focused Flutter command covering `task_service_computer_use_cancellation_test.dart` and `native_inference_service_test.dart`: **58 tests passed**.
+- Mocked HTTP 409 cancellation-conflict messages appeared in the expected race/unresolved test cases; the suite ended with `All tests passed!`.
+- Dart formatter validation remains pending. This closes only the focused Desktop regression-test gate; CU-A remains PARTIAL, CU-B remains BLOCKED and ADR-080 E2E remains deferred until the full contract implementation is complete.
