@@ -236,15 +236,15 @@ Fresh local AX evidence:
   /// Such a request has no follow-up interaction, so its successful observation
   /// is the final result and must not be sent back to the model for another proposal.
   static bool isStrictReadOnlyUiObservationRequest(String prompt) {
-    final normalized = prompt.trim().replaceAll(RegExp(r'\\s+'), ' ').toLowerCase();
+    final normalized = prompt.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
     final requestsVisibleUiText = RegExp(
-      r'\\b(observe|read|capture)\\b.*\\b(currently visible|visible)\\b.*\\b(ui|user interface)\\b.*\\btext\\b',
+      r'\b(observe|read|capture)\\b.*\\b(currently visible|visible)\\b.*\\b(ui|user interface)\\b.*\\btext\\b',
       dotAll: true,
     ).hasMatch(normalized);
     final explicitlyReadOnly = normalized.contains('strictly read-only') ||
         normalized.contains('strict read-only');
     final prohibitsInteraction = RegExp(
-      r'\\bdo not\\b.*\\b(launch|activate|focus|click|type|press keys?|modify|switch windows?)\\b',
+      r'\bdo not\\b.*\\b(launch|activate|focus|click|type|press keys?|modify|switch windows?)\b',
       dotAll: true,
     ).hasMatch(normalized);
     return requestsVisibleUiText &&
