@@ -1172,3 +1172,11 @@ A source-only change is never called validated. A developer-reported result must
 - **E2E is a final-stage gate only:** defer all ADR-080 end-to-end tests until the complete contract implementation and its dependencies are finished. Do not run E2E workflows between implementation batches.
 - Continue with focused unit/regression tests and static/type/compile/contract checks for each batch. Bounded TCC/platform diagnostics are not E2E and must not be recorded as E2E acceptance.
 - Final E2E matrix and its exact results belong in `docs/history/VALIDATION_LOG.md`. Until then, do not claim overall ADR-080 acceptance; CU-B remains blocked.
+
+## 2026-11-15 — CU-A durable evidence batch crash recovery focused validation
+
+- Developer-reported focused Backend validation: **45 passed, 14 subtests passed** across evidence store, postcondition evidence capture, verifier and completion finalizer tests.
+- Targeted Python `compileall` for the evidence store and capture modules completed without reported errors.
+- This closes the focused local regression gate for durable batch journal recovery and fail-closed handling of corrupt journals. It does not establish full CU-A acceptance, live macOS/TCC behavior or E2E acceptance.
+- Evidence source: terminal output supplied by the developer; the assistant did not run the commands.
+- CU-A remains PARTIAL; CU-B remains BLOCKED. Continue with remaining CU-A contract gaps using focused non-E2E validation; keep all ADR-080 E2E tests deferred to final acceptance.
