@@ -1,3 +1,9 @@
+## 2026-11-15 — CU-A local validation update
+
+- Developer-reported Desktop tests: TaskService **36 passed**; native inference **53 passed**.
+- Final formatter invocation: five files, **0 changed**, after an initial format operation. Tests preceded the final formatting pass; no post-format test rerun is claimed.
+- CU-A remains PARTIAL pending broader acceptance evidence; CU-B remains BLOCKED.
+
 ## 2026-11-15 — CU-A Desktop terminal prompt cleanup follow-up
 
 - Desktop now closes the race between cancellation and an already-terminal parent Request: exact prompt cleanup after cancellation refusal requires a Backend status lookup confirming the same Request is terminal. No cleanup occurs on unknown or live state.
