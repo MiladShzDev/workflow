@@ -5,6 +5,7 @@ import json
 import re
 import platform
 import subprocess
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -227,6 +228,123 @@ class MacOSAccessibilityObserver:
                     or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in item["name"])
                     or (bundle_id is not None and (not isinstance(bundle_id, str) or not bundle_id or len(bundle_id) > 256 or "/" in bundle_id or "\\" in bundle_id or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in bundle_id)))):
                     raise RuntimeError("macOS Accessibility discovery returned invalid process metadata")
+        return raw
+
+    def capture_task_postcondition(
+        self,
+        *,
+        request_id: str,
+        application_id: str,
+        condition: str,
+        timeout_seconds: int = 15,
+    ) -> dict[str, Any] | None:
+        """Capture exact Task application state using the trusted AX helper."""
+        if platform.system() != "Darwin":
+            raise RuntimeError("macOS Accessibility verification is available only on macOS")
+        if (
+            self._process_manager is None
+            or not isinstance(request_id, str)
+            or not request_id
+            or request_id != request_id.strip()
+            or len(request_id) > 256
+            or not isinstance(application_id, str)
+            or not application_id
+            or application_id != application_id.strip()
+            or len(application_id) > 256
+            or "/" in application_id
+            or "\\" in application_id
+            or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in application_id)
+            or condition not in {"application_running", "application_focused"}
+            or type(timeout_seconds) is not int
+            or not 1 <= timeout_seconds <= 30
+        ):
+            raise ValueError("Task postcondition observation request is invalid")
+
+        payload = json.dumps(
+            {
+                "scope": "task_postcondition",
+                "application_id": application_id,
+                "condition": condition,
+                "timeout_seconds": timeout_seconds,
+            },
+            separators=(",", ":"),
+        ).encode("utf-8")
+        helper = Path(__file__).with_name("macos_accessibility_observer.swift")
+        if helper.is_symlink() or not helper.is_file():
+            raise RuntimeError("Trusted macOS Accessibility observer helper is unavailable")
+
+        request_token = ProcessManager.set_request_id(request_id)
+        try:
+            managed = self._process_manager.run(
+                "/usr/bin/swift",
+                [str(helper)],
+                Path.cwd(),
+                timeout_seconds,
+                input_data=payload,
+            )
+        finally:
+            ProcessManager.reset_request_id(request_token)
+        if managed.cancelled:
+            raise RuntimeError("Task postcondition Accessibility observation was cancelled")
+        if managed.timed_out:
+            raise RuntimeError("Task postcondition Accessibility observation timed out")
+        if not managed.success:
+            detail = (managed.stderr or managed.stdout).strip()
+            raise RuntimeError(
+                detail or "Task postcondition Accessibility observation failed"
+            )
+        try:
+            raw = json.loads(managed.stdout)
+        except (TypeError, json.JSONDecodeError) as exc:
+            raise RuntimeError(
+                "Task postcondition Accessibility helper returned invalid JSON"
+            ) from exc
+        required = {
+            "schema_version", "status", "application_id", "condition", "observed",
+            "pid", "process_instance_id", "observed_at", "source_adapter_id",
+            "capability_id", "capability_operation",
+        }
+        if (
+            not isinstance(raw, dict)
+            or set(raw) != required
+            or type(raw.get("schema_version")) is not int
+            or raw.get("schema_version") != 1
+            or raw.get("application_id") != application_id
+            or raw.get("condition") != condition
+            or raw.get("status") not in {"complete", "unavailable"}
+            or raw.get("source_adapter_id") != "macos.accessibility"
+            or raw.get("capability_id") != "ui.accessibility"
+            or raw.get("capability_operation") != "verify_application_state"
+        ):
+            raise RuntimeError(
+                "Task postcondition Accessibility helper returned an invalid result"
+            )
+        if raw["status"] == "unavailable":
+            return None
+        process_id = raw.get("pid")
+        process_instance_id = raw.get("process_instance_id")
+        observed_at = raw.get("observed_at")
+        if (
+            type(raw.get("observed")) is not bool
+            or type(process_id) is not int
+            or process_id <= 0
+            or not isinstance(process_instance_id, str)
+            or re.fullmatch(rf"{process_id}:[0-9]{1,16}", process_instance_id) is None
+            or not isinstance(observed_at, str)
+        ):
+            raise RuntimeError(
+                "Task postcondition Accessibility helper returned malformed evidence"
+            )
+        try:
+            timestamp = datetime.fromisoformat(observed_at.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise RuntimeError(
+                "Task postcondition Accessibility helper returned malformed timestamp"
+            ) from exc
+        if timestamp.tzinfo is None or timestamp.utcoffset() is None:
+            raise RuntimeError(
+                "Task postcondition Accessibility helper returned a naive timestamp"
+            )
         return raw
 
     def observe(
