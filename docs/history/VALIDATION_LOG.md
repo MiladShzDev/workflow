@@ -1,6 +1,7 @@
 ## 2026-11-15 — ADR-080 CU-A Task evidence batch persistence (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Source changes: backend/agent/computer_use/task_completion_evidence_store.py and backend/agent/computer_use/task_postcondition_evidence_capture.py.
+- Source commits: b50363c97e0d5ad6562fbe08e4b88003f6852f62, 9e5804cb11dc3eb1ca2958ca4579712740e868d1, c645e0a43beb4e9d39a799c5ead8fc1de652af81 and 9a1648f46e595a4113a026b8ae7b5fae6ec7e489. Test commits: f4f60a9545221f1c9ef33fb64765016b28adc460, 695a05cdf4b81e13565d273facde3bb512f97673 and 10080529549782cc5b5aa5a19322be9a5bd00ac9.
 - Regression changes: backend/tests/test_task_completion_evidence_store.py and backend/tests/test_task_postcondition_evidence_capture.py.
 - The Evidence Store now provides bounded multi-record publication with preflight validation, capacity/idempotency checks under one file lock, staging/fsync before publication and rollback of records published by the current call if publication fails. The single-observation API remains compatible and delegates to the batch API.
 - Capture persists all Task postconditions through one batch call and fails closed with an empty evidence map on storage failure.
