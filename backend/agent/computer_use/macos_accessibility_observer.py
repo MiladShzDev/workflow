@@ -329,7 +329,7 @@ class MacOSAccessibilityObserver:
             or type(process_id) is not int
             or process_id <= 0
             or not isinstance(process_instance_id, str)
-            or re.fullmatch(rf"{process_id}:[0-9]{1,16}", process_instance_id) is None
+            or re.fullmatch(rf"{process_id}:[0-9]{{1,16}}", process_instance_id) is None
             or not isinstance(observed_at, str)
         ):
             raise RuntimeError(
