@@ -3189,3 +3189,12 @@ git diff --check
 - Command (run from desktop/): flutter test test/native_inference_service_test.dart.
 - Command (run from desktop/): dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart.
 - Result: NOT RUN BY ASSISTANT; developer local validation required. Status: PENDING. No PASS is claimed.
+
+
+## 2026-11-15 — ADR-080 CU-A Desktop completion-trigger guard (FOCUSED FLUTTER PASS; FORMAT CLEAN CHECK PENDING)
+
+- Developer ran from `desktop/`: `flutter test test/native_inference_service_test.dart`.
+- Supplied result: **50 tests passed** (`00:01 +50: All tests passed!`). This covers the completion Service trigger boundary, including rejection of Operation decision/outcome, Action failure and parent Request terminal triggers without HTTP dispatch.
+- The subsequent `dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart` reported all three files formatted and **3 changed**. Therefore the formatter modified the local working tree; a clean no-change formatter check has not yet been demonstrated. The test was run before this formatter invocation, so a post-format Flutter rerun is also pending.
+- Preserve the three local formatting changes. Do not overwrite them or assume they have been committed to `main`; no local checkout SHA or diff was supplied.
+- **Status:** focused pre-format Flutter regression PASS (developer-reported); formatter clean check and post-format test PENDING. This is one CU-A hardening slice only; CU-A remains PARTIAL, CU-B remains BLOCKED.
