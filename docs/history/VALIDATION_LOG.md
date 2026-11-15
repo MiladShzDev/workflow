@@ -7,6 +7,7 @@
   - flutter test test/native_inference_service_test.dart
   - dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart
 - Result: NOT RUN by the assistant; developer local validation pending. No PASS is claimed. This source change does not prove live macOS/TCC or Desktop E2E. CU-A remains PARTIAL; CU-B remains BLOCKED.
+- Source commits: registry `0342c650eae0ed37399484db7595b4675e5daa67`; Desktop integration and parent-cancel cleanup `3d7fedcb38ca0e745df457edb55bbf0c91602cf3`; regression tests `4f5d4ad203cd4e93d027cff2d65db387a796a093`; test formatting `8335cd7ba55de7b90bd3ebf237a7ce04184a3402`.
 
 ---
 
