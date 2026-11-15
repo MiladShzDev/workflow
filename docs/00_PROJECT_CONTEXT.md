@@ -5223,3 +5223,10 @@ Desktop now distinguishes confirmed parent Request cancellation, a validated ter
 ## CU-A Session Store special-file hardening (validation pending)
 
 Session lock, snapshot and event-ledger operations now reject symlinks/special files using no-follow/nonblocking regular-file opens; event append checks the aggregate byte bound before writing. FIFO and append-overflow regression tests were added. Latest local validation is pending; see docs/history/VALIDATION_LOG.md.
+
+
+## 2026-11-15 — CU-A Session Store special-file validation
+
+- Developer-reported focused Backend validation: **48 passed in 0.52s** for Session Store, Session lifecycle, Provider interaction correlation and Task Runner Session admission.
+- FIFO and aggregate append-bound hardening is locally validated. Test setup fix commit: `0e2a8704d143d8b40e707a711fc906e6533e7046`.
+- Focused evidence only; CU-A remains PARTIAL, CU-B remains BLOCKED, and ADR-080 E2E is deferred. See `docs/history/VALIDATION_LOG.md`.
