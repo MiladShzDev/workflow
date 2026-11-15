@@ -43,6 +43,7 @@ class TaskPostconditionVerifierTests(unittest.TestCase):
             "condition": condition,
             "observed": observed,
             "pid": 123,
+            "process_instance_id": "123:1793872800000",
             "observed_at": observed_at,
             "source_adapter_id": source_adapter_id,
             "capability_id": "ui.accessibility",
