@@ -1905,3 +1905,10 @@ The exact Action request fence is released only after the terminal ledger write 
 - Made this Action terminal in Desktop so a captured inventory does not trigger a second model proposal or an unrelated application launch.
 - Developer-reported local validation: native inference Flutter suite **49 passed**; formatter clean rerun **3 files, 0 changed** at checkout `53f826e6c266cab62a37b6fa524ed8e305877a02`.
 - Developer supplied macOS inventory Action result: `complete` / `running_application_inventory_captured_untrusted`. The result remains untrusted local content; no trust boundary or execution authority was expanded. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+## 2026-11-15 — Named-app read-only UI observation routing guard
+
+- Added highest-precedence prompt routing for named-app, strictly read-only UI text observation to Backend `observe_ui_text`, forbidding model-authored Completion before Backend evidence and forbidding Launch/Focus/mutating proposals.
+- Added regression assertions for the exact Action envelope and no-premature-completion rule.
+- Developer-reported local validation: native inference Flutter suite **49 passed**; formatter clean rerun **2 files, 0 changed** at checkout `1fb7a330aa6785d0ea93d633fb7208f12926ad48`.
+- VS Code behavioral attempt remains rejected/unverified; no observation result is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.
