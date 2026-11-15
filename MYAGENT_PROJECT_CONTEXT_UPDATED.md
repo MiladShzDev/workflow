@@ -8677,3 +8677,11 @@ The Backend reconciliation guard now permits a still-active Computer Use Request
 - Record this as developer-reported focused local PASS only. The exact local checkout SHA was not supplied, and the assistant did not execute the commands.
 - The regression slice covering released transient Request-side Operation scope, conflicting Operation binding rejection and durable terminal Operation reconciliation is locally validated. Do not infer full Backend-suite, live macOS/TCC, Desktop/macOS E2E or overall ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
 - Canonical evidence: `docs/history/VALIDATION_LOG.md`; summary: `docs/history/CHANGELOG.md`.
+
+
+## 2026-11-15 — ADR-080 CU-A Task postcondition evidence validation checkpoint
+
+- Developer-reported local validation at checkout `77e18d4413eb35c0b87bede4036c16131e81565e` on `main`: focused Backend suite **88 passed, 1 skipped, 19 subtests passed**; Swift Accessibility helper type-check, targeted Python compileall and `git diff --check` completed without reported errors.
+- This closes focused local validation for Task postcondition evidence provenance and process-instance binding. It does not establish live Debug helper TCC responsible-process attribution or Desktop/macOS E2E.
+- **Current status:** CU-A PARTIAL; CU-B BLOCKED. Next gate is live Debug macOS TCC attribution and end-to-end Backend-owned Task completion validation. Do not start CU-B or enable new Actions before CU-A acceptance.
+- Detailed evidence: `docs/history/VALIDATION_LOG.md`; implementation status: `docs/implementation/IMPLEMENTATION_STATE.md`; next work: `docs/roadmap/CURRENT_PHASE.md`.
