@@ -3098,3 +3098,14 @@ git diff --check
 - **Command:** pytest -q backend/tests/test_computer_use_application_intent.py backend/tests/test_computer_use_approval_api.py.
 - **Developer-supplied result:** **79 passed, 27 subtests passed in 0.85s**.
 - **Evidence scope:** Backend parser and API proposal admission only. No live macOS Observer result, UI text capture, or no-focus capability has been demonstrated. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — Live VS Code read-only observation (DEVELOPER-REPORTED)
+
+- **Action:** `observe_ui_text` with `application_id=com.microsoft.VSCode`.
+- **Result:** execution succeeded; result code `ui_observation_captured_untrusted`; Backend status `complete`; evidence source `macos.accessibility`; evidence completeness `complete`.
+- **Target binding:** evidence target kind `application`, target ID `com.microsoft.VSCode`; a process ID and process-instance ID were returned. Selected window ID/title: `myagent`.
+- **Observed content:** text was only `myagent` repeated twice. The returned AX elements were the window, nested groups and three unlabeled buttons; no editor/document text was captured. Traversal completion must not be conflated with complete/meaningful visible-text coverage.
+- **Read-only check:** source inspection of `backend/agent/computer_use/macos_accessibility_observer.swift` shows process lookup by exact bundle ID and retrieval of that process's `AXFocusedWindow`; no activation/focus API is used. Returned AX flags are `focused=false`. This is source-level confirmation of the intended no-activation implementation, not a complete OS event audit.
+- **Evidence provenance:** developer supplied the live execution output. Observation ref `G9dgaLkOUy7IKtQ_em8nYuk9b9KZU1NItNi9jMVHbOI`; content SHA-256 `f014d7e704c38bccc29fe22182453272a47f9aaa598d0656addf8a0b89a9c37f`. The content is explicitly untrusted; no test command was run for this live observation.
+- **Status:** live target-bound observer execution PASS; meaningful/full VS Code UI text extraction NOT ESTABLISHED. CU-A remains PARTIAL; CU-B remains BLOCKED.
