@@ -2284,7 +2284,8 @@ class _AgentShellState extends State<AgentShell> {
                   await NativeInferenceService.completeComputerUseSession(
                 requestId: requestId,
                 conversationId: conversationId,
-                trigger: ComputerUseSessionCompletionTrigger.modelCompletionSignal,
+                trigger:
+                    ComputerUseSessionCompletionTrigger.modelCompletionSignal,
               );
               if (completed) {
                 _computerUseRequestPrompts.remove(requestId);
