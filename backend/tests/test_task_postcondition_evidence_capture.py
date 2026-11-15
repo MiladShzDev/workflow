@@ -162,5 +162,6 @@ class TaskPostconditionEvidenceCaptureTests(unittest.TestCase):
         self.assertEqual(result.status, "unverified")
         self.assertEqual(list(self.store.records_path.glob("*.json")), [])
 
+
 if __name__ == "__main__":
     unittest.main()
