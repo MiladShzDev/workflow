@@ -71,7 +71,7 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
             })
 
     def test_lock_fifo_is_rejected_without_blocking(self):
-        self.store.lock_path.unlink()
+        self.store.lock_path.unlink(missing_ok=True)
         import os
         os.mkfifo(self.store.lock_path)
 
