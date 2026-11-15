@@ -391,33 +391,36 @@ class TaskCompletionEvidenceStore:
         condition: str,
     ) -> tuple[dict[str, Any], bytes]:
         self._validate_opaque_id(evidence_id, "evidence_id")
-        path = self.records_path / f"{evidence_id}.json"
-        if path.is_symlink():
-            raise TaskEvidenceConflict("Task evidence record cannot be a symlink")
-        if not path.exists():
-            raise TaskEvidenceNotFound(evidence_id)
-        record = self._read_path(path)
-        expected = (
-            request_id, session_id, conversation_id, task_sha256,
-            manifest_sha256, application_id, condition,
-        )
-        actual = (
-            record["request_id"], record["session_id"], record["conversation_id"],
-            record["task_sha256"], record["manifest_sha256"],
-            record["application_id"], record["condition"],
-        )
-        if actual != expected:
-            raise TaskEvidenceConflict("Task evidence does not match the requested Task/Session binding")
-        try:
-            content = base64.b64decode(record["content_base64"], validate=True)
-        except (ValueError, TypeError) as exc:
-            raise TaskEvidenceConflict("Task evidence content encoding is corrupt") from exc
-        if (
-            not content or len(content) > self.MAX_CONTENT_BYTES
-            or hashlib.sha256(content).hexdigest() != record["content_sha256"]
-        ):
-            raise TaskEvidenceConflict("Task evidence content digest mismatch")
-        return self._public(record), content
+        # Readers share the Store lock with batch publication and startup
+        # recovery, so no caller can observe an intermediate batch state.
+        with self._locked():
+            path = self.records_path / f"{evidence_id}.json"
+            if path.is_symlink():
+                raise TaskEvidenceConflict("Task evidence record cannot be a symlink")
+            if not path.exists():
+                raise TaskEvidenceNotFound(evidence_id)
+            record = self._read_path(path)
+            expected = (
+                request_id, session_id, conversation_id, task_sha256,
+                manifest_sha256, application_id, condition,
+            )
+            actual = (
+                record["request_id"], record["session_id"], record["conversation_id"],
+                record["task_sha256"], record["manifest_sha256"],
+                record["application_id"], record["condition"],
+            )
+            if actual != expected:
+                raise TaskEvidenceConflict("Task evidence does not match the requested Task/Session binding")
+            try:
+                content = base64.b64decode(record["content_base64"], validate=True)
+            except (ValueError, TypeError) as exc:
+                raise TaskEvidenceConflict("Task evidence content encoding is corrupt") from exc
+            if (
+                not content or len(content) > self.MAX_CONTENT_BYTES
+                or hashlib.sha256(content).hexdigest() != record["content_sha256"]
+            ):
+                raise TaskEvidenceConflict("Task evidence content digest mismatch")
+            return self._public(record), content
 
     def _read_path(self, path: Path) -> dict[str, Any]:
         if path.is_symlink() or path.stat().st_size > self.MAX_RECORD_BYTES:
