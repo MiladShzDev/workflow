@@ -488,3 +488,7 @@ POST /api/v1/computer-use/sessions/{request_id}/complete is available only throu
 ## 2026-11-15 — Desktop completion-trigger guard validation checkpoint
 
 The focused Desktop regression suite was developer-reported as **50 passed** before the subsequent formatter changed the three target files. A clean formatter rerun and post-format Flutter test rerun remain pending. This does not change the overall acceptance status: CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+## 2026-11-15 — Desktop completion-trigger guard post-format validation
+
+The developer confirmed a clean Dart formatter check (**3 files, 0 changed**) and reran the focused Flutter test after formatting (**50 passed**). This closes validation for the Desktop completion-trigger guard slice only; the overall CU-A acceptance status remains PARTIAL and CU-B remains BLOCKED.
