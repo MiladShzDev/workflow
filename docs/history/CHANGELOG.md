@@ -2061,3 +2061,10 @@ The exact Action request fence is released only after the terminal ledger write 
 - Developer-reported clean formatter check: **3 files, 0 changed**.
 - Developer reran `flutter test test/native_inference_service_test.dart` after formatting: **50 passed**.
 - The focused Desktop regression is now validated after formatting. No local checkout SHA was supplied. Overall CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+## 2026-11-15 — CU-A Provider-interaction recovery hardening validated
+
+- Recovery now defers an Operation-proposed Session when its Provider interaction is still active, rather than attempting an invalid IterationCompleted transition or fabricating Provider completion. The deferred count is returned as `deferred_provider_interactions`.
+- Added a regression asserting that recovery preserves the exact snapshot and event sequence.
+- Source commit: `4f20e89489414ba44bb5d2dc4c8299a6e295e53f`; regression commit: `83fd3ee5175b03232851a97fe1f7605d98b86c59`.
+- Developer-reported local validation: **37 passed** across the Provider-interaction, Session-store and Task/Session lifecycle suites; `compileall` completed without reported error. CU-A remains PARTIAL; CU-B remains BLOCKED.
