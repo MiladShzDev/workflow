@@ -304,6 +304,28 @@ class OperationTerminalVerificationTests(unittest.TestCase):
             return False, {"operation_rejected": "operation_scope_not_active"}
         return True, callback()
 
+    def _reconciliation_guard(self, request_id, operation_id, callback):
+        state = dict(self.request_state)
+        if state.get("status") == "awaiting_computer_use":
+            allowed = (
+                state.get("computer_use_enabled") is True
+                and state.get("computer_use_operation_id") == operation_id
+                and state.get("computer_use_execution_admitted") is not True
+            )
+        elif state.get("status") in {
+            "completed", "failed", "cancelled", "intelligence_proposed",
+            "planning_review_required", "clarify", "rejected",
+        }:
+            allowed = (
+                state.get("computer_use_enabled") is True
+                and state.get("computer_use_operation_id") in {None, operation_id}
+            )
+        else:
+            allowed = False
+        if not allowed:
+            return False, {"reconciliation_rejected": "request_not_reconcilable"}
+        return True, callback(state)
+
     def _release_scope(self, request_id, operation_id):
         self.release_calls += 1
         if self.request_state.get("computer_use_operation_id") != operation_id:
@@ -321,6 +343,7 @@ class OperationTerminalVerificationTests(unittest.TestCase):
             conversation_id_for_request=lambda request_id: "conversation-1",
             request_scope_release=self._release_scope,
             request_scope_guard=self._scope_guard,
+            request_reconciliation_guard=self._reconciliation_guard,
             session_store=session_store,
         )
 
@@ -486,6 +509,33 @@ class OperationTerminalVerificationTests(unittest.TestCase):
         self.assertEqual(final_session["status"], "cancelled")
         self.assertEqual(
             [event["event_type"] for event in self.session_store.list_events(final_session["session_id"])][-2:],
+            ["SessionCancellationRequested", "SessionCancelled"],
+        )
+
+    def test_cancellation_winning_after_operation_commit_suppresses_session_feedback(self):
+        self._make_reconciliation_session()
+        original_finalize = self.approval_store.finalize_operation_success
+
+        def finalize_then_cancel(*args, **kwargs):
+            result = original_finalize(*args, **kwargs)
+            self.request_state["status"] = "cancelled"
+            return result
+
+        self.approval_store.finalize_operation_success = finalize_then_cancel
+        result = self._use_case(session_store=self.session_store).verify_and_finalize(self._request())
+
+        self.assertEqual(result.status, OperationTerminalVerificationStatus.SUCCEEDED)
+        session = self.session_store.find_by_request("request-1")
+        self.assertEqual(session["status"], "cancelled")
+        events = self.session_store.list_events(session["session_id"])
+        reconciled = next(
+            event for event in events
+            if event["event_type"] == "Reconciled"
+            and event["payload"].get("operation_id") == self.operation.operation_id
+        )
+        self.assertNotIn("feedback", reconciled["payload"])
+        self.assertEqual(
+            [event["event_type"] for event in events][-2:],
             ["SessionCancellationRequested", "SessionCancelled"],
         )
 
