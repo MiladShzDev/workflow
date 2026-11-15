@@ -1,3 +1,13 @@
+## 2026-11-15 — ADR-080 CU-A postcondition capture unexpected-exception hardening (SOURCE + TEST COMMITTED; VALIDATION PENDING)
+
+- Task postcondition capture now converts unexpected ordinary adapter/native-observer exceptions into `unverified/task_postcondition_capture_unavailable`, with an empty evidence map.
+- Unexpected ordinary persistence exceptions now become `unverified/task_postcondition_evidence_persistence_failed`, also with an empty evidence map.
+- The macOS adapter similarly fails closed for unexpected ordinary exceptions at the native helper boundary.
+- Added regressions for unexpected adapter and Evidence Store exceptions. Source commits: `2081345bcd56df2f728051f325dc7e287333ea8a`, `24910545bcd39382e69ca220a26c7f8b2cee2a44`; test commit: `f0a858b0adae50ab2389a17104ef190080dbef35`.
+- The prior 47-test focused PASS predates this change. Local validation pending. CU-A remains PARTIAL; CU-B remains BLOCKED; no E2E until the final ADR-080 gate.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A Evidence Store read serialization validation
 
 - Developer-reported local validation from `backend/`: focused four-module pytest suite **47 passed, 14 subtests passed in 0.32s**; targeted `compileall` for the Evidence Store and postcondition capture modules completed without reported errors.
