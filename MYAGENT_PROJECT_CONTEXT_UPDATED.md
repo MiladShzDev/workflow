@@ -8656,3 +8656,8 @@ A typed ComputerUseSessionCompletionTrigger is now required by the Desktop compl
 - Backend recovery now defers (without mutating) an Operation-proposed Session while its Provider interaction remains active, and reports the count via `deferred_provider_interactions`.
 - Regression coverage asserts exact Session snapshot and event-sequence preservation. Commits: `4f20e89489414ba44bb5d2dc4c8299a6e295e53f` and `83fd3ee5175b03232851a97fe1f7605d98b86c59`.
 - Developer-reported local validation: **37 passed** across three focused Backend suites; targeted `compileall` completed without reported error. No local checkout SHA supplied. This is not full CU-A acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — ADR-080 CU-A active Request reconciliation after Operation-scope release
+
+The Backend reconciliation guard now permits a still-active Computer Use Request whose transient Request-side Operation binding has already been released to reconcile the matching durable terminal Operation. This does not authorize an Operation by itself: the Session reconciliation callback must still validate immutable Request/Session identity and the exact durable active Operation binding while holding the Request admission/cancellation lock. A conflicting Request Operation binding and in-flight Action admission remain rejected. Regression tests and contract documentation are committed; focused local pytest validation is pending. CU-A remains PARTIAL; CU-B remains BLOCKED. See `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`, `docs/history/CHANGELOG.md` and `docs/history/VALIDATION_LOG.md`.
