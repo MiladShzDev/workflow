@@ -1,3 +1,12 @@
+## 2026-11-15 — ADR-080 CU-A Evidence Store read/publication fence (IMPLEMENTED; VALIDATION PENDING)
+
+- Evidence Store reads now serialize with batch publication and startup recovery under the existing process/file lock.
+- Added concurrency regression proving a read waits while a batch is only partially published.
+- Commits: `2ff3e458fe703a34c1a264d6eb84f39b41d00611`, `c3efb9622063d65bf636a2657ef90135c34789a8`.
+- Local validation is pending. The preceding 46-test PASS predates this change. CU-A PARTIAL; CU-B BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A evidence batch rollback recovery (FOCUSED LOCAL VALIDATION PASS)
 
 - Hardened rollback handling: if a published record cannot be removed during immediate rollback, the durable transaction marker is preserved for recovery on the next Store initialization.
