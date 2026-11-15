@@ -22,3 +22,9 @@
 - The focused local validation gate for the native AX process-identity binding change is closed. This does not close live TCC responsible-process attribution or complete CU-A acceptance.
 - Continue remaining CU-A work with focused non-E2E validation. All ADR-080 E2E remains deferred until full CU-A through CU-H implementation and required dependencies are complete.
 - CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+## 2026-11-15 — CU-A Desktop parent-cancellation terminal-race handling (VALIDATION PENDING)
+
+- Normal parent Task cancellation now resolves cancellation races through a validated status read for the exact Request ID.
+- Prompt/context release and polling shutdown occur only after confirmed cancellation or proof that the same Request is already terminal. Unknown, mismatched or still-active status preserves context and remains unresolved.
+- Focused Flutter tests and Dart formatter check are pending. Continue remaining CU-A work with non-E2E validation; CU-A remains PARTIAL, CU-B remains BLOCKED and ADR-080 E2E remains deferred.
