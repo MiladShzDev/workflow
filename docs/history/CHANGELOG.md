@@ -2068,3 +2068,11 @@ The exact Action request fence is released only after the terminal ledger write 
 - Added a regression asserting that recovery preserves the exact snapshot and event sequence.
 - Source commit: `4f20e89489414ba44bb5d2dc4c8299a6e295e53f`; regression commit: `83fd3ee5175b03232851a97fe1f7605d98b86c59`.
 - Developer-reported local validation: **37 passed** across the Provider-interaction, Session-store and Task/Session lifecycle suites; `compileall` completed without reported error. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — ADR-080 CU-A active Request reconciliation after Operation-scope release (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- Fixed `RequestStateManager.run_if_operation_reconciliation_allowed` so an active `awaiting_computer_use` Request may reconcile a terminal Operation after its transient Request-side Operation scope has already been released.
+- The guard still rejects a different non-empty Operation binding and any in-flight Action admission. The callback runs under the existing Request admission/cancellation lock and must independently validate the exact durable Session/Operation identity; `reconcile_terminal_operation_session` performs that check before appending the Session event.
+- Added Request-state regressions for released-scope recovery and rejection of a conflicting Operation binding; updated the terminal-verification fixture to model the production guard contract. Existing end-to-end recovery regression asserts the Session reaches `feedback` and clears `active_operation_id`.
+- Local validation is pending. The developer must run the focused four-module pytest command from `backend/` and report the exact output. No PASS is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.
