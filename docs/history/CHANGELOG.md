@@ -1,3 +1,12 @@
+## 2026-11-15 — ADR-080 CU-A serialize Evidence Store reads with batch writes
+
+- Updated `read_observation` to acquire the same process/file lock used by batch writes and startup recovery, preventing readers from observing intermediate multi-record publication or recovery state.
+- Added a threaded regression for a concurrent read during paused batch publication.
+- Source/test commits: `2ff3e458fe703a34c1a264d6eb84f39b41d00611`, `c3efb9622063d65bf636a2657ef90135c34789a8`.
+- Local validation pending; CU-A remains PARTIAL.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A evidence batch rollback recovery hardening
 
 - Hardened batch rollback so the durable transaction journal is retained if immediate cleanup of a published record fails. This preserves the startup-recovery path rather than discarding the only recovery marker after an incomplete rollback.
