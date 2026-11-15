@@ -1064,3 +1064,9 @@ A source-only change is never called validated. A developer-reported result must
 - Developer-reported `flutter test test/native_inference_service_test.dart`: **50 passed**.
 - The test ran before the subsequent Dart formatter changed the three targeted files. Post-format test rerun and a clean formatter rerun remain pending.
 - The focused Service-boundary regression is validated only in its pre-format state. No full Desktop/macOS E2E or full CU-A acceptance is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+## 2026-11-15 — CU-A Desktop completion-trigger guard post-format validation
+
+- Developer-reported formatter verification: **3 files, 0 changed**.
+- Developer-reported post-format `flutter test test/native_inference_service_test.dart`: **50 passed**.
+- This closes the local formatting and focused regression gates for this Service-boundary hardening slice. It does not establish full CU-A acceptance, native macOS/TCC acceptance, or Desktop/macOS E2E. CU-A remains PARTIAL; CU-B remains BLOCKED.
