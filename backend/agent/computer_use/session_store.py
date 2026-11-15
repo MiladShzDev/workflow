@@ -108,11 +108,43 @@ class ComputerUseSessionStore:
         ):
             raise ValueError("Invalid Session event idempotency key")
 
+    @staticmethod
+    def _open_regular_file(
+        path: Path,
+        *,
+        flags: int,
+        mode: int = 0o600,
+        label: str,
+    ) -> int:
+        nofollow = getattr(os, "O_NOFOLLOW", None)
+        if nofollow is None:
+            raise RuntimeError("Session storage requires O_NOFOLLOW support")
+        try:
+            descriptor = os.open(
+                path,
+                flags | nofollow | getattr(os, "O_NONBLOCK", 0),
+                mode,
+            )
+        except OSError as exc:
+            if exc.errno == errno.ELOOP:
+                raise ValueError(f"{label} must not be a symlink") from exc
+            raise
+        try:
+            if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+                raise ValueError(f"{label} is not a regular file")
+            return descriptor
+        except BaseException:
+            os.close(descriptor)
+            raise
+
     @contextmanager
     def _locked(self) -> Iterator[None]:
         with self._thread_lock:
-            flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
-            descriptor = os.open(self.lock_path, flags, 0o600)
+            descriptor = self._open_regular_file(
+                self.lock_path,
+                flags=os.O_CREAT | os.O_RDWR,
+                label="Session lock file",
+            )
             try:
                 fcntl.flock(descriptor, fcntl.LOCK_EX)
                 yield
@@ -159,14 +191,16 @@ class ComputerUseSessionStore:
         encoded = canonical_json(event) + b"\n"
         if len(encoded) > self.MAX_EVENT_BYTES:
             raise ValueError("Session event exceeds the maximum encoded size")
-        if path.is_symlink():
-            raise ValueError("Session event ledger must not be a symlink")
-        descriptor = os.open(
+        descriptor = self._open_regular_file(
             path,
-            os.O_CREAT | os.O_APPEND | os.O_WRONLY | getattr(os, "O_NOFOLLOW", 0),
-            0o600,
+            flags=os.O_CREAT | os.O_APPEND | os.O_RDWR,
+            label="Session event ledger",
         )
         try:
+            current_size = os.fstat(descriptor).st_size
+            maximum_size = self.MAX_EVENTS_PER_SESSION * self.MAX_EVENT_BYTES
+            if current_size + len(encoded) > maximum_size:
+                raise ValueError("Session event ledger exceeds its storage bound")
             view = memoryview(encoded)
             while view:
                 written = os.write(descriptor, view)
