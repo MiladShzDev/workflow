@@ -1,3 +1,8 @@
+## 2026-11-15 — Desktop terminal Request prompt cleanup validation
+
+- Developer-reported Flutter tests: TaskService **36 passed**, native inference **53 passed**.
+- Final Dart format run reported **0 changed** for all five target files (after an initial formatting pass). Tests were run before the final format invocation; post-format rerun is not evidenced.
+
 ## 2026-11-15 — Desktop Computer Use prompt cleanup race
 
 - Fixed retained-prompt capacity leakage when a parent Request becomes terminal before the cancellation endpoint can confirm cancellation. Desktop now releases only after exact Backend Request status confirms a terminal state; unknown or live state remains retained.
