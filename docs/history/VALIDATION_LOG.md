@@ -3121,3 +3121,15 @@ git diff --check
 - Investigation status: the old behavior could silently omit a subtree while reporting complete, but the earlier VS Code observation did not retain per-node AX error codes. Therefore this is a plausible defect addressed in the observer, not proof that it caused the specific sparse VS Code output.
 - Safety boundary: no app focus/activation/click/typing or setting mutation was performed. AXEnhancedUserInterface was not enabled.
 - Validation scope: focused Python observer tests and Swift type-check only. No live observation rerun, full Backend suite, packaged macOS/TCC, or Desktop/macOS E2E validation is claimed. Next step is the same read-only VS Code observation, checking status and captured content. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — ADR-080 strict read-only observation terminal-action regression (DEVELOPER-REPORTED)
+
+- **Source commits:** `fff12a0b589ec7fbfd33cc0c7ed232170b5dcbf7` (strict read-only prompt classification), `5c970c2acc0690401baedb92ae0991fd3f89b3fb` (Desktop terminal handling), `1b6606651520f10bddb848ba3346322ca773dc28` (regression test).
+- **Command (from `desktop/`):** `flutter test test/native_inference_service_test.dart`.
+- **Developer-supplied result:** `00:01 +49: All tests passed!`
+- **Formatter command:** `dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart`.
+- **Formatter output:** `Formatted lib/main.dart`, `Formatted lib/services/native_inference_service.dart`, `Formatted test/native_inference_service_test.dart`; `Formatted 3 files (3 changed)`.
+- **Important sequencing/limitation:** the Flutter tests ran before the formatter modified those files. The test suite has not yet been rerun against the post-format working tree. The formatter output is not a clean no-change check. No exact local checkout SHA was included in the supplied terminal output. Preserve the three local formatter changes; do not overwrite or stage them as part of this docs-only update.
+- **Behavioral cause/fix:** Desktop previously resumed model inference after a successful strict read-only `observe_ui_text`; the model re-proposed the same Action, creating a second approval and a second actual observation. The terminal rule now applies only when the original prompt is explicitly strict read-only visible-UI-text observation. Compound launch-and-interact workflows and generic observation continuation remain enabled.
+- **Scope:** focused Flutter regression suite PASS at the pre-format state. Post-format test rerun pending. This does not establish full Desktop/macOS E2E, live TCC, complete VS Code editor-text extraction, or overall ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.

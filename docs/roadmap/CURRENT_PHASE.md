@@ -609,3 +609,12 @@ undefined
 - Developer-reported local validation from backend/: observer tests 15 passed, 1 skipped; Swift -typecheck completed without reported errors.
 - This is a reporting fix and does not prove the specific cause of the earlier sparse VS Code result or restore editor text. No app interaction/focus/activation/settings changes were performed.
 - Next gate: repeat the same read-only VS Code observation and inspect whether AX traversal is now truncated or remains complete with sparse content. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — Strict read-only observation duplicate-Action guard
+
+- Desktop now stops after the result of `observe_ui_text` when the original request is explicitly strict read-only visible-UI-text observation. This prevents the model continuation from proposing the same observation again and generating a second approval.
+- Compound launch-and-interact prompts and ordinary observation continuations remain unaffected; terminal classification is bound to the original prompt, not merely the Action name.
+- Source commits: `fff12a0b589ec7fbfd33cc0c7ed232170b5dcbf7`, `5c970c2acc0690401baedb92ae0991fd3f89b3fb`; regression test: `1b6606651520f10bddb848ba3346322ca773dc28`.
+- Developer-reported `flutter test test/native_inference_service_test.dart`: **49 passed**. Formatter subsequently changed all three specified files; post-format test rerun is pending. No checkout SHA was supplied.
+- Next gate: rerun the same read-only VS Code request and confirm one approval and one observation only. Continue to investigate sparse AX content separately without activating/focusing or interacting with VS Code. CU-A remains PARTIAL; CU-B remains BLOCKED.

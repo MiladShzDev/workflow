@@ -4992,3 +4992,13 @@ The developer-reported Xcode run failed at Swift compilation because AppDelegate
 - Developer-reported checks: pytest -q tests/test_macos_accessibility_observer.py — 15 passed, 1 skipped; swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift — no reported errors.
 - No focus/activation/click/typing/app-setting mutation was performed; AXEnhancedUserInterface was not enabled. Re-run the same read-only VS Code observation next. A traversal complete result still does not guarantee meaningful editor text.
 - CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — Desktop strict read-only UI observation continuation fix
+
+- The repeated VS Code approval was caused by Desktop continuing model inference after the first successful strict read-only `observe_ui_text` Action. The model proposed the same Action again, resulting in two actual Observer executions.
+- Desktop now treats `observe_ui_text` as terminal only when the original user prompt is an explicitly strict read-only visible-UI-text request with prohibited app/window interactions. It presents final feedback and does not call the model again.
+- The terminal rule is prompt-bound: compound launch-and-interact and ordinary observation flows keep their continuation path. Global inventory remains terminal as before.
+- Commits: `fff12a0b589ec7fbfd33cc0c7ed232170b5dcbf7`, `5c970c2acc0690401baedb92ae0991fd3f89b3fb`, test `1b6606651520f10bddb848ba3346322ca773dc28`.
+- Developer-reported focused Flutter test: **49 passed**. Formatter then changed the three requested Desktop files; a post-format test rerun is pending. The local checkout SHA was not supplied.
+- The guard prevents duplicate model-driven observation; it does not improve the sparse VS Code AX result. CU-A remains PARTIAL; CU-B remains BLOCKED.

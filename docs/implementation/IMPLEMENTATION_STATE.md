@@ -1009,3 +1009,14 @@ A source-only change is never called validated. A developer-reported result must
 - Developer-reported local checks from backend/: pytest -q tests/test_macos_accessibility_observer.py — 15 passed, 1 skipped; swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift — no reported errors.
 - No application focus, activation, click, typing or setting change was performed. AXEnhancedUserInterface was not enabled. Repeat the same read-only VS Code observation to learn whether the result is now truncated or remains complete with sparse content.
 - Scope is focused regression validation and Swift type-check only. Useful/full editor text extraction remains unproven. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — ADR-080 Desktop duplicate read-only observation prevention
+
+- Fixed a continuation loop in which Desktop resumed model inference after a successful strict read-only `observe_ui_text` Action. The model re-proposed the same Action, causing a second approval and a second live Observer execution.
+- `NativeInferenceService.isStrictReadOnlyUiObservationRequest` recognizes explicitly strict read-only visible-UI-text requests that prohibit app launch/activation/focus, click, typing, keypress, mutation and window switching; compound launch/interact prompts are excluded.
+- `isTerminalComputerUseAction` treats `observe_ui_text` as terminal only when bound to that original strict-read-only prompt. `main.dart` then displays final observation feedback and returns without another model call. Generic observation and compound workflows retain their continuation behavior.
+- Source commits: `fff12a0b589ec7fbfd33cc0c7ed232170b5dcbf7`, `5c970c2acc0690401baedb92ae0991fd3f89b3fb`; regression test commit: `1b6606651520f10bddb848ba3346322ca773dc28`.
+- Developer-reported local command: `flutter test test/native_inference_service_test.dart` — **49 passed**. The following formatter command reported `Formatted ... (3 changed)`; it modified `lib/main.dart`, `lib/services/native_inference_service.dart` and `test/native_inference_service_test.dart`. The test was run before formatting and was not rerun afterward; checkout SHA was not supplied.
+- Validation scope is the focused NativeInference Flutter test module. The formatter output is not evidence of a clean no-change check. Repeat the test after formatting before treating the formatted working tree as validated.
+- The duplicate-execution fix does not resolve sparse VS Code Accessibility text. The previously supplied live observation captured only `myagent` twice. CU-A remains PARTIAL; CU-B remains BLOCKED.

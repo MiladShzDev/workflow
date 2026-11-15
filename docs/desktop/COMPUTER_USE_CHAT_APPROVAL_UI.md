@@ -212,3 +212,13 @@ The three analyzer findings were compared against the implementation baseline; t
 - Developer-reported local validation from backend/: pytest -q tests/test_macos_accessibility_observer.py — 15 passed, 1 skipped; swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift — completed with no reported errors.
 - No focus change, click, typing, activation or app-setting mutation was performed; AXEnhancedUserInterface was not enabled. Next gate: repeat the same read-only VS Code observation and inspect its status and captured text. If it remains complete but sparse, investigate successful/empty AX child results without changing app state.
 - This validates focused regression tests and Swift type-checking only; it does not establish a fix for editor-text extraction or full CU-A acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — Strict read-only UI observation is terminal in Desktop
+
+- Repeated approval prompts were traced to Desktop continuing model inference after a successful `observe_ui_text` Action. The model then proposed the same observation again, producing a second approval and a second real Observer execution.
+- Desktop now treats `observe_ui_text` as terminal only when the original user prompt is explicitly strict read-only visible-UI-text observation and prohibits Launch/Activate/Focus/click/type/key/mutation/window switching. The result is shown as final feedback; no follow-up model inference or second Action proposal is issued.
+- Ordinary `observe_ui_text` remains eligible for continuation in compound launch-and-interact workflows. `observe_running_applications` retains its existing terminal behavior.
+- Source commits: `fff12a0b589ec7fbfd33cc0c7ed232170b5dcbf7`, `5c970c2acc0690401baedb92ae0991fd3f89b3fb`; regression test: `1b6606651520f10bddb848ba3346322ca773dc28`.
+- Developer-reported local Flutter test: `flutter test test/native_inference_service_test.dart` — **49 passed**. The subsequent formatter command reported **3 files changed**; this is not a clean no-change formatter check, and the test was not rerun after formatting. Checkout SHA was not supplied.
+- Next: rerun the same strict read-only VS Code request and confirm exactly one approval/observation. Editor-text extraction remains a separate open issue; the last supplied live result contained only `myagent` twice. CU-A remains PARTIAL; CU-B remains BLOCKED.

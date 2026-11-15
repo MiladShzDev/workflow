@@ -8521,3 +8521,12 @@ The full Backend suite and live macOS/TCC/Desktop E2E remain unvalidated. Do not
 - Developer-reported local validation from backend/: pytest -q tests/test_macos_accessibility_observer.py — 15 passed, 1 skipped; swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift — completed without reported errors.
 - The earlier sparse VS Code result did not include per-node AX status codes, so the exact cause remains unconfirmed. No focus, activation, click, typing or app-setting mutation was performed; AXEnhancedUserInterface was not enabled.
 - Next step: repeat the same read-only VS Code observation and inspect status/content. Focused tests/type-check do not prove editor-text extraction or full Computer Use acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — ADR-080 Desktop strict read-only observation terminal guard
+
+- Root cause: after a successful strict read-only `observe_ui_text`, Desktop resumed model inference. The model proposed the same Action again, causing a second approval and a second live observation.
+- Fix: detect strict read-only visible-UI-text requests from the original prompt and treat only their `observe_ui_text` Action as terminal. Desktop shows final feedback and returns without a second model call. Global inventory remains terminal; ordinary observation and compound launch/interact workflows retain their continuation behavior.
+- Source commits: `fff12a0b589ec7fbfd33cc0c7ed232170b5dcbf7`, `5c970c2acc0690401baedb92ae0991fd3f89b3fb`; regression test: `1b6606651520f10bddb848ba3346322ca773dc28`.
+- Developer-reported local test: `flutter test test/native_inference_service_test.dart` — **49 passed**. The subsequent formatter invocation changed all three specified files; rerun the test after formatting before treating that formatted working tree as validated. No checkout SHA was supplied.
+- Duplicate Action prevention is separate from the still-sparse VS Code AX content. CU-A remains PARTIAL; CU-B remains BLOCKED. Preserve all local formatter changes and runtime data.

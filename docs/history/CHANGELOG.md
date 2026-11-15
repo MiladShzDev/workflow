@@ -1934,3 +1934,11 @@ The exact Action request fence is released only after the terminal ledger write 
 - Source/test commits: a1ac289f1ac857ef3c88f2d51d93b99761947e3, 31c72a5d59ed3d962958eb10e5e934206384c365.
 - Developer-reported validation: 15 passed, 1 skipped for tests/test_macos_accessibility_observer.py; Swift type-check completed without reported errors.
 - This corrects silent completeness reporting; the exact cause of the earlier sparse VS Code capture and successful editor-text extraction remain unproven. No app interaction or focus/activation/settings change was performed. CU-A PARTIAL; CU-B BLOCKED.
+
+
+## 2026-11-15 — Prevent duplicate strict read-only UI observation
+
+- Fixed Desktop continuation after a strict read-only `observe_ui_text` result. Previously, a second model turn could propose the same observation again, causing a duplicate approval and second Observer execution.
+- The terminal rule requires the original prompt to be explicitly strict read-only visible-UI-text observation; compound launch-and-interact and generic observation workflows retain their continuation path.
+- Commits: `fff12a0b589ec7fbfd33cc0c7ed232170b5dcbf7`, `5c970c2acc0690401baedb92ae0991fd3f89b3fb`, `1b6606651520f10bddb848ba3346322ca773dc28`.
+- Developer-reported focused Flutter test: 49 passed. Formatter subsequently changed the three requested files; rerunning the test after formatting remains pending. This does not close CU-A or unblock CU-B.
