@@ -348,19 +348,25 @@ class TaskCompletionEvidenceStore:
                     journal_path.unlink()
                     self._fsync_records_directory()
             except Exception:
+                rollback_complete = True
                 for target in published:
                     try:
                         target.unlink(missing_ok=True)
                     except OSError:
-                        pass
-                if journal_path is not None:
+                        rollback_complete = False
+                # Keep the durable marker whenever rollback is incomplete.
+                # A later Store initialization can retry cleanup rather than
+                # silently accepting a partially published batch.
+                if journal_path is not None and rollback_complete:
                     try:
                         journal_path.unlink(missing_ok=True)
                     except OSError:
-                        pass
+                        rollback_complete = False
                 try:
                     self._fsync_records_directory()
                 except OSError:
+                    # If the marker remains, startup recovery will reconcile
+                    # the directory state before accepting further writes.
                     pass
                 raise
             finally:
