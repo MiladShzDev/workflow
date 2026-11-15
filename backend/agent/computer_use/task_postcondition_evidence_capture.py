@@ -113,34 +113,37 @@ class TaskPostconditionEvidenceCapture:
                 )
             captured.append((item, observation))
 
-        evidence_ids: dict[str, str] = {}
         capture_id = uuid.uuid4().hex
+        batch: list[dict[str, Any]] = []
+        for index, (item, observation) in enumerate(captured):
+            content = json.dumps(
+                observation,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+                allow_nan=False,
+            ).encode("utf-8")
+            batch.append({
+                "request_id": request_id,
+                "session_id": session["session_id"],
+                "conversation_id": session["conversation_id"],
+                "task_sha256": manifest["task_sha256"],
+                "manifest_sha256": manifest["manifest_sha256"],
+                "application_id": item["application_id"],
+                "condition": item["condition"],
+                "verifier_id": "macos.operation_state.v1",
+                "evidence_source": "macos.accessibility",
+                "source_evidence_ref": f"task-capture:{capture_id}:{index}",
+                "observed_at": observation["observed_at"],
+                "content": content,
+                "idempotency_key": f"task-capture:{capture_id}:{index}",
+            })
         try:
-            for index, (item, observation) in enumerate(captured):
-                content = json.dumps(
-                    observation,
-                    ensure_ascii=False,
-                    sort_keys=True,
-                    separators=(",", ":"),
-                    allow_nan=False,
-                ).encode("utf-8")
-                key = f"{item['condition']}:{item['application_id']}"
-                record = self._store.store_observation(
-                    request_id=request_id,
-                    session_id=session["session_id"],
-                    conversation_id=session["conversation_id"],
-                    task_sha256=manifest["task_sha256"],
-                    manifest_sha256=manifest["manifest_sha256"],
-                    application_id=item["application_id"],
-                    condition=item["condition"],
-                    verifier_id="macos.operation_state.v1",
-                    evidence_source="macos.accessibility",
-                    source_evidence_ref=f"task-capture:{capture_id}:{index}",
-                    observed_at=observation["observed_at"],
-                    content=content,
-                    idempotency_key=f"task-capture:{capture_id}:{index}",
-                )
-                evidence_ids[key] = record["evidence_id"]
+            records = self._store.store_observations(batch)
+            evidence_ids = {
+                f"{item['condition']}:{item['application_id']}": record["evidence_id"]
+                for (item, _), record in zip(captured, records, strict=True)
+            }
         except (OSError, TypeError, ValueError):
             return TaskPostconditionEvidenceCaptureResult(
                 "unverified", "task_postcondition_evidence_persistence_failed", {},
