@@ -1987,6 +1987,16 @@ class _AgentShellState extends State<AgentShell> {
     );
   }
 
+  Future<bool> _cancelTaskAndReleaseComputerUsePrompt(
+    String requestId,
+  ) async {
+    final cancelled = await TaskService.cancelTask(requestId);
+    if (cancelled) {
+      _computerUseRequestPrompts.remove(requestId);
+    }
+    return cancelled;
+  }
+
   Future<void> _sendLocalPrompt(
     Map<String, dynamic> provider,
     String prompt,
@@ -2095,7 +2105,7 @@ class _AgentShellState extends State<AgentShell> {
           prompt: promptWithContext + computerUsePrompt,
         );
       } catch (error) {
-        await TaskService.cancelTask(requestId);
+        await _cancelTaskAndReleaseComputerUsePrompt(requestId);
         if (mounted) {
           setState(() {
             activeRequestId = null;
@@ -2167,7 +2177,7 @@ class _AgentShellState extends State<AgentShell> {
             digest: disclosure['digest'] as String,
             decision: 'rejected',
           );
-          await TaskService.cancelTask(requestId);
+          await _cancelTaskAndReleaseComputerUsePrompt(requestId);
           return;
         }
         final decision = await showDialog<bool>(
@@ -2219,7 +2229,7 @@ class _AgentShellState extends State<AgentShell> {
           decision: approved ? 'approved' : 'rejected',
         );
         if (!approved) {
-          await TaskService.cancelTask(requestId);
+          await _cancelTaskAndReleaseComputerUsePrompt(requestId);
           if (mounted && activeRequestId == requestId) {
             setState(() {
               activeRequestId = null;
@@ -2240,7 +2250,7 @@ class _AgentShellState extends State<AgentShell> {
         disclosureId = disclosure['disclosure_id'] as String;
         disclosureDigest = disclosure['digest'] as String;
       } catch (error) {
-        await TaskService.cancelTask(requestId);
+        await _cancelTaskAndReleaseComputerUsePrompt(requestId);
         if (mounted && activeRequestId == requestId) {
           setState(() {
             activeRequestId = null;
