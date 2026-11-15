@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 from pathlib import Path
@@ -135,6 +136,59 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
             list((self.root / "records").glob(".task-evidence-*.tmp")),
             [],
         )
+
+    def test_reader_waits_until_batch_publication_finishes(self):
+        first = dict(self.binding)
+        second = dict(
+            self.binding,
+            condition="application_focused",
+            source_evidence_ref="local-observation-2",
+            idempotency_key="task-observation-2",
+        )
+        evidence_id = self.store._build_record(**first)["evidence_id"]
+        publish_paused = threading.Event()
+        allow_publish = threading.Event()
+        read_started = threading.Event()
+        read_finished = threading.Event()
+        read_result = {}
+        real_replace = os.replace
+        replace_count = 0
+
+        def pause_first_publish(source, target):
+            nonlocal replace_count
+            replace_count += 1
+            if replace_count == 1:
+                publish_paused.set()
+                if not allow_publish.wait(timeout=2):
+                    raise TimeoutError("test did not release paused publication")
+            return real_replace(source, target)
+
+        def write_batch():
+            self.store.store_observations([first, second])
+
+        def read_record():
+            read_started.set()
+            read_result["value"] = self.read_record(evidence_id)
+            read_finished.set()
+
+        with patch(
+            "agent.computer_use.task_completion_evidence_store.os.replace",
+            side_effect=pause_first_publish,
+        ):
+            writer = threading.Thread(target=write_batch)
+            writer.start()
+            self.assertTrue(publish_paused.wait(timeout=2))
+            reader = threading.Thread(target=read_record)
+            reader.start()
+            self.assertTrue(read_started.wait(timeout=2))
+            self.assertFalse(read_finished.wait(timeout=0.05))
+            allow_publish.set()
+            writer.join(timeout=2)
+            reader.join(timeout=2)
+
+        self.assertFalse(writer.is_alive())
+        self.assertFalse(reader.is_alive())
+        self.assertEqual(read_result["value"][0]["evidence_id"], evidence_id)
 
     def test_failed_rollback_preserves_journal_for_startup_recovery(self):
         first = dict(self.binding)
