@@ -953,3 +953,11 @@ A source-only change is never called validated. A developer-reported result must
 - Debug local authentication remains fail-closed: both the separately launched source Backend and Xcode-launched Runner must receive the same MYAGENT_LOCAL_CLIENT_TOKEN value matching ^[0-9a-f]{64}$.
 - No authentication bypass, fallback token, hard-coded secret or Backend lifecycle change was introduced.
 - Validation pending: local Runner launch with the shared token, Backend health/authenticated Desktop handshake, and live ScreenCaptureKit/TCC attribution. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — ADR-080 Debug Runner startup smoke-test update
+
+- Developer-reported local validation now confirms the external Backend starts successfully and the macOS Debug Runner launches to its main screen with an interactive UI when both processes receive the same local client token.
+- This closes the immediate Debug Runner startup/main-screen smoke-test gate for the reported local run. No exact tested checkout SHA was supplied.
+- Authenticated Computer Use request flow, live ScreenCaptureKit behavior, TCC responsible-process attribution, native Action execution, packaged-app behavior and Desktop/macOS E2E remain unverified. Do not promote CU-A beyond PARTIAL or unblock CU-B.
+- The exposed local token must be rotated before further testing; token values must remain out of repository files and logs.
