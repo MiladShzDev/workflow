@@ -24,6 +24,7 @@ class FakeTaskObservationAdapter:
             "condition": condition,
             "observed": self.observed,
             "pid": 321,
+            "process_instance_id": "321:1793872800000",
             "observed_at": datetime.now(timezone.utc).isoformat(),
             "source_adapter_id": "macos.accessibility",
             "capability_id": "ui.accessibility",
@@ -115,6 +116,28 @@ class TaskPostconditionEvidenceCaptureTests(unittest.TestCase):
         self.assertEqual(result.status, "unverified")
         self.assertEqual(list(self.store.records_path.glob("*.json")), [])
 
+
+    def test_capture_rejects_malformed_process_instance_before_persisting(self):
+        class MalformedAdapter(FakeTaskObservationAdapter):
+            def capture_task_postcondition(self, *, request_id, application_id, condition):
+                value = super().capture_task_postcondition(
+                    request_id=request_id,
+                    application_id=application_id,
+                    condition=condition,
+                )
+                value["process_instance_id"] = "999:invalid"
+                return value
+
+        capture = TaskPostconditionEvidenceCapture(
+            adapter=MalformedAdapter(),
+            evidence_store=self.store,
+        )
+        result = capture.capture(
+            session=self.session,
+            request_id=self.session["request_id"],
+        )
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(list(self.store.records_path.glob("*.json")), [])
 
 if __name__ == "__main__":
     unittest.main()
