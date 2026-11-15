@@ -254,6 +254,7 @@ class MacOSAccessibilityObserver:
             or "/" in application_id
             or "\\" in application_id
             or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in application_id)
+            or not isinstance(condition, str)
             or condition not in {"application_running", "application_focused"}
             or type(timeout_seconds) is not int
             or not 1 <= timeout_seconds <= 30
