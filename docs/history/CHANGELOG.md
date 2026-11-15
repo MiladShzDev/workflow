@@ -2091,3 +2091,9 @@ The exact Action request fence is released only after the terminal ledger write 
 - The public evidence provenance remains macos.accessibility / ui.accessibility, now aligned with the actual capture mechanism. Operation-level System Events paths are unchanged.
 - Source commits: Swift helper a6da902751c849a812267c8c412552dc6436ec1e, Python observer 3a80209b97a8d287f6da51c607f61b519980c6bf / 5e019bcb1f4d73b73ca5a7e0f73960c1e90d209a / f7f4e24a4cef4354b15cf37956c71c1fd4b44812, adapter d1bb727f36f0b23781d1d313e69396a176504890 / 1c233de5fd6ff2a5196072292c117e7c89e5def1 / 33811711d41c38a632caf140776eabdeca54c1de / 06ca3f5585cb8ee752bd030cf6adb14b4a088f0b, evidence capture b2d60900a40b6ce7af9f40ce9de9e32a2fb94f80 / 492ade97d377dee8e1ef691e5ae53b3a7b521456, and verifier 17d504c4ea7ee65be6d66fbb57aedb5297831799 / 8752caca9d0b7cd205dae0005a45bdf10a1c2d46. Regression commits are recorded in the Validation Log, including the version-rejection tests 29b1756eb26b63fcab55ce7ed48be393959e2147 and b7ceaf70dc1762a0967355b41d00c3bbf3514153.
 - Local validation pending: focused Backend pytest modules, Swift helper type-check and compileall must be run on the developer Mac. No test/build PASS is claimed. Live helper TCC responsible-process attribution and Desktop/macOS E2E remain open. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — ADR-080 CU-A Task postcondition evidence provenance and process-instance binding (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Developer-reported local Mac validation at `77e18d4413eb35c0b87bede4036c16131e81565e`: focused Backend suite **88 passed, 1 skipped, 19 subtests passed**; Swift Accessibility helper type-check, targeted Python compileall and `git diff --check` completed without reported errors.
+- This validates the focused evidence capture/verifier regression slice only. Live macOS helper TCC attribution and Desktop/macOS E2E remain open; CU-A remains PARTIAL and CU-B remains BLOCKED.
