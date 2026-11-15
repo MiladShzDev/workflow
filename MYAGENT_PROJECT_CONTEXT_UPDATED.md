@@ -35,3 +35,8 @@
 - From `desktop/`, focused Flutter tests for cancellation resolution and native inference regressions: **58 passed**.
 - Mocked HTTP 409 conflict logs were expected in race/unresolved scenarios; the suite ended with `All tests passed!`.
 - Dart formatter check remains pending. This closes only the focused regression-test gate, not full CU-A or ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. All ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies. See `docs/history/VALIDATION_LOG.md`.
+
+### CU-A terminal cleanup fail-closed inventory — focused tests passed (2026-11-15; DEVELOPER-REPORTED)
+
+- Backend focused suite covering Approval Store, Operation Store, Agent Container composition, Session lifecycle and Request terminal cleanup: **82 passed, 5 subtests passed**.
+- Includes fail-closed regressions for corrupt persisted approval records. Focused validation only; CU-A remains PARTIAL, CU-B remains BLOCKED and ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and dependencies. See `docs/history/VALIDATION_LOG.md`.
