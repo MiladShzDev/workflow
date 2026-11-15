@@ -30,3 +30,11 @@
 - Evidence provenance: terminal output supplied by the developer; the assistant did not execute these local commands. The exact local checkout SHA was not supplied.
 - This closes the focused local pytest, Swift type-check and Python compilation gate for the AX process-identity binding change. It does not prove live TCC responsible-process attribution, packaged Debug-build behavior, full CU-A acceptance, or overall ADR-080 acceptance.
 - **Status: FOCUSED LOCAL PASS (developer-reported). CU-A remains PARTIAL; CU-B remains BLOCKED.** All ADR-080 E2E remains deferred until the complete CU-A through CU-H contract implementation and required dependencies are finished.
+
+## 2026-11-15 — CU-A Desktop parent-cancellation terminal-race reconciliation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- TaskService adds cancelTaskAndResolve, which returns one of three typed outcomes: cancelled only when the exact cancellation response is confirmed; alreadyTerminal only when a subsequent validated status read matches the same Request ID and a terminal status; otherwise unresolved.
+- Desktop's normal parent Task cancellation and existing setup-failure cleanup now share this resolution. Both release the exact prompt only for cancelled or alreadyTerminal; unresolved status preserves prompt/context and leaves the UI lifecycle active.
+- Source commits: a4561681d1dbc36e5fbd4e5df94e5f5ddbf37737 (desktop/lib/services/task_service.dart), 172a15f61d3cd71aaf8bc3b40e404bc6575e8f88 (desktop/lib/main.dart); test commit: 871949513472223e29e7526e5a8cfa9f37fe8296 (desktop/test/task_service_computer_use_cancellation_test.dart).
+- Focused local validation required from desktop/: flutter test test/task_service_computer_use_cancellation_test.dart test/native_inference_service_test.dart; dart format --set-exit-if-changed lib/services/task_service.dart lib/main.dart test/task_service_computer_use_cancellation_test.dart.
+- No local PASS is claimed. The assistant did not run Flutter tests or Dart formatting. This is not E2E acceptance and does not alter Backend Request/Session authority. CU-A remains PARTIAL; CU-B remains BLOCKED. ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies.
