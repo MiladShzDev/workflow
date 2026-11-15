@@ -184,3 +184,13 @@ The three analyzer findings were compared against the implementation baseline; t
 - Added a highest-precedence prompt rule routing explicitly requested, strictly read-only observation of an already-running named application to the target-free-in-effects `observe_ui_text` Action with the exact user-supplied or trusted-inventory bundle identifier. The model must not emit Completion before a successful Backend observation result, invent captured text, or propose Launch/Focus/mutating actions.
 - Local validation at exact checkout `1fb7a330aa6785d0ea93d633fb7208f12926ad48`: `flutter test test/native_inference_service_test.dart` — **49 passed**; `dart format --set-exit-if-changed lib/services/native_inference_service.dart test/native_inference_service_test.dart` — **2 files, 0 changed** on the clean rerun. Developer supplied both outputs.
 - The targeted VS Code observation has **not** yet passed. Whether the macOS observer can read its visible UI without activation/focus remains unverified. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — VS Code observation intent binding correction (BACKEND TEST PASS; DEVELOPER-REPORTED)
+
+- The first exact VS Code observe_ui_text proposal was rejected with observation_target_does_not_match_explicit_user_intent. The model had emitted the exact requested Action and bundle ID; no observation ran.
+- Root cause: the explicit-observation intent parser did not match the user's “currently visible UI text” wording, did not map com.microsoft.VSCode, and attempted to match the entire multi-paragraph user turn as one directive.
+- Corrected the parser to recognize the visible-text wording and explicit VS Code bundle ID, and bind the target from the leading explicit observation directive while retaining fail-closed target matching.
+- Added application-intent and proposal API regression coverage. Source commits: 2ba95ee55b82e6c5d3df0f91ea517fb02f4dca3c, 1f9928545d1cf1d9a0ac87906f6d82678c32a775, 92ac0c5d017ff082a5717477aabcf6930bf64630, befd066f8a52cc37dabe3e49310912bf38c3b715, 4ca61a819e8d8af6cab11f71db37a204452f4362.
+- Developer-reported local command: pytest -q backend/tests/test_computer_use_application_intent.py backend/tests/test_computer_use_approval_api.py — **79 passed, 27 subtests passed**.
+- This validates intent binding and API proposal admission only. The next live test must establish whether macOS can actually capture VS Code text without activating/focusing it. CU-A remains PARTIAL; CU-B remains BLOCKED.
