@@ -8513,3 +8513,11 @@ The full Backend suite and live macOS/TCC/Desktop E2E remain unvalidated. Do not
 - Captured window title/ID was `myagent`; the only returned text was `myagent` twice. The AX tree exposed groups and unlabeled buttons, but no editor/document text. Therefore target-bound live capture is demonstrated, while meaningful/full visible-text extraction is still incomplete.
 - Source inspection confirms the observer resolves the exact bundle process and reads its own focused window without app activation/focus calls; returned elements are `focused=false`. Content remains untrusted.
 - CU-A remains PARTIAL; CU-B remains BLOCKED. See `docs/desktop/COMPUTER_USE_CHAT_APPROVAL_UI.md`, `docs/implementation/IMPLEMENTATION_STATE.md` and `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-15 — VS Code Accessibility traversal failure reporting
+
+- The macOS AX observer previously treated any failed AXChildren query or malformed child value as an ordinary leaf, potentially returning complete after a partial traversal. It now treats .noValue as a normal leaf and marks other AXChildren errors/malformed values as truncated.
+- Source commit: a1ac289f1ac857ef3c88f2d51d93b99761947e3; regression guard: 31c72a5d59ed3d962958eb10e5e934206384c365.
+- Developer-reported local validation from backend/: pytest -q tests/test_macos_accessibility_observer.py — 15 passed, 1 skipped; swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift — completed without reported errors.
+- The earlier sparse VS Code result did not include per-node AX status codes, so the exact cause remains unconfirmed. No focus, activation, click, typing or app-setting mutation was performed; AXEnhancedUserInterface was not enabled.
+- Next step: repeat the same read-only VS Code observation and inspect status/content. Focused tests/type-check do not prove editor-text extraction or full Computer Use acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
