@@ -1927,3 +1927,10 @@ The exact Action request fence is released only after the terminal ledger write 
 - The exact-target VS Code `observe_ui_text` proposal now has a developer-reported successful live execution after the intent-parser/API admission fixes.
 - Backend returned `ui_observation_captured_untrusted` with complete traversal and exact target bundle ID. The selected window title was `myagent`; only that title was captured (twice), with no editor text. This is a real observer result but not a complete/meaningful UI-text extraction result.
 - Source inspection confirms the observer reads the target process's own focused window without activating/focusing the app. Evidence remains untrusted. CU-A PARTIAL; CU-B BLOCKED.
+
+## 2026-11-15 — Accessibility observer AXChildren failure reporting
+
+- Observer no longer treats every AXChildren query failure or malformed child value as a normal leaf. .noValue remains a normal leaf; other failures mark traversal truncated.
+- Source/test commits: a1ac289f1ac857ef3c88f2d51d93b99761947e3, 31c72a5d59ed3d962958eb10e5e934206384c365.
+- Developer-reported validation: 15 passed, 1 skipped for tests/test_macos_accessibility_observer.py; Swift type-check completed without reported errors.
+- This corrects silent completeness reporting; the exact cause of the earlier sparse VS Code capture and successful editor-text extraction remain unproven. No app interaction or focus/activation/settings change was performed. CU-A PARTIAL; CU-B BLOCKED.
