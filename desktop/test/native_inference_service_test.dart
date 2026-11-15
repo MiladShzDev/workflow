@@ -1050,9 +1050,39 @@ Return only the text actually captured by the trusted local observation mechanis
     final completed = await NativeInferenceService.completeComputerUseSession(
       requestId: 'local-request-1',
       conversationId: 'c' * 32,
+      trigger: ComputerUseSessionCompletionTrigger.modelCompletionSignal,
       client: client,
     );
     expect(completed, isFalse);
+  });
+
+  test('does not submit Task completion for non-completion triggers', () async {
+    await _initializeLocalBackendAuthForTest();
+    var requestCount = 0;
+    final client = MockClient((request) async {
+      requestCount += 1;
+      return http.Response(
+        jsonEncode({'success': false, 'status': 'trusted_completion_evidence_required'}),
+        200,
+      );
+    });
+
+    for (final trigger in [
+      ComputerUseSessionCompletionTrigger.operationDecision,
+      ComputerUseSessionCompletionTrigger.operationOutcome,
+      ComputerUseSessionCompletionTrigger.actionFailure,
+      ComputerUseSessionCompletionTrigger.parentRequestTerminal,
+    ]) {
+      final completed = await NativeInferenceService.completeComputerUseSession(
+        requestId: 'local-request-1',
+        conversationId: 'c' * 32,
+        trigger: trigger,
+        client: client,
+      );
+      expect(completed, isFalse);
+    }
+
+    expect(requestCount, 0);
   });
 
   test('only a model completion signal may probe Task completion', () {
