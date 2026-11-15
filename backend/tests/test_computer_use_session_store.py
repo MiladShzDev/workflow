@@ -47,6 +47,37 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
     def create(self):
         return self.store.create(self.make_snapshot(), idempotency_key="create-session-1")
 
+    def test_event_ledger_symlink_is_rejected_without_following_target(self):
+        session = self.create()
+        ledger = self.store._events_path(session["session_id"])
+        target = self.root / "external-ledger.jsonl"
+        target.write_bytes(ledger.read_bytes())
+        ledger.unlink()
+        ledger.symlink_to(target)
+
+        with self.assertRaisesRegex(ValueError, "symlink"):
+            self.store.get(session["session_id"])
+
+    def test_snapshot_symlink_is_rejected_without_following_target(self):
+        session = self.create()
+        snapshot = self.store._snapshot_path(session["session_id"])
+        target = self.root / "external-snapshot.json"
+        target.write_bytes(snapshot.read_bytes())
+        snapshot.unlink()
+        snapshot.symlink_to(target)
+
+        with self.assertRaisesRegex(ValueError, "symlink"):
+            self.store.get(session["session_id"])
+
+    def test_bounded_file_reader_rejects_oversized_regular_file(self):
+        target = self.root / "oversized-session-file"
+        target.write_bytes(b"too large")
+
+        with self.assertRaisesRegex(ValueError, "storage bound"):
+            self.store._read_bounded_regular_file(
+                target, max_bytes=3, label="test Session file",
+            )
+
     def test_create_persists_independent_identity_and_initial_event(self):
         session = self.create()
         self.assertEqual(session["revision"], 1)
