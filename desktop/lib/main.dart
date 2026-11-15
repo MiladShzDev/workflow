@@ -1330,6 +1330,10 @@ class _AgentShellState extends State<AgentShell> {
       return;
     }
 
+    final terminalAction = NativeInferenceService.isTerminalComputerUseAction(
+      action ?? '',
+      originalPrompt: promptToContinue,
+    );
     final feedback = <String, dynamic>{
       'action': action,
       'status': status,
@@ -1393,7 +1397,11 @@ class _AgentShellState extends State<AgentShell> {
 
     final feedbackMessage =
         'COMPUTER_USE_ACTION_RESULT: ${jsonEncode(feedback)}';
-    final visibleFeedback = status == 'unverified'
+    final visibleFeedback = terminalAction && action == 'observe_ui_text'
+        ? status == 'succeeded'
+            ? 'مشاهدهٔ فقط‌خواندنی رابط کاربری دریافت شد؛ متن ثبت‌شده دادهٔ محلی غیرقابل‌اعتماد است.'
+            : 'نتیجهٔ مشاهدهٔ فقط‌خواندنی تأیید نشد؛ برای جلوگیری از تکرار، اقدام دیگری انجام نمی‌شود.'
+        : status == 'unverified'
         ? 'نتیجه اقدام هنوز تأیید نشده است؛ در حال بررسی وضعیت فعلی.'
         : action == 'observe_ui_text'
         ? 'مشاهده متنی برنامه دریافت شد؛ مرحله بعدی در حال آماده‌سازی است.'
@@ -1420,7 +1428,8 @@ class _AgentShellState extends State<AgentShell> {
     // A system-wide inventory is already the requested read-only result.
     // Never ask the model for another proposal after it succeeds (or is
     // unverified): that continuation can invent an unrelated launch Operation.
-    if (NativeInferenceService.isTerminalComputerUseAction(action ?? '')) {
+    if (terminalAction) {
+      if (action == 'observe_ui_text') return;
       final message = status == 'succeeded'
           ? 'فهرست برنامه‌های در حال اجرا دریافت شد. عناوین پنجره‌ها در نتیجه مشاهده ثبت شده‌اند؛ محتوای محلی مشاهده‌شده همچنان داده غیرقابل‌اعتماد محسوب می‌شود.'
           : 'نتیجه مشاهده فهرست برنامه‌ها تأیید نشد؛ برای جلوگیری از تکرار خودکار، اقدام دیگری انجام نشد.';
