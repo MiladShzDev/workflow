@@ -1,3 +1,11 @@
+## 2026-11-15 — ADR-080 CU-A completion Request/Session identity fence (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Backend completion preparation and final commit now revalidate the exact immutable Request/Session identity bindings, including Conversation, Provider, Model and Provider fingerprint. The durable SessionStore repeats this check under the Request completion guard.
+- Regression tests cover identity drift before capture, after preparation, and at persistence. Local validation is pending; CU-A remains PARTIAL and CU-B remains BLOCKED.
+- Source commits: 980727c187605d8a46215ee979e6fc1526da82d5, f095976f552f579cc80acf2710787ebc3a8a387f; tests: 5b408e182c850eae26f6346225dfa4cf8ba64975.
+
+---
+
 ## 2026-11-15 — Accessibility title-only regression fixture correction (LOCAL VALIDATION PENDING)
 
 - Follow-up test-only commit on `main`: `fafccdc4b3125d499ab9e35b36a6786320c1c34c`.
