@@ -118,6 +118,28 @@ class TaskPostconditionEvidenceCaptureTests(unittest.TestCase):
         self.assertEqual(list(self.store.records_path.glob("*.json")), [])
 
 
+    def test_capture_rejects_unknown_observation_schema_version(self):
+        class MalformedAdapter(FakeTaskObservationAdapter):
+            def capture_task_postcondition(self, *, request_id, application_id, condition):
+                value = super().capture_task_postcondition(
+                    request_id=request_id,
+                    application_id=application_id,
+                    condition=condition,
+                )
+                value["schema_version"] = 2
+                return value
+
+        capture = TaskPostconditionEvidenceCapture(
+            adapter=MalformedAdapter(),
+            evidence_store=self.store,
+        )
+        result = capture.capture(
+            session=self.session,
+            request_id=self.session["request_id"],
+        )
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(list(self.store.records_path.glob("*.json")), [])
+
     def test_capture_rejects_malformed_process_instance_before_persisting(self):
         class MalformedAdapter(FakeTaskObservationAdapter):
             def capture_task_postcondition(self, *, request_id, application_id, condition):
