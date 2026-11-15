@@ -272,9 +272,12 @@ if input.count <= 4096,
                   CFGetTypeID(focusedWindow) == AXUIElementGetTypeID() else {
                 emitTaskPostcondition("unavailable", applicationID, condition)
             }
+            let focusedWindowElement = unsafeBitCast(
+                focusedWindow, to: AXUIElement.self
+            )
             var focusedWindowProcessID: pid_t = 0
             guard AXUIElementGetPid(
-                focusedWindow as! AXUIElement, &focusedWindowProcessID
+                focusedWindowElement, &focusedWindowProcessID
             ) == .success,
                   focusedWindowProcessID == application.processIdentifier else {
                 emitTaskPostcondition("unavailable", applicationID, condition)
