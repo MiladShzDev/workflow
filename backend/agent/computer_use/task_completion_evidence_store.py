@@ -60,6 +60,7 @@ class TaskCompletionEvidenceStore:
             raise ValueError("Task evidence records path must be a real directory")
         self.lock_path = self.base_path / ".task-evidence.lock"
         self._thread_lock = threading.RLock()
+        self._recover_incomplete_batches()
 
     def _locked(self):
         class _Lock:
@@ -86,6 +87,66 @@ class TaskCompletionEvidenceStore:
                 finally:
                     inner.store._thread_lock.release()
         return _Lock(self)
+
+    def _fsync_records_directory(self) -> None:
+        directory_fd = os.open(self.records_path, os.O_RDONLY)
+        try:
+            os.fsync(directory_fd)
+        finally:
+            os.close(directory_fd)
+
+    def _recover_incomplete_batches(self) -> None:
+        """Roll back batches whose durable transaction marker survived a crash."""
+        with self._locked():
+            changed = False
+            for journal in sorted(self.records_path.glob(".task-evidence-batch-*.txn")):
+                if journal.is_symlink() or journal.stat().st_size > 8192:
+                    raise TaskEvidenceConflict("Task evidence batch journal is unsafe")
+                try:
+                    payload = json.loads(journal.read_text(encoding="utf-8"))
+                    if (
+                        not isinstance(payload, dict)
+                        or set(payload) != {"schema_version", "evidence_ids"}
+                        or payload["schema_version"] != 1
+                        or not isinstance(payload["evidence_ids"], list)
+                        or not payload["evidence_ids"]
+                        or len(payload["evidence_ids"]) > self.MAX_BATCH_SIZE
+                    ):
+                        raise ValueError("journal schema mismatch")
+                    evidence_ids = payload["evidence_ids"]
+                    if (
+                        any(
+                            not isinstance(item, str) or not _OPAQUE_ID.fullmatch(item)
+                            for item in evidence_ids
+                        )
+                        or len(set(evidence_ids)) != len(evidence_ids)
+                    ):
+                        raise ValueError("journal evidence identity mismatch")
+                except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+                    raise TaskEvidenceConflict(
+                        "Incomplete Task evidence batch journal is corrupt"
+                    ) from exc
+
+                for evidence_id in evidence_ids:
+                    target = self.records_path / f"{evidence_id}.json"
+                    if target.is_symlink():
+                        raise TaskEvidenceConflict(
+                            "Task evidence recovery target cannot be a symlink"
+                        )
+                    if target.exists():
+                        target.unlink()
+                        changed = True
+                journal.unlink()
+                changed = True
+
+            for temporary in self.records_path.glob(".task-evidence-*.tmp"):
+                if temporary.is_symlink():
+                    raise TaskEvidenceConflict("Task evidence staging file cannot be a symlink")
+                temporary.unlink()
+                changed = True
+
+            if changed:
+                self._fsync_records_directory()
 
     @staticmethod
     def _validate_text(value: Any, field: str, maximum: int) -> None:
@@ -239,6 +300,7 @@ class TaskCompletionEvidenceStore:
 
             staged: list[tuple[str, Path]] = []
             published: list[Path] = []
+            journal_path: Path | None = None
             try:
                 for record, encoded, target in targets:
                     if record["evidence_id"] in existing_ids:
@@ -255,27 +317,49 @@ class TaskCompletionEvidenceStore:
                         stream.flush()
                         os.fsync(stream.fileno())
 
+                if staged:
+                    journal_payload = _canonical({
+                        "schema_version": 1,
+                        "evidence_ids": [
+                            record["evidence_id"]
+                            for record, _, _ in targets
+                            if record["evidence_id"] not in existing_ids
+                        ],
+                    })
+                    journal_fd, journal_name = tempfile.mkstemp(
+                        prefix=".task-evidence-batch-",
+                        suffix=".txn",
+                        dir=self.records_path,
+                    )
+                    journal_path = Path(journal_name)
+                    with os.fdopen(journal_fd, "wb") as stream:
+                        os.fchmod(stream.fileno(), 0o600)
+                        stream.write(journal_payload)
+                        stream.flush()
+                        os.fsync(stream.fileno())
+                    self._fsync_records_directory()
+
                 for temporary, target in staged:
                     os.replace(temporary, target)
                     published.append(target)
 
-                directory_fd = os.open(self.records_path, os.O_RDONLY)
-                try:
-                    os.fsync(directory_fd)
-                finally:
-                    os.close(directory_fd)
+                self._fsync_records_directory()
+                if journal_path is not None:
+                    journal_path.unlink()
+                    self._fsync_records_directory()
             except Exception:
                 for target in published:
                     try:
                         target.unlink(missing_ok=True)
                     except OSError:
                         pass
-                try:
-                    directory_fd = os.open(self.records_path, os.O_RDONLY)
+                if journal_path is not None:
                     try:
-                        os.fsync(directory_fd)
-                    finally:
-                        os.close(directory_fd)
+                        journal_path.unlink(missing_ok=True)
+                    except OSError:
+                        pass
+                try:
+                    self._fsync_records_directory()
                 except OSError:
                     pass
                 raise
