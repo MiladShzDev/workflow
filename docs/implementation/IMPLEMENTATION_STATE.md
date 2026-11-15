@@ -30,3 +30,12 @@
 - Added five focused tests covering confirmed cancellation, cancellation/terminal race, live Request, mismatched Request identity and blank Request ID.
 - Commits: a4561681d1dbc36e5fbd4e5df94e5f5ddbf37737, 172a15f61d3cd71aaf8bc3b40e404bc6575e8f88, test 871949513472223e29e7526e5a8cfa9f37fe8296.
 - Flutter tests and formatter are pending developer-local execution. This closes no Backend Session transition and no macOS/TCC requirement. CU-A remains PARTIAL; CU-B remains BLOCKED; E2E remains deferred.
+
+
+## 2026-11-15 — CU-A Desktop parent-Request cancellation reconciliation (FOCUSED TEST PASS; DEVELOPER-REPORTED)
+
+- Developer-reported focused Desktop Flutter command for `task_service_computer_use_cancellation_test.dart` and `native_inference_service_test.dart`: **58 tests passed**.
+- Coverage includes confirmed cancellation, exact-Request terminal-state resolution after cancellation conflict, preservation of unresolved state for live or unverifiable/mismatched Request status, and blank Request ID handling.
+- Expected mocked HTTP 409 logs were emitted in conflict scenarios; the Flutter test process reported `All tests passed!`.
+- Dart formatter check remains pending; no formatting result is inferred. The assistant did not execute the local command and the local checkout SHA was not supplied.
+- This is focused Desktop regression evidence only. CU-A remains PARTIAL; CU-B remains BLOCKED. No E2E or overall ADR-080 acceptance is claimed.
