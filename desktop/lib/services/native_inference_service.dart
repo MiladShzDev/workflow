@@ -238,13 +238,13 @@ Fresh local AX evidence:
   static bool isStrictReadOnlyUiObservationRequest(String prompt) {
     final normalized = prompt.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
     final requestsVisibleUiText = RegExp(
-      r'\b(observe|read|capture)\\b.*\\b(currently visible|visible)\\b.*\\b(ui|user interface)\\b.*\\btext\\b',
+      r'\b(observe|read|capture)\b.*\b(currently visible|visible)\b.*\b(ui|user interface)\b.*\btext\b',
       dotAll: true,
     ).hasMatch(normalized);
     final explicitlyReadOnly = normalized.contains('strictly read-only') ||
         normalized.contains('strict read-only');
     final prohibitsInteraction = RegExp(
-      r'\bdo not\\b.*\\b(launch|activate|focus|click|type|press keys?|modify|switch windows?)\b',
+      r'\bdo not\b.*\b(launch|activate|focus|click|type|press keys?|modify|switch windows?)\b',
       dotAll: true,
     ).hasMatch(normalized);
     return requestsVisibleUiText &&
