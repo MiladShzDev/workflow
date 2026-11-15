@@ -3300,3 +3300,15 @@ git diff --check
 - Command (run from `backend/`):
   `pytest -q tests/test_computer_use_operation_action_admission.py tests/test_computer_use_operation_terminal_verification.py tests/test_computer_use_task_session_lifecycle.py tests/test_computer_use_session_store.py`
 - Result: NOT RUN BY ASSISTANT; developer local validation required. Status: PENDING. `compileall` is supplementary and does not replace pytest.
+
+
+## 2026-11-15 — ADR-080 CU-A active Request reconciliation after Operation-scope release (FOCUSED LOCAL PASS; DEVELOPER-REPORTED)
+
+- The developer ran the four focused Backend suites from `backend/`:
+  `pytest -q tests/test_computer_use_operation_action_admission.py tests/test_computer_use_operation_terminal_verification.py tests/test_computer_use_task_session_lifecycle.py tests/test_computer_use_session_store.py`
+- Supplied terminal result: **63 passed in 0.66s**.
+- The developer then ran targeted `python -m compileall -q agent/core/request_state.py agent/computer_use/operation_terminal_verification.py agent/computer_use/session_lifecycle.py core/agent_container.py`; it returned to the shell without reported errors.
+- Evidence provenance: commands and output were supplied directly by the developer from the local macOS checkout. No exact local checkout SHA was supplied; the assistant did not execute these commands.
+- This closes the focused regression validation for released Request-side Operation-scope reconciliation, conflicting-binding rejection, terminal verification and the named lifecycle/store suites. The compileall result is supplementary syntax/bytecode compilation evidence, not runtime or end-to-end validation.
+- Scope boundary: this is focused Backend validation only. It does not establish full Backend-suite, live macOS/TCC, Desktop/macOS E2E or overall ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
+- **Status: FOCUSED LOCAL PASS (developer-reported); no broader acceptance is implied.**
