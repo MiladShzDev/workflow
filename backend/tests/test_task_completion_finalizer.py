@@ -427,5 +427,53 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
             self.attestations.persist(conflicting)
 
 
+    def test_prepare_fails_closed_when_attestation_read_raises(self):
+        def unavailable(**kwargs):
+            raise OSError("attestation storage unavailable")
+
+        self.attestations.read_for_session = unavailable
+        result = self.finalizer.prepare(
+            session_id=self.session["session_id"],
+            request_id=self.session["request_id"],
+        )
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(result.reason, "task_completion_attestation_unavailable")
+        self.assertEqual(self.sessions.get(self.session["session_id"])["status"], "active")
+        self.assertEqual(list(self.attestations.records_path.glob("*.json")), [])
+
+    def test_prepare_fails_closed_when_attestation_persist_raises(self):
+        def unavailable(candidate):
+            raise OSError("attestation storage unavailable")
+
+        self.attestations.persist = unavailable
+        result = self.finalizer.prepare(
+            session_id=self.session["session_id"],
+            request_id=self.session["request_id"],
+        )
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(result.reason, "task_completion_attestation_persistence_failed")
+        self.assertEqual(self.sessions.get(self.session["session_id"])["status"], "active")
+        self.assertEqual(list(self.attestations.records_path.glob("*.json")), [])
+
+    def test_commit_fails_closed_when_attestation_read_raises(self):
+        prepared = self.finalizer.prepare(
+            session_id=self.session["session_id"],
+            request_id=self.session["request_id"],
+        )
+        self.assertEqual(prepared.status, "prepared")
+
+        def unavailable(**kwargs):
+            raise OSError("attestation storage unavailable")
+
+        self.attestations.read_for_session = unavailable
+        result = self.finalizer.commit(
+            session_id=self.session["session_id"],
+            request_id=self.session["request_id"],
+        )
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(result.reason, "task_completion_attestation_unavailable")
+        self.assertEqual(self.sessions.get(self.session["session_id"])["status"], "active")
+
+
 if __name__ == "__main__":
     unittest.main()
