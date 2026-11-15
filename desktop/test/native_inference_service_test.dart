@@ -102,6 +102,23 @@ void main() {
     expect(unverifiedContinuation, contains('observe_ui_text'));
   });
 
+  test('treats global running-application inventory as terminal', () {
+    expect(
+      NativeInferenceService.isTerminalComputerUseAction(
+        'observe_running_applications',
+      ),
+      isTrue,
+    );
+    expect(
+      NativeInferenceService.isTerminalComputerUseAction('observe_ui_text'),
+      isFalse,
+    );
+    expect(
+      NativeInferenceService.isTerminalComputerUseAction('launch_application'),
+      isFalse,
+    );
+  });
+
   test('returns native inference status when backend contract is valid', () async {
     final client = MockClient((request) async {
       expect(request.method, 'GET');
