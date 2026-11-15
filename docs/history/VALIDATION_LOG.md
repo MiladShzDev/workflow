@@ -1,3 +1,15 @@
+## 2026-11-15 — ADR-080 CU-A Task evidence batch persistence (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Source changes: backend/agent/computer_use/task_completion_evidence_store.py and backend/agent/computer_use/task_postcondition_evidence_capture.py.
+- Regression changes: backend/tests/test_task_completion_evidence_store.py and backend/tests/test_task_postcondition_evidence_capture.py.
+- The Evidence Store now provides bounded multi-record publication with preflight validation, capacity/idempotency checks under one file lock, staging/fsync before publication and rollback of records published by the current call if publication fails. The single-observation API remains compatible and delegates to the batch API.
+- Capture persists all Task postconditions through one batch call and fails closed with an empty evidence map on storage failure.
+- Added tests for successful/idempotent batch writes, injected second-publish failure rollback, and the capture-level failure result/no leftover records.
+- Local validation pending: from backend/, run pytest -q tests/test_task_completion_evidence_store.py tests/test_task_postcondition_evidence_capture.py. The assistant has not run these tests. No E2E was run or introduced.
+- Status: source and regression tests are committed to main; CU-A remains PARTIAL and CU-B remains BLOCKED. These changes do not close live macOS/TCC acceptance.
+
+---
+
 ## 2026-11-15 — Desktop terminal-Request prompt cleanup regression validation (DEVELOPER-REPORTED PASS)
 
 - From `desktop/`, developer ran `flutter test test/services/task_service_test.dart`: **36 tests passed** (`00:01 +36: All tests passed!`).
