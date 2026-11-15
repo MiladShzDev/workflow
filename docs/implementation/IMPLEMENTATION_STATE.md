@@ -69,3 +69,10 @@
 - Session lock, snapshot and event-ledger operations now reject symlinks and non-regular files before blocking I/O; event appends enforce the aggregate ledger-size bound before mutation.
 - Regression tests cover FIFO lock/read/append paths and aggregate append overflow.
 - Local tests have not yet been run for this latest change. CU-A remains PARTIAL; CU-B remains BLOCKED. No E2E or ADR-080 acceptance is claimed.
+
+
+## 2026-11-15 — Session Store special-file and append-bound hardening (FOCUSED TEST PASS; DEVELOPER-REPORTED)
+
+- Focused Backend suites for Session Store, Session lifecycle, Provider interaction correlation and Task Runner Session admission: **48 passed in 0.52s**.
+- The FIFO lock test setup was made independent of whether the store had already created its lock file; test fix commit: `0e2a8704d143d8b40e707a711fc906e6533e7046`.
+- No-follow/nonblocking regular-file checks and aggregate append-bound enforcement now have focused local regression evidence. CU-A remains PARTIAL; CU-B remains BLOCKED. This is not E2E or full ADR-080 acceptance.
