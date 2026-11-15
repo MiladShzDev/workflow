@@ -1,3 +1,15 @@
+## 2026-11-15 — ADR-080 CU-A Desktop Request-context lifecycle bound (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Scope: desktop/lib/services/native_inference_service.dart, desktop/lib/main.dart, and desktop/test/native_inference_service_test.dart.
+- Change: shared bounded prompt registry (default capacity 32) for Local/API Provider Session continuation; exact Request context removal after confirmed parent Task cancellation; Operation-level cancellation retains parent context.
+- Regression coverage added: bounded insertion-order eviction; refreshing an existing key; explicit removal; invalid capacity/empty identity/content rejection.
+- Required local commands (from desktop/):
+  - flutter test test/native_inference_service_test.dart
+  - dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart
+- Result: NOT RUN by the assistant; developer local validation pending. No PASS is claimed. This source change does not prove live macOS/TCC or Desktop E2E. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A completion Request/Session identity fence (FOCUSED LOCAL PASS; DEVELOPER-REPORTED)
 
 - The developer ran the focused suite from `backend/` after syncing the source and regression-test commits on `main`.
