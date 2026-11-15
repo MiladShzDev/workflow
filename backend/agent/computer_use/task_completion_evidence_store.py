@@ -7,12 +7,14 @@ satisfied; that decision belongs to the independent Task verifier.
 from __future__ import annotations
 
 import base64
+import errno
 import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import stat
 import tempfile
 import threading
 from typing import Any
@@ -62,6 +64,29 @@ class TaskCompletionEvidenceStore:
         self._thread_lock = threading.RLock()
         self._recover_incomplete_batches()
 
+    @staticmethod
+    def _open_regular_file(path: Path, *, flags: int, mode: int = 0o600, label: str) -> int:
+        nofollow = getattr(os, "O_NOFOLLOW", None)
+        if nofollow is None:
+            raise RuntimeError("Task evidence storage requires O_NOFOLLOW support")
+        try:
+            descriptor = os.open(
+                path,
+                flags | nofollow | getattr(os, "O_NONBLOCK", 0),
+                mode,
+            )
+        except OSError as exc:
+            if exc.errno == errno.ELOOP:
+                raise ValueError(f"{label} must not be a symlink") from exc
+            raise
+        try:
+            if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+                raise ValueError(f"{label} is not a regular file")
+            return descriptor
+        except BaseException:
+            os.close(descriptor)
+            raise
+
     def _locked(self):
         class _Lock:
             def __init__(inner, store):
@@ -71,10 +96,16 @@ class TaskCompletionEvidenceStore:
             def __enter__(inner):
                 inner.store._thread_lock.acquire()
                 try:
-                    flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
-                    inner.fd = os.open(inner.store.lock_path, flags, 0o600)
+                    inner.fd = inner.store._open_regular_file(
+                        inner.store.lock_path,
+                        flags=os.O_CREAT | os.O_RDWR,
+                        label="Task evidence lock file",
+                    )
                     fcntl.flock(inner.fd, fcntl.LOCK_EX)
                 except Exception:
+                    if inner.fd is not None:
+                        os.close(inner.fd)
+                        inner.fd = None
                     inner.store._thread_lock.release()
                     raise
                 return None
@@ -423,10 +454,27 @@ class TaskCompletionEvidenceStore:
             return self._public(record), content
 
     def _read_path(self, path: Path) -> dict[str, Any]:
-        if path.is_symlink() or path.stat().st_size > self.MAX_RECORD_BYTES:
-            raise TaskEvidenceConflict("Task evidence record path or size is invalid")
+        descriptor = None
         try:
-            record = json.loads(path.read_text(encoding="utf-8"))
+            descriptor = self._open_regular_file(
+                path,
+                flags=os.O_RDONLY,
+                label="Task evidence record",
+            )
+            if os.fstat(descriptor).st_size > self.MAX_RECORD_BYTES:
+                raise ValueError("Task evidence record exceeds its storage bound")
+            chunks: list[bytes] = []
+            remaining = self.MAX_RECORD_BYTES + 1
+            while remaining:
+                chunk = os.read(descriptor, min(1024 * 1024, remaining))
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                remaining -= len(chunk)
+            raw = b"".join(chunks)
+            if len(raw) > self.MAX_RECORD_BYTES:
+                raise ValueError("Task evidence record exceeds its storage bound")
+            record = json.loads(raw.decode("utf-8"))
             required = {
                 "schema_version", "evidence_id", "idempotency_key", "request_id",
                 "session_id", "conversation_id", "task_sha256", "manifest_sha256",
@@ -467,8 +515,12 @@ class TaskCompletionEvidenceStore:
             if not content or hashlib.sha256(content).hexdigest() != record["content_sha256"]:
                 raise ValueError("content digest mismatch")
             return record
-        except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
+
+        except (OSError, UnicodeDecodeError, ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
             raise TaskEvidenceConflict("stored Task evidence record is corrupt") from exc
+        finally:
+            if descriptor is not None:
+                os.close(descriptor)
 
     @staticmethod
     def _public(record: dict[str, Any]) -> dict[str, Any]:
