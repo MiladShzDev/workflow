@@ -1995,3 +1995,10 @@ The exact Action request fence is released only after the terminal ledger write 
 - Desktop passes the explicit modelCompletionSignal trigger. Added regression coverage that Operation decisions/outcomes, Action failures and parent Request terminal callbacks produce zero HTTP requests.
 - Source commits: 32cbca36a2828802c5ce3f91c8eb27fc7f60cc01, c06002213e7d8dbdea9c18551cbef323fd612a08, 6e8dc55c351d8e5999dda0ac7c22bcafae5f0357.
 - Local Flutter test and Dart formatting are pending; no PASS is claimed.
+
+
+## 2026-11-15 — ADR-080 CU-A Desktop completion-trigger guard validation
+
+- Developer-reported focused Flutter test: `flutter test test/native_inference_service_test.dart` — **50 passed**.
+- The subsequent Dart formatter invocation changed all three targeted Desktop files. A clean formatter rerun and a post-format Flutter test rerun remain pending.
+- This validates the focused trigger-guard regression before formatting only; it does not establish overall CU-A acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
