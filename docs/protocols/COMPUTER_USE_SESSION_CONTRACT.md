@@ -390,6 +390,8 @@ Provider Tool capability باید در زمان Session از adapter مورد ا
 - Session بازیابی‌شده فقط در صورتی ادامه می‌یابد که Request، deadline، Provider fingerprint، policy و Operation state همچنان معتبر باشند.
 - انتظار Approval می‌تواند فقط تا زمانی ادامه یابد که Request و Operation معتبر و منقضی‌نشده باشند.
 
+- Desktop در لغو parent Request باید سه نتیجه را از هم تفکیک کند: لغو دقیق Request که Backend تأیید کرده است؛ شکست درخواست لغو همراه با status read معتبر که همان Request ID را terminal نشان می‌دهد؛ و وضعیت unresolved (از جمله status ناموجود، malformed، ناسازگار یا non-terminal). فقط دو حالت اول مجاز به توقف polling و آزادسازی prompt/context همان Request هستند. در حالت unresolved، Desktop باید context را حفظ کند و وضعیت لغو را تأییدنشده نمایش دهد. این cache محلی مرجع lifecycle نیست و هیچ terminal state یا Session transition را خودش ایجاد نمی‌کند.
+
 ## 13. Persistence و Event Ordering
 
 پیاده‌سازی باید Session snapshot و event history را durable نگه دارد. تغییر وضعیت باید با revision/CAS یا معادل اتمیک محافظت شود.
