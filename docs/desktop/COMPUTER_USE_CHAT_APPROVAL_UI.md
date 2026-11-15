@@ -168,3 +168,12 @@ The three analyzer findings were compared against the implementation baseline; t
 - Compound intent permits Focus only when the latest User turn explicitly requests launch/open and focus of the same application. A generic launch request does not imply focus.
 - Developer-reported local focused validation on source HEAD `e636babb4d8192730db8a0b7403769b8ecd01abe`: Backend **131 tests + 48 subtests PASS** and Flutter runner/timeline/Operation-service suites **32/32 PASS**. Exact commands and evidence limitations are in `docs/history/VALIDATION_LOG.md`.
 - This closes focused Batch 6 orchestration validation, not full-suite, native macOS/TCC or end-to-end acceptance. Batch 7 retains those gates. No `backend/data/` artifacts were changed.
+
+## 2026-11-14 — ADR-080 terminal global application-inventory Action
+
+- The Desktop prompt now routes a request to list currently running applications / visible window titles to the target-free Backend Action `observe_running_applications`, with empty parameters. It must not synthesize an application target or propose Launch/Focus effects for this read-only system-wide request.
+- After dispatch, Desktop treats `observe_running_applications` as a terminal Action and does not call the model for another proposal. This prevents a continuation from inventing an unrelated Operation (for example, launching TextEdit) after the requested inventory has already been captured.
+- The inventory payload remains local-source, untrusted data. A completed capture is not a trust promotion and does not authorize actions based on observed titles or application content.
+- Developer-reported macOS run: Backend result code `running_application_inventory_captured_untrusted`, status `complete`, source adapter `macos_accessibility`, source kind `macos_accessibility`, completeness `complete`. The subsequent model-generated TextEdit launch Operation was rejected; the new terminal guard prevents that continuation from being requested in the first place.
+- Local Flutter validation at checkout `53f826e6c266cab62a37b6e17cb9ddd59e593b5b`: `flutter test test/native_inference_service_test.dart` — **49 passed**. Formatter rerun: `dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart` — **3 files, 0 changed**. Both outputs were supplied by the developer.
+- This does not promote inventory content to trusted evidence or establish the full CU-A acceptance criteria. CU-A remains PARTIAL; CU-B remains BLOCKED.
