@@ -1,3 +1,8 @@
+## 2026-11-15 — CU-A Desktop terminal prompt cleanup follow-up
+
+- Fixed the cancellation/terminal-state race for Local Computer Use parent Requests. After cancellation is not confirmed, the Desktop checks the exact Backend Request status and removes the retained prompt only when that same Request is confirmed terminal. Unavailable/live/mismatched state retains the prompt.
+- Source commit: `abb54002d8f920d03b9800a2eefa511211401c0e`; regression test commit: `6fdeac5661144d1cd7648fa98cbc48f3fd2400d2`. Local validation pending. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
 ## 2026-11-15 — Desktop local cancellation cleanup fence (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Found four Local Computer Use failure/rejection paths that cancel the parent Task while leaving its retained prompt entry in the Desktop registry. These paths could consume bounded capacity even after Backend cancellation succeeded.
