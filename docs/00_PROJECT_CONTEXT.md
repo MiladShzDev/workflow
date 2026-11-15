@@ -1,9 +1,9 @@
-## 2026-11-15 — ADR-080 CU-A postcondition capture exception hardening (VALIDATION PENDING)
+## 2026-11-15 — ADR-080 CU-A postcondition capture exception hardening (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Adapter/native observer and Evidence Store ordinary unexpected exceptions now fail closed to explicit unverified results with no evidence IDs.
 - Added regression coverage for unexpected adapter and persistence exceptions.
-- Commits: `2081345bcd56df2f728051f325dc7e287333ea8a`, `24910545bcd39382e69ca220a26c7f8b2cee2a44`, test `f0a858b0adae50ab2389a17104ef190080dbef35`.
-- Prior 47-test focused PASS predates this change. Local validation pending. CU-A PARTIAL; CU-B BLOCKED.
+- Developer-reported focused Backend validation: **49 passed, 14 subtests passed in 0.32s** across evidence store, postcondition capture, verifier and finalizer suites; targeted `compileall` for the three affected modules completed without reported errors.
+- This is focused local validation only. Live macOS/TCC responsible-process attribution and final ADR-080 E2E remain open. CU-A PARTIAL; CU-B BLOCKED.
 
 ---
 
