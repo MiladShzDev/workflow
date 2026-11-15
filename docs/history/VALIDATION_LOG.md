@@ -1,5 +1,7 @@
 ## 2026-11-15 — VS Code/Electron title-only Accessibility result regression (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
+- Source/test commit directly on `main`: `210d0306eede59daca9a76e958a69b4d1cb603ec`.
+
 - Backend observation parsing now checks whether a `complete` AX result contains text beyond the focused-window title. If the only captured strings repeat the window title and the remaining elements are unlabeled native chrome, the result becomes `unsupported` with empty text/elements; window and process identity remain available for diagnosis.
 - Added a focused regression using the observed `myagent` / unlabeled-button shape, plus a source guard preventing any `AXUIElementSetAttributeValue` or `AXManualAccessibility` write/enable path.
 - The change does not enable Electron accessibility, activate/focus VS Code, or alter app settings. Electron's documented manual accessibility switch is a state mutation and remains out of scope.
