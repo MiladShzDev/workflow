@@ -3056,3 +3056,14 @@ git diff --check
 - Source correction: removed the redundant applicationDidFinishLaunching override from desktop/macos/Runner/AppDelegate.swift; no startup behavior depended on its body. Documented the shared Debug token setup in docs/desktop/BACKEND_SUPERVISOR.md.
 - The repeated com.apple.linkd.autoShortcut Code 4097 diagnostics are not identified as the fatal exception in the supplied log. The primary crash was the AppDelegate selector exception.
 - Validation: source/docs committed only. No Xcode build, Runner launch, Backend launch or ScreenCaptureKit/TCC test was run by the assistant. Await developer retest; do not claim runtime PASS. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — ADR-080 macOS Debug Runner startup smoke test (DEVELOPER-REPORTED)
+
+- The developer confirmed that, after starting the source-checkout Backend with a locally generated `MYAGENT_LOCAL_CLIENT_TOKEN` and configuring the same value in the Xcode Runner Run environment, the Debug application launched successfully.
+- The developer confirmed that the application displayed its main screen and that the UI was interactive.
+- The Backend terminal reported successful application startup and Uvicorn listening on `http://127.0.0.1:8765`.
+- **Validated boundary:** initial local Backend startup plus Debug Runner launch/main-screen/interactivity smoke test. This does not validate authenticated Computer Use requests, live ScreenCaptureKit capture, TCC responsible-process attribution, native Action execution, packaged-app behavior, or Desktop/macOS E2E acceptance.
+- **Evidence provenance:** developer-reported terminal output and direct confirmation in conversation. The assistant did not execute the application or tests; no exact local checkout SHA was supplied with this smoke-test result.
+- The token value was exposed in conversation. Do not reuse it; rotate it before continued testing and keep replacement values out of source control, logs, and chat.
+- CU-A remains PARTIAL; CU-B remains BLOCKED. Preserve all local runtime artifacts. This documentation-only synchronization was not tested.
