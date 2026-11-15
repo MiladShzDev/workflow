@@ -1134,3 +1134,10 @@ A source-only change is never called validated. A developer-reported result must
 - Developer-reported formatter verification: **3 files, 0 changed**.
 - Developer-reported post-format `flutter test test/native_inference_service_test.dart`: **50 passed**.
 - This closes the local formatting and focused regression gates for this Service-boundary hardening slice. It does not establish full CU-A acceptance, native macOS/TCC acceptance, or Desktop/macOS E2E. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+## 2026-11-15 — CU-A Provider-interaction recovery deferral (FOCUSED VALIDATION PASS)
+
+- `ComputerUseSessionStore.recover_interrupted` now defers the Operation-proposed recovery branch when `active_provider_interaction_id` is still present, preserving the durable Session/event state and incrementing `deferred_provider_interactions`.
+- Added regression coverage for exact snapshot and event-ledger preservation after reopening/recovery.
+- Commits: `4f20e89489414ba44bb5d2dc4c8299a6e295e53f` (source), `83fd3ee5175b03232851a97fe1f7605d98b86c59` (test).
+- Developer-reported local validation: **37 passed** across three focused Backend suites; targeted `compileall` completed without reported error. No local checkout SHA supplied. This is not full CU-A/macOS/TCC/E2E acceptance; CU-A remains PARTIAL and CU-B remains BLOCKED.
