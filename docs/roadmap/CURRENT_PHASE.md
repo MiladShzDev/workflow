@@ -28,3 +28,10 @@
 - Normal parent Task cancellation now resolves cancellation races through a validated status read for the exact Request ID.
 - Prompt/context release and polling shutdown occur only after confirmed cancellation or proof that the same Request is already terminal. Unknown, mismatched or still-active status preserves context and remains unresolved.
 - Focused Flutter tests and Dart formatter check are pending. Continue remaining CU-A work with non-E2E validation; CU-A remains PARTIAL, CU-B remains BLOCKED and ADR-080 E2E remains deferred.
+
+
+## 2026-11-15 — CU-A Desktop parent-cancellation regression tests passed
+
+- Developer-reported focused Flutter tests for the cancellation-resolution service and native inference regressions: **58 passed**.
+- The three HTTP 409 messages are expected mocked conflict responses in race/unresolved cases; the test run ended successfully.
+- Dart formatter validation remains pending. Continue remaining CU-A implementation and focused non-E2E validation. CU-A remains PARTIAL; CU-B remains BLOCKED; all ADR-080 E2E remains deferred until the full CU-A through CU-H contract implementation and required dependencies are complete.
