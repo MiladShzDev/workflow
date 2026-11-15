@@ -1049,3 +1049,11 @@ A source-only change is never called validated. A developer-reported result must
 - Next diagnostic gate: inspect the correlated Backend log/result for the original request and proposal, including the safe failure/result code and observer helper stderr/timeout classification if present. Only after the failure is classified should a new, separately approved read-only observation be considered.
 - Scope: no captured content; no claim of observer regression, TCC failure, process identity failure, or VS Code Accessibility failure. CU-A remains PARTIAL; CU-B remains BLOCKED.
 
+
+
+## 2026-11-15 — ADR-080 CU-A Desktop completion trigger enforced at Service boundary (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+- NativeInferenceService.completeComputerUseSession now requires ComputerUseSessionCompletionTrigger and returns without issuing HTTP for Operation decisions/outcomes, Action failures or parent Request terminal callbacks. The explicit model-completion trigger is passed by the sole Desktop call site.
+- Added a regression asserting zero HTTP requests for all non-completion triggers; retained the positive model-completion path test, which still expects Backend evidence to be required.
+- This closes a caller-level bypass risk; it does not make a model assertion authoritative or bypass Backend Task postcondition verification and durable attestation.
+- Local validation pending: focused Flutter test and Dart format check. CU-A remains PARTIAL pending broader local Backend/Desktop/native macOS acceptance gates; CU-B remains BLOCKED.
