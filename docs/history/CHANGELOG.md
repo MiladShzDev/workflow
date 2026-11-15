@@ -1,3 +1,9 @@
+## 2026-11-15 — Desktop Computer Use prompt cleanup race
+
+- Fixed retained-prompt capacity leakage when a parent Request becomes terminal before the cancellation endpoint can confirm cancellation. Desktop now releases only after exact Backend Request status confirms a terminal state; unknown or live state remains retained.
+- Added TaskService regression coverage for exact terminal Request identity.
+- Commits: `abb54002d8f920d03b9800a2eefa511211401c0e`, `6fdeac5661144d1cd7648fa98cbc48f3fd2400d2`. Local validation pending.
+
 ## 2026-11-15 — Desktop local cancellation cleanup fence (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Found four Local Computer Use failure/rejection paths that cancel the parent Task while leaving its retained prompt entry in the Desktop registry. These paths could consume bounded capacity even after Backend cancellation succeeded.
