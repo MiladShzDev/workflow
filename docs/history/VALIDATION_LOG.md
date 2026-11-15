@@ -3078,3 +3078,13 @@ git diff --check
 - **macOS execution evidence (developer-supplied screenshot):** `observe_running_applications` returned status `complete`, result code `running_application_inventory_captured_untrusted`, source adapter `macos_accessibility`, completeness `complete`. This establishes that the inventory Action captured a result; its payload remains untrusted local content.
 - **Regression addressed:** after a completed global inventory, Desktop previously requested another model continuation, which proposed a `LAUNCH_APPLICATION` Operation for TextEdit and was rejected as `invalid_operation`. Desktop now terminates the flow after this global inventory Action and does not request that follow-up proposal.
 - **Scope / status:** focused Desktop regression validation PASS only. This does not establish trusted inventory content, live TCC attribution, full Desktop/macOS E2E, or Backend-owned Task completion acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. Evidence supplied by the developer; the assistant did not execute local tests.
+
+## 2026-11-15 — Named-app UI observation routing (LOCAL FLUTTER PASS; DEVELOPER-REPORTED)
+
+- **Exact local checkout:** `1fb7a330aa6785d0ea93d633fb7208f12926ad48` on `main` (developer supplied full `git rev-parse HEAD`).
+- **Command:** from `desktop/`, `flutter test test/native_inference_service_test.dart`.
+- **Result:** **49 tests passed** (`00:00 +49: All tests passed!`).
+- **Formatter command:** `dart format --set-exit-if-changed lib/services/native_inference_service.dart test/native_inference_service_test.dart`.
+- **Result:** first formatter invocation changed the test file; developer reran both test and formatter, with clean result `Formatted 2 files (0 changed)`. Local formatter change to `desktop/test/native_inference_service_test.dart` is retained and is not part of documentation commits.
+- **Behavioral attempt:** VS Code read-only UI text request returned raw model-authored `computer_use_complete` JSON claiming completion and repetitive IntelliSense text, but Desktop reported no valid Computer Use proposal/completion and no action. This is a rejected model response, not Backend observation evidence; no UI text result is validated.
+- **Scope:** prompt-routing regression validation PASS only. No claim of macOS no-focus UI capture or end-to-end Computer Use acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. Evidence supplied by developer; assistant did not run local tests.
