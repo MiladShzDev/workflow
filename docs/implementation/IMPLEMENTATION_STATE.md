@@ -961,3 +961,13 @@ A source-only change is never called validated. A developer-reported result must
 - This closes the immediate Debug Runner startup/main-screen smoke-test gate for the reported local run. No exact tested checkout SHA was supplied.
 - Authenticated Computer Use request flow, live ScreenCaptureKit behavior, TCC responsible-process attribution, native Action execution, packaged-app behavior and Desktop/macOS E2E remain unverified. Do not promote CU-A beyond PARTIAL or unblock CU-B.
 - The exposed local token must be rotated before further testing; token values must remain out of repository files and logs.
+
+## 2026-11-14 — ADR-080 global inventory Action terminalization (LOCAL FLUTTER VALIDATION PASS)
+
+- Desktop routes global running-application/window-title inventory requests to the target-free `observe_running_applications` Action. It adds this Action to the canonical model-output action contract and regression coverage.
+- Desktop now stops the Computer Use model-continuation cycle after this Action, including an unverified result. A successful inventory no longer triggers a second model response that can invent an unrelated Launch Operation. Unverified outcomes are reported without automatic replay.
+- The captured inventory remains `local_source_untrusted_content`; Backend completion metadata does not make application names or window titles trusted instructions or independently verified facts.
+- Source commits: `750d8f882a6f926bf9726fba524ed8e305877a02` (prompt routing); `9f567c51a30003e37ed9bb021847a16d2ed5e9cd`, `e544d1e0451b3569d8aa6b3e6f6881a14f04b59d`, `53f826e6c266cab62a37b6e17cb9ddd59e593b5b` (terminal guard and regression coverage).
+- Developer-reported local validation at checkout `53f826e6c266cab62a37b6e17cb9ddd59e593b5b`: `flutter test test/native_inference_service_test.dart` — **49 passed**; `dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart` — **3 files, 0 changed** on the clean rerun.
+- The developer also supplied a macOS execution card showing `running_application_inventory_captured_untrusted`, status `complete`, completeness `complete`. This is evidence of inventory Action capture only, not trusted content or full CU-A acceptance.
+- CU-A remains PARTIAL; CU-B remains BLOCKED. Live TCC/process attribution, full Desktop/macOS E2E, and Backend-owned end-to-end completion acceptance remain separate gates.
