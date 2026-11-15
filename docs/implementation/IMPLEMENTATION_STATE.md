@@ -991,3 +991,12 @@ A source-only change is never called validated. A developer-reported result must
 - Source commits: 2ba95ee55b82e6c5d3df0f91ea517fb02f4dca3c, 1f9928545d1cf1d9a0ac87906f6d82678c32a775, 92ac0c5d017ff082a5717477aabcf6930bf64630, befd066f8a52cc37dabe3e49310912bf38c3b715, 4ca61a819e8d8af6cab11f71db37a204452f4362.
 - Developer-reported local validation: pytest -q backend/tests/test_computer_use_application_intent.py backend/tests/test_computer_use_approval_api.py — **79 passed, 27 subtests passed in 0.85s**.
 - Scope is limited to parser/intent binding and proposal API admission. No live macOS observation or no-focus capability is established. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — Live VS Code UI observation evidence (CAPTURE COMPLETE; TEXT EXTRACTION LIMITED)
+
+- Developer supplied a successful live `observe_ui_text` execution for `com.microsoft.VSCode`: `ui_observation_captured_untrusted`, Backend status/completeness `complete`, source `macos.accessibility`.
+- Exact target bundle ID and process identity were returned. The selected window ID/title was `myagent`; captured text was only `myagent` twice. AX elements were the window, groups and three unlabeled buttons; no editor content appeared. Treat this as a successful, bounded AX traversal with sparse content, not proof of complete VS Code UI text capture.
+- Observer source reads the target process's own `AXFocusedWindow` and does not activate/focus the target application. The returned elements have `focused=false`. Evidence is still local-source untrusted content.
+- Opaque observation ref `G9dgaLkOUy7IKtQ_em8nYuk9b9KZU1NItNi9jMVHbOI`; content SHA-256 `f014d7e704c38bccc29fe22182453272a47f9aaa598d0656addf8a0b89a9c37f`.
+- Scope: live observer invocation and target binding are demonstrated; meaningful editor text extraction and full CU-A acceptance are not. CU-A PARTIAL; CU-B BLOCKED.
