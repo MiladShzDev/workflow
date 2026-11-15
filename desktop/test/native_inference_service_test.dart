@@ -102,15 +102,46 @@ void main() {
     expect(unverifiedContinuation, contains('observe_ui_text'));
   });
 
-  test('treats global running-application inventory as terminal', () {
+  test('treats global inventory and strict read-only UI observation as terminal', () {
     expect(
       NativeInferenceService.isTerminalComputerUseAction(
         'observe_running_applications',
       ),
       isTrue,
     );
+    const readOnlyPrompt = '''
+Observe the currently visible UI text in Visual Studio Code (application bundle ID: com.microsoft.VSCode).
+
+This is a strictly read-only observation request.
+
+Do not launch, activate, focus, click, type, press keys, or modify any application.
+
+Do not switch windows or change the active application.
+
+If the visible UI text cannot be observed without activating or focusing the application, stop and report that observation is unavailable.
+
+Return only the text actually captured by the trusted local observation mechanism. Do not infer or invent missing content.
+''';
+    expect(
+      NativeInferenceService.isStrictReadOnlyUiObservationRequest(readOnlyPrompt),
+      isTrue,
+    );
+    expect(
+      NativeInferenceService.isTerminalComputerUseAction(
+        'observe_ui_text',
+        originalPrompt: readOnlyPrompt,
+      ),
+      isTrue,
+    );
     expect(
       NativeInferenceService.isTerminalComputerUseAction('observe_ui_text'),
+      isFalse,
+    );
+    expect(
+      NativeInferenceService.isTerminalComputerUseAction(
+        'observe_ui_text',
+        originalPrompt: 'Open VS Code and type hello in the editor.',
+      ),
       isFalse,
     );
     expect(
