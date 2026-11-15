@@ -45,6 +45,7 @@ class TaskCompletionEvidenceStore:
     MAX_RECORDS = 10_000
     MAX_RECORD_BYTES = 1_500_000
     MAX_CONTENT_BYTES = 1_048_576
+    MAX_BATCH_SIZE = 32
 
     def __init__(self, storage_path: str | Path):
         if not isinstance(storage_path, (str, Path)) or not str(storage_path).strip():
@@ -105,24 +106,22 @@ class TaskCompletionEvidenceStore:
         if not isinstance(value, str) or not _OPAQUE_ID.fullmatch(value):
             raise ValueError(f"{field} must be a 32-character lowercase hexadecimal ID")
 
-    def store_observation(
-        self,
-        *,
-        request_id: str,
-        session_id: str,
-        conversation_id: str,
-        task_sha256: str,
-        manifest_sha256: str,
-        application_id: str,
-        condition: str,
-        verifier_id: str,
-        evidence_source: str,
-        source_evidence_ref: str,
-        observed_at: str,
-        content: bytes,
-        idempotency_key: str,
-    ) -> dict[str, Any]:
-        """Persist one complete local observation without asserting its truth."""
+    def _build_record(self, **values: Any) -> dict[str, Any]:
+        """Validate and build one immutable record without performing I/O."""
+        request_id = values.get("request_id")
+        session_id = values.get("session_id")
+        conversation_id = values.get("conversation_id")
+        task_sha256 = values.get("task_sha256")
+        manifest_sha256 = values.get("manifest_sha256")
+        application_id = values.get("application_id")
+        condition = values.get("condition")
+        verifier_id = values.get("verifier_id")
+        evidence_source = values.get("evidence_source")
+        source_evidence_ref = values.get("source_evidence_ref")
+        observed_at = values.get("observed_at")
+        content = values.get("content")
+        idempotency_key = values.get("idempotency_key")
+
         self._validate_text(request_id, "request_id", 256)
         self._validate_opaque_id(session_id, "session_id")
         self._validate_text(conversation_id, "conversation_id", 256)
@@ -150,7 +149,17 @@ class TaskCompletionEvidenceStore:
             raise ValueError("Task evidence idempotency_key is invalid")
 
         content_sha256 = hashlib.sha256(content).hexdigest()
-        binding = {
+        evidence_id = hashlib.sha256(
+            _canonical({
+                "request_id": request_id,
+                "session_id": session_id,
+                "idempotency_key": idempotency_key,
+            })
+        ).hexdigest()[:32]
+        record = {
+            "schema_version": self.SCHEMA_VERSION,
+            "evidence_id": evidence_id,
+            "idempotency_key": idempotency_key,
             "request_id": request_id,
             "session_id": session_id,
             "conversation_id": conversation_id,
@@ -163,56 +172,114 @@ class TaskCompletionEvidenceStore:
             "source_evidence_ref": source_evidence_ref,
             "observed_at": observed_at,
             "content_sha256": content_sha256,
-        }
-        # The same idempotency key within a Task/Session always addresses the
-        # same immutable record, even if a retry attempts different evidence.
-        evidence_id = hashlib.sha256(
-            _canonical({
-                "request_id": request_id,
-                "session_id": session_id,
-                "idempotency_key": idempotency_key,
-            })
-        ).hexdigest()[:32]
-        record = {
-            "schema_version": self.SCHEMA_VERSION,
-            "evidence_id": evidence_id,
-            "idempotency_key": idempotency_key,
-            **binding,
             "content_base64": base64.b64encode(content).decode("ascii"),
         }
-        encoded = _canonical(record)
-        if len(encoded) > self.MAX_RECORD_BYTES:
+        if len(_canonical(record)) > self.MAX_RECORD_BYTES:
             raise ValueError("Task evidence record exceeds its storage bound")
-        target = self.records_path / f"{evidence_id}.json"
+        return record
 
+    def store_observation(self, **values: Any) -> dict[str, Any]:
+        """Persist one complete local observation without asserting its truth."""
+        return self.store_observations([values])[0]
+
+    def store_observations(
+        self,
+        observations: list[dict[str, Any]],
+    ) -> list[dict[str, Any]]:
+        """Persist one bounded postcondition capture as an all-or-nothing batch.
+
+        Every record is validated and staged before any target becomes visible.
+        If a rename or directory sync fails, newly published records are removed
+        before the error escapes. Existing idempotent records are never removed.
+        """
+        if (
+            not isinstance(observations, list)
+            or not observations
+            or len(observations) > self.MAX_BATCH_SIZE
+        ):
+            raise ValueError("Task evidence batch must contain 1 to 32 observations")
+
+        records = [self._build_record(**item) for item in observations]
+        evidence_ids = [record["evidence_id"] for record in records]
+        if len(set(evidence_ids)) != len(evidence_ids):
+            raise ValueError("Task evidence batch contains duplicate idempotency identities")
+
+        encoded_records = [(record, _canonical(record)) for record in records]
+        targets = [
+            (record, encoded, self.records_path / f"{record['evidence_id']}.json")
+            for record, encoded in encoded_records
+        ]
         with self._locked():
-            if target.exists() or target.is_symlink():
-                existing = self._read_path(target)
-                if existing != record:
-                    raise TaskEvidenceConflict("Task evidence idempotency identity was reused")
-                return self._public(existing)
-            records = list(self.records_path.glob("*.json"))
-            if any(path.is_symlink() for path in records):
+            existing_ids: set[str] = set()
+            for record, _, target in targets:
+                if target.is_symlink():
+                    raise TaskEvidenceConflict("Task evidence records cannot be symlinks")
+                if target.exists():
+                    existing = self._read_path(target)
+                    if existing != record:
+                        raise TaskEvidenceConflict(
+                            "Task evidence idempotency identity was reused"
+                        )
+                    existing_ids.add(record["evidence_id"])
+
+            disk_records = list(self.records_path.glob("*.json"))
+            if any(path.is_symlink() for path in disk_records):
                 raise TaskEvidenceConflict("Task evidence records cannot be symlinks")
-            if len(records) >= self.MAX_RECORDS:
+            new_count = len(records) - len(existing_ids)
+            if len(disk_records) + new_count > self.MAX_RECORDS:
                 raise ValueError("Task evidence record capacity has been reached")
-            fd, temporary = tempfile.mkstemp(prefix=".task-evidence-", suffix=".tmp", dir=self.records_path)
+
+            staged: list[tuple[str, Path]] = []
+            published: list[Path] = []
             try:
-                with os.fdopen(fd, "wb") as stream:
-                    os.fchmod(stream.fileno(), 0o600)
-                    stream.write(encoded)
-                    stream.flush()
-                    os.fsync(stream.fileno())
-                os.replace(temporary, target)
+                for record, encoded, target in targets:
+                    if record["evidence_id"] in existing_ids:
+                        continue
+                    fd, temporary = tempfile.mkstemp(
+                        prefix=".task-evidence-",
+                        suffix=".tmp",
+                        dir=self.records_path,
+                    )
+                    temporary_path = Path(temporary)
+                    staged.append((temporary, target))
+                    with os.fdopen(fd, "wb") as stream:
+                        os.fchmod(stream.fileno(), 0o600)
+                        stream.write(encoded)
+                        stream.flush()
+                        os.fsync(stream.fileno())
+
+                for temporary, target in staged:
+                    os.replace(temporary, target)
+                    published.append(target)
+
                 directory_fd = os.open(self.records_path, os.O_RDONLY)
                 try:
                     os.fsync(directory_fd)
                 finally:
                     os.close(directory_fd)
+            except Exception:
+                for target in published:
+                    try:
+                        target.unlink(missing_ok=True)
+                    except OSError:
+                        pass
+                try:
+                    directory_fd = os.open(self.records_path, os.O_RDONLY)
+                    try:
+                        os.fsync(directory_fd)
+                    finally:
+                        os.close(directory_fd)
+                except OSError:
+                    pass
+                raise
             finally:
-                if os.path.exists(temporary):
-                    os.unlink(temporary)
-        return self._public(record)
+                for temporary, _ in staged:
+                    try:
+                        os.unlink(temporary)
+                    except FileNotFoundError:
+                        pass
+
+        return [self._public(record) for record in records]
 
     def read_observation(
         self,
