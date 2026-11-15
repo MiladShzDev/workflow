@@ -4976,3 +4976,11 @@ The developer-reported Xcode run failed at Swift compilation because AppDelegate
 - Source commits: 2ba95ee55b82e6c5d3df0f91ea517fb02f4dca3c, 1f9928545d1cf1d9a0ac87906f6d82678c32a775, 92ac0c5d017ff082a5717477aabcf6930bf64630, befd066f8a52cc37dabe3e49310912bf38c3b715, 4ca61a819e8d8af6cab11f71db37a204452f4362.
 - Developer-reported Backend focused validation: **79 passed, 27 subtests passed in 0.85s**. This is not live Observer evidence.
 - The no-activation/no-focus VS Code capture remains to be tested. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — Latest live Computer Use observation checkpoint
+
+- The previously rejected VS Code observation proposal now executes successfully: developer-reported `observe_ui_text` for exact bundle ID `com.microsoft.VSCode` returned Backend status `complete`, code `ui_observation_captured_untrusted`, evidence completeness `complete`.
+- Captured window identifier/title: `myagent`. Captured text: `myagent` twice; AX tree includes groups and unlabeled buttons but no editor text. Thus target-bound live capture is proven, while useful/full VS Code text extraction is not.
+- Source inspection confirms the observer reads the target app's own focused window without activating/focusing it. Returned element flags are `focused=false`. Evidence remains untrusted local-source content.
+- Current acceptance: CU-A PARTIAL; CU-B BLOCKED. See the Desktop Computer Use note, Implementation State and Validation Log for evidence details.
