@@ -1,3 +1,12 @@
+## 2026-11-15 — ADR-080 CU-A postcondition capture exception boundary (IMPLEMENTED; VALIDATION PENDING)
+
+- Unexpected ordinary adapter/native helper and persistence exceptions now fail closed as unverified capture outcomes with no evidence references.
+- Added adapter and persistence exception regressions.
+- Commits: `2081345bcd56df2f728051f325dc7e287333ea8a`, `24910545bcd39382e69ca220a26c7f8b2cee2a44`, test `f0a858b0adae50ab2389a17104ef190080dbef35`.
+- Local validation pending; previous 47-test focused PASS predates this change. CU-A PARTIAL; CU-B BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A Evidence Store read/publication fence (FOCUSED VALIDATION PASS)
 
 - Evidence reads serialize with batch publication and startup recovery under the shared process/file lock.
