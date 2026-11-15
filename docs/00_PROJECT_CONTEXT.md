@@ -5188,3 +5188,7 @@ The developer-reported Xcode run failed at Swift compilation because AppDelegate
 - `swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift` and targeted `python -m compileall -q agent/computer_use/macos_accessibility_observer.py agent/computer_use/macos_adapter.py` completed without reported errors.
 - This closes focused local validation for the AX PID binding slice only. It does not prove live TCC responsible-process attribution or full ADR-080 acceptance. Terminal evidence was supplied by the developer; exact local checkout SHA was not supplied.
 - CU-A remains PARTIAL; CU-B remains BLOCKED; all ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies.
+
+## 2026-11-15 — CU-A Desktop cancellation race hardening (SOURCE COMMITTED; VALIDATION PENDING)
+
+Desktop now distinguishes confirmed parent Request cancellation, a validated terminal status after a cancellation race, and unresolved status. It releases the exact retained Computer Use prompt only for the first two outcomes. Focused Flutter tests and formatting remain pending; CU-A remains PARTIAL and CU-B BLOCKED.
