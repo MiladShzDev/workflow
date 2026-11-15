@@ -176,6 +176,15 @@ class ComputerUseApprovalStoreTests(unittest.TestCase):
             self.store.cancel_unconsumed_for_request(" ")
 
 
+    def test_request_cancellation_fails_closed_on_corrupt_record_before_mutation(self):
+        pending = self._create(idempotency_key="pending-before-corruption")
+        (Path(self.temp.name) / "zz-corrupt.json").write_text("{", encoding="utf-8")
+
+        with self.assertRaisesRegex(ApprovalConflict, "unreadable record"):
+            self.store.cancel_unconsumed_for_request("request-1")
+
+        self.assertEqual(self.store.get(pending["proposal_id"])["status"], "pending_approval")
+
     def test_execution_result_data_is_persisted_and_bound_to_execution(self):
         proposal = self._create()
         self.store.decide(
