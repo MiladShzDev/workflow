@@ -259,3 +259,8 @@ This is a fail-closed safety boundary, not a completed completion workflow. Back
 - Source commits: TaskService a4561681d1dbc36e5fbd4e5df94e5f5ddbf37737; Desktop integration 172a15f61d3cd71aaf8bc3b40e404bc6575e8f88; regression test 871949513472223e29e7526e5a8cfa9f37fe8296.
 - Validation pending from desktop/: flutter test test/task_service_computer_use_cancellation_test.dart test/native_inference_service_test.dart; dart format --set-exit-if-changed lib/services/task_service.dart lib/main.dart test/task_service_computer_use_cancellation_test.dart.
 - This is Desktop parent-Request lifecycle cleanup only. It does not create/terminalize Backend Session state, prove macOS/TCC attribution, or establish overall CU-A/ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED; all ADR-080 E2E remains deferred.
+
+
+## Durable Session special-file and append-bound hardening (validation pending)
+
+Session Store lock, snapshot and event-ledger access now rejects non-regular filesystem objects using no-follow/nonblocking opens and descriptor metadata checks. Event append checks the current ledger size plus the pending record against the configured aggregate bound before writing. Focused regressions cover FIFO lock/read/append paths and aggregate append overflow. Local validation remains pending.
