@@ -1649,8 +1649,13 @@ Fresh local AX evidence:
   static Future<bool> completeComputerUseSession({
     required String requestId,
     required String conversationId,
+    required ComputerUseSessionCompletionTrigger trigger,
     http.Client? client,
   }) async {
+    // Enforce the Task-completion boundary here as well as at the UI call site.
+    // Operation decisions/outcomes and parent terminal callbacks must never
+    // submit a model completion assertion.
+    if (!maySubmitComputerUseCompletionAssertion(trigger)) return false;
     if (requestId.trim().isEmpty || conversationId.length != 32) {
       throw ArgumentError(
         'A valid Computer Use request and conversation are required.',
