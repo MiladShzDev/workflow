@@ -71,7 +71,7 @@ class MacOSAccessibilityObserverTests(unittest.TestCase):
         output = json.loads(self._output())
         output.update({
             "window_id": "myagent",
-            "text": "myagent\\nmyagent",
+            "text": "myagent\nmyagent",
             "elements": [
                 {
                     "element_id": "window.0",
