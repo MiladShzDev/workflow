@@ -133,6 +133,45 @@ class TaskPostconditionEvidenceCaptureTests(unittest.TestCase):
             [],
         )
 
+    def test_capture_fails_closed_on_unexpected_adapter_exception(self):
+        class BrokenAdapter(FakeTaskObservationAdapter):
+            def capture_task_postcondition(self, *, request_id, application_id, condition):
+                raise LookupError("unexpected adapter failure")
+
+        capture = TaskPostconditionEvidenceCapture(
+            adapter=BrokenAdapter(),
+            evidence_store=self.store,
+        )
+        result = capture.capture(
+            session=self.session,
+            request_id=self.session["request_id"],
+        )
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(result.reason, "task_postcondition_capture_unavailable")
+        self.assertEqual(result.evidence_ids, {})
+        self.assertEqual(list(self.store.records_path.glob("*.json")), [])
+
+    def test_capture_fails_closed_on_unexpected_persistence_exception(self):
+        capture = TaskPostconditionEvidenceCapture(
+            adapter=FakeTaskObservationAdapter(),
+            evidence_store=self.store,
+        )
+        with patch.object(
+            self.store,
+            "store_observations",
+            side_effect=LookupError("unexpected persistence failure"),
+        ):
+            result = capture.capture(
+                session=self.session,
+                request_id=self.session["request_id"],
+            )
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(
+            result.reason,
+            "task_postcondition_evidence_persistence_failed",
+        )
+        self.assertEqual(result.evidence_ids, {})
+
     def test_capture_rejects_malformed_pid_before_persisting_any_observation(self):
         class MalformedAdapter(FakeTaskObservationAdapter):
             def capture_task_postcondition(self, *, request_id, application_id, condition):
