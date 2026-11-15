@@ -183,6 +183,111 @@ func remainingSeconds(until deadline: DispatchTime) -> Float {
 }
 
 let input = FileHandle.standardInput.readDataToEndOfFile()
+
+func emitTaskPostcondition(
+    _ status: String,
+    _ applicationID: String,
+    _ condition: String,
+    observed: Any = NSNull(),
+    processID: Any = NSNull(),
+    processInstanceID: Any = NSNull()
+) -> Never {
+    emit([
+        "schema_version": 1,
+        "status": status,
+        "application_id": applicationID,
+        "condition": condition,
+        "observed": observed,
+        "pid": processID,
+        "process_instance_id": processInstanceID,
+        "observed_at": ISO8601DateFormatter().string(from: Date()),
+        "source_adapter_id": "macos.accessibility",
+        "capability_id": "ui.accessibility",
+        "capability_operation": "verify_application_state"
+    ])
+}
+
+if input.count <= 4096,
+   let request = try? JSONSerialization.jsonObject(with: input) as? [String: Any],
+   request["scope"] as? String == "task_postcondition" {
+    guard Set(request.keys) == Set(["scope", "application_id", "condition", "timeout_seconds"]),
+          let applicationID = request["application_id"] as? String,
+          !applicationID.isEmpty,
+          applicationID == applicationID.trimmingCharacters(in: .whitespacesAndNewlines),
+          applicationID.count <= 256,
+          !applicationID.contains("/"),
+          !applicationID.contains("\\"),
+          !applicationID.unicodeScalars.contains(where: {
+              CharacterSet.controlCharacters.contains($0)
+          }),
+          let condition = request["condition"] as? String,
+          ["application_running", "application_focused"].contains(condition),
+          let timeout = request["timeout_seconds"] as? Int,
+          (1...30).contains(timeout) else {
+        FileHandle.standardError.write(Data("invalid_task_postcondition_request".utf8))
+        exit(2)
+    }
+
+    guard AXIsProcessTrusted() else {
+        emitTaskPostcondition("unavailable", applicationID, condition)
+    }
+    let matches = NSRunningApplication.runningApplications(withBundleIdentifier: applicationID)
+    guard matches.count == 1,
+          let application = matches.first,
+          !application.isTerminated,
+          application.processIdentifier > 0,
+          let launchDate = application.launchDate else {
+        emitTaskPostcondition("unavailable", applicationID, condition)
+    }
+
+    let processID = Int(application.processIdentifier)
+    let processInstanceID = "\(processID):\(Int64(launchDate.timeIntervalSince1970 * 1000))"
+    let appElement = AXUIElementCreateApplication(application.processIdentifier)
+    AXUIElementSetMessagingTimeout(appElement, Float(timeout))
+    var rawRole: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(
+        appElement, kAXRoleAttribute as CFString, &rawRole
+    ) == .success,
+          rawRole as? String == "AXApplication" else {
+        emitTaskPostcondition("unavailable", applicationID, condition)
+    }
+
+    let observed: Bool
+    if condition == "application_running" {
+        observed = true
+    } else {
+        let isFrontmost = NSWorkspace.shared.frontmostApplication?.processIdentifier
+            == application.processIdentifier
+        if isFrontmost {
+            var rawFocusedWindow: CFTypeRef?
+            guard AXUIElementCopyAttributeValue(
+                appElement, kAXFocusedWindowAttribute as CFString, &rawFocusedWindow
+            ) == .success,
+                  let focusedWindow = rawFocusedWindow,
+                  CFGetTypeID(focusedWindow) == AXUIElementGetTypeID() else {
+                emitTaskPostcondition("unavailable", applicationID, condition)
+            }
+        }
+        observed = isFrontmost
+    }
+
+    let currentMatches = NSRunningApplication.runningApplications(
+        withBundleIdentifier: applicationID
+    )
+    guard currentMatches.count == 1,
+          let current = currentMatches.first,
+          !current.isTerminated,
+          current.processIdentifier == application.processIdentifier,
+          current.launchDate == launchDate else {
+        emitTaskPostcondition("unavailable", applicationID, condition)
+    }
+    emitTaskPostcondition(
+        "complete", applicationID, condition,
+        observed: observed,
+        processID: processID,
+        processInstanceID: processInstanceID
+    )
+}
 if input.count <= 4096,
    let request = try? JSONSerialization.jsonObject(with: input) as? [String: Any],
    request["scope"] as? String == "running_applications" {
