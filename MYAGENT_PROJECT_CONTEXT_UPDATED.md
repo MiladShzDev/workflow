@@ -1,3 +1,12 @@
+## 2026-11-15 — ADR-080 CU-A Task evidence batch persistence
+
+- Implemented bounded batch persistence for Task postcondition Evidence. The Store prevalidates and stages all records before publishing, checks capacity/idempotency under one lock, and rolls back records published by the current call when publication fails. Single-record API compatibility is retained.
+- Task capture now persists the complete postcondition set in one batch and fails closed without returning partial evidence references.
+- Added focused regression coverage for idempotent batch retry and mid-publication storage failure. Local test execution remains pending.
+- This does not close live macOS/TCC process-attribution acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. ADR-080 E2E remains deferred to the final CU-A–CU-H acceptance gate.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A Task postcondition evidence provenance and process-instance binding
 
 - Corrected Task completion evidence capture to use the trusted read-only Swift Accessibility helper instead of the osascript / System Events process query. The helper requires Accessibility trust, resolves the exact bundle ID, reads the AX application role, and for application_focused cross-checks NSWorkspace.frontmostApplication with the target application's AX focused window. It does not activate or focus the target.
