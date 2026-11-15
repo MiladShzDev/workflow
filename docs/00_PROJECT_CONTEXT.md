@@ -5174,3 +5174,10 @@ The developer-reported Xcode run failed at Swift compilation because AppDelegate
 - Recovery no longer tries to close an Iteration while its Provider interaction is still active after an Operation proposal; it preserves the Session and reports it as deferred.
 - Source/test commits: `4f20e89489414ba44bb5d2dc4c8299a6e295e53f`, `83fd3ee5175b03232851a97fe1f7605d98b86c59`.
 - Developer-reported local validation: **37 passed** across the three focused Backend suites; targeted `compileall` completed without reported error. This closes only the focused recovery validation gate. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — ADR-080 CU-A native AX process-identity binding (VALIDATION PENDING)
+
+- Task postcondition capture now verifies AX application and focused-window element PIDs against the exact target process, failing closed on lookup errors or mismatches.
+- Added focused regression assertion. Local pytest, Swift helper type-check and compileall are pending; no validation PASS is claimed for this change.
+- This is separate from live Debug-build TCC responsible-process attribution, which remains open. CU-A PARTIAL; CU-B BLOCKED; all ADR-080 E2E remains deferred until complete contract implementation.
