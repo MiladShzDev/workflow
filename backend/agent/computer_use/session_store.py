@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import tempfile
 import threading
+import stat
 from typing import Any, Iterator
 import uuid
 
@@ -176,15 +177,59 @@ class ComputerUseSessionStore:
             os.close(descriptor)
         self._sync_directory(self.events_path)
 
+    @staticmethod
+    def _read_bounded_regular_file(
+        path: Path,
+        *,
+        max_bytes: int,
+        label: str,
+    ) -> bytes | None:
+        """Read one bounded regular file without following a symlink.
+
+        The open/fstat/read sequence avoids the check-then-open symlink race
+        that Path.is_file()/read_bytes() would leave at this trust boundary.
+        """
+        if type(max_bytes) is not int or max_bytes < 0:
+            raise ValueError("max_bytes must be a non-negative integer")
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+        try:
+            descriptor = os.open(path, flags)
+        except FileNotFoundError:
+            return None
+        except OSError as exc:
+            if getattr(exc, "errno", None) in {getattr(__import__("errno"), "ELOOP", -1)}:
+                raise ValueError(f"{label} must not be a symlink") from exc
+            raise
+        try:
+            metadata = os.fstat(descriptor)
+            if not stat.S_ISREG(metadata.st_mode):
+                raise ValueError(f"{label} is not a regular file")
+            if metadata.st_size > max_bytes:
+                raise ValueError(f"{label} exceeds its storage bound")
+            chunks: list[bytes] = []
+            remaining = max_bytes + 1
+            while remaining:
+                chunk = os.read(descriptor, min(1024 * 1024, remaining))
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                remaining -= len(chunk)
+            raw = b"".join(chunks)
+            if len(raw) > max_bytes:
+                raise ValueError(f"{label} exceeds its storage bound")
+            return raw
+        finally:
+            os.close(descriptor)
+
     def _read_events(self, session_id: str) -> list[dict[str, Any]]:
         path = self._events_path(session_id)
-        if not path.exists():
+        raw = self._read_bounded_regular_file(
+            path,
+            max_bytes=self.MAX_EVENTS_PER_SESSION * self.MAX_EVENT_BYTES,
+            label="Session event ledger",
+        )
+        if raw is None:
             return []
-        if path.is_symlink() or not path.is_file():
-            raise ValueError("Session event ledger is not a regular file")
-        raw = path.read_bytes()
-        if len(raw) > self.MAX_EVENTS_PER_SESSION * self.MAX_EVENT_BYTES:
-            raise ValueError("Session event ledger exceeds its storage bound")
         if raw and not raw.endswith(b"\n"):
             raise ValueError("Session event ledger has an incomplete trailing record")
         events: list[dict[str, Any]] = []
@@ -322,18 +367,21 @@ class ComputerUseSessionStore:
     def _load_locked(self, session_id: str) -> dict[str, Any] | None:
         events = self._read_events(session_id)
         snapshot_path = self._snapshot_path(session_id)
+        snapshot_raw = self._read_bounded_regular_file(
+            snapshot_path,
+            max_bytes=self.MAX_EVENT_BYTES,
+            label="Session snapshot",
+        )
         if not events:
-            if snapshot_path.exists():
+            if snapshot_raw is not None:
                 raise ValueError("Session snapshot exists without an event ledger")
             return None
         latest = events[-1]["snapshot"]
-        if snapshot_path.exists():
-            if snapshot_path.is_symlink() or not snapshot_path.is_file():
-                raise ValueError("Session snapshot is not a regular file")
+        if snapshot_raw is not None:
             try:
-                snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
+                snapshot = json.loads(snapshot_raw.decode("utf-8"))
                 validate_session_snapshot(snapshot)
-            except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError):
+            except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
                 snapshot = None
             if snapshot is not None and snapshot["revision"] > latest["revision"]:
                 raise ValueError("Session snapshot is ahead of its event ledger")
