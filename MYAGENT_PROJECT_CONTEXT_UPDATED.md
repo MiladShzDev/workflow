@@ -1,6 +1,6 @@
 ## 2026-11-15 — ADR-080 CU-A Task evidence batch persistence
 
-- Implemented bounded batch persistence for Task postcondition Evidence. The Store prevalidates and stages all records before publishing, checks capacity/idempotency under one lock, and rolls back records published by the current call when publication fails. Single-record API compatibility is retained.
+- Implemented bounded batch persistence for Task postcondition Evidence. The Store prevalidates and stages all records before publishing, checks capacity/idempotency under one lock, uses a durable transaction marker for startup rollback after interrupted batches, removes abandoned staging files, and rolls back records published by the current call when publication fails. Single-record API compatibility is retained.
 - Task capture now persists the complete postcondition set in one batch and fails closed without returning partial evidence references.
 - Added focused regression coverage for idempotent batch retry and mid-publication storage failure. Local test execution remains pending.
 - This does not close live macOS/TCC process-attribution acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. ADR-080 E2E remains deferred to the final CU-A–CU-H acceptance gate.
