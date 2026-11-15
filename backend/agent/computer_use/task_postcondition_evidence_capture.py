@@ -74,12 +74,14 @@ class TaskPostconditionEvidenceCapture:
             except (OSError, RuntimeError, TypeError, ValueError):
                 observation = None
             required = {
-                "application_id", "condition", "observed", "pid", "process_instance_id",
+                "schema_version", "application_id", "condition", "observed", "pid", "process_instance_id",
                 "observed_at", "source_adapter_id", "capability_id", "capability_operation",
             }
             if (
                 not isinstance(observation, dict)
                 or set(observation) != required
+                or type(observation.get("schema_version")) is not int
+                or observation.get("schema_version") != 1
                 or observation.get("application_id") != item["application_id"]
                 or observation.get("condition") != item["condition"]
                 or type(observation.get("observed")) is not bool
