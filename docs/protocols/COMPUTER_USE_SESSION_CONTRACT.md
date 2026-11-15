@@ -1,3 +1,15 @@
+## 2026-11-15 — ADR-080 CU-A Desktop active Session prompt-capacity fence (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- Replaced FIFO eviction in `ComputerUseRequestPromptRegistry` with fail-closed capacity admission. A full 32-entry registry refuses a new prompt while preserving every existing active Request context; updating an existing Request remains allowed.
+- Both Local and API Provider entry points check capacity before persisting/starting the new Task. The user receives a clear message to finish or cancel an active Session before starting another.
+- Regression coverage now proves capacity rejection does not evict active prompts, a slot becomes reusable after exact Request cleanup, existing-entry refresh remains supported, and invalid bounds/context are rejected.
+- Source commits: `79e06ffcdbf504d8655490f0b0f47903e5a9cff3`, `f115236cae28f3f7230da474268c5a8b8d114840`; test commit: `32825c7ff757065e036310e649904ea97b0c8bca`.
+- **Local validation pending:** from `desktop/`, run `flutter test test/native_inference_service_test.dart`, then `dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart`. No PASS is claimed. This is a Desktop context-retention reliability fix only; Backend lifecycle authority is unchanged. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+### Desktop prompt registry capacity semantics (2026-11-15)
+
+The in-memory Desktop prompt registry is bounded to 32 Request contexts. Capacity saturation MUST reject admission of a new Computer Use Task before Task/Session creation; it MUST NOT evict an existing Request context that may still own a non-terminal Session. Replacing the prompt for an already-registered Request does not consume another slot. A slot is reusable only after exact Request-context cleanup. This local cache is not durable state and does not alter Backend Request/Session authority.
+
 ## 2026-11-15 — Desktop Session prompt-context lifecycle hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Desktop now uses a bounded ComputerUseRequestPromptRegistry for original prompts required by later Operation continuation. The 32-entry bound applies to both Local and API Provider flows, rather than only the Local path.
