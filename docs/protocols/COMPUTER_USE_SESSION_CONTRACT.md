@@ -615,3 +615,11 @@ The developer reported the following focused local checks from `backend/`:
 - `python -m compileall -q agent/computer_use/macos_accessibility_observer.py agent/computer_use/macos_adapter.py` — completed without reported errors.
 
 This confirms focused regression coverage, Swift type-check and Python compilation for the native AX process-identity binding slice only. It does not establish live TCC responsible-process attribution, packaged Debug-build behavior, or complete ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. All ADR-080 E2E remains deferred until implementation of the complete CU-A through CU-H contract and required dependencies.
+
+
+## 2026-11-15 — CU-A durable Session file read hardening (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Replaced check-then-read access for Session event ledgers and snapshots with a bounded regular-file reader using `O_NOFOLLOW`, `fstat` regular-file validation and a bounded read loop. This closes the symlink time-of-check/time-of-use gap and rejects oversized records before reading their contents.
+- Added focused regressions for symlinked event ledgers, symlinked snapshots and oversized regular files.
+- Source commits: `c730183f9610fa52c986bb9d828a2526bfd8d184`, `7f5f3bdd91502090c32653cde53c97554ee543ce`; test commit: `f83aaeb718a4b5fcf7f1d981f9e67991c8fdb882`.
+- Local validation is pending. No PASS is claimed. Run the focused Session Store and lifecycle regression modules before treating this hardening as validated. This is not E2E or full ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
