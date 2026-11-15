@@ -1,3 +1,10 @@
+## 2026-11-15 — ADR-080 CU-A Desktop prompt-context lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Local and API Provider Session continuation prompts now share a bounded 32-entry registry; confirmed parent Task cancellation removes its exact entry. Operation cancellation retains parent Session context.
+- Three focused Flutter regressions were added. Local Flutter test/formatter evidence is pending. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A completion Request/Session identity fence (FOCUSED LOCAL PASS; DEVELOPER-REPORTED)
 
 - Focused Backend tests run by the developer: **71 passed, 12 subtests passed in 0.62s**.
