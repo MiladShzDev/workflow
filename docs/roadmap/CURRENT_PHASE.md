@@ -765,3 +765,10 @@ undefined
 - This closes the focused source/regression validation for the trusted Swift Accessibility Task postcondition capture and process-instance binding slice. It does not establish live TCC responsible-process attribution or Desktop/macOS E2E.
 - **Next bounded CU-A acceptance work:** run the Debug Runner with the separately started Backend, record which process macOS attributes Accessibility trust to, then exercise a real Task completion attempt with exact postconditions and confirm Backend evidence/attestation, SessionCompleted and parent Request completion are correlated. Also exercise denial/revocation and cancellation during capture; do not enable CU-B or new Actions.
 - CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## ADR-080 sequencing correction — E2E deferred to final acceptance (2026-11-15)
+
+- All ADR-080 E2E tests are deferred until the full contract implementation (CU-A through CU-H and dependencies) is complete. No end-to-end Task workflow should be run during intermediate batches.
+- Intermediate batches use focused unit/regression tests, static analysis, type-checking, compilation and contract checks only. Any bounded TCC/platform diagnostic is explicitly non-E2E and is not an acceptance run.
+- At the end, run the complete ADR-080 E2E matrix and record it in the Validation Log. Until that final gate passes, overall ADR-080 acceptance is not established and CU-B stays blocked.
