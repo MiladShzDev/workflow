@@ -1,3 +1,12 @@
+## 2026-11-15 — ADR-080 CU-A evidence batch rollback recovery validation
+
+- Developer-reported focused Backend validation: **46 tests passed, 14 subtests passed in 0.24s** across Task evidence Store, postcondition capture, verifier and finalizer modules.
+- The corresponding `compileall` command for the evidence Store and capture modules completed without reported errors.
+- This includes the regression for preserving the durable recovery journal when an immediate rollback attempt fails. Evidence is developer-reported, not assistant-executed.
+- Scope is focused unit/regression validation only; live macOS/TCC attribution and final ADR-080 E2E acceptance remain outstanding. CU-A PARTIAL; CU-B BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A Task postcondition evidence provenance and process-instance binding
 
 - Corrected Task completion evidence capture to use the trusted read-only Swift Accessibility helper instead of the osascript / System Events process query. The helper requires Accessibility trust, resolves the exact bundle ID, reads the AX application role, and for application_focused cross-checks NSWorkspace.frontmostApplication with the target application's AX focused window. It does not activate or focus the target.
