@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+import errno
 import fcntl
 import json
 import os
@@ -197,7 +198,7 @@ class ComputerUseSessionStore:
         except FileNotFoundError:
             return None
         except OSError as exc:
-            if getattr(exc, "errno", None) in {getattr(__import__("errno"), "ELOOP", -1)}:
+            if exc.errno == errno.ELOOP:
                 raise ValueError(f"{label} must not be a symlink") from exc
             raise
         try:
