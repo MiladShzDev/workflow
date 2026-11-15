@@ -743,3 +743,9 @@ undefined
 - Clean formatter check: developer-reported **3 files, 0 changed**.
 - Post-format focused Flutter test: developer-reported **50 passed**.
 - The focused validation gate for this hardening slice is closed. CU-A overall remains PARTIAL; continue with remaining CU-A acceptance work before CU-B.
+
+## 2026-11-15 — CU-A Provider-interaction recovery validation closed
+
+- Closed the focused local validation gate for recovery deferral when an Operation proposal coexists with an unfinished Provider interaction: developer-reported **37 Backend tests passed** across three focused suites; targeted `compileall` completed without reported error.
+- Commits: source `4f20e89489414ba44bb5d2dc4c8299a6e295e53f`; regression `83fd3ee5175b03232851a97fe1f7605d98b86c59`.
+- This is a focused recovery slice, not overall CU-A acceptance. macOS/TCC/live E2E evidence remains outstanding. CU-A remains PARTIAL; CU-B remains BLOCKED.
