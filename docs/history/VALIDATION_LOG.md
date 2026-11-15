@@ -74,3 +74,12 @@
 - This validates Session Store persistence/read regressions, lifecycle handling, Provider interaction correlation, and Task Runner Session admission after introducing bounded no-follow reads for Session snapshots and event ledgers, including symlink and oversized-file rejection tests.
 - Evidence provenance: terminal output supplied by the developer; the assistant did not execute the command and no local checkout SHA was supplied.
 - Scope: focused backend tests only. No E2E, full ADR-080 acceptance, or live macOS/TCC attribution is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED. ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
+
+
+## 2026-11-15 — CU-A Session Store special-file and append-bound hardening (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Session lock, snapshot and event-ledger reads/writes now use no-follow and nonblocking regular-file opens with descriptor-level file-type checks; FIFO/special files are rejected before blocking operations.
+- Event append now verifies the existing ledger size plus the encoded record remains within the configured aggregate ledger bound before writing.
+- Added regressions for FIFO lock files, FIFO bounded reads, FIFO event-ledger append and aggregate append overflow.
+- Commits: source c706a6c84e7c22d099683089859ef8be17915408, 51f691a5d6ebf7ef80abba0173b9942556db3f9d; tests a4c503c2b568d24dd37798741fc9a9bebc4ee3ee, cfc34b1fb82741c0825d9efc01d61351c3b3cb44.
+- Local validation pending. No PASS is claimed. This is focused Session Store hardening, not E2E or full ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
