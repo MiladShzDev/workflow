@@ -33,3 +33,8 @@
 - Developer-reported focused Flutter command covering `task_service_computer_use_cancellation_test.dart` and `native_inference_service_test.dart`: **58 tests passed**.
 - Mocked HTTP 409 cancellation-conflict messages appeared in the expected race/unresolved test cases; the suite ended with `All tests passed!`.
 - Dart formatter validation remains pending. This closes only the focused Desktop regression-test gate; CU-A remains PARTIAL, CU-B remains BLOCKED and ADR-080 E2E remains deferred until the full contract implementation is complete.
+
+## 2026-11-15 — CU-A terminal cleanup fail-closed regression tests passed
+
+- Developer-reported focused backend suite covering Approval Store, Operation Store, Agent Container composition, Session lifecycle and Request terminal cleanup: **82 passed, 5 subtests passed**.
+- The result validates the new corrupt-record fail-closed regression cases within the targeted suites. This is not E2E or full ADR-080 acceptance; CU-A remains PARTIAL and CU-B remains BLOCKED.
