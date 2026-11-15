@@ -47,6 +47,16 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
     def create(self):
         return self.store.create(self.make_snapshot(), idempotency_key="create-session-1")
 
+    def test_bounded_reader_rejects_fifo_without_blocking(self):
+        import os
+        target = self.root / "fifo-session-file"
+        os.mkfifo(target)
+
+        with self.assertRaisesRegex(ValueError, "regular file"):
+            self.store._read_bounded_regular_file(
+                target, max_bytes=128, label="test Session file",
+            )
+
     def test_event_ledger_fifo_is_rejected_before_append(self):
         session = self.create()
         ledger = self.store._events_path(session["session_id"])
