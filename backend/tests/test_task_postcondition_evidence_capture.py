@@ -20,6 +20,7 @@ class FakeTaskObservationAdapter:
         if condition == self.missing_condition:
             return None
         return {
+            "schema_version": 1,
             "application_id": application_id,
             "condition": condition,
             "observed": self.observed,
