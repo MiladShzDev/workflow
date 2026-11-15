@@ -8699,3 +8699,9 @@ The Backend reconciliation guard now permits a still-active Computer Use Request
 ## 2026-11-15 — ADR-080 E2E sequencing rule
 
 Product-owner direction: run **all ADR-080 E2E tests only after the complete ADR-080 contract implementation is finished**. Do not run E2E workflows during intermediate development batches. Use focused unit/regression tests, static analysis, type-checks, compilation and contract checks while implementing. Any bounded TCC/platform diagnostics are technical checks, not E2E acceptance. The complete E2E matrix is the final acceptance gate; until it passes, do not claim overall ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+### CU-A durable evidence batch recovery — focused validation
+
+- Developer-reported focused Backend validation: 45 passed, 14 subtests passed; targeted compileall for the evidence store and capture modules completed without reported errors.
+- Durable batch journal recovery regression slice is locally validated. CU-A remains PARTIAL; CU-B remains BLOCKED.
+- ADR-080 E2E remains deferred until the complete contract implementation is finished. See `docs/history/VALIDATION_LOG.md` for exact commands and scope.
