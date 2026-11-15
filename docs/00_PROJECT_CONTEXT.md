@@ -5181,3 +5181,10 @@ The developer-reported Xcode run failed at Swift compilation because AppDelegate
 - Task postcondition capture now verifies AX application and focused-window element PIDs against the exact target process, failing closed on lookup errors or mismatches.
 - Added focused regression assertion. Local pytest, Swift helper type-check and compileall are pending; no validation PASS is claimed for this change.
 - This is separate from live Debug-build TCC responsible-process attribution, which remains open. CU-A PARTIAL; CU-B BLOCKED; all ADR-080 E2E remains deferred until complete contract implementation.
+
+## 2026-11-15 — CU-A AX process-identity binding focused validation (DEVELOPER-REPORTED)
+
+- From `backend/`: `pytest -q tests/test_macos_accessibility_observer.py tests/test_macos_task_postcondition_capture.py` — **24 passed, 1 skipped in 0.07s**.
+- `swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift` and targeted `python -m compileall -q agent/computer_use/macos_accessibility_observer.py agent/computer_use/macos_adapter.py` completed without reported errors.
+- This closes focused local validation for the AX PID binding slice only. It does not prove live TCC responsible-process attribution or full ADR-080 acceptance. Terminal evidence was supplied by the developer; exact local checkout SHA was not supplied.
+- CU-A remains PARTIAL; CU-B remains BLOCKED; all ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies.
