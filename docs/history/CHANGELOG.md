@@ -52,3 +52,9 @@
 
 - Developer-reported focused backend suites for Session Store, Session lifecycle, Provider interaction correlation and Task Runner Session admission: **44 passed**.
 - This validates the bounded no-follow Session file read changes and the relevant lifecycle/admission regressions. Focused tests only; CU-A remains PARTIAL and CU-B remains BLOCKED. No E2E or overall ADR-080 acceptance is claimed.
+
+
+## 2026-11-15 — Harden Session Store against special files and oversized appends
+
+- Added no-follow/nonblocking regular-file validation for Session lock, snapshot and event-ledger access, and preflight aggregate-size enforcement for event appends.
+- Added FIFO and append-overflow regression tests. Local validation pending; no PASS claimed.
