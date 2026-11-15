@@ -1,3 +1,8 @@
+## 2026-11-15 — Parent Request terminal cleanup race
+
+- Prompt-registry cleanup after a failed cancellation attempt is permitted only after a status read confirms the exact parent Request ID and a terminal Request status. A live, unavailable, malformed or mismatched status must not release the retained Session prompt.
+- Implementation commits: `abb54002d8f920d03b9800a2eefa511211401c0e`; regression `6fdeac5661144d1cd7648fa98cbc48f3fd2400d2`. Local validation pending.
+
 ## 2026-11-15 — Desktop local cancellation cleanup fence (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Found four Local Computer Use failure/rejection paths that cancel the parent Task while leaving its retained prompt entry in the Desktop registry. These paths could consume bounded capacity even after Backend cancellation succeeded.
