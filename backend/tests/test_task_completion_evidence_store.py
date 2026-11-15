@@ -1,7 +1,9 @@
 import hashlib
 import json
+import os
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from agent.computer_use.task_completion_evidence_store import (
@@ -86,6 +88,53 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
         self.store_record()
         with self.assertRaises(TaskEvidenceConflict):
             self.store_record(manifest_sha256=hashlib.sha256(b"other").hexdigest())
+
+    def test_batch_persists_all_records_and_supports_idempotent_retry(self):
+        first = dict(self.binding)
+        second = dict(
+            self.binding,
+            condition="application_focused",
+            source_evidence_ref="local-observation-2",
+            idempotency_key="task-observation-2",
+        )
+        stored = self.store.store_observations([first, second])
+        retried = self.store.store_observations([first, second])
+        self.assertEqual(stored, retried)
+        self.assertEqual(len(list((self.root / "records").glob("*.json"))), 2)
+
+    def test_batch_rolls_back_new_records_when_a_publish_fails(self):
+        first = dict(self.binding)
+        second = dict(
+            self.binding,
+            condition="application_focused",
+            source_evidence_ref="local-observation-2",
+            idempotency_key="task-observation-2",
+        )
+        real_replace = os.replace
+        replace_count = 0
+
+        def fail_second_publish(source, target):
+            nonlocal replace_count
+            replace_count += 1
+            if replace_count == 2:
+                raise OSError("simulated second-record publish failure")
+            return real_replace(source, target)
+
+        with patch(
+            "agent.computer_use.task_completion_evidence_store.os.replace",
+            side_effect=fail_second_publish,
+        ):
+            with self.assertRaises(OSError):
+                self.store.store_observations([first, second])
+
+        self.assertEqual(
+            list((self.root / "records").glob("*.json")),
+            [],
+        )
+        self.assertEqual(
+            list((self.root / "records").glob(".task-evidence-*.tmp")),
+            [],
+        )
 
     def test_read_rejects_cross_request_session_or_manifest_binding(self):
         record = self.store_record()
