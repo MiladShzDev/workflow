@@ -515,8 +515,22 @@ func walk(_ node: AXUIElement, _ path: String, _ depth: Int) {
     }
 
     var rawChildren: CFTypeRef?
-    guard AXUIElementCopyAttributeValue(node, "AXChildren" as CFString, &rawChildren) == .success,
-          let children = rawChildren as? [AXUIElement] else { return }
+    let childrenStatus = AXUIElementCopyAttributeValue(
+        node,
+        "AXChildren" as CFString,
+        &rawChildren
+    )
+    if childrenStatus == .noValue {
+        // A leaf with no AXChildren is normal and does not make traversal partial.
+        return
+    }
+    guard childrenStatus == .success,
+          let children = rawChildren as? [AXUIElement] else {
+        // Do not silently treat AX errors or malformed child values as leaves:
+        // that would incorrectly report a partially traversed UI tree as complete.
+        truncated = true
+        return
+    }
     for (index, child) in children.enumerated() {
         if elements.count >= maxElements || DispatchTime.now() >= deadline {
             truncated = true
