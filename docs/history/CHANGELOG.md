@@ -1,3 +1,9 @@
+## 2026-11-15 — ADR-080 CU-A Desktop Request-context lifecycle bound
+
+- Added a bounded, shared Computer Use prompt-context registry for Local and API Provider Session continuation (default maximum 32 entries).
+- Confirmed parent Task cancellation now removes the matching prompt context; Operation-level cancellation preserves it because the parent Session may continue after outcome reconciliation.
+- Added focused registry regression tests. Local Flutter test and formatter validation are pending; no PASS is claimed.
+
 ## 2026-11-15 — ADR-080 CU-A completion identity fence — focused validation passed
 
 - Developer-reported focused Backend suite: **71 passed, 12 subtests passed in 0.62s**.
