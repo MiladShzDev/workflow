@@ -1,3 +1,12 @@
+## 2026-11-15 — Accessibility title-only regression fixture correction (LOCAL VALIDATION PENDING)
+
+- Follow-up test-only commit on `main`: `fafccdc4b3125d499ab9e35b36a6786320c1c34c`.
+- Replaced the incorrectly escaped literal backslash-n fixture with two actual newline-separated title lines. Production observer and Swift helper are unchanged.
+- The developer-reported pre-correction focused run had 1 failure, 16 passes and 1 skip. Retest and Swift type-check are pending; no PASS is claimed.
+- CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — VS Code/Electron title-only AX result fails closed
 
 - Source/test commit directly on `main`: `210d0306eede59daca9a76e958a69b4d1cb603ec`.
