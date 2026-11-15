@@ -9,3 +9,11 @@
 - This validates the focused evidence-store, capture, verifier and finalizer regression slice, including fail-closed handling of unexpected ordinary exceptions at adapter observation and evidence persistence boundaries. Evidence is the terminal output supplied by the developer; the assistant did not execute the local commands.
 - Scope boundary: focused Backend tests and compilation only. No full Backend suite, live macOS/TCC responsible-process attribution, Desktop/macOS E2E or overall ADR-080 acceptance is claimed. Per product-owner sequencing, all ADR-080 E2E remains deferred until the complete contract implementation is finished.
 - **Status: FOCUSED LOCAL PASS (developer-reported). CU-A remains PARTIAL; CU-B remains BLOCKED.**
+
+
+## 2026-11-15 — ADR-080 CU-A AX process-identity binding (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Changed `backend/agent/computer_use/macos_accessibility_observer.swift` to verify `AXUIElementGetPid` for the target AX application element against the exact `NSRunningApplication` PID. When the target is frontmost, the focused AX window element PID is also checked against that same PID.
+- Added regression assertions in `backend/tests/test_macos_accessibility_observer.py` for both process identity checks.
+- Validation required from `backend/`: `pytest -q tests/test_macos_accessibility_observer.py tests/test_macos_task_postcondition_capture.py`; `swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift`; and `python -m compileall -q agent/computer_use/macos_accessibility_observer.py agent/computer_use/macos_adapter.py`.
+- No PASS is claimed. The assistant did not execute the developer's local macOS commands. This source hardening does not prove TCC responsible-process attribution; that requires bounded live Debug-build diagnostics and remains separate from final ADR-080 E2E.
