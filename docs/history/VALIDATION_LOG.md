@@ -1,3 +1,12 @@
+## 2026-11-15 — Desktop terminal-Request prompt cleanup regression validation (DEVELOPER-REPORTED PASS)
+
+- From `desktop/`, developer ran `flutter test test/services/task_service_test.dart`: **36 tests passed** (`00:01 +36: All tests passed!`).
+- Developer then ran `flutter test test/native_inference_service_test.dart`: **53 tests passed** (`00:01 +53: All tests passed!`).
+- Initial `dart format --set-exit-if-changed` reported all 5 target files changed. Developer then ran `dart format` and received `Formatted 5 files (0 changed)`. Therefore the final formatter invocation confirms the five files are formatted; the initial check was not a clean check because it modified files.
+- Test runs occurred before the final formatting invocation. Formatting should not alter behavior, but a post-format rerun of both test suites is not evidenced in this report.
+- This evidence is developer-reported and does not include the exact local checkout SHA. It is focused Desktop Flutter test evidence only; no macOS/TCC/live E2E acceptance is implied.
+- CU-A remains PARTIAL; CU-B remains BLOCKED.
+
 ## 2026-11-15 — Desktop terminal-Request prompt cleanup race (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 - Follow-up inspection found a capacity leak: `_cancelTaskAndReleaseComputerUsePrompt` removed the retained prompt only when the cancellation endpoint returned `cancelled`. If cancellation lost a race with an already-terminal Request (for example, Backend had already marked it `failed`), cancellation returned false and the exact prompt could remain retained indefinitely.
