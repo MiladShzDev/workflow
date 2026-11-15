@@ -782,3 +782,10 @@ undefined
 - All ADR-080 E2E tests are deferred until the full contract implementation (CU-A through CU-H and dependencies) is complete. No end-to-end Task workflow should be run during intermediate batches.
 - Intermediate batches use focused unit/regression tests, static analysis, type-checking, compilation and contract checks only. Any bounded TCC/platform diagnostic is explicitly non-E2E and is not an acceptance run.
 - At the end, run the complete ADR-080 E2E matrix and record it in the Validation Log. Until that final gate passes, overall ADR-080 acceptance is not established and CU-B stays blocked.
+
+## 2026-11-15 — CU-A durable evidence batch crash-recovery validation closed
+
+- Developer-reported focused Backend tests: **45 passed, 14 subtests passed** across the evidence store, postcondition capture, verifier and finalizer suites.
+- Targeted Python `compileall` for the two changed evidence modules completed without reported errors.
+- The durable batch journal recovery slice's focused local validation is closed. This is not overall CU-A acceptance and does not authorize CU-B.
+- Continue remaining CU-A implementation with focused unit/regression and static checks. All ADR-080 E2E workflows remain deferred until the complete contract implementation is finished.
