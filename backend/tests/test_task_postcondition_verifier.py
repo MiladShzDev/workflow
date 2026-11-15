@@ -39,6 +39,7 @@ class TaskPostconditionVerifierTests(unittest.TestCase):
         application_id = application_id or "com.example.editor"
         observed_at = observed_at or self.now.isoformat()
         payload = {
+            "schema_version": 1,
             "application_id": application_id,
             "condition": condition,
             "observed": observed,
