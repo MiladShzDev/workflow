@@ -1,3 +1,13 @@
+## 2026-11-15 — Accessibility title-only regression fixture correction (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+- Follow-up commit on `main`: `fafccdc4b3125d499ab9e35b36a6786320c1c34c`.
+- Corrected the regression fixture to encode two actual newline-separated window-title lines (`"myagent\nmyagent"`) rather than a literal backslash-n sequence. The prior fixture accidentally supplied a non-title string to the production classifier, so the test did not model the real Swift JSON output.
+- Production observer logic and Swift helper are unchanged; the title-only fail-closed behavior remains the intended contract.
+- Developer-reported pre-correction result: 1 failed, 16 passed, 1 skipped. Retest on the synchronized local checkout is pending; no PASS is claimed.
+- Required local commands from `backend/`: `pytest -q tests/test_macos_accessibility_observer.py` and `swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift`. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — VS Code/Electron title-only Accessibility result regression (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 - Source/test commit directly on `main`: `210d0306eede59daca9a76e958a69b4d1cb603ec`.
