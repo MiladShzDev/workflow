@@ -14,3 +14,11 @@
 - Native Task postcondition observation verifies the AX application element's PID and, when applicable, the focused AX window element's PID against the exact target `NSRunningApplication` process.
 - AX PID query errors or identity mismatches return an unavailable observation. Existing bundle-ID uniqueness, launch-date process-instance revalidation and no-activation behavior remain in force.
 - A source-level regression assertion was added. Focused pytest, Swift type-check and compileall remain pending local execution. Live TCC responsible-process attribution remains open. CU-A PARTIAL; CU-B BLOCKED.
+
+## 2026-11-15 — CU-A AX element process-identity binding (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Developer-reported focused Backend tests: **24 passed, 1 skipped in 0.07s** across `test_macos_accessibility_observer.py` and `test_macos_task_postcondition_capture.py`.
+- Developer-reported `swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift` completed without reported errors.
+- Developer-reported targeted `compileall` for `macos_accessibility_observer.py` and `macos_adapter.py` completed without reported errors.
+- This validates the focused regression, native Swift type-check and Python compilation for the AX process-identity binding change. It does not validate live TCC responsible-process attribution or full ADR-080 acceptance. The assistant did not execute the commands; no local checkout SHA was supplied.
+- CU-A remains PARTIAL; CU-B remains BLOCKED. E2E remains deferred until the complete CU-A through CU-H contract implementation and required dependencies are finished.
