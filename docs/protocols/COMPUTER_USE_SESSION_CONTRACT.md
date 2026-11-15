@@ -603,3 +603,13 @@ If an in-process batch publication fails, the store attempts to remove every rec
 ### CU-A AX process-identity binding hardening (2026-11-15; LOCAL VALIDATION PENDING)
 
 The Task postcondition helper now validates the PID reported by the AX application element with `AXUIElementGetPid` against the unique `NSRunningApplication.processIdentifier` selected by the exact bundle identifier. When the target is frontmost and the helper reads its AX focused window, it independently validates that focused AX element's PID against the same process before accepting the observation. A failed AX PID query or mismatch returns `unavailable`; it never falls back to a name-only or System Events observation. This supplements, but does not replace, the existing launch-date process-instance revalidation. The change does not establish TCC responsible-process attribution; that remains a live Debug-build macOS acceptance requirement. Focused local pytest and Swift type-check are pending.
+
+### CU-A AX process-identity binding — focused local validation (2026-11-15)
+
+The developer reported the following focused local checks from `backend/`:
+
+- `pytest -q tests/test_macos_accessibility_observer.py tests/test_macos_task_postcondition_capture.py` — **24 passed, 1 skipped in 0.07s**.
+- `swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift` — completed without reported errors.
+- `python -m compileall -q agent/computer_use/macos_accessibility_observer.py agent/computer_use/macos_adapter.py` — completed without reported errors.
+
+This confirms focused regression coverage, Swift type-check and Python compilation for the native AX process-identity binding slice only. It does not establish live TCC responsible-process attribution, packaged Debug-build behavior, or complete ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. All ADR-080 E2E remains deferred until implementation of the complete CU-A through CU-H contract and required dependencies.
