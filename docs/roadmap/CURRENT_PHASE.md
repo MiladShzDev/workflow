@@ -763,7 +763,7 @@ undefined
 - At developer-synchronized `main` checkout `77e18d4413eb35c0b87bede4036c16131e81565e`, the focused eight-module Backend suite passed: **88 passed, 1 skipped, 19 subtests passed**.
 - The Swift Accessibility helper type-check, targeted Python compileall and `git diff --check` completed without reported errors. Evidence is developer-reported from the local Mac.
 - This closes the focused source/regression validation for the trusted Swift Accessibility Task postcondition capture and process-instance binding slice. It does not establish live TCC responsible-process attribution or Desktop/macOS E2E.
-- **Next bounded CU-A acceptance work:** run the Debug Runner with the separately started Backend, record which process macOS attributes Accessibility trust to, then exercise a real Task completion attempt with exact postconditions and confirm Backend evidence/attestation, SessionCompleted and parent Request completion are correlated. Also exercise denial/revocation and cancellation during capture; do not enable CU-B or new Actions.
+- **Next bounded CU-A implementation work:** continue focused non-E2E regressions and source completion. If required, investigate Debug Runner / Backend Accessibility TCC responsible-process attribution as a bounded platform diagnostic only. Defer the real Task-completion workflow, denial/revocation E2E, cancellation-during-capture E2E and Session/Request end-to-end correlation checks until the final ADR-080 E2E gate. Do not enable CU-B or new Actions.
 - CU-A remains PARTIAL; CU-B remains BLOCKED.
 
 
