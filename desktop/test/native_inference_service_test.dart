@@ -1062,7 +1062,10 @@ Return only the text actually captured by the trusted local observation mechanis
     final client = MockClient((request) async {
       requestCount += 1;
       return http.Response(
-        jsonEncode({'success': false, 'status': 'trusted_completion_evidence_required'}),
+        jsonEncode({
+          'success': false,
+          'status': 'trusted_completion_evidence_required',
+        }),
         200,
       );
     });
