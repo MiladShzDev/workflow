@@ -1,3 +1,9 @@
+## 2026-11-15 — Desktop terminal Request prompt cleanup regression validation
+
+- Developer-reported local Flutter results from `desktop/`: `task_service_test.dart` **36 passed** and `native_inference_service_test.dart` **53 passed**.
+- Dart formatting: the first check modified all five requested files; a subsequent `dart format` reported **0 changed**, confirming the files are formatted. The test runs preceded that final formatting pass; no post-format test rerun is claimed.
+- These are focused unit/regression results, not macOS/TCC/E2E acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
 ## 2026-11-15 — Desktop terminal Request prompt cleanup race
 
 - The Local Computer Use failure/rejection cleanup path now handles a cancellation race: if explicit cancellation is not confirmed, it performs an exact Request status lookup and releases the prompt only when Backend confirms that same Request is terminal. Live, unknown, unavailable or mismatched status retains context.
