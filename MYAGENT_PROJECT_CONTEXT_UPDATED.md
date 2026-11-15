@@ -8650,3 +8650,9 @@ A typed ComputerUseSessionCompletionTrigger is now required by the Desktop compl
 - Developer-reported `dart format --set-exit-if-changed` result: **3 files, 0 changed**.
 - Developer-reported post-format `flutter test test/native_inference_service_test.dart`: **50 passed**.
 - The focused completion-trigger guard validation is closed. This does not complete CU-A; CU-A remains PARTIAL and CU-B remains BLOCKED.
+
+## 2026-11-15 — CU-A Provider-interaction recovery deferral validation
+
+- Backend recovery now defers (without mutating) an Operation-proposed Session while its Provider interaction remains active, and reports the count via `deferred_provider_interactions`.
+- Regression coverage asserts exact Session snapshot and event-sequence preservation. Commits: `4f20e89489414ba44bb5d2dc4c8299a6e295e53f` and `83fd3ee5175b03232851a97fe1f7605d98b86c59`.
+- Developer-reported local validation: **37 passed** across three focused Backend suites; targeted `compileall` completed without reported error. No local checkout SHA supplied. This is not full CU-A acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
