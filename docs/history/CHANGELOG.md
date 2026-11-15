@@ -3,6 +3,7 @@
 - Added TaskCompletionEvidenceStore.store_observations to validate and publish a bounded set of immutable Task postcondition evidence records under one store lock. New records are staged and fsynced before publication; a publication/directory-sync exception rolls back records published by that call. Existing store_observation remains compatible through the batch implementation.
 - TaskPostconditionEvidenceCapture now persists all declared postconditions in one batch and returns fail-closed without evidence references if storage fails.
 - Added Store and capture regressions for idempotent batch retry, mid-publication rollback and empty-store failure behavior.
+- Source commits: b50363c97e0d5ad6562fbe08e4b88003f6852f62, 9e5804cb11dc3eb1ca2958ca4579712740e868d1, c645e0a43beb4e9d39a799c5ead8fc1de652af81 and 9a1648f46e595a4113a026b8ae7b5fae6ec7e489; regression-test commits: f4f60a9545221f1c9ef33fb64765016b28adc460, 695a05cdf4b81e13565d273facde3bb512f97673 and 10080529549782cc5b5aa5a19322be9a5bd00ac9.
 - Local validation is pending. CU-A remains PARTIAL; CU-B remains BLOCKED.
 
 ---
