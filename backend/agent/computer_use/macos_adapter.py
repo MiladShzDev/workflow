@@ -1588,31 +1588,49 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             or condition not in {"application_running", "application_focused"}
         ):
             return None
-        state_property = {
-            "application_running": "running",
-            "application_focused": "frontmost",
-        }[condition]
-        observed = self._read_unique_application_process_state(
-            application_id,
-            state_property=state_property,
-            timeout_seconds=15,
-            request_id=request_id,
-            identity_property="bundle identifier",
-        )
-        if observed is None:
+        try:
+            observation = MacOSAccessibilityObserver(self._process_manager).capture_task_postcondition(
+                request_id=request_id,
+                application_id=application_id,
+                condition=condition,
+                timeout_seconds=15,
+            )
+        except (OSError, RuntimeError, TypeError, ValueError):
             return None
-        process_id, matched = observed
-        if type(process_id) is not int or process_id <= 0 or type(matched) is not bool:
+        if not isinstance(observation, dict):
+            return None
+        required = {
+            "schema_version", "status", "application_id", "condition", "observed",
+            "pid", "process_instance_id", "observed_at", "source_adapter_id",
+            "capability_id", "capability_operation",
+        }
+        if (
+            set(observation) != required
+            or observation.get("schema_version") != 1
+            or observation.get("status") != "complete"
+            or observation.get("application_id") != application_id
+            or observation.get("condition") != condition
+            or type(observation.get("observed")) is not bool
+            or type(observation.get("pid")) is not int
+            or observation["pid"] <= 0
+            or not isinstance(observation.get("process_instance_id"), str)
+            or not observation["process_instance_id"].startswith(f"{observation['pid']}:")
+            or observation.get("source_adapter_id") != "macos.accessibility"
+            or observation.get("capability_id") != "ui.accessibility"
+            or observation.get("capability_operation") != "verify_application_state"
+            or not isinstance(observation.get("observed_at"), str)
+        ):
             return None
         return {
             "application_id": application_id,
             "condition": condition,
-            "observed": matched,
-            "pid": process_id,
-            "observed_at": datetime.now(timezone.utc).isoformat(),
-            "source_adapter_id": "macos.accessibility",
-            "capability_id": "ui.accessibility",
-            "capability_operation": "verify_application_state",
+            "observed": observation["observed"],
+            "pid": observation["pid"],
+            "process_instance_id": observation["process_instance_id"],
+            "observed_at": observation["observed_at"],
+            "source_adapter_id": observation["source_adapter_id"],
+            "capability_id": observation["capability_id"],
+            "capability_operation": observation["capability_operation"],
         }
 
     def _read_unique_application_process_state(
