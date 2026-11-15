@@ -14,3 +14,11 @@
 - Task postcondition capture now verifies the AX application element PID against the exact resolved target process and, for a frontmost target, verifies the focused AX window element PID against the same process.
 - Regression assertion added. Focused Backend tests, Swift type-check and compileall are pending developer-local execution.
 - This does not close the separate live TCC responsible-process attribution requirement. CU-A remains PARTIAL; CU-B remains BLOCKED; ADR-080 E2E remains deferred until CU-A through CU-H implementation is complete.
+
+## 2026-11-15 — CU-A AX process-identity binding focused validation closed
+
+- Developer-reported focused Backend tests: **24 passed, 1 skipped in 0.07s**.
+- Developer-reported Swift helper type-check and targeted Python compileall completed without reported errors.
+- The focused local validation gate for the native AX process-identity binding change is closed. This does not close live TCC responsible-process attribution or complete CU-A acceptance.
+- Continue remaining CU-A work with focused non-E2E validation. All ADR-080 E2E remains deferred until full CU-A through CU-H implementation and required dependencies are complete.
+- CU-A remains PARTIAL; CU-B remains BLOCKED.
