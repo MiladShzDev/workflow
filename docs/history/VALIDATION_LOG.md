@@ -3067,3 +3067,14 @@ git diff --check
 - **Evidence provenance:** developer-reported terminal output and direct confirmation in conversation. The assistant did not execute the application or tests; no exact local checkout SHA was supplied with this smoke-test result.
 - The token value was exposed in conversation. Do not reuse it; rotate it before continued testing and keep replacement values out of source control, logs, and chat.
 - CU-A remains PARTIAL; CU-B remains BLOCKED. Preserve all local runtime artifacts. This documentation-only synchronization was not tested.
+
+## 2026-11-14 — ADR-080 global application inventory terminal Action (LOCAL FLUTTER PASS; DEVELOPER-REPORTED)
+
+- **Exact local checkout:** `53f826e6c266cab62a37b6fa524ed8e305877a02` on `main` (developer supplied `git rev-parse --short HEAD` as `53f826e6c`).
+- **Command:** from `desktop/`, `flutter test test/native_inference_service_test.dart`.
+- **Result:** **49 tests passed** (`00:00 +49: All tests passed!`).
+- **Formatter command:** `dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart`.
+- **Formatter result:** first run formatted two files; developer reran the Flutter test and formatter. Clean rerun reported `Formatted 3 files (0 changed)`. The formatter's local changes to `desktop/lib/main.dart` and `desktop/test/native_inference_service_test.dart` are retained locally and were not included in these documentation commits.
+- **macOS execution evidence (developer-supplied screenshot):** `observe_running_applications` returned status `complete`, result code `running_application_inventory_captured_untrusted`, source adapter `macos_accessibility`, completeness `complete`. This establishes that the inventory Action captured a result; its payload remains untrusted local content.
+- **Regression addressed:** after a completed global inventory, Desktop previously requested another model continuation, which proposed a `LAUNCH_APPLICATION` Operation for TextEdit and was rejected as `invalid_operation`. Desktop now terminates the flow after this global inventory Action and does not request that follow-up proposal.
+- **Scope / status:** focused Desktop regression validation PASS only. This does not establish trusted inventory content, live TCC attribution, full Desktop/macOS E2E, or Backend-owned Task completion acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. Evidence supplied by the developer; the assistant did not execute local tests.
