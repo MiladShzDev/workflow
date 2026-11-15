@@ -1,3 +1,10 @@
+## 2026-11-15 — ADR-080 CU-A Desktop prompt-context lifecycle hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Bounded original-prompt retention now covers both Local and API Provider Session paths; confirmed parent Task cancellation removes the exact Request context. Operation-level cancellation preserves parent Session context for safe continuation after reconciliation.
+- Three focused registry tests added. Local Flutter test and formatter validation are pending; this does not close Desktop/macOS or CU-A acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A completion identity fence (FOCUSED LOCAL PASS; DEVELOPER-REPORTED)
 
 - The focused Backend suite covering completion finalization, attestation, Session persistence and Request completion guard passed: **71 passed, 12 subtests passed in 0.62s**.
