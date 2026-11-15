@@ -8685,3 +8685,8 @@ The Backend reconciliation guard now permits a still-active Computer Use Request
 - This closes focused local validation for Task postcondition evidence provenance and process-instance binding. It does not establish live Debug helper TCC responsible-process attribution or Desktop/macOS E2E.
 - **Current status:** CU-A PARTIAL; CU-B BLOCKED. Next gate is live Debug macOS TCC attribution and end-to-end Backend-owned Task completion validation. Do not start CU-B or enable new Actions before CU-A acceptance.
 - Detailed evidence: `docs/history/VALIDATION_LOG.md`; implementation status: `docs/implementation/IMPLEMENTATION_STATE.md`; next work: `docs/roadmap/CURRENT_PHASE.md`.
+
+
+## 2026-11-15 — ADR-080 E2E sequencing rule
+
+Product-owner direction: run **all ADR-080 E2E tests only after the complete ADR-080 contract implementation is finished**. Do not run E2E workflows during intermediate development batches. Use focused unit/regression tests, static analysis, type-checks, compilation and contract checks while implementing. Any bounded TCC/platform diagnostics are technical checks, not E2E acceptance. The complete E2E matrix is the final acceptance gate; until it passes, do not claim overall ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
