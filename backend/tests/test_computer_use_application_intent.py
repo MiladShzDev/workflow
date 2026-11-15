@@ -122,6 +122,29 @@ class ApplicationIntentBindingTests(unittest.TestCase):
         self.assertEqual(requested_observation_application(prompt), "textedit")
         self.assertTrue(proposal_matches_observation_intent(prompt, "com.apple.TextEdit"))
 
+    def test_resolves_explicit_visual_studio_code_bundle_observation(self):
+        from agent.computer_use.application_intent import (
+            proposal_matches_observation_intent,
+            requested_observation_application,
+        )
+        prompt = (
+            "User: Observe the currently visible UI text in Visual Studio Code "
+            "(application bundle ID: com.microsoft.VSCode).\n\n"
+            "This is a strictly read-only observation request.\n\n"
+            "Do not launch, activate, focus, click, type, press keys, or modify any application.\n\n"
+            "Do not switch windows or change the active application.\n\n"
+            "If the visible UI text cannot be observed without activating or focusing the application, "
+            "stop and report that observation is unavailable.\n\n"
+            "Return only the text actually captured by the trusted local observation mechanism."
+        )
+        self.assertEqual(requested_observation_application(prompt), "visual studio code")
+        self.assertTrue(
+            proposal_matches_observation_intent(prompt, "com.microsoft.VSCode")
+        )
+        self.assertFalse(
+            proposal_matches_observation_intent(prompt, "com.apple.TextEdit")
+        )
+
     def test_observation_rejects_wrong_bundle_and_untrusted_window_selector(self):
         from agent.computer_use.application_intent import proposal_matches_observation_intent
         prompt = "User: inspect TextEdit UI"
