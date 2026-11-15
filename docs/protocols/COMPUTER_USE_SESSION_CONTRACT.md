@@ -1,3 +1,9 @@
+### CU-A Task postcondition capture exception boundary (2026-11-15)
+
+Unexpected ordinary exceptions from the trusted adapter/native observer boundary or Evidence Store persistence are converted into explicit fail-closed capture results. They do not escape as partial capture progress or expose an evidence reference map. Added regressions cover unexpected adapter and persistence exceptions. This does not catch process-control exceptions such as KeyboardInterrupt/SystemExit. Local validation pending; CU-A remains PARTIAL and CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — CU-A Evidence Store read/publication serialization
 
 - Evidence reads now acquire the same process/file lock as batch publication and startup recovery. This prevents a reader from observing an intermediate state while a multi-record batch is being published or recovered.
