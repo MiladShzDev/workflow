@@ -8,7 +8,7 @@
 - All ADR-080 E2E tests remain deferred until the complete contract implementation is finished. See `docs/history/VALIDATION_LOG.md` for exact commands and scope.
 
 
-### CU-A native AX process-identity binding — 2026-11-15 (VALIDATION PENDING)
+### CU-A native AX process-identity binding — 2026-11-15 (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Task postcondition capture now validates the AX application element PID and, for a frontmost target, the AX focused-window element PID against the exact resolved target process. Failures/mismatches return unavailable.
 - Added a focused regression assertion. Local pytest, Swift type-check and compileall are pending; no PASS is claimed.
