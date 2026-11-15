@@ -271,6 +271,33 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
 
         self.assertTrue(journal.exists())
 
+    def test_store_recovery_rejects_symlink_journal_without_following_target(self):
+        records = self.root / "records"
+        target = self.root / "outside.txn"
+        target.write_text(json.dumps({
+            "schema_version": 1,
+            "evidence_ids": ["c" * 32],
+        }))
+        journal = records / ".task-evidence-batch-symlink.txn"
+        journal.symlink_to(target)
+
+        with self.assertRaises(TaskEvidenceConflict):
+            TaskCompletionEvidenceStore(self.root)
+
+        self.assertTrue(journal.is_symlink())
+        self.assertTrue(target.exists())
+        self.assertFalse((records / f"{'c' * 32}.json").exists())
+
+    def test_store_recovery_rejects_oversized_journal_before_read(self):
+        records = self.root / "records"
+        journal = records / ".task-evidence-batch-oversized.txn"
+        journal.write_bytes(b"x" * 8193)
+
+        with self.assertRaises(TaskEvidenceConflict):
+            TaskCompletionEvidenceStore(self.root)
+
+        self.assertTrue(journal.exists())
+
     def test_read_rejects_cross_request_session_or_manifest_binding(self):
         record = self.store_record()
         for override in (
