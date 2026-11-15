@@ -5176,7 +5176,7 @@ The developer-reported Xcode run failed at Swift compilation because AppDelegate
 - Developer-reported local validation: **37 passed** across the three focused Backend suites; targeted `compileall` completed without reported error. This closes only the focused recovery validation gate. CU-A remains PARTIAL; CU-B remains BLOCKED.
 
 
-## 2026-11-15 — ADR-080 CU-A native AX process-identity binding (VALIDATION PENDING)
+## 2026-11-15 — ADR-080 CU-A native AX process-identity binding (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Task postcondition capture now verifies AX application and focused-window element PIDs against the exact target process, failing closed on lookup errors or mismatches.
 - Added focused regression assertion. Local pytest, Swift helper type-check and compileall are pending; no validation PASS is claimed for this change.
