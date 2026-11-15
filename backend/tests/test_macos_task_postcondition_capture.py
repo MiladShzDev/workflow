@@ -46,6 +46,7 @@ class MacOSTaskPostconditionCaptureTests(unittest.TestCase):
             timeout_seconds=15,
         )
         system_events.assert_not_called()
+        self.assertEqual(result["schema_version"], 1)
         self.assertEqual(result["application_id"], "com.example.editor")
         self.assertEqual(result["condition"], "application_focused")
         self.assertIs(result["observed"], True)
