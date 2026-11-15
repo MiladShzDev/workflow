@@ -1,3 +1,9 @@
+## 2026-11-15 — CU-A parent Task prompt-context cleanup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- The Desktop keeps the original prompt only while a Task Session may require further Operation continuation. Retention is bounded to 32 Requests across Local and API Provider flows.
+- After the Backend confirms parent Task cancellation, Desktop removes that exact prompt context. Cancelling an individual Operation does not erase the still-live parent Session context.
+- Focused registry tests were added; Flutter test/formatter validation remains pending. No full CU-A or macOS/TCC acceptance is claimed.
+
 ## 2026-11-15 — VS Code/Electron title-only AX result fails closed
 
 - Source/test commit directly on `main`: `210d0306eede59daca9a76e958a69b4d1cb603ec`.
