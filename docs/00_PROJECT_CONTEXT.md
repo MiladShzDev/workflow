@@ -5049,3 +5049,10 @@ The developer-reported Xcode run failed at Swift compilation because AppDelegate
 - Next diagnostic gate: inspect the correlated Backend log/result for the original request and proposal, including the safe failure/result code and observer helper stderr/timeout classification if present. Only after the failure is classified should a new, separately approved read-only observation be considered.
 - Scope: no captured content; no claim of observer regression, TCC failure, process identity failure, or VS Code Accessibility failure. CU-A remains PARTIAL; CU-B remains BLOCKED.
 
+
+
+## 2026-11-15 — ADR-080 CU-A Desktop completion trigger boundary hardened
+
+- Desktop completion assertions now require an explicit typed trigger at the NativeInferenceService boundary; non-completion triggers are blocked before HTTP dispatch.
+- Regression coverage is committed. Local Flutter test and formatting validation remain pending; CU-A remains PARTIAL and CU-B remains BLOCKED.
+- Details: protocols/COMPUTER_USE_SESSION_CONTRACT.md, implementation/IMPLEMENTATION_STATE.md, history/VALIDATION_LOG.md.
