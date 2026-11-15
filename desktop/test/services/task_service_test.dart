@@ -395,6 +395,36 @@ void main() {
     expect(client.requests, hasLength(1));
   });
 
+  test('status lookup confirms the exact terminal request identity', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'request': {
+          'id': 'local-request-terminal',
+          'status': 'failed',
+        },
+      }),
+      _jsonResponse({
+        'success': true,
+        'request': {
+          'id': 'different-request',
+          'status': 'failed',
+        },
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final terminal = await TaskService.getTaskStatus('local-request-terminal');
+    final mismatched = await TaskService.getTaskStatus(
+      'local-request-terminal',
+    );
+
+    expect(terminal?['id'], 'local-request-terminal');
+    expect(TaskService.isTerminalStatus(terminal?['status']?.toString()), isTrue);
+    expect(mismatched, isNull);
+    expect(client.requests, hasLength(2));
+  });
+
   test('malformed status payload does not produce false completion', () async {
     final client = _FakeHttpClient([
       _jsonResponse({
