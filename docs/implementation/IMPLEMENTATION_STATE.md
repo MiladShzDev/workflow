@@ -1156,7 +1156,7 @@ A source-only change is never called validated. A developer-reported result must
 - Focused Backend validation: **88 passed, 1 skipped, 19 subtests passed in 0.54s** across the Accessibility observer, macOS Task postcondition capture, Task evidence capture/verifier, evidence/attestation stores, completion finalizer and AgentContainer composition modules.
 - Swift Accessibility helper `swiftc -typecheck`, targeted Python `compileall` and `git diff --check` all completed without reported errors.
 - Evidence is developer-reported from the local Mac; the assistant did not execute these commands. This closes the local focused regression gate for the postcondition evidence provenance/process-instance slice only. It does not establish live helper TCC responsible-process attribution, Desktop/macOS E2E or overall CU-A acceptance.
-- CU-A remains PARTIAL; CU-B remains BLOCKED. Next gate: perform the Debug Runner / Backend live TCC attribution and authenticated Desktop Task-completion acceptance sequence in `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`.
+- CU-A remains PARTIAL; CU-B remains BLOCKED. Next intermediate work: continue implementation and focused non-E2E regressions. Bounded TCC attribution diagnostics may be performed separately; defer all end-to-end Task-completion workflows until the final ADR-080 gate.
 
 
 ## ADR-080 validation sequencing rule (2026-11-15)
