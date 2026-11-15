@@ -1,3 +1,7 @@
+## ADR-080 amendment — Desktop prompt release after terminal Request race (2026-11-15)
+
+When a Local Computer Use failure/rejection path attempts to cancel its parent Request, a negative cancellation response is not proof that the Request remains active. Desktop may release the exact retained prompt only after a subsequent Backend status lookup confirms the same Request ID and a terminal status. Unknown, unavailable, malformed, mismatched or non-terminal status preserves the prompt. Source commit: `abb54002d8f920d03b9800a2eefa511211401c0e`; regression commit: `6fdeac5661144d1cd7648fa98cbc48f3fd2400d2`. Local validation pending.
+
 ## 2026-11-15 — Desktop local cancellation cleanup fence (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Found four Local Computer Use failure/rejection paths that cancel the parent Task while leaving its retained prompt entry in the Desktop registry. These paths could consume bounded capacity even after Backend cancellation succeeded.
