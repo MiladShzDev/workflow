@@ -1,3 +1,9 @@
+## 2026-11-15 — Accessibility title-only regression fixture correction
+
+- Corrected `test_title_only_electron_accessibility_tree_is_not_reported_complete` to supply actual newline-separated title text rather than a literal backslash-n sequence.
+- Production observer and Swift helper are unchanged; this aligns the test fixture with the helper's JSON output.
+- Follow-up test-only commit: `fafccdc4b3125d499ab9e35b36a6786320c1c34c`. Local retest is pending.
+
 ## 2026-11-15 — VS Code/Electron title-only Accessibility result regression (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 - Source/test commit directly on `main`: `210d0306eede59daca9a76e958a69b4d1cb603ec`.
