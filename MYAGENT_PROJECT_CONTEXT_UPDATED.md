@@ -21,3 +21,10 @@
 - Targeted Python compileall for the observer and adapter completed without reported errors.
 - This closes only the focused local validation gate for AX application/focused-window PID binding. It does not prove live TCC responsible-process attribution or full ADR-080 acceptance. The terminal output was supplied by the developer; no local checkout SHA was supplied.
 - CU-A remains PARTIAL; CU-B remains BLOCKED. ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies. See `docs/history/VALIDATION_LOG.md`.
+
+### CU-A Desktop parent-cancellation reconciliation — 2026-11-15 (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Desktop parent Request cancellation now has three explicit outcomes: confirmed cancellation, exact-Request already-terminal, and unresolved.
+- Prompt cleanup and polling shutdown occur only for confirmed cancellation or a validated terminal status read for the same Request ID. Unavailable/mismatched/non-terminal status preserves context.
+- Source/test commits: a4561681d1dbc36e5fbd4e5df94e5f5ddbf37737, 172a15f61d3cd71aaf8bc3b40e404bc6575e8f88, 871949513472223e29e7526e5a8cfa9f37fe8296.
+- Focused Flutter tests and Dart formatter check are pending; CU-A remains PARTIAL and CU-B remains BLOCKED. See the canonical contract and Validation Log.
