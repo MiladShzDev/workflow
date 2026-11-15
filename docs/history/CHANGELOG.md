@@ -1,3 +1,10 @@
+## 2026-11-15 — ADR-080 CU-A completion Request/Session identity fence
+
+- Task completion preparation and commit now revalidate the full immutable Request/Session binding. SessionStore repeats the check under the Request completion guard immediately before durable Session completion.
+- Added regressions for Request identity drift across Conversation, Provider, Model and Provider fingerprint fields, including the final persistence boundary.
+- Source/test commits: 980727c187605d8a46215ee979e6fc1526da82d5, f095976f552f579cc80acf2710787ebc3a8a387f, 5b408e182c850eae26f6346225dfa4cf8ba64975.
+- Local validation pending; no PASS claim.
+
 ## 2026-11-15 — Accessibility title-only regression fixture correction
 
 - Corrected `test_title_only_electron_accessibility_tree_is_not_reported_complete` to supply actual newline-separated title text rather than a literal backslash-n sequence.
