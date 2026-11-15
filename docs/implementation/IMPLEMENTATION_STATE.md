@@ -1,6 +1,6 @@
 ## 2026-11-15 — ADR-080 CU-A Task evidence batch persistence
 
-- TaskCompletionEvidenceStore now supports a bounded multi-record write path. Validation, capacity checks and idempotency checks happen before publication; records are staged and fsynced before rename. If publication fails within the current process, newly published files are rolled back. The existing single-record API is preserved.
+- TaskCompletionEvidenceStore now supports a bounded multi-record write path. Validation, capacity checks and idempotency checks happen before publication; records are staged and fsynced before rename. A durable transaction marker supports startup rollback after interrupted publication and cleanup of abandoned staging files; runtime publication failures also roll back newly published files. The existing single-record API is preserved.
 - TaskPostconditionEvidenceCapture submits all captured postconditions as one batch and exposes no partial evidence map on failure.
 - Added Store and capture regression tests. Local validation is pending; this does not resolve helper-process TCC attribution or overall CU-A acceptance.
 
