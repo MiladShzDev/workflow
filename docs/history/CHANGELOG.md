@@ -1,3 +1,12 @@
+## 2026-11-15 — ADR-080 CU-A fail-closed postcondition exception handling
+
+- Unexpected ordinary exceptions from the native observation adapter and Evidence Store persistence now produce explicit unverified capture results with no evidence IDs.
+- Added regressions for unexpected adapter and persistence exceptions.
+- Source/test commits: `2081345bcd56df2f728051f325dc7e287333ea8a`, `24910545bcd39382e69ca220a26c7f8b2cee2a44`, `f0a858b0adae50ab2389a17104ef190080dbef35`.
+- Local validation pending; CU-A remains PARTIAL.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A Evidence Store reader serialization validated
 
 - Recorded developer-reported focused Backend validation: **47 tests passed, 14 subtests passed in 0.32s**; targeted `compileall` completed without reported errors.
