@@ -3180,3 +3180,12 @@ git diff --check
 - Next diagnostic gate: inspect the correlated Backend log/result for the original request and proposal, including the safe failure/result code and observer helper stderr/timeout classification if present. Only after the failure is classified should a new, separately approved read-only observation be considered.
 - Scope: no captured content; no claim of observer regression, TCC failure, process identity failure, or VS Code Accessibility failure. CU-A remains PARTIAL; CU-B remains BLOCKED.
 
+
+
+## 2026-11-15 — ADR-080 CU-A Desktop completion trigger guard (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Source commits: 32cbca36a2828802c5ce3f91c8eb27fc7f60cc01, c06002213e7d8dbdea9c18551cbef323fd612a08, 6e8dc55c351d8e5999dda0ac7c22bcafae5f0357.
+- Regression added: non-completion triggers must return false without issuing any HTTP request. Existing model-completion path test supplies the explicit trigger and verifies Backend's trusted_completion_evidence_required response remains non-completion.
+- Command (run from desktop/): flutter test test/native_inference_service_test.dart.
+- Command (run from desktop/): dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart.
+- Result: NOT RUN BY ASSISTANT; developer local validation required. Status: PENDING. No PASS is claimed.
