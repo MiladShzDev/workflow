@@ -5,12 +5,14 @@ The store does not verify observations or mutate Session lifecycle state.
 """
 from __future__ import annotations
 
+import errno
 import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import stat
 import tempfile
 import threading
 from typing import Any
@@ -68,11 +70,11 @@ class TaskCompletionAttestationStore:
                 mode,
             )
         except OSError as exc:
-            if exc.errno == getattr(__import__("errno"), "ELOOP"):
+            if exc.errno == errno.ELOOP:
                 raise ValueError(f"{label} must not be a symlink") from exc
             raise
         try:
-            if not __import__("stat").S_ISREG(os.fstat(descriptor).st_mode):
+            if not stat.S_ISREG(os.fstat(descriptor).st_mode):
                 raise ValueError(f"{label} is not a regular file")
             return descriptor
         except BaseException:
