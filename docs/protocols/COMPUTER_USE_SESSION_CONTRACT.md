@@ -598,3 +598,8 @@ When recovery encounters an active/waiting-approval Session with a durable activ
 ### CU-A evidence batch rollback journal retention (2026-11-15)
 
 If an in-process batch publication fails, the store attempts to remove every record already published by that call. The durable transaction marker is removed only when this rollback completes; if any published-record cleanup fails, the marker is retained so the next Store initialization can retry recovery. A concurrent read also waits on the same process/file lock as batch publication and startup recovery, preventing observation of intermediate batch state. Developer-reported focused validation: 46 tests and 14 subtests passed; targeted compileall completed without reported errors. This remains recoverable batch publication, not crash-atomic multi-file visibility.
+
+
+### CU-A AX process-identity binding hardening (2026-11-15; LOCAL VALIDATION PENDING)
+
+The Task postcondition helper now validates the PID reported by the AX application element with `AXUIElementGetPid` against the unique `NSRunningApplication.processIdentifier` selected by the exact bundle identifier. When the target is frontmost and the helper reads its AX focused window, it independently validates that focused AX element's PID against the same process before accepting the observation. A failed AX PID query or mismatch returns `unavailable`; it never falls back to a name-only or System Events observation. This supplements, but does not replace, the existing launch-date process-instance revalidation. The change does not establish TCC responsible-process attribution; that remains a live Debug-build macOS acceptance requirement. Focused local pytest and Swift type-check are pending.
