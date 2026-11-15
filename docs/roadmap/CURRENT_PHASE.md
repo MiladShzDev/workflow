@@ -9,7 +9,7 @@
 - CU-A remains PARTIAL; CU-B remains BLOCKED.
 
 
-## 2026-11-15 — CU-A native AX process-identity hardening (VALIDATION PENDING)
+## 2026-11-15 — CU-A native AX process-identity hardening (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Task postcondition capture now verifies the AX application element PID against the exact resolved target process and, for a frontmost target, verifies the focused AX window element PID against the same process.
 - Regression assertion added. Focused Backend tests, Swift type-check and compileall are pending developer-local execution.
