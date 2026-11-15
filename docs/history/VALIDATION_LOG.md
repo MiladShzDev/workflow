@@ -83,3 +83,12 @@
 - Added regressions for FIFO lock files, FIFO bounded reads, FIFO event-ledger append and aggregate append overflow.
 - Commits: source c706a6c84e7c22d099683089859ef8be17915408, 51f691a5d6ebf7ef80abba0173b9942556db3f9d; tests a4c503c2b568d24dd37798741fc9a9bebc4ee3ee, cfc34b1fb82741c0825d9efc01d61351c3b3cb44.
 - Local validation pending. No PASS is claimed. This is focused Session Store hardening, not E2E or full ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
+
+
+## 2026-11-15 — CU-A Session Store special-file and append-bound hardening (FOCUSED LOCAL TEST PASS; DEVELOPER-REPORTED)
+
+- From `backend/`, developer reran: `pytest -q tests/test_computer_use_session_store.py tests/test_computer_use_task_session_lifecycle.py tests/test_session_provider_interaction_correlation.py tests/test_task_runner_computer_use_session_admission.py`.
+- Result: **48 passed in 0.52s**.
+- The first run exposed a test-fixture assumption: the lock file was not guaranteed to exist before unlink. Regression setup now uses `unlink(missing_ok=True)`; test fix commit: `0e2a8704d143d8b40e707a711fc906e6533e7046`.
+- This validates the focused FIFO lock/read/append rejection and aggregate event-ledger append-bound regressions together with the Session lifecycle, Provider correlation and Task Runner admission suites.
+- Evidence provenance: terminal output supplied by the developer; the assistant did not execute tests and no local checkout SHA was supplied. Focused local validation only; no E2E or complete ADR-080 acceptance is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED. ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
