@@ -4961,3 +4961,9 @@ The developer-reported Xcode run failed at Swift compilation because AppDelegate
 - Local developer validation at checkout `53f826e6c266cab62a37b6e17cb9ddd59e593b5b`: `flutter test test/native_inference_service_test.dart` — **49 passed**; formatter clean rerun — **3 files, 0 changed**. The developer also supplied a macOS execution result with status `complete` and result code `running_application_inventory_captured_untrusted`.
 - Inventory contents remain untrusted local-source data. This focused correction does not establish overall Computer Use acceptance: CU-A remains PARTIAL and CU-B remains BLOCKED.
 - Details: [Desktop Computer Use approval UI](desktop/COMPUTER_USE_CHAT_APPROVAL_UI.md), [Implementation State](implementation/IMPLEMENTATION_STATE.md), [Current Phase](roadmap/CURRENT_PHASE.md), [Validation Log](history/VALIDATION_LOG.md).
+
+## 2026-11-15 — Named-app read-only UI observation routing
+
+- Strict read-only visible-text observation for an already-running named app is routed to Backend `observe_ui_text` using the exact user-supplied or trusted-inventory bundle ID. Desktop must not accept model-authored Completion before Backend observation evidence or permit Launch/Focus/mutating actions.
+- Developer-reported validation at exact checkout `1fb7a330aa6785d0ea93d633fb7208f12926ad48`: Flutter regression suite **49 passed**; formatter clean rerun **2 files, 0 changed**.
+- The attempted VS Code observation was rejected; no actual VS Code UI capture is established. CU-A remains PARTIAL; CU-B remains BLOCKED.
