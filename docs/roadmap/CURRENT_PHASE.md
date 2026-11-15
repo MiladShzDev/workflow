@@ -1,3 +1,11 @@
+## 2026-11-15 — ADR-080 CU-A Evidence Store read/publication fence (FOCUSED VALIDATION PASS)
+
+- Evidence reads serialize with batch publication and startup recovery under the shared process/file lock.
+- Developer-reported focused validation: **47 tests passed, 14 subtests passed in 0.32s**; targeted `compileall` completed without reported errors.
+- This closes the focused validation loop for the read/publication fence only. Remaining CU-A acceptance gaps, including live macOS/TCC process attribution and final E2E matrix, remain open. CU-A PARTIAL; CU-B BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A Evidence Store read/publication fence (IMPLEMENTED; VALIDATION PENDING)
 
 - Evidence Store reads now serialize with batch publication and startup recovery under the existing process/file lock.
