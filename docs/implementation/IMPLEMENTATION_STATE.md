@@ -1,3 +1,12 @@
+## 2026-11-15 — ADR-080 CU-A evidence batch rollback recovery hardening
+
+- Batch rollback now preserves its durable transaction journal whenever immediate deletion of a published record fails, allowing a later Store initialization to finish recovery.
+- Added a regression for publication failure followed by rollback failure and subsequent startup recovery.
+- Developer-reported local validation: focused Backend suite **46 passed, 14 subtests passed in 0.24s**; targeted `compileall` completed without reported errors. Exact commands and provenance are in `docs/history/VALIDATION_LOG.md`.
+- This validates the bounded evidence persistence/recovery slice, not full CU-A. Live macOS/TCC attribution and final E2E acceptance remain outstanding.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A Task evidence batch persistence
 
 - TaskCompletionEvidenceStore now supports a bounded multi-record write path. Validation, capacity checks and idempotency checks happen before publication; records are staged and fsynced before rename. A durable transaction marker supports startup rollback after interrupted publication and cleanup of abandoned staging files; runtime publication failures also roll back newly published files. The existing single-record API is preserved.
