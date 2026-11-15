@@ -1990,21 +1990,11 @@ class _AgentShellState extends State<AgentShell> {
   Future<bool> _cancelTaskAndReleaseComputerUsePrompt(
     String requestId,
   ) async {
-    final cancelled = await TaskService.cancelTask(requestId);
-    if (cancelled) {
-      _computerUseRequestPrompts.remove(requestId);
-      return true;
-    }
-
-    // Cancellation can lose a race with a Request that has already reached a
-    // terminal state. Release the exact prompt only after the Backend confirms
-    // that same Request is terminal; keep it when status is unavailable/live.
-    final request = await TaskService.getTaskStatus(requestId);
-    if (request != null &&
-        TaskService.isTerminalStatus(request['status']?.toString())) {
+    final resolution = await TaskService.cancelTaskAndResolve(requestId);
+    if (resolution != TaskCancellationResolution.unresolved) {
       _computerUseRequestPrompts.remove(requestId);
     }
-    return false;
+    return resolution == TaskCancellationResolution.cancelled;
   }
 
   Future<void> _sendLocalPrompt(
@@ -2478,17 +2468,23 @@ class _AgentShellState extends State<AgentShell> {
         ).catchError((_) => false),
       );
     }
-    final success = await TaskService.cancelTask(requestId);
+    final resolution = await TaskService.cancelTaskAndResolve(requestId);
     if (!mounted) return;
-    if (!success) {
+    if (resolution == TaskCancellationResolution.unresolved) {
       setState(() => _taskCancellationInProgress = false);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Failed to cancel task')));
+      ).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Cancellation could not be confirmed; the Request context was preserved.',
+          ),
+        ),
+      );
       return;
     }
-    // The Backend confirmed cancellation. Stop the client polling lifecycle as
-    // well so the sendMessage future cannot keep issuing status requests.
+    // Either cancellation was confirmed or a fresh status read proved that
+    // this exact Request had already reached a terminal state.
     _activeTaskPollingCancellation?.cancel();
     _computerUseRequestPrompts.remove(requestId);
     setState(() {
@@ -2497,9 +2493,10 @@ class _AgentShellState extends State<AgentShell> {
       _activeTaskPollingCancellation = null;
       _taskCancellationInProgress = false;
     });
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Cancellation accepted')));
+    final message = resolution == TaskCancellationResolution.cancelled
+        ? 'Cancellation accepted'
+        : 'Request already ended; active Session context released';
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> openProjects() async {
