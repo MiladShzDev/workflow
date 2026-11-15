@@ -1,5 +1,7 @@
+import os
 import tempfile
 import unittest
+from unittest.mock import patch
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -94,6 +96,42 @@ class TaskPostconditionEvidenceCaptureTests(unittest.TestCase):
         self.assertEqual(result.status, "unverified")
         self.assertEqual(result.reason, "task_postcondition_capture_unavailable")
         self.assertEqual(list(self.store.records_path.glob("*.json")), [])
+
+    def test_capture_rolls_back_partial_evidence_batch_on_storage_failure(self):
+        adapter = FakeTaskObservationAdapter()
+        capture = TaskPostconditionEvidenceCapture(
+            adapter=adapter,
+            evidence_store=self.store,
+        )
+        real_replace = os.replace
+        replace_count = 0
+
+        def fail_second_publish(source, target):
+            nonlocal replace_count
+            replace_count += 1
+            if replace_count == 2:
+                raise OSError("simulated evidence storage failure")
+            return real_replace(source, target)
+
+        with patch(
+            "agent.computer_use.task_completion_evidence_store.os.replace",
+            side_effect=fail_second_publish,
+        ):
+            result = capture.capture(
+                session=self.session,
+                request_id=self.session["request_id"],
+            )
+
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(
+            result.reason,
+            "task_postcondition_evidence_persistence_failed",
+        )
+        self.assertEqual(list(self.store.records_path.glob("*.json")), [])
+        self.assertEqual(
+            list(self.store.records_path.glob(".task-evidence-*.tmp")),
+            [],
+        )
 
     def test_capture_rejects_malformed_pid_before_persisting_any_observation(self):
         class MalformedAdapter(FakeTaskObservationAdapter):
