@@ -3198,3 +3198,10 @@ git diff --check
 - The subsequent `dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart` reported all three files formatted and **3 changed**. Therefore the formatter modified the local working tree; a clean no-change formatter check has not yet been demonstrated. The test was run before this formatter invocation, so a post-format Flutter rerun is also pending.
 - Preserve the three local formatting changes. Do not overwrite them or assume they have been committed to `main`; no local checkout SHA or diff was supplied.
 - **Status:** focused pre-format Flutter regression PASS (developer-reported); formatter clean check and post-format test PENDING. This is one CU-A hardening slice only; CU-A remains PARTIAL, CU-B remains BLOCKED.
+
+## 2026-11-15 — ADR-080 CU-A Desktop completion-trigger guard (POST-FORMAT VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Developer reran the formatter from `desktop/`: `dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart` — **3 files, 0 changed**.
+- Developer then reran `flutter test test/native_inference_service_test.dart` against that formatted working tree — **50 tests passed** (`00:00 +50: All tests passed!`).
+- Together with the earlier 50-test run, this confirms the focused completion-trigger Service-boundary regression after formatting. Evidence was supplied directly by the developer; no local checkout SHA was included and the assistant did not execute these commands.
+- **Status:** focused post-format Flutter regression PASS; formatter clean check PASS. This remains one focused CU-A hardening slice, not full CU-A acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
