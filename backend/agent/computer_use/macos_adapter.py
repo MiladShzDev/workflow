@@ -1596,7 +1596,8 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 condition=condition,
                 timeout_seconds=15,
             )
-        except (OSError, RuntimeError, TypeError, ValueError):
+        except Exception:
+            # The native observer is an external process boundary; fail closed.
             return None
         if not isinstance(observation, dict):
             return None
