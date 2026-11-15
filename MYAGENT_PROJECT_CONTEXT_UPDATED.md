@@ -8480,3 +8480,11 @@ The full Backend suite and live macOS/TCC/Desktop E2E remain unvalidated. Do not
 - Removed the redundant AppDelegate.applicationDidFinishLaunching override after the developer's Debug launch raised NSInvalidArgumentException for the selector. The override only called a superclass method unavailable at runtime.
 - Documented the shared Debug MYAGENT_LOCAL_CLIENT_TOKEN requirement for the external Backend and Xcode Runner process.
 - Local retest is pending; no Xcode/Backend/runtime PASS is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED. See docs/desktop/BACKEND_SUPERVISOR.md and docs/history/VALIDATION_LOG.md.
+
+## 2026-11-14 — ADR-080 global application inventory correction (LOCAL FLUTTER PASS)
+
+- Global running-app/window-title inventory is routed to the target-free Backend Action `observe_running_applications`; Desktop now treats it as terminal and does not ask the model for a follow-up proposal that could launch an unrelated app.
+- Source commits: `750d8f882a6f926bf9726fba524ed8e305877a02`, `9f567c51a30003e37ed9bb021847a16d2ed5e9cd`, `e544d1e0451b3569d8aa6b3e6f6881a14f04b59d`, `53f826e6c266cab62a37b6e17cb9ddd59e593b5b`.
+- Developer-reported local validation at `53f826e6c266cab62a37b6fa524ed8e305877a02`: `flutter test test/native_inference_service_test.dart` — **49 passed**; formatter clean rerun — **3 files, 0 changed**. A developer-supplied macOS result card reports `running_application_inventory_captured_untrusted`, status `complete`.
+- Captured inventory remains untrusted local content. This focused regression does not satisfy overall ADR-080 acceptance; CU-A remains PARTIAL and CU-B remains BLOCKED.
+- See [Desktop approval UI](docs/desktop/COMPUTER_USE_CHAT_APPROVAL_UI.md), [Implementation State](docs/implementation/IMPLEMENTATION_STATE.md), [Current Phase](docs/roadmap/CURRENT_PHASE.md), [Validation Log](docs/history/VALIDATION_LOG.md) and [Changelog](docs/history/CHANGELOG.md).
