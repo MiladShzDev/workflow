@@ -1,3 +1,13 @@
+## 2026-11-15 — ADR-080 CU-A evidence batch reliability slice (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Task postcondition evidence capture now uses one bounded Store batch instead of sequential per-record writes.
+- Store prevalidates every record, checks idempotency and capacity under one lock, stages/fsyncs new records, and rolls back records published by the current invocation if a later publication step fails. Existing single-record callers remain compatible.
+- Added focused Store/capture regressions for idempotent retry and mid-batch storage failure.
+- Local command pending: pytest -q tests/test_task_completion_evidence_store.py tests/test_task_postcondition_evidence_capture.py from backend/. No E2E is part of this intermediate slice.
+- CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A Task postcondition evidence provenance and process-instance binding
 
 - Corrected Task completion evidence capture to use the trusted read-only Swift Accessibility helper instead of the osascript / System Events process query. The helper requires Accessibility trust, resolves the exact bundle ID, reads the AX application role, and for application_focused cross-checks NSWorkspace.frontmostApplication with the target application's AX focused window. It does not activate or focus the target.
