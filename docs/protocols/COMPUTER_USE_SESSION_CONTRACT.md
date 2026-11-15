@@ -475,3 +475,11 @@ Eventها append-only هستند. Event تکراری با identity یکسان id
 ### Desktop completion trigger and Backend authority
 
 POST /api/v1/computer-use/sessions/{request_id}/complete is available only through the authenticated local Desktop boundary. It is a trigger for Backend-owned evaluation, not a client completion assertion. Backend validates that the parent Request is awaiting_computer_use and that the durable Session is bound to the same Request and Conversation. It performs fresh postcondition Evidence capture and verification off the Request cancellation lock, then persists the immutable attestation. Only after successful preparation does RequestStateManager serialize the Session completion CAS and parent Request terminal transition. Missing/unverifiable criteria, failed capture or verification, identity/revision drift, and cancellation return a non-success status; in particular, an unverified attempt leaves the Request open. The endpoint accepts no Evidence reference or completion proof from Desktop or Provider. A model completion signal can request evaluation but can never satisfy it.
+
+
+### Desktop completion assertion trigger enforcement (2026-11-15)
+
+- NativeInferenceService.completeComputerUseSession now requires an explicit ComputerUseSessionCompletionTrigger and refuses non-modelCompletionSignal triggers before creating or sending an HTTP request. The Desktop call site passes the explicit trigger; this duplicates the UI guard at the Service boundary so future callers cannot bypass it accidentally.
+- This remains a non-authoritative client assertion. Backend-owned postcondition Evidence, independent verification and durable attestation remain the only path to SessionCompleted.
+- Regression coverage asserts that Operation decision/outcome, Action failure and parent Request terminal triggers send zero HTTP requests.
+- Validation pending: flutter test test/native_inference_service_test.dart and dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart from desktop/. No local PASS is claimed.
