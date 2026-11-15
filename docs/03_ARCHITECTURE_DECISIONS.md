@@ -3703,6 +3703,7 @@ The detailed schemas, invariants, lifecycle, error model and acceptance criteria
 
 
 ### CU-A implementation note — bounded Desktop Session prompt context (2026-11-15)
+- Source/test commits: `0342c650eae0ed37399484db7595b4675e5daa67`, `3d7fedcb38ca0e745df457edb55bbf0c91602cf3`, `4f5d4ad203cd4e93d027cff2d65db387a796a093`, `8335cd7ba55de7b90bd3ebf237a7ce04184a3402`.
 
 - Desktop's original-prompt continuation context is now held in a shared bounded registry (default 32 entries) for both Local and API Provider paths. Confirmed parent Task cancellation removes the exact Request entry; cancelling one Operation preserves the parent Session context.
 - Three focused Flutter regressions cover capacity/eviction, refresh/removal and invalid input. Local Flutter validation is pending. This does not change Backend authority, Tool capability, Operation approval or native execution scope. CU-A remains PARTIAL; CU-B remains BLOCKED.
