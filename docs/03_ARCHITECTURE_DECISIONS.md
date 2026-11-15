@@ -3700,3 +3700,9 @@ The detailed schemas, invariants, lifecycle, error model and acceptance criteria
 - SessionStore repeats the same binding check under the Request completion guard and Session-store lock immediately before attestation-backed `SessionCompleted` CAS persistence. This closes Request identity drift between evidence preparation and terminal commit.
 - Source commits: `980727c187605d8a46215ee979e6fc1526da82d5`, `f095976f552f579cc80acf2710787ebc3a8a387f`; regression tests: `5b408e182c850eae26f6346225dfa4cf8ba64975`.
 - Local focused validation is pending. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+### CU-A implementation note — bounded Desktop Session prompt context (2026-11-15)
+
+- Desktop's original-prompt continuation context is now held in a shared bounded registry (default 32 entries) for both Local and API Provider paths. Confirmed parent Task cancellation removes the exact Request entry; cancelling one Operation preserves the parent Session context.
+- Three focused Flutter regressions cover capacity/eviction, refresh/removal and invalid input. Local Flutter validation is pending. This does not change Backend authority, Tool capability, Operation approval or native execution scope. CU-A remains PARTIAL; CU-B remains BLOCKED.
