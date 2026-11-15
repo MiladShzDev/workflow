@@ -1,3 +1,9 @@
+## 2026-11-15 — CU-A Desktop cancellation-race validation update
+
+- Developer reports `task_service_test.dart`: **36 passed** and `native_inference_service_test.dart`: **53 passed**.
+- Final Dart formatter invocation reported **0 changed** across the five target files. The initial format-check invocation changed files; test runs preceded the final formatting pass.
+- No macOS/TCC/live E2E acceptance is established. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
 ## 2026-11-15 — CU-A Desktop prompt terminal cleanup follow-up
 
 - Closed a source-level lifecycle gap where a cancellation request racing with an already-terminal parent Request could leave its prompt occupying bounded Desktop registry capacity. Cleanup now requires exact Backend-confirmed terminal Request identity when cancellation itself is not confirmed.
