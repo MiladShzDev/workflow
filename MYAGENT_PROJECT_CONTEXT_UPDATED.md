@@ -8488,3 +8488,10 @@ The full Backend suite and live macOS/TCC/Desktop E2E remain unvalidated. Do not
 - Developer-reported local validation at `53f826e6c266cab62a37b6e17cb9ddd59e593b5b`: `flutter test test/native_inference_service_test.dart` — **49 passed**; formatter clean rerun — **3 files, 0 changed**. A developer-supplied macOS result card reports `running_application_inventory_captured_untrusted`, status `complete`.
 - Captured inventory remains untrusted local content. This focused regression does not satisfy overall ADR-080 acceptance; CU-A remains PARTIAL and CU-B remains BLOCKED.
 - See [Desktop approval UI](docs/desktop/COMPUTER_USE_CHAT_APPROVAL_UI.md), [Implementation State](docs/implementation/IMPLEMENTATION_STATE.md), [Current Phase](docs/roadmap/CURRENT_PHASE.md), [Validation Log](docs/history/VALIDATION_LOG.md) and [Changelog](docs/history/CHANGELOG.md).
+
+## 2026-11-15 — Named-app read-only UI observation routing guard (LOCAL FLUTTER PASS)
+
+- Strict read-only visible UI text requests for a named, already-running application now route to Backend `observe_ui_text` with the exact user-supplied or trusted-inventory bundle identifier. Model-authored Completion before Backend observation evidence is prohibited; Launch/Focus/mutating actions are not permitted.
+- Source commits: `d9904f1201439f61b941cc526e800f09bf68f9d3`, `cde033c98fecb459ea936b4343068384237f8fa9`, `1fb7a330aa6785d0ea93d633fb7208f12926ad48`.
+- Developer-reported local validation at checkout `1fb7a330aa6785d0ea93d633fb7208f12926ad48`: `flutter test test/native_inference_service_test.dart` — **49 passed**; formatter clean rerun — **2 files, 0 changed**.
+- The VS Code observation attempt was rejected and does not establish an actual UI capture. CU-A remains PARTIAL; CU-B remains BLOCKED.
