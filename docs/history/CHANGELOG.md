@@ -1,3 +1,13 @@
+## 2026-11-15 — ADR-080 CU-A evidence batch rollback recovery hardening
+
+- Hardened batch rollback so the durable transaction journal is retained if immediate cleanup of a published record fails. This preserves the startup-recovery path rather than discarding the only recovery marker after an incomplete rollback.
+- Added a regression that injects publication failure and rollback failure, then verifies the next Store initialization completes recovery.
+- Source/test commits: `3e09db30062cc2c783a929f576e990ebe73ed287`, `d1775c21ca672ef2dc235f140b3d280b9624067c`.
+- Developer-reported local validation: focused four-module pytest suite **46 passed, 14 subtests passed in 0.24s**; focused `compileall` completed without reported errors. See Validation Log for exact commands and evidence provenance.
+- This is not full CU-A acceptance; CU-A remains PARTIAL and CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A bounded Task evidence batch persistence
 
 - Added TaskCompletionEvidenceStore.store_observations to validate and publish a bounded set of immutable Task postcondition evidence records under one store lock. New records are staged and fsynced before publication; a durable transaction marker lets startup roll back an interrupted batch and clean abandoned staging files. Publication/directory-sync exceptions also roll back records published by the current call. Existing store_observation remains compatible through the batch implementation.
