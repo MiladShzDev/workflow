@@ -71,7 +71,8 @@ class TaskPostconditionEvidenceCapture:
                     application_id=item["application_id"],
                     condition=item["condition"],
                 )
-            except (OSError, RuntimeError, TypeError, ValueError):
+            except Exception:
+                # Adapter failures are an untrusted observation boundary: fail closed.
                 observation = None
             required = {
                 "schema_version", "application_id", "condition", "observed", "pid", "process_instance_id",
@@ -144,7 +145,8 @@ class TaskPostconditionEvidenceCapture:
                 f"{item['condition']}:{item['application_id']}": record["evidence_id"]
                 for (item, _), record in zip(captured, records, strict=True)
             }
-        except (OSError, TypeError, ValueError):
+        except Exception:
+            # Persistence failures must never escape as apparent completion progress.
             return TaskPostconditionEvidenceCaptureResult(
                 "unverified", "task_postcondition_evidence_persistence_failed", {},
             )
