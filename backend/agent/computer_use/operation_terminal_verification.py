@@ -151,6 +151,7 @@ class OperationTerminalVerificationUseCase:
         conversation_id_for_request,
         request_scope_release,
         request_scope_guard,
+        request_reconciliation_guard=None,
         session_store=None,
         clock=None,
     ) -> None:
@@ -168,6 +169,8 @@ class OperationTerminalVerificationUseCase:
             raise TypeError("trusted request identity resolvers are required")
         if not callable(request_scope_release) or not callable(request_scope_guard):
             raise TypeError("request scope release and active-scope guard callbacks are required")
+        if session_store is not None and not callable(request_reconciliation_guard):
+            raise TypeError("Session reconciliation requires a cancellation-serialized Request guard")
         self._approval_store = approval_store
         self._evidence_store = evidence_store
         self._verifier = verifier
@@ -181,6 +184,7 @@ class OperationTerminalVerificationUseCase:
         ):
             raise TypeError("session_store must expose durable Session lookup and event APIs")
         self._request_scope_guard = request_scope_guard
+        self._request_reconciliation_guard = request_reconciliation_guard
         self._session_store = session_store
         self._clock = clock or (lambda: datetime.now(timezone.utc))
         self._lock = threading.Lock()
@@ -557,15 +561,16 @@ class OperationTerminalVerificationUseCase:
         if operation.get("status") not in {"succeeded", "failed"}:
             return True
         try:
-            request_state = self._request_state_getter(request.request_id)
-            if not isinstance(request_state, dict):
-                return False
-            reconcile_terminal_operation_session(
-                self._session_store,
-                request_state,
-                operation,
+            guarded, _ = self._request_reconciliation_guard(
+                request.request_id,
+                request.operation_id,
+                lambda current_state: reconcile_terminal_operation_session(
+                    self._session_store,
+                    current_state,
+                    operation,
+                ),
             )
-            return True
+            return guarded is True
         except Exception:
             # Operation terminal state is already durable. Startup/API replay
             # retries this cross-store Session event without rerunning effects.
