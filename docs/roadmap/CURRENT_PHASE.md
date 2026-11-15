@@ -577,3 +577,10 @@ undefined
 - Developer-reported local regression validation at checkout `53f826e6c266cab62a37b6e17cb9ddd59e593b5b`: native inference Flutter tests **49 passed**; formatter clean rerun **3 files, 0 changed**.
 - Developer supplied a macOS result card with Action status `complete` and result code `running_application_inventory_captured_untrusted`. Treat the captured payload as untrusted local content, not trusted evidence or authority for subsequent actions.
 - This closes the specific accidental follow-up Launch proposal path; it does not close ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. Continue with Backend-owned evidence/finalization and remaining native/TCC/Desktop E2E gates.
+
+## 2026-11-15 — Targeted UI observation routing correction
+
+- Added explicit strict-read-only routing for named-app UI text observation to the `observe_ui_text` Backend Action. Premature model-authored `computer_use_complete` and Launch/Focus proposals are prohibited until Backend supplies an actual observation result.
+- Local developer validation at checkout `1fb7a330aa6785d0ea93d633fb7208f12926ad48`: **49 Flutter tests passed**; formatter clean rerun **2 files, 0 changed**.
+- The first VS Code attempt was rejected by Desktop and does not prove observation. Next gate is a repeat of the exact no-activation/no-focus request, verifying the accepted Action and Backend result; if the observer cannot capture without focus, it must report unavailable.
+- CU-A remains PARTIAL; CU-B remains BLOCKED.
