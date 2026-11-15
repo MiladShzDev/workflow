@@ -1,3 +1,12 @@
+## 2026-11-15 — ADR-080 CU-A bounded Task evidence batch persistence
+
+- Added TaskCompletionEvidenceStore.store_observations to validate and publish a bounded set of immutable Task postcondition evidence records under one store lock. New records are staged and fsynced before publication; a publication/directory-sync exception rolls back records published by that call. Existing store_observation remains compatible through the batch implementation.
+- TaskPostconditionEvidenceCapture now persists all declared postconditions in one batch and returns fail-closed without evidence references if storage fails.
+- Added Store and capture regressions for idempotent batch retry, mid-publication rollback and empty-store failure behavior.
+- Local validation is pending. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — Desktop terminal Request prompt cleanup validation
 
 - Developer-reported Flutter tests: TaskService **36 passed**, native inference **53 passed**.
