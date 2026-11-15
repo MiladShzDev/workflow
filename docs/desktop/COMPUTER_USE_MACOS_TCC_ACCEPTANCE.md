@@ -16,6 +16,11 @@ The native Visual Capture call now executes inside the macOS Flutter Runner thro
 
 The code-level capture scope is deliberately narrow: the Backend-issued consent must bind to one application target; that application must be frontmost; ScreenCaptureKit must find exactly one visible window belonging to it. Ambiguous/multiple windows, a non-frontmost target, TCC denial, unsupported capture or an oversized image fail closed. There is no whole-display fallback, disk write, audio, cursor, video stream or continuous capture.
 
+## ADR-080 Task completion postcondition evidence capture
+
+Task-level completion postconditions use the Backend-launched Swift Accessibility helper's dedicated task_postcondition scope. The helper checks AXIsProcessTrusted(), resolves exactly one running application by bundle identifier, verifies its AX application role, and records PID plus launch-date-derived process-instance identity. For application_focused, it also checks that the exact process is NSWorkspace.shared.frontmostApplication and that its AX focused window is readable. It re-resolves the bundle identifier after observation and rejects process-instance drift. It never activates or focuses the target application and does not use osascript / System Events for Task postcondition evidence.
+
+The helper is launched as /usr/bin/swift by the Backend ProcessManager. AXIsProcessTrusted() is a check in that helper's process context; it is not proof that macOS attributes the grant to MyAgent Runner. During Debug acceptance, record the actual responsible client shown by macOS and keep this attribution gate open until verified. This Task-completion path is distinct from the separate explicit System Events Automation probe and other Operation-level Apple Events usage.
 ## Required developer macOS acceptance
 
 1. From the source checkout, run the Debug Runner and record its bundle identifier and process identity.
