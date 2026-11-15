@@ -39,3 +39,10 @@
 - Expected mocked HTTP 409 logs were emitted in conflict scenarios; the Flutter test process reported `All tests passed!`.
 - Dart formatter check remains pending; no formatting result is inferred. The assistant did not execute the local command and the local checkout SHA was not supplied.
 - This is focused Desktop regression evidence only. CU-A remains PARTIAL; CU-B remains BLOCKED. No E2E or overall ADR-080 acceptance is claimed.
+
+## 2026-11-15 — CU-A terminal cleanup fail-closed inventory (FOCUSED TEST PASS; DEVELOPER-REPORTED)
+
+- Developer-reported backend test command covering Approval Store, Operation Store, Agent Container composition, Session lifecycle and Request terminal cleanup: **82 passed, 5 subtests passed in 0.55s**.
+- Includes the new regressions asserting corrupt persisted approval/operation records block terminal cleanup before mutating otherwise valid pending records.
+- Evidence was supplied as local terminal output by the developer; no local checkout SHA was supplied and the assistant did not execute the command.
+- Focused test evidence only. CU-A remains PARTIAL; CU-B remains BLOCKED. No E2E or overall ADR-080 acceptance is claimed.
