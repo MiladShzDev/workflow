@@ -4967,3 +4967,12 @@ The developer-reported Xcode run failed at Swift compilation because AppDelegate
 - Strict read-only visible-text observation for an already-running named app is routed to Backend `observe_ui_text` using the exact user-supplied or trusted-inventory bundle ID. Desktop must not accept model-authored Completion before Backend observation evidence or permit Launch/Focus/mutating actions.
 - Developer-reported validation at exact checkout `1fb7a330aa6785d0ea93d633fb7208f12926ad48`: Flutter regression suite **49 passed**; formatter clean rerun **2 files, 0 changed**.
 - The attempted VS Code observation was rejected; no actual VS Code UI capture is established. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — VS Code read-only observation intent binding correction
+
+- The exact observe_ui_text proposal for com.microsoft.VSCode was rejected because the Backend intent matcher did not recognize “currently visible UI text”, lacked the VS Code bundle mapping, and evaluated the full multi-paragraph prompt as a single directive.
+- Updated the matcher to recognize that explicit observation wording and bundle ID, extracting the leading observation directive while retaining strict target matching. Added unit and API admission regressions.
+- Source commits: 2ba95ee55b82e6c5d3df0f91ea517fb02f4dca3c, 1f9928545d1cf1d9a0ac87906f6d82678c32a775, 92ac0c5d017ff082a5717477aabcf6930bf64630, befd066f8a52cc37dabe3e49310912bf38c3b715, 4ca61a819e8d8af6cab11f71db37a204452f4362.
+- Developer-reported Backend focused validation: **79 passed, 27 subtests passed in 0.85s**. This is not live Observer evidence.
+- The no-activation/no-focus VS Code capture remains to be tested. CU-A remains PARTIAL; CU-B remains BLOCKED.
