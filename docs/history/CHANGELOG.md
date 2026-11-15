@@ -19,3 +19,10 @@
 - Developer-reported focused Backend tests: **24 passed, 1 skipped in 0.07s** for `test_macos_accessibility_observer.py` and `test_macos_task_postcondition_capture.py`.
 - Developer-reported Swift helper `swiftc -typecheck` and targeted Python `compileall` both completed without reported errors.
 - This closes the focused local validation gate for the AX process-identity binding source change only. Live TCC responsible-process attribution and complete ADR-080 acceptance remain open; CU-A remains PARTIAL and CU-B remains BLOCKED. E2E remains deferred until full contract implementation.
+
+## 2026-11-15 — CU-A Desktop parent-cancellation race cleanup
+
+- Added typed cancellation resolution: confirmed cancellation, exact-Request terminal status after a cancellation race, or unresolved.
+- Desktop now releases the matching retained Session prompt and stops polling only for confirmed cancellation or a validated terminal Request status. Unknown/live/mismatched status preserves the context and reports unresolved cancellation.
+- Added focused TaskService regressions for confirmed cancellation, terminal-race resolution, live Request, mismatched Request identity and blank ID.
+- Local Flutter test/formatter validation is pending; CU-A remains PARTIAL, CU-B remains BLOCKED and ADR-080 E2E remains deferred.
