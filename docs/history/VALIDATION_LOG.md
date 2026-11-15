@@ -1,3 +1,10 @@
+## 2026-11-15 — Desktop cancellation-cleanup follow-up focused Flutter validation (DEVELOPER-REPORTED PASS)
+
+- After the Local Computer Use cancellation-cleanup helper was committed in source commit `600e3930effc0a43252dc28274ca9fb3662975d3`, the developer reran from `desktop/`: `flutter test test/native_inference_service_test.dart`.
+- Supplied terminal result: `00:01 +53: All tests passed!` — **53 tests passed**.
+- This is focused Flutter unit/regression evidence for the supplied local checkout. No exact local checkout SHA was provided. The clean Dart formatter check remains pending; no formatter PASS is claimed.
+- This does not establish Desktop/macOS E2E, live ScreenCaptureKit/TCC attribution, packaged-app behavior, or overall ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
 ## 2026-11-15 — Desktop local cancellation cleanup fence (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Found four Local Computer Use failure/rejection paths that cancel the parent Task while leaving its retained prompt entry in the Desktop registry. These paths could consume bounded capacity even after Backend cancellation succeeded.
