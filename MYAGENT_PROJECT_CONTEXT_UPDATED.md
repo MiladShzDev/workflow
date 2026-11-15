@@ -54,3 +54,9 @@
 
 - Backend focused suites for Session Store, Session lifecycle, Provider interaction correlation and Task Runner Session admission: **44 passed**.
 - This validates symlink and oversized-file rejection for durable Session files. Focused validation only; CU-A remains PARTIAL, CU-B remains BLOCKED and ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and dependencies. See `docs/history/VALIDATION_LOG.md`.
+
+
+### CU-A Session Store special-file hardening (2026-11-15; validation pending)
+
+- Added no-follow/nonblocking regular-file checks for Session lock, snapshot and event-ledger access; event appends preflight aggregate storage bounds.
+- Added FIFO lock/read/append and aggregate append-overflow regressions. Run focused Session Store/lifecycle tests before claiming validation. See docs/history/VALIDATION_LOG.md.
