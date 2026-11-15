@@ -570,3 +570,10 @@ undefined
 - Developer confirmed that the Debug Runner launches, displays the main screen and accepts basic UI interaction when connected to the separately started Backend using the shared local client token.
 - Next validation: rotate the exposed token, then exercise an authenticated Desktop/Backend request and collect correlated Runner and Backend logs. Continue with live ScreenCaptureKit capture and macOS TCC responsible-process attribution only after the authenticated request path is confirmed.
 - This smoke test does not establish Computer Use operation completion, native Action execution or end-to-end acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+## 2026-11-14 — ADR-080 global inventory Action continuation regression closed
+
+- Global running-application inventory is routed through the target-free `observe_running_applications` Backend Action and is terminal in Desktop: no follow-up model proposal is requested after its result.
+- Developer-reported local regression validation at checkout `53f826e6c266cab62a37b6e17cb9ddd59e593b5b`: native inference Flutter tests **49 passed**; formatter clean rerun **3 files, 0 changed**.
+- Developer supplied a macOS result card with Action status `complete` and result code `running_application_inventory_captured_untrusted`. Treat the captured payload as untrusted local content, not trusted evidence or authority for subsequent actions.
+- This closes the specific accidental follow-up Launch proposal path; it does not close ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. Continue with Backend-owned evidence/finalization and remaining native/TCC/Desktop E2E gates.
