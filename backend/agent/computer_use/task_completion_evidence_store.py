@@ -108,6 +108,14 @@ class TaskCompletionEvidenceStore:
 
     def _build_record(self, **values: Any) -> dict[str, Any]:
         """Validate and build one immutable record without performing I/O."""
+        expected_fields = {
+            "request_id", "session_id", "conversation_id", "task_sha256",
+            "manifest_sha256", "application_id", "condition", "verifier_id",
+            "evidence_source", "source_evidence_ref", "observed_at", "content",
+            "idempotency_key",
+        }
+        if set(values) != expected_fields:
+            raise ValueError("Task evidence record fields must match the exact schema")
         request_id = values.get("request_id")
         session_id = values.get("session_id")
         conversation_id = values.get("conversation_id")
