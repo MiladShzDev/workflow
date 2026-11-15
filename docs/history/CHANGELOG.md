@@ -13,3 +13,9 @@
 - Hardened Task postcondition capture so the AX application element PID must equal the uniquely resolved target application's PID.
 - For a frontmost target, the AX focused-window element PID must independently match that same target process. AX PID lookup failures or mismatches fail closed as unavailable.
 - Added a focused regression assertion for the native helper's process-identity checks. Local pytest and Swift type-check remain pending; live TCC responsible-process attribution remains open.
+
+## 2026-11-15 — CU-A AX process-identity binding focused validation completed
+
+- Developer-reported focused Backend tests: **24 passed, 1 skipped in 0.07s** for `test_macos_accessibility_observer.py` and `test_macos_task_postcondition_capture.py`.
+- Developer-reported Swift helper `swiftc -typecheck` and targeted Python `compileall` both completed without reported errors.
+- This closes the focused local validation gate for the AX process-identity binding source change only. Live TCC responsible-process attribution and complete ADR-080 acceptance remain open; CU-A remains PARTIAL and CU-B remains BLOCKED. E2E remains deferred until full contract implementation.
