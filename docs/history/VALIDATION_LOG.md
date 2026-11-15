@@ -1,3 +1,10 @@
+## 2026-11-15 — ADR-080 CU-A Desktop prompt-registry capacity regression (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Source/test commits: `79e06ffcdbf504d8655490f0b0f47903e5a9cff3`, `f115236cae28f3f7230da474268c5a8b8d114840`, `32825c7ff757065e036310e649904ea97b0c8bca`.
+- Regression suite updated to assert that a full 32-entry prompt registry refuses a new Task context without evicting any existing entry; removing an exact Request frees capacity. Both Local and API entry points now handle refusal before Task/Session admission.
+- **Not run by the assistant:** Flutter tests and Dart formatter. **Developer local validation required from `desktop/`:** `flutter test test/native_inference_service_test.dart`; `dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart`.
+- Status: SOURCE COMMITTED / LOCAL VALIDATION PENDING. No PASS/FAIL evidence is claimed. CU-A PARTIAL; CU-B BLOCKED.
+
 ## 2026-11-15 — ADR-080 CU-A Desktop Request-context lifecycle bound (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Scope: desktop/lib/services/native_inference_service.dart, desktop/lib/main.dart, and desktop/test/native_inference_service_test.dart.
