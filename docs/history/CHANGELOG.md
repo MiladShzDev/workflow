@@ -2097,3 +2097,9 @@ The exact Action request fence is released only after the terminal ledger write 
 
 - Developer-reported local Mac validation at `77e18d4413eb35c0b87bede4036c16131e81565e`: focused Backend suite **88 passed, 1 skipped, 19 subtests passed**; Swift Accessibility helper type-check, targeted Python compileall and `git diff --check` completed without reported errors.
 - This validates the focused evidence capture/verifier regression slice only. Live macOS helper TCC attribution and Desktop/macOS E2E remain open; CU-A remains PARTIAL and CU-B remains BLOCKED.
+
+
+## 2026-11-15 — ADR-080 validation sequencing: E2E at final gate only
+
+- Confirmed the implementation order: all ADR-080 E2E tests are deferred until the complete contract implementation is finished. Intermediate batches use focused unit/regression and static/type/compile/contract checks; bounded TCC diagnostics are not E2E acceptance.
+- Final E2E results will be recorded in `docs/history/VALIDATION_LOG.md`. CU-A remains PARTIAL; CU-B remains BLOCKED.
