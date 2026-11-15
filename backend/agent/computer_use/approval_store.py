@@ -202,8 +202,28 @@ class ComputerUseApprovalStore:
             raise ValueError("request_id must be a non-empty bounded string")
         cancelled = 0
         with self._lock:
-            records = self._load_all()
-            for record in records.values():
+            # Terminal cleanup must inventory the entire durable namespace.
+            # The general-purpose loader intentionally hides corrupt records
+            # from UI reads; that behavior is unsafe here because an unreadable
+            # record may still represent an unconsumed approval for this Request.
+            records: list[dict[str, Any]] = []
+            for path in sorted(self.base_path.glob("*.json")):
+                if path.is_symlink() or not path.is_file():
+                    raise ApprovalConflict(
+                        "approval store contains a non-regular record; terminal cancellation deferred"
+                    )
+                try:
+                    record = json.loads(path.read_text(encoding="utf-8"))
+                    self._validate(record, path.stem)
+                except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+                    raise ApprovalConflict(
+                        "approval store contains an unreadable record; terminal cancellation deferred"
+                    ) from exc
+                records.append(record)
+
+            # Validate the complete inventory before changing any record. A
+            # malformed unrelated record must not let us claim cleanup success.
+            for record in records:
                 if record.get("request_id") != request_id or record.get("status") not in {"pending_approval", "approved"}:
                     continue
                 if self._expire(record):
@@ -946,12 +966,26 @@ class ComputerUseApprovalStore:
             raise ValueError("request_id must be a non-empty bounded string")
         cancelled = 0
         with self._lock:
-            for path in self.operations_path.glob("*.json"):
+            # A terminal Request may release its Session only after every
+            # durable Operation record has been inspected successfully.
+            records: list[dict[str, Any]] = []
+            for path in sorted(self.operations_path.glob("*.json")):
+                if path.is_symlink() or not path.is_file():
+                    raise ApprovalConflict(
+                        "Operation store contains a non-regular record; terminal cancellation deferred"
+                    )
                 try:
                     record = json.loads(path.read_text(encoding="utf-8"))
                     self._validate_operation_record(record, path.stem)
-                except (OSError, ValueError, TypeError, json.JSONDecodeError):
-                    continue
+                except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+                    raise ApprovalConflict(
+                        "Operation store contains an unreadable record; terminal cancellation deferred"
+                    ) from exc
+                records.append(record)
+
+            # Preflight the complete namespace before publishing any
+            # cancellation transition. Executing/unknown records remain intact.
+            for record in records:
                 if (
                     record.get("request_id") != request_id
                     or record.get("status") not in {"awaiting_user_approval", "approved"}
