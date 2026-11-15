@@ -28,3 +28,10 @@
 - Prompt cleanup and polling shutdown occur only for confirmed cancellation or a validated terminal status read for the same Request ID. Unavailable/mismatched/non-terminal status preserves context.
 - Source/test commits: a4561681d1dbc36e5fbd4e5df94e5f5ddbf37737, 172a15f61d3cd71aaf8bc3b40e404bc6575e8f88, 871949513472223e29e7526e5a8cfa9f37fe8296.
 - Focused Flutter tests and Dart formatter check are pending; CU-A remains PARTIAL and CU-B remains BLOCKED. See the canonical contract and Validation Log.
+
+
+### CU-A Desktop parent-cancellation reconciliation — focused tests passed (2026-11-15; DEVELOPER-REPORTED)
+
+- From `desktop/`, focused Flutter tests for cancellation resolution and native inference regressions: **58 passed**.
+- Mocked HTTP 409 conflict logs were expected in race/unresolved scenarios; the suite ended with `All tests passed!`.
+- Dart formatter check remains pending. This closes only the focused regression-test gate, not full CU-A or ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. All ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies. See `docs/history/VALIDATION_LOG.md`.
