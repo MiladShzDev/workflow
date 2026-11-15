@@ -19,27 +19,31 @@ Future<void> _initializeLocalBackendAuthForTest() async {
 
 void main() {
   group('ComputerUseRequestPromptRegistry', () {
-    test('bounds prompt retention for every Provider path', () {
+    test('rejects new sessions at capacity without evicting active context', () {
       final registry = ComputerUseRequestPromptRegistry(maxEntries: 2);
-      registry.store('request-1', 'first prompt');
-      registry.store('request-2', 'second prompt');
-      registry.store('request-3', 'third prompt');
+      expect(registry.store('request-1', 'first prompt'), isTrue);
+      expect(registry.store('request-2', 'second prompt'), isTrue);
 
+      expect(registry.store('request-3', 'third prompt'), isFalse);
       expect(registry.length, 2);
-      expect(registry.get('request-1'), isNull);
+      expect(registry.get('request-1'), 'first prompt');
+      expect(registry.get('request-2'), 'second prompt');
+
+      expect(registry.remove('request-1'), 'first prompt');
+      expect(registry.store('request-3', 'third prompt'), isTrue);
       expect(registry.get('request-2'), 'second prompt');
       expect(registry.get('request-3'), 'third prompt');
     });
 
-    test('refreshes insertion order and removes terminal request context', () {
+    test('refreshes an existing request without consuming another slot', () {
       final registry = ComputerUseRequestPromptRegistry(maxEntries: 2);
       registry.store('request-1', 'first prompt');
       registry.store('request-2', 'second prompt');
-      registry.store('request-1', 'updated prompt');
-      registry.store('request-3', 'third prompt');
+      expect(registry.store('request-1', 'updated prompt'), isTrue);
 
+      expect(registry.length, 2);
       expect(registry.get('request-1'), 'updated prompt');
-      expect(registry.get('request-2'), isNull);
+      expect(registry.get('request-2'), 'second prompt');
       expect(registry.remove('request-1'), 'updated prompt');
       expect(registry.get('request-1'), isNull);
     });
