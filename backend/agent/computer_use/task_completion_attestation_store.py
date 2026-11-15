@@ -56,6 +56,29 @@ class TaskCompletionAttestationStore:
         self.lock_path = self.base_path / ".task-attestation.lock"
         self._thread_lock = threading.RLock()
 
+    @staticmethod
+    def _open_regular_file(path: Path, *, flags: int, mode: int = 0o600, label: str) -> int:
+        nofollow = getattr(os, "O_NOFOLLOW", None)
+        if nofollow is None:
+            raise RuntimeError("Task attestation storage requires O_NOFOLLOW support")
+        try:
+            descriptor = os.open(
+                path,
+                flags | nofollow | getattr(os, "O_NONBLOCK", 0),
+                mode,
+            )
+        except OSError as exc:
+            if exc.errno == getattr(__import__("errno"), "ELOOP"):
+                raise ValueError(f"{label} must not be a symlink") from exc
+            raise
+        try:
+            if not __import__("stat").S_ISREG(os.fstat(descriptor).st_mode):
+                raise ValueError(f"{label} is not a regular file")
+            return descriptor
+        except BaseException:
+            os.close(descriptor)
+            raise
+
     def _locked(self):
         class _Lock:
             def __init__(inner, store):
@@ -65,13 +88,16 @@ class TaskCompletionAttestationStore:
             def __enter__(inner):
                 inner.store._thread_lock.acquire()
                 try:
-                    inner.fd = os.open(
+                    inner.fd = inner.store._open_regular_file(
                         inner.store.lock_path,
-                        os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0),
-                        0o600,
+                        flags=os.O_CREAT | os.O_RDWR,
+                        label="Task attestation lock file",
                     )
                     fcntl.flock(inner.fd, fcntl.LOCK_EX)
                 except Exception:
+                    if inner.fd is not None:
+                        os.close(inner.fd)
+                        inner.fd = None
                     inner.store._thread_lock.release()
                     raise
                 return None
@@ -236,10 +262,27 @@ class TaskCompletionAttestationStore:
         return record
 
     def _read_path(self, path: Path) -> dict[str, Any]:
-        if path.is_symlink() or path.stat().st_size > self.MAX_RECORD_BYTES:
-            raise TaskCompletionAttestationConflict("Task attestation record path or size is invalid")
+        descriptor = None
         try:
-            record = json.loads(path.read_text(encoding="utf-8"))
+            descriptor = self._open_regular_file(
+                path,
+                flags=os.O_RDONLY,
+                label="Task attestation record",
+            )
+            if os.fstat(descriptor).st_size > self.MAX_RECORD_BYTES:
+                raise ValueError("Task attestation record exceeds its storage bound")
+            chunks: list[bytes] = []
+            remaining = self.MAX_RECORD_BYTES + 1
+            while remaining:
+                chunk = os.read(descriptor, min(1024 * 1024, remaining))
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                remaining -= len(chunk)
+            raw = b"".join(chunks)
+            if len(raw) > self.MAX_RECORD_BYTES:
+                raise ValueError("Task attestation record exceeds its storage bound")
+            record = json.loads(raw.decode("utf-8"))
             if not isinstance(record, dict) or set(record) != {
                 "schema_version", "attestation_id", "attestation",
             }:
@@ -252,5 +295,8 @@ class TaskCompletionAttestationStore:
             ):
                 raise ValueError("record identity mismatch")
             return record
-        except (OSError, ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
+        except (OSError, UnicodeDecodeError, ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
             raise TaskCompletionAttestationConflict("Stored Task attestation is corrupt") from exc
+        finally:
+            if descriptor is not None:
+                os.close(descriptor)
