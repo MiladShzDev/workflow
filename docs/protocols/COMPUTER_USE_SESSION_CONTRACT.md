@@ -628,3 +628,8 @@ This confirms focused regression coverage, Swift type-check and Python compilati
 ### Durable Session storage file-type and append bounds (implementation update; validation pending)
 
 Session storage must open lock, snapshot, and event-ledger files without following symlinks, reject non-regular filesystem objects before blocking I/O, and enforce the aggregate event-ledger byte bound before append. The implementation uses no-follow/nonblocking opens plus descriptor-level regular-file checks; event appends verify the current file size plus the new record remains within the configured ledger bound. FIFO and oversized-ledger regression tests are present. Local validation is pending; this is not yet a validation PASS.
+
+
+### Durable Session storage special-file boundary — focused validation (2026-11-15)
+
+The Session Store opens lock, snapshot and event-ledger files with no-follow/nonblocking semantics and verifies regular-file type from the opened descriptor before performing blocking operations. Event append preflights the aggregate ledger byte limit. Developer-reported focused Backend validation across Session Store, Session lifecycle, Provider interaction correlation and Task Runner Session admission: **48 passed in 0.52s**. This validates the focused special-file and append-bound regression slice only; it does not establish full CU-A acceptance, CU-B readiness or ADR-080 E2E acceptance.
