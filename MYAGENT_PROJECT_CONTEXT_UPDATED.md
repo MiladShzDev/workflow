@@ -8505,3 +8505,11 @@ The full Backend suite and live macOS/TCC/Desktop E2E remain unvalidated. Do not
 - Source commits: 2ba95ee55b82e6c5d3df0f91ea517fb02f4dca3c, 1f9928545d1cf1d9a0ac87906f6d82678c32a775, 92ac0c5d017ff082a5717477aabcf6930bf64630, befd066f8a52cc37dabe3e49310912bf38c3b715, 4ca61a819e8d8af6cab11f71db37a204452f4362.
 - Developer-reported validation at the local checkout: pytest -q backend/tests/test_computer_use_application_intent.py backend/tests/test_computer_use_approval_api.py — **79 passed, 27 subtests passed in 0.85s**.
 - This confirms intent binding and proposal API admission only. Actual macOS observation without activation/focus remains unverified; CU-A remains PARTIAL and CU-B remains BLOCKED.
+
+
+## 2026-11-15 — Latest live VS Code observation checkpoint
+
+- Developer-reported `observe_ui_text` execution for exact bundle ID `com.microsoft.VSCode` succeeded with Backend status `complete` and result `ui_observation_captured_untrusted`.
+- Captured window title/ID was `myagent`; the only returned text was `myagent` twice. The AX tree exposed groups and unlabeled buttons, but no editor/document text. Therefore target-bound live capture is demonstrated, while meaningful/full visible-text extraction is still incomplete.
+- Source inspection confirms the observer resolves the exact bundle process and reads its own focused window without app activation/focus calls; returned elements are `focused=false`. Content remains untrusted.
+- CU-A remains PARTIAL; CU-B remains BLOCKED. See `docs/desktop/COMPUTER_USE_CHAT_APPROVAL_UI.md`, `docs/implementation/IMPLEMENTATION_STATE.md` and `docs/history/VALIDATION_LOG.md`.
