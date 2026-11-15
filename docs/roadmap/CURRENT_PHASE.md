@@ -671,3 +671,10 @@ undefined
 - Moved the completion-trigger restriction into NativeInferenceService.completeComputerUseSession itself. A caller must supply the typed trigger; all non-modelCompletionSignal triggers return before HTTP dispatch.
 - The Chat call site supplies the explicit model-completion trigger. Added a regression requiring zero network requests for Operation decision/outcome, Action failure and parent Request terminal triggers.
 - Local Flutter test and formatter validation remain pending; no PASS is claimed. This is a narrow CU-A hardening slice, not overall CU-A acceptance. CU-B remains blocked.
+
+
+## 2026-11-15 — CU-A Desktop completion guard checkpoint
+
+- Focused Flutter regression reported by developer: **50 passed** before formatting.
+- Formatter then changed the three targeted Desktop files. Clean formatter verification and post-format focused test rerun are the next local validation gates.
+- CU-A remains PARTIAL; do not begin CU-B until CU-A acceptance criteria are met.
