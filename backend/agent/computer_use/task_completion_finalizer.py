@@ -157,6 +157,10 @@ class TaskCompletionFinalizer:
             )
         except TaskCompletionAttestationNotFound:
             pass
+        except Exception:
+            return TaskCompletionFinalizationResult(
+                "unverified", "task_completion_attestation_unavailable", session, None,
+            )
 
         if evidence_ids is None and self._evidence_capture is not None:
             capture = self._evidence_capture.capture(
@@ -198,7 +202,12 @@ class TaskCompletionFinalizer:
             return TaskCompletionFinalizationResult(
                 "unverified", binding_error, latest_session, None,
             )
-        record = self._attestations.persist(verification.attestation_candidate)
+        try:
+            record = self._attestations.persist(verification.attestation_candidate)
+        except Exception:
+            return TaskCompletionFinalizationResult(
+                "unverified", "task_completion_attestation_persistence_failed", session, None,
+            )
         return TaskCompletionFinalizationResult(
             "prepared", "task_completion_attestation_persisted", session,
             record["attestation_id"],
@@ -239,6 +248,10 @@ class TaskCompletionFinalizer:
         except TaskCompletionAttestationNotFound:
             return TaskCompletionFinalizationResult(
                 "unverified", "task_completion_attestation_required", session, None,
+            )
+        except Exception:
+            return TaskCompletionFinalizationResult(
+                "unverified", "task_completion_attestation_unavailable", session, None,
             )
         attestation = record["attestation"]
         if not self._attestation_revision_matches(session, attestation):
