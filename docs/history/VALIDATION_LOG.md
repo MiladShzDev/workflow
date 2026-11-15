@@ -3312,3 +3312,17 @@ git diff --check
 - This closes the focused regression validation for released Request-side Operation-scope reconciliation, conflicting-binding rejection, terminal verification and the named lifecycle/store suites. The compileall result is supplementary syntax/bytecode compilation evidence, not runtime or end-to-end validation.
 - Scope boundary: this is focused Backend validation only. It does not establish full Backend-suite, live macOS/TCC, Desktop/macOS E2E or overall ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
 - **Status: FOCUSED LOCAL PASS (developer-reported); no broader acceptance is implied.**
+
+## 2026-11-15 — ADR-080 CU-A Task postcondition AX provenance and process-instance binding (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- Replaced Task completion postcondition capture through osascript / System Events with the dedicated task_postcondition scope in macos_accessibility_observer.swift, invoked through MacOSAccessibilityObserver and the Backend ProcessManager.
+- The helper checks Accessibility trust in its own process context, resolves the exact bundle ID, validates the AX application role, and for application_focused checks both the exact frontmost process and its AX focused window. It re-resolves the application after capture and requires unchanged PID and launchDate-derived process-instance identity. No target activation/focus is performed.
+- Evidence now carries process_instance_id; Task capture and independent verification reject missing, malformed or PID-mismatched process-instance identity. The evidence source/capability remain macos.accessibility / ui.accessibility, now matching the actual AX helper path.
+- Source commits: a6da902751c849a812267c8c412552dc6436ec1e, 3a80209b97a8d287f6da51c607f61b519980c6bf, d1bb727f36f0b23781d1d313e69396a176504890, b2d60900a40b6ce7af9f40ce9de9e32a2fb94f80, 17d504c4ea7ee65be6d66fbb57aedb5297831799.
+- Regression commits: 81316ab9b783644695a5561ed46562b4f1d24a16, 1d382523fe16fae93cd1a6784731e9dcb8db5896, 5329c37b7f2730876b081916d3cde607d0325cae, e8f890a01429a463e07179d8c182155a9838ce4e, c09fda6d403c5991d33e99ed52c49a7748c040b9.
+- Required local validation from backend/:
+  pytest -q tests/test_macos_accessibility_observer.py tests/test_macos_task_postcondition_capture.py tests/test_task_postcondition_evidence_capture.py tests/test_task_postcondition_verifier.py tests/test_task_completion_evidence_store.py tests/test_task_completion_attestation_store.py tests/test_task_completion_finalizer.py tests/test_agent_container_computer_use_composition.py
+  swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift
+  python -m compileall -q agent/computer_use/macos_accessibility_observer.py agent/computer_use/macos_adapter.py agent/computer_use/task_postcondition_evidence_capture.py agent/computer_use/task_postcondition_verifier.py
+  git diff --check
+- No tests, Swift type-check, compileall or diff check were run by the assistant. Status: SOURCE + REGRESSION COMMITTED / LOCAL VALIDATION PENDING. Live Debug helper TCC attribution and Desktop/macOS E2E remain separate open gates. CU-A remains PARTIAL; CU-B remains BLOCKED.
