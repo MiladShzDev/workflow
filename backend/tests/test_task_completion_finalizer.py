@@ -76,6 +76,11 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
         )
         self.request_state = {
             "request_id": self.session["request_id"],
+            "conversation_id": self.session["conversation_id"],
+            "provider": self.session["provider_id"],
+            "computer_use_provider_id": self.session["provider_id"],
+            "computer_use_model_id": self.session["model_id"],
+            "computer_use_provider_fingerprint": self.session["provider_fingerprint"],
             "computer_use_enabled": True,
             "status": "awaiting_computer_use",
         }
@@ -153,6 +158,35 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
         self.assertEqual(
             list(self.attestations.records_path.glob("*.json")),
             [],
+        )
+
+    def test_request_session_identity_drift_fails_before_observation_capture(self):
+        self.request_state["computer_use_provider_fingerprint"] = "d" * 64
+        result = self.finalizer.prepare(
+            session_id=self.session["session_id"],
+            request_id=self.session["request_id"],
+        )
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(result.reason, "task_session_identity_mismatch")
+        self.assertEqual(list(self.evidence.records_path.glob("*.json")), [])
+        self.assertEqual(list(self.attestations.records_path.glob("*.json")), [])
+
+    def test_request_session_identity_drift_after_preparation_blocks_commit(self):
+        prepared = self.finalizer.prepare(
+            session_id=self.session["session_id"],
+            request_id=self.session["request_id"],
+        )
+        self.assertEqual(prepared.status, "prepared")
+        self.request_state["computer_use_model_id"] = "different-model"
+        result = self.finalizer.commit(
+            session_id=self.session["session_id"],
+            request_id=self.session["request_id"],
+        )
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(result.reason, "task_session_identity_mismatch")
+        self.assertEqual(
+            self.sessions.get(self.session["session_id"])["status"],
+            "active",
         )
 
     def test_session_revision_drift_during_capture_does_not_persist_attestation(self):
@@ -265,6 +299,29 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
         record = self.attestations.persist(verification.attestation_candidate)
         self.request_state["status"] = "completed"
         with self.assertRaisesRegex(SessionConflict, "Parent Request is not active"):
+            self.sessions.record_completed_event(
+                self.session["session_id"],
+                expected_revision=self.session["revision"],
+                attestation_sha256=record["attestation_id"],
+                idempotency_key=f"task-completed:{record['attestation_id']}",
+            )
+        self.assertEqual(
+            self.sessions.get(self.session["session_id"])["status"],
+            "active",
+        )
+
+    def test_session_store_rechecks_immutable_request_binding_at_commit(self):
+        verification = self.verifier.verify(
+            session=self.session,
+            request_id=self.session["request_id"],
+            evidence_ids=self.add_evidence(),
+        )
+        record = self.attestations.persist(verification.attestation_candidate)
+        self.request_state["computer_use_provider_id"] = "different-provider"
+        with self.assertRaisesRegex(
+            SessionConflict,
+            "Parent Request and Session identity do not match",
+        ):
             self.sessions.record_completed_event(
                 self.session["session_id"],
                 expected_revision=self.session["revision"],
