@@ -8705,3 +8705,9 @@ Product-owner direction: run **all ADR-080 E2E tests only after the complete ADR
 - Developer-reported focused Backend validation: 45 passed, 14 subtests passed; targeted compileall for the evidence store and capture modules completed without reported errors.
 - Durable batch journal recovery regression slice is locally validated. CU-A remains PARTIAL; CU-B remains BLOCKED.
 - ADR-080 E2E remains deferred until the complete contract implementation is finished. See `docs/history/VALIDATION_LOG.md` for exact commands and scope.
+
+### CU-A evidence rollback-journal retention hardening
+
+- Failed batch publication now keeps its durable recovery marker if rollback cannot remove all newly published records; startup recovery can retry cleanup.
+- Added regression coverage for publication failure combined with rollback cleanup failure. Commits: `3e09db30062cc2c783a929d576e990ebe73ed287`, `d1775c21ca672ef2dc235f140b3d280b9624067c`.
+- Latest focused local validation is pending; the prior 45-test result predates this hardening. CU-A remains PARTIAL and CU-B BLOCKED.
