@@ -1,3 +1,13 @@
+## 2026-11-15 — ADR-080 CU-A postcondition capture unexpected-exception regressions (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+- Changed `TaskPostconditionEvidenceCapture` to convert unexpected ordinary adapter exceptions and persistence exceptions into fail-closed unverified results with empty evidence IDs. `MacOSAdapter.capture_task_postcondition` also fails closed for unexpected ordinary native-helper exceptions.
+- Added tests for unexpected adapter and persistence exceptions.
+- Source commits: `2081345bcd56df2f728051f325dc7e287333ea8a`, `24910545bcd39382e69ca220a26c7f8b2cee2a44`; test commit: `f0a858b0adae50ab2389a17104ef190080dbef35`.
+- Required local validation from `backend/`: rerun the focused four-module pytest suite and targeted `compileall` commands from the preceding entry.
+- No PASS is claimed for this change yet. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A Evidence Store reader serialization (DEVELOPER-REPORTED LOCAL PASS)
 
 - Working directory: `backend/`.
