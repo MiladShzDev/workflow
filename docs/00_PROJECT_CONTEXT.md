@@ -1,3 +1,8 @@
+## 2026-11-15 — CU-A Desktop terminal prompt cleanup follow-up
+
+- Desktop now closes the race between cancellation and an already-terminal parent Request: exact prompt cleanup after cancellation refusal requires a Backend status lookup confirming the same Request is terminal. No cleanup occurs on unknown or live state.
+- Commits: `abb54002d8f920d03b9800a2eefa511211401c0e` and `6fdeac5661144d1cd7648fa98cbc48f3fd2400d2`. Local validation pending; CU-A PARTIAL, CU-B BLOCKED.
+
 ## 2026-11-15 — Desktop local cancellation cleanup fence (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Found four Local Computer Use failure/rejection paths that cancel the parent Task while leaving its retained prompt entry in the Desktop registry. These paths could consume bounded capacity even after Backend cancellation succeeded.
