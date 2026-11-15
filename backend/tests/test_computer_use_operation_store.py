@@ -144,6 +144,19 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
         self.assertEqual(self.store.get_operation(approved_operation.operation_id)["status"], "cancelled")
         self.assertEqual(self.store.get_operation(executing_operation.operation_id)["status"], "executing")
 
+    def test_terminal_cancellation_fails_closed_on_corrupt_record_before_mutation(self):
+        pending = self.create("pending-before-corruption")
+        corrupt_path = self.store.operations_path / "zz-corrupt.json"
+        corrupt_path.write_text("{", encoding="utf-8")
+
+        with self.assertRaisesRegex(ApprovalConflict, "unreadable record"):
+            self.store.cancel_unconsumed_operations_for_request("request-1")
+
+        self.assertEqual(
+            self.store.get_operation(pending["operation_id"])["status"],
+            "awaiting_user_approval",
+        )
+
     def test_restart_recovers_inflight_operation_as_unknown(self):
         self.create("recovery")
         path = Path(self.temp.name) / "operations" / f"{self.operation.operation_id}.json"
