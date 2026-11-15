@@ -1180,3 +1180,10 @@ A source-only change is never called validated. A developer-reported result must
 - This closes the focused local regression gate for durable batch journal recovery and fail-closed handling of corrupt journals. It does not establish full CU-A acceptance, live macOS/TCC behavior or E2E acceptance.
 - Evidence source: terminal output supplied by the developer; the assistant did not run the commands.
 - CU-A remains PARTIAL; CU-B remains BLOCKED. Continue with remaining CU-A contract gaps using focused non-E2E validation; keep all ADR-080 E2E tests deferred to final acceptance.
+
+## 2026-11-15 — CU-A evidence rollback journal retention hardening
+
+- The failed-batch cleanup path now preserves the durable transaction marker if any already-published record cannot be removed. A subsequent Store initialization can retry rollback rather than losing the recovery intent.
+- Added a regression for the combined publish failure + rollback unlink failure path.
+- Commits: source `3e09db30062cc2c783a929d576e990ebe73ed287`; regression `d1775c21ca672ef2dc235f140b3d280b9624067c`.
+- Local validation is pending; the previously reported 45-test result predates this change. CU-A remains PARTIAL; CU-B remains BLOCKED.
