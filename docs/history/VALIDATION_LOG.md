@@ -3339,3 +3339,11 @@ git diff --check
 - `git diff --check` completed without reported errors.
 - Evidence provenance: terminal output supplied by the developer; the assistant did not execute these local commands. No full Backend suite, live Debug helper TCC responsible-process attribution, Desktop/macOS E2E or overall CU-A acceptance is claimed.
 - Status: this focused Task postcondition evidence/capture/verifier regression slice is locally validated. CU-A remains PARTIAL; CU-B remains BLOCKED. Next acceptance gate is live Debug macOS TCC attribution plus Desktop/macOS end-to-end completion-path validation.
+
+
+## 2026-11-15 — ADR-080 E2E sequencing rule confirmed
+
+- Product-owner direction: **defer every ADR-080 E2E test until the complete ADR-080 contract implementation is finished**. Do not run end-to-end workflows as intermediate implementation gates.
+- Intermediate validation remains focused unit/regression testing, static checks, type-checking, compilation and contract checks. Bounded platform/TCC diagnostics, if needed, are technical investigations only and must not be reported as E2E acceptance.
+- The complete E2E matrix is a final acceptance activity and must be recorded here with exact environment, commands, outcomes and failures. Overall ADR-080 acceptance must not be claimed before that final gate passes.
+- This is a sequencing decision; it does not assert that any new E2E test was run or that implementation is complete. CU-A remains PARTIAL; CU-B remains BLOCKED.
