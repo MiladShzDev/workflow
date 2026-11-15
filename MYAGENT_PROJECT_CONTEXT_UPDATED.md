@@ -1,3 +1,12 @@
+## 2026-11-15 — ADR-080 CU-A Evidence Store read serialization validation
+
+- Developer-reported local validation from `backend/`: focused four-module pytest suite **47 passed, 14 subtests passed in 0.32s**; targeted `compileall` for the Evidence Store and postcondition capture modules completed without reported errors.
+- This run includes the concurrent reader/publication regression: a read waits while a multi-record batch publication is paused, then observes the completed record after publication proceeds.
+- Source/test commits: `2ff3e458fe703a34c1a264d6eb84f39b41d00611`, `c3efb9622063d65bf636a2657ef90135c34789a8`.
+- Evidence is developer-reported; no assistant-side local execution or exact local checkout SHA is claimed. Focused validation only. CU-A remains PARTIAL; CU-B remains BLOCKED; E2E remains deferred to final acceptance.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A Evidence Store reader serialization (SOURCE + REGRESSION COMMITTED; VALIDATION PENDING)
 
 - Evidence Store reads now use the same inter-process lock as batch writes and startup recovery, preventing readers from observing an in-progress multi-record publication/recovery state.
