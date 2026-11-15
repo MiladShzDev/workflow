@@ -261,6 +261,16 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
 
         self.assertTrue(journal.exists())
 
+    def test_store_recovery_rejects_fifo_journal_without_blocking(self):
+        records = self.root / "records"
+        journal = records / ".task-evidence-batch-fifo.txn"
+        os.mkfifo(journal)
+
+        with self.assertRaises(TaskEvidenceConflict):
+            TaskCompletionEvidenceStore(self.root)
+
+        self.assertTrue(journal.exists())
+
     def test_read_rejects_cross_request_session_or_manifest_binding(self):
         record = self.store_record()
         for override in (
