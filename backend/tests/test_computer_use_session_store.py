@@ -47,6 +47,41 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
     def create(self):
         return self.store.create(self.make_snapshot(), idempotency_key="create-session-1")
 
+    def test_event_ledger_fifo_is_rejected_before_append(self):
+        session = self.create()
+        ledger = self.store._events_path(session["session_id"])
+        ledger.unlink()
+        import os
+        os.mkfifo(ledger)
+
+        with self.assertRaisesRegex(ValueError, "regular file"):
+            self.store._append_event({
+                "session_id": session["session_id"],
+                "event_type": "test",
+            })
+
+    def test_lock_fifo_is_rejected_without_blocking(self):
+        self.store.lock_path.unlink()
+        import os
+        os.mkfifo(self.store.lock_path)
+
+        with self.assertRaisesRegex(ValueError, "regular file"):
+            self.store.get(new_session_id())
+
+    def test_event_append_rejects_ledger_that_would_exceed_total_bound(self):
+        session = self.create()
+        ledger = self.store._events_path(session["session_id"])
+        with ledger.open("ab") as stream:
+            stream.truncate(
+                self.store.MAX_EVENTS_PER_SESSION * self.store.MAX_EVENT_BYTES
+            )
+
+        with self.assertRaisesRegex(ValueError, "storage bound"):
+            self.store._append_event({
+                "session_id": session["session_id"],
+                "event_type": "test",
+            })
+
     def test_event_ledger_symlink_is_rejected_without_following_target(self):
         session = self.create()
         ledger = self.store._events_path(session["session_id"])
