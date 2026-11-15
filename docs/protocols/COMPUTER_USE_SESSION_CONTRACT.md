@@ -1,3 +1,7 @@
+## 2026-11-15 — Completion Request/Session identity fence validation
+
+Developer-reported focused Backend validation from `backend/`: **71 passed, 12 subtests passed in 0.62s** across Task completion finalizer, SessionStore, attestation store, Request completion guard/state, worker preparation and AgentContainer composition. This is a focused regression PASS for the identity fence, not full CU-A acceptance. Live macOS/TCC and end-to-end acceptance remain open; CU-A remains PARTIAL and CU-B remains BLOCKED.
+
 # قرارداد واحد Task-level Computer Use Session
 
 **نسخه:** 1.0  
