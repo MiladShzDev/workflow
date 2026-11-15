@@ -4958,6 +4958,6 @@ The developer-reported Xcode run failed at Swift compilation because AppDelegate
 ## 2026-11-14 — ADR-080 global application inventory Desktop correction
 
 - Read-only global application/window-title inventory uses the target-free Backend Action `observe_running_applications`; Desktop now treats its result as terminal and does not ask the model for a second proposal that could launch an unrelated application.
-- Local developer validation at checkout `53f826e6c266cab62a37b6fa524ed8e305877a02`: `flutter test test/native_inference_service_test.dart` — **49 passed**; formatter clean rerun — **3 files, 0 changed**. The developer also supplied a macOS execution result with status `complete` and result code `running_application_inventory_captured_untrusted`.
+- Local developer validation at checkout `53f826e6c266cab62a37b6e17cb9ddd59e593b5b`: `flutter test test/native_inference_service_test.dart` — **49 passed**; formatter clean rerun — **3 files, 0 changed**. The developer also supplied a macOS execution result with status `complete` and result code `running_application_inventory_captured_untrusted`.
 - Inventory contents remain untrusted local-source data. This focused correction does not establish overall Computer Use acceptance: CU-A remains PARTIAL and CU-B remains BLOCKED.
 - Details: [Desktop Computer Use approval UI](desktop/COMPUTER_USE_CHAT_APPROVAL_UI.md), [Implementation State](implementation/IMPLEMENTATION_STATE.md), [Current Phase](roadmap/CURRENT_PHASE.md), [Validation Log](history/VALIDATION_LOG.md).
