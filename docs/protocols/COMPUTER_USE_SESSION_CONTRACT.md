@@ -1,6 +1,6 @@
-### CU-A Task postcondition capture exception boundary (2026-11-15)
+### CU-A Task postcondition capture exception boundary (2026-11-15; FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
-Unexpected ordinary exceptions from the trusted adapter/native observer boundary or Evidence Store persistence are converted into explicit fail-closed capture results. They do not escape as partial capture progress or expose an evidence reference map. Added regressions cover unexpected adapter and persistence exceptions. This does not catch process-control exceptions such as KeyboardInterrupt/SystemExit. Local validation pending; CU-A remains PARTIAL and CU-B remains BLOCKED.
+Unexpected ordinary exceptions from the trusted adapter/native observer boundary or Evidence Store persistence are converted into explicit fail-closed capture results. They do not escape as partial capture progress or expose an evidence reference map. Added regressions cover unexpected adapter and persistence exceptions. This does not catch process-control exceptions such as KeyboardInterrupt/SystemExit. Developer-reported focused validation: 49 tests and 14 subtests passed; targeted compileall completed without reported errors. This is focused validation only; live macOS/TCC responsible-process attribution and final ADR-080 E2E remain open. CU-A remains PARTIAL; CU-B remains BLOCKED.
 
 ---
 
