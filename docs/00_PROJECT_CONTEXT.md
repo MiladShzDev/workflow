@@ -5218,3 +5218,8 @@ Desktop now distinguishes confirmed parent Request cancellation, a validated ter
 
 - Developer-reported backend test result: **44 passed in 0.41s**, covering Session Store, Session lifecycle, Provider interaction correlation and Task Runner Session admission.
 - This validates bounded no-follow reads and the associated symlink/oversize regressions. Focused tests only; not E2E or full ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. See `docs/history/VALIDATION_LOG.md`.
+
+
+## CU-A Session Store special-file hardening (validation pending)
+
+Session lock, snapshot and event-ledger operations now reject symlinks/special files using no-follow/nonblocking regular-file opens; event append checks the aggregate byte bound before writing. FIFO and append-overflow regression tests were added. Latest local validation is pending; see docs/history/VALIDATION_LOG.md.
