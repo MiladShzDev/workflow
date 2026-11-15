@@ -319,6 +319,7 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
             self.read_record(record["evidence_id"])
 
     def test_lock_fifo_is_rejected_without_blocking(self):
+        self.store.lock_path.unlink(missing_ok=True)
         os.mkfifo(self.store.lock_path)
         with self.assertRaisesRegex(ValueError, "not a regular file"):
             self.store_record()
