@@ -3707,3 +3707,29 @@ The detailed schemas, invariants, lifecycle, error model and acceptance criteria
 
 - Desktop's original-prompt continuation context is now held in a shared bounded registry (default 32 entries) for both Local and API Provider paths. Confirmed parent Task cancellation removes the exact Request entry; cancelling one Operation preserves the parent Session context.
 - Three focused Flutter regressions cover capacity/eviction, refresh/removal and invalid input. Local Flutter validation is pending. This does not change Backend authority, Tool capability, Operation approval or native execution scope. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+### ADR-080 amendment — Desktop active Session prompt-capacity fence (2026-11-15)
+
+**Status:** SOURCE + REGRESSION COMMITTED — LOCAL VALIDATION PENDING
+
+#### Context
+
+Desktop retains the original User prompt in memory so later approved Operations can continue within the same parent Request/Session. The registry is bounded to 32 entries and is shared by Local and API Provider paths. FIFO eviction at capacity could silently discard the prompt of a still-active Session, making later continuation unavailable even though the Backend Session remained non-terminal.
+
+#### Decision
+
+1. The Desktop prompt registry MUST reject a new Request context when all 32 slots are occupied; it MUST NOT evict another Request's retained context.
+2. Updating an existing Request entry remains allowed and does not consume another slot.
+3. Both Local and API Provider entry points MUST check the registry result before persisting or starting the new Task/Session. Capacity refusal is surfaced to the user and leaves existing Sessions untouched.
+4. Exact Request cleanup frees its slot. This cache remains volatile Desktop continuation context; it is not a Backend lifecycle authority, durable Session store, or evidence of Session completion.
+5. Operation-level cancellation MUST continue to preserve the parent Request prompt; confirmed parent Task cancellation and Backend-confirmed Session completion retain their existing exact-request cleanup behavior.
+
+#### Consequences
+
+- Capacity pressure fails closed for the new Task rather than degrading an already-active Session.
+- This does not implement generic Provider feedback/replanning, change Backend cancellation/reconciliation, enable new Actions, or satisfy native macOS/TCC acceptance.
+- Regression tests cover capacity refusal without eviction, slot reuse after removal, existing-entry refresh and invalid input.
+- Local validation is pending: from `desktop/`, run `flutter test test/native_inference_service_test.dart` and `dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart`.
+- CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+**Implementation commits:** `79e06ffcdbf504d8655490f0b0f47903e5a9cff3`, `f115236cae28f3f7230da474268c5a8b8d114840`; test commit: `32825c7ff757065e036310e649904ea97b0c8bca`.
