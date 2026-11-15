@@ -3,7 +3,7 @@
 - TaskCompletionEvidenceStore.store_observations now validates a bounded batch (maximum 32 records), checks all existing idempotency identities and store capacity under one lock, stages/fsyncs new records before publication, and rolls back records published by the current call if a later publish or directory sync raises. The single-record API delegates to the batch path.
 - TaskPostconditionEvidenceCapture now persists the complete captured postcondition set in one batch and returns no evidence references when batch persistence fails.
 - Added regressions for batch idempotent retry, rollback when the second record publication fails, and capture-level fail-closed behavior with no leftover JSON/temp records after an injected storage error.
-- This is exception-safe batch publication; it does not claim crash-atomic multi-file transactions. Local validation is pending. CU-A remains PARTIAL; CU-B remains BLOCKED.
+- A durable transaction marker now records the exact new evidence IDs before publication. Store startup rolls back any interrupted batch from that marker and removes abandoned staging files; corrupt markers fail closed. This is recoverable batch publication, not a claim of crash-atomic multi-file visibility. Local validation of this recovery addition is pending. CU-A remains PARTIAL; CU-B remains BLOCKED.
 
 ---
 
