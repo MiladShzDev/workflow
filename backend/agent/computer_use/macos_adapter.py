@@ -1627,6 +1627,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         ):
             return None
         return {
+            "schema_version": observation["schema_version"],
             "application_id": application_id,
             "condition": condition,
             "observed": observation["observed"],
