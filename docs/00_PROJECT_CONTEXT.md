@@ -5199,3 +5199,8 @@ Desktop now distinguishes confirmed parent Request cancellation, a validated ter
 - Developer-reported command from `desktop/`: `flutter test test/task_service_computer_use_cancellation_test.dart test/native_inference_service_test.dart` — **58 tests passed**.
 - Mocked HTTP 409 conflict logs occurred in expected cancellation-race/unresolved test cases; Flutter reported `All tests passed!`.
 - Dart formatter check remains pending. This is focused Desktop test evidence only, not E2E or full ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. See `docs/history/VALIDATION_LOG.md` for scope and provenance.
+
+## 2026-11-15 — CU-A terminal cleanup focused validation
+
+- Developer-reported backend suite: **82 passed, 5 subtests passed in 0.55s**, covering Approval Store, Operation Store, Agent Container composition, Session lifecycle and Request terminal cleanup.
+- This includes corrupt-record fail-closed regression coverage. Focused tests only; not E2E or full ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. See `docs/history/VALIDATION_LOG.md`.
