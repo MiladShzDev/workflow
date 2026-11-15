@@ -32,6 +32,12 @@ class TaskPollingCancellation {
   }
 }
 
+enum TaskCancellationResolution {
+  cancelled,
+  alreadyTerminal,
+  unresolved,
+}
+
 class TaskService {
   static const String baseUrl = 'http://127.0.0.1:8765';
   static const Duration requestTimeout = Duration(seconds: 10);
@@ -316,6 +322,30 @@ class TaskService {
       debugPrint('TASK CANCEL REQUEST ERROR: ${error.runtimeType}');
       return false;
     }
+  }
+
+  /// Cancels a Request, or confirms that the same Request already ended.
+  ///
+  /// A failed cancellation response is ambiguous: the Request may have won a
+  /// terminal transition race. Only a validated status read for the exact
+  /// Request ID may resolve that case. Unknown/unavailable status stays
+  /// unresolved so callers preserve their active Session context.
+  static Future<TaskCancellationResolution> cancelTaskAndResolve(
+    String requestId,
+  ) async {
+    if (requestId.trim().isEmpty) {
+      return TaskCancellationResolution.unresolved;
+    }
+    if (await cancelTask(requestId)) {
+      return TaskCancellationResolution.cancelled;
+    }
+    final request = await getTaskStatus(requestId);
+    if (request != null &&
+        request['id'] == requestId &&
+        isTerminalStatus(request['status']?.toString())) {
+      return TaskCancellationResolution.alreadyTerminal;
+    }
+    return TaskCancellationResolution.unresolved;
   }
 
   static Future<Map<String, dynamic>> waitForCompletion(
