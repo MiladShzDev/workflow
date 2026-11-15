@@ -126,15 +126,49 @@ class TaskCompletionEvidenceStore:
         finally:
             os.close(directory_fd)
 
+    @staticmethod
+    def _read_bounded_regular_file(path: Path, *, max_bytes: int, label: str) -> bytes | None:
+        descriptor = None
+        try:
+            descriptor = TaskCompletionEvidenceStore._open_regular_file(
+                path,
+                flags=os.O_RDONLY,
+                label=label,
+            )
+        except FileNotFoundError:
+            return None
+        try:
+            if os.fstat(descriptor).st_size > max_bytes:
+                raise ValueError(f"{label} exceeds its storage bound")
+            chunks: list[bytes] = []
+            remaining = max_bytes + 1
+            while remaining:
+                chunk = os.read(descriptor, min(4096, remaining))
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                remaining -= len(chunk)
+            raw = b"".join(chunks)
+            if len(raw) > max_bytes:
+                raise ValueError(f"{label} exceeds its storage bound")
+            return raw
+        finally:
+            os.close(descriptor)
+
     def _recover_incomplete_batches(self) -> None:
         """Roll back batches whose durable transaction marker survived a crash."""
         with self._locked():
             changed = False
             for journal in sorted(self.records_path.glob(".task-evidence-batch-*.txn")):
-                if journal.is_symlink() or journal.stat().st_size > 8192:
-                    raise TaskEvidenceConflict("Task evidence batch journal is unsafe")
                 try:
-                    payload = json.loads(journal.read_text(encoding="utf-8"))
+                    raw = self._read_bounded_regular_file(
+                        journal,
+                        max_bytes=8192,
+                        label="Task evidence batch journal",
+                    )
+                    if raw is None:
+                        raise ValueError("journal disappeared during recovery")
+                    payload = json.loads(raw.decode("utf-8"))
                     if (
                         not isinstance(payload, dict)
                         or set(payload) != {"schema_version", "evidence_ids"}
