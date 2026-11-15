@@ -7,3 +7,10 @@
 - This closes the focused regression/compilation gate for unexpected ordinary exceptions at the adapter observation and evidence persistence boundaries. It does not establish live macOS/TCC responsible-process attribution or E2E acceptance.
 - Continue remaining CU-A implementation using focused non-E2E validation. All ADR-080 E2E workflows remain deferred until the complete contract implementation is finished.
 - CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — CU-A native AX process-identity hardening (VALIDATION PENDING)
+
+- Task postcondition capture now verifies the AX application element PID against the exact resolved target process and, for a frontmost target, verifies the focused AX window element PID against the same process.
+- Regression assertion added. Focused Backend tests, Swift type-check and compileall are pending developer-local execution.
+- This does not close the separate live TCC responsible-process attribution requirement. CU-A remains PARTIAL; CU-B remains BLOCKED; ADR-080 E2E remains deferred until CU-A through CU-H implementation is complete.
