@@ -3,6 +3,7 @@
 - Desktop now bounds original Computer Use prompt retention across both Local and API Provider paths using a shared 32-entry registry.
 - Confirmed parent Task cancellation removes the exact retained prompt; Operation-level cancellation preserves Session context for reconciliation/continuation.
 - Added three focused registry regressions. Local Flutter test and formatter checks are pending; no PASS is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.
+- Source/test commits: `0342c650eae0ed37399484db7595b4675e5daa67`, `3d7fedcb38ca0e745df457edb55bbf0c91602cf3`, `4f5d4ad203cd4e93d027cff2d65db387a796a093`, `8335cd7ba55de7b90bd3ebf237a7ce04184a3402`.
 
 ## 2026-11-15 — ADR-080 CU-A completion Request/Session identity fence (FOCUSED LOCAL PASS; DEVELOPER-REPORTED)
 
