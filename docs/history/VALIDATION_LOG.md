@@ -38,3 +38,12 @@
 - Source commits: a4561681d1dbc36e5fbd4e5df94e5f5ddbf37737 (desktop/lib/services/task_service.dart), 172a15f61d3cd71aaf8bc3b40e404bc6575e8f88 (desktop/lib/main.dart); test commit: 871949513472223e29e7526e5a8cfa9f37fe8296 (desktop/test/task_service_computer_use_cancellation_test.dart).
 - Focused local validation required from desktop/: flutter test test/task_service_computer_use_cancellation_test.dart test/native_inference_service_test.dart; dart format --set-exit-if-changed lib/services/task_service.dart lib/main.dart test/task_service_computer_use_cancellation_test.dart.
 - No local PASS is claimed. The assistant did not run Flutter tests or Dart formatting. This is not E2E acceptance and does not alter Backend Request/Session authority. CU-A remains PARTIAL; CU-B remains BLOCKED. ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies.
+
+
+## 2026-11-15 — CU-A Desktop parent-cancellation terminal-race reconciliation (FOCUSED LOCAL TEST PASS; DEVELOPER-REPORTED)
+
+- From `desktop/`, developer-reported command: `flutter test test/task_service_computer_use_cancellation_test.dart test/native_inference_service_test.dart`.
+- Result: **58 tests passed**. The output included expected mocked `HTTP 409` cancellation-conflict logs in the race/unresolved scenarios; the test process completed with `All tests passed!`.
+- This closes the focused Flutter regression-test gate for confirmed cancellation, exact-Request terminal-race reconciliation, live/unresolved Request, mismatched Request identity, blank Request ID, and the existing native inference regression suite.
+- Dart formatter validation remains pending; no formatter PASS is claimed. Evidence is the terminal output supplied by the developer; the assistant did not execute the command and no local checkout SHA was supplied.
+- Scope boundary: focused Desktop unit/regression tests only. No E2E, Backend Session transition, live macOS/TCC attribution, or overall ADR-080 acceptance is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED. All ADR-080 E2E remains deferred until complete CU-A through CU-H contract implementation and required dependencies are finished.
