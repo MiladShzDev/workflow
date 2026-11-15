@@ -1,3 +1,12 @@
+## 2026-11-15 — ADR-080 CU-A Evidence Store reader serialization (VALIDATION PENDING)
+
+- Evidence reads now acquire the same lock as batch publication and recovery so concurrent readers cannot observe intermediate batch state.
+- A threaded regression covers a read concurrent with paused batch publication.
+- Source/test commits: `2ff3e458fe703a34c1a264d6eb84f39b41d00611`, `c3efb9622063d65bf636a2657ef90135c34789a8`.
+- Local validation pending; previous 46-test focused PASS predates this change. CU-A PARTIAL; CU-B BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A evidence batch rollback recovery validation
 
 - Developer-reported focused Backend validation: **46 tests passed, 14 subtests passed in 0.24s** across Task evidence Store, postcondition capture, verifier and finalizer modules.
