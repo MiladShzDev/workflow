@@ -664,7 +664,9 @@ class RequestStateManager:
             self.requests[request_id] = updated
             return True
 
-    def run_if_operation_reconciliation_allowed(self, request_id: str, operation_id: str, operation):
+    def run_if_operation_reconciliation_allowed(
+        self, request_id: str, operation_id: str, operation
+    ):
         """Serialize Session reconciliation with cancellation and use fresh Request state.
 
         Active Requests require the exact Operation scope and an idle Action
@@ -692,7 +694,7 @@ class RequestStateManager:
                 ):
                     return False, {"reconciliation_rejected": "active_operation_scope_mismatch"}
             elif status in self.TERMINAL_STATUSES:
-                if state.get("computer_use_operation_id") not in {None, operation_id}:
+                if state.get("computer_use_operation_id") not in (None, operation_id):
                     return False, {"reconciliation_rejected": "terminal_operation_scope_mismatch"}
             else:
                 return False, {"reconciliation_rejected": "request_not_reconcilable"}
