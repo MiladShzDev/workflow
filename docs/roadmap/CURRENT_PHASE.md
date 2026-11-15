@@ -1,3 +1,11 @@
+## 2026-11-15 — Accessibility title-only regression fixture correction
+
+- Follow-up test-only commit on `main`: `fafccdc4b3125d499ab9e35b36a6786320c1c34c`.
+- Corrected the title-only fixture to use actual newline characters, matching the helper's JSON-decoded text. The previous literal backslash-n was incorrectly classified as non-title content by the test input.
+- No production behavior changed. Local focused pytest and Swift type-check are pending; CU-A remains PARTIAL and CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — VS Code/Electron title-only AX result fails closed
 
 - Source/test commit directly on `main`: `210d0306eede59daca9a76e958a69b4d1cb603ec`.
