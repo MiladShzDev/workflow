@@ -1148,3 +1148,12 @@ A source-only change is never called validated. A developer-reported result must
 - Added regression coverage for exact snapshot and event-ledger preservation after reopening/recovery.
 - Commits: `4f20e89489414ba44bb5d2dc4c8299a6e295e53f` (source), `83fd3ee5175b03232851a97fe1f7605d98b86c59` (test).
 - Developer-reported local validation: **37 passed** across three focused Backend suites; targeted `compileall` completed without reported error. No local checkout SHA supplied. This is not full CU-A/macOS/TCC/E2E acceptance; CU-A remains PARTIAL and CU-B remains BLOCKED.
+
+
+## 2026-11-15 — ADR-080 CU-A Task postcondition evidence provenance and process-instance binding (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Developer-synchronized checkout: `77e18d4413eb35c0b87bede4036c16131e81565e` on `main`.
+- Focused Backend validation: **88 passed, 1 skipped, 19 subtests passed in 0.54s** across the Accessibility observer, macOS Task postcondition capture, Task evidence capture/verifier, evidence/attestation stores, completion finalizer and AgentContainer composition modules.
+- Swift Accessibility helper `swiftc -typecheck`, targeted Python `compileall` and `git diff --check` all completed without reported errors.
+- Evidence is developer-reported from the local Mac; the assistant did not execute these commands. This closes the local focused regression gate for the postcondition evidence provenance/process-instance slice only. It does not establish live helper TCC responsible-process attribution, Desktop/macOS E2E or overall CU-A acceptance.
+- CU-A remains PARTIAL; CU-B remains BLOCKED. Next gate: perform the Debug Runner / Backend live TCC attribution and authenticated Desktop Task-completion acceptance sequence in `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`.
