@@ -5192,3 +5192,10 @@ The developer-reported Xcode run failed at Swift compilation because AppDelegate
 ## 2026-11-15 — CU-A Desktop cancellation race hardening (SOURCE COMMITTED; VALIDATION PENDING)
 
 Desktop now distinguishes confirmed parent Request cancellation, a validated terminal status after a cancellation race, and unresolved status. It releases the exact retained Computer Use prompt only for the first two outcomes. Focused Flutter tests and formatting remain pending; CU-A remains PARTIAL and CU-B BLOCKED.
+
+
+## 2026-11-15 — CU-A Desktop parent-cancellation reconciliation focused validation
+
+- Developer-reported command from `desktop/`: `flutter test test/task_service_computer_use_cancellation_test.dart test/native_inference_service_test.dart` — **58 tests passed**.
+- Mocked HTTP 409 conflict logs occurred in expected cancellation-race/unresolved test cases; Flutter reported `All tests passed!`.
+- Dart formatter check remains pending. This is focused Desktop test evidence only, not E2E or full ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. See `docs/history/VALIDATION_LOG.md` for scope and provenance.
