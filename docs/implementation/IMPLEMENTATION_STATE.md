@@ -1,3 +1,12 @@
+## 2026-11-15 — ADR-080 CU-A Evidence Store read/publication serialization
+
+- `read_observation` now shares the Evidence Store lock with batch writes and startup recovery, preventing concurrent reads of intermediate batch state.
+- Added a threaded regression for read/write overlap during batch publication.
+- Source/test commits: `2ff3e458fe703a34c1a264d6eb84f39b41d00611`, `c3efb9622063d65bf636a2657ef90135c34789a8`.
+- Local validation pending; no PASS is claimed for this change.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A evidence batch rollback recovery hardening
 
 - Batch rollback now preserves its durable transaction journal whenever immediate deletion of a published record fails, allowing a later Store initialization to finish recovery.
