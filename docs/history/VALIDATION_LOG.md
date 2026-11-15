@@ -47,3 +47,13 @@
 - This closes the focused Flutter regression-test gate for confirmed cancellation, exact-Request terminal-race reconciliation, live/unresolved Request, mismatched Request identity, blank Request ID, and the existing native inference regression suite.
 - Dart formatter validation remains pending; no formatter PASS is claimed. Evidence is the terminal output supplied by the developer; the assistant did not execute the command and no local checkout SHA was supplied.
 - Scope boundary: focused Desktop unit/regression tests only. No E2E, Backend Session transition, live macOS/TCC attribution, or overall ADR-080 acceptance is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED. All ADR-080 E2E remains deferred until complete CU-A through CU-H contract implementation and required dependencies are finished.
+ 
+
+## 2026-11-15 — CU-A terminal cleanup fail-closed inventory (FOCUSED BACKEND TEST PASS; DEVELOPER-REPORTED)
+
+- Developer-reported command from `backend/`:
+  `pytest -q tests/test_computer_use_approval_store.py tests/test_computer_use_operation_store.py tests/test_agent_container_computer_use_composition.py tests/test_computer_use_task_session_lifecycle.py tests/test_computer_use_request_terminal_cleanup.py`
+- Result: **82 passed, 5 subtests passed in 0.55s**.
+- This validates the targeted Approval Store and Operation Store regression coverage, Agent Container composition, Session lifecycle, and Request terminal cleanup suite after adding fail-closed behavior for corrupt/non-regular persisted approval records.
+- Evidence provenance: terminal output supplied by the developer. The assistant did not execute the command; no local checkout SHA was supplied.
+- Scope: focused backend regression tests only. No E2E, full ADR-080 acceptance, or live macOS/TCC attribution is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED. ADR-080 E2E remains deferred until complete CU-A through CU-H contract implementation and required dependencies are finished.
