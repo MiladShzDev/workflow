@@ -232,10 +232,37 @@ Fresh local AX evidence:
     };
   }
 
-  /// Global inventory is a terminal read-only Action; its result must not
-  /// trigger another model proposal that could introduce unrelated side effects.
-  static bool isTerminalComputerUseAction(String action) =>
-      action == 'observe_running_applications';
+  /// Detects an explicitly bounded, strict read-only visible-text observation.
+  /// Such a request has no follow-up interaction, so its successful observation
+  /// is the final result and must not be sent back to the model for another proposal.
+  static bool isStrictReadOnlyUiObservationRequest(String prompt) {
+    final normalized = prompt.trim().replaceAll(RegExp(r'\\s+'), ' ').toLowerCase();
+    final requestsVisibleUiText = RegExp(
+      r'\\b(observe|read|capture)\\b.*\\b(currently visible|visible)\\b.*\\b(ui|user interface)\\b.*\\btext\\b',
+      dotAll: true,
+    ).hasMatch(normalized);
+    final explicitlyReadOnly = normalized.contains('strictly read-only') ||
+        normalized.contains('strict read-only');
+    final prohibitsInteraction = RegExp(
+      r'\\bdo not\\b.*\\b(launch|activate|focus|click|type|press keys?|modify|switch windows?)\\b',
+      dotAll: true,
+    ).hasMatch(normalized);
+    return requestsVisibleUiText &&
+        explicitlyReadOnly &&
+        prohibitsInteraction &&
+        !isCompoundLaunchInteractionPrompt(prompt);
+  }
+
+  /// Read-only inventory and explicitly strict read-only UI observation are
+  /// terminal. Compound launch/interact flows remain eligible for continuation.
+  static bool isTerminalComputerUseAction(
+    String action, {
+    String? originalPrompt,
+  }) =>
+      action == 'observe_running_applications' ||
+      (action == 'observe_ui_text' &&
+          originalPrompt != null &&
+          isStrictReadOnlyUiObservationRequest(originalPrompt));
 
   /// Gives the model a stage-specific continuation instead of replaying the original user turn.
   static String buildComputerUseContinuationPrompt({
