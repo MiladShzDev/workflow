@@ -1,3 +1,12 @@
+## 2026-11-15 — ADR-080 CU-A Evidence Store read serialization validation
+
+- Developer-reported focused Backend validation: **47 tests passed, 14 subtests passed in 0.32s** across Evidence Store, postcondition capture, verifier and finalizer tests.
+- Targeted `compileall` for the Evidence Store and capture modules completed without reported errors.
+- The run includes the concurrent reader/publication regression. Evidence is developer-reported, not assistant-executed.
+- Scope is focused unit/regression validation only. CU-A PARTIAL; CU-B BLOCKED; final ADR-080 E2E gate remains deferred.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A Evidence Store reader serialization (VALIDATION PENDING)
 
 - Evidence reads now acquire the same lock as batch publication and recovery so concurrent readers cannot observe intermediate batch state.
