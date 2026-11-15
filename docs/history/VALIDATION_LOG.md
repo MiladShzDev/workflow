@@ -1,3 +1,12 @@
+## 2026-11-15 — ADR-080 CU-A completion Request/Session identity fence (FOCUSED LOCAL PASS; DEVELOPER-REPORTED)
+
+- The developer ran the focused suite from `backend/` after syncing the source and regression-test commits on `main`.
+- Command: `pytest -q tests/test_task_completion_finalizer.py tests/test_computer_use_session_store.py tests/test_task_completion_attestation_store.py tests/test_request_completion_guard.py tests/test_request_state_computer_use_completion.py tests/test_request_worker_task_completion_preparation.py tests/test_agent_container_computer_use_composition.py`.
+- Result reported: **71 passed, 12 subtests passed in 0.62s**.
+- This validates the focused Task completion finalizer, durable Session completion, attestation, Request completion guard/state, worker preparation and composition test set. It does not establish full CU-A acceptance or live macOS/TCC/E2E behavior.
+- Source commits: `980727c187605d8a46215ee979e6fc1526da82d5`, `f095976f552f579cc80acf2710787ebc3a8a387f`; regression tests: `5b408e182c850eae26f6346225dfa4cf8ba64975`.
+- **Status: FOCUSED PASS (developer-reported); CU-A remains PARTIAL; CU-B remains BLOCKED.**
+
 ## 2026-11-15 — ADR-080 CU-A completion Request/Session identity fence (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Source commits on main: Task finalizer identity checks 980727c187605d8a46215ee979e6fc1526da82d5; SessionStore persistence-boundary identity check f095976f552f579cc80acf2710787ebc3a8a387f; regression coverage 5b408e182c850eae26f6346225dfa4cf8ba64975.
