@@ -2118,3 +2118,7 @@ The exact Action request fence is released only after the terminal ledger write 
 
 - Recorded developer-reported focused local validation for durable evidence batch crash recovery: 45 tests passed and 14 subtests passed; targeted compileall completed without reported errors.
 - No E2E or overall ADR-080 acceptance is implied.
+
+## 2026-11-15 — Preserve evidence recovery marker on incomplete rollback
+
+- Evidence batch failure handling now retains the durable journal if rollback cleanup fails, allowing startup recovery to retry. Added a regression for this failure combination; local validation pending.
