@@ -135,6 +135,17 @@ class MacOSAccessibilityObserverTests(unittest.TestCase):
         self.assertIn('identifierCounts[identifier] == 1', helper)
         self.assertIn('elements[index]["identity_stable"] = true', helper)
 
+    def test_swift_helper_does_not_report_ax_child_query_failures_as_complete(self):
+        helper = (
+            Path(__file__).parents[1]
+            / "agent" / "computer_use" / "macos_accessibility_observer.swift"
+        ).read_text(encoding="utf-8")
+        self.assertIn("let childrenStatus = AXUIElementCopyAttributeValue(", helper)
+        self.assertIn("if childrenStatus == .noValue", helper)
+        self.assertIn("guard childrenStatus == .success,", helper)
+        self.assertIn("truncated = true", helper)
+        self.assertIn("incorrectly report a partially traversed UI tree as complete", helper)
+
     def test_non_macos_host_fails_closed(self):
         observer = MacOSAccessibilityObserver()
         with patch("agent.computer_use.macos_accessibility_observer.platform.system", return_value="Linux"):
