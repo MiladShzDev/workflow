@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import tempfile
 import unittest
 from datetime import datetime, timezone
@@ -99,6 +100,32 @@ class TaskCompletionAttestationStoreTests(unittest.TestCase):
         value = json.loads(path.read_text(encoding="utf-8"))
         value["attestation"]["session_revision"] = 99
         path.write_text(json.dumps(value), encoding="utf-8")
+        with self.assertRaises(TaskCompletionAttestationConflict):
+            self.read()
+
+
+    def test_lock_fifo_is_rejected_without_blocking(self):
+        os.mkfifo(self.store.lock_path)
+        with self.assertRaisesRegex(ValueError, "not a regular file"):
+            self.store.persist(candidate())
+
+    def test_attestation_record_symlink_is_rejected_without_following_target(self):
+        target = self.store.base_path / "outside.json"
+        target.write_text("{}", encoding="utf-8")
+        path = self.store.records_path / ("a" * 32 + ".json")
+        path.symlink_to(target)
+        with self.assertRaises(TaskCompletionAttestationConflict):
+            self.read()
+
+    def test_attestation_record_fifo_is_rejected_without_blocking(self):
+        path = self.store.records_path / ("a" * 32 + ".json")
+        os.mkfifo(path)
+        with self.assertRaises(TaskCompletionAttestationConflict):
+            self.read()
+
+    def test_oversized_attestation_record_is_rejected(self):
+        path = self.store.records_path / ("a" * 32 + ".json")
+        path.write_bytes(b"x" * (self.store.MAX_RECORD_BYTES + 1))
         with self.assertRaises(TaskCompletionAttestationConflict):
             self.read()
 
