@@ -3361,3 +3361,13 @@ git diff --check
 - Intermediate validation remains focused unit/regression testing, static checks, type-checking, compilation and contract checks. Bounded platform/TCC diagnostics, if needed, are technical investigations only and must not be reported as E2E acceptance.
 - The complete E2E matrix is a final acceptance activity and must be recorded here with exact environment, commands, outcomes and failures. Overall ADR-080 acceptance must not be claimed before that final gate passes.
 - This is a sequencing decision; it does not assert that any new E2E test was run or that implementation is complete. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+## 2026-11-15 — ADR-080 CU-A durable evidence batch crash-recovery validation
+
+- Developer-reported focused Backend command from `backend/`:
+  `pytest -q tests/test_task_completion_evidence_store.py tests/test_task_postcondition_evidence_capture.py tests/test_task_postcondition_verifier.py tests/test_task_completion_finalizer.py`
+- Result: **45 passed, 14 subtests passed in 0.22s**.
+- Developer-reported targeted `python -m compileall -q agent/computer_use/task_completion_evidence_store.py agent/computer_use/task_postcondition_evidence_capture.py` completed without reported errors.
+- This validation includes the durable batch journal startup-recovery and fail-closed corrupt-journal regression tests, along with batch persistence, capture, verification and finalizer regressions. Evidence is the terminal output supplied by the developer; the assistant did not execute the local commands.
+- Scope boundary: focused Backend tests and compilation only. No full Backend suite, live macOS/TCC diagnostics, Desktop/macOS E2E or overall ADR-080 acceptance is claimed. Per product-owner sequencing, all ADR-080 E2E remains deferred until the complete contract implementation is finished.
+- **Status: FOCUSED LOCAL PASS (developer-reported). CU-A remains PARTIAL; CU-B remains BLOCKED.**
