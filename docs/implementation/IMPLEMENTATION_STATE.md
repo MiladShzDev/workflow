@@ -1,3 +1,13 @@
+## 2026-11-15 — ADR-080 CU-A completion Request/Session identity fence (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- The TaskCompletionFinalizer now compares RequestState with the durable Session's immutable request_id, conversation_id, Provider ID, Computer Use Provider ID, Model ID and Provider fingerprint before evidence capture, after capture, and before finalization.
+- SessionStore repeats the binding validation inside the Request completion guard and its persistence lock immediately before the attestation-backed Session completion CAS. Request identity drift between preparation and commit therefore fails closed at both the orchestration and durable persistence boundaries.
+- Added regressions for each immutable Request binding field, drift after attestation preparation, and persistence-boundary revalidation.
+- Source commits: 980727c187605d8a46215ee979e6fc1526da82d5, f095976f552f579cc80acf2710787ebc3a8a387f; tests: 5b408e182c850eae26f6346225dfa4cf8ba64975.
+- Validation pending: from backend/, run the focused suite recorded in docs/history/VALIDATION_LOG.md. No PASS is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — VS Code/Electron title-only AX result fails closed
 
 - Source/test commit directly on `main`: `210d0306eede59daca9a76e958a69b4d1cb603ec`.
