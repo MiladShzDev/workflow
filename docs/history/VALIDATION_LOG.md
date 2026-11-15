@@ -1,3 +1,14 @@
+## 2026-11-15 — ADR-080 CU-A Evidence Store reader serialization (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- Source: `backend/agent/computer_use/task_completion_evidence_store.py`; regression: `backend/tests/test_task_completion_evidence_store.py`.
+- Source/test commits: `2ff3e458fe703a34c1a264d6eb84f39b41d00611`, `c3efb9622063d65bf636a2657ef90135c34789a8`.
+- Change: `read_observation` now shares the Store's process/thread lock with batch publication and startup recovery. This prevents a concurrent reader from seeing a record while a multi-record batch is only partially published.
+- Regression pauses the first batch publication and verifies a concurrent read does not complete until publication is released.
+- Required local validation from `backend/`: rerun the focused four-module pytest suite and targeted `compileall` commands recorded in the preceding entry. No PASS is claimed for this change yet.
+- Status: SOURCE + REGRESSION COMMITTED / LOCAL VALIDATION PENDING. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A evidence batch rollback-recovery regression (DEVELOPER-REPORTED LOCAL PASS)
 
 - Working directory: `backend/`.
