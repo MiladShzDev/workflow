@@ -1,9 +1,18 @@
+## 2026-11-15 — CU-A Evidence Store read/publication serialization
+
+- Evidence reads now acquire the same process/file lock as batch publication and startup recovery. This prevents a reader from observing an intermediate state while a multi-record batch is being published or recovered.
+- Batch rollback retains the durable transaction marker when cleanup of a published record fails; startup recovery retries the cleanup. This is recoverable publication, not crash-atomic multi-file visibility.
+- Added a concurrent reader/publication regression. Source commit: `2ff3e458fe703a34c1a264d6eb84f39b41d00611`; test commit: `c3efb9622063d65bf636a2657ef90135c34789a8`.
+- Local validation of this read-lock change is pending. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — CU-A Task postcondition evidence batch persistence
 
 - TaskCompletionEvidenceStore.store_observations now validates a bounded batch (maximum 32 records), checks all existing idempotency identities and store capacity under one lock, stages/fsyncs new records before publication, and rolls back records published by the current call if a later publish or directory sync raises. The single-record API delegates to the batch path.
 - TaskPostconditionEvidenceCapture now persists the complete captured postcondition set in one batch and returns no evidence references when batch persistence fails.
 - Added regressions for batch idempotent retry, rollback when the second record publication fails, and capture-level fail-closed behavior with no leftover JSON/temp records after an injected storage error.
-- A durable transaction marker now records the exact new evidence IDs before publication. Store startup rolls back any interrupted batch from that marker and removes abandoned staging files; corrupt markers fail closed. This is recoverable batch publication, not a claim of crash-atomic multi-file visibility. Local validation of this recovery addition is pending. CU-A remains PARTIAL; CU-B remains BLOCKED.
+- A durable transaction marker now records the exact new evidence IDs before publication. Store startup rolls back any interrupted batch from that marker and removes abandoned staging files; corrupt markers fail closed. This is recoverable batch publication, not a claim of crash-atomic multi-file visibility. Developer-reported focused validation of the recovery addition: 46 tests and 14 subtests passed; targeted compileall completed without reported errors. This is focused validation only. CU-A remains PARTIAL; CU-B remains BLOCKED.
 
 ---
 
@@ -582,4 +591,4 @@ When recovery encounters an active/waiting-approval Session with a durable activ
 
 ### CU-A evidence batch rollback journal retention (2026-11-15)
 
-If an in-process batch publication fails, the store attempts to remove every record already published by that call. The durable transaction marker is removed only when this rollback completes; if any published-record cleanup fails, the marker is retained so the next Store initialization can retry recovery. This prevents a failed cleanup from discarding the only recovery record. Focused regression coverage was added; local validation of this hardening is pending. This remains recoverable batch publication, not crash-atomic multi-file visibility.
+If an in-process batch publication fails, the store attempts to remove every record already published by that call. The durable transaction marker is removed only when this rollback completes; if any published-record cleanup fails, the marker is retained so the next Store initialization can retry recovery. A concurrent read also waits on the same process/file lock as batch publication and startup recovery, preventing observation of intermediate batch state. Developer-reported focused validation: 46 tests and 14 subtests passed; targeted compileall completed without reported errors. This remains recoverable batch publication, not crash-atomic multi-file visibility.
