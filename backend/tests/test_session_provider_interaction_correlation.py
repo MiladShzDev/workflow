@@ -184,6 +184,33 @@ class ProviderInteractionCorrelationTests(unittest.TestCase):
         self.assertIsNone(terminal["active_iteration_id"])
         self.assertIsNone(terminal["active_provider_interaction_id"])
 
+    def test_recovery_defers_operation_proposal_with_active_provider_interaction(self):
+        self.start_interaction()
+        proposed = self.record(
+            "OperationProposed",
+            {"operation_id": "8" * 32},
+            "operation-proposed-during-provider-interaction",
+        )
+        self.assertEqual(proposed["status"], "waiting_approval")
+        self.assertEqual(proposed["active_provider_interaction_id"], "2" * 32)
+
+        recovered = ComputerUseSessionStore(self.root)
+        result = recovered.recover_interrupted()
+        restored = recovered.get(proposed["session_id"])
+
+        self.assertEqual(result["deferred_provider_interactions"], 1)
+        self.assertEqual(restored, proposed)
+        self.assertEqual(
+            [event["event_type"] for event in recovered.list_events(proposed["session_id"])],
+            [
+                "SessionCreated",
+                "SessionActivated",
+                "IterationStarted",
+                "ProviderInteractionStarted",
+                "OperationProposed",
+            ],
+        )
+
     def test_legacy_snapshot_and_tool_events_remain_recoverable(self):
         now = utc_now()
         legacy_snapshot = create_session_snapshot(
