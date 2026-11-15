@@ -756,3 +756,12 @@ undefined
 - Closed the focused local validation gate for recovery deferral when an Operation proposal coexists with an unfinished Provider interaction: developer-reported **37 Backend tests passed** across three focused suites; targeted `compileall` completed without reported error.
 - Commits: source `4f20e89489414ba44bb5d2dc4c8299a6e295e53f`; regression `83fd3ee5175b03232851a97fe1f7605d98b86c59`.
 - This is a focused recovery slice, not overall CU-A acceptance. macOS/TCC/live E2E evidence remains outstanding. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — CU-A Task postcondition evidence capture focused validation checkpoint
+
+- At developer-synchronized `main` checkout `77e18d4413eb35c0b87bede4036c16131e81565e`, the focused eight-module Backend suite passed: **88 passed, 1 skipped, 19 subtests passed**.
+- The Swift Accessibility helper type-check, targeted Python compileall and `git diff --check` completed without reported errors. Evidence is developer-reported from the local Mac.
+- This closes the focused source/regression validation for the trusted Swift Accessibility Task postcondition capture and process-instance binding slice. It does not establish live TCC responsible-process attribution or Desktop/macOS E2E.
+- **Next bounded CU-A acceptance work:** run the Debug Runner with the separately started Backend, record which process macOS attributes Accessibility trust to, then exercise a real Task completion attempt with exact postconditions and confirm Backend evidence/attestation, SessionCompleted and parent Request completion are correlated. Also exercise denial/revocation and cancellation during capture; do not enable CU-B or new Actions.
+- CU-A remains PARTIAL; CU-B remains BLOCKED.
