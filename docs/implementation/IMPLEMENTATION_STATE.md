@@ -1057,3 +1057,10 @@ A source-only change is never called validated. A developer-reported result must
 - Added a regression asserting zero HTTP requests for all non-completion triggers; retained the positive model-completion path test, which still expects Backend evidence to be required.
 - This closes a caller-level bypass risk; it does not make a model assertion authoritative or bypass Backend Task postcondition verification and durable attestation.
 - Local validation pending: focused Flutter test and Dart format check. CU-A remains PARTIAL pending broader local Backend/Desktop/native macOS acceptance gates; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — CU-A Desktop completion-trigger guard focused validation
+
+- Developer-reported `flutter test test/native_inference_service_test.dart`: **50 passed**.
+- The test ran before the subsequent Dart formatter changed the three targeted files. Post-format test rerun and a clean formatter rerun remain pending.
+- The focused Service-boundary regression is validated only in its pre-format state. No full Desktop/macOS E2E or full CU-A acceptance is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.
