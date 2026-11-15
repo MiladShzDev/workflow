@@ -11,13 +11,14 @@
 - **Status: FOCUSED LOCAL PASS (developer-reported). CU-A remains PARTIAL; CU-B remains BLOCKED.**
 
 
-## 2026-11-15 — ADR-080 CU-A AX process-identity binding (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-11-15 — ADR-080 CU-A AX process-identity binding (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Changed `backend/agent/computer_use/macos_accessibility_observer.swift` to verify `AXUIElementGetPid` for the target AX application element against the exact `NSRunningApplication` PID. When the target is frontmost, the focused AX window element PID is also checked against that same PID.
 - Added regression assertions in `backend/tests/test_macos_accessibility_observer.py` for both process identity checks.
 - Source commits: `1f233ffc48f4fcee2c5f7c91f9ffc97061765516`, `651d5d7732072bd11477b1db6fdc1714eb383c8f`; test commit: `52ff31f0d93c11310d0fc2fab852b3e7872d0213`.
-- Validation required from `backend/`: `pytest -q tests/test_macos_accessibility_observer.py tests/test_macos_task_postcondition_capture.py`; `swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift`; and `python -m compileall -q agent/computer_use/macos_accessibility_observer.py agent/computer_use/macos_adapter.py`.
-- No PASS is claimed. The assistant did not execute the developer's local macOS commands. This source hardening does not prove TCC responsible-process attribution; that requires bounded live Debug-build diagnostics and remains separate from final ADR-080 E2E.
+- Developer-reported local validation from `backend/`: `pytest -q tests/test_macos_accessibility_observer.py tests/test_macos_task_postcondition_capture.py` — **24 passed, 1 skipped in 0.07s**; `swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift` completed without reported errors; and `python -m compileall -q agent/computer_use/macos_accessibility_observer.py agent/computer_use/macos_adapter.py` completed without reported errors.
+- Evidence was supplied as terminal output by the developer; the assistant did not execute the local commands and the exact local checkout SHA was not supplied.
+- This closes the focused local validation gate for this source change only. It does not prove TCC responsible-process attribution; that still requires bounded live Debug-build diagnostics and remains separate from final ADR-080 E2E. CU-A remains PARTIAL; CU-B remains BLOCKED.
 
 ## 2026-11-15 — ADR-080 CU-A AX process-identity binding (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
