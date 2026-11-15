@@ -136,6 +136,34 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
             [],
         )
 
+    def test_store_recovery_rolls_back_batch_left_by_process_crash(self):
+        records = self.root / "records"
+        evidence_id = "b" * 32
+        (records / f"{evidence_id}.json").write_text('{"partial":true}')
+        journal = records / ".task-evidence-batch-recovery.txn"
+        journal.write_text(json.dumps({
+            "schema_version": 1,
+            "evidence_ids": [evidence_id],
+        }))
+        (records / ".task-evidence-stale.tmp").write_bytes(b"staged")
+
+        reopened = TaskCompletionEvidenceStore(self.root)
+
+        self.assertFalse((records / f"{evidence_id}.json").exists())
+        self.assertFalse(journal.exists())
+        self.assertEqual(list(records.glob(".task-evidence-*.tmp")), [])
+        self.assertEqual(list(records.glob("*.json")), [])
+
+    def test_store_recovery_fails_closed_on_corrupt_batch_journal(self):
+        records = self.root / "records"
+        journal = records / ".task-evidence-batch-corrupt.txn"
+        journal.write_text('{"schema_version":1,"evidence_ids":["../escape"]}')
+
+        with self.assertRaises(TaskEvidenceConflict):
+            TaskCompletionEvidenceStore(self.root)
+
+        self.assertTrue(journal.exists())
+
     def test_read_rejects_cross_request_session_or_manifest_binding(self):
         record = self.store_record()
         for override in (
