@@ -483,3 +483,8 @@ POST /api/v1/computer-use/sessions/{request_id}/complete is available only throu
 - This remains a non-authoritative client assertion. Backend-owned postcondition Evidence, independent verification and durable attestation remain the only path to SessionCompleted.
 - Regression coverage asserts that Operation decision/outcome, Action failure and parent Request terminal triggers send zero HTTP requests.
 - Validation pending: flutter test test/native_inference_service_test.dart and dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart from desktop/. No local PASS is claimed.
+
+
+## 2026-11-15 — Desktop completion-trigger guard validation checkpoint
+
+The focused Desktop regression suite was developer-reported as **50 passed** before the subsequent formatter changed the three target files. A clean formatter rerun and post-format Flutter test rerun remain pending. This does not change the overall acceptance status: CU-A remains PARTIAL; CU-B remains BLOCKED.
