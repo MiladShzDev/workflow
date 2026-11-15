@@ -601,3 +601,11 @@ undefined
 - **Safety:** source reads the target app's own focused window without activating/focusing it; output flags are `focused=false`. Captured content remains untrusted.
 - **Next acceptance gap:** investigate why VS Code exposes only a sparse Accessibility tree for this window, without changing focus or interacting with the app; add a regression if a deterministic parser/observer gap is found. Do not infer or fabricate missing UI text.
 - CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+## 2026-11-15 — VS Code AX traversal failure visibility
+
+- Fixed a silent completeness-reporting gap: AXChildren read failures and malformed child values are no longer treated as ordinary leaf nodes. AXError .noValue remains a normal leaf; other failures mark the observation truncated.
+- Source/test commits: a1ac289f1ac857ef3c88f2d51d93b99761947e3e, 31c72a5d59ed3d962958eb10e5e934206384c365.
+- Developer-reported local validation from backend/: observer tests 15 passed, 1 skipped; Swift -typecheck completed without reported errors.
+- This is a reporting fix and does not prove the specific cause of the earlier sparse VS Code result or restore editor text. No app interaction/focus/activation/settings changes were performed.
+- Next gate: repeat the same read-only VS Code observation and inspect whether AX traversal is now truncated or remains complete with sparse content. CU-A remains PARTIAL; CU-B remains BLOCKED.
