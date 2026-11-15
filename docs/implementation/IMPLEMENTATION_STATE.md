@@ -1157,3 +1157,10 @@ A source-only change is never called validated. A developer-reported result must
 - Swift Accessibility helper `swiftc -typecheck`, targeted Python `compileall` and `git diff --check` all completed without reported errors.
 - Evidence is developer-reported from the local Mac; the assistant did not execute these commands. This closes the local focused regression gate for the postcondition evidence provenance/process-instance slice only. It does not establish live helper TCC responsible-process attribution, Desktop/macOS E2E or overall CU-A acceptance.
 - CU-A remains PARTIAL; CU-B remains BLOCKED. Next gate: perform the Debug Runner / Backend live TCC attribution and authenticated Desktop Task-completion acceptance sequence in `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`.
+
+
+## ADR-080 validation sequencing rule (2026-11-15)
+
+- **E2E is a final-stage gate only:** defer all ADR-080 end-to-end tests until the complete contract implementation and its dependencies are finished. Do not run E2E workflows between implementation batches.
+- Continue with focused unit/regression tests and static/type/compile/contract checks for each batch. Bounded TCC/platform diagnostics are not E2E and must not be recorded as E2E acceptance.
+- Final E2E matrix and its exact results belong in `docs/history/VALIDATION_LOG.md`. Until then, do not claim overall ADR-080 acceptance; CU-B remains blocked.
