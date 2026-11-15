@@ -3693,6 +3693,9 @@ The detailed schemas, invariants, lifecycle, error model and acceptance criteria
 
 ### ADR-080 implementation note — completion Request/Session identity fence (2026-11-15)
 
+**Focused validation update (2026-11-15):** developer-reported local Backend test result is **71 passed, 12 subtests passed in 0.62s** for the seven-file completion/attestation/Request-guard suite. This confirms focused regression coverage only; it does not close CU-A acceptance or authorize CU-B. Live macOS/TCC and end-to-end evidence remain open.
+
+
 - The Task completion finalizer now validates the Request's immutable Conversation, Provider ID, Computer Use Provider ID, Model ID and Provider fingerprint against the durable Session before capture, after capture and before commit.
 - SessionStore repeats the same binding check under the Request completion guard and Session-store lock immediately before attestation-backed `SessionCompleted` CAS persistence. This closes Request identity drift between evidence preparation and terminal commit.
 - Source commits: `980727c187605d8a46215ee979e6fc1526da82d5`, `f095976f552f579cc80acf2710787ebc3a8a387f`; regression tests: `5b408e182c850eae26f6346225dfa4cf8ba64975`.
