@@ -704,6 +704,7 @@ class ComputerUseSessionStore:
             "expired": 0,
             "cancelled": 0,
             "failed": 0,
+            "deferred_provider_interactions": 0,
         }
         with self._locked():
             session_ids = sorted({path.stem for path in self.events_path.glob("*.jsonl")})
@@ -753,6 +754,12 @@ class ComputerUseSessionStore:
                 and snapshot["active_operation_id"] is not None
                 and snapshot["active_tool_call_id"] is None
             ):
+                # An Operation proposal can be durable before its enclosing
+                # Provider interaction has completed. IterationCompleted rejects
+                # that state; do not fabricate Provider completion or fail startup.
+                if snapshot.get("active_provider_interaction_id") is not None:
+                    recovered["deferred_provider_interactions"] += 1
+                    continue
                 self.record_event(
                     session_id,
                     expected_revision=snapshot["revision"],
