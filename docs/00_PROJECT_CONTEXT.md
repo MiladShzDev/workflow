@@ -1,3 +1,11 @@
+## 2026-11-15 — ADR-080 CU-A completion Request/Session identity fence (FOCUSED LOCAL PASS; DEVELOPER-REPORTED)
+
+- Focused Backend tests run by the developer: **71 passed, 12 subtests passed in 0.62s**.
+- The result validates the Request/Session immutable identity fence at preparation, commit and durable Session persistence boundaries. It does not establish full CU-A acceptance or live macOS/TCC/E2E behavior.
+- CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A completion Request/Session identity fence (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Backend completion preparation and final commit now revalidate the exact immutable Request/Session identity bindings, including Conversation, Provider, Model and Provider fingerprint. The durable SessionStore repeats this check under the Request completion guard.
