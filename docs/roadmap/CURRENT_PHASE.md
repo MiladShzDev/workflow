@@ -789,3 +789,9 @@ undefined
 - Targeted Python `compileall` for the two changed evidence modules completed without reported errors.
 - The durable batch journal recovery slice's focused local validation is closed. This is not overall CU-A acceptance and does not authorize CU-B.
 - Continue remaining CU-A implementation with focused unit/regression and static checks. All ADR-080 E2E workflows remain deferred until the complete contract implementation is finished.
+
+## 2026-11-15 — CU-A evidence rollback recovery hardening in validation
+
+- Added a fail-safe branch that retains the durable batch journal if in-process rollback cannot remove a published record, plus a regression proving startup recovery can finish the rollback.
+- Source and regression commits: `3e09db30062cc2c783a929d576e990ebe73ed287`, `d1775c21ca672ef2dc235f140b3d280b9624067c`.
+- Focused local pytest and compile validation are pending for this latest change. The previous 45-test PASS does not cover it. CU-A remains PARTIAL; CU-B remains BLOCKED.
