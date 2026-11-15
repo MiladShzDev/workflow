@@ -592,3 +592,12 @@ undefined
 - Added unit and proposal API regressions, including rejection of a mismatched application target.
 - Developer-reported focused Backend validation: **79 passed, 27 subtests passed** using pytest -q backend/tests/test_computer_use_application_intent.py backend/tests/test_computer_use_approval_api.py.
 - Next gate: repeat the exact VS Code request and inspect the real Backend Observer result. A proposal accepted by the API is not proof of capture or no-focus behavior. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — Live VS Code observation checkpoint
+
+- **Completed evidence:** a developer-reported live `observe_ui_text` call against `com.microsoft.VSCode` returned `ui_observation_captured_untrusted` with Backend status and evidence completeness `complete`. This is the first supplied live result after the intent-admission fixes.
+- **Limitation:** the only captured text is the window title `myagent` repeated twice; AX output contains groups and unlabeled buttons but no editor/document text. The AX traversal completed, but useful/full visible-text extraction remains unproven.
+- **Safety:** source reads the target app's own focused window without activating/focusing it; output flags are `focused=false`. Captured content remains untrusted.
+- **Next acceptance gap:** investigate why VS Code exposes only a sparse Accessibility tree for this window, without changing focus or interacting with the app; add a regression if a deterministic parser/observer gap is found. Do not infer or fabricate missing UI text.
+- CU-A remains PARTIAL; CU-B remains BLOCKED.
