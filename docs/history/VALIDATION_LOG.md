@@ -65,3 +65,12 @@
 - Added focused regressions for symlinked event ledgers, symlinked snapshots and oversized regular files.
 - Source commits: `c730183f9610fa52c986bb9d828a2526bfd8d184`, `7f5f3bdd91502090c32653cde53c97554ee543ce`; test commit: `f83aaeb718a4b5fcf7f1d981f9e67991c8fdb882`.
 - Local validation is pending. No PASS is claimed. Run the focused Session Store and lifecycle regression modules before treating this hardening as validated. This is not E2E or full ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
+
+
+## 2026-11-15 — CU-A durable Session bounded no-follow reads (FOCUSED BACKEND TEST PASS; DEVELOPER-REPORTED)
+
+- Developer-reported command from `backend/`: `pytest -q tests/test_computer_use_session_store.py tests/test_computer_use_task_session_lifecycle.py tests/test_session_provider_interaction_correlation.py tests/test_task_runner_computer_use_session_admission.py`.
+- Result: **44 passed in 0.41s**.
+- This validates Session Store persistence/read regressions, lifecycle handling, Provider interaction correlation, and Task Runner Session admission after introducing bounded no-follow reads for Session snapshots and event ledgers, including symlink and oversized-file rejection tests.
+- Evidence provenance: terminal output supplied by the developer; the assistant did not execute the command and no local checkout SHA was supplied.
+- Scope: focused backend tests only. No E2E, full ADR-080 acceptance, or live macOS/TCC attribution is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED. ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
