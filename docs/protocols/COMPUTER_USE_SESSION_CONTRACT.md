@@ -561,3 +561,12 @@ When recovery encounters an active/waiting-approval Session with a durable activ
 - The cancellation-serialized Request reconciliation guard may invoke the reconciliation callback when the Request binding is either absent or equal to the requested Operation ID. A different non-empty binding and an in-flight Action admission MUST be rejected.
 - Absence of the Request-side binding is not Operation authorization. Before writing a Session event, the callback MUST validate immutable Request/Session identity and require the Session's `active_operation_id` to equal the exact terminal Operation ID. This validation runs under the Request admission/cancellation lock, preventing a concurrent Action admission from racing the reconciliation.
 - Terminal Request reconciliation retains its existing separate rules and must not emit resumable Provider feedback.
+
+
+## Implementation sequencing and final E2E acceptance gate (ADR-080)
+
+- All end-to-end (E2E) tests for ADR-080 MUST be deferred until implementation of the complete ADR-080 contract (CU-A through CU-H and all required dependencies/acceptance prerequisites) is finished. E2E tests MUST NOT be introduced or run incrementally as intermediate implementation gates.
+- During implementation, use focused unit tests, component/service regression tests, static analysis, type-checking, compilation and contract-level checks as appropriate to the changed slice. These checks do not constitute E2E acceptance.
+- Platform-specific prerequisites or diagnostics (including macOS TCC permission/process-attribution checks) may be investigated during implementation only as bounded technical checks; do not run the end-to-end Task workflow or label such checks E2E acceptance before the final gate.
+- At the final gate, execute the complete planned E2E matrix across the required Task lifecycle, multi-step observe/act/verify, completion evidence and attestation, cancellation, rejection, failure, recovery, privacy/disclosure and platform/TCC scenarios. Record exact environment, commands, results and failures in `docs/history/VALIDATION_LOG.md`.
+- Until the final E2E matrix passes, do not claim overall ADR-080 acceptance. CU-A/CU-B status remains governed by the implementation state and its non-E2E regression evidence; CU-B must not be unblocked prematurely.
