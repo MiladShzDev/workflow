@@ -1,3 +1,12 @@
+## 2026-11-15 — ADR-080 CU-A completion Request/Session identity fence (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Source commits on main: Task finalizer identity checks 980727c187605d8a46215ee979e6fc1526da82d5; SessionStore persistence-boundary identity check f095976f552f579cc80acf2710787ebc3a8a387f; regression coverage 5b408e182c850eae26f6346225dfa4cf8ba64975.
+- Added fail-closed checks for request_id, conversation_id, provider, computer_use_provider_id, computer_use_model_id, computer_use_provider_fingerprint, and computer_use_enabled, before observation, after observation, before commit, and again under the Request completion guard at durable Session persistence.
+- Regression tests cover each identity field drift, drift after attestation preparation, and persistence-boundary rejection without changing Session status.
+- Required local command (from backend/):
+  pytest -q tests/test_task_completion_finalizer.py tests/test_computer_use_session_store.py tests/test_task_completion_attestation_store.py tests/test_request_completion_guard.py tests/test_request_state_computer_use_completion.py tests/test_request_worker_task_completion_preparation.py tests/test_agent_container_computer_use_composition.py
+- Result: NOT RUN by assistant; developer local validation pending. No PASS is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
 ## 2026-11-15 — Accessibility title-only fixture failure and correction (LOCAL RETEST PENDING)
 
 - Developer-reported command from `backend/`: `pytest -q tests/test_macos_accessibility_observer.py`.
