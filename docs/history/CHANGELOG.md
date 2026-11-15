@@ -1,3 +1,11 @@
+## 2026-11-15 — ADR-080 CU-A Evidence Store reader serialization validated
+
+- Recorded developer-reported focused Backend validation: **47 tests passed, 14 subtests passed in 0.32s**; targeted `compileall` completed without reported errors.
+- The test run includes the concurrent reader/publication regression introduced with the shared-lock change.
+- See Validation Log for exact commands, scope and evidence provenance. CU-A remains PARTIAL.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A serialize Evidence Store reads with batch writes
 
 - Updated `read_observation` to acquire the same process/file lock used by batch writes and startup recovery, preventing readers from observing intermediate multi-record publication or recovery state.
