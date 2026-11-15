@@ -623,3 +623,8 @@ This confirms focused regression coverage, Swift type-check and Python compilati
 - Added focused regressions for symlinked event ledgers, symlinked snapshots and oversized regular files.
 - Source commits: `c730183f9610fa52c986bb9d828a2526bfd8d184`, `7f5f3bdd91502090c32653cde53c97554ee543ce`; test commit: `f83aaeb718a4b5fcf7f1d981f9e67991c8fdb882`.
 - Local validation is pending. No PASS is claimed. Run the focused Session Store and lifecycle regression modules before treating this hardening as validated. This is not E2E or full ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED. ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
+
+
+### Durable Session storage file-type and append bounds (implementation update; validation pending)
+
+Session storage must open lock, snapshot, and event-ledger files without following symlinks, reject non-regular filesystem objects before blocking I/O, and enforce the aggregate event-ledger byte bound before append. The implementation uses no-follow/nonblocking opens plus descriptor-level regular-file checks; event appends verify the current file size plus the new record remains within the configured ledger bound. FIFO and oversized-ledger regression tests are present. Local validation is pending; this is not yet a validation PASS.
