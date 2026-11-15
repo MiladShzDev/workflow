@@ -34,6 +34,85 @@ class MacOSAccessibilityObserverTests(unittest.TestCase):
             }],
         })
 
+    def test_task_postcondition_uses_bounded_ax_helper_and_exact_process_instance(self):
+        manager = Mock()
+        payload = {
+            "schema_version": 1,
+            "status": "complete",
+            "application_id": "com.apple.TextEdit",
+            "condition": "application_focused",
+            "observed": True,
+            "pid": 4321,
+            "process_instance_id": "4321:1793872800000",
+            "observed_at": "2026-11-15T12:00:00Z",
+            "source_adapter_id": "macos.accessibility",
+            "capability_id": "ui.accessibility",
+            "capability_operation": "verify_application_state",
+        }
+        manager.run.return_value = ProcessResult(
+            True, "Process completed successfully", json.dumps(payload), "", 0
+        )
+        observer = MacOSAccessibilityObserver(manager)
+        with patch("agent.computer_use.macos_accessibility_observer.platform.system", return_value="Darwin"):
+            result = observer.capture_task_postcondition(
+                request_id="request-task-1",
+                application_id="com.apple.TextEdit",
+                condition="application_focused",
+                timeout_seconds=9,
+            )
+
+        self.assertEqual(result, payload)
+        self.assertEqual(manager.run.call_args.args[0], "/usr/bin/swift")
+        self.assertEqual(manager.run.call_args.args[3], 9)
+        request = json.loads(manager.run.call_args.kwargs["input_data"])
+        self.assertEqual(request, {
+            "scope": "task_postcondition",
+            "application_id": "com.apple.TextEdit",
+            "condition": "application_focused",
+            "timeout_seconds": 9,
+        })
+
+    def test_task_postcondition_unavailable_ax_trust_fails_closed(self):
+        manager = Mock()
+        payload = {
+            "schema_version": 1,
+            "status": "unavailable",
+            "application_id": "com.apple.TextEdit",
+            "condition": "application_running",
+            "observed": None,
+            "pid": None,
+            "process_instance_id": None,
+            "observed_at": "2026-11-15T12:00:00Z",
+            "source_adapter_id": "macos.accessibility",
+            "capability_id": "ui.accessibility",
+            "capability_operation": "verify_application_state",
+        }
+        manager.run.return_value = ProcessResult(
+            True, "Process completed successfully", json.dumps(payload), "", 0
+        )
+        observer = MacOSAccessibilityObserver(manager)
+        with patch("agent.computer_use.macos_accessibility_observer.platform.system", return_value="Darwin"):
+            result = observer.capture_task_postcondition(
+                request_id="request-task-1",
+                application_id="com.apple.TextEdit",
+                condition="application_running",
+            )
+        self.assertIsNone(result)
+
+    def test_task_postcondition_cancellation_is_reported(self):
+        manager = Mock()
+        manager.run.return_value = ProcessResult(
+            False, "Process execution cancelled", "", "", -15, cancelled=True
+        )
+        observer = MacOSAccessibilityObserver(manager)
+        with patch("agent.computer_use.macos_accessibility_observer.platform.system", return_value="Darwin"):
+            with self.assertRaisesRegex(RuntimeError, "cancelled"):
+                observer.capture_task_postcondition(
+                    request_id="request-task-1",
+                    application_id="com.apple.TextEdit",
+                    condition="application_running",
+                )
+
     def test_observe_returns_bounded_textual_accessibility_payload(self):
         manager = Mock()
         manager.run.return_value = ProcessResult(
@@ -118,6 +197,18 @@ class MacOSAccessibilityObserverTests(unittest.TestCase):
         self.assertEqual(result["window_id"], "myagent")
         self.assertEqual(result["process_id"], 4321)
 
+    def test_task_postcondition_helper_is_read_only_and_checks_process_instance(self):
+        helper = (
+            Path(__file__).parents[1]
+            / "agent" / "computer_use" / "macos_accessibility_observer.swift"
+        ).read_text(encoding="utf-8")
+        self.assertIn('"task_postcondition"', helper)
+        self.assertIn("NSWorkspace.shared.frontmostApplication", helper)
+        self.assertIn("AXUIElementCreateApplication", helper)
+        self.assertIn("current.launchDate == launchDate", helper)
+        self.assertNotIn("activate(options:", helper)
+        self.assertNotIn("AXUIElementSetAttributeValue", helper)
+
     def test_observer_does_not_enable_or_mutate_target_accessibility_state(self):
         helper = (
             Path(__file__).parents[1]
@@ -177,7 +268,9 @@ class MacOSAccessibilityObserverTests(unittest.TestCase):
             / "agent" / "computer_use" / "macos_accessibility_observer.swift"
         ).read_text(encoding="utf-8")
         self.assertIn("kAXFocusedWindowAttribute", helper)
-        self.assertNotIn("frontmostApplication", helper)
+        observation_start = helper.index("// Read the target application's own focused window")
+        observation_end = helper.index("let selected =", observation_start)
+        self.assertNotIn("frontmostApplication", helper[observation_start:observation_end])
         self.assertIn("CFEqual($0, focusedWindow)", helper)
         self.assertIn("focusedWindowAfterRaw", helper)
         self.assertIn("CFEqual(unsafeBitCast(focusedWindowAfterRaw, to: AXUIElement.self), focusedWindow)", helper)
