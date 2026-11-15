@@ -240,7 +240,6 @@ class TaskCompletionEvidenceStore:
                         suffix=".tmp",
                         dir=self.records_path,
                     )
-                    temporary_path = Path(temporary)
                     staged.append((temporary, target))
                     with os.fdopen(fd, "wb") as stream:
                         os.fchmod(stream.fileno(), 0o600)
