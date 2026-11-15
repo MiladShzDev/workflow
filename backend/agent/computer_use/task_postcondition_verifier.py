@@ -137,8 +137,8 @@ class TaskPostconditionVerifier:
             except (UnicodeDecodeError, json.JSONDecodeError, TypeError, ValueError):
                 return rejected("task_postcondition_evidence_malformed", manifest_sha256)
             required = {
-                "application_id", "condition", "observed", "pid", "observed_at",
-                "source_adapter_id", "capability_id", "capability_operation",
+                "application_id", "condition", "observed", "pid", "process_instance_id",
+                "observed_at", "source_adapter_id", "capability_id", "capability_operation",
             }
             if not isinstance(observation, dict) or set(observation) != required:
                 return rejected("task_postcondition_evidence_schema_invalid", manifest_sha256)
@@ -152,6 +152,10 @@ class TaskPostconditionVerifier:
                 or type(observation["observed"]) is not bool
                 or type(observation["pid"]) is not int
                 or observation["pid"] <= 0
+                or not isinstance(observation["process_instance_id"], str)
+                or not observation["process_instance_id"].startswith(f"{observation['pid']}:")
+                or not observation["process_instance_id"].split(":", 1)[1].isdigit()
+                or len(observation["process_instance_id"]) > 64
             ):
                 return rejected("task_postcondition_evidence_identity_invalid", manifest_sha256)
             age = now - observed_at
