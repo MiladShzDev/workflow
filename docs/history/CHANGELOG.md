@@ -1,3 +1,9 @@
+## 2026-11-15 — ADR-080 CU-A completion identity fence — focused validation passed
+
+- Developer-reported focused Backend suite: **71 passed, 12 subtests passed in 0.62s**.
+- Request/Session identity revalidation is now covered by focused local tests across finalizer preparation, post-capture/commit checks, durable SessionStore persistence and Request completion guard composition.
+- This is focused validation only; CU-A remains PARTIAL pending remaining acceptance evidence, including live macOS/TCC and end-to-end checks.
+
 ## 2026-11-15 — ADR-080 CU-A completion Request/Session identity fence
 
 - Task completion preparation and commit now revalidate the full immutable Request/Session binding. SessionStore repeats the check under the Request completion guard immediately before durable Session completion.
