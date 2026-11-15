@@ -8,7 +8,7 @@
 - This closes the focused local validation gate for this exception-boundary slice only. Live macOS/TCC diagnostics and final ADR-080 E2E remain outstanding. CU-A remains PARTIAL; CU-B remains BLOCKED.
 
 
-## 2026-11-15 — CU-A AX element process identity binding
+## 2026-11-15 — CU-A AX element process identity binding (FOCUSED VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Hardened Task postcondition capture so the AX application element PID must equal the uniquely resolved target application's PID.
 - For a frontmost target, the AX focused-window element PID must independently match that same target process. AX PID lookup failures or mismatches fail closed as unavailable.
