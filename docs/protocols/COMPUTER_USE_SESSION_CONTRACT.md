@@ -1,3 +1,8 @@
+## 2026-11-15 — Validation note: terminal Request prompt cleanup
+
+- Developer-reported focused Flutter validation: TaskService tests **36 passed**; native inference tests **53 passed**.
+- Five target Dart files were formatted; the subsequent formatter invocation reported **0 changed**. Test execution preceded the final formatting pass. These results do not prove macOS/TCC/E2E behavior.
+
 ## 2026-11-15 — Parent Request terminal cleanup race
 
 - Prompt-registry cleanup after a failed cancellation attempt is permitted only after a status read confirms the exact parent Request ID and a terminal Request status. A live, unavailable, malformed or mismatched status must not release the retained Session prompt.
