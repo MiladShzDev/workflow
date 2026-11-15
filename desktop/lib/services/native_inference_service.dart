@@ -32,15 +32,19 @@ class ComputerUseRequestPromptRegistry {
 
   String? get(String requestId) => _prompts[requestId];
 
-  void store(String requestId, String prompt) {
+  /// Retains an active Request context without evicting another live Session.
+  ///
+  /// Returns false when the registry is full. Callers must reject the new
+  /// Computer Use admission rather than silently losing an existing prompt.
+  bool store(String requestId, String prompt) {
     if (requestId.trim().isEmpty || prompt.trim().isEmpty) {
       throw ArgumentError('A request ID and original prompt are required.');
     }
+    final alreadyStored = _prompts.containsKey(requestId);
+    if (!alreadyStored && _prompts.length >= maxEntries) return false;
     _prompts.remove(requestId);
     _prompts[requestId] = prompt;
-    while (_prompts.length > maxEntries) {
-      _prompts.remove(_prompts.keys.first);
-    }
+    return true;
   }
 
   String? remove(String requestId) => _prompts.remove(requestId);
