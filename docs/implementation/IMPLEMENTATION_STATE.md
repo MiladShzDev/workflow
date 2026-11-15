@@ -971,3 +971,12 @@ A source-only change is never called validated. A developer-reported result must
 - Developer-reported local validation at checkout `53f826e6c266cab62a37b6e17cb9ddd59e593b5b`: `flutter test test/native_inference_service_test.dart` — **49 passed**; `dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart` — **3 files, 0 changed** on the clean rerun.
 - The developer also supplied a macOS execution card showing `running_application_inventory_captured_untrusted`, status `complete`, completeness `complete`. This is evidence of inventory Action capture only, not trusted content or full CU-A acceptance.
 - CU-A remains PARTIAL; CU-B remains BLOCKED. Live TCC/process attribution, full Desktop/macOS E2E, and Backend-owned end-to-end completion acceptance remain separate gates.
+
+## 2026-11-15 — Targeted UI observation routing guard (LOCAL FLUTTER PASS)
+
+- Desktop prompt contract now gives strict read-only observation of a named, already-running application precedence over model-authored Completion or Operation proposals. It requires the legacy `observe_ui_text` Backend Action and the exact user-supplied or trusted-inventory bundle ID.
+- A model-generated `computer_use_complete` claim without a successful Backend observation result is explicitly disallowed. No guessed UI text or mutating Launch/Focus action is permitted for this request.
+- Source commits: `d9904f1201439f61b941cc526e800f09bf68f9d3`, `cde033c98fecb459ea936b4343068384237f8fa9`, `1fb7a330aa6785d0ea93d633fb7208f12926ad48`.
+- Developer-reported local validation at exact checkout `1fb7a330aa6785d0ea93d633fb7208f12926ad48`: native inference Flutter suite **49 passed**; formatter clean rerun **2 files, 0 changed**.
+- The attempted VS Code observation did not produce an accepted Action/Backend completion; the model's raw `computer_use_complete` text was rejected. No successful targeted UI capture is claimed.
+- CU-A remains PARTIAL; CU-B remains BLOCKED. The actual macOS no-focus observer capability and full Backend-owned completion acceptance remain open gates.
