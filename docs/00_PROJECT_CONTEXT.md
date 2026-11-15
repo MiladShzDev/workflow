@@ -5062,3 +5062,9 @@ The developer-reported Xcode run failed at Swift compilation because AppDelegate
 
 - Developer-reported focused Flutter test: **50 passed** before the subsequent formatter changed the three targeted Desktop files.
 - A clean formatter rerun and post-format Flutter test rerun remain pending. This is focused regression evidence only; CU-A remains PARTIAL and CU-B remains BLOCKED.
+
+## 2026-11-15 — ADR-080 CU-A completion-trigger guard post-format validation
+
+- Developer-reported clean Dart formatter check: **3 files, 0 changed**.
+- Developer-reported post-format focused Flutter suite: **50 passed**.
+- This closes validation for the focused Desktop completion-trigger guard only. CU-A remains PARTIAL and CU-B remains BLOCKED.
