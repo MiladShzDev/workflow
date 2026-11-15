@@ -3326,3 +3326,16 @@ git diff --check
   python -m compileall -q agent/computer_use/macos_accessibility_observer.py agent/computer_use/macos_adapter.py agent/computer_use/task_postcondition_evidence_capture.py agent/computer_use/task_postcondition_verifier.py
   git diff --check
 - No tests, Swift type-check, compileall or diff check were run by the assistant. Status: SOURCE + REGRESSION COMMITTED / LOCAL VALIDATION PENDING. Live Debug helper TCC attribution and Desktop/macOS E2E remain separate open gates. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — ADR-080 CU-A Task postcondition evidence provenance and process-instance binding (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Exact developer-synchronized checkout: `77e18d4413eb35c0b87bede4036c16131e81565e` on `main`; the developer supplied `git pull origin main` output showing a fast-forward from `0c8aedd24` to `77e18d441` before running validation.
+- From `backend/`, focused command covering Accessibility observer, macOS Task postcondition capture, Task evidence capture/verifier, evidence/attestation stores, finalizer and AgentContainer composition:
+  `pytest -q tests/test_macos_accessibility_observer.py tests/test_macos_task_postcondition_capture.py tests/test_task_postcondition_evidence_capture.py tests/test_task_postcondition_verifier.py tests/test_task_completion_evidence_store.py tests/test_task_completion_attestation_store.py tests/test_task_completion_finalizer.py tests/test_agent_container_computer_use_composition.py`
+- Result: **88 passed, 1 skipped, 19 subtests passed in 0.54s**.
+- `swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift` completed without reported errors.
+- Targeted `python -m compileall -q agent/computer_use/macos_accessibility_observer.py agent/computer_use/macos_adapter.py agent/computer_use/task_postcondition_evidence_capture.py agent/computer_use/task_postcondition_verifier.py` completed without reported errors.
+- `git diff --check` completed without reported errors.
+- Evidence provenance: terminal output supplied by the developer; the assistant did not execute these local commands. No full Backend suite, live Debug helper TCC responsible-process attribution, Desktop/macOS E2E or overall CU-A acceptance is claimed.
+- Status: this focused Task postcondition evidence/capture/verifier regression slice is locally validated. CU-A remains PARTIAL; CU-B remains BLOCKED. Next acceptance gate is live Debug macOS TCC attribution plus Desktop/macOS end-to-end completion-path validation.
