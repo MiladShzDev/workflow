@@ -35,11 +35,11 @@ class TaskPostconditionVerifierTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def add_evidence(self, condition, *, observed=True, observed_at=None, application_id=None, source_adapter_id="macos.accessibility"):
+    def add_evidence(self, condition, *, observed=True, observed_at=None, application_id=None, source_adapter_id="macos.accessibility", schema_version=1):
         application_id = application_id or "com.example.editor"
         observed_at = observed_at or self.now.isoformat()
         payload = {
-            "schema_version": 1,
+            "schema_version": schema_version,
             "application_id": application_id,
             "condition": condition,
             "observed": observed,
@@ -164,6 +164,21 @@ class TaskPostconditionVerifierTests(unittest.TestCase):
         )
         self.assertEqual(result.reason, "task_postcondition_evidence_identity_invalid")
         self.assertIsNone(result.attestation_candidate)
+    def test_unknown_observation_schema_version_fails_closed(self):
+        running_key, running_id = self.add_evidence(
+            "application_running", schema_version=2
+        )
+        focused_key, focused_id = self.add_evidence("application_focused")
+        result = self.verifier.verify(
+            session=self.session,
+            request_id=self.session["request_id"],
+            evidence_ids={running_key: running_id, focused_key: focused_id},
+        )
+        self.assertEqual(
+            result.reason, "task_postcondition_evidence_identity_invalid"
+        )
+        self.assertIsNone(result.attestation_candidate)
+
     def test_missing_session_revision_fails_closed(self):
         session = dict(self.session)
         session.pop("revision")
