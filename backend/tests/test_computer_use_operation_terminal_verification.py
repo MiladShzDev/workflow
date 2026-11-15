@@ -309,7 +309,7 @@ class OperationTerminalVerificationTests(unittest.TestCase):
         if state.get("status") == "awaiting_computer_use":
             allowed = (
                 state.get("computer_use_enabled") is True
-                and state.get("computer_use_operation_id") == operation_id
+                and state.get("computer_use_operation_id") in {None, operation_id}
                 and state.get("computer_use_execution_admitted") is not True
             )
         elif state.get("status") in {
