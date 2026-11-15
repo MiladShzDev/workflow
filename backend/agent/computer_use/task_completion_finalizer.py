@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 from agent.computer_use.session_store import SessionConflict
+from agent.computer_use.session_lifecycle import assert_request_session_binding
 from agent.computer_use.task_completion_attestation_store import (
     TaskCompletionAttestationNotFound,
     TaskCompletionAttestationStore,
@@ -62,15 +63,25 @@ class TaskCompletionFinalizer:
             request_completion_guard=request_completion_guard,
         )
 
-    def _active_request(self, request_id: str) -> bool:
+    def _request_session_binding_error(
+        self,
+        request_id: str,
+        session: dict[str, Any],
+    ) -> str | None:
         state = self._request_state_getter(request_id)
-        return bool(
-            isinstance(state, dict)
-            and state.get("request_id") == request_id
-            and state.get("computer_use_enabled") is True
-            and state.get("status") in {"running", "awaiting_computer_use"}
-            and state.get("computer_use_execution_admitted") is not True
-        )
+        if (
+            not isinstance(state, dict)
+            or state.get("request_id") != request_id
+            or state.get("computer_use_enabled") is not True
+            or state.get("status") not in {"running", "awaiting_computer_use"}
+            or state.get("computer_use_execution_admitted") is True
+        ):
+            return "parent_request_not_active"
+        try:
+            assert_request_session_binding(state, session)
+        except SessionConflict:
+            return "task_session_identity_mismatch"
+        return None
 
     @staticmethod
     def _session_ready(session: dict[str, Any]) -> bool:
@@ -109,18 +120,15 @@ class TaskCompletionFinalizer:
         evidence_ids: dict[str, str] | None = None,
     ) -> TaskCompletionFinalizationResult:
         """Capture/verify and persist an attestation; never mutates Session state."""
-        if not self._active_request(request_id):
-            return TaskCompletionFinalizationResult(
-                "unverified", "parent_request_not_active", None, None,
-            )
         session = self._sessions.get(session_id)
         if session is None:
             return TaskCompletionFinalizationResult(
                 "unverified", "task_session_not_found", None, None,
             )
-        if session.get("request_id") != request_id:
+        binding_error = self._request_session_binding_error(request_id, session)
+        if binding_error is not None:
             return TaskCompletionFinalizationResult(
-                "unverified", "task_session_identity_mismatch", session, None,
+                "unverified", binding_error, session, None,
             )
         if not self._session_ready(session):
             return TaskCompletionFinalizationResult(
@@ -185,9 +193,10 @@ class TaskCompletionFinalizer:
             return TaskCompletionFinalizationResult(
                 "unverified", "task_session_changed_during_verification", latest_session, None,
             )
-        if not self._active_request(request_id):
+        binding_error = self._request_session_binding_error(request_id, latest_session)
+        if binding_error is not None:
             return TaskCompletionFinalizationResult(
-                "unverified", "parent_request_not_active", latest_session, None,
+                "unverified", binding_error, latest_session, None,
             )
         record = self._attestations.persist(verification.attestation_candidate)
         return TaskCompletionFinalizationResult(
@@ -202,18 +211,15 @@ class TaskCompletionFinalizer:
         request_id: str,
     ) -> TaskCompletionFinalizationResult:
         """Append SessionCompleted using an already persisted attestation."""
-        if not self._active_request(request_id):
-            return TaskCompletionFinalizationResult(
-                "unverified", "parent_request_not_active", None, None,
-            )
         session = self._sessions.get(session_id)
         if session is None:
             return TaskCompletionFinalizationResult(
                 "unverified", "task_session_not_found", None, None,
             )
-        if session.get("request_id") != request_id:
+        binding_error = self._request_session_binding_error(request_id, session)
+        if binding_error is not None:
             return TaskCompletionFinalizationResult(
-                "unverified", "task_session_identity_mismatch", session, None,
+                "unverified", binding_error, session, None,
             )
         if not self._session_ready(session):
             return TaskCompletionFinalizationResult(
