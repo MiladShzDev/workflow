@@ -1,3 +1,11 @@
+## 2026-11-15 — ADR-080 CU-A Task evidence batch persistence
+
+- TaskCompletionEvidenceStore now supports a bounded multi-record write path. Validation, capacity checks and idempotency checks happen before publication; records are staged and fsynced before rename. If publication fails within the current process, newly published files are rolled back. The existing single-record API is preserved.
+- TaskPostconditionEvidenceCapture submits all captured postconditions as one batch and exposes no partial evidence map on failure.
+- Added Store and capture regression tests. Local validation is pending; this does not resolve helper-process TCC attribution or overall CU-A acceptance.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A Task postcondition evidence provenance and process-instance binding
 
 - Corrected Task completion evidence capture to use the trusted read-only Swift Accessibility helper instead of the osascript / System Events process query. The helper requires Accessibility trust, resolves the exact bundle ID, reads the AX application role, and for application_focused cross-checks NSWorkspace.frontmostApplication with the target application's AX focused window. It does not activate or focus the target.
