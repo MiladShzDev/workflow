@@ -1912,3 +1912,11 @@ The exact Action request fence is released only after the terminal ledger write 
 - Added regression assertions for the exact Action envelope and no-premature-completion rule.
 - Developer-reported local validation: native inference Flutter suite **49 passed**; formatter clean rerun **2 files, 0 changed** at checkout `1fb7a330aa6785d0ea93d633fb7208f12926ad48`.
 - VS Code behavioral attempt remains rejected/unverified; no observation result is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — VS Code read-only observation target binding
+
+- Fixed Backend intent matching for the explicit “currently visible UI text” request and com.microsoft.VSCode bundle ID.
+- Observation target is resolved from the leading explicit directive, so subsequent read-only safety paragraphs do not cause a false mismatch. Wrong application targets continue to fail closed.
+- Added application-intent and API admission regression tests. Developer-reported focused Backend tests: **79 passed, 27 subtests passed**.
+- This does not prove a real no-focus UI capture. CU-A remains PARTIAL; CU-B remains BLOCKED.
