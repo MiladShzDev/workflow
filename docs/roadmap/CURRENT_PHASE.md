@@ -664,3 +664,10 @@ undefined
 - Next diagnostic gate: inspect the correlated Backend log/result for the original request and proposal, including the safe failure/result code and observer helper stderr/timeout classification if present. Only after the failure is classified should a new, separately approved read-only observation be considered.
 - Scope: no captured content; no claim of observer regression, TCC failure, process identity failure, or VS Code Accessibility failure. CU-A remains PARTIAL; CU-B remains BLOCKED.
 
+
+
+## 2026-11-15 — ADR-080 CU-A Desktop completion assertion guard (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Moved the completion-trigger restriction into NativeInferenceService.completeComputerUseSession itself. A caller must supply the typed trigger; all non-modelCompletionSignal triggers return before HTTP dispatch.
+- The Chat call site supplies the explicit model-completion trigger. Added a regression requiring zero network requests for Operation decision/outcome, Action failure and parent Request terminal triggers.
+- Local Flutter test and formatter validation remain pending; no PASS is claimed. This is a narrow CU-A hardening slice, not overall CU-A acceptance. CU-B remains blocked.
