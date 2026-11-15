@@ -1,3 +1,10 @@
+## 2026-11-15 — ADR-080 CU-A completion Request/Session identity fence (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Task completion finalization now revalidates all immutable Request/Session admission bindings before and after local evidence capture. SessionStore repeats the validation under the Request completion guard and persistence lock before committing SessionCompleted.
+- Regression coverage includes Conversation, Provider, Model and Provider fingerprint drift, plus drift between preparation and final commit.
+- Source commits: 980727c187605d8a46215ee979e6fc1526da82d5, f095976f552f579cc80acf2710787ebc3a8a387f; tests: 5b408e182c850eae26f6346225dfa4cf8ba64975.
+- Local validation pending. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
 ## 2026-11-15 — macOS Accessibility title-only regression retest (FOCUSED LOCAL PASS; DEVELOPER-REPORTED)
 
 - The developer reran validation after syncing the fixture correction on `main`.
