@@ -5125,3 +5125,9 @@ The developer-reported Xcode run failed at Swift compilation because AppDelegate
 - Developer-reported clean Dart formatter check: **3 files, 0 changed**.
 - Developer-reported post-format focused Flutter suite: **50 passed**.
 - This closes validation for the focused Desktop completion-trigger guard only. CU-A remains PARTIAL and CU-B remains BLOCKED.
+
+## 2026-11-15 — CU-A Provider-interaction recovery deferral validation
+
+- Recovery no longer tries to close an Iteration while its Provider interaction is still active after an Operation proposal; it preserves the Session and reports it as deferred.
+- Source/test commits: `4f20e89489414ba44bb5d2dc4c8299a6e295e53f`, `83fd3ee5175b03232851a97fe1f7605d98b86c59`.
+- Developer-reported local validation: **37 passed** across the three focused Backend suites; targeted `compileall` completed without reported error. This closes only the focused recovery validation gate. CU-A remains PARTIAL; CU-B remains BLOCKED.
