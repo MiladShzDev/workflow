@@ -1,3 +1,11 @@
+## 2026-11-15 — Accessibility title-only fixture failure and correction (LOCAL RETEST PENDING)
+
+- Developer-reported command from `backend/`: `pytest -q tests/test_macos_accessibility_observer.py`.
+- Supplied result before correction: **1 failed, 16 passed, 1 skipped**. Failure: `test_title_only_electron_accessibility_tree_is_not_reported_complete` expected `unsupported` but received `complete`.
+- Diagnosis from repository source: fixture encoded `"myagent\\\\nmyagent"` as a literal backslash-n sequence. The classifier correctly treated that non-title string as content; the fixture did not represent the actual newline-delimited Swift output.
+- Test-only correction committed on `main`: `fafccdc4b3125d499ab9e35b36a6786320c1c34c`, using actual newline characters. No production code changed.
+- **Status: FAIL before correction / RETEST PENDING.** No post-correction pytest or Swift type-check PASS is claimed. Developer must rerun the focused pytest and `swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift` locally.
+
 ## 2026-11-15 — VS Code/Electron title-only Accessibility result regression (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 - Source/test commit directly on `main`: `210d0306eede59daca9a76e958a69b4d1cb603ec`.
