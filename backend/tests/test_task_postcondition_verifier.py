@@ -164,6 +164,7 @@ class TaskPostconditionVerifierTests(unittest.TestCase):
         )
         self.assertEqual(result.reason, "task_postcondition_evidence_identity_invalid")
         self.assertIsNone(result.attestation_candidate)
+
     def test_unknown_observation_schema_version_fails_closed(self):
         running_key, running_id = self.add_evidence(
             "application_running", schema_version=2
