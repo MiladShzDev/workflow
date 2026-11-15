@@ -8495,3 +8495,13 @@ The full Backend suite and live macOS/TCC/Desktop E2E remain unvalidated. Do not
 - Source commits: `d9904f1201439f61b941cc526e800f09bf68f9d3`, `cde033c98fecb459ea936b4343068384237f8fa9`, `1fb7a330aa6785d0ea93d633fb7208f12926ad48`.
 - Developer-reported local validation at checkout `1fb7a330aa6785d0ea93d633fb7208f12926ad48`: `flutter test test/native_inference_service_test.dart` — **49 passed**; formatter clean rerun — **2 files, 0 changed**.
 - The VS Code observation attempt was rejected and does not establish an actual UI capture. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — VS Code read-only observation intent binding correction (BACKEND FOCUSED PASS)
+
+- The correctly shaped observe_ui_text Action for com.microsoft.VSCode was rejected because intent matching did not recognize the “currently visible UI text” phrase, lacked the VS Code bundle-ID mapping, and evaluated the whole multi-paragraph prompt as one directive.
+- Corrected observation-intent parsing to recognize the phrase and exact bundle ID and bind the leading explicit observation directive while preserving exact-target fail-closed checks.
+- Added unit regressions for the exact full prompt and wrong-target rejection, plus API proposal-admission coverage.
+- Source commits: 2ba95ee55b82e6c5d3df0f91ea517fb02f4dca3c, 1f9928545d1cf1d9a0ac87906f6d82678c32a775, 92ac0c5d017ff082a5717477aabcf6930bf64630, befd066f8a52cc37dabe3e49310912bf38c3b715, 4ca61a819e8d8af6cab11f71db37a204452f4362.
+- Developer-reported validation at the local checkout: pytest -q backend/tests/test_computer_use_application_intent.py backend/tests/test_computer_use_approval_api.py — **79 passed, 27 subtests passed in 0.85s**.
+- This confirms intent binding and proposal API admission only. Actual macOS observation without activation/focus remains unverified; CU-A remains PARTIAL and CU-B remains BLOCKED.
