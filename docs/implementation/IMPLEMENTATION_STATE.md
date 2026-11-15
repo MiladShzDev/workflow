@@ -7,3 +7,10 @@
 - Targeted Python `compileall` for the evidence store, capture and macOS adapter modules completed without reported errors.
 - This validates only the focused exception-boundary regression slice. The assistant did not execute the developer's local commands. Live macOS/TCC responsible-process attribution and complete ADR-080 E2E remain outstanding.
 - CU-A remains PARTIAL; CU-B remains BLOCKED. All ADR-080 E2E remains deferred until complete contract implementation.
+
+
+## 2026-11-15 — CU-A AX element process-identity binding (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+- Native Task postcondition observation verifies the AX application element's PID and, when applicable, the focused AX window element's PID against the exact target `NSRunningApplication` process.
+- AX PID query errors or identity mismatches return an unavailable observation. Existing bundle-ID uniqueness, launch-date process-instance revalidation and no-activation behavior remain in force.
+- A source-level regression assertion was added. Focused pytest, Swift type-check and compileall remain pending local execution. Live TCC responsible-process attribution remains open. CU-A PARTIAL; CU-B BLOCKED.
