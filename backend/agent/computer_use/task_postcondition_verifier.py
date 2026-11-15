@@ -137,13 +137,15 @@ class TaskPostconditionVerifier:
             except (UnicodeDecodeError, json.JSONDecodeError, TypeError, ValueError):
                 return rejected("task_postcondition_evidence_malformed", manifest_sha256)
             required = {
-                "application_id", "condition", "observed", "pid", "process_instance_id",
+                "schema_version", "application_id", "condition", "observed", "pid", "process_instance_id",
                 "observed_at", "source_adapter_id", "capability_id", "capability_operation",
             }
             if not isinstance(observation, dict) or set(observation) != required:
                 return rejected("task_postcondition_evidence_schema_invalid", manifest_sha256)
             if (
-                observation["application_id"] != item["application_id"]
+                type(observation["schema_version"]) is not int
+                or observation["schema_version"] != 1
+                or observation["application_id"] != item["application_id"]
                 or observation["condition"] != item["condition"]
                 or observation["source_adapter_id"] != self.SOURCE_ADAPTER_ID
                 or observation["capability_id"] != self.CAPABILITY_ID
