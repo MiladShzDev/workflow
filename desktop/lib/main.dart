@@ -135,7 +135,8 @@ class _AgentShellState extends State<AgentShell> {
   final Set<String> _computerUseOperationDecidingIds = {};
   final Set<String> _computerUseOperationExecutingIds = {};
   final Map<String, Map<String, dynamic>> _computerUseExecutionStates = {};
-  final Map<String, String> _computerUseRequestPrompts = {};
+  final ComputerUseRequestPromptRegistry _computerUseRequestPrompts =
+      ComputerUseRequestPromptRegistry();
   final ComputerUseVisualCaptureLedger _computerUseVisualCaptureLedger =
       ComputerUseVisualCaptureLedger();
   final Set<String> _computerUseExecutingProposalIds = {};
@@ -879,7 +880,7 @@ class _AgentShellState extends State<AgentShell> {
     }
 
     final goal = intent is Map ? intent['goal']?.toString() : null;
-    final originalPrompt = _computerUseRequestPrompts[requestId];
+    final originalPrompt = _computerUseRequestPrompts.get(requestId);
     final prompt = NativeInferenceService.buildComputerUseOperationActionPrompt(
       actionType: actionType,
       sequence: sequence,
@@ -1286,7 +1287,7 @@ class _AgentShellState extends State<AgentShell> {
         activeConversationId != conversationId) {
       return;
     }
-    String? originalPrompt = _computerUseRequestPrompts[requestId];
+    String? originalPrompt = _computerUseRequestPrompts.get(requestId);
     if (originalPrompt == null) {
       for (final message in conversationMessages.reversed) {
         if (message['role'] == 'user' &&
@@ -1862,7 +1863,7 @@ class _AgentShellState extends State<AgentShell> {
     final requestId = 'api-${DateTime.now().microsecondsSinceEpoch}';
     final requestPrompt =
         '$promptWithContext\n\n${NativeInferenceService.computerUseOutputContract}';
-    _computerUseRequestPrompts[requestId] = prompt;
+    _computerUseRequestPrompts.store(requestId, prompt);
     setState(() {
       activeRequestId = requestId;
       taskRunning = true;
@@ -2033,12 +2034,7 @@ class _AgentShellState extends State<AgentShell> {
     final requestId =
         existingRequestId ?? 'local-${DateTime.now().microsecondsSinceEpoch}';
     if (computerUseEnabled && existingRequestId == null) {
-      _computerUseRequestPrompts[requestId] = prompt;
-      if (_computerUseRequestPrompts.length > 32) {
-        _computerUseRequestPrompts.remove(
-          _computerUseRequestPrompts.keys.first,
-        );
-      }
+      _computerUseRequestPrompts.store(requestId, prompt);
     }
     final modelId = configuration['model_kind'] == 'gguf'
         ? (configuration['model_path']?.toString() ?? '').split('/').last
@@ -2456,6 +2452,7 @@ class _AgentShellState extends State<AgentShell> {
     // The Backend confirmed cancellation. Stop the client polling lifecycle as
     // well so the sendMessage future cannot keep issuing status requests.
     _activeTaskPollingCancellation?.cancel();
+    _computerUseRequestPrompts.remove(requestId);
     setState(() {
       taskRunning = false;
       activeRequestId = null;
