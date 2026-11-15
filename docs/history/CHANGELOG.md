@@ -1920,3 +1920,10 @@ The exact Action request fence is released only after the terminal ledger write 
 - Observation target is resolved from the leading explicit directive, so subsequent read-only safety paragraphs do not cause a false mismatch. Wrong application targets continue to fail closed.
 - Added application-intent and API admission regression tests. Developer-reported focused Backend tests: **79 passed, 27 subtests passed**.
 - This does not prove a real no-focus UI capture. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — Live VS Code Accessibility observation
+
+- The exact-target VS Code `observe_ui_text` proposal now has a developer-reported successful live execution after the intent-parser/API admission fixes.
+- Backend returned `ui_observation_captured_untrusted` with complete traversal and exact target bundle ID. The selected window title was `myagent`; only that title was captured (twice), with no editor text. This is a real observer result but not a complete/meaningful UI-text extraction result.
+- Source inspection confirms the observer reads the target process's own focused window without activating/focusing the app. Evidence remains untrusted. CU-A PARTIAL; CU-B BLOCKED.
