@@ -3759,3 +3759,10 @@ Desktop retains the original User prompt in memory so later approved Operations 
 - CU-A remains PARTIAL; CU-B remains BLOCKED.
 
 **Implementation commits:** `79e06ffcdbf504d8655490f0b0f47903e5a9cff3`, `f115236cae28f3f7230da474268c5a8b8d114840`; test commit: `32825c7ff757065e036310e649904ea97b0c8bca`.
+
+
+### ADR-080 implementation sequencing — final E2E gate
+
+- All ADR-080 E2E tests are deferred until the complete contract implementation (CU-A through CU-H and required dependencies) is finished. No E2E workflow is to be run as an intermediate development gate.
+- Intermediate validation is limited to focused unit/regression tests, static checks, type-checking, compilation and contract checks. Bounded platform diagnostics such as TCC attribution investigation may be performed, but must not be represented as E2E acceptance.
+- Run and record the complete ADR-080 E2E matrix only at the final acceptance gate. Until it passes, overall ADR-080 acceptance must not be claimed and CU-B remains blocked according to the CU-A completion criteria.
