@@ -3290,3 +3290,13 @@ git diff --check
 - This validates the regression that preserves a Session with a durable Operation proposal and an unfinished Provider interaction across recovery, plus the three named focused Backend suites. It is developer-reported evidence; no local checkout SHA was supplied.
 - The compileall command is a syntax/bytecode compilation check, not a runtime or end-to-end validation. No macOS/TCC/live Desktop acceptance is implied.
 - **Status:** this recovery hardening slice is locally validated. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — ADR-080 CU-A active Request reconciliation after Operation-scope release (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Production change: `backend/agent/core/request_state.py` now permits an active Request with a released (`None`) Request-side Operation binding to enter the cancellation-serialized reconciliation callback. A different non-empty binding and active Action admission remain rejected.
+- Safety boundary: reconciliation remains inside `_computer_use_admission_lock`; the callback is not a generic authorization bypass. `reconcile_terminal_operation_session` validates immutable Request/Session bindings and the exact durable `active_operation_id` before writing `Reconciled` / `OperationVerified`.
+- Regression coverage: released-scope active Request recovery; conflicting Operation binding rejection; existing terminal-verification integration test expects Session `feedback` and cleared active Operation.
+- Command (run from `backend/`):
+  `pytest -q tests/test_computer_use_operation_action_admission.py tests/test_computer_use_operation_terminal_verification.py tests/test_computer_use_task_session_lifecycle.py tests/test_computer_use_session_store.py`
+- Result: NOT RUN BY ASSISTANT; developer local validation required. Status: PENDING. `compileall` is supplementary and does not replace pytest.
