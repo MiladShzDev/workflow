@@ -1417,6 +1417,30 @@ class _AgentShellState extends State<AgentShell> {
     }
     if (!mounted || activeConversationId != conversationId) return;
 
+    // A system-wide inventory is already the requested read-only result.
+    // Never ask the model for another proposal after it succeeds (or is
+    // unverified): that continuation can invent an unrelated launch Operation.
+    if (NativeInferenceService.isTerminalComputerUseAction(action ?? '')) {
+      final message = status == 'succeeded'
+          ? 'فهرست برنامه‌های در حال اجرا دریافت شد. عناوین پنجره‌ها در نتیجه مشاهده ثبت شده‌اند؛ محتوای محلی مشاهده‌شده همچنان داده غیرقابل‌اعتماد محسوب می‌شود.'
+          : 'نتیجه مشاهده فهرست برنامه‌ها تأیید نشد؛ برای جلوگیری از تکرار خودکار، اقدام دیگری انجام نشد.';
+      if (mounted && activeConversationId == conversationId) {
+        setState(
+          () => conversationMessages = [
+            ...conversationMessages,
+            {'role': 'assistant', 'content': message},
+          ],
+        );
+        await TaskService.appendConversationMessage(
+          conversationId,
+          role: 'assistant',
+          content: message,
+          requestId: requestId,
+        );
+      }
+      return;
+    }
+
     // A compound launch-and-interact request has a deterministic next step:
     // propose a separately approved read-only observation. Do not ask the model
     // to reinterpret the original prompt and risk proposing launch_application again.
