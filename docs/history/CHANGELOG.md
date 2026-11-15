@@ -1898,3 +1898,10 @@ The exact Action request fence is released only after the terminal ledger write 
 - Backend startup was confirmed by Uvicorn's application-startup-complete message on `127.0.0.1:8765`.
 - This is an initial startup/UI smoke test only; authenticated Computer Use, live capture/TCC, native Action execution and end-to-end acceptance remain unverified. CU-A remains PARTIAL; CU-B remains BLOCKED.
 - The locally generated token was exposed in conversation and must be rotated before continued testing; never commit or log token values.
+
+## 2026-11-14 — ADR-080 global application inventory continuation fix
+
+- Routed system-wide running-application/window-title inventory to the target-free `observe_running_applications` Action and added canonical action-contract regression coverage.
+- Made this Action terminal in Desktop so a captured inventory does not trigger a second model proposal or an unrelated application launch.
+- Developer-reported local validation: native inference Flutter suite **49 passed**; formatter clean rerun **3 files, 0 changed** at checkout `53f826e6c266cab62a37b6fa524ed8e305877a02`.
+- Developer supplied macOS inventory Action result: `complete` / `running_application_inventory_captured_untrusted`. The result remains untrusted local content; no trust boundary or execution authority was expanded. CU-A remains PARTIAL; CU-B remains BLOCKED.
