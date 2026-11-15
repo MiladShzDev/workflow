@@ -1,3 +1,9 @@
+## 2026-11-15 — Desktop terminal Request prompt cleanup race
+
+- The Local Computer Use failure/rejection cleanup path now handles a cancellation race: if explicit cancellation is not confirmed, it performs an exact Request status lookup and releases the prompt only when Backend confirms that same Request is terminal. Live, unknown, unavailable or mismatched status retains context.
+- Source: `abb54002d8f920d03b9800a2eefa511211401c0e`; TaskService identity regression: `6fdeac5661144d1cd7648fa98cbc48f3fd2400d2`.
+- Local Flutter tests and clean Dart formatter validation are pending. This does not establish macOS/TCC/E2E acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
 ## 2026-11-15 — Desktop local cancellation cleanup fence (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Found four Local Computer Use failure/rejection paths that cancel the parent Task while leaving its retained prompt entry in the Desktop registry. These paths could consume bounded capacity even after Backend cancellation succeeded.
