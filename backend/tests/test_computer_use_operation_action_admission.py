@@ -340,6 +340,48 @@ class OperationActionAdmissionTests(unittest.TestCase):
         self.assertTrue(terminal)
         self.assertEqual(terminal_status, "cancelled")
 
+    def test_reconciliation_guard_allows_released_request_scope_for_durable_session_check(self):
+        admitted = self.admit()
+        self.assertTrue(admitted.success)
+        self.assertTrue(self.request_manager.release_operation_action_admission(
+            "request-1", self.record["operation_id"], admitted.action["action_id"]
+        ))
+        self.assertTrue(self.request_manager.release_operation_scope(
+            "request-1", self.record["operation_id"]
+        ))
+
+        called = []
+        accepted, state = self.request_manager.run_if_operation_reconciliation_allowed(
+            "request-1",
+            self.record["operation_id"],
+            lambda current: called.append(current) or current,
+        )
+        self.assertTrue(accepted)
+        self.assertEqual(len(called), 1)
+        self.assertEqual(state["status"], "awaiting_computer_use")
+        self.assertIsNone(state["computer_use_operation_id"])
+
+    def test_reconciliation_guard_rejects_different_bound_operation_after_scope_release(self):
+        admitted = self.admit()
+        self.assertTrue(admitted.success)
+        self.assertTrue(self.request_manager.release_operation_action_admission(
+            "request-1", self.record["operation_id"], admitted.action["action_id"]
+        ))
+        self.assertTrue(self.request_manager.release_operation_scope(
+            "request-1", self.record["operation_id"]
+        ))
+        other_operation_id = "f" * 32
+        self.request_manager.requests["request-1"]["computer_use_operation_id"] = other_operation_id
+
+        called = []
+        accepted, _ = self.request_manager.run_if_operation_reconciliation_allowed(
+            "request-1",
+            self.record["operation_id"],
+            lambda state: called.append(True),
+        )
+        self.assertFalse(accepted)
+        self.assertEqual(called, [])
+
     def test_conversation_binding_mismatch_rejects_without_claim(self):
         result = admit_operation_action(
             _action(),
