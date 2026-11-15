@@ -5056,3 +5056,9 @@ The developer-reported Xcode run failed at Swift compilation because AppDelegate
 - Desktop completion assertions now require an explicit typed trigger at the NativeInferenceService boundary; non-completion triggers are blocked before HTTP dispatch.
 - Regression coverage is committed. Local Flutter test and formatting validation remain pending; CU-A remains PARTIAL and CU-B remains BLOCKED.
 - Details: protocols/COMPUTER_USE_SESSION_CONTRACT.md, implementation/IMPLEMENTATION_STATE.md, history/VALIDATION_LOG.md.
+
+
+## 2026-11-15 — ADR-080 CU-A completion-trigger guard validation checkpoint
+
+- Developer-reported focused Flutter test: **50 passed** before the subsequent formatter changed the three targeted Desktop files.
+- A clean formatter rerun and post-format Flutter test rerun remain pending. This is focused regression evidence only; CU-A remains PARTIAL and CU-B remains BLOCKED.
