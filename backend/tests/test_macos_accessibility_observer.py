@@ -66,6 +66,66 @@ class MacOSAccessibilityObserverTests(unittest.TestCase):
         payload = json.loads(manager.run.call_args.kwargs["input_data"])
         self.assertIsNone(payload["window_id"])
 
+    def test_title_only_electron_accessibility_tree_is_not_reported_complete(self):
+        manager = Mock()
+        output = json.loads(self._output())
+        output.update({
+            "window_id": "myagent",
+            "text": "myagent\\nmyagent",
+            "elements": [
+                {
+                    "element_id": "window.0",
+                    "role": "AXWindow",
+                    "label": "myagent",
+                    "value": "",
+                    "enabled": True,
+                    "focused": False,
+                    "editable": False,
+                    "bounds": None,
+                },
+                {
+                    "element_id": "window.0.0",
+                    "role": "AXGroup",
+                    "label": "myagent",
+                    "value": "",
+                    "enabled": True,
+                    "focused": False,
+                    "editable": False,
+                    "bounds": None,
+                },
+                {
+                    "element_id": "window.0.1",
+                    "role": "AXButton",
+                    "label": "",
+                    "value": "",
+                    "enabled": True,
+                    "focused": False,
+                    "editable": False,
+                    "bounds": None,
+                },
+            ],
+        })
+        manager.run.return_value = ProcessResult(
+            True, "Process completed successfully", json.dumps(output), "", 0
+        )
+        observer = MacOSAccessibilityObserver(manager)
+        with patch("agent.computer_use.macos_accessibility_observer.platform.system", return_value="Darwin"):
+            result = observer.observe(application_id="com.apple.TextEdit")
+
+        self.assertEqual(result["status"], "unsupported")
+        self.assertEqual(result["text"], "")
+        self.assertEqual(result["elements"], [])
+        self.assertEqual(result["window_id"], "myagent")
+        self.assertEqual(result["process_id"], 4321)
+
+    def test_observer_does_not_enable_or_mutate_target_accessibility_state(self):
+        helper = (
+            Path(__file__).parents[1]
+            / "agent" / "computer_use" / "macos_accessibility_observer.swift"
+        ).read_text(encoding="utf-8")
+        self.assertNotIn("AXUIElementSetAttributeValue", helper)
+        self.assertNotIn("AXManualAccessibility", helper)
+
     def test_observe_rejects_missing_focused_window_identity(self):
         manager = Mock()
         output = json.loads(self._output())

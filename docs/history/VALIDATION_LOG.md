@@ -1,3 +1,13 @@
+## 2026-11-15 — VS Code/Electron title-only Accessibility result regression (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+- Backend observation parsing now checks whether a `complete` AX result contains text beyond the focused-window title. If the only captured strings repeat the window title and the remaining elements are unlabeled native chrome, the result becomes `unsupported` with empty text/elements; window and process identity remain available for diagnosis.
+- Added a focused regression using the observed `myagent` / unlabeled-button shape, plus a source guard preventing any `AXUIElementSetAttributeValue` or `AXManualAccessibility` write/enable path.
+- The change does not enable Electron accessibility, activate/focus VS Code, or alter app settings. Electron's documented manual accessibility switch is a state mutation and remains out of scope.
+- **Local validation required from `backend/`:** `pytest -q tests/test_macos_accessibility_observer.py`; `swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift`. The assistant did not execute these commands. Live VS Code re-observation is also pending.
+- This correction prevents a title-only result from being mislabeled as complete; it does not make VS Code expose its editor tree. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 macOS Runner test-target compile failure: stale backend locator tests removed (LOCAL RETEST PENDING)
 
 - Developer supplied an `xcodebuild test -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS'` log. The attached full log's actual Swift diagnostics are three `Cannot find 'DevelopmentBackendLocator' in scope` errors in `RunnerTests.swift` (the tests that assert checkout virtualenv discovery, symlink rejection and incomplete-checkout rejection). Build failed before XCTest execution.

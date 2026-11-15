@@ -1,3 +1,12 @@
+## 2026-11-15 — VS Code/Electron title-only AX result fails closed
+
+- A successful `AXChildren` traversal that yields only the focused-window title/native chrome is no longer surfaced as `status=complete` UI-text evidence. The Backend now downgrades that result to `unsupported` and clears text/elements while retaining the exact window/process identity.
+- Added a regression for the observed `myagent`-only tree and a guard that the Swift observer never writes `AXManualAccessibility` or any other target-app AX attribute.
+- This is deliberately read-only. Electron documents that its Chromium accessibility tree may be disabled until assistive technology is detected or accessibility is manually enabled; the manual `AXManualAccessibility` path is a write and is excluded from this request. See https://www.electronjs.org/docs/latest/tutorial/accessibility.
+- **Validation pending:** run from `backend/`: `pytest -q tests/test_macos_accessibility_observer.py` and `swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift`. No local test, Swift type-check, or live VS Code extraction PASS is claimed. A complete VS Code editor-text result remains unproven; CU-A remains PARTIAL and CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 remove orphaned Runner locator tests (SOURCE COMMITTED; LOCAL RETEST PENDING)
 
 - Removed three stale XCTest methods referencing the absent, unused `DevelopmentBackendLocator` type. Current Debug startup remains external-backend mode.

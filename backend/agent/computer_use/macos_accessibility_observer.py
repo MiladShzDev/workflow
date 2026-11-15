@@ -16,6 +16,40 @@ from agent.computer_use.text_contract import (
 from agent.process_manager import ProcessManager
 
 
+def _has_text_beyond_window_chrome(raw: dict[str, Any]) -> bool:
+    """Return whether AX exposed text beyond a repeated window title.
+
+    Electron can expose a native AXWindow/AXGroup shell while withholding its
+    Chromium web-content tree. A successful AXChildren walk alone is therefore
+    insufficient evidence of a useful UI-text observation.
+    """
+    window_title = raw.get("window_id")
+    normalized_title = (
+        " ".join(window_title.split()).casefold()
+        if isinstance(window_title, str)
+        else ""
+    )
+
+    def is_content(value: Any) -> bool:
+        if not isinstance(value, str):
+            return False
+        normalized = " ".join(value.split()).casefold()
+        return bool(normalized) and normalized != normalized_title
+
+    text = raw.get("text")
+    if isinstance(text, str) and any(is_content(line) for line in text.splitlines()):
+        return True
+
+    elements = raw.get("elements")
+    if isinstance(elements, list):
+        for element in elements:
+            if not isinstance(element, dict):
+                continue
+            if is_content(element.get("label")) or is_content(element.get("value")):
+                return True
+    return False
+
+
 class MacOSAccessibilityObserver:
     """Extract bounded AX text from one uniquely identified application-focused window."""
 
@@ -287,6 +321,15 @@ class MacOSAccessibilityObserver:
             status = TextObservationStatus(raw["status"])
         except (TypeError, ValueError) as exc:
             raise RuntimeError("macOS Accessibility observer returned an invalid status") from exc
+        if (
+            status is TextObservationStatus.COMPLETE
+            and not _has_text_beyond_window_chrome(raw)
+        ):
+            # Electron/Chromium apps may expose only native window chrome while
+            # their web-content accessibility tree is unavailable. Do not
+            # promote a title-only traversal to a complete UI-text observation.
+            status = TextObservationStatus.UNSUPPORTED
+            raw = dict(raw, text="", elements=[])
         observed_window = raw["window_id"]
         if status in {TextObservationStatus.COMPLETE, TextObservationStatus.TRUNCATED}:
             if not isinstance(observed_window, str) or not observed_window or observed_window != observed_window.strip():
