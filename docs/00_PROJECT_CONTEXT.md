@@ -1,3 +1,12 @@
+## 2026-11-15 — ADR-080 CU-A postcondition capture exception hardening (VALIDATION PENDING)
+
+- Adapter/native observer and Evidence Store ordinary unexpected exceptions now fail closed to explicit unverified results with no evidence IDs.
+- Added regression coverage for unexpected adapter and persistence exceptions.
+- Commits: `2081345bcd56df2f728051f325dc7e287333ea8a`, `24910545bcd39382e69ca220a26c7f8b2cee2a44`, test `f0a858b0adae50ab2389a17104ef190080dbef35`.
+- Prior 47-test focused PASS predates this change. Local validation pending. CU-A PARTIAL; CU-B BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A Evidence Store read serialization validation
 
 - Developer-reported focused Backend validation: **47 tests passed, 14 subtests passed in 0.32s** across Evidence Store, postcondition capture, verifier and finalizer tests.
