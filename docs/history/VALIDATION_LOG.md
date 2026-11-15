@@ -1,3 +1,30 @@
+## 2026-11-15 — ADR-080 CU-A evidence batch rollback-recovery regression (DEVELOPER-REPORTED LOCAL PASS)
+
+- Working directory: `backend/`.
+- Command:
+  ```bash
+  pytest -q \
+    tests/test_task_completion_evidence_store.py \
+    tests/test_task_postcondition_evidence_capture.py \
+    tests/test_task_postcondition_verifier.py \
+    tests/test_task_completion_finalizer.py
+  ```
+- Result: **46 passed, 14 subtests passed in 0.24s**.
+- Command:
+  ```bash
+  python -m compileall -q \
+    agent/computer_use/task_completion_evidence_store.py \
+    agent/computer_use/task_postcondition_evidence_capture.py
+  ```
+- Result: completed without reported errors.
+- This run includes the new regression that simulates a publication failure followed by rollback failure, verifies that the transaction journal is retained, and verifies startup recovery by a subsequent Store instance.
+- Evidence provenance: terminal output supplied by the developer. The assistant did not execute these commands; no exact local checkout SHA was supplied.
+- Scope: focused Backend unit/regression tests and Python bytecode compilation only. No E2E, live macOS/TCC attribution, packaged-app or overall ADR-080 acceptance is claimed.
+- Related source/test commits: `3e09db30062cc2c783a929f576e990ebe73ed287`, `d1775c21ca672ef2dc235f140b3d280b9624067c`.
+- Status: FOCUSED LOCAL PASS (DEVELOPER-REPORTED). CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A Task evidence batch persistence (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Source changes: backend/agent/computer_use/task_completion_evidence_store.py and backend/agent/computer_use/task_postcondition_evidence_capture.py.
