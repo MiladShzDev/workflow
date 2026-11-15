@@ -4984,3 +4984,11 @@ The developer-reported Xcode run failed at Swift compilation because AppDelegate
 - Captured window identifier/title: `myagent`. Captured text: `myagent` twice; AX tree includes groups and unlabeled buttons but no editor text. Thus target-bound live capture is proven, while useful/full VS Code text extraction is not.
 - Source inspection confirms the observer reads the target app's own focused window without activating/focusing it. Returned element flags are `focused=false`. Evidence remains untrusted local-source content.
 - Current acceptance: CU-A PARTIAL; CU-B BLOCKED. See the Desktop Computer Use note, Implementation State and Validation Log for evidence details.
+
+## 2026-11-15 — VS Code Accessibility traversal failure reporting
+
+- Investigation identified that the macOS observer silently treated AXChildren query failures and malformed child values as normal leaf nodes, potentially marking a partially traversed AX tree complete. The exact cause of the earlier sparse VS Code result is not confirmed because its evidence did not include per-node AX status codes.
+- The observer now accepts .noValue as a normal leaf and marks other AXChildren errors/malformed values as truncated. Source commit: a1ac289f1ac857ef3c88f2d51d93b99761947e3; static regression guard: 31c72a5d59ed3d962958eb10e5e934206384c365.
+- Developer-reported checks: pytest -q tests/test_macos_accessibility_observer.py — 15 passed, 1 skipped; swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift — no reported errors.
+- No focus/activation/click/typing/app-setting mutation was performed; AXEnhancedUserInterface was not enabled. Re-run the same read-only VS Code observation next. A traversal complete result still does not guarantee meaningful editor text.
+- CU-A remains PARTIAL; CU-B remains BLOCKED.
