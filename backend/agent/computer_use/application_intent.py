@@ -183,8 +183,17 @@ def proposal_matches_focus_intent(request_prompt: str, proposed_application: str
 
 
 def requested_observation_application(request_prompt: str) -> str | None:
-    """Resolve only an explicit read/inspect/observe request for one application."""
-    return _explicit_target(request_prompt, _OBSERVE_ENGLISH + _OBSERVE_PERSIAN)
+    """Resolve the leading explicit observation directive for one application."""
+    message = latest_user_turn(request_prompt)
+    if message is None:
+        return None
+    normalized = " ".join(message.split())
+    # Observation requests commonly append read-only/safety constraints after
+    # the target sentence. Bind the application from that first directive,
+    # rather than requiring the entire multi-paragraph user turn to match.
+    first_sentence = re.match(r"^(.+?[.!?])(?:\s|$)", normalized)
+    directive = first_sentence.group(1) if first_sentence is not None else normalized
+    return _explicit_target(f"User: {directive}", _OBSERVE_ENGLISH + _OBSERVE_PERSIAN)
 
 
 def requested_compound_interaction_application(request_prompt: str) -> str | None:
