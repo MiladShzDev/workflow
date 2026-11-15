@@ -563,3 +563,10 @@ undefined
 - Removed the redundant AppDelegate launch override that caused applicationDidFinishLaunching: unrecognized-selector failure.
 - Debug startup requires the same 64-character lowercase-hex MYAGENT_LOCAL_CLIENT_TOKEN in the external Backend and Xcode Runner environments. Setup is documented in docs/desktop/BACKEND_SUPERVISOR.md.
 - Next validation: start Backend with the token, set the identical value in the Runner Run scheme, launch Runner, confirm Backend health and authenticated Desktop connection, then continue live ScreenCaptureKit/TCC validation. No PASS is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — ADR-080 Debug Runner startup smoke test completed
+
+- Developer confirmed that the Debug Runner launches, displays the main screen and accepts basic UI interaction when connected to the separately started Backend using the shared local client token.
+- Next validation: rotate the exposed token, then exercise an authenticated Desktop/Backend request and collect correlated Runner and Backend logs. Continue with live ScreenCaptureKit capture and macOS TCC responsible-process attribution only after the authenticated request path is confirmed.
+- This smoke test does not establish Computer Use operation completion, native Action execution or end-to-end acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
