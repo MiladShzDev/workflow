@@ -3371,3 +3371,11 @@ git diff --check
 - This validation includes the durable batch journal startup-recovery and fail-closed corrupt-journal regression tests, along with batch persistence, capture, verification and finalizer regressions. Evidence is the terminal output supplied by the developer; the assistant did not execute the local commands.
 - Scope boundary: focused Backend tests and compilation only. No full Backend suite, live macOS/TCC diagnostics, Desktop/macOS E2E or overall ADR-080 acceptance is claimed. Per product-owner sequencing, all ADR-080 E2E remains deferred until the complete contract implementation is finished.
 - **Status: FOCUSED LOCAL PASS (developer-reported). CU-A remains PARTIAL; CU-B remains BLOCKED.**
+
+## 2026-11-15 — ADR-080 CU-A preserve recovery journal after incomplete rollback (LOCAL VALIDATION PENDING)
+
+- Hardened the evidence batch exception path: the durable transaction marker is retained whenever rollback cannot remove every record published by the failed call. Store startup can then retry cleanup from the marker.
+- Added a regression that injects both a mid-publication failure and a rollback unlink failure, then verifies a newly initialized Store recovers the remaining record using the retained journal.
+- Source commit: `3e09db30062cc2c783a929d576e990ebe73ed287`; regression commit: `d1775c21ca672ef2dc235f140b3d280b9624067c`.
+- **Local validation pending.** The prior developer-reported 45-test PASS predates this additional rollback-journal-retention change and does not validate it. Run the focused four-suite Backend command recorded in the immediately preceding validation entry, then targeted `compileall` for `task_completion_evidence_store.py` and `task_postcondition_evidence_capture.py`.
+- CU-A remains PARTIAL; CU-B remains BLOCKED. No E2E was run or is authorized at this intermediate stage.
