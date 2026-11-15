@@ -451,6 +451,14 @@ void main() {
     expect(prompt, contains('"application":"TextEdit"'));
     expect(prompt, contains('"observe_ui_text"'));
     expect(prompt, contains('"application_id":"com.apple.textedit"'));
+    expect(prompt, contains('TARGETED READ-ONLY UI TEXT OBSERVATION'));
+    expect(prompt, contains('NEVER return computer_use_complete before a successful Backend observation result'));
+    expect(
+      prompt,
+      contains(
+        '{"type":"computer_use_action","action":"observe_ui_text","parameters":{"application_id":"<exact user-supplied or trusted bundle identifier>"},"timeout_seconds":30}',
+      ),
+    );
     expect(prompt, contains('GLOBAL RUNNING-APPLICATION INVENTORY'));
     expect(
       prompt,
