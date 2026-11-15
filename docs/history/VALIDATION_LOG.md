@@ -3282,3 +3282,11 @@ git diff --check
 - Developer then reran `flutter test test/native_inference_service_test.dart` against that formatted working tree — **50 tests passed** (`00:00 +50: All tests passed!`).
 - Together with the earlier 50-test run, this confirms the focused completion-trigger Service-boundary regression after formatting. Evidence was supplied directly by the developer; no local checkout SHA was included and the assistant did not execute these commands.
 - **Status:** focused post-format Flutter regression PASS; formatter clean check PASS. This remains one focused CU-A hardening slice, not full CU-A acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+## 2026-11-15 — ADR-080 CU-A Provider-interaction recovery deferral (DEVELOPER-REPORTED LOCAL PASS)
+
+- Developer ran from `backend/`: `pytest -q tests/test_session_provider_interaction_correlation.py tests/test_computer_use_session_store.py tests/test_computer_use_task_session_lifecycle.py` — **37 passed** in 0.34s.
+- Developer then ran `python -m compileall -q agent/computer_use/session_store.py` — completed without reported error.
+- This validates the regression that preserves a Session with a durable Operation proposal and an unfinished Provider interaction across recovery, plus the three named focused Backend suites. It is developer-reported evidence; no local checkout SHA was supplied.
+- The compileall command is a syntax/bytecode compilation check, not a runtime or end-to-end validation. No macOS/TCC/live Desktop acceptance is implied.
+- **Status:** this recovery hardening slice is locally validated. CU-A remains PARTIAL; CU-B remains BLOCKED.
