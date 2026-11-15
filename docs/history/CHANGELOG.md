@@ -2076,3 +2076,10 @@ The exact Action request fence is released only after the terminal ledger write 
 - The guard still rejects a different non-empty Operation binding and any in-flight Action admission. The callback runs under the existing Request admission/cancellation lock and must independently validate the exact durable Session/Operation identity; `reconcile_terminal_operation_session` performs that check before appending the Session event.
 - Added Request-state regressions for released-scope recovery and rejection of a conflicting Operation binding; updated the terminal-verification fixture to model the production guard contract. Existing end-to-end recovery regression asserts the Session reaches `feedback` and clears `active_operation_id`.
 - Local validation is pending. The developer must run the focused four-module pytest command from `backend/` and report the exact output. No PASS is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — ADR-080 CU-A active Request reconciliation after Operation-scope release (FOCUSED LOCAL VALIDATION CONFIRMED)
+
+- Developer-reported focused Backend validation: **63 passed in 0.66s** across the four Operation admission, terminal verification, Task/Session lifecycle and Session-store suites.
+- Targeted `compileall` for the four affected Backend modules completed without reported errors.
+- Validation provenance and limits are recorded in `docs/history/VALIDATION_LOG.md`. No exact local checkout SHA was supplied; no full Backend, live macOS/TCC, Desktop/macOS E2E or overall ADR-080 acceptance is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.
