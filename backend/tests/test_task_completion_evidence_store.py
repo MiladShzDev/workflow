@@ -136,6 +136,49 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
             [],
         )
 
+    def test_failed_rollback_preserves_journal_for_startup_recovery(self):
+        first = dict(self.binding)
+        second = dict(
+            self.binding,
+            condition="application_focused",
+            source_evidence_ref="local-observation-2",
+            idempotency_key="task-observation-2",
+        )
+        evidence_id = self.store._build_record(**first)["evidence_id"]
+        real_replace = os.replace
+        real_unlink = Path.unlink
+        replace_count = 0
+
+        def fail_second_publish(source, target):
+            nonlocal replace_count
+            replace_count += 1
+            if replace_count == 2:
+                raise OSError("simulated second-record publish failure")
+            return real_replace(source, target)
+
+        def fail_published_record_unlink(path, *args, **kwargs):
+            if path.name == f"{evidence_id}.json":
+                raise OSError("simulated rollback unlink failure")
+            return real_unlink(path, *args, **kwargs)
+
+        with (
+            patch(
+                "agent.computer_use.task_completion_evidence_store.os.replace",
+                side_effect=fail_second_publish,
+            ),
+            patch.object(Path, "unlink", autospec=True, side_effect=fail_published_record_unlink),
+        ):
+            with self.assertRaises(OSError):
+                self.store.store_observations([first, second])
+
+        self.assertTrue((self.root / "records" / f"{evidence_id}.json").exists())
+        journals = list((self.root / "records").glob(".task-evidence-batch-*.txn"))
+        self.assertEqual(len(journals), 1)
+
+        reopened = TaskCompletionEvidenceStore(self.root)
+        self.assertFalse((self.root / "records" / f"{evidence_id}.json").exists())
+        self.assertEqual(list((self.root / "records").glob(".task-evidence-batch-*.txn")), [])
+
     def test_store_recovery_rolls_back_batch_left_by_process_crash(self):
         records = self.root / "records"
         evidence_id = "b" * 32
