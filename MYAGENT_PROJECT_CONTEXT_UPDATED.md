@@ -60,3 +60,10 @@
 
 - Added no-follow/nonblocking regular-file checks for Session lock, snapshot and event-ledger access; event appends preflight aggregate storage bounds.
 - Added FIFO lock/read/append and aggregate append-overflow regressions. Run focused Session Store/lifecycle tests before claiming validation. See docs/history/VALIDATION_LOG.md.
+
+
+### CU-A Session Store special-file hardening — focused tests passed (2026-11-15; DEVELOPER-REPORTED)
+
+- Backend focused suites for Session Store, Session lifecycle, Provider interaction correlation and Task Runner Session admission: **48 passed in 0.52s**.
+- Covers FIFO lock/read/append rejection and aggregate event-ledger append bounds. The lock FIFO test setup correction is committed: `0e2a8704d143d8b40e707a711fc906e6533e7046`.
+- Focused validation only; CU-A remains PARTIAL, CU-B remains BLOCKED and ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies. See `docs/history/VALIDATION_LOG.md`.
