@@ -1993,8 +1993,18 @@ class _AgentShellState extends State<AgentShell> {
     final cancelled = await TaskService.cancelTask(requestId);
     if (cancelled) {
       _computerUseRequestPrompts.remove(requestId);
+      return true;
     }
-    return cancelled;
+
+    // Cancellation can lose a race with a Request that has already reached a
+    // terminal state. Release the exact prompt only after the Backend confirms
+    // that same Request is terminal; keep it when status is unavailable/live.
+    final request = await TaskService.getTaskStatus(requestId);
+    if (request != null &&
+        TaskService.isTerminalStatus(request['status']?.toString())) {
+      _computerUseRequestPrompts.remove(requestId);
+    }
+    return false;
   }
 
   Future<void> _sendLocalPrompt(
