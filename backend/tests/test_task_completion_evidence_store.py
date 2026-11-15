@@ -318,6 +318,36 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
         with self.assertRaises(TaskEvidenceConflict):
             self.read_record(record["evidence_id"])
 
+    def test_lock_fifo_is_rejected_without_blocking(self):
+        os.mkfifo(self.store.lock_path)
+        with self.assertRaisesRegex(ValueError, "not a regular file"):
+            self.store_record()
+
+    def test_record_fifo_is_rejected_without_blocking(self):
+        evidence_id = hashlib.sha256(
+            json.dumps({
+                "request_id": self.binding["request_id"],
+                "session_id": self.binding["session_id"],
+                "idempotency_key": self.binding["idempotency_key"],
+            }, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()[:32]
+        os.mkfifo(self.root / "records" / f"{evidence_id}.json")
+        with self.assertRaises(TaskEvidenceConflict):
+            self.read_record(evidence_id)
+
+    def test_oversized_record_is_rejected_before_read(self):
+        evidence_id = hashlib.sha256(
+            json.dumps({
+                "request_id": self.binding["request_id"],
+                "session_id": self.binding["session_id"],
+                "idempotency_key": self.binding["idempotency_key"],
+            }, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()[:32]
+        path = self.root / "records" / f"{evidence_id}.json"
+        path.write_bytes(b"x" * (self.store.MAX_RECORD_BYTES + 1))
+        with self.assertRaises(TaskEvidenceConflict):
+            self.read_record(evidence_id)
+
 
 if __name__ == "__main__":
     unittest.main()
