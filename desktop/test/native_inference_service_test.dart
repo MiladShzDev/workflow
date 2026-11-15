@@ -18,6 +18,40 @@ Future<void> _initializeLocalBackendAuthForTest() async {
 }
 
 void main() {
+  group('ComputerUseRequestPromptRegistry', () {
+    test('bounds prompt retention for every Provider path', () {
+      final registry = ComputerUseRequestPromptRegistry(maxEntries: 2);
+      registry.store('request-1', 'first prompt');
+      registry.store('request-2', 'second prompt');
+      registry.store('request-3', 'third prompt');
+
+      expect(registry.length, 2);
+      expect(registry.get('request-1'), isNull);
+      expect(registry.get('request-2'), 'second prompt');
+      expect(registry.get('request-3'), 'third prompt');
+    });
+
+    test('refreshes insertion order and removes terminal request context', () {
+      final registry = ComputerUseRequestPromptRegistry(maxEntries: 2);
+      registry.store('request-1', 'first prompt');
+      registry.store('request-2', 'second prompt');
+      registry.store('request-1', 'updated prompt');
+      registry.store('request-3', 'third prompt');
+
+      expect(registry.get('request-1'), 'updated prompt');
+      expect(registry.get('request-2'), isNull);
+      expect(registry.remove('request-1'), 'updated prompt');
+      expect(registry.get('request-1'), isNull);
+    });
+
+    test('rejects invalid registry bounds and empty context', () {
+      expect(() => ComputerUseRequestPromptRegistry(maxEntries: 0), throwsArgumentError);
+      final registry = ComputerUseRequestPromptRegistry();
+      expect(() => registry.store(' ', 'prompt'), throwsArgumentError);
+      expect(() => registry.store('request-1', ' '), throwsArgumentError);
+    });
+  });
+
   test('extracts only an exact bounded Computer Use completion object', () {
     final result = NativeInferenceService.extractComputerUseCompletion(
       jsonEncode({
