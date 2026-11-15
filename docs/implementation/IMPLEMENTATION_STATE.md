@@ -22,3 +22,11 @@
 - Developer-reported targeted `compileall` for `macos_accessibility_observer.py` and `macos_adapter.py` completed without reported errors.
 - This validates the focused regression, native Swift type-check and Python compilation for the AX process-identity binding change. It does not validate live TCC responsible-process attribution or full ADR-080 acceptance. The assistant did not execute the commands; no local checkout SHA was supplied.
 - CU-A remains PARTIAL; CU-B remains BLOCKED. E2E remains deferred until the complete CU-A through CU-H contract implementation and required dependencies are finished.
+
+## 2026-11-15 — CU-A Desktop parent-Request cancellation reconciliation (SOURCE + TEST COMMITTED; VALIDATION PENDING)
+
+- Added TaskCancellationResolution and TaskService.cancelTaskAndResolve: a failed cancel call is resolved as alreadyTerminal only by a validated status response for the same Request ID with a terminal state; all other cases remain unresolved.
+- Integrated the shared result into normal Desktop parent-Task cancellation and existing Computer Use setup-failure cleanup. Exact prompt release and polling shutdown occur only for confirmed cancellation or exact-Request terminal state.
+- Added five focused tests covering confirmed cancellation, cancellation/terminal race, live Request, mismatched Request identity and blank Request ID.
+- Commits: a4561681d1dbc36e5fbd4e5df94e5f5ddbf37737, 172a15f61d3cd71aaf8bc3b40e404bc6575e8f88, test 871949513472223e29e7526e5a8cfa9f37fe8296.
+- Flutter tests and formatter are pending developer-local execution. This closes no Backend Session transition and no macOS/TCC requirement. CU-A remains PARTIAL; CU-B remains BLOCKED; E2E remains deferred.
