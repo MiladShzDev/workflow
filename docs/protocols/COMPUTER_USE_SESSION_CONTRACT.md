@@ -543,3 +543,11 @@ The focused Desktop regression suite was developer-reported as **50 passed** bef
 ## 2026-11-15 — Desktop completion-trigger guard post-format validation
 
 The developer confirmed a clean Dart formatter check (**3 files, 0 changed**) and reran the focused Flutter test after formatting (**50 passed**). This closes validation for the Desktop completion-trigger guard slice only; the overall CU-A acceptance status remains PARTIAL and CU-B remains BLOCKED.
+
+## 2026-11-15 — Provider-interaction recovery deferral
+
+When recovery encounters an active/waiting-approval Session with a durable active Operation proposal but an unfinished `active_provider_interaction_id`, it MUST NOT synthesize `IterationCompleted` or Provider-interaction completion. The Session is left unchanged and counted in `deferred_provider_interactions` so the startup recovery pass does not attempt an invalid state transition. This deferral is not a claim that the Provider interaction completed or that the Operation may be replayed.
+
+- Regression coverage: `test_recovery_defers_operation_proposal_with_active_provider_interaction`.
+- Commits: `4f20e89489414ba44bb5d2dc4c8299a6e295e53f`, `83fd3ee5175b03232851a97fe1f7605d98b86c59`.
+- Developer-reported validation: three focused Backend suites, **37 passed**; targeted `compileall` completed without reported error. Overall CU-A remains PARTIAL; CU-B remains BLOCKED.
