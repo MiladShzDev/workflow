@@ -1,3 +1,30 @@
+## 2026-11-15 — ADR-080 CU-A Evidence Store reader serialization (DEVELOPER-REPORTED LOCAL PASS)
+
+- Working directory: `backend/`.
+- Command:
+  ```bash
+  pytest -q \
+    tests/test_task_completion_evidence_store.py \
+    tests/test_task_postcondition_evidence_capture.py \
+    tests/test_task_postcondition_verifier.py \
+    tests/test_task_completion_finalizer.py
+  ```
+- Result: **47 passed, 14 subtests passed in 0.32s**.
+- Command:
+  ```bash
+  python -m compileall -q \
+    agent/computer_use/task_completion_evidence_store.py \
+    agent/computer_use/task_postcondition_evidence_capture.py
+  ```
+- Result: completed without reported errors.
+- This run includes the threaded regression proving `read_observation` waits on the shared Store lock while a multi-record batch is partially published.
+- Evidence provenance: terminal output supplied by the developer. The assistant did not execute these commands; no exact local checkout SHA was supplied.
+- Scope: focused Backend unit/regression tests and Python bytecode compilation only. No E2E, live macOS/TCC attribution, packaged-app or overall ADR-080 acceptance is claimed.
+- Related source/test commits: `2ff3e458fe703a34c1a264d6eb84f39b41d00611`, `c3efb9622063d65bf636a2657ef90135c34789a8`.
+- Status: FOCUSED LOCAL PASS (DEVELOPER-REPORTED). CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A Evidence Store reader serialization (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 - Source: `backend/agent/computer_use/task_completion_evidence_store.py`; regression: `backend/tests/test_task_completion_evidence_store.py`.
