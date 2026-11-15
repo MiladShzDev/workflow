@@ -1,3 +1,12 @@
+## 2026-11-15 — ADR-080 CU-A evidence batch rollback recovery (FOCUSED LOCAL VALIDATION PASS)
+
+- Hardened rollback handling: if a published record cannot be removed during immediate rollback, the durable transaction marker is preserved for recovery on the next Store initialization.
+- Added regression coverage for publication failure + rollback failure + subsequent startup recovery.
+- Developer-reported validation from `backend/`: focused four-module suite **46 passed, 14 subtests passed in 0.24s**; evidence Store/capture `compileall` completed without reported errors.
+- This closes the focused validation loop for this evidence-batch reliability slice only. Remaining CU-A acceptance gaps, including live macOS/TCC process attribution and final E2E matrix, remain open. CU-A PARTIAL; CU-B BLOCKED.
+
+---
+
 ## 2026-11-15 — ADR-080 CU-A evidence batch reliability slice (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Task postcondition evidence capture now uses one bounded Store batch instead of sequential per-record writes.
