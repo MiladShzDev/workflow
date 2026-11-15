@@ -1617,7 +1617,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             or observation["pid"] <= 0
             or not isinstance(observation.get("process_instance_id"), str)
             or re.fullmatch(
-                rf"{observation['pid']}:[0-9]{1,16}",
+                rf"{observation['pid']}:[0-9]{{1,16}}",
                 observation["process_instance_id"],
             ) is None
             or observation.get("source_adapter_id") != "macos.accessibility"
