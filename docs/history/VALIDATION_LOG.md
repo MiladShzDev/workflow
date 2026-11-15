@@ -1,3 +1,11 @@
+## 2026-11-15 — Desktop terminal-Request prompt cleanup race (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+- Follow-up inspection found a capacity leak: `_cancelTaskAndReleaseComputerUsePrompt` removed the retained prompt only when the cancellation endpoint returned `cancelled`. If cancellation lost a race with an already-terminal Request (for example, Backend had already marked it `failed`), cancellation returned false and the exact prompt could remain retained indefinitely.
+- The helper now checks the exact Request through `TaskService.getTaskStatus` after an unconfirmed cancellation and removes the prompt only if the Backend confirms that same Request is in a terminal status. Unknown/live/mismatched status keeps the prompt.
+- Source commit: `abb54002d8f920d03b9800a2eefa511211401c0e`; focused TaskService regression commit: `6fdeac5661144d1cd7648fa98cbc48f3fd2400d2`.
+- **Local validation pending:** from `desktop/`, run `flutter test test/services/task_service_test.dart` and `flutter test test/native_inference_service_test.dart`; run `dart format --set-exit-if-changed lib/main.dart lib/services/task_service.dart lib/services/native_inference_service.dart test/services/task_service_test.dart test/native_inference_service_test.dart` after formatting. No PASS is claimed for this follow-up yet.
+- The preceding local report of 53 passing native-inference tests predates this follow-up source/test change. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
 ## 2026-11-15 — Desktop cancellation-cleanup follow-up focused Flutter validation (DEVELOPER-REPORTED PASS)
 
 - After the Local Computer Use cancellation-cleanup helper was committed in source commit `600e3930effc0a43252dc28274ca9fb3662975d3`, the developer reran from `desktop/`: `flutter test test/native_inference_service_test.dart`.
