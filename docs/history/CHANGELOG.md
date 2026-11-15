@@ -58,3 +58,10 @@
 
 - Added no-follow/nonblocking regular-file validation for Session lock, snapshot and event-ledger access, and preflight aggregate-size enforcement for event appends.
 - Added FIFO and append-overflow regression tests. Local validation pending; no PASS claimed.
+
+
+## 2026-11-15 — Session Store special-file regression validation passed
+
+- Developer-reported focused Backend validation: **48 passed in 0.52s** across Session Store, Session lifecycle, Provider interaction correlation and Task Runner Session admission.
+- Fixed the FIFO lock test's setup to tolerate an absent initial lock file (`unlink(missing_ok=True)`); test fix commit: `0e2a8704d143d8b40e707a711fc906e6533e7046`.
+- This is focused regression evidence only; CU-A remains PARTIAL, CU-B remains BLOCKED, and no E2E or overall ADR-080 acceptance is claimed.
