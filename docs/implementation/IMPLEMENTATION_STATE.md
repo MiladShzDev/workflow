@@ -3,6 +3,7 @@
 - Added ComputerUseRequestPromptRegistry with a configurable positive capacity (default 32), insertion-order eviction, refresh-on-reinsert and explicit removal.
 - Replaced the Local-only ad hoc map cap with the shared registry, so API Provider Session prompts are bounded too. Confirmed parent Task cancellation removes the exact Request's retained prompt; Operation cancellation deliberately leaves parent Session context intact.
 - Added three focused registry regressions for bounded eviction, refresh/removal and invalid inputs. No Backend authority, Session event, Operation approval or OS capability changed.
+- Source/test commits: `0342c650eae0ed37399484db7595b4675e5daa67`, `3d7fedcb38ca0e745df457edb55bbf0c91602cf3`, `4f5d4ad203cd4e93d027cff2d65db387a796a093`, `8335cd7ba55de7b90bd3ebf237a7ce04184a3402`.
 - Validation pending from desktop/: flutter test test/native_inference_service_test.dart and dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart. No PASS is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED.
 
 ---
