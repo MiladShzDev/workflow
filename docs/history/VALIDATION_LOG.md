@@ -3109,3 +3109,15 @@ git diff --check
 - **Read-only check:** source inspection of `backend/agent/computer_use/macos_accessibility_observer.swift` shows process lookup by exact bundle ID and retrieval of that process's `AXFocusedWindow`; no activation/focus API is used. Returned AX flags are `focused=false`. This is source-level confirmation of the intended no-activation implementation, not a complete OS event audit.
 - **Evidence provenance:** developer supplied the live execution output. Observation ref `G9dgaLkOUy7IKtQ_em8nYuk9b9KZU1NItNi9jMVHbOI`; content SHA-256 `f014d7e704c38bccc29fe22182453272a47f9aaa598d0656addf8a0b89a9c37f`. The content is explicitly untrusted; no test command was run for this live observation.
 - **Status:** live target-bound observer execution PASS; meaningful/full VS Code UI text extraction NOT ESTABLISHED. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+## 2026-11-15 — VS Code AX child traversal failure visibility (DEVELOPER-REPORTED FOCUSED PASS)
+
+- Source commit: a1ac289f1ac857ef3c88f2d51d93b99761947e3e.
+- Regression test commit: 31c72a5d59ed3d962958eb10e5e934206384c365.
+- Developer-run command from backend/: pytest -q tests/test_macos_accessibility_observer.py.
+- Result: 15 passed, 1 skipped in 0.07s.
+- Developer-run Swift check from backend/: swiftc -typecheck agent/computer_use/macos_accessibility_observer.swift; command returned to the shell without reported errors.
+- Change under test: AXError .noValue is treated as an ordinary leaf; other AXChildren query failures and malformed child values set the observer's truncated flag rather than being silently accepted as leaves.
+- Investigation status: the old behavior could silently omit a subtree while reporting complete, but the earlier VS Code observation did not retain per-node AX error codes. Therefore this is a plausible defect addressed in the observer, not proof that it caused the specific sparse VS Code output.
+- Safety boundary: no app focus/activation/click/typing or setting mutation was performed. AXEnhancedUserInterface was not enabled.
+- Validation scope: focused Python observer tests and Swift type-check only. No live observation rerun, full Backend suite, packaged macOS/TCC, or Desktop/macOS E2E validation is claimed. Next step is the same read-only VS Code observation, checking status and captured content. CU-A remains PARTIAL; CU-B remains BLOCKED.
