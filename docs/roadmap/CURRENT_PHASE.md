@@ -60,3 +60,10 @@
 
 - Implemented no-follow/nonblocking regular-file opens for Session lock, snapshot and event-ledger paths and preflight aggregate-size checks on append.
 - Added focused FIFO and append-overflow regressions. Run targeted Session Store/lifecycle tests before marking this slice validated. CU-A remains PARTIAL; CU-B remains BLOCKED; E2E remains deferred.
+
+
+## 2026-11-15 — CU-A Session Store special-file hardening validated
+
+- Developer-reported focused Backend suite: **48 passed in 0.52s** across Session Store, Session lifecycle, Provider interaction correlation and Task Runner Session admission.
+- FIFO lock/read/append rejection and aggregate append-overflow regressions passed. The test setup correction is committed as `0e2a8704d143d8b40e707a711fc906e6533e7046`.
+- Continue CU-A implementation; CU-A remains PARTIAL, CU-B remains BLOCKED, and ADR-080 E2E remains deferred until full CU-A through CU-H implementation and required dependencies are complete.
