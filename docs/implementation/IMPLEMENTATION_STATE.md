@@ -1020,3 +1020,11 @@ A source-only change is never called validated. A developer-reported result must
 - Developer-reported local command: `flutter test test/native_inference_service_test.dart` — **49 passed**. The following formatter command reported `Formatted ... (3 changed)`; it modified `lib/main.dart`, `lib/services/native_inference_service.dart` and `test/native_inference_service_test.dart`. The test was run before formatting and was not rerun afterward; checkout SHA was not supplied.
 - Validation scope is the focused NativeInference Flutter test module. The formatter output is not evidence of a clean no-change check. Repeat the test after formatting before treating the formatted working tree as validated.
 - The duplicate-execution fix does not resolve sparse VS Code Accessibility text. The previously supplied live observation captured only `myagent` twice. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — Post-format Flutter regression rerun (DEVELOPER-REPORTED PASS)
+
+- After the formatter changed the three specified Desktop files, the developer reran `flutter test test/native_inference_service_test.dart` from `desktop/`.
+- Supplied terminal result: `00:00 +49: All tests passed!`
+- This closes the previously noted post-format focused Flutter-test rerun. The formatter's three local file changes are preserved. No exact checkout SHA was supplied, and this remains focused unit/regression evidence rather than Desktop/macOS E2E or live VS Code AX-content acceptance.
+- CU-A remains PARTIAL; CU-B remains BLOCKED.

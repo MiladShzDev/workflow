@@ -8530,3 +8530,11 @@ The full Backend suite and live macOS/TCC/Desktop E2E remain unvalidated. Do not
 - Source commits: `fff12a0b589ec7fbfd33cc0c7ed232170b5dcbf7`, `5c970c2acc0690401baedb92ae0991fd3f89b3fb`; regression test: `1b6606651520f10bddb848ba3346322ca773dc28`.
 - Developer-reported local test: `flutter test test/native_inference_service_test.dart` — **49 passed**. The subsequent formatter invocation changed all three specified files; rerun the test after formatting before treating that formatted working tree as validated. No checkout SHA was supplied.
 - Duplicate Action prevention is separate from the still-sparse VS Code AX content. CU-A remains PARTIAL; CU-B remains BLOCKED. Preserve all local formatter changes and runtime data.
+
+
+## 2026-11-15 — Post-format Flutter regression rerun (DEVELOPER-REPORTED PASS)
+
+- After the formatter changed the three specified Desktop files, the developer reran `flutter test test/native_inference_service_test.dart` from `desktop/`.
+- Supplied terminal result: `00:00 +49: All tests passed!`
+- This closes the previously noted post-format focused Flutter-test rerun. The formatter's three local file changes are preserved. No exact checkout SHA was supplied, and this remains focused unit/regression evidence rather than Desktop/macOS E2E or live VS Code AX-content acceptance.
+- CU-A remains PARTIAL; CU-B remains BLOCKED.

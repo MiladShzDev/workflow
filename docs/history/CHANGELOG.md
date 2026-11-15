@@ -1942,3 +1942,11 @@ The exact Action request fence is released only after the terminal ledger write 
 - The terminal rule requires the original prompt to be explicitly strict read-only visible-UI-text observation; compound launch-and-interact and generic observation workflows retain their continuation path.
 - Commits: `fff12a0b589ec7fbfd33cc0c7ed232170b5dcbf7`, `5c970c2acc0690401baedb92ae0991fd3f89b3fb`, `1b6606651520f10bddb848ba3346322ca773dc28`.
 - Developer-reported focused Flutter test: 49 passed. Formatter subsequently changed the three requested files; rerunning the test after formatting remains pending. This does not close CU-A or unblock CU-B.
+
+
+## 2026-11-15 — Post-format Flutter regression rerun (DEVELOPER-REPORTED PASS)
+
+- After the formatter changed the three specified Desktop files, the developer reran `flutter test test/native_inference_service_test.dart` from `desktop/`.
+- Supplied terminal result: `00:00 +49: All tests passed!`
+- This closes the previously noted post-format focused Flutter-test rerun. The formatter's three local file changes are preserved. No exact checkout SHA was supplied, and this remains focused unit/regression evidence rather than Desktop/macOS E2E or live VS Code AX-content acceptance.
+- CU-A remains PARTIAL; CU-B remains BLOCKED.

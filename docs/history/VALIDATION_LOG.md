@@ -3133,3 +3133,11 @@ git diff --check
 - **Important sequencing/limitation:** the Flutter tests ran before the formatter modified those files. The test suite has not yet been rerun against the post-format working tree. The formatter output is not a clean no-change check. No exact local checkout SHA was included in the supplied terminal output. Preserve the three local formatter changes; do not overwrite or stage them as part of this docs-only update.
 - **Behavioral cause/fix:** Desktop previously resumed model inference after a successful strict read-only `observe_ui_text`; the model re-proposed the same Action, creating a second approval and a second actual observation. The terminal rule now applies only when the original prompt is explicitly strict read-only visible-UI-text observation. Compound launch-and-interact workflows and generic observation continuation remain enabled.
 - **Scope:** focused Flutter regression suite PASS at the pre-format state. Post-format test rerun pending. This does not establish full Desktop/macOS E2E, live TCC, complete VS Code editor-text extraction, or overall ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — Post-format Flutter regression rerun (DEVELOPER-REPORTED PASS)
+
+- After the formatter changed the three specified Desktop files, the developer reran `flutter test test/native_inference_service_test.dart` from `desktop/`.
+- Supplied terminal result: `00:00 +49: All tests passed!`
+- This closes the previously noted post-format focused Flutter-test rerun. The formatter's three local file changes are preserved. No exact checkout SHA was supplied, and this remains focused unit/regression evidence rather than Desktop/macOS E2E or live VS Code AX-content acceptance.
+- CU-A remains PARTIAL; CU-B remains BLOCKED.

@@ -222,3 +222,11 @@ The three analyzer findings were compared against the implementation baseline; t
 - Source commits: `fff12a0b589ec7fbfd33cc0c7ed232170b5dcbf7`, `5c970c2acc0690401baedb92ae0991fd3f89b3fb`; regression test: `1b6606651520f10bddb848ba3346322ca773dc28`.
 - Developer-reported local Flutter test: `flutter test test/native_inference_service_test.dart` — **49 passed**. The subsequent formatter command reported **3 files changed**; this is not a clean no-change formatter check, and the test was not rerun after formatting. Checkout SHA was not supplied.
 - Next: rerun the same strict read-only VS Code request and confirm exactly one approval/observation. Editor-text extraction remains a separate open issue; the last supplied live result contained only `myagent` twice. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+
+## 2026-11-15 — Post-format Flutter regression rerun (DEVELOPER-REPORTED PASS)
+
+- After the formatter changed the three specified Desktop files, the developer reran `flutter test test/native_inference_service_test.dart` from `desktop/`.
+- Supplied terminal result: `00:00 +49: All tests passed!`
+- This closes the previously noted post-format focused Flutter-test rerun. The formatter's three local file changes are preserved. No exact checkout SHA was supplied, and this remains focused unit/regression evidence rather than Desktop/macOS E2E or live VS Code AX-content acceptance.
+- CU-A remains PARTIAL; CU-B remains BLOCKED.
