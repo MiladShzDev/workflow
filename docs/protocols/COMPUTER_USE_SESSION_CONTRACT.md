@@ -1,3 +1,9 @@
+## 2026-11-15 — Desktop Session prompt-context lifecycle hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Desktop now uses a bounded ComputerUseRequestPromptRegistry for original prompts required by later Operation continuation. The 32-entry bound applies to both Local and API Provider flows, rather than only the Local path.
+- A confirmed parent Task cancellation removes that Request's prompt context immediately. Operation-level cancellation does not remove it because the parent Session may remain active for a later, separately approved Operation.
+- This is local Desktop context retention only; Backend Request/Session state and completion authority are unchanged. Focused Flutter regression and formatter checks are pending. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
 ## 2026-11-15 — Completion Request/Session identity fence validation
 
 Developer-reported focused Backend validation from `backend/`: **71 passed, 12 subtests passed in 0.62s** across Task completion finalizer, SessionStore, attestation store, Request completion guard/state, worker preparation and AgentContainer composition. This is a focused regression PASS for the identity fence, not full CU-A acceptance. Live macOS/TCC and end-to-end acceptance remain open; CU-A remains PARTIAL and CU-B remains BLOCKED.
