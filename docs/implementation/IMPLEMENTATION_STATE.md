@@ -9,7 +9,7 @@
 - CU-A remains PARTIAL; CU-B remains BLOCKED. All ADR-080 E2E remains deferred until complete contract implementation.
 
 
-## 2026-11-15 — CU-A AX element process-identity binding (SOURCE IMPLEMENTED; VALIDATION PENDING)
+## 2026-11-15 — CU-A AX element process-identity binding (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Native Task postcondition observation verifies the AX application element's PID and, when applicable, the focused AX window element's PID against the exact target `NSRunningApplication` process.
 - AX PID query errors or identity mismatches return an unavailable observation. Existing bundle-ID uniqueness, launch-date process-instance revalidation and no-activation behavior remain in force.
