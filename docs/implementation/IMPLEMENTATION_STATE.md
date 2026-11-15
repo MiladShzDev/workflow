@@ -62,3 +62,10 @@
 - Includes regression coverage for symlinked Session event ledgers, symlinked snapshots and oversized regular files.
 - Evidence was supplied as local terminal output by the developer; the assistant did not execute the command and no local checkout SHA was supplied.
 - Focused backend validation only. CU-A remains PARTIAL; CU-B remains BLOCKED. No E2E or overall ADR-080 acceptance is claimed.
+
+
+## 2026-11-15 — Session Store special-file and append-bound hardening (SOURCE + TESTS COMMITTED; VALIDATION PENDING)
+
+- Session lock, snapshot and event-ledger operations now reject symlinks and non-regular files before blocking I/O; event appends enforce the aggregate ledger-size bound before mutation.
+- Regression tests cover FIFO lock/read/append paths and aggregate append overflow.
+- Local tests have not yet been run for this latest change. CU-A remains PARTIAL; CU-B remains BLOCKED. No E2E or ADR-080 acceptance is claimed.
