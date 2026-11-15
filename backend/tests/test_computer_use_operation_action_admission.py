@@ -313,6 +313,12 @@ class OperationActionAdmissionTests(unittest.TestCase):
     def test_reconciliation_guard_uses_fresh_active_or_terminal_request_state(self):
         admitted = self.admit()
         self.assertTrue(admitted.success)
+        blocked, _ = self.request_manager.run_if_operation_reconciliation_allowed(
+            "request-1",
+            self.record["operation_id"],
+            lambda state: state["status"],
+        )
+        self.assertFalse(blocked)
         self.assertTrue(self.request_manager.release_operation_action_admission(
             "request-1", self.record["operation_id"], admitted.action["action_id"]
         ))
