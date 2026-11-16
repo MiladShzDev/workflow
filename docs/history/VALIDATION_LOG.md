@@ -1,3 +1,19 @@
+## 2026-11-16 — Unified Chat paperclip attachment boundary (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added one general paperclip picker using `FileType.any`; arbitrary file extensions can be selected and previewed, one attachment per message. Unsupported format/Provider/model combinations fail closed with `Not supported`.
+- Ordinary Local GGUF/Ollama accepts bounded UTF-8 text/reference files. JPEG/PNG/WebP image dispatch is supported through verified GGUF vision or Ollama only after its live model capability response confirms `vision`. Other document, archive, audio/video formats and remote/API Providers remain unsupported until extraction/transport contracts exist.
+- Ollama image dispatch requires an opaque local Request ID and rechecks that the Request is still running immediately before sending image bytes. Computer Use remains on the existing TXT/Markdown/JSON/CSV digest-bound approval and one-time disclosure path; image/binary attachments are rejected in Computer Use.
+- File limits: 20 MiB picker selection, 64 KiB UTF-8 text, 4 MiB image. Selected bytes are transient and not persisted in chat history.
+- Regression coverage added for attachment classification/capability policy, composer picker/clear callbacks, Local Ollama image request serialization, Computer Use image rejection, Backend request lifecycle recheck and Computer Use isolation.
+- Source commits: Desktop `8315c80a29c8a5aaec39a7bd897eb7454a16cf6c`, `8790a408f90e52ee1ef43e686f983dec9b181b90`; Local inference `e5001baea3fcdc3268971a19265654953eecd8df`, `0ff3796017464bd194281e683bdea1382510c979`; Backend `7f364907013a4ba8faf28099f7c0d98d235d9b70`, `494a0e3ac47609dacf665005926cac50248d0e55`, `cc34ae35e3ca7d84e44ea0b47d8e010f24acba12`. Architecture decision ADR-082: `70053c25442637d8d1605a38cda89d053c9a40c7`.
+- **Local validation has not been run by the assistant. No PASS is claimed.** Required local validation:
+  - From `backend/`: `pytest -q tests/test_native_inference_api.py tests/test_ollama_inference.py`
+  - From `desktop/`: `dart format --set-exit-if-changed lib/main.dart lib/models/chat_attachment_policy.dart lib/services/native_inference_service.dart test/models/chat_attachment_policy_test.dart test/native_inference_service_test.dart test/screens/agent_home_provider_selector_test.dart`
+  - From `desktop/`: `flutter test test/models/chat_attachment_policy_test.dart test/screens/agent_home_provider_selector_test.dart test/native_inference_service_test.dart`
+  - From `desktop/`: `flutter analyze lib/main.dart lib/models/chat_attachment_policy.dart lib/services/native_inference_service.dart test/models/chat_attachment_policy_test.dart test/native_inference_service_test.dart test/screens/agent_home_provider_selector_test.dart`
+  - Manual: rebuild/relaunch macOS app; test text attachment with Local GGUF and Local Ollama; test a vision image with a verified GGUF/mmproj and a vision-capable Ollama model; verify a non-vision Ollama model, PDF/Office/archive/audio/video file and an API Provider display `Not supported`; verify Computer Use still requires text-file approval and rejects images.
+- Scope is source and regression coverage only. Real model/hardware image understanding and packaged app behavior remain unverified.
+
 ## 2026-11-16 — Chat image picker callback wiring (SOURCE + WIDGET REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 - Connected AgentShell's existing `_pickChatImage`, pending-image filename and clear-selection callback to the AgentHome composer. Before this change, the visible image button had no callback, despite the selection/send implementation already existing.
