@@ -1367,7 +1367,7 @@ Return only the text actually captured by the trusted local observation mechanis
             '4a422d5c-9440-4fb9-ae2c-23b69905798a',
           );
           expect(parameters['response_type'], 'code');
-          expect(parameters['scope'], 'read-repos gated-repos');
+          expect(parameters['scope'], 'gated-repos');
           expect(parameters['code_challenge_method'], 'S256');
           authorizationChallenge = parameters['code_challenge'];
           expect(authorizationChallenge, isNotEmpty);
