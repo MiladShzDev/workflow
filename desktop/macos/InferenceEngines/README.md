@@ -143,7 +143,7 @@ bash desktop/macos/InferenceEngines/scripts/build-cmake-candidates.sh
 
 این اسکریپت:
 - فقط revisionهای قفل‌شده و checkoutهای clean با submoduleهای همسان را می‌پذیرد؛
-- llama.cpp را با Metal و بدون server/tests و whisper.cpp را با CoreML/Metal و fallback کنترل‌شده به backendهای ggml، بدون network download، SDL، server یا tests می‌سازد؛
+- llama.cpp را با Metal و `LLAMA_BUILD_SERVER=ON` برای مسیر multimodal و بدون tests، و whisper.cpp را با CoreML/Metal و fallback کنترل‌شده به backendهای ggml، بدون network download، SDL، server یا tests می‌سازد؛
 - معماری arm64 و نبودن وابستگی آشکار به Homebrew را روی executableهای خروجی بررسی می‌کند؛
 - metadata محلی با SHA-256 تولید می‌کند، اما artifactها را امضا، notarize یا وارد `.app` نمی‌کند.
 
