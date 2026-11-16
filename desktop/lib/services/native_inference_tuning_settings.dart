@@ -29,7 +29,7 @@ class NativeInferenceTuningSettings {
 
   int get threads {
     final processors = Platform.numberOfProcessors.clamp(1, 64);
-    return ((processors * cpuBudgetPercent) / 100).round().clamp(1, 64);
+    return ((processors * cpuBudgetPercent) / 100).round().clamp(1, 64).toInt();
   }
 
   int get effectiveGpuLayers {
