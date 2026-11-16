@@ -1,5 +1,7 @@
 """Read-only status and local-model discovery for native inference."""
 import asyncio
+import base64
+import binascii
 import os
 import platform
 from pathlib import Path
@@ -870,6 +872,87 @@ async def generate_with_local_gguf(
             result, metadata if payload.get("computer_use_enabled", False) else None,
             model_id=Path(result.get("model_path", "")).name,
         )
+
+    return await _run_registered_local_inference(request_id, run_inference)
+
+
+@router.post("/gguf/vision-generate")
+async def generate_with_local_gguf_vision(
+    payload: dict,
+    request: Request,
+    registry: RuntimeRegistry = Depends(get_native_runtime_registry),
+):
+    """Analyze one explicitly attached image with a verified local GGUF + mmproj."""
+    allowed = {
+        "model_path", "prompt", "image_base64", "image_media_type",
+        "max_tokens", "threads", "gpu_layers", "context_size", "request_id",
+    }
+    if (
+        not isinstance(payload, dict)
+        or set(payload) - allowed
+        or not {"model_path", "prompt", "image_base64", "image_media_type"}.issubset(payload)
+    ):
+        raise HTTPException(status_code=422, detail={"code": "INVALID_GGUF_VISION_REQUEST"})
+    if not isinstance(payload["image_base64"], str) or len(payload["image_base64"]) > 5_600_000:
+        raise HTTPException(status_code=413, detail={"code": "IMAGE_PAYLOAD_TOO_LARGE"})
+    try:
+        image = base64.b64decode(payload["image_base64"], validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_ENCODING"}) from exc
+    if not 1 <= len(image) <= 4 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail={"code": "IMAGE_PAYLOAD_TOO_LARGE"})
+
+    metadata = _local_cu_metadata({**payload, "computer_use_enabled": False})
+    verification = _verify_bundled_runtime(registry)
+    if not verification.verified:
+        raise HTTPException(status_code=503, detail={"code": "BUNDLED_RUNTIME_NOT_VERIFIED"})
+    vision_executable = getattr(verification, "vision_executable_path", None)
+    if vision_executable is None:
+        raise HTTPException(status_code=503, detail={"code": "MULTIMODAL_RUNTIME_NOT_AVAILABLE"})
+
+    request_id = _register_local_inference_request(
+        metadata, payload["prompt"], provider="local-gguf",
+        computer_use_enabled=False,
+        provider_model_id=Path(payload["model_path"]).name if isinstance(payload["model_path"], str) else None,
+    )
+    from agent.inference.gguf_vision_inference import (
+        GGUFVisionInferenceError, GGUFVisionInferenceService,
+    )
+
+    async def run_inference():
+        try:
+            result = await GGUFVisionInferenceService(vision_executable).generate(
+                model_path=payload["model_path"],
+                prompt=payload["prompt"],
+                image=image,
+                image_media_type=payload["image_media_type"],
+                max_tokens=payload.get("max_tokens", 512),
+                threads=payload.get("threads", 4),
+                gpu_layers=payload.get("gpu_layers", 0),
+                context_size=payload.get("context_size", 4096),
+            )
+        except GGUFVisionInferenceError as exc:
+            code = str(exc)
+            if code in {
+                "invalid_prompt", "invalid_image_size", "unsupported_image_media_type",
+                "image_content_type_mismatch", "invalid_max_tokens", "invalid_threads",
+                "invalid_gpu_layers", "invalid_context_size", "invalid_model_path",
+                "model_path_must_be_absolute_and_not_symlink", "model_file_size_out_of_bounds",
+                "auxiliary_gguf_artifact_not_runnable", "mmproj_path_unsafe", "mmproj_invalid",
+            }:
+                status_code = 422
+            elif code in {"mmproj_not_found", "mmproj_ambiguous"}:
+                status_code = 409
+            elif code in {"model_file_unavailable", "model_file_not_readable", "mmproj_unavailable"}:
+                status_code = 404
+            elif code in {"inference_timeout", "multimodal_server_start_timeout"}:
+                status_code = 504
+            else:
+                status_code = 503
+            raise HTTPException(status_code=status_code, detail={"code": code.upper()}) from exc
+        if result.get("status") == "completed" and isinstance(result.get("response"), str) and result["response"].strip():
+            request.app.state.native_inference_generation_verified = True
+        return result
 
     return await _run_registered_local_inference(request_id, run_inference)
 
