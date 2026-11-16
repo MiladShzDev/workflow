@@ -1,3 +1,25 @@
+## 2026-11-16 — Local GGUF image analysis (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `backend/agent/inference/gguf_vision_inference.py`: strict image media/signature/size validation, unique adjacent mmproj resolution, and one-shot loopback llama-server lifecycle with cancellation cleanup.
+- Added `POST /api/v1/native-inference/gguf/vision-generate`; only a verified app-bundled `llama-server` can serve images. Missing server support does not invalidate the existing text-only llama-cli runtime.
+- Desktop Main Chat can attach JPEG/PNG/WebP images up to 4 MiB for local GGUF only. Computer Use and text-file disclosure remain separate; image bytes are not written to disk or persisted in conversation history.
+- Extended candidate build/audit/staging and bundled manifest/verifier for `llama-server`; text chat continues to use `llama-cli`.
+- Added Backend adapter/API tests and Flutter routing tests. The assistant did not execute tests, formatters, analyzers, a macOS build/signing cycle or a real Gemma image smoke test. **No PASS is claimed.**
+- Required Backend validation from `backend/`:
+  ```bash
+  python -m unittest tests.test_gguf_vision_inference tests.test_gguf_inference tests.test_native_inference_api tests.test_build_llama_cpp_runtime tests.test_bundled_runtime -v
+  python -m compileall -q agent/inference/gguf_vision_inference.py agent/inference/bundled_runtime.py api/native_inference.py scripts/build_llama_cpp_runtime.py
+  ```
+- Required Desktop validation from `desktop/`:
+  ```bash
+  dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart
+  flutter test test/native_inference_service_test.dart test/models/gguf_artifact_policy_test.dart
+  flutter analyze lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart
+  ```
+- Required macOS candidate/app validation on Apple Silicon: run `build-cmake-candidates.sh`, `verify-cmake-candidates.sh`, stage the candidate into a fresh .app, sign nested binaries and the outer app, then run `verify-bundle.sh`. Confirm both `llama-cli` and `llama-server` are present and verified.
+- Manual acceptance: (1) existing Gemma text chat still responds; (2) attach a JPEG/PNG/WebP image to the same local GGUF Provider and ask a question; (3) confirm response describes actual image content; (4) verify no image is persisted to disk/history; (5) remove or duplicate the mmproj sidecar and confirm image requests fail closed while text chat still works.
+- Pinned upstream Gemma 3 guide labels vision support very experimental/demo-only. Source is committed, not production-accepted.
+
 ## 2026-11-16 — GGUF projector sidecar exclusion (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added a shared Backend classification rule for delimited `mmproj`/`projector` filename markers. Managed-model inventory excludes auxiliary files from both flat storage and completed package manifests, while retaining package bytes.
