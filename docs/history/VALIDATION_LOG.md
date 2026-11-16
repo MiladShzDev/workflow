@@ -228,3 +228,5 @@
 - Static source review caught and corrected a stale token-budget display reference after the UI began rendering the persisted effective token budget, and made the resolved CPU thread count explicitly integer-typed.
 - Follow-up source commits: `6778eefc361ad7f2aa51792eaaa05a680d46c75a`, `c8061233bf5e631556c53df1eb2d2e9b77811748`.
 - No local Flutter/Dart command was executed. The batch remains **LOCAL VALIDATION PENDING**.
+
+- Final UI wording follow-up commit: `a2a222d192822b572d9f931a8ad067c84bdce44c`; the clean state no longer claims a settings file was saved when first-run defaults are active.
