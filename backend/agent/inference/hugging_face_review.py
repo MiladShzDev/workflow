@@ -38,7 +38,9 @@ class HuggingFaceMetadataReviewService:
             raise ValueError("timeout_seconds must be between 0.1 and 15 seconds")
         self.timeout_seconds = timeout_seconds
 
-    async def review(self, repo_id: str, revision: str, filename: str) -> dict[str, object]:
+    async def review(
+        self, repo_id: str, revision: str, filename: str, *, hf_token: str | None = None,
+    ) -> dict[str, object]:
         try:
             repo_id = validate_hugging_face_repo_id(repo_id)
             revision = validate_hugging_face_revision(revision)
@@ -51,13 +53,22 @@ class HuggingFaceMetadataReviewService:
             raise HuggingFaceReviewError("Invalid Hugging Face review request") from exc
 
         url = f"{_HF_API_ROOT}/{repo_id}/revision/{revision}?blobs=true"
+        headers = {"Accept": "application/json"}
+        if hf_token is not None:
+            if not isinstance(hf_token, str) or not re.fullmatch(r"hf_[A-Za-z0-9_-]{10,512}", hf_token):
+                raise HuggingFaceReviewError("invalid_hugging_face_token")
+            headers["Authorization"] = f"Bearer {hf_token}"
         try:
-            async with httpx.AsyncClient(timeout=self.timeout_seconds, trust_env=False) as client:
+            async with httpx.AsyncClient(timeout=self.timeout_seconds, trust_env=False, follow_redirects=False) as client:
                 async with client.stream(
                     "GET",
                     url,
-                    headers={"Accept": "application/json"},
+                    headers=headers,
                 ) as response:
+                    if response.status_code == 401:
+                        raise HuggingFaceReviewError("hugging_face_authentication_required")
+                    if response.status_code == 403:
+                        raise HuggingFaceReviewError("hugging_face_access_denied")
                     response.raise_for_status()
                     declared_length = response.headers.get("content-length")
                     if declared_length is not None:
