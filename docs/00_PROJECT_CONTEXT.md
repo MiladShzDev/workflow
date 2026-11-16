@@ -1,5 +1,12 @@
 ## 2026-11-16 — Hugging Face gated review browser handoff
 
+## 2026-11-16 — GGUF projector sidecar inventory correction
+
+- The managed GGUF inventory and Desktop chat Provider selection now distinguish standalone model weights from auxiliary `mmproj`/`projector` sidecars.
+- Existing projector Provider definitions are preserved but hidden from chat selection; the sidecar file remains on disk. Backend generation rejects standalone projector use.
+- Backend/Flutter regressions are committed; local validation and real Gemma generation remain pending. See `docs/protocols/LOCAL_GGUF_INFERENCE.md`, `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md`, and `docs/history/VALIDATION_LOG.md`.
+
+
 - Gated model licence/access review now opens in the system browser instead of an embedded WebView. The browser profile used for OAuth can therefore be reused, and embedded WebView scrolling is no longer part of this flow.
 - OAuth token remains exclusively in Backend's OS-native SecretStore and is never injected into the browser page. After the user completes the gated access step, MYAGENT checks permission through the existing authenticated package path.
 - Source commit: `267ef3c156bd8b5dae21ef6115b381eab493625f`.
