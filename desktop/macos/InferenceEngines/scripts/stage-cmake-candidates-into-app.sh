@@ -23,7 +23,7 @@ need codesign
 # Never overwrite an existing engine payload: it may contain user/test artifacts.
 DEST="$APP_PATH/Contents/Frameworks/InferenceEngines"
 [[ ! -e "$DEST/llama.cpp" && ! -e "$DEST/whisper.cpp" ]] || fail "legacy nested engine payload found; rebuild a clean .app before staging"
-[[ ! -e "$DEST/llama-cli" && ! -e "$DEST/llama-gguf" && ! -e "$DEST/whisper-cli" ]] || fail "engine payload already exists; use a fresh .app build"
+[[ ! -e "$DEST/llama-cli" && ! -e "$DEST/llama-server" && ! -e "$DEST/llama-gguf" && ! -e "$DEST/whisper-cli" ]] || fail "engine payload already exists; use a fresh .app build"
 python3 - "$CANDIDATE_ROOT" <<'PY'
 import hashlib, json, pathlib, sys
 root = pathlib.Path(sys.argv[1]).resolve(strict=True)
@@ -74,14 +74,14 @@ PY
 
 mkdir -p "$DEST" "$APP_PATH/Contents/Resources/InferenceEngines"
 # Keep Mach-O files as direct children of the code-signing directory.
-install -m 755 "$CANDIDATE_ROOT/llama.cpp/bin/llama-cli" "$DEST/llama-cli"
+install -m 755 "$CANDIDATE_ROOT/llama.cpp/bin/llama-cli" "$DEST/llama-cli"\ninstall -m 755 "$CANDIDATE_ROOT/llama.cpp/bin/llama-server" "$DEST/llama-server"
 install -m 755 "$CANDIDATE_ROOT/llama.cpp/bin/llama-gguf" "$DEST/llama-gguf"
 install -m 755 "$CANDIDATE_ROOT/whisper.cpp/bin/whisper-cli" "$DEST/whisper-cli"
 cp "$CANDIDATE_ROOT/candidate-build-metadata.json" "$APP_PATH/Contents/Resources/InferenceEngines/candidate-build-metadata.json"
 
 # Sign nested executables before Xcode signs the outer application bundle.
 SIGN_IDENTITY="${EXPANDED_CODE_SIGN_IDENTITY:-${CODE_SIGN_IDENTITY:--}}"
-for rel in "llama-cli" "llama-gguf" "whisper-cli"; do
+for rel in "llama-cli" "llama-server" "llama-gguf" "whisper-cli"; do
   path="$DEST/$rel"
   codesign --force --sign "$SIGN_IDENTITY" --options runtime --timestamp=none "$path"
   codesign --verify --strict --verbose=2 "$path"
@@ -97,7 +97,7 @@ frameworks = app / "Contents/Frameworks/InferenceEngines"
 resources = app / "Contents/Resources/InferenceEngines"
 candidate_metadata = json.loads((resources / "candidate-build-metadata.json").read_text(encoding="utf-8"))
 artifacts = []
-for rel in ("llama-cli", "llama-gguf", "whisper-cli"):
+for rel in ("llama-cli", "llama-server", "llama-gguf", "whisper-cli"):
     path = frameworks / rel
     if not path.is_file():
         raise SystemExit(f"FAIL: staged artifact missing: {path}")
@@ -121,7 +121,7 @@ manifest = {
 print(f"Wrote staged inventory: {resources / 'staged-engine-payload.json'}")
 PY
 
-for rel in "llama-cli" "llama-gguf" "whisper-cli"; do
+for rel in "llama-cli" "llama-server" "llama-gguf" "whisper-cli"; do
   path="$DEST/$rel"
   desc="$(file -b "$path")"
   [[ "$desc" == *"Mach-O"* ]] || fail "staged artifact is not Mach-O: $rel"
