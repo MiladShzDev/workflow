@@ -1483,7 +1483,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             child: FilledButton.icon(
               onPressed: _connectingHuggingFace ? null : _connectHuggingFace,
               icon: const Icon(Icons.lock_open_rounded, size: 17),
-              label: const Text('Connect Hugging Face and resume download'),
+              label: const Text('Connect Hugging Face and continue'),
             ),
           ),
         ],
