@@ -213,7 +213,8 @@ class ConversationTimeline extends StatelessWidget {
           final isUser = message['role'] == 'user';
           final text = message['content'] as String? ?? '';
           final rawImageBytes = message['image_bytes'];
-          final imageBytes = rawImageBytes is List && rawImageBytes.isNotEmpty
+          final imageBytes =
+              rawImageBytes is List && rawImageBytes.isNotEmpty
               ? Uint8List.fromList(rawImageBytes.cast<int>())
               : null;
 
@@ -246,7 +247,9 @@ class ConversationTimeline extends StatelessWidget {
                       ClipRRect(
                         borderRadius: BorderRadius.circular(14),
                         child: Container(
-                          key: ValueKey<String>('conversation-image-attachment-$index'),
+                          key: ValueKey<String>(
+                            'conversation-image-attachment-$index',
+                          ),
                           width: 176,
                           height: 176,
                           color: Colors.black,
