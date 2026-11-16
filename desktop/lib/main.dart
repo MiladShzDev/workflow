@@ -244,7 +244,7 @@ class _AgentShellState extends State<AgentShell> {
         }
         attachment['bytes'] = bytes;
         attachment['text'] = decoded;
-        attachment['media_type'] = _chatTextMediaType(extension);
+        attachment['media_type'] = ChatAttachmentPolicy.mediaTypeForTextExtension(extension);
       } else if (kind == ChatAttachmentKind.image) {
         if (fileLength > 4 * 1024 * 1024) {
           throw ArgumentError('Image attachments are limited to 4 MiB.');
@@ -282,29 +282,6 @@ class _AgentShellState extends State<AgentShell> {
       if (mounted) setState(() => _chatAttachmentBusy = false);
     }
   }
-
-  String _chatTextMediaType(String extension) => switch (extension) {
-    'txt' => 'text/plain',
-    'md' || 'markdown' => 'text/markdown',
-    'json' => 'application/json',
-    'csv' => 'text/csv',
-    'xml' => 'application/xml',
-    'yaml' || 'yml' => 'application/yaml',
-    'html' || 'htm' => 'text/html',
-    'css' => 'text/css',
-    'js' => 'text/javascript',
-    'ts' => 'text/typescript',
-    'py' => 'text/x-python',
-    'dart' => 'text/x-dart',
-    'java' => 'text/x-java',
-    'c' || 'h' => 'text/x-c',
-    'cpp' || 'hpp' => 'text/x-c++',
-    'sh' => 'text/x-shellscript',
-    'toml' => 'application/toml',
-    'ini' || 'log' => 'text/plain',
-    'sql' => 'application/sql',
-    _ => 'text/plain',
-  };
 
   Future<void> loadConversations() async {
     final loaded = await TaskService.getConversations(limit: 50);
