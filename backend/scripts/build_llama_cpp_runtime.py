@@ -233,6 +233,8 @@ def build_runtime_archive(
             f"-DCMAKE_INSTALL_PREFIX={stage}",
             "-DLLAMA_BUILD_TESTS=OFF",
             "-DLLAMA_BUILD_EXAMPLES=ON",
+            "-DLLAMA_BUILD_SERVER=ON",
+            "-DLLAMA_BUILD_APP=OFF",
             "-DGGML_NATIVE=OFF",
             "-DGGML_OPENMP=OFF",
             *[f"-D{key}={'ON' if value else 'OFF'}" for key, value in flags.items()],
