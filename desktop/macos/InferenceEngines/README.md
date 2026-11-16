@@ -1,6 +1,6 @@
 ## ساختار اجرایی داخل app bundle و امضای کد
 
-در مقصد `Contents/Frameworks/InferenceEngines/` فقط فایل‌های اجرایی Mach-O قرار می‌گیرند: `llama-cli`، `llama-server`، `llama-gguf` و `whisper-cli`. `llama-server` برای مسیر چندرسانه‌ای GGUF و مصرف `mmproj` در درخواست‌های تصویر استفاده می‌شود؛ مسیر متنی همچنان از `llama-cli` استفاده می‌کند. پوشه‌های سورس‌مانند `llama.cpp/` و `whisper.cpp/` در این مسیر stage نمی‌شوند؛ این پوشه‌ها bundleهای قابل‌شناسایی macOS نیستند و می‌توانند باعث خطای `bundle format unrecognized` هنگام Code Signing شوند. ساختار سورس candidate در مسیر artifact محلی بدون تغییر می‌ماند. مسیر backend verifier و bootstrap باید با این مقصد flat یکسان باشد. پس از build، امضای nested executables و سپس امضای outer app همچنان الزامی است؛ این تغییر به‌تنهایی موفقیت امضا یا inference را ثابت نمی‌کند.
+در مقصد `Contents/Frameworks/InferenceEngines/` فقط فایل‌های اجرایی Mach-O قرار می‌گیرند: `llama-cli`، `llama-gguf` و `whisper-cli`. پوشه‌های سورس‌مانند `llama.cpp/` و `whisper.cpp/` در این مسیر stage نمی‌شوند؛ این پوشه‌ها bundleهای قابل‌شناسایی macOS نیستند و می‌توانند باعث خطای `bundle format unrecognized` هنگام Code Signing شوند. ساختار سورس candidate در مسیر artifact محلی بدون تغییر می‌ماند. مسیر backend verifier و bootstrap باید با این مقصد flat یکسان باشد. پس از build، امضای nested executables و سپس امضای outer app همچنان الزامی است؛ این تغییر به‌تنهایی موفقیت امضا یا inference را ثابت نمی‌کند.
 
 ## اصلاح پیکربندی CMake برای llama.cpp
 
@@ -143,7 +143,7 @@ bash desktop/macos/InferenceEngines/scripts/build-cmake-candidates.sh
 
 این اسکریپت:
 - فقط revisionهای قفل‌شده و checkoutهای clean با submoduleهای همسان را می‌پذیرد؛
-- llama.cpp را با Metal و `LLAMA_BUILD_SERVER=ON` برای مسیر multimodal و بدون tests، و whisper.cpp را با CoreML/Metal و fallback کنترل‌شده به backendهای ggml، بدون network download، SDL، server یا tests می‌سازد؛
+- llama.cpp را با Metal و بدون server/tests و whisper.cpp را با CoreML/Metal و fallback کنترل‌شده به backendهای ggml، بدون network download، SDL، server یا tests می‌سازد؛
 - معماری arm64 و نبودن وابستگی آشکار به Homebrew را روی executableهای خروجی بررسی می‌کند؛
 - metadata محلی با SHA-256 تولید می‌کند، اما artifactها را امضا، notarize یا وارد `.app` نمی‌کند.
 
@@ -162,7 +162,7 @@ MYAGENT_ENGINE_ARTIFACT_ROOT=build/macos-arm64-inference-artifacts-llama-fix \
   bash desktop/macos/InferenceEngines/scripts/verify-cmake-candidates.sh
 ```
 
-این اسکریپت SHA-256 و اندازهٔ artifactهای ثبت‌شده در metadata را دوباره محاسبه می‌کند، وضعیت candidate و false بودن صریح پرچم‌های پذیرش را بررسی می‌کند، چهار executable مورد انتظار را از نظر Mach-O/arm64 و مسیرهای linkage آشکار Homebrew ممیزی می‌کند و `llama-cli --help`، `llama-server --help` و `whisper-cli --help` را اجرا می‌کند. logهای ممیزی در `logs/candidate-preflight/` کنار artifact root ذخیره می‌شوند.
+این اسکریپت SHA-256 و اندازهٔ artifactهای ثبت‌شده در metadata را دوباره محاسبه می‌کند، وضعیت candidate و false بودن صریح پرچم‌های پذیرش را بررسی می‌کند، هر سه executable مورد انتظار را از نظر Mach-O/arm64 و مسیرهای linkage آشکار Homebrew ممیزی می‌کند و `llama-cli --help` و `whisper-cli --help` را اجرا می‌کند. logهای ممیزی در `logs/candidate-preflight/` کنار artifact root ذخیره می‌شوند.
 
 **این فقط preflight است، نه smoke test موتور:** هیچ مدل واقعی بارگذاری نمی‌شود و اجرای Metal/CoreML، تولید متن GGUF، transcription، بسته‌بندی، امضا یا notarization اثبات نمی‌شود. موفقیت آن به‌تنهایی مجوز تغییر `bundled_engines_manifest.json` یا readiness flags نیست. اجرای محلی این اسکریپت هنوز باید روی مک انجام و خروجی واقعی آن ثبت شود.
 
