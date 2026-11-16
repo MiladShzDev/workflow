@@ -96,3 +96,10 @@
 
 - Recorded developer-reported focused Flutter test PASS (65 tests) and formatter idempotence.
 - Recorded analyzer result transparently: 101 issues, not a clean analyzer pass. Follow-up cleanup addressed diagnostics in the new settings store and test import; local revalidation remains pending.
+
+## 2026-11-16 — Hugging Face package download credentials and actionable recovery (SOURCE + TESTS UPDATED; VALIDATION PENDING)
+
+- Added authenticated Desktop-only token management backed by the OS-native SecretStore; token values are never returned or journaled.
+- Scoped Hugging Face bearer authorization to `huggingface.co` and stripped it before CDN/Xet redirects.
+- Added actionable HTTP/network/storage error categories and preflight free-space validation while retaining partial files for safe resume.
+- Added focused regression tests for credential storage, token secrecy, origin scoping and failure categories. Ollama code paths were not changed; regression validation remains pending.
