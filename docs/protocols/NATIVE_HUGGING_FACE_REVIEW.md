@@ -52,15 +52,16 @@ The Hugging Face service tests mock HTTP and do not require internet access or a
 
 ## Desktop OAuth sign-in
 
-The Desktop model catalog uses the Hugging Face public OAuth Device Authorization Grant. The app embeds only its public OAuth Client ID; no Client Secret is shipped or requested. The OAuth application must grant the least-privilege `read-repos` and `gated-repos` scopes.
+The Desktop model catalog uses Hugging Face's public OAuth Authorization Code flow with PKCE (S256). The app embeds only its public OAuth Client ID; no Client Secret is shipped or requested. The OAuth application must grant only the `read-repos` and `gated-repos` scopes and register the loopback redirect URI `http://127.0.0.1/oauth/callback`. Hugging Face permits a dynamically selected port for HTTP loopback redirects when the remaining URI components match the registered value.
 
 1. Public repository review and download proceed without requiring an account connection.
 2. When a gated repository requires authentication, Desktop offers **Connect Hugging Face**. The user starts the flow explicitly.
-3. Desktop requests a device authorization challenge from `https://huggingface.co/oauth/device`, opens the returned HTTPS verification URI in the system browser, and displays the short user code.
-4. Desktop polls `https://huggingface.co/oauth/token` using the Device Authorization Grant. Pending, slow-down, denial and expiry responses are handled without exposing the device code.
-5. On approval, Desktop sends the OAuth access token only to the authenticated loopback credential endpoint. Backend validates and stores it in the existing OS-native SecretStore. Credential status remains presence-only.
-6. The user retries **Download / Resume**. The existing package manager reads the credential from SecretStore and retains its origin-scoped Authorization and CDN/Xet redirect stripping behavior.
+3. Desktop creates a cryptographically random PKCE verifier and OAuth state, computes the S256 challenge, and starts a one-shot HTTP callback listener bound only to IPv4 loopback on an ephemeral port.
+4. Desktop opens `https://huggingface.co/oauth/authorize` in the system browser with the public Client ID, exact loopback redirect URI, requested read scopes, state and PKCE challenge. The user signs in (if needed) and approves MYAGENT; no one-time code needs to be copied.
+5. The callback validates state, receives the authorization code, and closes the local listener after the exchange. Desktop posts the code, exact redirect URI, Client ID and PKCE verifier to `https://huggingface.co/oauth/token`.
+6. Desktop sends the resulting access token only to the authenticated loopback credential endpoint. Backend validates and stores it in the existing OS-native SecretStore. Credential status remains presence-only.
+7. If a package download was blocked by authentication, Desktop automatically retries that exact pinned package after successful authorization. Existing origin-scoped Authorization and CDN/Xet redirect stripping remain in force.
 
-Device codes and OAuth access tokens are transient in Desktop memory during the flow. They are not written to settings, logs, task journals or model metadata. The access token is never returned by Backend status APIs. Disconnect removes the SecretStore entry. The flow does not request private-repository or write scopes.
+PKCE verifier, OAuth state, authorization code and access token are transient in Desktop memory. They are not written to settings, logs, task journals or model metadata. The callback listener is loopback-only and is closed on success, error or timeout. The access token is never returned by Backend status APIs. Disconnect removes the SecretStore entry. Private-repository and write scopes are not requested. The access token is not refreshed by this flow; users can reconnect after it expires.
 
-OAuth device flow is documented by Hugging Face at https://huggingface.co/docs/hub/oauth. Local validation must cover successful authorization, pending polling, user denial, expiry, invalid responses, token persistence, and the existing package download / redirect security regressions.
+OAuth and loopback redirect behavior are documented by Hugging Face at https://huggingface.co/docs/hub/oauth. Local validation must cover successful authorization, state mismatch, user denial, timeout, invalid callback, token exchange and persistence, automatic package retry, and the existing package download / redirect security regressions.
