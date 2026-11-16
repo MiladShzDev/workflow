@@ -1,3 +1,10 @@
+## 2026-11-16 — Hugging Face gated review browser handoff
+
+- Gated model licence/access review now opens in the system browser instead of an embedded WebView. The browser profile used for OAuth can therefore be reused, and embedded WebView scrolling is no longer part of this flow.
+- OAuth token remains exclusively in Backend's OS-native SecretStore and is never injected into the browser page. After the user completes the gated access step, MYAGENT checks permission through the existing authenticated package path.
+- Source commit: `267ef3c156bd8b5dae21ef6115b381eab493625f`.
+- Local formatting, focused Flutter tests/analyzer, and live gated-flow validation remain pending. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`, `docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## Hugging Face OAuth diagnostic repair — 2026-11-16
 
 A malformed diagnostic source edit caused a Dart compilation failure. The Desktop service file has been restored from the last known-good snapshot and the redacted character-class diagnostic reapplied in a bounded edit. Corrected source commit: `8ea3bdc0a0790628e1cee7604e5acc170772f8db`. Local format and focused Flutter test validation remain pending.
