@@ -54,6 +54,24 @@ void main() {
     expect(restored.maxTokens, 1024);
   });
 
+  test('replaces an existing settings file on subsequent saves', () async {
+    await store.save(const NativeInferenceTuningSettings(
+      hardwareTarget: 'cpu',
+      cpuBudgetPercent: 50,
+    ));
+    await store.save(const NativeInferenceTuningSettings(
+      hardwareTarget: 'gpu',
+      cpuBudgetPercent: 90,
+      gpuLayers: 48,
+      metalSupported: true,
+    ));
+
+    final restored = await store.load();
+    expect(restored.hardwareTarget, 'gpu');
+    expect(restored.cpuBudgetPercent, 90);
+    expect(restored.gpuLayers, 48);
+  });
+
   test('resolves automatic GPU offload only when Metal was detected', () {
     const supported = NativeInferenceTuningSettings(
       hardwareTarget: 'auto',
