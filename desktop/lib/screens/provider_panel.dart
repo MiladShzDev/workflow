@@ -40,6 +40,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
   String requestStatus = 'idle';
   String? requestId;
   String requestResponse = '';
+  String? requestRuntimeDetails;
   String? requestError;
   bool sending = false;
   bool loadingProviders = true;
@@ -337,6 +338,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
       requestStatus = 'idle';
       requestId = null;
       requestResponse = '';
+      requestRuntimeDetails = null;
       requestError = null;
     });
 
@@ -535,9 +537,26 @@ class _ProviderPanelState extends State<ProviderPanel> {
           throw Exception('Unsupported local provider model kind.');
         }
         if (!mounted) return;
+        String? runtimeDetails;
+        if (modelKind == 'gguf') {
+          final applied = result['inference_settings'];
+          final maxTokens = result['max_tokens'];
+          if (applied is Map &&
+              applied['threads'] is int &&
+              applied['gpu_layers'] is int &&
+              applied['context_size'] is int &&
+              maxTokens is int) {
+            runtimeDetails =
+                'Backend reported: threads ${applied['threads']}, GPU layers ${applied['gpu_layers']}, context ${applied['context_size']}, max tokens $maxTokens.';
+          } else {
+            runtimeDetails =
+                'Backend did not return a complete effective-settings report for this GGUF request.';
+          }
+        }
         setState(() {
           requestStatus = 'completed';
           requestResponse = result['response']?.toString() ?? '';
+          requestRuntimeDetails = runtimeDetails;
           requestError = null;
         });
         return;
@@ -560,6 +579,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
       setState(() {
         requestStatus = status;
         requestResponse = response?.toString() ?? '';
+        requestRuntimeDetails = null;
         requestError = status == 'failed'
             ? response?.toString() ?? 'Request failed'
             : null;
@@ -568,6 +588,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
       if (!mounted) return;
       setState(() {
         requestStatus = 'failed';
+        requestRuntimeDetails = null;
         requestError = error.toString();
       });
     } finally {
@@ -840,6 +861,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
           status: requestStatus,
           requestId: requestId,
           response: requestResponse,
+          runtimeDetails: requestRuntimeDetails,
           error: requestError,
           sending: sending,
           onSend: runPrompt,
@@ -942,6 +964,7 @@ class _RequestLifecyclePanel extends StatelessWidget {
   final String status;
   final String? requestId;
   final String response;
+  final String? runtimeDetails;
   final String? error;
   final bool sending;
   final VoidCallback onSend;
@@ -952,6 +975,7 @@ class _RequestLifecyclePanel extends StatelessWidget {
     required this.status,
     required this.requestId,
     required this.response,
+    required this.runtimeDetails,
     required this.error,
     required this.sending,
     required this.onSend,
@@ -1023,6 +1047,15 @@ class _RequestLifecyclePanel extends StatelessWidget {
           ),
         ),
         if (error != null) ...[const SizedBox(height: 8), _text(error!)],
+        if (runtimeDetails != null && status == 'completed') ...[
+          const SizedBox(height: 8),
+          const Text(
+            'Effective GGUF settings (Backend report)',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          _text(runtimeDetails!),
+        ],
         if (response.isNotEmpty && status == 'completed') ...[
           const SizedBox(height: 8),
           const Text('Response', style: TextStyle(fontWeight: FontWeight.w700)),
