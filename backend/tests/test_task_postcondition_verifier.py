@@ -207,6 +207,20 @@ class TaskPostconditionVerifierTests(unittest.TestCase):
         self.assertEqual(result.reason, "task_postcondition_evidence_malformed")
         self.assertIsNone(result.attestation_candidate)
 
+    def test_timezone_naive_observation_timestamp_fails_closed(self):
+        running_key, running_id = self.add_evidence(
+            "application_running", observed_at="2026-11-14T10:00:20"
+        )
+        focused_key, focused_id = self.add_evidence("application_focused")
+        result = self.verifier.verify(
+            session=self.session,
+            request_id=self.session["request_id"],
+            evidence_ids={running_key: running_id, focused_key: focused_id},
+        )
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(result.reason, "task_postcondition_evidence_malformed")
+        self.assertIsNone(result.attestation_candidate)
+
     def test_missing_session_revision_fails_closed(self):
         session = dict(self.session)
         session.pop("revision")
