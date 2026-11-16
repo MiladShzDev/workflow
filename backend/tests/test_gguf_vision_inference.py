@@ -125,6 +125,31 @@ class GGUFVisionInferenceTests(unittest.TestCase):
         with self.assertRaisesRegex(GGUFVisionInferenceError, "invalid_image_dimensions"):
             GGUFVisionInferenceService._validate_image(png, "image/png")
 
+    def test_terminates_server_when_request_is_cancelled(self):
+        class CancelClient(_FakeHttpClient):
+            async def post(self, url, *, json, timeout):
+                raise asyncio.CancelledError()
+
+        process = _FakeProcess()
+        with patch(
+            "agent.inference.gguf_vision_inference.asyncio.create_subprocess_exec",
+            new=AsyncMock(return_value=process),
+        ), patch(
+            "agent.inference.gguf_vision_inference.httpx.AsyncClient",
+            return_value=CancelClient(),
+        ):
+            with self.assertRaises(asyncio.CancelledError):
+                asyncio.run(
+                    GGUFVisionInferenceService(self.executable).generate(
+                        model_path=str(self.model),
+                        prompt="Describe this",
+                        image=self.image,
+                        image_media_type="image/jpeg",
+                    )
+                )
+        process.terminate.assert_called_once()
+        process.wait.assert_awaited_once()
+
     def test_rejects_missing_projector(self):
         self.projector.unlink()
         with self.assertRaisesRegex(GGUFVisionInferenceError, "mmproj_not_found"):
