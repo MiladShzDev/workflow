@@ -3,7 +3,7 @@
 - The Chat composer now uses one general paperclip picker for any file type. One file is attached per message; unsupported formats remain selectable and produce a visible `Not supported` response at send time.
 - Supported ordinary Local Chat formats: bounded UTF-8 text/reference files for Local GGUF/Ollama; JPEG/PNG/WebP images for a verified GGUF vision runtime or an Ollama model with live `vision` capability. Remote/API Providers and other formats remain unsupported until their extraction/transport contracts exist.
 - Computer Use remains text-only and preserves the existing authenticated, digest-bound disclosure approval/one-time release boundary.
-- Decision: `docs/03_ARCHITECTURE_DECISIONS.md` ADR-082. Source and regression tests are committed on `main`; local validation and real-model smoke tests are pending.
+- Decision: `docs/03_ARCHITECTURE_DECISIONS.md` ADR-082; protocol: `docs/protocols/CHAT_ATTACHMENT_CONTRACT.md`. Source and regression tests are committed on `main`; local validation and real-model smoke tests are pending.
 
 ### Chat image attachment callback repair — 2026-11-16 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
