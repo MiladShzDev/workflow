@@ -44,6 +44,23 @@ void main() {
       );
     });
 
+    test('returns unsupported for formats without an implemented reader', () {
+      for (final filename in ['report.pdf', 'slides.pptx', 'archive.zip', 'clip.mp4', 'voice.wav']) {
+        final kind = ChatAttachmentPolicy.classify(filename);
+        expect(kind, ChatAttachmentKind.unsupported, reason: filename);
+        expect(
+          ChatAttachmentPolicy.isSupported(
+            providerType: 'local',
+            modelKind: 'ollama',
+            attachmentKind: kind,
+            computerUseEnabled: false,
+          ),
+          isFalse,
+          reason: filename,
+        );
+      }
+    });
+
     test('fails closed for unsupported Providers and Computer Use media', () {
       expect(
         ChatAttachmentPolicy.isSupported(
