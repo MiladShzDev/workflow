@@ -134,6 +134,52 @@ class NativeInferenceStatusTests(unittest.TestCase):
         self.assertEqual(response.status_code, 502)
         self.assertEqual(response.json()["detail"]["code"], "HUGGING_FACE_REVIEW_FAILED")
 
+    def test_hugging_face_review_allows_public_metadata_when_secret_store_unavailable(self):
+        from agent.inference.hugging_face_review import HuggingFaceMetadataReviewService
+        from agent.providers.native_secrets import NativeSecretStoreError
+
+        reviewed = {
+            "repo_id": "org/model",
+            "revision": "a" * 40,
+            "filename": "model.gguf",
+            "review_metadata_complete": False,
+            "download_started": False,
+            "generation_enabled": False,
+        }
+        app = FastAPI()
+        app.include_router(router)
+        with patch(
+            "api.native_inference._hugging_face_secret_store",
+            side_effect=NativeSecretStoreError("Keychain unavailable"),
+        ), patch.object(
+            HuggingFaceMetadataReviewService, "review", new_callable=AsyncMock
+        ) as review:
+            review.return_value = reviewed
+            response = TestClient(app).get(
+                "/api/v1/native-inference/hugging-face/review",
+                params={
+                    "repo_id": "org/model",
+                    "revision": "a" * 40,
+                    "filename": "model.gguf",
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), reviewed)
+        review.assert_awaited_once_with("org/model", "a" * 40, "model.gguf", hf_token=None)
+
+    def test_hugging_face_token_lookup_remains_strict_for_downloads(self):
+        from agent.providers.native_secrets import NativeSecretStoreError
+        from api.native_inference import _get_hugging_face_download_token
+
+        with patch(
+            "api.native_inference._hugging_face_secret_store",
+            side_effect=NativeSecretStoreError("Keychain unavailable"),
+        ):
+            with self.assertRaises(NativeSecretStoreError):
+                _get_hugging_face_download_token()
+
+
     def test_hugging_face_review_requires_query_parameters(self):
         from agent.inference.hugging_face_review import HuggingFaceMetadataReviewService
 
