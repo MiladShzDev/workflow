@@ -1295,4 +1295,90 @@ Return only the text actually captured by the trusted local observation mechanis
     );
   });
 
+  test('Hugging Face public OAuth device flow stores the token in local credentials', () async {
+    await _initializeLocalBackendAuthForTest();
+    var tokenPolls = 0;
+    var authorizationPrompted = false;
+    final client = MockClient((request) async {
+      if (request.url.host == 'huggingface.co' &&
+          request.url.path == '/oauth/device') {
+        expect(request.method, 'POST');
+        expect(request.bodyFields['client_id'],
+            '4a422d5c-9440-4fb9-ae2c-23b69905798a');
+        expect(request.headers['authorization'], isNull);
+        return http.Response(jsonEncode({
+          'device_code': 'transient-device-code',
+          'user_code': 'ABCD-EFGH',
+          'verification_uri': 'https://huggingface.co/device',
+          'interval': 1,
+          'expires_in': 60,
+        }), 200);
+      }
+      if (request.url.host == 'huggingface.co' &&
+          request.url.path == '/oauth/token') {
+        tokenPolls += 1;
+        expect(request.bodyFields['grant_type'],
+            'urn:ietf:params:oauth:grant-type:device_code');
+        expect(request.bodyFields['device_code'], 'transient-device-code');
+        expect(request.bodyFields['client_id'],
+            '4a422d5c-9440-4fb9-ae2c-23b69905798a');
+        expect(request.headers['authorization'], isNull);
+        return http.Response(jsonEncode({
+          'access_token': 'hf_oauth_test_access_token_12345',
+          'token_type': 'bearer',
+        }), 200);
+      }
+      if (request.url.host == '127.0.0.1' &&
+          request.url.path ==
+              '/api/v1/native-inference/hugging-face/credential') {
+        expect(request.method, 'PUT');
+        expect(request.headers['authorization'], 'Bearer ${'a' * 64}');
+        expect(jsonDecode(request.body), {
+          'token': 'hf_oauth_test_access_token_12345',
+        });
+        return http.Response(jsonEncode({
+          'configured': true,
+          'secret_value_returned': false,
+        }), 200);
+      }
+      fail('Unexpected OAuth request: ${request.method} ${request.url}');
+    });
+
+    await NativeInferenceService.authenticateHuggingFace(
+      client: client,
+      onAuthorizationRequired: (userCode, verificationUri) async {
+        authorizationPrompted = true;
+        expect(userCode, 'ABCD-EFGH');
+        expect(verificationUri,
+            Uri.parse('https://huggingface.co/device'));
+      },
+    );
+
+    expect(authorizationPrompted, isTrue);
+    expect(tokenPolls, 1);
+  });
+
+  test('Hugging Face OAuth device flow stops when the user denies access', () async {
+    final client = MockClient((request) async {
+      if (request.url.path == '/oauth/device') {
+        return http.Response(jsonEncode({
+          'device_code': 'transient-device-code',
+          'user_code': 'ABCD-EFGH',
+          'verification_uri': 'https://huggingface.co/device',
+          'interval': 1,
+          'expires_in': 60,
+        }), 200);
+      }
+      return http.Response(jsonEncode({'error': 'access_denied'}), 400);
+    });
+
+    await expectLater(
+      NativeInferenceService.authenticateHuggingFace(
+        client: client,
+        onAuthorizationRequired: (_, __) async {},
+      ),
+      throwsA(isA<StateError>()),
+    );
+  });
+
 }
