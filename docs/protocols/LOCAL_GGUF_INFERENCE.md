@@ -49,7 +49,7 @@ Implementation source is committed on `main`; local validation is pending. This 
 1. The user selects one `.gguf` file through the native file picker.
 2. Desktop submits the exact selected absolute path and prompt to `POST /api/v1/native-inference/gguf/generate`.
 3. Backend validates that the path is absolute, resolves to a readable regular non-symlink file, has a `.gguf` suffix, and is non-empty and no larger than 64 GiB.
-4. When launched by the macOS Desktop app, Backend resolves only `Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-cli` from `MYAGENT_APP_BUNDLE_PATH`; it does not fall back to `MYAGENT_LLAMA_CPP_EXECUTABLE`, PATH, or a managed external runtime.
+4. When launched by the macOS Desktop app, Backend resolves only `Contents/Frameworks/InferenceEngines/llama-cli` from `MYAGENT_APP_BUNDLE_PATH`; it does not fall back to `MYAGENT_LLAMA_CPP_EXECUTABLE`, PATH, or a managed external runtime.
 5. Before invocation, Backend validates the staged inventory and candidate metadata, the pinned llama.cpp source revision, exact executable path, SHA-256 and size, nested and outer `codesign` verification, and arm64 architecture. Any failed check returns HTTP 503 `BUNDLED_RUNTIME_NOT_VERIFIED` without launching inference.
 6. After those gates pass, Backend invokes the executable with an argument list (no shell), bounded prompt/token counts and a 10-minute generation timeout. A timeout kills the child process. A non-empty response marks the in-process real-generation verification flag; it resets on backend restart.
 6. Desktop displays the returned response or a stable error code.
