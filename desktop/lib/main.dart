@@ -2680,10 +2680,13 @@ class _AgentShellState extends State<AgentShell> {
                         if (!enabled) _pendingChatAttachment = null;
                       }),
                       onPickAttachment: _pickChatAttachment,
-                      pendingAttachmentName: _pendingChatAttachment?['name']?.toString(),
+                      pendingAttachmentName:
+                          _pendingChatAttachment?['name']?.toString(),
                       pendingAttachmentImageBytes:
                           _pendingChatAttachment?['kind'] == 'image'
-                          ? List<int>.from(_pendingChatAttachment!['bytes'] as List<int>)
+                          ? List<int>.from(
+                              _pendingChatAttachment!['bytes'] as List<int>,
+                            )
                           : null,
                       onClearAttachment: () =>
                           setState(() => _pendingChatAttachment = null),
@@ -3419,7 +3422,10 @@ class _PendingImageAttachmentPreviewState
                   height: 104,
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => const Center(
-                    child: Icon(Icons.broken_image_outlined, color: Colors.white70),
+                    child: Icon(
+                      Icons.broken_image_outlined,
+                      color: Colors.white70,
+                    ),
                   ),
                 ),
               ),
