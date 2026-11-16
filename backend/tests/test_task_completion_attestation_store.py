@@ -146,7 +146,7 @@ class TaskCompletionAttestationStoreTests(unittest.TestCase):
 
     def test_candidate_text_with_unpaired_surrogate_is_rejected(self):
         value = candidate()
-        value["request_id"] = "request-\\ud800"
+        value["request_id"] = "request-" + chr(0xD800)
         with self.assertRaisesRegex(ValueError, "valid Unicode scalar values"):
             self.store.persist(value)
 
