@@ -98,9 +98,11 @@ class GGUFVisionInferenceTests(unittest.TestCase):
         args = spawn.await_args.args
         self.assertEqual(Path(args[0]).resolve(), self.executable.resolve())
         self.assertIn("--model", args)
-        self.assertIn(str(self.model), args)
+        model_arg = Path(args[args.index("--model") + 1])
+        self.assertEqual(model_arg, self.model.resolve())
         self.assertIn("--mmproj", args)
-        self.assertIn(str(self.projector), args)
+        projector_arg = Path(args[args.index("--mmproj") + 1])
+        self.assertEqual(projector_arg, self.projector.resolve())
         self.assertIn("127.0.0.1", args)
         self.assertIn("--api-key", args)
         self.assertNotIn("HF_TOKEN", spawn.await_args.kwargs["env"])
