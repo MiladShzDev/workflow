@@ -1,3 +1,11 @@
+### Local GGUF image analysis — 2026-11-16 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added image attachment in Main Chat for local GGUF Providers (JPEG/PNG/WebP, 4 MiB maximum) and a dedicated Backend endpoint.
+- Backend runs one verified app-bundled `llama-server` per image request, loads the main model with exactly one adjacent `mmproj` sidecar, and terminates the loopback-only process after completion/cancellation. Image bytes are sent in memory, not persisted.
+- Extended macOS candidate build, candidate audit, app staging, signed inventory and Backend runtime verifier to include `llama-server`. Existing text-only GGUF generation remains on `llama-cli`.
+- Computer Use remains text-only; this is ordinary Local Chat only. The pinned upstream Gemma 3 guide describes vision support as experimental/demo-only.
+- Added Backend adapter/API tests and Desktop service tests. No local tests/formatters/analyzers, fresh signed app build or real image inference have been run; no PASS is claimed. See ADR-081 and `docs/history/VALIDATION_LOG.md`.
+
 ### GGUF projector sidecar handling — 2026-11-16 (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Managed GGUF inventory now excludes auxiliary `mmproj`/`projector` sidecars from standalone model selection without deleting the downloaded files.
