@@ -198,3 +198,9 @@
 - Developer-reported `flutter test test/native_inference_service_test.dart`: **55 tests passed** after the OAuth denial callback fix.
 - Developer-reported `flutter analyze`: 90 info-level diagnostics, with no warning/error diagnostics in the supplied output.
 - Live browser authorization, public/gated downloads, resume and end-to-end inference remain unverified.
+## 2026-11-16 — In-app Hugging Face gated model access prompt
+
+- Propagated Hugging Face's gated-repository flag through catalog search/detail metadata and displayed access status in model details.
+- Gated model Download now opens an in-app prompt with repository/license information, a browser handoff to Hugging Face, and an explicit continue/retry action. Hugging Face itself records the user's acceptance or access request; manual approval may still be required.
+- Access-denied package tasks retain the exact model details and offer an in-app review/retry path. Public model download and existing safe resume behavior are unchanged.
+- Added focused Backend and Desktop regression coverage. Local formatter, Backend/Flutter tests, analyzer and live gated-download flow remain pending; no PASS is claimed.
