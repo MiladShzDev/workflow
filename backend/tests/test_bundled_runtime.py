@@ -26,8 +26,12 @@ class BundledRuntimeVerifierTests(unittest.TestCase):
         (self.resources / "staged-engine-payload.json").write_text(json.dumps({
             "schema_version": 1, "status": "staged_unsigned_not_ready",
             "target": {"os": "macos", "architecture": "arm64"},
-            "artifacts": [{"path": "Contents/Frameworks/InferenceEngines/llama-cli",
-                           "sha256": digest, "size_bytes": self.exe.stat().st_size}],
+            "artifacts": [
+                {"path": "Contents/Frameworks/InferenceEngines/llama-cli",
+                 "sha256": digest, "size_bytes": self.exe.stat().st_size},
+                {"path": "Contents/Frameworks/InferenceEngines/llama-server",
+                 "sha256": vision_digest, "size_bytes": self.vision_exe.stat().st_size},
+            ],
             "engines": {"llama.cpp": {"packaged": True, "signature_verified": False, "digest_verified": True}},
             "generation_enabled": False,
         }), encoding="utf-8")
