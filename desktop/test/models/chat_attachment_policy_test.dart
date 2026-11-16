@@ -12,7 +12,7 @@ void main() {
       expect(ChatAttachmentPolicy.classify('no-extension'), ChatAttachmentKind.unsupported);
     });
 
-    test('allows text references for local text models but images only for GGUF vision route', () {
+    test('allows text references for local text models and defers Ollama image capability to runtime', () {
       for (final modelKind in ['gguf', 'ollama']) {
         expect(
           ChatAttachmentPolicy.isSupported(
@@ -40,7 +40,7 @@ void main() {
           attachmentKind: ChatAttachmentKind.image,
           computerUseEnabled: false,
         ),
-        isFalse,
+        isTrue,
       );
     });
 
