@@ -283,3 +283,19 @@
 - Evidence provenance: terminal output supplied by the developer; the assistant did not execute the command.
 - Scope limitation: this is focused Backend test evidence only. Desktop Dart formatting/Flutter tests/analyzer, real gated/public model downloads, interrupted-download resume, CDN credential stripping in a live transfer, disk-space behavior on the target machine and end-to-end GGUF inference remain separate validation items.
 - **Status: FOCUSED BACKEND TEST PASS (developer-reported); broader Desktop/manual/end-to-end validation remains pending.**
+
+
+## 2026-11-16 — Hugging Face public OAuth device sign-in (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Replaced manual personal-access-token entry in the Desktop model catalog with a **Connect Hugging Face** browser authorization action using the public OAuth Device Authorization Grant. Desktop displays the short user code, polls for approval, and stores the returned access token through the authenticated loopback credential endpoint; Backend remains the OS SecretStore authority.
+- Added service regressions for successful device authorization/token persistence and user denial. Existing Backend SecretStore, token secrecy, origin restriction, CDN redirect stripping, package resume and Ollama regressions remain relevant.
+- OAuth application must be configured with the intended `read-repos` and `gated-repos` scopes. Public model access must continue without sign-in.
+- Commands to run from `desktop/`:
+  ```bash
+  dart format --set-exit-if-changed lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart
+  flutter test test/native_inference_service_test.dart
+  flutter analyze
+  ```
+- Manual checks: public GGUF download without connection; gated GGUF download prompts the Connect action; browser authorization completes and persists presence-only credential status; retry resumes/downloads; user denial and expired code produce actionable errors; Disconnect removes the credential; no token/device code appears in logs or task journals; Ollama remains unaffected.
+- Evidence provenance: source and test changes were committed through GitHub; the assistant did not execute local Dart/Flutter commands. No PASS is claimed.
+- **Status: SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING.**
