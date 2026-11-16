@@ -203,3 +203,14 @@
 - Evidence provenance: terminal output supplied by the developer; the assistant did not execute the local command.
 - Scope: focused Backend regression tests only. No full Backend suite, live macOS/TCC responsible-process attribution, Desktop/macOS E2E or overall ADR-080 acceptance is claimed.
 - **Status: FOCUSED LOCAL PASS (developer-reported). CU-A remains PARTIAL; CU-B remains BLOCKED.** ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
+
+
+## 2026-11-15 — ADR-080 CU-A attestation candidate Unicode-scalar validation (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Developer-reported command from `backend/`:
+  `pytest -q tests/test_task_completion_attestation_store.py tests/test_task_completion_finalizer.py tests/test_task_postcondition_verifier.py`
+- Result: **45 passed, 5 subtests passed in 0.19s**.
+- This run validates rejection of an attestation candidate containing an actual unpaired Unicode surrogate. The test fixture uses `chr(0xD800)` rather than a literal backslash-u sequence; fixture correction commit: `102bca6b9a7779c17f3b523279284119cce99b86`.
+- Evidence provenance: terminal output supplied by the developer; the assistant did not execute the local command.
+- Scope: focused Backend regression tests only. No full Backend suite, live macOS/TCC responsible-process attribution, Desktop/macOS E2E or overall ADR-080 acceptance is claimed.
+- **Status: FOCUSED LOCAL PASS (developer-reported). CU-A remains PARTIAL; CU-B remains BLOCKED.** ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
