@@ -1,3 +1,9 @@
+### Hugging Face OAuth invalid-character diagnostics — 2026-11-16 (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- The 573-character HTTP-200 token is no longer rejected due to the former 512-character ceiling. Its expected `hf_` prefix and bounded length pass, but the current URL-safe character allowlist still rejects it.
+- Desktop now reports only counts of ASCII punctuation, whitespace and non-ASCII code points, without exposing token values or characters.
+- Source/test commits: `ab473725c4cef5b534b02fcd487450e09ae0364e`, `1567e40e2d7740af8700f47849a832da1713aa09`. Local formatter/test validation and live OAuth confirmation are pending.
+
 ### Hugging Face OAuth 573-character token compatibility — 2026-11-16 (FOCUSED TESTS PASS; FORMAT CHECK + LIVE OAUTH PENDING)
 
 - Developer-reported Backend focused tests: **69 passed, 20 subtests passed in 1.51s**.
