@@ -11,7 +11,7 @@
 **Status:** Source committed on `main`; local Backend/Flutter validation, fresh app build/signing and real-image smoke test pending.
 
 - Desktop accepts one JPEG, PNG or WebP image up to 4 MiB only when the selected Provider is local GGUF and Computer Use/text-file sharing are not active.
-- The image is sent to the authenticated loopback Backend as base64 JSON. Backend validates size, declared media type and file signature, then uses only a verified app-bundled `llama-server` binary.
+- The image is sent to the loopback Backend as base64 JSON. Backend validates size, declared media type and file signature, then uses only a verified app-bundled `llama-server` binary.
 - Backend locates exactly one `mmproj` sidecar in the same directory as the selected main GGUF. Missing or ambiguous sidecars are rejected; the projector is never a standalone Provider.
 - A one-shot `llama-server` binds to 127.0.0.1 on an ephemeral port, loads the main model plus `mmproj`, serves one OpenAI-compatible multimodal request, and is terminated on success, failure or cancellation. Image bytes remain in memory and are not persisted.
 - The signed app inventory verifies the optional server binary's SHA-256, size, nested code signature and arm64 architecture. Missing server support does not disable text-only inference.
@@ -3807,7 +3807,7 @@ Desktop retains the original User prompt in memory so later approved Operations 
 - Request only `gated-repos` (public gated-repository read); do not request `read-repos`, private-repository or write access. Register `http://127.0.0.1/oauth/callback`; Desktop uses a random ephemeral port on the same loopback host and callback path.
 - Public model discovery/review/download remains usable without connecting an account. When a gated download reports authentication required, the catalog offers **Connect Hugging Face**. The system browser handles login/consent, then redirects automatically to the one-shot loopback callback; no user code is copied.
 - Desktop validates random OAuth state, keeps the PKCE verifier and authorization code transiently in memory, and exchanges the code using S256 proof. The loopback listener is bound only to 127.0.0.1 and closed on all terminal paths.
-- The resulting OAuth access token is sent only to the authenticated loopback credential endpoint and persisted by Backend in the existing OS-native SecretStore. Status APIs return credential presence only. Disconnect deletes the stored credential.
+- The resulting OAuth access token is sent only to the loopback credential endpoint and persisted by Backend in the existing OS-native SecretStore. Status APIs return credential presence only. Disconnect deletes the stored credential.
 - If a package task was blocked by authentication, Desktop automatically retries that exact pinned package after successful authorization.
 - Existing Backend origin restriction, CDN/Xet redirect stripping, transient package-task token handling, resumable partial files and Ollama isolation remain unchanged.
 
