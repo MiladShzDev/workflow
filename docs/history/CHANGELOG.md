@@ -1,3 +1,10 @@
+## 2026-11-16 — GGUF vision macOS path fix validated
+
+- Developer-reported focused vision tests passed (8/8).
+- Developer-reported targeted Backend suite passed (87/87, 1.873 seconds).
+- Documented Python compileall checks completed successfully.
+- Validation scope is the targeted tests and compile targets, not the entire repository or hardware-backed model inference. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-16 — Correct GGUF vision macOS canonical-path regression assertion
 
 - Fixed the vision integration test to compare resolved Path values for both the main model and mmproj process arguments. This handles macOS /var to /private/var canonicalization without weakening the assertion that the server receives the intended files.
