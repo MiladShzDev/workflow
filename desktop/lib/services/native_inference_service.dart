@@ -1197,7 +1197,7 @@ Fresh local AX evidence:
         throw StateError('Hugging Face returned an invalid sign-in challenge.');
       }
       final interval = intervalRaw is int ? intervalRaw.clamp(1, 30).toInt() : 5;
-      final expiresIn = expiresRaw is int ? expiresRaw.clamp(30, 1800) : 600;
+      final expiresIn = expiresRaw is int ? expiresRaw.clamp(30, 1800).toInt() : 600;
       await onAuthorizationRequired(userCode, verificationUri);
 
       final deadline = DateTime.now().add(Duration(seconds: expiresIn));
