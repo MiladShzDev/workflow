@@ -1706,12 +1706,12 @@ class _AgentShellState extends State<AgentShell> {
         : null;
     if (selectedTextFile != null &&
         (!const {'txt', 'md', 'markdown', 'json', 'csv'}
-            .contains(attachment!['extension']) ||
-            attachment['name'].toString().contains('..'))) {
+            .contains(selectedTextFile['extension']) ||
+            selectedTextFile['name'].toString().contains('..'))) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Not supported: ${attachment['name']} cannot be shared in Computer Use.',
+            'Not supported: ${selectedTextFile['name']} cannot be shared in Computer Use.',
           ),
         ),
       );
