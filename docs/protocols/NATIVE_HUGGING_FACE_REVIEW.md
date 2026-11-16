@@ -6,6 +6,11 @@ The read-only review service resolves metadata for one explicit Hugging Face rep
 
 The service reads the metadata response as a bounded stream (2 MiB maximum), rejects an oversized declared content length before reading the body, and stops if streamed bytes exceed the cap. It returns the file's LFS SHA-256 only when the metadata provides a syntactically valid digest, and returns a license identifier only when the model card provides a supported string value. Missing digest or license metadata leaves `review_metadata_complete` false. Source and provenance links are derived from the validated repository ID and pinned commit SHA.
 
+## Credential behavior
+
+- A stored Hugging Face token is optional for metadata review. If the OS credential vault cannot be read, the review endpoint continues without a token so public repositories remain reviewable; gated repositories are still rejected by Hugging Face with their normal authentication/access response.
+- Package download is stricter: inability to read the credential vault remains a service-unavailable failure rather than silently starting an authenticated package flow without its configured credential.
+
 ## Safety boundaries
 
 - `GET /api/v1/native-inference/hugging-face/review` is metadata review only.
