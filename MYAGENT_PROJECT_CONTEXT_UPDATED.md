@@ -1,18 +1,3 @@
-## 2026-11-16 — General Chat attachment boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
-
-- The Chat composer now uses one general paperclip picker for any file type. One file is attached per message; unsupported formats remain selectable and produce a visible `Not supported` response at send time.
-- Supported ordinary Local Chat formats: bounded UTF-8 text/reference files for Local GGUF/Ollama; JPEG/PNG/WebP images for a verified GGUF vision runtime or an Ollama model with live `vision` capability. Remote/API Providers and other formats remain unsupported until their extraction/transport contracts exist.
-- Computer Use remains text-only and preserves the existing authenticated, digest-bound disclosure approval/one-time release boundary.
-- Decision: `docs/03_ARCHITECTURE_DECISIONS.md` ADR-082; protocol: `docs/protocols/CHAT_ATTACHMENT_CONTRACT.md`. Source and regression tests are committed on `main`; local validation and real-model smoke tests are pending.
-
-### Chat image attachment callback repair — 2026-11-16 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
-
-- The image picker button in AgentHome previously had no callback from AgentShell, so tapping it did nothing. Connected the existing image picker, pending filename and clear-selection callbacks.
-- Added a widget regression for callback invocation and selected-image UI.
-- Commits: `c6e2a66a7cb5a72d879d82368a8c3992e3a58dd9` (source), `997b8d5aa6cc5637efe7bbe02280ba55f3f328af` (test).
-- The paperclip is not a general file picker; it is the separate text-file disclosure action for Computer Use with Local Ollama.
-- Run the documented focused Flutter format/test/analyzer commands and rebuild the macOS app before treating image attachment as runtime-verified. Real-image GGUF inference remains separately unverified.
-
 ### GGUF vision local validation confirmed — 2026-11-16
 
 - Developer confirmed focused GGUF vision tests: 8/8 PASS.
