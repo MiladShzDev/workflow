@@ -384,7 +384,7 @@ class NativeInferenceGGUFVisionApiTests(unittest.TestCase):
         return {
             "model_path": "/tmp/gemma-3-4b-it-q4_0.gguf",
             "prompt": "Describe this image",
-            "image_base64": base64.b64encode(b"\\xff\\xd8\\xffimage").decode("ascii"),
+            "image_base64": base64.b64encode(b"\xff\xd8\xffimage").decode("ascii"),
             "image_media_type": "image/jpeg",
             "max_tokens": 32,
         }
@@ -1457,7 +1457,7 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
         from agent.inference.ollama_inference import OllamaInferenceService
         from core.agent_container import container
 
-        image = b"\\x89PNG\\r\\n\\x1a\\n" + b"test-image"
+        image = b"\x89PNG\r\n\x1a\n" + b"test-image"
         result = {
             "status": "completed", "model_id": "llava:latest",
             "response": "a photo", "generation_enabled": True,
