@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import os
+import secrets
 import socket
 from pathlib import Path
 from typing import Any
@@ -207,6 +208,7 @@ class GGUFVisionInferenceService:
             raise GGUFVisionInferenceError("multimodal_runtime_not_available")
 
         port = self._free_loopback_port()
+        api_key = secrets.token_urlsafe(32)
         base_url = f"http://127.0.0.1:{port}"
         process: asyncio.subprocess.Process | None = None
         try:
@@ -222,16 +224,21 @@ class GGUFVisionInferenceService:
                     "--n-gpu-layers", str(gpu_layers),
                     "--parallel", "1",
                     "--jinja",
+                    "--api-key", api_key,
                     stdin=asyncio.subprocess.DEVNULL,
                     stdout=asyncio.subprocess.DEVNULL,
                     stderr=asyncio.subprocess.DEVNULL,
-                    env={**os.environ, "NO_COLOR": "1"},
+                    env={
+                        **{key: os.environ[key] for key in ("PATH", "HOME", "TMPDIR", "LANG", "LC_ALL") if key in os.environ},
+                        "NO_COLOR": "1",
+                    },
                 )
             except (OSError, ValueError) as exc:
                 raise GGUFVisionInferenceError("multimodal_process_start_failed") from exc
 
             async with httpx.AsyncClient(
-                timeout=httpx.Timeout(5.0), trust_env=False
+                timeout=httpx.Timeout(5.0), trust_env=False,
+                headers={"Authorization": f"Bearer {api_key}"},
             ) as client:
                 deadline = asyncio.get_running_loop().time() + self._startup_timeout
                 while asyncio.get_running_loop().time() < deadline:
