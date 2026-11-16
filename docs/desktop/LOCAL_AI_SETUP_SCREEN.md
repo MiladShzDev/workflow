@@ -369,3 +369,9 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 - Added persistence/resolution tests in `desktop/test/native_inference_tuning_settings_test.dart`.
 - Local Dart formatting, focused Flutter tests, analyzer, full Flutter suite, and real GGUF inference verification have not been run in this environment. Do not treat the feature as locally validated until those checks pass.
 - The local ProviderPanel also displays the Backend-reported thread count, GPU layers, context size and token budget after a successful GGUF request, so the user can inspect the effective request report rather than relying only on the sliders.
+
+## Hugging Face credential handling and download diagnostics (2026-11-16; validation pending)
+
+The Hugging Face discovery panel accepts an optional `hf_…` access token. Desktop submits it only to the authenticated loopback Backend credential endpoint; Backend stores it in the platform SecretStore and returns presence-only status. The token is not persisted by Flutter, model task journals, or logs. Use a token with read access to the gated/private repository and ensure repository licence/access has been accepted.
+
+Package downloads distinguish authentication/access denial, rate limiting, timeout, connection interruption, insufficient disk capacity and local storage permission/I/O errors. Retryable failures preserve `.myagent.partial` bytes and the task journal so Resume can continue. The downloader sends the bearer token only to the canonical Hugging Face origin and strips it on redirects to signed CDN/Xet hosts. Ollama remains on its independent pull path.
