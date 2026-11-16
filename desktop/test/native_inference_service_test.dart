@@ -1,5 +1,16 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart';
+
+import 'package:desktop/services/local_backend_auth.dart';
+import 'package:desktop/services/native_inference_service.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/testing.dart';
+import 'package:http/http.dart' as http;
 
 Future<int> _sendLoopbackOAuthCallback(Uri uri) async {
   final socket = await Socket.connect(uri.host, uri.port);
@@ -13,31 +24,25 @@ Future<int> _sendLoopbackOAuthCallback(Uri uri) async {
   );
   socket.add(
     utf8.encode(
-      'GET ${uri.path}?${uri.query} HTTP/1.1\\r\\n'
-      'Host: ${uri.host}:${uri.port}\\r\\n'
-      'Connection: close\\r\\n\\r\\n',
+      'GET ${uri.path}?${uri.query} HTTP/1.1\r\n'
+      'Host: ${uri.host}:${uri.port}\r\n'
+      'Connection: close\r\n\r\n',
     ),
   );
   await socket.flush();
   await socket.shutdown(SocketDirection.send);
   await completed.future.timeout(const Duration(seconds: 5));
   final responseText = utf8.decode(response.takeBytes());
-  final statusLine = responseText.split('\\r\\n').first;
-  final statusCode = int.tryParse(statusLine.split(' ').elementAtOrNull(1) ?? '');
+  final statusLine = responseText.split('\r\n').first;
+  final statusParts = statusLine.split(' ');
+  final statusCode = statusParts.length > 1
+      ? int.tryParse(statusParts[1])
+      : null;
   if (statusCode == null) {
     throw StateError('Invalid loopback OAuth response: $statusLine');
   }
   return statusCode;
 }
-
-import 'package:crypto/crypto.dart';
-
-import 'package:desktop/services/local_backend_auth.dart';
-import 'package:desktop/services/native_inference_service.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:http/testing.dart';
-import 'package:http/http.dart' as http;
 
 
 Future<void> _initializeLocalBackendAuthForTest() async {
