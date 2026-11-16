@@ -1517,7 +1517,7 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
                 "provider_id": "local-provider-1",
                 "conversation_id": "conversation-1",
                 "request_id": "request-1",
-                "image_base64": base64.b64encode(b"\\xff\\xd8\\xffimage").decode("ascii"),
+                "image_base64": base64.b64encode(b"\xff\xd8\xffimage").decode("ascii"),
                 "image_media_type": "image/jpeg",
             },
         )
