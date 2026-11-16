@@ -1,3 +1,9 @@
+## 2026-11-16 — Require llama-server in the Xcode staged-payload completeness check
+
+- Fixed the Xcode build phase that could accept an existing text-inference payload as complete without checking for `llama-server`. Such a payload left text chat working but made GGUF image requests unavailable.
+- Added a Backend regression for the Xcode project guard and corrected the macOS Inference Engines README to list the staged server executable.
+- Existing incomplete app bundles must be rebuilt cleanly; local Backend validation, macOS build/signing and a real Gemma image smoke test remain pending.
+
 ## 2026-11-16 — GGUF vision macOS path fix validated
 
 - Developer-reported focused vision tests passed (8/8).
