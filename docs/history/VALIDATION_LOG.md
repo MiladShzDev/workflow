@@ -2,6 +2,7 @@
 
 - Added a regression in `backend/tests/test_bundled_runtime.py` that inspects the Xcode staging phase and requires `llama-server` in the existing-payload preservation guard.
 - Corrected `desktop/macos/Runner.xcodeproj/project.pbxproj` so an app bundle without an executable `Contents/Frameworks/InferenceEngines/llama-server` is not treated as a complete inference payload. This prevents an older text-only payload from silently bypassing the stage script.
+- Aligned `desktop/assets/inference_engines/bundled_engines_manifest.json` with the flat executable/resource paths emitted by `stage-cmake-candidates-into-app.sh`; added a second regression for manifest/runtime path consistency.
 - Local command to run from `backend/`: `pytest -q tests/test_bundled_runtime.py`.
 - Required platform validation: clean macOS Debug/Release app build, inspect the staged `llama-server`, verify nested/outer signatures and staged inventory, then submit a real Gemma 3 image prompt in ordinary Local Chat.
 - Status: source and regression committed; no local tests, app build/signing, or live model inference were executed by the assistant. No PASS is claimed.
