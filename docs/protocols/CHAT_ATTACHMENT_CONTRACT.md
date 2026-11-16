@@ -31,7 +31,7 @@ Desktop sends these additional fields only for an ordinary, explicitly user-sele
 - `image_media_type`: exactly `image/jpeg`, `image/png` or `image/webp`.
 - `request_id`: required opaque local Request identity.
 
-Backend validates the request shape, media type, Base64, byte ceiling and file signature. An image attachment is rejected when Computer Use is enabled, a text disclosure is present, or Operation-bound visual evidence fields are present. A missing Request identity is rejected.
+Backend validates the request shape, media type, Base64, byte ceiling, file signature and bounded image dimensions (maximum 8192 per axis and 4,194,304 pixels). An image attachment is rejected when Computer Use is enabled, a text disclosure is present, or Operation-bound visual evidence fields are present. A missing Request identity is rejected.
 
 Ollama first checks the selected model's live `/api/show` capability response. If `vision` is absent, Backend returns `MODEL_NOT_VISION_CAPABLE`, which Desktop displays as `Not supported`. After capability discovery and immediately before the image-bearing `/api/generate` POST, Backend re-reads the exact Request and requires status `running`. This prevents dispatch after cancellation/terminalization.
 
