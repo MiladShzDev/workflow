@@ -56,21 +56,36 @@ class GGUFInferenceService:
 
     @staticmethod
     def _extract_response(stdout: str, prompt: str) -> str:
-        """Remove llama-cli's interactive banner, echoed prompt and token stats."""
-        marker = re.compile(r"(?:^|\n)>\s*" + re.escape(prompt) + r"\s*\r?\n")
-        matches = list(marker.finditer(stdout))
+        """Return only generated text, excluding llama-cli terminal framing."""
+        normalized = stdout.replace("\r\n", "\n").replace("\r", "\n")
+        marker = re.compile(
+            r"(?:^|\n)>\s*" + re.escape(prompt) + r"\s*\n"
+        )
+        matches = list(marker.finditer(normalized))
         if matches:
-            output = stdout[matches[-1].end():]
+            output = normalized[matches[-1].end():]
         else:
-            output = stdout
+            output = normalized
 
-        # llama-cli prints generation timing after the model's answer.
+        # llama-cli prints timing and interactive shutdown markers after output.
         output = re.split(r"\n\s*\[\s*Prompt\s*:", output, maxsplit=1)[0]
+        output = re.sub(r"\n>\s*(?:\n|$)", "", output)
+        output = re.sub(r"\nExiting\.\.\.\s*$", "", output)
+
+        # Conversation-style prompts can make the model repeat its role label.
+        output = re.sub(
+            r"^\s*Assistant\s*:\s*", "", output, count=1, flags=re.IGNORECASE
+        )
         output = output.strip()
-        if output.endswith("\n>"):
-            output = output[:-2].rstrip()
-        elif output == ">":
-            output = ""
+
+        # Never expose a startup banner as if it were a model answer when the
+        # CLI did not emit a recognizable prompt boundary.
+        if not matches and (
+            "Loading model..." in output
+            or "available commands:" in output
+            or re.search(r"(?m)^build\s*:", output)
+        ):
+            return ""
         return output
 
     async def generate(
@@ -107,6 +122,7 @@ class GGUFInferenceService:
                 "--n-gpu-layers", str(gpu_layers),
                 "--ctx-size", str(context_size),
                 "--no-display-prompt",
+                "--no-conversation",
                 "--simple-io",
                 stdin=asyncio.subprocess.DEVNULL,
                 stdout=asyncio.subprocess.PIPE,
