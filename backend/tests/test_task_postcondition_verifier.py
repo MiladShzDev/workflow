@@ -208,10 +208,16 @@ class TaskPostconditionVerifierTests(unittest.TestCase):
         self.assertIsNone(result.attestation_candidate)
 
     def test_timezone_naive_observation_timestamp_fails_closed(self):
-        running_key, running_id = self.add_evidence(
-            "application_running", observed_at="2026-11-14T10:00:20"
-        )
+        running_key, running_id = self.add_evidence("application_running")
         focused_key, focused_id = self.add_evidence("application_focused")
+
+        # Simulate a corrupted persisted record. The Store correctly refuses
+        # to create a new record with a timezone-naive timestamp.
+        path = self.store.records_path / f"{running_id}.json"
+        record = json.loads(path.read_text(encoding="utf-8"))
+        record["observed_at"] = "2026-11-14T10:00:20"
+        path.write_text(json.dumps(record), encoding="utf-8")
+
         result = self.verifier.verify(
             session=self.session,
             request_id=self.session["request_id"],
