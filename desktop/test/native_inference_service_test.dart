@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
+
 import 'package:desktop/services/local_backend_auth.dart';
 import 'package:desktop/services/native_inference_service.dart';
 import 'package:flutter/services.dart';
@@ -1302,6 +1304,8 @@ Return only the text actually captured by the trusted local observation mechanis
       await _initializeLocalBackendAuthForTest();
       var exchangeRequests = 0;
       var authorizationOpened = false;
+      String? authorizationChallenge;
+      String? exchangedVerifier;
       final client = MockClient((request) async {
         if (request.url.host == 'huggingface.co' &&
             request.url.path == '/oauth/token') {
@@ -1317,7 +1321,8 @@ Return only the text actually captured by the trusted local observation mechanis
             request.bodyFields['redirect_uri'],
             startsWith('http://127.0.0.1:'),
           );
-          expect(request.bodyFields['code_verifier'], isNotEmpty);
+          exchangedVerifier = request.bodyFields['code_verifier'];
+          expect(exchangedVerifier, isNotEmpty);
           expect(request.headers['authorization'], isNull);
           return http.Response(
             jsonEncode({
@@ -1364,7 +1369,9 @@ Return only the text actually captured by the trusted local observation mechanis
           expect(parameters['response_type'], 'code');
           expect(parameters['scope'], 'read-repos gated-repos');
           expect(parameters['code_challenge_method'], 'S256');
-          expect(parameters['code_challenge'], isNotEmpty);
+          authorizationChallenge = parameters['code_challenge'];
+          expect(authorizationChallenge, isNotEmpty);
+          expect(parameters.containsKey('client_secret'), isFalse);
 
           final redirectUri = Uri.parse(parameters['redirect_uri']!);
           expect(redirectUri.host, '127.0.0.1');
@@ -1396,6 +1403,12 @@ Return only the text actually captured by the trusted local observation mechanis
 
       expect(authorizationOpened, isTrue);
       expect(exchangeRequests, 1);
+      expect(
+        base64Url
+            .encode(sha256.convert(utf8.encode(exchangedVerifier!)).bytes)
+            .replaceAll('=', ''),
+        authorizationChallenge,
+      );
     },
   );
 
