@@ -47,7 +47,7 @@ void main() {
                 'role': 'user',
                 'content': 'Describe this image',
                 'model_context_content':
-                    'Describe this image\\n[internal image attachment marker]',
+                    'Describe this image\n[internal image attachment marker]',
                 'image_bytes': imageBytes,
                 'image_media_type': 'image/png',
               },
