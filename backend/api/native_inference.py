@@ -768,15 +768,10 @@ async def generate_with_local_ollama(request: dict):
             raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_ATTACHMENT"}) from exc
         if not 1 <= len(attached_image) <= 4 * 1024 * 1024:
             raise HTTPException(status_code=413, detail={"code": "IMAGE_ATTACHMENT_TOO_LARGE"})
-        from agent.inference.gguf_vision_inference import (
-            GGUFVisionInferenceError,
-            GGUFVisionInferenceService,
-        )
+        from agent.inference.image_input import ImageInputError, validate_image_input
         try:
-            attached_image, _ = GGUFVisionInferenceService._validate_image(
-                attached_image, media_type
-            )
-        except GGUFVisionInferenceError as exc:
+            attached_image, _ = validate_image_input(attached_image, media_type)
+        except ImageInputError as exc:
             raise HTTPException(
                 status_code=422, detail={"code": str(exc).upper()}
             ) from exc
