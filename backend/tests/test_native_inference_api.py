@@ -94,7 +94,7 @@ class NativeInferenceStatusTests(unittest.TestCase):
         }
         app = FastAPI()
         app.include_router(router)
-        with patch.object(
+        with patch("api.native_inference._get_hugging_face_download_token", return_value=None), patch.object(
             HuggingFaceMetadataReviewService, "review", new_callable=AsyncMock
         ) as review:
             review.return_value = reviewed
