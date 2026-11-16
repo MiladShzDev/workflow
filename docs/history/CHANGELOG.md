@@ -1,3 +1,9 @@
+## 2026-11-16 — Add redacted invalid-character classes to Hugging Face OAuth diagnostics
+
+- HTTP-200 OAuth token format failures now include counts for ASCII punctuation, whitespace and non-ASCII code points only. No token characters or substrings are exposed.
+- Added a regression proving a punctuation-containing synthetic token is classified and remains absent from the error.
+- Source commit: `ab473725c4cef5b534b02fcd487450e09ae0364e`; test commit: `1567e40e2d7740af8700f47849a832da1713aa09`. Local formatting and Flutter validation pending.
+
 ## 2026-11-16 — Accept bounded long Hugging Face OAuth tokens
 
 - The reported safe diagnostic `unexpected_token_format; token_length=573` identified a valid-prefix token rejected by the previous 512-character maximum. Raised the bounded maximum to 4,096 characters while retaining the `hf_` prefix and URL-safe character allowlist.
