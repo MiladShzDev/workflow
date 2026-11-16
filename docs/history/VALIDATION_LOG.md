@@ -112,3 +112,13 @@
 - Result: **60 passed, 14 subtests passed in 0.36s**.
 - The focused suite includes rejection of duplicate JSON object keys in durable evidence records and recovery journals, alongside evidence-store, capture, verifier and finalizer regressions.
 - Evidence provenance: terminal output supplied by the developer; the assistant did not execute the local command. This is focused local validation only, not E2E or full ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED; live TCC responsible-process attribution remains unproven.
+
+## 2026-11-15 — ADR-080 CU-A Evidence Store duplicate JSON key rejection (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED; FOLLOW-UP RUN)
+
+- Developer-reported command from `backend/`:
+  `pytest -q tests/test_task_completion_evidence_store.py tests/test_task_postcondition_evidence_capture.py tests/test_task_postcondition_verifier.py tests/test_task_completion_finalizer.py`
+- Latest result: **61 passed, 14 subtests passed in 0.30s**. An earlier run of the same command reported 60 passed, 14 subtests passed in 0.36s; this entry records the later run as the latest evidence.
+- The suite covers Evidence Store persistence/recovery, duplicate JSON-key rejection, postcondition capture, independent verification and finalization regressions.
+- Evidence provenance: terminal output supplied by the developer; the assistant did not execute the local command and no local checkout SHA was supplied.
+- Scope: focused Backend regression tests only. No full Backend suite, live macOS/TCC responsible-process attribution, Desktop/macOS E2E or overall ADR-080 acceptance is claimed.
+- **Status: FOCUSED LOCAL PASS (developer-reported). CU-A remains PARTIAL; CU-B remains BLOCKED.** All ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
