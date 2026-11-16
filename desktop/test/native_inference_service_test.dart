@@ -1336,7 +1336,7 @@ Return only the text actually captured by the trusted local observation mechanis
     'Hugging Face OAuth PKCE returns to Desktop and stores the token',
     () async {
       await _initializeLocalBackendAuthForTest();
-      const oauthAccessToken = 'hf_oauth_${'a' * 564}';
+      final oauthAccessToken = 'hf_oauth_${List<String>.filled(564, 'a').join()}';
       var exchangeRequests = 0;
       var authorizationOpened = false;
       String? authorizationChallenge;
