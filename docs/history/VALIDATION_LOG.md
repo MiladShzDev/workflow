@@ -387,3 +387,16 @@
 - Evidence provenance: output was supplied by the developer in the conversation; the assistant did not execute Flutter locally.
 - Scope limitation: this validates the focused Desktop service test file only. It does not establish full Desktop suite, formatting gate, live browser OAuth, public/gated model downloads, resume, SecretStore behavior on the user's machine, or end-to-end inference.
 - **Status: FOCUSED DESKTOP TESTS PASS (55); ANALYZER COMPLETES WITH 90 INFO-LEVEL ISSUES; LIVE END-TO-END CHECKS PENDING.**
+## 2026-11-16 — Hugging Face gated model licence/access UX (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Scope: Backend catalog metadata, Desktop Native Inference gated-download interaction, and focused regression fixtures.
+- Hub gated metadata is normalized from true / auto / manual and propagated through catalog search/detail responses. Desktop model details display access status.
+- For a gated model, clicking Download now opens an in-app dialog with the model/license metadata, an external Hugging Face model-page action, and an explicit user-confirmed continuation. Hugging Face remains responsible for recording terms acceptance/access requests; manual author approval may still be required. A later HUGGING_FACE_ACCESS_DENIED failure retains the exact package detail and exposes an in-app review/retry action.
+- Public models retain the existing direct download flow. Package pinning, digest checks, credential origin restrictions, CDN redirect stripping, and safe partial-file resume are unchanged.
+- Regression coverage added/updated in backend/tests/test_model_catalog.py, backend/tests/test_native_inference_api.py, and desktop/test/native_inference_service_test.dart.
+- Source/test commits: 77b5b9d69c31457896d879be21b25ac7ca5f9647, 9f0eb922f159e127ab657f54a824ef97f8d3961c, 6270f76be382278ff65ab1b970c5923f33ef444f, 752528b29597e366870a8f0511007a38a02b327e, 32a739e2bfd15d88db41e36795eb51233e972a47, edaff19e5972ac2ea441a5cf349a43db7b092cbe, 789910bf7f3181d460c6b57fbbb666d83bf4ab36, 322c5aa27bb9857c920bd7355d6b486f947cd05b, 784a5cde582ea7445c56c3e58b429a37174d6c66, a4c6e35bfc4da4f30fcbdc8a1fe77646bde86880, 103be909684f17e10712165886844a29b44edd9f, 3df238b788e4447d00f536950235dac4700c72c2, e4518c13e2b77e902b3fddad679ac162bf13033f.
+- The assistant did not run local Python/Dart/Flutter commands. Required local validation:
+  - Backend: pytest -q tests/test_model_catalog.py tests/test_native_inference_api.py
+  - Desktop (from desktop/): dart format --set-exit-if-changed lib/screens/native_inference_screen.dart test/native_inference_service_test.dart && flutter test test/native_inference_service_test.dart
+  - Manual: public model downloads without extra prompt; gated model opens the in-app prompt; browser acceptance/request returns to MYAGENT; immediate/approved access starts the pinned package; manual approval pending remains denied until approved; resume preserves only safe partial bytes; Ollama unaffected.
+- Status: SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING. No PASS claimed.
