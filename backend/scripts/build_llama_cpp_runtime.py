@@ -188,7 +188,7 @@ def build_runtime_archive(
     jobs: int,
     timeout: int,
 ) -> dict[str, object]:
-    """Build native llama-cli, install it to a temporary tree, and normalize archive metadata."""
+    """Build the text llama-cli and multimodal-capable llama-server, then package both."""
     if source.is_symlink():
         raise RuntimeBuildError("source_must_be_directory_not_symlink")
     source = source.resolve()
@@ -238,7 +238,7 @@ def build_runtime_archive(
             *[f"-D{key}={'ON' if value else 'OFF'}" for key, value in flags.items()],
         ]
         _run_build_command(configure, timeout)
-        _run_build_command(["cmake", "--build", str(build_dir), "--config", "Release", "--parallel", str(jobs), "--target", "llama-cli"], timeout)
+        _run_build_command(["cmake", "--build", str(build_dir), "--config", "Release", "--parallel", str(jobs), "--target", "llama-cli", "llama-server"], timeout)
         _run_build_command(["cmake", "--install", str(build_dir), "--config", "Release"], timeout)
 
         fd, temp_name = tempfile.mkstemp(prefix=".llama-runtime-", suffix=".tar.gz", dir=output_parent)
@@ -267,7 +267,7 @@ def build_runtime_archive(
             "configuration": "Release",
             "generator": "Ninja",
             "llama_build_tests": False,
-            "llama_build_examples": True,
+            "llama_build_examples": True,\n            "llama_server_multimodal_enabled": True,\n            "multimodal_entrypoint": "bin/llama-server",
             "ggml_native": False,
             "ggml_openmp": False,
             "toolchain_versions": "not_pinned; record local CMake/Ninja/compiler versions separately",
