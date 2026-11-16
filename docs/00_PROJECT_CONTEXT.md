@@ -5244,3 +5244,10 @@ Session lock, snapshot and event-ledger operations now reject symlinks/special f
 - Durable Evidence Store records and recovery journals now reject duplicate JSON object keys; focused regression tests cover both parsing paths.
 - Developer-reported Backend validation: **60 passed, 14 subtests passed in 0.36s** across evidence store, postcondition capture, verifier and finalizer suites.
 - Focused validation only. CU-A remains PARTIAL; CU-B remains BLOCKED; live macOS/TCC responsible-process attribution remains unproven and ADR-080 E2E remains deferred. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-15 — ADR-080 CU-A Evidence Store duplicate-key validation rerun
+
+- Developer-reported focused Backend command from `backend/`: `pytest -q tests/test_task_completion_evidence_store.py tests/test_task_postcondition_evidence_capture.py tests/test_task_postcondition_verifier.py tests/test_task_completion_finalizer.py`.
+- Latest result: **61 passed, 14 subtests passed in 0.30s**. The prior run of the same command reported 60 passed, 14 subtests passed in 0.36s.
+- This validates only the focused Evidence Store, postcondition capture, verifier and finalizer regression slice. CU-A remains PARTIAL; CU-B remains BLOCKED; live TCC responsible-process attribution and final ADR-080 E2E remain open.
+- Evidence is developer-reported; no local checkout SHA was supplied and the assistant did not execute the command.
