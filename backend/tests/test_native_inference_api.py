@@ -1455,7 +1455,6 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
     def test_ordinary_ollama_chat_accepts_explicit_image_and_rechecks_request_before_dispatch(self):
         import base64
         from agent.inference.ollama_inference import OllamaInferenceService
-        from core.agent_container import container
 
         image = b"\x89PNG\r\n\x1a\n" + b"test-image"
         result = {
@@ -1508,7 +1507,6 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
 
     def test_ollama_chat_image_attachment_is_rejected_in_computer_use_mode(self):
         import base64
-        from agent.inference.ollama_inference import OllamaInferenceService
 
         response = self._client().post(
             "/api/v1/native-inference/ollama/generate",
