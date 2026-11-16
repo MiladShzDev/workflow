@@ -181,6 +181,7 @@ class TaskCompletionEvidenceStore:
                     if (
                         not isinstance(payload, dict)
                         or set(payload) != {"schema_version", "evidence_ids"}
+                        or type(payload["schema_version"]) is not int
                         or payload["schema_version"] != 1
                         or not isinstance(payload["evidence_ids"], list)
                         or not payload["evidence_ids"]
@@ -526,7 +527,11 @@ class TaskCompletionEvidenceStore:
             }
             if not isinstance(record, dict) or set(record) != required:
                 raise ValueError("record fields mismatch")
-            if record["schema_version"] != self.SCHEMA_VERSION or path.stem != record["evidence_id"]:
+            if (
+                type(record["schema_version"]) is not int
+                or record["schema_version"] != self.SCHEMA_VERSION
+                or path.stem != record["evidence_id"]
+            ):
                 raise ValueError("record identity mismatch")
             self._validate_opaque_id(record["evidence_id"], "evidence_id")
             self._validate_opaque_id(record["session_id"], "session_id")
