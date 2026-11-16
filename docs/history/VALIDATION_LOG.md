@@ -1,3 +1,11 @@
+## 2026-11-16 — Hugging Face header connection toggle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Moved the single Hugging Face connect/disconnect control beside the library selector in the Discovery header; it is shown only while Hugging Face is selected.
+- Button text is `Connect` without a configured credential and `Disconnect` when configured. During an active operation it is disabled and shows progress.
+- Removed explanatory connection/token text and duplicate connect actions. OAuth launch, PKCE callback, secure token storage, and pending download continuation remain unchanged.
+- Required local validation from `desktop/`: `dart format --set-exit-if-changed lib/screens/native_inference_screen.dart`; `flutter analyze lib/screens/native_inference_screen.dart`; `flutter test test/models/model_catalog_presentation_test.dart test/native_inference_service_test.dart`; manually verify Connect, successful authorization, Disconnect, and switching to Ollama hides the Hugging Face button.
+- **Status: source committed; local formatter, tests/analyzer and manual UI checks pending. No PASS is claimed.**
+
 ## 2026-11-16 — Gated Hugging Face licence WebView (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Desktop now embeds the exact Hugging Face model page only inside the existing `gated == true` branch. Public/non-gated model downloads do not instantiate this WebView.
