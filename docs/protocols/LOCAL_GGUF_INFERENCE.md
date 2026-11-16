@@ -1,3 +1,7 @@
+## 2026-11-16 — macOS canonical model/projector path test correction
+
+The process adapter intentionally uses resolved absolute paths for the validated main model and projector. macOS temporary directories may be presented under either /var/folders or its canonical /private/var/folders target. The integration test therefore compares Path values against resolve() for both --model and --mmproj, rather than comparing the original input spelling as a raw string. This is a test-only correction; runtime behavior and the inference contract are unchanged. Test commit: eed97653f8330e46f5eb5b86590ca66e0e783589. Local focused/full Backend rerun remains required; no PASS is claimed.
+
 ## 2026-11-16 — Local GGUF image understanding path (SOURCE + TEST FIXES COMMITTED; RE-RUN PENDING)
 
 The existing text path remains `llama-cli` and does not load the projector. Ordinary local GGUF chat image turns use a separate `llama-server` process only when the bundled server passes digest, size, code-signature and arm64 verification. The Backend requires exactly one adjacent readable regular `mmproj` GGUF sidecar and rejects ambiguous/missing projectors. The server is bound to `127.0.0.1`, protected by a per-request random API key, and receives the image as an OpenAI-compatible data URL. The child process is terminated and reaped on success, failure or cancellation.
