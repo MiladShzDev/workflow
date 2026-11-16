@@ -37,6 +37,15 @@ def _canonical(value: Any) -> bytes:
     ).encode("utf-8")
 
 
+def _reject_duplicate_json_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key")
+        result[key] = value
+    return result
+
+
 class TaskCompletionAttestationStore:
     """Single-Backend, one-attestation-per-Session immutable ledger."""
 
@@ -284,7 +293,7 @@ class TaskCompletionAttestationStore:
             raw = b"".join(chunks)
             if len(raw) > self.MAX_RECORD_BYTES:
                 raise ValueError("Task attestation record exceeds its storage bound")
-            record = json.loads(raw.decode("utf-8"))
+            record = json.loads(raw.decode("utf-8"), object_pairs_hook=_reject_duplicate_json_keys)
             if not isinstance(record, dict) or set(record) != {
                 "schema_version", "attestation_id", "attestation",
             }:
