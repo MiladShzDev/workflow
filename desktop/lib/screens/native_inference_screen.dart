@@ -2669,7 +2669,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       return;
     }
     final gateKey = '$repo@$revision';
-    if (detail['gated'] == true &&
+    if ((detail['gated'] == true || forceGatePrompt) &&
         (forceGatePrompt || !_acceptedHuggingFaceGates.contains(gateKey))) {
       final accepted = await _showHuggingFaceGateDialog(detail);
       if (accepted != true || !mounted) return;
@@ -2721,6 +2721,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           if (code == 'HUGGING_FACE_AUTHENTICATION_REQUIRED') {
             _pendingHuggingFacePackageAuth =
                 Map<String, dynamic>.from(detail);
+          } else if (code == 'HUGGING_FACE_ACCESS_DENIED') {
+            _pendingHuggingFaceGateDetail = Map<String, dynamic>.from(detail);
           }
           _catalogError =
               code == null ? rawError : _huggingFaceDownloadErrorMessage(code);
