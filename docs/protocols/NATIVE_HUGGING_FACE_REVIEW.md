@@ -28,6 +28,8 @@ Query parameters:
 - `revision`: immutable 40-character commit SHA
 - `filename`: one explicit filename at the repository root
 
+Known upstream authentication/access failures map to stable API codes (`HUGGING_FACE_AUTHENTICATION_REQUIRED`, `HUGGING_FACE_ACCESS_DENIED`). Other review-service failures return HTTP 502 with `HUGGING_FACE_REVIEW_FAILED`; exception message text is not exposed as an API code.
+
 Example shape (use a real pinned revision and filename when calling):
 `GET /api/v1/native-inference/hugging-face/review?repo_id=owner%2Frepo&revision=<40-char-sha>&filename=model.gguf`
 
