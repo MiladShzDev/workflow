@@ -2765,9 +2765,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(
         NavigationDelegate(
-          onPageStarted: (_) => updateDialog?.call(() {
-            pageLoading = true;
-          }),
+          onPageStarted: (_) {
+            pageFinished = false;
+            updateDialog?.call(() {
+              pageLoading = true;
+            });
+          },
           onPageFinished: (_) {
             pageFinished = true;
             updateDialog?.call(() {
