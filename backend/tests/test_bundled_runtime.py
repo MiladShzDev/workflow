@@ -132,7 +132,7 @@ class BundledRuntimeVerifierTests(unittest.TestCase):
         marker = 'name = "Stage Inference Engine Candidates";'
         start = source.index(marker)
         end = source.index("\n\t\t};", start)
-        phase = source[start:end].replace(r"\\n", "\n").replace(r'\\"', '"')
+        phase = source[start:end].replace(r"\n", "\n").replace(r'\"', '"')
         preserve_guard = phase.split(
             'if [ -x "$APP_PATH/Contents/Frameworks/InferenceEngines/llama-cli" ]',
             1,
