@@ -807,6 +807,21 @@ Return only the text actually captured by the trusted local observation mechanis
     expect(result['response'], 'A landscape.');
   });
 
+  test('rejects Ollama image attachments without a Request identity', () async {
+    final client = MockClient((_) async => fail('Image dispatch requires a Request ID.'));
+    await expectLater(
+      NativeInferenceService.generateWithLocalOllama(
+        model: 'llava:latest',
+        prompt: 'Describe this image',
+        computerUseEnabled: false,
+        imageBytes: [0xff, 0xd8, 0xff],
+        imageMediaType: 'image/jpeg',
+        client: client,
+      ),
+      throwsArgumentError,
+    );
+  });
+
   test('rejects Ollama image attachments in Computer Use before network access', () async {
     final client = MockClient((_) async => fail('Computer Use must not send chat images.'));
     await expectLater(
