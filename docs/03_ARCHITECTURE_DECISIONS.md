@@ -1,3 +1,16 @@
+## ADR-081 — Isolated Local GGUF vision inference (2026-11-16; SOURCE COMMITTED, VALIDATION PENDING)
+
+**Decision:** Add ordinary Local Chat image analysis without changing the existing GGUF text-generation path or the text-only Computer Use boundary.
+
+- Desktop accepts one JPEG, PNG or WebP image up to 4 MiB only when the selected Provider is local GGUF and Computer Use/text-file sharing are not active.
+- The image is sent to the authenticated loopback Backend as base64 JSON. Backend validates size, declared media type and file signature, then uses only a verified app-bundled `llama-server` binary.
+- Backend locates exactly one `mmproj` sidecar in the same directory as the selected main GGUF. Missing or ambiguous sidecars are rejected; the projector is never a standalone Provider.
+- A one-shot `llama-server` binds to 127.0.0.1 on an ephemeral port, loads the main model plus `mmproj`, serves one OpenAI-compatible multimodal request, and is terminated on success, failure or cancellation. Image bytes remain in memory and are not persisted.
+- The signed app inventory verifies the optional server binary's SHA-256, size, nested code signature and arm64 architecture. Missing server support does not disable text-only inference.
+- ADR-073's Computer Use boundary remains text-only. This image path is ordinary chat only and does not grant image-based observation or authorize any OS Action.
+
+**Known limitation:** The pinned upstream Gemma 3 guide describes vision support as very experimental/demo-only. Source implementation is not a production acceptance claim. Required validation includes Backend tests, Flutter tests/analyzer/format, a fresh macOS arm64 candidate build and app signing, bundle verification, text-only regression, and a real Gemma 3 4B image smoke test.
+
 ## ADR-080 amendment — Desktop prompt release after terminal Request race (2026-11-15)
 
 When a Local Computer Use failure/rejection path attempts to cancel its parent Request, a negative cancellation response is not proof that the Request remains active. Desktop may release the exact retained prompt only after a subsequent Backend status lookup confirms the same Request ID and a terminal status. Unknown, unavailable, malformed, mismatched or non-terminal status preserves the prompt. Source commit: `abb54002d8f920d03b9800a2eefa511211401c0e`; regression commit: `6fdeac5661144d1cd7648fa98cbc48f3fd2400d2`. Local validation pending.
