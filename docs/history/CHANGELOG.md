@@ -1,5 +1,12 @@
 
 
+## 2026-11-15 — CU-A Evidence Store recovery journal hardening validated
+
+- Added bounded no-follow regular-file reads for recovery journals and regression coverage for FIFO, symlink and oversized journal files.
+- Developer-reported focused Backend validation: **58 passed, 14 subtests passed** across evidence store, capture, verifier and finalizer suites.
+- This closes only the focused local validation gate for this recovery-journal hardening slice. CU-A remains PARTIAL; CU-B remains BLOCKED; live TCC attribution and final ADR-080 E2E remain outstanding.
+
+
 ## 2026-11-15 — CU-A fail-closed exception boundaries validated
 
 - Adapter observation and evidence persistence now convert unexpected ordinary exceptions into explicit unverified outcomes rather than allowing exceptions to escape the completion-evidence path.
