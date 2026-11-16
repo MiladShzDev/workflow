@@ -1,3 +1,11 @@
+## 2026-11-16 — Fix macOS Keychain "item not found" handling (credential store unavailable)
+
+- Symptom after the OAuth token-format fix: `Could not save Hugging Face token: HUGGING_FACE_CREDENTIAL_STORE_UNAVAILABLE`.
+- Root cause: `_MacOSKeychainGateway` treated `status == 44` as "item not found", but the Keychain APIs return `errSecItemNotFound` = `-25300`. The first save looks the item up before adding it, so every first-time save (and every delete of a missing item) raised `NativeSecretStoreError`, which the API reported as a 503.
+- Fix: compare against `-25300` for lookup and delete. Other non-zero statuses still fail closed.
+- Diagnostics: the credential PUT 503 now carries a bounded `reason` (OS status text for native-store errors, otherwise only the exception class name; never token data) and Desktop appends it to the error message.
+- Added regression tests with a fake Security framework covering first-save, missing-item delete and fail-closed behaviour on other statuses. Backend native-secret/Hugging Face suites pass; live macOS confirmation pending.
+
 ## 2026-11-16 — Accept dotted Hugging Face OAuth access tokens
 
 - Root cause of `unexpected_token_format; token_length=573; ascii_punctuation:2`: the live OAuth access token has the `hf_` prefix but contains two `.` separators, which the `[A-Za-z0-9_-]` allowlist rejected (the earlier length-limit change was not the actual cause).

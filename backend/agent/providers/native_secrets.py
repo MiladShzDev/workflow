@@ -13,6 +13,10 @@ from agent.providers.secrets import SecretStore
 _SERVICE = "com.myagent.provider"
 _PREFIX = "myagent:provider:"
 
+# OSStatus returned by the macOS Keychain APIs when no matching item exists
+# (errSecItemNotFound). It is a negative value; it is not 44.
+_ERR_SEC_ITEM_NOT_FOUND = -25300
+
 
 class NativeSecretStoreError(RuntimeError):
     """Raised when an OS-native credential operation cannot be completed."""
@@ -113,7 +117,7 @@ class _MacOSKeychainGateway:
             None, len(service), ctypes.c_char_p(service), len(account),
             ctypes.c_char_p(account), ctypes.byref(length), ctypes.byref(data), ctypes.byref(item),
         )
-        if status == 44:
+        if status == _ERR_SEC_ITEM_NOT_FOUND:
             return None, None
         if status != 0:
             raise NativeSecretStoreError(f"Keychain lookup failed: {status}")
@@ -151,7 +155,7 @@ class _MacOSKeychainGateway:
         if item is None:
             return False
         status = self._security.SecKeychainItemDelete(item)
-        if status == 44:
+        if status == _ERR_SEC_ITEM_NOT_FOUND:
             return False
         if status != 0:
             raise NativeSecretStoreError(f"Keychain delete failed: {status}")

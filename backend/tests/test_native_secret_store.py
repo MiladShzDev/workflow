@@ -57,5 +57,54 @@ class NativeSecretStoreTests(unittest.TestCase):
             create_platform_secret_store()
 
 
+class _FakeSecurity:
+    """Minimal stand-in for macOS Security.framework return codes."""
+
+    NOT_FOUND = -25300
+
+    def __init__(self, find_status):
+        self.find_status = find_status
+        self.added = []
+
+    def SecKeychainFindGenericPassword(self, *args):
+        return self.find_status
+
+    def SecKeychainAddGenericPassword(self, *args):
+        self.added.append(args)
+        return 0
+
+    def SecKeychainItemDelete(self, item):
+        return 0
+
+
+def _macos_gateway(fake):
+    from agent.providers.native_secrets import _MacOSKeychainGateway
+
+    gateway = object.__new__(_MacOSKeychainGateway)
+    gateway._security = fake
+    gateway._config = PlatformSecretStoreConfig()
+    return gateway
+
+
+class MacOSKeychainNotFoundTests(unittest.TestCase):
+    def test_item_not_found_status_is_not_an_error_on_first_save(self):
+        fake = _FakeSecurity(_FakeSecurity.NOT_FOUND)
+        gateway = _macos_gateway(fake)
+        self.assertIsNone(gateway.get("hugging_face:model_package_download:token"))
+        gateway.set("hugging_face:model_package_download:token", "hf_oauth_" + "a" * 40)
+        self.assertEqual(len(fake.added), 1)
+
+    def test_delete_of_missing_item_returns_false(self):
+        gateway = _macos_gateway(_FakeSecurity(_FakeSecurity.NOT_FOUND))
+        self.assertFalse(gateway.delete("missing:reference"))
+
+    def test_other_keychain_failures_still_fail_closed(self):
+        gateway = _macos_gateway(_FakeSecurity(-25308))
+        with self.assertRaisesRegex(NativeSecretStoreError, "Keychain lookup failed: -25308"):
+            gateway.get("any:reference")
+        with self.assertRaises(NativeSecretStoreError):
+            gateway.set("any:reference", "value")
+
+
 if __name__ == "__main__":
     unittest.main()

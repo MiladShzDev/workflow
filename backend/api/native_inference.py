@@ -1161,7 +1161,14 @@ async def set_hugging_face_download_credential(payload: dict):
     try:
         _hugging_face_secret_store().set(_HF_DOWNLOAD_TOKEN_REFERENCE, token)
     except Exception as exc:
-        raise HTTPException(status_code=503, detail={"code": "HUGGING_FACE_CREDENTIAL_STORE_UNAVAILABLE"}) from exc
+        from agent.providers.native_secrets import NativeSecretStoreError
+        # Safe, bounded diagnostic: native store messages contain only an OS
+        # status code; other exceptions are reported by class name only.
+        reason = str(exc)[:120] if isinstance(exc, NativeSecretStoreError) else type(exc).__name__
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "HUGGING_FACE_CREDENTIAL_STORE_UNAVAILABLE", "reason": reason},
+        ) from exc
     return {"configured": True, "secret_value_returned": False}
 
 

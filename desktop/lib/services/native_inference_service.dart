@@ -1437,7 +1437,10 @@ Fresh local AX evidence:
       if (response.statusCode != 200 || decoded is! Map || decoded['configured'] != true || decoded['secret_value_returned'] != false) {
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
-        throw StateError('Could not save Hugging Face token: ' + (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
+        final reason = detail is Map ? detail['reason'] : null;
+        final reasonSuffix =
+            reason is String && reason.isNotEmpty ? ' ($reason)' : '';
+        throw StateError('Could not save Hugging Face token: ' + (code?.toString() ?? 'HTTP_' + response.statusCode.toString()) + reasonSuffix);
       }
     } finally {
       if (ownsClient) requestClient.close();
