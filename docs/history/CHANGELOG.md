@@ -1,3 +1,8 @@
+## 2026-11-16 — Repair OAuth diagnostic source edit
+
+- Restored `desktop/lib/services/native_inference_service.dart` from the known-good snapshot after a malformed edit caused Dart parser errors, then reapplied the redacted token character-class diagnostic without changing unrelated service code.
+- Corrected source commit: `8ea3bdc0a0790628e1cee7604e5acc170772f8db`. Local formatting and Flutter test validation pending.
+
 ## 2026-11-16 — Add redacted invalid-character classes to Hugging Face OAuth diagnostics
 
 - HTTP-200 OAuth token format failures now include counts for ASCII punctuation, whitespace and non-ASCII code points only. No token characters or substrings are exposed.
