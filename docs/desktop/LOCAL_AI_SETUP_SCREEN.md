@@ -359,3 +359,12 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 - Removed the `Try a local model` heading and prompt/testing panel from the Downloaded Models page. The downloaded-model inventory, pagination, model selection controls, and other Local AI Setup pages remain unchanged.
 - Source commit: `75aba0158ee7f9d5e9618ab7627ee439f0661075`.
 - Dart formatting, Flutter tests/analyzer, macOS build, and visual verification remain pending.
+
+## 2026-11-16 — Hardware & Model Tuning persistence and GGUF wiring (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Hardware tuning now has explicit Save Changes and Discard changes actions, saved/unsaved feedback, and a visible load/save error state.
+- Settings are persisted in a versioned per-user configuration file under the platform's standard user configuration directory. First-run defaults are conservative CPU-only settings.
+- The local GGUF provider now loads the saved settings for each generation and passes the resolved thread count, GPU offload layers, context size, and response-profile token budget through the existing NativeInferenceService request. Backend validation and llama.cpp CLI argument mapping remain unchanged.
+- The controls are GGUF/llama.cpp-specific. Ollama remains on its separate runtime path and is not affected by these options.
+- Added persistence/resolution tests in `desktop/test/native_inference_tuning_settings_test.dart`.
+- Local Dart formatting, focused Flutter tests, analyzer, full Flutter suite, and real GGUF inference verification have not been run in this environment. Do not treat the feature as locally validated until those checks pass.
