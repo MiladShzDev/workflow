@@ -1,3 +1,9 @@
+## 2026-11-16 — GGUF Vision app-staging guard corrected (LOCAL VALIDATION PENDING)
+
+- Confirmed the Hugging Face package lifecycle already downloads the main GGUF and mmproj into one revision-scoped package directory; the model inventory intentionally displays only the main GGUF.
+- Fixed the Xcode `Stage Inference Engine Candidates` completeness guard: an existing payload is no longer accepted as complete unless the executable `llama-server` is present alongside the other llama.cpp/Whisper executables and metadata. This closes the silent text-only packaging path caused by a missing optional vision binary.
+- Existing incomplete `.app` bundles must be rebuilt cleanly because staging does not overwrite existing payloads. Backend regression, macOS build/signing and real Gemma image inference remain pending.
+
 ## 2026-11-16 — GGUF vision validation confirmed
 
 Developer-reported local validation is now PASS: focused GGUF vision tests 8/8; targeted Backend suite 87/87 in 1.873 seconds; documented compileall command completed successfully. Scope is limited to those tests and compile targets. See `docs/history/VALIDATION_LOG.md`.
