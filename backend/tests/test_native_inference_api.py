@@ -1507,15 +1507,13 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
 
     def test_ollama_image_attachment_requires_a_local_request_identity(self):
         import base64
-        from agent.inference.ollama_inference import OllamaInferenceService
-
         response = self._client().post(
             "/api/v1/native-inference/ollama/generate",
             json={
                 "model": "llava:latest",
                 "prompt": "Describe this image",
                 "computer_use_enabled": False,
-                "image_base64": base64.b64encode(b"\\xff\\xd8\\xffimage").decode("ascii"),
+                "image_base64": base64.b64encode(b"\xff\xd8\xffimage").decode("ascii"),
                 "image_media_type": "image/jpeg",
             },
         )
