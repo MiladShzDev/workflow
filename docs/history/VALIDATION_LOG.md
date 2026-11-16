@@ -1,3 +1,10 @@
+## 2026-11-16 — GGUF vision final local Backend validation (DEVELOPER-REPORTED PASS)
+
+- Developer reran the focused command `python -m unittest tests.test_gguf_vision_inference -v`: 8 tests passed.
+- Developer reran `python -m unittest tests.test_gguf_vision_inference tests.test_gguf_inference tests.test_native_inference_api tests.test_build_llama_cpp_runtime tests.test_bundled_runtime -v`: 87 tests passed in 1.873 seconds; 0 failures.
+- Developer reran the documented `python -m compileall -q agent/inference/gguf_vision_inference.py agent/inference/bundled_runtime.py api/native_inference.py scripts/build_llama_cpp_runtime.py`: exited successfully with no output.
+- Status: focused GGUF vision tests, the 87-test targeted Backend suite, and the listed compileall checks are developer-verified PASS. This does not claim the entire repository test suite or runtime/model hardware inference was exercised.
+
 ## 2026-11-16 — GGUF vision macOS model/projector path assertion follow-up (TEST FIX COMMITTED; LOCAL RERUN PENDING)
 
 - The developer's subsequent run isolated a remaining assertion defect in test_runs_server_with_main_model_and_projector_and_posts_image_data_url: the test still searched the process argument tuple for the original /var/folders/... spelling, while production correctly passes the resolved /private/var/folders/... path on macOS.
