@@ -1,3 +1,11 @@
+## 2026-11-16 — Gated access handoff through the system browser
+
+The gated model page is opened in the operating system's external browser, not an embedded WebView. This deliberately reuses the browser profile used by the Hugging Face OAuth authorization flow and removes the embedded platform-view scrolling/input dependency. The user must complete sign-in and the repository's licence/access step in that browser using the same Hugging Face account connected in MYAGENT, then return to Desktop and choose `Check access & continue`.
+
+The OAuth bearer token remains in the Backend OS-native SecretStore and is used only by authenticated Backend-to-Hugging-Face API requests. It is never injected into browser cookies, page headers, JavaScript, or WebView state. A browser session is not manufactured from the API token. After the user returns, the package downloader checks access using the stored credential and Hugging Face remains authoritative. A manual request may remain pending until the repository author approves it. If the user connected MYAGENT in a different browser profile, they must switch the system browser to the same account/profile or reconnect with the account they intend to use.
+
+Public/non-gated repositories retain the ordinary download path. MYAGENT does not automate or simulate acceptance. Local formatting, focused Flutter tests/analyzer, and live gated-flow checks remain pending; no PASS is claimed.
+
 ## 2026-11-16 — Gated review WebView interaction and authoritative retry
 
 The embedded review WebView explicitly claims pointer gestures for its platform view so vertical/horizontal scrolling is delivered to the page. Its dialog is constrained by the current desktop viewport and reports page-load progress. The primary action is labelled `Check access & continue`; it only retries the exact pinned package and therefore rechecks access with Hugging Face. It does not submit consent or accept terms. The user must sign in on the model page with the same Hugging Face account whose OAuth credential is connected in MYAGENT, then complete the repository's own licence/access action. A submitted manual request can remain pending until the repository owner approves it. Access-denied responses remain authoritative and do not trigger an automatic bypass. Local formatter, Flutter tests/analyzer and live gated-flow validation remain pending.
