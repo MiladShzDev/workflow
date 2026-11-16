@@ -756,6 +756,7 @@ async def generate_with_local_ollama(request: dict):
         if (
             not isinstance(encoded_image, str)
             or len(encoded_image) > 5_600_000
+            or not isinstance(media_type, str)
             or media_type not in {"image/jpeg", "image/png", "image/webp"}
         ):
             raise HTTPException(status_code=422, detail={"code": "UNSUPPORTED_IMAGE_ATTACHMENT"})
