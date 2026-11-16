@@ -774,6 +774,58 @@ Return only the text actually captured by the trusted local observation mechanis
     expect(result['response'], 'GGUF chat response');
   });
 
+
+  test('routes an attached image to the local GGUF vision endpoint', () async {
+    final image = <int>[0xff, 0xd8, 0xff, 0x01, 0x02];
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/native-inference/gguf/vision-generate');
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(body['model_path'], '/app/models/gemma-3-4b-it-q4_0.gguf');
+      expect(body['prompt'], 'What is in this picture?');
+      expect(body['image_media_type'], 'image/jpeg');
+      expect(base64Decode(body['image_base64'] as String), image);
+      expect(body['request_id'], 'local-gguf-vision-1');
+      expect(body.containsKey('computer_use_enabled'), isFalse);
+      return http.Response(jsonEncode({
+        'status': 'completed',
+        'model_path': '/app/models/gemma-3-4b-it-q4_0.gguf',
+        'response': 'A mountain and a lake.',
+        'generation_enabled': true,
+        'model_loaded': true,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+
+    final result = await NativeInferenceService.generateForLocalChat(
+      modelKind: 'gguf',
+      model: '',
+      modelPath: '/app/models/gemma-3-4b-it-q4_0.gguf',
+      prompt: 'What is in this picture?',
+      imageBytes: image,
+      imageMediaType: 'image/jpeg',
+      requestId: 'local-gguf-vision-1',
+      client: client,
+    );
+    expect(result['response'], 'A mountain and a lake.');
+  });
+
+  test('rejects GGUF image analysis in Computer Use mode before network access', () async {
+    final client = MockClient((_) async => fail('Computer Use image requests must use the operation-bound flow.'));
+    await expectLater(
+      NativeInferenceService.generateForLocalChat(
+        modelKind: 'gguf',
+        model: '',
+        modelPath: '/app/models/gemma.gguf',
+        prompt: 'Describe this',
+        imageBytes: [0xff, 0xd8, 0xff],
+        imageMediaType: 'image/jpeg',
+        computerUseEnabled: true,
+        client: client,
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+  });
+
   test('routes native GGUF Computer Use through bundled inference with correlated untrusted output', () async {
     final client = MockClient((request) async {
       expect(request.method, 'POST');
