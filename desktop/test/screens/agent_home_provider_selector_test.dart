@@ -5,6 +5,44 @@ import 'package:desktop/design_system/myagent_tokens.dart';
 import 'package:desktop/widgets/conversation_timeline.dart';
 
 void main() {
+  testWidgets('chat image attachment control invokes picker and clears selection', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    var pickerCalls = 0;
+    var clearCalls = 0;
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: AgentHome(
+          conversationMessages: const [],
+          conversationLoading: false,
+          conversationError: null,
+          onRetryConversation: null,
+          controller: controller,
+          onSend: () {},
+          onCancel: () {},
+          taskRunning: false,
+          providers: const [],
+          selectedProviderId: null,
+          providersLoading: false,
+          computerUseEnabled: false,
+          onComputerUseChanged: (_) {},
+          onProviderChanged: (_) {},
+          onPickImage: () => pickerCalls++,
+          pendingImageName: 'sample.png',
+          onClearImage: () => clearCalls++,
+          conversationStarted: true,
+        ),
+      ),
+    ));
+
+    expect(find.text('sample.png'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('chat-image-picker')));
+    expect(pickerCalls, 1);
+    await tester.tap(find.byKey(const ValueKey<String>('chat-image-clear')));
+    expect(clearCalls, 1);
+  });
+
   testWidgets('conversation bubbles show no sender labels', (tester) async {
     await tester.pumpWidget(const MaterialApp(
       home: Scaffold(
