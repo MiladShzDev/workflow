@@ -103,3 +103,12 @@
 - The first run exposed a test-fixture assumption: the lock file was not guaranteed to exist before unlink. Regression setup now uses `unlink(missing_ok=True)`; test fix commit: `0e2a8704d143d8b40e707a711fc906e6533e7046`.
 - This validates the focused FIFO lock/read/append rejection and aggregate event-ledger append-bound regressions together with the Session lifecycle, Provider correlation and Task Runner admission suites.
 - Evidence provenance: terminal output supplied by the developer; the assistant did not execute tests and no local checkout SHA was supplied. Focused local validation only; no E2E or complete ADR-080 acceptance is claimed. CU-A remains PARTIAL; CU-B remains BLOCKED. ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
+
+
+## 2026-11-15 — CU-A Evidence Store duplicate JSON key rejection (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Developer-reported command from `backend/`:
+  `pytest -q tests/test_task_completion_evidence_store.py tests/test_task_postcondition_evidence_capture.py tests/test_task_postcondition_verifier.py tests/test_task_completion_finalizer.py`
+- Result: **60 passed, 14 subtests passed in 0.36s**.
+- The focused suite includes rejection of duplicate JSON object keys in durable evidence records and recovery journals, alongside evidence-store, capture, verifier and finalizer regressions.
+- Evidence provenance: terminal output supplied by the developer; the assistant did not execute the local command. This is focused local validation only, not E2E or full ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED; live TCC responsible-process attribution remains unproven.
