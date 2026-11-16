@@ -1,3 +1,11 @@
+## 2026-11-16 — Correct GGUF vision regression fixtures and isolate Keychain-dependent test
+
+- Corrected PNG signature/fixture bytes, compared the resolved macOS executable path, and included the optional `llama-server` digest/size in the runtime-verifier test inventory.
+- Isolated public Hugging Face metadata review tests from the machine's real Keychain credential by mocking token lookup to return no token. This prevents test output from including user credentials.
+- Follow-up commits: `c0810416bedaf236eec27429fe4ef85af8684779`, `610298a0a5d8067e9d8b7375a4e480a2b6026f2f`, `e3aa31bf0c45d8299e13d46687a7fe12c9293225`, `00a3b2db8781eb99c7f2efd65002a9bcc8e8696a`.
+- First developer-reported Backend run: 87 tests, 5 failures, 82 passes. Corrections are committed; rerun required. No PASS claimed.
+
+
 ## 2026-11-16 — Exclude GGUF projector sidecars from chat Providers
 
 - Identified why Gemma's `mmproj-model-f16-4B.gguf` appeared as a second downloadable model: managed GGUF inventory treated every package `.gguf` file as a standalone model.
