@@ -472,12 +472,22 @@ Fresh local AX evidence:
     String? requestId,
     String? disclosureId,
     String? disclosureDigest,
+    List<int>? imageBytes,
+    String? imageMediaType,
     String? visualEvidenceRef,
     String? operationId,
     String? approvalId,
     String? operationDigest,
     http.Client? client,
   }) async {
+    if ((imageBytes == null) != (imageMediaType == null) ||
+        (imageBytes != null &&
+            (computerUseEnabled || disclosureId != null || visualEvidenceRef != null ||
+                operationId != null || approvalId != null || operationDigest != null ||
+                imageBytes.isEmpty || imageBytes.length > 4 * 1024 * 1024 ||
+                !const {'image/jpeg', 'image/png', 'image/webp'}.contains(imageMediaType)))) {
+      throw ArgumentError('Image attachments require an ordinary Local Ollama chat and a supported image format.');
+    }
     if (computerUseEnabled &&
         [
           providerId,
@@ -535,6 +545,8 @@ Fresh local AX evidence:
             body: jsonEncode({
               'model': model.trim(),
               'prompt': prompt,
+              if (imageBytes != null) 'image_base64': base64Encode(imageBytes),
+              if (imageMediaType != null) 'image_media_type': imageMediaType,
               'computer_use_enabled': computerUseEnabled,
               if (computerUseEnabled) 'provider_id': providerId!.trim(),
               if (computerUseEnabled) 'conversation_id': conversationId!.trim(),
@@ -963,8 +975,9 @@ Fresh local AX evidence:
     String? operationDigest,
     http.Client? client,
   }) {
-    if (modelKind != 'gguf' && (imageBytes != null || imageMediaType != null)) {
-      throw ArgumentError('Image attachments are currently supported only by local GGUF vision models.');
+    if (!const {'gguf', 'ollama'}.contains(modelKind) &&
+        (imageBytes != null || imageMediaType != null)) {
+      throw ArgumentError('Image attachments are unsupported by this local model kind.');
     }
     if (modelKind == 'gguf') {
       if (disclosureId != null ||
@@ -1020,6 +1033,8 @@ Fresh local AX evidence:
         operationId: operationId,
         approvalId: approvalId,
         operationDigest: operationDigest,
+        imageBytes: imageBytes,
+        imageMediaType: imageMediaType,
         client: client,
       );
     }
