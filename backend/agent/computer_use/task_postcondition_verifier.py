@@ -143,9 +143,15 @@ class TaskPostconditionVerifier:
 
             try:
                 observation = json.loads(content.decode("utf-8"), object_pairs_hook=_reject_duplicate_json_keys)
-                observed_at = datetime.fromisoformat(
+                parsed_observed_at = datetime.fromisoformat(
                     metadata["observed_at"].replace("Z", "+00:00")
-                ).astimezone(timezone.utc)
+                )
+                if (
+                    parsed_observed_at.tzinfo is None
+                    or parsed_observed_at.utcoffset() is None
+                ):
+                    return rejected("task_postcondition_evidence_malformed", manifest_sha256)
+                observed_at = parsed_observed_at.astimezone(timezone.utc)
             except (UnicodeDecodeError, json.JSONDecodeError, TypeError, ValueError):
                 return rejected("task_postcondition_evidence_malformed", manifest_sha256)
             required = {
