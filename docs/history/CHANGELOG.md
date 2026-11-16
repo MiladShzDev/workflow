@@ -1,3 +1,11 @@
+## 2026-11-16 — Connect chat image attachment controls
+
+- Fixed the missing AgentShell → AgentHome callback wiring for selecting an image, displaying its filename and clearing the pending image. The image selection and local GGUF send implementation already existed; the visible button had a null callback.
+- Added a widget regression for picker callback invocation, pending filename display and clear callback.
+- Source commit: `c6e2a66a7cb5a72d879d82368a8c3992e3a58dd9`; regression commit: `997b8d5aa6cc5637efe7bbe02280ba55f3f328af`.
+- The paperclip control is intentionally separate: text-file disclosure for Computer Use with Local Ollama, not a general attachment picker.
+- Flutter test/format/analyzer and rebuilt macOS app image smoke test remain pending; no runtime PASS is claimed.
+
 ## 2026-11-16 — GGUF vision macOS path fix validated
 
 - Developer-reported focused vision tests passed (8/8).
