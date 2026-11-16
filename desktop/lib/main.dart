@@ -212,7 +212,9 @@ class _AgentShellState extends State<AgentShell> {
       final file = await FilePicker.pickFile(type: FileType.any);
       if (!mounted || file == null) return;
       if (file.name.trim().isEmpty ||
+          file.name != file.name.trim() ||
           file.name.length > 240 ||
+          file.name.contains('..') ||
           file.name.contains('/') ||
           file.name.contains(String.fromCharCode(92)) ||
           file.name.contains('\u0000')) {
