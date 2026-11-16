@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../design_system/myagent_components.dart';
 import '../services/provider_definition_service.dart';
 import '../services/native_inference_service.dart';
+import '../services/native_inference_tuning_settings.dart';
 import '../services/provider_service.dart';
 import '../services/web_provider_catalog.dart';
 import 'capability_profile_screen.dart';
@@ -510,9 +511,16 @@ class _ProviderPanelState extends State<ProviderPanel> {
           if (modelPath is! String || modelPath.trim().isEmpty) {
             throw Exception('Local GGUF provider has no configured model path.');
           }
+          // Read the persisted tuning at request time so settings saved in
+          // Local AI Setup are applied to every local GGUF generation.
+          final tuning = await NativeInferenceTuningSettingsStore().load();
           result = await NativeInferenceService.generateWithLocalGGUF(
             modelPath: modelPath,
             prompt: prompt,
+            maxTokens: tuning.maxTokens,
+            threads: tuning.threads,
+            gpuLayers: tuning.effectiveGpuLayers,
+            contextSize: tuning.effectiveContextSize,
           );
         } else if (modelKind == 'ollama') {
           final modelId = configuration['model_id'];
