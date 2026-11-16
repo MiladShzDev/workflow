@@ -129,5 +129,21 @@ class HuggingFaceMetadataReviewTests(unittest.IsolatedAsyncioTestCase):
                 )
 
 
+    async def test_sends_stored_token_for_gated_metadata_review(self):
+        client, manager = self._manager({"error": "gated"}, status=401)
+        with patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager):
+            with self.assertRaisesRegex(HuggingFaceReviewError, "hugging_face_authentication_required"):
+                await HuggingFaceMetadataReviewService().review(
+                    "org/model", REVISION, "model.gguf", hf_token="hf_abcdefghij123456"
+                )
+        client.stream.assert_called_once_with(
+            "GET",
+            f"https://huggingface.co/api/models/org/model/revision/{REVISION}?blobs=true",
+            headers={
+                "Accept": "application/json",
+                "Authorization": "Bearer hf_abcdefghij123456",
+            },
+        )
+
 if __name__ == "__main__":
     unittest.main()
