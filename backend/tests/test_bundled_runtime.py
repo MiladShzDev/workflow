@@ -57,6 +57,22 @@ class BundledRuntimeVerifierTests(unittest.TestCase):
         self.assertEqual(result.vision_executable_path, self.vision_exe.resolve())
         self.assertEqual(run.call_count, 5)
 
+    def test_missing_optional_vision_server_preserves_verified_text_runtime(self):
+        self.vision_exe.unlink()
+        inventory_path = self.resources / "staged-engine-payload.json"
+        inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
+        inventory["artifacts"] = [
+            item for item in inventory["artifacts"]
+            if item["path"] != "Contents/Frameworks/InferenceEngines/llama-server"
+        ]
+        inventory_path.write_text(json.dumps(inventory), encoding="utf-8")
+        with patch("agent.inference.bundled_runtime.sys.platform", "darwin"), patch(
+            "agent.inference.bundled_runtime.subprocess.run", side_effect=self._successful_command
+        ):
+            result = self.verifier.verify()
+        self.assertTrue(result.verified, result.reason_code)
+        self.assertIsNone(result.vision_executable_path)
+
     def test_rejects_tampered_executable_before_signature_checks(self):
         self.exe.write_bytes(b"tampered")
         with patch("agent.inference.bundled_runtime.sys.platform", "darwin"), patch(
