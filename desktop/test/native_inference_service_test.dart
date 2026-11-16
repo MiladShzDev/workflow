@@ -1295,33 +1295,22 @@ Return only the text actually captured by the trusted local observation mechanis
     );
   });
 
-  test('Hugging Face public OAuth device flow stores the token in local credentials', () async {
+
+  test('Hugging Face OAuth PKCE returns to Desktop and stores the token', () async {
     await _initializeLocalBackendAuthForTest();
-    var tokenPolls = 0;
-    var authorizationPrompted = false;
+    var exchangeRequests = 0;
+    var authorizationOpened = false;
     final client = MockClient((request) async {
       if (request.url.host == 'huggingface.co' &&
-          request.url.path == '/oauth/device') {
-        expect(request.method, 'POST');
-        expect(request.bodyFields['client_id'],
-            '4a422d5c-9440-4fb9-ae2c-23b69905798a');
-        expect(request.headers['authorization'], isNull);
-        return http.Response(jsonEncode({
-          'device_code': 'transient-device-code',
-          'user_code': 'ABCD-EFGH',
-          'verification_uri': 'https://huggingface.co/device',
-          'interval': 1,
-          'expires_in': 60,
-        }), 200);
-      }
-      if (request.url.host == 'huggingface.co' &&
           request.url.path == '/oauth/token') {
-        tokenPolls += 1;
-        expect(request.bodyFields['grant_type'],
-            'urn:ietf:params:oauth:grant-type:device_code');
-        expect(request.bodyFields['device_code'], 'transient-device-code');
+        exchangeRequests += 1;
+        expect(request.method, 'POST');
+        expect(request.bodyFields['grant_type'], 'authorization_code');
+        expect(request.bodyFields['code'], 'test-authorization-code');
         expect(request.bodyFields['client_id'],
             '4a422d5c-9440-4fb9-ae2c-23b69905798a');
+        expect(request.bodyFields['redirect_uri'], startsWith('http://127.0.0.1:'));
+        expect(request.bodyFields['code_verifier'], isNotEmpty);
         expect(request.headers['authorization'], isNull);
         return http.Response(jsonEncode({
           'access_token': 'hf_oauth_test_access_token_12345',
@@ -1346,36 +1335,73 @@ Return only the text actually captured by the trusted local observation mechanis
 
     await NativeInferenceService.authenticateHuggingFace(
       client: client,
-      onAuthorizationRequired: (userCode, verificationUri) async {
-        authorizationPrompted = true;
-        expect(userCode, 'ABCD-EFGH');
-        expect(verificationUri,
-            Uri.parse('https://huggingface.co/device'));
+      onAuthorizationRequired: (authorizationUri) async {
+        authorizationOpened = true;
+        final parameters = authorizationUri.queryParameters;
+        expect(authorizationUri.scheme, 'https');
+        expect(authorizationUri.host, 'huggingface.co');
+        expect(authorizationUri.path, '/oauth/authorize');
+        expect(parameters['client_id'],
+            '4a422d5c-9440-4fb9-ae2c-23b69905798a');
+        expect(parameters['response_type'], 'code');
+        expect(parameters['scope'], 'read-repos gated-repos');
+        expect(parameters['code_challenge_method'], 'S256');
+        expect(parameters['code_challenge'], isNotEmpty);
+
+        final redirectUri = Uri.parse(parameters['redirect_uri']!);
+        expect(redirectUri.host, '127.0.0.1');
+        expect(redirectUri.path, '/oauth/callback');
+        final localClient = HttpClient();
+        try {
+          final invalid = redirectUri.replace(queryParameters: {
+            'state': 'incorrect-state',
+            'code': 'ignored-code',
+          });
+          final invalidResponse = await (await localClient.getUrl(invalid)).close();
+          expect(invalidResponse.statusCode, HttpStatus.badRequest);
+          await invalidResponse.drain<void>();
+
+          final callback = redirectUri.replace(queryParameters: {
+            'state': parameters['state']!,
+            'code': 'test-authorization-code',
+          });
+          final callbackResponse = await (await localClient.getUrl(callback)).close();
+          expect(callbackResponse.statusCode, HttpStatus.ok);
+          await callbackResponse.drain<void>();
+        } finally {
+          localClient.close(force: true);
+        }
       },
     );
 
-    expect(authorizationPrompted, isTrue);
-    expect(tokenPolls, 1);
+    expect(authorizationOpened, isTrue);
+    expect(exchangeRequests, 1);
   });
 
-  test('Hugging Face OAuth device flow stops when the user denies access', () async {
+  test('Hugging Face OAuth PKCE handles user denial without exchanging a code', () async {
     final client = MockClient((request) async {
-      if (request.url.path == '/oauth/device') {
-        return http.Response(jsonEncode({
-          'device_code': 'transient-device-code',
-          'user_code': 'ABCD-EFGH',
-          'verification_uri': 'https://huggingface.co/device',
-          'interval': 1,
-          'expires_in': 60,
-        }), 200);
-      }
-      return http.Response(jsonEncode({'error': 'access_denied'}), 400);
+      fail('Token exchange must not run after user denial: ${request.url}');
     });
 
     await expectLater(
       NativeInferenceService.authenticateHuggingFace(
         client: client,
-        onAuthorizationRequired: (_, __) async {},
+        onAuthorizationRequired: (authorizationUri) async {
+          final parameters = authorizationUri.queryParameters;
+          final redirectUri = Uri.parse(parameters['redirect_uri']!);
+          final callback = redirectUri.replace(queryParameters: {
+            'state': parameters['state']!,
+            'error': 'access_denied',
+          });
+          final localClient = HttpClient();
+          try {
+            final response = await (await localClient.getUrl(callback)).close();
+            expect(response.statusCode, HttpStatus.badRequest);
+            await response.drain<void>();
+          } finally {
+            localClient.close(force: true);
+          }
+        },
       ),
       throwsA(isA<StateError>()),
     );
