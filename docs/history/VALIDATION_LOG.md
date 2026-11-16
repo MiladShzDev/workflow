@@ -1,3 +1,11 @@
+## 2026-11-16 — Gated Hugging Face licence WebView (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Desktop now embeds the exact Hugging Face model page only inside the existing `gated == true` branch. Public/non-gated model downloads do not instantiate this WebView.
+- Embedded navigation accepts HTTPS Hugging Face domains only. An external-browser fallback remains for sign-in/identity-provider flows unsupported by embedded browsers.
+- OAuth PKCE, external authorization launch, loopback callback, token exchange and SecretStore persistence were not changed.
+- Required local validation from `desktop/`: `dart format --set-exit-if-changed lib/screens/native_inference_screen.dart`; `flutter test test/native_inference_service_test.dart`; `flutter analyze lib/screens/native_inference_screen.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart`; then manually verify a public model does not show the WebView and a gated model does, including sign-in/acceptance and denied/pending access.
+- **Status: source committed; all local validation and live gated-flow checks pending. No PASS is claimed.**
+
 ## 2026-11-16 — Repair malformed OAuth diagnostic edit (SOURCE RESTORED; LOCAL VALIDATION PENDING)
 
 - Developer-reported Flutter compilation failed because the preceding diagnostic edit accidentally spliced a large section of `native_inference_service.dart` into the token validator. This was an implementation error in the prior edit, not a Flutter/dependency issue.
