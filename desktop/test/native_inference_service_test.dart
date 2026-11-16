@@ -811,8 +811,8 @@ Return only the text actually captured by the trusted local observation mechanis
 
   test('rejects GGUF image analysis in Computer Use mode before network access', () async {
     final client = MockClient((_) async => fail('Computer Use image requests must use the operation-bound flow.'));
-    await expectLater(
-      NativeInferenceService.generateForLocalChat(
+    expect(
+      () => NativeInferenceService.generateForLocalChat(
         modelKind: 'gguf',
         model: '',
         modelPath: '/app/models/gemma.gguf',
