@@ -167,7 +167,7 @@ At that stage, the legacy per-Action client exposed authenticated Execute and ex
 
 ## ADR-073 Batch 6 — text-file ingress and disclosure review (2026-11-04)
 
-- The Composer attachment control is available for Computer Use with a selected Local Ollama model only. GGUF, remote/WebView Providers and ordinary Chat do not accept this ingress.
+- The Computer Use text-disclosure path is available only in Computer Use mode with a selected Local Ollama model. It does not describe ordinary Chat attachment support; the general paperclip picker and its capability matrix are defined by ADR-082 and `docs/protocols/CHAT_ATTACHMENT_CONTRACT.md`.
 - User-selected extensions are restricted to TXT, Markdown, JSON and CSV. Desktop reads the selected bytes into memory only for the current send, rejects empty/invalid UTF-8/NUL content and caps the selected file at 64 KiB. The Backend ingress contract continues to enforce its independent UTF-8, MIME, filename, request identity and 8 MiB transport ceiling.
 - The Chat request first registers the exact local session. The file is then staged through the authenticated text ingress API and converted to a durable disclosure record. No payload bytes are placed in the transcript or sent to the model at this stage.
 - A blocking review dialog displays filename, selected Local Ollama destination, MIME type, byte length and SHA-256. Explicit Reject (or dialog dismissal) records rejection and aborts that inference turn; it does not send the file. Approve records the decision against the immutable digest.
