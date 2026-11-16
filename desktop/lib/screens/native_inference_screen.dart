@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../design_system/myagent_tokens.dart';
 import '../design_system/myagent_components.dart';
 import '../services/native_inference_service.dart';
+import '../services/native_inference_tuning_settings.dart';
 import '../models/model_catalog_presentation.dart';
 import 'bundled_inference_engines_section.dart';
 
@@ -91,14 +92,96 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   List<Map<String, dynamic>> _localOllamaModels = const [];
   String? _localOllamaError;
   final TextEditingController _promptController = TextEditingController();
+  final NativeInferenceTuningSettingsStore _tuningStore =
+      NativeInferenceTuningSettingsStore();
+  NativeInferenceTuningSettings _savedTuning =
+      NativeInferenceTuningSettings.defaults;
+  bool _loadingTuning = true;
+  bool _savingTuning = false;
+  String? _tuningError;
+  String? _tuningMessage;
 
   @override
   void initState() {
     super.initState();
     _catalogQueryController.text = 'llama';
+    _loadHardwareTuningSettings();
     _refresh();
     _refreshManagedStorage();
     _refreshManagedModels();
+  }
+
+  Future<void> _loadHardwareTuningSettings() async {
+    try {
+      final settings = await _tuningStore.load();
+      if (!mounted) return;
+      setState(() {
+        _hardwareTarget = settings.hardwareTarget;
+        _hardwareBudgetPercent = settings.cpuBudgetPercent;
+        _gpuLayers = settings.gpuLayers;
+        _contextSize = settings.contextSize;
+        _responseProfile = settings.responseProfile;
+        _savedTuning = settings;
+        _tuningError = null;
+      });
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _tuningError =
+          'Could not load saved hardware settings: $exception');
+    } finally {
+      if (mounted) setState(() => _loadingTuning = false);
+    }
+  }
+
+  NativeInferenceTuningSettings _currentTuning({required bool metalSupported}) =>
+      NativeInferenceTuningSettings(
+        hardwareTarget: _hardwareTarget,
+        cpuBudgetPercent: _hardwareBudgetPercent,
+        gpuLayers: _gpuLayers,
+        contextSize: _contextSize,
+        responseProfile: _responseProfile,
+        metalSupported: metalSupported,
+      );
+
+  bool _hasUnsavedTuningChanges({required bool metalSupported}) =>
+      !_currentTuning(metalSupported: metalSupported)
+          .hasSameValues(_savedTuning);
+
+  Future<void> _saveHardwareTuning({required bool metalSupported}) async {
+    if (_savingTuning || _loadingTuning) return;
+    final settings = _currentTuning(metalSupported: metalSupported);
+    setState(() {
+      _savingTuning = true;
+      _tuningError = null;
+      _tuningMessage = null;
+    });
+    try {
+      await _tuningStore.save(settings);
+      if (!mounted) return;
+      setState(() {
+        _savedTuning = settings;
+        _tuningMessage = 'Settings saved. They will apply to the next GGUF request.';
+      });
+    } catch (exception) {
+      if (mounted) {
+        setState(() => _tuningError = 'Could not save hardware settings: $exception');
+      }
+    } finally {
+      if (mounted) setState(() => _savingTuning = false);
+    }
+  }
+
+  void _discardHardwareTuning() {
+    final saved = _savedTuning;
+    setState(() {
+      _hardwareTarget = saved.hardwareTarget;
+      _hardwareBudgetPercent = saved.cpuBudgetPercent;
+      _gpuLayers = saved.gpuLayers;
+      _contextSize = saved.contextSize;
+      _responseProfile = saved.responseProfile;
+      _tuningError = null;
+      _tuningMessage = 'Unsaved changes discarded.';
+    });
   }
 
   Future<void> _refresh() async {
@@ -1604,53 +1687,134 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Widget _hardwareTuningSection({required Map<String, dynamic> system}) {
     final metalSupported = system['metal_supported'] == true;
     final processorCount = Platform.numberOfProcessors.clamp(1, 64);
-    final threads = ((processorCount * _hardwareBudgetPercent) / 100).round().clamp(1, 64);
-    final gpuLayers = _hardwareTarget == 'cpu' ? 0 : _hardwareTarget == 'gpu' ? _gpuLayers : (metalSupported ? 999 : 0);
+    final threads = ((processorCount * _hardwareBudgetPercent) / 100)
+        .round()
+        .clamp(1, 64);
+    final gpuLayers = _hardwareTarget == 'cpu'
+        ? 0
+        : _hardwareTarget == 'gpu'
+            ? _gpuLayers
+            : (metalSupported ? 999 : 0);
     final contextSize = _responseProfile == 'fast' ? 2048 : _contextSize;
-    final maxTokens = _responseProfile == 'fast' ? 256 : _responseProfile == 'reasoning' ? 1024 : 512;
+    final maxTokens = _responseProfile == 'fast'
+        ? 256
+        : _responseProfile == 'reasoning'
+            ? 1024
+            : 512;
+    final dirty = _hasUnsavedTuningChanges(metalSupported: metalSupported);
+
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (_loadingTuning) const LinearProgressIndicator(),
       _section('Hardware target', [
         _statusRow('Processor', (system['processor'] ?? 'Unknown').toString()),
         _statusRow('Accelerator', (system['accelerator'] ?? 'Not detected').toString()),
-        _statusRow('Metal support', metalSupported ? 'Detected by backend' : 'Not reported by backend', color: metalSupported ? MyAgentTokens.success : MyAgentTokens.warning),
+        _statusRow(
+          'Metal support',
+          metalSupported ? 'Detected by backend' : 'Not reported by backend',
+          color: metalSupported ? MyAgentTokens.success : MyAgentTokens.warning,
+        ),
         const SizedBox(height: 10),
         DropdownButtonFormField<String>(
           initialValue: _hardwareTarget,
-          decoration: const InputDecoration(labelText: 'Inference hardware', border: OutlineInputBorder()),
+          decoration: const InputDecoration(
+            labelText: 'Inference hardware',
+            border: OutlineInputBorder(),
+          ),
           items: const [
             DropdownMenuItem(value: 'auto', child: Text('Automatic (recommended)')),
             DropdownMenuItem(value: 'cpu', child: Text('CPU only')),
             DropdownMenuItem(value: 'gpu', child: Text('GPU / Metal offload layers')),
           ],
-          onChanged: _generating ? null : (value) => setState(() => _hardwareTarget = value ?? 'auto'),
+          onChanged: _generating || _loadingTuning
+              ? null
+              : (value) => setState(() {
+                    _hardwareTarget = value ?? 'auto';
+                    _tuningMessage = null;
+                  }),
         ),
         if (_hardwareTarget == 'gpu' && !metalSupported)
-          const Padding(padding: EdgeInsets.only(top: 8), child: Text('The backend has not reported Metal support. GPU offload is not confirmed on this device.', style: TextStyle(color: MyAgentTokens.warning))),
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text(
+              'The backend has not reported Metal support. GPU offload is not confirmed on this device.',
+              style: TextStyle(color: MyAgentTokens.warning),
+            ),
+          ),
         if (_hardwareTarget == 'gpu') ...[
           const SizedBox(height: 10),
           Text('GPU offload layers: $_gpuLayers'),
-          Slider(value: _gpuLayers.toDouble(), min: 1, max: 999, divisions: 998, label: _gpuLayers.toString(), onChanged: _generating ? null : (value) => setState(() => _gpuLayers = value.round())),
+          Slider(
+            value: _gpuLayers.toDouble(),
+            min: 1,
+            max: 999,
+            divisions: 998,
+            label: _gpuLayers.toString(),
+            onChanged: _generating || _loadingTuning
+                ? null
+                : (value) => setState(() {
+                      _gpuLayers = value.round();
+                      _tuningMessage = null;
+                    }),
+          ),
         ],
-        const Text('Engine installation is intentionally unavailable in this build. This panel configures the existing bundled llama.cpp runtime; it does not install drivers or third-party engines.', style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13)),
+        const Text(
+          'Engine installation is intentionally unavailable in this build. This panel configures the existing bundled llama.cpp runtime; it does not install drivers or third-party engines.',
+          style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13),
+        ),
       ]),
       _section('Resource budget', [
         Text('CPU thread budget: $_hardwareBudgetPercent% · $threads of $processorCount logical processors'),
-        Slider(value: _hardwareBudgetPercent.toDouble(), min: 10, max: 100, divisions: 18, label: '$_hardwareBudgetPercent%', onChanged: _generating ? null : (value) => setState(() => _hardwareBudgetPercent = value.round())),
-        const Text('Approximate thread allocation, not an operating-system CPU quota. GPU memory and total system load can still limit performance.', style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13)),
+        Slider(
+          value: _hardwareBudgetPercent.toDouble(),
+          min: 10,
+          max: 100,
+          divisions: 18,
+          label: '$_hardwareBudgetPercent%',
+          onChanged: _generating || _loadingTuning
+              ? null
+              : (value) => setState(() {
+                    _hardwareBudgetPercent = value.round();
+                    _tuningMessage = null;
+                  }),
+        ),
+        const Text(
+          'Approximate thread allocation, not an operating-system CPU quota. GPU memory and total system load can still limit performance.',
+          style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13),
+        ),
         const SizedBox(height: 10),
         Text('Context window: $_contextSize tokens'),
-        Slider(value: _contextSize.toDouble(), min: 512, max: 16384, divisions: 31, label: _contextSize.toString(), onChanged: _generating ? null : (value) => setState(() => _contextSize = value.round())),
+        Slider(
+          value: _contextSize.toDouble(),
+          min: 512,
+          max: 16384,
+          divisions: 31,
+          label: _contextSize.toString(),
+          onChanged: _generating || _loadingTuning
+              ? null
+              : (value) => setState(() {
+                    _contextSize = value.round();
+                    _tuningMessage = null;
+                  }),
+        ),
       ]),
       _section('Response behavior', [
         DropdownButtonFormField<String>(
           initialValue: _responseProfile,
-          decoration: const InputDecoration(labelText: 'Optimization profile', border: OutlineInputBorder()),
+          decoration: const InputDecoration(
+            labelText: 'Optimization profile',
+            border: OutlineInputBorder(),
+          ),
           items: const [
             DropdownMenuItem(value: 'fast', child: Text('Fast response · lower token budget')),
             DropdownMenuItem(value: 'balanced', child: Text('Balanced · default')),
             DropdownMenuItem(value: 'reasoning', child: Text('Complex reasoning · larger token budget')),
           ],
-          onChanged: _generating ? null : (value) => setState(() => _responseProfile = value ?? 'balanced'),
+          onChanged: _generating || _loadingTuning
+              ? null
+              : (value) => setState(() {
+                    _responseProfile = value ?? 'balanced';
+                    _tuningMessage = null;
+                  }),
         ),
         const SizedBox(height: 8),
         _statusRow('Max generated tokens', maxTokens.toString()),
@@ -1658,8 +1822,58 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _statusRow('Applied GPU layers', gpuLayers.toString()),
         _statusRow('Applied context size', contextSize.toString()),
         const SizedBox(height: 8),
-        const Text('These settings are sent to llama.cpp for the next GGUF generation request. Ollama models use a separate runtime and are not controlled by these GGUF-specific parameters.', style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13)),
+        const Text(
+          'Saved settings are passed to llama.cpp on each subsequent local GGUF generation request. Ollama uses a separate runtime and is not controlled by these GGUF-specific parameters.',
+          style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13),
+        ),
       ]),
+      if (_tuningError != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text(_tuningError!, style: const TextStyle(color: MyAgentTokens.error)),
+        ),
+      if (_tuningMessage != null)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Text(_tuningMessage!, style: const TextStyle(color: MyAgentTokens.success)),
+        ),
+      Row(
+        children: [
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: dirty && !_savingTuning && !_loadingTuning
+                  ? _discardHardwareTuning
+                  : null,
+              icon: const Icon(Icons.undo_rounded),
+              label: const Text('Discard changes'),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: FilledButton.icon(
+              onPressed: dirty && !_savingTuning && !_loadingTuning
+                  ? () => _saveHardwareTuning(metalSupported: metalSupported)
+                  : null,
+              icon: _savingTuning
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.save_rounded),
+              label: Text(_savingTuning ? 'Saving…' : 'Save Changes'),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 8),
+      Text(
+        dirty ? 'Unsaved changes' : 'Saved settings are active for the next GGUF request',
+        style: TextStyle(
+          color: dirty ? MyAgentTokens.warning : MyAgentTokens.success,
+          fontSize: 12,
+        ),
+      ),
     ]);
   }
 
