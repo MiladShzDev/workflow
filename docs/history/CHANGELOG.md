@@ -110,3 +110,10 @@
 - Fixed public Hugging Face metadata review to proceed without an optional token when the OS credential vault is unavailable.
 - Kept package-download credential lookup strict; added API regressions proving the review fallback and strict download behavior.
 - Developer-reported focused Backend run exposed the regression (2 failed, 71 passed, 18 subtests); revalidation after the fix is pending.
+
+
+## 2026-11-16 — Stable Hugging Face metadata review error codes
+
+- Prevented free-form exception messages from leaking through the metadata review API error-code field.
+- Only exact authentication-required/access-denied service codes map to dedicated 401/403 responses; generic failures use HTTP 502 and `HUGGING_FACE_REVIEW_FAILED`.
+- Added API regression coverage. Developer-reported focused run before this fix: **1 failed, 74 passed, 18 subtests passed**; revalidation remains pending.
