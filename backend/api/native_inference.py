@@ -1156,7 +1156,7 @@ async def set_hugging_face_download_credential(payload: dict):
     if not isinstance(payload, dict) or set(payload) != {"token"}:
         raise HTTPException(status_code=422, detail={"code": "INVALID_HUGGING_FACE_CREDENTIAL_REQUEST"})
     token = payload.get("token")
-    if not isinstance(token, str) or not re.fullmatch(r"hf_[A-Za-z0-9_-]{10,4096}", token):
+    if not isinstance(token, str) or not re.fullmatch(r"hf_[A-Za-z0-9._~+/-]{10,4096}={0,2}", token):
         raise HTTPException(status_code=422, detail={"code": "INVALID_HUGGING_FACE_TOKEN"})
     try:
         _hugging_face_secret_store().set(_HF_DOWNLOAD_TOKEN_REFERENCE, token)

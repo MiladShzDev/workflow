@@ -1,3 +1,10 @@
+## 2026-11-16 — Accept dotted Hugging Face OAuth access tokens
+
+- Root cause of `unexpected_token_format; token_length=573; ascii_punctuation:2`: the live OAuth access token has the `hf_` prefix but contains two `.` separators, which the `[A-Za-z0-9_-]` allowlist rejected (the earlier length-limit change was not the actual cause).
+- Widened the token allowlist to the RFC 6750 bearer-token alphabet `[A-Za-z0-9._~+/-]` with optional trailing `=` padding, keeping the `hf_` prefix and 10–4,096 length bounds. Applied consistently in Desktop (OAuth exchange, diagnostics, credential save) and Backend (credential storage, metadata review, package download). Whitespace and control characters remain rejected.
+- Updated the diagnostic character classes and tests: the malformed-token regression now uses `!`, and the OAuth/credential success tests use a dotted 573-character token.
+- Backend Hugging Face tests pass (31). Flutter tests and live OAuth confirmation pending.
+
 ## 2026-11-16 — Repair OAuth diagnostic source edit
 
 - Restored `desktop/lib/services/native_inference_service.dart` from the known-good snapshot after a malformed edit caused Dart parser errors, then reapplied the redacted token character-class diagnostic without changing unrelated service code.
