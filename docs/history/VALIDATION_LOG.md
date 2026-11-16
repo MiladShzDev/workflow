@@ -1,3 +1,12 @@
+## 2026-11-16 — Hugging Face OAuth HTTP-200 response-shape diagnostics (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Developer's latest live report: browser authorization and loopback callback complete, then Desktop reports HTTP 200 without a valid access_token. This proves neither the JSON response shape nor token contents; the actual response body is not available to the assistant.
+- Desktop now classifies the response without exposing values: invalid JSON/body byte count, JSON top-level shape, bounded JSON field names, access-token JSON type, prefix category, and token length. It never logs or displays the token, raw response body, authorization code, or arbitrary response values.
+- Added a regression that checks missing-field diagnostics and another that proves a malformed token value is not present in the error.
+- Source commit: 82695721d50845686e639f5a424ee72819df6820; test commit: 02e034dbf4ab675153a877649059ec122ec15a03.
+- Hugging Face's official OAuth documentation demonstrates OAuth access tokens using the hf_oauth_… prefix. This is consistent with the existing hf_… validator, so no validation relaxation is justified without the actual redacted shape metadata. Source: https://huggingface.co/docs/hub/oauth.
+- **Validation: LOCAL VALIDATION PENDING.** The assistant did not run Dart formatting, Flutter tests, or analyzer. No PASS is claimed. Live token exchange root cause remains unconfirmed. After syncing latest main, run the focused service test and report only the diagnostic suffix in the UI error; do not share any token or raw response body.
+
 ## 2026-11-16 — Hugging Face OAuth token-exchange diagnostics (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Live developer report: Hugging Face authorization completed and the loopback callback displayed its success page, but Desktop then reported a generic token-exchange failure. This localizes the observed failure after callback/state validation, at the token endpoint response or token payload validation; the actual upstream response was not available in the previous implementation.
