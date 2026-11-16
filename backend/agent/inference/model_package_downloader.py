@@ -111,7 +111,7 @@ class HuggingFaceModelPackageDownloader:
     ) -> dict[str, Any]:
         if consent_granted is not True:
             raise ModelPackageDownloadError("explicit_download_consent_required")
-        if hf_token is not None and (not isinstance(hf_token, str) or not re.fullmatch(r"hf_[A-Za-z0-9_-]{10,4096}", hf_token)):
+        if hf_token is not None and (not isinstance(hf_token, str) or not re.fullmatch(r"hf_[A-Za-z0-9._~+/-]{10,4096}={0,2}", hf_token)):
             raise ModelPackageDownloadError("invalid_hugging_face_token")
         repo_id = validate_hugging_face_repo_id(repo_id)
         revision = validate_hugging_face_revision(revision)

@@ -1336,7 +1336,11 @@ Return only the text actually captured by the trusted local observation mechanis
     'Hugging Face OAuth PKCE returns to Desktop and stores the token',
     () async {
       await _initializeLocalBackendAuthForTest();
-      final oauthAccessToken = 'hf_oauth_${List<String>.filled(564, 'a').join()}';
+      // Dotted, JWT-like shape (two '.' separators, 573 chars) as returned live.
+      final oauthAccessToken = 'hf_oauth_'
+          '${List<String>.filled(280, 'a').join()}.'
+          '${List<String>.filled(140, 'b').join()}.'
+          '${List<String>.filled(142, 'c').join()}';
       var exchangeRequests = 0;
       var authorizationOpened = false;
       String? authorizationChallenge;
@@ -1522,7 +1526,7 @@ Return only the text actually captured by the trusted local observation mechanis
     'Hugging Face OAuth does not expose malformed token values in diagnostics',
     () async {
       final malformedToken =
-          'hf_oauth_${List<String>.filled(20, 'a').join()}.';
+          'hf_oauth_${List<String>.filled(20, 'a').join()}!';
       final client = MockClient((request) async {
         if (request.url.path == '/oauth/token') {
           return http.Response(
