@@ -1,3 +1,10 @@
+### GGUF vision local validation confirmed — 2026-11-16
+
+- Developer confirmed focused GGUF vision tests: 8/8 PASS.
+- Developer confirmed targeted Backend suite: 87/87 PASS in 1.873 seconds.
+- Developer confirmed the documented compileall command completed without errors.
+- This validates the targeted suite only; it is not a claim that the full repository suite or physical model/hardware inference was exercised. See `docs/history/VALIDATION_LOG.md`.
+
 ### Local GGUF vision macOS canonical-path test follow-up — 2026-11-16 (TEST FIX COMMITTED; LOCAL RERUN PENDING)
 
 - Corrected the remaining vision integration-test assertions for both --model and --mmproj: compare resolved Path values instead of requiring the original /var/folders string spelling. The runtime continues to pass canonical resolved paths; production code is unchanged.
