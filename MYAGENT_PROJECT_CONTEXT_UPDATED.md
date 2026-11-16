@@ -1,3 +1,7 @@
+### OAuth diagnostic source repair — 2026-11-16
+
+A malformed diagnostic edit caused a Dart compilation failure. The Desktop service file has been restored from the last known-good snapshot and the redacted character-class diagnostic reapplied in a bounded edit. Corrected source commit: `8ea3bdc0a0790628e1cee7604e5acc170772f8db`. Local formatting and focused Flutter tests are pending; do not treat this correction as validated until those checks pass.
+
 ### Hugging Face OAuth invalid-character diagnostics — 2026-11-16 (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 - The 573-character HTTP-200 token is no longer rejected due to the former 512-character ceiling. Its expected `hf_` prefix and bounded length pass, but the current URL-safe character allowlist still rejects it.
