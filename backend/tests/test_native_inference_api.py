@@ -371,6 +371,90 @@ class NativeInferenceGenerationGateTests(unittest.TestCase):
         )
 
 
+class NativeInferenceGGUFVisionApiTests(unittest.TestCase):
+    def _client(self):
+        app = FastAPI()
+        app.include_router(router)
+        return TestClient(app)
+
+    def _payload(self):
+        import base64
+        return {
+            "model_path": "/tmp/gemma-3-4b-it-q4_0.gguf",
+            "prompt": "Describe this image",
+            "image_base64": base64.b64encode(b"\\xff\\xd8\\xffimage").decode("ascii"),
+            "image_media_type": "image/jpeg",
+            "max_tokens": 32,
+        }
+
+    def test_rejects_invalid_base64_before_runtime_lookup(self):
+        from api import native_inference
+
+        payload = self._payload()
+        payload["image_base64"] = "%%%not-base64%%%"
+        with patch("api.native_inference._verify_bundled_runtime") as verify:
+            response = self._client().post("/api/v1/native-inference/gguf/vision-generate", json=payload)
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["detail"]["code"], "INVALID_IMAGE_ENCODING")
+        verify.assert_not_called()
+
+    def test_fails_closed_when_multimodal_runtime_is_not_bundled(self):
+        with patch(
+            "api.native_inference._verify_bundled_runtime",
+            return_value=SimpleNamespace(verified=True, vision_executable_path=None),
+        ):
+            response = self._client().post(
+                "/api/v1/native-inference/gguf/vision-generate", json=self._payload()
+            )
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["detail"]["code"], "MULTIMODAL_RUNTIME_NOT_AVAILABLE")
+
+    def test_routes_image_to_verified_local_vision_service(self):
+        from agent.inference.gguf_vision_inference import GGUFVisionInferenceService
+
+        expected = {
+            "status": "completed",
+            "model_path": "/tmp/gemma-3-4b-it-q4_0.gguf",
+            "response": "A mountain landscape.",
+            "generation_enabled": True,
+            "model_loaded": True,
+        }
+        executable = Path("/tmp/verified-llama-server")
+        with patch(
+            "api.native_inference._verify_bundled_runtime",
+            return_value=SimpleNamespace(verified=True, vision_executable_path=executable),
+        ), patch.object(
+            GGUFVisionInferenceService, "generate", new_callable=AsyncMock, return_value=expected
+        ) as generate:
+            response = self._client().post(
+                "/api/v1/native-inference/gguf/vision-generate", json=self._payload()
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["response"], "A mountain landscape.")
+        kwargs = generate.await_args.kwargs
+        self.assertEqual(kwargs["model_path"], "/tmp/gemma-3-4b-it-q4_0.gguf")
+        self.assertEqual(kwargs["image"], b"\\xff\\xd8\\xffimage")
+        self.assertEqual(kwargs["image_media_type"], "image/jpeg")
+
+    def test_maps_missing_mmproj_to_conflict(self):
+        from agent.inference.gguf_vision_inference import (
+            GGUFVisionInferenceError, GGUFVisionInferenceService,
+        )
+
+        with patch(
+            "api.native_inference._verify_bundled_runtime",
+            return_value=SimpleNamespace(verified=True, vision_executable_path=Path("/tmp/llama-server")),
+        ), patch.object(
+            GGUFVisionInferenceService, "generate", new_callable=AsyncMock,
+            side_effect=GGUFVisionInferenceError("mmproj_not_found"),
+        ):
+            response = self._client().post(
+                "/api/v1/native-inference/gguf/vision-generate", json=self._payload()
+            )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["detail"]["code"], "MMPROJ_NOT_FOUND")
+
+
 class OllamaModelPullApiTests(unittest.TestCase):
     def _client(self):
         app = FastAPI()
