@@ -150,7 +150,7 @@ class TaskCompletionAttestationStoreTests(unittest.TestCase):
         raw = path.read_text(encoding="utf-8")
         self.assertIn("request-attestation-store", raw)
         path.write_text(
-            raw.replace("request-attestation-store", r"\\ud800", 1),
+            raw.replace("request-attestation-store", r"\ud800", 1),
             encoding="utf-8",
         )
         with self.assertRaises(TaskCompletionAttestationConflict):
