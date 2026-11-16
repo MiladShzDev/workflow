@@ -1,3 +1,15 @@
+## 2026-11-16 — Hugging Face OAuth PKCE first Desktop validation (DEVELOPER-REPORTED FAILURE; REGRESSION FIX COMMITTED; RE-RUN PENDING)
+
+- Developer ran from `desktop/`: `flutter pub get`, `flutter test test/native_inference_service_test.dart`, and `flutter analyze`.
+- `flutter pub get`: completed successfully; 21 packages have newer versions outside current dependency constraints (informational only).
+- Flutter test result: **53 passed, 2 failed**. The successful-callback test received HTTP 400 and Flutter Test warned that requests made with `HttpClient` are intercepted and return 400. The user-denial test then timed out after 30 seconds for the same blocked-loopback-client test design. This is a test-harness defect in the newly added tests, not evidence of a failed live Hugging Face OAuth exchange.
+- `flutter analyze`: **92 issues** (91 info, 1 warning). The warning was `invalid_null_aware_operator` on the OAuth callback server close; it has been corrected. The OAuth callback HTML string-concatenation info was also corrected. Remaining analyzer info diagnostics are not claimed as resolved.
+- Regression fix: OAuth callback tests now send HTTP requests over a raw loopback `Socket` rather than Flutter-test-intercepted `HttpClient`. The helper validates the actual loopback HTTP status response; both success and denial paths use it. The service closes its known-non-null callback server without a redundant null-aware operator.
+- Evidence provenance: the initial command output and failure counts were supplied by the developer. The assistant did not run Flutter/Dart locally. The regression fix is committed to `main`; its corrected test result is **not yet known**.
+- Next local validation from `desktop/`: `dart format --set-exit-if-changed lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart`, then `flutter test test/native_inference_service_test.dart`, then `flutter analyze`.
+- **Status: INITIAL TEST RUN FAILED; TEST-HARNESS FIX COMMITTED; RE-RUN REQUIRED. No PASS is claimed.**
+
+
 
 
 ## 2026-11-15 — ADR-080 CU-A Task Evidence recovery journal hardening (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
