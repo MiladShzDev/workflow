@@ -211,6 +211,13 @@ class _AgentShellState extends State<AgentShell> {
     try {
       final file = await FilePicker.pickFile(type: FileType.any);
       if (!mounted || file == null) return;
+      if (file.name.trim().isEmpty ||
+          file.name.length > 240 ||
+          file.name.contains('/') ||
+          file.name.contains(String.fromCharCode(92)) ||
+          file.name.contains('\u0000')) {
+        throw ArgumentError('The selected filename is invalid or too long.');
+      }
       final extension = ChatAttachmentPolicy.extensionOf(file.name);
       final kind = ChatAttachmentPolicy.classify(file.name);
       final fileLength = await file.length();
