@@ -1,3 +1,9 @@
+## 2026-11-16 — Correct GGUF vision macOS canonical-path regression assertion
+
+- Fixed the vision integration test to compare resolved Path values for both the main model and mmproj process arguments. This handles macOS /var to /private/var canonicalization without weakening the assertion that the server receives the intended files.
+- Runtime code is unchanged. Test commit: eed97653f8330e46f5eb5b86590ca66e0e783589.
+- Focused and full Backend reruns remain pending; no validation PASS is claimed.
+
 ## 2026-11-16 — Correct GGUF vision regression fixtures and isolate Keychain-dependent test
 
 - Corrected PNG signature/fixture bytes, compared the resolved macOS executable path, and included the optional `llama-server` digest/size in the runtime-verifier test inventory.
