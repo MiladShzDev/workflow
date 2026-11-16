@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../design_system/myagent_tokens.dart';
@@ -210,6 +212,10 @@ class ConversationTimeline extends StatelessWidget {
           final message = messages[index];
           final isUser = message['role'] == 'user';
           final text = message['content'] as String? ?? '';
+          final rawImageBytes = message['image_bytes'];
+          final imageBytes = rawImageBytes is List && rawImageBytes.isNotEmpty
+              ? Uint8List.fromList(rawImageBytes.cast<int>())
+              : null;
 
           return Align(
             alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
@@ -236,13 +242,36 @@ class ConversationTimeline extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SelectableText(
-                      text,
-                      key: ValueKey<String>('conversation-message-$index'),
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodyMedium?.copyWith(height: 1.45),
-                    ),
+                    if (isUser && imageBytes != null) ...[
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          key: ValueKey<String>('conversation-image-attachment-$index'),
+                          width: 176,
+                          height: 176,
+                          color: Colors.black,
+                          child: Image.memory(
+                            imageBytes,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => const Center(
+                              child: Icon(
+                                Icons.broken_image_outlined,
+                                color: Colors.white70,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (text.isNotEmpty) const SizedBox(height: 10),
+                    ],
+                    if (text.isNotEmpty)
+                      SelectableText(
+                        text,
+                        key: ValueKey<String>('conversation-message-$index'),
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.copyWith(height: 1.45),
+                      ),
                   ],
                 ),
               ),
