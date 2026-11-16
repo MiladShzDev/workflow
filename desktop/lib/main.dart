@@ -2176,7 +2176,15 @@ class _AgentShellState extends State<AgentShell> {
       if (appendUserMessage) {
         conversationMessages = [
           ...conversationMessages,
-          {'role': 'user', 'content': userMessageContent, 'request_id': requestId},
+          {
+            'role': 'user',
+            'content': userMessageContent,
+            'request_id': requestId,
+            if (imageFile != null)
+              'image_bytes': List<int>.from(imageFile['bytes'] as List<int>),
+            if (imageFile != null)
+              'image_media_type': imageFile['media_type']?.toString(),
+          },
         ];
       }
     });
@@ -2673,6 +2681,10 @@ class _AgentShellState extends State<AgentShell> {
                       }),
                       onPickAttachment: _pickChatAttachment,
                       pendingAttachmentName: _pendingChatAttachment?['name']?.toString(),
+                      pendingAttachmentImageBytes:
+                          _pendingChatAttachment?['kind'] == 'image'
+                          ? List<int>.from(_pendingChatAttachment!['bytes'] as List<int>)
+                          : null,
                       onClearAttachment: () =>
                           setState(() => _pendingChatAttachment = null),
                       onProviderChanged: (id) =>
@@ -2727,6 +2739,7 @@ class AgentHome extends StatelessWidget {
   final ValueChanged<bool> onComputerUseChanged;
   final VoidCallback? onPickAttachment;
   final String? pendingAttachmentName;
+  final List<int>? pendingAttachmentImageBytes;
   final VoidCallback? onClearAttachment;
 
   const AgentHome({
@@ -2764,6 +2777,7 @@ class AgentHome extends StatelessWidget {
     required this.onComputerUseChanged,
     this.onPickAttachment,
     this.pendingAttachmentName,
+    this.pendingAttachmentImageBytes,
     this.onClearAttachment,
     this.conversationStarted = false,
   });
@@ -2938,7 +2952,18 @@ class AgentHome extends StatelessWidget {
                     if (!taskRunning) onSend();
                   },
                 ),
-                if (pendingAttachmentName != null)
+                if (pendingAttachmentImageBytes != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: _PendingImageAttachmentPreview(
+                        bytes: pendingAttachmentImageBytes!,
+                        onRemove: onClearAttachment,
+                      ),
+                    ),
+                  )
+                else if (pendingAttachmentName != null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
                     child: Row(
@@ -3344,6 +3369,89 @@ class AgentHome extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _PendingImageAttachmentPreview extends StatefulWidget {
+  const _PendingImageAttachmentPreview({
+    required this.bytes,
+    required this.onRemove,
+  });
+
+  final List<int> bytes;
+  final VoidCallback? onRemove;
+
+  @override
+  State<_PendingImageAttachmentPreview> createState() =>
+      _PendingImageAttachmentPreviewState();
+}
+
+class _PendingImageAttachmentPreviewState
+    extends State<_PendingImageAttachmentPreview> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      key: const ValueKey<String>('chat-image-attachment-preview'),
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: SizedBox(
+        width: 104,
+        height: 104,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: 104,
+              height: 104,
+              decoration: BoxDecoration(
+                color: Colors.black,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: MyAgentTokens.glassBorder),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(13),
+                child: Image.memory(
+                  Uint8List.fromList(widget.bytes),
+                  width: 104,
+                  height: 104,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const Center(
+                    child: Icon(Icons.broken_image_outlined, color: Colors.white70),
+                  ),
+                ),
+              ),
+            ),
+            if (_hovered)
+              Positioned(
+                top: 4,
+                right: 4,
+                child: Material(
+                  color: Colors.black.withValues(alpha: 0.78),
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    key: const ValueKey<String>('chat-image-attachment-remove'),
+                    tooltip: 'Remove image',
+                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 30,
+                      height: 30,
+                    ),
+                    padding: EdgeInsets.zero,
+                    onPressed: widget.onRemove,
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      size: 17,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
