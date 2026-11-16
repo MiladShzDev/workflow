@@ -1256,7 +1256,7 @@ Fresh local AX evidence:
       );
       await onAuthorizationRequired(authorizationUri);
       final authorizationCode = await authorizationResult;
-      await callbackServer?.close(force: true);
+      await callbackServer.close(force: true);
       callbackServer = null;
       final tokenResponse = await requestClient.post(
         Uri.parse(_huggingFaceOAuthTokenEndpoint),
@@ -1281,7 +1281,9 @@ Fresh local AX evidence:
       }
       await saveHuggingFaceToken(token: token, client: requestClient);
     } finally {
-      await callbackServer?.close(force: true);
+      if (callbackServer != null) {
+        await callbackServer.close(force: true);
+      }
       if (ownsClient) requestClient.close();
     }
   }
