@@ -1,3 +1,15 @@
+## 2026-11-16 — Gated Hugging Face WebView scrolling and access retry (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added an eager gesture recognizer to the embedded `WebViewWidget`, responsive viewport sizing, and page-load progress feedback.
+- Changed the dialog action to `Check access & continue`; it retries the pinned package against the upstream access authority and is not represented as a licence-acceptance action.
+- Clarified same-account sign-in and pending manual approval in the dialog and access-denied error text.
+- Required local validation from `desktop/`:
+  - `dart format --set-exit-if-changed lib/screens/native_inference_screen.dart`
+  - `flutter analyze lib/screens/native_inference_screen.dart`
+  - `flutter test test/models/model_catalog_presentation_test.dart test/native_inference_service_test.dart`
+  - Manually verify vertical/horizontal WebView scrolling, Hugging Face sign-in with the same account as the connected OAuth credential, actual terms acceptance/access request, and the retry behavior for granted versus pending/denied access.
+- **Status: source committed; local formatter, analyzer, Flutter tests and live gated-flow checks have not been run by the assistant. No PASS is claimed.**
+
 ## 2026-11-16 — Hugging Face header connection toggle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Moved the single Hugging Face connect/disconnect control beside the library selector in the Discovery header; it is shown only while Hugging Face is selected.
