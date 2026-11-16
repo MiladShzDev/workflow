@@ -1,3 +1,9 @@
+## 2026-11-16 — Hugging Face OAuth token-exchange diagnostics (VALIDATION PENDING)
+
+- Desktop reports a bounded upstream OAuth error code and HTTP status when token exchange fails; raw error descriptions and token material remain hidden.
+- Added regressions for `invalid_client` and malformed HTTP 200 responses. Hugging Face OAuth app must be public (Client Secret removed); Desktop uses PKCE without a shipped secret.
+- Source/test commits: `3d95a7b3bbd9f82d8eea1cdba85dfc7c398da161`, `3a1f367198846aa0ba5f539ec28da37d5bd21734`. Local validation pending; live OAuth remains unverified.
+
 
 
 ## 2026-11-15 — ADR-080 CU-A Task Evidence recovery journal hardening validated
