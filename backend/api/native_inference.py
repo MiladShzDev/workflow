@@ -917,7 +917,9 @@ async def _prepare_hugging_face_download(request: dict) -> tuple[Path, dict[str,
     try:
         reviewed = await HuggingFaceMetadataReviewService().review(request["repo_id"], request["revision"], request["filename"])
     except HuggingFaceReviewError as exc:
-        raise HTTPException(status_code=502, detail={"code": "HUGGING_FACE_REVIEW_FAILED"}) from exc
+        code = str(exc).upper()
+        status_code = 401 if "AUTHENTICATION_REQUIRED" in code else 403 if "ACCESS_DENIED" in code else 502
+        raise HTTPException(status_code=status_code, detail={"code": code}) from exc
     reviewed_digest = reviewed.get("expected_sha256") if isinstance(reviewed, dict) else None
     if (not isinstance(reviewed, dict) or reviewed.get("review_metadata_complete") is not True
             or not isinstance(reviewed_digest, str)
