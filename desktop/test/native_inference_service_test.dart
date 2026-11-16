@@ -1521,7 +1521,8 @@ Return only the text actually captured by the trusted local observation mechanis
   test(
     'Hugging Face OAuth does not expose malformed token values in diagnostics',
     () async {
-      const malformedToken = 'not-a-valid-token-value';
+      final malformedToken =
+          'hf_oauth_${List<String>.filled(20, 'a').join()}.';
       final client = MockClient((request) async {
         if (request.url.path == '/oauth/token') {
           return http.Response(
@@ -1548,7 +1549,9 @@ Return only the text actually captured by the trusted local observation mechanis
         throwsA(
           isA<StateError>()
               .having((error) => error.message, 'message',
-                  contains('unexpected_token_prefix'))
+                  contains('unexpected_token_format'))
+              .having((error) => error.message, 'message',
+                  contains('invalid_char_classes=ascii_punctuation:1,whitespace:0,non_ascii:0'))
               .having((error) => error.message, 'message',
                   isNot(contains(malformedToken))),
         ),
