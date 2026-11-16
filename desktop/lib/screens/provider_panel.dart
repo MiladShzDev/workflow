@@ -497,6 +497,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
       requestStatus = isLocal ? 'running' : 'queued';
       requestId = null;
       requestResponse = '';
+      requestRuntimeDetails = null;
       requestError = null;
     });
 
