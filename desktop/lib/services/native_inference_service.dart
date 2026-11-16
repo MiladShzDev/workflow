@@ -1290,7 +1290,7 @@ Fresh local AX evidence:
       if (token is! String ||
           !RegExp(r'^hf_[A-Za-z0-9_-]{10,512}$').hasMatch(token)) {
         throw StateError(
-          'Hugging Face token exchange returned HTTP 200 without a valid access_token.',
+          'Hugging Face token exchange returned HTTP 200 without a valid access_token (${_describeOAuthTokenResponse(tokenResponse)}).',
         );
       }
       await saveHuggingFaceToken(token: token, client: requestClient);
@@ -1318,6 +1318,49 @@ Fresh local AX evidence:
       difference |= left.codeUnitAt(index) ^ right.codeUnitAt(index);
     }
     return difference == 0;
+  }
+
+  /// Returns response-shape metadata only; never includes token or body values.
+  static String _describeOAuthTokenResponse(http.Response response) {
+    dynamic decoded;
+    try {
+      decoded = jsonDecode(response.body);
+    } on FormatException {
+      return 'invalid_json; body_bytes=${utf8.encode(response.body).length}';
+    }
+    if (decoded is! Map) {
+      final shape = decoded == null
+          ? 'null'
+          : decoded is List
+              ? 'array'
+              : decoded is String
+                  ? 'string'
+                  : decoded is num
+                      ? 'number'
+                      : 'boolean';
+      return 'json_shape=$shape';
+    }
+    final fields = decoded.keys
+        .whereType<String>()
+        .where((key) => RegExp(r'^[A-Za-z0-9_]{1,32}$').hasMatch(key))
+        .take(12)
+        .join(',');
+    final fieldSummary = fields.isEmpty ? 'none' : fields;
+    final token = decoded['access_token'];
+    if (token == null) {
+      return 'missing_access_token; fields=$fieldSummary';
+    }
+    if (token is! String) {
+      return 'access_token_type=${token.runtimeType}; fields=$fieldSummary';
+    }
+    if (token.isEmpty) return 'empty_access_token';
+    if (!token.startsWith('hf_')) {
+      return 'unexpected_token_prefix; token_length=${token.length}';
+    }
+    if (!RegExp(r'^hf_[A-Za-z0-9_-]{10,512}$').hasMatch(token)) {
+      return 'unexpected_token_format; token_length=${token.length}';
+    }
+    return 'invalid_access_token';
   }
 
   static Map<String, dynamic> _decodeOAuthResponse(http.Response response) {
