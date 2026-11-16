@@ -1,3 +1,22 @@
+## 2026-11-16 — GGUF projector sidecar exclusion (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a shared Backend classification rule for delimited `mmproj`/`projector` filename markers. Managed-model inventory excludes auxiliary files from both flat storage and completed package manifests, while retaining package bytes.
+- GGUF generation rejects an auxiliary projector path with `AUXILIARY_GGUF_ARTIFACT_NOT_RUNNABLE` (HTTP 422).
+- Desktop filters projector sidecars from downloaded-model Provider creation and the main chat selector, blocks manual selection, and identifies previously saved auxiliary Provider entries.
+- Added Backend tests for package inventory filtering and inference rejection, plus a Flutter unit test for path classification.
+- Backend commands (run from `backend/`):
+  ```bash
+  python -m unittest tests.test_gguf_inference tests.test_native_inference_api -v
+  python -m compileall -q agent/inference/gguf_artifacts.py agent/inference/gguf_inference.py api/native_inference.py
+  ```
+- Desktop commands (run from `desktop/`):
+  ```bash
+  dart format --set-exit-if-changed lib/models/gguf_artifact_policy.dart lib/main.dart lib/screens/provider_panel.dart test/models/gguf_artifact_policy_test.dart
+  flutter test test/models/gguf_artifact_policy_test.dart test/native_inference_service_test.dart
+  flutter analyze lib/models/gguf_artifact_policy.dart lib/main.dart lib/screens/provider_panel.dart test/models/gguf_artifact_policy_test.dart
+  ```
+- The assistant did not execute local tests or formatting. **No PASS is claimed. Status: SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.** After local validation, verify that the main Gemma GGUF is the only chat choice and generates a response; verify the projector remains downloaded but is not independently selectable.
+
 ## 2026-11-16 — Gated Hugging Face system-browser handoff (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Changed gated model licence review from an embedded WebView to the operating system's external browser. This removes the embedded WebView scrolling path and uses the browser profile used by OAuth authorization.
