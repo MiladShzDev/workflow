@@ -221,7 +221,7 @@ class HuggingFaceModelPackageDownloader:
                             continue
                         if not _safe_url(str(response.url)):
                             raise ModelPackageDownloadError("download_url_rejected")
-                        if response.status_code in {401, 403, 404, 408, 429} or response.status_code >= 500:
+                        if response.status_code >= 400:
                             raise ModelPackageDownloadError(_http_error_code(response.status_code))
                         if offset and response.status_code == 200:
                             # Server ignored Range: restart safely, never append a full body.
