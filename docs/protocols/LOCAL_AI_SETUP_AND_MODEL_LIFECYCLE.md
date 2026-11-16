@@ -225,3 +225,11 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Local executi
 - The downloader now aligns its per-file ceiling with the existing 64 GiB aggregate package ceiling. The aggregate limit remains 64 GiB, so a package containing multiple files is still bounded by the same total.
 - Actual streamed bytes remain bounded by the configured per-file ceiling and must exactly match reviewed `size_bytes`; SHA-256 verification, pinned revision, resume validation, safe publication, and GGUF parsing remain mandatory.
 - Regression coverage accepts a file just above 8 GiB and rejects a file above 64 GiB. Local execution is pending.
+
+## 2026-11-16 — Local GGUF hardware tuning persistence contract
+
+- Hardware tuning controls in Local AI Setup are draft values until the user selects Save Changes. Discard changes restores the last successfully persisted values.
+- The saved, schema-versioned settings are read by the local GGUF provider at generation time. The resolved CPU thread count, GPU layer count, context size and response-profile token budget are sent through the existing GGUF generation request and mapped by Backend to the corresponding llama.cpp CLI arguments.
+- First-run defaults are CPU-only to avoid silently enabling accelerator offload before the user explicitly chooses and saves a hardware target.
+- These options do not configure Ollama; Ollama retains its independent runtime/model options.
+- Acceptance evidence still requires local Flutter format/analyzer/tests and a real GGUF generation with captured effective inference settings.
