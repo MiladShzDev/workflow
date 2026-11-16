@@ -593,7 +593,7 @@ class PublicModelCatalogApiTests(unittest.TestCase):
     def test_hugging_face_catalog_search_is_metadata_only(self):
         from agent.inference.model_catalog import HuggingFaceModelCatalog
         expected = [{"model_id": "org/model", "revision": "a" * 40, "downloads": 120, "likes": 4,
-            "pipeline_tag": "text-generation", "license_id": "apache-2.0", "tags": ["gguf"],
+            "pipeline_tag": "text-generation", "license_id": "apache-2.0", "gated": False, "tags": ["gguf"],
             "last_modified": None, "source_url": "https://huggingface.co/org/model",
             "provenance_url": "https://huggingface.co/org/model/commit/" + "a" * 40,
             "trust_tier": "user_supplied", "download_started": False, "generation_enabled": False}]
@@ -629,7 +629,7 @@ class PublicModelCatalogApiTests(unittest.TestCase):
 
     def test_hugging_face_catalog_detail_returns_pinned_file_metadata(self):
         from agent.inference.model_catalog import HuggingFaceModelCatalog
-        expected = {"model_id": "org/model", "revision": "a" * 40, "license_id": "apache-2.0",
+        expected = {"model_id": "org/model", "revision": "a" * 40, "license_id": "apache-2.0", "gated": True,
             "pipeline_tag": "text-generation", "description": "test model", "downloads": 120, "likes": 4,
             "tags": ["gguf"], "source_url": "https://huggingface.co/org/model",
             "provenance_url": "https://huggingface.co/org/model/commit/" + "a" * 40,
