@@ -3783,7 +3783,7 @@ Desktop retains the original User prompt in memory so later approved Operations 
 
 **Decision:**
 - Use Hugging Face's public OAuth Authorization Code flow with PKCE (S256) and the MYAGENT public Client ID; no Client Secret is embedded or requested.
-- Request only `read-repos` and `gated-repos`. Register `http://127.0.0.1/oauth/callback`; Desktop uses a random ephemeral port on the same loopback host and callback path.
+- Request only `gated-repos` (public gated-repository read); do not request `read-repos`, private-repository or write access. Register `http://127.0.0.1/oauth/callback`; Desktop uses a random ephemeral port on the same loopback host and callback path.
 - Public model discovery/review/download remains usable without connecting an account. When a gated download reports authentication required, the catalog offers **Connect Hugging Face**. The system browser handles login/consent, then redirects automatically to the one-shot loopback callback; no user code is copied.
 - Desktop validates random OAuth state, keeps the PKCE verifier and authorization code transiently in memory, and exchanges the code using S256 proof. The loopback listener is bound only to 127.0.0.1 and closed on all terminal paths.
 - The resulting OAuth access token is sent only to the authenticated loopback credential endpoint and persisted by Backend in the existing OS-native SecretStore. Status APIs return credential presence only. Disconnect deletes the stored credential.
