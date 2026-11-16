@@ -766,8 +766,8 @@ async def generate_with_local_ollama(request: dict):
         if not 1 <= len(attached_image) <= 4 * 1024 * 1024:
             raise HTTPException(status_code=413, detail={"code": "IMAGE_ATTACHMENT_TOO_LARGE"})
         signature_valid = (
-            (media_type == "image/jpeg" and attached_image.startswith(b"\xff\\xd8\\xff"))
-            or (media_type == "image/png" and attached_image.startswith(b"\x89PNG\\r\\n\\x1a\\n"))
+            (media_type == "image/jpeg" and attached_image.startswith(b"\xff\xd8\xff"))
+            or (media_type == "image/png" and attached_image.startswith(b"\x89PNG\r\n\x1a\n"))
             or (media_type == "image/webp" and attached_image.startswith(b"RIFF") and attached_image[8:12] == b"WEBP")
         )
         if not signature_valid:
