@@ -1,3 +1,11 @@
+### GGUF Vision staging guard corrected — 2026-11-16 (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- Confirmed that Hugging Face package download already keeps the main GGUF and its mmproj sidecar together in a revision-scoped directory. Only the main model is listed as selectable; hiding the projector is intentional.
+- Fixed the Xcode existing-payload guard, which previously considered `llama-cli`, `llama-gguf`, `whisper-cli` and metadata sufficient and could skip staging when `llama-server` was absent. The guard now requires the executable server as well.
+- Added a Backend regression checking this Xcode build-phase contract and updated the macOS inference-engine documentation.
+- Commits: Xcode guard `2687258e1192a4e25f84b675bd48d05eb38c0bfd`; regression and test escape correction `30b848c1adb61b1cc7468512c377bd8dff90782d`, `4ddcabeb0f92b12d668ede857ae7a9274e5fb9cd`; docs `21d2f49c14d88bcf54530ec3f6850d313cf74720`, `97b52cf09c9312e3a8f17738c869b075e7e6af0d`, `8cdab95bf9b2fe720e2937b2276e0b35f218bb66`.
+- Existing incomplete `.app` bundles require a clean rebuild. Local pytest, macOS build/signing and a real Gemma 3 image request remain pending; no runtime acceptance is claimed.
+
 ### Local inference attachment/vision Backend validation confirmed — 2026-11-16
 
 - Developer reran from `backend/`: `pytest -q tests/test_native_inference_api.py tests/test_ollama_inference.py tests/test_gguf_vision_inference.py`.
