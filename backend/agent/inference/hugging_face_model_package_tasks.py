@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import errno
 import json
 import os
 import tempfile
@@ -9,6 +10,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
+
+import httpx
 
 from agent.inference.model_package_downloader import (
     HuggingFaceModelPackageDownloader,
@@ -43,6 +46,7 @@ class _Task:
     error_code: str | None = None
     task: asyncio.Task[None] | None = field(default=None, repr=False)
     last_persisted_bytes: int = 0
+    hf_token: str | None = field(default=None, repr=False)
 
     def snapshot(self) -> dict[str, Any]:
         percent = None
@@ -153,7 +157,7 @@ class HuggingFaceModelPackageTaskManager:
                     continue
             self._prune()
 
-    async def start(self, *, repo_id: str, revision: str, files: list[dict[str, Any]], model_store_root: str) -> dict[str, Any]:
+    async def start(self, *, repo_id: str, revision: str, files: list[dict[str, Any]], model_store_root: str, hf_token: str | None = None) -> dict[str, Any]:
         await self.recover(model_store_root)
         fingerprint = (repo_id, revision, tuple((x["filename"], x["sha256"]) for x in files))
         async with self._lock:
@@ -163,7 +167,7 @@ class HuggingFaceModelPackageTaskManager:
                     raise ValueError("model_download_already_active")
             if sum(x.status in _ACTIVE for x in self._tasks.values()) >= _MAX_ACTIVE:
                 raise ValueError("model_download_concurrency_limit")
-            record = _Task(uuid4().hex, repo_id, revision, files, model_store_root)
+            record = _Task(uuid4().hex, repo_id, revision, files, model_store_root, hf_token=hf_token)
             self._tasks[record.task_id] = record
             self._persist(record)
             record.task = asyncio.create_task(self._run(record))
@@ -185,7 +189,8 @@ class HuggingFaceModelPackageTaskManager:
         try:
             record.result = await self._downloader.download(
                 repo_id=record.repo_id, revision=record.revision, files=record.files,
-                model_store_root=record.root, consent_granted=True, progress_callback=progress,
+                model_store_root=record.root, consent_granted=True, hf_token=record.hf_token,
+                progress_callback=progress,
             )
             record.status = "completed"
         except asyncio.CancelledError:
@@ -194,10 +199,20 @@ class HuggingFaceModelPackageTaskManager:
         except ModelPackageDownloadError as exc:
             record.status = "failed"
             record.error_code = str(exc).upper()
+        except httpx.TimeoutException:
+            record.status = "failed"
+            record.error_code = "DOWNLOAD_TIMEOUT"
+        except httpx.NetworkError:
+            record.status = "failed"
+            record.error_code = "DOWNLOAD_NETWORK_ERROR"
+        except OSError as exc:
+            record.status = "failed"
+            record.error_code = "INSUFFICIENT_DISK_SPACE" if exc.errno in {errno.ENOSPC, getattr(errno, "EDQUOT", -1)} else "STORAGE_PERMISSION_DENIED" if exc.errno in {errno.EACCES, errno.EPERM, errno.EROFS} else "STORAGE_IO_ERROR"
         except Exception:
             record.status = "failed"
-            record.error_code = "MODEL_DOWNLOAD_FAILED"
+            record.error_code = "MODEL_DOWNLOAD_INTERNAL_ERROR"
         finally:
+            record.hf_token = None
             self._persist(record)
             self._prune(protected=record.task_id)
 
