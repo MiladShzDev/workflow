@@ -261,3 +261,11 @@
 - Gated model Download now opens an in-app prompt with repository/license information, a browser handoff to Hugging Face, and an explicit continue/retry action. Hugging Face itself records the user's acceptance or access request; manual approval may still be required.
 - Access-denied package tasks retain the exact model details and offer an in-app review/retry path. Public model download and existing safe resume behavior are unchanged.
 - Added focused Backend and Desktop regression coverage. Local formatter, Backend/Flutter tests, analyzer and live gated-download flow remain pending; no PASS is claimed.
+
+
+## 2026-11-16 — Local inference attachment/vision Backend regression tests pass
+
+- Developer-reported focused Backend command covering native inference API, Ollama inference and GGUF vision: **74 passed, 23 subtests passed in 1.62s**.
+- This rerun validates the test-fixture correction committed as `2fc05fee1d7a71edeb89cfd4c0c1be215eb53a71`.
+- Flutter/Desktop attachment UI validation and live model/hardware inference remain separate pending checks; this is not full Chat Attachment Contract acceptance.
+- Evidence: `docs/history/VALIDATION_LOG.md`.
