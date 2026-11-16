@@ -37,6 +37,9 @@ void main() {
     ));
 
     expect(find.text('sample.pdf'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('chat-attachment-picker')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('chat-image-picker')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('computer-use-text-file-picker')), findsNothing);
     await tester.tap(find.byKey(const ValueKey<String>('chat-attachment-picker')));
     expect(pickerCalls, 1);
     await tester.tap(find.byKey(const ValueKey<String>('chat-attachment-clear')));
