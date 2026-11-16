@@ -265,3 +265,21 @@
 - Fixed the API boundary to map only the exact recognized upstream authentication/access codes to their dedicated 401/403 responses. All other review-service exceptions now map to HTTP 502 / `HUGGING_FACE_REVIEW_FAILED` without exposing exception text as a code.
 - Added regression coverage for exact authentication-required and access-denied mappings. Existing generic-failure coverage asserts the stable fallback code.
 - Re-run the focused suite locally before claiming PASS. No validation PASS is claimed for these follow-up commits.
+
+
+## 2026-11-16 — Hugging Face package download and review focused validation passed (DEVELOPER-REPORTED)
+
+- Developer ran the focused Backend command from `backend/`:
+  ```bash
+  pytest -q \
+    tests/test_hugging_face_review.py \
+    tests/test_hugging_face_model_package_download.py \
+    tests/test_hugging_face_model_package_recovery.py \
+    tests/test_native_inference_api.py \
+    tests/test_ollama_model_pull.py
+  ```
+- Exact reported result: **76 passed, 20 subtests passed in 1.66s**.
+- This supersedes the earlier pending revalidation note for the two Hugging Face metadata-review fixes and validates the listed focused Backend regression slice, including the Ollama pull regression suite.
+- Evidence provenance: terminal output supplied by the developer; the assistant did not execute the command.
+- Scope limitation: this is focused Backend test evidence only. Desktop Dart formatting/Flutter tests/analyzer, real gated/public model downloads, interrupted-download resume, CDN credential stripping in a live transfer, disk-space behavior on the target machine and end-to-end GGUF inference remain separate validation items.
+- **Status: FOCUSED BACKEND TEST PASS (developer-reported); broader Desktop/manual/end-to-end validation remains pending.**
