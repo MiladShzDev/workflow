@@ -52,6 +52,7 @@
         "dependency_policy": "Use ggml source/submodule revisions recorded by the pinned llama.cpp commit. Build tools are build-only; no Homebrew libraries are runtime dependencies.",
         "output_paths": [
           "Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-cli",
+          "Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-server",
           "Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-gguf",
           "Contents/Resources/InferenceEngines/llama.cpp/BUILD-METADATA.json"
         ]
@@ -73,6 +74,7 @@
         "status": "not_validated",
         "expected_macho_paths": [
           "Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-cli",
+          "Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-server",
           "Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-gguf"
         ],
         "smoke_test": "Load a separately provisioned test GGUF, run a deterministic short prompt, assert non-empty generated tokens and exit status 0."
