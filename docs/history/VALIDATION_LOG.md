@@ -502,3 +502,15 @@ The developer's `compileall` command produced no reported errors. The assistant 
   - Desktop (from desktop/): dart format --set-exit-if-changed lib/screens/native_inference_screen.dart test/native_inference_service_test.dart && flutter test test/native_inference_service_test.dart
   - Manual: public model downloads without extra prompt; gated model opens the in-app prompt; browser acceptance/request returns to MYAGENT; immediate/approved access starts the pinned package; manual approval pending remains denied until approved; resume preserves only safe partial bytes; Ollama unaffected.
 - Status: SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING. No PASS claimed.
+
+
+## 2026-11-16 — Local inference attachment/vision Backend regression validation passed (DEVELOPER-REPORTED)
+
+- After commit `2fc05fee1d7a71edeb89cfd4c0c1be215eb53a71` corrected the GGUF vision API test fixture to use the actual image byte sequence, the developer reran from `backend/`:
+  ```bash
+  pytest -q tests/test_native_inference_api.py tests/test_ollama_inference.py tests/test_gguf_vision_inference.py
+  ```
+- Result: **74 passed, 23 subtests passed in 1.62s; 0 failures**.
+- Evidence provenance: terminal output supplied by the developer; the assistant did not execute the command.
+- Scope: this confirms the focused Backend native inference API, Ollama inference and GGUF vision regression slice. It does not validate the Flutter/Desktop attachment picker and composer, full repository suites, or live model/hardware inference. The broader Chat Attachment Contract remains subject to its remaining Desktop/manual acceptance checks.
+- **Status: FOCUSED BACKEND REGRESSION PASS (developer-reported); Desktop and end-to-end attachment validation remain pending.**
