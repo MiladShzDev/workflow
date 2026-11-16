@@ -5267,3 +5267,10 @@ Session lock, snapshot and event-ledger operations now reject symlinks/special f
 ## 2026-11-16 — Hugging Face download authentication and recovery (IMPLEMENTATION PENDING LOCAL VALIDATION)
 
 Hugging Face package downloads now have OS SecretStore-backed token management, origin-restricted bearer headers, actionable HTTP/network/storage error categories, disk-space preflight and preserved partial-file resume. Tokens are transient task state and never journaled or returned. Ollama remains isolated and unchanged. Focused validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-16 — Hugging Face metadata review credential fallback (SOURCE FIXED; LOCAL REVALIDATION PENDING)
+
+- Public metadata review no longer depends on Keychain availability: a vault read failure is treated as absence of the optional HF token for this read-only endpoint. Hugging Face still enforces authentication for gated repositories.
+- Package-download token lookup remains strict and fails closed when the OS credential vault is unavailable. Regression tests cover both boundaries.
+- Developer-reported Backend focused validation exposed two API failures (71 passed, 2 failed, 18 subtests). The fix is committed on `main`; rerun the focused suite before acceptance. See `history/VALIDATION_LOG.md` and `protocols/NATIVE_HUGGING_FACE_REVIEW.md`.
