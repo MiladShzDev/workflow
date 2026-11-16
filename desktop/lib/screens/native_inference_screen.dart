@@ -3,6 +3,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../design_system/myagent_tokens.dart';
 import '../design_system/myagent_components.dart';
@@ -26,8 +27,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   final TextEditingController _repoController = TextEditingController();
   final TextEditingController _revisionController = TextEditingController();
   final TextEditingController _filenameController = TextEditingController();
-  final TextEditingController _huggingFaceTokenController = TextEditingController();
-  bool _savingHuggingFaceToken = false;
+  bool _connectingHuggingFace = false;
+  String? _huggingFaceUserCode;
   bool _huggingFaceTokenConfigured = false;
   String? _huggingFaceCredentialError;
   final TextEditingController _catalogQueryController = TextEditingController(text: 'small instruct');
@@ -223,7 +224,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     _repoController.dispose();
     _revisionController.dispose();
     _filenameController.dispose();
-    _huggingFaceTokenController.dispose();
     _catalogQueryController.dispose();
     _ollamaPullController.dispose();
     _promptController.dispose();
@@ -242,30 +242,54 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
-  Future<void> _saveHuggingFaceCredential() async {
-    if (_savingHuggingFaceToken) return;
-    setState(() { _savingHuggingFaceToken = true; _huggingFaceCredentialError = null; });
+  Future<void> _connectHuggingFace() async {
+    if (_connectingHuggingFace) return;
+    setState(() {
+      _connectingHuggingFace = true;
+      _huggingFaceUserCode = null;
+      _huggingFaceCredentialError = null;
+    });
     try {
-      await NativeInferenceService.saveHuggingFaceToken(token: _huggingFaceTokenController.text);
-      _huggingFaceTokenController.clear();
-      if (mounted) setState(() => _huggingFaceTokenConfigured = true);
+      await NativeInferenceService.authenticateHuggingFace(
+        onAuthorizationRequired: (userCode, verificationUri) async {
+          if (mounted) setState(() => _huggingFaceUserCode = userCode);
+          final opened = await launchUrl(
+            verificationUri,
+            mode: LaunchMode.externalApplication,
+          );
+          if (!opened) {
+            throw StateError('Could not open the Hugging Face sign-in page.');
+          }
+        },
+      );
+      if (mounted) {
+        setState(() {
+          _huggingFaceTokenConfigured = true;
+          _huggingFaceUserCode = null;
+        });
+      }
     } catch (exception) {
-      if (mounted) setState(() => _huggingFaceCredentialError = exception.toString());
+      if (mounted) {
+        setState(() {
+          _huggingFaceCredentialError = exception.toString();
+          _huggingFaceUserCode = null;
+        });
+      }
     } finally {
-      if (mounted) setState(() => _savingHuggingFaceToken = false);
+      if (mounted) setState(() => _connectingHuggingFace = false);
     }
   }
 
   Future<void> _deleteHuggingFaceCredential() async {
-    if (_savingHuggingFaceToken) return;
-    setState(() { _savingHuggingFaceToken = true; _huggingFaceCredentialError = null; });
+    if (_connectingHuggingFace) return;
+    setState(() { _connectingHuggingFace = true; _huggingFaceCredentialError = null; });
     try {
       await NativeInferenceService.deleteHuggingFaceToken();
       if (mounted) setState(() => _huggingFaceTokenConfigured = false);
     } catch (exception) {
       if (mounted) setState(() => _huggingFaceCredentialError = exception.toString());
     } finally {
-      if (mounted) setState(() => _savingHuggingFaceToken = false);
+      if (mounted) setState(() => _connectingHuggingFace = false);
     }
   }
 
@@ -1235,31 +1259,33 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         Text('Hugging Face access', style: const TextStyle(fontWeight: FontWeight.w700)),
         const SizedBox(height: 6),
         Text(_huggingFaceTokenConfigured
-            ? 'A token is stored securely in the operating system credential vault.'
-            : 'Public repositories work without a token. Add one for gated or private models.',
+            ? 'Hugging Face is connected. Credentials are stored securely in the operating system vault.'
+            : 'Public models download without sign-in. If a model requires access, connect your Hugging Face account here.',
             style: const TextStyle(color: MyAgentTokens.textSecondary)),
         const SizedBox(height: 8),
-        TextField(
-          key: const ValueKey<String>('hf-access-token'),
-          controller: _huggingFaceTokenController,
-          obscureText: true,
-          autocorrect: false,
-          enabled: !_savingHuggingFaceToken,
-          onChanged: (_) => setState(() {}),
-          decoration: const InputDecoration(labelText: 'Hugging Face token', hintText: 'hf_…'),
-        ),
-        Wrap(spacing: 8, children: [
-          FilledButton(
-            onPressed: _savingHuggingFaceToken || _huggingFaceTokenController.text.trim().isEmpty
-                ? null : _saveHuggingFaceCredential,
-            child: Text(_savingHuggingFaceToken ? 'Saving…' : 'Save securely'),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          FilledButton.icon(
+            onPressed: _connectingHuggingFace ? null : _connectHuggingFace,
+            icon: _connectingHuggingFace
+                ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.open_in_browser, size: 18),
+            label: Text(_connectingHuggingFace
+                ? 'Waiting for Hugging Face…'
+                : _huggingFaceTokenConfigured
+                    ? 'Reconnect Hugging Face'
+                    : 'Connect Hugging Face'),
           ),
           if (_huggingFaceTokenConfigured)
             TextButton(
-              onPressed: _savingHuggingFaceToken ? null : _deleteHuggingFaceCredential,
-              child: const Text('Remove token'),
+              onPressed: _connectingHuggingFace ? null : _deleteHuggingFaceCredential,
+              child: const Text('Disconnect'),
             ),
         ]),
+        if (_huggingFaceUserCode != null)
+          SelectableText(
+            'Enter this code on the Hugging Face page: $_huggingFaceUserCode',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
         if (_huggingFaceCredentialError != null)
           Text(_huggingFaceCredentialError!, style: const TextStyle(color: MyAgentTokens.danger)),
         const Divider(height: 24),
