@@ -1507,6 +1507,7 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
 
     def test_ollama_image_attachment_requires_a_local_request_identity(self):
         import base64
+
         response = self._client().post(
             "/api/v1/native-inference/ollama/generate",
             json={
