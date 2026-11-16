@@ -135,3 +135,10 @@
 - The metadata review API now maps only exact, recognized upstream authentication/access codes to dedicated 401/403 responses. All other review-service failures return HTTP 502 with `HUGGING_FACE_REVIEW_FAILED`; raw exception text is not exposed as an API code.
 - Added regressions for recognized auth/access mappings; the existing generic-service-failure test verifies the stable fallback.
 - Developer-reported pre-fix validation: **1 failed, 74 passed, 18 subtests passed**. The follow-up is committed on `main`; local revalidation is pending and no PASS is claimed. See the protocol and Validation Log.
+
+
+### 2026-11-16 — Hugging Face focused Backend validation passed (DEVELOPER-REPORTED)
+
+- Focused Backend suite covering Hugging Face review, package download/recovery, native inference API and Ollama pull tests: **76 passed, 20 subtests passed in 1.66s**.
+- This validates the focused Backend regression slice for the Keychain fallback and stable review error-code fixes. It does not claim Desktop formatting/Flutter/analyzer, live download/resume, disk-space or end-to-end GGUF validation.
+- Exact command and evidence provenance are recorded in `docs/history/VALIDATION_LOG.md`.
