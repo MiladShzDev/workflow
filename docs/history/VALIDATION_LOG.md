@@ -1,3 +1,11 @@
+## 2026-11-16 — Hugging Face OAuth invalid-character diagnostics (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- The live HTTP-200 response still reports a 573-character token with the expected `hf_` prefix but rejected by the URL-safe allowlist. Length is no longer the failing bound; the exact disallowed character class is not yet known.
+- Desktop now reports counts only for disallowed ASCII punctuation, whitespace, and non-ASCII code points. It never returns token characters, token fragments, response values, or raw response content.
+- Added a regression using a synthetic punctuation-containing token and asserting the exact redacted class counts and absence of the token value.
+- Source commit: `ab473725c4cef5b534b02fcd487450e09ae0364e`; regression commit: `1567e40e2d7740af8700f47849a832da1713aa09`.
+- Local Dart formatting and focused Flutter tests are pending. Do not relax the allowlist until the next safe diagnostic identifies the character class.
+
 ## 2026-11-16 — Hugging Face 573-character OAuth token compatibility (FOCUSED TESTS PASS; FORMAT CHECK + LIVE OAUTH PENDING)
 
 - Developer-reported Backend command: `pytest -q tests/test_native_inference_api.py tests/test_hugging_face_review.py tests/test_hugging_face_model_package_download.py` → **69 passed, 20 subtests passed in 1.51s**.
