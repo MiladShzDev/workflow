@@ -222,3 +222,9 @@
 - Added focused tests: `desktop/test/native_inference_tuning_settings_test.dart`. Existing Backend tests already assert that valid `threads`, `gpu_layers` and `context_size` values map to `--threads`, `--n-gpu-layers` and `--ctx-size` respectively.
 - Commands not run by the assistant: `dart format --set-exit-if-changed lib/screens/native_inference_screen.dart lib/screens/provider_panel.dart lib/services/native_inference_tuning_settings.dart test/native_inference_tuning_settings_test.dart`; `flutter test test/native_inference_tuning_settings_test.dart test/native_inference_service_test.dart test/screens/provider_panel_dynamic_test.dart`; `flutter analyze`; real local GGUF inference.
 - **Status: SOURCE UPDATED; LOCAL VALIDATION PENDING.** No test/build PASS is claimed. Run the commands from `desktop/` on the developer's machine and verify the resulting Backend response includes the saved inference settings. Ollama is intentionally outside this tuning contract.
+
+### 2026-11-16 — Hardware tuning code-review follow-up
+
+- Static source review caught and corrected a stale token-budget display reference after the UI began rendering the persisted effective token budget, and made the resolved CPU thread count explicitly integer-typed.
+- Follow-up source commits: `6778eefc361ad7f2aa51792eaaa05a680d46c75a`, `c8061233bf5e631556c53df1eb2d2e9b77811748`.
+- No local Flutter/Dart command was executed. The batch remains **LOCAL VALIDATION PENDING**.
