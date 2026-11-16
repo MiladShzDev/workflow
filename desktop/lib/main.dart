@@ -499,7 +499,6 @@ class _AgentShellState extends State<AgentShell> {
       conversationError = null;
       _computerUseEnabled = false;
       _pendingChatAttachment = null;
-      _pendingChatAttachment = null;
       controller.clear();
     });
     final transcript = await TaskService.getConversation(id);
@@ -1740,7 +1739,6 @@ class _AgentShellState extends State<AgentShell> {
       // Computer Use is a persistent Composer mode. Keep it enabled across
       // turns until the user explicitly turns it off.
       _pendingChatAttachment = null;
-      _pendingChatAttachment = null;
     });
     controller.clear();
     if (computerUseEnabled && selectedProvider['provider_type'] == 'api') {
@@ -2084,7 +2082,9 @@ class _AgentShellState extends State<AgentShell> {
         ? '$prompt\n\n[تصویر پیوست شده است و فقط در همین نوبت در اختیار مدل قرار دارد]'
         : chatTextAttachment != null
             ? '$prompt\n\n[فایل ${chatTextAttachment['name']} پیوست شده است]'
-            : prompt;
+            : textFile != null
+                ? '$prompt\n\n[فایل ${textFile['name']} پیوست شده است و پس از تأیید برای مدل ارسال می‌شود]'
+                : prompt;
     final promptWithContext =
         [
               ...boundedTurns,
@@ -2332,7 +2332,6 @@ class _AgentShellState extends State<AgentShell> {
     if (!mounted) return;
     try {
       final modelKind = configuration['model_kind']?.toString() ?? 'ollama';
-      final isGguf = modelKind == 'gguf';
       final result = await NativeInferenceService.generateForLocalChat(
         modelKind: modelKind,
         model: configuration['model_id']?.toString() ?? '',
