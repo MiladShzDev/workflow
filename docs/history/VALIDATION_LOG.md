@@ -230,3 +230,4 @@
 - No local Flutter/Dart command was executed. The batch remains **LOCAL VALIDATION PENDING**.
 
 - Final UI wording follow-up commit: `a2a222d192822b572d9f931a8ad067c84bdce44c`; the clean state no longer claims a settings file was saved when first-run defaults are active.
+- Added a request-body regression assertion for the GGUF `max_tokens` value (in addition to threads/GPU layers/context): source commit `a9484607ee77342bb5d6f847e387eae39a011cec`. Runtime settings are also surfaced from the Backend response in ProviderPanel (source commit `04a7cbcb08eb56421b92540c479d87c61c6d2509`, follow-up reset `04b5f0f7b4e12086f348b9243a44300c64627a7f`). Local execution remains pending.
