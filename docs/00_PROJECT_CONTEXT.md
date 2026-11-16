@@ -5251,3 +5251,9 @@ Session lock, snapshot and event-ledger operations now reject symlinks/special f
 - Latest result: **61 passed, 14 subtests passed in 0.30s**. The prior run of the same command reported 60 passed, 14 subtests passed in 0.36s.
 - This validates only the focused Evidence Store, postcondition capture, verifier and finalizer regression slice. CU-A remains PARTIAL; CU-B remains BLOCKED; live TCC responsible-process attribution and final ADR-080 E2E remain open.
 - Evidence is developer-reported; no local checkout SHA was supplied and the assistant did not execute the command.
+
+## 2026-11-16 — Local AI hardware tuning wiring (SOURCE UPDATED; VALIDATION PENDING)
+
+- Hardware & Model Tuning now exposes explicit save/discard behavior and persists versioned per-user settings. First-run defaults are CPU-only.
+- The local GGUF provider reads the saved settings and passes effective CPU threads, GPU layers, context size and token budget to the existing Backend inference contract. Ollama remains separate and is not controlled by GGUF-specific tuning.
+- Added focused settings persistence/resolution tests. Local formatting, Flutter tests/analyzer and real GGUF generation remain pending; no validation PASS is claimed. See `desktop/LOCAL_AI_SETUP_SCREEN.md` and `history/VALIDATION_LOG.md`.
