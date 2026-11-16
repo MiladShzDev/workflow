@@ -31,6 +31,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   bool _huggingFaceBrowserPending = false;
   bool _huggingFaceTokenConfigured = false;
   String? _huggingFaceCredentialError;
+  Map<String, dynamic>? _pendingHuggingFacePackageAuth;
   final TextEditingController _catalogQueryController = TextEditingController(text: 'small instruct');
   final TextEditingController _ollamaPullController = TextEditingController(text: 'qwen2.5:0.5b');
   bool _pullingOllamaModel = false;
@@ -262,11 +263,16 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           }
         },
       );
+      final pendingPackage = _pendingHuggingFacePackageAuth;
       if (mounted) {
         setState(() {
           _huggingFaceTokenConfigured = true;
           _huggingFaceBrowserPending = false;
+          _pendingHuggingFacePackageAuth = null;
         });
+      }
+      if (pendingPackage != null && mounted) {
+        await _startHuggingFaceModelPackage(pendingPackage);
       }
     } catch (exception) {
       if (mounted) {
@@ -1415,6 +1421,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (_catalogError != null) ...[
         const SizedBox(height: 8),
         Text(_catalogError!, style: const TextStyle(color: MyAgentTokens.danger)),
+        if (_pendingHuggingFacePackageAuth != null) ...[
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.icon(
+              onPressed: _connectingHuggingFace ? null : _connectHuggingFace,
+              icon: const Icon(Icons.lock_open_rounded, size: 17),
+              label: const Text('Connect Hugging Face and resume download'),
+            ),
+          ),
+        ],
       ],
       ...[
         const Divider(height: 24),
@@ -2595,8 +2612,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     } catch (exception) {
       final rawError = exception.toString();
       final code = RegExp(r'HUGGING_FACE_[A-Z_]+').firstMatch(rawError)?.group(0);
-      if (mounted) setState(() => _catalogError =
-          code == null ? rawError : _huggingFaceDownloadErrorMessage(code));
+      if (mounted) {
+        setState(() {
+          if (code == 'HUGGING_FACE_AUTHENTICATION_REQUIRED') {
+            _pendingHuggingFacePackageAuth = Map<String, dynamic>.from(detail);
+          }
+          _catalogError =
+              code == null ? rawError : _huggingFaceDownloadErrorMessage(code);
+        });
+      }
     } finally {
       if (mounted) setState(() => _packageStartingModels.remove(repo));
     }
