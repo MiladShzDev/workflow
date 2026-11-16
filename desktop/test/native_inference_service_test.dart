@@ -274,6 +274,7 @@ Return only the text actually captured by the trusted local observation mechanis
       return http.Response(jsonEncode({
         'model_id': 'org/model',
         'revision': 'a' * 40,
+        'gated': true,
         'artifact_filename': 'model.gguf',
         'expected_sha256': 'b' * 64,
         'license_id': 'mit',
@@ -291,6 +292,7 @@ Return only the text actually captured by the trusted local observation mechanis
       client: client,
     );
     expect(result['expected_sha256'], 'b' * 64);
+    expect(result['gated'], isTrue);
     expect(result['review_metadata_complete'], isTrue);
   });
 
