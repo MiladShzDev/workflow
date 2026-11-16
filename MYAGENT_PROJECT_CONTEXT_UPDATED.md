@@ -1,3 +1,11 @@
+### Local GGUF image understanding — 2026-11-16 (SOURCE + TEST FIXES COMMITTED; RE-RUN PENDING)
+
+- Added an image-understanding path for ordinary local GGUF chat using a separately verified optional `llama-server`, the selected main model and its unique adjacent mmproj. Existing text chat remains on `llama-cli`; image bytes are transient; Computer Use image boundaries are unchanged.
+- First developer-reported Backend run: 87 tests, 5 failures, 82 passes. Four test-fixture/verifier expectation defects and one Keychain test-isolation defect were corrected.
+- Test-fix commits: `c0810416bedaf236eec27429fe4ef85af8684779`, `610298a0a5d8067e9d8b7375a4e480a2b6026f2f`, `e3aa31bf0c45d8299e13d46687a7fe12c9293225`, `00a3b2db8781eb99c7f2efd65002a9bcc8e8696a`.
+- Backend rerun, Flutter validation, macOS app rebuild/signing and real-image Gemma test are pending. No image-understanding runtime acceptance is claimed. See `docs/protocols/LOCAL_GGUF_INFERENCE.md` and `docs/history/VALIDATION_LOG.md`.
+
+
 ### GGUF projector sidecar handling — 2026-11-16 (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Managed GGUF inventory now excludes auxiliary `mmproj`/`projector` sidecars from standalone model selection without deleting the downloaded files.
