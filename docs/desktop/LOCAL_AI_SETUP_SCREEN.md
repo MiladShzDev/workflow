@@ -1,3 +1,11 @@
+## 2026-11-16 — Gated Hugging Face access uses the system browser
+
+For explicitly gated Hugging Face repositories, Desktop opens the exact model page in the operating system's external browser. The embedded WebView is not used for licence review, avoiding its platform-view scrolling/input issues and allowing the page to use the browser profile from the OAuth connection flow. The user completes sign-in and the repository's licence/access action in the same browser profile/account used to connect MYAGENT, then returns and selects **Check access & continue**.
+
+The OAuth access token is not passed to the browser or injected into page state. Backend retains it in the OS-native SecretStore and uses it for the authoritative package access check. If the system browser is using another profile/account, the user must switch to the connected account or reconnect MYAGENT with the intended account. Manual approval may remain pending. Public model downloads are unchanged.
+
+Source commit: `267ef3c156bd8b5dae21ef6115b381eab493625f`. Local Dart formatting, Flutter focused tests/analyzer, and live browser/gated-access verification remain pending.
+
 ## 2026-11-16 — Gated Hugging Face WebView scrolling and access retry
 
 - The gated review WebView now explicitly participates in the Flutter gesture arena through an eager pointer recognizer so vertical and horizontal page gestures reach the embedded browser instead of being lost to the surrounding dialog.
