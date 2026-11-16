@@ -30,6 +30,18 @@ void main() {
           ChatAttachmentPolicy.classify('no-extension'),
           ChatAttachmentKind.unsupported,
         );
+        expect(
+          ChatAttachmentPolicy.classify('Dockerfile'),
+          ChatAttachmentKind.text,
+        );
+        expect(
+          ChatAttachmentPolicy.classify('.env'),
+          ChatAttachmentKind.text,
+        );
+        expect(
+          ChatAttachmentPolicy.classify('.env.local'),
+          ChatAttachmentKind.text,
+        );
       },
     );
 
