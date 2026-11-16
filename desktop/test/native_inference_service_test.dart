@@ -1507,8 +1507,50 @@ Return only the text actually captured by the trusted local observation mechanis
         throwsA(isA<StateError>().having(
           (error) => error.message,
           'message',
-          contains('without a valid access_token'),
+          allOf([
+            contains('without a valid access_token'),
+            contains('missing_access_token'),
+            contains('fields=token_type'),
+          ]),
         )),
+      );
+    },
+  );
+
+  test(
+    'Hugging Face OAuth does not expose malformed token values in diagnostics',
+    () async {
+      const malformedToken = 'not-a-valid-token-value';
+      final client = MockClient((request) async {
+        if (request.url.path == '/oauth/token') {
+          return http.Response(
+            jsonEncode({'access_token': malformedToken}),
+            200,
+          );
+        }
+        fail('Unexpected request: ${request.method} ${request.url}');
+      });
+
+      await expectLater(
+        NativeInferenceService.authenticateHuggingFace(
+          client: client,
+          onAuthorizationRequired: (authorizationUri) async {
+            final parameters = authorizationUri.queryParameters;
+            final redirectUri = Uri.parse(parameters['redirect_uri']!);
+            final callback = redirectUri.replace(queryParameters: {
+              'state': parameters['state']!,
+              'code': 'test-authorization-code',
+            });
+            expect(await _sendLoopbackOAuthCallback(callback), HttpStatus.ok);
+          },
+        ),
+        throwsA(
+          isA<StateError>()
+              .having((error) => error.message, 'message',
+                  contains('unexpected_token_prefix'))
+              .having((error) => error.message, 'message',
+                  isNot(contains(malformedToken))),
+        ),
       );
     },
   );
