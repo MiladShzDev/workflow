@@ -5257,3 +5257,9 @@ Session lock, snapshot and event-ledger operations now reject symlinks/special f
 - Hardware & Model Tuning now exposes explicit save/discard behavior and persists versioned per-user settings. First-run defaults are CPU-only.
 - The local GGUF provider reads the saved settings and passes effective CPU threads, GPU layers, context size and token budget to the existing Backend inference contract. Ollama remains separate and is not controlled by GGUF-specific tuning.
 - Added focused settings persistence/resolution tests. Local formatting, Flutter tests/analyzer and real GGUF generation remain pending; no validation PASS is claimed. See `desktop/LOCAL_AI_SETUP_SCREEN.md` and `history/VALIDATION_LOG.md`.
+
+## 2026-11-16 — Local AI hardware tuning focused validation update
+
+- Developer-reported focused Flutter validation: **65 tests passed** across tuning settings, native inference service and ProviderPanel dynamic suites. Dart formatting was idempotent on the second run.
+- `flutter analyze` reported 101 issues (no error-level diagnostics shown; includes existing info-level lint debt and one warning). Follow-up cleanup commits address the tuning settings store and test import; revalidation after those commits is pending.
+- Real GGUF inference and Backend-reported effective settings remain the final end-to-end check. See `docs/history/VALIDATION_LOG.md`.
