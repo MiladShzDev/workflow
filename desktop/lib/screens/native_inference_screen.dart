@@ -2693,7 +2693,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       return;
     }
     final gateKey = '$repo@$revision';
-    if ((detail['gated'] == true || forceGatePrompt) &&
+    if (detail['gated'] == true &&
         (forceGatePrompt || !_acceptedHuggingFaceGates.contains(gateKey))) {
       final accepted = await _showHuggingFaceGateDialog(detail);
       if (accepted != true || !mounted) return;
