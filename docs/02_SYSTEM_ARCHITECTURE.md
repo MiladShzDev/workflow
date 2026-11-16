@@ -534,3 +534,6 @@ The Computer Use Operation path now has an internal, gated consumer for a previo
 - Current durable production Operation Action catalogue remains Launch/Focus only. Task-level Session, generic Provider Tool Interface, iteration persistence, feedback/replanning and Workspace integration are not implemented.
 - No runtime capability is enabled by this documentation decision.
 
+## Hugging Face package credential and failure boundary (2026-11-16; validation pending)
+
+Hugging Face package credentials are held by the platform SecretStore behind authenticated loopback Desktop endpoints. The downloader receives the optional token only as transient task memory; it is never serialized to the recovery journal. Authorization is origin-scoped to `huggingface.co` and is removed before any allow-listed redirect. Download task errors are mapped to stable categories for authentication, access, rate limit, timeout, network, disk capacity and storage failures. Existing partial-file and digest-verified publication boundaries remain in force. Ollama remains a separate provider/runtime lifecycle and is not routed through this credential or downloader boundary.
