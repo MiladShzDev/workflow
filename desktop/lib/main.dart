@@ -131,6 +131,8 @@ class _AgentShellState extends State<AgentShell> {
   bool _computerUseEnabled = false;
   Map<String, dynamic>? _pendingComputerUseTextFile;
   bool _computerUseTextFileBusy = false;
+  Map<String, dynamic>? _pendingChatImage;
+  bool _chatImageBusy = false;
   List<Map<String, dynamic>> computerUseProposals = const [];
   List<Map<String, dynamic>> computerUseOperations = const [];
   final Set<String> _computerUseOperationDecidingIds = {};
@@ -276,6 +278,57 @@ class _AgentShellState extends State<AgentShell> {
       }
     } finally {
       if (mounted) setState(() => _computerUseTextFileBusy = false);
+    }
+  }
+
+  Future<void> _pickChatImage() async {
+    if (_chatImageBusy || taskRunning) return;
+    setState(() => _chatImageBusy = true);
+    try {
+      final file = await FilePicker.pickFile(
+        type: FileType.custom,
+        allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp'],
+      );
+      if (!mounted || file == null) return;
+      final extension = (file.extension ?? '').toLowerCase();
+      const mediaTypes = {
+        'jpg': 'image/jpeg',
+        'jpeg': 'image/jpeg',
+        'png': 'image/png',
+        'webp': 'image/webp',
+      };
+      final mediaType = mediaTypes[extension];
+      final fileLength = await file.length();
+      if (!mounted) return;
+      if (mediaType == null || fileLength <= 0 || fileLength > 4 * 1024 * 1024) {
+        throw ArgumentError('Choose a JPG, PNG or WebP image no larger than 4 MiB.');
+      }
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+      final validSignature = switch (mediaType) {
+        'image/jpeg' => bytes.length >= 3 && bytes[0] == 0xff && bytes[1] == 0xd8 && bytes[2] == 0xff,
+        'image/png' => bytes.length >= 8 && bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4e && bytes[3] == 0x47,
+        'image/webp' => bytes.length >= 12 &&
+            String.fromCharCodes(bytes.sublist(0, 4)) == 'RIFF' &&
+            String.fromCharCodes(bytes.sublist(8, 12)) == 'WEBP',
+        _ => false,
+      };
+      if (bytes.isEmpty || bytes.length != fileLength || !validSignature) {
+        throw ArgumentError('The selected file is not a valid supported image.');
+      }
+      setState(() => _pendingChatImage = {
+        'name': file.name,
+        'media_type': mediaType,
+        'bytes': bytes,
+      });
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not select this image: $error')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _chatImageBusy = false);
     }
   }
 
@@ -1634,7 +1687,9 @@ class _AgentShellState extends State<AgentShell> {
 
   Future<void> sendMessage() async {
     final text = controller.text.trim();
-    if (text.isEmpty || taskRunning) return;
+    final selectedImage = _pendingChatImage;
+    if ((text.isEmpty && selectedImage == null) || taskRunning) return;
+    final prompt = text.isEmpty ? 'این تصویر را توصیف و تحلیل کن.' : text;
     final submittedConversationId = activeConversationId;
     final selectedProvider = _selectedChatProvider();
     if (selectedProvider == null) {
@@ -1649,6 +1704,21 @@ class _AgentShellState extends State<AgentShell> {
     }
     final computerUseEnabled = _computerUseEnabled;
     final selectedTextFile = _pendingComputerUseTextFile;
+    if (selectedImage != null && (computerUseEnabled || selectedTextFile != null)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Image analysis is available in ordinary Local GGUF Chat, not together with Computer Use or text-file sharing.')),
+      );
+      return;
+    }
+    if (selectedImage != null &&
+        (selectedProvider['provider_type'] != 'local' ||
+            selectedProvider['configuration'] is! Map ||
+            selectedProvider['configuration']['model_kind'] != 'gguf')) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Image analysis currently requires a Local GGUF vision model with its mmproj file.')),
+      );
+      return;
+    }
     if (selectedTextFile != null && !computerUseEnabled) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -1703,12 +1773,13 @@ class _AgentShellState extends State<AgentShell> {
       // Computer Use is a persistent Composer mode. Keep it enabled across
       // turns until the user explicitly turns it off.
       _pendingComputerUseTextFile = null;
+      _pendingChatImage = null;
     });
     controller.clear();
     if (computerUseEnabled && selectedProvider['provider_type'] == 'api') {
       await _sendApiComputerUsePrompt(
         selectedProvider,
-        text,
+        prompt,
         submittedConversationId,
       );
       return;
@@ -1716,15 +1787,16 @@ class _AgentShellState extends State<AgentShell> {
     if (selectedProvider['provider_type'] == 'local') {
       await _sendLocalPrompt(
         selectedProvider,
-        text,
+        prompt,
         submittedConversationId,
         computerUseEnabled: computerUseEnabled,
         textFile: selectedTextFile,
+        imageFile: selectedImage,
       );
       return;
     }
     final queued = await TaskService.queueTask(
-      text,
+      prompt,
       providerNames: [selectedProvider['id'] as String],
       conversationId: submittedConversationId,
       computerUseEnabled: computerUseEnabled,
@@ -1851,10 +1923,13 @@ class _AgentShellState extends State<AgentShell> {
     final boundedTurns = priorTurns.length > 8
         ? priorTurns.sublist(priorTurns.length - 8)
         : priorTurns;
+    final userMessageContent = imageFile == null
+        ? prompt
+        : '$prompt\\n\\n[پیوست تصویر: ${imageFile['name']}؛ تصویر فقط برای همین نوبت ارسال می‌شود]';
     final promptWithContext =
         [
               ...boundedTurns,
-              {'role': 'user', 'content': prompt},
+              {'role': 'user', 'content': userMessageContent},
             ]
             .map((message) {
               final role = message['role'] == 'assistant'
@@ -1898,7 +1973,7 @@ class _AgentShellState extends State<AgentShell> {
       final saved = await TaskService.appendConversationMessage(
         conversationId,
         role: 'user',
-        content: prompt,
+        content: userMessageContent,
         requestId: requestId,
       );
       if (!saved)
@@ -2013,6 +2088,7 @@ class _AgentShellState extends State<AgentShell> {
     String? conversationId, {
     bool computerUseEnabled = false,
     Map<String, dynamic>? textFile,
+    Map<String, dynamic>? imageFile,
     String? existingRequestId,
     bool appendUserMessage = true,
     bool registerComputerUseSession = true,
@@ -2087,7 +2163,7 @@ class _AgentShellState extends State<AgentShell> {
       if (appendUserMessage) {
         conversationMessages = [
           ...conversationMessages,
-          {'role': 'user', 'content': prompt, 'request_id': requestId},
+          {'role': 'user', 'content': userMessageContent, 'request_id': requestId},
         ];
       }
     });
@@ -2299,6 +2375,8 @@ class _AgentShellState extends State<AgentShell> {
         requestId: requestId,
         disclosureId: disclosureId,
         disclosureDigest: disclosureDigest,
+        imageBytes: imageFile == null ? null : List<int>.from(imageFile['bytes'] as List<int>),
+        imageMediaType: imageFile?['media_type']?.toString(),
       );
       if (!mounted || activeRequestId != requestId) return;
       var responseText = result['response'] as String;
@@ -2639,6 +2717,9 @@ class AgentHome extends StatelessWidget {
   final bool computerUseEnabled;
   final ValueChanged<bool> onComputerUseChanged;
   final VoidCallback? onPickTextFile;
+  final VoidCallback? onPickImage;
+  final String? pendingImageName;
+  final VoidCallback? onClearImage;
   final String? pendingTextFileName;
   final VoidCallback? onClearTextFile;
 
@@ -2676,6 +2757,9 @@ class AgentHome extends StatelessWidget {
     required this.computerUseEnabled,
     required this.onComputerUseChanged,
     this.onPickTextFile,
+    this.onPickImage,
+    this.pendingImageName,
+    this.onClearImage,
     this.pendingTextFileName,
     this.onClearTextFile,
     this.conversationStarted = false,
@@ -2851,6 +2935,30 @@ class AgentHome extends StatelessWidget {
                     if (!taskRunning) onSend();
                   },
                 ),
+                if (pendingImageName != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.image_outlined, size: 16),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            pendingImageName!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        IconButton(
+                          key: const ValueKey<String>('chat-image-clear'),
+                          tooltip: 'Remove selected image',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: onClearImage,
+                          icon: const Icon(Icons.close_rounded, size: 16),
+                        ),
+                      ],
+                    ),
+                  ),
                 if (pendingTextFileName != null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
@@ -3037,6 +3145,13 @@ class AgentHome extends StatelessWidget {
                       runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
+                        IconButton(
+                          key: const ValueKey<String>('chat-image-picker'),
+                          tooltip: 'Attach an image for local GGUF analysis',
+                          onPressed: taskRunning ? null : onPickImage,
+                          icon: const Icon(Icons.image_outlined, size: 19),
+                          visualDensity: VisualDensity.compact,
+                        ),
                         IconButton(
                           key: const ValueKey<String>(
                             'computer-use-text-file-picker',
