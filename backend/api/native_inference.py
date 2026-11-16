@@ -712,7 +712,7 @@ def _read_local_operation_visual_evidence(
 
 @router.post("/ollama/generate")
 async def generate_with_local_ollama(request: dict):
-    """Run text or explicitly consented, Operation-bound vision inference in loopback Ollama."""
+    """Run local Ollama text, explicit ordinary-chat image, or Operation-bound vision inference."""
     from agent.inference.ollama_inference import OllamaInferenceError, OllamaInferenceService
 
     if (
