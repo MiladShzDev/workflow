@@ -2776,11 +2776,60 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   ) async {
     final repo = detail['model_id'];
     if (repo is! String ||
-        !RegExp(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,95}/[A-Za-z0-9][A-Za-z0-9._-]{0,95}    switch (code.toUpperCase()) {
+        !RegExp(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,95}/[A-Za-z0-9][A-Za-z0-9._-]{0,95}$')
+            .hasMatch(repo)) {
+      setState(() => _catalogError = 'The Hugging Face repository identifier is invalid.');
+      return false;
+    }
+    final license = detail['license_id'] is String
+        ? detail['license_id'] as String
+        : 'Not specified by the repository';
+    return showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        key: const ValueKey<String>('hf-gated-model-access-dialog'),
+        title: const Text('Model licence / access required'),
+        content: Text(
+          'The repository $repo is gated. Licence: $license. '
+          'Hugging Face requires you to review and accept its terms or submit an access request on the model page. '
+          'That approval must be recorded by Hugging Face; MYAGENT cannot accept the terms on your behalf. '
+          'If the author must approve your request manually, wait for approval before continuing.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final uri = Uri.https('huggingface.co', '/$repo');
+              final opened = await launchUrl(
+                uri,
+                mode: LaunchMode.externalApplication,
+              );
+              if (!opened && mounted) {
+                setState(() => _catalogError = 'Could not open the Hugging Face model page.');
+              }
+            },
+            icon: const Icon(Icons.open_in_browser),
+            label: const Text('Open model page'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('I accepted / requested access — continue'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _huggingFaceDownloadErrorMessage(String code) {
+    switch (code.toUpperCase()) {
       case 'HUGGING_FACE_AUTHENTICATION_REQUIRED':
         return 'This model requires Hugging Face sign-in. Connect your account; MYAGENT will resume this download automatically after browser approval.';
       case 'HUGGING_FACE_ACCESS_DENIED':
-        return 'Hugging Face denied access. Accept the model licence or request repository access on Hugging Face, then retry.';
+        return 'Hugging Face has not granted this account access yet. Accept the model terms or request access on the Hugging Face page, then retry.';
       case 'INSUFFICIENT_DISK_SPACE':
         return 'There is not enough free disk space. Free space and retry.';
       case 'DOWNLOAD_TIMEOUT':
