@@ -1,3 +1,10 @@
+## 2026-11-16 — Fix gated Hugging Face WebView interaction and clarify access retry
+
+- Routed pointer gestures to the embedded WebView so page scrolling works inside the review dialog; made the dialog responsive to the available desktop viewport and added page-load progress.
+- Replaced the misleading `I accepted / requested access` action with `Check access & continue`. The action retries the exact package and rechecks upstream access; it does not accept terms or grant access.
+- Clarified that the user must use the same Hugging Face account connected in MYAGENT, and that a manual access request may remain pending for owner approval. Access-denied feedback now states this explicitly.
+- Local formatting, focused Flutter tests/analyzer, and live WebView/access checks are pending; no PASS is claimed.
+
 ## 2026-11-16 — Move Hugging Face connection toggle to Discovery header
 
 - Moved the connection control beside the model-library selector at the top of Discovery.
