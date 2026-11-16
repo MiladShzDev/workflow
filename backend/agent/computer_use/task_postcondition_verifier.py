@@ -112,7 +112,10 @@ class TaskPostconditionVerifier:
         }
         if set(evidence_ids) != expected_keys:
             return rejected("task_postcondition_evidence_coverage_mismatch", manifest_sha256)
-        now = self._clock()
+        try:
+            now = self._clock()
+        except Exception:
+            return rejected("verifier_clock_invalid", manifest_sha256)
         if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
             return rejected("verifier_clock_invalid", manifest_sha256)
         now = now.astimezone(timezone.utc)
