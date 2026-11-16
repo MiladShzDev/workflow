@@ -311,6 +311,16 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
 
         self.assertTrue(journal.exists())
 
+    def test_store_recovery_rejects_deeply_nested_journal(self):
+        records = self.root / "records"
+        journal = records / ".task-evidence-batch-nested.txn"
+        journal.write_bytes(b"[" * 2000 + b"]" * 2000)
+
+        with self.assertRaises(TaskEvidenceConflict):
+            TaskCompletionEvidenceStore(self.root)
+
+        self.assertTrue(journal.exists())
+
     def test_store_recovery_rejects_duplicate_journal_keys(self):
         records = self.root / "records"
         journal = records / ".task-evidence-batch-duplicate.txn"
@@ -404,6 +414,14 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
 
         with self.assertRaises(TaskEvidenceConflict):
             self.read_record(record["evidence_id"])
+
+    def test_deeply_nested_record_is_rejected_on_read(self):
+        evidence_id = "a" * 32
+        path = self.root / "records" / f"{evidence_id}.json"
+        path.write_bytes(b"[" * 2000 + b"]" * 2000)
+
+        with self.assertRaises(TaskEvidenceConflict):
+            self.read_record(evidence_id)
 
     def test_corrupted_record_is_rejected_on_read(self):
         record = self.store_record()
