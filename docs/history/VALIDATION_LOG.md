@@ -1,28 +1,3 @@
-## 2026-11-16 — Unified Chat paperclip attachment boundary (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
-
-- Added one general paperclip picker using `FileType.any`; arbitrary file extensions can be selected and previewed, one attachment per message. Unsupported format/Provider/model combinations fail closed with `Not supported`.
-- Ordinary Local GGUF/Ollama accepts bounded UTF-8 text/reference files. JPEG/PNG/WebP image dispatch is supported through verified GGUF vision or Ollama only after its live model capability response confirms `vision`. Other document, archive, audio/video formats and remote/API Providers remain unsupported until extraction/transport contracts exist.
-- Ollama image dispatch requires an opaque local Request ID and rechecks that the Request is still running immediately before sending image bytes. Computer Use remains on the existing TXT/Markdown/JSON/CSV digest-bound approval and one-time disclosure path; image/binary attachments are rejected in Computer Use.
-- File limits: 20 MiB picker selection, 64 KiB UTF-8 text, 4 MiB image. Selected bytes are transient and not persisted in chat history.
-- Regression coverage added for attachment classification/capability policy, composer picker/clear callbacks, Local Ollama image request serialization, Computer Use image rejection, Backend request lifecycle recheck and Computer Use isolation.
-- Source commits: Desktop `8315c80a29c8a5aaec39a7bd897eb7454a16cf6c`, `8790a408f90e52ee1ef43e686f983dec9b181b90`, `999768c61c5e788be4d83b7a14d1932735cc15bd`, final picker/filename cleanup `c390576385f8e4e3db7e85db81809ebd5602fa37`, centralized MIME policy `2d7bd90fef2a223dfd847d5fc37ae80f322f8faf`, final shell integration `e726e83c7a2d83a720f2f65e3817e9393dc96b11`, unsupported image feedback `bab04a6997d0d0cc147abfc177a5a7e1a3487309`, final image error mapping `c07513467578e4a32177b8a7d102c9237243f7a3`; policy `aa8ecf12ded39d83cb47e1c0396333cd7d51d1a2`; Local inference `e5001baea3fcdc3268971a19265654953eecd8df`, `0ff3796017464bd194281e683bdea1382510c979`, Ollama dispatch authorization comment `41913a816f69ec4d5d39a0c74e170b5c02df537a`; Backend `7f364907013a4ba8faf28099f7c0d98d235d9b70`, `494a0e3ac47609dacf665005926cac50248d0e55`, `cc34ae35e3ca7d84e44ea0b47d8e010f24acba12`. Architecture decision ADR-082 and contract `docs/protocols/CHAT_ATTACHMENT_CONTRACT.md`: `70053c25442637d8d1605a38cda89d053c9a40c7`.
-- **Local validation has not been run by the assistant. No PASS is claimed.** Required local validation:
-  - From `backend/`: `pytest -q tests/test_native_inference_api.py tests/test_ollama_inference.py tests/test_gguf_vision_inference.py`
-  - From `backend/`: `python -m compileall -q agent/inference/image_input.py agent/inference/gguf_vision_inference.py agent/inference/ollama_inference.py api/native_inference.py tests/test_native_inference_api.py`
-  - From `desktop/`: `dart format --set-exit-if-changed lib/main.dart lib/models/chat_attachment_policy.dart lib/services/native_inference_service.dart test/models/chat_attachment_policy_test.dart test/native_inference_service_test.dart test/screens/agent_home_provider_selector_test.dart`
-  - From `desktop/`: `flutter test test/models/chat_attachment_policy_test.dart test/screens/agent_home_provider_selector_test.dart test/native_inference_service_test.dart`
-  - From `desktop/`: `flutter analyze lib/main.dart lib/models/chat_attachment_policy.dart lib/services/native_inference_service.dart test/models/chat_attachment_policy_test.dart test/native_inference_service_test.dart test/screens/agent_home_provider_selector_test.dart`
-  - Manual: rebuild/relaunch macOS app; test text attachment with Local GGUF and Local Ollama; test a vision image with a verified GGUF/mmproj and a vision-capable Ollama model; verify a non-vision Ollama model, PDF/Office/archive/audio/video file and an API Provider display `Not supported`; verify Computer Use still requires text-file approval and rejects images.
-- Scope is source and regression coverage only. Real model/hardware image understanding and packaged app behavior remain unverified.
-
-## 2026-11-16 — Chat image picker callback wiring (SOURCE + WIDGET REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
-
-- Connected AgentShell's existing `_pickChatImage`, pending-image filename and clear-selection callback to the AgentHome composer. Before this change, the visible image button had no callback, despite the selection/send implementation already existing.
-- Added a widget regression covering image-picker callback invocation, selected filename display and clear callback.
-- Commits: source `c6e2a66a7cb5a72d879d82368a8c3992e3a58dd9`; widget test `997b8d5aa6cc5637efe7bbe02280ba55f3f328af`.
-- The paperclip button is a distinct Computer Use text-file disclosure control for Local Ollama; it is not intended for images or arbitrary files.
-- Required local validation from `desktop/`: `dart format --set-exit-if-changed lib/main.dart test/screens/agent_home_provider_selector_test.dart`; `flutter test test/screens/agent_home_provider_selector_test.dart`; `flutter analyze lib/main.dart test/screens/agent_home_provider_selector_test.dart`. Then rebuild/relaunch the macOS app and smoke-test selecting a JPG/PNG/WebP with a Local GGUF vision model and compatible mmproj. No local validation or real-image inference PASS is claimed.
-
 ## 2026-11-16 — GGUF vision final local Backend validation (DEVELOPER-REPORTED PASS)
 
 - Developer reran the focused command `python -m unittest tests.test_gguf_vision_inference -v`: 8 tests passed.
