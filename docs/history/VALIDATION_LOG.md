@@ -1,3 +1,13 @@
+## 2026-11-16 — Hugging Face OAuth token-exchange diagnostics (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Live developer report: Hugging Face authorization completed and the loopback callback displayed its success page, but Desktop then reported a generic token-exchange failure. This localizes the observed failure after callback/state validation, at the token endpoint response or token payload validation; the actual upstream response was not available in the previous implementation.
+- Desktop now reports the allowlisted OAuth `error` code (or HTTP status fallback) and HTTP status for non-200 token responses. It does not expose `error_description`, response body text, authorization codes, or tokens. A malformed HTTP 200 response has a separate safe diagnostic.
+- Added regression tests for `invalid_client` handling without leaking `error_description`, and for a malformed successful token response.
+- Hugging Face's current OAuth documentation states that public apps use Client ID + PKCE without a secret; apps with a secret may require client authentication. The MYAGENT desktop client intentionally has no embedded secret, so its registered OAuth Application must be public (remove any configured Client Secret). Source: https://huggingface.co/docs/hub/oauth.
+- Source commit: `3d95a7b3bbd9f82d8eea1cdba85dfc7c398da161`; regression test commit: `3a1f367198846aa0ba5f539ec28da37d5bd21734`.
+- Developer must rerun from `desktop/`: `dart format --set-exit-if-changed lib/services/native_inference_service.dart test/native_inference_service_test.dart`, then `flutter test test/native_inference_service_test.dart`. No local validation has yet been supplied for this change; no PASS is claimed.
+- **Status: SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING; LIVE TOKEN EXCHANGE ROOT CAUSE NOT YET CONFIRMED.**
+
 ## 2026-11-16 — Hugging Face OAuth PKCE first Desktop validation (DEVELOPER-REPORTED FAILURE; REGRESSION FIX COMMITTED; RE-RUN PENDING)
 
 - Developer ran from `desktop/`: `flutter pub get`, `flutter test test/native_inference_service_test.dart`, and `flutter analyze`.
