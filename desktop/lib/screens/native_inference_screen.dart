@@ -256,8 +256,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     try {
       await NativeInferenceService.authenticateHuggingFace(
         onAuthorizationRequired: (authorizationUri) async {
-          if (mounted) {
-          }
           final opened = await launchUrl(
             authorizationUri,
             mode: LaunchMode.externalApplication,
