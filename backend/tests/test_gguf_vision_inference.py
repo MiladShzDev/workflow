@@ -112,18 +112,18 @@ class GGUFVisionInferenceTests(unittest.TestCase):
 
     def test_rejects_images_above_pixel_budget(self):
         png = (
-            b"\\x89PNG\\r\\n\\x1a\\n"
+            b"\x89PNG\r\n\x1a\n"
             + (13).to_bytes(4, "big")
             + b"IHDR"
             + (4097).to_bytes(4, "big")
             + (1025).to_bytes(4, "big")
-            + b"\\x08\\x02\\x00\\x00\\x00"
+            + b"\x08\x02\x00\x00\x00"
         )
         with self.assertRaisesRegex(GGUFVisionInferenceError, "image_dimensions_out_of_bounds"):
             GGUFVisionInferenceService._validate_image(png, "image/png")
 
     def test_rejects_images_without_readable_dimensions(self):
-        png = b"\\x89PNG\\r\\n\\x1a\\n" + b"\\x00" * 16
+        png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 16
         with self.assertRaisesRegex(GGUFVisionInferenceError, "invalid_image_dimensions"):
             GGUFVisionInferenceService._validate_image(png, "image/png")
 
