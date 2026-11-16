@@ -144,6 +144,12 @@ class TaskCompletionAttestationStoreTests(unittest.TestCase):
         with self.assertRaises(TaskCompletionAttestationConflict):
             self.read()
 
+    def test_candidate_text_with_unpaired_surrogate_is_rejected(self):
+        value = candidate()
+        value["request_id"] = "request-\\ud800"
+        with self.assertRaisesRegex(ValueError, "valid Unicode scalar values"):
+            self.store.persist(value)
+
     def test_invalid_unicode_in_attestation_json_fails_closed(self):
         self.store.persist(candidate())
         path = self.store.records_path / ("a" * 32 + ".json")
