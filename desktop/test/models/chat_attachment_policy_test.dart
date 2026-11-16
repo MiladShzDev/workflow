@@ -3,12 +3,20 @@ import 'package:desktop/models/chat_attachment_policy.dart';
 
 void main() {
   group('ChatAttachmentPolicy', () {
-    test('classifies supported text and image formats and leaves other formats selectable', () {
+    test(
+      'classifies supported text and image formats and leaves other formats selectable',
+      () {
       expect(ChatAttachmentPolicy.classify('notes.md'), ChatAttachmentKind.text);
       expect(ChatAttachmentPolicy.classify('data.json'), ChatAttachmentKind.text);
       expect(ChatAttachmentPolicy.classify('diagram.png'), ChatAttachmentKind.image);
-      expect(ChatAttachmentPolicy.classify('archive.zip'), ChatAttachmentKind.unsupported);
-      expect(ChatAttachmentPolicy.classify('report.pdf'), ChatAttachmentKind.unsupported);
+      expect(
+        ChatAttachmentPolicy.classify('archive.zip'),
+        ChatAttachmentKind.unsupported,
+      );
+      expect(
+        ChatAttachmentPolicy.classify('report.pdf'),
+        ChatAttachmentKind.unsupported,
+      );
       expect(ChatAttachmentPolicy.classify('no-extension'), ChatAttachmentKind.unsupported);
     });
 
@@ -20,7 +28,9 @@ void main() {
       expect(ChatAttachmentPolicy.mediaTypeForTextExtension('csv'), 'text/csv');
     });
 
-    test('allows text references for local text models and defers Ollama image capability to runtime', () {
+    test(
+      'allows text references for local text models and defers Ollama image capability to runtime',
+      () {
       for (final modelKind in ['gguf', 'ollama']) {
         expect(
           ChatAttachmentPolicy.isSupported(
@@ -53,7 +63,13 @@ void main() {
     });
 
     test('returns unsupported for formats without an implemented reader', () {
-      for (final filename in ['report.pdf', 'slides.pptx', 'archive.zip', 'clip.mp4', 'voice.wav']) {
+      for (final filename in [
+        'report.pdf',
+        'slides.pptx',
+        'archive.zip',
+        'clip.mp4',
+        'voice.wav',
+      ]) {
         final kind = ChatAttachmentPolicy.classify(filename);
         expect(kind, ChatAttachmentKind.unsupported, reason: filename);
         expect(
