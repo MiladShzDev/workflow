@@ -1,3 +1,9 @@
+## 2026-11-16 — Move Hugging Face connection toggle to Discovery header
+
+- Moved the connection control beside the model-library selector at the top of Discovery.
+- Consolidated connect and disconnect into one button whose label reflects credential state (`Connect` / `Disconnect`).
+- Removed the connection/token explanatory copy and duplicate inline connection actions. OAuth flow and credential storage were not changed.
+
 ## 2026-11-16 — Embedded Hugging Face gated-model licence review
 
 - Replaced the gated-model external-only review step with an in-app WebView showing the exact Hugging Face model page.
