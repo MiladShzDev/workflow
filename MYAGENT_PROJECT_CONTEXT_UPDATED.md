@@ -81,3 +81,8 @@
 - Persisted Evidence Store records and recovery journals reject duplicate JSON object keys; both parsing paths have focused regression coverage.
 - Developer-reported focused Backend validation: **60 passed, 14 subtests passed in 0.36s** across evidence store, postcondition capture, verifier and finalizer suites.
 - Focused validation only; CU-A remains PARTIAL, CU-B remains BLOCKED, live TCC responsible-process attribution remains unproven, and ADR-080 E2E remains deferred. See `docs/history/VALIDATION_LOG.md`.
+
+### CU-A Evidence Store duplicate JSON key rejection — follow-up validation (2026-11-15; DEVELOPER-REPORTED)
+
+- Latest focused Backend validation: **61 passed, 14 subtests passed in 0.30s** across Evidence Store, postcondition capture, verifier and finalizer suites. The prior run reported 60 passed, 14 subtests passed in 0.36s.
+- This is focused local regression evidence only. Live macOS/TCC responsible-process attribution and final ADR-080 E2E remain outstanding. CU-A remains PARTIAL; CU-B remains BLOCKED. See `docs/history/VALIDATION_LOG.md`.
