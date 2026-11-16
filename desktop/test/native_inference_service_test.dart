@@ -30,7 +30,7 @@ Future<int> _sendLoopbackOAuthCallback(Uri uri) async {
     ),
   );
   await socket.flush();
-  await socket.shutdown(SocketDirection.send);
+  await socket.close();
   await completed.future.timeout(const Duration(seconds: 5));
   final responseText = utf8.decode(response.takeBytes());
   final statusLine = responseText.split('\r\n').first;
