@@ -385,7 +385,7 @@
 
 ## 2026-11-16 — Hugging Face package download reliability (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
-- Implemented OS SecretStore-backed Hugging Face token management, authenticated loopback credential endpoints, origin-scoped bearer authorization, HTTP error classification, disk-space preflight and explicit network/storage error categories.
+- Implemented OS SecretStore-backed Hugging Face token management, loopback credential endpoints, origin-scoped bearer authorization, HTTP error classification, disk-space preflight and explicit network/storage error categories.
 - Preserved `.myagent.partial` files and existing task recovery journal behavior for retryable failures; tokens are transient in-memory task state only and are excluded from journal serialization.
 - Added focused Backend tests for token validation, authorization header scope, redirect credential stripping, disk-space checks, credential endpoint access control and token secrecy. Existing Ollama pull regression tests remain part of the validation gate.
 - **Not validated yet.** Developer must run the commands below from the local checkout and report the complete output. Do not treat this batch as accepted until focused tests and formatter checks complete.
@@ -450,7 +450,7 @@
 
 - Replaced the device-code flow with public OAuth Authorization Code + PKCE (S256), using a cryptographically random verifier/state and one-shot HTTP callback bound only to 127.0.0.1. Browser login/consent returns directly to MYAGENT; users do not copy a code.
 - Added the public Client ID and least-privilege `gated-repos` scope. The Hugging Face OAuth app must register `http://127.0.0.1/oauth/callback`; the ephemeral callback port is allowed by Hugging Face's native-app loopback redirect rule.
-- The access token is sent only to the authenticated loopback credential endpoint and stored in Backend's OS-native SecretStore. Public model access remains available without sign-in; after approval, a package task blocked by authentication automatically retries.
+- The access token is sent only to the loopback credential endpoint and stored in Backend's OS-native SecretStore. Public model access remains available without sign-in; after approval, a package task blocked by authentication automatically retries.
 - Added Desktop regressions for PKCE URL parameters, invalid-state rejection, successful callback/token exchange/credential persistence, and user denial. Existing Backend SecretStore, token secrecy, origin restriction, CDN redirect stripping, package resume and Ollama regressions remain relevant.
 - Commands to run from `desktop/`:
   ```bash
