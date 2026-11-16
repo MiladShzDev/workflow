@@ -1,3 +1,11 @@
+## 2026-11-16 — Gated Hugging Face licence WebView
+
+- Only a model whose Hugging Face catalog metadata is `gated: true` opens the in-app model-page WebView during the gated-access confirmation step.
+- Public/non-gated models continue directly through the existing download flow without a WebView.
+- The embedded page is restricted to HTTPS Hugging Face domains; an external-browser fallback remains available for identity-provider/sign-in flows that do not work in an embedded browser.
+- OAuth PKCE sign-in and its loopback token callback are unchanged and remain outside this WebView. MYAGENT never reads or handles Hugging Face page passwords, session cookies, or OAuth tokens.
+- The user must complete the terms/access request on Hugging Face. MYAGENT then relies on the existing Hub authorization result before a download can succeed; manual approval may still be pending.
+
 ## 2026-10-30 — Ignore malformed legacy download journals during recovery
 
 - Package-task recovery now treats an invalid persisted task journal as an isolated stale record: `ModelPackageDownloadError` raised while validating its manifest is caught for that journal, and scanning continues for other valid tasks.
