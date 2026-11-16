@@ -1687,6 +1687,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Widget _hardwareTuningSection({required Map<String, dynamic> system}) {
     final metalSupported = system['metal_supported'] == true;
     final processorCount = Platform.numberOfProcessors.clamp(1, 64);
+    final dirty = _hasUnsavedTuningChanges(metalSupported: metalSupported);
+    final displayedTuning = dirty
+        ? _currentTuning(metalSupported: metalSupported)
+        : _savedTuning;
     final threads = ((processorCount * _hardwareBudgetPercent) / 100)
         .round()
         .clamp(1, 64);
@@ -1701,7 +1705,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         : _responseProfile == 'reasoning'
             ? 1024
             : 512;
-    final dirty = _hasUnsavedTuningChanges(metalSupported: metalSupported);
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (_loadingTuning) const LinearProgressIndicator(),
@@ -1818,9 +1821,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ),
         const SizedBox(height: 8),
         _statusRow('Max generated tokens', maxTokens.toString()),
-        _statusRow('Applied threads', threads.toString()),
-        _statusRow('Applied GPU layers', gpuLayers.toString()),
-        _statusRow('Applied context size', contextSize.toString()),
+        _statusRow('Effective threads', displayedTuning.threads.toString()),
+        _statusRow('Effective GPU layers', displayedTuning.effectiveGpuLayers.toString()),
+        _statusRow('Effective context size', displayedTuning.effectiveContextSize.toString()),
+        _statusRow('Effective token budget', displayedTuning.maxTokens.toString()),
         const SizedBox(height: 8),
         const Text(
           'Saved settings are passed to llama.cpp on each subsequent local GGUF generation request. Ollama uses a separate runtime and is not controlled by these GGUF-specific parameters.',
