@@ -1,6 +1,35 @@
 import 'dart:convert';
 import 'dart:io';
 
+Future<int> _sendLoopbackOAuthCallback(Uri uri) async {
+  final socket = await Socket.connect(uri.host, uri.port);
+  final response = BytesBuilder();
+  final completed = Completer<void>();
+  socket.listen(
+    response.add,
+    onError: completed.completeError,
+    onDone: completed.complete,
+    cancelOnError: true,
+  );
+  socket.add(
+    utf8.encode(
+      'GET ${uri.path}?${uri.query} HTTP/1.1\\r\\n'
+      'Host: ${uri.host}:${uri.port}\\r\\n'
+      'Connection: close\\r\\n\\r\\n',
+    ),
+  );
+  await socket.flush();
+  await socket.shutdown(SocketDirection.send);
+  await completed.future.timeout(const Duration(seconds: 5));
+  final responseText = utf8.decode(response.takeBytes());
+  final statusLine = responseText.split('\\r\\n').first;
+  final statusCode = int.tryParse(statusLine.split(' ').elementAtOrNull(1) ?? '');
+  if (statusCode == null) {
+    throw StateError('Invalid loopback OAuth response: $statusLine');
+  }
+  return statusCode;
+}
+
 import 'package:crypto/crypto.dart';
 
 import 'package:desktop/services/local_backend_auth.dart';
@@ -1376,28 +1405,23 @@ Return only the text actually captured by the trusted local observation mechanis
           final redirectUri = Uri.parse(parameters['redirect_uri']!);
           expect(redirectUri.host, '127.0.0.1');
           expect(redirectUri.path, '/oauth/callback');
-          final localClient = HttpClient();
-          try {
-            final invalid = redirectUri.replace(queryParameters: {
-              'state': 'incorrect-state',
-              'code': 'ignored-code',
-            });
-            final invalidResponse =
-                await (await localClient.getUrl(invalid)).close();
-            expect(invalidResponse.statusCode, HttpStatus.badRequest);
-            await invalidResponse.drain<void>();
+          final invalid = redirectUri.replace(queryParameters: {
+            'state': 'incorrect-state',
+            'code': 'ignored-code',
+          });
+          expect(
+            await _sendLoopbackOAuthCallback(invalid),
+            HttpStatus.badRequest,
+          );
 
-            final callback = redirectUri.replace(queryParameters: {
-              'state': parameters['state']!,
-              'code': 'test-authorization-code',
-            });
-            final callbackResponse =
-                await (await localClient.getUrl(callback)).close();
-            expect(callbackResponse.statusCode, HttpStatus.ok);
-            await callbackResponse.drain<void>();
-          } finally {
-            localClient.close(force: true);
-          }
+          final callback = redirectUri.replace(queryParameters: {
+            'state': parameters['state']!,
+            'code': 'test-authorization-code',
+          });
+          expect(
+            await _sendLoopbackOAuthCallback(callback),
+            HttpStatus.ok,
+          );
         },
       );
 
@@ -1429,15 +1453,10 @@ Return only the text actually captured by the trusted local observation mechanis
               'state': parameters['state']!,
               'error': 'access_denied',
             });
-            final localClient = HttpClient();
-            try {
-              final response =
-                  await (await localClient.getUrl(callback)).close();
-              expect(response.statusCode, HttpStatus.badRequest);
-              await response.drain<void>();
-            } finally {
-              localClient.close(force: true);
-            }
+            expect(
+              await _sendLoopbackOAuthCallback(callback),
+              HttpStatus.badRequest,
+            );
           },
         ),
         throwsA(isA<StateError>()),
