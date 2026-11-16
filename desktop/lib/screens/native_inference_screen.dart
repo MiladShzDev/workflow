@@ -2567,7 +2567,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       setState(() => _packageTasksByModel[repo] = task);
       await _pollHuggingFaceModelPackage(repo, task);
     } catch (exception) {
-      if (mounted) setState(() => _catalogError = exception.toString());
+      final rawError = exception.toString();
+      final code = RegExp(r'HUGGING_FACE_[A-Z_]+').firstMatch(rawError)?.group(0);
+      if (mounted) setState(() => _catalogError =
+          code == null ? rawError : _huggingFaceDownloadErrorMessage(code));
     } finally {
       if (mounted) setState(() => _packageStartingModels.remove(repo));
     }
