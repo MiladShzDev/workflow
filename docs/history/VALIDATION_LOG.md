@@ -1,3 +1,10 @@
+## 2026-11-16 — Repair malformed OAuth diagnostic edit (SOURCE RESTORED; LOCAL VALIDATION PENDING)
+
+- Developer-reported Flutter compilation failed because the preceding diagnostic edit accidentally spliced a large section of `native_inference_service.dart` into the token validator. This was an implementation error in the prior edit, not a Flutter/dependency issue.
+- Restored the complete service from the known-good `553542b658a91fbb5c3039753c6b3ffbbfa94366` snapshot, then reapplied the redacted character-class diagnostic as a narrowly scoped edit.
+- Corrected source commit: `8ea3bdc0a0790628e1cee7604e5acc170772f8db`. Source now has 2,286 lines; structural inspection confirms the token regex is complete and the detached fragment is absent. Test file remains at blob `2ef0a0c4db72471fa486d01f21f9d7752d6405d9` with the diagnostic regression.
+- Formatting and focused Flutter test must be rerun locally; no pass is claimed yet.
+
 ## 2026-11-16 — Hugging Face OAuth invalid-character diagnostics (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 - The live HTTP-200 response still reports a 573-character token with the expected `hf_` prefix but rejected by the URL-safe allowlist. Length is no longer the failing bound; the exact disallowed character class is not yet known.
