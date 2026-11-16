@@ -1442,6 +1442,78 @@ Return only the text actually captured by the trusted local observation mechanis
   );
 
   test(
+    'Hugging Face OAuth reports safe token endpoint error codes',
+    () async {
+      final client = MockClient((request) async {
+        if (request.url.path == '/oauth/token') {
+          return http.Response(
+            jsonEncode({
+              'error': 'invalid_client',
+              'error_description': 'do not expose this response detail',
+            }),
+            401,
+          );
+        }
+        fail('Unexpected request: ${request.method} ${request.url}');
+      });
+
+      await expectLater(
+        NativeInferenceService.authenticateHuggingFace(
+          client: client,
+          onAuthorizationRequired: (authorizationUri) async {
+            final parameters = authorizationUri.queryParameters;
+            final redirectUri = Uri.parse(parameters['redirect_uri']!);
+            final callback = redirectUri.replace(queryParameters: {
+              'state': parameters['state']!,
+              'code': 'test-authorization-code',
+            });
+            expect(await _sendLoopbackOAuthCallback(callback), HttpStatus.ok);
+          },
+        ),
+        throwsA(
+          isA<StateError>()
+              .having((error) => error.message, 'message', contains('invalid_client'))
+              .having((error) => error.message, 'message', contains('HTTP 401'))
+              .having((error) => error.message, 'message',
+                  isNot(contains('do not expose this response detail'))),
+        ),
+      );
+    },
+  );
+
+  test(
+    'Hugging Face OAuth rejects a malformed successful token response',
+    () async {
+      final client = MockClient((request) async {
+        if (request.url.path == '/oauth/token') {
+          return http.Response(jsonEncode({'token_type': 'bearer'}), 200);
+        }
+        fail('Unexpected request: ${request.method} ${request.url}');
+      });
+
+      await expectLater(
+        NativeInferenceService.authenticateHuggingFace(
+          client: client,
+          onAuthorizationRequired: (authorizationUri) async {
+            final parameters = authorizationUri.queryParameters;
+            final redirectUri = Uri.parse(parameters['redirect_uri']!);
+            final callback = redirectUri.replace(queryParameters: {
+              'state': parameters['state']!,
+              'code': 'test-authorization-code',
+            });
+            expect(await _sendLoopbackOAuthCallback(callback), HttpStatus.ok);
+          },
+        ),
+        throwsA(isA<StateError>().having(
+          (error) => error.message,
+          'message',
+          contains('without a valid access_token'),
+        )),
+      );
+    },
+  );
+
+  test(
     'Hugging Face OAuth PKCE handles user denial without exchanging a code',
     () async {
       final client = MockClient((request) async {
