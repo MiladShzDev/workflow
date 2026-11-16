@@ -1,3 +1,9 @@
+### Hugging Face gated-only WebView scope and regression policy — 2026-11-16
+
+- Centralized the decision in `ModelCatalogPresentation.requiresHuggingFaceGateReview`: only an explicit boolean `gated: true` opens the in-app licence/access WebView. `forceGatePrompt` cannot override this metadata gate, so public or malformed/unknown catalog records do not open the WebView.
+- Centralized HTTPS Hugging Face host validation and added pure regression tests for explicit gated metadata, malformed/missing flags, HTTPS enforcement, and lookalike/non-Hugging-Face hosts.
+- Source commits: `7e8c137f9c802f86de82ce5252f033a168a16f37`, `c31054a1253665ee4fe5e7e26f85fcb12bec5665`, `d1954c00d65fe8f02a2b6e3e55bb27f115238e27`, `323e8aa9414ff2de21fbb4ebbdb961da09affcb6`, `55939788151c4c284eee7bf44736c8c3b79fe163`. Documentation/validation records updated separately. Local formatter, Flutter tests/analyzer, and live gated repository checks remain pending; no PASS is claimed.
+
 ### Hugging Face gated-model licence WebView — 2026-11-16 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Embedded the exact Hugging Face model page in the gated-access dialog. It is invoked only when catalog metadata says `gated: true`; public model downloads retain their existing flow and do not instantiate a WebView.
