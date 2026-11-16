@@ -1,6 +1,7 @@
 ## 2026-11-16 — Gated Hugging Face WebView scrolling and access retry (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added an eager gesture recognizer to the embedded `WebViewWidget`, responsive viewport sizing, and page-load progress feedback.
+- Source commits: `707e436029cb9356a6de52921c089ef8313bf71d`, `db1f17cea4f49362abef2762ce4aff64cee004d8`, `f705361ff2dbb67b6af901343ced3b3033aa4e19`, `ae767d6de5b359fb4d037269eac4905b82348545`, `e55efe47ac7af853819c5b9c1d906d6bc216a14f`.
 - Changed the dialog action to `Check access & continue`; it retries the pinned package against the upstream access authority and is not represented as a licence-acceptance action.
 - Clarified same-account sign-in and pending manual approval in the dialog and access-denied error text.
 - Required local validation from `desktop/`:
