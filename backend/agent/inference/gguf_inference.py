@@ -66,6 +66,13 @@ class GGUFInferenceService:
             output = normalized[matches[-1].end():]
         else:
             output = normalized
+            # Some builds suppress the prompt echo but still prefix the answer
+            # with the interactive Assistant role after their startup banner.
+            assistant_marker = re.search(
+                r"(?im)^\\s*Assistant\\s*:\\s*", output
+            )
+            if assistant_marker:
+                output = output[assistant_marker.end():]
 
         # llama-cli prints timing and interactive shutdown markers after output.
         output = re.split(r"\n\s*\[\s*Prompt\s*:", output, maxsplit=1)[0]
