@@ -768,13 +768,18 @@ async def generate_with_local_ollama(request: dict):
             raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_ATTACHMENT"}) from exc
         if not 1 <= len(attached_image) <= 4 * 1024 * 1024:
             raise HTTPException(status_code=413, detail={"code": "IMAGE_ATTACHMENT_TOO_LARGE"})
-        signature_valid = (
-            (media_type == "image/jpeg" and attached_image.startswith(b"\xff\xd8\xff"))
-            or (media_type == "image/png" and attached_image.startswith(b"\x89PNG\r\n\x1a\n"))
-            or (media_type == "image/webp" and attached_image.startswith(b"RIFF") and attached_image[8:12] == b"WEBP")
+        from agent.inference.gguf_vision_inference import (
+            GGUFVisionInferenceError,
+            GGUFVisionInferenceService,
         )
-        if not signature_valid:
-            raise HTTPException(status_code=422, detail={"code": "IMAGE_ATTACHMENT_CONTENT_TYPE_MISMATCH"})
+        try:
+            attached_image, _ = GGUFVisionInferenceService._validate_image(
+                attached_image, media_type
+            )
+        except GGUFVisionInferenceError as exc:
+            raise HTTPException(
+                status_code=422, detail={"code": str(exc).upper()}
+            ) from exc
     request_id = _register_local_inference_request(
         metadata, request["prompt"], provider="local-ollama",
         computer_use_enabled=request.get("computer_use_enabled", False),
