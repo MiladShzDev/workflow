@@ -1,14 +1,3 @@
-## 2026-11-16 — General Chat attachment boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
-
-- Replaced the separate image and Computer Use text-file buttons with one paperclip picker that accepts any file type, shows the selected filename and supports removing it before send.
-- Ordinary Local Chat currently supports bounded UTF-8 text/reference files for Local GGUF/Ollama and JPEG/PNG/WebP images for verified GGUF vision or runtime-confirmed Ollama vision. Other formats and Providers without an attachment contract return a visible `Not supported` error.
-- Computer Use remains text-only with its existing digest-bound disclosure approval and one-time release; no image/binary media is sent to the Computer Use model.
-- Architecture decision: ADR-082; protocol: `docs/protocols/CHAT_ATTACHMENT_CONTRACT.md`. Desktop, Backend and regression sources are committed on `main`; local format/test/analyzer, Backend tests, macOS rebuild and real-image smoke tests are pending. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
-
-## 2026-11-16 — Chat image attachment callback repair
-
-The visible image picker was not connected to the already implemented AgentShell image-selection state. The composer now receives the image picker, selected filename and clear-selection callbacks. A widget regression was added. The separate paperclip control remains the Computer Use text-file disclosure action for Local Ollama, not a general-purpose attachment control. Source commit: `c6e2a66a7cb5a72d879d82368a8c3992e3a58dd9`; test commit: `997b8d5aa6cc5637efe7bbe02280ba55f3f328af`. Local Flutter validation and a rebuilt macOS real-image smoke test are pending; see `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
-
 ## 2026-11-16 — GGUF vision validation confirmed
 
 Developer-reported local validation is now PASS: focused GGUF vision tests 8/8; targeted Backend suite 87/87 in 1.873 seconds; documented compileall command completed successfully. Scope is limited to those tests and compile targets. See `docs/history/VALIDATION_LOG.md`.
