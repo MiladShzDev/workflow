@@ -1,3 +1,9 @@
+## 2026-11-16 — Normalize local GGUF text output and improve image attachment UI
+
+- Prevented llama.cpp CLI startup/help framing and leading `Assistant:` labels from leaking into ordinary Local Chat responses; the text CLI now requests non-conversation output.
+- Added a rounded-square image preview in the composer with a hover-only close button, plus a slightly larger rounded-square image in the sent user message. Image bytes remain transient and are not persisted.
+- Added Backend and Flutter regression tests. Local formatting, tests, analyzer and manual Debug rerun are pending.
+
 ## 2026-11-16 — Align macOS inference candidate lock with reported Xcode 27.2 toolchain
 
 - Updated the isolated macOS 27 candidate lock to Xcode 27.2 (27B52), SDK 27.2, CMake 3.31.6, Ninja 1.12.1, Git 2.54.0, Python 3.14.6 and LLVM 19.1.7, based on developer-supplied terminal output.
