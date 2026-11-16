@@ -100,11 +100,11 @@ class ModelPackageDownloaderContractTests(unittest.TestCase):
                 await downloader.download(
                     repo_id="org/model", revision="e" * 40,
                     files=[{"filename": "model.gguf", "sha256": hashlib.sha256(b"x").hexdigest(), "size_bytes": 1}],
-                    model_store_root=root, consent_granted=True, hf_token="hf_abcdefghij123456",
+                    model_store_root=root, consent_granted=True, hf_token="hf_oauth_" + "a" * 564,
                 )
         with tempfile.TemporaryDirectory() as temp:
             asyncio.run(run(Path(temp)))
-        self.assertEqual(seen, ["Bearer hf_abcdefghij123456"])
+        self.assertEqual(seen, ["Bearer " + "hf_oauth_" + "a" * 564])
 
     def test_bearer_token_is_stripped_before_signed_cdn_redirect(self):
         import httpx
