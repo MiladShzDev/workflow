@@ -2,7 +2,8 @@ import 'dart:io';
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart' show Factory;
-import 'package:flutter/gestures.dart' show EagerGestureRecognizer, OneSequenceGestureRecognizer;
+import 'package:flutter/gestures.dart'
+    show EagerGestureRecognizer, OneSequenceGestureRecognizer;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -2661,8 +2662,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final gateKey = '$repo@$revision';
     if (ModelCatalogPresentation.requiresHuggingFaceGateReview(detail) &&
         (forceGatePrompt || !_acceptedHuggingFaceGates.contains(gateKey))) {
-      final accepted = await _showHuggingFaceGateDialog(detail);
-      if (accepted != true || !mounted) return;
+      final shouldCheckAccess = await _showHuggingFaceGateDialog(detail);
+      if (shouldCheckAccess != true || !mounted) return;
       _acceptedHuggingFaceGates.add(gateKey);
     }
     if (_packageStartingModels.contains(repo)) return;
@@ -2758,6 +2759,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     // This embedded browser is created only for Hub repositories explicitly
     // marked as gated by the catalog. Public model downloads never reach here.
     var pageLoading = true;
+    var pageFinished = false;
     StateSetter? updateDialog;
     final controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
@@ -2766,9 +2768,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           onPageStarted: (_) => updateDialog?.call(() {
             pageLoading = true;
           }),
-          onPageFinished: (_) => updateDialog?.call(() {
-            pageLoading = false;
-          }),
+          onPageFinished: (_) {
+            pageFinished = true;
+            updateDialog?.call(() {
+              pageLoading = false;
+            });
+          },
           onNavigationRequest: (request) {
             return ModelCatalogPresentation.allowsHuggingFaceReviewNavigation(
               request.url,
@@ -2786,6 +2791,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) {
           updateDialog = setDialogState;
+          if (pageFinished) pageLoading = false;
           final viewport = MediaQuery.sizeOf(dialogContext);
           return AlertDialog(
             key: const ValueKey<String>('hf-gated-model-access-dialog'),
