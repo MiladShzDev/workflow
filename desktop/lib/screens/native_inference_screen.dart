@@ -1,13 +1,9 @@
 import 'dart:io';
 import 'dart:ui' show ImageFilter;
 
-import 'package:flutter/foundation.dart' show Factory;
-import 'package:flutter/gestures.dart'
-    show EagerGestureRecognizer, OneSequenceGestureRecognizer;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:webview_flutter/webview_flutter.dart';
 
 import '../design_system/myagent_tokens.dart';
 import '../design_system/myagent_components.dart';
@@ -2755,120 +2751,72 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final license = detail['license_id'] is String
         ? detail['license_id'] as String
         : 'Not specified by the repository';
+    final uri = Uri.https('huggingface.co', '/$repo');
 
-    // This embedded browser is created only for Hub repositories explicitly
-    // marked as gated by the catalog. Public model downloads never reach here.
-    var pageLoading = true;
-    var pageFinished = false;
-    StateSetter? updateDialog;
-    final controller = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setNavigationDelegate(
-        NavigationDelegate(
-          onPageStarted: (_) {
-            pageFinished = false;
-            updateDialog?.call(() {
-              pageLoading = true;
-            });
-          },
-          onPageFinished: (_) {
-            pageFinished = true;
-            updateDialog?.call(() {
-              pageLoading = false;
-            });
-          },
-          onNavigationRequest: (request) {
-            return ModelCatalogPresentation.allowsHuggingFaceReviewNavigation(
-              request.url,
-            )
-                ? NavigationDecision.navigate
-                : NavigationDecision.prevent;
-          },
-        ),
-      )
-      ..loadRequest(Uri.https('huggingface.co', '/$repo'));
+    // Use the system browser so the gated review shares the browser profile
+    // used by the preceding OAuth sign-in. Never inject the OAuth bearer token
+    // into a browser page or attempt to manufacture a web session from it.
+    final opened = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened) {
+      if (mounted) {
+        setState(() {
+          _catalogError =
+              'Could not open the Hugging Face model page in the system browser.';
+        });
+      }
+      return false;
+    }
 
-    final result = await showDialog<bool>(
+    if (!mounted) return false;
+    return showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setDialogState) {
-          updateDialog = setDialogState;
-          if (pageFinished) pageLoading = false;
-          final viewport = MediaQuery.sizeOf(dialogContext);
-          return AlertDialog(
-            key: const ValueKey<String>('hf-gated-model-access-dialog'),
-            title: const Text('Model licence / access required'),
-            content: SizedBox(
-              width: (viewport.width - 64).clamp(280.0, 960.0).toDouble(),
-              height: (viewport.height - 240).clamp(240.0, 560.0).toDouble(),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'The repository $repo is gated. Licence: $license. '
-                    'Sign in on the Hugging Face page with the same account connected in MYAGENT, then complete its licence or access step. '
-                    'The button below only checks access again; it cannot accept terms for you. '
-                    'A submitted request may need approval from the repository author.',
-                  ),
-                  const SizedBox(height: 12),
-                  if (pageLoading) const LinearProgressIndicator(),
-                  Expanded(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: WebViewWidget(
-                        key: ValueKey<String>('hf-gated-model-webview-$repo'),
-                        controller: controller,
-                        gestureRecognizers:
-                            <Factory<OneSequenceGestureRecognizer>>{
-                          Factory<OneSequenceGestureRecognizer>(
-                            () => EagerGestureRecognizer(),
-                          ),
-                        },
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'If sign-in is unavailable in this embedded window, use the external-browser fallback. The external browser may require signing in separately.',
-                    style: TextStyle(fontSize: 12, color: MyAgentTokens.textSecondary),
-                  ),
-                ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: const Text('Cancel'),
-              ),
-              OutlinedButton.icon(
-                onPressed: () async {
-                  final uri = Uri.https('huggingface.co', '/$repo');
-                  final opened = await launchUrl(
-                    uri,
-                    mode: LaunchMode.externalApplication,
-                  );
-                  if (!opened && mounted) {
-                    setState(() => _catalogError = 'Could not open the Hugging Face model page.');
-                  }
-                },
-                icon: const Icon(Icons.open_in_browser),
-                label: const Text('Open in external browser'),
-              ),
-              FilledButton(
-                key: const ValueKey<String>('hf-gated-check-access'),
-                onPressed: pageLoading
-                    ? null
-                    : () => Navigator.of(dialogContext).pop(true),
-                child: const Text('Check access & continue'),
-              ),
-            ],
-          );
-        },
+      builder: (dialogContext) => AlertDialog(
+        key: const ValueKey<String>('hf-gated-model-access-dialog'),
+        title: const Text('Complete Hugging Face model access'),
+        content: SizedBox(
+          width: 520,
+          child: Text(
+            'The repository $repo is gated. Licence: $license. '
+            'The model page has been opened in your system browser. '
+            'Complete sign-in and the licence/access step there using the same Hugging Face account and browser profile you used to connect MYAGENT. '
+            'Return here and choose “Check access & continue”. '
+            'This check uses the credential securely stored by MYAGENT; it does not accept terms or grant access. '
+            'A submitted manual request may need approval from the repository author.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final reopened = await launchUrl(
+                uri,
+                mode: LaunchMode.externalApplication,
+              );
+              if (!reopened && mounted) {
+                setState(() {
+                  _catalogError =
+                      'Could not reopen the Hugging Face model page.';
+                });
+              }
+            },
+            icon: const Icon(Icons.open_in_browser),
+            label: const Text('Open model page again'),
+          ),
+          FilledButton(
+            key: const ValueKey<String>('hf-gated-check-access'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Check access & continue'),
+          ),
+        ],
       ),
     );
-    updateDialog = null;
-    return result;
   }
 
   String _huggingFaceDownloadErrorMessage(String code) {
