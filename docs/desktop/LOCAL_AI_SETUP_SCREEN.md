@@ -1,3 +1,19 @@
+## 2026-11-16 — General Chat paperclip attachments (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The composer now has one paperclip control for file selection in all Chat modes. It uses an unrestricted file picker, displays the selected filename and allows removal before send. One attachment is supported per message in this implementation.
+
+Current capability matrix:
+- UTF-8 text/reference formats (TXT, Markdown, JSON, CSV, XML, YAML, HTML, CSS, common source-code files, TOML, INI, LOG and SQL) are sent as untrusted prompt reference data to Local GGUF and Local Ollama. Limit: 64 KiB.
+- JPEG, PNG and WebP images are sent to ordinary Local GGUF only through the verified llama-server + unique mmproj path, or to Local Ollama only when the selected model reports `vision` from its local `/api/show` capability response. Limit: 4 MiB.
+- Other formats, including PDF, Office, archives, audio and video, remain selectable but display `Not supported` when the user tries to send them. Remote/API Providers also remain unsupported until their attachment transport contract is implemented.
+- Computer Use keeps the existing text-only disclosure flow (TXT, Markdown, JSON and CSV) with digest-bound approval and one-time release. No image or binary payload enters Computer Use.
+
+All selected file bytes are transient and are not persisted in conversation history. The general picker has a 20 MiB per-file selection limit. See ADR-082 and the Computer Use disclosure notes below.
+
+Source commits: Desktop composer `8315c80a29c8a5aaec39a7bd897eb7454a16cf6c`, Local inference service `0ff3796017464bd194281e683bdea1382510c979`, Backend route `cc34ae35e3ca7d84e44ea0b47d8e010f24acba12`. Regression source is committed. Flutter format/tests/analyzer, focused Backend tests, rebuilt macOS app and live GGUF/Ollama vision smoke tests remain pending; no runtime PASS is claimed.
+
+---
+
 ## 2026-11-16 — Wire the local GGUF image picker into the chat shell (SOURCE COMMITTED; LOCAL FLUTTER VALIDATION PENDING)
 
 The image picker callback, pending filename and remove-selection callback are now passed from AgentShell into AgentHome. Previously, AgentHome rendered the image button and selected-image UI, and the shell already implemented image selection and send transport, but the callbacks were not connected; tapping the image button therefore did nothing. The ordinary local GGUF image flow is now connected end-to-end at the Desktop source level. The separate paperclip control remains a text-file disclosure action for Computer Use with Local Ollama only; it is not a general attachment button and does not accept images. Flutter widget tests and macOS app rebuild/relaunch are required before runtime acceptance.
