@@ -24,6 +24,16 @@ def _hugging_face_secret_store():
     return create_platform_secret_store()
 
 
+def _get_hugging_face_download_token() -> str | None:
+    from agent.providers.native_secrets import NativeSecretStoreError
+    try:
+        return _hugging_face_secret_store().get(_HF_DOWNLOAD_TOKEN_REFERENCE)
+    except NativeSecretStoreError:
+        if platform.system().lower() in {"darwin", "windows"}:
+            raise
+        return None
+
+
 @router.get("/status")
 async def native_inference_status(
     request: Request,
@@ -872,12 +882,18 @@ async def review_hugging_face_model(
     )
 
     try:
-        return await HuggingFaceMetadataReviewService().review(repo_id, revision, filename)
+        token = _get_hugging_face_download_token()
+        return await HuggingFaceMetadataReviewService().review(
+            repo_id, revision, filename, hf_token=token,
+        )
     except HuggingFaceReviewError as exc:
+        code = str(exc).upper()
         raise HTTPException(
-            status_code=502,
-            detail={"code": "HUGGING_FACE_REVIEW_FAILED"},
+            status_code=403 if "ACCESS_DENIED" in code else 401 if "AUTHENTICATION_REQUIRED" in code else 502,
+            detail={"code": code or "HUGGING_FACE_REVIEW_FAILED"},
         ) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail={"code": "HUGGING_FACE_CREDENTIAL_STORE_UNAVAILABLE"}) from exc
 
 
 async def _prepare_hugging_face_download(request: dict) -> tuple[Path, dict[str, str]]:
