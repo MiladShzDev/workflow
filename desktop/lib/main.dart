@@ -1664,8 +1664,10 @@ class _AgentShellState extends State<AgentShell> {
     }
     final computerUseEnabled = _computerUseEnabled;
     final configuration = selectedProvider['configuration'];
+    final providerType = selectedProvider['provider_type']?.toString() ?? '';
     final modelKind = configuration is Map
-        ? configuration['model_kind']?.toString() ?? ''
+        ? configuration['model_kind']?.toString() ??
+            (providerType == 'local' ? 'ollama' : '')
         : '';
     final attachmentKind = attachment == null
         ? null
@@ -1675,7 +1677,7 @@ class _AgentShellState extends State<AgentShell> {
           );
     if (attachment != null &&
         !ChatAttachmentPolicy.isSupported(
-          providerType: selectedProvider['provider_type']?.toString() ?? '',
+          providerType: providerType,
           modelKind: modelKind,
           attachmentKind: attachmentKind!,
           computerUseEnabled: computerUseEnabled,
