@@ -2,6 +2,14 @@
 
 **Decision:** Add ordinary Local Chat image analysis without changing the existing GGUF text-generation path or the text-only Computer Use boundary.
 
+**Context:** The selected Gemma 3 package contains a standalone text GGUF and a separate mmproj sidecar. The text CLI path cannot consume an image by merely treating the projector as a model. The pinned llama.cpp revision includes a multimodal-capable server context and an OpenAI-compatible image input path.
+
+**Rationale:** Keep text inference on the proven existing `llama-cli` path; use a separate, verified `llama-server` process only for image turns. This isolates the new runtime requirement and ensures a missing or untrusted server cannot disable text chat.
+
+**Consequences:** The macOS app must be rebuilt and signed with `llama-server`; each image turn starts and stops a server process, so model load latency is expected. A unique adjacent mmproj sidecar is required. Image bytes are transient and not persisted. Gemma 3 vision remains experimental according to the pinned upstream guide.
+
+**Status:** Source committed on `main`; local Backend/Flutter validation, fresh app build/signing and real-image smoke test pending.
+
 - Desktop accepts one JPEG, PNG or WebP image up to 4 MiB only when the selected Provider is local GGUF and Computer Use/text-file sharing are not active.
 - The image is sent to the authenticated loopback Backend as base64 JSON. Backend validates size, declared media type and file signature, then uses only a verified app-bundled `llama-server` binary.
 - Backend locates exactly one `mmproj` sidecar in the same directory as the selected main GGUF. Missing or ambiguous sidecars are rejected; the projector is never a standalone Provider.
