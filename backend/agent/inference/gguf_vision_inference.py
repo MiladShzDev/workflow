@@ -10,7 +10,6 @@ import asyncio
 import base64
 import os
 import socket
-import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -149,22 +148,8 @@ class GGUFVisionInferenceService:
 
         port = self._free_loopback_port()
         base_url = f"http://127.0.0.1:{port}"
-        temporary_image: Path | None = None
         process: asyncio.subprocess.Process | None = None
         try:
-            fd, image_name = tempfile.mkstemp(prefix="myagent-vision-", suffix=_SUPPORTED_IMAGES[media_type][0])
-            temporary_image = Path(image_name)
-            try:
-                if os.name == "posix":
-                    os.fchmod(fd, 0o600)
-                with os.fdopen(fd, "wb") as handle:
-                    handle.write(image_bytes)
-                    handle.flush()
-                    os.fsync(handle.fileno())
-            except Exception:
-                temporary_image.unlink(missing_ok=True)
-                raise
-
             try:
                 process = await asyncio.create_subprocess_exec(
                     str(executable),
@@ -267,5 +252,3 @@ class GGUFVisionInferenceService:
                     if process.returncode is None:
                         process.kill()
                         await process.wait()
-            if temporary_image is not None:
-                temporary_image.unlink(missing_ok=True)
