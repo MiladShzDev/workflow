@@ -58,7 +58,7 @@ if not isinstance(acceptance, dict) or any(acceptance.get(k) is not False for k 
 artifacts = data.get("artifacts")
 if not isinstance(artifacts, list) or not artifacts:
     raise SystemExit("FAIL: metadata contains no artifact inventory")
-required = {"llama.cpp/bin/llama-cli", "llama.cpp/bin/llama-gguf", "whisper.cpp/bin/whisper-cli"}
+required = {"llama.cpp/bin/llama-cli", "llama.cpp/bin/llama-server", "llama.cpp/bin/llama-gguf", "whisper.cpp/bin/whisper-cli"}
 seen = set()
 for item in artifacts:
     rel = item.get("path")
