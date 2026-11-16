@@ -288,7 +288,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (mounted) {
         setState(() {
           _huggingFaceCredentialError = exception.toString();
-          _huggingFaceBrowserPending = false;
         });
       }
     } finally {
@@ -1445,7 +1444,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             ),
           ),
         ],
-
       ],
       ...[
         const Divider(height: 24),
