@@ -8,7 +8,7 @@ Current capability matrix:
 - Other formats, including PDF, Office, archives, audio and video, remain selectable but display `Not supported` when the user tries to send them. Remote/API Providers also remain unsupported until their attachment transport contract is implemented.
 - Computer Use keeps the existing text-only disclosure flow (TXT, Markdown, JSON and CSV) with digest-bound approval and one-time release. No image or binary payload enters Computer Use.
 
-All selected file bytes are transient and are not persisted in conversation history. The general picker has a 20 MiB per-file selection limit. See ADR-082 and the Computer Use disclosure notes below.
+All selected file bytes are transient and are not persisted in conversation history. The general picker has a 20 MiB per-file selection limit. See ADR-082, `docs/protocols/CHAT_ATTACHMENT_CONTRACT.md` and the Computer Use disclosure notes below.
 
 Source commits: Desktop composer `8315c80a29c8a5aaec39a7bd897eb7454a16cf6c` (latest UI/MIME follow-up `999768c61c5e788be4d83b7a14d1932735cc15bd`), Local inference service `0ff3796017464bd194281e683bdea1382510c979`, Backend route `494a0e3ac47609dacf665005926cac50248d0e55`. Regression source is committed. Flutter format/tests/analyzer, focused Backend tests, rebuilt macOS app and live GGUF/Ollama vision smoke tests remain pending; no runtime PASS is claimed.
 
