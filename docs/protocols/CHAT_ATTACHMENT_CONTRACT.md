@@ -1,0 +1,56 @@
+# Chat Attachment Contract
+
+**Status:** SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING  
+**Decision:** ADR-082  
+**Scope:** Ordinary Chat attachment selection and local inference dispatch. Computer Use remains governed by its existing disclosure contract.
+
+## 1. Composer behavior
+
+- The Chat composer exposes one paperclip attachment control.
+- The picker uses an unrestricted file type filter. A file may be selected and displayed even when its format is not currently processable.
+- This implementation supports one attachment per message. Selecting another file replaces the pending selection; the user may remove the pending file before sending.
+- The picker enforces a 20 MiB per-file selection ceiling. Supported UTF-8 text files are limited to 64 KiB; supported images are limited to 4 MiB.
+- File bytes remain transient. Conversation history stores only a bounded filename marker, never attachment bytes or local filesystem paths.
+
+## 2. Ordinary Local Chat capability matrix
+
+| File class | Formats | Eligible model/runtime | Dispatch |
+|---|---|---|---|
+| UTF-8 text/reference | TXT, Markdown, JSON, CSV, XML, YAML, HTML, CSS, common source files, TOML, INI, LOG, SQL | Local GGUF and Local Ollama | Decode strict UTF-8, reject NUL, append JSON-escaped untrusted reference content to the current prompt |
+| Image | JPEG, PNG, WebP | Local GGUF | Existing verified one-shot `llama-server` + main GGUF + unique valid adjacent `mmproj` path (ADR-081) |
+| Image | JPEG, PNG, WebP | Local Ollama | Only when the selected model's live `/api/show` response includes `vision`; Backend checks active Request immediately before image-bearing `/api/generate` |
+| Other / unimplemented | PDF, Office, archives, audio, video, GIF, unknown extensions and other binary formats | None currently | Selectable, but sending returns `Not supported` |
+
+Remote/API Providers currently have no ordinary Chat attachment transport contract and therefore return `Not supported` for attachments. Do not silently drop an attachment and continue the prompt as if the file was received.
+
+## 3. Local Ollama image request
+
+Desktop sends these additional fields only for an ordinary, explicitly user-selected image attachment:
+
+- `image_base64`: Base64-encoded image bytes.
+- `image_media_type`: exactly `image/jpeg`, `image/png` or `image/webp`.
+- `request_id`: required opaque local Request identity.
+
+Backend validates the request shape, media type, Base64, byte ceiling and file signature. An image attachment is rejected when Computer Use is enabled, a text disclosure is present, or Operation-bound visual evidence fields are present. A missing Request identity is rejected.
+
+Ollama first checks the selected model's live `/api/show` capability response. If `vision` is absent, Backend returns `MODEL_NOT_VISION_CAPABLE`, which Desktop displays as `Not supported`. After capability discovery and immediately before the image-bearing `/api/generate` POST, Backend re-reads the exact Request and requires status `running`. This prevents dispatch after cancellation/terminalization.
+
+## 4. GGUF image request
+
+GGUF image dispatch remains the ADR-081 flow. Desktop sends the selected image to the local Backend vision endpoint. Backend requires the verified optional vision executable, main model and unique valid adjacent `mmproj`; text-only inference remains on `llama-cli`. Missing, ambiguous, unsafe or invalid projector/runtime conditions are displayed as `Not supported`. Image bytes are not persisted in conversation history.
+
+## 5. Computer Use isolation
+
+Computer Use does not use the ordinary image/binary path. In Computer Use mode, the paperclip accepts only TXT, Markdown, JSON and CSV and continues to use the authenticated text ingress, immutable digest, explicit review/approval and one-time Backend disclosure release. Images and other binary/multimodal attachments are rejected. No change to the Computer Use consent or execution boundary is implied by ordinary Chat attachments.
+
+## 6. Failure behavior
+
+- Unsupported extension, Provider type, model kind or chat mode: Desktop displays `Not supported` and does not start inference.
+- Runtime vision capability absent: Backend returns a typed capability error; Desktop displays `Not supported`.
+- Malformed, oversized or media-type-mismatched image: reject before inference dispatch.
+- Ollama Request no longer active: reject before the image-bearing POST.
+- Runtime unavailable/network failure: report the actual inference failure; do not relabel an infrastructure outage as an unsupported format.
+
+## 7. Validation gate
+
+Required local commands and manual acceptance checks are tracked in `docs/history/VALIDATION_LOG.md`. Source and regression tests are committed, but local formatter, Flutter/Backend tests, analyzer, rebuilt macOS app and real GGUF/Ollama image smoke tests remain pending. No PASS is claimed.
