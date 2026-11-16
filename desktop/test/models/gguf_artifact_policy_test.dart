@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:myagent/models/gguf_artifact_policy.dart';
+import 'package:desktop/models/gguf_artifact_policy.dart';
 
 void main() {
   group('GgufArtifactPolicy', () {
