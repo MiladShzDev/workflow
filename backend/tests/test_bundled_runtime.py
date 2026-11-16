@@ -123,6 +123,26 @@ class BundledRuntimeVerifierTests(unittest.TestCase):
             })
         self.assertEqual(registry.executable_path, self.exe.resolve())
 
+    def test_source_manifest_matches_flat_staged_llama_cpp_paths(self):
+        root = Path(__file__).resolve().parents[2]
+        manifest = json.loads(
+            (root / "desktop/assets/inference_engines/bundled_engines_manifest.json")
+            .read_text(encoding="utf-8")
+        )
+        engine = next(item for item in manifest["engines"] if item["id"] == "llama.cpp")
+        expected = [
+            "Contents/Frameworks/InferenceEngines/llama-cli",
+            "Contents/Frameworks/InferenceEngines/llama-server",
+            "Contents/Frameworks/InferenceEngines/llama-gguf",
+        ]
+        self.assertEqual(engine["bundle_path"], "Contents/Frameworks/InferenceEngines")
+        self.assertEqual(engine["integrity"]["expected_macho_paths"], expected)
+        self.assertEqual(engine["build"]["output_paths"][:3], expected)
+        self.assertEqual(
+            engine["build"]["output_paths"][3],
+            "Contents/Resources/InferenceEngines/candidate-build-metadata.json",
+        )
+
     def test_xcode_staging_does_not_treat_payload_without_llama_server_as_complete(self):
         project = (
             Path(__file__).resolve().parents[2]
