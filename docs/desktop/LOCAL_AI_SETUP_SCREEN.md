@@ -1,3 +1,11 @@
+## 2026-11-16 — Gated Hugging Face WebView scrolling and access retry
+
+- The gated review WebView now explicitly participates in the Flutter gesture arena through an eager pointer recognizer so vertical and horizontal page gestures reach the embedded browser instead of being lost to the surrounding dialog.
+- The review dialog sizes its embedded browser against the available desktop viewport and shows page-load progress.
+- Renamed the action to `Check access & continue`: it retries the exact pinned package, allowing the Backend/Hugging Face response to remain the authority. It does not accept a licence or grant access. The explanatory copy now requires the same Hugging Face account connected in MYAGENT and explains that manual requests may remain pending until owner approval.
+- Access-denied feedback now distinguishes a failed permission check from the user's local acknowledgement and preserves the existing safe partial-download recovery behavior.
+- Local Dart formatting, focused Flutter tests/analyzer and live gated WebView scroll/sign-in/acceptance/retry checks remain pending; no PASS is claimed.
+
 ## 2026-11-16 — Compact Hugging Face connection control
 
 - Moved the Hugging Face credential action into the Discovery page header beside the model-library selector. It appears only when Hugging Face is the selected library.
