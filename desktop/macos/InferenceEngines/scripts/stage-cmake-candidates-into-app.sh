@@ -53,6 +53,7 @@ if not isinstance(flags, dict) or any(flags.get(k) is not False for k in ("app_p
     raise SystemExit("FAIL: candidate acceptance flags are not explicitly false")
 required = {
     "llama.cpp/bin/llama-cli",
+    "llama.cpp/bin/llama-server",
     "llama.cpp/bin/llama-gguf",
     "whisper.cpp/bin/whisper-cli",
 }
