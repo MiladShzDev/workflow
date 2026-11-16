@@ -238,11 +238,13 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
             return_value={
                 "sha": revision,
                 "siblings": [],
-                "cardData": {"description": "Pinned revision"},\n                "gated": "manual",
+                "cardData": {"description": "Pinned revision"},
+                "gated": "manual",
             },
         ) as request:
             detail = await HuggingFaceModelCatalog().detail("org/model", revision=revision)
         self.assertEqual(detail["revision"], revision)
+        self.assertTrue(detail["gated"])
         self.assertIn(f"/api/models/org/model/revision/{revision}?blobs=true", request.await_args.args[0])
 
     async def test_search_page_enriches_description_and_smallest_gguf_download_size(self):
