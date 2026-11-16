@@ -132,3 +132,13 @@
 - Evidence provenance: terminal output supplied by the developer; the assistant did not execute the local command and no local checkout SHA was supplied.
 - Scope: focused Backend regression tests only. No full Backend suite, live macOS/TCC responsible-process attribution, Desktop/macOS E2E or overall ADR-080 acceptance is claimed.
 - **Status: FOCUSED LOCAL PASS (developer-reported). CU-A remains PARTIAL; CU-B remains BLOCKED.** ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
+
+## 2026-11-15 — ADR-080 CU-A verifier clock failure handling (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Developer-reported command from `backend/`:
+  `pytest -q tests/test_task_postcondition_verifier.py tests/test_task_completion_finalizer.py tests/test_task_completion_evidence_store.py tests/test_task_postcondition_evidence_capture.py`
+- Result: **64 passed, 14 subtests passed in 0.34s**.
+- This run includes the new regression proving that an exception from the injected verifier clock returns `unverified` with `verifier_clock_invalid` and no attestation candidate, plus the related Evidence Store, capture and finalizer suites.
+- Evidence provenance: terminal output supplied by the developer; the assistant did not execute the local command and no local checkout SHA was supplied.
+- Scope: focused Backend regression tests only. No full Backend suite, live macOS/TCC responsible-process attribution, Desktop/macOS E2E or overall ADR-080 acceptance is claimed.
+- **Status: FOCUSED LOCAL PASS (developer-reported). CU-A remains PARTIAL; CU-B remains BLOCKED.** ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
