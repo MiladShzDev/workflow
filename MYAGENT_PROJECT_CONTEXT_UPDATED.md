@@ -3,7 +3,7 @@
 - Token-exchange failures now expose only a bounded OAuth error code and HTTP status; upstream descriptions and credential material are not surfaced. HTTP 200 responses without a valid access token have a distinct safe error.
 - Regression tests cover `invalid_client` without leaking the response description and malformed successful token responses.
 - The Hugging Face OAuth Application must be public (Client Secret removed); the native Desktop client uses PKCE and does not embed a secret.
-- Source/test commits: `3d95a7b3bbd9f82d8eea1cdba85dfc7c398da161`, `3a1f367198846aa0ba5f539ec28da37d5bd21734`.
+- Source/test commits: `90a123848f055dc7ebc1bf2d9ac3fa90748a1ed1`, `3a1f367198846aa0ba5f539ec28da37d5bd21734`.
 - Local validation is pending. The live token-exchange root cause is not yet confirmed. See `docs/history/VALIDATION_LOG.md`.
 
 
