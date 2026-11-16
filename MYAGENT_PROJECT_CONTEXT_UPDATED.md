@@ -1,3 +1,11 @@
+### Gemma 3 Debug image request confirmed; local output and attachment presentation fixes committed — 2026-11-16 (LOCAL RERUN PENDING)
+
+- Developer-reported fresh macOS Debug app build/launch succeeded with the Xcode 27.2 candidate. The app bundle contains all four staged executables (`llama-cli`, `llama-server`, `llama-gguf`, `whisper-cli`) plus candidate/staged metadata.
+- Developer-reported strict code-signature verification passed for the app and bundled `llama-server`; verification of the outer app also validated nested engine binaries.
+- Developer reports that Gemma 3 4B correctly described the attached white `M` image and answered a follow-up question. This is a positive real image/text request smoke-test report; Metal/CoreML execution is not established by this evidence.
+- Fixed local text CLI invocation/output normalization: request non-conversation mode and strip recognized CLI framing/role labels; startup/help text is not treated as an answer. Added a rounded 104×104 composer image preview with hover-only close control and a 176×176 rounded-square image in the current sent message. Image bytes remain transient and are not persisted.
+- Backend and Flutter regressions are committed; local tests, formatting/analyzer and manual Debug rerun remain pending. See `docs/protocols/LOCAL_GGUF_INFERENCE.md`, `docs/protocols/CHAT_ATTACHMENT_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
 ### macOS 27.2 inference candidate lock aligned — 2026-11-16 (LOCAL BUILD VALIDATION PENDING)
 
 - Developer-reported toolchain: Xcode 27.2 (27B52), macOS SDK 27.2, CMake 3.31.6, Ninja 1.12.1, Git 2.54.0, Python 3.14.6 and LLVM 19.1.7.
