@@ -55,7 +55,7 @@ class HuggingFaceMetadataReviewService:
         url = f"{_HF_API_ROOT}/{repo_id}/revision/{revision}?blobs=true"
         headers = {"Accept": "application/json"}
         if hf_token is not None:
-            if not isinstance(hf_token, str) or not re.fullmatch(r"hf_[A-Za-z0-9_-]{10,512}", hf_token):
+            if not isinstance(hf_token, str) or not re.fullmatch(r"hf_[A-Za-z0-9_-]{10,4096}", hf_token):
                 raise HuggingFaceReviewError("invalid_hugging_face_token")
             headers["Authorization"] = f"Bearer {hf_token}"
         try:
