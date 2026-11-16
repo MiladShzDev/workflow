@@ -1358,9 +1358,33 @@ Fresh local AX evidence:
       return 'unexpected_token_prefix; token_length=${token.length}';
     }
     if (!RegExp(r'^hf_[A-Za-z0-9_-]{10,4096}$').hasMatch(token)) {
-      return 'unexpected_token_format; token_length=${token.length}';
+      return 'unexpected_token_format; token_length=${token.length}; '
+          '${_oauthTokenInvalidCharacterSummary(token)}';
     }
     return 'invalid_access_token';
+  }
+
+  /// Summarizes disallowed token code-point classes without exposing values.
+  /// The output is safe to display: it contains counts only, never characters.
+  static String _oauthTokenInvalidCharacterSummary(String token) {
+    var asciiPunctuation = 0;
+    var whitespace = 0;
+    var nonAscii = 0;
+    for (final rune in token.runes) {
+      if (rune > 0x7f) {
+        nonAscii++;
+      } else if (rune == 0x20 || (rune >= 0x09 && rune <= 0x0d)) {
+        whitespace++;
+      } else if (!((rune >= 0x41 && rune <= 0x5a) ||
+          (rune >= 0x61 && rune <= 0x7a) ||
+          (rune >= 0x30 && rune <= 0x39) ||
+          rune == 0x5f ||
+          rune == 0x2d)) {
+        asciiPunctuation++;
+      }
+    }
+    return 'invalid_char_classes=ascii_punctuation:$asciiPunctuation,'
+        'whitespace:$whitespace,non_ascii:$nonAscii';
   }
 
   static Map<String, dynamic> _decodeOAuthResponse(http.Response response) {
