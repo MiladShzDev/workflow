@@ -10,7 +10,7 @@
   python -m unittest tests.test_gguf_vision_inference tests.test_gguf_inference tests.test_native_inference_api tests.test_build_llama_cpp_runtime tests.test_bundled_runtime -v
   python -m compileall -q agent/inference/gguf_vision_inference.py agent/inference/bundled_runtime.py api/native_inference.py scripts/build_llama_cpp_runtime.py
   python -m json.tool ../desktop/assets/inference_engines/bundled_engines_manifest.json > /dev/null
-  bash -n ../desktop/macos/InferenceEngines/scripts/build-cmake-candidates.sh ../desktop/macos/InferenceEngines/scripts/verify-cmake-candidates.sh ../desktop/macos/InferenceEngines/scripts/stage-cmake-candidates-into-app.sh
+  bash -n ../desktop/macos/InferenceEngines/scripts/build-cmake-candidates.sh && bash -n ../desktop/macos/InferenceEngines/scripts/verify-cmake-candidates.sh && bash -n ../desktop/macos/InferenceEngines/scripts/stage-cmake-candidates-into-app.sh
   ```
 - Required Desktop validation from `desktop/`:
   ```bash
