@@ -3766,3 +3766,12 @@ Desktop retains the original User prompt in memory so later approved Operations 
 - All ADR-080 E2E tests are deferred until the complete contract implementation (CU-A through CU-H and required dependencies) is finished. No E2E workflow is to be run as an intermediate development gate.
 - Intermediate validation is limited to focused unit/regression tests, static checks, type-checking, compilation and contract checks. Bounded platform diagnostics such as TCC attribution investigation may be performed, but must not be represented as E2E acceptance.
 - Run and record the complete ADR-080 E2E matrix only at the final acceptance gate. Until it passes, overall ADR-080 acceptance must not be claimed and CU-B remains blocked according to the CU-A completion criteria.
+
+## ADR — Hugging Face download credential isolation (2026-11-16; implementation, validation pending)
+
+- Decision: use the existing OS-native `SecretStore` rather than settings files, environment variables, plaintext storage, or the download journal.
+- Decision: require the local Desktop bearer credential for token management; expose credential presence only.
+- Decision: send Hugging Face bearer authorization only to the canonical Hugging Face origin and strip it on redirect.
+- Decision: retain resumable partial bytes and existing atomic digest-verified publication; report network, HTTP and storage failures as stable codes.
+- Consequence: gated/private repository access requires a configured read token; public downloads remain available without one. Ollama remains unchanged.
+- Validation: pending focused Backend/Flutter tests and manual gated/public/resume/Ollama checks.
