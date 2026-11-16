@@ -1,3 +1,10 @@
+# 2026-11-16 — Local GGUF vision input (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Ordinary Local Chat can route an attached JPEG/PNG/WebP image to the selected GGUF language model through the pinned llama.cpp multimodal server. Desktop limits the image to 4 MiB and sends the bytes to the authenticated loopback Backend. Backend validates the media signature, verifies the optional app-bundled `llama-server` binary (digest, nested signature and arm64), and resolves exactly one `mmproj` sidecar in the main model's directory. A one-shot server is bound to 127.0.0.1, receives the image as a data URL through the OpenAI-compatible chat API, and is terminated after the request. No temporary image file is created. The normal text path continues to use the existing `llama-cli` binary.
+
+This capability is intentionally outside Computer Use: ADR-073's text-only model/Action boundary remains unchanged. The pinned upstream Gemma 3 guide marks vision support as very experimental/demo-only. Source and regression tests are committed; a rebuilt/signed app and real-model image smoke test are still pending.
+
+---
 # 2026-11-11 — ADR-076 Batch 2: Dual Observation Runtime (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 The source now coordinates the existing semantic Accessibility observer and a separate local Visual Capture path under one approved Backend-owned Operation. The two modalities have independent result states, timestamps and references. AX failure does not trigger Visual Capture; Screen Recording failure does not disable AX.
