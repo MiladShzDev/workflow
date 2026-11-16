@@ -80,3 +80,8 @@
 - Added focused regressions for duplicate keys in both persisted record and recovery journal parsing.
 - Developer-reported focused Backend validation: **60 passed, 14 subtests passed in 0.36s** across evidence store, capture, verifier and finalizer suites.
 - This closes only the focused validation gate for this slice. CU-A remains PARTIAL; CU-B remains BLOCKED; live TCC responsible-process attribution and full ADR-080 E2E remain outstanding.
+
+## 2026-11-15 — CU-A Evidence Store duplicate JSON key validation rerun
+
+- Follow-up developer-reported focused Backend validation: **61 passed, 14 subtests passed in 0.30s** across Evidence Store, postcondition capture, verifier and finalizer suites (same command as the prior 60-test run).
+- This confirms the focused duplicate-key/recovery and completion-evidence regression slice only. CU-A remains PARTIAL; CU-B remains BLOCKED; live macOS/TCC responsible-process attribution and full ADR-080 E2E remain outstanding.
