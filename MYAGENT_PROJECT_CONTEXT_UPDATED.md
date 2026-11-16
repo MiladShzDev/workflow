@@ -128,3 +128,10 @@
 - Public, read-only Hugging Face metadata review proceeds without an optional token when the OS credential vault is unavailable; gated repository access remains enforced upstream.
 - Package-download credential lookup remains strict. Regression coverage was added for both the public-review fallback and strict download lookup.
 - The developer's initial focused Backend run reported 2 failures, 71 passes and 18 passing subtests. The fix is committed directly on `main`; focused local revalidation is pending and no PASS is claimed. See `docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+### 2026-11-16 — Hugging Face review stable error codes (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
+
+- The metadata review API now maps only exact, recognized upstream authentication/access codes to dedicated 401/403 responses. All other review-service failures return HTTP 502 with `HUGGING_FACE_REVIEW_FAILED`; raw exception text is not exposed as an API code.
+- Added regressions for recognized auth/access mappings; the existing generic-service-failure test verifies the stable fallback.
+- Developer-reported pre-fix validation: **1 failed, 74 passed, 18 subtests passed**. The follow-up is committed on `main`; local revalidation is pending and no PASS is claimed. See the protocol and Validation Log.
