@@ -1,3 +1,10 @@
+## 2026-11-16 — Local GGUF CLI response framing and presentation
+
+- The text-only `llama-cli` invocation explicitly uses `--no-conversation` in addition to non-interactive output flags. Backend response normalization removes a recognized echoed-prompt boundary, leading `Assistant:` role text, generation timing and CLI shutdown framing.
+- Startup banners/help text are never accepted as a successful model response when no prompt boundary was emitted; an empty normalized result follows the existing stable `empty_model_response` error path. Raw stderr and local executable/model paths remain excluded from user-facing errors.
+- This is separate from the verified `llama-server` image route. It does not change image payload handling, projector selection or Computer Use boundaries.
+- Local Backend and Flutter regression validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-16 — اصلاح شرط کامل‌بودن بستهٔ llama.cpp برای GGUF Vision
 
 - دانلود Hugging Face برای یک revision در یک پوشهٔ package انجام می‌شود؛ فایل اصلی و projector در همان package باقی می‌مانند. Inventory عمداً فقط GGUF اصلی را به‌عنوان مدل قابل انتخاب نمایش می‌دهد و mmproj را به‌عنوان sidecar مخفی نگه می‌دارد. Backend هنگام درخواست تصویر projector مجاور را به `llama-server` متصل می‌کند؛ بنابراین نمایش یک مدل در فهرست، رفتار مورد انتظار است.
