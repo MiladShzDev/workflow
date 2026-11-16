@@ -54,6 +54,13 @@ def _infer_task_label(pipeline_tag, tags, model_id, description=None):
     return "Task unspecified"
 
 
+def _is_gated(value: object) -> bool:
+    """Normalize the Hub's gated flag without treating unknown values as gated."""
+    return value is True or (
+        isinstance(value, str) and value.strip().lower() in {"auto", "manual"}
+    )
+
+
 def _publisher_trust(model_id, trusted_publishers):
     publisher = model_id.split("/", 1)[0].casefold()
     return ("verified_publisher", model_id.split("/", 1)[0]) if publisher in trusted_publishers else ("community", None)
@@ -382,6 +389,7 @@ class HuggingFaceModelCatalog:
                 "pipeline_tag": _text(item.get("pipeline_tag"), 100),
                 "task_label": _infer_task_label(item.get("pipeline_tag"), tags, repo, item.get("description") or card.get("description")),
                 "license_id": _text(card.get("license"), 128),
+                "gated": _is_gated(item.get("gated")),
                 "thumbnail_url": _https_image_url(card.get("thumbnail")),
                 "tags": [t[:100] for t in tags if isinstance(t, str)][:40],
                 "last_modified": _text(item.get("lastModified"), 64),
@@ -492,6 +500,7 @@ class HuggingFaceModelCatalog:
         return {
             "model_id": repo_id, "revision": revision.lower(),
             "license_id": _text(card.get("license"), 128),
+            "gated": _is_gated(payload.get("gated")),
             "pipeline_tag": _text(payload.get("pipeline_tag"), 100),
             "task_label": _infer_task_label(payload.get("pipeline_tag"), tags, repo_id, card.get("description")),
             "description": _text(card.get("description") or card.get("summary"), 2000),
