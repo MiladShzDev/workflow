@@ -2489,7 +2489,7 @@ class _AgentShellState extends State<AgentShell> {
       setState(
         () => conversationMessages = [
           ...conversationMessages,
-          {'role': 'assistant', 'content': error.toString().contains('MMPROJ_NOT_FOUND') || error.toString().contains('MMPROJ_AMBIGUOUS') || error.toString().contains('MULTIMODAL_RUNTIME_NOT_AVAILABLE') || error.toString().contains('MODEL_NOT_VISION_CAPABLE')
+          {'role': 'assistant', 'content': error.toString().contains('MMPROJ_NOT_FOUND') || error.toString().contains('MMPROJ_AMBIGUOUS') || error.toString().contains('MMPROJ_INVALID') || error.toString().contains('MMPROJ_PATH_UNSAFE') || error.toString().contains('MULTIMODAL_RUNTIME_NOT_AVAILABLE') || error.toString().contains('BUNDLED_RUNTIME_NOT_VERIFIED') || error.toString().contains('MODEL_NOT_VISION_CAPABLE')
               ? 'Not supported: the selected model cannot process this image format (vision capability is unavailable).'
               : 'Local inference failed: $error'},
         ],
