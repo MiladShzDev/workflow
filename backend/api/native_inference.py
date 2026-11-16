@@ -24,13 +24,16 @@ def _hugging_face_secret_store():
     return create_platform_secret_store()
 
 
-def _get_hugging_face_download_token() -> str | None:
+def _get_hugging_face_download_token(*, required: bool = True) -> str | None:
     from agent.providers.native_secrets import NativeSecretStoreError
     try:
         return _hugging_face_secret_store().get(_HF_DOWNLOAD_TOKEN_REFERENCE)
     except NativeSecretStoreError:
-        if platform.system().lower() in {"darwin", "windows"}:
+        if required:
             raise
+        # Metadata for public repositories is still reviewable when the OS
+        # credential vault is unavailable. Gated repositories will remain
+        # protected by Hugging Face's normal 401/403 response.
         return None
 
 
@@ -882,7 +885,7 @@ async def review_hugging_face_model(
     )
 
     try:
-        token = _get_hugging_face_download_token()
+        token = _get_hugging_face_download_token(required=False)
         return await HuggingFaceMetadataReviewService().review(
             repo_id, revision, filename, hf_token=token,
         )
