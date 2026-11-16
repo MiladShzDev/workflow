@@ -1,3 +1,10 @@
+
+
+## 2026-11-15 — ADR-080 CU-A Task Evidence recovery journal hardening validated
+
+- Evidence Store recovery now reads transaction journals through bounded no-follow regular-file access; FIFO, symlink and oversized-journal regressions are covered.
+- Developer-reported focused Backend validation: **58 passed, 14 subtests passed in 0.30s** across Evidence Store, postcondition capture, verifier and finalizer suites.
+- Focused local validation only. Live macOS/TCC responsible-process attribution and final ADR-080 E2E remain open. CU-A PARTIAL; CU-B BLOCKED.
 ## 2026-11-15 — ADR-080 CU-A postcondition capture exception hardening (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
 - Adapter/native observer and Evidence Store ordinary unexpected exceptions now fail closed to explicit unverified results with no evidence IDs.
