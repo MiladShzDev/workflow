@@ -1,25 +1,3 @@
-## 2026-11-16 — General Chat paperclip attachments (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
-
-The composer now has one paperclip control for file selection in all Chat modes. It uses an unrestricted file picker, displays the selected filename and allows removal before send. One attachment is supported per message in this implementation.
-
-Current capability matrix (including common source-code extensions and text dotfiles such as Dockerfile, Makefile and `.env`):
-- UTF-8 text/reference formats (TXT, Markdown, JSON, CSV, XML, YAML, HTML, CSS, common source-code files, TOML, INI, LOG and SQL) are sent as untrusted prompt reference data to Local GGUF and Local Ollama. Limit: 64 KiB.
-- JPEG, PNG and WebP images are sent to ordinary Local GGUF only through the verified llama-server + unique mmproj path, or to Local Ollama only when the selected model reports `vision` from its local `/api/show` capability response. Limit: 4 MiB.
-- Other formats, including PDF, Office, archives, audio and video, remain selectable but display `Not supported` when the user tries to send them. Remote/API Providers also remain unsupported until their attachment transport contract is implemented.
-- Computer Use keeps the existing text-only disclosure flow (TXT, Markdown, JSON and CSV) with digest-bound approval and one-time release. No image or binary payload enters Computer Use.
-
-All selected file bytes are transient and are not persisted in conversation history. The general picker has a 20 MiB per-file selection limit. See ADR-082, `docs/protocols/CHAT_ATTACHMENT_CONTRACT.md` and the Computer Use disclosure notes below.
-
-Source commits: Desktop composer `8315c80a29c8a5aaec39a7bd897eb7454a16cf6c` (latest filename/policy follow-ups `c390576385f8e4e3db7e85db81809ebd5602fa37`, `2d7bd90fef2a223dfd847d5fc37ae80f322f8faf`, `e726e83c7a2d83a720f2f65e3817e9393dc96b11`), Local inference service `0ff3796017464bd194281e683bdea1382510c979`, Backend route `47aa0e0dedffebff781d3e5b5a8bce8bf8a51fc9`. Regression source is committed. Flutter format/tests/analyzer, focused Backend tests, rebuilt macOS app and live GGUF/Ollama vision smoke tests remain pending; no runtime PASS is claimed.
-
----
-
-## 2026-11-16 — Wire the local GGUF image picker into the chat shell (SOURCE COMMITTED; LOCAL FLUTTER VALIDATION PENDING)
-
-The image picker callback, pending filename and remove-selection callback are now passed from AgentShell into AgentHome. Previously, AgentHome rendered the image button and selected-image UI, and the shell already implemented image selection and send transport, but the callbacks were not connected; tapping the image button therefore did nothing. The ordinary local GGUF image flow is now connected end-to-end at the Desktop source level. The separate paperclip control remains a text-file disclosure action for Computer Use with Local Ollama only; it is not a general attachment button and does not accept images. Flutter widget tests and macOS app rebuild/relaunch are required before runtime acceptance.
-
-Source commit: `c6e2a66a7cb5a72d879d82368a8c3992e3a58dd9`; widget regression commit: `997b8d5aa6cc5637efe7bbe02280ba55f3f328af`.
-
 ## 2026-11-16 — Local GGUF image attachment flow (SOURCE COMMITTED; VALIDATION PENDING)
 
 The ordinary local GGUF chat composer can attach one supported image (JPEG, PNG or WebP) to the prompt. Desktop sends the image bytes transiently to the local Backend vision endpoint; it does not persist the image in chat history. Backend uses the separately verified bundled `llama-server` with the selected main GGUF and its unique adjacent mmproj sidecar. The existing text-only GGUF request remains on `llama-cli`. If the optional vision executable is missing or fails bundle verification, text chat remains available and image analysis fails closed with a typed error. This does not grant image access to Computer Use or other Providers.
