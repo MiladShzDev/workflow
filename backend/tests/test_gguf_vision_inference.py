@@ -102,6 +102,8 @@ class GGUFVisionInferenceTests(unittest.TestCase):
         self.assertIn("--mmproj", args)
         self.assertIn(str(self.projector), args)
         self.assertIn("127.0.0.1", args)
+        self.assertIn("--api-key", args)
+        self.assertNotIn("HF_TOKEN", spawn.await_args.kwargs["env"])
         image_part = client.post_payload["messages"][0]["content"][1]
         self.assertTrue(image_part["image_url"]["url"].startswith("data:image/jpeg;base64,"))
         self.assertEqual(result["response"], "The image shows a mountain.")
