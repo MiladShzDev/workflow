@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/widgets/conversation_timeline.dart';
@@ -30,6 +32,36 @@ void main() {
     expect(find.text('Question from user'), findsOneWidget);
     expect(find.text('Answer from assistant'), findsOneWidget);
     expect(find.byType(SelectableText), findsNWidgets(2));
+  });
+
+  testWidgets('renders a sent image as a larger rounded square in the user bubble', (tester) async {
+    final imageBytes = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jXioAAAAASUVORK5CYII=',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: [
+              {
+                'role': 'user',
+                'content': 'Describe this image',
+                'image_bytes': imageBytes,
+                'image_media_type': 'image/png',
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final image = find.byKey(
+      const ValueKey<String>('conversation-image-attachment-0'),
+    );
+    expect(image, findsOneWidget);
+    expect(tester.getSize(image), const Size(176, 176));
+    expect(find.text('Describe this image'), findsOneWidget);
+    expect(find.byType(Image), findsOneWidget);
   });
 
   testWidgets('shows loading and retryable error states', (tester) async {
