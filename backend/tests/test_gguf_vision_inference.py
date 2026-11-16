@@ -70,7 +70,7 @@ class GGUFVisionInferenceTests(unittest.TestCase):
         self.projector.write_bytes(b"projector")
         self.executable.write_bytes(b"executable")
         self.executable.chmod(0o755)
-        self.image = b"\xff\xd8\xff" + b"image-data"
+        self.image = b"\xff\xd8\xff\xc0\x00\x11\x08\x00\x01\x00\x01\x03\x01\x11\x00\x02\x11\x00\x03\x11\x00\xff\xd9"
 
     def tearDown(self):
         self.temp.cleanup()
