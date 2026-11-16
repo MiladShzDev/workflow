@@ -2636,9 +2636,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String _huggingFaceDownloadErrorMessage(String code) {
     switch (code.toUpperCase()) {
       case 'HUGGING_FACE_AUTHENTICATION_REQUIRED':
-        return 'Hugging Face rejected the token. Check that it is valid and saved in MYAGENT.';
+        return 'This model requires Hugging Face sign-in. Use Connect Hugging Face above, authorize MYAGENT, then choose Download / Resume again.';
       case 'HUGGING_FACE_ACCESS_DENIED':
-        return 'Access denied. Accept the model licence or request repository access on Hugging Face.';
+        return 'Hugging Face denied access. Accept the model licence or request repository access on Hugging Face, then retry.';
       case 'INSUFFICIENT_DISK_SPACE':
         return 'There is not enough free disk space. Free space and retry.';
       case 'DOWNLOAD_TIMEOUT':
