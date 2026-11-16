@@ -168,7 +168,7 @@ PY
 
   local -a expected=()
   if [[ "${engine}" == "llama.cpp" ]]; then
-    expected=("${build}/bin/llama-cli" "${build}/bin/llama-gguf")
+    expected=("${build}/bin/llama-cli" "${build}/bin/llama-server" "${build}/bin/llama-gguf")
   else
     expected=("${build}/bin/whisper-cli")
   fi
