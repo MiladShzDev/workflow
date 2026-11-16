@@ -4,6 +4,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 import '../design_system/myagent_tokens.dart';
 import '../design_system/myagent_components.dart';
@@ -2787,17 +2788,64 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final license = detail['license_id'] is String
         ? detail['license_id'] as String
         : 'Not specified by the repository';
+
+    // This embedded browser is created only for Hub repositories explicitly
+    // marked as gated by the catalog. Public model downloads never reach here.
+    final controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onNavigationRequest: (request) {
+            final uri = Uri.tryParse(request.url);
+            final host = uri?.host.toLowerCase() ?? '';
+            final isHuggingFaceHost = host == 'huggingface.co' ||
+                host.endsWith('.huggingface.co') ||
+                host == 'hf.co' ||
+                host.endsWith('.hf.co');
+            if (uri?.scheme == 'https' && isHuggingFaceHost) {
+              return NavigationDecision.navigate;
+            }
+            return NavigationDecision.prevent;
+          },
+        ),
+      )
+      ..loadRequest(Uri.https('huggingface.co', '/$repo'));
+
     return showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (dialogContext) => AlertDialog(
         key: const ValueKey<String>('hf-gated-model-access-dialog'),
         title: const Text('Model licence / access required'),
-        content: Text(
-          'The repository $repo is gated. Licence: $license. '
-          'Hugging Face requires you to review and accept its terms or submit an access request on the model page. '
-          'That approval must be recorded by Hugging Face; MYAGENT cannot accept the terms on your behalf. '
-          'If the author must approve your request manually, wait for approval before continuing.',
+        content: SizedBox(
+          width: 960,
+          height: 620,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'The repository $repo is gated. Licence: $license. '
+                'Review and accept the terms or submit your access request below. '
+                'Hugging Face records the decision; MYAGENT cannot accept terms for you. '
+                'Manual requests may need approval from the repository author.',
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: WebViewWidget(
+                    key: ValueKey<String>('hf-gated-model-webview-$repo'),
+                    controller: controller,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'If Hugging Face does not allow sign-in in this embedded window, use the external-browser fallback.',
+                style: TextStyle(fontSize: 12, color: MyAgentTokens.textSecondary),
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
@@ -2816,7 +2864,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               }
             },
             icon: const Icon(Icons.open_in_browser),
-            label: const Text('Open model page'),
+            label: const Text('Open in external browser'),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
