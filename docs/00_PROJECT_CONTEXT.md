@@ -5281,3 +5281,10 @@ Hugging Face package downloads now have OS SecretStore-backed token management, 
 - Metadata review now exposes only stable API error codes: exact authentication/access failures map to their dedicated 401/403 codes; generic service failures map to HTTP 502 / `HUGGING_FACE_REVIEW_FAILED`.
 - Exception message text is not used as a public error code. Regression tests cover the generic fallback and recognized authentication/access cases.
 - The developer's latest local run reported 1 failure, 74 passes and 18 passing subtests before this follow-up. Re-run the focused Backend suite; no PASS is claimed. See `docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md` and `history/VALIDATION_LOG.md`.
+
+
+## 2026-11-16 — Hugging Face focused Backend validation
+
+- Developer-reported focused Backend regression command passed: **76 passed, 20 subtests passed in 1.66s**, covering HF metadata review, package download/recovery, native inference API and Ollama pull tests.
+- This closes the focused Backend regression gate for the recent Keychain fallback and stable review error-code fixes only. Desktop formatting/Flutter/analyzer checks and manual gated/public download, resume, storage and end-to-end inference checks remain outstanding.
+- Evidence and exact command are recorded in `docs/history/VALIDATION_LOG.md`.
