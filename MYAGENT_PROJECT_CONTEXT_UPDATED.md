@@ -1,3 +1,11 @@
+### Chat image attachment callback repair — 2026-11-16 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- The image picker button in AgentHome previously had no callback from AgentShell, so tapping it did nothing. Connected the existing image picker, pending filename and clear-selection callbacks.
+- Added a widget regression for callback invocation and selected-image UI.
+- Commits: `c6e2a66a7cb5a72d879d82368a8c3992e3a58dd9` (source), `997b8d5aa6cc5637efe7bbe02280ba55f3f328af` (test).
+- The paperclip is not a general file picker; it is the separate text-file disclosure action for Computer Use with Local Ollama.
+- Run the documented focused Flutter format/test/analyzer commands and rebuild the macOS app before treating image attachment as runtime-verified. Real-image GGUF inference remains separately unverified.
+
 ### GGUF vision local validation confirmed — 2026-11-16
 
 - Developer confirmed focused GGUF vision tests: 8/8 PASS.
