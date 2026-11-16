@@ -3775,3 +3775,20 @@ Desktop retains the original User prompt in memory so later approved Operations 
 - Decision: retain resumable partial bytes and existing atomic digest-verified publication; report network, HTTP and storage failures as stable codes.
 - Consequence: gated/private repository access requires a configured read token; public downloads remain available without one. Ollama remains unchanged.
 - Validation: pending focused Backend/Flutter tests and manual gated/public/resume/Ollama checks.
+
+
+## ADR — Hugging Face native Desktop authentication via public OAuth device flow (2026-11-16; SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** Requiring users to create and paste personal access tokens into a model-download screen is poor UX and creates unnecessary handling of long-lived credentials. MYAGENT is a native Desktop client and cannot safely embed an OAuth Client Secret.
+
+**Decision:**
+- Use Hugging Face's public OAuth Device Authorization Grant with the MYAGENT public Client ID; no Client Secret is embedded or requested.
+- Request only the OAuth application's configured `read-repos` and `gated-repos` permissions.
+- Public model discovery/review/download remains usable without connecting an account. When a gated download reports authentication required, the catalog offers a browser-based **Connect Hugging Face** action; after authorization the user retries Download / Resume.
+- Desktop keeps the device code and access token transiently in memory, opens the verified HTTPS Hugging Face verification URI in the system browser, and polls the token endpoint with bounded interval/expiry handling.
+- The resulting OAuth access token is sent only to the authenticated loopback credential endpoint and persisted by Backend in the existing OS-native SecretStore. Status APIs return credential presence only. Disconnect deletes the stored credential.
+- Existing Backend origin restriction, CDN/Xet redirect stripping, transient package-task token handling, resumable partial files and Ollama isolation remain unchanged.
+
+**Consequences:** Users no longer enter tokens manually. Account authorization remains an explicit user action in the Hugging Face browser. Private repository access and write operations are not requested. The flow depends on the OAuth app being configured with the intended read scopes.
+
+**Validation:** Desktop OAuth success/denial regressions are added. Local Dart formatting, Flutter tests, analyzer and manual browser authorization plus gated/public model download/resume checks remain pending; no PASS is claimed. See `docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md` and `docs/history/VALIDATION_LOG.md`.
