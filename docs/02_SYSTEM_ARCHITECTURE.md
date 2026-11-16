@@ -2,7 +2,7 @@
 
 Ordinary Chat uses one general paperclip picker. The picker accepts arbitrary file types, but dispatch is capability-gated: bounded UTF-8 text/reference files are converted to untrusted prompt data for Local GGUF/Ollama; JPEG/PNG/WebP images go only to a verified GGUF vision runtime or an Ollama model whose live `/api/show` capability includes `vision`. Other formats and Providers without an attachment contract fail closed with `Not supported`. Selected bytes are transient and are not persisted in conversation history.
 
-This is distinct from Computer Use. Computer Use remains text-only and retains its existing authenticated, digest-bound, one-time text disclosure approval path; screenshots, images, binary attachments and multimodal payloads are not sent to its model/runtime. See ADR-082 and ADR-073.
+This is distinct from Computer Use. Computer Use remains text-only and retains its existing authenticated, digest-bound, one-time text disclosure approval path; screenshots, images, binary attachments and multimodal payloads are not sent to its model/runtime. See ADR-082, `docs/protocols/CHAT_ATTACHMENT_CONTRACT.md` and ADR-073.
 
 ---
 
