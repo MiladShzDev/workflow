@@ -2798,7 +2798,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 children: [
                   Text(
                     'The repository $repo is gated. Licence: $license. '
-                    'Sign in on the Hugging Face page and complete its licence or access step. '
+                    'Sign in on the Hugging Face page with the same account connected in MYAGENT, then complete its licence or access step. '
                     'The button below only checks access again; it cannot accept terms for you. '
                     'A submitted request may need approval from the repository author.',
                   ),
@@ -2867,7 +2867,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       case 'HUGGING_FACE_AUTHENTICATION_REQUIRED':
         return 'This model requires Hugging Face sign-in. Connect your account; MYAGENT will resume this download automatically after browser approval.';
       case 'HUGGING_FACE_ACCESS_DENIED':
-        return 'Hugging Face still has not granted access to this account. Complete the licence/access step on the model page, then choose “Review access and retry”. The retry button only checks permission; it cannot accept terms. If your access request is pending, wait for the repository owner to approve it. Existing partial download data is retained when safe.';
+        return 'Hugging Face still has not granted access to the connected account. Sign in to the model page with that same account and complete its licence/access step, then choose “Review Hugging Face access and retry”. The retry button only checks permission; it cannot accept terms. If your access request is pending, wait for the repository owner to approve it. Existing partial download data is retained when safe.';
       case 'INSUFFICIENT_DISK_SPACE':
         return 'There is not enough free disk space. Free space and retry.';
       case 'DOWNLOAD_TIMEOUT':
