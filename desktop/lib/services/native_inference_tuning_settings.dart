@@ -113,12 +113,12 @@ class NativeInferenceTuningSettings {
 
 /// Small, versioned per-user settings file; no backend or network dependency.
 class NativeInferenceTuningSettingsStore {
-  NativeInferenceTuningSettingsStore({File? file}) : _file = file;
+  NativeInferenceTuningSettingsStore({File? file}) : this._file = file;
 
   final File? _file;
 
   File get _settingsFile {
-    if (_file != null) return _file!;
+    if (_file != null) return _file;
     final environment = Platform.environment;
     final home = environment['HOME'] ??
         environment['USERPROFILE'] ??
@@ -135,7 +135,7 @@ class NativeInferenceTuningSettingsStore {
   }
 
   static String _join(String first, String second, [String? third]) {
-    final parts = [first, second, if (third != null) third];
+    final parts = [first, second, ?third];
     return parts.join(Platform.pathSeparator);
   }
 
