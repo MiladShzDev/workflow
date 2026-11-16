@@ -1703,8 +1703,9 @@ class _AgentShellState extends State<AgentShell> {
         ? attachment
         : null;
     if (selectedTextFile != null &&
-        !const {'txt', 'md', 'markdown', 'json', 'csv'}
-            .contains(attachment!['extension'])) {
+        (!const {'txt', 'md', 'markdown', 'json', 'csv'}
+            .contains(attachment!['extension']) ||
+            attachment['name'].toString().contains('..'))) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
