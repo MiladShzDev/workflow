@@ -81,7 +81,7 @@ Errors return a stable `detail.code`; the API does not return raw subprocess std
 
 - Local file access is explicit user intent; the backend revalidates every submitted path.
 - This adapter does not prove model compatibility before process launch; the actual CLI exit/response is the smoke signal.
-- CLI stdout is returned as the generated response; llama.cpp builds with different CLI behavior may require adapter adjustments.
+- CLI stdout is normalized to the generated response after removing recognized prompt/role/timing framing; llama.cpp builds with different CLI behavior may require adapter adjustments.
 - The model is not persistently resident, and no unload/cancel control is exposed in the UI yet.
 - This path does not route model output into Agent Core actions or mutate Workspace.
 - Runtime catalog acquisition, runtime installation/activation, production trust configuration, replay checkpoint provisioning, Provider Router integration and packaged E2E remain separate release gates.
