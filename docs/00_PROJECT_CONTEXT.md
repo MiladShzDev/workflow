@@ -1,11 +1,3 @@
-## 2026-11-16 — Local GGUF image analysis path (SOURCE COMMITTED; VALIDATION PENDING)
-
-- Ordinary Local Chat now supports an attached image for local GGUF Providers via the verified bundled `llama-server`; text-only chat continues to use `llama-cli`.
-- Desktop image picker accepts JPEG/PNG/WebP up to 4 MiB. Backend resolves exactly one adjacent mmproj sidecar and runs a one-shot loopback-only server. Image bytes remain in memory and are not persisted.
-- macOS candidate build, preflight, app staging, artifact inventory and Backend verifier now include optional `llama-server`; absence of this binary does not disable text chat.
-- Computer Use remains text-only under ADR-073. Gemma 3 vision support in the pinned llama.cpp revision is experimental/demo-only.
-- Backend/Flutter tests, formatter/analyzer, fresh signed macOS app build, bundle verification and real image inference remain pending. See ADR-081 and `docs/history/VALIDATION_LOG.md`.
-
 ## 2026-11-16 — Hugging Face gated review browser handoff
 
 ## 2026-11-16 — GGUF projector sidecar inventory correction
