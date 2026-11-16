@@ -14,6 +14,13 @@ import json
 from typing import Any, Callable
 
 from agent.computer_use.session_domain import validate_task_postcondition_manifest
+from agent.computer_use.task_completion_evidence_store import (
+    TaskCompletionEvidenceStore,
+    TaskEvidenceConflict,
+    TaskEvidenceNotFound,
+)
+
+
 def _reject_duplicate_json_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for key, value in pairs:
@@ -21,13 +28,6 @@ def _reject_duplicate_json_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
             raise ValueError("duplicate JSON object key")
         result[key] = value
     return result
-
-
-from agent.computer_use.task_completion_evidence_store import (
-    TaskCompletionEvidenceStore,
-    TaskEvidenceConflict,
-    TaskEvidenceNotFound,
-)
 
 
 @dataclass(frozen=True, slots=True)
