@@ -1683,10 +1683,10 @@ class _AgentShellState extends State<AgentShell> {
         )) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-        content: Text(
-          'Not supported: ${attachment['name']} is not supported by the selected model or chat mode.',
+          content: Text(
+            'Not supported: ${attachment['name']} is not supported by the selected model or chat mode.',
+          ),
         ),
-      ),
       );
       return;
     }
@@ -1703,13 +1703,14 @@ class _AgentShellState extends State<AgentShell> {
         ? attachment
         : null;
     if (selectedTextFile != null &&
-        !const {'txt', 'md', 'markdown', 'json', 'csv'}.contains(attachment!['extension'])) {
+        !const {'txt', 'md', 'markdown', 'json', 'csv'}
+            .contains(attachment!['extension'])) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-        content: Text(
-          'Not supported: ${attachment['name']} cannot be shared in Computer Use.',
+          content: Text(
+            'Not supported: ${attachment['name']} cannot be shared in Computer Use.',
+          ),
         ),
-      ),
       );
       return;
     }
