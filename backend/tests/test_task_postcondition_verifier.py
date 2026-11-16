@@ -236,6 +236,27 @@ class TaskPostconditionVerifierTests(unittest.TestCase):
         self.assertEqual(result.reason, "verifier_clock_invalid")
         self.assertIsNone(result.attestation_candidate)
 
+    def test_clock_timezone_failure_fails_closed(self):
+        evidence_ids = self.complete_evidence_set()
+
+        class BrokenTimezone(datetime.tzinfo):
+            def utcoffset(self, dt):
+                raise RuntimeError("timezone unavailable")
+
+        verifier = TaskPostconditionVerifier(
+            self.store,
+            clock=lambda: datetime(2026, 11, 14, 10, 0, 20, tzinfo=BrokenTimezone()),
+        )
+        result = verifier.verify(
+            session=self.session,
+            request_id=self.session["request_id"],
+            evidence_ids=evidence_ids,
+        )
+
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(result.reason, "verifier_clock_invalid")
+        self.assertIsNone(result.attestation_candidate)
+
     def test_unverifiable_empty_manifest_never_completes(self):
         session = dict(self.session)
         session["task_postcondition_manifest"] = build_task_postcondition_manifest(self.task)
