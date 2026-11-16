@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/foundation.dart' show Factory;
+import 'package:flutter/gestures.dart' show EagerGestureRecognizer, OneSequenceGestureRecognizer;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -2755,10 +2757,18 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
     // This embedded browser is created only for Hub repositories explicitly
     // marked as gated by the catalog. Public model downloads never reach here.
+    var pageLoading = true;
+    StateSetter? updateDialog;
     final controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(
         NavigationDelegate(
+          onPageStarted: (_) => updateDialog?.call(() {
+            pageLoading = true;
+          }),
+          onPageFinished: (_) => updateDialog?.call(() {
+            pageLoading = false;
+          }),
           onNavigationRequest: (request) {
             return ModelCatalogPresentation.allowsHuggingFaceReviewNavigation(
               request.url,
@@ -2770,68 +2780,86 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       )
       ..loadRequest(Uri.https('huggingface.co', '/$repo'));
 
-    return showDialog<bool>(
+    final result = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog(
-        key: const ValueKey<String>('hf-gated-model-access-dialog'),
-        title: const Text('Model licence / access required'),
-        content: SizedBox(
-          width: 960,
-          height: 620,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'The repository $repo is gated. Licence: $license. '
-                'Review and accept the terms or submit your access request below. '
-                'Hugging Face records the decision; MYAGENT cannot accept terms for you. '
-                'Manual requests may need approval from the repository author.',
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: WebViewWidget(
-                    key: ValueKey<String>('hf-gated-model-webview-$repo'),
-                    controller: controller,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) {
+          updateDialog = setDialogState;
+          final viewport = MediaQuery.sizeOf(dialogContext);
+          return AlertDialog(
+            key: const ValueKey<String>('hf-gated-model-access-dialog'),
+            title: const Text('Model licence / access required'),
+            content: SizedBox(
+              width: viewport.width.clamp(320.0, 960.0),
+              height: viewport.height.clamp(300.0, 620.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'The repository $repo is gated. Licence: $license. '
+                    'Sign in on the Hugging Face page and complete its licence or access step. '
+                    'The button below only checks access again; it cannot accept terms for you. '
+                    'A submitted request may need approval from the repository author.',
                   ),
-                ),
+                  const SizedBox(height: 12),
+                  if (pageLoading) const LinearProgressIndicator(),
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: WebViewWidget(
+                        key: ValueKey<String>('hf-gated-model-webview-$repo'),
+                        controller: controller,
+                        gestureRecognizers:
+                            <Factory<OneSequenceGestureRecognizer>>{
+                          Factory<OneSequenceGestureRecognizer>(
+                            () => EagerGestureRecognizer(),
+                          ),
+                        },
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'If sign-in is unavailable in this embedded window, use the external-browser fallback. The external browser may require signing in separately.',
+                    style: TextStyle(fontSize: 12, color: MyAgentTokens.textSecondary),
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
-              const Text(
-                'If Hugging Face does not allow sign-in in this embedded window, use the external-browser fallback.',
-                style: TextStyle(fontSize: 12, color: MyAgentTokens.textSecondary),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: const Text('Cancel'),
+              ),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final uri = Uri.https('huggingface.co', '/$repo');
+                  final opened = await launchUrl(
+                    uri,
+                    mode: LaunchMode.externalApplication,
+                  );
+                  if (!opened && mounted) {
+                    setState(() => _catalogError = 'Could not open the Hugging Face model page.');
+                  }
+                },
+                icon: const Icon(Icons.open_in_browser),
+                label: const Text('Open in external browser'),
+              ),
+              FilledButton(
+                key: const ValueKey<String>('hf-gated-check-access'),
+                onPressed: pageLoading
+                    ? null
+                    : () => Navigator.of(dialogContext).pop(true),
+                child: const Text('Check access & continue'),
               ),
             ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          OutlinedButton.icon(
-            onPressed: () async {
-              final uri = Uri.https('huggingface.co', '/$repo');
-              final opened = await launchUrl(
-                uri,
-                mode: LaunchMode.externalApplication,
-              );
-              if (!opened && mounted) {
-                setState(() => _catalogError = 'Could not open the Hugging Face model page.');
-              }
-            },
-            icon: const Icon(Icons.open_in_browser),
-            label: const Text('Open in external browser'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('I accepted / requested access — continue'),
-          ),
-        ],
+          );
+        },
       ),
     );
+    updateDialog = null;
+    return result;
   }
 
   String _huggingFaceDownloadErrorMessage(String code) {
@@ -2839,7 +2867,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       case 'HUGGING_FACE_AUTHENTICATION_REQUIRED':
         return 'This model requires Hugging Face sign-in. Connect your account; MYAGENT will resume this download automatically after browser approval.';
       case 'HUGGING_FACE_ACCESS_DENIED':
-        return 'Hugging Face has not granted this account access yet. Accept the model terms or request access on the Hugging Face page, then retry.';
+        return 'Hugging Face still has not granted access to this account. Complete the licence/access step on the model page, then choose “Review access and retry”. The retry button only checks permission; it cannot accept terms. If your access request is pending, wait for the repository owner to approve it. Existing partial download data is retained when safe.';
       case 'INSUFFICIENT_DISK_SPACE':
         return 'There is not enough free disk space. Free space and retry.';
       case 'DOWNLOAD_TIMEOUT':
