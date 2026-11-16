@@ -122,3 +122,13 @@
 - Evidence provenance: terminal output supplied by the developer; the assistant did not execute the local command and no local checkout SHA was supplied.
 - Scope: focused Backend regression tests only. No full Backend suite, live macOS/TCC responsible-process attribution, Desktop/macOS E2E or overall ADR-080 acceptance is claimed.
 - **Status: FOCUSED LOCAL PASS (developer-reported). CU-A remains PARTIAL; CU-B remains BLOCKED.** All ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
+
+## 2026-11-15 — ADR-080 CU-A strict integer schema-version validation (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Developer-reported command from `backend/`:
+  `pytest -q tests/test_task_completion_evidence_store.py tests/test_task_postcondition_evidence_capture.py tests/test_task_postcondition_verifier.py tests/test_task_completion_finalizer.py`
+- Result: **63 passed, 14 subtests passed in 0.31s**.
+- The focused suite includes regressions rejecting boolean `schema_version` values in both recovery journals and persisted evidence records, alongside Evidence Store, postcondition capture, verifier and finalizer coverage.
+- Evidence provenance: terminal output supplied by the developer; the assistant did not execute the local command and no local checkout SHA was supplied.
+- Scope: focused Backend regression tests only. No full Backend suite, live macOS/TCC responsible-process attribution, Desktop/macOS E2E or overall ADR-080 acceptance is claimed.
+- **Status: FOCUSED LOCAL PASS (developer-reported). CU-A remains PARTIAL; CU-B remains BLOCKED.** ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
