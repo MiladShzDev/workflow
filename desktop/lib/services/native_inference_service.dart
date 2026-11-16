@@ -1200,7 +1200,7 @@ Fresh local AX evidence:
           'code_challenge_method': 'S256',
         },
       );
-      final callback = Completer<String>();
+      final callback = Completer<String?>();
       callbackServer.listen((request) async {
         if (request.method != 'GET' ||
             request.uri.path != _huggingFaceOAuthCallbackPath) {
@@ -1224,9 +1224,7 @@ Fresh local AX evidence:
           );
           await request.response.close();
           if (!callback.isCompleted) {
-            callback.completeError(
-              StateError('Hugging Face sign-in was not completed.'),
-            );
+            callback.complete(null);
           }
           return;
         }
@@ -1256,6 +1254,9 @@ Fresh local AX evidence:
       );
       await onAuthorizationRequired(authorizationUri);
       final authorizationCode = await authorizationResult;
+      if (authorizationCode == null) {
+        throw StateError('Hugging Face sign-in was not completed.');
+      }
       await callbackServer.close(force: true);
       callbackServer = null;
       final tokenResponse = await requestClient.post(
