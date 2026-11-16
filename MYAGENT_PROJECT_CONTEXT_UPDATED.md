@@ -142,3 +142,11 @@
 - Focused Backend suite covering Hugging Face review, package download/recovery, native inference API and Ollama pull tests: **76 passed, 20 subtests passed in 1.66s**.
 - This validates the focused Backend regression slice for the Keychain fallback and stable review error-code fixes. It does not claim Desktop formatting/Flutter/analyzer, live download/resume, disk-space or end-to-end GGUF validation.
 - Exact command and evidence provenance are recorded in `docs/history/VALIDATION_LOG.md`.
+
+
+### Hugging Face Desktop OAuth device sign-in — 2026-11-16 (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Replaced manual HF token entry with a browser-based public OAuth Device Authorization Grant in the model catalog. Desktop displays the user code, polls for consent and stores the OAuth access token through the authenticated loopback Backend endpoint in the OS-native SecretStore.
+- No Client Secret is embedded; the OAuth app must grant `read-repos` and `gated-repos`. Public model access remains available without sign-in. Gated download authentication errors guide the user to connect and retry Download / Resume.
+- Added regressions for successful device authorization/token persistence and user denial. Local Dart format, Flutter tests/analyzer and live browser/gated/public/resume checks remain pending; no PASS is claimed.
+- Details: `docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md`, `docs/03_ARCHITECTURE_DECISIONS.md`, `docs/history/VALIDATION_LOG.md`.
