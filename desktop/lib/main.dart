@@ -535,6 +535,7 @@ class _AgentShellState extends State<AgentShell> {
       conversationError = null;
       _computerUseEnabled = false;
       _pendingComputerUseTextFile = null;
+      _pendingChatImage = null;
       controller.clear();
     });
     final transcript = await TaskService.getConversation(id);
