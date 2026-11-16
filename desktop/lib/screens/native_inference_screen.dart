@@ -2620,6 +2620,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         return 'Hugging Face is rate-limiting requests. Wait briefly before retrying.';
       case 'HUGGING_FACE_SERVICE_UNAVAILABLE':
         return 'Hugging Face is temporarily unavailable.';
+      case 'HUGGING_FACE_FILE_NOT_FOUND':
+        return 'The selected file is not present at this Hugging Face revision.';
+      case 'HUGGING_FACE_HTTP_ERROR':
+        return 'Hugging Face rejected the request. Check the repository, revision and access permissions.';
+      case 'MODEL_DOWNLOAD_INTERNAL_ERROR':
+        return 'The download stopped because of an unexpected internal error. Retry and report the error code if it repeats.';
       case 'STORAGE_PERMISSION_DENIED':
         return 'MYAGENT cannot write to the model folder. Check folder permissions.';
       case 'STORAGE_IO_ERROR':
