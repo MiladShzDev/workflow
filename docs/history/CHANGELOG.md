@@ -1,3 +1,8 @@
+## 2026-11-16 — Validate GGUF Vision staging guard regression
+
+- Developer-reported local Backend command `pytest -q tests/test_bundled_runtime.py`: **9 passed in 0.06s**.
+- The focused guard/manifest regression suite is validated. Clean macOS app build, code signing, staged runtime inventory and real Gemma image inference remain pending.
+
 ## 2026-11-16 — Require llama-server in the Xcode staged-payload completeness check
 
 - Fixed the Xcode build phase that could accept an existing text-inference payload as complete without checking for `llama-server`. Such a payload left text chat working but made GGUF image requests unavailable.
