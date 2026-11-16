@@ -1,3 +1,11 @@
+## 2026-11-16 — GGUF vision macOS model/projector path assertion follow-up (TEST FIX COMMITTED; LOCAL RERUN PENDING)
+
+- The developer's subsequent run isolated a remaining assertion defect in test_runs_server_with_main_model_and_projector_and_posts_image_data_url: the test still searched the process argument tuple for the original /var/folders/... spelling, while production correctly passes the resolved /private/var/folders/... path on macOS.
+- Updated the test to compare the --model and --mmproj argument values as Path objects against each fixture's resolved path. This verifies filesystem identity/canonical path behavior without depending on the temporary-directory symlink spelling. Runtime implementation is unchanged.
+- Test commit: eed97653f8330e46f5eb5b86590ca66e0e783589.
+- Required local validation from backend/: python -m unittest tests.test_gguf_vision_inference -v, then rerun the previously reported 87-test suite and the supplied compileall command.
+- Status: test source committed on main; no local rerun has been performed by the assistant. The prior 87-test run remains FAIL until rerun evidence is supplied. No PASS is claimed.
+
 ## 2026-11-16 — GGUF vision first local Backend validation (DEVELOPER-REPORTED FAIL; TEST FIXES COMMITTED; RE-RUN PENDING)
 
 **Command (run by developer from `backend/`):**
