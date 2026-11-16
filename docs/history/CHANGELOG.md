@@ -144,3 +144,10 @@
 
 - The loopback callback now completes with a nullable no-code result on `access_denied`; the main awaited OAuth flow raises the expected `StateError`. This avoids an unhandled `Completer.completeError` occurring before the caller consumes the callback future.
 - Developer-reported validation immediately before this fix: 54 tests passed and the denial test failed; `flutter analyze` reported 90 info-level issues and no errors/warnings. Re-run required; no PASS is claimed.
+
+
+## 2026-11-16 — Hugging Face Desktop OAuth focused tests pass
+
+- Developer-reported `flutter test test/native_inference_service_test.dart`: **55 tests passed** after the OAuth denial callback fix.
+- Developer-reported `flutter analyze`: 90 info-level diagnostics, with no warning/error diagnostics in the supplied output.
+- Live browser authorization, public/gated downloads, resume and end-to-end inference remain unverified.
