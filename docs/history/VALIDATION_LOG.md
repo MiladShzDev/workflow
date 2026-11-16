@@ -1,3 +1,17 @@
+## 2026-11-16 — Gated Hugging Face system-browser handoff (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Changed gated model licence review from an embedded WebView to the operating system's external browser. This removes the embedded WebView scrolling path and uses the browser profile used by OAuth authorization.
+- OAuth bearer token remains in Backend's OS-native SecretStore; no token is copied into browser cookies, headers, JavaScript or page state. User acceptance remains manual; package access is checked using the stored credential.
+- Source commit: `267ef3c156bd8b5dae21ef6115b381eab493625f`.
+- Commands to run from `desktop/`:
+  ```bash
+  dart format --set-exit-if-changed lib/screens/native_inference_screen.dart
+  flutter test test/native_inference_service_test.dart test/models/model_catalog_presentation_test.dart
+  flutter analyze
+  ```
+- Manual checks: connect MYAGENT to Hugging Face in the system browser; select a gated model; confirm its page opens in that browser/profile; complete sign-in and licence/access step using the connected account; return and choose Check access & continue; verify immediate approval proceeds and pending/manual approval remains denied with a clear retry path; confirm public downloads are unchanged.
+- Evidence: source committed through GitHub; the assistant did not execute local Dart/Flutter commands. **No PASS is claimed. Status: SOURCE COMMITTED; LOCAL VALIDATION PENDING.**
+
 ## 2026-11-16 — Gated Hugging Face WebView scrolling and access retry (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added an eager gesture recognizer to the embedded `WebViewWidget`, responsive viewport sizing, and page-load progress feedback.
