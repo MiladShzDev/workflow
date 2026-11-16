@@ -239,3 +239,13 @@
 - Developer ran `flutter analyze`: reported **101 issues**, comprising analyzer info-level findings and a warning. No error-level diagnostic appears in the supplied output. Findings include pre-existing project-wide lint debt and findings in touched files; this is not a clean-analyzer PASS.
 - Follow-up source cleanup commits `29e367d2ce04e48a324c0dcaa3f1ee5d40cce344` and `ecb0cc79fc7a9687342a9eb4bef911dc3b550e3b` address the tuning-store unnecessary non-null assertion/constructor/list-element lints and the new test's relative lib import. These follow-ups have not yet been revalidated locally.
 - **Status: FOCUSED TESTS PASS (developer-reported); FORMAT PASS; ANALYZER NOT CLEAN; POST-CLEANUP REVALIDATION PENDING.** Real GGUF inference with a captured Backend effective-settings report is still required for end-to-end acceptance.
+
+## 2026-11-16 — Hugging Face package download reliability (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Implemented OS SecretStore-backed Hugging Face token management, authenticated loopback credential endpoints, origin-scoped bearer authorization, HTTP error classification, disk-space preflight and explicit network/storage error categories.
+- Preserved `.myagent.partial` files and existing task recovery journal behavior for retryable failures; tokens are transient in-memory task state only and are excluded from journal serialization.
+- Added focused Backend tests for token validation, authorization header scope, redirect credential stripping, disk-space checks, credential endpoint access control and token secrecy. Existing Ollama pull regression tests remain part of the validation gate.
+- **Not validated yet.** Developer must run the commands below from the local checkout and report the complete output. Do not treat this batch as accepted until focused tests and formatter checks complete.
+- Backend: `cd backend && pytest -q tests/test_hugging_face_model_package_download.py tests/test_hugging_face_model_package_recovery.py tests/test_native_inference_api.py tests/test_ollama_model_pull.py`
+- Desktop: `cd desktop && dart format --set-exit-if-changed lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart && flutter test test/native_inference_service_test.dart`
+- Manual checks: gated/private HF repository with a read token; invalid token; public repository without a token; interrupt/resume; insufficient free space; verify no Authorization header reaches redirected CDN/Xet hosts; verify Ollama pull remains unchanged.
