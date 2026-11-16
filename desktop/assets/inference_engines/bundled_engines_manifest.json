@@ -77,7 +77,7 @@
           "Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-server",
           "Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-gguf"
         ],
-        "smoke_test": "Load a separately provisioned test GGUF, run a deterministic short prompt, assert non-empty generated tokens and exit status 0."
+        "smoke_test": "Load a separately provisioned test GGUF, run a deterministic short prompt, assert non-empty generated tokens and exit status 0; separately load a compatible mmproj and test one local image through llama-server."
       },
       "package_status": "not_packaged",
       "signature_verified": false,
