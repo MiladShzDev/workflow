@@ -722,6 +722,7 @@ async def generate_with_local_ollama(request: dict):
             "provider_id", "conversation_id", "request_id",
             "disclosure_id", "disclosure_digest",
             "visual_evidence_ref", "operation_id", "approval_id", "operation_digest",
+            "image_base64", "image_media_type",
         }
         or not {"model", "prompt"}.issubset(request)
     ):
@@ -736,6 +737,41 @@ async def generate_with_local_ollama(request: dict):
             raise HTTPException(status_code=422, detail={"code": "INVALID_TEXT_DISCLOSURE_IDENTITY"})
         if not isinstance(disclosure_digest, str) or len(disclosure_digest) != 64 or any(c not in "0123456789abcdef" for c in disclosure_digest):
             raise HTTPException(status_code=422, detail={"code": "INVALID_TEXT_DISCLOSURE_DIGEST"})
+
+    has_attached_image = "image_base64" in request or "image_media_type" in request
+    attached_image: bytes | None = None
+    if has_attached_image:
+        if (
+            "image_base64" not in request
+            or "image_media_type" not in request
+            or request.get("computer_use_enabled") is True
+            or disclosure_id is not None
+            or any(request.get(key) is not None for key in (
+                "visual_evidence_ref", "operation_id", "approval_id", "operation_digest"
+            ))
+        ):
+            raise HTTPException(status_code=422, detail={"code": "ATTACHMENT_NOT_SUPPORTED_WITH_COMPUTER_USE"})
+        encoded_image = request.get("image_base64")
+        media_type = request.get("image_media_type")
+        if (
+            not isinstance(encoded_image, str)
+            or len(encoded_image) > 5_600_000
+            or media_type not in {"image/jpeg", "image/png", "image/webp"}
+        ):
+            raise HTTPException(status_code=422, detail={"code": "UNSUPPORTED_IMAGE_ATTACHMENT"})
+        try:
+            attached_image = base64.b64decode(encoded_image, validate=True)
+        except (binascii.Error, ValueError) as exc:
+            raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_ATTACHMENT"}) from exc
+        if not 1 <= len(attached_image) <= 4 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail={"code": "IMAGE_ATTACHMENT_TOO_LARGE"})
+        signature_valid = (
+            (media_type == "image/jpeg" and attached_image.startswith(b"\\xff\\xd8\\xff"))
+            or (media_type == "image/png" and attached_image.startswith(b"\\x89PNG\\r\\n\\x1a\\n"))
+            or (media_type == "image/webp" and attached_image.startswith(b"RIFF") and attached_image[8:12] == b"WEBP")
+        )
+        if not signature_valid:
+            raise HTTPException(status_code=422, detail={"code": "IMAGE_ATTACHMENT_CONTENT_TYPE_MISMATCH"})
     request_id = _register_local_inference_request(
         metadata, request["prompt"], provider="local-ollama",
         computer_use_enabled=request.get("computer_use_enabled", False),
@@ -795,6 +831,8 @@ async def generate_with_local_ollama(request: dict):
                 "model": request["model"],
                 "prompt": inference_prompt,
             }
+            if visual_image is not None and attached_image is not None:
+                raise HTTPException(status_code=422, detail={"code": "MULTIPLE_IMAGE_SOURCES_NOT_SUPPORTED"})
             if visual_image is not None:
                 inference_arguments["image"] = visual_image
                 inference_arguments["before_image_send"] = lambda: (
@@ -802,6 +840,18 @@ async def generate_with_local_ollama(request: dict):
                         request, metadata, model_id=request["model"]
                     )
                 )
+            elif attached_image is not None:
+                inference_arguments["image"] = attached_image
+
+                def validate_user_attachment_dispatch() -> None:
+                    if request_id is None:
+                        return
+                    from core.agent_container import container
+                    state = container.request_manager.get(request_id)
+                    if not isinstance(state, dict) or state.get("status") != "running":
+                        raise OllamaInferenceError("local_request_not_active")
+
+                inference_arguments["before_image_send"] = validate_user_attachment_dispatch
             result = await OllamaInferenceService().generate(**inference_arguments)
             return _local_cu_response(
                 result, metadata if request.get("computer_use_enabled", False) else None,
@@ -809,6 +859,8 @@ async def generate_with_local_ollama(request: dict):
         except OllamaInferenceError as exc:
             code = str(exc).upper()
             status_code = 504 if str(exc) == "inference_timeout" else 400
+            if str(exc) == "model_not_vision_capable":
+                status_code = 422
             if str(exc) == "ollama_inference_unavailable":
                 status_code = 503
             raise HTTPException(status_code=status_code, detail={"code": code}) from exc
