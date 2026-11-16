@@ -1082,7 +1082,11 @@ async def start_hugging_face_model_package_download(payload: dict):
         root = storage.model_root.resolve(strict=True)
         if storage.model_root.is_symlink() or not root.is_dir() or root != storage.model_root:
             raise ManagedInferenceStorageError("unsafe_model_store_root")
-    except (ValueError, TypeError, HuggingFaceReviewError) as exc:
+    except HuggingFaceReviewError as exc:
+        code = str(exc).upper()
+        status_code = 401 if "AUTHENTICATION_REQUIRED" in code else 403 if "ACCESS_DENIED" in code else 502
+        raise HTTPException(status_code=status_code, detail={"code": code}) from exc
+    except (ValueError, TypeError) as exc:
         raise HTTPException(status_code=422, detail={"code": "MODEL_PACKAGE_REVIEW_FAILED"}) from exc
     except ManagedInferenceStorageError as exc:
         raise HTTPException(status_code=503, detail={"code": "MODEL_STORE_NOT_READY"}) from exc
@@ -1125,8 +1129,8 @@ async def get_hugging_face_download_credential_status():
     try:
         store = _hugging_face_secret_store()
         return {"configured": store.has(_HF_DOWNLOAD_TOKEN_REFERENCE), "secret_value_returned": False}
-    except Exception:
-        return {"configured": False, "secret_value_returned": False, "credential_store_available": False}
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail={"code": "HUGGING_FACE_CREDENTIAL_STORE_UNAVAILABLE"}) from exc
 
 
 @router.put("/hugging-face/credential", dependencies=[Depends(require_local_desktop_client)])
