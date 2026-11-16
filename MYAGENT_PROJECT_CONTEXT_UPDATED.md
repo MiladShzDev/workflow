@@ -93,3 +93,10 @@
 - Corrected regression fixture writes a single JSON escape for an unpaired Unicode surrogate, exercising UTF-8 canonicalization failure; fixture correction commit: `27adec39326718ba979fdf7786b1cf070e40db7d`.
 - Developer-reported focused Backend validation: **44 passed, 5 subtests passed in 0.20s** across attestation store, finalizer and verifier suites.
 - Focused validation only. Live macOS/TCC responsible-process attribution and final ADR-080 E2E remain outstanding. CU-A remains PARTIAL; CU-B remains BLOCKED. See `docs/history/VALIDATION_LOG.md`.
+
+
+### CU-A attestation candidate Unicode-scalar validation — focused validation passed (2026-11-15; DEVELOPER-REPORTED)
+
+- Candidate text validation now rejects strings containing unpaired Unicode surrogates before canonical digest calculation; regression fixture uses an actual surrogate via `chr(0xD800)`. Fixture correction commit: `102bca6b9a7779c17f3b523279284119cce99b86`.
+- Developer-reported focused Backend validation: **45 passed, 5 subtests passed in 0.19s** across attestation store, finalizer and verifier suites.
+- Focused validation only. Live macOS/TCC responsible-process attribution and final ADR-080 E2E remain outstanding. CU-A remains PARTIAL; CU-B remains BLOCKED. See `docs/history/VALIDATION_LOG.md`.
