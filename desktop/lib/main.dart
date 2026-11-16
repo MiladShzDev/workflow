@@ -16,6 +16,7 @@ import 'services/bridge_server.dart';
 import 'services/backend_supervisor.dart';
 import 'services/task_service.dart';
 import 'services/provider_definition_service.dart';
+import 'models/gguf_artifact_policy.dart';
 import 'services/native_inference_service.dart';
 import 'services/computer_use_ingress_service.dart';
 import 'services/computer_use_operation_service.dart';
@@ -162,7 +163,16 @@ class _AgentShellState extends State<AgentShell> {
       );
       if (!mounted) return;
       final enabled = loaded
-          .where((provider) => provider['enabled'] == true)
+          .where((provider) {
+            if (provider['enabled'] != true) return false;
+            final configuration = provider['configuration'];
+            return !(provider['provider_type'] == 'local' &&
+                configuration is Map &&
+                configuration['model_kind'] == 'gguf' &&
+                GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(
+                  configuration['model_path']?.toString(),
+                ));
+          })
           .toList(growable: false);
       setState(() {
         chatProviders = enabled;
