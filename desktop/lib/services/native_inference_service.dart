@@ -466,6 +466,8 @@ Fresh local AX evidence:
   static Future<Map<String, dynamic>> generateWithLocalOllama({
     required String model,
     required String prompt,
+    List<int>? imageBytes,
+    String? imageMediaType,
     bool computerUseEnabled = false,
     String? providerId,
     String? conversationId,
@@ -705,6 +707,91 @@ Fresh local AX evidence:
     }
   }
 
+  static Future<Map<String, dynamic>> generateWithLocalGGUFVision({
+    required String modelPath,
+    required String prompt,
+    required List<int> imageBytes,
+    required String imageMediaType,
+    int maxTokens = 512,
+    int threads = 4,
+    int gpuLayers = 0,
+    int contextSize = 4096,
+    String? requestId,
+    http.Client? client,
+  }) async {
+    final validImage = imageBytes.isNotEmpty &&
+        imageBytes.length <= 4 * 1024 * 1024 &&
+        ((imageMediaType == 'image/jpeg' &&
+                imageBytes.length >= 3 &&
+                imageBytes[0] == 0xff &&
+                imageBytes[1] == 0xd8 &&
+                imageBytes[2] == 0xff) ||
+            (imageMediaType == 'image/png' &&
+                imageBytes.length >= 8 &&
+                imageBytes[0] == 0x89 &&
+                imageBytes[1] == 0x50 &&
+                imageBytes[2] == 0x4e &&
+                imageBytes[3] == 0x47) ||
+            (imageMediaType == 'image/webp' &&
+                imageBytes.length >= 12 &&
+                String.fromCharCodes(imageBytes.sublist(0, 4)) == 'RIFF' &&
+                String.fromCharCodes(imageBytes.sublist(8, 12)) == 'WEBP'));
+    if (!validImage ||
+        modelPath.trim().isEmpty ||
+        prompt.trim().isEmpty ||
+        prompt.length > 100000 ||
+        maxTokens < 1 ||
+        maxTokens > 2048 ||
+        threads < 1 ||
+        threads > 64 ||
+        gpuLayers < 0 ||
+        gpuLayers > 999 ||
+        contextSize < 512 ||
+        contextSize > 32768) {
+      throw ArgumentError('Select a supported image and GGUF model; image limit is 4 MiB.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/gguf/vision-generate'),
+            headers: const {'content-type': 'application/json'},
+            body: jsonEncode({
+              'model_path': modelPath.trim(),
+              'prompt': prompt,
+              'image_base64': base64Encode(imageBytes),
+              'image_media_type': imageMediaType,
+              'max_tokens': maxTokens,
+              'threads': threads,
+              'gpu_layers': gpuLayers,
+              'context_size': contextSize,
+              if (requestId != null) 'request_id': requestId.trim(),
+            }),
+          )
+          .timeout(const Duration(minutes: 11));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('GGUF vision response must be a JSON object.');
+      }
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('GGUF vision inference failed: ${code ?? 'HTTP_${response.statusCode}'}');
+      }
+      if (decoded['status'] != 'completed' ||
+          decoded['model_path'] != modelPath.trim() ||
+          decoded['response'] is! String ||
+          decoded['generation_enabled'] != true ||
+          decoded['model_loaded'] != true) {
+        throw const FormatException('GGUF vision response did not satisfy the generation contract.');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   /// Extracts one typed Computer Use action from untrusted model text.
   ///
   /// Models may wrap JSON in Markdown fences or short explanatory text. This
@@ -882,10 +969,27 @@ Fresh local AX evidence:
           visualEvidenceRef != null ||
           operationId != null ||
           approvalId != null ||
-          operationDigest != null) {
+          operationDigest != null ||
+          computerUseEnabled) {
         throw ArgumentError(
-          'Native GGUF Chat does not support shared image or text-file data yet.',
+          'GGUF image analysis is available only in ordinary Local Chat, outside Computer Use.',
         );
+      }
+      if (imageBytes != null) {
+        if (imageMediaType == null) {
+          throw ArgumentError('The selected image media type is required.');
+        }
+        return generateWithLocalGGUFVision(
+          modelPath: modelPath,
+          prompt: prompt,
+          imageBytes: imageBytes,
+          imageMediaType: imageMediaType,
+          requestId: requestId,
+          client: client,
+        );
+      }
+      if (imageMediaType != null) {
+        throw ArgumentError('Image bytes are required when an image media type is supplied.');
       }
       return generateWithLocalGGUF(
         modelPath: modelPath,
