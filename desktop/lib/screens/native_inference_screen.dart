@@ -144,6 +144,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       );
 
   bool _hasUnsavedTuningChanges({required bool metalSupported}) =>
+      _tuningError != null ||
       !_currentTuning(metalSupported: metalSupported)
           .hasSameValues(_savedTuning);
 
