@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 
 from agent.inference.models import ModelFormat, ModelInspection
+from agent.inference.gguf_artifacts import is_auxiliary_gguf_artifact
 from agent.inference.ollama_discovery import OllamaDiscoveryError, OllamaDiscoveryService
 from agent.inference.runtime import RuntimeRegistry
 from agent.inference.system_profiler import SystemProfiler
@@ -205,7 +206,7 @@ async def list_managed_gguf_models():
         models = []
         for path in sorted(root.iterdir(), key=lambda item: item.name.lower()):
             try:
-                if path.suffix.lower() != ".gguf" or path.is_symlink() or not path.is_file():
+                if path.suffix.lower() != ".gguf" or is_auxiliary_gguf_artifact(path.name) or path.is_symlink() or not path.is_file():
                     continue
                 resolved = path.resolve(strict=True)
                 if resolved.parent != root or not resolved.is_file():
@@ -241,7 +242,7 @@ async def list_managed_gguf_models():
                     if not isinstance(entry, dict) or not isinstance(entry.get("filename"), str):
                         continue
                     relative = Path(entry["filename"])
-                    if relative.is_absolute() or ".." in relative.parts or relative.suffix.lower() != ".gguf":
+                    if relative.is_absolute() or ".." in relative.parts or relative.suffix.lower() != ".gguf" or is_auxiliary_gguf_artifact(relative.name):
                         continue
                     artifact = package_root.joinpath(*relative.parts)
                     if artifact.is_symlink() or not artifact.is_file():
