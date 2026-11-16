@@ -214,3 +214,11 @@
 - Evidence provenance: terminal output supplied by the developer; the assistant did not execute the local command.
 - Scope: focused Backend regression tests only. No full Backend suite, live macOS/TCC responsible-process attribution, Desktop/macOS E2E or overall ADR-080 acceptance is claimed.
 - **Status: FOCUSED LOCAL PASS (developer-reported). CU-A remains PARTIAL; CU-B remains BLOCKED.** ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
+
+## 2026-11-16 — Local AI Hardware & Model Tuning (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Scope: Desktop Hardware & Model Tuning UI, per-user settings persistence, and local GGUF provider parameter wiring.
+- Source commits: `ca690e4d8d855fd2159717dfa8497b20f488a667`, `50f36cfb227722c0e18c683e0ef631824bd2e49d`, `1d1ee809c9263c8458211d32c16356209f49ac94`, `f5d956d668bbaa06d562776d19e79cfcd8631c51`, `9ed5a8bd1f29c32a21fdfcfa2e441863e69059cd`, `6249efb3828fd9712529f0f54dfed23fe9377028`, `57d91c54dc034f047eb75ac09e76e67f45f69521`, `56585afdf19e66c300665ab0accb968dec1f22fa`, `c40ce1d57786a356f65c41bbcfaa1a9cbc09287d`, `892fdeadbde0f37e1e398338f383151ffddc1d17`, `179a305f06fae7ae875bfdd94855b26d71576f67`.
+- Added focused tests: `desktop/test/native_inference_tuning_settings_test.dart`. Existing Backend tests already assert that valid `threads`, `gpu_layers` and `context_size` values map to `--threads`, `--n-gpu-layers` and `--ctx-size` respectively.
+- Commands not run by the assistant: `dart format --set-exit-if-changed lib/screens/native_inference_screen.dart lib/screens/provider_panel.dart lib/services/native_inference_tuning_settings.dart test/native_inference_tuning_settings_test.dart`; `flutter test test/native_inference_tuning_settings_test.dart test/native_inference_service_test.dart test/screens/provider_panel_dynamic_test.dart`; `flutter analyze`; real local GGUF inference.
+- **Status: SOURCE UPDATED; LOCAL VALIDATION PENDING.** No test/build PASS is claimed. Run the commands from `desktop/` on the developer's machine and verify the resulting Backend response includes the saved inference settings. Ollama is intentionally outside this tuning contract.
