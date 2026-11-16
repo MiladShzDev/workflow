@@ -117,3 +117,10 @@
 - Prevented free-form exception messages from leaking through the metadata review API error-code field.
 - Only exact authentication-required/access-denied service codes map to dedicated 401/403 responses; generic failures use HTTP 502 and `HUGGING_FACE_REVIEW_FAILED`.
 - Added API regression coverage. Developer-reported focused run before this fix: **1 failed, 74 passed, 18 subtests passed**; revalidation remains pending.
+
+
+## 2026-11-16 — Hugging Face focused Backend regression validation passed
+
+- Developer-reported focused suite: **76 passed, 20 subtests passed in 1.66s** across Hugging Face review, package download, recovery, native inference API and Ollama pull tests.
+- This confirms the regression fixes for optional Keychain fallback and stable metadata-review error codes within the focused Backend suite.
+- Desktop formatting/Flutter validation and manual download/resume/end-to-end checks remain separate and are not claimed as passed.
