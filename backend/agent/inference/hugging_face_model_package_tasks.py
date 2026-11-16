@@ -202,7 +202,7 @@ class HuggingFaceModelPackageTaskManager:
         except httpx.TimeoutException:
             record.status = "failed"
             record.error_code = "DOWNLOAD_TIMEOUT"
-        except httpx.NetworkError:
+        except httpx.TransportError:
             record.status = "failed"
             record.error_code = "DOWNLOAD_NETWORK_ERROR"
         except OSError as exc:
@@ -247,6 +247,10 @@ class HuggingFaceModelPackageTaskManager:
             if item and item.status == "cancelling":
                 item.status = "cancelled"
                 item.error_code = "MODEL_DOWNLOAD_CANCELLED"
+            if item:
+                # Cancellation can win before _run starts; clear the transient
+                # credential here as well as in _run's finally block.
+                item.hf_token = None
                 self._persist(item)
             return item.snapshot() if item else None
 
