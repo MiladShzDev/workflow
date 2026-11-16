@@ -147,6 +147,6 @@
 ### Hugging Face Desktop OAuth PKCE browser sign-in — 2026-11-16 (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Replaced manual HF token entry and device-code copy/paste with public OAuth Authorization Code + PKCE (S256). Desktop opens the browser, receives the authorization code through a one-shot loopback callback, and stores the resulting access token through the authenticated Backend endpoint in the OS-native SecretStore.
-- No Client Secret is embedded. The OAuth app must grant `read-repos` and `gated-repos` and register `http://127.0.0.1/oauth/callback`; public model access remains available without sign-in. A gated package automatically retries after successful browser approval.
+- No Client Secret is embedded. The OAuth app must grant only `gated-repos` and register `http://127.0.0.1/oauth/callback`; public model access remains available without sign-in. A gated package automatically retries after successful browser approval.
 - Added regressions for PKCE parameters, callback state validation, token persistence and user denial. Local Dart format, Flutter tests/analyzer and live browser/gated/public/resume checks remain pending; no PASS is claimed.
 - Details: `docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md`, `docs/03_ARCHITECTURE_DECISIONS.md`, `docs/history/VALIDATION_LOG.md`.
