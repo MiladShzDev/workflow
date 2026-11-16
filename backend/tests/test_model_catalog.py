@@ -195,6 +195,7 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
                 "tags": ["text-to-image"],
                 "downloads": 1200,
                 "likes": 35,
+                "gated": "auto",
                 "cardData": {"thumbnail": "https://cdn.example/model.png"},
             }], {}),
         ), patch(
@@ -209,6 +210,7 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(results[0]["task_label"], "Image generation")
         self.assertEqual(results[0]["downloads"], 1200)
         self.assertEqual(results[0]["likes"], 35)
+        self.assertTrue(results[0]["gated"])
         self.assertEqual(results[0]["trust_tier"], "verified_publisher")
 
     async def test_search_ignores_non_https_model_card_thumbnail(self):
