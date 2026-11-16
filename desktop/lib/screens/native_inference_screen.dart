@@ -2791,8 +2791,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             key: const ValueKey<String>('hf-gated-model-access-dialog'),
             title: const Text('Model licence / access required'),
             content: SizedBox(
-              width: viewport.width.clamp(320.0, 960.0),
-              height: viewport.height.clamp(300.0, 620.0),
+              width: (viewport.width - 64).clamp(280.0, 960.0).toDouble(),
+              height: (viewport.height - 240).clamp(240.0, 560.0).toDouble(),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
