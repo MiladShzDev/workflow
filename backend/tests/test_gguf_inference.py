@@ -90,7 +90,7 @@ Exiting..."""
     async def test_strips_assistant_role_label_from_generated_text(self):
         self.assertEqual(
             GGUFInferenceService._extract_response(
-                "Assistant: The image shows a white M.\\n", "Describe image"
+                "Assistant: The image shows a white M.\n", "Describe image"
             ),
             "The image shows a white M.",
         )
