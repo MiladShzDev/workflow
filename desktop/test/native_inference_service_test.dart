@@ -1336,6 +1336,7 @@ Return only the text actually captured by the trusted local observation mechanis
     'Hugging Face OAuth PKCE returns to Desktop and stores the token',
     () async {
       await _initializeLocalBackendAuthForTest();
+      const oauthAccessToken = 'hf_oauth_${'a' * 564}';
       var exchangeRequests = 0;
       var authorizationOpened = false;
       String? authorizationChallenge;
@@ -1360,7 +1361,7 @@ Return only the text actually captured by the trusted local observation mechanis
           expect(request.headers['authorization'], isNull);
           return http.Response(
             jsonEncode({
-              'access_token': 'hf_oauth_test_access_token_12345',
+              'access_token': oauthAccessToken,
               'token_type': 'bearer',
             }),
             200,
@@ -1375,7 +1376,7 @@ Return only the text actually captured by the trusted local observation mechanis
             'Bearer ${'a' * 64}',
           );
           expect(jsonDecode(request.body), {
-            'token': 'hf_oauth_test_access_token_12345',
+            'token': oauthAccessToken,
           });
           return http.Response(
             jsonEncode({
