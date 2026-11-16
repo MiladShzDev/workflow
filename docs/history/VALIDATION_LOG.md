@@ -231,3 +231,11 @@
 
 - Final UI wording follow-up commit: `a2a222d192822b572d9f931a8ad067c84bdce44c`; the clean state no longer claims a settings file was saved when first-run defaults are active.
 - Added a request-body regression assertion for the GGUF `max_tokens` value (in addition to threads/GPU layers/context): source commit `a9484607ee77342bb5d6f847e387eae39a011cec`. Runtime settings are also surfaced from the Backend response in ProviderPanel (source commit `04a7cbcb08eb56421b92540c479d87c61c6d2509`, follow-up reset `04b5f0f7b4e12086f348b9243a44300c64627a7f`). Local execution remains pending.
+
+## 2026-11-16 — Local AI hardware tuning validation (DEVELOPER-REPORTED)
+
+- From `desktop/`, developer ran `dart format` over the five affected Dart files: **5 files formatted**. A second `dart format --set-exit-if-changed` reported **0 files changed**.
+- Developer ran `flutter test test/native_inference_tuning_settings_test.dart test/native_inference_service_test.dart test/screens/provider_panel_dynamic_test.dart`: **all tests passed (+65)**.
+- Developer ran `flutter analyze`: reported **101 issues**, comprising analyzer info-level findings and a warning. No error-level diagnostic appears in the supplied output. Findings include pre-existing project-wide lint debt and findings in touched files; this is not a clean-analyzer PASS.
+- Follow-up source cleanup commits `29e367d2ce04e48a324c0dcaa3f1ee5d40cce344` and `ecb0cc79fc7a9687342a9eb4bef911dc3b550e3b` address the tuning-store unnecessary non-null assertion/constructor/list-element lints and the new test's relative lib import. These follow-ups have not yet been revalidated locally.
+- **Status: FOCUSED TESTS PASS (developer-reported); FORMAT PASS; ANALYZER NOT CLEAN; POST-CLEANUP REVALIDATION PENDING.** Real GGUF inference with a captured Backend effective-settings report is still required for end-to-end acceptance.
