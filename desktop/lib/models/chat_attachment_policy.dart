@@ -35,6 +35,79 @@ class ChatAttachmentPolicy {
     'ini',
     'log',
     'sql',
+    'mdx',
+    'rst',
+    'tex',
+    'jsonl',
+    'ndjson',
+    'tsv',
+    'properties',
+    'conf',
+    'cfg',
+    'env',
+    'go',
+    'rs',
+    'rb',
+    'php',
+    'swift',
+    'kt',
+    'kts',
+    'cs',
+    'scala',
+    'lua',
+    'r',
+    'ipynb',
+    'jsx',
+    'tsx',
+    'vue',
+    'svelte',
+    'graphql',
+    'proto',
+    'gradle',
+    'bat',
+    'ps1',
+    'pl',
+    'ex',
+    'exs',
+    'hs',
+    'clj',
+    'elm',
+    'm',
+    'mm',
+    'vb',
+    'fs',
+    'fsx',
+    'tf',
+    'tfvars',
+    'hcl',
+    'nix',
+    'diff',
+    'patch',
+    'po',
+    'pot',
+    'strings',
+    'dockerignore',
+    'gitignore',
+    'editorconfig',
+    'npmrc',
+    'nvmrc',
+    'prettierrc',
+    'eslintrc',
+    'babelrc',
+    'gitattributes',
+    'gitmodules',
+    'gitconfig',
+  };
+
+  static const Set<String> textBasenames = {
+    'dockerfile',
+    'containerfile',
+    'makefile',
+    'gemfile',
+    'rakefile',
+    'procfile',
+    'justfile',
+    'brewfile',
   };
 
   static const Set<String> imageExtensions = {
@@ -47,11 +120,16 @@ class ChatAttachmentPolicy {
   static String extensionOf(String filename) {
     final name = filename.trim();
     final dot = name.lastIndexOf('.');
-    if (dot <= 0 || dot == name.length - 1) return '';
+    if (dot == 0 && name.length > 1) {
+      return name.substring(1).toLowerCase();
+    }
+    if (dot < 0 || dot == name.length - 1) return '';
     return name.substring(dot + 1).toLowerCase();
   }
 
   static ChatAttachmentKind classify(String filename) {
+    final basename = filename.trim().toLowerCase();
+    if (textBasenames.contains(basename)) return ChatAttachmentKind.text;
     final extension = extensionOf(filename);
     if (textExtensions.contains(extension)) return ChatAttachmentKind.text;
     if (imageExtensions.contains(extension)) return ChatAttachmentKind.image;
@@ -64,6 +142,9 @@ class ChatAttachmentPolicy {
         'md' || 'markdown' => 'text/markdown',
         'json' => 'application/json',
         'csv' => 'text/csv',
+        'tsv' => 'text/tab-separated-values',
+        'jsonl' || 'ndjson' => 'application/x-ndjson',
+        'ipynb' => 'application/json',
         'xml' => 'application/xml',
         'yaml' || 'yml' => 'application/yaml',
         'html' || 'htm' => 'text/html',
