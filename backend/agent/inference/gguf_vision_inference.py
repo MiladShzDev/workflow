@@ -40,8 +40,8 @@ class GGUFVisionInferenceService:
         self,
         executable_path: str | Path | None,
         *,
-        startup_timeout_seconds: float = 30.0,
-        generation_timeout_seconds: float = 600.0,
+        startup_timeout_seconds: float = 60.0,
+        generation_timeout_seconds: float = 540.0,
     ):
         if not 1 <= startup_timeout_seconds <= 120:
             raise ValueError("invalid_vision_startup_timeout")
