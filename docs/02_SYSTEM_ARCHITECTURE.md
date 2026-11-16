@@ -1,3 +1,11 @@
+## Current ordinary Chat attachment boundary — 2026-11-16 (ADR-082)
+
+Ordinary Chat uses one general paperclip picker. The picker accepts arbitrary file types, but dispatch is capability-gated: bounded UTF-8 text/reference files are converted to untrusted prompt data for Local GGUF/Ollama; JPEG/PNG/WebP images go only to a verified GGUF vision runtime or an Ollama model whose live `/api/show` capability includes `vision`. Other formats and Providers without an attachment contract fail closed with `Not supported`. Selected bytes are transient and are not persisted in conversation history.
+
+This is distinct from Computer Use. Computer Use remains text-only and retains its existing authenticated, digest-bound, one-time text disclosure approval path; screenshots, images, binary attachments and multimodal payloads are not sent to its model/runtime. See ADR-082 and ADR-073.
+
+---
+
 # 2026-11-11 — ADR-076 Batch 2: Dual Observation Runtime (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 The source now coordinates the existing semantic Accessibility observer and a separate local Visual Capture path under one approved Backend-owned Operation. The two modalities have independent result states, timestamps and references. AX failure does not trigger Visual Capture; Screen Recording failure does not disable AX.
