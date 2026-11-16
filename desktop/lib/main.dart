@@ -2073,7 +2073,7 @@ class _AgentShellState extends State<AgentShell> {
       'UNSUPPORTED_IMAGE_MEDIA_TYPE',
     };
     final message = error.toString();
-    return unsupportedCodes.any(message.contains);
+    return unsupportedCodes.any((code) => message.contains(code));
   }
 
   Future<void> _sendLocalPrompt(
@@ -2142,16 +2142,6 @@ class _AgentShellState extends State<AgentShell> {
       }
       return '$role: $content';
     }).join('\n\n') + attachmentContext;
-    if (chatTextAttachment != null && promptWithContext.length > 100000) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Not supported: the attached text and conversation exceed the local model input limit.',
-          ),
-        ),
-      );
-      return;
-    }
     final providerId = provider['id']?.toString() ?? '';
     final requestId =
         existingRequestId ?? 'local-${DateTime.now().microsecondsSinceEpoch}';
