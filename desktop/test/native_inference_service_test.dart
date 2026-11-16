@@ -779,19 +779,26 @@ Return only the text actually captured by the trusted local observation mechanis
     final image = <int>[0xff, 0xd8, 0xff, 0x01, 0x02];
     final client = MockClient((request) async {
       expect(request.method, 'POST');
-      expect(request.url.path, '/api/v1/native-inference/ollama/generate');
+      expect(
+        request.url.path,
+        '/api/v1/native-inference/ollama/generate',
+      );
       final body = jsonDecode(request.body) as Map<String, dynamic>;
       expect(body['model'], 'llava:latest');
       expect(body['prompt'], 'Describe this image');
       expect(body['image_media_type'], 'image/jpeg');
       expect(base64Decode(body['image_base64'] as String), image);
       expect(body['computer_use_enabled'], isFalse);
-      return http.Response(jsonEncode({
-        'status': 'completed',
-        'model_id': 'llava:latest',
-        'response': 'A landscape.',
-        'generation_enabled': true,
-      }), 200, headers: {'content-type': 'application/json'});
+      return http.Response(
+        jsonEncode({
+          'status': 'completed',
+          'model_id': 'llava:latest',
+          'response': 'A landscape.',
+          'generation_enabled': true,
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
     });
 
     final result = await NativeInferenceService.generateForLocalChat(
@@ -808,7 +815,9 @@ Return only the text actually captured by the trusted local observation mechanis
   });
 
   test('rejects Ollama image attachments without a Request identity', () async {
-    final client = MockClient((_) async => fail('Image dispatch requires a Request ID.'));
+    final client = MockClient(
+      (_) async => fail('Image dispatch requires a Request ID.'),
+    );
     await expectLater(
       NativeInferenceService.generateWithLocalOllama(
         model: 'llava:latest',
@@ -822,23 +831,28 @@ Return only the text actually captured by the trusted local observation mechanis
     );
   });
 
-  test('rejects Ollama image attachments in Computer Use before network access', () async {
-    final client = MockClient((_) async => fail('Computer Use must not send chat images.'));
-    await expectLater(
-      NativeInferenceService.generateWithLocalOllama(
-        model: 'llava:latest',
-        prompt: 'Describe this image',
-        computerUseEnabled: true,
-        providerId: 'provider-1',
-        conversationId: 'conversation-1',
-        requestId: 'request-1',
-        imageBytes: [0xff, 0xd8, 0xff],
-        imageMediaType: 'image/jpeg',
-        client: client,
-      ),
-      throwsArgumentError,
-    );
-  });
+  test(
+    'rejects Ollama image attachments in Computer Use before network access',
+    () async {
+      final client = MockClient(
+        (_) async => fail('Computer Use must not send chat images.'),
+      );
+      await expectLater(
+        NativeInferenceService.generateWithLocalOllama(
+          model: 'llava:latest',
+          prompt: 'Describe this image',
+          computerUseEnabled: true,
+          providerId: 'provider-1',
+          conversationId: 'conversation-1',
+          requestId: 'request-1',
+          imageBytes: [0xff, 0xd8, 0xff],
+          imageMediaType: 'image/jpeg',
+          client: client,
+        ),
+        throwsArgumentError,
+      );
+    },
+  );
 
   test('routes an attached image to the local GGUF vision endpoint', () async {
     final image = <int>[0xff, 0xd8, 0xff, 0x01, 0x02];
