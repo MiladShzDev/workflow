@@ -1,3 +1,10 @@
+### Hugging Face header connection toggle — 2026-11-16 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Consolidated Hugging Face connection management into one `Connect` / `Disconnect` button beside the Discovery library selector; only visible when Hugging Face is selected.
+- Removed the descriptive access/token instructions and duplicate inline connection controls. Active operations show a spinner and disable the button.
+- OAuth external-browser authorization, callback/token exchange, secure storage and pending-download continuation are unchanged.
+- Local formatter, Flutter analyzer/tests, and manual UI verification remain pending. See `docs/history/VALIDATION_LOG.md` and `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`.
+
 ### Hugging Face gated-only WebView scope and regression policy — 2026-11-16
 
 - Centralized the decision in `ModelCatalogPresentation.requiresHuggingFaceGateReview`: only an explicit boolean `gated: true` opens the in-app licence/access WebView. `forceGatePrompt` cannot override this metadata gate, so public or malformed/unknown catalog records do not open the WebView.
