@@ -152,3 +152,13 @@
 - Evidence provenance: terminal output supplied by the developer; the assistant did not execute the local command and no local checkout SHA was supplied.
 - Scope: focused Backend regression tests only. No full Backend suite, live macOS/TCC responsible-process attribution, Desktop/macOS E2E or overall ADR-080 acceptance is claimed.
 - **Status: FOCUSED LOCAL PASS (developer-reported). CU-A remains PARTIAL; CU-B remains BLOCKED.** ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
+
+## 2026-11-15 — ADR-080 CU-A timezone-naive persisted evidence timestamp rejection (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Developer-reported command from `backend/`:
+  `pytest -q tests/test_task_postcondition_verifier.py tests/test_task_completion_finalizer.py tests/test_task_completion_evidence_store.py tests/test_task_postcondition_evidence_capture.py`
+- Result: **66 passed, 14 subtests passed in 0.35s**.
+- This run includes the regression that corrupts a persisted observation's timestamp to remove its timezone and verifies that the independent Task verifier rejects it as malformed without producing an attestation candidate. The Evidence Store continues to reject timezone-naive timestamps at write time.
+- Evidence provenance: terminal output supplied by the developer; the assistant did not execute the local command and no local checkout SHA was supplied.
+- Scope: focused Backend regression tests only. No full Backend suite, live macOS/TCC responsible-process attribution, Desktop/macOS E2E or overall ADR-080 acceptance is claimed.
+- **Status: FOCUSED LOCAL PASS (developer-reported). CU-A remains PARTIAL; CU-B remains BLOCKED.** ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
