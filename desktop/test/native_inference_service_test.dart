@@ -809,6 +809,22 @@ Return only the text actually captured by the trusted local observation mechanis
     expect(result['response'], 'A mountain and a lake.');
   });
 
+  test('rejects image attachments for non-GGUF local providers', () {
+    final client = MockClient((_) async => fail('Unsupported provider must fail before network access.'));
+    expect(
+      () => NativeInferenceService.generateForLocalChat(
+        modelKind: 'ollama',
+        model: 'gemma3:4b',
+        modelPath: '',
+        prompt: 'Describe this',
+        imageBytes: [0xff, 0xd8, 0xff],
+        imageMediaType: 'image/jpeg',
+        client: client,
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+  });
+
   test('rejects GGUF image analysis in Computer Use mode before network access', () async {
     final client = MockClient((_) async => fail('Computer Use image requests must use the operation-bound flow.'));
     expect(
