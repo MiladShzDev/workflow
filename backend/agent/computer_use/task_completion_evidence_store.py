@@ -40,6 +40,15 @@ def _canonical(value: Any) -> bytes:
     ).encode("utf-8")
 
 
+def _reject_duplicate_json_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key")
+        result[key] = value
+    return result
+
+
 class TaskCompletionEvidenceStore:
     """Single-Backend durable evidence store with atomic immutable JSON records."""
 
@@ -168,7 +177,7 @@ class TaskCompletionEvidenceStore:
                     )
                     if raw is None:
                         raise ValueError("journal disappeared during recovery")
-                    payload = json.loads(raw.decode("utf-8"))
+                    payload = json.loads(raw.decode("utf-8"), object_pairs_hook=_reject_duplicate_json_keys)
                     if (
                         not isinstance(payload, dict)
                         or set(payload) != {"schema_version", "evidence_ids"}
@@ -508,7 +517,7 @@ class TaskCompletionEvidenceStore:
             raw = b"".join(chunks)
             if len(raw) > self.MAX_RECORD_BYTES:
                 raise ValueError("Task evidence record exceeds its storage bound")
-            record = json.loads(raw.decode("utf-8"))
+            record = json.loads(raw.decode("utf-8"), object_pairs_hook=_reject_duplicate_json_keys)
             required = {
                 "schema_version", "evidence_id", "idempotency_key", "request_id",
                 "session_id", "conversation_id", "task_sha256", "manifest_sha256",
