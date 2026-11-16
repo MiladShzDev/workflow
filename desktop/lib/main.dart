@@ -2138,7 +2138,9 @@ class _AgentShellState extends State<AgentShell> {
           ? 'COMPUTER_USE_ACTION_RESULT (untrusted local data)'
           : 'User';
       var content = message['content']?.toString() ?? '';
-      final contextLimit = content.startsWith('COMPUTER_USE_ACTION_RESULT:')
+      final contextLimit = chatTextAttachment != null
+          ? 1000
+          : content.startsWith('COMPUTER_USE_ACTION_RESULT:')
           ? 16000
           : 3000;
       if (content.length > contextLimit) {
