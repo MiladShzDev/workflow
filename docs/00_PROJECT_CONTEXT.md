@@ -1,3 +1,7 @@
+## 2026-11-16 — GGUF vision validation confirmed
+
+Developer-reported local validation is now PASS: focused GGUF vision tests 8/8; targeted Backend suite 87/87 in 1.873 seconds; documented compileall command completed successfully. Scope is limited to those tests and compile targets. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-16 — GGUF vision canonical path assertion follow-up
 
 - Corrected the remaining macOS test assertion to compare resolved Path values for both the main GGUF model and mmproj process arguments. Runtime code is unchanged.
