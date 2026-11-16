@@ -31,6 +31,29 @@ class ChatAttachmentPolicy {
     return ChatAttachmentKind.unsupported;
   }
 
+  static String mediaTypeForTextExtension(String extension) =>
+      switch (extension.toLowerCase()) {
+        'txt' || 'ini' || 'log' => 'text/plain',
+        'md' || 'markdown' => 'text/markdown',
+        'json' => 'application/json',
+        'csv' => 'text/csv',
+        'xml' => 'application/xml',
+        'yaml' || 'yml' => 'application/yaml',
+        'html' || 'htm' => 'text/html',
+        'css' => 'text/css',
+        'js' => 'text/javascript',
+        'ts' => 'text/typescript',
+        'py' => 'text/x-python',
+        'dart' => 'text/x-dart',
+        'java' => 'text/x-java',
+        'c' || 'h' => 'text/x-c',
+        'cpp' || 'hpp' => 'text/x-c++',
+        'sh' => 'text/x-shellscript',
+        'toml' => 'application/toml',
+        'sql' => 'application/sql',
+        _ => 'text/plain',
+      };
+
   static bool isSupported({
     required String providerType,
     required String modelKind,
