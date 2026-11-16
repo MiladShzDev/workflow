@@ -121,3 +121,10 @@
 - Added stable HTTP, timeout, network, disk-full and storage-permission error categories plus free-space preflight.
 - Existing `.myagent.partial` resume files and journal recovery are retained. Ollama download/pull code was not changed.
 - Focused tests and local formatter/analyzer validation are pending. No PASS is claimed; see `docs/history/VALIDATION_LOG.md`.
+
+
+### 2026-11-16 — Hugging Face metadata review Keychain fallback (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
+
+- Public, read-only Hugging Face metadata review proceeds without an optional token when the OS credential vault is unavailable; gated repository access remains enforced upstream.
+- Package-download credential lookup remains strict. Regression coverage was added for both the public-review fallback and strict download lookup.
+- The developer's initial focused Backend run reported 2 failures, 71 passes and 18 passing subtests. The fix is committed directly on `main`; focused local revalidation is pending and no PASS is claimed. See `docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md` and `docs/history/VALIDATION_LOG.md`.
