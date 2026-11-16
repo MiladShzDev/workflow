@@ -806,6 +806,7 @@ Return only the text actually captured by the trusted local observation mechanis
   test('sends hardware tuning settings with a local GGUF prompt', () async {
     final client = MockClient((request) async {
       final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(body['max_tokens'], 512);
       expect(body['threads'], 6);
       expect(body['gpu_layers'], 24);
       expect(body['context_size'], 8192);
