@@ -1,3 +1,11 @@
+## 2026-11-16 — Chat image picker callback wiring (SOURCE + WIDGET REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- Connected AgentShell's existing `_pickChatImage`, pending-image filename and clear-selection callback to the AgentHome composer. Before this change, the visible image button had no callback, despite the selection/send implementation already existing.
+- Added a widget regression covering image-picker callback invocation, selected filename display and clear callback.
+- Commits: source `c6e2a66a7cb5a72d879d82368a8c3992e3a58dd9`; widget test `997b8d5aa6cc5637efe7bbe02280ba55f3f328af`.
+- The paperclip button is a distinct Computer Use text-file disclosure control for Local Ollama; it is not intended for images or arbitrary files.
+- Required local validation from `desktop/`: `dart format --set-exit-if-changed lib/main.dart test/screens/agent_home_provider_selector_test.dart`; `flutter test test/screens/agent_home_provider_selector_test.dart`; `flutter analyze lib/main.dart test/screens/agent_home_provider_selector_test.dart`. Then rebuild/relaunch the macOS app and smoke-test selecting a JPG/PNG/WebP with a Local GGUF vision model and compatible mmproj. No local validation or real-image inference PASS is claimed.
+
 ## 2026-11-16 — GGUF vision final local Backend validation (DEVELOPER-REPORTED PASS)
 
 - Developer reran the focused command `python -m unittest tests.test_gguf_vision_inference -v`: 8 tests passed.
