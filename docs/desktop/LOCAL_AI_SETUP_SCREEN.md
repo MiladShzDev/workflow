@@ -1,3 +1,9 @@
+## 2026-11-16 — Wire the local GGUF image picker into the chat shell (SOURCE COMMITTED; LOCAL FLUTTER VALIDATION PENDING)
+
+The image picker callback, pending filename and remove-selection callback are now passed from AgentShell into AgentHome. Previously, AgentHome rendered the image button and selected-image UI, and the shell already implemented image selection and send transport, but the callbacks were not connected; tapping the image button therefore did nothing. The ordinary local GGUF image flow is now connected end-to-end at the Desktop source level. The separate paperclip control remains a text-file disclosure action for Computer Use with Local Ollama only; it is not a general attachment button and does not accept images. Flutter widget tests and macOS app rebuild/relaunch are required before runtime acceptance.
+
+Source commit: `c6e2a66a7cb5a72d879d82368a8c3992e3a58dd9`; widget regression commit: `997b8d5aa6cc5637efe7bbe02280ba55f3f328af`.
+
 ## 2026-11-16 — Local GGUF image attachment flow (SOURCE COMMITTED; VALIDATION PENDING)
 
 The ordinary local GGUF chat composer can attach one supported image (JPEG, PNG or WebP) to the prompt. Desktop sends the image bytes transiently to the local Backend vision endpoint; it does not persist the image in chat history. Backend uses the separately verified bundled `llama-server` with the selected main GGUF and its unique adjacent mmproj sidecar. The existing text-only GGUF request remains on `llama-cli`. If the optional vision executable is missing or fails bundle verification, text chat remains available and image analysis fails closed with a typed error. This does not grant image access to Computer Use or other Providers.
