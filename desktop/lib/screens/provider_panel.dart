@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../design_system/myagent_components.dart';
+import '../models/gguf_artifact_policy.dart';
 import '../services/provider_definition_service.dart';
 import '../services/native_inference_service.dart';
 import '../services/native_inference_tuning_settings.dart';
@@ -219,7 +220,15 @@ class _ProviderPanelState extends State<ProviderPanel> {
     List<Map<String, dynamic>> models;
     List<Map<String, dynamic>> downloadedModels;
     try { models = await NativeInferenceService.listLocalOllamaModels(); } catch (_) { models = const []; }
-    try { downloadedModels = await NativeInferenceService.listManagedGgufModels(); } catch (_) { downloadedModels = const []; }
+    try {
+      downloadedModels = (await NativeInferenceService.listManagedGgufModels())
+          .where((model) => !GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(
+                model['model_id']?.toString() ?? model['path']?.toString(),
+              ))
+          .toList(growable: false);
+    } catch (_) {
+      downloadedModels = const [];
+    }
     if (!mounted) return;
     final choice = await showDialog<Map<String, dynamic>>(
       context: context,
@@ -254,6 +263,18 @@ class _ProviderPanelState extends State<ProviderPanel> {
                 if (file == null || file.path == null || file.path!.trim().isEmpty) return;
                 final path = file.path!;
                 final filename = path.split(Platform.pathSeparator).last;
+                if (GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(filename)) {
+                  if (dialogContext.mounted) {
+                    ScaffoldMessenger.of(dialogContext).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'This is a multimodal projector sidecar, not a standalone chat model. Choose the main model GGUF file.',
+                        ),
+                      ),
+                    );
+                  }
+                  return;
+                }
                 final stem = filename.toLowerCase().endsWith('.gguf') ? filename.substring(0, filename.length - 5) : filename;
                 final slug = stem.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
                 final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
@@ -722,6 +743,13 @@ class _ProviderPanelState extends State<ProviderPanel> {
                         final provider = providers[index];
                         final id = provider['id'] as String;
                         final active = selected == id;
+                        final configuration = provider['configuration'];
+                        final auxiliaryGguf = provider['provider_type'] == 'local' &&
+                            configuration is Map &&
+                            configuration['model_kind'] == 'gguf' &&
+                            GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(
+                              configuration['model_path']?.toString(),
+                            );
                         return Material(
                           color: active
                               ? MyAgentTokens.surfaceRaised
@@ -736,7 +764,9 @@ class _ProviderPanelState extends State<ProviderPanel> {
                             ),
                             title: Text(provider['display_name'] as String),
                             subtitle: Text(
-                              '${provider['provider_type']} • ${provider['provider_type'] == 'local' ? (provider['enabled'] == true ? 'Local model' : 'Disabled') : _runtimeLabel(id)}',
+                              auxiliaryGguf
+                                  ? 'Auxiliary GGUF projector · not a chat model'
+                                  : '${provider['provider_type']} • ${provider['provider_type'] == 'local' ? (provider['enabled'] == true ? 'Local model' : 'Disabled') : _runtimeLabel(id)}',
                               style: TextStyle(
                                 color: provider['provider_type'] == 'local'
                                     ? (provider['enabled'] == true ? Colors.greenAccent : Colors.white24)
@@ -744,7 +774,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
                                 fontSize: 11,
                               ),
                             ),
-                            onTap: provider['enabled'] == true
+                            onTap: provider['enabled'] == true && !auxiliaryGguf
                                 ? () => selectProvider(provider)
                                 : null,
                             trailing: PopupMenuButton<String>(
