@@ -272,7 +272,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (mounted) {
         setState(() {
           _huggingFaceCredentialError = exception.toString();
-          _huggingFaceUserCode = null;
+          _huggingFaceBrowserPending = false;
         });
       }
     } finally {
