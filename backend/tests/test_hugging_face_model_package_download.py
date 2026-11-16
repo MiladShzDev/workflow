@@ -64,8 +64,7 @@ class ModelPackageDownloaderContractTests(unittest.TestCase):
                 HuggingFaceModelPackageDownloader.model_directory(link, "org/model", "a" * 40)
 
 
-if __name__ == "__main__":
-    unittest.main()
+
 
     def test_hugging_face_http_failures_have_actionable_error_codes(self):
         from agent.inference.model_package_downloader import _http_error_code
@@ -144,3 +143,7 @@ if __name__ == "__main__":
                     )
         with tempfile.TemporaryDirectory() as temp:
             asyncio.run(run(Path(temp)))
+
+
+if __name__ == "__main__":
+    unittest.main()
