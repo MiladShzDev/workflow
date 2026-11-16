@@ -1,3 +1,11 @@
+## 2026-11-16 — Exclude GGUF projector sidecars from chat Providers
+
+- Identified why Gemma's `mmproj-model-f16-4B.gguf` appeared as a second downloadable model: managed GGUF inventory treated every package `.gguf` file as a standalone model.
+- Backend inventory now omits delimited `mmproj`/`projector` sidecar filenames but retains their downloaded files in the package.
+- Desktop filters auxiliary files from the downloaded-model Provider picker and chat model selector, rejects them in manual GGUF selection, and labels existing saved entries as auxiliary rather than chat models.
+- Backend inference rejects a projector file explicitly instead of invoking llama.cpp with it as the primary model.
+- Added Backend inventory/inference regressions and a Desktop classification policy test. Local validation and a real Gemma generation check are pending; no PASS is claimed.
+
 ## 2026-11-16 — Use system browser for gated Hugging Face licence review
 
 - Replaced the embedded gated-model WebView with the operating system's external browser. The model page now uses the browser profile used for OAuth sign-in, avoiding the separate WebView cookie/session context and its reported scrolling problem.
