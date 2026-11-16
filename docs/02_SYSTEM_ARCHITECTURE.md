@@ -537,3 +537,8 @@ The Computer Use Operation path now has an internal, gated consumer for a previo
 ## Hugging Face package credential and failure boundary (2026-11-16; validation pending)
 
 Hugging Face package credentials are held by the platform SecretStore behind authenticated loopback Desktop endpoints. The downloader receives the optional token only as transient task memory; it is never serialized to the recovery journal. Authorization is origin-scoped to `huggingface.co` and is removed before any allow-listed redirect. Download task errors are mapped to stable categories for authentication, access, rate limit, timeout, network, disk capacity and storage failures. Existing partial-file and digest-verified publication boundaries remain in force. Ollama remains a separate provider/runtime lifecycle and is not routed through this credential or downloader boundary.
+
+
+## Native inference — Hugging Face account authorization (2026-11-16)
+
+Desktop owns the user-facing public OAuth Device Authorization Grant lifecycle for Hugging Face model acquisition. The browser handles account sign-in and consent; Desktop polls the public OAuth token endpoint and transfers the resulting access token only to the authenticated loopback Backend credential endpoint. Backend remains the sole persistence authority and stores the credential in the OS-native SecretStore. The credential value is never returned through status APIs or serialized into package task journals. Public repositories remain accessible without sign-in; gated-repository download retries use the stored read-scoped credential. See ADR **Hugging Face native Desktop authentication via public OAuth device flow** and `docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md`.
