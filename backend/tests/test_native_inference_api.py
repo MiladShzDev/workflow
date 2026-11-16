@@ -1263,3 +1263,48 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json()["detail"]["code"], "BUNDLED_RUNTIME_NOT_VERIFIED")
         generate.assert_not_awaited()
+
+    def test_hugging_face_credential_endpoints_use_secret_store_and_never_return_token(self):
+        from agent.providers.secrets import InMemorySecretStore
+        import api.local_client_auth as local_auth
+
+        app = FastAPI()
+        app.include_router(router)
+        store = InMemorySecretStore()
+        token = "hf_abcdefghij1234567890"
+        with patch("api.native_inference._hugging_face_secret_store", return_value=store), patch.object(
+            local_auth, "_LOCAL_CLIENT_TOKEN", "a" * 64
+        ):
+            client = TestClient(app)
+            unauthorized = client.get("/api/v1/native-inference/hugging-face/credential")
+            self.assertEqual(unauthorized.status_code, 401)
+            headers = {"Authorization": "Bearer " + "a" * 64}
+            saved = client.put(
+                "/api/v1/native-inference/hugging-face/credential",
+                headers=headers, json={"token": token},
+            )
+            self.assertEqual(saved.status_code, 200)
+            self.assertEqual(saved.json(), {"configured": True, "secret_value_returned": False})
+            status = client.get("/api/v1/native-inference/hugging-face/credential", headers=headers)
+            self.assertEqual(status.json(), {"configured": True, "secret_value_returned": False})
+            self.assertEqual(store.get("hugging_face:model_package_download:token"), token)
+            removed = client.delete("/api/v1/native-inference/hugging-face/credential", headers=headers)
+            self.assertEqual(removed.status_code, 200)
+            self.assertIsNone(store.get("hugging_face:model_package_download:token"))
+
+    def test_hugging_face_credential_rejects_invalid_token(self):
+        from agent.providers.secrets import InMemorySecretStore
+        import api.local_client_auth as local_auth
+
+        app = FastAPI()
+        app.include_router(router)
+        with patch("api.native_inference._hugging_face_secret_store", return_value=InMemorySecretStore()), patch.object(
+            local_auth, "_LOCAL_CLIENT_TOKEN", "b" * 64
+        ):
+            response = TestClient(app).put(
+                "/api/v1/native-inference/hugging-face/credential",
+                headers={"Authorization": "Bearer " + "b" * 64},
+                json={"token": "not-a-hugging-face-token"},
+            )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["detail"]["code"], "INVALID_HUGGING_FACE_TOKEN")
