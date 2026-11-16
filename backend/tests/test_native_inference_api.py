@@ -1505,6 +1505,24 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
         self.assertEqual(kwargs["image"], image)
         self.assertTrue(callable(kwargs["before_image_send"]))
 
+    def test_ollama_image_attachment_requires_a_local_request_identity(self):
+        import base64
+        from agent.inference.ollama_inference import OllamaInferenceService
+
+        response = self._client().post(
+            "/api/v1/native-inference/ollama/generate",
+            json={
+                "model": "llava:latest",
+                "prompt": "Describe this image",
+                "computer_use_enabled": False,
+                "image_base64": base64.b64encode(b"\\xff\\xd8\\xffimage").decode("ascii"),
+                "image_media_type": "image/jpeg",
+            },
+        )
+
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["detail"]["code"], "LOCAL_REQUEST_ID_REQUIRED")
+
     def test_ollama_chat_image_attachment_is_rejected_in_computer_use_mode(self):
         import base64
 
