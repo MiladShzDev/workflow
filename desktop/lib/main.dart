@@ -2477,7 +2477,7 @@ class _AgentShellState extends State<AgentShell> {
       setState(
         () => conversationMessages = [
           ...conversationMessages,
-          {'role': 'assistant', 'content': error.toString().contains('MMPROJ_NOT_FOUND') || error.toString().contains('MMPROJ_AMBIGUOUS') || error.toString().contains('MMPROJ_INVALID') || error.toString().contains('MMPROJ_PATH_UNSAFE') || error.toString().contains('MULTIMODAL_RUNTIME_NOT_AVAILABLE') || error.toString().contains('BUNDLED_RUNTIME_NOT_VERIFIED') || error.toString().contains('MODEL_NOT_VISION_CAPABLE') || error.toString().contains('INVALID_IMAGE_DIMENSIONS') || error.toString().contains('IMAGE_DIMENSIONS_OUT_OF_BOUNDS') || error.toString().contains('IMAGE_CONTENT_TYPE_MISMATCH') || error.toString().contains('UNSUPPORTED_IMAGE_MEDIA_TYPE')
+          {'role': 'assistant', 'content': error.toString().contains('MMPROJ_NOT_FOUND') || error.toString().contains('MMPROJ_AMBIGUOUS') || error.toString().contains('MMPROJ_INVALID') || error.toString().contains('MMPROJ_PATH_UNSAFE') || error.toString().contains('MULTIMODAL_RUNTIME_NOT_AVAILABLE') || error.toString().contains('BUNDLED_RUNTIME_NOT_VERIFIED') || error.toString().contains('MODEL_NOT_VISION_CAPABLE') || error.toString().contains('INVALID_IMAGE_DIMENSIONS') || error.toString().contains('INVALID_IMAGE_SIZE') || error.toString().contains('IMAGE_DIMENSIONS_OUT_OF_BOUNDS') || error.toString().contains('IMAGE_CONTENT_TYPE_MISMATCH') || error.toString().contains('UNSUPPORTED_IMAGE_MEDIA_TYPE')
               ? 'Not supported: the selected model cannot process this image format (vision capability is unavailable).'
               : 'Local inference failed: $error'},
         ],
