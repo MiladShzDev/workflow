@@ -338,6 +338,24 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
                 with self.assertRaises(TaskEvidenceConflict):
                     self.read_record(record["evidence_id"], **override)
 
+    def test_candidate_text_with_unpaired_surrogate_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "valid Unicode scalar values"):
+            self.store_record(request_id="request-" + chr(0xD800))
+        self.assertEqual(list((self.root / "records").glob("*.json")), [])
+
+    def test_persisted_unpaired_surrogate_fails_closed_without_encoding_error(self):
+        record = self.store_record()
+        path = self.root / "records" / f"{record['evidence_id']}.json"
+        raw = path.read_text(encoding="utf-8")
+        raw = raw.replace(
+            self.binding["request_id"],
+            r"request-\ud800",
+            1,
+        )
+        path.write_text(raw, encoding="utf-8")
+        with self.assertRaises(TaskEvidenceConflict):
+            self.read_record(record["evidence_id"])
+
     def test_invalid_verifier_source_condition_and_timestamp_fail_closed(self):
         invalid = (
             {"verifier_id": "provider.claim"},
