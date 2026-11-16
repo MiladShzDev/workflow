@@ -330,3 +330,18 @@
 - If dependencies are not already resolved, run `flutter pub get` first. Manual checks: public GGUF download without connection; gated download opens browser; after consent callback returns and pending package automatically retries; denial/timeout/state mismatch are handled; Disconnect removes the credential; no token, verifier or authorization code appears in logs or journals; Ollama remains unaffected.
 - Evidence provenance: source and test changes were committed through GitHub; the assistant did not execute local Dart/Flutter commands. No PASS is claimed.
 - **Status: SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING.**
+
+
+## 2026-11-16 — Hugging Face Desktop OAuth focused validation PASSED (DEVELOPER-REPORTED)
+
+- Developer ran from `desktop/`:
+  ```bash
+  flutter test test/native_inference_service_test.dart
+  flutter analyze
+  ```
+- Focused Desktop service suite: **55 tests passed; all tests passed**. This includes the OAuth PKCE callback success and user-denial regression cases after the nullable callback-result correction.
+- `flutter analyze`: **90 issues, all `info` diagnostics** in the supplied output; no warning or error diagnostics were reported. This is not a zero-lint result, but the analyzer run completed without errors.
+- Dependencies resolved successfully. The 21 packages with newer versions outside the current dependency constraints are informational and were not upgraded.
+- Evidence provenance: output was supplied by the developer in the conversation; the assistant did not execute Flutter locally.
+- Scope limitation: this validates the focused Desktop service test file only. It does not establish full Desktop suite, formatting gate, live browser OAuth, public/gated model downloads, resume, SecretStore behavior on the user's machine, or end-to-end inference.
+- **Status: FOCUSED DESKTOP TESTS PASS (55); ANALYZER COMPLETES WITH 90 INFO-LEVEL ISSUES; LIVE END-TO-END CHECKS PENDING.**
