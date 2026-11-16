@@ -1,24 +1,3 @@
-## ADR-081 — Isolated Local GGUF vision inference (2026-11-16; SOURCE COMMITTED, VALIDATION PENDING)
-
-**Decision:** Add ordinary Local Chat image analysis without changing the existing GGUF text-generation path or the text-only Computer Use boundary.
-
-**Context:** The selected Gemma 3 package contains a standalone text GGUF and a separate mmproj sidecar. The text CLI path cannot consume an image by merely treating the projector as a model. The pinned llama.cpp revision includes a multimodal-capable server context and an OpenAI-compatible image input path.
-
-**Rationale:** Keep text inference on the proven existing `llama-cli` path; use a separate, verified `llama-server` process only for image turns. This isolates the new runtime requirement and ensures a missing or untrusted server cannot disable text chat.
-
-**Consequences:** The macOS app must be rebuilt and signed with `llama-server`; each image turn starts and stops a server process, so model load latency is expected. A unique adjacent mmproj sidecar is required. Image bytes are transient and not persisted. Gemma 3 vision remains experimental according to the pinned upstream guide.
-
-**Status:** Source committed on `main`; local Backend/Flutter validation, fresh app build/signing and real-image smoke test pending.
-
-- Desktop accepts one JPEG, PNG or WebP image up to 4 MiB only when the selected Provider is local GGUF and Computer Use/text-file sharing are not active.
-- The image is sent to the loopback Backend as base64 JSON. Backend validates size, declared media type and file signature, then uses only a verified app-bundled `llama-server` binary.
-- Backend locates exactly one `mmproj` sidecar in the same directory as the selected main GGUF. Missing or ambiguous sidecars are rejected; the projector is never a standalone Provider.
-- A one-shot `llama-server` binds to 127.0.0.1 on an ephemeral port, loads the main model plus `mmproj`, serves one OpenAI-compatible multimodal request, and is terminated on success, failure or cancellation. Image bytes remain in memory and are not persisted.
-- The signed app inventory verifies the optional server binary's SHA-256, size, nested code signature and arm64 architecture. Missing server support does not disable text-only inference.
-- ADR-073's Computer Use boundary remains text-only. This image path is ordinary chat only and does not grant image-based observation or authorize any OS Action.
-
-**Known limitation:** The pinned upstream Gemma 3 guide describes vision support as very experimental/demo-only. Source implementation is not a production acceptance claim. Required validation includes Backend tests, Flutter tests/analyzer/format, a fresh macOS arm64 candidate build and app signing, bundle verification, text-only regression, and a real Gemma 3 4B image smoke test.
-
 ## ADR-080 amendment — Desktop prompt release after terminal Request race (2026-11-15)
 
 When a Local Computer Use failure/rejection path attempts to cancel its parent Request, a negative cancellation response is not proof that the Request remains active. Desktop may release the exact retained prompt only after a subsequent Backend status lookup confirms the same Request ID and a terminal status. Unknown, unavailable, malformed, mismatched or non-terminal status preserves the prompt. Source commit: `abb54002d8f920d03b9800a2eefa511211401c0e`; regression commit: `6fdeac5661144d1cd7648fa98cbc48f3fd2400d2`. Local validation pending.
@@ -3807,7 +3786,7 @@ Desktop retains the original User prompt in memory so later approved Operations 
 - Request only `gated-repos` (public gated-repository read); do not request `read-repos`, private-repository or write access. Register `http://127.0.0.1/oauth/callback`; Desktop uses a random ephemeral port on the same loopback host and callback path.
 - Public model discovery/review/download remains usable without connecting an account. When a gated download reports authentication required, the catalog offers **Connect Hugging Face**. The system browser handles login/consent, then redirects automatically to the one-shot loopback callback; no user code is copied.
 - Desktop validates random OAuth state, keeps the PKCE verifier and authorization code transiently in memory, and exchanges the code using S256 proof. The loopback listener is bound only to 127.0.0.1 and closed on all terminal paths.
-- The resulting OAuth access token is sent only to the loopback credential endpoint and persisted by Backend in the existing OS-native SecretStore. Status APIs return credential presence only. Disconnect deletes the stored credential.
+- The resulting OAuth access token is sent only to the authenticated loopback credential endpoint and persisted by Backend in the existing OS-native SecretStore. Status APIs return credential presence only. Disconnect deletes the stored credential.
 - If a package task was blocked by authentication, Desktop automatically retries that exact pinned package after successful authorization.
 - Existing Backend origin restriction, CDN/Xet redirect stripping, transient package-task token handling, resumable partial files and Ollama isolation remain unchanged.
 
