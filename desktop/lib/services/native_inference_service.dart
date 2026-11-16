@@ -963,6 +963,9 @@ Fresh local AX evidence:
     String? operationDigest,
     http.Client? client,
   }) {
+    if (modelKind != 'gguf' && (imageBytes != null || imageMediaType != null)) {
+      throw ArgumentError('Image attachments are currently supported only by local GGUF vision models.');
+    }
     if (modelKind == 'gguf') {
       if (disclosureId != null ||
           disclosureDigest != null ||
