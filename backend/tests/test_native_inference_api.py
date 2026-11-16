@@ -134,6 +134,36 @@ class NativeInferenceStatusTests(unittest.TestCase):
         self.assertEqual(response.status_code, 502)
         self.assertEqual(response.json()["detail"]["code"], "HUGGING_FACE_REVIEW_FAILED")
 
+    def test_hugging_face_review_maps_only_known_authentication_errors(self):
+        from agent.inference.hugging_face_review import (
+            HuggingFaceMetadataReviewService,
+            HuggingFaceReviewError,
+        )
+
+        cases = (
+            ("hugging_face_authentication_required", 401, "HUGGING_FACE_AUTHENTICATION_REQUIRED"),
+            ("hugging_face_access_denied", 403, "HUGGING_FACE_ACCESS_DENIED"),
+        )
+        for message, expected_status, expected_code in cases:
+            with self.subTest(message=message):
+                app = FastAPI()
+                app.include_router(router)
+                with patch.object(
+                    HuggingFaceMetadataReviewService, "review", new_callable=AsyncMock
+                ) as review:
+                    review.side_effect = HuggingFaceReviewError(message)
+                    response = TestClient(app).get(
+                        "/api/v1/native-inference/hugging-face/review",
+                        params={
+                            "repo_id": "org/model",
+                            "revision": "a" * 40,
+                            "filename": "model.gguf",
+                        },
+                    )
+
+                self.assertEqual(response.status_code, expected_status)
+                self.assertEqual(response.json()["detail"]["code"], expected_code)
+
     def test_hugging_face_review_allows_public_metadata_when_secret_store_unavailable(self):
         from agent.inference.hugging_face_review import HuggingFaceMetadataReviewService
         from agent.providers.native_secrets import NativeSecretStoreError
