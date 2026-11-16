@@ -197,7 +197,7 @@ class TaskCompletionEvidenceStore:
                         or len(set(evidence_ids)) != len(evidence_ids)
                     ):
                         raise ValueError("journal evidence identity mismatch")
-                except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+                except (OSError, ValueError, TypeError, json.JSONDecodeError, RecursionError) as exc:
                     raise TaskEvidenceConflict(
                         "Incomplete Task evidence batch journal is corrupt"
                     ) from exc
@@ -571,7 +571,7 @@ class TaskCompletionEvidenceStore:
                 raise ValueError("content digest mismatch")
             return record
 
-        except (OSError, UnicodeError, ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
+        except (OSError, UnicodeError, ValueError, TypeError, KeyError, json.JSONDecodeError, RecursionError) as exc:
             raise TaskEvidenceConflict("stored Task evidence record is corrupt") from exc
         finally:
             if descriptor is not None:
