@@ -1,3 +1,15 @@
+## Current Chat paperclip behavior — 2026-11-16 (ADR-082)
+
+The single paperclip is now the general Chat attachment picker and is visible in ordinary Chat and Computer Use mode. It accepts any file selection, but the send boundary checks the selected Provider/model and mode before dispatch.
+
+- Ordinary Local Chat accepts bounded UTF-8 text/reference files with Local GGUF and Local Ollama, plus JPEG/PNG/WebP images when the selected GGUF/Ollama runtime confirms vision capability.
+- Unsupported formats (including PDF/Office/archive/audio/video at this stage) and Providers without an implemented attachment contract remain selectable but return a visible `Not supported` error on send.
+- In Computer Use mode, the same paperclip retains the existing text-only disclosure flow and only TXT, Markdown, JSON and CSV are accepted. The authenticated upload, digest-bound review/approval and one-time Backend release are unchanged. No image or binary payload is sent to Computer Use.
+
+The ADR-073 text-file disclosure details below remain the normative description of that Computer Use-only disclosure workflow. General Chat attachment behavior is defined by ADR-082.
+
+---
+
 ## 2026-11-15 — CU-A parent Task prompt-context cleanup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - The Desktop keeps the original prompt only while a Task Session may require further Operation continuation. Retention is bounded to 32 Requests across Local and API Provider flows.
