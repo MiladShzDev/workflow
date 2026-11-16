@@ -1,3 +1,9 @@
+### Local GGUF vision macOS canonical-path test follow-up — 2026-11-16 (TEST FIX COMMITTED; LOCAL RERUN PENDING)
+
+- Corrected the remaining vision integration-test assertions for both --model and --mmproj: compare resolved Path values instead of requiring the original /var/folders string spelling. The runtime continues to pass canonical resolved paths; production code is unchanged.
+- Test commit: eed97653f8330e46f5eb5b86590ca66e0e783589.
+- The focused vision test and complete 87-test Backend suite must be rerun locally. No PASS is claimed; see docs/history/VALIDATION_LOG.md.
+
 ### Local GGUF image understanding — 2026-11-16 (SOURCE + TEST FIXES COMMITTED; RE-RUN PENDING)
 
 - Added an image-understanding path for ordinary local GGUF chat using a separately verified optional `llama-server`, the selected main model and its unique adjacent mmproj. Existing text chat remains on `llama-cli`; image bytes are transient; Computer Use image boundaries are unchanged.
