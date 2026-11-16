@@ -5,7 +5,7 @@
 - Developer reports that Gemma 3 4B correctly described the attached white `M` image and answered a follow-up question. This is a positive real image/text request smoke-test report; Metal/CoreML execution is not established by this evidence.
 - Fixed local text CLI invocation/output normalization: request non-conversation mode and strip recognized CLI framing/role labels; startup/help text is not treated as an answer. Added a rounded 104×104 composer image preview with hover-only close control and a 176×176 rounded-square image in the current sent message. Image bytes remain transient and are not persisted.
 - Backend and Flutter regressions are committed; local tests, formatting/analyzer and manual Debug rerun remain pending. See `docs/protocols/LOCAL_GGUF_INFERENCE.md`, `docs/protocols/CHAT_ATTACHMENT_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
-- Code/test commit heads: Backend implementation `7b57d3fdf55664b9e7cf07a8bae5126e08c6da79` (final parser matcher), Backend regressions `b2e73cf29bef70b7b92dd3c7ebc7d5e34981568f`, Desktop UI `3c43c35b2dfadadd9f3fc3725f109b1095f77c1b`, Flutter regressions `d9f9cf9b3e8216e338af16c93dac680bfff55a44`.
+- Code/test commit heads: Backend implementation `7b57d3fdf55664b9e7cf07a8bae5126e08c6da79` (final parser matcher), Backend regressions `b2e73cf29bef70b7b92dd3c7ebc7d5e34981568f`, Desktop UI `9cfb88d3e9e5b11445ad1d9c9886a6ca522ab843` (final local-chat context scoping), Flutter regressions `51acaf6a47daaecb340fdaf698fd30bcf2dd1e4c`.
 
 ### macOS 27.2 inference candidate lock aligned — 2026-11-16 (LOCAL BUILD VALIDATION PENDING)
 
