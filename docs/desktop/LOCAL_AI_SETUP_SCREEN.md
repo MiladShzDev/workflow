@@ -1,3 +1,10 @@
+## 2026-11-16 — Local GGUF image attachment flow (SOURCE COMMITTED; VALIDATION PENDING)
+
+The ordinary local GGUF chat composer can attach one supported image (JPEG, PNG or WebP) to the prompt. Desktop sends the image bytes transiently to the local Backend vision endpoint; it does not persist the image in chat history. Backend uses the separately verified bundled `llama-server` with the selected main GGUF and its unique adjacent mmproj sidecar. The existing text-only GGUF request remains on `llama-cli`. If the optional vision executable is missing or fails bundle verification, text chat remains available and image analysis fails closed with a typed error. This does not grant image access to Computer Use or other Providers.
+
+The source and Desktop/Backend regressions are committed, but local Backend revalidation, Flutter tests/analyzer, app rebuild/signing and a real-image Gemma smoke test remain pending. Do not represent the UI attachment control as proof that the installed app can yet analyze images.
+
+
 ## 2026-11-16 — Hide GGUF projector sidecars from Local Provider selection
 
 Downloaded packages may include an auxiliary multimodal projector such as `mmproj-model-f16-4B.gguf`. Desktop now presents only standalone model weights in the downloaded-GGUF Provider picker, rejects projector sidecars in the manual file picker, and filters any previously configured projector Provider out of the main chat model selector. Existing Provider configuration and downloaded files are not deleted. Provider management identifies an existing projector entry as an auxiliary file rather than a chat model. Backend inventory and generation validation enforce the same boundary.
