@@ -6,6 +6,7 @@
 - Local command to run from `backend/`: `pytest -q tests/test_bundled_runtime.py`.
 - Required platform validation: clean macOS Debug/Release app build, inspect the staged `llama-server`, verify nested/outer signatures and staged inventory, then submit a real Gemma 3 image prompt in ordinary Local Chat.
 - Status: source and regression committed; no local tests, app build/signing, or live model inference were executed by the assistant. No PASS is claimed.
+- Source/test commits: Xcode guard `2687258e1192a4e25f84b675bd48d05eb38c0bfd`; Xcode regression `30b848c1adb61b1cc7468512c377bd8dff90782d` and fixture-escape correction `4ddcabeb0f92b12d668ede857ae7a9274e5fb9cd`; manifest alignment `66c25d0f96794cd452b66cbc0b86036bb0505dda` and manifest regression `012b5379bf32b0186000b14a4fcb7c05d1232392`.
 
 ## 2026-11-16 — GGUF vision final local Backend validation (DEVELOPER-REPORTED PASS)
 
