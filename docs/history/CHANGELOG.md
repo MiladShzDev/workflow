@@ -3,7 +3,7 @@
 - Replaced the generic token-exchange failure with a bounded diagnostic containing the allowlisted OAuth error code (or HTTP fallback) and status. Raw upstream descriptions and credential-bearing response data are not surfaced.
 - Added regressions for `invalid_client` and malformed HTTP 200 token responses.
 - Documented that the Hugging Face OAuth Application must be public (no configured Client Secret) because the native Desktop client uses Client ID + PKCE and intentionally ships no secret.
-- Source/test commits: `3d95a7b3bbd9f82d8eea1cdba85dfc7c398da161`, `3a1f367198846aa0ba5f539ec28da37d5bd21734`. Local validation pending.
+- Source/test commits: `90a123848f055dc7ebc1bf2d9ac3fa90748a1ed1`, `3a1f367198846aa0ba5f539ec28da37d5bd21734`. Local validation pending.
 
 
 
