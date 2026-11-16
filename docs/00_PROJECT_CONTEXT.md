@@ -1,3 +1,10 @@
+## 2026-11-16 — Local GGUF vision source and regression correction checkpoint
+
+- Added an isolated image-understanding path for ordinary local GGUF chat using a verified optional `llama-server`, main GGUF and adjacent mmproj; text inference remains on `llama-cli`.
+- The first developer-reported Backend suite ran 87 tests and exposed five test failures. Test fixtures and Keychain isolation were corrected in commits `c0810416bedaf236eec27429fe4ef85af8684779`, `610298a0a5d8067e9d8b7375a4e480a2b6026f2f`, `e3aa31bf0c45d8299e13d46687a7fe12c9293225`, and `00a3b2db8781eb99c7f2efd65002a9bcc8e8696a`.
+- Local rerun, Flutter validation, macOS app rebuild/signing and real-image Gemma smoke test remain pending. This is not an accepted image-understanding milestone. See `docs/protocols/LOCAL_GGUF_INFERENCE.md` and `docs/history/VALIDATION_LOG.md`.
+
+
 ## 2026-11-16 — Hugging Face gated review browser handoff
 
 ## 2026-11-16 — GGUF projector sidecar inventory correction
