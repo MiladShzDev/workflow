@@ -135,6 +135,10 @@ class TaskCompletionAttestationStore:
             or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in value)
         ):
             raise ValueError(f"{field} must be normalized bounded text")
+        try:
+            value.encode("utf-8")
+        except UnicodeEncodeError as exc:
+            raise ValueError(f"{field} must contain valid Unicode scalar values") from exc
 
     @classmethod
     def _validate_candidate(cls, candidate: Any) -> dict[str, Any]:
