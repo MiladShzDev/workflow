@@ -100,3 +100,10 @@
 - Candidate text validation now rejects strings containing unpaired Unicode surrogates before canonical digest calculation; regression fixture uses an actual surrogate via `chr(0xD800)`. Fixture correction commit: `102bca6b9a7779c17f3b523279284119cce99b86`.
 - Developer-reported focused Backend validation: **45 passed, 5 subtests passed in 0.19s** across attestation store, finalizer and verifier suites.
 - Focused validation only. Live macOS/TCC responsible-process attribution and final ADR-080 E2E remain outstanding. CU-A remains PARTIAL; CU-B remains BLOCKED. See `docs/history/VALIDATION_LOG.md`.
+
+### 2026-11-16 — Local AI Hardware & Model Tuning persistence (SOURCE UPDATED; VALIDATION PENDING)
+
+- Added explicit Save Changes/Discard changes behavior and saved/unsaved/error feedback to the Hardware & Model Tuning screen.
+- Added schema-versioned per-user persistence with conservative CPU-only first-run defaults.
+- Connected saved tuning to the actual local GGUF provider generation call: CPU threads, GPU offload layers, context size and response-profile token budget now flow into the existing Backend request and llama.cpp CLI mapping. Ollama is explicitly unaffected.
+- Added focused persistence and resolution tests. Local Dart formatting, Flutter tests/analyzer and real GGUF inference remain pending; no PASS is claimed. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
