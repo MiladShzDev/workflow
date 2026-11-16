@@ -1288,7 +1288,7 @@ Fresh local AX evidence:
       }
       final token = tokenPayload['access_token'];
       if (token is! String ||
-          !RegExp(r'^hf_[A-Za-z0-9_-]{10,512}$').hasMatch(token)) {
+          !RegExp(r'^hf_[A-Za-z0-9_-]{10,4096}$').hasMatch(token)) {
         throw StateError(
           'Hugging Face token exchange returned HTTP 200 without a valid access_token (${_describeOAuthTokenResponse(tokenResponse)}).',
         );
@@ -1357,7 +1357,7 @@ Fresh local AX evidence:
     if (!token.startsWith('hf_')) {
       return 'unexpected_token_prefix; token_length=${token.length}';
     }
-    if (!RegExp(r'^hf_[A-Za-z0-9_-]{10,512}$').hasMatch(token)) {
+    if (!RegExp(r'^hf_[A-Za-z0-9_-]{10,4096}$').hasMatch(token)) {
       return 'unexpected_token_format; token_length=${token.length}';
     }
     return 'invalid_access_token';
@@ -1393,7 +1393,7 @@ Fresh local AX evidence:
 
   static Future<void> saveHuggingFaceToken({required String token, http.Client? client}) async {
     final value = token.trim();
-    if (!RegExp(r'^hf_[A-Za-z0-9_-]{10,512}$').hasMatch(value)) {
+    if (!RegExp(r'^hf_[A-Za-z0-9_-]{10,4096}$').hasMatch(value)) {
       throw ArgumentError('Enter a valid Hugging Face access token (hf_…).');
     }
     final ownsClient = client == null;
