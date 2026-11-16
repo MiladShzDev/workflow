@@ -65,3 +65,10 @@ The Desktop model catalog uses Hugging Face's public OAuth Authorization Code fl
 PKCE verifier, OAuth state, authorization code and access token are transient in Desktop memory. They are not written to settings, logs, task journals or model metadata. The callback listener is loopback-only and is closed on success, error or timeout. The access token is never returned by Backend status APIs. Disconnect removes the SecretStore entry. Private-repository and write scopes are not requested. The access token is not refreshed by this flow; users can reconnect after it expires.
 
 OAuth and loopback redirect behavior are documented by Hugging Face at https://huggingface.co/docs/hub/oauth. Local validation must cover successful authorization, state mismatch, user denial, timeout, invalid callback, token exchange and persistence, automatic package retry, and the existing package download / redirect security regressions.
+
+
+### OAuth HTTP-200 response diagnostics
+
+If the token endpoint returns HTTP 200 but the response cannot provide a token accepted by Desktop and Backend, Desktop reports response-shape metadata only. Depending on the response, this can identify invalid JSON, a non-object JSON shape, bounded top-level field names, the JSON type of access_token, whether its prefix is unexpected, and its length. No response values, token material, authorization code, or raw response body are included. Use this diagnostic to distinguish a missing/misnamed field from a token-format mismatch; do not weaken token validation until the actual shape is understood.
+
+The official Hugging Face OAuth documentation demonstrates access tokens with an hf_oauth_… prefix, which is compatible with the project's hf_… validation rule: https://huggingface.co/docs/hub/oauth. Live response shape and end-to-end exchange remain unverified.
