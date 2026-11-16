@@ -92,3 +92,11 @@ Ollama inventory/generation and local GGUF inventory/generation remain separate 
 - [ ] Runtime acquisition stays fail-closed until its own release trust gate passes.
 
 Until these gates are evidenced, Native Inference / Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+## Hugging Face package download credentials and recovery (2026-11-16; local validation pending)
+
+- Optional Hugging Face access tokens are managed only through the authenticated local Desktop API and stored in the platform SecretStore (macOS Keychain / Windows Credential Manager). Status APIs disclose presence only; token values are never returned or written to task journals.
+- Package download attaches Authorization only to requests whose origin is exactly `https://huggingface.co`. On redirect, the Authorization header is removed before following an allow-listed Xet/CDN URL.
+- HTTP access failures, rate limiting, service errors, network interruption, timeout, disk exhaustion and storage permission failures have distinct task error codes. The Desktop maps common codes to corrective guidance.
+- The package downloader checks available volume capacity before transfer. Range resume and `.myagent.partial` files remain intact for retryable network/cancellation failures; final publication remains digest-verified and atomic.
+- Ollama catalog/pull paths and their request contracts are unchanged. Focused Backend and Flutter regression validation is pending developer execution; no PASS is claimed.
