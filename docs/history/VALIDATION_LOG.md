@@ -1,3 +1,12 @@
+## 2026-11-16 — Local GGUF response normalization and image attachment presentation (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Backend `GGUFInferenceService` now launches the one-shot text CLI with `--no-conversation` and normalizes recognized interactive framing, leading assistant role labels, timing/footer text and startup banners. Startup-only output cannot be surfaced as a model answer.
+- Desktop image attachments now show a rounded 104×104 preview in the composer with a hover-only close control; after send, the current in-memory user message shows a rounded 176×176 image. Image bytes remain transient and are not persisted in conversation history.
+- Added Backend parser/argument regressions and Flutter widget regressions for hover removal and sent-image rendering.
+- **Not run by the assistant:** `pytest -q tests/test_gguf_inference.py` from `backend/`; `dart format --output=none --set-exit-if-changed lib/main.dart lib/widgets/conversation_timeline.dart test/screens/agent_home_provider_selector_test.dart test/widgets/conversation_timeline_test.dart`, focused `flutter test`, and targeted `flutter analyze` from `desktop/`.
+- Manual acceptance remains required: restart the source Backend, launch Debug, confirm clean local text answers (no CLI banner/role labels), attach/hover/remove an image, send it, and verify the larger image remains visible in the current chat while the model receives it. Reloading persisted history intentionally does not restore image bytes.
+- **Status: SOURCE + REGRESSIONS COMMITTED; LOCAL FORMAT/TEST/ANALYZER AND MANUAL UI/CLI RERUN PENDING. No PASS is claimed.**
+
 ## 2026-11-16 — macOS 27.2 candidate toolchain lock aligned (LOCAL BUILD VALIDATION PENDING)
 
 - Developer-reported toolchain from the target Apple Silicon Mac: Xcode 27.2 (27B52), macOS SDK 27.2, CMake 3.31.6, Ninja 1.12.1, Git 2.54.0, Python 3.14.6 and LLVM 19.1.7.
