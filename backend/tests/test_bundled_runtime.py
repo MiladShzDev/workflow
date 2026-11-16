@@ -123,6 +123,25 @@ class BundledRuntimeVerifierTests(unittest.TestCase):
             })
         self.assertEqual(registry.executable_path, self.exe.resolve())
 
+    def test_xcode_staging_does_not_treat_payload_without_llama_server_as_complete(self):
+        project = (
+            Path(__file__).resolve().parents[2]
+            / "desktop/macos/Runner.xcodeproj/project.pbxproj"
+        )
+        source = project.read_text(encoding="utf-8")
+        marker = 'name = "Stage Inference Engine Candidates";'
+        start = source.index(marker)
+        end = source.index("\n\t\t};", start)
+        phase = source[start:end].replace(r"\\n", "\n").replace(r'\\"', '"')
+        preserve_guard = phase.split(
+            'if [ -x "$APP_PATH/Contents/Frameworks/InferenceEngines/llama-cli" ]',
+            1,
+        )[1].split("elif [", 1)[0]
+        self.assertIn(
+            '[ -x "$APP_PATH/Contents/Frameworks/InferenceEngines/llama-server" ]',
+            preserve_guard,
+        )
+
     def test_rejects_missing_bundle_and_non_macos(self):
         with patch("agent.inference.bundled_runtime.sys.platform", "darwin"):
             self.assertEqual(BundledRuntimeVerifier(None, None).verify().reason_code, "APP_BUNDLE_PATH_UNAVAILABLE")
