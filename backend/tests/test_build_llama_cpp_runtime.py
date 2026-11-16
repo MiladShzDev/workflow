@@ -46,6 +46,9 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
                 binary = install_root / "bin" / binary_name
                 binary.parent.mkdir(parents=True, exist_ok=True)
                 binary.write_bytes(b"deterministic test executable")
+                server = install_root / "bin" / "llama-server"
+                server.write_bytes(b"deterministic multimodal server")
+                server.chmod(0o755)
                 (install_root / "lib").mkdir()
                 (install_root / "lib" / "libllama.test").write_bytes(b"library fixture")
             return None
@@ -80,6 +83,7 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
         self.assertFalse(report["claims"]["binary_bit_for_bit_reproducible"])
         self.assertFalse(report["claims"]["source_artifact_linkage_verified"])
         self.assertFalse(report["claims"]["runtime_trust_established"])
+        self.assertEqual(report["build"]["multimodal_entrypoint"], "bin/llama-server")
         self.assertEqual(run.call_count, 3)
 
     def test_archive_bytes_are_stable_for_identical_staged_files(self):
