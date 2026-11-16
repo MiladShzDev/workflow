@@ -1,3 +1,22 @@
+## ADR-081 — Local GGUF image understanding via one-shot llama-server (2026-11-16; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** The Gemma 3 package has separate main-model and multimodal-projector GGUF artifacts. The existing `llama-cli` text-generation path cannot consume an image by treating the projector as a model. Image understanding needs a multimodal-capable runtime path while the known-working text path must remain independent.
+
+**Decision:**
+- Keep text-only requests on the existing bundled `llama-cli` route.
+- For an ordinary local GGUF chat image turn only, use a separate bundled `llama-server` process with the main model and exactly one adjacent, validated `mmproj` sidecar.
+- Bind the server to `127.0.0.1`, use a per-request random API key, send an OpenAI-compatible image data URL, and terminate/reap the child process after completion, failure or cancellation.
+- Accept bounded JPEG, PNG and WebP inputs; do not persist image bytes in the conversation store.
+- Treat the vision executable as optional for runtime verification: its absence must not disable an otherwise verified text runtime. Vision execution remains unavailable unless the server's digest, size, signature and arm64 architecture are verified.
+- Keep Computer Use image ingestion on its existing explicit-consent/evidence path; this ADR does not widen that boundary.
+
+**Rationale:** This isolates multimodal startup and memory costs from text inference and preserves text chat when the optional vision binary is absent or untrusted.
+
+**Consequences:** Image turns incur a separate server/model startup cost. The selected Gemma 3 vision path remains experimental and is not accepted until local regression tests, a rebuilt/signed macOS app and a real-image smoke test pass.
+
+**Status:** Backend/Desktop source and regression tests are committed on `main`. The developer's first local Backend run reported five failures; test fixtures/isolation were corrected in follow-up commits. Re-run is pending. No runtime or real-image acceptance is claimed.
+
+
 ## ADR-080 amendment — Desktop prompt release after terminal Request race (2026-11-15)
 
 When a Local Computer Use failure/rejection path attempts to cancel its parent Request, a negative cancellation response is not proof that the Request remains active. Desktop may release the exact retained prompt only after a subsequent Backend status lookup confirms the same Request ID and a terminal status. Unknown, unavailable, malformed, mismatched or non-terminal status preserves the prompt. Source commit: `abb54002d8f920d03b9800a2eefa511211401c0e`; regression commit: `6fdeac5661144d1cd7648fa98cbc48f3fd2400d2`. Local validation pending.
