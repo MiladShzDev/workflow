@@ -51,13 +51,13 @@
         },
         "dependency_policy": "Use ggml source/submodule revisions recorded by the pinned llama.cpp commit. Build tools are build-only; no Homebrew libraries are runtime dependencies.",
         "output_paths": [
-          "Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-cli",
-          "Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-server",
-          "Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-gguf",
-          "Contents/Resources/InferenceEngines/llama.cpp/BUILD-METADATA.json"
+          "Contents/Frameworks/InferenceEngines/llama-cli",
+          "Contents/Frameworks/InferenceEngines/llama-server",
+          "Contents/Frameworks/InferenceEngines/llama-gguf",
+          "Contents/Resources/InferenceEngines/candidate-build-metadata.json"
         ]
       },
-      "bundle_path": "Contents/Frameworks/InferenceEngines/llama.cpp",
+      "bundle_path": "Contents/Frameworks/InferenceEngines",
       "acceleration": [
         "Metal",
         "CPU"
@@ -73,9 +73,9 @@
         "runtime_smoke_test_required": true,
         "status": "not_validated",
         "expected_macho_paths": [
-          "Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-cli",
-          "Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-server",
-          "Contents/Frameworks/InferenceEngines/llama.cpp/bin/llama-gguf"
+          "Contents/Frameworks/InferenceEngines/llama-cli",
+          "Contents/Frameworks/InferenceEngines/llama-server",
+          "Contents/Frameworks/InferenceEngines/llama-gguf"
         ],
         "smoke_test": "Load a separately provisioned test GGUF, run a deterministic short prompt, assert non-empty generated tokens and exit status 0; separately load a compatible mmproj and test one local image through llama-server."
       },
