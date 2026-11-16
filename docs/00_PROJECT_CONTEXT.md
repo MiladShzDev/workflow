@@ -1,3 +1,9 @@
+## 2026-11-16 — GGUF vision canonical path assertion follow-up
+
+- Corrected the remaining macOS test assertion to compare resolved Path values for both the main GGUF model and mmproj process arguments. Runtime code is unchanged.
+- Test commit: eed97653f8330e46f5eb5b86590ca66e0e783589.
+- Focused vision test and full 87-test Backend suite rerun are pending locally; no PASS is claimed. See docs/history/VALIDATION_LOG.md.
+
 ## 2026-11-16 — Local GGUF vision source and regression correction checkpoint
 
 - Added an isolated image-understanding path for ordinary local GGUF chat using a verified optional `llama-server`, main GGUF and adjacent mmproj; text inference remains on `llama-cli`.
