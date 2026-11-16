@@ -5288,3 +5288,11 @@ Hugging Face package downloads now have OS SecretStore-backed token management, 
 - Developer-reported focused Backend regression command passed: **76 passed, 20 subtests passed in 1.66s**, covering HF metadata review, package download/recovery, native inference API and Ollama pull tests.
 - This closes the focused Backend regression gate for the recent Keychain fallback and stable review error-code fixes only. Desktop formatting/Flutter/analyzer checks and manual gated/public download, resume, storage and end-to-end inference checks remain outstanding.
 - Evidence and exact command are recorded in `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-16 — Hugging Face OAuth browser sign-in (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Desktop no longer asks users to paste Hugging Face access tokens. The model catalog offers **Connect Hugging Face**, opens the Hugging Face device verification page, displays the short code and polls for authorization.
+- OAuth uses the MYAGENT public Client ID without a Client Secret and depends on the OAuth app's `read-repos` and `gated-repos` scopes. Public model access remains available without sign-in.
+- Approved OAuth credentials are stored only through the authenticated Backend endpoint in the OS-native SecretStore. Credential status remains presence-only; Disconnect deletes the stored credential.
+- Added successful device-flow/token-persistence and user-denial service tests. Local formatting, Flutter tests/analyzer and live gated/public download/resume checks remain pending; no PASS is claimed. See `docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md`, `docs/03_ARCHITECTURE_DECISIONS.md` and `docs/history/VALIDATION_LOG.md`.
