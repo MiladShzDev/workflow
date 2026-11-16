@@ -46,6 +46,8 @@ void main() {
               {
                 'role': 'user',
                 'content': 'Describe this image',
+                'model_context_content':
+                    'Describe this image\\n[internal image attachment marker]',
                 'image_bytes': imageBytes,
                 'image_media_type': 'image/png',
               },
@@ -61,6 +63,7 @@ void main() {
     expect(image, findsOneWidget);
     expect(tester.getSize(image), const Size(176, 176));
     expect(find.text('Describe this image'), findsOneWidget);
+    expect(find.textContaining('internal image attachment marker'), findsNothing);
     expect(find.byType(Image), findsOneWidget);
   });
 
