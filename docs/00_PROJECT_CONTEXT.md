@@ -5290,9 +5290,9 @@ Hugging Face package downloads now have OS SecretStore-backed token management, 
 - Evidence and exact command are recorded in `docs/history/VALIDATION_LOG.md`.
 
 
-## 2026-11-16 — Hugging Face OAuth browser sign-in (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-16 — Hugging Face OAuth PKCE browser sign-in (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
-- Desktop no longer asks users to paste Hugging Face access tokens. The model catalog offers **Connect Hugging Face**, opens the Hugging Face device verification page, displays the short code and polls for authorization.
-- OAuth uses the MYAGENT public Client ID without a Client Secret and depends on the OAuth app's `read-repos` and `gated-repos` scopes. Public model access remains available without sign-in.
-- Approved OAuth credentials are stored only through the authenticated Backend endpoint in the OS-native SecretStore. Credential status remains presence-only; Disconnect deletes the stored credential.
-- Added successful device-flow/token-persistence and user-denial service tests. Local formatting, Flutter tests/analyzer and live gated/public download/resume checks remain pending; no PASS is claimed. See `docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md`, `docs/03_ARCHITECTURE_DECISIONS.md` and `docs/history/VALIDATION_LOG.md`.
+- Desktop no longer asks users to paste Hugging Face access tokens or copy a device code. **Connect Hugging Face** opens the browser authorization page and returns automatically through a one-shot loopback callback using OAuth Authorization Code + PKCE (S256).
+- OAuth uses the MYAGENT public Client ID without a Client Secret and requires `read-repos` and `gated-repos` scopes plus the registered loopback redirect URI `http://127.0.0.1/oauth/callback`. Public model access remains available without sign-in.
+- Approved OAuth credentials are stored only through the authenticated Backend endpoint in the OS-native SecretStore. Credential status remains presence-only; Disconnect deletes the stored credential. A package blocked by authentication automatically retries after approval.
+- Added PKCE/callback/token-persistence and user-denial service tests. Local formatting, Flutter tests/analyzer and live gated/public download/resume checks remain pending; no PASS is claimed. See `docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md`, `docs/03_ARCHITECTURE_DECISIONS.md` and `docs/history/VALIDATION_LOG.md`.
