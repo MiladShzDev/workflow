@@ -81,6 +81,7 @@ PY
 
 for rel in \
   "llama.cpp/bin/llama-cli" \
+  "llama.cpp/bin/llama-server" \
   "llama.cpp/bin/llama-gguf" \
   "whisper.cpp/bin/whisper-cli"; do
   artifact="${CANDIDATE_ROOT}/${rel}"
@@ -101,6 +102,7 @@ done
 # generation/transcription smoke test or establish CoreML/Metal execution.
 for spec in \
   "llama.cpp/bin/llama-cli" \
+  "llama.cpp/bin/llama-server" \
   "whisper.cpp/bin/whisper-cli"; do
   rel="${spec}"
   name="$(basename "${rel}")"
