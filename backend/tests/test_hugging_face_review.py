@@ -134,14 +134,14 @@ class HuggingFaceMetadataReviewTests(unittest.IsolatedAsyncioTestCase):
         with patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager):
             with self.assertRaisesRegex(HuggingFaceReviewError, "hugging_face_authentication_required"):
                 await HuggingFaceMetadataReviewService().review(
-                    "org/model", REVISION, "model.gguf", hf_token="hf_abcdefghij123456"
+                    "org/model", REVISION, "model.gguf", hf_token="hf_oauth_" + "a" * 564
                 )
         client.stream.assert_called_once_with(
             "GET",
             f"https://huggingface.co/api/models/org/model/revision/{REVISION}?blobs=true",
             headers={
                 "Accept": "application/json",
-                "Authorization": "Bearer hf_abcdefghij123456",
+                "Authorization": "Bearer " + "hf_oauth_" + "a" * 564,
             },
         )
 
