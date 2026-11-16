@@ -124,3 +124,11 @@
 - Developer-reported focused suite: **76 passed, 20 subtests passed in 1.66s** across Hugging Face review, package download, recovery, native inference API and Ollama pull tests.
 - This confirms the regression fixes for optional Keychain fallback and stable metadata-review error codes within the focused Backend suite.
 - Desktop formatting/Flutter validation and manual download/resume/end-to-end checks remain separate and are not claimed as passed.
+
+
+## 2026-11-16 — Replace manual Hugging Face token entry with OAuth device sign-in
+
+- Removed the personal access-token text field from the Native Inference model catalog.
+- Added browser-based public OAuth Device Authorization Grant using the MYAGENT public Client ID, short-code presentation, bounded polling, and secure persistence through the existing authenticated Backend SecretStore endpoint.
+- Public model access remains unauthenticated; gated model authentication errors now direct the user to Connect Hugging Face and retry Download / Resume.
+- Added Desktop regressions for successful OAuth authorization/token persistence and explicit user denial. Local formatting, Flutter tests/analyzer and live authorization/download checks remain pending.
