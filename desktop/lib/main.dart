@@ -2490,8 +2490,8 @@ class _AgentShellState extends State<AgentShell> {
       setState(
         () => conversationMessages = [
           ...conversationMessages,
-          {'role': 'assistant', 'content': error.toString().contains('MMPROJ_NOT_FOUND') || error.toString().contains('MMPROJ_AMBIGUOUS') || error.toString().contains('MULTIMODAL_RUNTIME_NOT_AVAILABLE')
-              ? 'Not supported: the selected GGUF model does not have a compatible vision projector/runtime for this image.'
+          {'role': 'assistant', 'content': error.toString().contains('MMPROJ_NOT_FOUND') || error.toString().contains('MMPROJ_AMBIGUOUS') || error.toString().contains('MULTIMODAL_RUNTIME_NOT_AVAILABLE') || error.toString().contains('MODEL_NOT_VISION_CAPABLE')
+              ? 'Not supported: the selected model cannot process this image format (vision capability is unavailable).'
               : 'Local inference failed: $error'},
         ],
       );
