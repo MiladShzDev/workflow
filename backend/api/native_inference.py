@@ -1059,6 +1059,10 @@ async def start_hugging_face_model_package_download(payload: dict):
     reviewed = []
     seen = set()
     try:
+        hf_token = _get_hugging_face_download_token()
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail={"code": "HUGGING_FACE_CREDENTIAL_STORE_UNAVAILABLE"}) from exc
+    try:
         reviewer = HuggingFaceMetadataReviewService()
         for item in files:
             if not isinstance(item, dict) or set(item) != {"filename", "expected_sha256", "size_bytes"}:
@@ -1067,7 +1071,7 @@ async def start_hugging_face_model_package_download(payload: dict):
             if not isinstance(filename, str) or filename in seen:
                 raise ValueError("invalid_package_filename")
             seen.add(filename)
-            review = await reviewer.review(repo_id, revision, filename)
+            review = await reviewer.review(repo_id, revision, filename, hf_token=hf_token)
             if review.get("review_metadata_complete") is not True or review.get("expected_sha256") != item["expected_sha256"]:
                 raise ValueError("package_metadata_or_digest_mismatch")
             size = item["size_bytes"]
@@ -1083,13 +1087,6 @@ async def start_hugging_face_model_package_download(payload: dict):
     except ManagedInferenceStorageError as exc:
         raise HTTPException(status_code=503, detail={"code": "MODEL_STORE_NOT_READY"}) from exc
     try:
-        from agent.providers.native_secrets import NativeSecretStoreError
-        try:
-            hf_token = _hugging_face_secret_store().get(_HF_DOWNLOAD_TOKEN_REFERENCE)
-        except NativeSecretStoreError as exc:
-            if __import__("sys").platform in {"darwin", "win32"}:
-                raise HTTPException(status_code=503, detail={"code": "HUGGING_FACE_CREDENTIAL_STORE_UNAVAILABLE"}) from exc
-            hf_token = None
         task = await _get_hf_model_package_tasks().start(
             repo_id=repo_id, revision=revision, files=reviewed, model_store_root=str(root), hf_token=hf_token,
         )
