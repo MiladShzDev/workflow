@@ -75,7 +75,8 @@ PY
 
 mkdir -p "$DEST" "$APP_PATH/Contents/Resources/InferenceEngines"
 # Keep Mach-O files as direct children of the code-signing directory.
-install -m 755 "$CANDIDATE_ROOT/llama.cpp/bin/llama-cli" "$DEST/llama-cli"\ninstall -m 755 "$CANDIDATE_ROOT/llama.cpp/bin/llama-server" "$DEST/llama-server"
+install -m 755 "$CANDIDATE_ROOT/llama.cpp/bin/llama-cli" "$DEST/llama-cli"
+install -m 755 "$CANDIDATE_ROOT/llama.cpp/bin/llama-server" "$DEST/llama-server"
 install -m 755 "$CANDIDATE_ROOT/llama.cpp/bin/llama-gguf" "$DEST/llama-gguf"
 install -m 755 "$CANDIDATE_ROOT/whisper.cpp/bin/whisper-cli" "$DEST/whisper-cli"
 cp "$CANDIDATE_ROOT/candidate-build-metadata.json" "$APP_PATH/Contents/Resources/InferenceEngines/candidate-build-metadata.json"
