@@ -300,7 +300,8 @@ class TaskCompletionAttestationStore:
                 raise ValueError("record fields mismatch")
             candidate = self._validate_candidate(record["attestation"])
             if (
-                record["schema_version"] != self.SCHEMA_VERSION
+                type(record["schema_version"]) is not int
+                or record["schema_version"] != self.SCHEMA_VERSION
                 or path.stem != candidate["session_id"]
                 or record["attestation_id"] != candidate["attestation_sha256"]
             ):
