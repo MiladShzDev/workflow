@@ -1,3 +1,12 @@
+## 2026-11-16 — Unified Chat paperclip attachments (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Replaced the split image and Computer Use text-file controls with one general paperclip picker using `FileType.any`. Any file can be selected and previewed; one file per message is supported, and unsupported file/model combinations display `Not supported` instead of being silently discarded.
+- Ordinary Local Chat accepts bounded UTF-8 text/reference files for Local GGUF/Ollama, JPEG/PNG/WebP for verified GGUF vision, and JPEG/PNG/WebP for Ollama only after live `/api/show` confirms `vision`. Other formats and Providers without attachment transport remain unsupported.
+- Ollama image dispatch is bound to an active local Request and rechecked immediately before the image-bearing inference POST. Computer Use remains text-only with its existing disclosure approval/one-time release.
+- Selected file bytes are transient; conversation history stores only a filename marker. Limits: 20 MiB selection, 64 KiB text, 4 MiB images.
+- Architecture decision: ADR-082. Source commits: Desktop composer `8315c80a29c8a5aaec39a7bd897eb7454a16cf6c`; local inference service `0ff3796017464bd194281e683bdea1382510c979`; Backend route `cc34ae35e3ca7d84e44ea0b47d8e010f24acba12`; ADR `70053c25442637d8d1605a38cda89d053c9a40c7`. Regression commits include `5e9db96e67f845c75e4cb7961bc6b6bd7b86560c`, `95aa90cf81bcade0ebd9d812c912db5f1a8b6ec2`, `8cdfc2af116d7f16fba66bee5af774485b5ca0e2` and `0bbebb6c6780cd6eaaaee95358cc607bff52f889`.
+- Local Flutter formatting/tests/analyzer, focused Backend tests, rebuilt macOS app and real GGUF/Ollama image smoke tests are pending. No PASS is claimed.
+
 ## 2026-11-16 — Connect chat image attachment controls
 
 - Fixed the missing AgentShell → AgentHome callback wiring for selecting an image, displaying its filename and clearing the pending image. The image selection and local GGUF send implementation already existed; the visible button had a null callback.
