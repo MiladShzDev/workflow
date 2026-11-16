@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import json
 import tempfile
@@ -178,6 +179,32 @@ class TaskPostconditionVerifierTests(unittest.TestCase):
         self.assertEqual(
             result.reason, "task_postcondition_evidence_identity_invalid"
         )
+        self.assertIsNone(result.attestation_candidate)
+
+    def test_duplicate_json_keys_in_persisted_observation_fail_closed(self):
+        running_key, running_id = self.add_evidence("application_running")
+        focused_key, focused_id = self.add_evidence("application_focused")
+
+        path = self.store.records_path / f"{running_id}.json"
+        record = json.loads(path.read_text(encoding="utf-8"))
+        content = base64.b64decode(record["content_base64"])
+        content = content.replace(
+            b'"observed": true',
+            b'"observed": false, "observed": true',
+            1,
+        )
+        self.assertNotEqual(content, base64.b64decode(record["content_base64"]))
+        record["content_base64"] = base64.b64encode(content).decode("ascii")
+        record["content_sha256"] = hashlib.sha256(content).hexdigest()
+        path.write_text(json.dumps(record), encoding="utf-8")
+
+        result = self.verifier.verify(
+            session=self.session,
+            request_id=self.session["request_id"],
+            evidence_ids={running_key: running_id, focused_key: focused_id},
+        )
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(result.reason, "task_postcondition_evidence_malformed")
         self.assertIsNone(result.attestation_candidate)
 
     def test_missing_session_revision_fails_closed(self):
