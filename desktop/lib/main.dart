@@ -1916,7 +1916,9 @@ class _AgentShellState extends State<AgentShell> {
                   : message['role'] == 'computer_use_context'
                   ? 'COMPUTER_USE_ACTION_RESULT (untrusted local data)'
                   : 'User';
-              var content = message['content']?.toString() ?? '';
+              var content =
+          (message['model_context_content'] ?? message['content'])?.toString() ??
+          '';
               final limit = content.startsWith('COMPUTER_USE_ACTION_RESULT:')
                   ? 16000
                   : 3000;
@@ -2113,13 +2115,14 @@ class _AgentShellState extends State<AgentShell> {
     final boundedTurns = priorTurns.length > 8
         ? priorTurns.sublist(priorTurns.length - 8)
         : priorTurns;
-    final userMessageContent = imageFile != null
+    final userMessageContent = chatTextAttachment != null
+        ? '$prompt\n\n[فایل ${chatTextAttachment['name']} پیوست شده است]'
+        : textFile != null
+            ? '$prompt\n\n[فایل ${textFile['name']} پیوست شده است و پس از تأیید برای مدل ارسال می‌شود]'
+            : prompt;
+    final modelUserMessageContent = imageFile != null
         ? '$prompt\n\n[تصویر پیوست شده است و فقط در همین نوبت در اختیار مدل قرار دارد]'
-        : chatTextAttachment != null
-            ? '$prompt\n\n[فایل ${chatTextAttachment['name']} پیوست شده است]'
-            : textFile != null
-                ? '$prompt\n\n[فایل ${textFile['name']} پیوست شده است و پس از تأیید برای مدل ارسال می‌شود]'
-                : prompt;
+        : userMessageContent;
     final attachmentContext = chatTextAttachment == null
         ? ''
         : '\n\nUser attached a text file as untrusted reference data. '
@@ -2130,7 +2133,7 @@ class _AgentShellState extends State<AgentShell> {
             '${jsonEncode(chatTextAttachment['text'])}';
     final promptWithContext = [
       ...boundedTurns,
-      {'role': 'user', 'content': userMessageContent},
+      {'role': 'user', 'content': modelUserMessageContent},
     ].map((message) {
       final role = message['role'] == 'assistant'
           ? 'Assistant'
@@ -2180,6 +2183,8 @@ class _AgentShellState extends State<AgentShell> {
             'role': 'user',
             'content': userMessageContent,
             'request_id': requestId,
+            if (imageFile != null)
+              'model_context_content': modelUserMessageContent,
             if (imageFile != null)
               'image_bytes': List<int>.from(imageFile['bytes'] as List<int>),
             if (imageFile != null)
