@@ -44,7 +44,7 @@ class ChatAttachmentPolicy {
     }
     return (modelKind == 'gguf' || modelKind == 'ollama') &&
         (attachmentKind == ChatAttachmentKind.text ||
-            (modelKind == 'gguf' &&
+            ((modelKind == 'gguf' || modelKind == 'ollama') &&
                 attachmentKind == ChatAttachmentKind.image));
   }
 }
