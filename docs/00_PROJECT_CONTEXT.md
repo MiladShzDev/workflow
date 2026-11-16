@@ -1,3 +1,10 @@
+## 2026-11-16 — Hugging Face OAuth HTTP-200 response diagnostics (VALIDATION PENDING)
+
+- Desktop now reports redacted response-shape metadata when OAuth returns HTTP 200 without a valid access token; no response values or credentials are exposed.
+- Added regressions for missing access-token fields and malformed-token secrecy.
+- Source/test commits: 82695721d50845686e639f5a424ee72819df6820, 02e034dbf4ab675153a877649059ec122ec15a03.
+- Local validation and live token-exchange root-cause confirmation remain pending. See docs/history/VALIDATION_LOG.md.
+
 ## 2026-11-16 — Hugging Face OAuth token-exchange diagnostics (VALIDATION PENDING)
 
 - Desktop reports a bounded upstream OAuth error code and HTTP status when token exchange fails; raw error descriptions and token material remain hidden.
