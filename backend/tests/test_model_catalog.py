@@ -2,11 +2,19 @@ import unittest
 from unittest.mock import AsyncMock, patch
 from agent.inference.model_catalog import (
     HuggingFaceModelCatalog, OllamaPublicCatalog, _OLLAMA_SEARCH,
-    _OllamaModelLinks, _OllamaModelImage, _size, _sha256, _human_size_bytes, _model_card_description, _hugging_face_gguf_size_summary,
+    _OllamaModelLinks, _OllamaModelImage, _size, _sha256, _human_size_bytes, _model_card_description, _hugging_face_gguf_size_summary, _is_gated,
 )
 
 
 class ModelCatalogParsingTests(unittest.TestCase):
+    def test_gated_flag_normalizes_supported_hub_values(self):
+        self.assertTrue(_is_gated(True))
+        self.assertTrue(_is_gated("auto"))
+        self.assertTrue(_is_gated("manual"))
+        self.assertFalse(_is_gated(False))
+        self.assertFalse(_is_gated(None))
+        self.assertFalse(_is_gated("unknown"))
+
     def test_model_task_label_prefers_pipeline_tag(self):
         from agent.inference.model_catalog import _infer_task_label
         self.assertEqual(_infer_task_label("text-to-image", [], "org/model"), "Image generation")
@@ -230,7 +238,7 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
             return_value={
                 "sha": revision,
                 "siblings": [],
-                "cardData": {"description": "Pinned revision"},
+                "cardData": {"description": "Pinned revision"},\n                "gated": "manual",
             },
         ) as request:
             detail = await HuggingFaceModelCatalog().detail("org/model", revision=revision)
