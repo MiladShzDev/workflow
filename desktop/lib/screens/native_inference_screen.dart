@@ -28,7 +28,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   final TextEditingController _revisionController = TextEditingController();
   final TextEditingController _filenameController = TextEditingController();
   bool _connectingHuggingFace = false;
-  String? _huggingFaceUserCode;
+  bool _huggingFaceBrowserPending = false;
   bool _huggingFaceTokenConfigured = false;
   String? _huggingFaceCredentialError;
   final TextEditingController _catalogQueryController = TextEditingController(text: 'small instruct');
@@ -246,15 +246,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     if (_connectingHuggingFace) return;
     setState(() {
       _connectingHuggingFace = true;
-      _huggingFaceUserCode = null;
+      _huggingFaceBrowserPending = false;
       _huggingFaceCredentialError = null;
     });
     try {
       await NativeInferenceService.authenticateHuggingFace(
-        onAuthorizationRequired: (userCode, verificationUri) async {
-          if (mounted) setState(() => _huggingFaceUserCode = userCode);
+        onAuthorizationRequired: (authorizationUri) async {
+          if (mounted) setState(() => _huggingFaceBrowserPending = true);
           final opened = await launchUrl(
-            verificationUri,
+            authorizationUri,
             mode: LaunchMode.externalApplication,
           );
           if (!opened) {
@@ -265,7 +265,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (mounted) {
         setState(() {
           _huggingFaceTokenConfigured = true;
-          _huggingFaceUserCode = null;
+          _huggingFaceBrowserPending = false;
         });
       }
     } catch (exception) {
@@ -1270,7 +1270,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.open_in_browser, size: 18),
             label: Text(_connectingHuggingFace
-                ? 'Waiting for Hugging Face…'
+                ? 'Waiting for browser authorization…'
                 : _huggingFaceTokenConfigured
                     ? 'Reconnect Hugging Face'
                     : 'Connect Hugging Face'),
@@ -1281,10 +1281,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               child: const Text('Disconnect'),
             ),
         ]),
-        if (_huggingFaceUserCode != null)
-          SelectableText(
-            'Enter this code on the Hugging Face page: $_huggingFaceUserCode',
-            style: const TextStyle(fontWeight: FontWeight.w700),
+        if (_huggingFaceBrowserPending)
+          const Text(
+            'Complete sign-in in the browser. MYAGENT will connect automatically when you approve access.',
+            style: TextStyle(color: MyAgentTokens.textSecondary),
           ),
         if (_huggingFaceCredentialError != null)
           Text(_huggingFaceCredentialError!, style: const TextStyle(color: MyAgentTokens.danger)),
