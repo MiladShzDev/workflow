@@ -29,7 +29,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   final TextEditingController _revisionController = TextEditingController();
   final TextEditingController _filenameController = TextEditingController();
   bool _connectingHuggingFace = false;
-  bool _huggingFaceBrowserPending = false;
   bool _huggingFaceTokenConfigured = false;
   String? _huggingFaceCredentialError;
   Map<String, dynamic>? _pendingHuggingFacePackageAuth;
@@ -252,14 +251,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     if (_connectingHuggingFace) return;
     setState(() {
       _connectingHuggingFace = true;
-      _huggingFaceBrowserPending = false;
       _huggingFaceCredentialError = null;
     });
     try {
       await NativeInferenceService.authenticateHuggingFace(
         onAuthorizationRequired: (authorizationUri) async {
           if (mounted) {
-            setState(() => _huggingFaceBrowserPending = true);
           }
           final opened = await launchUrl(
             authorizationUri,
@@ -276,7 +273,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (mounted) {
         setState(() {
           _huggingFaceTokenConfigured = true;
-          _huggingFaceBrowserPending = false;
           _pendingHuggingFacePackageAuth = null;
           _pendingHuggingFaceDownloadRepo = null;
           _pendingHuggingFaceDetailRepo = null;
@@ -1299,61 +1295,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         : const <Map<String, dynamic>>[];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const SizedBox(height: 2),
-      if (_catalogSource == 'hugging_face') ...[
+      if (_catalogSource == 'hugging_face' &&
+          _huggingFaceCredentialError != null) ...[
         Text(
-          'Hugging Face access',
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          _huggingFaceTokenConfigured
-              ? 'Hugging Face is connected. Credentials are stored securely in the operating system vault.'
-              : 'Public models download without sign-in. If a model requires access, connect your Hugging Face account here.',
-          style: const TextStyle(color: MyAgentTokens.textSecondary),
+          _huggingFaceCredentialError!,
+          style: const TextStyle(color: MyAgentTokens.danger),
         ),
         const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            FilledButton.icon(
-              onPressed:
-                  _connectingHuggingFace ? null : _connectHuggingFace,
-              icon: _connectingHuggingFace
-                  ? const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.open_in_browser, size: 18),
-              label: Text(
-                _connectingHuggingFace
-                    ? 'Waiting for browser authorization…'
-                    : _huggingFaceTokenConfigured
-                        ? 'Reconnect Hugging Face'
-                        : 'Connect Hugging Face',
-              ),
-            ),
-            if (_huggingFaceTokenConfigured)
-              TextButton(
-                onPressed: _connectingHuggingFace
-                    ? null
-                    : _deleteHuggingFaceCredential,
-                child: const Text('Disconnect'),
-              ),
-          ],
-        ),
-        if (_huggingFaceBrowserPending)
-          const Text(
-            'Complete sign-in in the browser. MYAGENT will connect automatically when you approve access.',
-            style: TextStyle(color: MyAgentTokens.textSecondary),
-          ),
-        if (_huggingFaceCredentialError != null)
-          Text(
-            _huggingFaceCredentialError!,
-            style: const TextStyle(color: MyAgentTokens.danger),
-          ),
-        const Divider(height: 24),
       ],
       LayoutBuilder(
         builder: (context, constraints) => Row(
@@ -1499,19 +1447,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             ),
           ),
         ],
-        if (_pendingHuggingFacePackageAuth != null ||
-            _pendingHuggingFaceDownloadRepo != null ||
-            _pendingHuggingFaceDetailRepo != null) ...[
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: FilledButton.icon(
-              onPressed: _connectingHuggingFace ? null : _connectHuggingFace,
-              icon: const Icon(Icons.lock_open_rounded, size: 17),
-              label: const Text('Connect Hugging Face and continue'),
-            ),
-          ),
-        ],
+
       ],
       ...[
         const Divider(height: 24),
@@ -2523,7 +2459,39 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                                               ),
                                             ),
                                           ),
-                                          if (_selectedNavigationIndex == 2) _providerSelector(),
+                                          if (_selectedNavigationIndex == 2) ...[
+                                            _providerSelector(),
+                                            if (_catalogSource == 'hugging_face') ...[
+                                              const SizedBox(width: 10),
+                                              FilledButton.icon(
+                                                key: const ValueKey<String>('hugging-face-connect-toggle'),
+                                                onPressed: _connectingHuggingFace
+                                                    ? null
+                                                    : _huggingFaceTokenConfigured
+                                                        ? _deleteHuggingFaceCredential
+                                                        : _connectHuggingFace,
+                                                icon: _connectingHuggingFace
+                                                    ? const SizedBox(
+                                                        width: 14,
+                                                        height: 14,
+                                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                                      )
+                                                    : Icon(
+                                                        _huggingFaceTokenConfigured
+                                                            ? Icons.link_off_rounded
+                                                            : Icons.link_rounded,
+                                                        size: 17,
+                                                      ),
+                                                label: Text(
+                                                  _connectingHuggingFace
+                                                      ? 'Connecting…'
+                                                      : _huggingFaceTokenConfigured
+                                                          ? 'Disconnect'
+                                                          : 'Connect',
+                                                ),
+                                              ),
+                                            ],
+                                          ],
                                         ],
                                       ),
                                     ),
