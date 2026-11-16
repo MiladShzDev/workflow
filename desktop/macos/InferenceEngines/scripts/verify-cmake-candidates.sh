@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 # Read-only preflight for locally built CMake candidates. This verifies recorded
-# hashes, Mach-O architecture/linkage, and that the two CLI entrypoints start.
+# hashes, Mach-O architecture/linkage, and that the text, server and Whisper CLI entrypoints start.
 # It is not a model-backed inference/transcription smoke test and never changes
 # the bundle manifest or candidate acceptance flags.
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
