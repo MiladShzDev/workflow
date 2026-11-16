@@ -297,6 +297,15 @@
 - **Status: FOCUSED BACKEND TEST PASS (developer-reported); broader Desktop/manual/end-to-end validation remains pending.**
 
 
+## 2026-11-16 — Hugging Face OAuth denial callback regression (54 PASS / 1 FAIL; FIX COMMITTED; RE-RUN REQUIRED)
+
+- Developer reran `flutter test test/native_inference_service_test.dart`: **54 passed, 1 failed**. The only failure was `Hugging Face OAuth PKCE handles user denial without exchanging a code`; the callback handler's `Completer.completeError` surfaced as an unhandled asynchronous error before the expected `StateError` assertion consumed it.
+- Developer ran `flutter analyze`: **90 issues, all reported as `info` diagnostics**; no error- or warning-level diagnostic appears in the supplied output.
+- Changed the denial callback to complete the callback future with a nullable no-code result. The main OAuth flow now converts that result into the expected `StateError`, keeping error propagation in the awaited flow and avoiding an unhandled completer error.
+- This is a source-level correction committed to `main`; the assistant did not execute Flutter locally. Re-run the focused test and analyzer. No PASS is claimed for this correction; live OAuth and gated/public download checks remain pending.
+- **Status: DEVELOPER-REPORTED 54 PASS / 1 FAIL; SOURCE FIX COMMITTED; REVALIDATION REQUIRED.**
+
+
 ## 2026-11-16 — Hugging Face Desktop OAuth loopback test correction (DEVELOPER-REPORTED COMPILE FAIL; FIX COMMITTED; RE-RUN REQUIRED)
 
 - Developer reran `dart format` for the OAuth service, screen and test; all three files were formatted (3 changed). `flutter pub get` completed successfully.
