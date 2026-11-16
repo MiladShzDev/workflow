@@ -1,3 +1,10 @@
+### Hugging Face gated access system-browser handoff — 2026-11-16 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Replaced the embedded gated-model WebView with the operating system's external browser. The model page now uses the browser profile used by OAuth sign-in, eliminating the separate WebView session and embedded scrolling issue.
+- The OAuth token remains in Backend's OS-native SecretStore and is not injected into browser cookies, headers, JavaScript or page state. User completes licence/access manually, then MYAGENT checks package access using the stored credential.
+- Source commit: `267ef3c156bd8b5dae21ef6115b381eab493625f`; documentation commits: `0ccb4b0257d588dab55bc7809d8c4876cc925407`, `056ca12a096898c5335de284432122c69362c515`, `c65ed298e29bb105538a930996778d94510031ac`, `b8666100165a82b9f2c20df7e5434461be4f8b44`.
+- Local formatter, focused Flutter tests/analyzer, and live browser/gated-access checks remain pending. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`, `docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md`, and `docs/history/VALIDATION_LOG.md`.
+
 ### Hugging Face gated WebView scrolling and access retry — 2026-11-16 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - The gated-only WebView now explicitly receives pointer gestures for page scrolling and is sized against the current desktop viewport, with page-load progress feedback.
