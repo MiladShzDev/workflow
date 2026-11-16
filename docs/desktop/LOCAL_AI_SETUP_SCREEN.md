@@ -368,3 +368,4 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 - The controls are GGUF/llama.cpp-specific. Ollama remains on its separate runtime path and is not affected by these options.
 - Added persistence/resolution tests in `desktop/test/native_inference_tuning_settings_test.dart`.
 - Local Dart formatting, focused Flutter tests, analyzer, full Flutter suite, and real GGUF inference verification have not been run in this environment. Do not treat the feature as locally validated until those checks pass.
+- The local ProviderPanel also displays the Backend-reported thread count, GPU layers, context size and token budget after a successful GGUF request, so the user can inspect the effective request report rather than relying only on the sliders.
