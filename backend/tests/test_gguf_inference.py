@@ -93,6 +93,14 @@ Exiting..."""
             "model answer",
         )
 
+    async def test_rejects_multimodal_projector_as_standalone_model(self):
+        projector = Path(self.temp.name) / "mmproj-model-f16-4B.gguf"
+        projector.write_bytes(b"GGUF-projector-fixture")
+        with self.assertRaisesRegex(GGUFInferenceError, "auxiliary_gguf_artifact_not_runnable"):
+            await GGUFInferenceService(self.registry).generate(
+                model_path=str(projector), prompt="hello"
+            )
+
     async def test_rejects_non_gguf_and_non_absolute_paths(self):
         service = GGUFInferenceService(self.registry)
         with self.assertRaisesRegex(GGUFInferenceError, "model_path_must_be_absolute"):
