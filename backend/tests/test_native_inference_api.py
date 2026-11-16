@@ -1456,7 +1456,12 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
         import base64
         from agent.inference.ollama_inference import OllamaInferenceService
 
-        image = b"\x89PNG\r\n\x1a\n" + b"test-image"
+        image = (
+            b"\x89PNG\r\n\x1a\n"
+            + b"\x00\x00\x00\rIHDR"
+            + (1).to_bytes(4, "big")
+            + (1).to_bytes(4, "big")
+        )
         result = {
             "status": "completed", "model_id": "llava:latest",
             "response": "a photo", "generation_enabled": True,
