@@ -2668,13 +2668,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       setState(() => _catalogError = 'Pinned revision or package file list is invalid.');
       return;
     }
-    final gateKey = '$repo@$revision';
-    if ((detail['gated'] == true || forceGatePrompt) &&
-        (forceGatePrompt || !_acceptedHuggingFaceGates.contains(gateKey))) {
-      final accepted = await _showHuggingFaceGateDialog(detail);
-      if (accepted != true || !mounted) return;
-      _acceptedHuggingFaceGates.add(gateKey);
-    }
     final files = <Map<String, dynamic>>[];
     for (final raw in rawFiles) {
       if (raw is! Map) continue;
@@ -2697,6 +2690,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       setState(() => _catalogError =
           'All downloadable GGUF files must include a verified SHA-256 and known size.');
       return;
+    }
+    final gateKey = '$repo@$revision';
+    if ((detail['gated'] == true || forceGatePrompt) &&
+        (forceGatePrompt || !_acceptedHuggingFaceGates.contains(gateKey))) {
+      final accepted = await _showHuggingFaceGateDialog(detail);
+      if (accepted != true || !mounted) return;
+      _acceptedHuggingFaceGates.add(gateKey);
     }
     if (_packageStartingModels.contains(repo)) return;
     setState(() {
