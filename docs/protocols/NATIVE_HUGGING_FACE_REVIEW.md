@@ -1,3 +1,9 @@
+## 2026-11-16 — Gated model licence review in embedded Desktop WebView
+
+Desktop opens an embedded WebView only when the selected Hugging Face repository metadata is explicitly normalized as `gated: true`. The embedded page is the exact `https://huggingface.co/{owner}/{repo}` model page and permits only HTTPS navigation to Hugging Face domains. The user remains responsible for signing in, reviewing the terms, and accepting them or submitting an access request; MYAGENT does not automate or simulate acceptance. A manual approval may remain pending. The existing access verification/retry behavior remains authoritative after the user returns to the app.
+
+Public/non-gated repositories do not create this WebView and retain the ordinary download path. The external-browser link is retained only as a fallback if Hugging Face sign-in or a third-party identity step is unavailable in the embedded view. This feature does not change OAuth PKCE: account authorization and token callback continue through the existing external-browser + loopback flow, and no OAuth token or callback is handled by this WebView. Local formatter, focused Flutter tests/analyzer, and live gated-repository acceptance remain pending; no PASS is claimed.
+
 # Native Hugging Face metadata review — Batch 2
 
 ## Scope
