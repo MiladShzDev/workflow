@@ -3,7 +3,7 @@ import hashlib
 import json
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timezone, tzinfo
 from pathlib import Path
 
 from agent.computer_use.session_domain import build_task_postcondition_manifest
@@ -239,7 +239,7 @@ class TaskPostconditionVerifierTests(unittest.TestCase):
     def test_clock_timezone_failure_fails_closed(self):
         evidence_ids = self.complete_evidence_set()
 
-        class BrokenTimezone(datetime.tzinfo):
+        class BrokenTimezone(tzinfo):
             def utcoffset(self, dt):
                 raise RuntimeError("timezone unavailable")
 
