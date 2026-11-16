@@ -859,12 +859,12 @@ Return only the text actually captured by the trusted local observation mechanis
     expect(result['response'], 'A mountain and a lake.');
   });
 
-  test('rejects image attachments for non-GGUF local providers', () {
+  test('rejects image attachments for unsupported local model kinds', () {
     final client = MockClient((_) async => fail('Unsupported provider must fail before network access.'));
     expect(
       () => NativeInferenceService.generateForLocalChat(
-        modelKind: 'ollama',
-        model: 'gemma3:4b',
+        modelKind: 'remote',
+        model: 'remote-model',
         modelPath: '',
         prompt: 'Describe this',
         imageBytes: [0xff, 0xd8, 0xff],
