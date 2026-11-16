@@ -36,7 +36,7 @@ class GGUFInferenceTests(unittest.IsolatedAsyncioTestCase):
         args = spawn.await_args.args
         self.assertEqual(args[0], str(self.executable.resolve()))
         self.assertIn(str(self.model.resolve()), args)
-        self.assertNotIn("--no-conversation", args)
+        self.assertIn("--no-conversation", args)
         self.assertEqual(spawn.await_args.kwargs["stdin"], asyncio.subprocess.DEVNULL)
         self.assertNotIn("shell", spawn.await_args.kwargs)
 
@@ -85,6 +85,25 @@ Exiting..."""
         self.assertEqual(
             GGUFInferenceService._extract_response(raw, prompt),
             "MYAGENT_NATIVE_OK",
+        )
+
+    async def test_strips_assistant_role_label_from_generated_text(self):
+        self.assertEqual(
+            GGUFInferenceService._extract_response(
+                "Assistant: The image shows a white M.\\n", "Describe image"
+            ),
+            "The image shows a white M.",
+        )
+
+    async def test_never_returns_cli_startup_banner_without_prompt_boundary(self):
+        raw = """Loading model...
+build      : b11669-620d2225c
+available commands:
+  /exit or Ctrl+C     stop or exit
+"""
+        self.assertEqual(
+            GGUFInferenceService._extract_response(raw, "Describe image"),
+            "",
         )
 
     async def test_preserves_plain_model_output(self):
