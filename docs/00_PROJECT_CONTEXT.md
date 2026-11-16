@@ -1,4 +1,10 @@
-## 2026-11-16 — GGUF Vision app-staging guard corrected (LOCAL VALIDATION PENDING)
+## 2026-11-16 — GGUF Vision app-staging guard Backend regression validated
+
+- Developer-reported local command from `backend/`: `pytest -q tests/test_bundled_runtime.py` — **9 passed in 0.06s**.
+- This closes the focused Backend regression gate for the Xcode completeness guard and flat manifest path contract. It does not validate a macOS app build, code signing, staged runtime inventory, or real Gemma image inference; those remain pending.
+- See `docs/history/VALIDATION_LOG.md` for the exact command and evidence.
+
+## 2026-11-16 — GGUF Vision app-staging guard corrected (BACKEND REGRESSION PASS; PLATFORM VALIDATION PENDING)
 
 - Confirmed the Hugging Face package lifecycle already downloads the main GGUF and mmproj into one revision-scoped package directory; the model inventory intentionally displays only the main GGUF.
 - Fixed the Xcode `Stage Inference Engine Candidates` completeness guard: an existing payload is no longer accepted as complete unless the executable `llama-server` is present alongside the other llama.cpp/Whisper executables and metadata. This closes the silent text-only packaging path caused by a missing optional vision binary.
