@@ -144,6 +144,18 @@ class TaskCompletionAttestationStoreTests(unittest.TestCase):
         with self.assertRaises(TaskCompletionAttestationConflict):
             self.read()
 
+    def test_invalid_unicode_in_attestation_json_fails_closed(self):
+        self.store.persist(candidate())
+        path = self.store.records_path / ("a" * 32 + ".json")
+        raw = path.read_text(encoding="utf-8")
+        self.assertIn("request-attestation-store", raw)
+        path.write_text(
+            raw.replace("request-attestation-store", r"\\ud800", 1),
+            encoding="utf-8",
+        )
+        with self.assertRaises(TaskCompletionAttestationConflict):
+            self.read()
+
     def test_deeply_nested_attestation_json_fails_closed(self):
         path = self.store.records_path / ("a" * 32 + ".json")
         path.write_bytes(b"[" * 2000 + b"]" * 2000)
