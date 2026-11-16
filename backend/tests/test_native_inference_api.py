@@ -1510,6 +1510,41 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
         self.assertEqual(kwargs["image"], image)
         self.assertTrue(callable(kwargs["before_image_send"]))
 
+    def test_non_vision_ollama_model_returns_typed_not_supported_error(self):
+        import base64
+        from agent.inference.ollama_inference import OllamaInferenceError, OllamaInferenceService
+
+        image = b"\\xff\\xd8\\xffimage"
+        with patch(
+            "api.conversations.store.find_request_conversation",
+            return_value="conversation-1",
+        ), patch(
+            "core.agent_container.container.request_manager.create",
+        ), patch(
+            "core.agent_container.container.request_manager.get",
+            return_value={"status": "queued"},
+        ), patch(
+            "core.agent_container.container.request_manager.update_status",
+            side_effect=[True, True, True],
+        ), patch.object(
+            OllamaInferenceService, "generate", new_callable=AsyncMock,
+            side_effect=OllamaInferenceError("model_not_vision_capable"),
+        ):
+            response = self._client().post(
+                "/api/v1/native-inference/ollama/generate",
+                json={
+                    "model": "qwen2.5:0.5b",
+                    "prompt": "Describe this image",
+                    "computer_use_enabled": False,
+                    "request_id": "local-nonvision-image",
+                    "image_base64": base64.b64encode(image).decode("ascii"),
+                    "image_media_type": "image/jpeg",
+                },
+            )
+
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["detail"]["code"], "MODEL_NOT_VISION_CAPABLE")
+
     def test_ollama_image_attachment_requires_a_local_request_identity(self):
         import base64
 
