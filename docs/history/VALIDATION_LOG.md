@@ -288,7 +288,7 @@
 ## 2026-11-16 — Hugging Face public OAuth PKCE browser sign-in (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Replaced the device-code flow with public OAuth Authorization Code + PKCE (S256), using a cryptographically random verifier/state and one-shot HTTP callback bound only to 127.0.0.1. Browser login/consent returns directly to MYAGENT; users do not copy a code.
-- Added the public Client ID and least-privilege `read-repos` / `gated-repos` scopes. The Hugging Face OAuth app must register `http://127.0.0.1/oauth/callback`; the ephemeral callback port is allowed by Hugging Face's native-app loopback redirect rule.
+- Added the public Client ID and least-privilege only the `gated-repos` scope. The Hugging Face OAuth app must register `http://127.0.0.1/oauth/callback`; the ephemeral callback port is allowed by Hugging Face's native-app loopback redirect rule.
 - The access token is sent only to the authenticated loopback credential endpoint and stored in Backend's OS-native SecretStore. Public model access remains available without sign-in; after approval, a package task blocked by authentication automatically retries.
 - Added Desktop regressions for PKCE URL parameters, invalid-state rejection, successful callback/token exchange/credential persistence, and user denial. Existing Backend SecretStore, token secrecy, origin restriction, CDN redirect stripping, package resume and Ollama regressions remain relevant.
 - Commands to run from `desktop/`:
