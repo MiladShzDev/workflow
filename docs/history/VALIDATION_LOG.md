@@ -192,3 +192,14 @@
 - Evidence provenance: terminal output supplied by the developer; the assistant did not execute the local command.
 - Scope: focused Backend regression tests only. No full Backend suite, live macOS/TCC responsible-process attribution, Desktop/macOS E2E or overall ADR-080 acceptance is claimed.
 - **Status: FOCUSED LOCAL PASS (developer-reported). CU-A remains PARTIAL; CU-B remains BLOCKED.** ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
+
+
+## 2026-11-15 — ADR-080 CU-A attestation invalid-Unicode JSON rejection (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+- Developer-reported command from `backend/`:
+  `pytest -q tests/test_task_completion_attestation_store.py tests/test_task_completion_finalizer.py tests/test_task_postcondition_verifier.py`
+- Result: **44 passed, 5 subtests passed in 0.20s**.
+- This run validates fail-closed handling of a persisted JSON string containing an unpaired Unicode surrogate. The regression fixture was corrected in commit `27adec39326718ba979fdf7786b1cf070e40db7d` to write a single JSON Unicode escape, ensuring the test reaches UTF-8 canonicalization failure rather than only a digest mismatch.
+- Evidence provenance: terminal output supplied by the developer; the assistant did not execute the local command.
+- Scope: focused Backend regression tests only. No full Backend suite, live macOS/TCC responsible-process attribution, Desktop/macOS E2E or overall ADR-080 acceptance is claimed.
+- **Status: FOCUSED LOCAL PASS (developer-reported). CU-A remains PARTIAL; CU-B remains BLOCKED.** ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies are finished.
