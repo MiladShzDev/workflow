@@ -1830,7 +1830,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (_tuningError != null)
         Padding(
           padding: const EdgeInsets.only(bottom: 10),
-          child: Text(_tuningError!, style: const TextStyle(color: MyAgentTokens.error)),
+          child: Text(_tuningError!, style: const TextStyle(color: MyAgentTokens.danger)),
         ),
       if (_tuningMessage != null)
         Padding(
@@ -2047,7 +2047,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   int _hardwareBudgetPercent = 70;
   int _gpuLayers = 32;
   int _contextSize = 4096;
-  String _hardwareTarget = 'auto';
+  String _hardwareTarget = 'cpu';
   String _responseProfile = 'balanced';
 
   Widget _navigationRail() {
