@@ -87,8 +87,7 @@ class HuggingFaceModelPackageRecoveryTests(unittest.TestCase):
             self.assertEqual(asyncio.run(manager.list_tasks()), [])
 
 
-if __name__ == "__main__":
-    unittest.main()
+
 
     def test_hugging_face_token_is_transient_and_never_written_to_recovery_journal(self):
         from agent.inference.model_package_downloader import HuggingFaceModelPackageDownloader
@@ -117,3 +116,7 @@ if __name__ == "__main__":
                 self.assertNotIn("hf_abcdefghij123456", journal)
                 self.assertIsNone(record.hf_token)
         asyncio.run(run())
+
+
+if __name__ == "__main__":
+    unittest.main()
