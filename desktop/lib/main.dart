@@ -335,7 +335,6 @@ class _AgentShellState extends State<AgentShell> {
       _conversationLoadGeneration++;
       _computerUseEnabled = false;
       _pendingChatAttachment = null;
-      _pendingChatAttachment = null;
       controller.clear();
     });
   }
