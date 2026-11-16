@@ -1,3 +1,10 @@
+## 2026-11-16 — اصلاح شرط کامل‌بودن بستهٔ llama.cpp برای GGUF Vision
+
+- دانلود Hugging Face برای یک revision در یک پوشهٔ package انجام می‌شود؛ فایل اصلی و projector در همان package باقی می‌مانند. Inventory عمداً فقط GGUF اصلی را به‌عنوان مدل قابل انتخاب نمایش می‌دهد و mmproj را به‌عنوان sidecar مخفی نگه می‌دارد. Backend هنگام درخواست تصویر projector مجاور را به `llama-server` متصل می‌کند؛ بنابراین نمایش یک مدل در فهرست، رفتار مورد انتظار است.
+- علت مشخص کارنکردن Vision در برخی appهای موجود، شرط حفظ payload در Xcode بود: build phase وجود `llama-cli`، `llama-gguf`، `whisper-cli` و metadata را کافی می‌دانست و وجود `llama-server` را کنترل نمی‌کرد. در نتیجه یک payload قدیمیِ فاقد server می‌توانست به‌اشتباه کامل تشخیص داده شود و مرحلهٔ staging اجرا نشود.
+- شرط Xcode اکنون وجود و executable بودن `llama-server` را نیز الزامی می‌کند. اگر app موجود payload ناقص داشته باشد، build عمداً fail می‌شود؛ برای جلوگیری از overwrite کردن فایل‌های موجود، یک build تمیز لازم است.
+- Validation محلی تست Backend و ساخت/امضای macOS app هنوز باید توسط توسعه‌دهنده اجرا شود. تا آن زمان اجرای واقعی Gemma Vision تأییدشده محسوب نمی‌شود.
+
 ## 2026-11-16 — macOS canonical model/projector path test correction
 
 The process adapter intentionally uses resolved absolute paths for the validated main model and projector. macOS temporary directories may be presented under either /var/folders or its canonical /private/var/folders target. The integration test therefore compares Path values against resolve() for both --model and --mmproj, rather than comparing the original input spelling as a raw string. This is a test-only correction; runtime behavior and the inference contract are unchanged. Test commit: eed97653f8330e46f5eb5b86590ca66e0e783589. Local focused/full Backend rerun remains required; no PASS is claimed.
