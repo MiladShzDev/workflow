@@ -96,7 +96,7 @@ class GGUFVisionInferenceTests(unittest.TestCase):
             )
 
         args = spawn.await_args.args
-        self.assertEqual(args[0], str(self.executable))
+        self.assertEqual(Path(args[0]).resolve(), self.executable.resolve())
         self.assertIn("--model", args)
         self.assertIn(str(self.model), args)
         self.assertIn("--mmproj", args)
