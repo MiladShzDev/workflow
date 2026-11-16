@@ -539,6 +539,16 @@ class TaskCompletionEvidenceStore:
                 raise ValueError("record identity mismatch")
             self._validate_opaque_id(record["evidence_id"], "evidence_id")
             self._validate_opaque_id(record["session_id"], "session_id")
+            # Validate every string before canonicalization: invalid surrogate
+            # code points must become a typed corruption error, not escape as
+            # UnicodeEncodeError from the digest calculation.
+            for field, maximum in (
+                ("request_id", 256), ("conversation_id", 256), ("application_id", 256),
+                ("verifier_id", 192), ("evidence_source", 128),
+                ("source_evidence_ref", 256), ("observed_at", 64),
+                ("idempotency_key", 128),
+            ):
+                self._validate_text(record[field], field, maximum)
             expected_id = hashlib.sha256(_canonical({
                 "request_id": record["request_id"],
                 "session_id": record["session_id"],
@@ -549,13 +559,6 @@ class TaskCompletionEvidenceStore:
             self._validate_digest(record["task_sha256"], "task_sha256")
             self._validate_digest(record["manifest_sha256"], "manifest_sha256")
             self._validate_digest(record["content_sha256"], "content_sha256")
-            for field, maximum in (
-                ("request_id", 256), ("conversation_id", 256), ("application_id", 256),
-                ("verifier_id", 192), ("evidence_source", 128),
-                ("source_evidence_ref", 256), ("observed_at", 64),
-                ("idempotency_key", 128),
-            ):
-                self._validate_text(record[field], field, maximum)
             if record["condition"] not in {"application_running", "application_focused"}:
                 raise ValueError("condition mismatch")
             if record["verifier_id"] != "macos.operation_state.v1" or record["evidence_source"] != "macos.accessibility":
@@ -568,7 +571,7 @@ class TaskCompletionEvidenceStore:
                 raise ValueError("content digest mismatch")
             return record
 
-        except (OSError, UnicodeDecodeError, ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
+        except (OSError, UnicodeError, ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
             raise TaskEvidenceConflict("stored Task evidence record is corrupt") from exc
         finally:
             if descriptor is not None:
