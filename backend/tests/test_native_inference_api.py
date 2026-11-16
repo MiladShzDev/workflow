@@ -375,6 +375,7 @@ class NativeInferenceGenerationGateTests(unittest.TestCase):
 class NativeInferenceGGUFVisionApiTests(unittest.TestCase):
     def _client(self):
         app = FastAPI()
+        app.state.native_runtime_registry = RuntimeRegistry()
         app.include_router(router)
         return TestClient(app)
 
@@ -389,8 +390,6 @@ class NativeInferenceGGUFVisionApiTests(unittest.TestCase):
         }
 
     def test_rejects_invalid_base64_before_runtime_lookup(self):
-        from api import native_inference
-
         payload = self._payload()
         payload["image_base64"] = "%%%not-base64%%%"
         with patch("api.native_inference._verify_bundled_runtime") as verify:
