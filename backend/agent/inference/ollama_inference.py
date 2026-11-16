@@ -75,7 +75,7 @@ class OllamaInferenceService:
                     if not isinstance(capabilities, list) or "vision" not in capabilities:
                         raise OllamaInferenceError("model_not_vision_capable")
                     payload["images"] = [base64.b64encode(image).decode("ascii")]
-                    # Recheck the approved Operation and active Request after
+                    # Recheck the caller's Operation or Request authorization after
                     # capability discovery, immediately before image-bearing POST.
                     before_image_send()
                 response = await client.post(
