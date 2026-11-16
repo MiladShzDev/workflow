@@ -482,11 +482,21 @@ Fresh local AX evidence:
   }) async {
     if ((imageBytes == null) != (imageMediaType == null) ||
         (imageBytes != null &&
-            (computerUseEnabled || disclosureId != null || visualEvidenceRef != null ||
-                operationId != null || approvalId != null || operationDigest != null ||
-                imageBytes.isEmpty || imageBytes.length > 4 * 1024 * 1024 ||
-                !const {'image/jpeg', 'image/png', 'image/webp'}.contains(imageMediaType)))) {
-      throw ArgumentError('Image attachments require an ordinary Local Ollama chat and a supported image format.');
+            (computerUseEnabled ||
+                requestId == null ||
+                requestId.trim().isEmpty ||
+                disclosureId != null ||
+                visualEvidenceRef != null ||
+                operationId != null ||
+                approvalId != null ||
+                operationDigest != null ||
+                imageBytes.isEmpty ||
+                imageBytes.length > 4 * 1024 * 1024 ||
+                !const {'image/jpeg', 'image/png', 'image/webp'}
+                    .contains(imageMediaType)))) {
+      throw ArgumentError(
+        'Image attachments require an ordinary Local Ollama chat and a supported image format.',
+      );
     }
     if (computerUseEnabled &&
         [
