@@ -3,7 +3,7 @@
 - Replaced the separate image and Computer Use text-file buttons with one paperclip picker that accepts any file type, shows the selected filename and supports removing it before send.
 - Ordinary Local Chat currently supports bounded UTF-8 text/reference files for Local GGUF/Ollama and JPEG/PNG/WebP images for verified GGUF vision or runtime-confirmed Ollama vision. Other formats and Providers without an attachment contract return a visible `Not supported` error.
 - Computer Use remains text-only with its existing digest-bound disclosure approval and one-time release; no image/binary media is sent to the Computer Use model.
-- Architecture decision: ADR-082. Desktop, Backend and regression sources are committed on `main`; local format/test/analyzer, Backend tests, macOS rebuild and real-image smoke tests are pending. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
+- Architecture decision: ADR-082; protocol: `docs/protocols/CHAT_ATTACHMENT_CONTRACT.md`. Desktop, Backend and regression sources are committed on `main`; local format/test/analyzer, Backend tests, macOS rebuild and real-image smoke tests are pending. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-16 — Chat image attachment callback repair
 
