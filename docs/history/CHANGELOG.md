@@ -1,3 +1,9 @@
+## 2026-11-16 — Align macOS inference candidate lock with reported Xcode 27.2 toolchain
+
+- Updated the isolated macOS 27 candidate lock to Xcode 27.2 (27B52), SDK 27.2, CMake 3.31.6, Ninja 1.12.1, Git 2.54.0, Python 3.14.6 and LLVM 19.1.7, based on developer-supplied terminal output.
+- Left the canonical pinned baseline unchanged. The candidate remains unvalidated; no build, staging, signing or inference acceptance is implied.
+- Updated the inference-engine README to clarify the `llama-server` candidate artifact and preflight requirements.
+
 ## 2026-11-16 — Validate GGUF Vision staging guard regression
 
 - Developer-reported local Backend command `pytest -q tests/test_bundled_runtime.py`: **9 passed in 0.06s**.
