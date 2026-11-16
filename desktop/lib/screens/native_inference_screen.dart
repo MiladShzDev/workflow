@@ -1810,7 +1810,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   }),
         ),
         const SizedBox(height: 8),
-        _statusRow('Max generated tokens', maxTokens.toString()),
         _statusRow('Effective threads', displayedTuning.threads.toString()),
         _statusRow('Effective GPU layers', displayedTuning.effectiveGpuLayers.toString()),
         _statusRow('Effective context size', displayedTuning.effectiveContextSize.toString()),
