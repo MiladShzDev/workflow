@@ -26,6 +26,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   final TextEditingController _repoController = TextEditingController();
   final TextEditingController _revisionController = TextEditingController();
   final TextEditingController _filenameController = TextEditingController();
+  final TextEditingController _huggingFaceTokenController = TextEditingController();
+  bool _savingHuggingFaceToken = false;
+  bool _huggingFaceTokenConfigured = false;
+  String? _huggingFaceCredentialError;
   final TextEditingController _catalogQueryController = TextEditingController(text: 'small instruct');
   final TextEditingController _ollamaPullController = TextEditingController(text: 'qwen2.5:0.5b');
   bool _pullingOllamaModel = false;
@@ -109,6 +113,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     _refresh();
     _refreshManagedStorage();
     _refreshManagedModels();
+    _refreshHuggingFaceCredentialStatus();
   }
 
   Future<void> _loadHardwareTuningSettings() async {
@@ -218,10 +223,50 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     _repoController.dispose();
     _revisionController.dispose();
     _filenameController.dispose();
+    _huggingFaceTokenController.dispose();
     _catalogQueryController.dispose();
     _ollamaPullController.dispose();
     _promptController.dispose();
     super.dispose();
+  }
+
+  Future<void> _refreshHuggingFaceCredentialStatus() async {
+    try {
+      final configured = await NativeInferenceService.getHuggingFaceCredentialStatus();
+      if (mounted) setState(() {
+        _huggingFaceTokenConfigured = configured;
+        _huggingFaceCredentialError = null;
+      });
+    } catch (exception) {
+      if (mounted) setState(() => _huggingFaceCredentialError = exception.toString());
+    }
+  }
+
+  Future<void> _saveHuggingFaceCredential() async {
+    if (_savingHuggingFaceToken) return;
+    setState(() { _savingHuggingFaceToken = true; _huggingFaceCredentialError = null; });
+    try {
+      await NativeInferenceService.saveHuggingFaceToken(token: _huggingFaceTokenController.text);
+      _huggingFaceTokenController.clear();
+      if (mounted) setState(() => _huggingFaceTokenConfigured = true);
+    } catch (exception) {
+      if (mounted) setState(() => _huggingFaceCredentialError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _savingHuggingFaceToken = false);
+    }
+  }
+
+  Future<void> _deleteHuggingFaceCredential() async {
+    if (_savingHuggingFaceToken) return;
+    setState(() { _savingHuggingFaceToken = true; _huggingFaceCredentialError = null; });
+    try {
+      await NativeInferenceService.deleteHuggingFaceToken();
+      if (mounted) setState(() => _huggingFaceTokenConfigured = false);
+    } catch (exception) {
+      if (mounted) setState(() => _huggingFaceCredentialError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _savingHuggingFaceToken = false);
+    }
   }
 
   Future<void> _refreshManagedStorage() async {
@@ -1186,6 +1231,39 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         : const <Map<String, dynamic>>[];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const SizedBox(height: 2),
+      if (_catalogSource == 'hugging_face') ...[
+        Text('Hugging Face access', style: const TextStyle(fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        Text(_huggingFaceTokenConfigured
+            ? 'A token is stored securely in the operating system credential vault.'
+            : 'Public repositories work without a token. Add one for gated or private models.',
+            style: const TextStyle(color: MyAgentTokens.textSecondary)),
+        const SizedBox(height: 8),
+        TextField(
+          key: const ValueKey<String>('hf-access-token'),
+          controller: _huggingFaceTokenController,
+          obscureText: true,
+          autocorrect: false,
+          enabled: !_savingHuggingFaceToken,
+          onChanged: (_) => setState(() {}),
+          decoration: const InputDecoration(labelText: 'Hugging Face token', hintText: 'hf_…'),
+        ),
+        Wrap(spacing: 8, children: [
+          FilledButton(
+            onPressed: _savingHuggingFaceToken || _huggingFaceTokenController.text.trim().isEmpty
+                ? null : _saveHuggingFaceCredential,
+            child: Text(_savingHuggingFaceToken ? 'Saving…' : 'Save securely'),
+          ),
+          if (_huggingFaceTokenConfigured)
+            TextButton(
+              onPressed: _savingHuggingFaceToken ? null : _deleteHuggingFaceCredential,
+              child: const Text('Remove token'),
+            ),
+        ]),
+        if (_huggingFaceCredentialError != null)
+          Text(_huggingFaceCredentialError!, style: const TextStyle(color: MyAgentTokens.danger)),
+        const Divider(height: 24),
+      ],
       LayoutBuilder(
         builder: (context, constraints) => Row(
           children: [
@@ -2522,7 +2600,32 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     } else if (task['status'] == 'cancelled') {
       setState(() => _catalogError = 'Download stopped. Partial data was retained; use Download / Resume to continue.');
     } else if (task['status'] == 'failed') {
-      setState(() => _catalogError = 'Package download failed: ${task['error_code'] ?? 'unknown error'}. Download / Resume retries the package.');
+      setState(() => _catalogError = '${_huggingFaceDownloadErrorMessage(task['error_code']?.toString() ?? 'unknown')} Download / Resume retries the package; retained partial bytes are reused when safe.');
+    }
+  }
+
+  String _huggingFaceDownloadErrorMessage(String code) {
+    switch (code.toUpperCase()) {
+      case 'HUGGING_FACE_AUTHENTICATION_REQUIRED':
+        return 'Hugging Face rejected the token. Check that it is valid and saved in MYAGENT.';
+      case 'HUGGING_FACE_ACCESS_DENIED':
+        return 'Access denied. Accept the model licence or request repository access on Hugging Face.';
+      case 'INSUFFICIENT_DISK_SPACE':
+        return 'There is not enough free disk space. Free space and retry.';
+      case 'DOWNLOAD_TIMEOUT':
+        return 'The download timed out. Check your connection.';
+      case 'DOWNLOAD_NETWORK_ERROR':
+        return 'The network connection was interrupted. Check your connection.';
+      case 'HUGGING_FACE_RATE_LIMITED':
+        return 'Hugging Face is rate-limiting requests. Wait briefly before retrying.';
+      case 'HUGGING_FACE_SERVICE_UNAVAILABLE':
+        return 'Hugging Face is temporarily unavailable.';
+      case 'STORAGE_PERMISSION_DENIED':
+        return 'MYAGENT cannot write to the model folder. Check folder permissions.';
+      case 'STORAGE_IO_ERROR':
+        return 'A local storage error interrupted the download. Check the disk.';
+      default:
+        return 'Hugging Face download failed ($code).';
     }
   }
 
