@@ -13,8 +13,15 @@ from agent.inference.ollama_discovery import OllamaDiscoveryError, OllamaDiscove
 from agent.inference.runtime import RuntimeRegistry
 from agent.inference.system_profiler import SystemProfiler
 from api.native_inference_dependencies import get_native_runtime_registry
+from api.local_client_auth import require_local_desktop_client
 
 router = APIRouter(prefix="/api/v1/native-inference", tags=["native-inference"])
+_HF_DOWNLOAD_TOKEN_REFERENCE = "hugging_face:model_package_download:token"
+
+
+def _hugging_face_secret_store():
+    from agent.providers.native_secrets import create_platform_secret_store
+    return create_platform_secret_store()
 
 
 @router.get("/status")
@@ -1060,8 +1067,15 @@ async def start_hugging_face_model_package_download(payload: dict):
     except ManagedInferenceStorageError as exc:
         raise HTTPException(status_code=503, detail={"code": "MODEL_STORE_NOT_READY"}) from exc
     try:
+        from agent.providers.native_secrets import NativeSecretStoreError
+        try:
+            hf_token = _hugging_face_secret_store().get(_HF_DOWNLOAD_TOKEN_REFERENCE)
+        except NativeSecretStoreError as exc:
+            if __import__("sys").platform in {"darwin", "win32"}:
+                raise HTTPException(status_code=503, detail={"code": "HUGGING_FACE_CREDENTIAL_STORE_UNAVAILABLE"}) from exc
+            hf_token = None
         task = await _get_hf_model_package_tasks().start(
-            repo_id=repo_id, revision=revision, files=reviewed, model_store_root=str(root),
+            repo_id=repo_id, revision=revision, files=reviewed, model_store_root=str(root), hf_token=hf_token,
         )
         return {"download": task, "generation_enabled": False, "model_loaded": False}
     except ValueError as exc:
@@ -1091,3 +1105,38 @@ async def cancel_hugging_face_model_package_download(task_id: str):
     if task is None:
         raise HTTPException(status_code=404, detail={"code": "MODEL_DOWNLOAD_TASK_NOT_FOUND"})
     return {"download": task, "generation_enabled": False, "model_loaded": False}
+
+@router.get("/hugging-face/credential", dependencies=[Depends(require_local_desktop_client)])
+async def get_hugging_face_download_credential_status():
+    """Expose credential presence only; never return the stored token."""
+    try:
+        store = _hugging_face_secret_store()
+        return {"configured": store.has(_HF_DOWNLOAD_TOKEN_REFERENCE), "secret_value_returned": False}
+    except Exception:
+        return {"configured": False, "secret_value_returned": False, "credential_store_available": False}
+
+
+@router.put("/hugging-face/credential", dependencies=[Depends(require_local_desktop_client)])
+async def set_hugging_face_download_credential(payload: dict):
+    """Store a Hugging Face access token in the OS-native credential vault."""
+    import re
+    if not isinstance(payload, dict) or set(payload) != {"token"}:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_HUGGING_FACE_CREDENTIAL_REQUEST"})
+    token = payload.get("token")
+    if not isinstance(token, str) or not re.fullmatch(r"hf_[A-Za-z0-9_-]{10,512}", token):
+        raise HTTPException(status_code=422, detail={"code": "INVALID_HUGGING_FACE_TOKEN"})
+    try:
+        _hugging_face_secret_store().set(_HF_DOWNLOAD_TOKEN_REFERENCE, token)
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail={"code": "HUGGING_FACE_CREDENTIAL_STORE_UNAVAILABLE"}) from exc
+    return {"configured": True, "secret_value_returned": False}
+
+
+@router.delete("/hugging-face/credential", dependencies=[Depends(require_local_desktop_client)])
+async def delete_hugging_face_download_credential():
+    """Remove the stored Hugging Face token from the OS-native credential vault."""
+    try:
+        _hugging_face_secret_store().delete(_HF_DOWNLOAD_TOKEN_REFERENCE)
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail={"code": "HUGGING_FACE_CREDENTIAL_STORE_UNAVAILABLE"}) from exc
+    return {"configured": False, "secret_value_returned": False}
