@@ -181,3 +181,11 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - No Client Secret is embedded. The OAuth app must grant only `gated-repos` and register `http://127.0.0.1/oauth/callback`; public model access remains available without sign-in. A gated package automatically retries after successful browser approval.
 - Added regressions for PKCE parameters, callback state validation, token persistence and user denial. The first developer-reported test run had 53 passes and 2 failures because Flutter Test intercepts HttpClient loopback calls; the tests now use raw loopback sockets. A subsequent rerun exposed an unsupported `Socket.shutdown()` call at compile time; this was replaced with `Socket.close()`. Latest developer-reported rerun: `flutter test test/native_inference_service_test.dart` **55 tests passed**. `flutter analyze` completed with **90 info-level diagnostics and no warnings/errors** in the supplied output. This confirms only the focused Desktop service suite; live browser OAuth, public/gated downloads, resume, SecretStore behavior on-device and end-to-end inference remain pending. Evidence is recorded in `docs/history/VALIDATION_LOG.md`.
 - Details: `docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md`, `docs/03_ARCHITECTURE_DECISIONS.md`, `docs/history/VALIDATION_LOG.md`.
+
+### Hugging Face gated model licence/access UX — 2026-11-16 (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Hugging Face catalog metadata now exposes normalized gated-repository status (true, auto, manual).
+- Download on gated model cards opens an in-app dialog with repository/license information, a browser link to the exact Hugging Face model page, and an explicit continue/retry action after the user submits acceptance/access request there. MYAGENT cannot accept terms on behalf of the user; manual approval may still be required.
+- Access-denied package tasks preserve the pinned model details and provide an in-app review/retry action. Public model download and safe partial resume remain unchanged.
+- Regression coverage added for metadata normalization and Backend/Desktop contract propagation. Local Python/Dart/Flutter validation and live gated download remain pending; no PASS claimed.
+- Details: docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md, docs/desktop/LOCAL_AI_SETUP_SCREEN.md, docs/history/VALIDATION_LOG.md.
