@@ -136,4 +136,4 @@ echo
 echo "STAGING COMPLETE (NOT ENGINE ACCEPTANCE)"
 echo "App: $APP_PATH"
 echo "Payload: $DEST"
-echo "Next: Xcode signs the outer app; then run verify-bundle.sh and a real model-backed GGUF smoke test."
+echo "Next: Xcode signs the outer app; then run verify-bundle.sh, a text GGUF smoke test and a Gemma vision smoke test."
