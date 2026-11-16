@@ -89,3 +89,31 @@ class HuggingFaceModelPackageRecoveryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_hugging_face_token_is_transient_and_never_written_to_recovery_journal(self):
+        from agent.inference.model_package_downloader import HuggingFaceModelPackageDownloader
+
+        class CapturingDownloader:
+            model_directory = staticmethod(HuggingFaceModelPackageDownloader.model_directory)
+
+            async def download(self, **kwargs):
+                self.received_token = kwargs.get("hf_token")
+                return {"status": "downloaded_digest_verified_and_gguf_validated"}
+
+        async def run():
+            with tempfile.TemporaryDirectory() as temporary:
+                root = str(Path(temporary).resolve())
+                downloader = CapturingDownloader()
+                manager = HuggingFaceModelPackageTaskManager(downloader=downloader)
+                task = await manager.start(
+                    repo_id="org/model", revision="c" * 40,
+                    files=[{"filename": "model.gguf", "sha256": "d" * 64, "size_bytes": 10}],
+                    model_store_root=root, hf_token="hf_abcdefghij123456",
+                )
+                record = manager._tasks[task["task_id"]]
+                await record.task
+                journal = manager._journal_path(record).read_text("utf-8")
+                self.assertEqual(downloader.received_token, "hf_abcdefghij123456")
+                self.assertNotIn("hf_abcdefghij123456", journal)
+                self.assertIsNone(record.hf_token)
+        asyncio.run(run())
