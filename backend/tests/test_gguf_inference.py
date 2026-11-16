@@ -95,6 +95,19 @@ Exiting..."""
             "The image shows a white M.",
         )
 
+    async def test_extracts_assistant_answer_after_banner_when_prompt_echo_is_suppressed(self):
+        raw = """Loading model...
+build      : b11669-620d2225c
+available commands:
+  /exit or Ctrl+C     stop or exit
+
+Assistant: The image shows a white M.
+"""
+        self.assertEqual(
+            GGUFInferenceService._extract_response(raw, "Describe image"),
+            "The image shows a white M.",
+        )
+
     async def test_never_returns_cli_startup_banner_without_prompt_boundary(self):
         raw = """Loading model...
 build      : b11669-620d2225c
