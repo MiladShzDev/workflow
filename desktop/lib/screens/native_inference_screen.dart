@@ -2693,7 +2693,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       return;
     }
     final gateKey = '$repo@$revision';
-    if (detail['gated'] == true &&
+    if (ModelCatalogPresentation.requiresHuggingFaceGateReview(detail) &&
         (forceGatePrompt || !_acceptedHuggingFaceGates.contains(gateKey))) {
       final accepted = await _showHuggingFaceGateDialog(detail);
       if (accepted != true || !mounted) return;
@@ -2796,16 +2796,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       ..setNavigationDelegate(
         NavigationDelegate(
           onNavigationRequest: (request) {
-            final uri = Uri.tryParse(request.url);
-            final host = uri?.host.toLowerCase() ?? '';
-            final isHuggingFaceHost = host == 'huggingface.co' ||
-                host.endsWith('.huggingface.co') ||
-                host == 'hf.co' ||
-                host.endsWith('.hf.co');
-            if (uri?.scheme == 'https' && isHuggingFaceHost) {
-              return NavigationDecision.navigate;
-            }
-            return NavigationDecision.prevent;
+            return ModelCatalogPresentation.allowsHuggingFaceReviewNavigation(
+              request.url,
+            )
+                ? NavigationDecision.navigate
+                : NavigationDecision.prevent;
           },
         ),
       )
