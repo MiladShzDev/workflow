@@ -274,7 +274,6 @@ Return only the text actually captured by the trusted local observation mechanis
       return http.Response(jsonEncode({
         'model_id': 'org/model',
         'revision': 'a' * 40,
-        'gated': true,
         'artifact_filename': 'model.gguf',
         'expected_sha256': 'b' * 64,
         'license_id': 'mit',
@@ -292,8 +291,31 @@ Return only the text actually captured by the trusted local observation mechanis
       client: client,
     );
     expect(result['expected_sha256'], 'b' * 64);
-    expect(result['gated'], isTrue);
     expect(result['review_metadata_complete'], isTrue);
+  });
+
+  test('preserves gated status from Hugging Face model detail metadata', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/v1/native-inference/hugging-face/catalog/detail');
+      return http.Response(jsonEncode({
+        'model_id': 'org/model',
+        'revision': 'a' * 40,
+        'license_id': 'llama3',
+        'gated': true,
+        'gguf_files': [
+          {'filename': 'model.gguf', 'size_bytes': 1000, 'sha256': 'b' * 64, 'downloadable': true},
+        ],
+        'download_started': false,
+        'generation_enabled': false,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final detail = await NativeInferenceService.getHuggingFaceCatalogDetail(
+      repoId: 'org/model',
+      client: client,
+    );
+    expect(detail['gated'], isTrue);
+    expect(detail['license_id'], 'llama3');
   });
 
   test('downloads only with explicit consent and enforces verified response contract', () async {
