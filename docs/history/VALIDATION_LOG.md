@@ -1,3 +1,11 @@
+## 2026-11-16 — GGUF Vision Xcode staging completeness regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a regression in `backend/tests/test_bundled_runtime.py` that inspects the Xcode staging phase and requires `llama-server` in the existing-payload preservation guard.
+- Corrected `desktop/macos/Runner.xcodeproj/project.pbxproj` so an app bundle without an executable `Contents/Frameworks/InferenceEngines/llama-server` is not treated as a complete inference payload. This prevents an older text-only payload from silently bypassing the stage script.
+- Local command to run from `backend/`: `pytest -q tests/test_bundled_runtime.py`.
+- Required platform validation: clean macOS Debug/Release app build, inspect the staged `llama-server`, verify nested/outer signatures and staged inventory, then submit a real Gemma 3 image prompt in ordinary Local Chat.
+- Status: source and regression committed; no local tests, app build/signing, or live model inference were executed by the assistant. No PASS is claimed.
+
 ## 2026-11-16 — GGUF vision final local Backend validation (DEVELOPER-REPORTED PASS)
 
 - Developer reran the focused command `python -m unittest tests.test_gguf_vision_inference -v`: 8 tests passed.
