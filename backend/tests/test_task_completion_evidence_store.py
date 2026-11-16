@@ -298,6 +298,19 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
 
         self.assertTrue(journal.exists())
 
+    def test_store_recovery_rejects_boolean_journal_schema_version(self):
+        records = self.root / "records"
+        journal = records / ".task-evidence-batch-boolean-version.txn"
+        journal.write_text(json.dumps({
+            "schema_version": True,
+            "evidence_ids": ["e" * 32],
+        }))
+
+        with self.assertRaises(TaskEvidenceConflict):
+            TaskCompletionEvidenceStore(self.root)
+
+        self.assertTrue(journal.exists())
+
     def test_store_recovery_rejects_duplicate_journal_keys(self):
         records = self.root / "records"
         journal = records / ".task-evidence-batch-duplicate.txn"
@@ -349,6 +362,16 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
             self.store_record(content=b"")
         with self.assertRaises(ValueError):
             self.store_record(content=b"x" * (self.store.MAX_CONTENT_BYTES + 1))
+
+    def test_record_with_boolean_schema_version_is_rejected(self):
+        record = self.store_record()
+        path = self.root / "records" / f"{record['evidence_id']}.json"
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload["schema_version"] = True
+        path.write_text(json.dumps(payload), encoding="utf-8")
+
+        with self.assertRaises(TaskEvidenceConflict):
+            self.read_record(record["evidence_id"])
 
     def test_record_with_duplicate_json_keys_is_rejected(self):
         record = self.store_record()
