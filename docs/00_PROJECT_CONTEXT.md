@@ -1,3 +1,7 @@
+## Hugging Face OAuth diagnostic repair — 2026-11-16
+
+A malformed diagnostic source edit caused a Dart compilation failure. The Desktop service file has been restored from the last known-good snapshot and the redacted character-class diagnostic reapplied in a bounded edit. Corrected source commit: `8ea3bdc0a0790628e1cee7604e5acc170772f8db`. Local format and focused Flutter test validation remain pending.
+
 ## 2026-11-16 — Hugging Face OAuth invalid-character diagnostics (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 - A 573-character HTTP-200 access token with the expected prefix passes the updated length bound but still fails the current URL-safe character allowlist.
