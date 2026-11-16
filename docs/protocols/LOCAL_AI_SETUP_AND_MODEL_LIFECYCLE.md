@@ -1,3 +1,7 @@
+## 2026-11-16 — Distinguish GGUF model weights from auxiliary projector artifacts
+
+A package can contain a runnable language-model GGUF plus auxiliary files such as `mmproj-model-f16-4B.gguf`. Only the main model artifact is a standalone Local chat Provider. The Backend inventory filters projector sidecars by their delimited `mmproj`/`projector` filename marker, and Desktop applies the same classification when listing downloaded models, choosing a local GGUF file, and building the chat Provider list. Existing projector Provider definitions are preserved but are not selectable in chat. The Backend GGUF generation boundary rejects a projector path explicitly. The downloaded sidecar itself is retained; this change does not implement multimodal `--mmproj` inference or delete package content.
+
 # قرارداد صفحهٔ Local AI Setup و چرخهٔ عمر مدل‌ها
 
 **وضعیت:** PRODUCT/UX CONTRACT RECORDED — IMPLEMENTATION PARTIAL; LOCAL IMPORT FIX APPLIED; VALIDATION PENDING
