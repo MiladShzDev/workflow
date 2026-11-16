@@ -12,6 +12,14 @@ void main() {
       expect(ChatAttachmentPolicy.classify('no-extension'), ChatAttachmentKind.unsupported);
     });
 
+    test('maps text formats to the exact Computer Use disclosure MIME types', () {
+      expect(ChatAttachmentPolicy.mediaTypeForTextExtension('txt'), 'text/plain');
+      expect(ChatAttachmentPolicy.mediaTypeForTextExtension('md'), 'text/markdown');
+      expect(ChatAttachmentPolicy.mediaTypeForTextExtension('markdown'), 'text/markdown');
+      expect(ChatAttachmentPolicy.mediaTypeForTextExtension('json'), 'application/json');
+      expect(ChatAttachmentPolicy.mediaTypeForTextExtension('csv'), 'text/csv');
+    });
+
     test('allows text references for local text models and defers Ollama image capability to runtime', () {
       for (final modelKind in ['gguf', 'ollama']) {
         expect(
