@@ -14,6 +14,15 @@ import json
 from typing import Any, Callable
 
 from agent.computer_use.session_domain import validate_task_postcondition_manifest
+def _reject_duplicate_json_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key")
+        result[key] = value
+    return result
+
+
 from agent.computer_use.task_completion_evidence_store import (
     TaskCompletionEvidenceStore,
     TaskEvidenceConflict,
@@ -130,7 +139,7 @@ class TaskPostconditionVerifier:
                 return rejected("task_postcondition_evidence_binding_invalid", manifest_sha256)
 
             try:
-                observation = json.loads(content.decode("utf-8"))
+                observation = json.loads(content.decode("utf-8"), object_pairs_hook=_reject_duplicate_json_keys)
                 observed_at = datetime.fromisoformat(
                     metadata["observed_at"].replace("Z", "+00:00")
                 ).astimezone(timezone.utc)
