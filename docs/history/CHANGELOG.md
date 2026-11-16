@@ -85,3 +85,9 @@
 
 - Follow-up developer-reported focused Backend validation: **61 passed, 14 subtests passed in 0.30s** across Evidence Store, postcondition capture, verifier and finalizer suites (same command as the prior 60-test run).
 - This confirms the focused duplicate-key/recovery and completion-evidence regression slice only. CU-A remains PARTIAL; CU-B remains BLOCKED; live macOS/TCC responsible-process attribution and full ADR-080 E2E remain outstanding.
+
+## 2026-11-16 — Persist and apply Local AI hardware tuning
+
+- Added Save Changes/Discard changes controls and saved/unsaved/error feedback to Hardware & Model Tuning.
+- Persisted versioned per-user GGUF tuning settings and connected the local GGUF provider to use them on subsequent prompts.
+- Added unit coverage for persistence, validation, safe defaults and parameter resolution. Local execution of formatter, Flutter tests/analyzer and real inference remains pending.
