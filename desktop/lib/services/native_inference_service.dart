@@ -953,9 +953,9 @@ Fresh local AX evidence:
     }
   }
 
-  /// Routes a Local Chat turn to the selected bundled local inference engine.
-  /// GGUF Computer Use uses the native GGUF endpoint and the same untrusted-output
-  /// envelope as the legacy Ollama adapter. Text-file disclosures remain unsupported.
+  /// Routes a Local Chat turn to the selected local inference engine.
+  /// Ordinary chat may send text references or explicit images to vision-capable
+  /// GGUF/Ollama models; Computer Use retains its separate text-only disclosure contract.
   static Future<Map<String, dynamic>> generateForLocalChat({
     required String modelKind,
     required String model,
