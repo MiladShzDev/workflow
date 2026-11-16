@@ -1194,7 +1194,7 @@ Fresh local AX evidence:
           'client_id': _huggingFaceOAuthClientId,
           'redirect_uri': redirectUri.toString(),
           'response_type': 'code',
-          'scope': 'read-repos gated-repos',
+          'scope': 'gated-repos',
           'state': state,
           'code_challenge': challenge,
           'code_challenge_method': 'S256',
