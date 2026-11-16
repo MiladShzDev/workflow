@@ -1861,7 +1861,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       ),
       const SizedBox(height: 8),
       Text(
-        dirty ? 'Unsaved changes' : 'Saved settings are active for the next GGUF request',
+        dirty ? 'Unsaved changes' : 'No pending changes · current settings apply to the next GGUF request',
         style: TextStyle(
           color: dirty ? MyAgentTokens.warning : MyAgentTokens.success,
           fontSize: 12,
