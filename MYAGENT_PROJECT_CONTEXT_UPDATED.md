@@ -113,3 +113,11 @@
 - Developer-reported focused Desktop test suites passed: **65 tests** across tuning settings, native inference service and ProviderPanel dynamic tests. Dart formatting was idempotent on the second run.
 - `flutter analyze` reported 101 issues; the supplied output shows no error-level diagnostics, but this is not a clean analyzer result. Follow-up cleanup commits address the new settings-store and test-import diagnostics; local revalidation is pending.
 - Real GGUF inference and confirmation of Backend-reported effective settings remain outstanding. See `docs/history/VALIDATION_LOG.md`.
+
+### Hugging Face package download authentication and recovery — 2026-11-16 (SOURCE UPDATED; VALIDATION PENDING)
+
+- Added authenticated local Desktop credential management backed by the existing platform SecretStore. The token is not returned by status APIs, written to logs, or serialized in task journals.
+- Hugging Face Authorization is sent only to `huggingface.co` and stripped before signed CDN/Xet redirects.
+- Added stable HTTP, timeout, network, disk-full and storage-permission error categories plus free-space preflight.
+- Existing `.myagent.partial` resume files and journal recovery are retained. Ollama download/pull code was not changed.
+- Focused tests and local formatter/analyzer validation are pending. No PASS is claimed; see `docs/history/VALIDATION_LOG.md`.
