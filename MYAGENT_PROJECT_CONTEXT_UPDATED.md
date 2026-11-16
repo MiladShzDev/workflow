@@ -1,3 +1,10 @@
+### Hugging Face OAuth HTTP-200 response diagnostics — 2026-11-16 (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
+
+- When Hugging Face returns HTTP 200 but Desktop cannot validate the access token, the error now includes only safe response-shape metadata: JSON shape, bounded field names, token type/prefix category and token length. Response values, token contents, authorization codes and descriptions are never included.
+- Added regressions for missing access_token field reporting and for ensuring malformed token values are not exposed.
+- Source commit: 82695721d50845686e639f5a424ee72819df6820; regression commit: 02e034dbf4ab675153a877649059ec122ec15a03.
+- Hugging Face's OAuth docs show access tokens in the hf_oauth_… family, which is compatible with the existing hf_… validation pattern. The live response shape remains unknown until the developer shares the new redacted diagnostic suffix. See docs/history/VALIDATION_LOG.md.
+
 ### Hugging Face OAuth token-exchange diagnostics — 2026-11-16 (SOURCE + REGRESSIONS COMMITTED; VALIDATION PENDING)
 
 - Token-exchange failures now expose only a bounded OAuth error code and HTTP status; upstream descriptions and credential material are not surfaced. HTTP 200 responses without a valid access token have a distinct safe error.
