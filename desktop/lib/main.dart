@@ -1923,13 +1923,10 @@ class _AgentShellState extends State<AgentShell> {
     final boundedTurns = priorTurns.length > 8
         ? priorTurns.sublist(priorTurns.length - 8)
         : priorTurns;
-    final userMessageContent = imageFile == null
-        ? prompt
-        : '$prompt\\n\\n[پیوست تصویر: ${imageFile['name']}؛ تصویر فقط برای همین نوبت ارسال می‌شود]';
     final promptWithContext =
         [
               ...boundedTurns,
-              {'role': 'user', 'content': userMessageContent},
+              {'role': 'user', 'content': prompt},
             ]
             .map((message) {
               final role = message['role'] == 'assistant'
@@ -1973,7 +1970,7 @@ class _AgentShellState extends State<AgentShell> {
       final saved = await TaskService.appendConversationMessage(
         conversationId,
         role: 'user',
-        content: userMessageContent,
+        content: prompt,
         requestId: requestId,
       );
       if (!saved)
@@ -2114,10 +2111,13 @@ class _AgentShellState extends State<AgentShell> {
     final boundedTurns = priorTurns.length > 8
         ? priorTurns.sublist(priorTurns.length - 8)
         : priorTurns;
+    final userMessageContent = imageFile == null
+        ? prompt
+        : '$prompt\n\n[پیوست تصویر: ${imageFile['name']}؛ تصویر فقط برای همین نوبت ارسال می‌شود]';
     final promptWithContext =
         [
               ...boundedTurns,
-              {'role': 'user', 'content': prompt},
+              {'role': 'user', 'content': userMessageContent},
             ]
             .map((message) {
               final role = message['role'] == 'assistant'
@@ -2171,7 +2171,7 @@ class _AgentShellState extends State<AgentShell> {
       final saved = await TaskService.appendConversationMessage(
         conversationId,
         role: 'user',
-        content: prompt,
+        content: userMessageContent,
         requestId: requestId,
       );
       if (!saved && mounted)
