@@ -277,6 +277,8 @@ class _AgentShellState extends State<AgentShell> {
   }
 
   String _chatTextMediaType(String extension) => switch (extension) {
+    'txt' => 'text/plain',
+    'md' || 'markdown' => 'text/markdown',
     'json' => 'application/json',
     'csv' => 'text/csv',
     'xml' => 'application/xml',
