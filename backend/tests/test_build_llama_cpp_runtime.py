@@ -1,4 +1,5 @@
 import subprocess
+import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -84,6 +85,13 @@ class LlamaCppRuntimeBuildTests(unittest.TestCase):
         self.assertFalse(report["claims"]["source_artifact_linkage_verified"])
         self.assertFalse(report["claims"]["runtime_trust_established"])
         self.assertEqual(report["build"]["multimodal_entrypoint"], "bin/llama-server")
+        commands = [call.args[0] for call in run.call_args_list]
+        configure = next(command for command in commands if command[1] == "-S")
+        build = next(command for command in commands if command[1] == "--build")
+        self.assertIn("-DLLAMA_BUILD_SERVER=ON", configure)
+        self.assertIn("llama-server", build)
+        with tarfile.open(output, "r:gz") as archive:
+            self.assertIn("bin/llama-server", archive.getnames())
         self.assertEqual(run.call_count, 3)
 
     def test_archive_bytes_are_stable_for_identical_staged_files(self):
