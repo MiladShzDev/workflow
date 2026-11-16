@@ -6,6 +6,7 @@
 - **Not run by the assistant:** `pytest -q tests/test_gguf_inference.py` from `backend/`; `dart format --output=none --set-exit-if-changed lib/main.dart lib/widgets/conversation_timeline.dart test/screens/agent_home_provider_selector_test.dart test/widgets/conversation_timeline_test.dart`, focused `flutter test`, and targeted `flutter analyze` from `desktop/`.
 - Manual acceptance remains required: restart the source Backend, launch Debug, confirm clean local text answers (no CLI banner/role labels), attach/hover/remove an image, send it, and verify the larger image remains visible in the current chat while the model receives it. Reloading persisted history intentionally does not restore image bytes.
 - **Status: SOURCE + REGRESSIONS COMMITTED; LOCAL FORMAT/TEST/ANALYZER AND MANUAL UI/CLI RERUN PENDING. No PASS is claimed.**
+- Implementation commits on `main`: Backend `58408bab468fc384217fc30a551af3f7223fc8b1`, `4ac16bbcff984670424bdf29d2ab83bb2bf45e26`; Backend regressions `7098e97cb061e62586dd96a4a4fc988ab36bb7e1`, `72005abdd082f1950017f40ba75b80538a99e129`, `b2e73cf29bef70b7b92dd3c7ebc7d5e34981568f`; Desktop UI `801e41877ef7093026fbb5f23494bba84ec24478`, `50f7013256e5998586cfbf7c809e54b31d6da5ce`, `be94fe9ca6ba8a731551d8b461c69ac6f53e7af8`, `3c43c35b2dfadadd9f3fc3725f109b1095f77c1b`; Flutter regressions `bf728826b0376bc1a0a4bb54e6bb999688dfbedd`, `d9f9cf9b3e8216e338af16c93dac680bfff55a44`.
 
 ## 2026-11-16 — macOS 27.2 candidate toolchain lock aligned (LOCAL BUILD VALIDATION PENDING)
 
