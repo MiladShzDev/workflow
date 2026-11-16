@@ -108,6 +108,14 @@ class ChatAttachmentPolicy {
     'procfile',
     'justfile',
     'brewfile',
+    'readme',
+    'license',
+    'notice',
+    'changelog',
+    '.env.local',
+    '.env.example',
+    '.env.development',
+    '.env.production',
   };
 
   static const Set<String> imageExtensions = {
