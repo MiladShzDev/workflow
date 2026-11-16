@@ -307,7 +307,7 @@ class TaskCompletionAttestationStore:
             ):
                 raise ValueError("record identity mismatch")
             return record
-        except (OSError, UnicodeDecodeError, ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
+        except (OSError, UnicodeDecodeError, ValueError, TypeError, KeyError, json.JSONDecodeError, RecursionError) as exc:
             raise TaskCompletionAttestationConflict("Stored Task attestation is corrupt") from exc
         finally:
             if descriptor is not None:
