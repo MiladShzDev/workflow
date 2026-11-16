@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from agent.inference.runtime import RuntimeRegistry
+from agent.inference.gguf_artifacts import is_auxiliary_gguf_artifact
 
 
 class GGUFInferenceError(RuntimeError):
@@ -47,6 +48,8 @@ class GGUFInferenceService:
             raise GGUFInferenceError("model_file_not_readable")
         if resolved.suffix.lower() != ".gguf":
             raise GGUFInferenceError("unsupported_model_format")
+        if is_auxiliary_gguf_artifact(resolved.name):
+            raise GGUFInferenceError("auxiliary_gguf_artifact_not_runnable")
         if stat.st_size <= 0 or stat.st_size > _MAX_MODEL_BYTES:
             raise GGUFInferenceError("model_file_size_out_of_bounds")
         return resolved, stat.st_size
