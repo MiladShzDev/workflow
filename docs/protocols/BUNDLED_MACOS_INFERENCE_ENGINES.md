@@ -1,3 +1,9 @@
+## 2026-11-16 — Xcode staging completeness gate includes llama-server
+
+The existing Hugging Face package lifecycle already stores the main GGUF and its mmproj sidecar together in one revision-scoped package directory. The model inventory intentionally exposes only the main GGUF as a selectable model; the projector is not a second chat model. Ordinary image turns dispatch through the verified `llama-server` path.
+
+A packaging defect allowed Xcode's existing-payload guard to classify an app as complete when `llama-cli`, `llama-gguf`, `whisper-cli`, and metadata were present even if `llama-server` was missing. That silently left text inference operational while image inference remained unavailable. The guard now also requires an executable `llama-server`. An existing incomplete app fails the build and must be rebuilt cleanly; the staging script deliberately does not overwrite existing executable payloads. Local Backend tests, macOS build/signing, and a real Gemma image request remain required before acceptance.
+
 ## 2026-11-11 — Latest developer-reported GGUF runtime/API smoke result (MACOS DEBUG; LIMITED PASS)
 
 - The tested Debug app bundle's llama.cpp executable reports `0.7.0-dev (build 11669, commit 620d2225c)`, Darwin arm64. Apple M4 device discovery reports `MTL0` with 12124 MiB total memory.
