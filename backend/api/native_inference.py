@@ -741,6 +741,8 @@ async def generate_with_local_ollama(request: dict):
     has_attached_image = "image_base64" in request or "image_media_type" in request
     attached_image: bytes | None = None
     if has_attached_image:
+        if not isinstance(metadata, dict) or not isinstance(metadata.get("request_id"), str):
+            raise HTTPException(status_code=422, detail={"code": "LOCAL_REQUEST_ID_REQUIRED"})
         if ("image_base64" in request) != ("image_media_type" in request):
             raise HTTPException(status_code=422, detail={"code": "INVALID_INFERENCE_REQUEST"})
         if (
