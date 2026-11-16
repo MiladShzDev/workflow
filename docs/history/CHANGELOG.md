@@ -1,3 +1,9 @@
+## 2026-11-16 — Add redacted Hugging Face OAuth HTTP-200 response diagnostics
+
+- Added safe metadata to malformed HTTP 200 token-exchange errors so the actual response shape can be identified without revealing credentials or response values.
+- Added regressions for missing access-token fields and secret-value redaction.
+- Source/test commits: 82695721d50845686e639f5a424ee72819df6820, 02e034dbf4ab675153a877649059ec122ec15a03. Local validation pending.
+
 ## 2026-11-16 — Hugging Face OAuth token-exchange diagnostics
 
 - Replaced the generic token-exchange failure with a bounded diagnostic containing the allowlisted OAuth error code (or HTTP fallback) and status. Raw upstream descriptions and credential-bearing response data are not surfaced.
