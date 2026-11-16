@@ -91,3 +91,8 @@
 - Added Save Changes/Discard changes controls and saved/unsaved/error feedback to Hardware & Model Tuning.
 - Persisted versioned per-user GGUF tuning settings and connected the local GGUF provider to use them on subsequent prompts.
 - Added unit coverage for persistence, validation, safe defaults and parameter resolution. Local execution of formatter, Flutter tests/analyzer and real inference remains pending.
+
+## 2026-11-16 — Local AI tuning validation follow-up
+
+- Recorded developer-reported focused Flutter test PASS (65 tests) and formatter idempotence.
+- Recorded analyzer result transparently: 101 issues, not a clean analyzer pass. Follow-up cleanup addressed diagnostics in the new settings store and test import; local revalidation remains pending.
