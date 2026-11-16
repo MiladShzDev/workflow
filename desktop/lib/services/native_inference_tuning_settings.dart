@@ -6,7 +6,7 @@ import 'dart:io';
 /// Ollama has its own runtime options and is intentionally not affected.
 class NativeInferenceTuningSettings {
   const NativeInferenceTuningSettings({
-    this.hardwareTarget = 'auto',
+    this.hardwareTarget = 'cpu',
     this.cpuBudgetPercent = 70,
     this.gpuLayers = 32,
     this.contextSize = 4096,
@@ -109,7 +109,7 @@ class NativeInferenceTuningSettings {
       gpuLayers == other.gpuLayers &&
       contextSize == other.contextSize &&
       responseProfile == other.responseProfile &&
-      metalSupported == other.metalSupported;
+      true;
 }
 
 /// Small, versioned per-user settings file; no backend or network dependency.
