@@ -32,6 +32,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   bool _huggingFaceTokenConfigured = false;
   String? _huggingFaceCredentialError;
   Map<String, dynamic>? _pendingHuggingFacePackageAuth;
+  String? _pendingHuggingFaceDetailRepo;
+  String? _pendingHuggingFaceDownloadRepo;
   final TextEditingController _catalogQueryController = TextEditingController(text: 'small instruct');
   final TextEditingController _ollamaPullController = TextEditingController(text: 'qwen2.5:0.5b');
   bool _pullingOllamaModel = false;
@@ -266,15 +268,24 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         },
       );
       final pendingPackage = _pendingHuggingFacePackageAuth;
+      final pendingDownloadRepo = _pendingHuggingFaceDownloadRepo;
+      final pendingDetailRepo = _pendingHuggingFaceDetailRepo;
       if (mounted) {
         setState(() {
           _huggingFaceTokenConfigured = true;
           _huggingFaceBrowserPending = false;
           _pendingHuggingFacePackageAuth = null;
+          _pendingHuggingFaceDownloadRepo = null;
+          _pendingHuggingFaceDetailRepo = null;
         });
       }
-      if (pendingPackage != null && mounted) {
+      if (!mounted) return;
+      if (pendingPackage != null) {
         await _startHuggingFaceModelPackage(pendingPackage);
+      } else if (pendingDownloadRepo != null) {
+        await _downloadHuggingFaceModelFromCard(pendingDownloadRepo);
+      } else if (pendingDetailRepo != null) {
+        await _showOnlineModelDetail(pendingDetailRepo);
       }
     } catch (exception) {
       if (mounted) {
@@ -780,7 +791,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       }
     } catch (exception) {
       if (mounted && _loadingOnlineDetailModelId == repoId) {
-        setState(() => _catalogError = exception.toString());
+        final rawError = exception.toString();
+        final code =
+            RegExp(r'HUGGING_FACE_[A-Z_]+').firstMatch(rawError)?.group(0);
+        setState(() {
+          if (code == 'HUGGING_FACE_AUTHENTICATION_REQUIRED') {
+            _pendingHuggingFaceDetailRepo = repoId;
+          }
+          _catalogError = rawError;
+        });
       }
     } finally {
       if (mounted && _loadingOnlineDetailModelId == repoId) {
@@ -1455,7 +1474,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (_catalogError != null) ...[
         const SizedBox(height: 8),
         Text(_catalogError!, style: const TextStyle(color: MyAgentTokens.danger)),
-        if (_pendingHuggingFacePackageAuth != null) ...[
+        if (_pendingHuggingFacePackageAuth != null ||
+            _pendingHuggingFaceDownloadRepo != null ||
+            _pendingHuggingFaceDetailRepo != null) ...[
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerLeft,
@@ -2519,7 +2540,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       setState(() => _packageStartingModels.remove(repoId));
       await _startHuggingFaceModelPackage(detail);
     } catch (exception) {
-      if (mounted) setState(() => _catalogError = exception.toString());
+      if (mounted) {
+        final rawError = exception.toString();
+        final code =
+            RegExp(r'HUGGING_FACE_[A-Z_]+').firstMatch(rawError)?.group(0);
+        setState(() {
+          if (code == 'HUGGING_FACE_AUTHENTICATION_REQUIRED') {
+            _pendingHuggingFaceDownloadRepo = repoId;
+          }
+          _catalogError = rawError;
+        });
+      }
     } finally {
       if (mounted) setState(() => _packageStartingModels.remove(repoId));
     }
