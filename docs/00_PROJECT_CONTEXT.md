@@ -1,3 +1,10 @@
+## 2026-11-16 — macOS 27.2 candidate toolchain recorded; GGUF vision Debug build pending
+
+- Developer-reported environment: Xcode 27.2 (27B52), macOS SDK 27.2, CMake 3.31.6, Ninja 1.12.1, Git 2.54.0, Python 3.14.6 and LLVM 19.1.7.
+- Updated the isolated candidate lock only; canonical engine baseline remains unchanged. The candidate build must still be produced with `llama-server` inside the candidate payload.
+- Existing local candidate directories were reported to lack `llama-server`; the old Debug app payload is also incomplete and must be rebuilt from a clean Debug output after candidate verification.
+- No candidate build, Debug app build, signing or real image inference is yet validated. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-16 — GGUF Vision app-staging guard Backend regression validated
 
 - Developer-reported local command from `backend/`: `pytest -q tests/test_bundled_runtime.py` — **9 passed in 0.06s**.
