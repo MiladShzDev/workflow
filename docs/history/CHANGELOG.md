@@ -132,3 +132,9 @@
 - Added public OAuth Authorization Code + PKCE (S256), a one-shot loopback callback, and secure token persistence through the authenticated Backend SecretStore endpoint. No Client Secret is embedded.
 - Public model access remains unauthenticated; gated model authentication errors offer Connect Hugging Face and automatically retry the exact pending package after browser consent.
 - Added Desktop regressions for PKCE parameters, callback state validation, successful token persistence and explicit user denial. Local formatting, Flutter tests/analyzer and live authorization/download checks remain pending.
+
+
+## 2026-11-16 — Correct Dart OAuth loopback test socket API
+
+- Replaced the unsupported `Socket.shutdown()` call in the raw loopback OAuth test helper with `Socket.close()` so the request output is closed using Dart's `IOSink` API while the response stream remains readable.
+- Developer-reported rerun before this fix failed at test compilation; formatter completed and analyzer reported 99 issues including the compile-time API error. Focused Flutter tests and analyzer must be rerun locally; no PASS is claimed.
