@@ -2,7 +2,7 @@
 
 The composer now has one paperclip control for file selection in all Chat modes. It uses an unrestricted file picker, displays the selected filename and allows removal before send. One attachment is supported per message in this implementation.
 
-Current capability matrix:
+Current capability matrix (including common source-code extensions and text dotfiles such as Dockerfile, Makefile and `.env`):
 - UTF-8 text/reference formats (TXT, Markdown, JSON, CSV, XML, YAML, HTML, CSS, common source-code files, TOML, INI, LOG and SQL) are sent as untrusted prompt reference data to Local GGUF and Local Ollama. Limit: 64 KiB.
 - JPEG, PNG and WebP images are sent to ordinary Local GGUF only through the verified llama-server + unique mmproj path, or to Local Ollama only when the selected model reports `vision` from its local `/api/show` capability response. Limit: 4 MiB.
 - Other formats, including PDF, Office, archives, audio and video, remain selectable but display `Not supported` when the user tries to send them. Remote/API Providers also remain unsupported until their attachment transport contract is implemented.
