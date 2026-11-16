@@ -48,3 +48,19 @@ python -m compileall -q agent/inference api tests
 ```
 
 The Hugging Face service tests mock HTTP and do not require internet access or a model download. API-level regression tests cover the endpoint success envelope, required query parameters, and service-error mapping. The developer reports that the updated suite passed **24/24 tests** on commit `ff49a98ef5ec4f7113f27d68c61d2455a27dd4b7`, including rejection of a declared metadata response above the 2 MiB cap; `compileall` also completed without reported errors. This is developer-run local evidence, not independently executed by the assistant. It does not validate model artifact downloads, loading/generation, Desktop integration, or Provider E2E. Native Inference and Phase 25.7 remain OPEN / NOT ACCEPTED.
+
+
+## Desktop OAuth sign-in
+
+The Desktop model catalog uses the Hugging Face public OAuth Device Authorization Grant. The app embeds only its public OAuth Client ID; no Client Secret is shipped or requested. The OAuth application must grant the least-privilege `read-repos` and `gated-repos` scopes.
+
+1. Public repository review and download proceed without requiring an account connection.
+2. When a gated repository requires authentication, Desktop offers **Connect Hugging Face**. The user starts the flow explicitly.
+3. Desktop requests a device authorization challenge from `https://huggingface.co/oauth/device`, opens the returned HTTPS verification URI in the system browser, and displays the short user code.
+4. Desktop polls `https://huggingface.co/oauth/token` using the Device Authorization Grant. Pending, slow-down, denial and expiry responses are handled without exposing the device code.
+5. On approval, Desktop sends the OAuth access token only to the authenticated loopback credential endpoint. Backend validates and stores it in the existing OS-native SecretStore. Credential status remains presence-only.
+6. The user retries **Download / Resume**. The existing package manager reads the credential from SecretStore and retains its origin-scoped Authorization and CDN/Xet redirect stripping behavior.
+
+Device codes and OAuth access tokens are transient in Desktop memory during the flow. They are not written to settings, logs, task journals or model metadata. The access token is never returned by Backend status APIs. Disconnect removes the SecretStore entry. The flow does not request private-repository or write scopes.
+
+OAuth device flow is documented by Hugging Face at https://huggingface.co/docs/hub/oauth. Local validation must cover successful authorization, pending polling, user denial, expiry, invalid responses, token persistence, and the existing package download / redirect security regressions.
