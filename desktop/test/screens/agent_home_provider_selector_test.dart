@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/main.dart' show AgentHome, TopBar;
@@ -63,6 +66,66 @@ void main() {
       expect(clearCalls, 1);
     },
   );
+
+  testWidgets('image attachment preview is square and reveals a remove button on hover', (tester) async {
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    var clearCalls = 0;
+    final imageBytes = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jXioAAAAASUVORK5CYII=',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AgentHome(
+            conversationMessages: const [],
+            conversationLoading: false,
+            conversationError: null,
+            onRetryConversation: null,
+            controller: controller,
+            onSend: () {},
+            onCancel: () {},
+            taskRunning: false,
+            providers: const [],
+            selectedProviderId: null,
+            providersLoading: false,
+            computerUseEnabled: false,
+            onComputerUseChanged: (_) {},
+            onProviderChanged: (_) {},
+            pendingAttachmentName: 'm.png',
+            pendingAttachmentImageBytes: imageBytes,
+            onClearAttachment: () => clearCalls++,
+            conversationStarted: true,
+          ),
+        ),
+      ),
+    );
+
+    final preview = find.byKey(
+      const ValueKey<String>('chat-image-attachment-preview'),
+    );
+    expect(preview, findsOneWidget);
+    expect(tester.getSize(preview), const Size(104, 104));
+    expect(
+      find.byKey(const ValueKey<String>('chat-image-attachment-remove')),
+      findsNothing,
+    );
+
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: tester.getCenter(preview));
+    await mouse.moveTo(tester.getCenter(preview));
+    await tester.pump();
+    expect(
+      find.byKey(const ValueKey<String>('chat-image-attachment-remove')),
+      findsOneWidget,
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('chat-image-attachment-remove')),
+    );
+    expect(clearCalls, 1);
+    await mouse.removePointer();
+  });
 
   testWidgets('conversation bubbles show no sender labels', (tester) async {
     await tester.pumpWidget(const MaterialApp(
