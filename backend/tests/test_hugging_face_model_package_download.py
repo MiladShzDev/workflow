@@ -4,6 +4,7 @@ import asyncio
 import hashlib
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from agent.inference.model_package_downloader import (
@@ -65,3 +66,81 @@ class ModelPackageDownloaderContractTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_hugging_face_http_failures_have_actionable_error_codes(self):
+        from agent.inference.model_package_downloader import _http_error_code
+        self.assertEqual(_http_error_code(401), "hugging_face_authentication_required")
+        self.assertEqual(_http_error_code(403), "hugging_face_access_denied")
+        self.assertEqual(_http_error_code(429), "hugging_face_rate_limited")
+        self.assertEqual(_http_error_code(503), "hugging_face_service_unavailable")
+
+    def test_disk_full_error_has_a_distinct_category(self):
+        import errno
+        from agent.inference.model_package_downloader import _storage_error_code
+        self.assertEqual(_storage_error_code(OSError(errno.ENOSPC, "disk full")), "insufficient_disk_space")
+
+    def test_rejects_malformed_hugging_face_token_before_download(self):
+        with tempfile.TemporaryDirectory() as temp:
+            downloader = HuggingFaceModelPackageDownloader()
+            with self.assertRaisesRegex(ModelPackageDownloadError, "invalid_hugging_face_token"):
+                asyncio.run(downloader.download(
+                    repo_id="org/model", revision="a" * 40,
+                    files=[{"filename": "model.gguf", "sha256": hashlib.sha256(b"x").hexdigest(), "size_bytes": 1}],
+                    model_store_root=Path(temp), consent_granted=True, hf_token="not-a-token",
+                ))
+
+    def test_bearer_token_is_sent_to_hugging_face_origin(self):
+        import httpx
+        seen = []
+        async def handler(request):
+            seen.append(request.headers.get("authorization"))
+            return httpx.Response(403, request=request)
+        async def run(root):
+            downloader = HuggingFaceModelPackageDownloader(transport=httpx.MockTransport(handler))
+            with self.assertRaisesRegex(ModelPackageDownloadError, "hugging_face_access_denied"):
+                await downloader.download(
+                    repo_id="org/model", revision="e" * 40,
+                    files=[{"filename": "model.gguf", "sha256": hashlib.sha256(b"x").hexdigest(), "size_bytes": 1}],
+                    model_store_root=root, consent_granted=True, hf_token="hf_abcdefghij123456",
+                )
+        with tempfile.TemporaryDirectory() as temp:
+            asyncio.run(run(Path(temp)))
+        self.assertEqual(seen, ["Bearer hf_abcdefghij123456"])
+
+    def test_bearer_token_is_stripped_before_signed_cdn_redirect(self):
+        import httpx
+        seen = []
+        async def handler(request):
+            seen.append((request.url.host, request.headers.get("authorization")))
+            if request.url.host == "huggingface.co":
+                return httpx.Response(302, headers={"location": "https://cdn.huggingface.co/signed-file"}, request=request)
+            return httpx.Response(403, request=request)
+        async def run(root):
+            downloader = HuggingFaceModelPackageDownloader(transport=httpx.MockTransport(handler))
+            with self.assertRaisesRegex(ModelPackageDownloadError, "hugging_face_access_denied"):
+                await downloader.download(
+                    repo_id="org/model", revision="f" * 40,
+                    files=[{"filename": "model.gguf", "sha256": hashlib.sha256(b"x").hexdigest(), "size_bytes": 1}],
+                    model_store_root=root, consent_granted=True, hf_token="hf_abcdefghij123456",
+                )
+        with tempfile.TemporaryDirectory() as temp:
+            asyncio.run(run(Path(temp)))
+        self.assertEqual(seen[0], ("huggingface.co", "Bearer hf_abcdefghij123456"))
+        self.assertEqual(seen[1], ("cdn.huggingface.co", None))
+
+    def test_insufficient_disk_space_fails_before_network_request(self):
+        import httpx
+        async def handler(request):
+            raise AssertionError("network must not be contacted when disk preflight fails")
+        async def run(root):
+            downloader = HuggingFaceModelPackageDownloader(transport=httpx.MockTransport(handler))
+            with patch("agent.inference.model_package_downloader.shutil.disk_usage") as disk_usage:
+                disk_usage.return_value = type("Usage", (), {"free": 0})()
+                with self.assertRaisesRegex(ModelPackageDownloadError, "insufficient_disk_space"):
+                    await downloader.download(
+                        repo_id="org/model", revision="1" * 40,
+                        files=[{"filename": "model.gguf", "sha256": hashlib.sha256(b"x").hexdigest(), "size_bytes": 1}],
+                        model_store_root=root, consent_granted=True,
+                    )
+        with tempfile.TemporaryDirectory() as temp:
+            asyncio.run(run(Path(temp)))
