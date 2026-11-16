@@ -5263,3 +5263,7 @@ Session lock, snapshot and event-ledger operations now reject symlinks/special f
 - Developer-reported focused Flutter validation: **65 tests passed** across tuning settings, native inference service and ProviderPanel dynamic suites. Dart formatting was idempotent on the second run.
 - `flutter analyze` reported 101 issues (no error-level diagnostics shown; includes existing info-level lint debt and one warning). Follow-up cleanup commits address the tuning settings store and test import; revalidation after those commits is pending.
 - Real GGUF inference and Backend-reported effective settings remain the final end-to-end check. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-16 — Hugging Face download authentication and recovery (IMPLEMENTATION PENDING LOCAL VALIDATION)
+
+Hugging Face package downloads now have OS SecretStore-backed token management, origin-restricted bearer headers, actionable HTTP/network/storage error categories, disk-space preflight and preserved partial-file resume. Tokens are transient task state and never journaled or returned. Ollama remains isolated and unchanged. Focused validation is pending; see `docs/history/VALIDATION_LOG.md`.
