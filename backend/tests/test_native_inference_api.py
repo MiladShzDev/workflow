@@ -493,6 +493,47 @@ class LocalGGUFInferenceApiTests(unittest.TestCase):
 
 
 class ManagedGGUFModelInventoryTests(unittest.TestCase):
+    def test_package_inventory_excludes_mmproj_sidecars_but_keeps_main_model(self):
+        import json
+        import os
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            models = root / "models"
+            models.mkdir()
+            (models / "mmproj-model-f16-4B.gguf").write_bytes(b"root projector")
+            package = models / "gemma-package"
+            package.mkdir()
+            main_name = "gemma-3-4b-it-q4_0.gguf"
+            projector_name = "mmproj-model-f16-4B.gguf"
+            (package / main_name).write_bytes(b"main model")
+            (package / projector_name).write_bytes(b"projector")
+            marker = {
+                "status": "downloaded_digest_verified_and_gguf_validated",
+                "repo_id": "google/gemma-3-4b-it-qat-q4_0-gguf",
+                "files": [
+                    {"filename": main_name, "size_bytes": len(b"main model")},
+                    {"filename": projector_name, "size_bytes": len(b"projector")},
+                ],
+                "gguf_metadata": [],
+            }
+            (package / ".myagent-package-complete.json").write_text(
+                json.dumps(marker), encoding="utf-8"
+            )
+            app = FastAPI()
+            app.include_router(router)
+            with patch.dict(os.environ, {"MYAGENT_APP_STATE_ROOT": str(root)}, clear=True):
+                response = TestClient(app).get("/api/v1/native-inference/models")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [item["model_id"] for item in response.json()["models"]],
+            ["google/gemma-3-4b-it-qat-q4_0-gguf:gemma-3-4b-it-q4_0.gguf"],
+        )
+
+
     def test_lists_only_regular_gguf_files_from_managed_store(self):
         import os
         import tempfile
