@@ -783,6 +783,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _loadingOnlineDetailModelId = repoId;
       _onlineModelDetail = null;
       _catalogError = null;
+      _pendingHuggingFacePackageAuth = null;
+      _pendingHuggingFaceDetailRepo = null;
+      _pendingHuggingFaceDownloadRepo = null;
     });
     try {
       final detail = await NativeInferenceService.getHuggingFaceCatalogDetail(repoId: repoId);
@@ -2533,6 +2536,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     setState(() {
       _packageStartingModels.add(repoId);
       _catalogError = null;
+      _pendingHuggingFacePackageAuth = null;
+      _pendingHuggingFaceDetailRepo = null;
+      _pendingHuggingFaceDownloadRepo = null;
     });
     try {
       final detail = await NativeInferenceService.getHuggingFaceCatalogDetail(repoId: repoId);
