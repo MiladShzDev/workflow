@@ -5274,3 +5274,10 @@ Hugging Face package downloads now have OS SecretStore-backed token management, 
 - Public metadata review no longer depends on Keychain availability: a vault read failure is treated as absence of the optional HF token for this read-only endpoint. Hugging Face still enforces authentication for gated repositories.
 - Package-download token lookup remains strict and fails closed when the OS credential vault is unavailable. Regression tests cover both boundaries.
 - Developer-reported Backend focused validation exposed two API failures (71 passed, 2 failed, 18 subtests). The fix is committed on `main`; rerun the focused suite before acceptance. See `history/VALIDATION_LOG.md` and `protocols/NATIVE_HUGGING_FACE_REVIEW.md`.
+
+
+## 2026-11-16 — Hugging Face review error-code contract (SOURCE UPDATED; LOCAL REVALIDATION PENDING)
+
+- Metadata review now exposes only stable API error codes: exact authentication/access failures map to their dedicated 401/403 codes; generic service failures map to HTTP 502 / `HUGGING_FACE_REVIEW_FAILED`.
+- Exception message text is not used as a public error code. Regression tests cover the generic fallback and recognized authentication/access cases.
+- The developer's latest local run reported 1 failure, 74 passes and 18 passing subtests before this follow-up. Re-run the focused Backend suite; no PASS is claimed. See `docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md` and `history/VALIDATION_LOG.md`.
