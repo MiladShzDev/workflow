@@ -1,3 +1,10 @@
+### Local inference attachment/vision Backend validation confirmed — 2026-11-16
+
+- Developer reran from `backend/`: `pytest -q tests/test_native_inference_api.py tests/test_ollama_inference.py tests/test_gguf_vision_inference.py`.
+- Result: **74 passed, 23 subtests passed in 1.62s; 0 failures**.
+- This confirms the focused Backend regression slice after test-fixture fix commit `2fc05fee1d7a71edeb89cfd4c0c1be215eb53a71`; evidence is developer-reported in `docs/history/VALIDATION_LOG.md`.
+- Flutter/Desktop attachment picker/composer validation, broader repository suites and live model/hardware inference remain pending. The broader Chat Attachment Contract is not yet marked fully validated.
+
 ### GGUF vision local validation confirmed — 2026-11-16
 
 - Developer confirmed focused GGUF vision tests: 8/8 PASS.
