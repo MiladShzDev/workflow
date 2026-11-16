@@ -1,6 +1,22 @@
 import 'package:flutter/material.dart';
 
 class ModelCatalogPresentation {
+  /// Only an explicit boolean gated flag from Hugging Face requires the
+  /// licence/access review handoff. Missing or malformed metadata fails closed.
+  static bool requiresHuggingFaceGateReview(Map<String, dynamic> model) =>
+      model['gated'] == true;
+
+  /// Keep the embedded licence-review surface on HTTPS Hugging Face pages.
+  static bool allowsHuggingFaceReviewNavigation(String rawUrl) {
+    final uri = Uri.tryParse(rawUrl);
+    final host = uri?.host.toLowerCase() ?? '';
+    final isHuggingFaceHost = host == 'huggingface.co' ||
+        host.endsWith('.huggingface.co') ||
+        host == 'hf.co' ||
+        host.endsWith('.hf.co');
+    return uri?.scheme == 'https' && isHuggingFaceHost;
+  }
+
   static const Map<String, String> _pipelineLabels = {
     'text-generation': 'Text generation',
     'text2text-generation': 'Text generation',
