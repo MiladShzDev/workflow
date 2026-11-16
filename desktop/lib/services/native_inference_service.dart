@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 
 import 'local_backend_auth.dart';
@@ -1151,90 +1153,134 @@ Fresh local AX evidence:
   }
 
   static const String _huggingFaceOAuthClientId = '4a422d5c-9440-4fb9-ae2c-23b69905798a';
-  static const String _huggingFaceOAuthDeviceEndpoint = 'https://huggingface.co/oauth/device';
+  static const String _huggingFaceOAuthAuthorizeEndpoint = 'https://huggingface.co/oauth/authorize';
   static const String _huggingFaceOAuthTokenEndpoint = 'https://huggingface.co/oauth/token';
+  static const String _huggingFaceOAuthCallbackPath = '/oauth/callback';
 
-  /// Authorizes the user with Hugging Face's public OAuth device flow.
-  /// The device code and resulting access token remain transient in memory.
+  /// Uses Authorization Code + PKCE with a one-shot loopback callback.
+  /// No client secret is embedded; the access token is stored by Backend.
   static Future<void> authenticateHuggingFace({
-    required Future<void> Function(String userCode, Uri verificationUri)
+    required Future<void> Function(Uri authorizationUri)
         onAuthorizationRequired,
     http.Client? client,
   }) async {
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
+    HttpServer? callbackServer;
     try {
-      final deviceResponse = await requestClient.post(
-        Uri.parse(_huggingFaceOAuthDeviceEndpoint),
+      final verifier = _randomOAuthValue(48);
+      final state = _randomOAuthValue(32);
+      final challenge = base64Url.encode(
+        sha256.convert(utf8.encode(verifier)).bytes,
+      ).replaceAll('=', '');
+      callbackServer = await HttpServer.bind(
+        InternetAddress.loopbackIPv4,
+        0,
+        shared: false,
+      );
+      final redirectUri = Uri(
+        scheme: 'http',
+        host: '127.0.0.1',
+        port: callbackServer.port,
+        path: _huggingFaceOAuthCallbackPath,
+      );
+      final authorizationUri = Uri.parse(_huggingFaceOAuthAuthorizeEndpoint)
+          .replace(queryParameters: {
+        'client_id': _huggingFaceOAuthClientId,
+        'redirect_uri': redirectUri.toString(),
+        'response_type': 'code',
+        'scope': 'read-repos gated-repos',
+        'state': state,
+        'code_challenge': challenge,
+        'code_challenge_method': 'S256',
+      });
+      final callback = Completer<String>();
+      callbackServer.listen((request) async {
+        if (request.method != 'GET' ||
+            request.uri.path != _huggingFaceOAuthCallbackPath) {
+          request.response.statusCode = HttpStatus.notFound;
+          await request.response.close();
+          return;
+        }
+        final query = request.uri.queryParameters;
+        if (!_constantTimeOAuthEquals(query['state'] ?? '', state)) {
+          request.response.statusCode = HttpStatus.badRequest;
+          request.response.write('Invalid sign-in state. Return to MYAGENT and try again.');
+          await request.response.close();
+          return;
+        }
+        final providerError = query['error'];
+        if (providerError != null) {
+          request.response.statusCode = HttpStatus.badRequest;
+          request.response.write('Hugging Face sign-in was not completed. You can close this page.');
+          await request.response.close();
+          if (!callback.isCompleted) {
+            callback.completeError(StateError('Hugging Face sign-in was not completed ($providerError).'));
+          }
+          return;
+        }
+        final code = query['code'];
+        if (code == null || code.isEmpty || code.length > 4096) {
+          request.response.statusCode = HttpStatus.badRequest;
+          request.response.write('The sign-in response was invalid. Return to MYAGENT and try again.');
+          await request.response.close();
+          return;
+        }
+        request.response.headers.contentType = ContentType.html;
+        request.response.write(
+          '<!doctype html><html><head><meta charset="utf-8"><title>MYAGENT</title></head>'
+          '<body><h2>MYAGENT connected to Hugging Face</h2>'
+          '<p>You can close this page and return to MYAGENT.</p></body></html>',
+        );
+        await request.response.close();
+        if (!callback.isCompleted) callback.complete(code);
+      });
+      await onAuthorizationRequired(authorizationUri);
+      final authorizationCode = await callback.future.timeout(
+        const Duration(minutes: 5),
+        onTimeout: () => throw StateError('Hugging Face sign-in timed out. Try again.'),
+      );
+      final tokenResponse = await requestClient.post(
+        Uri.parse(_huggingFaceOAuthTokenEndpoint),
         headers: const {
           'content-type': 'application/x-www-form-urlencoded',
           'accept': 'application/json',
         },
-        body: {'client_id': _huggingFaceOAuthClientId},
+        body: {
+          'grant_type': 'authorization_code',
+          'code': authorizationCode,
+          'redirect_uri': redirectUri.toString(),
+          'client_id': _huggingFaceOAuthClientId,
+          'code_verifier': verifier,
+        },
       ).timeout(const Duration(seconds: 20));
-      final device = _decodeOAuthResponse(deviceResponse);
-      if (deviceResponse.statusCode != 200) {
-        throw StateError('Hugging Face sign-in could not start.');
+      final tokenPayload = _decodeOAuthResponse(tokenResponse);
+      final token = tokenPayload['access_token'];
+      if (tokenResponse.statusCode != 200 || token is! String ||
+          !RegExp(r'^hf_[A-Za-z0-9_-]{10,512}$').hasMatch(token)) {
+        final oauthError = tokenPayload['error'];
+        throw StateError('Hugging Face token exchange failed${oauthError is String ? ' ($oauthError)' : ''}.');
       }
-      final deviceCode = device['device_code'];
-      final userCode = device['user_code'];
-      final rawUri = device['verification_uri'];
-      final verificationUri = rawUri is String ? Uri.tryParse(rawUri) : null;
-      if (deviceCode is! String || deviceCode.isEmpty ||
-          deviceCode.length > 4096 || userCode is! String ||
-          userCode.isEmpty || userCode.length > 64 ||
-          verificationUri == null || verificationUri.scheme != 'https' ||
-          verificationUri.host != 'huggingface.co') {
-        throw StateError('Hugging Face returned an invalid sign-in challenge.');
-      }
-      final intervalRaw = device['interval'];
-      final expiresRaw = device['expires_in'];
-      var interval = intervalRaw is int ? intervalRaw.clamp(1, 30).toInt() : 5;
-      final expiresIn = expiresRaw is int ? expiresRaw.clamp(30, 1800).toInt() : 600;
-      await onAuthorizationRequired(userCode, verificationUri);
-      final deadline = DateTime.now().add(Duration(seconds: expiresIn));
-      while (DateTime.now().isBefore(deadline)) {
-        await Future<void>.delayed(Duration(seconds: interval));
-        final response = await requestClient.post(
-          Uri.parse(_huggingFaceOAuthTokenEndpoint),
-          headers: const {
-            'content-type': 'application/x-www-form-urlencoded',
-            'accept': 'application/json',
-          },
-          body: {
-            'grant_type': 'urn:ietf:params:oauth:grant-type:device_code',
-            'device_code': deviceCode,
-            'client_id': _huggingFaceOAuthClientId,
-          },
-        ).timeout(const Duration(seconds: 20));
-        final payload = _decodeOAuthResponse(response);
-        if (response.statusCode == 200) {
-          final token = payload['access_token'];
-          if (token is! String ||
-              !RegExp(r'^hf_[A-Za-z0-9_-]{10,512}$').hasMatch(token)) {
-            throw StateError('Hugging Face returned an invalid access token.');
-          }
-          await saveHuggingFaceToken(token: token, client: requestClient);
-          return;
-        }
-        switch (payload['error']) {
-          case 'authorization_pending':
-            continue;
-          case 'slow_down':
-            interval = (interval + 5).clamp(1, 60).toInt();
-            continue;
-          case 'access_denied':
-            throw StateError('Hugging Face sign-in was denied.');
-          case 'expired_token':
-            throw StateError('Hugging Face sign-in code expired. Try again.');
-          default:
-            throw StateError('Hugging Face sign-in failed.');
-        }
-      }
-      throw StateError('Hugging Face sign-in timed out. Try again.');
+      await saveHuggingFaceToken(token: token, client: requestClient);
     } finally {
+      await callbackServer?.close(force: true);
       if (ownsClient) requestClient.close();
     }
+  }
+
+  static String _randomOAuthValue(int byteCount) {
+    final random = Random.secure();
+    final bytes = List<int>.generate(byteCount, (_) => random.nextInt(256));
+    return base64Url.encode(bytes).replaceAll('=', '');
+  }
+
+  static bool _constantTimeOAuthEquals(String left, String right) {
+    if (left.length != right.length) return false;
+    var difference = 0;
+    for (var index = 0; index < left.length; index++) {
+      difference |= left.codeUnitAt(index) ^ right.codeUnitAt(index);
+    }
+    return difference == 0;
   }
 
   static Map<String, dynamic> _decodeOAuthResponse(http.Response response) {
