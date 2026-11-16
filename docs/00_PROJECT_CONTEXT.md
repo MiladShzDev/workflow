@@ -1,3 +1,10 @@
+## 2026-11-16 — Hugging Face OAuth 573-character token compatibility (VALIDATION PENDING)
+
+- The safe live diagnostic `unexpected_token_format; token_length=573` exposed a mismatch with the previous 512-character cap. Desktop and Backend now consistently accept the `hf_` token format up to a bounded 4,096 characters while retaining the URL-safe character allowlist.
+- Added long-token regressions for Desktop OAuth/credential submission, Backend credential storage, metadata review and package download.
+- Source/test commits and exact local validation commands are recorded in `docs/history/CHANGELOG.md` and `docs/history/VALIDATION_LOG.md`.
+- Local validation and live Connect Hugging Face confirmation remain pending; do not treat the OAuth flow as accepted yet.
+
 ## 2026-11-16 — Hugging Face OAuth HTTP-200 response diagnostics (VALIDATION PENDING)
 
 - Desktop now reports redacted response-shape metadata when OAuth returns HTTP 200 without a valid access token; no response values or credentials are exposed.
