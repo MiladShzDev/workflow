@@ -1241,10 +1241,10 @@ Fresh local AX evidence:
         }
         request.response.headers.contentType = ContentType.html;
         request.response.write(
-          '<!doctype html><html><head><meta charset="utf-8">'
-          '<title>MYAGENT</title></head>'
-          '<body><h2>Hugging Face authorization received</h2>'
-          '<p>You can close this page and return to MYAGENT.</p></body></html>',
+          '<!doctype html><html><head><meta charset="utf-8">' +
+              '<title>MYAGENT</title></head>' +
+              '<body><h2>Hugging Face authorization received</h2>' +
+              '<p>You can close this page and return to MYAGENT.</p></body></html>',
         );
         await request.response.close();
         if (!callback.isCompleted) callback.complete(code);
