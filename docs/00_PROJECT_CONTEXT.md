@@ -5237,3 +5237,10 @@ Session lock, snapshot and event-ledger operations now reject symlinks/special f
 - Developer-reported focused Backend validation: **48 passed in 0.52s** for Session Store, Session lifecycle, Provider interaction correlation and Task Runner Session admission.
 - FIFO and aggregate append-bound hardening is locally validated. Test setup fix commit: `0e2a8704d143d8b40e707a711fc906e6533e7046`.
 - Focused evidence only; CU-A remains PARTIAL, CU-B remains BLOCKED, and ADR-080 E2E is deferred. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-15 — CU-A Evidence Store duplicate-key validation
+
+- Durable Evidence Store records and recovery journals now reject duplicate JSON object keys; focused regression tests cover both parsing paths.
+- Developer-reported Backend validation: **60 passed, 14 subtests passed in 0.36s** across evidence store, postcondition capture, verifier and finalizer suites.
+- Focused validation only. CU-A remains PARTIAL; CU-B remains BLOCKED; live macOS/TCC responsible-process attribution remains unproven and ADR-080 E2E remains deferred. See `docs/history/VALIDATION_LOG.md`.
