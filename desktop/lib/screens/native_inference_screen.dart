@@ -32,6 +32,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   bool _huggingFaceTokenConfigured = false;
   String? _huggingFaceCredentialError;
   Map<String, dynamic>? _pendingHuggingFacePackageAuth;
+  Map<String, dynamic>? _pendingHuggingFaceGateDetail;
+  final Set<String> _acceptedHuggingFaceGates = {};
   String? _pendingHuggingFaceDetailRepo;
   String? _pendingHuggingFaceDownloadRepo;
   final TextEditingController _catalogQueryController = TextEditingController(text: 'small instruct');
@@ -1477,6 +1479,25 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (_catalogError != null) ...[
         const SizedBox(height: 8),
         Text(_catalogError!, style: const TextStyle(color: MyAgentTokens.danger)),
+        if (_pendingHuggingFaceGateDetail != null) ...[
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.icon(
+              key: const ValueKey<String>('hf-gated-model-review-retry'),
+              onPressed: _packageStartingModels.contains(
+                _pendingHuggingFaceGateDetail!['model_id'],
+              )
+                  ? null
+                  : () => _startHuggingFaceModelPackage(
+                        _pendingHuggingFaceGateDetail!,
+                        forceGatePrompt: true,
+                      ),
+              icon: const Icon(Icons.policy_outlined, size: 17),
+              label: const Text('Review Hugging Face access and retry'),
+            ),
+          ),
+        ],
         if (_pendingHuggingFacePackageAuth != null ||
             _pendingHuggingFaceDownloadRepo != null ||
             _pendingHuggingFaceDetailRepo != null) ...[
@@ -2632,7 +2653,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     );
   }
 
-  Future<void> _startHuggingFaceModelPackage(Map<String, dynamic> detail) async {
+  Future<void> _startHuggingFaceModelPackage(
+    Map<String, dynamic> detail, {
+    bool forceGatePrompt = false,
+  }) async {
     final repo = detail['model_id'];
     final revision = detail['revision'];
     final rawFiles = detail['gguf_files'];
@@ -2642,6 +2666,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         !RegExp(r'^[0-9a-f]{40}$').hasMatch(revision)) {
       setState(() => _catalogError = 'Pinned revision or package file list is invalid.');
       return;
+    }
+    final gateKey = '$repo@$revision';
+    if (detail['gated'] == true &&
+        (forceGatePrompt || !_acceptedHuggingFaceGates.contains(gateKey))) {
+      final accepted = await _showHuggingFaceGateDialog(detail);
+      if (accepted != true || !mounted) return;
+      _acceptedHuggingFaceGates.add(gateKey);
     }
     final files = <Map<String, dynamic>>[];
     for (final raw in rawFiles) {
@@ -2670,6 +2701,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     setState(() {
       _packageStartingModels.add(repo);
       _catalogError = null;
+      _pendingHuggingFaceGateDetail = null;
     });
     try {
       final task = await NativeInferenceService.startHuggingFaceModelPackageTask(
@@ -2679,7 +2711,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       );
       if (!mounted) return;
       setState(() => _packageTasksByModel[repo] = task);
-      await _pollHuggingFaceModelPackage(repo, task);
+      await _pollHuggingFaceModelPackage(repo, task, detail: detail);
     } catch (exception) {
       final rawError = exception.toString();
       final code = RegExp(r'HUGGING_FACE_[A-Z_]+').firstMatch(rawError)?.group(0);
@@ -2698,7 +2730,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
-  Future<void> _pollHuggingFaceModelPackage(String repo, Map<String, dynamic> initial) async {
+  Future<void> _pollHuggingFaceModelPackage(
+    String repo,
+    Map<String, dynamic> initial, {
+    required Map<String, dynamic> detail,
+  }) async {
     var task = initial;
     while (mounted && const {'queued', 'running', 'cancelling'}.contains(task['status'])) {
       setState(() => _packageTasksByModel[repo] = task);
@@ -2725,8 +2761,210 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     } else if (task['status'] == 'cancelled') {
       setState(() => _catalogError = 'Download stopped. Partial data was retained; use Download / Resume to continue.');
     } else if (task['status'] == 'failed') {
-      setState(() => _catalogError = '${_huggingFaceDownloadErrorMessage(task['error_code']?.toString() ?? 'unknown')} Download / Resume retries the package; retained partial bytes are reused when safe.');
+      final code = task['error_code']?.toString() ?? 'unknown';
+      setState(() {
+        if (code.toUpperCase() == 'HUGGING_FACE_ACCESS_DENIED') {
+          _pendingHuggingFaceGateDetail = Map<String, dynamic>.from(detail);
+        }
+        _catalogError = '${_huggingFaceDownloadErrorMessage(code)} Download / Resume retries the package; retained partial bytes are reused when safe.';
+      });
     }
+  }
+
+  Future<bool?> _showHuggingFaceGateDialog(
+    Map<String, dynamic> detail,
+  ) async {
+    final repo = detail['model_id'];
+    if (repo is! String ||
+        !RegExp(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,95}/[A-Za-z0-9][A-Za-z0-9._-]{0,95}    switch (code.toUpperCase()) {
+      case 'HUGGING_FACE_AUTHENTICATION_REQUIRED':
+        return 'This model requires Hugging Face sign-in. Connect your account; MYAGENT will resume this download automatically after browser approval.';
+      case 'HUGGING_FACE_ACCESS_DENIED':
+        return 'Hugging Face denied access. Accept the model licence or request repository access on Hugging Face, then retry.';
+      case 'INSUFFICIENT_DISK_SPACE':
+        return 'There is not enough free disk space. Free space and retry.';
+      case 'DOWNLOAD_TIMEOUT':
+        return 'The download timed out. Check your connection.';
+      case 'DOWNLOAD_NETWORK_ERROR':
+        return 'The network connection was interrupted. Check your connection.';
+      case 'HUGGING_FACE_RATE_LIMITED':
+        return 'Hugging Face is rate-limiting requests. Wait briefly before retrying.';
+      case 'HUGGING_FACE_SERVICE_UNAVAILABLE':
+        return 'Hugging Face is temporarily unavailable.';
+      case 'HUGGING_FACE_FILE_NOT_FOUND':
+        return 'The selected file is not present at this Hugging Face revision.';
+      case 'HUGGING_FACE_HTTP_ERROR':
+        return 'Hugging Face rejected the request. Check the repository, revision and access permissions.';
+      case 'MODEL_DOWNLOAD_INTERNAL_ERROR':
+        return 'The download stopped because of an unexpected internal error. Retry and report the error code if it repeats.';
+      case 'STORAGE_PERMISSION_DENIED':
+        return 'MYAGENT cannot write to the model folder. Check folder permissions.';
+      case 'STORAGE_IO_ERROR':
+        return 'A local storage error interrupted the download. Check the disk.';
+      default:
+        return 'Hugging Face download failed ($code).';
+    }
+  }
+
+  Future<void> _stopHuggingFaceModelPackage(String repo) async {
+    final task = _packageTasksByModel[repo]; final id = task?['task_id'];
+    if (id is! String || _packageStoppingModels.contains(repo)) return;
+    setState(() => _packageStoppingModels.add(repo));
+    try {
+      final stopped = await NativeInferenceService.cancelHuggingFaceModelPackageTask(taskId: id);
+      if (mounted) setState(() => _packageTasksByModel[repo] = stopped);
+    } catch (exception) {
+      if (mounted) setState(() => _catalogError = exception.toString());
+    } finally { if (mounted) setState(() => _packageStoppingModels.remove(repo)); }
+  }
+}
+
+/// Model-specific abstract artwork for catalogs that publish no thumbnail.
+class _CyberpunkModelArtworkPainter extends CustomPainter {
+  const _CyberpunkModelArtworkPainter({
+    required this.background,
+    required this.seed,
+  });
+
+  final Color background;
+  final int seed;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final bounds = Offset.zero & size;
+    final hue = seed.abs() % 3;
+    final primary = [const Color(0xFF00D9FF), const Color(0xFF9B5CFF), const Color(0xFF00E6B8)][hue];
+    final secondary = [const Color(0xFFB34CFF), const Color(0xFFFF3D9A), const Color(0xFF397BFF)][hue];
+    final base = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF081326), Color(0xFF10102B), Color(0xFF070D1A)],
+      ).createShader(bounds);
+    canvas.drawRect(bounds, base);
+
+    final center = Offset(size.width * 0.52, size.height * 0.48);
+    final radius = size.height * 0.29;
+    final glow = Paint()
+      ..shader = RadialGradient(
+        colors: [primary.withValues(alpha: 0.34), secondary.withValues(alpha: 0.12), Colors.transparent],
+      ).createShader(Rect.fromCircle(center: center, radius: radius * 2.4));
+    canvas.drawCircle(center, radius * 2.4, glow);
+
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..color = primary.withValues(alpha: 0.85);
+    canvas.drawCircle(center, radius, ring);
+    ring.color = secondary.withValues(alpha: 0.8);
+    ring.strokeWidth = 1;
+    canvas.drawCircle(center, radius * 1.23, ring);
+    ring.color = primary.withValues(alpha: 0.34);
+    canvas.drawCircle(center, radius * 1.48, ring);
+
+    final core = Paint()
+      ..shader = RadialGradient(
+        colors: [Colors.white.withValues(alpha: 0.95), primary, secondary.withValues(alpha: 0.35)],
+      ).createShader(Rect.fromCircle(center: center, radius: radius * 0.68));
+    canvas.drawCircle(center, radius * 0.68, core);
+
+    final circuit = Paint()
+      ..color = primary.withValues(alpha: 0.72)
+      ..strokeWidth = 1
+      ..style = PaintingStyle.stroke;
+    for (var i = 0; i < 6; i++) {
+      final y = size.height * (0.16 + i * 0.13);
+      final left = Path()
+        ..moveTo(0, y)
+        ..lineTo(size.width * 0.16, y)
+        ..lineTo(size.width * 0.23, y + (i.isEven ? 9 : -9))
+        ..lineTo(size.width * 0.32, y + (i.isEven ? 9 : -9));
+      canvas.drawPath(left, circuit);
+      final right = Path()
+        ..moveTo(size.width, y + 7)
+        ..lineTo(size.width * 0.84, y + 7)
+        ..lineTo(size.width * 0.77, y - 2)
+        ..lineTo(size.width * 0.68, y - 2);
+      canvas.drawPath(right, circuit);
+    }
+
+    final nodePaint = Paint()..color = secondary.withValues(alpha: 0.95);
+    for (var i = 0; i < 10; i++) {
+      final x = size.width * ((i * 37 % 91 + 4) / 100);
+      final y = size.height * ((i * 23 % 83 + 8) / 100);
+      canvas.drawCircle(Offset(x, y), i.isEven ? 2.2 : 1.4, nodePaint);
+    }
+
+    final scan = Paint()..color = Colors.white.withValues(alpha: 0.035);
+    for (var y = 0.0; y < size.height; y += 5) {
+      canvas.drawRect(Rect.fromLTWH(0, y, size.width, 1), scan);
+    }
+
+    final label = TextPainter(
+      text: TextSpan(
+        text: 'AI  /  NEURAL CORE',
+        style: TextStyle(
+          color: Colors.white.withValues(alpha: 0.78),
+          fontSize: 8,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 2.1,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    label.paint(canvas, Offset(12, size.height - label.height - 9));
+  }
+
+  @override
+  bool shouldRepaint(covariant _CyberpunkModelArtworkPainter oldDelegate) =>
+      oldDelegate.background != background || oldDelegate.seed != seed;
+}
+)
+            .hasMatch(repo)) {
+      setState(() => _catalogError = 'The Hugging Face repository identifier is invalid.');
+      return false;
+    }
+    final license = detail['license_id'] is String
+        ? detail['license_id'] as String
+        : 'Not specified by the repository';
+    return showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        key: const ValueKey<String>('hf-gated-model-access-dialog'),
+        title: const Text('Model licence / access required'),
+        content: Text(
+          'The repository $repo is gated. Licence: $license. '
+          'Hugging Face requires you to review and accept its terms or submit an access request on the model page. '
+          'That approval must be recorded by Hugging Face; MYAGENT cannot accept the terms on your behalf. '
+          'If the author must approve your request manually, wait for approval before continuing.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final uri = Uri.https('huggingface.co', '/$repo');
+              final opened = await launchUrl(
+                uri,
+                mode: LaunchMode.externalApplication,
+              );
+              if (!opened && mounted) {
+                setState(() => _catalogError = 'Could not open the Hugging Face model page.');
+              }
+            },
+            icon: const Icon(Icons.open_in_browser),
+            label: const Text('Open model page'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('I accepted / requested access — continue'),
+          ),
+        ],
+      ),
+    );
   }
 
   String _huggingFaceDownloadErrorMessage(String code) {
