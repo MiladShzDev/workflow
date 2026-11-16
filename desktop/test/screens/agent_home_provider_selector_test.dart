@@ -5,7 +5,7 @@ import 'package:desktop/design_system/myagent_tokens.dart';
 import 'package:desktop/widgets/conversation_timeline.dart';
 
 void main() {
-  testWidgets('chat image attachment control invokes picker and clears selection', (tester) async {
+  testWidgets('chat paperclip attachment control invokes picker and clears selection', (tester) async {
     final controller = TextEditingController();
     addTearDown(controller.dispose);
     var pickerCalls = 0;
@@ -28,18 +28,18 @@ void main() {
           computerUseEnabled: false,
           onComputerUseChanged: (_) {},
           onProviderChanged: (_) {},
-          onPickImage: () => pickerCalls++,
-          pendingImageName: 'sample.png',
-          onClearImage: () => clearCalls++,
+          onPickAttachment: () => pickerCalls++,
+          pendingAttachmentName: 'sample.pdf',
+          onClearAttachment: () => clearCalls++,
           conversationStarted: true,
         ),
       ),
     ));
 
-    expect(find.text('sample.png'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey<String>('chat-image-picker')));
+    expect(find.text('sample.pdf'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('chat-attachment-picker')));
     expect(pickerCalls, 1);
-    await tester.tap(find.byKey(const ValueKey<String>('chat-image-clear')));
+    await tester.tap(find.byKey(const ValueKey<String>('chat-attachment-clear')));
     expect(clearCalls, 1);
   });
 
