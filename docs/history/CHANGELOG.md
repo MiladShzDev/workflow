@@ -1,7 +1,7 @@
 ## 2026-11-16 — Add local GGUF image analysis path (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Added a Main Chat image picker for local GGUF Providers (JPEG/PNG/WebP, max 4 MiB) and a dedicated Backend vision endpoint.
-- Added a one-shot loopback `llama-server` adapter that loads the selected main GGUF with exactly one adjacent mmproj sidecar and sends image bytes in memory as a data URL. It fails closed for missing/ambigous projector sidecars or an unavailable verified server.
+- Added a one-shot loopback `llama-server` adapter that loads the selected main GGUF with exactly one adjacent mmproj sidecar and sends image bytes in memory as a data URL. It fails closed for missing/ambiguous projector sidecars or an unavailable verified server.
 - Extended macOS CMake candidate build, preflight, staging, signed artifact inventory and Backend bundle verification to include `llama-server`. Text-only GGUF inference continues to use `llama-cli`.
 - Added Backend vision adapter/API tests and Desktop service routing regressions. No tests, formatters, analyzers, macOS build, signing, or real image inference have been run by the assistant; no PASS is claimed.
 - Upstream pinned Gemma 3 vision support is marked experimental/demo-only; real model smoke testing remains mandatory.
