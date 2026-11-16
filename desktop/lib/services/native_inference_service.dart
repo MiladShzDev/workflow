@@ -1153,9 +1153,12 @@ Fresh local AX evidence:
     }
   }
 
-  static const String _huggingFaceOAuthClientId = '4a422d5c-9440-4fb9-ae2c-23b69905798a';
-  static const String _huggingFaceOAuthAuthorizeEndpoint = 'https://huggingface.co/oauth/authorize';
-  static const String _huggingFaceOAuthTokenEndpoint = 'https://huggingface.co/oauth/token';
+  static const String _huggingFaceOAuthClientId =
+      '4a422d5c-9440-4fb9-ae2c-23b69905798a';
+  static const String _huggingFaceOAuthAuthorizeEndpoint =
+      'https://huggingface.co/oauth/authorize';
+  static const String _huggingFaceOAuthTokenEndpoint =
+      'https://huggingface.co/oauth/token';
   static const String _huggingFaceOAuthCallbackPath = '/oauth/callback';
 
   /// Uses Authorization Code + PKCE with a one-shot loopback callback.
@@ -1185,16 +1188,18 @@ Fresh local AX evidence:
         port: callbackServer.port,
         path: _huggingFaceOAuthCallbackPath,
       );
-      final authorizationUri = Uri.parse(_huggingFaceOAuthAuthorizeEndpoint)
-          .replace(queryParameters: {
-        'client_id': _huggingFaceOAuthClientId,
-        'redirect_uri': redirectUri.toString(),
-        'response_type': 'code',
-        'scope': 'read-repos gated-repos',
-        'state': state,
-        'code_challenge': challenge,
-        'code_challenge_method': 'S256',
-      });
+      final authorizationUri =
+          Uri.parse(_huggingFaceOAuthAuthorizeEndpoint).replace(
+        queryParameters: {
+          'client_id': _huggingFaceOAuthClientId,
+          'redirect_uri': redirectUri.toString(),
+          'response_type': 'code',
+          'scope': 'read-repos gated-repos',
+          'state': state,
+          'code_challenge': challenge,
+          'code_challenge_method': 'S256',
+        },
+      );
       final callback = Completer<String>();
       callbackServer.listen((request) async {
         if (request.method != 'GET' ||
@@ -1206,29 +1211,38 @@ Fresh local AX evidence:
         final query = request.uri.queryParameters;
         if (!_constantTimeOAuthEquals(query['state'] ?? '', state)) {
           request.response.statusCode = HttpStatus.badRequest;
-          request.response.write('Invalid sign-in state. Return to MYAGENT and try again.');
+          request.response.write(
+            'Invalid sign-in state. Return to MYAGENT and try again.',
+          );
           await request.response.close();
           return;
         }
         if (query['error'] != null) {
           request.response.statusCode = HttpStatus.badRequest;
-          request.response.write('Hugging Face sign-in was not completed. You can close this page.');
+          request.response.write(
+            'Hugging Face sign-in was not completed. You can close this page.',
+          );
           await request.response.close();
           if (!callback.isCompleted) {
-            callback.completeError(StateError('Hugging Face sign-in was not completed.'));
+            callback.completeError(
+              StateError('Hugging Face sign-in was not completed.'),
+            );
           }
           return;
         }
         final code = query['code'];
         if (code == null || code.isEmpty || code.length > 4096) {
           request.response.statusCode = HttpStatus.badRequest;
-          request.response.write('The sign-in response was invalid. Return to MYAGENT and try again.');
+          request.response.write(
+            'The sign-in response was invalid. Return to MYAGENT and try again.',
+          );
           await request.response.close();
           return;
         }
         request.response.headers.contentType = ContentType.html;
         request.response.write(
-          '<!doctype html><html><head><meta charset="utf-8"><title>MYAGENT</title></head>'
+          '<!doctype html><html><head><meta charset="utf-8">'
+          '<title>MYAGENT</title></head>'
           '<body><h2>Hugging Face authorization received</h2>'
           '<p>You can close this page and return to MYAGENT.</p></body></html>',
         );
@@ -1237,7 +1251,8 @@ Fresh local AX evidence:
       });
       final authorizationResult = callback.future.timeout(
         const Duration(minutes: 5),
-        onTimeout: () => throw StateError('Hugging Face sign-in timed out. Try again.'),
+        onTimeout: () =>
+            throw StateError('Hugging Face sign-in timed out. Try again.'),
       );
       await onAuthorizationRequired(authorizationUri);
       final authorizationCode = await authorizationResult;
@@ -1259,10 +1274,10 @@ Fresh local AX evidence:
       ).timeout(const Duration(seconds: 20));
       final tokenPayload = _decodeOAuthResponse(tokenResponse);
       final token = tokenPayload['access_token'];
-      if (tokenResponse.statusCode != 200 || token is! String ||
+      if (tokenResponse.statusCode != 200 ||
+          token is! String ||
           !RegExp(r'^hf_[A-Za-z0-9_-]{10,512}$').hasMatch(token)) {
-        final oauthError = tokenPayload['error'];
-        throw StateError('Hugging Face token exchange failed${oauthError is String ? ' ($oauthError)' : ''}.');
+        throw StateError('Hugging Face token exchange failed.');
       }
       await saveHuggingFaceToken(token: token, client: requestClient);
     } finally {
@@ -1273,7 +1288,10 @@ Fresh local AX evidence:
 
   static String _randomOAuthValue(int byteCount) {
     final random = Random.secure();
-    final bytes = List<int>.generate(byteCount, (_) => random.nextInt(256));
+    final bytes = List<int>.generate(
+      byteCount,
+      (_) => random.nextInt(256),
+    );
     return base64Url.encode(bytes).replaceAll('=', '');
   }
 
@@ -1289,7 +1307,9 @@ Fresh local AX evidence:
   static Map<String, dynamic> _decodeOAuthResponse(http.Response response) {
     try {
       final decoded = jsonDecode(response.body);
-      return decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
+      return decoded is Map<String, dynamic>
+          ? decoded
+          : <String, dynamic>{};
     } on FormatException {
       return <String, dynamic>{};
     }
