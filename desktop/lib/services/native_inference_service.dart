@@ -1198,7 +1198,8 @@ Fresh local AX evidence:
       final callback = Completer<String>();
       callbackServer.listen((request) async {
         if (request.method != 'GET' ||
-            request.uri.path != _huggingFaceOAuthCallbackPath) {          request.response.statusCode = HttpStatus.notFound;
+            request.uri.path != _huggingFaceOAuthCallbackPath) {
+          request.response.statusCode = HttpStatus.notFound;
           await request.response.close();
           return;
         }
