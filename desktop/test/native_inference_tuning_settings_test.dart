@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import '../lib/services/native_inference_tuning_settings.dart';
+import 'package:desktop/services/native_inference_tuning_settings.dart';
 
 void main() {
   late Directory temporaryDirectory;
