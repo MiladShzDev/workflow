@@ -1,5 +1,12 @@
 
 
+### CU-A Evidence Store recovery journal hardening — focused validation passed (2026-11-15; DEVELOPER-REPORTED)
+
+- Recovery journal reads use bounded no-follow regular-file access; FIFO, symlink and oversized-journal rejection regressions are included.
+- Developer-reported focused Backend validation: **58 passed, 14 subtests passed in 0.30s** across Evidence Store, postcondition capture, verifier and finalizer suites.
+- Focused validation only. Live macOS/TCC responsible-process attribution and final ADR-080 E2E remain outstanding. CU-A remains PARTIAL; CU-B remains BLOCKED. See `docs/history/VALIDATION_LOG.md`.
+
+
 ### CU-A fail-closed exception-boundary validation — 2026-11-15
 
 - Unexpected ordinary exceptions at the macOS adapter observation and evidence persistence boundaries now produce explicit unverified outcomes; focused regression tests cover both boundaries.
