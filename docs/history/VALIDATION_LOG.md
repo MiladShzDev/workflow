@@ -246,6 +246,6 @@
 - Preserved `.myagent.partial` files and existing task recovery journal behavior for retryable failures; tokens are transient in-memory task state only and are excluded from journal serialization.
 - Added focused Backend tests for token validation, authorization header scope, redirect credential stripping, disk-space checks, credential endpoint access control and token secrecy. Existing Ollama pull regression tests remain part of the validation gate.
 - **Not validated yet.** Developer must run the commands below from the local checkout and report the complete output. Do not treat this batch as accepted until focused tests and formatter checks complete.
-- Backend: `cd backend && pytest -q tests/test_hugging_face_model_package_download.py tests/test_hugging_face_model_package_recovery.py tests/test_native_inference_api.py tests/test_ollama_model_pull.py`
+- Backend: `cd backend && pytest -q tests/test_hugging_face_review.py tests/test_hugging_face_model_package_download.py tests/test_hugging_face_model_package_recovery.py tests/test_native_inference_api.py tests/test_ollama_model_pull.py`
 - Desktop: `cd desktop && dart format --set-exit-if-changed lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart && flutter test test/native_inference_service_test.dart`
 - Manual checks: gated/private HF repository with a read token; invalid token; public repository without a token; interrupt/resume; insufficient free space; verify no Authorization header reaches redirected CDN/Xet hosts; verify Ollama pull remains unchanged.
