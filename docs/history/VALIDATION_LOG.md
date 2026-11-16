@@ -1,11 +1,10 @@
-## 2026-11-16 — Hugging Face 573-character OAuth token compatibility (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-16 — Hugging Face 573-character OAuth token compatibility (FOCUSED TESTS PASS; FORMAT CHECK + LIVE OAUTH PENDING)
 
-- Developer-provided safe diagnostic: `unexpected_token_format; token_length=573`. Source inspection confirmed the token had the expected `hf_` prefix but exceeded the previous 512-character maximum shared by Desktop and Backend validation. The diagnostic does not reveal or establish the token's full character set.
-- Raised the shared maximum to 4,096 characters while retaining the prefix and URL-safe character whitelist. The bound is applied to Desktop OAuth validation and credential submission, Backend credential storage, metadata review and package download.
-- Added long-token regressions in `desktop/test/native_inference_service_test.dart`, `backend/tests/test_native_inference_api.py`, `backend/tests/test_hugging_face_review.py`, and `backend/tests/test_hugging_face_model_package_download.py`.
-- Commands not run by the assistant: from `desktop/`, `dart format --set-exit-if-changed lib/services/native_inference_service.dart test/native_inference_service_test.dart` and `flutter test test/native_inference_service_test.dart`; from `backend/`, `pytest -q tests/test_native_inference_api.py tests/test_hugging_face_review.py tests/test_hugging_face_model_package_download.py`.
-- No PASS is claimed. After local tests pass, retry Connect Hugging Face once and report only whether it connected or the new redacted diagnostic suffix. Never share the token or raw response body.
-- **Status: SOURCE + REGRESSIONS COMMITTED ON `main`; LOCAL VALIDATION PENDING; LIVE OAUTH CONFIRMATION PENDING.**
+- Developer-reported Backend command: `pytest -q tests/test_native_inference_api.py tests/test_hugging_face_review.py tests/test_hugging_face_model_package_download.py` → **69 passed, 20 subtests passed in 1.51s**.
+- Developer-reported Desktop command: `flutter test test/native_inference_service_test.dart` → **58 tests passed** (`00:01 +58: All tests passed!`). Dependency resolution completed; newer package notices did not fail the test run.
+- The focused Flutter test and Backend regression suites pass against the long-token compatibility changes.
+- Still pending: run `dart format --set-exit-if-changed lib/services/native_inference_service.dart test/native_inference_service_test.dart` from `desktop/` and confirm zero files changed; then retry Connect Hugging Face once to verify the real OAuth exchange and credential persistence.
+- No live OAuth success is claimed. Do not share the token or raw OAuth response.
 
 ## 2026-11-16 — Hugging Face OAuth HTTP-200 response-shape diagnostics (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
 
