@@ -1,3 +1,10 @@
+## 2026-11-16 — Embedded Hugging Face gated-model licence review
+
+- Replaced the gated-model external-only review step with an in-app WebView showing the exact Hugging Face model page.
+- The WebView is entered only for repositories explicitly marked `gated: true`; public model download behavior is unchanged.
+- Restricted embedded navigation to HTTPS Hugging Face domains and retained an external-browser fallback for sign-in/identity-provider compatibility.
+- OAuth PKCE and token redirect/callback handling are unchanged. Local Desktop formatting, focused Flutter tests/analyzer, and live gated-access validation are pending; no PASS is claimed.
+
 ## 2026-11-16 — Fix macOS Keychain "item not found" handling (credential store unavailable)
 
 - Symptom after the OAuth token-format fix: `Could not save Hugging Face token: HUGGING_FACE_CREDENTIAL_STORE_UNAVAILABLE`.
