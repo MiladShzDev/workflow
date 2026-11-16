@@ -2113,7 +2113,7 @@ class _AgentShellState extends State<AgentShell> {
         : priorTurns;
     final userMessageContent = imageFile == null
         ? prompt
-        : '$prompt\n\n[پیوست تصویر: ${imageFile['name']}؛ تصویر فقط برای همین نوبت ارسال می‌شود]';
+        : '$prompt\n\n[تصویر پیوست شده است و فقط در همین نوبت در اختیار مدل قرار دارد]';
     final promptWithContext =
         [
               ...boundedTurns,
