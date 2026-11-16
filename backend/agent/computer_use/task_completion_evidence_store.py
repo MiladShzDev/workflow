@@ -231,6 +231,10 @@ class TaskCompletionEvidenceStore:
             or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in value)
         ):
             raise ValueError(f"{field} must be normalized bounded text")
+        try:
+            value.encode("utf-8")
+        except UnicodeEncodeError as exc:
+            raise ValueError(f"{field} must contain valid Unicode scalar values") from exc
 
     @staticmethod
     def _validate_digest(value: Any, field: str) -> None:
