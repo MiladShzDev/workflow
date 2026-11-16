@@ -890,10 +890,21 @@ async def review_hugging_face_model(
             repo_id, revision, filename, hf_token=token,
         )
     except HuggingFaceReviewError as exc:
-        code = str(exc).upper()
+        # Only explicitly recognized service codes may cross the API boundary.
+        # Exception messages are human-readable diagnostics, not stable API codes.
+        upstream_code = str(exc).strip().lower()
+        if upstream_code == "hugging_face_access_denied":
+            status_code = 403
+            error_code = "HUGGING_FACE_ACCESS_DENIED"
+        elif upstream_code == "hugging_face_authentication_required":
+            status_code = 401
+            error_code = "HUGGING_FACE_AUTHENTICATION_REQUIRED"
+        else:
+            status_code = 502
+            error_code = "HUGGING_FACE_REVIEW_FAILED"
         raise HTTPException(
-            status_code=403 if "ACCESS_DENIED" in code else 401 if "AUTHENTICATION_REQUIRED" in code else 502,
-            detail={"code": code or "HUGGING_FACE_REVIEW_FAILED"},
+            status_code=status_code,
+            detail={"code": error_code},
         ) from exc
     except Exception as exc:
         raise HTTPException(status_code=503, detail={"code": "HUGGING_FACE_CREDENTIAL_STORE_UNAVAILABLE"}) from exc
