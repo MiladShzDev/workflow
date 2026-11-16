@@ -1235,12 +1235,13 @@ Fresh local AX evidence:
         await request.response.close();
         if (!callback.isCompleted) callback.complete(code);
       });
-      await onAuthorizationRequired(authorizationUri);
-      final authorizationCode = await callback.future.timeout(
+      final authorizationResult = callback.future.timeout(
         const Duration(minutes: 5),
         onTimeout: () => throw StateError('Hugging Face sign-in timed out. Try again.'),
       );
-      await callbackServer.close(force: true);
+      await onAuthorizationRequired(authorizationUri);
+      final authorizationCode = await authorizationResult;
+      await callbackServer?.close(force: true);
       callbackServer = null;
       final tokenResponse = await requestClient.post(
         Uri.parse(_huggingFaceOAuthTokenEndpoint),
