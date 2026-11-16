@@ -18,6 +18,8 @@
 
 **Consequences:** The picker can display files whose formats are not currently processable. The supported-format matrix is intentionally conservative and must be expanded only with a tested extraction/transport path and an explicit capability check. One attachment is supported per message in this implementation. Computer Use's disclosure and no-media constraints are unchanged.
 
+**Protocol:** `docs/protocols/CHAT_ATTACHMENT_CONTRACT.md`.
+
 **Status:** Desktop, Backend and regression source are committed on `main`. Local Flutter formatting/tests/analyzer, focused Backend tests, rebuilt macOS app and real GGUF/Ollama vision smoke tests remain pending. No runtime PASS is claimed.
 
 ---
