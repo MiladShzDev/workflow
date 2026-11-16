@@ -104,6 +104,15 @@ class TaskCompletionAttestationStoreTests(unittest.TestCase):
             self.read()
 
 
+    def test_boolean_record_schema_version_is_rejected(self):
+        self.store.persist(candidate())
+        path = self.store.records_path / ("a" * 32 + ".json")
+        value = json.loads(path.read_text(encoding="utf-8"))
+        value["schema_version"] = True
+        path.write_text(json.dumps(value), encoding="utf-8")
+        with self.assertRaises(TaskCompletionAttestationConflict):
+            self.read()
+
     def test_duplicate_json_keys_in_durable_attestation_fail_closed(self):
         self.store.persist(candidate())
         path = self.store.records_path / ("a" * 32 + ".json")
