@@ -605,6 +605,7 @@ class PublicModelCatalogApiTests(unittest.TestCase):
         search_page.assert_awaited_once_with("small model", 10, cursor=None)
         self.assertFalse(response.json()["download_started"])
         self.assertFalse(response.json()["generation_enabled"])
+        self.assertFalse(response.json()["models"][0]["gated"])
 
 
     def test_hugging_face_catalog_search_forwards_opaque_cursor(self):
@@ -639,6 +640,7 @@ class PublicModelCatalogApiTests(unittest.TestCase):
             response = self._client().get("/api/v1/native-inference/hugging-face/catalog/detail", params={"repo_id": "org/model"})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["gguf_files"][0]["sha256"], "b" * 64)
+        self.assertTrue(response.json()["gated"])
         self.assertFalse(response.json()["generation_enabled"])
 
     def test_recommendations_expose_advisory_resource_fit(self):
