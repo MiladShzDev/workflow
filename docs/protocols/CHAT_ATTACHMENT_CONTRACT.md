@@ -11,6 +11,7 @@
 - This implementation supports one attachment per message. Selecting another file replaces the pending selection; the user may remove the pending file before sending.
 - Filenames are bounded to 240 characters and reject path separators, NUL, traversal markers and leading/trailing whitespace. The picker enforces a 20 MiB per-file selection ceiling. Supported UTF-8 text files are limited to 64 KiB; supported images are limited to 4 MiB.
 - File bytes remain transient. Conversation history stores only a bounded filename marker, never attachment bytes or local filesystem paths.
+- Image attachments render as a 104×104 rounded-square preview in the composer; the close icon appears on pointer hover. After sending, the current in-memory user bubble shows a 176×176 rounded-square image. Image bytes remain transient and are not restored from persisted conversation history; text/non-image attachments retain the compact filename chip.
 
 ## 2. Ordinary Local Chat capability matrix
 
