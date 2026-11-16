@@ -7,10 +7,12 @@ entries. Only digest-verified files are atomically published.
 from __future__ import annotations
 
 import asyncio
+import errno
 import hashlib
 import json
 import os
 import re
+import shutil
 import tempfile
 from pathlib import Path
 from typing import Any, Callable
@@ -72,11 +74,15 @@ def _validate_file(item: dict[str, Any]) -> tuple[str, str, int | None]:
 class HuggingFaceModelPackageDownloader:
     """Download a reviewed set of files into a revision-specific model directory."""
 
-    def __init__(self, *, timeout_seconds: float = 30.0, max_file_bytes: int = _MAX_FILE_BYTES):
+    def __init__(
+        self, *, timeout_seconds: float = 30.0, max_file_bytes: int = _MAX_FILE_BYTES,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ):
         if not 0.1 <= timeout_seconds <= 300 or not 1 <= max_file_bytes <= _MAX_FILE_BYTES:
             raise ValueError("invalid_downloader_limits")
         self.timeout_seconds = timeout_seconds
         self.max_file_bytes = max_file_bytes
+        self._transport = transport
 
     @staticmethod
     def model_directory(root: str | Path, repo_id: str, revision: str) -> Path:
@@ -100,10 +106,13 @@ class HuggingFaceModelPackageDownloader:
     async def download(
         self, *, repo_id: str, revision: str, files: list[dict[str, Any]],
         model_store_root: str | Path, consent_granted: bool,
+        hf_token: str | None = None,
         progress_callback: Callable[[int, int | None, str], None] | None = None,
     ) -> dict[str, Any]:
         if consent_granted is not True:
             raise ModelPackageDownloadError("explicit_download_consent_required")
+        if hf_token is not None and (not isinstance(hf_token, str) or not re.fullmatch(r"hf_[A-Za-z0-9_-]{10,512}", hf_token)):
+            raise ModelPackageDownloadError("invalid_hugging_face_token")
         repo_id = validate_hugging_face_repo_id(repo_id)
         revision = validate_hugging_face_revision(revision)
         if not isinstance(files, list) or not 1 <= len(files) <= _MAX_FILES:
@@ -140,6 +149,21 @@ class HuggingFaceModelPackageDownloader:
         total_expected = sum(size or 0 for _, _, size in validated)
         if any(size is None for _, _, size in validated) or total_expected > _MAX_PACKAGE_BYTES:
             raise ModelPackageDownloadError("model_package_size_limit")
+        try:
+            retained = 0
+            for filename, _, expected_size in validated:
+                target = folder.joinpath(*filename.split("/"))
+                partial_path = target.with_name(target.name + ".myagent.partial")
+                if target.is_file() and not target.is_symlink():
+                    retained += min(target.stat().st_size, expected_size or 0)
+                elif partial_path.is_file() and not partial_path.is_symlink():
+                    retained += min(partial_path.stat().st_size, expected_size or 0)
+            if shutil.disk_usage(folder).free < max(0, total_expected - retained):
+                raise ModelPackageDownloadError("insufficient_disk_space")
+        except ModelPackageDownloadError:
+            raise
+        except OSError as exc:
+            raise ModelPackageDownloadError(_storage_error_code(exc)) from None
         total_done = 0
         results = []
         for filename, expected_hash, expected_size in validated:
@@ -179,7 +203,12 @@ class HuggingFaceModelPackageDownloader:
             headers = {"Accept-Encoding": "identity"}
             if offset:
                 headers["Range"] = f"bytes={offset}-"
-            async with httpx.AsyncClient(timeout=self.timeout_seconds, trust_env=False, follow_redirects=False) as client:
+            if hf_token is not None and urlsplit(current).hostname == "huggingface.co":
+                headers["Authorization"] = f"Bearer {hf_token}"
+            async with httpx.AsyncClient(
+                timeout=self.timeout_seconds, trust_env=False, follow_redirects=False,
+                transport=self._transport,
+            ) as client:
                 for _ in range(6):
                     async with client.stream("GET", current, headers=headers) as response:
                         if response.status_code in _REDIRECTS:
@@ -188,9 +217,12 @@ class HuggingFaceModelPackageDownloader:
                             if not location or not _safe_url(next_url):
                                 raise ModelPackageDownloadError("download_redirect_rejected")
                             current = next_url
+                            headers.pop("Authorization", None)
                             continue
                         if not _safe_url(str(response.url)):
                             raise ModelPackageDownloadError("download_url_rejected")
+                        if response.status_code in {401, 403, 404, 408, 429} or response.status_code >= 500:
+                            raise ModelPackageDownloadError(_http_error_code(response.status_code))
                         if offset and response.status_code == 200:
                             # Server ignored Range: restart safely, never append a full body.
                             offset = received = 0
@@ -302,3 +334,20 @@ def _sha256_file(path: Path) -> str:
         for chunk in iter(lambda: stream.read(_CHUNK), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+def _http_error_code(status_code: int) -> str:
+    return {
+        401: "hugging_face_authentication_required",
+        403: "hugging_face_access_denied",
+        404: "hugging_face_file_not_found",
+        408: "download_timeout",
+        429: "hugging_face_rate_limited",
+    }.get(status_code, "hugging_face_service_unavailable" if status_code >= 500 else "hugging_face_http_error")
+
+
+def _storage_error_code(exc: OSError) -> str:
+    if exc.errno in {errno.ENOSPC, getattr(errno, "EDQUOT", -1)}:
+        return "insufficient_disk_space"
+    if exc.errno in {errno.EACCES, errno.EPERM, errno.EROFS}:
+        return "storage_permission_denied"
+    return "storage_io_error"
