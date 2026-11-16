@@ -1,0 +1,77 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:desktop/models/chat_attachment_policy.dart';
+
+void main() {
+  group('ChatAttachmentPolicy', () {
+    test('classifies supported text and image formats and leaves other formats selectable', () {
+      expect(ChatAttachmentPolicy.classify('notes.md'), ChatAttachmentKind.text);
+      expect(ChatAttachmentPolicy.classify('data.json'), ChatAttachmentKind.text);
+      expect(ChatAttachmentPolicy.classify('diagram.png'), ChatAttachmentKind.image);
+      expect(ChatAttachmentPolicy.classify('archive.zip'), ChatAttachmentKind.unsupported);
+      expect(ChatAttachmentPolicy.classify('report.pdf'), ChatAttachmentKind.unsupported);
+      expect(ChatAttachmentPolicy.classify('no-extension'), ChatAttachmentKind.unsupported);
+    });
+
+    test('allows text references for local text models but images only for GGUF vision route', () {
+      for (final modelKind in ['gguf', 'ollama']) {
+        expect(
+          ChatAttachmentPolicy.isSupported(
+            providerType: 'local',
+            modelKind: modelKind,
+            attachmentKind: ChatAttachmentKind.text,
+            computerUseEnabled: false,
+          ),
+          isTrue,
+        );
+      }
+      expect(
+        ChatAttachmentPolicy.isSupported(
+          providerType: 'local',
+          modelKind: 'gguf',
+          attachmentKind: ChatAttachmentKind.image,
+          computerUseEnabled: false,
+        ),
+        isTrue,
+      );
+      expect(
+        ChatAttachmentPolicy.isSupported(
+          providerType: 'local',
+          modelKind: 'ollama',
+          attachmentKind: ChatAttachmentKind.image,
+          computerUseEnabled: false,
+        ),
+        isFalse,
+      );
+    });
+
+    test('fails closed for unsupported Providers and Computer Use media', () {
+      expect(
+        ChatAttachmentPolicy.isSupported(
+          providerType: 'api',
+          modelKind: 'openai',
+          attachmentKind: ChatAttachmentKind.text,
+          computerUseEnabled: false,
+        ),
+        isFalse,
+      );
+      expect(
+        ChatAttachmentPolicy.isSupported(
+          providerType: 'local',
+          modelKind: 'gguf',
+          attachmentKind: ChatAttachmentKind.image,
+          computerUseEnabled: true,
+        ),
+        isFalse,
+      );
+      expect(
+        ChatAttachmentPolicy.isSupported(
+          providerType: 'local',
+          modelKind: 'ollama',
+          attachmentKind: ChatAttachmentKind.text,
+          computerUseEnabled: true,
+        ),
+        isTrue,
+      );
+    });
+  });
+}
