@@ -52,7 +52,7 @@ The Hugging Face service tests mock HTTP and do not require internet access or a
 
 ## Desktop OAuth sign-in
 
-The Desktop model catalog uses Hugging Face's public OAuth Authorization Code flow with PKCE (S256). The app embeds only its public OAuth Client ID; no Client Secret is shipped or requested. The OAuth application must grant `gated-repos`; Desktop explicitly requests only this scope and register the loopback redirect URI `http://127.0.0.1/oauth/callback`. Hugging Face permits a dynamically selected port for HTTP loopback redirects when the remaining URI components match the registered value.
+The Desktop model catalog uses Hugging Face's public OAuth Authorization Code flow with PKCE (S256). The app embeds only its public OAuth Client ID; no Client Secret is shipped or requested. The OAuth application must grant `gated-repos`; Desktop explicitly requests only this scope. The app must also register the loopback redirect URI `http://127.0.0.1/oauth/callback`. Hugging Face permits a dynamically selected port for HTTP loopback redirects when the remaining URI components match the registered value.
 
 1. Public repository review and download proceed without requiring an account connection.
 2. When a gated repository requires authentication, Desktop offers **Connect Hugging Face**. The user starts the flow explicitly.
