@@ -69,6 +69,10 @@ OAuth and loopback redirect behavior are documented by Hugging Face at https://h
 
 ### OAuth HTTP-200 response diagnostics
 
+### OAuth token length bound
+
+Desktop and Backend accept Hugging Face access tokens only when they match the `hf_` prefix, the existing URL-safe character allowlist, and a bounded length of 10–4,096 characters after the prefix. The previous 512-character ceiling rejected the reported 573-character OAuth token even though its diagnostic confirmed the expected `hf_` prefix. The 4,096-character ceiling remains finite and is enforced consistently by OAuth response validation, Desktop credential submission, Backend credential storage, metadata review, and package download. This is a compatibility bound, not proof that an arbitrary token is valid; Hugging Face remains the authority that accepts or rejects the credential.
+
 If the token endpoint returns HTTP 200 but the response cannot provide a token accepted by Desktop and Backend, Desktop reports response-shape metadata only. Depending on the response, this can identify invalid JSON, a non-object JSON shape, bounded top-level field names, the JSON type of access_token, whether its prefix is unexpected, and its length. No response values, token material, authorization code, or raw response body are included. Use this diagnostic to distinguish a missing/misnamed field from a token-format mismatch; do not weaken token validation until the actual shape is understood.
 
 The official Hugging Face OAuth documentation demonstrates access tokens with an hf_oauth_… prefix, which is compatible with the project's hf_… validation rule: https://huggingface.co/docs/hub/oauth. Live response shape and end-to-end exchange remain unverified.
