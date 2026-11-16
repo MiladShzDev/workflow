@@ -1636,6 +1636,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         const Divider(height: 24),
         Text('${detail['model_id']} details', style: const TextStyle(fontWeight: FontWeight.w700)),
         _statusRow('Pinned revision', detail['revision'].toString()),
+        _statusRow('Access', detail['gated'] == true ? 'Gated · Hugging Face approval required' : 'Public'),
         _statusRow('License', detail['license_id']?.toString() ?? 'Not provided'),
         _statusRow('Task', detail['pipeline_tag']?.toString() ?? 'Not specified'),
         _statusRow('Downloads', detail['downloads']?.toString() ?? 'Unknown'),
