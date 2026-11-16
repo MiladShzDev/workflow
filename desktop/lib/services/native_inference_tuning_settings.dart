@@ -108,8 +108,7 @@ class NativeInferenceTuningSettings {
       cpuBudgetPercent == other.cpuBudgetPercent &&
       gpuLayers == other.gpuLayers &&
       contextSize == other.contextSize &&
-      responseProfile == other.responseProfile &&
-      true;
+      responseProfile == other.responseProfile;
 }
 
 /// Small, versioned per-user settings file; no backend or network dependency.
