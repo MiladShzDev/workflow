@@ -1154,9 +1154,8 @@ Fresh local AX evidence:
   static const String _huggingFaceOAuthDeviceEndpoint = 'https://huggingface.co/oauth/device';
   static const String _huggingFaceOAuthTokenEndpoint = 'https://huggingface.co/oauth/token';
 
-  /// Runs Hugging Face's public-app Device Authorization Grant and stores the
-  /// resulting OAuth access token only in the local OS credential vault.
-  /// Device codes are transient and never persisted or logged.
+  /// Authorizes the user with Hugging Face's public OAuth device flow.
+  /// The device code and resulting access token remain transient in memory.
   static Future<void> authenticateHuggingFace({
     required Future<void> Function(String userCode, Uri verificationUri)
         onAuthorizationRequired,
@@ -1179,49 +1178,38 @@ Fresh local AX evidence:
       }
       final deviceCode = device['device_code'];
       final userCode = device['user_code'];
-      final verificationRaw = device['verification_uri'];
-      final intervalRaw = device['interval'];
-      final expiresRaw = device['expires_in'];
-      final verificationUri = verificationRaw is String
-          ? Uri.tryParse(verificationRaw)
-          : null;
-      if (deviceCode is! String ||
-          deviceCode.isEmpty ||
-          deviceCode.length > 4096 ||
-          userCode is! String ||
-          userCode.isEmpty ||
-          userCode.length > 64 ||
-          verificationUri == null ||
-          verificationUri.scheme != 'https' ||
+      final rawUri = device['verification_uri'];
+      final verificationUri = rawUri is String ? Uri.tryParse(rawUri) : null;
+      if (deviceCode is! String || deviceCode.isEmpty ||
+          deviceCode.length > 4096 || userCode is! String ||
+          userCode.isEmpty || userCode.length > 64 ||
+          verificationUri == null || verificationUri.scheme != 'https' ||
           verificationUri.host != 'huggingface.co') {
         throw StateError('Hugging Face returned an invalid sign-in challenge.');
       }
-      final interval =
-          intervalRaw is int ? intervalRaw.clamp(1, 30).toInt() : 5;
-      final expiresIn =
-          expiresRaw is int ? expiresRaw.clamp(30, 1800).toInt() : 600;
+      final intervalRaw = device['interval'];
+      final expiresRaw = device['expires_in'];
+      var interval = intervalRaw is int ? intervalRaw.clamp(1, 30).toInt() : 5;
+      final expiresIn = expiresRaw is int ? expiresRaw.clamp(30, 1800).toInt() : 600;
       await onAuthorizationRequired(userCode, verificationUri);
-
       final deadline = DateTime.now().add(Duration(seconds: expiresIn));
-      var pollInterval = interval;
       while (DateTime.now().isBefore(deadline)) {
-        await Future<void>.delayed(Duration(seconds: pollInterval));
-        final tokenResponse = await requestClient.post(
+        await Future<void>.delayed(Duration(seconds: interval));
+        final response = await requestClient.post(
           Uri.parse(_huggingFaceOAuthTokenEndpoint),
           headers: const {
             'content-type': 'application/x-www-form-urlencoded',
             'accept': 'application/json',
           },
           body: {
-            'grant_type':
-                'urn:ietf:params:oauth:grant-type:device_code',
+            'grant_type': 'urn:ietf:params:oauth:grant-type:device_code',
             'device_code': deviceCode,
             'client_id': _huggingFaceOAuthClientId,
           },
         ).timeout(const Duration(seconds: 20));
-        final tokenPayload = _decodeOAuthResponse(tokenResponse);
-        if (tokenResponse.statusCode == 200) {
-          final token = tokenPayload['access_token'];
+        final payload = _decodeOAuthResponse(response);
+        if (response.statusCode == 200) {
+          final token = payload['access_token'];
           if (token is! String ||
               !RegExp(r'^hf_[A-Za-z0-9_-]{10,512}
     final ownsClient = client == null;
@@ -2115,19 +2103,19 @@ Fresh local AX evidence:
           await saveHuggingFaceToken(token: token, client: requestClient);
           return;
         }
-        final oauthError = tokenPayload['error'];
-        if (oauthError == 'authorization_pending') continue;
-        if (oauthError == 'slow_down') {
-          pollInterval = (pollInterval + 5).clamp(1, 60).toInt();
-          continue;
+        switch (payload['error']) {
+          case 'authorization_pending':
+            continue;
+          case 'slow_down':
+            interval = (interval + 5).clamp(1, 60).toInt();
+            continue;
+          case 'access_denied':
+            throw StateError('Hugging Face sign-in was denied.');
+          case 'expired_token':
+            throw StateError('Hugging Face sign-in code expired. Try again.');
+          default:
+            throw StateError('Hugging Face sign-in failed.');
         }
-        if (oauthError == 'access_denied') {
-          throw StateError('Hugging Face sign-in was denied.');
-        }
-        if (oauthError == 'expired_token') {
-          throw StateError('Hugging Face sign-in code expired. Try again.');
-        }
-        throw StateError('Hugging Face sign-in failed.');
       }
       throw StateError('Hugging Face sign-in timed out. Try again.');
     } finally {
@@ -2138,14 +2126,11 @@ Fresh local AX evidence:
   static Map<String, dynamic> _decodeOAuthResponse(http.Response response) {
     try {
       final decoded = jsonDecode(response.body);
-      return decoded is Map<String, dynamic>
-          ? decoded
-          : <String, dynamic>{};
+      return decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
     } on FormatException {
       return <String, dynamic>{};
     }
   }
-
   static Future<bool> getHuggingFaceCredentialStatus({http.Client? client}) async {
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
