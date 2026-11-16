@@ -969,13 +969,15 @@ Fresh local AX evidence:
           visualEvidenceRef != null ||
           operationId != null ||
           approvalId != null ||
-          operationDigest != null ||
-          computerUseEnabled) {
+          operationDigest != null) {
         throw ArgumentError(
           'GGUF image analysis is available only in ordinary Local Chat, outside Computer Use.',
         );
       }
       if (imageBytes != null) {
+        if (computerUseEnabled) {
+          throw ArgumentError('GGUF image analysis is available only outside Computer Use.');
+        }
         if (imageMediaType == null) {
           throw ArgumentError('The selected image media type is required.');
         }
