@@ -104,6 +104,18 @@ class TaskCompletionAttestationStoreTests(unittest.TestCase):
             self.read()
 
 
+    def test_duplicate_json_keys_in_durable_attestation_fail_closed(self):
+        self.store.persist(candidate())
+        path = self.store.records_path / ("a" * 32 + ".json")
+        raw = path.read_text(encoding="utf-8")
+        self.assertIn('"schema_version":1', raw)
+        path.write_text(
+            raw.replace('"schema_version":1', '"schema_version":1,"schema_version":1', 1),
+            encoding="utf-8",
+        )
+        with self.assertRaises(TaskCompletionAttestationConflict):
+            self.read()
+
     def test_lock_fifo_is_rejected_without_blocking(self):
         os.mkfifo(self.store.lock_path)
         with self.assertRaisesRegex(ValueError, "not a regular file"):
