@@ -1468,6 +1468,9 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
             return result
 
         with patch(
+            "api.conversations.store.find_request_conversation",
+            return_value="conversation-1",
+        ), patch(
             "core.agent_container.container.request_manager.create",
         ) as create_request, patch(
             "core.agent_container.container.request_manager.get",
@@ -1478,7 +1481,7 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
             ],
         ), patch(
             "core.agent_container.container.request_manager.update_status",
-            side_effect=[True, True],
+            side_effect=[True, True, True],
         ), patch.object(
             OllamaInferenceService, "generate", new_callable=AsyncMock,
             side_effect=generate_with_dispatch_check,
