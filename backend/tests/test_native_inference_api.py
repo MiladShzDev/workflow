@@ -1347,7 +1347,7 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
         app = FastAPI()
         app.include_router(router)
         store = InMemorySecretStore()
-        token = "hf_abcdefghij1234567890"
+        token = "hf_oauth_" + "a" * 564
         with patch("api.native_inference._hugging_face_secret_store", return_value=store), patch.object(
             local_auth, "_LOCAL_CLIENT_TOKEN", "a" * 64
         ):
