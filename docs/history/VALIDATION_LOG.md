@@ -297,6 +297,15 @@
 - **Status: FOCUSED BACKEND TEST PASS (developer-reported); broader Desktop/manual/end-to-end validation remains pending.**
 
 
+## 2026-11-16 — Hugging Face Desktop OAuth loopback test correction (DEVELOPER-REPORTED COMPILE FAIL; FIX COMMITTED; RE-RUN REQUIRED)
+
+- Developer reran `dart format` for the OAuth service, screen and test; all three files were formatted (3 changed). `flutter pub get` completed successfully.
+- `flutter test test/native_inference_service_test.dart` did not start: compilation failed because `Socket.shutdown()` is not a Dart `Socket` API. `flutter analyze` independently reported the same error at `test/native_inference_service_test.dart:33:16` and **99 total issues**; the output contains numerous info-level lints and one error-level diagnostic.
+- Replaced the unsupported half-close call with `await socket.close()`, which closes the request sink while the socket stream can still receive the HTTP response. This is a source-level correction only; it has not been executed locally by the assistant.
+- Re-run formatting, the focused test and analyzer locally. Do not interpret this fix as a passing OAuth test; callback success/denial tests and live OAuth/download checks remain pending.
+- **Status: DEVELOPER-REPORTED COMPILE FAIL; SOURCE FIX COMMITTED; REVALIDATION REQUIRED.**
+
+
 ## 2026-11-16 — Hugging Face public OAuth PKCE browser sign-in (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Replaced the device-code flow with public OAuth Authorization Code + PKCE (S256), using a cryptographically random verifier/state and one-shot HTTP callback bound only to 127.0.0.1. Browser login/consent returns directly to MYAGENT; users do not copy a code.
