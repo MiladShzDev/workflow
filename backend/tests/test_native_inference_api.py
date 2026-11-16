@@ -1452,6 +1452,81 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
         )
         generate.assert_awaited_once_with(model="qwen2.5:0.5b", prompt="hello")
 
+    def test_ordinary_ollama_chat_accepts_explicit_image_and_rechecks_request_before_dispatch(self):
+        import base64
+        from agent.inference.ollama_inference import OllamaInferenceService
+        from core.agent_container import container
+
+        image = b"\\x89PNG\\r\\n\\x1a\\n" + b"test-image"
+        result = {
+            "status": "completed", "model_id": "llava:latest",
+            "response": "a photo", "generation_enabled": True,
+        }
+
+        async def generate_with_dispatch_check(**kwargs):
+            kwargs["before_image_send"]()
+            return result
+
+        with patch(
+            "core.agent_container.container.request_manager.create",
+        ) as create_request, patch(
+            "core.agent_container.container.request_manager.get",
+            side_effect=[
+                {"status": "queued"},
+                {"status": "running"},
+                {"status": "running"},
+            ],
+        ), patch(
+            "core.agent_container.container.request_manager.update_status",
+            side_effect=[True, True],
+        ), patch.object(
+            OllamaInferenceService, "generate", new_callable=AsyncMock,
+            side_effect=generate_with_dispatch_check,
+        ) as generate:
+            response = self._client().post(
+                "/api/v1/native-inference/ollama/generate",
+                json={
+                    "model": "llava:latest",
+                    "prompt": "Describe this image",
+                    "computer_use_enabled": False,
+                    "request_id": "local-image-request",
+                    "image_base64": base64.b64encode(image).decode("ascii"),
+                    "image_media_type": "image/png",
+                },
+            )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["response"], "a photo")
+        create_request.assert_called_once()
+        generate.assert_awaited_once()
+        kwargs = generate.await_args.kwargs
+        self.assertEqual(kwargs["image"], image)
+        self.assertTrue(callable(kwargs["before_image_send"]))
+
+    def test_ollama_chat_image_attachment_is_rejected_in_computer_use_mode(self):
+        import base64
+        from agent.inference.ollama_inference import OllamaInferenceService
+
+        response = self._client().post(
+            "/api/v1/native-inference/ollama/generate",
+            json={
+                "model": "llava:latest",
+                "prompt": "Describe this image",
+                "computer_use_enabled": True,
+                "provider_id": "local-provider-1",
+                "conversation_id": "conversation-1",
+                "request_id": "request-1",
+                "image_base64": base64.b64encode(b"\\xff\\xd8\\xffimage").decode("ascii"),
+                "image_media_type": "image/jpeg",
+            },
+        )
+
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "ATTACHMENT_NOT_SUPPORTED_WITH_COMPUTER_USE",
+        )
+
     def test_gguf_computer_use_still_fails_closed_before_generation_without_verified_runtime(self):
         from agent.inference.gguf_inference import GGUFInferenceService
 
