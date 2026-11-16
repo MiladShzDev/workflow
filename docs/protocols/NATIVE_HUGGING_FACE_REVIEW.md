@@ -52,12 +52,12 @@ The Hugging Face service tests mock HTTP and do not require internet access or a
 
 ## Desktop OAuth sign-in
 
-The Desktop model catalog uses Hugging Face's public OAuth Authorization Code flow with PKCE (S256). The app embeds only its public OAuth Client ID; no Client Secret is shipped or requested. The OAuth application must grant only the `read-repos` and `gated-repos` scopes and register the loopback redirect URI `http://127.0.0.1/oauth/callback`. Hugging Face permits a dynamically selected port for HTTP loopback redirects when the remaining URI components match the registered value.
+The Desktop model catalog uses Hugging Face's public OAuth Authorization Code flow with PKCE (S256). The app embeds only its public OAuth Client ID; no Client Secret is shipped or requested. The OAuth application must grant `gated-repos`; Desktop explicitly requests only this scope and register the loopback redirect URI `http://127.0.0.1/oauth/callback`. Hugging Face permits a dynamically selected port for HTTP loopback redirects when the remaining URI components match the registered value.
 
 1. Public repository review and download proceed without requiring an account connection.
 2. When a gated repository requires authentication, Desktop offers **Connect Hugging Face**. The user starts the flow explicitly.
 3. Desktop creates a cryptographically random PKCE verifier and OAuth state, computes the S256 challenge, and starts a one-shot HTTP callback listener bound only to IPv4 loopback on an ephemeral port.
-4. Desktop opens `https://huggingface.co/oauth/authorize` in the system browser with the public Client ID, exact loopback redirect URI, requested read scopes, state and PKCE challenge. The user signs in (if needed) and approves MYAGENT; no one-time code needs to be copied.
+4. Desktop opens `https://huggingface.co/oauth/authorize` in the system browser with the public Client ID, exact loopback redirect URI, requested `gated-repos` scope, state and PKCE challenge. The user signs in (if needed) and approves MYAGENT; no one-time code needs to be copied.
 5. The callback validates state, receives the authorization code, and closes the local listener before token exchange. Desktop posts the code, exact redirect URI, Client ID and PKCE verifier to `https://huggingface.co/oauth/token`.
 6. Desktop sends the resulting access token only to the authenticated loopback credential endpoint. Backend validates and stores it in the existing OS-native SecretStore. Credential status remains presence-only.
 7. If a package download was blocked by authentication, Desktop automatically retries that exact pinned package after successful authorization. Existing origin-scoped Authorization and CDN/Xet redirect stripping remain in force.
