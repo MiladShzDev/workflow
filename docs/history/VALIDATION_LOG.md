@@ -257,3 +257,11 @@
 - Result: **2 failed, 71 passed, 18 subtests passed in 1.65s**. Both failures were API metadata-review tests receiving HTTP 503 instead of the expected 200/502 because a Keychain read error prevented optional-token public metadata review.
 - Fix committed on `main`: metadata review now treats an unavailable OS credential vault as “no optional token”; package-download token lookup remains strict and fails closed. Added regressions for both behaviors.
 - This entry records the failure evidence only. The focused suite must be rerun locally before any PASS is claimed; formatter/analyzer and manual gated/public download checks remain separate gates.
+
+
+## 2026-11-16 — Hugging Face review error-code stability (DEVELOPER-REPORTED FAIL; FIX COMMITTED; REVALIDATION PENDING)
+
+- Developer reran the focused Backend command after the Keychain fallback: **1 failed, 74 passed, 18 subtests passed in 1.63s**. The sole failure was the generic review-service error mapping: HTTP 502 was correct, but the API leaked the free-form exception text `UPSTREAM UNAVAILABLE` instead of returning the stable code `HUGGING_FACE_REVIEW_FAILED`.
+- Fixed the API boundary to map only the exact recognized upstream authentication/access codes to their dedicated 401/403 responses. All other review-service exceptions now map to HTTP 502 / `HUGGING_FACE_REVIEW_FAILED` without exposing exception text as a code.
+- Added regression coverage for exact authentication-required and access-denied mappings. Existing generic-failure coverage asserts the stable fallback code.
+- Re-run the focused suite locally before claiming PASS. No validation PASS is claimed for these follow-up commits.
