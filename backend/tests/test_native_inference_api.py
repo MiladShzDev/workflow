@@ -1452,8 +1452,11 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
         )
         generate.assert_awaited_once_with(model="qwen2.5:0.5b", prompt="hello")
 
-    def test_ordinary_ollama_chat_accepts_explicit_image_and_rechecks_request_before_dispatch(self):
+    def test_ordinary_ollama_chat_accepts_explicit_image_and_rechecks_request_before_dispatch(
+        self,
+    ):
         import base64
+
         from agent.inference.ollama_inference import OllamaInferenceService
 
         image = (
@@ -1463,33 +1466,43 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
             + (1).to_bytes(4, "big")
         )
         result = {
-            "status": "completed", "model_id": "llava:latest",
-            "response": "a photo", "generation_enabled": True,
+            "status": "completed",
+            "model_id": "llava:latest",
+            "response": "a photo",
+            "generation_enabled": True,
         }
 
         async def generate_with_dispatch_check(**kwargs):
             kwargs["before_image_send"]()
             return result
 
-        with patch(
-            "api.conversations.store.find_request_conversation",
-            return_value="conversation-1",
-        ), patch(
-            "core.agent_container.container.request_manager.create",
-        ) as create_request, patch(
-            "core.agent_container.container.request_manager.get",
-            side_effect=[
-                {"status": "queued"},
-                {"status": "running"},
-                {"status": "running"},
-            ],
-        ), patch(
-            "core.agent_container.container.request_manager.update_status",
-            side_effect=[True, True, True],
-        ), patch.object(
-            OllamaInferenceService, "generate", new_callable=AsyncMock,
-            side_effect=generate_with_dispatch_check,
-        ) as generate:
+        with (
+            patch(
+                "api.conversations.store.find_request_conversation",
+                return_value="conversation-1",
+            ),
+            patch(
+                "core.agent_container.container.request_manager.create",
+            ) as create_request,
+            patch(
+                "core.agent_container.container.request_manager.get",
+                side_effect=[
+                    {"status": "queued"},
+                    {"status": "running"},
+                    {"status": "running"},
+                ],
+            ),
+            patch(
+                "core.agent_container.container.request_manager.update_status",
+                side_effect=[True, True, True],
+            ),
+            patch.object(
+                OllamaInferenceService,
+                "generate",
+                new_callable=AsyncMock,
+                side_effect=generate_with_dispatch_check,
+            ) as generate,
+        ):
             response = self._client().post(
                 "/api/v1/native-inference/ollama/generate",
                 json={
@@ -1512,7 +1525,11 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
 
     def test_non_vision_ollama_model_returns_typed_not_supported_error(self):
         import base64
-        from agent.inference.ollama_inference import OllamaInferenceError, OllamaInferenceService
+
+        from agent.inference.ollama_inference import (
+            OllamaInferenceError,
+            OllamaInferenceService,
+        )
 
         image = bytes(
             [
@@ -1521,20 +1538,26 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
                 0x00, 0x02, 0x11, 0x00, 0x03, 0x11, 0x00,
             ]
         )
-        with patch(
-            "api.conversations.store.find_request_conversation",
-            return_value="conversation-1",
-        ), patch(
-            "core.agent_container.container.request_manager.create",
-        ), patch(
-            "core.agent_container.container.request_manager.get",
-            return_value={"status": "queued"},
-        ), patch(
-            "core.agent_container.container.request_manager.update_status",
-            side_effect=[True, True, True],
-        ), patch.object(
-            OllamaInferenceService, "generate", new_callable=AsyncMock,
-            side_effect=OllamaInferenceError("model_not_vision_capable"),
+        with (
+            patch(
+                "api.conversations.store.find_request_conversation",
+                return_value="conversation-1",
+            ),
+            patch("core.agent_container.container.request_manager.create"),
+            patch(
+                "core.agent_container.container.request_manager.get",
+                return_value={"status": "queued"},
+            ),
+            patch(
+                "core.agent_container.container.request_manager.update_status",
+                side_effect=[True, True, True],
+            ),
+            patch.object(
+                OllamaInferenceService,
+                "generate",
+                new_callable=AsyncMock,
+                side_effect=OllamaInferenceError("model_not_vision_capable"),
+            ),
         ):
             response = self._client().post(
                 "/api/v1/native-inference/ollama/generate",
@@ -1549,7 +1572,10 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
             )
 
         self.assertEqual(response.status_code, 422)
-        self.assertEqual(response.json()["detail"]["code"], "MODEL_NOT_VISION_CAPABLE")
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "MODEL_NOT_VISION_CAPABLE",
+        )
 
     def test_ollama_image_attachment_requires_a_local_request_identity(self):
         import base64
@@ -1560,13 +1586,18 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
                 "model": "llava:latest",
                 "prompt": "Describe this image",
                 "computer_use_enabled": False,
-                "image_base64": base64.b64encode(b"\xff\xd8\xffimage").decode("ascii"),
+                "image_base64": base64.b64encode(b"\xff\xd8\xffimage").decode(
+                    "ascii"
+                ),
                 "image_media_type": "image/jpeg",
             },
         )
 
         self.assertEqual(response.status_code, 422)
-        self.assertEqual(response.json()["detail"]["code"], "LOCAL_REQUEST_ID_REQUIRED")
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "LOCAL_REQUEST_ID_REQUIRED",
+        )
 
     def test_ollama_chat_image_attachment_is_rejected_in_computer_use_mode(self):
         import base64
@@ -1580,7 +1611,9 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
                 "provider_id": "local-provider-1",
                 "conversation_id": "conversation-1",
                 "request_id": "request-1",
-                "image_base64": base64.b64encode(b"\xff\xd8\xffimage").decode("ascii"),
+                "image_base64": base64.b64encode(b"\xff\xd8\xffimage").decode(
+                    "ascii"
+                ),
                 "image_media_type": "image/jpeg",
             },
         )
