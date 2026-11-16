@@ -3,6 +3,60 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  group('ModelCatalogPresentation Hugging Face gated review', () {
+    test('requires review only for an explicit gated boolean', () {
+      expect(
+        ModelCatalogPresentation.requiresHuggingFaceGateReview({'gated': true}),
+        isTrue,
+      );
+      expect(
+        ModelCatalogPresentation.requiresHuggingFaceGateReview({'gated': false}),
+        isFalse,
+      );
+      expect(
+        ModelCatalogPresentation.requiresHuggingFaceGateReview({'gated': 'true'}),
+        isFalse,
+      );
+      expect(
+        ModelCatalogPresentation.requiresHuggingFaceGateReview(const {}),
+        isFalse,
+      );
+    });
+
+    test('allows only HTTPS Hugging Face review destinations', () {
+      expect(
+        ModelCatalogPresentation.allowsHuggingFaceReviewNavigation(
+          'https://huggingface.co/org/model',
+        ),
+        isTrue,
+      );
+      expect(
+        ModelCatalogPresentation.allowsHuggingFaceReviewNavigation(
+          'https://login.huggingface.co/oauth',
+        ),
+        isTrue,
+      );
+      expect(
+        ModelCatalogPresentation.allowsHuggingFaceReviewNavigation(
+          'https://huggingface.co.evil.example/org/model',
+        ),
+        isFalse,
+      );
+      expect(
+        ModelCatalogPresentation.allowsHuggingFaceReviewNavigation(
+          'http://huggingface.co/org/model',
+        ),
+        isFalse,
+      );
+      expect(
+        ModelCatalogPresentation.allowsHuggingFaceReviewNavigation(
+          'https://example.com/',
+        ),
+        isFalse,
+      );
+    });
+  });
+
   group('ModelCatalogPresentation.taskLabel', () {
     test('uses explicit provider task metadata', () {
       expect(
