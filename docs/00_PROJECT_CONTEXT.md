@@ -1,3 +1,7 @@
+## 2026-11-16 — Chat image attachment callback repair
+
+The visible image picker was not connected to the already implemented AgentShell image-selection state. The composer now receives the image picker, selected filename and clear-selection callbacks. A widget regression was added. The separate paperclip control remains the Computer Use text-file disclosure action for Local Ollama, not a general-purpose attachment control. Source commit: `c6e2a66a7cb5a72d879d82368a8c3992e3a58dd9`; test commit: `997b8d5aa6cc5637efe7bbe02280ba55f3f328af`. Local Flutter validation and a rebuilt macOS real-image smoke test are pending; see `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-16 — GGUF vision validation confirmed
 
 Developer-reported local validation is now PASS: focused GGUF vision tests 8/8; targeted Backend suite 87/87 in 1.873 seconds; documented compileall command completed successfully. Scope is limited to those tests and compile targets. See `docs/history/VALIDATION_LOG.md`.
