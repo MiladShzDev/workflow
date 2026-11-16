@@ -69,7 +69,7 @@ class GGUFInferenceService:
             # Some builds suppress the prompt echo but still prefix the answer
             # with the interactive Assistant role after their startup banner.
             assistant_marker = re.search(
-                r"(?im)^\\s*Assistant\\s*:\\s*", output
+                r"(?im)^\s*Assistant\s*:\s*", output
             )
             if assistant_marker:
                 output = output[assistant_marker.end():]
