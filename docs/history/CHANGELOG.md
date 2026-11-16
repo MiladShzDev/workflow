@@ -1,3 +1,10 @@
+## 2026-11-16 — Use system browser for gated Hugging Face licence review
+
+- Replaced the embedded gated-model WebView with the operating system's external browser. The model page now uses the browser profile used for OAuth sign-in, avoiding the separate WebView cookie/session context and its reported scrolling problem.
+- Kept the OAuth token in the Backend OS-native SecretStore; it is never injected into the browser page. After the user completes the licence/access step, MYAGENT checks the exact pinned package using its stored credential.
+- Added explicit guidance to use the same Hugging Face account and browser profile. Manual access requests may still require repository-owner approval.
+- Source commit: `267ef3c156bd8b5dae21ef6115b381eab493625f`. Local formatting, focused Flutter tests/analyzer, and live browser/access validation remain pending.
+
 ## 2026-11-16 — Fix gated Hugging Face WebView interaction and clarify access retry
 
 - Routed pointer gestures to the embedded WebView so page scrolling works inside the review dialog; made the dialog responsive to the available desktop viewport and added page-load progress.
