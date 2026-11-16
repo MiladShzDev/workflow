@@ -1,3 +1,9 @@
+## 2026-11-16 — Hide GGUF projector sidecars from Local Provider selection
+
+Downloaded packages may include an auxiliary multimodal projector such as `mmproj-model-f16-4B.gguf`. Desktop now presents only standalone model weights in the downloaded-GGUF Provider picker, rejects projector sidecars in the manual file picker, and filters any previously configured projector Provider out of the main chat model selector. Existing Provider configuration and downloaded files are not deleted. Provider management identifies an existing projector entry as an auxiliary file rather than a chat model. Backend inventory and generation validation enforce the same boundary.
+
+Local Dart formatting, focused Flutter tests/analyzer, Backend unit tests and a real Gemma generation check remain pending; no PASS is claimed.
+
 ## 2026-11-16 — Gated Hugging Face access uses the system browser
 
 For explicitly gated Hugging Face repositories, Desktop opens the exact model page in the operating system's external browser. The embedded WebView is not used for licence review, avoiding its platform-view scrolling/input issues and allowing the page to use the browser profile from the OAuth connection flow. The user completes sign-in and the repository's licence/access action in the same browser profile/account used to connect MYAGENT, then returns and selects **Check access & continue**.
