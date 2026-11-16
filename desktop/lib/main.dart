@@ -2663,6 +2663,10 @@ class _AgentShellState extends State<AgentShell> {
                         _computerUseEnabled = enabled;
                         if (!enabled) _pendingComputerUseTextFile = null;
                       }),
+                      onPickImage: _pickChatImage,
+                      pendingImageName: _pendingChatImage?['name']?.toString(),
+                      onClearImage: () =>
+                          setState(() => _pendingChatImage = null),
                       onPickTextFile: _pickComputerUseTextFile,
                       pendingTextFileName: _pendingComputerUseTextFile?['name']
                           ?.toString(),
