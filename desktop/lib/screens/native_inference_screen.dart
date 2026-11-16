@@ -1694,17 +1694,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final threads = ((processorCount * _hardwareBudgetPercent) / 100)
         .round()
         .clamp(1, 64);
-    final gpuLayers = _hardwareTarget == 'cpu'
-        ? 0
-        : _hardwareTarget == 'gpu'
-            ? _gpuLayers
-            : (metalSupported ? 999 : 0);
-    final contextSize = _responseProfile == 'fast' ? 2048 : _contextSize;
-    final maxTokens = _responseProfile == 'fast'
-        ? 256
-        : _responseProfile == 'reasoning'
-            ? 1024
-            : 512;
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (_loadingTuning) const LinearProgressIndicator(),
