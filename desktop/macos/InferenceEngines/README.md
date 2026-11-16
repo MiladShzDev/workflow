@@ -1,6 +1,6 @@
 ## ساختار اجرایی داخل app bundle و امضای کد
 
-در مقصد `Contents/Frameworks/InferenceEngines/` فقط فایل‌های اجرایی Mach-O قرار می‌گیرند: `llama-cli`، `llama-gguf` و `whisper-cli`. پوشه‌های سورس‌مانند `llama.cpp/` و `whisper.cpp/` در این مسیر stage نمی‌شوند؛ این پوشه‌ها bundleهای قابل‌شناسایی macOS نیستند و می‌توانند باعث خطای `bundle format unrecognized` هنگام Code Signing شوند. ساختار سورس candidate در مسیر artifact محلی بدون تغییر می‌ماند. مسیر backend verifier و bootstrap باید با این مقصد flat یکسان باشد. پس از build، امضای nested executables و سپس امضای outer app همچنان الزامی است؛ این تغییر به‌تنهایی موفقیت امضا یا inference را ثابت نمی‌کند.
+در مقصد `Contents/Frameworks/InferenceEngines/` فقط فایل‌های اجرایی Mach-O قرار می‌گیرند: `llama-cli`، `llama-server`، `llama-gguf` و `whisper-cli`. پوشه‌های سورس‌مانند `llama.cpp/` و `whisper.cpp/` در این مسیر stage نمی‌شوند؛ این پوشه‌ها bundleهای قابل‌شناسایی macOS نیستند و می‌توانند باعث خطای `bundle format unrecognized` هنگام Code Signing شوند. ساختار سورس candidate در مسیر artifact محلی بدون تغییر می‌ماند. مسیر backend verifier و bootstrap باید با این مقصد flat یکسان باشد. پس از build، امضای nested executables و سپس امضای outer app همچنان الزامی است. Xcode فقط زمانی payload قبلی را کامل تلقی می‌کند که هر چهار executable از جمله `llama-server` و هر دو inventory metadata موجود باشند؛ payload قدیمی فاقد server باید با یک `.app` تمیز دوباره ساخته شود. این تغییر به‌تنهایی موفقیت امضا یا inference را ثابت نمی‌کند.
 
 ## اصلاح پیکربندی CMake برای llama.cpp
 
