@@ -1,3 +1,26 @@
+## 2026-11-16 — GGUF vision first local Backend validation (DEVELOPER-REPORTED FAIL; TEST FIXES COMMITTED; RE-RUN PENDING)
+
+**Command (run by developer from `backend/`):**
+```bash
+python -m unittest tests.test_gguf_vision_inference tests.test_gguf_inference tests.test_native_inference_api tests.test_build_llama_cpp_runtime tests.test_bundled_runtime -v
+python -m compileall -q agent/inference/gguf_vision_inference.py agent/inference/bundled_runtime.py api/native_inference.py scripts/build_llama_cpp_runtime.py
+```
+
+**Result:** 87 tests ran; 5 failed and 82 passed. The reported failures were:
+- `test_rejects_images_above_pixel_budget` and `test_rejects_images_without_readable_dimensions`: PNG test bytes were double-escaped, so media-type validation failed before dimensions were examined.
+- `test_runs_server_with_main_model_and_projector_and_posts_image_data_url`: macOS canonicalized the temporary executable path under `/private/var`; the test compared it to the uncanonicalized `/var` spelling.
+- `test_verifies_digest_signatures_and_arm64`: test inventory omitted the already-created optional `llama-server` digest/size artifact.
+- `test_hugging_face_review_returns_metadata_only`: test reached the developer's real macOS Keychain and passed a stored OAuth token into the mock assertion, exposing the credential in the assertion output. The test now mocks the token lookup as `None`, isolating the public-metadata contract from machine credentials.
+
+The follow-up changes are test-only:
+- `c0810416bedaf236eec27429fe4ef85af8684779` — canonical path comparison and vision test fixture correction.
+- `610298a0a5d8067e9d8b7375a4e480a2b6026f2f` — include the optional vision server digest in the verifier fixture.
+- `e3aa31bf0c45d8299e13d46687a7fe12c9293225` — isolate HF metadata review from the real Keychain.
+- `00a3b2db8781eb99c7f2efd65002a9bcc8e8696a` — correct PNG byte signatures.
+
+The developer's `compileall` command produced no reported errors. The assistant did not execute local tests. **Status: FAIL on first run; test corrections committed on `main`; complete rerun required. No PASS is claimed.** The exposed OAuth credential should be revoked and reconnected before further testing; never paste credential-bearing assertion output.
+
+
 ## 2026-11-16 — GGUF projector sidecar exclusion (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added a shared Backend classification rule for delimited `mmproj`/`projector` filename markers. Managed-model inventory excludes auxiliary files from both flat storage and completed package manifests, while retaining package bytes.
