@@ -2,6 +2,7 @@
 
 - Confirmed the Hugging Face package lifecycle already downloads the main GGUF and mmproj into one revision-scoped package directory; the model inventory intentionally displays only the main GGUF.
 - Fixed the Xcode `Stage Inference Engine Candidates` completeness guard: an existing payload is no longer accepted as complete unless the executable `llama-server` is present alongside the other llama.cpp/Whisper executables and metadata. This closes the silent text-only packaging path caused by a missing optional vision binary.
+- Aligned the source engine manifest's `bundle_path`, `output_paths`, and `expected_macho_paths` with the flat paths actually staged and verified by Backend; added regression coverage for this path contract.
 - Existing incomplete `.app` bundles must be rebuilt cleanly because staging does not overwrite existing payloads. Backend regression, macOS build/signing and real Gemma image inference remain pending.
 
 ## 2026-11-16 — GGUF vision validation confirmed
