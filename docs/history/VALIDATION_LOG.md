@@ -1,3 +1,12 @@
+## 2026-11-16 — macOS 27.2 candidate toolchain lock aligned (LOCAL BUILD VALIDATION PENDING)
+
+- Developer-reported toolchain from the target Apple Silicon Mac: Xcode 27.2 (27B52), macOS SDK 27.2, CMake 3.31.6, Ninja 1.12.1, Git 2.54.0, Python 3.14.6 and LLVM 19.1.7.
+- Updated only `desktop/macos/InferenceEngines/build-lock.macos-27-candidate.json` to these reported Xcode/SDK/tool versions. The canonical `build-lock.json` baseline remains unchanged.
+- Updated the inference-engine README to document the candidate lock and the required `llama-server` artifact in the CMake candidate build/preflight.
+- No local toolchain-check, source preparation, candidate build, staging, signing, or model smoke test has been run for this update. The four existing local candidates remain incomplete because their candidate directories do not contain `llama-server`.
+- Next local evidence required: run the candidate `check-toolchain.sh`, build into a new empty artifact root, verify the generated candidate metadata and all four executables, then use the exact candidate root for a Debug app build.
+- **Status: LOCK + DOCUMENTATION UPDATED; LOCAL BUILD VALIDATION PENDING. No candidate or app acceptance is claimed.**
+
 ## 2026-11-16 — GGUF Vision Xcode staging completeness regression (DEVELOPER-REPORTED LOCAL PASS)
 
 **Command (run by developer from `backend/`):**
