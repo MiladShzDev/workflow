@@ -1,3 +1,27 @@
+## ADR-082 — One general chat attachment boundary with capability-gated dispatch (2026-11-16; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** The chat composer previously exposed separate image and Computer Use text-file controls. The image control was disconnected from its owning shell, and the paperclip was limited to a Computer Use disclosure workflow. A general chat attachment affordance must accept arbitrary file types without implying that every model or inference route can consume every format.
+
+**Decision:**
+
+1. Use one paperclip control in the ordinary chat composer. The picker accepts any file extension and presents one selected file at a time; the selected filename can be removed before sending.
+2. Selection and dispatch are separate. Unknown or unimplemented formats remain selectable, but the send boundary evaluates the selected Provider/model/mode and fails closed with the user-visible `Not supported` error. Unsupported bytes are never silently dropped or sent as an untyped payload.
+3. Current ordinary Local Chat support is deliberately bounded:
+   - UTF-8 text/reference files (TXT, Markdown, JSON, CSV, XML, YAML, HTML, CSS, common source-code files, TOML, INI, LOG and SQL) are read as untrusted text and appended to the current prompt as JSON-escaped reference data for Local GGUF and Local Ollama. The text attachment limit is 64 KiB.
+   - JPEG, PNG and WebP images are supported for Local GGUF only when the verified multimodal runtime and a unique valid adjacent `mmproj` are available, following ADR-081.
+   - JPEG, PNG and WebP images are supported for Local Ollama only when the selected model reports the `vision` capability through its local `/api/show` response. Backend rechecks the active Request immediately before the image-bearing inference POST.
+   - Other formats, including PDF, Office documents, archives, audio and video, remain selectable but return `Not supported` until a reviewed extractor and Provider/model dispatch contract exists. Remote/API Providers also return `Not supported` until their attachment contract is implemented.
+4. Bound the picker to 20 MiB per selected file, text to 64 KiB and image bytes to 4 MiB. File bytes are transient and are not persisted in the conversation transcript. The transcript stores only a bounded attachment-name marker.
+5. Computer Use remains a separate security boundary. It continues to accept only TXT, Markdown, JSON and CSV through the existing authenticated, digest-bound disclosure approval and one-time release flow. Images and binary/multimodal payloads are never sent to the Computer Use model/runtime.
+
+**Rationale:** A universal picker improves the composer UX while explicit capability policy prevents unsupported or opaque bytes from crossing inference boundaries. Text is converted to bounded untrusted reference content; images use model/runtime-specific vision checks; unimplemented document/media formats fail visibly rather than being misrepresented as supported.
+
+**Consequences:** The picker can display files whose formats are not currently processable. The supported-format matrix is intentionally conservative and must be expanded only with a tested extraction/transport path and an explicit capability check. One attachment is supported per message in this implementation. Computer Use's disclosure and no-media constraints are unchanged.
+
+**Status:** Desktop, Backend and regression source are committed on `main`. Local Flutter formatting/tests/analyzer, focused Backend tests, rebuilt macOS app and real GGUF/Ollama vision smoke tests remain pending. No runtime PASS is claimed.
+
+---
+
 ## ADR-081 — Local GGUF image understanding via one-shot llama-server (2026-11-16; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Context:** The Gemma 3 package has separate main-model and multimodal-projector GGUF artifacts. The existing `llama-cli` text-generation path cannot consume an image by treating the projector as a model. Image understanding needs a multimodal-capable runtime path while the known-working text path must remain independent.
