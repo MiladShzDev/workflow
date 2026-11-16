@@ -741,10 +741,10 @@ async def generate_with_local_ollama(request: dict):
     has_attached_image = "image_base64" in request or "image_media_type" in request
     attached_image: bytes | None = None
     if has_attached_image:
+        if ("image_base64" in request) != ("image_media_type" in request):
+            raise HTTPException(status_code=422, detail={"code": "INVALID_INFERENCE_REQUEST"})
         if (
-            "image_base64" not in request
-            or "image_media_type" not in request
-            or request.get("computer_use_enabled") is True
+            request.get("computer_use_enabled") is True
             or disclosure_id is not None
             or any(request.get(key) is not None for key in (
                 "visual_evidence_ref", "operation_id", "approval_id", "operation_digest"
