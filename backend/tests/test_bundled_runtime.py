@@ -13,12 +13,16 @@ class BundledRuntimeVerifierTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.app = Path(temp.name) / "desktop.app"
         self.exe = self.app / "Contents/Frameworks/InferenceEngines/llama-cli"
+        self.vision_exe = self.app / "Contents/Frameworks/InferenceEngines/llama-server"
         self.resources = self.app / "Contents/Resources/InferenceEngines"
         self.exe.parent.mkdir(parents=True)
         self.resources.mkdir(parents=True)
         self.exe.write_bytes(b"test executable")
         self.exe.chmod(0o755)
+        self.vision_exe.write_bytes(b"test multimodal executable")
+        self.vision_exe.chmod(0o755)
         digest = hashlib.sha256(self.exe.read_bytes()).hexdigest()
+        vision_digest = hashlib.sha256(self.vision_exe.read_bytes()).hexdigest()
         (self.resources / "staged-engine-payload.json").write_text(json.dumps({
             "schema_version": 1, "status": "staged_unsigned_not_ready",
             "target": {"os": "macos", "architecture": "arm64"},
@@ -37,7 +41,7 @@ class BundledRuntimeVerifierTests(unittest.TestCase):
         self.verifier = BundledRuntimeVerifier(self.app, self.exe)
 
     def _successful_command(self, args, **kwargs):
-        out = b"arm64" if args and args[0].endswith("/lipo") and len(args) == 3 and args[1] == "-archs" and Path(args[2]).resolve() == self.exe.resolve() else b""
+        out = b"arm64" if args and args[0].endswith("/lipo") and len(args) == 3 and args[1] == "-archs" and Path(args[2]).resolve() in {self.exe.resolve(), self.vision_exe.resolve()} else b""
         return SimpleNamespace(returncode=0, stdout=out, stderr=b"")
 
     def test_verifies_digest_signatures_and_arm64(self):
@@ -50,7 +54,8 @@ class BundledRuntimeVerifierTests(unittest.TestCase):
         self.assertTrue(result.artifact_digest_verified)
         self.assertTrue(result.architecture_verified)
         self.assertTrue(result.executable_is_bundled)
-        self.assertEqual(run.call_count, 3)
+        self.assertEqual(result.vision_executable_path, self.vision_exe.resolve())
+        self.assertEqual(run.call_count, 5)
 
     def test_rejects_tampered_executable_before_signature_checks(self):
         self.exe.write_bytes(b"tampered")
