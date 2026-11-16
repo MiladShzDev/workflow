@@ -1916,9 +1916,7 @@ class _AgentShellState extends State<AgentShell> {
                   : message['role'] == 'computer_use_context'
                   ? 'COMPUTER_USE_ACTION_RESULT (untrusted local data)'
                   : 'User';
-              var content =
-          (message['model_context_content'] ?? message['content'])?.toString() ??
-          '';
+              var content = message['content']?.toString() ?? '';
               final limit = content.startsWith('COMPUTER_USE_ACTION_RESULT:')
                   ? 16000
                   : 3000;
@@ -2140,7 +2138,9 @@ class _AgentShellState extends State<AgentShell> {
           : message['role'] == 'computer_use_context'
           ? 'COMPUTER_USE_ACTION_RESULT (untrusted local data)'
           : 'User';
-      var content = message['content']?.toString() ?? '';
+      var content =
+          (message['model_context_content'] ?? message['content'])?.toString() ??
+          '';
       final contextLimit = chatTextAttachment != null
           ? 1000
           : content.startsWith('COMPUTER_USE_ACTION_RESULT:')
