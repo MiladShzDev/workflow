@@ -375,3 +375,11 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Run the focus
 The Hugging Face discovery panel accepts an optional `hf_…` access token. Desktop submits it only to the authenticated loopback Backend credential endpoint; Backend stores it in the platform SecretStore and returns presence-only status. The token is not persisted by Flutter, model task journals, or logs. Use a token with read access to the gated/private repository and ensure repository licence/access has been accepted.
 
 Package downloads distinguish authentication/access denial, rate limiting, timeout, connection interruption, insufficient disk capacity and local storage permission/I/O errors. Retryable failures preserve `.myagent.partial` bytes and the task journal so Resume can continue. The downloader sends the bearer token only to the canonical Hugging Face origin and strips it on redirects to signed CDN/Xet hosts. Ollama remains on its independent pull path.
+
+## 2026-11-16 — In-app gated model access prompt (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Hugging Face catalog search/detail metadata now carries a normalized gated flag from the Hub API. Model detail shows whether access is public or gated.
+- Clicking Download for a known gated model opens an in-app dialog with its repository and license identifier, an external link to the Hugging Face model page, and an explicit continue/retry action after the user has reviewed/accepted the terms or requested access.
+- Actual acceptance/request submission remains on Hugging Face in the browser. MYAGENT does not claim to accept terms on the user's behalf. If the author must approve your request manually, wait for approval before continuing.
+- An access-denied package result preserves the exact model detail for an in-app review-and-retry action. Existing package task resume and safe partial-byte reuse remain unchanged. Public model downloads do not receive the extra gate prompt.
+- Added Backend metadata-normalization/API and Desktop response-contract regressions. Local formatting, focused tests, analyzer and live gated download verification remain pending.
