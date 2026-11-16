@@ -1196,7 +1196,7 @@ Fresh local AX evidence:
           verificationUri.host != 'huggingface.co') {
         throw StateError('Hugging Face returned an invalid sign-in challenge.');
       }
-      final interval = intervalRaw is int ? intervalRaw.clamp(1, 30) : 5;
+      final interval = intervalRaw is int ? intervalRaw.clamp(1, 30).toInt() : 5;
       final expiresIn = expiresRaw is int ? expiresRaw.clamp(30, 1800) : 600;
       await onAuthorizationRequired(userCode, verificationUri);
 
@@ -2118,7 +2118,7 @@ Fresh local AX evidence:
         final oauthError = tokenPayload['error'];
         if (oauthError == 'authorization_pending') continue;
         if (oauthError == 'slow_down') {
-          pollInterval = (pollInterval + 5).clamp(1, 60);
+          pollInterval = (pollInterval + 5).clamp(1, 60).toInt();
           continue;
         }
         if (oauthError == 'access_denied') {
