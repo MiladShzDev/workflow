@@ -103,3 +103,10 @@
 - Scoped Hugging Face bearer authorization to `huggingface.co` and stripped it before CDN/Xet redirects.
 - Added actionable HTTP/network/storage error categories and preflight free-space validation while retaining partial files for safe resume.
 - Added focused regression tests for credential storage, token secrecy, origin scoping and failure categories. Ollama code paths were not changed; regression validation remains pending.
+
+
+## 2026-11-16 — Hugging Face public metadata review without Keychain access
+
+- Fixed public Hugging Face metadata review to proceed without an optional token when the OS credential vault is unavailable.
+- Kept package-download credential lookup strict; added API regressions proving the review fallback and strict download behavior.
+- Developer-reported focused Backend run exposed the regression (2 failed, 71 passed, 18 subtests); revalidation after the fix is pending.
