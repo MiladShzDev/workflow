@@ -84,3 +84,10 @@ Read-only catalog APIs:
 Catalog data is user-supplied metadata, not a trust decision. Search/detail/recommendation never download or load artifacts. Hugging Face artifacts still require immutable-revision review, explicit consent and SHA-256 verification through the existing downloader. Resource-fit estimates are advisory, not guarantees. Ollama catalog results currently provide public library metadata and do not pull models or install the Ollama runtime.
 
 macOS profiling queries system_profiler -json SPDisplaysDataType with a timeout. GPU identity and explicitly reported dedicated VRAM totals are exposed separately from available device memory; Apple Silicon unified memory is not mislabeled as free VRAM. Backend/API and Flutter regression tests were added but have NOT been run by the assistant. GitHub Actions attempts failed before runner allocation (no steps executed), and local checkout is blocked by DNS in this environment. Actual macOS probing and real local model E2E remain unverified. Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+## 2026-11-16 — Saved Desktop hardware tuning applied to GGUF generation (SOURCE UPDATED; VALIDATION PENDING)
+
+- The ProviderPanel GGUF path now loads the persisted Local AI Setup tuning before dispatch and supplies `max_tokens`, `threads`, `gpu_layers`, and `context_size` to the existing generation API.
+- The API/backend already validates these numeric inputs and maps them to llama.cpp's `--threads`, `--n-gpu-layers`, and `--ctx-size` arguments. The new Desktop settings layer does not bypass those checks.
+- First-run settings are CPU-only. Automatic GPU offload is resolved from the backend's Metal capability snapshot when the user saves the tuning. Ollama remains on its independent runtime path.
+- Added focused settings-store tests. Local Flutter formatting, tests/analyzer and a real-model GGUF smoke test remain required; source wiring alone does not establish runtime acceptance.
