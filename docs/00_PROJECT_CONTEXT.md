@@ -1,3 +1,9 @@
+## 2026-11-16 — Hugging Face OAuth invalid-character diagnostics (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- A 573-character HTTP-200 access token with the expected prefix passes the updated length bound but still fails the current URL-safe character allowlist.
+- Desktop now emits only counts for disallowed ASCII punctuation, whitespace and non-ASCII code points; token characters and values remain redacted.
+- Source/test commits: `ab473725c4cef5b534b02fcd487450e09ae0364e`, `1567e40e2d7740af8700f47849a832da1713aa09`. Local Dart format check, Flutter test and live OAuth confirmation remain pending.
+
 ## 2026-11-16 — Hugging Face OAuth 573-character token compatibility (FOCUSED TESTS PASS; FORMAT CHECK + LIVE OAUTH PENDING)
 
 - Developer-reported Backend focused suites: **69 passed, 20 subtests passed in 1.51s**.
