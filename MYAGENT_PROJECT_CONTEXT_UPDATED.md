@@ -107,3 +107,9 @@
 - Added schema-versioned per-user persistence with conservative CPU-only first-run defaults.
 - Connected saved tuning to the actual local GGUF provider generation call: CPU threads, GPU offload layers, context size and response-profile token budget now flow into the existing Backend request and llama.cpp CLI mapping. Ollama is explicitly unaffected.
 - Added focused persistence and resolution tests. Local Dart formatting, Flutter tests/analyzer and real GGUF inference remain pending; no PASS is claimed. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
+
+### 2026-11-16 — Local AI Hardware Tuning validation update (DEVELOPER-REPORTED)
+
+- Developer-reported focused Desktop test suites passed: **65 tests** across tuning settings, native inference service and ProviderPanel dynamic tests. Dart formatting was idempotent on the second run.
+- `flutter analyze` reported 101 issues; the supplied output shows no error-level diagnostics, but this is not a clean analyzer result. Follow-up cleanup commits address the new settings-store and test-import diagnostics; local revalidation is pending.
+- Real GGUF inference and confirmation of Backend-reported effective settings remain outstanding. See `docs/history/VALIDATION_LOG.md`.
