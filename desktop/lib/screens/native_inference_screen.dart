@@ -253,7 +253,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     try {
       await NativeInferenceService.authenticateHuggingFace(
         onAuthorizationRequired: (authorizationUri) async {
-          if (mounted) setState(() => _huggingFaceBrowserPending = true);
+          if (mounted) {
+            setState(() => _huggingFaceBrowserPending = true);
+          }
           final opened = await launchUrl(
             authorizationUri,
             mode: LaunchMode.externalApplication,
@@ -282,20 +284,31 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         });
       }
     } finally {
-      if (mounted) setState(() => _connectingHuggingFace = false);
+      if (mounted) {
+        setState(() => _connectingHuggingFace = false);
+      }
     }
   }
 
   Future<void> _deleteHuggingFaceCredential() async {
     if (_connectingHuggingFace) return;
-    setState(() { _connectingHuggingFace = true; _huggingFaceCredentialError = null; });
+    setState(() {
+      _connectingHuggingFace = true;
+      _huggingFaceCredentialError = null;
+    });
     try {
       await NativeInferenceService.deleteHuggingFaceToken();
-      if (mounted) setState(() => _huggingFaceTokenConfigured = false);
+      if (mounted) {
+        setState(() => _huggingFaceTokenConfigured = false);
+      }
     } catch (exception) {
-      if (mounted) setState(() => _huggingFaceCredentialError = exception.toString());
+      if (mounted) {
+        setState(() => _huggingFaceCredentialError = exception.toString());
+      }
     } finally {
-      if (mounted) setState(() => _connectingHuggingFace = false);
+      if (mounted) {
+        setState(() => _connectingHuggingFace = false);
+      }
     }
   }
 
@@ -1262,38 +1275,59 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const SizedBox(height: 2),
       if (_catalogSource == 'hugging_face') ...[
-        Text('Hugging Face access', style: const TextStyle(fontWeight: FontWeight.w700)),
+        Text(
+          'Hugging Face access',
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
         const SizedBox(height: 6),
-        Text(_huggingFaceTokenConfigured
-            ? 'Hugging Face is connected. Credentials are stored securely in the operating system vault.'
-            : 'Public models download without sign-in. If a model requires access, connect your Hugging Face account here.',
-            style: const TextStyle(color: MyAgentTokens.textSecondary)),
+        Text(
+          _huggingFaceTokenConfigured
+              ? 'Hugging Face is connected. Credentials are stored securely in the operating system vault.'
+              : 'Public models download without sign-in. If a model requires access, connect your Hugging Face account here.',
+          style: const TextStyle(color: MyAgentTokens.textSecondary),
+        ),
         const SizedBox(height: 8),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          FilledButton.icon(
-            onPressed: _connectingHuggingFace ? null : _connectHuggingFace,
-            icon: _connectingHuggingFace
-                ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.open_in_browser, size: 18),
-            label: Text(_connectingHuggingFace
-                ? 'Waiting for browser authorization…'
-                : _huggingFaceTokenConfigured
-                    ? 'Reconnect Hugging Face'
-                    : 'Connect Hugging Face'),
-          ),
-          if (_huggingFaceTokenConfigured)
-            TextButton(
-              onPressed: _connectingHuggingFace ? null : _deleteHuggingFaceCredential,
-              child: const Text('Disconnect'),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            FilledButton.icon(
+              onPressed:
+                  _connectingHuggingFace ? null : _connectHuggingFace,
+              icon: _connectingHuggingFace
+                  ? const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.open_in_browser, size: 18),
+              label: Text(
+                _connectingHuggingFace
+                    ? 'Waiting for browser authorization…'
+                    : _huggingFaceTokenConfigured
+                        ? 'Reconnect Hugging Face'
+                        : 'Connect Hugging Face',
+              ),
             ),
-        ]),
+            if (_huggingFaceTokenConfigured)
+              TextButton(
+                onPressed: _connectingHuggingFace
+                    ? null
+                    : _deleteHuggingFaceCredential,
+                child: const Text('Disconnect'),
+              ),
+          ],
+        ),
         if (_huggingFaceBrowserPending)
           const Text(
             'Complete sign-in in the browser. MYAGENT will connect automatically when you approve access.',
             style: TextStyle(color: MyAgentTokens.textSecondary),
           ),
         if (_huggingFaceCredentialError != null)
-          Text(_huggingFaceCredentialError!, style: const TextStyle(color: MyAgentTokens.danger)),
+          Text(
+            _huggingFaceCredentialError!,
+            style: const TextStyle(color: MyAgentTokens.danger),
+          ),
         const Divider(height: 24),
       ],
       LayoutBuilder(
@@ -2615,7 +2649,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (mounted) {
         setState(() {
           if (code == 'HUGGING_FACE_AUTHENTICATION_REQUIRED') {
-            _pendingHuggingFacePackageAuth = Map<String, dynamic>.from(detail);
+            _pendingHuggingFacePackageAuth =
+                Map<String, dynamic>.from(detail);
           }
           _catalogError =
               code == null ? rawError : _huggingFaceDownloadErrorMessage(code);
