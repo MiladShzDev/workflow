@@ -466,8 +466,6 @@ Fresh local AX evidence:
   static Future<Map<String, dynamic>> generateWithLocalOllama({
     required String model,
     required String prompt,
-    List<int>? imageBytes,
-    String? imageMediaType,
     bool computerUseEnabled = false,
     String? providerId,
     String? conversationId,
@@ -951,6 +949,8 @@ Fresh local AX evidence:
     required String model,
     required String modelPath,
     required String prompt,
+    List<int>? imageBytes,
+    String? imageMediaType,
     bool computerUseEnabled = false,
     String? providerId,
     String? conversationId,
