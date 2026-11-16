@@ -7,6 +7,7 @@ from typing import Any
 
 PINNED_LLAMA_REVISION = "620d2225cc436ab0b001e3200e590e3b286ef9ab"
 EXE = Path("Contents/Frameworks/InferenceEngines/llama-cli")
+VISION_EXE = Path("Contents/Frameworks/InferenceEngines/llama-server")
 INVENTORY = Path("Contents/Resources/InferenceEngines/staged-engine-payload.json")
 CANDIDATE = Path("Contents/Resources/InferenceEngines/candidate-build-metadata.json")
 MAX_JSON_BYTES = 2 * 1024 * 1024
@@ -21,6 +22,7 @@ class RuntimeVerification:
     artifact_digest_verified: bool = False
     architecture_verified: bool = False
     executable_is_bundled: bool = False
+    vision_executable_path: Path | None = None
 
 
 class BundledRuntimeVerifier:
@@ -84,6 +86,32 @@ class BundledRuntimeVerifier:
             return False, ""
         return result.returncode == 0, result.stdout.decode("utf-8", errors="replace").strip()
 
+    def _verified_vision_executable(self, app: Path, artifacts: list) -> Path | None:
+        """Return llama-server only when its bundled digest, signature and architecture verify."""
+        raw = app / VISION_EXE
+        if self._has_symlink_component(raw, app):
+            return None
+        try:
+            executable = raw.resolve(strict=True)
+            if not executable.is_file() or not os.access(executable, os.X_OK) or not executable.is_relative_to(app):
+                return None
+            record = next(
+                (item for item in artifacts if isinstance(item, dict) and item.get("path") == str(VISION_EXE)),
+                None,
+            )
+            digest = record.get("sha256") if isinstance(record, dict) else None
+            if not isinstance(digest, str) or len(digest) != 64 or any(ch not in "0123456789abcdef" for ch in digest):
+                return None
+            if self._sha256(executable) != digest or record.get("size_bytes") != executable.stat().st_size:
+                return None
+            nested, _ = self._run(["/usr/bin/codesign", "--verify", "--strict", "--verbose=2", str(executable)])
+            arch_ok, archs = self._run(["/usr/bin/lipo", "-archs", str(executable)])
+            if not nested or not arch_ok or set(archs.split()) != {"arm64"}:
+                return None
+            return executable
+        except (OSError, RuntimeError, ValueError, TypeError):
+            return None
+
     def verify(self) -> RuntimeVerification:
         if sys.platform != "darwin":
             return RuntimeVerification(False, "UNSUPPORTED_PLATFORM")
@@ -146,4 +174,7 @@ class BundledRuntimeVerifier:
         if not arch_ok or set(archs.split()) != {"arm64"}:
             return RuntimeVerification(False, "RUNTIME_ARCHITECTURE_UNSUPPORTED", exe,
                                         signature_verified=True, artifact_digest_verified=True, executable_is_bundled=True)
-        return RuntimeVerification(True, "BUNDLED_RUNTIME_VERIFIED", exe, True, True, True, True)
+        return RuntimeVerification(
+            True, "BUNDLED_RUNTIME_VERIFIED", exe, True, True, True, True,
+            vision_executable_path=self._verified_vision_executable(app, artifacts),
+        )
