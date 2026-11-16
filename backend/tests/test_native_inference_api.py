@@ -108,7 +108,7 @@ class NativeInferenceStatusTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), reviewed)
-        review.assert_awaited_once_with("org/model", "a" * 40, "model.gguf")
+        review.assert_awaited_once_with("org/model", "a" * 40, "model.gguf", hf_token=None)
 
     def test_hugging_face_review_maps_service_failure_to_502(self):
         from agent.inference.hugging_face_review import (
