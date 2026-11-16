@@ -74,3 +74,10 @@
 - Backend focused suites for Session Store, Session lifecycle, Provider interaction correlation and Task Runner Session admission: **48 passed in 0.52s**.
 - Covers FIFO lock/read/append rejection and aggregate event-ledger append bounds. The lock FIFO test setup correction is committed: `0e2a8704d143d8b40e707a711fc906e6533e7046`.
 - Focused validation only; CU-A remains PARTIAL, CU-B remains BLOCKED and ADR-080 E2E remains deferred until complete CU-A through CU-H implementation and required dependencies. See `docs/history/VALIDATION_LOG.md`.
+
+
+### CU-A Evidence Store duplicate JSON key rejection — focused validation passed (2026-11-15; DEVELOPER-REPORTED)
+
+- Persisted Evidence Store records and recovery journals reject duplicate JSON object keys; both parsing paths have focused regression coverage.
+- Developer-reported focused Backend validation: **60 passed, 14 subtests passed in 0.36s** across evidence store, postcondition capture, verifier and finalizer suites.
+- Focused validation only; CU-A remains PARTIAL, CU-B remains BLOCKED, live TCC responsible-process attribution remains unproven, and ADR-080 E2E remains deferred. See `docs/history/VALIDATION_LOG.md`.
