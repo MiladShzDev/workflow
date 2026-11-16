@@ -15,7 +15,7 @@ Build directory قبلی با profile ناسازگار ساخته شده است 
 
 ## کاندیدای مستقل برای macOS 27
 
-فایل `build-lock.macos-27-candidate.json` یک candidate جداگانه بر اساس نسخه‌های گزارش‌شدهٔ مک فعلی است. این فایل **baseline پذیرفته‌شده نیست** و `build-lock.json` اصلی را جایگزین نمی‌کند. وضعیت آن `CANDIDATE_NOT_BUILD_VALIDATED` است؛ به‌ویژه سازگاری Python 3.14 با commit قفل‌شدهٔ MLC-LLM هنوز اثبات نشده است.
+فایل `build-lock.macos-27-candidate.json` یک candidate جداگانه بر اساس محیط گزارش‌شدهٔ توسعه‌دهنده است: Xcode 27.2 (27B52)، macOS SDK 27.2، CMake 3.31.6، Ninja 1.12.1، Git 2.54.0، Python 3.14.6 و LLVM 19.1.7. این فایل **baseline پذیرفته‌شده نیست** و `build-lock.json` اصلی را جایگزین نمی‌کند. وضعیت آن `CANDIDATE_NOT_BUILD_VALIDATED` باقی می‌ماند؛ سازگاری Python 3.14 با ONNX Runtime/MLC-LLM و سایر موتورهای خارج از این ساخت CMake هنوز اثبات نشده است. این lock فقط قرارداد ساخت candidateهای llama.cpp و whisper.cpp را با محیط گزارش‌شده تطبیق می‌دهد.
 
 ابتدا گزارش محیط را در برابر candidate تولید کنید:
 
@@ -94,7 +94,7 @@ bash desktop/macos/InferenceEngines/scripts/evaluate-current-toolchain.sh
 
 گزارش JSON در `build/macos-arm64-inference-evaluation/toolchain-report.json` ساخته می‌شود. این ارزیابی فقط اطلاعات محیط را جمع‌آوری می‌کند؛ نه ابزار نصب می‌کند، نه موتور می‌سازد و نه baseline را ارتقا می‌دهد. پوشهٔ `build/` خروجی محلی است.
 
-نسخه‌هایی که توسعه‌دهنده برای مک فعلی گزارش کرده است با baseline قفل‌شده یکسان نیستند: Xcode 27.1 / SDK 27.0 در برابر Xcode 16.4 / SDK 15.5؛ Git برابر 2.54.0 و Python برابر 3.14.6 هستند. در گزارش فعلی، CMake 3.31.6، Ninja 1.12.1 و LLVM 19.1.7 از مسیرهای محلی ابزارها در دسترس‌اند. این‌ها داده‌های گزارش‌شده‌اند، نه اجرای مستقل یا اثبات سازگاری build.
+نسخه‌هایی که توسعه‌دهنده برای مک فعلی گزارش کرده است: Xcode 27.2 (27B52)، macOS SDK 27.2، CMake 3.31.6، Ninja 1.12.1، Git 2.54.0، Python 3.14.6 و LLVM 19.1.7. این مقادیر اکنون در lock آزمایشی `build-lock.macos-27-candidate.json` ثبت شده‌اند؛ این‌ها داده‌های گزارش‌شده‌اند، نه اجرای مستقل یا اثبات سازگاری build. baseline اصلی Xcode 16.4 / SDK 15.5 بدون تغییر باقی مانده است.
 
 تا زمان build و smoke test واقعی هر چهار موتور، baseline تغییر نمی‌کند و هیچ موتور یا artifact آمادهٔ بسته‌بندی اعلام نمی‌شود. مرحلهٔ بعد باید بر اساس گزارش محیط و خطاهای واقعی build پیش برود؛ به‌ویژه سازگاری وابستگی‌های Python/LLVM در MLC LLM نباید از روی شمارهٔ نسخه حدس زده شود.
 
@@ -143,7 +143,7 @@ bash desktop/macos/InferenceEngines/scripts/build-cmake-candidates.sh
 
 این اسکریپت:
 - فقط revisionهای قفل‌شده و checkoutهای clean با submoduleهای همسان را می‌پذیرد؛
-- llama.cpp را با Metal و بدون server/tests و whisper.cpp را با CoreML/Metal و fallback کنترل‌شده به backendهای ggml، بدون network download، SDL، server یا tests می‌سازد؛
+- llama.cpp را با Metal و `LLAMA_BUILD_SERVER=ON` (برای تولید `llama-server`) و بدون unified app/tests می‌سازد؛ whisper.cpp را با CoreML/Metal و fallback کنترل‌شده به backendهای ggml، بدون network download، SDL، server یا tests می‌سازد؛
 - معماری arm64 و نبودن وابستگی آشکار به Homebrew را روی executableهای خروجی بررسی می‌کند؛
 - metadata محلی با SHA-256 تولید می‌کند، اما artifactها را امضا، notarize یا وارد `.app` نمی‌کند.
 
@@ -162,7 +162,7 @@ MYAGENT_ENGINE_ARTIFACT_ROOT=build/macos-arm64-inference-artifacts-llama-fix \
   bash desktop/macos/InferenceEngines/scripts/verify-cmake-candidates.sh
 ```
 
-این اسکریپت SHA-256 و اندازهٔ artifactهای ثبت‌شده در metadata را دوباره محاسبه می‌کند، وضعیت candidate و false بودن صریح پرچم‌های پذیرش را بررسی می‌کند، هر سه executable مورد انتظار را از نظر Mach-O/arm64 و مسیرهای linkage آشکار Homebrew ممیزی می‌کند و `llama-cli --help` و `whisper-cli --help` را اجرا می‌کند. logهای ممیزی در `logs/candidate-preflight/` کنار artifact root ذخیره می‌شوند.
+این اسکریپت SHA-256 و اندازهٔ artifactهای ثبت‌شده در metadata را دوباره محاسبه می‌کند، وضعیت candidate و false بودن صریح پرچم‌های پذیرش را بررسی می‌کند، executableهای `llama-cli`، `llama-server`، `llama-gguf` و `whisper-cli` را از نظر Mach-O/arm64 و مسیرهای linkage آشکار Homebrew ممیزی می‌کند و ورودی‌های CLI/server را با help smoke check می‌کند. logهای ممیزی در `logs/candidate-preflight/` کنار artifact root ذخیره می‌شوند.
 
 **این فقط preflight است، نه smoke test موتور:** هیچ مدل واقعی بارگذاری نمی‌شود و اجرای Metal/CoreML، تولید متن GGUF، transcription، بسته‌بندی، امضا یا notarization اثبات نمی‌شود. موفقیت آن به‌تنهایی مجوز تغییر `bundled_engines_manifest.json` یا readiness flags نیست. اجرای محلی این اسکریپت هنوز باید روی مک انجام و خروجی واقعی آن ثبت شود.
 
