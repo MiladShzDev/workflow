@@ -10,12 +10,39 @@ class ChatAttachmentPolicy {
   ChatAttachmentPolicy._();
 
   static const Set<String> textExtensions = {
-    'txt', 'md', 'markdown', 'json', 'csv', 'xml', 'yaml', 'yml',
-    'html', 'htm', 'css', 'js', 'ts', 'py', 'dart', 'java', 'c',
-    'h', 'cpp', 'hpp', 'sh', 'toml', 'ini', 'log', 'sql',
+    'txt',
+    'md',
+    'markdown',
+    'json',
+    'csv',
+    'xml',
+    'yaml',
+    'yml',
+    'html',
+    'htm',
+    'css',
+    'js',
+    'ts',
+    'py',
+    'dart',
+    'java',
+    'c',
+    'h',
+    'cpp',
+    'hpp',
+    'sh',
+    'toml',
+    'ini',
+    'log',
+    'sql',
   };
 
-  static const Set<String> imageExtensions = {'jpg', 'jpeg', 'png', 'webp'};
+  static const Set<String> imageExtensions = {
+    'jpg',
+    'jpeg',
+    'png',
+    'webp',
+  };
 
   static String extensionOf(String filename) {
     final name = filename.trim();
@@ -67,7 +94,6 @@ class ChatAttachmentPolicy {
     }
     return (modelKind == 'gguf' || modelKind == 'ollama') &&
         (attachmentKind == ChatAttachmentKind.text ||
-            ((modelKind == 'gguf' || modelKind == 'ollama') &&
-                attachmentKind == ChatAttachmentKind.image));
+            attachmentKind == ChatAttachmentKind.image);
   }
 }
