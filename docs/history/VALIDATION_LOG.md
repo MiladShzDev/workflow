@@ -249,3 +249,11 @@
 - Backend: `cd backend && pytest -q tests/test_hugging_face_review.py tests/test_hugging_face_model_package_download.py tests/test_hugging_face_model_package_recovery.py tests/test_native_inference_api.py tests/test_ollama_model_pull.py`
 - Desktop: `cd desktop && dart format --set-exit-if-changed lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart && flutter test test/native_inference_service_test.dart`
 - Manual checks: gated/private HF repository with a read token; invalid token; public repository without a token; interrupt/resume; insufficient free space; verify no Authorization header reaches redirected CDN/Xet hosts; verify Ollama pull remains unchanged.
+
+
+## 2026-11-16 — Hugging Face metadata review Keychain regression (DEVELOPER-REPORTED FAIL; FIX COMMITTED; REVALIDATION PENDING)
+
+- Developer-run command from `backend/`: `pytest -q tests/test_hugging_face_review.py tests/test_hugging_face_model_package_download.py tests/test_hugging_face_model_package_recovery.py tests/test_native_inference_api.py tests/test_ollama_model_pull.py`.
+- Result: **2 failed, 71 passed, 18 subtests passed in 1.65s**. Both failures were API metadata-review tests receiving HTTP 503 instead of the expected 200/502 because a Keychain read error prevented optional-token public metadata review.
+- Fix committed on `main`: metadata review now treats an unavailable OS credential vault as “no optional token”; package-download token lookup remains strict and fails closed. Added regressions for both behaviors.
+- This entry records the failure evidence only. The focused suite must be rerun locally before any PASS is claimed; formatter/analyzer and manual gated/public download checks remain separate gates.
