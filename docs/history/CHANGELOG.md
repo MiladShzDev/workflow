@@ -1,3 +1,11 @@
+## 2026-11-16 — Accept bounded long Hugging Face OAuth tokens
+
+- The reported safe diagnostic `unexpected_token_format; token_length=573` identified a valid-prefix token rejected by the previous 512-character maximum. Raised the bounded maximum to 4,096 characters while retaining the `hf_` prefix and URL-safe character allowlist.
+- Applied the same rule across Desktop OAuth/credential validation and Backend credential storage, metadata review, and package download.
+- Added long-token regressions for Desktop OAuth exchange/persistence, Backend credential storage, metadata review, and package download authorization.
+- Source commits: `ef36f64966f9678f7338c468961d1fc00a3928ec`, `36cfb720e2f567857afef90de7dc64da3789870a`, `fee79b17f5c4b8ebb7b6a1c67e1fd63f2e5637d1`, `d46ff608b24d977f7459ae5e73a6e6f6debc003b`. Regression commits: `53b18ab109e13eef5309e48dd421bc4b70423aac`, `4e920c6038a6e0fb9a3a0952a99a7cc06c2e686d`, `43c5158f592c178eb054594623f3c38c9abed62f`, `9737c82bd549a680ec14b8ced2db26b72a330f64`, `0dd1fc39c9d33207252b6c779093f9714e1f190b`.
+- Local validation pending; live OAuth confirmation pending.
+
 ## 2026-11-16 — Add redacted Hugging Face OAuth HTTP-200 response diagnostics
 
 - Added safe metadata to malformed HTTP 200 token-exchange errors so the actual response shape can be identified without revealing credentials or response values.
