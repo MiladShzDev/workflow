@@ -1,3 +1,9 @@
+## 2026-11-16 — Compact Hugging Face connection control
+
+- Moved the Hugging Face credential action into the Discovery page header beside the model-library selector. It appears only when Hugging Face is the selected library.
+- The single button reads `Connect` when no credential is configured and `Disconnect` when connected; while an operation is running it is disabled and shows a progress indicator.
+- Removed the explanatory Hugging Face access/token text and the duplicate connect/disconnect controls from the catalog body. OAuth and secure credential storage behavior are unchanged.
+
 ## 2026-11-16 — Gated Hugging Face licence WebView
 
 - Only a model whose Hugging Face catalog metadata is `gated: true` opens the in-app model-page WebView during the gated-access confirmation step.
