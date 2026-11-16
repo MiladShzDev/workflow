@@ -1,28 +1,3 @@
-## 2026-11-16 — Local GGUF image analysis (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
-
-- Added `backend/agent/inference/gguf_vision_inference.py`: strict image media/signature/size validation, unique adjacent mmproj resolution, and one-shot loopback llama-server lifecycle with cancellation cleanup.
-- Added `POST /api/v1/native-inference/gguf/vision-generate`; only a verified app-bundled `llama-server` can serve images. Missing server support does not invalidate the existing text-only llama-cli runtime.
-- Desktop Main Chat can attach JPEG/PNG/WebP images up to 4 MiB for local GGUF only. Computer Use and text-file disclosure remain separate; image bytes are not written to disk or persisted in conversation history.
-- Extended candidate build/audit/staging and bundled manifest/verifier for `llama-server`; text chat continues to use `llama-cli`.
-- Added Backend adapter/API tests and Flutter routing tests. The assistant did not execute tests, formatters, analyzers, a macOS build/signing cycle or a real Gemma image smoke test. **No PASS is claimed.**
-- Required Backend validation from `backend/`:
-  ```bash
-  python -m unittest tests.test_gguf_vision_inference tests.test_gguf_inference tests.test_native_inference_api tests.test_build_llama_cpp_runtime tests.test_bundled_runtime -v
-  python -m compileall -q agent/inference/gguf_vision_inference.py agent/inference/bundled_runtime.py api/native_inference.py scripts/build_llama_cpp_runtime.py
-  python -m json.tool ../desktop/assets/inference_engines/bundled_engines_manifest.json > /dev/null
-  bash -n ../desktop/macos/InferenceEngines/scripts/build-cmake-candidates.sh && bash -n ../desktop/macos/InferenceEngines/scripts/verify-cmake-candidates.sh && bash -n ../desktop/macos/InferenceEngines/scripts/stage-cmake-candidates-into-app.sh
-  ```
-- Required Desktop validation from `desktop/`:
-  ```bash
-  dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart
-  flutter test test/native_inference_service_test.dart test/models/gguf_artifact_policy_test.dart
-  flutter analyze lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart
-  ```
-- Required macOS candidate/app validation on Apple Silicon: run `build-cmake-candidates.sh`, `verify-cmake-candidates.sh`, stage the candidate into a fresh .app, sign nested binaries and the outer app, then run `verify-bundle.sh`. Confirm both `llama-cli` and `llama-server` are present and verified.
-- Manual acceptance: (1) existing Gemma text chat still responds; (2) attach a JPEG/PNG/WebP image to the same local GGUF Provider and ask a question; (3) confirm response describes actual image content; (4) verify no image is persisted to disk/history; (5) remove or duplicate the mmproj sidecar and confirm image requests fail closed while text chat still works.
-- Pinned upstream Gemma 3 guide labels vision support very experimental/demo-only. Source is committed, not production-accepted.
-- Main source commits: Backend adapter `f184407e9a8d56b5efae046d376e32d4f6424c14`, API route `f6c3fabcf43103db6139e7b3f919b293a89cfb5c`; Desktop composer `a1b4c8c8b9701e9b24384c23d68aa4d41e7eaf35`, Desktop service `f1dfaac781eac471445419be596b498f34135cc9`; app runtime build/staging `f6c23914caf71a31cfe536c622b8d80484decece`, `548cdc143aaef047735752f8dee4c60ddfdf0b0e`; bundle verifier `5a2e8594da51c1745c3e85dbf6086c7987c6c3ef`. Regression commits include Backend adapter/API `f3ce6c8c824657db30157362646251357092a6dc`, `24e6a9db62ce6a56b744b117d348a082bc04ea39`, and Desktop `03e594d801f911e116292748c41cdfecb4c201d5`. Latest provider-boundary regression commit: `df70c6f86fdea8390409265133d7fa8ed04343ec`.
-
 ## 2026-11-16 — GGUF projector sidecar exclusion (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added a shared Backend classification rule for delimited `mmproj`/`projector` filename markers. Managed-model inventory excludes auxiliary files from both flat storage and completed package manifests, while retaining package bytes.
@@ -385,7 +360,7 @@
 
 ## 2026-11-16 — Hugging Face package download reliability (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
-- Implemented OS SecretStore-backed Hugging Face token management, loopback credential endpoints, origin-scoped bearer authorization, HTTP error classification, disk-space preflight and explicit network/storage error categories.
+- Implemented OS SecretStore-backed Hugging Face token management, authenticated loopback credential endpoints, origin-scoped bearer authorization, HTTP error classification, disk-space preflight and explicit network/storage error categories.
 - Preserved `.myagent.partial` files and existing task recovery journal behavior for retryable failures; tokens are transient in-memory task state only and are excluded from journal serialization.
 - Added focused Backend tests for token validation, authorization header scope, redirect credential stripping, disk-space checks, credential endpoint access control and token secrecy. Existing Ollama pull regression tests remain part of the validation gate.
 - **Not validated yet.** Developer must run the commands below from the local checkout and report the complete output. Do not treat this batch as accepted until focused tests and formatter checks complete.
@@ -450,7 +425,7 @@
 
 - Replaced the device-code flow with public OAuth Authorization Code + PKCE (S256), using a cryptographically random verifier/state and one-shot HTTP callback bound only to 127.0.0.1. Browser login/consent returns directly to MYAGENT; users do not copy a code.
 - Added the public Client ID and least-privilege `gated-repos` scope. The Hugging Face OAuth app must register `http://127.0.0.1/oauth/callback`; the ephemeral callback port is allowed by Hugging Face's native-app loopback redirect rule.
-- The access token is sent only to the loopback credential endpoint and stored in Backend's OS-native SecretStore. Public model access remains available without sign-in; after approval, a package task blocked by authentication automatically retries.
+- The access token is sent only to the authenticated loopback credential endpoint and stored in Backend's OS-native SecretStore. Public model access remains available without sign-in; after approval, a package task blocked by authentication automatically retries.
 - Added Desktop regressions for PKCE URL parameters, invalid-state rejection, successful callback/token exchange/credential persistence, and user denial. Existing Backend SecretStore, token secrecy, origin restriction, CDN redirect stripping, package resume and Ollama regressions remain relevant.
 - Commands to run from `desktop/`:
   ```bash
