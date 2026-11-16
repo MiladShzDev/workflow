@@ -144,6 +144,12 @@ class TaskCompletionAttestationStoreTests(unittest.TestCase):
         with self.assertRaises(TaskCompletionAttestationConflict):
             self.read()
 
+    def test_deeply_nested_attestation_json_fails_closed(self):
+        path = self.store.records_path / ("a" * 32 + ".json")
+        path.write_bytes(b"[" * 2000 + b"]" * 2000)
+        with self.assertRaises(TaskCompletionAttestationConflict):
+            self.read()
+
     def test_oversized_attestation_record_is_rejected(self):
         path = self.store.records_path / ("a" * 32 + ".json")
         path.write_bytes(b"x" * (self.store.MAX_RECORD_BYTES + 1))
