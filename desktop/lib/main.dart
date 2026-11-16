@@ -1683,7 +1683,7 @@ class _AgentShellState extends State<AgentShell> {
           computerUseEnabled: computerUseEnabled,
         )) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Not supported: \${attachment['name']} is not supported by the selected model or chat mode.')),
+        SnackBar(content: Text('Not supported: ${attachment['name']} is not supported by the selected model or chat mode.')),
       );
       return;
     }
@@ -1699,7 +1699,7 @@ class _AgentShellState extends State<AgentShell> {
     if (selectedTextFile != null &&
         !const {'txt', 'md', 'markdown', 'json', 'csv'}.contains(attachment!['extension'])) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Not supported: \${attachment['name']} cannot be shared in Computer Use.')),
+        SnackBar(content: Text('Not supported: ${attachment['name']} cannot be shared in Computer Use.')),
       );
       return;
     }
@@ -1707,7 +1707,7 @@ class _AgentShellState extends State<AgentShell> {
         ? text
         : selectedImage != null
             ? 'این تصویر پیوست‌شده را تحلیل کن.'
-            : 'فایل پیوست‌شده \${attachment?['name']} را بررسی کن.';
+            : 'فایل پیوست‌شده ${attachment?['name']} را بررسی کن.';
     if (computerUseEnabled &&
         selectedProvider['provider_type'] != 'local' &&
         selectedProvider['provider_type'] != 'api') {
@@ -2687,12 +2687,9 @@ class AgentHome extends StatelessWidget {
   final bool conversationStarted;
   final bool computerUseEnabled;
   final ValueChanged<bool> onComputerUseChanged;
-  final VoidCallback? onPickTextFile;
-  final VoidCallback? onPickImage;
-  final String? pendingImageName;
-  final VoidCallback? onClearImage;
-  final String? pendingTextFileName;
-  final VoidCallback? onClearTextFile;
+  final VoidCallback? onPickAttachment;
+  final String? pendingAttachmentName;
+  final VoidCallback? onClearAttachment;
 
   const AgentHome({
     super.key,
@@ -2727,12 +2724,9 @@ class AgentHome extends StatelessWidget {
     required this.onProviderChanged,
     required this.computerUseEnabled,
     required this.onComputerUseChanged,
-    this.onPickTextFile,
-    this.onPickImage,
-    this.pendingImageName,
-    this.onClearImage,
-    this.pendingTextFileName,
-    this.onClearTextFile,
+    this.onPickAttachment,
+    this.pendingAttachmentName,
+    this.onClearAttachment,
     this.conversationStarted = false,
   });
 
@@ -2906,31 +2900,7 @@ class AgentHome extends StatelessWidget {
                     if (!taskRunning) onSend();
                   },
                 ),
-                if (pendingImageName != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.image_outlined, size: 16),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            pendingImageName!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        IconButton(
-                          key: const ValueKey<String>('chat-image-clear'),
-                          tooltip: 'Remove selected image',
-                          visualDensity: VisualDensity.compact,
-                          onPressed: onClearImage,
-                          icon: const Icon(Icons.close_rounded, size: 16),
-                        ),
-                      ],
-                    ),
-                  ),
-                if (pendingTextFileName != null)
+                if (pendingAttachmentName != null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
                     child: Row(
@@ -2939,18 +2909,16 @@ class AgentHome extends StatelessWidget {
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            pendingTextFileName!,
+                            pendingAttachmentName!,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         IconButton(
-                          key: const ValueKey<String>(
-                            'computer-use-text-file-clear',
-                          ),
-                          tooltip: 'Remove selected file',
+                          key: const ValueKey<String>('chat-attachment-clear'),
+                          tooltip: 'Remove selected attachment',
                           visualDensity: VisualDensity.compact,
-                          onPressed: onClearTextFile,
+                          onPressed: onClearAttachment,
                           icon: const Icon(Icons.close_rounded, size: 16),
                         ),
                       ],
@@ -3117,18 +3085,9 @@ class AgentHome extends StatelessWidget {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         IconButton(
-                          key: const ValueKey<String>('chat-image-picker'),
-                          tooltip: 'Attach an image for local GGUF analysis',
-                          onPressed: taskRunning ? null : onPickImage,
-                          icon: const Icon(Icons.image_outlined, size: 19),
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        IconButton(
-                          key: const ValueKey<String>(
-                            'computer-use-text-file-picker',
-                          ),
-                          tooltip: 'Attach a text file (Computer Use)',
-                          onPressed: taskRunning ? null : onPickTextFile,
+                          key: const ValueKey<String>('chat-attachment-picker'),
+                          tooltip: 'Attach a file',
+                          onPressed: taskRunning ? null : onPickAttachment,
                           icon: const Icon(Icons.attach_file_rounded, size: 19),
                           visualDensity: VisualDensity.compact,
                         ),
