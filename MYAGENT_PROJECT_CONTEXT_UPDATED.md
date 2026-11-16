@@ -1,3 +1,11 @@
+### macOS 27.2 inference candidate lock aligned — 2026-11-16 (LOCAL BUILD VALIDATION PENDING)
+
+- Developer-reported toolchain: Xcode 27.2 (27B52), macOS SDK 27.2, CMake 3.31.6, Ninja 1.12.1, Git 2.54.0, Python 3.14.6 and LLVM 19.1.7.
+- Updated only `desktop/macos/InferenceEngines/build-lock.macos-27-candidate.json`; the canonical `build-lock.json` remains unchanged.
+- Updated the inference-engine README to reflect the candidate lock and that `llama-server` is required in the candidate payload.
+- The developer's four prior candidate metadata files omit `llama-server`; the local Debug app build therefore remains blocked until a fresh candidate is built and verified.
+- No local candidate build, app build/signing or real Gemma image inference has been validated. See `docs/history/VALIDATION_LOG.md`.
+
 ### GGUF Vision staging guard corrected — 2026-11-16 (BACKEND REGRESSION PASS; PLATFORM VALIDATION PENDING)
 
 - Confirmed that Hugging Face package download already keeps the main GGUF and its mmproj sidecar together in a revision-scoped directory. Only the main model is listed as selectable; hiding the projector is intentional.
