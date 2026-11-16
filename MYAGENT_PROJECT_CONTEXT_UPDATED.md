@@ -1,3 +1,9 @@
+### GGUF projector sidecar handling — 2026-11-16 (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Managed GGUF inventory now excludes auxiliary `mmproj`/`projector` sidecars from standalone model selection without deleting the downloaded files.
+- Desktop prevents sidecars from becoming chat Providers and filters previously saved sidecar Providers out of the main chat selector. Backend rejects a projector path as a primary inference model.
+- Source and regression commits are recorded in `docs/history/CHANGELOG.md`; local Backend/Flutter validation and a real Gemma generation check remain pending. See `docs/protocols/LOCAL_GGUF_INFERENCE.md` and `docs/history/VALIDATION_LOG.md`.
+
 ### Hugging Face gated access system-browser handoff — 2026-11-16 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Replaced the embedded gated-model WebView with the operating system's external browser. The model page now uses the browser profile used by OAuth sign-in, eliminating the separate WebView session and embedded scrolling issue.
