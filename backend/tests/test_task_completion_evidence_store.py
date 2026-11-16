@@ -298,6 +298,20 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
 
         self.assertTrue(journal.exists())
 
+    def test_store_recovery_rejects_duplicate_journal_keys(self):
+        records = self.root / "records"
+        journal = records / ".task-evidence-batch-duplicate.txn"
+        journal.write_text(
+            '{"schema_version":1,"schema_version":1,"evidence_ids":["'
+            + "d" * 32
+            + '"]}'
+        )
+
+        with self.assertRaises(TaskEvidenceConflict):
+            TaskCompletionEvidenceStore(self.root)
+
+        self.assertTrue(journal.exists())
+
     def test_read_rejects_cross_request_session_or_manifest_binding(self):
         record = self.store_record()
         for override in (
@@ -335,6 +349,20 @@ class TaskCompletionEvidenceStoreTests(unittest.TestCase):
             self.store_record(content=b"")
         with self.assertRaises(ValueError):
             self.store_record(content=b"x" * (self.store.MAX_CONTENT_BYTES + 1))
+
+    def test_record_with_duplicate_json_keys_is_rejected(self):
+        record = self.store_record()
+        path = self.root / "records" / f"{record['evidence_id']}.json"
+        raw = path.read_text(encoding="utf-8")
+        raw = raw.replace(
+            '{"application_id":',
+            '{"schema_version":1,"application_id":',
+            1,
+        )
+        path.write_text(raw, encoding="utf-8")
+
+        with self.assertRaises(TaskEvidenceConflict):
+            self.read_record(record["evidence_id"])
 
     def test_corrupted_record_is_rejected_on_read(self):
         record = self.store_record()
