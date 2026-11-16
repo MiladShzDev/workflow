@@ -10,7 +10,7 @@ Current capability matrix:
 
 All selected file bytes are transient and are not persisted in conversation history. The general picker has a 20 MiB per-file selection limit. See ADR-082, `docs/protocols/CHAT_ATTACHMENT_CONTRACT.md` and the Computer Use disclosure notes below.
 
-Source commits: Desktop composer `8315c80a29c8a5aaec39a7bd897eb7454a16cf6c` (latest UI/MIME follow-up `999768c61c5e788be4d83b7a14d1932735cc15bd`), Local inference service `0ff3796017464bd194281e683bdea1382510c979`, Backend route `494a0e3ac47609dacf665005926cac50248d0e55`. Regression source is committed. Flutter format/tests/analyzer, focused Backend tests, rebuilt macOS app and live GGUF/Ollama vision smoke tests remain pending; no runtime PASS is claimed.
+Source commits: Desktop composer `8315c80a29c8a5aaec39a7bd897eb7454a16cf6c` (latest filename/policy follow-ups `c390576385f8e4e3db7e85db81809ebd5602fa37`, `2d7bd90fef2a223dfd847d5fc37ae80f322f8faf`, `e726e83c7a2d83a720f2f65e3817e9393dc96b11`), Local inference service `0ff3796017464bd194281e683bdea1382510c979`, Backend route `47aa0e0dedffebff781d3e5b5a8bce8bf8a51fc9`. Regression source is committed. Flutter format/tests/analyzer, focused Backend tests, rebuilt macOS app and live GGUF/Ollama vision smoke tests remain pending; no runtime PASS is claimed.
 
 ---
 
