@@ -935,7 +935,7 @@ async def generate_with_local_gguf_vision(
             code = str(exc)
             if code in {
                 "invalid_prompt", "invalid_image_size", "unsupported_image_media_type",
-                "image_content_type_mismatch", "invalid_max_tokens", "invalid_threads",
+                "image_content_type_mismatch", "invalid_image_dimensions", "image_dimensions_out_of_bounds", "invalid_max_tokens", "invalid_threads",
                 "invalid_gpu_layers", "invalid_context_size", "invalid_model_path",
                 "model_path_must_be_absolute_and_not_symlink", "model_file_size_out_of_bounds",
                 "auxiliary_gguf_artifact_not_runnable", "mmproj_path_unsafe", "mmproj_invalid",
