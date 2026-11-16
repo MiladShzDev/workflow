@@ -1,3 +1,11 @@
+### Hugging Face gated-model licence WebView — 2026-11-16 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Embedded the exact Hugging Face model page in the gated-access dialog. It is invoked only when catalog metadata says `gated: true`; public model downloads retain their existing flow and do not instantiate a WebView.
+- Embedded navigation is HTTPS-only and limited to Hugging Face domains. An external-browser fallback remains for sign-in/identity-provider compatibility.
+- OAuth PKCE and the external-browser + loopback token callback are unchanged; the WebView does not receive or handle OAuth tokens.
+- User acceptance/request remains a human action on Hugging Face; Hub authorization remains authoritative. Manual approval may remain pending.
+- Desktop formatter, focused Flutter tests/analyzer, and live gated-access checks remain pending. No PASS is claimed; see `docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md` and `docs/history/VALIDATION_LOG.md`.
+
 ### OAuth diagnostic source repair — 2026-11-16
 
 A malformed diagnostic edit caused a Dart compilation failure. The Desktop service file has been restored from the last known-good snapshot and the redacted character-class diagnostic reapplied in a bounded edit. Corrected source commit: `8ea3bdc0a0790628e1cee7604e5acc170772f8db`. Local formatting and focused Flutter tests are pending; do not treat this correction as validated until those checks pass.
