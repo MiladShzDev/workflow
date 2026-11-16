@@ -1,6 +1,7 @@
 ### Hugging Face gated WebView scrolling and access retry — 2026-11-16 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - The gated-only WebView now explicitly receives pointer gestures for page scrolling and is sized against the current desktop viewport, with page-load progress feedback.
+- Source commits: `707e436029cb9356a6de52921c089ef8313bf71d`, `db1f17cea4f49362abef2762ce4aff64cee004d8`, `f705361ff2dbb67b6af901343ced3b3033aa4e19`, `ae767d6de5b359fb4d037269eac4905b82348545`, `e55efe47ac7af853819c5b9c1d906d6bc216a14f`.
 - The primary dialog action now says `Check access & continue`; it retries the exact pinned package and relies on Hugging Face's authorization result. It does not accept terms or grant access.
 - The dialog and access-denied feedback require the same Hugging Face account as the MYAGENT connection and explain that manual requests may remain pending for owner approval.
 - Local formatter, analyzer, focused Flutter tests and live gated-flow checks remain pending. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`, `docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md` and `docs/history/VALIDATION_LOG.md`.
