@@ -854,7 +854,8 @@ async def generate_with_local_gguf(
             code = str(exc)
             if code in {"invalid_prompt", "invalid_model_path", "invalid_max_tokens", "invalid_threads", "invalid_gpu_layers",
                         "invalid_context_size", "unsupported_model_format",
-                        "model_path_must_be_absolute_and_not_symlink", "model_file_size_out_of_bounds"}:
+                        "model_path_must_be_absolute_and_not_symlink", "model_file_size_out_of_bounds",
+                        "auxiliary_gguf_artifact_not_runnable"}:
                 status_code = 422
             elif code in {"model_file_unavailable", "model_file_not_readable"}:
                 status_code = 404
