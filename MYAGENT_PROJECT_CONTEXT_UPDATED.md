@@ -2,7 +2,8 @@
 
 - Managed GGUF inventory now excludes auxiliary `mmproj`/`projector` sidecars from standalone model selection without deleting the downloaded files.
 - Desktop prevents sidecars from becoming chat Providers and filters previously saved sidecar Providers out of the main chat selector. Backend rejects a projector path as a primary inference model.
-- Source and regression commits are recorded in `docs/history/CHANGELOG.md`; local Backend/Flutter validation and a real Gemma generation check remain pending. See `docs/protocols/LOCAL_GGUF_INFERENCE.md` and `docs/history/VALIDATION_LOG.md`.
+- Source/test commits: Backend/helper: `fcd270e7663754ec610b47265e4decb3c08a7a36`, `3ce2d012ff1f366a447f8db971cad53709e0af4e`, `6efd66e9d47a00be127b1825fb820a911651f0f2`; Backend regressions: `6d91428957ca7fe9f7b9430974c4215661349929`, `5795f064b364b5b2899845640958c63a27f2a45f`; Desktop policy/UI: `fd78975fe7bd965b7adf12b50cef4e7a69684277`, `964176cd88ba51cc566830836867d282cad45381`, `0d8961378f8059f5f35e72a2027b790e23697385`, `c102e00c023aa619b6412a88a3eeede83d298ad3`, `eac9029172d61975c7b595cbfb48cd1f739b4768`, `d2809eb1745ecf660cbb1eb8c7b8015cc176d4e4`.
+- Local Backend/Flutter validation and a real Gemma generation check remain pending. See `docs/protocols/LOCAL_GGUF_INFERENCE.md` and `docs/history/VALIDATION_LOG.md`.
 
 ### Hugging Face gated access system-browser handoff — 2026-11-16 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
