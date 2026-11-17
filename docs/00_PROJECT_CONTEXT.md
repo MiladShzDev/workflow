@@ -1,6 +1,7 @@
 ## 2026-11-17 — Batch 6 multimodal acceptance in progress
 
 - Added backend/tests/test_multimodal_chat_image_lifecycle.py for authenticated Backend generation/edit/asset lifecycle integration, explicit save and reload through a fresh manager instance. The adapter is mocked; this is not real-model evidence.
+- Added a Flutter ConversationTimeline widget regression for generated-image rendering, hidden internal asset markers and request-bound explicit save; removed redundant metadata I/O when image bytes/state are already loaded.
 - Added docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md covering full local test suites, Apple Silicon model execution, RAM/latency/quality/stability measurement, offline/failure-path checks and a complete ordinary-Chat conversation.
 - Batch 5 developer-reported focused validation: Backend 53/53 tests, compileall and Ruff passed; Desktop focused tests 84/84 passed. Flutter analyzer still reports 115 diagnostics; full suites, clean formatting/analyzer review and hardware acceptance remain pending.
 - **Batch 6 status: implementation of the acceptance harness committed; local and Apple Silicon validation pending.** Native Inference / Phase 25.7 remains OPEN / NOT ACCEPTED.
