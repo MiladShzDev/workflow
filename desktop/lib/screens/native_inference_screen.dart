@@ -825,6 +825,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
 
   Future<void> _selectDiscoveryFilter(String value) async {
+    final wasImageGenerationTask = _selectedTaskSpecialty == 'Image generation';
     final selectedTask = value.startsWith('task:')
         ? value.substring('task:'.length)
         : null;
@@ -839,7 +840,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     });
     if (_showDeviceMatchOnly) {
       await _loadModelRecommendations();
-    } else if (selectedTask == 'Image generation') {
+    } else if (selectedTask != null || wasImageGenerationTask) {
       await _searchOnlineModels();
     }
   }
@@ -1305,7 +1306,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 12),
           child: Text(
-            'No verified image model packages are downloaded yet. Open Discovery Models and choose the Image generation task to find one.',
+            'No digest-verified image model packages are downloaded yet. Open Discovery Models and choose the Image generation task to find one.',
             style: TextStyle(color: MyAgentTokens.textSecondary),
           ),
         ),
@@ -1568,9 +1569,16 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       alignment: WrapAlignment.end,
                       spacing: 4,
                       children: [
-                        if (_catalogSource == 'hugging_face')
-                          _huggingFaceCardDownloadAction(modelId)
-                        else
+                        if (_catalogSource == 'hugging_face') ...[
+                          IconButton(
+                            tooltip: 'View model files and details',
+                            onPressed: modelId.isEmpty
+                                ? null
+                                : () => _showOnlineModelDetail(modelId),
+                            icon: const Icon(Icons.info_outline, size: 19),
+                          ),
+                          _huggingFaceCardDownloadAction(modelId),
+                        ] else
                           IconButton(
                             tooltip: _pullingOllamaModel
                                 ? 'Downloading model'
@@ -1659,6 +1667,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         if (files.isEmpty) Text(packageType == 'mlx_image'
             ? 'No supported MLX image model files were listed for this revision.'
             : 'No GGUF files were listed for this revision.'),
+        if (packageType == 'mlx_image' && files.any((file) => file['downloadable'] != true))
+          const Text('Some supported files lack a verified digest or size. The complete package cannot be downloaded safely.', style: TextStyle(color: MyAgentTokens.warning)),
         if (detail['image_files_truncated'] == true)
           const Text('This repository has more than 256 supported files. It cannot be downloaded as one package.', style: TextStyle(color: MyAgentTokens.warning)),
         Builder(builder: (context) {
@@ -1697,7 +1707,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   Text(progress == null ? 'Downloading · ${_humanBytes(received)}' : 'Downloading ${progress.toStringAsFixed(0)}% · ${_humanBytes(received)} / ${_humanBytes(total)}'),
                 ])
               : FilledButton.icon(
-                  onPressed: repo.isEmpty || _packageStartingModels.contains(repo) || _managedStorage?['model_root_ready'] != true || files.isEmpty || files.length > 256 || detail['image_files_truncated'] == true
+                  onPressed: repo.isEmpty || _packageStartingModels.contains(repo) || _managedStorage?['model_root_ready'] != true || files.isEmpty || files.length > 256 || detail['image_files_truncated'] == true || (packageType == 'mlx_image' && files.any((file) => file['downloadable'] != true))
                     ? null : () => _startHuggingFaceModelPackage(detail),
                   icon: _packageStartingModels.contains(repo) ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.download_outlined),
                   label: Text(
@@ -2804,7 +2814,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
     final downloadableCount =
         rawFiles.where((value) => value is Map && value['downloadable'] == true).length;
-    if (files.isEmpty || files.length != downloadableCount) {
+    if (files.isEmpty ||
+        (packageType == 'mlx_image' && files.length != rawFiles.length) ||
+        files.length != downloadableCount) {
       setState(() => _catalogError =
           'All downloadable model files must include a verified source digest and known size.');
       return;

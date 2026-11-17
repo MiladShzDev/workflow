@@ -720,12 +720,3 @@ The developer's `compileall` command produced no reported errors. The assistant 
   ```
 - Manual acceptance still requires explicit runtime provisioning at `runtimes/mlx-gen`, Apple Silicon/Metal confirmation, download through Local AI Setup, exact model activation, a real generated image, transient asset retrieval, explicit save/reload, cancellation/timeout cleanup and confirmation that activation/generation make no network requests.
 - Status: **SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION AND REAL-DEVICE ACCEPTANCE PENDING.**
-
-
-## 2026-11-17 — Batch 3 Local AI Setup image-model discovery and activation UI (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
-
-- Added an explicit Hugging Face `text-to-image` catalog task filter while retaining `gguf` as the default search contract. Image-model detail now exposes a bounded package file list with nested relative paths, LFS SHA-256 or Git blob SHA-1 identity; unsafe paths and executable/code extensions are excluded.
-- The existing Desktop model-package task drives MLX image model acquisition through the same authenticated/resumable/cancellable downloader and managed storage. No parallel downloader or runtime auto-installer was introduced.
-- Local AI Setup now presents the downloaded image-model inventory and exact revision activation. The UI preserves declared-versus-verified semantics and does not claim successful generation from activation.
-- Added Backend catalog/API regressions and a Desktop service regression. These source tests have not been executed by the assistant. Developer-local focused Backend tests, compileall, Dart formatting and Flutter tests are required before treating this UI slice as validated.
-- Unified Chat generation controls, real Apple Silicon generation, asset retrieval/save, cancellation/timeout and network-isolation acceptance remain open.

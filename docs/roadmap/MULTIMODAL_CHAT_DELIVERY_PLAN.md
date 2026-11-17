@@ -48,7 +48,7 @@ This is a target, not a claim that all four capabilities currently work. Reposit
 - [x] Add exact model activation, runtime/model fingerprints, text-to-image capability inspection and declared-versus-verified evidence.
 - [x] Add offline, bounded, serial generation with timeout/process cleanup and ChatAssetManager transient output registration.
 - [x] Add focused Backend regression source and expose image package download, downloaded-model inventory, exact activation and transient generation through the existing Desktop service.
-- [x] Complete image-model discovery/file-list/activation presentation in the visible Local AI Setup screen using the existing Hugging Face catalog and shared model-package task lifecycle.
+- [ ] Complete image-model discovery/file-list/activation presentation in the visible Local AI Setup screen (the current catalog remains GGUF-oriented).
 - [ ] Run focused Backend tests, compileall, formatting/static checks and Desktop service tests locally.
 - [ ] Provision the pinned runtime on Apple Silicon and complete a real image generation, transient asset retrieval and explicit save/reload check.
 - [ ] Validate cancellation, timeout, memory-pressure refusal and network isolation on the target Mac.

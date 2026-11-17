@@ -1850,13 +1850,11 @@ Fresh local AX evidence:
     required String query,
     int limit = 10,
     String? cursor,
-    String task = 'gguf',
     http.Client? client,
   }) async => _catalogPageRequest('/hugging-face/catalog/search', {
     'q': query.trim(),
     'limit': '$limit',
     'cursor': ?cursor,
-    if (task != 'gguf') 'task': task,
   }, client: client);
 
   static Future<Map<String, dynamic>> _catalogPageRequest(

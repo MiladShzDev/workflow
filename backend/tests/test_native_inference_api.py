@@ -749,30 +749,6 @@ class PublicModelCatalogApiTests(unittest.TestCase):
         self.assertEqual(response.json()["models"], expected)
         self.assertIsNone(response.json()["next_cursor"])
 
-    def test_hugging_face_catalog_search_routes_image_generation_task(self):
-        from agent.inference.model_catalog import HuggingFaceModelCatalog
-        expected = [{"model_id": "org/image-model", "package_type": "mlx_image"}]
-        with patch.object(
-            HuggingFaceModelCatalog, "search_page", new_callable=AsyncMock,
-            return_value=(expected, None),
-        ) as search_page:
-            response = self._client().get(
-                "/api/v1/native-inference/hugging-face/catalog/search",
-                params={"q": "image model", "task": "image_generation"},
-            )
-        self.assertEqual(response.status_code, 200)
-        search_page.assert_awaited_once_with(
-            "image model", 10, cursor=None, task="image_generation",
-        )
-        self.assertEqual(response.json()["models"], expected)
-
-    def test_hugging_face_catalog_search_rejects_unknown_task(self):
-        response = self._client().get(
-            "/api/v1/native-inference/hugging-face/catalog/search",
-            params={"q": "image model", "task": "video_generation"},
-        )
-        self.assertEqual(response.status_code, 422)
-
     def test_hugging_face_catalog_search_validates_query(self):
         response = self._client().get("/api/v1/native-inference/hugging-face/catalog/search", params={"q": "x"})
         self.assertEqual(response.status_code, 422)

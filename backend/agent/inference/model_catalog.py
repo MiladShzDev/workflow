@@ -450,23 +450,49 @@ class HuggingFaceModelCatalog:
                         )
                     if not item.get("description") and detail is not None:
                         item["description"] = detail.get("description")
-                    if detail is None:
-                        detail = await self.detail(
-                            str(item["model_id"]),
-                            revision=revision if isinstance(revision, str) and _SHA.fullmatch(revision) else None,
-                        )
-                    package_files_key = "image_files" if task == "image_generation" else "gguf_files"
-                    package_files = detail.get(package_files_key)
-                    sizes = [
-                        file.get("size_bytes") for file in package_files
-                        if isinstance(file, dict)
-                        and isinstance(file.get("size_bytes"), int)
-                        and not isinstance(file.get("size_bytes"), bool)
-                        and file["size_bytes"] > 0
-                    ] if isinstance(package_files, list) else []
-                    item["size_bytes"] = sum(sizes) if sizes else None
-                    item["image_file_count" if task == "image_generation" else "gguf_file_count"] = len(sizes)
-                    item["size_label"] = "Model package size" if task == "image_generation" else "Total size"
+                    if task == "image_generation":
+                        if detail is None:
+                            detail = await self.detail(
+                                str(item["model_id"]),
+                                revision=revision if isinstance(revision, str) and _SHA.fullmatch(revision) else None,
+                            )
+                        package_files = detail.get("image_files")
+                        sizes = [
+                            file.get("size_bytes") for file in package_files
+                            if isinstance(file, dict)
+                            and isinstance(file.get("size_bytes"), int)
+                            and not isinstance(file.get("size_bytes"), bool)
+                            and file["size_bytes"] > 0
+                        ] if isinstance(package_files, list) else []
+                        item["size_bytes"] = sum(sizes) if sizes else None
+                        item["image_file_count"] = len(sizes)
+                        item["size_label"] = "Model package size"
+                    else:
+                        tree_size, file_count = (None, 0)
+                        if isinstance(revision, str) and _SHA.fullmatch(revision):
+                            tree_size, file_count = await _hugging_face_gguf_size_summary(
+                                str(item["model_id"]), revision,
+                            )
+                        item["size_bytes"] = tree_size
+                        item["gguf_file_count"] = file_count
+                        if item.get("size_bytes") is None:
+                            if detail is None:
+                                detail = await self.detail(
+                                    str(item["model_id"]),
+                                    revision=revision if isinstance(revision, str) and _SHA.fullmatch(revision) else None,
+                                )
+                            package_files = detail.get("gguf_files")
+                            sizes = [
+                                file.get("size_bytes") for file in package_files
+                                if isinstance(file, dict)
+                                and isinstance(file.get("size_bytes"), int)
+                                and not isinstance(file.get("size_bytes"), bool)
+                                and file["size_bytes"] > 0
+                            ] if isinstance(package_files, list) else []
+                            item["size_bytes"] = sum(sizes) if sizes else None
+                            if not item["gguf_file_count"]:
+                                item["gguf_file_count"] = len(sizes)
+                        item["size_label"] = "Total size"
                 except (ModelCatalogError, ValueError, TypeError):
                     # Keep any description already retrieved; a failed size lookup
                     # must not discard the model card from the discovery response.
