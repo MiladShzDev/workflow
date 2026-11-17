@@ -110,10 +110,19 @@ void main() {
 
       expect(selectedProviderIds, contains('local-vision'));
       expect(find.byKey(const ValueKey<String>('chat-selected-model-rail')), findsOneWidget);
-      expect(find.text('Image understanding'), findsOneWidget);
+      final selectedModelRail = find.byKey(
+        const ValueKey<String>('chat-selected-model-rail'),
+      );
+      expect(
+        find.descendant(
+          of: selectedModelRail,
+          matching: find.text('Image understanding'),
+        ),
+        findsOneWidget,
+      );
       expect(
         find.ancestor(
-          of: find.byKey(const ValueKey<String>('chat-selected-model-rail')),
+          of: selectedModelRail,
           matching: find.byKey(
             const ValueKey<String>('chat-composer-input-surface'),
           ),
