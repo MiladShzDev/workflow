@@ -2,7 +2,7 @@
 
 **Scope:** final integration and target-device acceptance for Batches 1–5.
 **Branch:** `main`
-**Status:** Backend image lifecycle integration regression added; local full-suite, Apple Silicon model, performance, visual-quality and conversation acceptance evidence pending.
+**Status:** Backend full-suite, focused Ruff and compileall PASS (developer-reported); Flutter focused/full tests PASS (developer-reported). Desktop formatter/analyzer follow-up and Apple Silicon model, performance, visual-quality, offline, failure-path and full-conversation acceptance remain pending.
 **Execution policy:** local-only · exact manually selected model/runtime · no fallback or substitution.
 
 This document is the acceptance record template and repeatable procedure. Source-level tests and mocked adapters do not count as proof that MLX-Gen ran successfully on Apple Silicon.
@@ -187,3 +187,14 @@ Do not mark the multimodal capability, Batch 6 or the broader Native Inference p
 - The earlier generated-image timeline failures were corrected (valid PNG fixture, then distinct card/Image keys); this latest developer-provided run passes both focused and full Flutter suites.
 - These results do not validate the real MLX runtime, image quality, RAM/latency, network isolation, or the full text→vision→generation→edit conversation. Backend full-suite validation and all device acceptance gates remain **PENDING**.
 - Exact terminal evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+
+
+## Developer-reported Backend software validation update — 2026-11-17
+
+- Tested revision: `9588d7940139712127a9bbbc6c1d80ecf993fae0` on `main`.
+- Focused Ruff 0.17.5 across 11 Batch 6 Backend files: **All checks passed!**
+- Full Backend command `python -m unittest discover -s tests -p 'test_*.py' -v`: **3,233 tests; 11 skipped; OK; 14.990s**.
+- Backend syntax command `python -m compileall -q agent api core tests`: completed without output/errors (**PASS**).
+- Evidence was supplied from the developer's local terminal; no local execution is claimed by the assistant.
+- Earlier Flutter evidence: focused **102/102 PASS**, full **603/603 PASS**. Analyzer has 115 diagnostics (no errors reported); formatter/analyzer follow-up is not closed.
+- These software results do not establish real MLX execution, visual quality, RAM/latency, stability, offline operation or end-to-end Chat acceptance. All target-device gates in Sections 2–6 remain pending.
