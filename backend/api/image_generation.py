@@ -67,9 +67,14 @@ def _raise_error(exc: MlxGenError) -> None:
         "IMAGE_MODEL_PACKAGE_INVALID", "IMAGE_MODEL_ACTIVATION_STALE",
     }:
         status = 409
+    elif code in {"ASSET_NOT_FOUND", "SOURCE_ASSET_NOT_FOUND", "SOURCE_ASSET_OWNERSHIP_MISMATCH"}:
+        status = 404
     elif code in {"IMAGE_GENERATION_TIMED_OUT"}:
         status = 504
-    elif code in {"IMAGE_GENERATION_OUTPUT_TOO_LARGE", "IMAGE_EDIT_OUTPUT_TOO_LARGE"}:
+    elif code in {
+        "IMAGE_GENERATION_OUTPUT_TOO_LARGE", "IMAGE_EDIT_OUTPUT_TOO_LARGE",
+        "TRANSIENT_ASSET_ENTRY_QUOTA_EXCEEDED", "TRANSIENT_ASSET_BYTE_QUOTA_EXCEEDED",
+    }:
         status = 413
     elif code in {
         "IMAGE_GENERATION_FAILED", "IMAGE_MODEL_CAPABILITY_PROBE_FAILED",
