@@ -40,7 +40,7 @@ def _manager(request: Request) -> ChatAssetManager:
 
 def _raise_asset_error(exc: ChatAssetError) -> None:
     code = exc.code
-    if code in {"asset_not_found", "source_asset_not_found"}:
+    if code in {"asset_not_found", "source_asset_not_found", "source_asset_ownership_mismatch"}:
         status_code = 404
     elif code in {
         "transient_asset_entry_quota_exceeded",
@@ -75,7 +75,9 @@ async def list_saved_chat_assets(request: Request):
 @router.post("/transient", status_code=status.HTTP_201_CREATED)
 async def create_transient_chat_input(payload: dict, request: Request):
     """Accept one bounded user image into memory without persisting its bytes."""
-    if not isinstance(payload, dict) or set(payload) != {"image_base64", "media_type"}:
+    if not isinstance(payload, dict) or set(payload) != {
+        "image_base64", "media_type", "request_id", "conversation_id"
+    }:
         raise HTTPException(status_code=422, detail={"code": "INVALID_CHAT_ASSET_REQUEST"})
     encoded = payload.get("image_base64")
     media_type = payload.get("media_type")
@@ -90,24 +92,38 @@ async def create_transient_chat_input(payload: dict, request: Request):
     if not 1 <= len(image) <= MAX_IMAGE_BYTES:
         raise HTTPException(status_code=413, detail={"code": "IMAGE_PAYLOAD_TOO_LARGE"})
     try:
-        metadata = _manager(request).create_transient(image, media_type, purpose="input")
+        metadata = _manager(request).create_transient(
+            image, media_type, purpose="input",
+            request_id=payload["request_id"],
+            conversation_id=payload["conversation_id"],
+        )
     except ChatAssetError as exc:
         _raise_asset_error(exc)
     return {**metadata, "saved": False, "retention_seconds": ChatAssetManager.TRANSIENT_TTL_SECONDS}
 
 
 @router.get("/{asset_id}")
-async def get_chat_asset_metadata(asset_id: str, request: Request):
+async def get_chat_asset_metadata(
+    asset_id: str, request: Request,
+    request_id: str | None = None, conversation_id: str | None = None,
+):
     try:
-        return _manager(request).get_metadata(asset_id)
+        return _manager(request).get_metadata(
+            asset_id, request_id=request_id, conversation_id=conversation_id
+        )
     except ChatAssetError as exc:
         _raise_asset_error(exc)
 
 
 @router.get("/{asset_id}/content")
-async def get_chat_asset_content(asset_id: str, request: Request):
+async def get_chat_asset_content(
+    asset_id: str, request: Request,
+    request_id: str | None = None, conversation_id: str | None = None,
+):
     try:
-        image, media_type = _manager(request).get_bytes(asset_id)
+        image, media_type = _manager(request).get_bytes(
+            asset_id, request_id=request_id, conversation_id=conversation_id
+        )
     except ChatAssetError as exc:
         _raise_asset_error(exc)
     return Response(
@@ -121,18 +137,28 @@ async def get_chat_asset_content(asset_id: str, request: Request):
 
 
 @router.post("/{asset_id}/save")
-async def save_generated_chat_asset(asset_id: str, request: Request):
+async def save_generated_chat_asset(asset_id: str, payload: dict, request: Request):
     """Make a generated result durable only after an explicit Desktop action."""
+    if not isinstance(payload, dict) or set(payload) != {"request_id", "conversation_id"}:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_CHAT_ASSET_SAVE_REQUEST"})
     try:
-        return _manager(request).save_generated(asset_id)
+        return _manager(request).save_generated(
+            asset_id, request_id=payload["request_id"],
+            conversation_id=payload["conversation_id"],
+        )
     except ChatAssetError as exc:
         _raise_asset_error(exc)
 
 
 @router.delete("/{asset_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_chat_asset(asset_id: str, request: Request):
+async def delete_chat_asset(
+    asset_id: str, request: Request,
+    request_id: str | None = None, conversation_id: str | None = None,
+):
     try:
-        _manager(request).delete(asset_id)
+        _manager(request).delete(
+            asset_id, request_id=request_id, conversation_id=conversation_id
+        )
     except ChatAssetError as exc:
         _raise_asset_error(exc)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
