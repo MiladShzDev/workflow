@@ -1185,3 +1185,10 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Evidence provenance: developer-supplied terminal output. The assistant did not execute Flutter locally. Dependency resolution completed; the notice that 22 packages have newer versions incompatible with current constraints is informational and no dependency upgrade was performed.
 - This is not a full Desktop test-suite, analyzer, formatter, or platform/device acceptance result. Continue with the scoped analyzer gate for the affected Chat/provider files; formatter work previously identified for `provider_panel.dart` and `provider_panel_dynamic_test.dart` remains separate and must not be assumed complete.
 - **Status: focused eight-file Chat/provider regression gate PASS (45).**
+
+## 2026-11-17 — Scoped Chat/provider analyzer review and style cleanup
+
+- Developer-reported scoped `flutter analyze --no-pub` on the pulled revision `badec8133` completed with **17 info diagnostics, 0 warnings and 0 errors** across seven requested paths. The diagnostics were style-only: null-aware collection elements/operators, flow-control braces and string interpolation.
+- Applied narrow style-only edits on `main` to `desktop/lib/main.dart`, `desktop/lib/screens/provider_panel.dart` and `desktop/lib/services/provider_definition_service.dart`. No behavior change was intended; the analyzer has not yet been rerun against these edits.
+- **Post-change analyzer validation pending.** Dart formatting is also still pending for the previously identified `desktop/lib/screens/provider_panel.dart` and `desktop/test/screens/provider_panel_dynamic_test.dart`; no formatter pass is claimed.
+- The previously developer-reported focused eight-file Chat/provider suite remains **45/45 passed** on its tested revision; it has not yet been rerun after this style-only cleanup.
