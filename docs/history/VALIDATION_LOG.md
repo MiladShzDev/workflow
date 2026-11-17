@@ -1,3 +1,11 @@
+## 2026-11-17 — Picker test compile correction
+
+## 2026-11-17 — Picker test compile correction
+
+- The third developer-run focused suite did not reach the model-picker assertions: compilation failed because the test declared `pickerList` twice in the same test scope (lines 337 and 367).
+- Removed the second declaration and reused the existing finder. Test-only commit: `7fc62797aea67b29910312860a2935757afe5092`.
+- **Revalidation pending:** rerun the focused suite after pulling this commit. The third run is a compile failure, not a test assertion result; no passing status is claimed.
+
 ## 2026-11-17 — Picker test follow-up: off-screen speech specialties
 
 ## 2026-11-17 — Picker test follow-up: off-screen speech specialties
