@@ -1,3 +1,9 @@
+## 2026-11-17 — Downloaded model to Chat Provider action
+
+- Native Inference Downloaded Models cards replace the no-op **Select** action with **Add to chat**. It registers the managed GGUF model as an enabled local Provider using its exact path, with progress and result feedback.
+- Settings → Providers uses the same centralized GGUF registration helper. Duplicate Provider IDs are detected, and auxiliary projector sidecars/relative paths are rejected.
+- Added focused ProviderDefinitionService tests. Local Flutter validation is pending; registration does not execute/load the model or close any runtime/hardware acceptance gate.
+
 ## 2026-11-17 — Targeted image-chat formatter gate passed
 
 - Developer pulled `main` to `25cf70c74` and confirmed the 11 scoped image-chat/model/service/widget/test Dart paths with `dart format --output=none --set-exit-if-changed`: **Formatted 11 files (0 changed)**.
