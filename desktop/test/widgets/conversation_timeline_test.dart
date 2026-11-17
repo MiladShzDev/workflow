@@ -105,6 +105,12 @@ void main() {
 
       expect(
         find.byKey(
+          const ValueKey<String>('conversation-generated-image-card-$assetId'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
           const ValueKey<String>('conversation-generated-image-$assetId'),
         ),
         findsOneWidget,
