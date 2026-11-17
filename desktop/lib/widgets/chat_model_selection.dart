@@ -425,7 +425,7 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
         : null;
     final projectorName = projectorPath == null || projectorPath.trim().isEmpty
         ? null
-        : projectorPath.replaceAll('\\\\', '/').split('/').last;
+        : projectorPath.replaceAll(String.fromCharCode(92), '/').split('/').last;
     return Opacity(
       opacity: selectable ? 1 : 0.48,
       child: CheckboxListTile(
