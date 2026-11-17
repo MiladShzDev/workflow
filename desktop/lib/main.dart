@@ -3498,10 +3498,17 @@ class AgentHome extends StatelessWidget {
                         ))
                     .map((provider) {
                       final providerId = provider['id']?.toString() ?? '';
-                      final specialty = ChatModelSpecialty.primaryFor(provider);
-                      final taskRoleSummary = selectedProviderByTask.entries
+                      final assignedRoles = selectedProviderByTask.entries
                           .where((entry) => entry.value == providerId)
-                          .map((entry) => entry.key == 'vision'
+                          .map((entry) => entry.key)
+                          .toList(growable: false);
+                      final specialty = ChatModelSpecialty.all.firstWhere(
+                        (item) => item.id == (assignedRoles.contains('vision')
+                            ? 'vision'
+                            : 'text'),
+                      );
+                      final taskRoleSummary = assignedRoles
+                          .map((role) => role == 'vision'
                               ? 'Image understanding'
                               : 'Text & conversation')
                           .join(' · ');
