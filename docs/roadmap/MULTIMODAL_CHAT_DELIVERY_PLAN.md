@@ -1,0 +1,69 @@
+# Multimodal Chat — Local Delivery Plan
+
+**Architecture decision:** ADR-083  
+**Contract:** `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`  
+**Status:** Batch 1 source/contract committed; local validation pending  
+**Execution policy:** local only · manual selection · highest quality
+
+## Product outcome
+
+One ordinary Chat conversation supports text generation, image understanding, image generation and image editing through explicitly selected local models/runtimes. The user chooses the capability and exact local model. No remote/cloud execution, automatic routing, model substitution or fallback is allowed.
+
+This is a target, not a claim that all four capabilities currently work. Repository review found current Local GGUF/Ollama text generation and bounded image-understanding routes. It did not establish an accepted local image-generation or image-editing runtime.
+
+## Delivery batches
+
+### Batch 1 — Capability contracts and manual local admission
+
+- [x] Record local-only, manual-routing and highest-quality policy in ADR-083.
+- [x] Define task identifiers and declared-versus-verified capability evidence.
+- [x] Add a deterministic registry that resolves only the exact user-selected local model/runtime.
+- [x] Reject remote execution, unverified capability, missing model and implicit fallback.
+- [x] Add focused Backend unit tests.
+- [ ] Developer local test/format/compile validation.
+
+### Batch 2 — Asset Management
+
+- Managed opaque asset IDs; no raw paths in Chat/provider payloads.
+- Bounded image decoding, dimensions, byte and aggregate memory limits.
+- Transient input assets and explicit generated-output persistence/retention.
+- Atomic output publication, cleanup, cancellation and lineage for edits.
+- Tests for traversal/symlink isolation, quotas, expiry, partial writes and cleanup.
+
+### Batch 3 — Local image generation runtime
+
+- Audit and select a real local engine/model pair based on verified platform compatibility.
+- Define trusted runtime/model artifact provenance and installation lifecycle.
+- Add a typed adapter with quality profiles, resource preflight, cancellation and bounded concurrency.
+- Keep remote/network access disabled during inference.
+- Require real local generation, output validation and packaged-runtime tests.
+
+### Batch 4 — Local image editing runtime
+
+- Define image-to-image and inpainting operations over managed asset IDs.
+- Preserve source assets; publish a distinct output asset with lineage metadata.
+- Validate masks, dimensions, formats, resource limits and model compatibility.
+- Add cancellation, timeout, cleanup and real local edit tests.
+
+### Batch 5 — Unified Chat orchestration and UI
+
+- One conversation surface with explicit task and model selection.
+- Manual selection is visible and bound to each request.
+- Stage status/progress and partial-success reporting.
+- No auto-fallback, duplicate generation or hidden second execution.
+- Keep Computer Use text-only and isolated.
+
+### Batch 6 — End-to-end acceptance
+
+- Backend and Desktop tests for all capability/task combinations and failure paths.
+- Verify local-only behavior with network isolation and no remote provider calls.
+- Validate cancellation, process reaping, memory pressure and app restart behavior.
+- Packaged macOS acceptance with exact runtime/model identity and reproducible quality settings.
+- Record actual model-quality evidence; do not infer highest quality from marketing or catalog labels.
+
+## Gates and non-goals
+
+- No generation/editing capability is advertised until its local adapter and model/runtime have passed capability-specific validation.
+- The existing GGUF/Ollama vision routes are retained; this plan does not migrate or widen Computer Use.
+- Provider/model outputs remain untrusted and cannot bypass ActionProtocol, ActionValidator or ActionExecutor.
+- Native Inference / Phase 25.7 remains OPEN / NOT ACCEPTED; its trusted catalog, acquisition, model lifecycle, provider integration and packaged acceptance gates remain authoritative.
