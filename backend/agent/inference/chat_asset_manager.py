@@ -36,7 +36,7 @@ class ChatAssetError(ValueError):
 
 
 class ChatAssetManager:
-    """Request-independent opaque asset store with transient and saved lifetimes."""
+    """Request-bound opaque asset store with transient and saved lifetimes."""
 
     MAX_TRANSIENT_ENTRIES = 64
     MAX_TRANSIENT_BYTES = 16 * 1024 * 1024
@@ -152,12 +152,20 @@ class ChatAssetManager:
             for value in (request_id, conversation_id)
         ):
             raise ChatAssetError("invalid_asset_ownership")
+        try:
+            validated, normalized_media_type = validate_image_input(image, media_type)
+        except ImageInputError as exc:
+            raise ChatAssetError(str(exc)) from exc
+
+        with self._lock:
+            self._purge_expired_locked(time.monotonic())
+            if len(self._entries) >= self.MAX_TRANSIENT_ENTRIES:
+                raise ChatAssetError("transient_asset_entry_quota_exceeded")
+            if self._transient_bytes + len(validated) > self.MAX_TRANSIENT_BYTES:
+                raise ChatAssetError("transient_asset_byte_quota_exceeded")
+
         with self._decode_lock:
-            try:
-                validated, normalized_media_type = validate_image_input(image, media_type)
-                dimensions = self._decode_bounded(validated, normalized_media_type)
-            except ImageInputError as exc:
-                raise ChatAssetError(str(exc)) from exc
+            dimensions = self._decode_bounded(validated, normalized_media_type)
 
         with self._lock:
             self._purge_expired_locked(time.monotonic())
