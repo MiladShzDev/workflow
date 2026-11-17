@@ -7,6 +7,15 @@ void main() {
   testWidgets('ordinary Chat exposes the selected local image model and actions', (
     tester,
   ) async {
+    final view = tester.view;
+    final oldSize = view.physicalSize;
+    final oldRatio = view.devicePixelRatio;
+    addTearDown(() {
+      view.physicalSize = oldSize;
+      view.devicePixelRatio = oldRatio;
+    });
+    view.physicalSize = const Size(1440, 1000);
+    view.devicePixelRatio = 1;
     final controller = TextEditingController();
     addTearDown(controller.dispose);
     var generateCalls = 0;
