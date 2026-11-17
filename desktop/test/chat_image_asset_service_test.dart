@@ -19,7 +19,7 @@ Future<void> _initializeAuth() async {
 void main() {
   const assetId = 'ast_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
   const requestId = 'local-image-123';
-  const conversationId = 'c' * 32;
+  const conversationId = 'cccccccccccccccccccccccccccccccc';
 
   setUpAll(_initializeAuth);
 
