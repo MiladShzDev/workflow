@@ -2,7 +2,7 @@
 
 **Architecture decision:** ADR-083
 **Contract:** `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`
-**Status:** Batch 1 focused local validation confirmed (developer-reported); Batch 2 source fix committed after first developer test failure; local revalidation pending
+**Status:** Batch 1 focused local validation confirmed (developer-reported); Batch 2 follow-up for empty saved inventory committed after 49/50 focused tests passed; local revalidation pending
 **Execution policy:** local only · manual selection · highest quality
 
 ## Product outcome
