@@ -291,15 +291,24 @@ class _ProviderPanelState extends State<ProviderPanel> {
     if (_definition(id) != null) { _showError('This local model is already configured. Remove the existing provider or choose a different model.'); return; }
     try {
       final config = Map<String, dynamic>.from(choice['configuration'] as Map);
-      final isGguf = config['model_kind'] == 'gguf';
-      await ProviderDefinitionService.create(
-        id: id,
-        displayName: choice['display_name'] as String,
-        providerType: 'local',
-        endpoint: isGguf ? 'http://127.0.0.1:8765/api/v1/native-inference/gguf/generate' : 'http://127.0.0.1:11434/api/generate',
-        configuration: isGguf ? {...config, 'body': {'model_path': config['model_path'], 'max_tokens': 512}} : {...config, 'body': {'model': config['model_id'], 'stream': false}},
-        capabilities: const ['chat', 'text-generation'],
-      );
+      if (config['model_kind'] == 'gguf') {
+        await ProviderDefinitionService.createLocalGguf(
+          modelId: choice['display_name'] as String,
+          modelPath: config['model_path'] as String,
+        );
+      } else {
+        await ProviderDefinitionService.create(
+          id: id,
+          displayName: choice['display_name'] as String,
+          providerType: 'local',
+          endpoint: 'http://127.0.0.1:11434/api/generate',
+          configuration: {
+            ...config,
+            'body': {'model': config['model_id'], 'stream': false},
+          },
+          capabilities: const ['chat', 'text-generation'],
+        );
+      }
       await loadProviders();
       final created = _definition(id);
       if (created != null) await selectProvider(created);
