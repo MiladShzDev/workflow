@@ -196,8 +196,7 @@ class ChatAssetManager:
                 "request_id": request_id,
                 "conversation_id": conversation_id,
             }
-            # Dimensions are extracted by the same bounded format validator used
-            # by the inference adapters; no image decoder is invoked here.
+            # The original encoded bytes are retained only after full bounded raster decoding.
             metadata["width"], metadata["height"] = dimensions
             self._entries[asset_id] = {
                 "image": bytes(validated),
@@ -450,20 +449,22 @@ class ChatAssetManager:
                     staging_directory / "manifest.json",
                     json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8"),
                 )
-                directory_fd = os.open(staging_directory, os.O_RDONLY)
-                try:
-                    os.fsync(directory_fd)
-                finally:
-                    os.close(directory_fd)
+                if os.name != "nt":
+                    directory_fd = os.open(staging_directory, os.O_RDONLY)
+                    try:
+                        os.fsync(directory_fd)
+                    finally:
+                        os.close(directory_fd)
                 if final_directory.exists() or final_directory.is_symlink():
                     raise ChatAssetError("asset_already_exists")
                 os.rename(staging_directory, final_directory)
                 published = True
-                root_fd = os.open(root, os.O_RDONLY)
-                try:
-                    os.fsync(root_fd)
-                finally:
-                    os.close(root_fd)
+                if os.name != "nt":
+                    root_fd = os.open(root, os.O_RDONLY)
+                    try:
+                        os.fsync(root_fd)
+                    finally:
+                        os.close(root_fd)
             except Exception as exc:
                 if published:
                     shutil.rmtree(final_directory, ignore_errors=True)
