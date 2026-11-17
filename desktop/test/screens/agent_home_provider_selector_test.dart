@@ -312,11 +312,8 @@ void main() {
     expect(find.byKey(const ValueKey<String>('chat-model-selection-dialog')), findsOneWidget);
     expect(find.text('Text & conversation'), findsOneWidget);
     expect(find.text('Coding'), findsOneWidget);
-    expect(find.text('Speech to text'), findsOneWidget);
-    expect(find.text('Text to speech & audio output'), findsOneWidget);
     expect(find.text('Web Alpha'), findsOneWidget);
     expect(find.text('Qwen2.5-7B-Instruct.gguf · GGUF'), findsOneWidget);
-    expect(find.text('Speech Model'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-model-option-local-model-text')));
     await tester.pump();
@@ -325,17 +322,29 @@ void main() {
 
     expect(selected, contains('local-model'));
     expect(find.byKey(const ValueKey<String>('chat-selected-model-rail')), findsOneWidget);
-    expect(find.text('Qwen2.5-7B-Instruct.gguf · GGUF'), findsOneWidget);
+    expect(find.text('Qwen2.5-7B-Instruct'), findsOneWidget);
     expect(find.text('Coding'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-model-chip-local-model')));
     await tester.pump();
     expect(active, 'local-model');
 
+    await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
+    await tester.pumpAndSettle();
+    await tester.drag(
+      find.byKey(const ValueKey<String>('chat-model-picker-list')),
+      const Offset(0, -1000),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Speech to text'), findsOneWidget);
+    expect(find.text('Text to speech & audio output'), findsOneWidget);
+    expect(find.text('Speech Model'), findsOneWidget);
     final speechOption = tester.widget<CheckboxListTile>(
       find.byKey(const ValueKey<String>('chat-model-option-voice-model-tts')),
     );
     expect(speechOption.onChanged, isNull);
+    await tester.tap(find.byKey(const ValueKey<String>('chat-model-picker-close')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Remove model from Chat'));
     await tester.pump();
     expect(selected, isEmpty);

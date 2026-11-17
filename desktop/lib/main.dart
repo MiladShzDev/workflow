@@ -3119,6 +3119,7 @@ class _AgentShellState extends State<AgentShell> {
                       providers: chatProviders,
                       selectedProviderId: selectedChatProviderId,
                       selectedProviderIds: selectedChatProviderIds,
+                      onRefreshProviders: loadChatProviders,
                       onSelectedProviderIdsChanged: (ids) {
                         if (!taskRunning) {
                           setState(() {
@@ -3228,6 +3229,7 @@ class AgentHome extends StatelessWidget {
   final List<Map<String, dynamic>> providers;
   final String? selectedProviderId;
   final Set<String> selectedProviderIds;
+  final Future<void> Function()? onRefreshProviders;
   final ValueChanged<Set<String>>? onSelectedProviderIdsChanged;
   final bool providersLoading;
   final ValueChanged<String?> onProviderChanged;
@@ -3282,6 +3284,7 @@ class AgentHome extends StatelessWidget {
     required this.providers,
     required this.selectedProviderId,
     this.selectedProviderIds = const <String>{},
+    this.onRefreshProviders,
     this.onSelectedProviderIdsChanged,
     required this.providersLoading,
     required this.onProviderChanged,
@@ -3643,6 +3646,8 @@ class AgentHome extends StatelessWidget {
                       onPressed: providersLoading || taskRunning
                           ? null
                           : () async {
+                              await onRefreshProviders?.call();
+                              if (!context.mounted) return;
                               final selected = await showDialog<Set<String>>(
                                 context: context,
                                 barrierDismissible: true,
