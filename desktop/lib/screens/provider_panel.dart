@@ -249,9 +249,29 @@ class _ProviderPanelState extends State<ProviderPanel> {
             Flexible(child: ListView(shrinkWrap: true, children: downloadedModels.map((model) {
               final modelPath = model['path'] as String;
               final modelId = model['model_id'] as String;
+              final projectorPath = ProviderDefinitionService.findAdjacentProjectorPath(modelPath);
+              final projectorName = projectorPath == null
+                  ? null
+                  : projectorPath.replaceAll('\\\\', '/').split('/').last;
               final slug = modelId.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
               final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
-              return ListTile(leading: const Icon(Icons.download_done_outlined), title: Text(modelId), subtitle: Text('Downloaded · ${model['size_bytes']?.toString() ?? 'size unknown'} bytes'), onTap: () => Navigator.pop(dialogContext, {'id': 'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}', 'display_name': modelId, 'configuration': {'model_kind': 'gguf', 'model_path': modelPath}}));
+              return ListTile(
+                leading: const Icon(Icons.download_done_outlined),
+                title: Text(modelId),
+                subtitle: Text([
+                  'Downloaded · ${model['size_bytes']?.toString() ?? 'size unknown'} bytes',
+                  if (projectorName != null) 'Vision sidecar · $projectorName',
+                ].join(' · ')),
+                onTap: () => Navigator.pop(dialogContext, {
+                  'id': 'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}',
+                  'display_name': modelId,
+                  'configuration': {
+                    'model_kind': 'gguf',
+                    'model_path': modelPath,
+                    if (projectorPath != null) 'mmproj_path': projectorPath,
+                  },
+                }),
+              );
             }).toList(growable: false))),
           ],
           const Divider(),
@@ -394,13 +414,19 @@ class _ProviderPanelState extends State<ProviderPanel> {
               const SizedBox(height: 16),
               ListTile(
                 leading: const Icon(Icons.memory_outlined),
-                title: Text(gguf ? 'GGUF model file' : 'Ollama model'),
+                title: Text(gguf ? 'Main GGUF model file' : 'Ollama model'),
                 subtitle: SelectableText(
                   gguf
                       ? (config['model_path']?.toString() ?? 'Missing path')
                       : (config['model_id']?.toString() ?? 'Missing model ID'),
                 ),
               ),
+              if (gguf && config['mmproj_path'] is String)
+                ListTile(
+                  leading: const Icon(Icons.image_search_outlined),
+                  title: const Text('Separate mmproj vision sidecar'),
+                  subtitle: SelectableText(config['mmproj_path'] as String),
+                ),
             ],
           ),
         );
@@ -775,7 +801,11 @@ class _ProviderPanelState extends State<ProviderPanel> {
                             subtitle: Text(
                               auxiliaryGguf
                                   ? 'Auxiliary GGUF projector · not a chat model'
-                                  : '${provider['provider_type']} • ${provider['provider_type'] == 'local' ? (provider['enabled'] == true ? 'Local model' : 'Disabled') : _runtimeLabel(id)}',
+                                  : [
+                                      '${provider['provider_type']} • ${provider['provider_type'] == 'local' ? (provider['enabled'] == true ? 'Local model' : 'Disabled') : _runtimeLabel(id)}',
+                                      if (configuration is Map && configuration['mmproj_path'] is String)
+                                        'Vision sidecar · ${(configuration['mmproj_path'] as String).replaceAll('\\\\', '/').split('/').last}',
+                                    ].join(' · '),
                               style: TextStyle(
                                 color: provider['provider_type'] == 'local'
                                     ? (provider['enabled'] == true ? Colors.greenAccent : Colors.white24)
