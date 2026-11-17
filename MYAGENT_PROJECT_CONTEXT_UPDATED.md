@@ -424,3 +424,12 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - The generated-image timeline test now verifies distinct keys for the image card and its inner Image. This closes the current Flutter test-suite gate only.
 - Flutter formatter/analyzer follow-up, full Backend validation, and real Apple Silicon model/performance/offline/full-chat acceptance remain pending. Batch 6 is not yet accepted.
 - Evidence: `docs/history/VALIDATION_LOG.md`; procedure: `docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md`.
+
+
+### Batch 6 — Full Desktop test and formatter check (2026-11-17; DEVELOPER-REPORTED)
+
+- Fresh full Desktop `flutter test`: **603/603 passed**.
+- `dart format --output=none --set-exit-if-changed lib test` reported that **101 of 118 files would change**. This is a dry-run finding, not evidence that files were modified; formatter gate remains open. No broad formatting patch was applied.
+- The command sequence included a harmless `cd desktop` failure because the shell was already in that directory; subsequent commands ran from the correct location.
+- Latest analyzer evidence remains **110 info, 0 warning, 0 error** from the previous supplied run.
+- Full test gate is passed; Batch 6 remains open pending scoped formatting/analyzer review and real Apple Silicon MLX/hardware/end-to-end acceptance. See `docs/history/VALIDATION_LOG.md`.
