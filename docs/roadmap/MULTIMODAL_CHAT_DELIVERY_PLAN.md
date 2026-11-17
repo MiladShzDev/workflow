@@ -1,8 +1,8 @@
 # Multimodal Chat — Local Delivery Plan
 
-**Architecture decision:** ADR-083  
-**Contract:** `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`  
-**Status:** Batch 1 source/contract committed; local validation pending  
+**Architecture decision:** ADR-083
+**Contract:** `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`
+**Status:** Batch 1 source/contract committed; local validation pending
 **Execution policy:** local only · manual selection · highest quality
 
 ## Product outcome
