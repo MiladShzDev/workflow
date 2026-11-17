@@ -324,6 +324,8 @@ void main() {
     expect(find.byKey(const ValueKey<String>('chat-provider-selector')), findsNothing);
     expect(find.byKey(const ValueKey<String>('chat-add-model')), findsOneWidget);
     expect(find.text('Add Model'), findsOneWidget);
+    expect(find.text('Local image mode'), findsNothing);
+    expect(find.byKey(const ValueKey<String>('unified-image-mode-toggle')), findsNothing);
     expect(find.text('Add a model, then select its chip to use it.'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
@@ -332,6 +334,22 @@ void main() {
     expect(find.text('Text & conversation'), findsOneWidget);
     expect(find.text('Coding'), findsOneWidget);
     expect(find.text('Web Alpha'), findsOneWidget);
+    await tester.drag(
+      find.byKey(const ValueKey<String>('chat-model-picker-list')),
+      const Offset(0, -180),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Image understanding'), findsOneWidget);
+    final visionOption = tester.widget<CheckboxListTile>(
+      find.byKey(const ValueKey<String>('chat-model-option-local-vision-vision')),
+    );
+    expect(visionOption.onChanged, isNotNull);
+    expect(find.textContaining('mmproj-gemma.gguf'), findsWidgets);
+    await tester.drag(
+      find.byKey(const ValueKey<String>('chat-model-picker-list')),
+      const Offset(0, 220),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
     // The same Provider appears once in Text and once in Coding because it declares both capabilities.
     expect(find.text('Qwen2.5-7B-Instruct.gguf · GGUF'), findsNWidgets(2));
     final codeExecutionOnly = tester.widget<CheckboxListTile>(
