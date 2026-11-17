@@ -1,3 +1,10 @@
+### Multimodal Chat Batch 2 — macOS storage-root correction committed — 2026-11-17 (REVALIDATION REQUIRED)
+
+- Developer's first focused run reported 49 tests: 39 passed, 6 failures and 4 errors. The common cause was rejecting valid app-state paths when a macOS ancestor (for example `/var`) resolves through a platform symlink.
+- Updated `ChatAssetManager._safe_asset_root` to reject a symlink at the configured root itself while comparing the resolved root against its resolved parent and final component. Added regression coverage for a valid symlinked ancestor; existing symlink-root and assets-directory protections remain.
+- Fix commits: `d02ed72b85fc25bd466500c31abb775bc80ebd3e` and `3809cddd752def84f8d709892c1f918c2604f54f`.
+- Developer must rerun the focused Batch 2 test suite, compileall and full-range `git diff --check`. The correction is not locally validated; Batch 2 remains unaccepted. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/MULTIMODAL_CHAT_DELIVERY_PLAN.md`.
+
 ### Multimodal Chat Batch 2 — Backend Asset Management implemented — 2026-11-17 (LOCAL VALIDATION PENDING)
 
 - Added `backend/agent/inference/chat_asset_manager.py`: request/conversation-bound opaque IDs; transient-only input and generated assets; JPEG/PNG/WebP single-frame Pillow decode; 4 MiB encoded, 8192-axis and 4,194,304-pixel limits; 64-entry / 16 MiB transient quotas; 15-minute TTL; generated-output-only explicit persistence; 256-entry / 512 MiB durable quotas; SHA-256 manifests, atomic staging-directory publication, source lineage, symlink/traversal checks, integrity validation, partial-write/staging cleanup and deletion.
