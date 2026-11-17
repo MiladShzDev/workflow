@@ -273,6 +273,7 @@ class ChatAssetManager:
                 or not 1 <= data["size_bytes"] <= MAX_IMAGE_BYTES
                 or type(data.get("width")) is not int or not 1 <= data["width"] <= 8192
                 or type(data.get("height")) is not int or not 1 <= data["height"] <= 8192
+                or data["width"] * data["height"] > 4_194_304
                 or data.get("media_type") not in self._MEDIA_EXTENSIONS
                 or not isinstance(data.get("sha256"), str)
                 or not re.fullmatch(r"[0-9a-f]{64}", data["sha256"])
@@ -350,11 +351,31 @@ class ChatAssetManager:
                 raise ChatAssetError("saved_asset_integrity_failed")
             try:
                 validate_image_input(image, metadata["media_type"])
-            except ImageInputError as exc:
+                with self._decode_lock:
+                    dimensions = self._decode_bounded(image, metadata["media_type"])
+            except (ImageInputError, ChatAssetError) as exc:
                 raise ChatAssetError("saved_asset_integrity_failed") from exc
+            if dimensions != (metadata["width"], metadata["height"]):
+                raise ChatAssetError("saved_asset_integrity_failed")
             return image, str(metadata["media_type"])
 
+    def _cleanup_staging_locked(self, root: Path) -> None:
+        """Remove only unpublished direct-child staging directories after a crash."""
+        try:
+            with os.scandir(root) as entries:
+                for entry in entries:
+                    if not entry.name.startswith(".tmp-"):
+                        continue
+                    if entry.is_symlink() or not entry.is_dir(follow_symlinks=False):
+                        continue
+                    staging = Path(entry.path)
+                    if staging.resolve(strict=True).parent == root:
+                        shutil.rmtree(staging)
+        except OSError as exc:
+            raise ChatAssetError("asset_storage_cleanup_failed") from exc
+
     def _saved_inventory_locked(self, root: Path) -> tuple[int, int]:
+        self._cleanup_staging_locked(root)
         count = total_bytes = 0
         try:
             with os.scandir(root) as entries:
@@ -459,6 +480,7 @@ class ChatAssetManager:
     def list_saved(self) -> list[dict[str, Any]]:
         with self._lock:
             root = self._safe_asset_root(create=False)
+            self._cleanup_staging_locked(root)
             result = []
             with os.scandir(root) as entries:
                 for entry in sorted(entries, key=lambda item: item.name):
