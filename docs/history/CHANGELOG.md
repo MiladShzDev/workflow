@@ -592,3 +592,10 @@
 - Developer-reported isolated provider panel widget test passed: **7/7**.
 - Developer-reported focused provider/chat regression suite passed: **28/28**.
 - The local GGUF/mmproj detail selection no longer produces the previously observed RenderFlex overflow in the focused test. Broader Desktop and platform/device acceptance remain separate gates.
+
+
+### 2026-11-17 — Chat model picker test Scrollable finder correction
+
+- Corrected the speech-specialty test scrolling helper to pass the actual descendant `Scrollable`, rather than the keyed `ListView` widget finder.
+- Test-only change; local focused Flutter revalidation is pending. No PASS is claimed.
+- Commit: `f3e482fe33c75181d95ebf9f67d12468769e04b2`.
