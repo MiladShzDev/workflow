@@ -269,16 +269,16 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(request.method, 'GET');
       expect(request.url.path, '/api/v1/native-inference/hugging-face/review');
       expect(request.url.queryParameters['repo_id'], 'org/model');
-      expect(request.url.queryParameters['revision'], 'a' * 40);
+      expect(request.url.queryParameters['revision'], List.filled(40, 'a').join());
       expect(request.url.queryParameters['filename'], 'model.gguf');
       return http.Response(jsonEncode({
         'model_id': 'org/model',
-        'revision': 'a' * 40,
+        'revision': List.filled(40, 'a').join(),
         'artifact_filename': 'model.gguf',
         'expected_sha256': 'b' * 64,
         'license_id': 'mit',
         'source_url': 'https://huggingface.co/org/model',
-        'provenance_url': 'https://huggingface.co/org/model/commit/${'a' * 40}',
+        'provenance_url': 'https://huggingface.co/org/model/commit/${List.filled(40, 'a').join()}',
         'review_metadata_complete': true,
         'download_started': false,
         'generation_enabled': false,
@@ -286,7 +286,7 @@ Return only the text actually captured by the trusted local observation mechanis
     });
     final result = await NativeInferenceService.reviewHuggingFaceArtifact(
       repoId: 'org/model',
-      revision: 'a' * 40,
+      revision: List.filled(40, 'a').join(),
       filename: 'model.gguf',
       client: client,
     );
@@ -300,7 +300,7 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(request.url.path, '/api/v1/native-inference/hugging-face/catalog/detail');
       return http.Response(jsonEncode({
         'model_id': 'org/model',
-        'revision': 'a' * 40,
+        'revision': List.filled(40, 'a').join(),
         'license_id': 'llama3',
         'gated': true,
         'gguf_files': [
@@ -336,7 +336,7 @@ Return only the text actually captured by the trusted local observation mechanis
     });
     final result = await NativeInferenceService.downloadHuggingFaceArtifact(
       repoId: 'org/model',
-      revision: 'a' * 40,
+      revision: List.filled(40, 'a').join(),
       filename: 'model.gguf',
       expectedSha256: 'b' * 64,
       consentGranted: true,
@@ -353,7 +353,7 @@ Return only the text actually captured by the trusted local observation mechanis
     await expectLater(
       NativeInferenceService.downloadHuggingFaceArtifact(
         repoId: 'org/model',
-        revision: 'a' * 40,
+        revision: List.filled(40, 'a').join(),
         filename: 'model.gguf',
         expectedSha256: 'b' * 64,
         consentGranted: false,
@@ -496,9 +496,9 @@ Return only the text actually captured by the trusted local observation mechanis
       final body = jsonDecode(request.body) as Map<String, dynamic>;
       expect(body['computer_use_enabled'], isTrue);
       expect(body['provider_id'], 'provider-ollama');
-      expect(body['conversation_id'], 'c' * 32);
+      expect(body['conversation_id'], List.filled(32, 'c').join());
       expect(body['request_id'], 'local-request-1');
-      expect(body['disclosure_id'], 'd' * 32);
+      expect(body['disclosure_id'], List.filled(32, 'd').join());
       expect(body['disclosure_digest'], 'a' * 64);
       expect(body.containsKey('images'), isFalse);
       return http.Response(jsonEncode({
@@ -510,7 +510,7 @@ Return only the text actually captured by the trusted local observation mechanis
           'schema_version': 1,
           'status': 'untrusted_model_output',
           'provider_id': 'provider-ollama',
-          'conversation_id': 'c' * 32,
+          'conversation_id': List.filled(32, 'c').join(),
           'request_id': 'local-request-1',
           'model_id': 'qwen2.5:0.5b',
           'proposal_available': false,
@@ -523,9 +523,9 @@ Return only the text actually captured by the trusted local observation mechanis
       prompt: 'summarize this file',
       computerUseEnabled: true,
       providerId: 'provider-ollama',
-      conversationId: 'c' * 32,
+      conversationId: List.filled(32, 'c').join(),
       requestId: 'local-request-1',
-      disclosureId: 'd' * 32,
+      disclosureId: List.filled(32, 'd').join(),
       disclosureDigest: 'a' * 64,
       client: client,
     );
@@ -538,7 +538,7 @@ Return only the text actually captured by the trusted local observation mechanis
       NativeInferenceService.generateWithLocalOllama(
         model: 'qwen2.5:0.5b',
         prompt: 'hello',
-        disclosureId: 'd' * 32,
+        disclosureId: List.filled(32, 'd').join(),
         disclosureDigest: 'invalid',
         client: client,
       ),
@@ -930,7 +930,7 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(body['prompt'], contains('text-only boundary'));
       expect(body['computer_use_enabled'], isTrue);
       expect(body['provider_id'], 'provider-gguf');
-      expect(body['conversation_id'], 'c' * 32);
+      expect(body['conversation_id'], List.filled(32, 'c').join());
       expect(body['request_id'], 'local-gguf-cu-1');
       expect(body.keys.where((key) => key.contains('image') || key.contains('base64') || key.contains('media')), isEmpty);
       return http.Response(jsonEncode({
@@ -943,7 +943,7 @@ Return only the text actually captured by the trusted local observation mechanis
           'schema_version': 1,
           'status': 'untrusted_model_output',
           'provider_id': 'provider-gguf',
-          'conversation_id': 'c' * 32,
+          'conversation_id': List.filled(32, 'c').join(),
           'request_id': 'local-gguf-cu-1',
           'model_id': 'dolphin3.gguf',
           'proposal_available': false,
@@ -958,7 +958,7 @@ Return only the text actually captured by the trusted local observation mechanis
       prompt: 'hello\n\nComputer Use is enabled with a text-only boundary.',
       computerUseEnabled: true,
       providerId: 'provider-gguf',
-      conversationId: 'c' * 32,
+      conversationId: List.filled(32, 'c').join(),
       requestId: 'local-gguf-cu-1',
       client: client,
     );
@@ -974,7 +974,7 @@ Return only the text actually captured by the trusted local observation mechanis
         model: '',
         modelPath: '/app/models/dolphin3.gguf',
         prompt: 'hello',
-        disclosureId: 'd' * 32,
+        disclosureId: List.filled(32, 'd').join(),
         disclosureDigest: 'a' * 64,
         client: client,
       ),
@@ -1070,7 +1070,7 @@ Return only the text actually captured by the trusted local observation mechanis
       }), 200, headers: {'content-type': 'application/json'});
     });
     final started = await NativeInferenceService.startHuggingFaceDownloadTask(
-      repoId: 'org/model', revision: 'a' * 40, filename: 'model.gguf',
+      repoId: 'org/model', revision: List.filled(40, 'a').join(), filename: 'model.gguf',
       expectedSha256: 'b' * 64, consentGranted: true, client: client,
     );
     expect(started['task_id'], 'task-123');
@@ -1099,7 +1099,7 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(request.url.queryParameters['cursor'], 'opaque-next-cursor');
       return http.Response(jsonEncode({
         'source_kind': 'hugging_face_catalog',
-        'models': [{'model_id': 'org/model', 'revision': 'a' * 40}],
+        'models': [{'model_id': 'org/model', 'revision': List.filled(40, 'a').join()}],
         'next_cursor': 'opaque-next-cursor-2',
         'download_started': false,
         'generation_enabled': false,
@@ -1223,7 +1223,7 @@ Return only the text actually captured by the trusted local observation mechanis
     });
     await expectLater(
       NativeInferenceService.createComputerUseProposal(
-        conversationId: 'c' * 32,
+        conversationId: List.filled(32, 'c').join(),
         requestId: 'request-1',
         providerId: 'local',
         modelId: 'model',
@@ -1287,7 +1287,7 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(request.method, 'POST');
       expect(request.url.path, '/api/v1/computer-use/sessions/local-request-1/complete');
       expect(request.headers['Authorization'], startsWith('Bearer '));
-      expect(jsonDecode(request.body), {'conversation_id': 'c' * 32});
+      expect(jsonDecode(request.body), {'conversation_id': List.filled(32, 'c').join()});
       return http.Response(
         jsonEncode({
           'success': false,
@@ -1298,7 +1298,7 @@ Return only the text actually captured by the trusted local observation mechanis
     });
     final completed = await NativeInferenceService.completeComputerUseSession(
       requestId: 'local-request-1',
-      conversationId: 'c' * 32,
+      conversationId: List.filled(32, 'c').join(),
       trigger: ComputerUseSessionCompletionTrigger.modelCompletionSignal,
       client: client,
     );
@@ -1327,7 +1327,7 @@ Return only the text actually captured by the trusted local observation mechanis
     ]) {
       final completed = await NativeInferenceService.completeComputerUseSession(
         requestId: 'local-request-1',
-        conversationId: 'c' * 32,
+        conversationId: List.filled(32, 'c').join(),
         trigger: trigger,
         client: client,
       );
@@ -1428,7 +1428,7 @@ Return only the text actually captured by the trusted local observation mechanis
       final body = jsonDecode(request.body) as Map<String, dynamic>;
       expect(body['computer_use_enabled'], isTrue);
       expect(body['provider_id'], 'provider-local');
-      expect(body['conversation_id'], 'c' * 32);
+      expect(body['conversation_id'], List.filled(32, 'c').join());
       expect(body['request_id'], 'request-text-only');
       expect(body.containsKey('computer_use_disclosures'), isFalse);
       expect(body.keys.where((key) => key.contains('image') || key.contains('base64') || key.contains('media')), isEmpty);
@@ -1441,7 +1441,7 @@ Return only the text actually captured by the trusted local observation mechanis
           'schema_version': 1,
           'status': 'untrusted_model_output',
           'provider_id': 'provider-local',
-          'conversation_id': 'c' * 32,
+          'conversation_id': List.filled(32, 'c').join(),
           'request_id': 'request-text-only',
           'model_id': 'qwen2.5:0.5b',
           'proposal_available': false,
@@ -1454,7 +1454,7 @@ Return only the text actually captured by the trusted local observation mechanis
       prompt: 'Use text-only Computer Use.',
       computerUseEnabled: true,
       providerId: 'provider-local',
-      conversationId: 'c' * 32,
+      conversationId: List.filled(32, 'c').join(),
       requestId: 'request-text-only',
       client: client,
     );
@@ -1478,7 +1478,7 @@ Return only the text actually captured by the trusted local observation mechanis
           'schema_version': 1,
           'status': 'untrusted_model_output',
           'provider_id': 'provider-local',
-          'conversation_id': 'c' * 32,
+          'conversation_id': List.filled(32, 'c').join(),
           'request_id': 'request-vision',
           'model_id': 'llava:latest',
           'proposal_available': false,
@@ -1492,7 +1492,7 @@ Return only the text actually captured by the trusted local observation mechanis
       prompt: 'Resolve one target.',
       computerUseEnabled: true,
       providerId: 'provider-local',
-      conversationId: 'c' * 32,
+      conversationId: List.filled(32, 'c').join(),
       requestId: 'request-vision',
       visualEvidenceRef: 'evidence-reference',
       operationId: '1' * 32,
@@ -1771,23 +1771,23 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(payload['consent_granted'], isTrue);
       expect(payload['files'], isA<List>());
       return http.Response(jsonEncode({
-        'download': {'task_id': 'a' * 32, 'status': 'queued'},
+        'download': {'task_id': List.filled(32, 'a').join(), 'status': 'queued'},
         'generation_enabled': false,
         'model_loaded': false,
       }), 202);
     });
     final task = await NativeInferenceService.startHuggingFaceModelPackageTask(
       repoId: 'org/image-model',
-      revision: 'b' * 40,
+      revision: List.filled(40, 'b').join(),
       files: [{
         'filename': 'transformer/config.json',
-        'expected_git_sha1': 'c' * 40,
+        'expected_git_sha1': List.filled(40, 'c').join(),
         'size_bytes': 128,
       }],
       packageType: 'mlx_image',
       client: client,
     );
-    expect(task['task_id'], 'a' * 32);
+    expect(task['task_id'], List.filled(32, 'a').join());
     expect(task['status'], 'queued');
   });
 
@@ -1799,7 +1799,7 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(request.headers['authorization'], startsWith('Bearer '));
       return http.Response(jsonEncode({
         'runtime_id': 'mlxgen_mlx',
-        'models': [{'model_id': 'd' * 32, 'downloaded': true}],
+        'models': [{'model_id': List.filled(32, 'd').join(), 'downloaded': true}],
       }), 200);
     });
     final result = await NativeInferenceService.listDownloadedImageGenerationModels(client: client);
@@ -1814,9 +1814,9 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(request.url.path, '/api/v1/image-generation/activate');
       final payload = jsonDecode(request.body) as Map<String, dynamic>;
       expect(payload['repo_id'], 'org/image-model');
-      expect(payload['revision'], 'e' * 40);
+      expect(payload['revision'], List.filled(40, 'e').join());
       return http.Response(jsonEncode({
-        'activation': {'model_id': 'f' * 32},
+        'activation': {'model_id': List.filled(32, 'f').join()},
         'capability_state': 'declared',
         'generation_enabled': false,
         'model_loaded': false,
@@ -1824,7 +1824,7 @@ Return only the text actually captured by the trusted local observation mechanis
     });
     final result = await NativeInferenceService.activateImageGenerationModel(
       repoId: 'org/image-model',
-      revision: 'e' * 40,
+      revision: List.filled(40, 'e').join(),
       client: client,
     );
     expect(result['capability_state'], 'declared');
