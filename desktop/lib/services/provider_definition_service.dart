@@ -71,6 +71,8 @@ class ProviderDefinitionService {
                 FileSystemEntityType.file) {
               return false;
             }
+            final file = File(entity.path);
+            if (file.lengthSync() <= 0) return false;
             final name = entity.path
                 .replaceAll(String.fromCharCode(92), '/')
                 .split('/')
