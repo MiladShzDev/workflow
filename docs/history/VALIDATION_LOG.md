@@ -1,6 +1,7 @@
 ## 2026-11-17 — Chat vision sidecar and Composer layout batch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-- Desktop source now discovers one regular adjacent GGUF projector separately from the main model, stores it as `configuration.mmproj_path`, and enriches local GGUF Provider capabilities with `vision`/`image-input`. Missing or ambiguous sidecars do not enable the GGUF vision attachment path.
+- Desktop source now discovers one non-empty regular adjacent GGUF projector separately from the main model, stores it as `configuration.mmproj_path`, and enriches local GGUF Provider capabilities with `vision`/`image-input`. Missing or ambiguous sidecars do not enable the GGUF vision attachment path.
+- Latest source/test commit at this review point: `33ae017bd17f538dd03b80bffeacd87969957181` (main branch).
 - Provider management and the `+ Add Model` picker display the projector separately; it remains excluded as a standalone model. The Local Image Mode toggle was removed from the Chat Composer; vision image attachments use the selected Provider automatically.
 - Selected-model chips now sit below the dark prompt field, as a sibling surface inside the outer glass Composer frame.
 - Added regression source for provider registration/list enrichment, Provider detail display, picker vision admission/sidecar label, image attachment gating, removed Composer toggle and chip layout.
