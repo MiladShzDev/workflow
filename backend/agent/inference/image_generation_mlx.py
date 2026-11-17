@@ -106,7 +106,7 @@ class MlxGenImageGenerationAdapter:
             raise MlxGenError("MODEL_STORE_NOT_READY")
         model_id = self._model_id(repo_id, revision)
         try:
-            folder = HuggingFaceModelPackageDownloader.model_directory(root, repo_id, revision)
+            folder = HuggingFaceModelPackageDownloader.model_directory(root, repo_id, revision, create=False)
             folder.resolve(strict=True).relative_to(root.resolve(strict=True))
             marker = folder / ".myagent-package-complete.json"
             if marker.is_symlink() or not marker.is_file() or marker.stat().st_size > 1024 * 1024:
