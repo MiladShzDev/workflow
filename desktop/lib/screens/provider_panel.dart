@@ -319,6 +319,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
         await ProviderDefinitionService.createLocalGguf(
           modelId: choice['display_name'] as String,
           modelPath: config['model_path'] as String,
+          projectorPath: config['mmproj_path']?.toString(),
         );
       } else {
         await ProviderDefinitionService.create(
