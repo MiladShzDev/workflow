@@ -145,5 +145,43 @@ class ModelPackageDownloaderContractTests(unittest.TestCase):
             asyncio.run(run(Path(temp)))
 
 
+    def test_mlx_image_package_uses_same_verified_downloader_without_gguf_parser(self):
+        import json
+        import httpx
+
+        payload = b'{"_class_name":"StableDiffusionPipeline"}'
+        digest = hashlib.sha256(payload).hexdigest()
+
+        async def handler(request):
+            self.assertEqual(request.url.host, "huggingface.co")
+            return httpx.Response(200, content=payload, request=request)
+
+        async def run(root):
+            downloader = HuggingFaceModelPackageDownloader(transport=httpx.MockTransport(handler))
+            return await downloader.download(
+                repo_id="org/image-model", revision="c" * 40,
+                files=[{"filename": "model_index.json", "sha256": digest, "size_bytes": len(payload)}],
+                model_store_root=root, consent_granted=True, package_type="mlx_image",
+            )
+
+        with tempfile.TemporaryDirectory() as temporary:
+            result = asyncio.run(run(Path(temporary)))
+            self.assertEqual(result["status"], "downloaded_and_digest_verified")
+            self.assertEqual(result["package_type"], "mlx_image")
+            marker = json.loads((Path(result["model_directory"]) / ".myagent-package-complete.json").read_text("utf-8"))
+            self.assertEqual(marker["package_type"], "mlx_image")
+            self.assertEqual(marker["files"][0]["sha256"], digest)
+
+    def test_rejects_unknown_package_type(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            downloader = HuggingFaceModelPackageDownloader()
+            with self.assertRaisesRegex(ModelPackageDownloadError, "unsupported_model_package_type"):
+                asyncio.run(downloader.download(
+                    repo_id="org/model", revision="d" * 40,
+                    files=[{"filename": "model.gguf", "sha256": hashlib.sha256(b"x").hexdigest(), "size_bytes": 1}],
+                    model_store_root=Path(temporary), consent_granted=True, package_type="unknown",
+                ))
+
+
 if __name__ == "__main__":
     unittest.main()
