@@ -198,7 +198,7 @@ class ProviderDefinitionService {
       capabilities: [
         'chat',
         'text-generation',
-        if (detectedProjector != null) ...['vision', 'image-input'],
+        ...? (detectedProjector == null ? null : ['vision', 'image-input']),
       ],
     );
   }
