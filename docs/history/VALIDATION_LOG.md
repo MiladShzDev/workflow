@@ -9,11 +9,11 @@
 - Added focused manager and API regressions for ownership, decode rejection, transient/saved quotas, expiry, path traversal, symlink isolation, partial writes, staging cleanup, request-scoped cancellation, integrity and authentication.
 
 **Implementation commits (file-head commits):**
-- Manager: `fac95a19056553668fe0219fafdac4778bc6c4c8` (request-scoped cancellation cleanup).
+- Manager: `ca67b76c5267f8893065a4f2359eb5630cdf81b9` (shared image limits; includes request-scoped cancellation cleanup).
 - API: `7f7eb78e80ec6d087bac7800a01623a613c6cfe1`.
 - App router/lifecycle wiring: `a465408db45de97c18315a621f2e692cf65bffc4`.
 - Pillow dependency: `a05fa8a0add00a7b964abb414f65466cea903fd9`.
-- Manager tests: `2c82b3165d539bc0db52b3ef2520ff0a18e447f3` (request-scoped cancellation regression).
+- Shared image-input limits: `676a76dfe0e4fa710221af3e99116b8f12b8da62`; manager tests: `2c82b3165d539bc0db52b3ef2520ff0a18e447f3` (request-scoped cancellation regression).
 - API tests: `e655bb13dac10cb39e763cc3dbee2aecbb12eafe`.
 - Contract: `001e74a328fcd1fbdd9ccd8f84d6be18a47a04cb`; ADR-084: `ee842a38a49379c8ff619669386962d36d7b5f04`; multimodal protocol: `5e24ddb5ed5954f1d6551e7ee9293a2963ed741a`; attachment protocol: `b505a4a93512bd9e93261701a89da254a5d3b67d`; roadmap: `01490bfa0cca4236165e0af9c517775cbd659a85`; system architecture: `00de2b03bb5e5c14d56456561b84a7b049e1ba03`.
 
@@ -21,7 +21,7 @@
 ```bash
 python -m pip install -r requirements.txt
 python -m unittest tests.test_chat_asset_manager tests.test_chat_asset_api -v
-python -m compileall -q agent/inference/chat_asset_manager.py api/chat_assets.py tests/test_chat_asset_manager.py tests/test_chat_asset_api.py
+python -m compileall -q agent/inference/image_input.py agent/inference/chat_asset_manager.py api/chat_assets.py tests/test_chat_asset_manager.py tests/test_chat_asset_api.py
 git diff --check 3905072d6014cf0a6e13c6283fca161d68c9a503..HEAD
 ```
 
