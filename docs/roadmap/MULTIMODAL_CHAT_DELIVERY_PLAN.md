@@ -79,7 +79,7 @@ This is a target, not a claim that all four capabilities currently work. Reposit
 - [x] Add stage-level progress, request-scoped HTTP cancellation, Backend disconnect monitoring/process cancellation, stable diagnostic messages and partial-success reporting when generation finishes but preview retrieval fails.
 - [x] Keep generated outputs transient until the user explicitly saves them; preserve source assets and lineage.
 - [x] Keep Computer Use text-only and isolated.
-- [ ] Developer-local Flutter formatting, analyzer and focused Desktop tests for the new asset service, composer controls and existing Native Inference regressions.
+- [ ] Developer-local Flutter formatting, analyzer and focused Desktop tests for the new asset service, deterministic task policy, composer controls and existing Native Inference regressions.
 - [ ] Developer-local Backend focused image API/cancellation regression suite and targeted compileall.
 - [ ] Developer-local full-range diff-check and review of the final local test evidence.
 - [ ] End-to-end, real Apple Silicon model/visual, persistence/restart and packaged acceptance are deferred to Batch 6.
