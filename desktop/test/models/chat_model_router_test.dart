@@ -18,6 +18,7 @@ void main() {
       'capabilities': ['chat', 'text-generation', 'vision', 'image-input'],
       'configuration': {
         'model_kind': 'gguf',
+        'model_path': '/models/vision.gguf',
         'mmproj_path': '/models/mmproj.gguf',
       },
     },
