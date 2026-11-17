@@ -1,7 +1,7 @@
 # Chat Asset Management Contract — Batch 2
 
-**Status:** Backend source and regression tests committed on `main`; developer-local validation pending  
-**Decision:** ADR-084  
+**Status:** Backend source and regression tests committed on `main`; developer-local validation pending
+**Decision:** ADR-084
 **Scope:** Ordinary Chat image inputs and generated image outputs only. This contract does not change Computer Use, Workspace, or the existing GGUF/Ollama inference routes.
 
 ## 1. Ownership and trust boundary
