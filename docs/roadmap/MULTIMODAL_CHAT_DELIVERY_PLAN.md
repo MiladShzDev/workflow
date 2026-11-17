@@ -32,6 +32,7 @@ This is a target, not a claim that all four capabilities currently work. Reposit
 - [x] Persist generated outputs only after explicit authenticated Desktop save; enforce 256-entry / 512 MiB saved quotas.
 - [x] Publish private files atomically with SHA-256 manifest, integrity checks, symlink/traversal guards and staging cleanup.
 - [x] Record source asset lineage for generated/edit outputs.
+- [x] Provide request-scoped `clear_request` cleanup for cancellation/terminalization; RequestManager lifecycle wiring remains in later orchestration.
 - [x] Add authenticated local list/metadata/content/save/delete API; never return local paths.
 - [x] Add manager/API regression tests for ownership, decoder rejection, quotas, expiry, symlinks, traversal, integrity, partial writes and cleanup.
 - [ ] Developer local Backend tests, compileall and diff-check.
