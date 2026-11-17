@@ -1,3 +1,9 @@
+## 2026-11-17 — Batch 4 image-editing focused Backend regressions pass
+
+- Developer-reported local Backend suite: **51/51 passed** across MLX-Gen image generation/editing, image-edit API, multimodal capability registry, ChatAssetManager and Chat Asset API.
+- The run also confirms the duplicate empty capability-profile registration regression is fixed by commit `342f8e6a2a768bdc50cbc7ac7c519bcb15ec9957`.
+- This is focused Backend unit-test evidence only. Compile/static checks, Desktop tests, real Apple Silicon image-to-image/inpainting and visual/save-reload acceptance remain pending. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — Batch 2 Image Asset Management focused Backend validation passed
 
 - Developer-reported local focused suite: **51 tests passed** across ChatAssetManager, Chat Asset API and AgentContainer Computer Use composition.
