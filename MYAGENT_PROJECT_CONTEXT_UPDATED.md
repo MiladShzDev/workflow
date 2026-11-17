@@ -406,3 +406,11 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - Inpainting is enabled only when the exact selected model's capability JSON explicitly advertises mask support. Image-to-image modes are selected from the model's declared capability response; no model-name inference or fallback.
 - Focused regression source was added for task/mode/mask parsing, capability-registry evidence merging and Desktop service request handling. Local validation and real Apple Silicon visual QA remain pending.
 - Details: docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md, docs/roadmap/MULTIMODAL_CHAT_DELIVERY_PLAN.md, docs/history/VALIDATION_LOG.md.
+
+### Batch 6 — Desktop Flutter validation update (2026-11-17; DEVELOPER-REPORTED)
+
+- Focused image/chat/native-inference Flutter tests passed **102/102**.
+- Full Desktop `flutter test` passed **603/603** after commit `c3cd7000d5c24f3a55e77f2e0fb5f8be15e9d916`.
+- The generated-image timeline test now verifies distinct keys for the image card and its inner Image. This closes the current Flutter test-suite gate only.
+- Flutter formatter/analyzer follow-up, full Backend validation, and real Apple Silicon model/performance/offline/full-chat acceptance remain pending. Batch 6 is not yet accepted.
+- Evidence: `docs/history/VALIDATION_LOG.md`; procedure: `docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md`.
