@@ -72,7 +72,7 @@ void main() {
     (tester) async {
       const assetId = 'ast_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
       final imageBytes = base64Decode(
-        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC0lEQVR42mP8/x8AAwMCAO+/6XcAAAAASUVORK5CYII=',
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC',
       );
       String? savedAssetId;
       String? savedRequestId;
