@@ -622,3 +622,7 @@
 
 - Corrected analyzer findings introduced by the previous null-aware syntax cleanup: nullable map values now use nullable map spreads, and the optional sidecar label uses a null-check pattern.
 - Post-change analyzer and focused test validation are pending; no clean analyzer/test result is claimed.
+
+## 2026-11-17 — Final scoped analyzer lint correction
+
+- Applied the remaining `use_null_aware_elements` cleanup in `provider_panel.dart` using a null-aware map element. Post-change analyzer and regression validation are pending.
