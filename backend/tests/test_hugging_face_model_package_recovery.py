@@ -118,5 +118,31 @@ class HuggingFaceModelPackageRecoveryTests(unittest.TestCase):
         asyncio.run(run())
 
 
+    def test_image_package_type_survives_task_journal_recovery(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            first = HuggingFaceModelPackageTaskManager()
+            record = _Task(
+                task_id="3" * 32,
+                repo_id="org/image-model",
+                revision="d" * 40,
+                files=[{
+                    "filename": "model_index.json",
+                    "sha256": None,
+                    "git_sha1": "a" * 40,
+                    "size_bytes": 128,
+                }],
+                root=str(root),
+                package_type="mlx_image",
+                status="completed",
+            )
+            first._persist(record)
+            restored = HuggingFaceModelPackageTaskManager()
+            asyncio.run(restored.recover(str(root)))
+            task = asyncio.run(restored.get(record.task_id))
+            self.assertIsNotNone(task)
+            self.assertEqual(task["package_type"], "mlx_image")
+
+
 if __name__ == "__main__":
     unittest.main()
