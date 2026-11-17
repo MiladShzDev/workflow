@@ -130,6 +130,10 @@ void main() {
             'model_kind': 'gguf',
             'model_path': model.path,
             'mmproj_path': '${directory.path}/mmproj-a.gguf',
+            'capability_profile': {
+              'source': 'manual',
+              'capabilities': ['chat', 'text-generation', 'vision', 'image-input'],
+            },
           },
         }],
       }), 200)),
@@ -138,9 +142,11 @@ void main() {
     final provider = (await ProviderDefinitionService.list()).single;
     expect(provider['capabilities'], isNot(contains('vision')));
     expect(provider['capabilities'], isNot(contains('image-input')));
+    final configuration = provider['configuration'] as Map;
+    expect(configuration.containsKey('mmproj_path'), isFalse);
     expect(
-      (provider['configuration'] as Map).containsKey('mmproj_path'),
-      isFalse,
+      (configuration['capability_profile'] as Map)['capabilities'],
+      isNot(contains('vision')),
     );
   });
 
