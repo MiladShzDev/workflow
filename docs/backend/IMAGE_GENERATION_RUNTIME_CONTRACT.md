@@ -97,12 +97,13 @@ Recommended focused Backend command (from `backend/`):
 
 ```bash
 python -m unittest \
+  tests.test_model_source_contract \
   tests.test_hugging_face_review \
   tests.test_hugging_face_model_package_download \
   tests.test_hugging_face_model_package_recovery \
   tests.test_native_inference_download_api \
   tests.test_image_generation_mlx -v
-python -m compileall -q agent/inference/model_package_downloader.py agent/inference/hugging_face_model_package_tasks.py agent/inference/image_generation_mlx.py agent/inference/hugging_face_review.py api/native_inference.py api/image_generation.py main.py tests/test_hugging_face_review.py tests/test_hugging_face_model_package_download.py tests/test_native_inference_download_api.py tests/test_image_generation_mlx.py
+python -m compileall -q agent/inference/model_sources.py agent/inference/model_package_downloader.py agent/inference/hugging_face_model_package_tasks.py agent/inference/image_generation_mlx.py agent/inference/hugging_face_review.py api/native_inference.py api/image_generation.py main.py tests/test_model_source_contract.py tests/test_hugging_face_review.py tests/test_hugging_face_model_package_download.py tests/test_native_inference_download_api.py tests/test_image_generation_mlx.py
 git diff --check
 ```
 
