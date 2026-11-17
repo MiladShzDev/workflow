@@ -194,19 +194,29 @@ class MlxGenImageGenerationAdapter:
         try:
             stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=timeout)
         except asyncio.CancelledError:
-            process.terminate()
+            if process.returncode is None:
+                try:
+                    process.terminate()
+                except ProcessLookupError:
+                    pass
             try:
                 await asyncio.wait_for(process.wait(), timeout=5)
             except asyncio.TimeoutError:
-                process.kill()
+                if process.returncode is None:
+                    process.kill()
                 await process.wait()
             raise
         except asyncio.TimeoutError as exc:
-            process.terminate()
+            if process.returncode is None:
+                try:
+                    process.terminate()
+                except ProcessLookupError:
+                    pass
             try:
                 await asyncio.wait_for(process.wait(), timeout=5)
             except asyncio.TimeoutError:
-                process.kill()
+                if process.returncode is None:
+                    process.kill()
                 await process.wait()
             raise MlxGenError("IMAGE_GENERATION_TIMED_OUT") from exc
         return process.returncode, stdout, stderr[-self._MAX_STDERR_BYTES:]
@@ -232,7 +242,10 @@ class MlxGenImageGenerationAdapter:
     async def activate(self, repo_id: str, revision: str) -> dict[str, Any]:
         if sys.platform != "darwin" or platform.machine().lower() not in {"arm64", "aarch64"}:
             raise MlxGenError("IMAGE_RUNTIME_REQUIRES_APPLE_SILICON")
-        profile = self._profiler.profile_system()
+        try:
+            profile = self._profiler.profile_system()
+        except RuntimeError as exc:
+            raise MlxGenError("IMAGE_SYSTEM_PROFILE_UNAVAILABLE") from exc
         if profile.available_ram_bytes < self.MIN_AVAILABLE_RAM_BYTES:
             raise MlxGenError("IMAGE_MODEL_RESOURCE_LIMIT_EXCEEDED")
         if SystemProfiler._metal_support() is not True:
@@ -323,7 +336,10 @@ class MlxGenImageGenerationAdapter:
                 or activation.get("model_fingerprint") != model_fingerprint
             ):
                 raise MlxGenError("IMAGE_MODEL_ACTIVATION_STALE")
-            profile = self._profiler.profile_system()
+            try:
+                profile = self._profiler.profile_system()
+            except RuntimeError as exc:
+                raise MlxGenError("IMAGE_SYSTEM_PROFILE_UNAVAILABLE") from exc
             if profile.available_ram_bytes < self.MIN_AVAILABLE_RAM_BYTES:
                 raise MlxGenError("IMAGE_MODEL_RESOURCE_LIMIT_EXCEEDED")
 
