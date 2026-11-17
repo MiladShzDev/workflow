@@ -249,6 +249,58 @@ class MlxGenImageGenerationAdapter:
                     return True
         return False
 
+
+    @staticmethod
+    def _has_public_task(value: Any, expected: str) -> bool:
+        expected = expected.lower().replace("_", "-")
+        if isinstance(value, list):
+            return any(MlxGenImageGenerationAdapter._has_public_task(item, expected) for item in value)
+        if not isinstance(value, dict):
+            return False
+        for key, item in value.items():
+            if key in {"task", "public_task"} and isinstance(item, str):
+                if item.lower().replace("_", "-") == expected:
+                    return True
+            if key in {"tasks", "public_tasks"}:
+                candidates = item if isinstance(item, list) else [item]
+                if any(isinstance(candidate, str) and candidate.lower().replace("_", "-") == expected for candidate in candidates):
+                    return True
+            if isinstance(item, (dict, list)) and MlxGenImageGenerationAdapter._has_public_task(item, expected):
+                return True
+        return False
+
+    @staticmethod
+    def _image_edit_capabilities(value: Any) -> dict[str, Any]:
+        modes: set[str] = set()
+        mask = False
+        def visit(item: Any) -> None:
+            nonlocal mask
+            if isinstance(item, list):
+                for child in item:
+                    visit(child)
+            elif isinstance(item, dict):
+                for key, child in item.items():
+                    if key in {"i2i_modes", "image_to_image_modes", "internal_modes", "internal_mode", "i2i_mode"}:
+                        candidates = child if isinstance(child, list) else [child]
+                        for candidate in candidates:
+                            if isinstance(candidate, str):
+                                mode = candidate.lower().replace("_", "-")
+                                if mode in {"edit-reference", "edit"}:
+                                    modes.add("edit")
+                                elif mode in {"latent-img2img", "latent"}:
+                                    modes.add("variation")
+                    if key in {"supports_mask", "supports_inpaint", "supports_masked_edit"} and child is True:
+                        mask = True
+                    if isinstance(child, (dict, list)):
+                        visit(child)
+        visit(value)
+        supported = MlxGenImageGenerationAdapter._has_public_task(value, "image-to-image")
+        return {
+            "supported": supported,
+            "modes": sorted(modes) if supported else [],
+            "supports_mask": supported and mask,
+        }
+
     async def activate(self, repo_id: str, revision: str) -> dict[str, Any]:
         if sys.platform != "darwin" or platform.machine().lower() not in {"arm64", "aarch64"}:
             raise MlxGenError("IMAGE_RUNTIME_REQUIRES_APPLE_SILICON")
@@ -281,6 +333,7 @@ class MlxGenImageGenerationAdapter:
             raise MlxGenError("IMAGE_MODEL_CAPABILITY_PROBE_INVALID") from exc
         if not self._has_text_to_image(capabilities):
             raise MlxGenError("IMAGE_GENERATION_CAPABILITY_UNSUPPORTED")
+        editing = self._image_edit_capabilities(capabilities)
         executable_digest = await asyncio.to_thread(self._sha256_file, executable)
         runtime_fingerprint = hashlib.sha256(
             f"mlx-gen:{self.EXPECTED_VERSION}:{executable_digest}".encode("ascii")
@@ -298,6 +351,7 @@ class MlxGenImageGenerationAdapter:
             "model_fingerprint": model_fingerprint,
             "model_stat_fingerprint": model_stat_fingerprint,
             "capability": "image_generation",
+            "image_editing": editing,
             "capability_state": "declared",
             "available_ram_bytes": profile.available_ram_bytes,
             "minimum_ram_bytes": self.MIN_AVAILABLE_RAM_BYTES,
