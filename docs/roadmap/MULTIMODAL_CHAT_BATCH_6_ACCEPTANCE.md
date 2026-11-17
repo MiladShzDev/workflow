@@ -40,7 +40,17 @@ python -m compileall -q agent api core tests
 If Ruff 0.17.5 is installed in the project virtual environment:
 
 ```bash
-python -m ruff check agent/inference api tests
+python -m ruff check \\
+  agent/inference/image_generation_mlx.py \\
+  agent/inference/multimodal_capabilities.py \\
+  agent/inference/chat_asset_manager.py \\
+  api/image_generation.py \\
+  api/chat_assets.py \\
+  tests/test_image_generation_mlx.py \\
+  tests/test_image_generation_api.py \\
+  tests/test_chat_asset_manager.py \\
+  tests/test_chat_asset_api.py \\
+  tests/test_multimodal_chat_image_lifecycle.py
 ```
 
 ### Flutter Desktop — full test suite
