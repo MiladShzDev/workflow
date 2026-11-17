@@ -1,3 +1,8 @@
+## 2026-11-17 — Provider panel analyzer/formatter feedback (CLEANUP PENDING)
+
+- Developer-reported scoped analyzer output: 22 diagnostics (4 warnings, 18 infos; no errors shown), including unused declarations in `lib/main.dart`. The targeted formatter dry run reports that `provider_panel.dart` and `provider_panel_dynamic_test.dart` need formatting.
+- These checks are not clean; no formatter PASS is claimed. The previously recorded 28/28 focused regression suite remains the latest test evidence. Follow-up cleanup and local reruns are pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — Provider panel GGUF Widget test fixture follow-up (REVALIDATION PENDING)
 
 - Corrected the GGUF sidecar Provider-panel Widget fixture to avoid asynchronous filesystem operations inside the `testWidgets` FakeAsync zone and to use bounded frame pumps.
