@@ -880,3 +880,15 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Evidence is developer-provided terminal output; the assistant did not execute these local commands.
 - Still pending: final formatter check, Flutter analyzer follow-up (previous run reported 115 diagnostics, no errors), full Backend suite/compile/static checks, and all real Apple Silicon MLX runtime, RAM/latency/quality/stability, offline, cancellation and full ordinary-Chat conversation acceptance gates.
 - Status: **DESKTOP FLUTTER TEST GATE PASSED; BATCH 6 AND MULTIMODAL ACCEPTANCE PENDING**.
+
+
+## 2026-11-17 — Batch 6 full Desktop suite and formatter dry-run (DEVELOPER-REPORTED)
+
+- Developer supplied terminal output after fast-forward pull to root-context commit `2b9ca1fd5` (implementation source unchanged from the previously validated main revision).
+- Full Desktop `flutter test`: **603 tests passed; 0 failures** (`All tests passed!`). This is a fresh full-suite run and confirms the focused 102-test pass recorded above.
+- Formatter check command: `dart format --output=none --set-exit-if-changed lib test`. It reported **118 files scanned, 101 files would change**. Because `--output=none` was used, this is a dry-run report; it does not establish that files were rewritten. Formatting gate is **NOT PASSED**; broad formatting changes are intentionally not applied.
+- The shell was already in `desktop`; the extra `cd desktop` returned “No such file or directory”. Subsequent Flutter and formatter commands still ran from the correct Desktop directory, as confirmed by test paths.
+- Previous post-fix analyzer run: **110 info diagnostics, 0 warnings, 0 errors** (developer-reported). No fresh analyzer run was included in this terminal output.
+- Evidence is developer-provided; assistant did not execute local commands.
+- Remaining: review formatter scope and analyzer infos safely, then complete real Apple Silicon MLX model/performance/RAM/visual quality/stability/offline/cancellation and full ordinary-Chat acceptance.
+- Status: **FULL DESKTOP TEST GATE PASSED; FORMATTER GATE OPEN; BATCH 6 NOT ACCEPTED**.
