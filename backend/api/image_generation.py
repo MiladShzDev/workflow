@@ -189,7 +189,10 @@ async def activate_image_model(payload: dict, request: Request):
     ):
         raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_MODEL_ACTIVATION"})
     try:
-        activation = await _adapter(request).activate(payload["repo_id"], payload["revision"])
+        activation = await _await_with_disconnect(
+            request,
+            _adapter(request).activate(payload["repo_id"], payload["revision"]),
+        )
     except MlxGenError as exc:
         _raise_error(exc)
     activations = getattr(request.app.state, "image_generation_activations", None)
