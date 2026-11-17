@@ -137,7 +137,9 @@ class ChatAssetManager:
     ) -> int:
         """Release selected transient assets for one terminal request."""
         identities = (request_id,) if conversation_id is None else (request_id, conversation_id)
-        if purpose is not None and purpose not in {"input", "generated"}:
+        if purpose is not None and (
+            not isinstance(purpose, str) or purpose not in {"input", "generated"}
+        ):
             raise ChatAssetError("invalid_asset_purpose")
         if any(
             not isinstance(value, str) or not value.strip() or len(value) > 128
@@ -274,7 +276,7 @@ class ChatAssetManager:
             raise ChatAssetError("asset_storage_unavailable") from exc
 
     def _read_saved_metadata_locked(self, asset_id: str) -> dict[str, Any] | None:
-        if not self._ASSET_ID.fullmatch(asset_id):
+        if not isinstance(asset_id, str) or not self._ASSET_ID.fullmatch(asset_id):
             return None
         try:
             root = self._safe_asset_root(create=False)
