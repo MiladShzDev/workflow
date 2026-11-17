@@ -3754,7 +3754,10 @@ class AgentHome extends StatelessWidget {
                   )
                       ? selectedImageModelId
                       : null,
-                  hint: const Text('Image model', overflow: TextOverflow.ellipsis),
+                  hint: Text(
+                    imageModels.isEmpty ? 'No image model' : 'Image model',
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   items: imageModels.map((model) {
                     final id = model['model_id'] as String;
                     return DropdownMenuItem<String>(
