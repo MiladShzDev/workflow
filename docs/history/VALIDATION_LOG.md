@@ -1192,3 +1192,9 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Applied narrow style-only edits on `main` to `desktop/lib/main.dart`, `desktop/lib/screens/provider_panel.dart` and `desktop/lib/services/provider_definition_service.dart`. No behavior change was intended; the analyzer has not yet been rerun against these edits.
 - **Post-change analyzer validation pending.** Dart formatting is also still pending for the previously identified `desktop/lib/screens/provider_panel.dart` and `desktop/test/screens/provider_panel_dynamic_test.dart`; no formatter pass is claimed.
 - The previously developer-reported focused eight-file Chat/provider suite remains **45/45 passed** on its tested revision; it has not yet been rerun after this style-only cleanup.
+
+## 2026-11-17 — Follow-up analyzer correction (post-change validation pending)
+
+- Developer-reported scoped analyzer after the prior style cleanup: **5 warnings and 2 info diagnostics**, with no error diagnostics. The warnings were caused by incorrectly applying null-aware collection markers to non-null map keys/list elements; the two remaining infos were conditional map-entry null checks.
+- Corrected the collection expressions using nullable map spreads and a null-check pattern for the optional sidecar label. No behavior change is intended.
+- The latest source commits are on `main`; rerun the same seven-path analyzer command before claiming a clean result. Focused regression tests and Dart formatting have not yet been rerun for this correction.
