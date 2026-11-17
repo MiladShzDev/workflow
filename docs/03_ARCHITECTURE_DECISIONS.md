@@ -42,7 +42,7 @@
 
 **Protocol:** `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`.
 
-**Status:** Backend contract and focused test source plus architecture/roadmap documentation are committed on `main`. Local Backend tests and compile checks remain pending; no validation PASS is claimed.
+**Status:** Backend contract and registry remain committed on `main`; Batch 5 amends the task-selection surface with a bounded, user-visible Auto capability mode while preserving manual exact-model selection. Batch 5 source implementation is committed; developer-local validation is pending and no new PASS is claimed.
 
 ---
 
