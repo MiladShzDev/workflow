@@ -3285,7 +3285,7 @@ Fresh local AX evidence:
           'content-type': 'application/json',
         },
         body: jsonEncode({'repo_id': repoId.trim(), 'revision': revision}),
-      ).timeout(const Duration(seconds: 90));
+      ).timeout(const Duration(minutes: 10));
       final decoded = jsonDecode(response.body);
       if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
           decoded['activation'] is! Map || decoded['capability_state'] != 'declared' ||
