@@ -1,0 +1,139 @@
+# Multimodal Chat Contract
+
+**Status:** Batch 1 contract baseline; capability registry source added; local validation pending  
+**Decision:** ADR-083  
+**Scope:** Ordinary Chat orchestration for text, image understanding, image generation and image editing. This contract does not change Computer Use.
+
+## 1. Accepted execution policy
+
+The accepted MYAGENT policy is fixed for this delivery:
+
+| Dimension | Decision | Enforcement |
+|---|---|---|
+| Execution | Local only | A selected model/runtime must be local. No cloud/API execution, remote fallback or remote asset transfer. |
+| Routing | Manual | The user selects the exact model for the requested capability. No automatic ranking, model substitution, fan-out or fallback. |
+| Quality | Highest quality | Use the highest-quality supported execution profile for the exact selected model/runtime. Do not silently trade quality for speed. |
+
+The quality target is not a benchmark ranking. MYAGENT does not yet have comparable, validated quality scores across local models and engines. The user remains responsible for choosing the model; an adapter may expose only documented, supported quality settings.
+
+## 2. Capability vocabulary
+
+The canonical task identifiers for this chat capability are:
+
+- `text_generation`
+- `image_understanding`
+- `image_generation`
+- `image_editing`
+
+A capability belongs to an exact model/runtime identity. A model's family name, catalog metadata, file extension, UI label or another model's capability is not runtime evidence.
+
+## 3. Request and routing boundary
+
+The target flow is:
+
+```text
+Flutter Desktop — one ordinary Chat conversation
+        |
+        v
+Manual task + local model selection
+        |
+        v
+FastAPI Multimodal Request Orchestrator
+        |
+        v
+Local Multimodal Capability Registry
+        |
+        | exact selected runtime_id + model_id + task
+        v
+One eligible local inference adapter
+        |
+        v
+Typed result / generated local asset reference
+        |
+        v
+Same Chat conversation
+```
+
+The registry is a deterministic admission boundary, not an automatic router. It resolves only the exact model/runtime selected by the user. A missing model or capability fails closed; another model is never selected implicitly.
+
+The current text and vision adapters remain independent: Local GGUF text uses its existing CLI path; GGUF image understanding uses the verified one-shot vision server and adjacent projector; Local Ollama image understanding requires the selected model's live `/api/show` vision capability. This Batch does not replace those routes.
+
+## 4. Capability evidence
+
+Evidence states are distinct:
+
+- **Declared:** catalog/provider metadata says the capability may exist.
+- **Verified:** a bounded runtime probe or successful capability-specific validation proves it for the exact model/runtime.
+- **Manual:** the user has explicitly selected a model or supplied a preference. Manual input does not create runtime evidence.
+
+Only **Verified** evidence admits execution. Declared-only capabilities remain visible as unavailable/not verified. Evidence should be bound to the exact model identity and runtime identity/version; where available, include immutable model revision or artifact digest, runtime artifact digest, target architecture, probe/test identifier and observation time.
+
+## 5. Model and runtime selection
+
+A selection is an opaque pair:
+
+- `runtime_id`
+- `model_id`
+
+These identifiers are not filesystem paths. The Backend resolves them through its existing managed model/runtime inventory and applies the existing path, digest, signature and runtime-verification rules. The Desktop must not send arbitrary executable paths or ask the model to choose another model.
+
+Batch 1 adds a pure Backend capability contract and registry. It does not yet populate the registry from model discovery or dispatch generation/editing.
+
+## 6. Request identity and payload boundary
+
+A future multimodal request must carry:
+
+- opaque `request_id` and conversation identity;
+- one explicit task identifier;
+- exact user-selected `runtime_id` and `model_id`;
+- bounded prompt/instruction;
+- opaque managed asset identifiers for image input, where required;
+- a versioned quality profile identifier supported by that adapter.
+
+Do not place raw local filesystem paths in the Chat transcript, API response, provider context or telemetry. Image bytes remain transient in the current attachment path. Persistent/reusable generated outputs require the separate Asset Management contract before generation/editing is enabled.
+
+## 7. Failure and lifecycle semantics
+
+Stable failure categories include:
+
+- `MODEL_SELECTION_REQUIRED`
+- `SELECTED_MODEL_NOT_FOUND`
+- `CAPABILITY_UNSUPPORTED`
+- `CAPABILITY_NOT_VERIFIED`
+- `LOCAL_RUNTIME_UNAVAILABLE`
+- `MODEL_RESOURCE_LIMIT_EXCEEDED`
+- `MODEL_EXECUTION_FAILED`
+- `REQUEST_CANCELLED`
+- `REQUEST_TIMED_OUT`
+
+No failure category permits cloud fallback, automatic model substitution or a second execution. Request cancellation, timeout, process cleanup and resource release must be bound to the same request identity. A partial successful stage remains reportable if a later stage fails; completed stages must not be silently repeated.
+
+## 8. Security and ownership
+
+- Providers and inference adapters reason or generate content; they do not mutate Workspace or arbitrary filesystem paths.
+- Model output remains untrusted. Workspace changes continue exclusively through ActionProtocol → ActionValidator → ActionExecutor.
+- Asset reads/writes are owned by the future Backend Asset Management boundary; model adapters receive bounded in-memory bytes or opaque asset handles, never ambient filesystem authority.
+- Computer Use remains text-only. No image, screenshot, generated image, binary or multimodal payload is sent to its model/runtime.
+- Remote endpoints and cloud model IDs are not valid targets for this capability.
+
+## 9. Current support versus target scope
+
+| Capability | Current repository evidence | Batch 1 result |
+|---|---|---|
+| Text generation | Local GGUF and Local Ollama adapters exist | Existing behavior retained |
+| Image understanding | GGUF vision and Ollama vision paths exist with capability checks | Existing behavior retained; registry contract added |
+| Image generation | No accepted local generation adapter/runtime found in the reviewed source | Not executable; capability remains unavailable |
+| Image editing | No accepted local editing adapter/runtime found in the reviewed source | Not executable; capability remains unavailable |
+
+Do not mark image generation/editing as supported because a model catalog or Web provider declares it. The relevant local engine, model lifecycle, security review and real-model validation must exist first.
+
+## 10. Delivery sequence
+
+1. **Batch 1 — Capability contracts and manual local admission:** this document, ADR-083, typed Backend capability registry and focused tests.
+2. **Batch 2 — Asset Management:** bounded local asset identities, transient input handling, generated-output lifecycle, retention and cleanup.
+3. **Batch 3 — Local image generation runtime:** runtime/model compatibility, verified artifacts, quality profiles, cancellation/resource limits and real-model tests.
+4. **Batch 4 — Local image editing runtime:** image-to-image/inpainting contracts, source/output asset lineage, safety and real-model tests.
+5. **Batch 5 — Unified Chat orchestration/UI:** explicit task/model selection, staged progress, same-conversation results and partial-failure semantics.
+6. **Batch 6 — End-to-end acceptance:** local-only/network isolation, cancellation, memory pressure, persistence/privacy, packaged Desktop and model-quality acceptance.
+
+Native Inference / Phase 25.7 remains OPEN / NOT ACCEPTED until its existing release, lifecycle, provider-integration and packaged acceptance gates are satisfied. This multimodal contract does not waive them.
