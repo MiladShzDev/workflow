@@ -282,6 +282,7 @@ class ConversationTimeline extends StatelessWidget {
                         requestId: message['request_id']?.toString(),
                         conversationId: conversationId,
                         initialBytes: imageBytes,
+                        alreadySaved: message['image_saved'] == true,
                         onSave: onSaveImage,
                       ),
                     if (text.isNotEmpty)
@@ -310,6 +311,7 @@ class _ConversationImageAssetCard extends StatefulWidget {
     required this.requestId,
     required this.conversationId,
     required this.initialBytes,
+    required this.alreadySaved,
     required this.onSave,
   });
 
@@ -317,6 +319,7 @@ class _ConversationImageAssetCard extends StatefulWidget {
   final String? requestId;
   final String? conversationId;
   final Uint8List? initialBytes;
+  final bool alreadySaved;
   final Future<void> Function(String, String, String)? onSave;
 
   @override
@@ -414,7 +417,7 @@ class _ConversationImageAssetCardState extends State<_ConversationImageAssetCard
             future: _metadataFuture,
             builder: (context, snapshot) {
               final metadata = snapshot.data;
-              final canSave = metadata?['saved'] == false &&
+              final canSave = !widget.alreadySaved && metadata?['saved'] == false &&
                   widget.requestId != null &&
                   widget.conversationId != null &&
                   widget.onSave != null;
