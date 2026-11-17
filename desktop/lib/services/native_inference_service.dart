@@ -1746,7 +1746,9 @@ Fresh local AX evidence:
         prompt.trim().isEmpty ||
         requestId.trim().isEmpty ||
         conversationId.trim().isEmpty) {
-      throw ArgumentError('A verified image model selection and request ownership are required.');
+      throw ArgumentError(
+        'An activated image model selection and request ownership are required.',
+      );
     }
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
