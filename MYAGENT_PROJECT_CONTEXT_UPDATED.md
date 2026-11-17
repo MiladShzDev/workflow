@@ -460,3 +460,9 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - Full Desktop analyzer: **108 info diagnostics**, no warning/error diagnostics shown; two deprecated dropdown diagnostics disappeared after the migration. Analyzer is not lint-clean.
 - Formatter check found `test/unified_image_chat_controls_test.dart` would change (1 of 2 files); because `--output=none` was used, no formatting was applied. Formatter gate remains pending.
 - Batch 6 remains OPEN / NOT ACCEPTED pending real Apple Silicon MLX and full device/end-to-end acceptance.
+
+## 2026-11-17 — Focused formatter validation PASS
+
+- Developer formatted the image-chat widget test and reran the scoped check-only formatter command; result: 2 files, 0 changed (PASS).
+- The formatting edit is currently local only; its exact diff must be reviewed and synchronized to main before considering the repository source formatted. Focused widget test: 3 passed. Full analyzer: 108 info diagnostics, no warnings/errors shown.
+- Batch 6 remains OPEN / NOT ACCEPTED pending real Apple Silicon MLX and full device/end-to-end acceptance.
