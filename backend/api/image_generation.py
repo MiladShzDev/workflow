@@ -86,7 +86,7 @@ async def _await_with_disconnect(request: Request, operation):
                 )
             await asyncio.wait({task}, timeout=0.2)
         return await task
-    except asyncio.CancelledError:
+    except BaseException:
         if not task.done():
             task.cancel()
             try:
