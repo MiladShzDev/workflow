@@ -1,0 +1,109 @@
+import base64
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from agent.inference.chat_asset_manager import ChatAssetManager
+from api.chat_assets import router
+
+
+_PNG = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/6XcAAAAASUVORK5CYII="
+)
+
+
+class ChatAssetApiTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name) / "app-state"
+        self.root.mkdir(mode=0o700)
+        self.manager = ChatAssetManager(self.root)
+        app = FastAPI()
+        app.state.chat_asset_manager = self.manager
+        app.include_router(router)
+        self.client = TestClient(app)
+        self.auth_patch = patch("api.local_client_auth._LOCAL_CLIENT_TOKEN", "a" * 64)
+        self.auth_patch.start()
+        self.headers = {"Authorization": "Bearer " + "a" * 64}
+
+    def tearDown(self):
+        self.auth_patch.stop()
+        self.manager.close()
+        self.temporary.cleanup()
+
+    def test_transient_upload_returns_opaque_metadata_and_content(self):
+        response = self.client.post(
+            "/api/v1/chat-assets/transient",
+            headers=self.headers,
+            json={
+                "image_base64": base64.b64encode(_PNG).decode("ascii"),
+                "media_type": "image/png",
+            },
+        )
+        self.assertEqual(response.status_code, 201)
+        metadata = response.json()
+        self.assertEqual(metadata["purpose"], "input")
+        self.assertFalse(metadata["saved"])
+        self.assertNotIn("path", metadata)
+        self.assertNotIn("image_base64", metadata)
+
+        content = self.client.get(
+            f"/api/v1/chat-assets/{metadata['asset_id']}/content",
+            headers=self.headers,
+        )
+        self.assertEqual(content.status_code, 200)
+        self.assertEqual(content.content, _PNG)
+        self.assertEqual(content.headers["cache-control"], "no-store")
+        self.assertFalse((self.root / "assets").exists())
+
+    def test_transient_input_save_endpoint_is_rejected(self):
+        metadata = self.manager.create_transient(_PNG, "image/png")
+        response = self.client.post(
+            f"/api/v1/chat-assets/{metadata['asset_id']}/save",
+            headers=self.headers,
+        )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "ONLY_GENERATED_ASSETS_CAN_BE_SAVED",
+        )
+
+    def test_generated_asset_can_be_saved_only_by_explicit_endpoint(self):
+        source = self.manager.create_transient(_PNG, "image/png")
+        generated = self.manager.create_transient(
+            _PNG, "image/png", purpose="generated", source_asset_id=source["asset_id"]
+        )
+        self.assertFalse((self.root / "assets").exists())
+
+        response = self.client.post(
+            f"/api/v1/chat-assets/{generated['asset_id']}/save",
+            headers=self.headers,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["saved"])
+        self.assertEqual(response.json()["source_asset_id"], source["asset_id"])
+
+        listing = self.client.get("/api/v1/chat-assets", headers=self.headers)
+        self.assertEqual(listing.status_code, 200)
+        self.assertEqual(len(listing.json()["assets"]), 1)
+
+    def test_invalid_base64_is_rejected_before_asset_creation(self):
+        response = self.client.post(
+            "/api/v1/chat-assets/transient",
+            headers=self.headers,
+            json={"image_base64": "not base64!", "media_type": "image/png"},
+        )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["detail"]["code"], "INVALID_IMAGE_ENCODING")
+
+    def test_asset_endpoints_require_local_desktop_authentication(self):
+        response = self.client.get("/api/v1/chat-assets")
+        self.assertEqual(response.status_code, 401)
+
+
+if __name__ == "__main__":
+    unittest.main()
