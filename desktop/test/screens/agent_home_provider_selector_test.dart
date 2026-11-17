@@ -289,7 +289,10 @@ void main() {
             providers: providers,
             selectedProviderId: active,
             selectedProviderIds: selected,
-            onSelectedProviderIdsChanged: (value) => setState(() => selected = value),
+            onSelectedProviderIdsChanged: (value) => setState(() {
+              selected = value;
+              if (active != null && !selected.contains(active)) active = null;
+            }),
             providersLoading: false,
             computerUseEnabled: false,
             onComputerUseChanged: (_) {},
@@ -328,6 +331,16 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('chat-model-chip-local-model')));
     await tester.pump();
     expect(active, 'local-model');
+
+    final speechOption = tester.widget<CheckboxListTile>(
+      find.byKey(const ValueKey<String>('chat-model-option-voice-model-tts')),
+    );
+    expect(speechOption.onChanged, isNull);
+    await tester.tap(find.byTooltip('Remove model from Chat'));
+    await tester.pump();
+    expect(selected, isEmpty);
+    expect(active, isNull);
+    expect(find.byKey(const ValueKey<String>('chat-selected-model-rail')), findsNothing);
   });
 
   testWidgets('main chat explains how to add a provider when none are active', (tester) async {

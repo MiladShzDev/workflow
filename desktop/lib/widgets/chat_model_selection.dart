@@ -232,8 +232,8 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
         side: BorderSide(color: MyAgentTokens.primaryBright.withValues(alpha: 0.22)),
       ),
       child: SizedBox(
-        width: width < 760 ? width - 56 : 720,
-        height: (viewport.height - 56).clamp(320.0, 620.0),
+        width: width < 760 ? width - 56 : 720.0,
+        height: (viewport.height - 56).clamp(320.0, 620.0).toDouble(),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -414,7 +414,7 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
         subtitle: Text(
           selectable
               ? (local ? 'Local Provider · Ready for Chat selection' : 'Provider · Ready for Chat selection')
-              : specialty.unavailableReason,
+              : (specialty.unavailableReason.isEmpty ? 'This model does not expose a Chat-compatible text generation path.' : specialty.unavailableReason),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontSize: 11, color: MyAgentTokens.textMuted),
