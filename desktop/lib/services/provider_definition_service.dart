@@ -111,6 +111,26 @@ class ProviderDefinitionService {
         if (!capabilities.contains(capability)) capabilities.add(capability);
       }
     }
+    final rawProfile = configuration['capability_profile'];
+    if (rawProfile is Map && rawProfile['capabilities'] is List) {
+      final profile = Map<String, dynamic>.from(rawProfile);
+      final profileCapabilities = List<String>.from(
+        (rawProfile['capabilities'] as List).whereType<String>(),
+      );
+      if (projectorPath == null) {
+        profileCapabilities.removeWhere(
+          (capability) => capability == 'vision' || capability == 'image-input',
+        );
+      } else {
+        for (final capability in const ['vision', 'image-input']) {
+          if (!profileCapabilities.contains(capability)) {
+            profileCapabilities.add(capability);
+          }
+        }
+      }
+      profile['capabilities'] = profileCapabilities;
+      configuration['capability_profile'] = profile;
+    }
     provider['configuration'] = configuration;
     provider['capabilities'] = capabilities;
   }
