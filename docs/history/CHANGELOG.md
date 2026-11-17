@@ -354,3 +354,11 @@
 - Integrated image model inventory and explicit revision activation into the existing Local AI Setup Downloaded Models page.
 - Reused the existing model package task/downloader and managed storage; GGUF remains the default catalog/package path.
 - Local validation and real Apple Silicon generation remain pending.
+
+## 2026-11-17 — Batch 4 local image editing source implementation (LOCAL VALIDATION PENDING)
+
+- Extended the managed MLX-Gen adapter with model-capability-gated image-to-image edit/reference and latent variation.
+- Added an authenticated request-bound edit API accepting opaque source and optional mask asset IDs. Inpainting requires explicit masked-edit support from the exact selected model capability response.
+- Source images remain unchanged; edited output is a new transient generated asset with source lineage and remains unsaved until explicit save.
+- Reused the existing local/offline process lifecycle and added Backend and Desktop regression source. Local tests, compileall, static checks and real Apple Silicon visual QA remain pending.
+- See the Batch 4 section in docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md and docs/roadmap/MULTIMODAL_CHAT_DELIVERY_PLAN.md.
