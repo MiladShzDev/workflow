@@ -38,6 +38,8 @@ class MultimodalCapabilityContractTests(unittest.TestCase):
             MultimodalExecutionPolicy(allow_fallback=True)
         with self.assertRaisesRegex(ValueError, "remote_execution_forbidden"):
             MultimodalExecutionPolicy(allow_remote=True)
+        with self.assertRaisesRegex(ValueError, "invalid_execution_policy_flag"):
+            MultimodalExecutionPolicy(allow_remote="false")
 
     def test_resolves_exact_user_selected_verified_capability(self):
         evidence = CapabilityEvidence(
