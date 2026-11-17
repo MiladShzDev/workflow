@@ -607,3 +607,10 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - Focused four-file provider/chat regression suite: **28/28 passed**.
 - The local GGUF/mmproj detail test now completes without the previously observed RenderFlex overflow.
 - This closes only the focused regression gate; full Desktop, analyzer/formatter and platform/device acceptance remain separate. See `docs/history/VALIDATION_LOG.md`.
+
+
+### Current validation follow-up — Chat model picker test (2026-11-17)
+
+- Latest developer-run focused eight-file Flutter suite: 43 passed, 1 failed. Failure was a Flutter test API finder-type mismatch: `scrollUntilVisible` requires a `Scrollable` finder, not the keyed `ListView` finder.
+- Test-only correction committed on `main`: `f3e482fe33c75181d95ebf9f67d12468769e04b2`. The test now finds the `Scrollable` descendant of the picker ListView.
+- Focused suite rerun is pending. No PASS is claimed for this correction.
