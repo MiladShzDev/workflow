@@ -2,7 +2,7 @@
 
 **Architecture decision:** ADR-083
 **Contract:** `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`
-**Status:** Batch 1 focused local validation confirmed (developer-reported); Batch 2 Backend source and tests committed on `main`, developer-local validation pending
+**Status:** Batch 1 focused local validation confirmed (developer-reported); Batch 2 source fix committed after first developer test failure; local revalidation pending
 **Execution policy:** local only · manual selection · highest quality
 
 ## Product outcome
@@ -36,6 +36,7 @@ This is a target, not a claim that all four capabilities currently work. Reposit
 - [x] Add authenticated local list/metadata/content/save/delete API; never return local paths.
 - [x] Add manager/API regression tests for ownership, decoder rejection, quotas, expiry, symlinks, traversal, integrity, partial writes and cleanup.
 - [ ] Developer local Backend tests, compileall and diff-check.
+- First developer run: 49 tests, 39 passed and 10 failed/errored due to macOS symlinked-ancestor path canonicalization; corrected in commits `d02ed72b85fc25bd466500c31abb775bc80ebd3e` and `3809cddd752def84f8d709892c1f918c2604f54f`. Revalidation remains required; see Validation Log.
 - [ ] Integrate inference adapters and Chat UI with opaque asset IDs (later orchestration batch; legacy Base64 routes remain unchanged).
 
 ### Batch 3 — Local image generation runtime
