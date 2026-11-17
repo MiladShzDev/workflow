@@ -192,7 +192,7 @@ class ProviderDefinitionService {
       configuration: {
         'model_kind': 'gguf',
         'model_path': normalizedPath,
-        if (detectedProjector != null) 'mmproj_path': detectedProjector,
+        ...?(detectedProjector == null ? null : {'mmproj_path': detectedProjector}),
         'body': {'model_path': normalizedPath, 'max_tokens': 512},
       },
       capabilities: [
