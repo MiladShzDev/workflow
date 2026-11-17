@@ -222,8 +222,12 @@ class _ProviderPanelState extends State<ProviderPanel> {
     try { models = await NativeInferenceService.listLocalOllamaModels(); } catch (_) { models = const []; }
     try {
       downloadedModels = (await NativeInferenceService.listManagedGgufModels())
-          .where((model) => !GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(
-                model['model_id']?.toString() ?? model['path']?.toString(),
+          .where((model) =>
+              !GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(
+                model['model_id']?.toString(),
+              ) &&
+              !GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(
+                model['path']?.toString(),
               ))
           .toList(growable: false);
     } catch (_) {
