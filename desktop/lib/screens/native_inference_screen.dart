@@ -1254,8 +1254,25 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       final slug = modelId.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
       final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
       final providerId = 'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}';
-      if (existing.any((provider) => provider['id'] == providerId)) {
-        if (mounted) setState(() => _providerPathsAddedToChat.add(path));
+      final existingProvider = existing.where((provider) => provider['id'] == providerId).firstOrNull;
+      if (existingProvider != null) {
+        final configuration = existingProvider['configuration'];
+        final existingPath = configuration is Map ? configuration['model_path'] : null;
+        if (existingProvider['provider_type'] != 'local' ||
+            existingPath != path ||
+            configuration is! Map ||
+            configuration['model_kind'] != 'gguf') {
+          throw StateError('A different Provider already uses this model identifier. Manage it in Settings → Providers.');
+        }
+        if (existingProvider['enabled'] != true) {
+          await ProviderDefinitionService.setEnabled(providerId, true);
+        }
+        if (mounted) {
+          setState(() => _providerPathsAddedToChat.add(path));
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('$modelId is now enabled in Chat providers.')),
+          );
+        }
         return;
       }
       await ProviderDefinitionService.createLocalGguf(
@@ -2002,7 +2019,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (!mounted) return;
       setState(() => _managedModels = models);
     } catch (_) {
-      // Keep the current model selection when the refresh fails.
+      // Keep the current downloaded-model inventory when refresh fails.
     } finally {
       if (mounted) setState(() => _loadingModels = false);
     }
