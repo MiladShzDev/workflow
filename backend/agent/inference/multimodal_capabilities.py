@@ -133,6 +133,8 @@ class MultimodalExecutionPolicy:
     allow_remote: bool = False
 
     def __post_init__(self) -> None:
+        if not isinstance(self.allow_remote, bool) or not isinstance(self.allow_fallback, bool):
+            raise ValueError("invalid_execution_policy_flag")
         if self.scope is not ExecutionScope.LOCAL or self.allow_remote:
             raise ValueError("remote_execution_forbidden")
         if self.routing is not RoutingMode.MANUAL:
