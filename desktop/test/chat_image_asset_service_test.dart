@@ -54,6 +54,27 @@ void main() {
     expect(loaded, bytes);
   });
 
+  test('reads saved image metadata without transient request identity', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/v1/chat-assets/$assetId');
+      expect(request.url.queryParameters, isEmpty);
+      return http.Response(jsonEncode({
+        'asset_id': assetId,
+        'purpose': 'generated',
+        'saved': true,
+        'width': 512,
+        'height': 512,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final metadata = await ChatImageAssetService.getMetadata(
+      assetId: assetId,
+      client: client,
+    );
+    expect(metadata['saved'], isTrue);
+    expect(metadata['width'], 512);
+  });
+
   test('creates a request-bound transient image input', () async {
     final bytes = Uint8List.fromList([1, 2, 3, 4]);
     final client = MockClient((request) async {
