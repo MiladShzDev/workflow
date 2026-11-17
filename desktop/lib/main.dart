@@ -3161,14 +3161,14 @@ class AgentHome extends StatelessWidget {
   final VoidCallback? onClearAttachment;
   final List<Map<String, dynamic>> imageModels;
   final String? selectedImageModelId;
-  final ValueChanged<String?> onImageModelChanged;
+  final ValueChanged<String?>? onImageModelChanged;
   final bool imageComposerEnabled;
-  final ValueChanged<bool> onImageComposerChanged;
+  final ValueChanged<bool>? onImageComposerChanged;
   final String imageTaskMode;
-  final ValueChanged<String> onImageTaskModeChanged;
+  final ValueChanged<String>? onImageTaskModeChanged;
   final String? selectedImageSourceLabel;
-  final VoidCallback onChooseImageSource;
-  final VoidCallback onClearImageSource;
+  final VoidCallback? onChooseImageSource;
+  final VoidCallback? onClearImageSource;
   final String? imageProgressLabel;
   final String? conversationId;
   final Future<void> Function(String, String, String)? onSaveGeneratedImage;
@@ -3212,14 +3212,14 @@ class AgentHome extends StatelessWidget {
     this.onClearAttachment,
     this.imageModels = const [],
     this.selectedImageModelId,
-    required this.onImageModelChanged,
+    this.onImageModelChanged,
     this.imageComposerEnabled = false,
-    required this.onImageComposerChanged,
+    this.onImageComposerChanged,
     this.imageTaskMode = 'auto',
-    required this.onImageTaskModeChanged,
+    this.onImageTaskModeChanged,
     this.selectedImageSourceLabel,
-    required this.onChooseImageSource,
-    required this.onClearImageSource,
+    this.onChooseImageSource,
+    this.onClearImageSource,
     this.imageProgressLabel,
     this.conversationId,
     this.onSaveGeneratedImage,
@@ -3433,15 +3433,15 @@ class AgentHome extends StatelessWidget {
                   ),
                 UnifiedImageChatControls(
                   enabled: imageComposerEnabled,
-                  onEnabledChanged: onImageComposerChanged,
+                  onEnabledChanged: onImageComposerChanged ?? (_) {},
                   models: imageModels,
                   selectedModelId: selectedImageModelId,
-                  onModelChanged: onImageModelChanged,
+                  onModelChanged: onImageModelChanged ?? (_) {},
                   taskMode: imageTaskMode,
-                  onTaskModeChanged: onImageTaskModeChanged,
+                  onTaskModeChanged: onImageTaskModeChanged ?? (_) {},
                   selectedSourceLabel: selectedImageSourceLabel,
-                  onChooseSource: onChooseImageSource,
-                  onClearSource: onClearImageSource,
+                  onChooseSource: onChooseImageSource ?? () {},
+                  onClearSource: onClearImageSource ?? () {},
                   progressLabel: imageProgressLabel,
                 ),
                 const SizedBox(height: 4),
