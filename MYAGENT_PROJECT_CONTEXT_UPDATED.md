@@ -3,7 +3,7 @@
 - Removed the Local Image Mode Composer toggle. A local GGUF with exactly one regular adjacent `mmproj` is registered with separate `configuration.mmproj_path` metadata and `vision`/`image-input` capabilities; image attachments then use the existing GGUF vision route automatically when that Provider is active.
 - Provider management and the `+ Add Model` picker display the main GGUF and auxiliary projector separately. Projectors remain excluded as standalone runnable models.
 - Moved selected model chips below the dark prompt input while retaining them inside the glass Composer frame.
-- Regression source added for sidecar registration/list enrichment, image-attachment gating, picker visibility and Composer layout. Local formatter, Flutter tests/analyzer and macOS visual QA are pending; no PASS is claimed. See the specialized contracts and Validation Log.
+- Regression source added for sidecar registration/list enrichment, ambiguous-sidecar pruning, image-attachment gating, picker visibility and Composer layout. Latest source revision: `33ae017bd17f538dd03b80bffeacd87969957181`. Local formatter, Flutter tests/analyzer and macOS visual QA are pending; no PASS is claimed. See the specialized contracts and Validation Log.
 
 ## 2026-11-17 — ADR-085 multi-specialty picker test assertion correction
 
