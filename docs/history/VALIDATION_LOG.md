@@ -1167,3 +1167,11 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Updated the test to locate the `Scrollable` beneath the keyed picker ListView and use that finder for the three speech-specialty scroll operations. This is a test-only correction; production code is unchanged.
 - Source commit: `f3e482fe33c75181d95ebf9f67d12468769e04b2`.
 - **Revalidation pending:** rerun the focused eight-file suite locally after pulling this commit. The previous 43/1 result is not a pass for this correction.
+
+
+## 2026-11-17 — Picker lazy-list assertion correction (LOCAL REVALIDATION PENDING)
+
+- Developer reran the focused eight-file Flutter suite after the Scrollable finder correction: **44 tests passed and 1 failed**. Scrolling completed without a framework type error, but the test asserted three off-screen specialty headings simultaneously. The picker intentionally uses a lazy ListView, so earlier off-screen children can be disposed as the test scrolls to later sections.
+- Updated the test to assert each specialty heading immediately after scrolling it into view. The Speech Model row's disabled-selection assertion remains after scrolling to that row. Production code is unchanged.
+- Test-only commit: b44190494f9919987e8fe365749a5daec948ec05.
+- **Revalidation pending:** rerun the same focused eight-file suite on the latest main. The reported 44/1 run is a failure and does not establish a PASS.
