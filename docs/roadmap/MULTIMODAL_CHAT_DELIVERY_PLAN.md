@@ -88,6 +88,7 @@ This is a target, not a claim that all four capabilities currently work. Reposit
 ### Batch 6 — End-to-end acceptance (IN PROGRESS; LOCAL/HARDWARE EVIDENCE PENDING)
 
 - [x] Add a Backend integration regression for generate → edit → explicit save → manager restart → saved asset reload, using a deterministic fake adapter (does not prove real MLX execution).
+- [x] Add a Flutter timeline widget regression for generated-image rendering, internal marker suppression and explicit save callback identity; avoid redundant metadata I/O when message bytes/state are already loaded.
 - [x] Add the detailed local validation, Apple Silicon benchmark and full ordinary-Chat acceptance procedure: `docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md`.
 - [ ] Run the complete Backend unittest discovery suite and full Flutter test suite locally; run formatter, analyzer and targeted static checks.
 - [ ] Run the exact downloaded MLX-Gen model on Apple Silicon for generation and capability-supported editing/inpainting.
