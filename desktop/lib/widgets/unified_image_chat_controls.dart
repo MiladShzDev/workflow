@@ -101,10 +101,13 @@ class UnifiedImageChatControls extends StatelessWidget {
                         model['revision'] is String)
                     .map((model) => DropdownMenuItem<String>(
                           value: model['model_id'] as String,
-                          child: Text(
-                            _modelLabel(model),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                          child: Tooltip(
+                            message: 'Repository: ${model['repo_id']}\nRevision: ${model['revision']}\nModel ID: ${model['model_id']}',
+                            child: Text(
+                              _modelLabel(model),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ))
                     .toList(growable: false),
