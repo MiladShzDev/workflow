@@ -1,3 +1,9 @@
+## 2026-11-17 — Local GGUF Provider registration UX
+
+- Downloaded GGUF model cards now expose **Add to chat** instead of the inert **Select** action. Registration creates an enabled local Provider definition using the exact managed model path and reports progress, duplicate/already-added state, success or failure.
+- Settings → Providers and the Downloaded Models action share the same GGUF registration helper, preventing drift in Provider IDs, endpoint, request body and capabilities. Auxiliary projector sidecars and relative paths are rejected.
+- Focused Flutter service/widget validation is pending; model execution and runtime readiness are not implied by Provider registration.
+
 ## 2026-11-17 — Targeted image-chat formatter gate passed
 
 - Developer-confirmed targeted `dart format --output=none --set-exit-if-changed` on the 11 image-chat-related Dart paths: **Formatted 11 files (0 changed)** after pulling `main` to `25cf70c74`.
