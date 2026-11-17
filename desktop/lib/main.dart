@@ -198,13 +198,23 @@ class _AgentShellState extends State<AgentShell> {
           .toList(growable: false);
       setState(() {
         chatProviders = enabled;
-        final enabledIds = enabled
-            .map((provider) => provider['id']?.toString())
-            .whereType<String>()
-            .toSet();
-        selectedChatProviderByTask.removeWhere(
-          (task, providerId) => !enabledIds.contains(providerId),
-        );
+        selectedChatProviderByTask.removeWhere((task, providerId) {
+          if (task == 'text') {
+            return ChatModelRouter.candidates(
+              providers: enabled,
+              selectedProviderByTask: {task: providerId},
+              task: ChatModelTask.text,
+            ).isEmpty;
+          }
+          if (task == 'vision') {
+            return ChatModelRouter.candidates(
+              providers: enabled,
+              selectedProviderByTask: {task: providerId},
+              task: ChatModelTask.vision,
+            ).isEmpty;
+          }
+          return true;
+        });
         loadingChatProviders = false;
       });
       return enabled;
@@ -3680,13 +3690,31 @@ class AgentHome extends StatelessWidget {
                         final refreshedProviders =
                             await onRefreshProviders?.call();
                         if (!context.mounted) return;
+                        final availableProviders = refreshedProviders ?? providers;
+                        final validSelections = <String, String>{};
+                        for (final entry in selectedProviderByTask.entries) {
+                          final task = entry.key == 'vision'
+                              ? ChatModelTask.vision
+                              : entry.key == 'text'
+                                  ? ChatModelTask.text
+                                  : null;
+                          if (task == null) continue;
+                          final valid = ChatModelRouter.candidates(
+                            providers: availableProviders,
+                            selectedProviderByTask: {entry.key: entry.value},
+                            task: task,
+                          );
+                          if (valid.isNotEmpty) {
+                            validSelections[entry.key] = entry.value;
+                          }
+                        }
                         final selected = await showDialog<Map<String, String>>(
                           context: context,
                           barrierDismissible: true,
                           builder: (dialogContext) =>
                               ChatModelSelectionDialog(
-                                providers: refreshedProviders ?? providers,
-                                selectedProviderByTask: selectedProviderByTask,
+                                providers: availableProviders,
+                                selectedProviderByTask: validSelections,
                               ),
                         );
                         if (selected != null) {
