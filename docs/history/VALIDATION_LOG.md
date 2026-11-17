@@ -1029,3 +1029,15 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Evidence provenance: terminal output supplied by the developer; no local Flutter command was run by the assistant.
 - This closes the focused five-file Desktop regression gate only. It does not establish a full Flutter suite pass, real MLX execution, visual quality, memory/latency, cancellation/process-reaping, offline isolation or complete end-to-end acceptance.
 - Next acceptance work remains the Batch 6 target-device checklist in `docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md`. Batch 6 remains OPEN / NOT ACCEPTED.
+
+## 2026-11-17 — Full Desktop Flutter suite passed (DEVELOPER-REPORTED)
+
+- Developer pulled `main` from `5199c2b7f` to `4dbd77e5e` with `git pull --ff-only origin main`.
+- From `desktop/`, developer ran the complete Desktop suite: `flutter test`.
+- Exact terminal result: **606 tests passed; no failures** (`00:11 +606: All tests passed!`).
+- The run included the full Desktop test inventory, including the chat model picker regression tests previously recorded as a focused 59-test pass.
+- Evidence provenance: terminal output supplied by the developer; the assistant did not execute Flutter or other local commands.
+- Dependency resolution completed successfully. The notice that 22 packages have newer versions incompatible with current dependency constraints is informational; no dependency upgrade was performed or required for this test pass.
+- This confirms the full Flutter test gate only. It does not establish a fresh analyzer/formatter pass, macOS visual QA, live provider OAuth, or Apple Silicon MLX runtime, performance, memory, image-quality, offline, cancellation, and end-to-end acceptance.
+- **Status: FULL DESKTOP FLUTTER TEST SUITE PASS (606); remaining platform/device acceptance gates stay open.**
+
