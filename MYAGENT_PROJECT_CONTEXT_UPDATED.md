@@ -1,3 +1,10 @@
+## 2026-11-17 — ADR-085 task-role routing and in-Composer image generation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Replaced the single-active-Provider rule with explicit `text` and `vision` task-role assignments. Each role has one exact Provider target; one Provider may fill both roles. Text messages route to `text`, image attachments route to the local projector-gated `vision` role, and no operation fans out.
+- Connected the existing downloaded local image-generation inventory and Generate/Edit, saved-image reuse, progress and clear-source controls to the ordinary Chat Composer. Image generation continues through its exact local model/runtime and asset lifecycle, not a text Provider endpoint.
+- Added deterministic task-router regression coverage and Composer control coverage. Source commits: `befad67f34cc45578e5bf46aab70c862b2a6df14`, `7ab4355f6c3474bd15de49e974d7e89900b24050`, `5fb3466210d1b3a9e02147110d5435fc7cdab815`, `cf67a4838a1231ab4e42f22895d9839f3fa8f4ee`, `ab922cbaa7d20c378753624be4b1ecd6f112cfbc`; test commits: `86017d28b15c4d1d57bfb104a2cb09e194105db6`, `8bed5b9218536a1d60346e4f92e5a737000fab05`, `a9f2738a34ee3759cb88902aea5f2bd894f521d5`, `481abf387ec8fbcfda4b32dcb37c1b2410ba1f56`, `04beb0e28bd4c8b44dc28b01f1d8259570af1cc0`.
+- Updated ADR-085, the Chat model-selection protocol and Desktop design. Local Flutter validation and macOS visual QA remain pending. The two requested Provider-panel files still need an actual `dart format` run; no formatter PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — Provider panel analyzer/formatter feedback (CLEANUP PENDING)
 
 - Developer-reported scoped Desktop analyzer output: 22 diagnostics (4 warnings, 18 infos; no errors shown), including unused declarations in `lib/main.dart`. The targeted formatter dry run reports two files requiring formatting: `provider_panel.dart` and `provider_panel_dynamic_test.dart`.
