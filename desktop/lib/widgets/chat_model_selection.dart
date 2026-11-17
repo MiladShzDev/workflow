@@ -56,7 +56,7 @@ class ChatModelSpecialty {
       color: Color(0xFFF472B6),
       icon: Icons.image_outlined,
       executableInChat: false,
-      unavailableReason: 'Use the dedicated local Image mode until a Provider dispatch adapter is available.',
+      unavailableReason: 'Image generation is not available in ordinary Chat yet.',
     ),
     ChatModelSpecialty(
       id: 'stt',
