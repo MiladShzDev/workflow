@@ -434,6 +434,7 @@ class _AgentShellState extends State<AgentShell> {
           ? (hasSource ? 'edit' : 'generate')
           : _imageTaskMode;
       String? sourceAssetId;
+      String? sourceEditMode;
       if (task == 'edit') {
         if (!hasSource) {
           throw StateError('Select or attach a source image before choosing Edit.');
@@ -457,10 +458,18 @@ class _AgentShellState extends State<AgentShell> {
         }
         final editing = activation['image_editing'];
         final modes = editing is Map ? editing['modes'] : null;
-        if (editing is! Map || editing['supported'] != true ||
-            modes is! List || !modes.contains('edit')) {
+        if (editing is! Map || editing['supported'] != true || modes is! List) {
           throw StateError('The manually selected model has no verified image-edit capability. No other model was selected.');
         }
+        final supportedEditMode = modes.contains('edit')
+            ? 'edit'
+            : modes.contains('variation')
+                ? 'variation'
+                : null;
+        if (supportedEditMode == null) {
+          throw StateError('The selected model does not support a source-image operation. No other model was selected.');
+        }
+        sourceEditMode = supportedEditMode;
       }
       if (!mounted || activeRequestId != requestId) return;
       setState(() => _imageProgressLabel = task == 'edit'
@@ -471,7 +480,7 @@ class _AgentShellState extends State<AgentShell> {
               activation: Map<String, dynamic>.from(activation),
               sourceAssetId: sourceAssetId!,
               prompt: prompt,
-              mode: 'edit',
+              mode: sourceEditMode!,
               requestId: requestId,
               conversationId: conversationId,
               client: imageClient,
