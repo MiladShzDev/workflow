@@ -522,7 +522,10 @@ class MlxGenImageGenerationAdapter:
         seed: int | None = None,
     ) -> dict[str, Any]:
         """Create a distinct edited asset while retaining the original source."""
-        if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > self.MAX_PROMPT_CHARS:
+        if (
+            not isinstance(prompt, str) or not prompt.strip()
+            or len(prompt) > self.MAX_PROMPT_CHARS or "\\x00" in prompt
+        ):
             raise MlxGenError("INVALID_IMAGE_EDIT_PROMPT")
         if mode not in {"edit", "variation"}:
             raise MlxGenError("INVALID_IMAGE_EDIT_MODE")
@@ -602,6 +605,12 @@ class MlxGenImageGenerationAdapter:
                 or activation.get("model_stat_fingerprint") != model_stat_fingerprint
             ):
                 raise MlxGenError("IMAGE_MODEL_ACTIVATION_STALE")
+            try:
+                profile = self._profiler.profile_system()
+            except RuntimeError as exc:
+                raise MlxGenError("IMAGE_SYSTEM_PROFILE_UNAVAILABLE") from exc
+            if profile.available_ram_bytes < self.MIN_AVAILABLE_RAM_BYTES:
+                raise MlxGenError("IMAGE_MODEL_RESOURCE_LIMIT_EXCEEDED")
             try:
                 with tempfile.TemporaryDirectory(
                     prefix="myagent-image-edit-", dir=self._storage.app_state_root,
