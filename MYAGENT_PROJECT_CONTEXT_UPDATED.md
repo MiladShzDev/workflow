@@ -1,7 +1,12 @@
-## 2026-11-17 — Batch 5 Unified Chat image integration source committed (LOCAL VALIDATION PENDING)
+## 2026-11-17 — Batch 6 multimodal acceptance in progress
+
+- Added a Backend API/asset lifecycle integration regression for generate → edit → explicit save → fresh-manager restart/reload. The adapter is mocked; no real MLX execution is implied.
+- Added docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md with full local test commands, Apple Silicon real-model gates, RAM/latency/quality/stability measurement, offline/failure-path checks and the complete ordinary-Chat scenario.
+- Backend full suite, Flutter full suite, final formatter/analyzer review, real-model execution and device-level evidence remain pending. No Batch 6 acceptance PASS is claimed.
+## 2026-11-17 — Batch 5 Unified Chat image integration (FOCUSED VALIDATION PASSED; ACCEPTANCE PENDING)
 
 - Ordinary Chat now has local image mode, explicit exact-model selection, source-bounded Auto capability, generated-image timeline rendering, saved-image reuse, stage progress, request cancellation and diagnostic/partial-success handling.
-- Local Flutter/Backend validation remains pending; End-to-end and real-model acceptance are deferred to Batch 6. See `docs/00_PROJECT_CONTEXT.md`, `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`, `docs/roadmap/MULTIMODAL_CHAT_DELIVERY_PLAN.md` and `docs/history/CHANGELOG.md`.
+- Developer-reported focused validation: Backend 53/53 tests, compileall and Ruff passed; Desktop focused tests 84/84 passed. Flutter analyze reports 115 diagnostics (no errors reported); final format/full-suite checks remain pending. End-to-end and real-model acceptance are handled by Batch 6.
 ## 2026-11-17 — Batch 4 validation status
 
 - Focused Backend Ruff 0.17.5 check: **PASS**, six targeted files, zero findings (developer-reported; final formatting commit 8c4af93fd97a5de9ab52a0dd1cd04993dc87d5d1).
