@@ -115,3 +115,28 @@ flutter test test/native_inference_service_test.dart
 ```
 
 Manual acceptance on the target Mac must install the pinned runtime, download one exact model through Local AI Setup, activate it, generate a PNG, confirm transient asset metadata/content, explicitly save it, and verify the saved asset after restart. Also verify no network requests occur during activation/generation and that cancellation leaves no child process or temporary output.
+
+## Batch 4 — Local image editing extension
+
+**Runtime:** The existing pinned MLX-Gen 0.38.0 managed CLI remains the only execution engine. Batch 4 adds image-to-image and conditional inpainting to the existing adapter; it does not add another runtime, downloader, model store or asset store.
+
+### Capability admission
+
+- Activation inspects the exact downloaded model's MLX-Gen capabilities JSON. Editing is declared only when the public task explicitly includes image-to-image.
+- The selected model's advertised internal modes determine whether instruction/reference editing (edit-reference) and/or latent variation (latent-img2img) are available.
+- Inpainting is offered only when the same capability response explicitly reports supports_mask=true (or an equivalent explicit inpaint/masked-edit support flag). No inference from model name, description or family is allowed.
+- A successful local edit registers verified IMAGE_EDITING evidence for the exact runtime/model fingerprints. The capability registry merges distinct verified tasks for the same exact model while rejecting duplicate evidence for a task.
+
+### Request and asset contract
+
+- POST /api/v1/image-generation/edit accepts an opaque request-owned source_asset_id, exact activation fingerprints, prompt, explicit mode, and optional mask asset ID, strength and seed.
+- Source and mask bytes are read from ChatAssetManager only after request/conversation ownership checks. No local path is returned to Desktop or Provider.
+- Image-to-image uses the MLX-Gen public generate --image ... --i2i-mode contract. Latent variation requires a bounded image_strength; edit/reference mode rejects it.
+- Inpainting requires one source and one mask, exact matching raster dimensions, and an exact model capability with mask support. The mask is normalized to a one-channel binary PNG: white pixels are repainted and black pixels are preserved. Masked edit rejects latent strength.
+- The source asset is never overwritten. The output is decoded and registered as a distinct transient generated asset with source_asset_id lineage. It remains unsaved until the existing explicit authenticated save action.
+- The existing serial execution lock, offline environment, managed executable validation, 30-minute timeout, cancellation/reaping and temporary-directory cleanup are reused.
+
+### Validation status
+
+Focused regression source covers explicit task/mode/mask capability parsing and registry evidence merging. Local Backend tests, compilation, real MLX-Gen 0.38.0 CLI capability probing, image-to-image visual QA, inpainting visual QA, cancellation/timeout and save/reload remain required. Runtime documentation describes these CLI routes, but this does not establish that a specific installed model supports them or that its visual quality passed local QA.
+
