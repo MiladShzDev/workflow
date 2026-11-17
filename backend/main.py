@@ -11,6 +11,7 @@ from agent.inference.runtime_bootstrap import build_runtime_registry
 from core.agent_container import container
 
 from api.events import router as events_router
+from api.image_generation import router as image_generation_router
 from api.conversations import router as conversations_router
 from api.computer_use_approvals import approval_store, router as computer_use_approvals_router
 from api.computer_use_disclosures import router as computer_use_disclosures_router
@@ -123,3 +124,4 @@ app.include_router(events_router)
 app.include_router(metrics_router)
 app.include_router(native_inference_router)
 app.include_router(chat_assets_router)
+app.include_router(image_generation_router)
