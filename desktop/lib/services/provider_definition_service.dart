@@ -51,13 +51,61 @@ class ProviderDefinitionService {
       if (value['enabled'] is! bool) {
         throw Exception('Invalid provider enabled flag');
       }
+      _enrichLocalGgufVisionMetadata(value);
       return value;
     }).toList();
+  }
+
+  /// Returns the one unambiguous, regular adjacent mmproj sidecar, if present.
+  /// The projector remains a separate artifact and is never treated as model weights.
+  static String? findAdjacentProjectorPath(String modelPath) {
+    final normalizedPath = modelPath.trim();
+    if (normalizedPath.isEmpty || !File(normalizedPath).isAbsolute) return null;
+    final directory = File(normalizedPath).parent;
+    if (!directory.existsSync()) return null;
+    final candidates = directory
+        .listSync(followLinks: false)
+        .where((entity) {
+          if (FileSystemEntity.typeSync(entity.path, followLinks: false) !=
+              FileSystemEntityType.file) {
+            return false;
+          }
+          final name = entity.uri.pathSegments.isEmpty
+              ? entity.path
+              : entity.uri.pathSegments.last;
+          return name.toLowerCase().endsWith('.gguf') &&
+              GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(name);
+        })
+        .map((entity) => entity.path)
+        .toList(growable: false);
+    return candidates.length == 1 ? candidates.single : null;
+  }
+
+  static void _enrichLocalGgufVisionMetadata(Map<String, dynamic> provider) {
+    if (provider['provider_type'] != 'local') return;
+    final rawConfiguration = provider['configuration'];
+    if (rawConfiguration is! Map) return;
+    final configuration = Map<String, dynamic>.from(rawConfiguration);
+    if (configuration['model_kind'] != 'gguf') return;
+    final modelPath = configuration['model_path'];
+    if (modelPath is! String) return;
+    final projectorPath = findAdjacentProjectorPath(modelPath);
+    if (projectorPath == null) return;
+    configuration['mmproj_path'] = projectorPath;
+    provider['configuration'] = configuration;
+    final capabilities = provider['capabilities'] is List
+        ? List<String>.from((provider['capabilities'] as List).whereType<String>())
+        : <String>[];
+    for (final capability in const ['vision', 'image-input']) {
+      if (!capabilities.contains(capability)) capabilities.add(capability);
+    }
+    provider['capabilities'] = capabilities;
   }
 
   static Future<Map<String, dynamic>> createLocalGguf({
     required String modelId,
     required String modelPath,
+    String? projectorPath,
   }) async {
     final normalizedId = modelId.trim();
     final normalizedPath = modelPath.trim();
@@ -71,6 +119,22 @@ class ProviderDefinitionService {
     if (GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(filename)) {
       throw ArgumentError('A multimodal projector is not a standalone chat model.');
     }
+    final detectedProjector = projectorPath?.trim().isNotEmpty == true
+        ? projectorPath!.trim()
+        : findAdjacentProjectorPath(normalizedPath);
+    if (projectorPath?.trim().isNotEmpty == true) {
+      final projector = File(detectedProjector!);
+      if (!projector.isAbsolute ||
+          !detectedProjector.toLowerCase().endsWith('.gguf') ||
+          !GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(detectedProjector) ||
+          FileSystemEntity.typeSync(detectedProjector, followLinks: false) !=
+              FileSystemEntityType.file ||
+          !projector.existsSync() ||
+          projector.lengthSync() <= 0 ||
+          projector.parent.absolute.path != File(normalizedPath).parent.absolute.path) {
+        throw ArgumentError('The mmproj sidecar must be a readable, non-empty GGUF file beside the main model.');
+      }
+    }
     final slug = normalizedId.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
     final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
     final id = 'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}';
@@ -82,9 +146,14 @@ class ProviderDefinitionService {
       configuration: {
         'model_kind': 'gguf',
         'model_path': normalizedPath,
+        if (detectedProjector != null) 'mmproj_path': detectedProjector,
         'body': {'model_path': normalizedPath, 'max_tokens': 512},
       },
-      capabilities: const ['chat', 'text-generation'],
+      capabilities: [
+        'chat',
+        'text-generation',
+        if (detectedProjector != null) ...['vision', 'image-input'],
+      ],
     );
   }
 
