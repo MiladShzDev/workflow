@@ -41,7 +41,7 @@ The Backend first validates media type, signature and dimensions using the share
 - Inputs and generated outputs begin in process memory only.
 - Transient assets expire after 15 minutes, are purged opportunistically and by the app's 30-second expiry sweep, and are released when the Backend shuts down.
 - Transient assets are never written to the conversation transcript or persisted automatically.
-- `delete` removes an owned transient asset immediately. Request cancellation/timeout orchestration in later batches must call this cleanup path for any assets no longer needed; TTL remains the safety net.
+- `delete` removes one owned transient asset immediately. `clear_request(request_id, conversation_id)` releases all transient assets for the exact cancelled/terminal request. RequestManager cancellation/timeout wiring remains a later orchestration integration; TTL and process shutdown are safety nets.
 
 ### Explicit generated-output persistence
 
