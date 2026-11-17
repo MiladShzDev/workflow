@@ -2,7 +2,7 @@
 
 - Provider refresh now prunes task-role assignments against the actual executable text/vision router, including local-only vision and GGUF projector requirements. Conversation switches reset role assignments and selected image/source state.
 - The selected Provider set is derived from the task-role map; Composer chips expose assigned role labels, and image generation is enabled only while its exact selected model remains in the downloaded inventory.
-- Latest source commit: `b21ce527caeb9439c84da00bde60d0c0d14c782a`. Latest router test: `fafa3ad21ec395d0695721cacc65994aeced190c`. Local validation and formatter execution remain pending; see Validation Log.
+- Latest source commit: `0026412658cd661ad03e717ec8bf041753076f80`. Latest router test: `fafa3ad21ec395d0695721cacc65994aeced190c`; latest image Composer test: `a26b5d0db20f2db372a508e2df78a12ccdac5cb1`. Local validation and formatter execution remain pending; see Validation Log.
 
 ## 2026-11-17 — ADR-085 task-role Chat routing and image generation controls (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
