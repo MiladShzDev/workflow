@@ -2,7 +2,7 @@
 
 **Architecture decision:** ADR-083
 **Contract:** `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`
-**Status:** Batch 1 focused validation confirmed; Batch 2 focused Backend validation passed; Batch 3 local/runtime validation pending; Batch 4 focused Backend tests (51/51), Desktop service tests (71/71), targeted compileall and six-file Ruff check passed (developer-reported); Batch 5 source implementation committed on main with local validation pending; hardware and end-to-end acceptance remain deferred to Batch 6
+**Status:** Batch 1 focused validation confirmed; Batch 2 focused Backend validation passed; Batch 3 real-runtime validation pending; Batch 4 focused Backend/Desktop and Ruff validations passed (developer-reported), hardware acceptance pending; Batch 5 focused Backend (53/53) and Desktop (84/84) tests plus compileall/Ruff passed (developer-reported), Flutter analyzer reports 115 diagnostics and final format/full-suite checks remain pending; Batch 6 acceptance protocol and Backend image-lifecycle integration regression committed, local full-suite and Apple Silicon evidence pending. See `docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md`.
 **Execution policy:** local only · exact model selected manually · explicit or source-bounded Auto capability task mode · highest quality
 
 ## Product outcome
@@ -79,18 +79,24 @@ This is a target, not a claim that all four capabilities currently work. Reposit
 - [x] Add stage-level progress, request-scoped HTTP cancellation, Backend disconnect monitoring/process cancellation, stable diagnostic messages and partial-success reporting when generation finishes but preview retrieval fails.
 - [x] Keep generated outputs transient until the user explicitly saves them; preserve source assets and lineage.
 - [x] Keep Computer Use text-only and isolated.
-- [ ] Developer-local Flutter formatting, analyzer and focused Desktop tests for the new asset service, deterministic task policy, composer controls and existing Native Inference regressions.
-- [ ] Developer-local Backend focused image API/cancellation regression suite and targeted compileall.
-- [ ] Developer-local full-range diff-check and review of the final local test evidence.
-- [ ] End-to-end, real Apple Silicon model/visual, persistence/restart and packaged acceptance are deferred to Batch 6.
+- [x] Developer-reported focused Backend image/capability/asset tests: **53/53 passed**; targeted `compileall` completed without errors; targeted Ruff: **All checks passed**.
+- [x] Developer-reported focused Desktop image asset/task policy/controls/NativeInference tests: **84/84 passed**.
+- [ ] Flutter analyzer cleanup/classification: 115 diagnostics were reported, including 3 unnecessary non-null assertion warnings and existing info/deprecation diagnostics; no analyzer errors were reported. Do not treat this as a clean analyzer pass.
+- [ ] Final formatter check, full Backend/Flutter suites and full-range diff-check remain pending.
+- [ ] Real Apple Silicon, visual, persistence/restart, full conversation and packaged acceptance are deferred to Batch 6.
 
-### Batch 6 — End-to-end acceptance
+### Batch 6 — End-to-end acceptance (IN PROGRESS; LOCAL/HARDWARE EVIDENCE PENDING)
 
-- Backend and Desktop tests for all capability/task combinations and failure paths.
-- Verify local-only behavior with network isolation and no remote provider calls.
-- Validate cancellation, process reaping, memory pressure and app restart behavior.
-- Packaged macOS acceptance with exact runtime/model identity and reproducible quality settings.
-- Record actual model-quality evidence; do not infer highest quality from marketing or catalog labels.
+- [x] Add a Backend integration regression for generate → edit → explicit save → manager restart → saved asset reload, using a deterministic fake adapter (does not prove real MLX execution).
+- [x] Add the detailed local validation, Apple Silicon benchmark and full ordinary-Chat acceptance procedure: `docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md`.
+- [ ] Run the complete Backend unittest discovery suite and full Flutter test suite locally; run formatter, analyzer and targeted static checks.
+- [ ] Run the exact downloaded MLX-Gen model on Apple Silicon for generation and capability-supported editing/inpainting.
+- [ ] Measure cold/warm latency, MLX-Gen child-process peak RSS, available RAM, output dimensions/size and stability across repeated runs.
+- [ ] Complete one ordinary Chat conversation covering text, image analysis, generation, follow-up analysis, source reuse/edit, explicit save and restart reload.
+- [ ] Verify cancellation/process reaping, low-memory refusal, timeout, ownership isolation and offline/no-remote behavior.
+- [ ] Complete packaged macOS acceptance and record visual-quality evidence using reproducible prompts/seeds/settings.
+
+Batch 6 is not accepted until the applicable gates have local evidence. Mocked integration tests do not substitute for the real-model/device run.
 
 ## Gates and non-goals
 
