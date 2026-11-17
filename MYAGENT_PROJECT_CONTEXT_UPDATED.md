@@ -1,3 +1,10 @@
+## 2026-11-17 — ADR-085 Chat model picker implementation committed
+
+- Added the ordinary Chat `+ Add Model` picker, canonical capability-based specialty groups and specialty-coloured outlined model chips. Multiple models can be present in one conversation; exactly one must be explicitly activated for a message.
+- Conversation selection is in-memory, resets on conversation switch, and is pruned when Providers are disabled/removed. Unimplemented specialties remain visible but unavailable; image generation remains on its separate verified local image-mode flow.
+- Implementation commits: `adbcc93b8aedaa317d240846f74da723f1eaa91c`, `eb3a828d4b1e14f22a042ad0db26e5e322a5aba5`, `ef41f1c0179838fe934d882270fdcfe3478d8090`, `24a2e27b6ee9aa79343b3c6e28fb73540251eb84`, `29f8acccf9a47aca83cd4bc757b3bd38a31f309b`.
+- Local Flutter validation and macOS visual QA are pending. See `docs/desktop/UNIFIED_CHAT_MODEL_SELECTION.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — ADR-085 Chat model selection contract
 
 - Accepted a capability-grouped `+ Add Model` picker and multi-model conversation selection with exactly one explicitly active Provider per message. Specialty grouping uses canonical capability IDs; declared metadata is not runtime evidence.

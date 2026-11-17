@@ -1,3 +1,7 @@
+## ADR-085 status update — Desktop source committed
+
+Initial Desktop picker/chip source is committed on main; developer-local Flutter validation and macOS visual QA are pending.
+
 ## ADR-085 — Capability-grouped multi-model selection in Ordinary Chat (2026-11-17; CONTRACT ACCEPTED, DESKTOP IMPLEMENTATION STARTED)
 
 **Context:** Ordinary Chat currently exposes one compact Provider dropdown. Provider definitions already carry canonical capability IDs, while multimodal Chat has a separate explicit local image-model flow. A single dropdown hides specialty, cannot keep multiple candidate models in a conversation and risks conflating declared service metadata with actual executable runtime support.

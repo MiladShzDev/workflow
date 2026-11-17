@@ -2,7 +2,7 @@
 
 **Contract:** `docs/protocols/CHAT_MODEL_SELECTION_CONTRACT.md`
 **Decision:** ADR-085
-**Status:** Source design approved; UI implementation in progress.
+**Status:** Contract and initial Desktop source implementation committed on `main`; developer-local validation pending.
 
 ## Information architecture
 
