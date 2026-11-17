@@ -910,3 +910,11 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Evidence is developer-provided; assistant did not execute local commands.
 - Remaining: review formatter scope and analyzer infos safely, then complete real Apple Silicon MLX model/performance/RAM/visual quality/stability/offline/cancellation and full ordinary-Chat acceptance.
 - Status: **FULL DESKTOP TEST GATE PASSED; FORMATTER GATE OPEN; BATCH 6 NOT ACCEPTED**.
+
+## 2026-11-17 — Full Desktop analyzer output triaged; image dropdown deprecations migrated (LOCAL REVALIDATION PENDING)
+
+- Developer supplied the complete `cd desktop && flutter analyze --no-pub` output: **110 info diagnostics, 0 warnings, 0 errors**. This is a successful analyzer execution with informational lints remaining, not a clean analyzer gate.
+- Scoped findings: two deprecated `DropdownButtonFormField.value` usages in `unified_image_chat_controls.dart`; informational style lints in image asset/native inference/timeline files; remaining findings span Main, Computer Use, WebView, native inference screen and tests and are not automatically attributed to the image-chat batch.
+- Migrated both image-chat dropdowns to `initialValue`. Their keys now include the externally supplied selection so parent-driven model/task changes reinitialize the FormField instead of leaving stale internal selection state.
+- Added a widget regression covering externally changed model and task selections. Source commits: `5819a21bdab18b9734aec9ad0d0eae33f48ddbaf` and `b802cd98a83c2ab7699e78e22f2e576649de2fcc`.
+- The developer-provided 110-info output predates these commits; no post-change analyzer/test PASS is claimed. Pull latest `main`, rerun the focused widget test and full analyzer, then provide the output. Batch 6 remains OPEN / NOT ACCEPTED pending device/MLX acceptance.
