@@ -1,3 +1,17 @@
+## 2026-11-16 — Multimodal Chat Batch 1 local test report and whitespace remediation
+
+**Developer-reported local results (Backend, `.venv`):**
+- `python -m unittest tests.test_multimodal_capabilities -v`: **PASS**, 11 tests, 0 failures/errors.
+- `python -m compileall -q agent/inference/multimodal_capabilities.py tests/test_multimodal_capabilities.py`: **PASS**, exited without output/error.
+- `git diff --check 570a090178ac0b71d5e8eb7a9ffe057c27e9b6d0..HEAD`: **FAILED** on documentation whitespace only: trailing spaces in the newly added Multimodal Chat contract and delivery plan, plus an extra blank line at EOF in the Chat Attachment Contract.
+
+**Remediation committed on `main`:**
+- Chat Attachment Contract EOF cleanup: `f511e8713bd532105f2f83f5c1e831d5c45c0ae5`.
+- Multimodal Chat contract trailing-whitespace cleanup: `27f2f682ccd8246acaa89e7ee9fc549a621b35c1`.
+- Multimodal delivery plan trailing-whitespace cleanup: `7686116af910eddce0a2bcce1d70bdcb0df87d52`.
+
+**Remaining check:** rerun the same full-range `git diff --check` after pulling these three documentation-only commits. Do not mark whitespace validation PASS until the developer confirms it. The reported Backend unit-test and compile results remain PASS; Desktop integration, asset management, local image generation/editing and E2E remain out of scope/not validated.
+
 ## 2026-11-16 — Multimodal Chat Batch 1 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Scope:** ADR-083, local/manual/highest-quality execution policy, typed capability contracts/registry, and focused Backend regressions.
