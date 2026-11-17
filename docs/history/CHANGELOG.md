@@ -416,3 +416,10 @@
 - Source images remain unchanged; edited output is a new transient generated asset with source lineage and remains unsaved until explicit save.
 - Reused the existing local/offline process lifecycle and added Backend and Desktop regression source. Local tests, compileall, static checks and real Apple Silicon visual QA remain pending.
 - See the Batch 4 section in docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md and docs/roadmap/MULTIMODAL_CHAT_DELIVERY_PLAN.md.
+
+## 2026-11-17 — Batch 6 Desktop Flutter test suites passed (DEVELOPER-REPORTED)
+
+- After commit `c3cd7000d5c24f3a55e77f2e0fb5f8be15e9d916), the focused image/chat/native-inference test set passed: **102/102**.
+- Full `flutter test` passed: **603/603**.
+- The rerun confirms the generated-image timeline regression after the card and inner Image received distinct keys. Earlier failures were confined to the test fixture/assertion and are superseded by this passing run.
+- Formatter/analyzer follow-up, Backend full-suite validation and all real-model/macOS performance and end-to-end acceptance remain pending. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md`.
