@@ -642,3 +642,7 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 
 - Follow-up Dart collection-syntax corrections are committed after the developer reported 5 warnings and 2 info diagnostics; rerun of the scoped analyzer is pending.
 - The focused 45/45 Chat/provider test result predates these latest corrections. Formatter gate remains open. See `docs/00_PROJECT_CONTEXT.md` and `docs/history/VALIDATION_LOG.md`.
+
+## Latest validation pointer — 2026-11-17
+
+- The sole remaining scoped analyzer info (`use_null_aware_elements` in `provider_panel.dart`) was corrected on `main`. Post-change analyzer, focused tests, and formatting are pending; see `docs/00_PROJECT_CONTEXT.md` and `docs/history/VALIDATION_LOG.md`.
