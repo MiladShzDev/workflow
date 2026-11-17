@@ -41,11 +41,19 @@ This is a target, not a claim that all four capabilities currently work. Reposit
 
 ### Batch 3 — Local image generation runtime
 
-- Audit and select a real local engine/model pair based on verified platform compatibility.
-- Define trusted runtime/model artifact provenance and installation lifecycle.
-- Add a typed adapter with quality profiles, resource preflight, cancellation and bounded concurrency.
-- Keep remote/network access disabled during inference.
-- Require real local generation, output validation and packaged-runtime tests.
+- [x] Review and select MLX-Gen `0.38.0` as the initial Apple Silicon engine; integrate through its documented public CLI.
+- [x] Add a managed-runtime adapter that requires macOS arm64, explicitly verified Metal, the pinned runtime release and the managed runtime directory.
+- [x] Extend the existing Local AI Setup Hugging Face package task/downloader with `package_type=mlx_image`; keep GGUF as the default and retain the existing task journal, credentials, resume, cancellation and managed model store.
+- [x] Add LFS SHA-256 and Git blob SHA-1 verification for nested model snapshot files.
+- [x] Add exact model activation, runtime/model fingerprints, text-to-image capability inspection and declared-versus-verified evidence.
+- [x] Add offline, bounded, serial generation with timeout/process cleanup and ChatAssetManager transient output registration.
+- [x] Add focused Backend regression source and expose the image package type through the existing Desktop Local AI Setup service.
+- [ ] Run focused Backend tests, compileall, formatting/static checks and Desktop service tests locally.
+- [ ] Provision the pinned runtime on Apple Silicon and complete a real image generation, transient asset retrieval and explicit save/reload check.
+- [ ] Validate cancellation, timeout, memory-pressure refusal and network isolation on the target Mac.
+- Runtime and model installation are separate: this batch reuses the existing model download lifecycle but requires the pinned MLX-Gen runtime to be provisioned in managed `runtimes/mlx-gen`. It does not auto-install executable code.
+- The adapter does not claim capability VERIFIED at activation. Only a successful real generation registers the exact model/runtime pair as verified.
+- See `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`. Until local and real-device checks pass, Batch 3 remains implementation-complete but not accepted.
 
 ### Batch 4 — Local image editing runtime
 
