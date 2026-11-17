@@ -66,25 +66,24 @@ class ProviderDefinitionService {
     final directory = File(normalizedPath).parent;
     try {
       if (!directory.existsSync()) return null;
-      final candidates = directory
-          .listSync(followLinks: false)
-          .where((entity) {
-            if (FileSystemEntity.typeSync(entity.path, followLinks: false) !=
-                FileSystemEntityType.file) {
-              return false;
-            }
-            final file = File(entity.path);
-            if (file.lengthSync() <= 0) return false;
-            final name = entity.path
-                .replaceAll(String.fromCharCode(92), '/')
-                .split('/')
-                .last;
-            return name.toLowerCase().endsWith('.gguf') &&
-                GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(name);
-          })
-          .map((entity) => entity.path)
-          .toList(growable: false);
-      return candidates.length == 1 ? candidates.single : null;
+      final candidates = directory.listSync(followLinks: false).where((entity) {
+        final name = entity.path
+            .replaceAll(String.fromCharCode(92), '/')
+            .split('/')
+            .last;
+        return name.toLowerCase().endsWith('.gguf') &&
+            GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(name);
+      }).toList(growable: false);
+      if (candidates.length != 1 ||
+          FileSystemEntity.typeSync(
+                candidates.single.path,
+                followLinks: false,
+              ) !=
+              FileSystemEntityType.file) {
+        return null;
+      }
+      final projector = File(candidates.single.path);
+      return projector.lengthSync() > 0 ? projector.path : null;
     } on FileSystemException {
       return null;
     }
