@@ -133,7 +133,7 @@ async def activate_image_model(payload: dict, request: Request):
     except MlxGenError as exc:
         _raise_error(exc)
     request.app.state.image_generation_activation = activation
-    return {"activation": activation, "generation_enabled": True, "model_loaded": False}
+    return {"activation": activation, "generation_enabled": False, "capability_state": "declared", "model_loaded": False}
 
 
 @router.post("/generate")
@@ -161,6 +161,28 @@ async def generate_image(payload: dict, request: Request):
         or payload["model_fingerprint"] != activation.get("model_fingerprint")
     ):
         raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_ACTIVATION_STALE"})
+    from agent.inference.multimodal_capabilities import (
+        CapabilityEvidence, CapabilityEvidenceState, LocalModelCapabilityProfile,
+        LocalModelRef, ManualCapabilitySelection, MultimodalCapabilityRegistry,
+        MultimodalTask,
+    )
+    registry = getattr(request.app.state, "multimodal_capability_registry", None)
+    if not isinstance(registry, MultimodalCapabilityRegistry):
+        registry = MultimodalCapabilityRegistry()
+        request.app.state.multimodal_capability_registry = registry
+    model_ref = LocalModelRef(
+        runtime_id=activation["runtime_id"],
+        model_id=activation["model_id"],
+        runtime_fingerprint=activation["runtime_fingerprint"],
+        model_fingerprint=activation["model_fingerprint"],
+    )
+    if activation.get("capability_state") == "verified":
+        try:
+            registry.resolve(ManualCapabilitySelection(model_ref, MultimodalTask.IMAGE_GENERATION))
+        except Exception as exc:
+            raise HTTPException(status_code=409, detail={"code": "IMAGE_CAPABILITY_EVIDENCE_MISSING"}) from exc
+    elif activation.get("capability_state") != "declared":
+        raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_ACTIVATION_STALE"})
     try:
         result = await _adapter(request).generate(
             activation=activation,
@@ -172,6 +194,21 @@ async def generate_image(payload: dict, request: Request):
             height=payload.get("height", 1024),
             seed=payload.get("seed"),
         )
+        if activation.get("capability_state") == "declared":
+            evidence_id = "generation:" + activation["runtime_fingerprint"] + ":" + activation["model_fingerprint"]
+            registry.register(LocalModelCapabilityProfile(
+                model_ref,
+                (CapabilityEvidence(
+                    MultimodalTask.IMAGE_GENERATION,
+                    CapabilityEvidenceState.VERIFIED,
+                    "successful_local_generation",
+                    evidence_id,
+                ),),
+            ))
+            activation["capability_state"] = "verified"
+            request.app.state.image_generation_activation = activation
+        result["capability_state"] = activation["capability_state"]
+        result["generation_enabled"] = True
         return result
     except MlxGenError as exc:
         _raise_error(exc)
