@@ -266,6 +266,13 @@ void main() {
         'capabilities': ['text-generation', 'code-generation'],
       },
       {
+        'id': 'exec-only',
+        'display_name': 'Sandbox Runner',
+        'provider_type': 'web',
+        'enabled': true,
+        'capabilities': ['text-generation', 'code-execution'],
+      },
+      {
         'id': 'voice-model',
         'display_name': 'Speech Model',
         'provider_type': 'local',
@@ -314,6 +321,10 @@ void main() {
     expect(find.text('Coding'), findsOneWidget);
     expect(find.text('Web Alpha'), findsOneWidget);
     expect(find.text('Qwen2.5-7B-Instruct.gguf · GGUF'), findsOneWidget);
+    final codeExecutionOnly = tester.widget<CheckboxListTile>(
+      find.byKey(const ValueKey<String>('chat-model-option-exec-only-coding')),
+    );
+    expect(codeExecutionOnly.onChanged, isNull);
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-model-option-local-model-text')));
     await tester.pump();

@@ -179,8 +179,7 @@ class ChatModelSpecialty {
         capabilities.contains('chat');
     if (!supportsTextChat) return false;
     if (specialty.id == 'coding') {
-      return capabilities.contains('code-generation') ||
-          capabilities.contains('code-execution');
+      return capabilities.contains('code-generation');
     }
     if (specialty.id == 'vision') {
       return capabilities.contains('vision') ||
@@ -390,6 +389,28 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
     );
   }
 
+  String _unavailableReason(
+    Map<String, dynamic> provider,
+    ChatModelSpecialty specialty,
+  ) {
+    final capabilities = ChatModelSpecialty.capabilitiesOf(provider);
+    if (specialty.id == 'coding' &&
+        capabilities.contains('code-execution') &&
+        !capabilities.contains('code-generation')) {
+      return 'Code execution is not available through ordinary Chat.';
+    }
+    if ((specialty.id == 'text' ||
+            specialty.id == 'coding' ||
+            specialty.id == 'vision') &&
+        !capabilities.contains('text-generation') &&
+        !capabilities.contains('chat')) {
+      return 'This Provider has no text-generation path for ordinary Chat.';
+    }
+    return specialty.unavailableReason.isEmpty
+        ? 'This model does not expose a supported Chat capability.'
+        : specialty.unavailableReason;
+  }
+
   Widget _buildProviderRow(
     Map<String, dynamic> provider,
     ChatModelSpecialty specialty,
@@ -421,7 +442,7 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
         subtitle: Text(
           selectable
               ? (local ? 'Local Provider · Ready for Chat selection' : 'Provider · Ready for Chat selection')
-              : (specialty.unavailableReason.isEmpty ? 'This model does not expose a Chat-compatible text generation path.' : specialty.unavailableReason),
+              : _unavailableReason(provider, specialty),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontSize: 11, color: MyAgentTokens.textMuted),
