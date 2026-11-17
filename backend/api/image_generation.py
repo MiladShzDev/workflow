@@ -1,6 +1,7 @@
 """Local-only MLX-Gen image generation endpoints for ordinary Chat."""
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 
@@ -65,6 +66,33 @@ def _asset_manager(request: Request) -> ChatAssetManager:
     from core.agent_container import container
     container.chat_asset_manager = current
     return current
+
+
+async def _await_with_disconnect(request: Request, operation):
+    """Cancel the exact MLX subprocess task when the Desktop closes its request."""
+    task = asyncio.create_task(operation)
+    try:
+        while not task.done():
+            if await request.is_disconnected():
+                task.cancel()
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
+                raise HTTPException(
+                    status_code=499,
+                    detail={"code": "IMAGE_REQUEST_CANCELLED"},
+                )
+            await asyncio.wait({task}, timeout=0.2)
+        return await task
+    except asyncio.CancelledError:
+        if not task.done():
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
+        raise
 
 
 def _raise_error(exc: MlxGenError) -> None:
@@ -215,15 +243,18 @@ async def generate_image(payload: dict, request: Request):
     elif activation.get("capability_state") != "declared":
         raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_ACTIVATION_STALE"})
     try:
-        result = await _adapter(request).generate(
-            activation=activation,
-            prompt=payload["prompt"],
-            request_id=payload["request_id"],
-            conversation_id=payload["conversation_id"],
-            asset_manager=_asset_manager(request),
-            width=payload.get("width", 1024),
-            height=payload.get("height", 1024),
-            seed=payload.get("seed"),
+        result = await _await_with_disconnect(
+            request,
+            _adapter(request).generate(
+                activation=activation,
+                prompt=payload["prompt"],
+                request_id=payload["request_id"],
+                conversation_id=payload["conversation_id"],
+                asset_manager=_asset_manager(request),
+                width=payload.get("width", 1024),
+                height=payload.get("height", 1024),
+                seed=payload.get("seed"),
+            ),
         )
         if activation.get("capability_state") == "declared":
             try:
@@ -296,17 +327,20 @@ async def edit_image(payload: dict, request: Request):
     elif activation.get("image_editing_state", "declared") != "declared":
         raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_ACTIVATION_STALE"})
     try:
-        result = await _adapter(request).edit(
-            activation=activation,
-            source_asset_id=payload["source_asset_id"],
-            prompt=payload["prompt"],
-            mode=payload["mode"],
-            request_id=payload["request_id"],
-            conversation_id=payload["conversation_id"],
-            asset_manager=_asset_manager(request),
-            mask_asset_id=payload.get("mask_asset_id"),
-            image_strength=payload.get("image_strength"),
-            seed=payload.get("seed"),
+        result = await _await_with_disconnect(
+            request,
+            _adapter(request).edit(
+                activation=activation,
+                source_asset_id=payload["source_asset_id"],
+                prompt=payload["prompt"],
+                mode=payload["mode"],
+                request_id=payload["request_id"],
+                conversation_id=payload["conversation_id"],
+                asset_manager=_asset_manager(request),
+                mask_asset_id=payload.get("mask_asset_id"),
+                image_strength=payload.get("image_strength"),
+                seed=payload.get("seed"),
+            ),
         )
         if activation.get("image_editing_state", "declared") == "declared":
             evidence_id = "image-edit:" + activation["runtime_fingerprint"] + ":" + activation["model_fingerprint"]
