@@ -5529,3 +5529,9 @@ Hugging Face package downloads now have OS SecretStore-backed token management, 
 
 
 2026-11-17: Developer-reported fresh full Desktop `flutter test` passed **603/603**. Formatter dry-run (`dart format --output=none --set-exit-if-changed lib test`) reported 101/118 files would change; no formatting edits are inferred or applied, and formatter gate remains open. Prior analyzer result remains 110 infos, zero warnings/errors. Batch 6 remains unaccepted pending real Apple Silicon runtime and end-to-end acceptance. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-17 — Image-chat dropdown deprecation cleanup (LOCAL REVALIDATION PENDING)
+
+- Triaged the developer-provided full Desktop analyzer run (110 info, 0 warnings, 0 errors). Only the two deprecated dropdown value properties inside the image-chat controls were in this bounded change scope.
+- Migrated them to `initialValue` with selection-sensitive keys to keep external model/task changes reflected; added widget regression coverage. Commits: `5819a21bdab18b9734aec9ad0d0eae33f48ddbaf`, `b802cd98a83c2ab7699e78e22f2e576649de2fcc`.
+- Local post-change test/analyzer rerun is pending. Batch 6 remains OPEN / NOT ACCEPTED; see the acceptance checklist and Validation Log.
