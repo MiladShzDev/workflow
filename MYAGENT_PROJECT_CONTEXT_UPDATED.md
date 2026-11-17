@@ -1,3 +1,8 @@
+## 2026-11-17 — ADR-085 multi-specialty picker test assertion correction
+
+- Updated the picker Widget test to expect the same Provider in both Text and Coding sections when both capabilities are declared.
+- Commit: `16db089089432ed512adc3e3f6f77759c8f24683`. Local focused revalidation remains pending; see Validation Log.
+
 ## 2026-11-17 — ADR-085 picker Widget test synchronization correction
 
 - Replaced unbounded `pumpAndSettle()` calls in the specialty-picker Widget test with bounded 500 ms pumps after route and scroll interactions.
