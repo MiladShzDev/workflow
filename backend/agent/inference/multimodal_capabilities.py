@@ -5,9 +5,9 @@ load runtimes, infer capabilities from model names, or dispatch inference.
 """
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 from enum import Enum
+import re
 
 
 _IDENTIFIER = re.compile(r"^[a-z0-9][a-z0-9._:-]{0,127}$")
