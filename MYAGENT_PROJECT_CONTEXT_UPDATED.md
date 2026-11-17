@@ -1,3 +1,11 @@
+## 2026-11-17 — Batch 4 compile and Desktop service tests (developer-reported)
+
+- Targeted Backend `compileall`: PASS (no errors).
+- `flutter test test/native_inference_service_test.dart`: **71/71 passed**.
+- Ruff unavailable in the developer shell; no lint pass is claimed.
+- `dart format` changed two local Desktop files. Review the local diff before any formatting changes are committed to `main`.
+- Full diff-check and real Apple Silicon image-to-image/inpainting plus visual/save/reload acceptance remain open.
+
 ## 2026-11-17 — Batch 4 focused Backend image-editing tests passed (developer-reported; acceptance pending)
 
 - The developer reran the five focused Backend unittest modules after the registry fix: **51/51 passed** (`Ran 51 tests in 0.197s`, `OK`).
