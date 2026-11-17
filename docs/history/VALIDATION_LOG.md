@@ -1,3 +1,12 @@
+## 2026-11-17 — ADR-085 task-role routing and in-Composer image generation (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Replaced the single-active-Provider requirement with a per-conversation task-role map. Ordinary text dispatch resolves only the explicit `text` role; image attachments resolve only the explicit local `vision` role. Vision GGUF candidates fail closed without a non-empty separate `mmproj_path`. One Provider may be assigned to both roles; each role has one exact target and no fan-out occurs.
+- The existing downloaded local image-generation model inventory is now exposed in the ordinary Chat Composer. The exact selected image model drives the existing Generate/Edit path; saved-image reuse, source clearing and progress status are wired to the same surface. Image generation remains separate from text Provider dispatch and uses its existing local inference/asset lifecycle.
+- Added `desktop/test/models/chat_model_router_test.dart` for role routing and projector gating, and `desktop/test/widgets/chat_image_generation_controls_test.dart` for Composer control wiring. Updated the Provider selector, vision Provider and cancellation widget tests for the task-role API.
+- Source commits: `befad67f34cc45578e5bf46aab70c862b2a6df14`, `7ab4355f6c3474bd15de49e974d7e89900b24050`, `5fb3466210d1b3a9e02147110d5435fc7cdab815`, `cf67a4838a1231ab4e42f22895d9839f3fa8f4ee`, `ab922cbaa7d20c378753624be4b1ecd6f112cfbc`. Test commits: `86017d28b15c4d1d57bfb104a2cb09e194105db6`, `8bed5b9218536a1d60346e4f92e5a737000fab05`, `a9f2738a34ee3759cb88902aea5f2bd894f521d5`, `481abf387ec8fbcfda4b32dcb37c1b2410ba1f56`, `04beb0e28bd4c8b44dc28b01f1d8259570af1cc0`.
+- Updated ADR-085, `CHAT_MODEL_SELECTION_CONTRACT.md` and `UNIFIED_CHAT_MODEL_SELECTION.md`. **Validation status: NOT RUN locally after these changes.** Run the focused routing, Composer, vision and cancellation tests, then the broader focused suite and scoped analyzer. No PASS is claimed.
+- The earlier formatter dry-run identified `desktop/lib/screens/provider_panel.dart` and `desktop/test/screens/provider_panel_dynamic_test.dart` as needing formatting. This execution environment has no Dart/Flutter SDK, so the formatter could not be run here; no formatting PASS is claimed. Keep this separate from local validation and do not overwrite unrelated local files.
+
 
 
 ## 2026-11-17 — Provider panel scoped analyzer and formatter feedback (LOCAL REVALIDATION; CLEANUP PENDING)
