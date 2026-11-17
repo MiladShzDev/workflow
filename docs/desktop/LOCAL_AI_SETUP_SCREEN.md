@@ -1,3 +1,11 @@
+## 2026-11-17 — Downloaded GGUF models can be added to Chat directly
+
+- Replaced the no-op **Select** action in the Downloaded Models cards with **Add to chat**. The action creates an enabled local GGUF Provider definition from the exact managed model path and reports progress/success/failure in the UI; it does not load or execute the model.
+- Centralized the local GGUF Provider payload in `ProviderDefinitionService.createLocalGguf`; both Native Inference and Settings → Providers use the same endpoint, configuration, stable ID and chat/text-generation capabilities.
+- Existing Provider IDs are detected before registration and shown as already added. The shared helper rejects relative paths and auxiliary projector sidecars.
+- Registration does not imply runtime verification or model execution. The existing bundled llama.cpp runtime verification and hardware/resource gates remain authoritative.
+- Local Flutter formatter, focused tests and analyzer are pending developer execution; no PASS is claimed.
+
 ## 2026-11-16 — Local GGUF image attachment flow (SOURCE COMMITTED; VALIDATION PENDING)
 
 The ordinary local GGUF chat composer can attach one supported image (JPEG, PNG or WebP) to the prompt. Desktop sends the image bytes transiently to the local Backend vision endpoint; it does not persist the image in chat history. Backend uses the separately verified bundled `llama-server` with the selected main GGUF and its unique adjacent mmproj sidecar. The existing text-only GGUF request remains on `llama-cli`. If the optional vision executable is missing or fails bundle verification, text chat remains available and image analysis fails closed with a typed error. This does not grant image access to Computer Use or other Providers.
