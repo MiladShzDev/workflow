@@ -2533,6 +2533,12 @@ class _AgentShellState extends State<AgentShell> {
       var content =
           (message['model_context_content'] ?? message['content'])?.toString() ??
           '';
+      content = content
+          .replaceAll(
+            RegExp(r'\\n?\\n?\\[MYAGENT_IMAGE_ASSET:ast_[A-Za-z0-9_-]{32}\\]'),
+            '',
+          )
+          .trim();
       final contextLimit = chatTextAttachment != null
           ? 1000
           : content.startsWith('COMPUTER_USE_ACTION_RESULT:')
