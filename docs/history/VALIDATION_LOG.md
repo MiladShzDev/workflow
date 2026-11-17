@@ -1,3 +1,8 @@
+## 2026-11-17 — Task-role routing final source review follow-ups (LOCAL VALIDATION STILL PENDING)
+
+- Final source review follow-ups on `main`: task-role assignments are pruned against current executable capability/projector state on Provider refresh; conversation switches clear task-role assignments, selected image-generation model and unsaved source image; the unique selected Provider ID set is derived from the task-role map; Composer chips show their assigned role labels; the image-generation action is disabled unless the exact selected model remains in the downloaded inventory.
+- Latest Desktop implementation commits: `b21ce527caeb9439c84da00bde60d0c0d14c782a` (`main.dart`), `f9068f44c8e3ada28426547c6db76ff6f50245bb` (`chat_model_selection.dart`). Latest task-router regression test: `fafa3ad21ec395d0695721cacc65994aeced190c`; latest Provider-selector test: `fcbcee160f68333bdf298d5e1136f5e8a8e35b36`.
+- **Validation status remains NOT RUN locally after this implementation.** Do not infer a PASS from source review or earlier 28/28 tests; the earlier result predates this task-role/image-generation integration.
 ## 2026-11-17 — ADR-085 task-role routing and in-Composer image generation (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Replaced the single-active-Provider requirement with a per-conversation task-role map. Ordinary text dispatch resolves only the explicit `text` role; image attachments resolve only the explicit local `vision` role. Vision GGUF candidates fail closed without a non-empty separate `mmproj_path`. One Provider may be assigned to both roles; each role has one exact target and no fan-out occurs.
