@@ -409,37 +409,35 @@ class _ProviderPanelState extends State<ProviderPanel> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-              Text(
-                provider['display_name']?.toString() ?? 'Local AI Provider',
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'This model is available in the provider selector above the main chat composer.',
-              ),
-              const SizedBox(height: 16),
-              ListTile(
-                leading: const Icon(Icons.memory_outlined),
-                title: Text(gguf ? 'Main GGUF model file' : 'Ollama model'),
-                subtitle: SelectableText(
-                  gguf
-                      ? (config['model_path']?.toString() ?? 'Missing path')
-                      : (config['model_id']?.toString() ?? 'Missing model ID'),
+                Text(
+                  provider['display_name']?.toString() ?? 'Local AI Provider',
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
-              ),
-              if (gguf && config['mmproj_path'] is String)
+                const SizedBox(height: 8),
+                const Text(
+                  'This model is available in the provider selector above the main chat composer.',
+                ),
+                const SizedBox(height: 16),
                 ListTile(
-                  leading: const Icon(Icons.image_search_outlined),
-                  title: const Text('Separate mmproj vision sidecar'),
-                  subtitle: SelectableText(config['mmproj_path'] as String),
+                  leading: const Icon(Icons.memory_outlined),
+                  title: Text(gguf ? 'Main GGUF model file' : 'Ollama model'),
+                  subtitle: SelectableText(
+                    gguf
+                        ? (config['model_path']?.toString() ?? 'Missing path')
+                        : (config['model_id']?.toString() ?? 'Missing model ID'),
+                  ),
                 ),
+                if (gguf && config['mmproj_path'] is String)
+                  ListTile(
+                    leading: const Icon(Icons.image_search_outlined),
+                    title: const Text('Separate mmproj vision sidecar'),
+                    subtitle: SelectableText(config['mmproj_path'] as String),
+                  ),
               ],
             ),
           ),
         );
       });
-      return;
-    }
     if (type != 'web' || endpoint is! String || endpoint.trim().isEmpty) {
       setState(() => currentView = null);
       return;
