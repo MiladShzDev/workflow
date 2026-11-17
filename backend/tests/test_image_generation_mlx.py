@@ -53,5 +53,35 @@ class MlxGenImageGenerationAdapterTests(unittest.TestCase):
         self.assertNotIn("HUGGING_FACE_HUB_TOKEN", env)
 
 
+    def test_image_edit_capability_requires_explicit_task_and_modes(self):
+        payload = {"capabilities": [{
+            "public_task": "image-to-image",
+            "internal_modes": ["edit-reference", "latent-img2img"],
+            "supports_mask": True,
+        }]}
+        self.assertEqual(
+            MlxGenImageGenerationAdapter._image_edit_capabilities(payload),
+            {"supported": True, "modes": ["edit", "variation"], "supports_mask": True},
+        )
+
+    def test_mask_support_is_not_inferred_from_descriptions_or_other_tasks(self):
+        self.assertEqual(
+            MlxGenImageGenerationAdapter._image_edit_capabilities({
+                "description": "supports image-to-image and inpainting",
+                "capabilities": [{"public_task": "text-to-image", "supports_mask": True}],
+            }),
+            {"supported": False, "modes": [], "supports_mask": False},
+        )
+
+    def test_image_to_image_can_be_available_without_mask_support(self):
+        self.assertEqual(
+            MlxGenImageGenerationAdapter._image_edit_capabilities({
+                "public_tasks": ["image-to-image"],
+                "internal_modes": ["edit-reference"],
+            }),
+            {"supported": True, "modes": ["edit"], "supports_mask": False},
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
