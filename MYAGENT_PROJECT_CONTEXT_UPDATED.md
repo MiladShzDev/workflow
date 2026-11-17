@@ -5,13 +5,13 @@
 - Added `backend/tests/test_chat_asset_manager.py` and `backend/tests/test_chat_asset_api.py`. No local tests, compileall or diff-check have been run by the assistant; developer validation is pending.
 - Existing Local GGUF/Ollama inference payloads remain Base64 and Flutter attachment integration is not included in Batch 2. Generated outputs are not advertised as available because no accepted generation runtime exists. Computer Use remains text-only and separate.
 - Code file-head commits: manager `57381d4943959ab0f4c74d85df3ff5f7e45a723e`; API `7f7eb78e80ec6d087bac7800a01623a613c6cfe1`; app lifecycle `a465408db45de97c18315a621f2e692cf65bffc4`; Pillow pin `a05fa8a0add00a7b964abb414f65466cea903fd9`; manager tests `33afb0c1314f12e40379c8ed3d5c2ff9ad8f4aa5`; API tests `e655bb13dac10cb39e763cc3dbee2aecbb12eafe`.
-- Architecture/contract/docs: ADR-084 `ee842a38a49379c8ff619669386962d36d7b5f04`; Backend Asset contract `001e74a328fcd1fbdd9ccd8f84d6be18a47a04cb`; Multimodal contract `5e24ddb5ed5954f1d6551e7ee9293a2963ed741a`; Chat Attachment contract `b505a4a93512bd9e93261701a89da254a5d3b67d`; roadmap `01490bfa0cca4236165e0af9c517775cbd659a85`; system architecture `00de2b03bb5e5c14d56456561b84a7b049e1ba03`; Validation Log `cb85cbacadf63a10b2dd15d92746507ac8f11a43`; Changelog `ae24e67e4daf116cfabe0af76765eb290b355236`.
+- Architecture/contract/docs: ADR-084 `a00c5485ecf0a4f019ea403fb51131ead3c28eaf`; Backend Asset contract `32436083235996c45ab6b3870c41677501a5a40e`; Multimodal contract `5e24ddb5ed5954f1d6551e7ee9293a2963ed741a`; Chat Attachment contract `b505a4a93512bd9e93261701a89da254a5d3b67d`; roadmap `466d8f5aa7d37991ca7bbb4b197877009547dd04`; system architecture `00de2b03bb5e5c14d56456561b84a7b049e1ba03`; Validation Log `cb85cbacadf63a10b2dd15d92746507ac8f11a43`; Changelog `90de8cbe1aa4c6cb86f333670a1565a849fe348f`.
 
 **Developer-local validation required from `backend/`:**
 ```bash
 python -m pip install -r requirements.txt
 python -m unittest tests.test_chat_asset_manager tests.test_chat_asset_api -v
-python -m compileall -q agent/inference/chat_asset_manager.py api/chat_assets.py tests/test_chat_asset_manager.py tests/test_chat_asset_api.py
+python -m compileall -q agent/inference/image_input.py agent/inference/chat_asset_manager.py api/chat_assets.py tests/test_chat_asset_manager.py tests/test_chat_asset_api.py
 git diff --check 3905072d6014cf0a6e13c6283fca161d68c9a503..HEAD
 ```
 
