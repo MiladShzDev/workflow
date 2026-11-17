@@ -74,8 +74,10 @@ A selection is an opaque pair:
 
 - `runtime_id`
 - `model_id`
+- immutable `runtime_fingerprint`
+- immutable `model_fingerprint`
 
-These identifiers are not filesystem paths. The Backend resolves them through its existing managed model/runtime inventory and applies the existing path, digest, signature and runtime-verification rules. The Desktop must not send arbitrary executable paths or ask the model to choose another model.
+All four values bind capability evidence to one exact runtime/model artifact pair. A changed runtime or model fingerprint is a different selection and must be re-probed/re-verified. These identifiers are not filesystem paths. The Backend resolves them through its existing managed model/runtime inventory and applies the existing path, digest, signature and runtime-verification rules. The Desktop must not send arbitrary executable paths or ask the model to choose another model.
 
 Batch 1 adds a pure Backend capability contract and registry. It does not yet populate the registry from model discovery or dispatch generation/editing.
 
