@@ -468,3 +468,9 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - Batch 6 remains OPEN / NOT ACCEPTED pending real Apple Silicon MLX and full device/end-to-end acceptance.
 
 - The reviewed formatting-only diff for `desktop/test/unified_image_chat_controls_test.dart` is now synchronized to `main` (`181c319216a84405079cd9b31e10df0d2fe0e647`).
+
+## 2026-11-17 — Targeted image-chat analyzer cleanup committed; local revalidation pending
+
+- Developer-reported analyzer output on `28e206c39`: 108 infos, zero warnings/errors. Applied behavior-preserving collection/string cleanups to the Chat image asset service and removed one redundant import from its focused test.
+- Commits: `b7daa86ab78ce334d783e7c908c410c25dcc81f6`, `0efc1733e38806179897517219e482e4bab0c7c1`.
+- Pull and locally rerun `flutter analyze --no-pub` plus `flutter test test/chat_image_asset_service_test.dart`; these new commits are not yet locally validated. Other analyzer findings remain out of scope. Batch 6 remains OPEN / NOT ACCEPTED.
