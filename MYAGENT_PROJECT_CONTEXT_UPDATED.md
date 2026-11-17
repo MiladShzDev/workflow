@@ -357,3 +357,11 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - Generation runs with network/offline flags, bounded dimensions/prompt, serial concurrency and timeout cleanup. The resulting image is a transient ChatAssetManager asset until explicit save.
 - Runtime installation, local Backend/Desktop validation, actual Apple Silicon generation and saved-asset reload are still pending. Desktop service bindings now expose shared image package download, inventory, exact revision activation and transient generation. The visible Local AI Setup catalog remains GGUF-focused; image model discovery/file-list/activation presentation and unified Chat orchestration remain future work.
 - See `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`, ADR-085, roadmap Batch 3 and `docs/history/VALIDATION_LOG.md`. No acceptance PASS claimed.
+
+## 2026-11-17 — Batch 4 Image Editing (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Extended the pinned local MLX-Gen adapter and authenticated API with capability-gated image-to-image editing and optional inpainting.
+- Source/mask inputs are request-bound opaque ChatAssetManager IDs. The original source remains intact; every successful edit produces a distinct transient generated asset with source lineage. Existing explicit save is still required for durable persistence.
+- Inpainting is enabled only when the exact selected model's capability JSON explicitly advertises mask support. Image-to-image modes are selected from the model's declared capability response; no model-name inference or fallback.
+- Focused regression source was added for task/mode/mask parsing, capability-registry evidence merging and Desktop service request handling. Local validation and real Apple Silicon visual QA remain pending.
+- Details: docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md, docs/roadmap/MULTIMODAL_CHAT_DELIVERY_PLAN.md, docs/history/VALIDATION_LOG.md.
