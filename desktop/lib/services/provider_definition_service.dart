@@ -57,10 +57,12 @@ class ProviderDefinitionService {
   }
 
   /// Returns the one unambiguous, regular adjacent mmproj sidecar, if present.
-  /// The projector remains a separate artifact and is never treated as model weights.
+  /// The projector remains separate and is never treated as model weights.
   static String? findAdjacentProjectorPath(String modelPath) {
     final normalizedPath = modelPath.trim();
-    if (normalizedPath.isEmpty || !File(normalizedPath).isAbsolute) return null;
+    if (normalizedPath.isEmpty || !File(normalizedPath).isAbsolute) {
+      return null;
+    }
     final directory = File(normalizedPath).parent;
     try {
       if (!directory.existsSync()) return null;
@@ -98,7 +100,9 @@ class ProviderDefinitionService {
     if (modelPath is! String) return;
     final projectorPath = findAdjacentProjectorPath(modelPath);
     final capabilities = provider['capabilities'] is List
-        ? List<String>.from((provider['capabilities'] as List).whereType<String>())
+        ? List<String>.from(
+            (provider['capabilities'] as List).whereType<String>(),
+          )
         : <String>[];
     if (projectorPath == null) {
       configuration.remove('mmproj_path');
@@ -119,7 +123,8 @@ class ProviderDefinitionService {
       );
       if (projectorPath == null) {
         profileCapabilities.removeWhere(
-          (capability) => capability == 'vision' || capability == 'image-input',
+          (capability) =>
+              capability == 'vision' || capability == 'image-input',
         );
       } else {
         for (final capability in const ['vision', 'image-input']) {
@@ -150,7 +155,9 @@ class ProviderDefinitionService {
     }
     final filename = normalizedPath.split(Platform.pathSeparator).last;
     if (GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(filename)) {
-      throw ArgumentError('A multimodal projector is not a standalone chat model.');
+      throw ArgumentError(
+        'A multimodal projector is not a standalone chat model.',
+      );
     }
     final detectedProjector = projectorPath?.trim().isNotEmpty == true
         ? projectorPath!.trim()
@@ -164,11 +171,17 @@ class ProviderDefinitionService {
               FileSystemEntityType.file ||
           !projector.existsSync() ||
           projector.lengthSync() <= 0 ||
-          projector.parent.absolute.path != File(normalizedPath).parent.absolute.path) {
-        throw ArgumentError('The mmproj sidecar must be a readable, non-empty GGUF file beside the main model.');
+          projector.parent.absolute.path !=
+              File(normalizedPath).parent.absolute.path) {
+        throw ArgumentError(
+          'The mmproj sidecar must be a readable, non-empty GGUF file beside the main model.',
+        );
       }
     }
-    final slug = normalizedId.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
+    final slug = normalizedId.toLowerCase().replaceAll(
+      RegExp('[^a-z0-9]+'),
+      '-',
+    );
     final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
     final id = 'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}';
     return create(
