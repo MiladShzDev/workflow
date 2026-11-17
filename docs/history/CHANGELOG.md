@@ -617,3 +617,8 @@
 
 - Reviewed the developer-reported seven-path analyzer output (17 infos, zero warnings/errors) and applied narrow style-only cleanups for null-aware collection syntax, braces and interpolation in the three affected production files.
 - Post-edit analyzer and formatter verification remain pending. The focused eight-file regression result of 45/45 predates these style-only edits; no new test pass is claimed.
+
+## 2026-11-17 — Follow-up Dart collection syntax correction
+
+- Corrected analyzer findings introduced by the previous null-aware syntax cleanup: nullable map values now use nullable map spreads, and the optional sidecar label uses a null-check pattern.
+- Post-change analyzer and focused test validation are pending; no clean analyzer/test result is claimed.
