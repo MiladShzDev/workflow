@@ -1,0 +1,95 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:desktop/widgets/chat_model_selection.dart';
+
+void main() {
+  const providers = <Map<String, dynamic>>[
+    {
+      'id': 'text-model',
+      'enabled': true,
+      'provider_type': 'local',
+      'capabilities': ['chat', 'text-generation'],
+      'configuration': {'model_kind': 'ollama'},
+    },
+    {
+      'id': 'vision-model',
+      'enabled': true,
+      'provider_type': 'local',
+      'capabilities': ['chat', 'text-generation', 'vision', 'image-input'],
+      'configuration': {
+        'model_kind': 'gguf',
+        'mmproj_path': '/models/mmproj.gguf',
+      },
+    },
+    {
+      'id': 'image-generation-model',
+      'enabled': true,
+      'provider_type': 'local',
+      'capabilities': ['image-generation'],
+    },
+  ];
+
+  test('routes text and vision to their separately assigned selected models', () {
+    const selected = {
+      'text': 'text-model',
+      'vision': 'vision-model',
+    };
+
+    final textTarget = ChatModelRouter.candidates(
+      providers: providers,
+      selectedProviderByTask: selected,
+      task: ChatModelTask.text,
+    );
+    final visionTarget = ChatModelRouter.candidates(
+      providers: providers,
+      selectedProviderByTask: selected,
+      task: ChatModelTask.vision,
+    );
+
+    expect(textTarget.map((provider) => provider['id']), ['text-model']);
+    expect(visionTarget.map((provider) => provider['id']), ['vision-model']);
+  });
+
+  test('does not route vision to a GGUF model without its projector', () {
+    final withoutProjector = providers
+        .where((provider) => provider['id'] == 'vision-model')
+        .map((provider) => {
+              ...provider,
+              'configuration': {'model_kind': 'gguf'},
+            })
+        .toList(growable: false);
+
+    expect(
+      ChatModelRouter.candidates(
+        providers: withoutProjector,
+        selectedProviderByTask: const {'vision': 'vision-model'},
+        task: ChatModelTask.vision,
+      ),
+      isEmpty,
+    );
+  });
+
+  test('does not fan out when task roles point to different providers', () {
+    const selected = {
+      'text': 'text-model',
+      'vision': 'vision-model',
+    };
+
+    expect(
+      ChatModelRouter.candidates(
+        providers: providers,
+        selectedProviderByTask: selected,
+        task: ChatModelTask.text,
+      ),
+      hasLength(1),
+    );
+    expect(
+      ChatModelRouter.candidates(
+        providers: providers,
+        selectedProviderByTask: selected,
+        task: ChatModelTask.vision,
+      ),
+      hasLength(1),
+    );
+  });
+}
