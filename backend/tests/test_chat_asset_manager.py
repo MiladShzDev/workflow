@@ -190,16 +190,20 @@ class ChatAssetManagerTests(unittest.TestCase):
 
     def test_saved_asset_byte_quota_is_enforced_without_publication(self):
         output = self._create(_PNG, "image/png", purpose="generated")
-        with patch.object(ChatAssetManager, "MAX_SAVED_BYTES", len(_PNG) - 1):
-            with self.assertRaisesRegex(ChatAssetError, "saved_asset_byte_quota_exceeded"):
-                self._save_generated(output["asset_id"])
+        with (
+            patch.object(ChatAssetManager, "MAX_SAVED_BYTES", len(_PNG) - 1),
+            self.assertRaisesRegex(ChatAssetError, "saved_asset_byte_quota_exceeded"),
+        ):
+            self._save_generated(output["asset_id"])
         self.assertEqual(list((self.root / "assets").iterdir()), [])
 
     def test_saved_asset_quota_is_enforced_without_partial_directory(self):
         output = self._create(_PNG, "image/png", purpose="generated")
-        with patch.object(ChatAssetManager, "MAX_SAVED_ENTRIES", 0):
-            with self.assertRaisesRegex(ChatAssetError, "saved_asset_entry_quota_exceeded"):
-                self._save_generated(output["asset_id"])
+        with (
+            patch.object(ChatAssetManager, "MAX_SAVED_ENTRIES", 0),
+            self.assertRaisesRegex(ChatAssetError, "saved_asset_entry_quota_exceeded"),
+        ):
+            self._save_generated(output["asset_id"])
         self.assertEqual(list((self.root / "assets").iterdir()), [])
 
     def test_partial_write_failure_removes_staging_and_keeps_transient_asset(self):
@@ -214,9 +218,11 @@ class ChatAssetManagerTests(unittest.TestCase):
                 raise OSError("simulated disk failure")
             original(path, payload)
 
-        with patch.object(self.manager, "_write_private_file", side_effect=fail_second_write):
-            with self.assertRaisesRegex(ChatAssetError, "asset_persistence_failed"):
-                self._save_generated(output["asset_id"])
+        with (
+            patch.object(self.manager, "_write_private_file", side_effect=fail_second_write),
+            self.assertRaisesRegex(ChatAssetError, "asset_persistence_failed"),
+        ):
+            self._save_generated(output["asset_id"])
 
         root = self.root / "assets"
         self.assertEqual(list(root.iterdir()), [])
