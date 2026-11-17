@@ -1,3 +1,11 @@
+## 2026-11-17 — Batch 6 developer-reported Flutter full-suite failure and fixture correction
+
+- Developer ran the full Flutter suite: **602 passed, 1 failed**. The only reported failure was the new ConversationTimeline generated-image widget test, which threw FormatException inside base64Decode before the widget was constructed.
+- The same failure reproduced in the focused image/NativeInference test command (**101 passed, 1 failed**).
+- Root cause: the embedded PNG fixture was 82 Base64 characters and had invalid padding for Dart's strict Base64 decoder. Replaced it with a verified 92-character Base64 1×1 PNG fixture (decoded and image-loaded successfully during source review).
+- Fix committed to main: 572a953e5f5a3e89308f80a60c5a8c94148c5871.
+- **Retest required:** rerun the focused Flutter command and the full Flutter suite. No post-fix PASS is claimed yet. Backend full-suite, real Apple Silicon model, RAM/latency/quality/stability and complete conversation acceptance remain pending.
+
 ## 2026-11-17 — Batch 6 acceptance harness and integration regression committed (LOCAL VALIDATION PENDING)
 
 - Added `backend/tests/test_multimodal_chat_image_lifecycle.py`, an authenticated FastAPI integration regression covering image generation, capability evidence registration, source-bound edit, source immutability, transient-by-default behavior, explicit save, proof that unsaved transient assets do not survive restart, and saved-asset reload through a fresh `ChatAssetManager` instance.
