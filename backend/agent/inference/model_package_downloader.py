@@ -320,7 +320,7 @@ class HuggingFaceModelPackageDownloader:
                             "sha256": actual, "git_sha1": actual_git})
         # GGUF packages retain their existing parser gate. MLX image packages
         # are source-model snapshots consumed by MLX-Gen; every file has already
-        # passed the same pinned-revision SHA-256 and size verification above.
+        # passed the source-pinned LFS SHA-256 or Git blob SHA-1 and size verification above.
         prepared = []
         if package_type == "gguf":
             from agent.inference.gguf_parser import GGUFMetadataParser, GGUFParseError
