@@ -10,7 +10,9 @@
 - Multimodal Chat contract trailing-whitespace cleanup: `27f2f682ccd8246acaa89e7ee9fc549a621b35c1`.
 - Multimodal delivery plan trailing-whitespace cleanup: `7686116af910eddce0a2bcce1d70bdcb0df87d52`.
 
-**Remaining check:** rerun the same full-range `git diff --check` after pulling these three documentation-only commits. Do not mark whitespace validation PASS until the developer confirms it. The reported Backend unit-test and compile results remain PASS; Desktop integration, asset management, local image generation/editing and E2E remain out of scope/not validated.
+**Full-range whitespace validation (developer-reported):** after pulling the three cleanup commits, the developer reran `git diff --check 570a090178ac0b71d5e8eb7a9ffe057c27e9b6d0..HEAD` from `backend/`. The command exited with no output, so the full-range whitespace check is **PASS**.
+
+The reported Backend unit-test result (11/11 PASS) and targeted compileall (PASS) remain developer-reported local evidence. Desktop integration, asset management, local image generation/editing and E2E remain out of scope/not validated.
 
 ## 2026-11-16 — Multimodal Chat Batch 1 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
