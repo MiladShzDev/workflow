@@ -345,6 +345,7 @@ class _AgentShellState extends State<AgentShell> {
         });
       }
       await _loadImageModels();
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Generated image saved to your local image library.')),
       );
@@ -398,10 +399,10 @@ class _AgentShellState extends State<AgentShell> {
     final abortTrigger = Completer<void>();
     final imageClient = http.Client();
     final imageBytes = attachmentIsImage
-        ? Uint8List.fromList((attachment!['bytes'] as List).cast<int>())
+        ? Uint8List.fromList((attachment['bytes'] as List).cast<int>())
         : selectedSourceBytes;
     final sourceLabel = attachmentIsImage
-        ? attachment!['name']?.toString() ?? 'Attached image'
+        ? attachment['name']?.toString() ?? 'Attached image'
         : selectedSourceLabel;
     final hasSourceImage = selectedSourceAssetId != null || attachmentIsImage;
     late final String task;
@@ -461,7 +462,7 @@ class _AgentShellState extends State<AgentShell> {
       if (task == 'edit') {
         if (attachmentIsImage) {
           setState(() => _imageProgressLabel = 'Registering the source image in this conversation…');
-          final mediaType = attachment!['media_type']?.toString();
+          final mediaType = attachment['media_type']?.toString();
           if (mediaType == null) {
             throw const FormatException('The attached image media type is missing.');
           }
