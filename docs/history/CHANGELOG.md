@@ -476,3 +476,8 @@
 
 - Focused widget test reported by developer: 3 passed. Full Desktop analyzer reports 108 info diagnostics and no warning/error diagnostics; the two deprecated dropdown findings are gone.
 - Formatter check identified one test file needing formatting. Since check-only mode was used, formatting has not yet been applied; formatter gate remains pending.
+
+## 2026-11-17 — Image-chat formatter validation
+
+- Scoped formatter check reported PASS (2 files, 0 changed) after the developer formatted the test file. Focused widget test: 3 passed; full analyzer: 108 info diagnostics and no warnings/errors shown.
+- The test formatting edit remains local and awaits diff review/synchronization to main.
