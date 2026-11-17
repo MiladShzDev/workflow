@@ -474,3 +474,11 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - Developer-reported analyzer output on `28e206c39`: 108 infos, zero warnings/errors. Applied behavior-preserving collection/string cleanups to the Chat image asset service and removed one redundant import from its focused test.
 - Commits: `b7daa86ab78ce334d783e7c908c410c25dcc81f6`, `0efc1733e38806179897517219e482e4bab0c7c1`.
 - Pull and locally rerun `flutter analyze --no-pub` plus `flutter test test/chat_image_asset_service_test.dart`; these new commits are not yet locally validated. Other analyzer findings remain out of scope. Batch 6 remains OPEN / NOT ACCEPTED.
+
+## 2026-11-17 — Targeted Chat image asset cleanup revalidated by developer
+
+- Developer pulled `main` from `28e206c39` to `18322b47b` with `git pull --ff-only origin main`.
+- Developer ran `flutter test test/chat_image_asset_service_test.dart`: **6/6 tests passed**.
+- Developer reran `flutter analyze --no-pub`: **97 info diagnostics, 0 warnings, 0 errors**. This is a reduction from 108 infos on the preceding revision; the 10 service diagnostics and one redundant test import targeted in the cleanup no longer appear in the supplied output.
+- Evidence is developer-provided terminal output. No local test/analyzer command was run by the assistant. The full analyzer is not clean; remaining infos are outside this completed narrow cleanup.
+- Next: run the broader focused Chat image regression set (`chat_image_asset_service_test.dart`, `chat_image_task_policy_test.dart`, `unified_image_chat_controls_test.dart`, `conversation_timeline_test.dart`, and `native_inference_service_test.dart`). Do not mass-fix unrelated analyzer infos. Batch 6 remains OPEN / NOT ACCEPTED pending real Apple Silicon MLX and complete end-to-end device acceptance.
