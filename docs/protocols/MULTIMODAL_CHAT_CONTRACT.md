@@ -35,7 +35,7 @@ The target flow is:
 Flutter Desktop — one ordinary Chat conversation
         |
         v
-Manual task + local model selection
+User-visible task mode (explicit or Auto capability) + exact manual local model selection
         |
         v
 FastAPI Multimodal Request Orchestrator
@@ -54,7 +54,7 @@ Typed result / generated local asset reference
 Same Chat conversation
 ```
 
-The registry is a deterministic admission boundary, not an automatic router. It resolves only the exact model/runtime selected by the user. A missing model or capability fails closed; another model is never selected implicitly.
+The registry is a deterministic admission boundary, not a model router. The user always selects the exact local model/runtime. The user may choose an explicit task or opt into Auto capability mode: no source asset resolves to image generation; an attached or saved source asset resolves to image editing, using `edit` when the selected model supports it or `variation` otherwise. This inference is deterministic and remains bounded to the selected model; an unsupported operation fails closed. No model ranking, substitution, fallback, provider fan-out or hidden retry is allowed.
 
 The current text and vision adapters remain independent: Local GGUF text uses its existing CLI path; GGUF image understanding uses the verified one-shot vision server and adjacent projector; Local Ollama image understanding requires the selected model's live `/api/show` vision capability. This Batch does not replace those routes.
 
@@ -83,10 +83,10 @@ Batch 1 added a pure Backend capability contract and registry. Batch 3 now adds 
 
 ## 6. Request identity and payload boundary
 
-A future multimodal request must carry:
+A multimodal request must carry:
 
 - opaque `request_id` and conversation identity;
-- one explicit task identifier;
+- one resolved task identifier (explicitly selected or deterministically inferred by the user-visible Auto capability mode);
 - exact user-selected `runtime_id` and `model_id`;
 - bounded prompt/instruction;
 - opaque managed asset identifiers for image input, where required;
@@ -125,10 +125,10 @@ No failure category permits cloud fallback, automatic model substitution or a se
 | Text generation | Local GGUF and Local Ollama adapters exist | Existing behavior retained |
 | Image understanding | GGUF vision and Ollama vision paths exist with capability checks | Existing behavior retained; registry contract added |
 | Image generation | MLX-Gen 0.38.0 adapter, managed model-package reuse, exact activation and transient output API are committed; local validation and real Apple Silicon generation are pending | Source implementation exists; capability remains unaccepted until successful real generation registers exact model/runtime evidence |
-| Image editing | No accepted local editing adapter/runtime found in the reviewed source | Not executable; capability remains unavailable |
+| Image editing | MLX-Gen 0.38.0 image-to-image/edit and latent-variation adapter, capability-gated API and source/output asset lineage are committed; focused Backend tests are reported passing; real Apple Silicon runtime/visual validation remains pending | Source implementation exists; capability remains unaccepted until the exact selected model completes a real local edit and registers verified evidence |
 | Chat asset lifecycle | Backend ChatAssetManager, authenticated local API, transient ownership/TTL and explicit generated-output save | Backend lifecycle source committed; local validation and inference/UI integration pending |
 
-Do not mark image generation/editing as supported because a model catalog or Web provider declares it. The relevant local engine, model lifecycle, security review and real-model validation must exist first.
+Do not mark image generation/editing as supported because a model catalog or Web provider declares it. The relevant local engine, model lifecycle, security review and real-model validation must exist first. Auto capability mode never auto-selects a model; a model must be selected explicitly before dispatch.
 
 ## 10. Delivery sequence
 
@@ -136,7 +136,7 @@ Do not mark image generation/editing as supported because a model catalog or Web
 2. **Batch 2 — Asset Management:** Backend ChatAssetManager, request/conversation-bound opaque IDs, bounded Pillow raster decoding, quotas/TTL, atomic explicit generated-output persistence, lineage and authenticated local APIs. Source and tests are committed; developer-local validation is pending. Existing inference routes are not migrated yet.
 3. **Batch 3 — Local image generation runtime:** runtime/model compatibility, verified artifacts, quality profiles, cancellation/resource limits and real-model tests.
 4. **Batch 4 — Local image editing runtime:** image-to-image/inpainting contracts, source/output asset lineage, safety and real-model tests.
-5. **Batch 5 — Unified Chat orchestration/UI:** explicit task/model selection, staged progress, same-conversation results and partial-failure semantics.
+5. **Batch 5 — Unified Chat orchestration/UI:** explicit image-mode entry, exact manual model selection, optional source-bounded Auto capability mode, staged progress, same-conversation image results, saved-image reuse, cancellation and partial-failure semantics.
 6. **Batch 6 — End-to-end acceptance:** local-only/network isolation, cancellation, memory pressure, persistence/privacy, packaged Desktop and model-quality acceptance.
 
 Native Inference / Phase 25.7 remains OPEN / NOT ACCEPTED until its existing release, lifecycle, provider-integration and packaged acceptance gates are satisfied. This multimodal contract does not waive them.
