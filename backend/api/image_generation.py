@@ -1,0 +1,177 @@
+"""Local-only MLX-Gen image generation endpoints for ordinary Chat."""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+
+from agent.inference.chat_asset_manager import ChatAssetManager
+from agent.inference.image_generation_mlx import MlxGenError, MlxGenImageGenerationAdapter
+from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+from api.local_client_auth import require_local_desktop_client
+
+router = APIRouter(
+    prefix="/api/v1/image-generation",
+    tags=["image-generation"],
+    dependencies=[Depends(require_local_desktop_client)],
+)
+
+
+def _storage() -> ManagedInferenceStorage:
+    try:
+        return ManagedInferenceStorage.from_environment()
+    except ManagedInferenceStorageError as exc:
+        raise HTTPException(status_code=503, detail={"code": str(exc).upper()}) from exc
+
+
+def _adapter(request: Request) -> MlxGenImageGenerationAdapter:
+    current = getattr(request.app.state, "image_generation_adapter", None)
+    if isinstance(current, MlxGenImageGenerationAdapter):
+        return current
+    storage = _storage()
+    current = MlxGenImageGenerationAdapter(storage)
+    request.app.state.image_generation_adapter = current
+    return current
+
+
+def _asset_manager(request: Request) -> ChatAssetManager:
+    current = getattr(request.app.state, "chat_asset_manager", None)
+    if isinstance(current, ChatAssetManager):
+        return current
+    storage = _storage()
+    current = ChatAssetManager(storage.app_state_root)
+    request.app.state.chat_asset_manager = current
+    from core.agent_container import container
+    container.chat_asset_manager = current
+    return current
+
+
+def _raise_error(exc: MlxGenError) -> None:
+    code = exc.code
+    status = 422
+    if code in {
+        "IMAGE_RUNTIME_NOT_INSTALLED", "MODEL_STORE_NOT_READY",
+        "IMAGE_RUNTIME_LAUNCH_FAILED", "IMAGE_RUNTIME_STORAGE_UNSAFE",
+        "METAL_NOT_VERIFIED",
+    }:
+        status = 503
+    elif code in {
+        "IMAGE_MODEL_NOT_DOWNLOADED", "IMAGE_MODEL_INTEGRITY_FAILED",
+        "IMAGE_MODEL_PACKAGE_INVALID", "IMAGE_MODEL_ACTIVATION_STALE",
+    }:
+        status = 409
+    elif code in {"IMAGE_GENERATION_TIMED_OUT"}:
+        status = 504
+    elif code in {"IMAGE_MODEL_RESOURCE_LIMIT_EXCEEDED", "IMAGE_GENERATION_OUTPUT_TOO_LARGE"}:
+        status = 413
+    elif code in {"IMAGE_GENERATION_FAILED", "IMAGE_MODEL_CAPABILITY_PROBE_FAILED"}:
+        status = 502
+    raise HTTPException(status_code=status, detail={"code": code}) from exc
+
+
+@router.get("/models")
+async def list_downloaded_image_models():
+    """List only completed MLX image packages from the shared Local AI model store."""
+    storage = _storage()
+    root = storage.model_root
+    if root.is_symlink() or not root.is_dir():
+        return {"models": [], "runtime_id": MlxGenImageGenerationAdapter.RUNTIME_ID}
+    models = []
+    for folder in sorted(root.iterdir(), key=lambda item: item.name.lower()):
+        try:
+            if folder.is_symlink() or not folder.is_dir():
+                continue
+            resolved = folder.resolve(strict=True)
+            if resolved.parent != root:
+                continue
+            marker = resolved / ".myagent-package-complete.json"
+            if marker.is_symlink() or not marker.is_file() or marker.stat().st_size > 1024 * 1024:
+                continue
+            manifest = json.loads(marker.read_text("utf-8"))
+            if (
+                not isinstance(manifest, dict)
+                or manifest.get("package_type") != "mlx_image"
+                or manifest.get("status") != "downloaded_and_digest_verified"
+                or not isinstance(manifest.get("files"), list)
+            ):
+                continue
+            size = sum(
+                entry.get("size_bytes", 0) for entry in manifest["files"]
+                if isinstance(entry, dict) and type(entry.get("size_bytes")) is int
+            )
+            model_id = hashlib.sha256(
+                f"{manifest.get('repo_id')}@{manifest.get('revision')}".encode("utf-8")
+            ).hexdigest()[:32]
+            models.append({
+                "model_id": model_id,
+                "repo_id": manifest.get("repo_id"),
+                "revision": manifest.get("revision"),
+                "size_bytes": size,
+                "downloaded": True,
+                "activated": False,
+                "generation_enabled": False,
+                "runtime_id": MlxGenImageGenerationAdapter.RUNTIME_ID,
+            })
+        except (OSError, RuntimeError, ValueError, TypeError, json.JSONDecodeError):
+            continue
+    return {"models": models, "runtime_id": MlxGenImageGenerationAdapter.RUNTIME_ID}
+
+
+@router.post("/activate")
+async def activate_image_model(payload: dict, request: Request):
+    if (
+        not isinstance(payload, dict)
+        or set(payload) != {"repo_id", "revision"}
+        or not isinstance(payload.get("repo_id"), str)
+        or not isinstance(payload.get("revision"), str)
+    ):
+        raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_MODEL_ACTIVATION"})
+    try:
+        activation = await _adapter(request).activate(payload["repo_id"], payload["revision"])
+    except MlxGenError as exc:
+        _raise_error(exc)
+    request.app.state.image_generation_activation = activation
+    return {"activation": activation, "generation_enabled": True, "model_loaded": False}
+
+
+@router.post("/generate")
+async def generate_image(payload: dict, request: Request):
+    allowed = {
+        "model_id", "runtime_fingerprint", "model_fingerprint", "prompt",
+        "request_id", "conversation_id", "width", "height", "seed",
+    }
+    required = {
+        "model_id", "runtime_fingerprint", "model_fingerprint", "prompt",
+        "request_id", "conversation_id",
+    }
+    if (
+        not isinstance(payload, dict)
+        or set(payload) - allowed
+        or not required.issubset(payload)
+    ):
+        raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_GENERATION_REQUEST"})
+    activation = getattr(request.app.state, "image_generation_activation", None)
+    if not isinstance(activation, dict):
+        raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_SELECTION_REQUIRED"})
+    if (
+        payload["model_id"] != activation.get("model_id")
+        or payload["runtime_fingerprint"] != activation.get("runtime_fingerprint")
+        or payload["model_fingerprint"] != activation.get("model_fingerprint")
+    ):
+        raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_ACTIVATION_STALE"})
+    try:
+        result = await _adapter(request).generate(
+            activation=activation,
+            prompt=payload["prompt"],
+            request_id=payload["request_id"],
+            conversation_id=payload["conversation_id"],
+            asset_manager=_asset_manager(request),
+            width=payload.get("width", 1024),
+            height=payload.get("height", 1024),
+            seed=payload.get("seed"),
+        )
+        return result
+    except MlxGenError as exc:
+        _raise_error(exc)
