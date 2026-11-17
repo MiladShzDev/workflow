@@ -401,7 +401,19 @@ class _AgentShellState extends State<AgentShell> {
     final sourceLabel = attachmentIsImage
         ? attachment!['name']?.toString() ?? 'Attached image'
         : selectedSourceLabel;
-    String? task;
+    final hasSourceImage = selectedSourceAssetId != null || attachmentIsImage;
+    late final String task;
+    try {
+      task = ChatImageTaskPolicy.resolveTask(
+        selection: taskSelection,
+        hasSourceImage: hasSourceImage,
+      );
+    } catch (error) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Invalid image task: $error')),
+      );
+      return;
+    }
     String? completedAssetId;
     setState(() {
       conversationStarted = true;
@@ -442,11 +454,6 @@ class _AgentShellState extends State<AgentShell> {
       if (activation is! Map<String, dynamic>) {
         throw const FormatException('Image model activation returned an invalid selection.');
       }
-      final hasSource = selectedSourceAssetId != null || attachmentIsImage;
-      task = ChatImageTaskPolicy.resolveTask(
-        selection: taskSelection,
-        hasSourceImage: hasSource,
-      );
       String? sourceAssetId;
       String? sourceEditMode;
       if (task == 'edit') {
