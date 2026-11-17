@@ -47,7 +47,7 @@ This is a target, not a claim that all four capabilities currently work. Reposit
 - [x] Add LFS SHA-256 and Git blob SHA-1 verification for nested model snapshot files.
 - [x] Add exact model activation, runtime/model fingerprints, text-to-image capability inspection and declared-versus-verified evidence.
 - [x] Add offline, bounded, serial generation with timeout/process cleanup and ChatAssetManager transient output registration.
-- [x] Add focused Backend regression source and expose the image package type, downloaded-image inventory and exact model activation through the existing Desktop Local AI Setup service.
+- [x] Add focused Backend regression source and expose image package download, downloaded-model inventory, exact activation and transient generation through the existing Desktop service.
 - [ ] Complete image-model discovery/file-list/activation presentation in the visible Local AI Setup screen (the current catalog remains GGUF-oriented).
 - [ ] Run focused Backend tests, compileall, formatting/static checks and Desktop service tests locally.
 - [ ] Provision the pinned runtime on Apple Silicon and complete a real image generation, transient asset retrieval and explicit save/reload check.
