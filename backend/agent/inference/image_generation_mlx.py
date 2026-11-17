@@ -251,29 +251,6 @@ class MlxGenImageGenerationAdapter:
 
 
     @staticmethod
-    def _has_public_task(value: Any, expected: str) -> bool:
-        expected = expected.lower().replace("_", "-")
-        if isinstance(value, list):
-            return any(MlxGenImageGenerationAdapter._has_public_task(item, expected) for item in value)
-        if not isinstance(value, dict):
-            return False
-        for key, item in value.items():
-            if key in {"task", "public_task"} and isinstance(item, str):
-                if item.lower().replace("_", "-") == expected:
-                    return True
-            if key in {"tasks", "public_tasks"}:
-                candidates = item if isinstance(item, list) else [item]
-                if any(
-                    isinstance(candidate, str)
-                    and candidate.lower().replace("_", "-") == expected
-                    for candidate in candidates
-                ):
-                    return True
-            if isinstance(item, (dict, list)) and MlxGenImageGenerationAdapter._has_public_task(item, expected):
-                return True
-        return False
-
-    @staticmethod
     def _image_edit_capabilities(value: Any) -> dict[str, Any]:
         rows: list[dict[str, Any]] = []
 
