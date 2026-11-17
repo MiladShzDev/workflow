@@ -1,10 +1,10 @@
 ## 2026-11-17 — Chat vision sidecar and Composer layout batch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Desktop source now discovers one non-empty regular adjacent GGUF projector separately from the main model, stores it as `configuration.mmproj_path`, and enriches local GGUF Provider capabilities with `vision`/`image-input`. Missing or ambiguous sidecars do not enable the GGUF vision attachment path.
-- Latest source/test commit at this review point: `33ae017bd17f538dd03b80bffeacd87969957181` (main branch).
+- Latest source/test commit at this review point: `19b4d0ec8550c4c3b0b425f7c9725f341ab5e781` (main branch).
 - Provider management and the `+ Add Model` picker display the projector separately; it remains excluded as a standalone model. The Local Image Mode toggle was removed from the Chat Composer; vision image attachments use the selected Provider automatically.
 - Selected-model chips now sit below the dark prompt field, as a sibling surface inside the outer glass Composer frame.
-- Added regression source for provider registration/list enrichment, Provider detail display, picker vision admission/sidecar label, image attachment gating, removed Composer toggle and chip layout.
+- Added regression source for provider registration/list enrichment, ambiguous-sidecar pruning, Provider detail display, picker vision admission/sidecar label, image attachment gating, removed Composer toggle and chip layout. The pre-existing `agent_home_provider_selector_test.dart` was restored unchanged on `main` so the developer's local formatter-only modification to that file remains isolated; the new vision/layout Widget coverage lives in `agent_home_vision_provider_test.dart`.
 - **Validation status: NOT RUN by assistant.** Run the focused Flutter commands below from `desktop/`; then run the full suite and analyzer as needed. No formatter, test, analyzer, real-model or macOS visual PASS is claimed.
 
   ```bash
@@ -15,7 +15,7 @@
     test/models/chat_attachment_policy_test.dart \
     test/services/provider_definition_service_test.dart \
     test/screens/provider_panel_dynamic_test.dart \
-    test/screens/agent_home_provider_selector_test.dart
+    test/screens/agent_home_vision_provider_test.dart
   flutter test \
     test/models/chat_attachment_policy_test.dart \
     test/services/provider_definition_service_test.dart \
