@@ -1205,8 +1205,11 @@ async def start_hugging_face_model_package_download(payload: dict):
     from agent.inference.hugging_face_review import HuggingFaceMetadataReviewService, HuggingFaceReviewError
     from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
 
-    if not isinstance(payload, dict) or set(payload) != {"repo_id", "revision", "files", "consent_granted"}:
+    if not isinstance(payload, dict) or set(payload) - {"repo_id", "revision", "files", "consent_granted", "package_type"} or not {"repo_id", "revision", "files", "consent_granted"}.issubset(payload):
         raise HTTPException(status_code=422, detail={"code": "INVALID_MODEL_PACKAGE_REQUEST"})
+    package_type = payload.get("package_type", "gguf")
+    if package_type not in {"gguf", "mlx_image"}:
+        raise HTTPException(status_code=422, detail={"code": "UNSUPPORTED_MODEL_PACKAGE_TYPE"})
     if payload.get("consent_granted") is not True:
         raise HTTPException(status_code=400, detail={"code": "EXPLICIT_DOWNLOAD_CONSENT_REQUIRED"})
     repo_id, revision, files = payload.get("repo_id"), payload.get("revision"), payload.get("files")
@@ -1248,7 +1251,8 @@ async def start_hugging_face_model_package_download(payload: dict):
         raise HTTPException(status_code=503, detail={"code": "MODEL_STORE_NOT_READY"}) from exc
     try:
         task = await _get_hf_model_package_tasks().start(
-            repo_id=repo_id, revision=revision, files=reviewed, model_store_root=str(root), hf_token=hf_token,
+            repo_id=repo_id, revision=revision, files=reviewed, model_store_root=str(root),
+            hf_token=hf_token, package_type=package_type,
         )
         return {"download": task, "generation_enabled": False, "model_loaded": False}
     except ValueError as exc:
