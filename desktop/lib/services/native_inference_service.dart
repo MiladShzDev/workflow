@@ -1604,7 +1604,11 @@ Fresh local AX evidence:
     String packageType = 'gguf',
     http.Client? client,
   }) async {
-    if (!RegExp(r'^[0-9a-f]{40} {
+    if (!RegExp(r'^[0-9a-f]{40}$').hasMatch(revision) ||
+        repoId.trim().isEmpty ||
+        !const {'gguf', 'mlx_image'}.contains(packageType) ||
+        files.isEmpty ||
+        files.length > 256) {
       throw ArgumentError(
         'A pinned commit and non-empty package file list are required.',
       );
@@ -1665,8 +1669,10 @@ Fresh local AX evidence:
         headers: LocalBackendAuth.headers(),
       ).timeout(const Duration(seconds: 15));
       final decoded = jsonDecode(response.body);
-      if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
-          decoded['models'] is! List || decoded['runtime_id'] != 'mlxgen_mlx') {
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['models'] is! List ||
+          decoded['runtime_id'] != 'mlxgen_mlx') {
         throw StateError('Could not list downloaded image generation models.');
       }
       return decoded;
@@ -1680,7 +1686,44 @@ Fresh local AX evidence:
     required String revision,
     http.Client? client,
   }) async {
-    if (repoId.trim().isEmpty || !RegExp(r'^[0-9a-f]{40}    required String taskId,
+    if (repoId.trim().isEmpty ||
+        !RegExp(r'^[0-9a-f]{40}$').hasMatch(revision)) {
+      throw ArgumentError(
+        'An exact repository ID and pinned commit are required.',
+      );
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.post(
+        Uri.parse('http://127.0.0.1:8765/api/v1/image-generation/activate'),
+        headers: {
+          ...LocalBackendAuth.headers(),
+          'content-type': 'application/json',
+        },
+        body: jsonEncode({'repo_id': repoId.trim(), 'revision': revision}),
+      ).timeout(const Duration(minutes: 10));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['activation'] is! Map ||
+          decoded['capability_state'] != 'declared' ||
+          decoded['generation_enabled'] != false ||
+          decoded['model_loaded'] != false) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw StateError(
+          'Could not activate image model: ${code ?? 'HTTP_${response.statusCode}'}',
+        );
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> getHuggingFaceModelPackageTask({
+    required String taskId,
     http.Client? client,
   }) => _huggingFaceModelPackageTaskRequest('GET', taskId, client: client);
 
