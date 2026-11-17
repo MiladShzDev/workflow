@@ -57,7 +57,8 @@ def _raise_error(exc: MlxGenError) -> None:
     if code in {
         "IMAGE_RUNTIME_NOT_INSTALLED", "MODEL_STORE_NOT_READY",
         "IMAGE_RUNTIME_LAUNCH_FAILED", "IMAGE_RUNTIME_STORAGE_UNSAFE",
-        "IMAGE_RUNTIME_VERSION_UNSUPPORTED", "METAL_NOT_VERIFIED",
+        "IMAGE_RUNTIME_VERSION_UNSUPPORTED", "IMAGE_RUNTIME_REQUIRES_APPLE_SILICON",
+        "IMAGE_SYSTEM_PROFILE_UNAVAILABLE", "METAL_NOT_VERIFIED",
     }:
         status = 503
     elif code in {
@@ -69,7 +70,11 @@ def _raise_error(exc: MlxGenError) -> None:
         status = 504
     elif code in {"IMAGE_MODEL_RESOURCE_LIMIT_EXCEEDED", "IMAGE_GENERATION_OUTPUT_TOO_LARGE"}:
         status = 413
-    elif code in {"IMAGE_GENERATION_FAILED", "IMAGE_MODEL_CAPABILITY_PROBE_FAILED"}:
+    elif code in {
+        "IMAGE_GENERATION_FAILED", "IMAGE_MODEL_CAPABILITY_PROBE_FAILED",
+        "IMAGE_MODEL_CAPABILITY_PROBE_INVALID", "IMAGE_GENERATION_OUTPUT_MISSING",
+        "IMAGE_GENERATION_OUTPUT_READ_FAILED",
+    }:
         status = 502
     raise HTTPException(status_code=status, detail={"code": code}) from exc
 
