@@ -1,3 +1,8 @@
+## 2026-11-17 — Provider panel GGUF sidecar Widget test fixture correction
+
+- Replaced asynchronous temporary-file setup/cleanup inside the `testWidgets` FakeAsync zone with synchronous fixture operations.
+- Replaced unbounded `pumpAndSettle()` calls in the GGUF sidecar test with bounded frame pumps. Test-only commit: `26752f79ea58dce86fa97a478d385f0975125801`.
+- Local revalidation is pending; no test PASS is claimed.
 ## 2026-11-17 — Automatic GGUF Vision and separate projector presentation
 
 - Removed the Local Image Mode toggle from the Chat Composer. A selected local GGUF with one adjacent `mmproj` now exposes Vision capability and uses the existing image attachment/vision endpoint automatically.
