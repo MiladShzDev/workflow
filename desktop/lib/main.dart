@@ -334,14 +334,16 @@ class _AgentShellState extends State<AgentShell> {
         conversationId: conversationId,
       );
       if (!mounted) return;
-      if (activeConversationId == conversationId) setState(() {
-        conversationMessages = conversationMessages.map((message) {
-          if (message['image_asset_id'] == assetId) {
-            return {...message, 'image_saved': true};
-          }
-          return message;
-        }).toList(growable: false);
-      });
+      if (activeConversationId == conversationId) {
+        setState(() {
+          conversationMessages = conversationMessages.map((message) {
+            if (message['image_asset_id'] == assetId) {
+              return {...message, 'image_saved': true};
+            }
+            return message;
+          }).toList(growable: false);
+        });
+      }
       await _loadImageModels();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Generated image saved to your local image library.')),
@@ -528,12 +530,12 @@ class _AgentShellState extends State<AgentShell> {
             {
               'role': 'assistant',
               'content': assistantText,
-            'image_asset_id': assetId,
-            'image_bytes': outputBytes,
-            'image_saved': false,
-            'request_id': requestId,
-            'model_id': result['model_id'],
-          },
+              'image_asset_id': assetId,
+              'image_bytes': outputBytes,
+              'image_saved': false,
+              'request_id': requestId,
+              'model_id': result['model_id'],
+            },
           ];
           _imageProgressLabel = 'Image ready in this conversation.';
           _selectedImageSourceAssetId = null;
@@ -554,8 +556,12 @@ class _AgentShellState extends State<AgentShell> {
     } catch (error) {
       final cancelled = abortTrigger.isCompleted;
       final diagnostic = error.toString().replaceAll(RegExp(r'\s+'), ' ').trim();
-      final safeDiagnostic = diagnostic.length > 240 ? diagnostic.substring(0, 240) : diagnostic;
-      debugPrint('CHAT IMAGE FAILURE request_id=$requestId cancelled=$cancelled detail=$safeDiagnostic');
+      final safeDiagnostic = diagnostic.length > 240
+          ? diagnostic.substring(0, 240)
+          : diagnostic;
+      debugPrint(
+        'CHAT IMAGE FAILURE request_id=$requestId cancelled=$cancelled detail=$safeDiagnostic',
+      );
       if (mounted && activeRequestId == requestId) {
         final message = completedAssetId != null
             ? 'Image generation completed, but the preview could not be loaded. The temporary result is being retried in this conversation; save it before its retention period expires. Diagnostic: $safeDiagnostic'
@@ -569,8 +575,8 @@ class _AgentShellState extends State<AgentShell> {
               {
                 'role': 'assistant',
                 'content': message,
-              if (completedAssetId != null) 'image_asset_id': completedAssetId,
-              if (completedAssetId != null) 'request_id': requestId,
+                if (completedAssetId != null) 'image_asset_id': completedAssetId,
+                if (completedAssetId != null) 'request_id': requestId,
               },
             ];
           });
