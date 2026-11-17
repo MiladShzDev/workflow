@@ -1,7 +1,7 @@
 ## 2026-11-17 — Task-role routing final review refinements (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Final source review prunes task-role assignments against executable capability/projector state, resets task-role and image-generation/source selections between conversations, derives the unique selected Provider set from the role map, labels Composer chips with assigned roles and disables image generation if the selected exact model is no longer downloaded.
-- Latest Desktop source commit: `b21ce527caeb9439c84da00bde60d0c0d14c782a`; latest router regression test: `fafa3ad21ec395d0695721cacc65994aeced190c`. Local Flutter validation and the requested two-file Dart formatter run remain pending. See `docs/history/VALIDATION_LOG.md`.
+- Latest Desktop source commit: `0026412658cd661ad03e717ec8bf041753076f80`; latest router regression test: `fafa3ad21ec395d0695721cacc65994aeced190c`; latest image Composer test: `a26b5d0db20f2db372a508e2df78a12ccdac5cb1`. Local Flutter validation and the requested two-file Dart formatter run remain pending. See `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-17 — ADR-085 task-role routing and in-Composer image generation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
