@@ -2,18 +2,18 @@
 
 **Contract:** `docs/protocols/CHAT_MODEL_SELECTION_CONTRACT.md`
 **Decision:** ADR-085
-**Status:** Contract, picker, conversation-scoped selection, capability fail-closed rules and focused widget coverage committed on `main`; local Flutter validation and macOS visual QA pending.
+**Status:** Task-role picker, deterministic text/vision routing, and local image-generation controls committed on `main`; local Flutter validation and macOS visual QA pending.
 
 ## Information architecture
 
 The Composer owns three model-selection surfaces:
 1. **Add Model action** — a compact outlined action in the existing Composer toolbar.
 2. **Specialty picker dialog** — searchable, scrollable groups. Sections are stable even when empty. Each model row shows its display name, provider/local marker, capability summary and whether this Chat build can execute it.
-3. **Selected model rail** — wrapping specialty-coloured chips immediately below (outside) the dark prompt input, while remaining inside the surrounding glass Composer frame. The active model is visually stronger and drives the next ordinary message; other chips remain selected but inactive.
+3. **Selected model rail** — wrapping specialty-coloured chips immediately below (outside) the dark prompt input, while remaining inside the surrounding glass Composer frame. Each selected Provider is assigned to one or more task roles. All assigned models remain available; the next operation uses the exact model assigned to its task role.
 
 ## State ownership
 
-`AgentShell` owns the enabled Provider inventory, selected Provider ID set and one active Provider ID. `AgentHome` receives immutable values and callbacks. The dialog owns only transient search text and temporary presentation state. Provider selection is not persisted in global Provider definitions.
+`AgentShell` owns the enabled Provider inventory, a task-role-to-Provider-ID map (`text`, `vision`), the unique selected Provider ID set, and the exact selected local image-generation model ID. `AgentHome` receives immutable values and callbacks. The dialog owns only transient search text and temporary presentation state. Provider selection is not persisted in global Provider definitions.
 
 ## Classification
 
@@ -21,7 +21,7 @@ Use canonical Provider capability IDs. One Provider can be displayed in multiple
 
 ## Execution compatibility
 
-The current ordinary message path still dispatches one selected Provider. A selected GGUF Provider with a separate adjacent `mmproj` sidecar advertises Vision and automatically accepts supported image attachments through the existing GGUF vision route; there is no Local Image Mode toggle in the Composer. Image generation remains a separate setup/runtime workflow and is not exposed as an ordinary Chat Provider capability. Speech, audio, video and embeddings groups remain unavailable until their request/response and adapter contracts exist. Computer Use remains separate.
+Plain text and supported text-file messages dispatch to the exact Provider assigned to `text`. Image attachments dispatch to the exact local Provider assigned to `vision`; a GGUF target is eligible only with its separate adjacent `mmproj` sidecar. Image generation/editing is available in the same Composer through a separate exact local image-model selector and the existing native inference/asset lifecycle. It never uses the text Provider endpoint. Speech, audio, video and embeddings groups remain unavailable until their request/response and adapter contracts exist. Computer Use remains separate.
 
 ## Composer layout
 
@@ -40,13 +40,13 @@ The dark inset surface contains only the prompt field. Selected-model chips, act
 
 | State | Picker | Chips | Send |
 |---|---|---|---|
-| Loading providers | Add action disabled with loading feedback | Existing valid selection retained | Disabled until active Provider exists |
+| Loading providers | Add action disabled with loading feedback | Existing valid role assignments retained | Disabled until matching task role exists |
 | No enabled Providers | Empty guidance with Settings route hint | Empty | Blocked |
 | Enabled Providers, no supported capability | All specialty sections shown with unavailable explanations | Empty | Blocked |
-| Models available | Search and specialty groups | Added models shown once per selection | Requires one active model |
-| Multiple selected | Add remaining models; selected rows marked | One active chip, others inactive | Sends only to active model |
-| Request running | Add/activate/remove disabled | Stable snapshot | Existing cancel lifecycle retained |
-| Provider removed/disabled | Refresh removes stale model | Stale chips removed | Active cleared; explicit reselection required |
+| Models available | Search and specialty groups | Assigned Providers shown once; role assignments are retained | Requires the matching task-role assignment |
+| Multiple task roles selected | One exact Provider per role; a Provider may fill multiple roles | Every assigned Provider remains available | Text, vision and image-generation actions route to their assigned exact model |
+| Request running | Add/remove/role assignment disabled | Stable task-role snapshot | Existing cancel lifecycle retained |
+| Provider removed/disabled | Refresh removes stale model | Stale role assignments/chips removed | Only affected task role is blocked until reassigned |
 
 ## Out of scope
 
