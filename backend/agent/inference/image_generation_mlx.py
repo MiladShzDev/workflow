@@ -466,3 +466,178 @@ class MlxGenImageGenerationAdapter:
                 "quality_profile": "model_native_default",
                 "seed": seed,
             }
+
+    async def edit(
+        self,
+        *,
+        activation: dict[str, Any],
+        source_asset_id: str,
+        prompt: str,
+        mode: str,
+        request_id: str,
+        conversation_id: str,
+        asset_manager,
+        mask_asset_id: str | None = None,
+        image_strength: float | None = None,
+        seed: int | None = None,
+    ) -> dict[str, Any]:
+        """Create a distinct edited asset while retaining the original source."""
+        if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > self.MAX_PROMPT_CHARS:
+            raise MlxGenError("INVALID_IMAGE_EDIT_PROMPT")
+        if mode not in {"edit", "variation"}:
+            raise MlxGenError("INVALID_IMAGE_EDIT_MODE")
+        if any(not isinstance(value, str) or not value.strip() or len(value) > 128
+               for value in (source_asset_id, request_id, conversation_id)):
+            raise MlxGenError("INVALID_ASSET_OWNERSHIP")
+        if seed is not None and (
+            isinstance(seed, bool) or not isinstance(seed, int) or not 0 <= seed <= 2**32 - 1
+        ):
+            raise MlxGenError("INVALID_IMAGE_GENERATION_SEED")
+        if image_strength is not None and (
+            isinstance(image_strength, bool) or not isinstance(image_strength, (int, float))
+            or not 0.0 < image_strength <= 1.0
+        ):
+            raise MlxGenError("INVALID_IMAGE_STRENGTH")
+        editing = activation.get("image_editing")
+        if not isinstance(editing, dict) or editing.get("supported") is not True:
+            raise MlxGenError("IMAGE_EDITING_CAPABILITY_UNSUPPORTED")
+        modes = editing.get("modes")
+        if not isinstance(modes, list) or mode not in modes:
+            raise MlxGenError("IMAGE_EDIT_MODE_UNSUPPORTED")
+        if mask_asset_id is not None:
+            if not isinstance(mask_asset_id, str) or not mask_asset_id.strip():
+                raise MlxGenError("INVALID_IMAGE_MASK_ASSET")
+            if editing.get("supports_mask") is not True:
+                raise MlxGenError("IMAGE_MASK_CAPABILITY_UNSUPPORTED")
+            if mode != "edit":
+                raise MlxGenError("IMAGE_MASK_MODE_CONFLICT")
+            if image_strength is not None:
+                raise MlxGenError("IMAGE_MASK_STRENGTH_CONFLICT")
+        elif mode == "variation" and image_strength is None:
+            raise MlxGenError("IMAGE_STRENGTH_REQUIRED")
+        elif mode == "edit" and image_strength is not None:
+            raise MlxGenError("IMAGE_STRENGTH_NOT_SUPPORTED_FOR_EDIT")
+
+        try:
+            source, source_type = asset_manager.get_bytes(
+                source_asset_id, request_id=request_id, conversation_id=conversation_id,
+            )
+            source_metadata = asset_manager.get_metadata(
+                source_asset_id, request_id=request_id, conversation_id=conversation_id,
+            )
+            mask = None
+            if mask_asset_id is not None:
+                mask, _mask_type = asset_manager.get_bytes(
+                    mask_asset_id, request_id=request_id, conversation_id=conversation_id,
+                )
+                mask_metadata = asset_manager.get_metadata(
+                    mask_asset_id, request_id=request_id, conversation_id=conversation_id,
+                )
+                if (mask_metadata.get("width"), mask_metadata.get("height")) != (
+                    source_metadata.get("width"), source_metadata.get("height"),
+                ):
+                    raise MlxGenError("IMAGE_MASK_DIMENSIONS_MISMATCH")
+        except MlxGenError:
+            raise
+        except Exception as exc:
+            code = getattr(exc, "code", "SOURCE_IMAGE_ASSET_UNAVAILABLE")
+            raise MlxGenError(str(code).upper()) from exc
+
+        async with self._generation_lock:
+            executable = self._executable()
+            folder, manifest, model_id, model_stat_fingerprint = await asyncio.to_thread(
+                self._resolve_model, activation["repo_id"], activation["revision"], verify_hashes=False,
+            )
+            executable_digest = await asyncio.to_thread(self._sha256_file, executable)
+            runtime_fingerprint = hashlib.sha256(
+                f"mlx-gen:{self.EXPECTED_VERSION}:{executable_digest}".encode("ascii")
+            ).hexdigest()
+            model_fingerprint = hashlib.sha256(json.dumps(
+                {"repo_id": activation["repo_id"], "revision": activation["revision"],
+                 "files": manifest["files"]}, sort_keys=True, separators=(",", ":"),
+            ).encode("utf-8")).hexdigest()
+            if (
+                activation.get("runtime_id") != self.RUNTIME_ID
+                or activation.get("model_id") != model_id
+                or activation.get("runtime_fingerprint") != runtime_fingerprint
+                or activation.get("model_fingerprint") != model_fingerprint
+                or activation.get("model_stat_fingerprint") != model_stat_fingerprint
+            ):
+                raise MlxGenError("IMAGE_MODEL_ACTIVATION_STALE")
+            try:
+                with tempfile.TemporaryDirectory(
+                    prefix="myagent-image-edit-", dir=self._storage.app_state_root,
+                ) as temporary:
+                    root = Path(temporary)
+                    suffix = {
+                        "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp",
+                    }.get(source_type)
+                    if suffix is None:
+                        raise MlxGenError("UNSUPPORTED_SOURCE_IMAGE_TYPE")
+                    source_path = root / ("source" + suffix)
+                    output_path = root / "edited.png"
+                    source_path.write_bytes(source)
+                    args = [
+                        str(executable), "generate", "--model", str(folder),
+                        "--image", str(source_path), "--prompt", prompt.strip(),
+                        "--output", str(output_path), "--json-events", "--replace", "false",
+                        "--i2i-mode", "edit" if mode == "edit" else "latent",
+                    ]
+                    if mask is not None:
+                        from io import BytesIO
+                        from PIL import Image
+                        try:
+                            with Image.open(BytesIO(mask)) as decoded:
+                                normalized = decoded.convert("L").point(
+                                    lambda pixel: 255 if pixel >= 128 else 0,
+                                )
+                                mask_path = root / "mask.png"
+                                normalized.save(mask_path, format="PNG")
+                        except Exception as exc:
+                            raise MlxGenError("INVALID_IMAGE_MASK") from exc
+                        args.extend(["--mask-path", str(mask_path)])
+                    if image_strength is not None:
+                        args.extend(["--image-strength", str(float(image_strength))])
+                    if seed is not None:
+                        args.extend(["--seed", str(seed)])
+                    code, _stdout, _stderr = await self._run(
+                        args, timeout=self.GENERATION_TIMEOUT_SECONDS,
+                    )
+                    if code != 0:
+                        raise MlxGenError("IMAGE_EDIT_FAILED")
+                    if output_path.is_symlink() or not output_path.is_file():
+                        raise MlxGenError("IMAGE_EDIT_OUTPUT_MISSING")
+                    image = await asyncio.to_thread(output_path.read_bytes)
+            except MlxGenError:
+                raise
+            except OSError as exc:
+                raise MlxGenError("IMAGE_EDIT_OUTPUT_READ_FAILED") from exc
+
+            media_type = "image/png"
+            if len(image) > asset_manager.MAX_IMAGE_BYTES:
+                try:
+                    from io import BytesIO
+                    from PIL import Image
+                    with Image.open(BytesIO(image)) as decoded:
+                        buffer = BytesIO()
+                        decoded.convert("RGB").save(buffer, format="WEBP", quality=88, method=6)
+                        image = buffer.getvalue()
+                    media_type = "image/webp"
+                except Exception as exc:
+                    raise MlxGenError("IMAGE_EDIT_OUTPUT_TOO_LARGE") from exc
+            try:
+                metadata = asset_manager.create_transient(
+                    image, media_type, purpose="generated", source_asset_id=source_asset_id,
+                    request_id=request_id, conversation_id=conversation_id,
+                )
+            except Exception as exc:
+                code = getattr(exc, "code", "IMAGE_EDIT_ASSET_REGISTRATION_FAILED")
+                raise MlxGenError(str(code).upper()) from exc
+            return {
+                "status": "completed", "asset": metadata, "saved": False,
+                "retention_seconds": asset_manager.TRANSIENT_TTL_SECONDS,
+                "source_asset_id": source_asset_id, "model_id": model_id,
+                "runtime_id": self.RUNTIME_ID, "mode": mode,
+                "inpainting": mask_asset_id is not None, "seed": seed,
+            }
+
