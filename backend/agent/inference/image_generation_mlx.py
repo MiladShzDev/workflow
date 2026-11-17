@@ -139,12 +139,6 @@ class MlxGenImageGenerationAdapter:
         ):
             raise MlxGenError("IMAGE_MODEL_PACKAGE_INVALID")
 
-        digest = hashlib.sha256()
-        digest.update(json.dumps(
-            {"repo_id": repo_id, "revision": revision, "package_type": self.PACKAGE_TYPE,
-             "files": manifest["files"]},
-            sort_keys=True, separators=(",", ":"),
-        ).encode("utf-8"))
         total_bytes = 0
         stat_entries = []
         for entry in manifest["files"]:
