@@ -77,8 +77,8 @@ class ChatModelSpecialty {
       capabilityIds: {'code-generation', 'code-execution'},
       color: Color(0xFFA78BFA),
       icon: Icons.code_rounded,
-      executableInChat: true,
-      unavailableReason: '',
+      executableInChat: false,
+      unavailableReason: 'Coding has no separate task-routing control yet; assign a model under Text & conversation for ordinary text dispatch.',
     ),
     ChatModelSpecialty(
       id: 'vision',
@@ -96,7 +96,7 @@ class ChatModelSpecialty {
       color: Color(0xFFF472B6),
       icon: Icons.image_outlined,
       executableInChat: false,
-      unavailableReason: 'Image generation is not available in ordinary Chat yet.',
+      unavailableReason: 'Select downloaded local image-generation models using the dedicated Composer image-model control.',
     ),
     ChatModelSpecialty(
       id: 'stt',
