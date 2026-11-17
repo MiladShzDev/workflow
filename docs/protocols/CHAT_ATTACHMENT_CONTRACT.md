@@ -1,7 +1,7 @@
 # Chat Attachment Contract
 
-**Status:** SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING  
-**Decision:** ADR-082  
+**Status:** SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING
+**Decision:** ADR-082
 **Scope:** Ordinary Chat attachment selection and local inference dispatch. Computer Use remains governed by its existing disclosure contract.
 
 ## 1. Composer behavior
@@ -63,4 +63,3 @@ The current attachment contract covers input selection and the existing Local GG
 The target local-only/manual-selection/highest-quality policy, exact model/runtime capability evidence, no-fallback behavior and delivery gates are defined in `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md` (ADR-083). Do not interpret Web Provider catalog declarations or a model's advertised capability as proof that a local runtime can execute generation/editing.
 
 Computer Use remains text-only under Section 5; ADR-083 does not widen that boundary.
-
