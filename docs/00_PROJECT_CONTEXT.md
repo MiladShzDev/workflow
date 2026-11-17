@@ -1,3 +1,10 @@
+## 2026-11-17 — Batch 2 empty-inventory follow-up committed; local revalidation pending
+
+- Developer-reported rerun after the macOS path correction: 49/50 focused tests passed. The remaining error occurred because `list_saved()` treated a valid app-state root with no `assets/` child as a storage configuration failure.
+- Follow-up: inventory now validates the app-state root and returns an empty list when the assets child is not yet created; it does not create the directory. Added a regression for the no-create behavior.
+- Commits: `25a8154df4f2eaf6d216ccb7d6a39a7d3e8e2dc2`, `eec6750147a137089473cb89cf9d6f01ab7f468f`.
+- Batch 2 remains **not accepted** pending a fresh local rerun of the focused tests, compileall and full-range diff-check. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — Batch 2 macOS storage-root correction committed; revalidation pending
 
 - Developer-reported first focused run: 49 tests, 39 passed and 10 failed/errored. Failures shared an over-strict resolved-path comparison that rejected valid macOS paths with symlinked ancestors.
