@@ -24,14 +24,14 @@ Runtime provisioning is separate from model acquisition. It is deliberately not 
 After the user has provisioned Managed Inference Storage, install the pinned runtime into the managed runtime directory on an Apple Silicon Mac:
 
 ```bash
-RUNTIME_ROOT="$HOME/Library/Application Support/MYAGENT/runtimes/mlx-gen"
+RUNTIME_ROOT="$HOME/.myagent/runtimes/mlx-gen"
 python3 -m venv "$RUNTIME_ROOT"
 "$RUNTIME_ROOT/bin/python" -m pip install --upgrade pip
 "$RUNTIME_ROOT/bin/python" -m pip install "mlx-gen==0.38.0"
 "$RUNTIME_ROOT/bin/mlxgen" --help
 ```
 
-If the application uses a different configured app-state root, replace the path above with that root's `runtimes/mlx-gen` child. The runtime must print the pinned MLX-Gen release label in `mlxgen --help`. A runtime that is absent, outside the managed root, not executable, or on another version fails closed.
+The default macOS app-state root is `$HOME/.myagent`; if the user configured another app-state root in Local AI Setup, replace the path above with that root's `runtimes/mlx-gen` child. The runtime must print the pinned MLX-Gen release label in `mlxgen --help`. A runtime that is absent, outside the managed root, not executable, or on another version fails closed.
 
 The runtime package itself is not downloaded by the Hugging Face model package task. This avoids confusing executable/runtime installation with model download consent.
 
