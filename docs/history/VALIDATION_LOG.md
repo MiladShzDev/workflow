@@ -9,9 +9,9 @@
 - Added focused manager and API regressions for ownership, decode rejection, transient/saved quotas, expiry, path traversal, symlink isolation, partial writes, staging cleanup, request-scoped cancellation, integrity and authentication.
 
 **Implementation commits (file-head commits):**
-- Manager: `ca67b76c5267f8893065a4f2359eb5630cdf81b9` (shared image limits; includes request-scoped cancellation cleanup).
-- API: `7f7eb78e80ec6d087bac7800a01623a613c6cfe1`.
-- App router/lifecycle wiring: `a465408db45de97c18315a621f2e692cf65bffc4`.
+- Manager: `7df47c8843e7b05a3f666ce710027f4c635873d2` (request-scoped cleanup API).
+- API: `29270417812142767e7c79bffbaa8dbf62400b65` (registers manager with lifecycle container).
+- App router/lifecycle wiring: `a465408db45de97c18315a621f2e692cf65bffc4`; AgentContainer terminal cleanup integration: `3bac137fa5002b2bc5314e5245265af6a342bcc0`.
 - Pillow dependency: `a05fa8a0add00a7b964abb414f65466cea903fd9`.
 - Shared image-input limits: `676a76dfe0e4fa710221af3e99116b8f12b8da62`; manager tests: `2c82b3165d539bc0db52b3ef2520ff0a18e447f3` (request-scoped cancellation regression).
 - API tests: `e655bb13dac10cb39e763cc3dbee2aecbb12eafe`.
