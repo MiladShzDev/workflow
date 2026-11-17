@@ -1175,3 +1175,13 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Updated the test to assert each specialty heading immediately after scrolling it into view. The Speech Model row's disabled-selection assertion remains after scrolling to that row. Production code is unchanged.
 - Test-only commit: b44190494f9919987e8fe365749a5daec948ec05.
 - **Revalidation pending:** rerun the same focused eight-file suite on the latest main. The reported 44/1 run is a failure and does not establish a PASS.
+
+
+## 2026-11-17 — Focused eight-file Chat/provider regression suite PASS (DEVELOPER-REPORTED)
+
+- Developer pulled `main` from `09ef83a9f` to `d57f01a43` using `git pull --ff-only origin main`.
+- From `desktop/`, developer ran `flutter test --concurrency=1 -r expanded` against `test/models/chat_model_router_test.dart`, `test/widgets/chat_image_generation_controls_test.dart`, `test/screens/agent_home_provider_selector_test.dart`, `test/screens/agent_home_vision_provider_test.dart`, `test/widgets/agent_home_cancellation_test.dart`, `test/screens/provider_panel_dynamic_test.dart`, `test/models/chat_attachment_policy_test.dart`, and `test/services/provider_definition_service_test.dart`.
+- Exact terminal result: **45 tests passed; no failures** (`00:05 +45: All tests passed!`). This validates the focused eight-file regression gate, including the chat model picker lazy-list test that had failed in the preceding runs.
+- Evidence provenance: developer-supplied terminal output. The assistant did not execute Flutter locally. Dependency resolution completed; the notice that 22 packages have newer versions incompatible with current constraints is informational and no dependency upgrade was performed.
+- This is not a full Desktop test-suite, analyzer, formatter, or platform/device acceptance result. Continue with the scoped analyzer gate for the affected Chat/provider files; formatter work previously identified for `provider_panel.dart` and `provider_panel_dynamic_test.dart` remains separate and must not be assumed complete.
+- **Status: focused eight-file Chat/provider regression gate PASS (45).**
