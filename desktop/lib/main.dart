@@ -224,6 +224,10 @@ class _AgentShellState extends State<AgentShell> {
   }
 
   Map<String, dynamic>? _selectedChatProvider() {
+    if (selectedChatProviderId == null ||
+        !selectedChatProviderIds.contains(selectedChatProviderId)) {
+      return null;
+    }
     for (final provider in chatProviders) {
       if (provider['id'] == selectedChatProviderId) return provider;
     }

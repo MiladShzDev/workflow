@@ -237,7 +237,7 @@ void main() {
     expect(find.text('Your conversation will appear here'), findsNothing);
   });
 
-  testWidgets('main chat exposes active providers in its compact selector', (tester) async {
+  testWidgets('chat model picker groups capabilities and adds removable specialty chips', (tester) async {
     final view = tester.view;
     final oldSize = view.physicalSize;
     final oldRatio = view.devicePixelRatio;
@@ -249,12 +249,30 @@ void main() {
     view.devicePixelRatio = 1;
     final controller = TextEditingController();
     addTearDown(controller.dispose);
-    String? selected;
+    String? active;
+    Set<String> selected = <String>{};
     final providers = <Map<String, dynamic>>[
-      {'id': 'web-alpha', 'display_name': 'Web Alpha', 'provider_type': 'web', 'enabled': true},
-      {'id': 'local-model', 'display_name': 'Qwen2.5-7B-Instruct.gguf · GGUF', 'provider_type': 'local', 'enabled': true},
-      {'id': 'dolphin-model', 'display_name': 'dolphin3-ollama', 'provider_type': 'local', 'enabled': true},
-      {'id': 'llama-model', 'display_name': 'Ollama Library · llama-3.2-ollama-library', 'provider_type': 'local', 'enabled': true},
+      {
+        'id': 'web-alpha',
+        'display_name': 'Web Alpha',
+        'provider_type': 'web',
+        'enabled': true,
+        'capabilities': ['text-generation', 'reasoning'],
+      },
+      {
+        'id': 'local-model',
+        'display_name': 'Qwen2.5-7B-Instruct.gguf · GGUF',
+        'provider_type': 'local',
+        'enabled': true,
+        'capabilities': ['text-generation', 'code-generation'],
+      },
+      {
+        'id': 'voice-model',
+        'display_name': 'Speech Model',
+        'provider_type': 'local',
+        'enabled': true,
+        'capabilities': ['voice-output'],
+      },
     ];
 
     await tester.pumpWidget(MaterialApp(
@@ -269,60 +287,46 @@ void main() {
           onCancel: () {},
           taskRunning: false,
           providers: providers,
-          selectedProviderId: 'web-alpha',
+          selectedProviderId: null,
+          selectedProviderIds: selected,
+          onSelectedProviderIdsChanged: (value) => selected = value,
           providersLoading: false,
           computerUseEnabled: false,
           onComputerUseChanged: (_) {},
-          onProviderChanged: (value) => selected = value,
-                  ),
+          onProviderChanged: (value) => active = value,
+        ),
       ),
     ));
 
-    final selector = find.byKey(const ValueKey<String>('chat-provider-selector'));
-    expect(selector, findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('chat-provider-selector')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('chat-add-model')), findsOneWidget);
+    expect(find.text('Add Model'), findsOneWidget);
+    expect(find.text('Add a model, then select its chip to use it.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('chat-model-selection-dialog')), findsOneWidget);
+    expect(find.text('Text & conversation'), findsOneWidget);
+    expect(find.text('Coding'), findsOneWidget);
+    expect(find.text('Speech to text'), findsOneWidget);
+    expect(find.text('Text to speech & audio output'), findsOneWidget);
     expect(find.text('Web Alpha'), findsOneWidget);
-    final selectorMenu = tester.widget<PopupMenuButton<String>>(selector);
-    expect(selectorMenu.constraints?.maxWidth, 220);
-    expect(selectorMenu.constraints?.maxHeight, 360);
-    expect(selectorMenu.constraints?.minHeight, 240);
-    expect(selectorMenu.shape, isA<RoundedRectangleBorder>());
-    expect(
-      tester.widget<Text>(find.text('Web Alpha')).style?.color,
-      MyAgentTokens.primaryBright,
-    );
-    final selectorTrigger = tester.widget<Container>(
-      find.byKey(const ValueKey<String>('chat-provider-selector-trigger')),
-    );
-    final triggerDecoration = selectorTrigger.decoration! as BoxDecoration;
-    expect(triggerDecoration.color, MyAgentTokens.primary.withValues(alpha: 0.22));
-    expect(triggerDecoration.border, isNull);
-    expect(selectorTrigger.padding, const EdgeInsets.all(4));
-    final selectorRect = tester.getRect(find.byKey(const ValueKey<String>('chat-provider-selector-trigger')));
-    final computerUseRect = tester.getRect(find.byKey(const ValueKey<String>('computer-use-toggle')));
-    expect(selectorRect.left - computerUseRect.right, 8);
-    expect(
-      tester.widget<Icon>(find.byIcon(Icons.keyboard_arrow_down_rounded)).color,
-      MyAgentTokens.primaryBright,
-    );
-    expect(find.text('Chat with powerful cloud and local ai models'), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('chat-provider-refresh')), findsNothing);
-    expect(find.text('Qwen2.5-7B-Instruct.gguf · GGUF'), findsNothing);
-    await tester.tap(selector);
+    expect(find.text('Qwen2.5-7B-Instruct.gguf · GGUF'), findsOneWidget);
+    expect(find.text('Speech Model'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('chat-model-option-local-model-text')));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(
-      tester.widget<Text>(find.text('Web Alpha').last).style?.color,
-      MyAgentTokens.primaryBright,
-    );
-    expect(find.text('Qwen2.5-7B-Instruct').last, findsOneWidget);
-    expect(find.text('dolphin3-ollama'), findsNothing);
-    expect(find.text('dolphin3'), findsOneWidget);
-    expect(find.text('Ollama Library · llama-3.2-ollama-library'), findsNothing);
-    expect(find.text('llama-3.2'), findsOneWidget);
-    await tester.tap(find.text('Qwen2.5-7B-Instruct').last);
+    await tester.tap(find.byKey(const ValueKey<String>('chat-model-picker-done')));
+    await tester.pumpAndSettle();
+
+    expect(selected, contains('local-model'));
+    expect(find.byKey(const ValueKey<String>('chat-selected-model-rail')), findsOneWidget);
+    expect(find.text('Qwen2.5-7B-Instruct.gguf · GGUF'), findsOneWidget);
+    expect(find.text('Coding'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey<String>('chat-model-chip-local-model')));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(selected, 'local-model');
+    expect(active, 'local-model');
   });
 
   testWidgets('main chat explains how to add a provider when none are active', (tester) async {

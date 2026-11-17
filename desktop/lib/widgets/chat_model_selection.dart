@@ -25,7 +25,7 @@ class ChatModelSpecialty {
     ChatModelSpecialty(
       id: 'text',
       label: 'Text & conversation',
-      capabilityIds: {'chat', 'text-generation', 'reasoning'},
+      capabilityIds: {'chat', 'text-generation'},
       color: Color(0xFF35D6E8),
       icon: Icons.chat_bubble_outline_rounded,
       executableInChat: true,
@@ -63,7 +63,7 @@ class ChatModelSpecialty {
       label: 'Speech to text',
       capabilityIds: {'voice-input'},
       color: Color(0xFF4ADE80),
-      icon: Icons.transcribe_rounded,
+      icon: Icons.mic_none_rounded,
       executableInChat: false,
       unavailableReason: 'Speech recognition is not connected to ordinary Chat yet.',
     ),
