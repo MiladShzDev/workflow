@@ -51,7 +51,8 @@ def _raise_asset_error(exc: ChatAssetError) -> None:
         status_code = 413
     elif code in {"asset_storage_not_configured", "asset_storage_unavailable",
                   "unsafe_asset_storage_root", "unsafe_asset_storage_directory",
-                  "unsafe_asset_storage_entry"}:
+                  "unsafe_asset_storage_entry", "asset_storage_cleanup_failed",
+                  "image_decoder_unavailable"}:
         status_code = 503
     elif code in {"asset_persistence_failed", "asset_read_failed",
                   "saved_asset_integrity_failed", "saved_asset_manifest_invalid"}:
