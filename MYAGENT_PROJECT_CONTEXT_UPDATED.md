@@ -1,3 +1,20 @@
+### Multimodal Chat Batch 2 — Backend Asset Management implemented — 2026-11-17 (LOCAL VALIDATION PENDING)
+
+- Added `backend/agent/inference/chat_asset_manager.py`: request/conversation-bound opaque IDs; transient-only input and generated assets; JPEG/PNG/WebP single-frame Pillow decode; 4 MiB encoded, 8192-axis and 4,194,304-pixel limits; 64-entry / 16 MiB transient quotas; 15-minute TTL; generated-output-only explicit persistence; 256-entry / 512 MiB durable quotas; SHA-256 manifests, atomic staging-directory publication, source lineage, symlink/traversal checks, integrity validation, partial-write/staging cleanup and deletion.
+- Added authenticated local routes in `backend/api/chat_assets.py` for transient upload, saved-asset listing, metadata/content read, explicit generated-output save and delete. Wired route, 30-second expiry sweep and shutdown memory cleanup in `backend/main.py`. Added pinned `Pillow==12.3.0`.
+- Added `backend/tests/test_chat_asset_manager.py` and `backend/tests/test_chat_asset_api.py`. No local tests, compileall or diff-check have been run by the assistant; developer validation is pending.
+- Existing Local GGUF/Ollama inference payloads remain Base64 and Flutter attachment integration is not included in Batch 2. Generated outputs are not advertised as available because no accepted generation runtime exists. Computer Use remains text-only and separate.
+- Code file-head commits: manager `a4c101d96dee65b0a668be568f1617b203241a66`; API `7f7eb78e80ec6d087bac7800a01623a613c6cfe1`; app lifecycle `a465408db45de97c18315a621f2e692cf65bffc4`; Pillow pin `a05fa8a0add00a7b964abb414f65466cea903fd9`; manager tests `48ff9c9ba8876300aa120d66ceeb78f0deeef3a5`; API tests `e655bb13dac10cb39e763cc3dbee2aecbb12eafe`.
+- Architecture/contract/docs: ADR-084 `ee842a38a49379c8ff619669386962d36d7b5f04`; Backend Asset contract `001e74a328fcd1fbdd9ccd8f84d6be18a47a04cb`; Multimodal contract `5e24ddb5ed5954f1d6551e7ee9293a2963ed741a`; Chat Attachment contract `b505a4a93512bd9e93261701a89da254a5d3b67d`; roadmap `01490bfa0cca4236165e0af9c517775cbd659a85`; system architecture `00de2b03bb5e5c14d56456561b84a7b049e1ba03`; Validation Log `41529195b7e7d80558eb9de01c20117da9092772`; Changelog `ae24e67e4daf116cfabe0af76765eb290b355236`.
+
+**Developer-local validation required from `backend/`:**
+```bash
+python -m pip install -r requirements.txt
+python -m unittest tests.test_chat_asset_manager tests.test_chat_asset_api -v
+python -m compileall -q agent/inference/chat_asset_manager.py api/chat_assets.py tests/test_chat_asset_manager.py tests/test_chat_asset_api.py
+git diff --check 3905072d6014cf0a6e13c6283fca161d68c9a503..HEAD
+```
+
 ### Multimodal Chat Batch 1 — focused local validation and full-range whitespace check confirmed — 2026-11-16 (DEVELOPER-REPORTED)
 
 - Reviewed the current architecture, ADR-081/082, Chat Attachment Contract, Native Inference delivery plan, existing provider capability taxonomy and actual local GGUF/Ollama inference adapters.
