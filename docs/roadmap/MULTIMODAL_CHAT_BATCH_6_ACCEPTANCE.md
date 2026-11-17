@@ -178,3 +178,12 @@ Append one dated entry to `docs/history/VALIDATION_LOG.md` only after the develo
 - Explicit PASS/FAIL per gate; leave unrun gates **PENDING**.
 
 Do not mark the multimodal capability, Batch 6 or the broader Native Inference phase accepted until all applicable gates above have evidence. GitHub Actions is informational only and is not a substitute for local validation.
+
+## Developer-reported software validation update — 2026-11-17
+
+- Focused Desktop Flutter command (asset service, task policy, unified image controls, conversation timeline, native inference): **102 tests passed**.
+- Full Desktop `flutter test`: **603 tests passed**.
+- Tested source revision: `c3cd7000d5c24f3a55e77f2e0fb5f8be15e9d916`.
+- The earlier generated-image timeline failures were corrected (valid PNG fixture, then distinct card/Image keys); this latest developer-provided run passes both focused and full Flutter suites.
+- These results do not validate the real MLX runtime, image quality, RAM/latency, network isolation, or the full text→vision→generation→edit conversation. Backend full-suite validation and all device acceptance gates remain **PENDING**.
+- Exact terminal evidence is recorded in `docs/history/VALIDATION_LOG.md`.
