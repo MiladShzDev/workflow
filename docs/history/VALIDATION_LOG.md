@@ -1,3 +1,19 @@
+## 2026-11-17 — Multimodal Chat Batch 2 first developer validation FAILED; storage-root correction committed
+
+- Developer ran from `backend/` with the project virtual environment:
+  ```bash
+  python -m pip install -r requirements.txt
+  python -m unittest tests.test_chat_asset_manager tests.test_chat_asset_api tests.test_agent_container_computer_use_composition -v
+  ```
+- Dependency installation completed; pinned `Pillow==12.3.0` was already installed.
+- Test result: **49 tests run; 39 passed; 6 failures and 4 errors**. All 10 failing/error cases shared an initial storage-root rejection (`unsafe_asset_storage_root`); the generated-save API regression consequently returned HTTP 503 instead of 200. The unaffected AgentContainer lifecycle cases passed.
+- Root cause: the asset manager compared a configured root's resolved absolute path directly with its lexical path. On macOS, valid temporary/user paths can contain a symlinked ancestor (commonly `/var` resolving to `/private/var`), so the check rejected a legitimate app-state directory even though the configured root itself was not a symlink.
+- Corrected `_safe_asset_root` to require an absolute path, reject a symlink at the configured root itself, and validate the resolved root against its resolved parent plus the unchanged final directory name. Added a regression covering a valid symlinked ancestor while retaining the existing leaf-root and assets-directory symlink rejection tests.
+- Fix commits: manager `d02ed72b85fc25bd466500c31abb775bc80ebd3e`; regression `3809cddd752def84f8d709892c1f918c2604f54f`.
+- The assistant did not run local tests, compileall or diff-check. Re-run the focused suite, compileall and full diff-check from the developer machine; this correction is **not yet validated** and Batch 2 remains unaccepted.
+- **Status: DEVELOPER-REPORTED FIRST RUN FAIL (39 PASS / 10 FAIL-OR-ERROR); SOURCE FIX + REGRESSION COMMITTED; REVALIDATION REQUIRED.**
+
+
 ## 2026-11-17 — Multimodal Chat Batch 2 Asset Management (SOURCE + REGRESSION TESTS COMMITTED; DEVELOPER VALIDATION PENDING)
 
 **Scope implemented on `main`:**
