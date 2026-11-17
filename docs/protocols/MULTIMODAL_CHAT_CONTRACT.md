@@ -74,8 +74,8 @@ A selection is an opaque pair:
 
 - `runtime_id`
 - `model_id`
-- immutable `runtime_fingerprint`
-- immutable `model_fingerprint`
+- immutable lowercase SHA-256 `runtime_fingerprint` (64 hexadecimal characters)
+- immutable lowercase SHA-256 `model_fingerprint` (64 hexadecimal characters)
 
 All four values bind capability evidence to one exact runtime/model artifact pair. A changed runtime or model fingerprint is a different selection and must be re-probed/re-verified. These identifiers are not filesystem paths. The Backend resolves them through its existing managed model/runtime inventory and applies the existing path, digest, signature and runtime-verification rules. The Desktop must not send arbitrary executable paths or ask the model to choose another model.
 
