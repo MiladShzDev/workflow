@@ -11,6 +11,11 @@ void main() {
   tearDown(ProviderDefinitionService.resetHttpClient);
 
   test('createLocalGguf creates an enabled local chat provider with exact model path', () async {
+    final directory = await Directory.systemTemp.createTemp('gguf-text-provider-');
+    addTearDown(() => directory.delete(recursive: true));
+    final model = File('${directory.path}/gemma-main.gguf');
+    await model.writeAsBytes([1, 2, 3]);
+
     ProviderDefinitionService.setHttpClient(
       MockClient((request) async {
         expect(request.method, 'POST');
@@ -24,9 +29,9 @@ void main() {
         expect(body['capabilities'], ['chat', 'text-generation']);
         expect(body['configuration'], {
           'model_kind': 'gguf',
-          'model_path': '/Volumes/SSD/myagent/models/gemma-3-4b-it-q4_0.gguf',
+          'model_path': model.path,
           'body': {
-            'model_path': '/Volumes/SSD/myagent/models/gemma-3-4b-it-q4_0.gguf',
+            'model_path': model.path,
             'max_tokens': 512,
           },
         });
@@ -36,7 +41,7 @@ void main() {
 
     final result = await ProviderDefinitionService.createLocalGguf(
       modelId: 'Gemma 3 4B',
-      modelPath: '/Volumes/SSD/myagent/models/gemma-3-4b-it-q4_0.gguf',
+      modelPath: model.path,
     );
     expect(result['id'], 'local-gguf-gemma-3-4b');
   });
