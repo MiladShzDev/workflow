@@ -26,6 +26,32 @@ class ChatAssetManagerTests(unittest.TestCase):
         self.manager.close()
         self.temporary.cleanup()
 
+    def _create(self, image=_PNG, media_type="image/png", **kwargs):
+        return self.manager.create_transient(
+            image, media_type, request_id="request-1",
+            conversation_id="conversation-1", **kwargs
+        )
+
+    def _get_bytes(self, asset_id):
+        return self.manager.get_bytes(
+            asset_id, request_id="request-1", conversation_id="conversation-1"
+        )
+
+    def _get_metadata(self, asset_id):
+        return self.manager.get_metadata(
+            asset_id, request_id="request-1", conversation_id="conversation-1"
+        )
+
+    def _save_generated(self, asset_id):
+        return self.manager.save_generated(
+            asset_id, request_id="request-1", conversation_id="conversation-1"
+        )
+
+    def _delete(self, asset_id):
+        return self.manager.delete(
+            asset_id, request_id="request-1", conversation_id="conversation-1"
+        )
+
     def test_input_is_opaque_transient_and_not_written_to_disk(self):
         metadata = self.manager.create_transient(_PNG, "image/png")
 
