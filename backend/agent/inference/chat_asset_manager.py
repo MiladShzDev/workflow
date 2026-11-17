@@ -274,6 +274,7 @@ class ChatAssetManager:
                 not isinstance(data, dict) or set(data) != required
                 or data.get("asset_id") != asset_id
                 or data.get("purpose") != "generated"
+                or data.get("size_bytes") != image_path.stat().st_size
             ):
                 return None
             if (
