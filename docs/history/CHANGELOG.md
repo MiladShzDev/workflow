@@ -1,3 +1,9 @@
+## 2026-11-17 — Revalidate Chat asset directory before inventory scan
+
+- Added an `lstat`/resolved-parent validation after allowing a missing assets directory, so a directory that appears before inventory is scanned is still checked for symlink and parent-boundary violations.
+- A genuinely absent assets directory continues to return an empty inventory without being created.
+- Commit: `d65db4a5702a5ba12e6f186ae30ab3af302d89f1`. Local validation pending.
+
 ## 2026-11-17 — Treat an uncreated Chat assets directory as an empty saved inventory
 
 - `ChatAssetManager.list_saved()` now returns an empty list when the configured app-state directory is valid but the `assets/` child has not yet been created. It does not create storage during a read-only inventory operation.
