@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:desktop/services/chat_image_asset_service.dart';
 import 'package:desktop/services/local_backend_auth.dart';
