@@ -3,8 +3,8 @@
 **Scope:** ADR-083, local/manual/highest-quality execution policy, typed capability contracts/registry, and focused Backend regressions.
 
 **Source commits:**
-- Capability contract: `196991f8c5e1132612349c7ca2c179bd3fc7fd50`
-- Focused tests: `300b70f813c90df39d258cf96d0b1875c9c3b7fb`
+- Capability contract: `196991f8c5e1132612349c7ca2c179bd3fc7fd50`, fingerprint binding/type correction `d0219fe88f906a169609268eb2889810158c6576`, `8a229b47b9bc7a28ea38f7c1388a5bea67b162c2`
+- Focused tests: `300b70f813c90df39d258cf96d0b1875c9c3b7fb`, fingerprint-isolation regressions `8ae23a7a5e905e2022ef9d801e76b6d42765a96a`, `a3f39f71340f9276ed6d9c5b359122b2f98ed187`
 - Multimodal protocol: `5214fa831d41f45e7f615fba3a8cbca61200dff7`
 - Delivery plan: `c1c9d5ba1fc6833992c597860f34d85068ac7f2d`
 
