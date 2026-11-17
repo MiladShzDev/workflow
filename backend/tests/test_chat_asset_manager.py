@@ -109,7 +109,7 @@ class ChatAssetManagerTests(unittest.TestCase):
         self.assertEqual(self._get_bytes(asset["asset_id"]), (_PNG, "image/png"))
 
     def test_raster_decode_rejects_truncated_or_corrupt_image_data(self):
-        malformed = b"\\x89PNG\\r\\n\\x1a\\n" + b"\\x00" * 32
+        malformed = _PNG[:24] + b"\\x00" * 16
         with self.assertRaisesRegex(ChatAssetError, "invalid_image_data"):
             self._create(malformed, "image/png")
 
