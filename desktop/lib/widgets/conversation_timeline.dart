@@ -420,7 +420,8 @@ class _ConversationImageAssetCardState extends State<_ConversationImageAssetCard
             future: _metadataFuture,
             builder: (context, snapshot) {
               final metadata = snapshot.data;
-              final canSave = !widget.alreadySaved && metadata?['saved'] == false &&
+              final canSave = !widget.alreadySaved &&
+                  (widget.initialBytes != null || metadata?['saved'] == false) &&
                   widget.requestId != null &&
                   widget.conversationId != null &&
                   widget.onSave != null;
