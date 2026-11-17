@@ -438,6 +438,8 @@ class _ProviderPanelState extends State<ProviderPanel> {
           ),
         );
       });
+      return;
+    }
     if (type != 'web' || endpoint is! String || endpoint.trim().isEmpty) {
       setState(() => currentView = null);
       return;
