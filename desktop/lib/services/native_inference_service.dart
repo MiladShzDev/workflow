@@ -1815,6 +1815,8 @@ Fresh local AX evidence:
         modelId is! String ||
         runtimeFingerprint is! String ||
         modelFingerprint is! String ||
+        editing is! Map ||
+        editing['supported'] != true ||
         modes is! List ||
         !modes.contains(mode) ||
         (maskAssetId != null && (!supportsMask || mode != 'edit')) ||
