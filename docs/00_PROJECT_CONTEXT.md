@@ -5635,3 +5635,8 @@ Hugging Face package downloads now have OS SecretStore-backed token management, 
 ## 2026-11-17 — Provider panel local-detail layout
 
 Local provider detail content now uses a vertical scroll view inside the existing content pane. This prevents RenderFlex overflow when the available height is constrained, without changing the provider header or request lifecycle panel. A focused widget regression checks for rendering exceptions after selecting a local GGUF provider. Commits: `4ff667e12403d4d445b8884be605fdbb4a69d69d`, `ba66c09004e8d57e11f17e391e1c6f998224827c`, `2a6c9c3dea2c5329d81d4f6aac7f71c5c71206ae`, `0a97c8528828fa62de54933a004dbf6485bf4984`. Post-fix local Flutter validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-17 — Provider panel focused validation
+
+Developer-reported local validation on `dcdc36182`: isolated `provider_panel_dynamic_test.dart` passed 7/7; the focused four-file provider/chat regression suite passed 28/28. This validates the local provider detail scrolling correction and its focused regression scope only. Full Desktop suite, analyzer/formatter and platform/device acceptance are not implied. Evidence is recorded in `docs/history/VALIDATION_LOG.md`.
