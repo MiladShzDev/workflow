@@ -145,5 +145,31 @@ class HuggingFaceMetadataReviewTests(unittest.IsolatedAsyncioTestCase):
             },
         )
 
+    async def test_reviews_nested_non_lfs_file_using_git_blob_identity(self):
+        _, manager = self._manager({
+            "sha": REVISION,
+            "cardData": {"license": "mit"},
+            "siblings": [{
+                "rfilename": "transformer/config/model_config.json",
+                "blobId": "c" * 40,
+            }],
+        })
+        with patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager):
+            result = await HuggingFaceMetadataReviewService().review(
+                "org/model", REVISION, "transformer/config/model_config.json"
+            )
+        self.assertIsNone(result["expected_sha256"])
+        self.assertEqual(result["expected_git_sha1"], "c" * 40)
+        self.assertTrue(result["review_metadata_complete"])
+
+    async def test_rejects_parent_traversal_inside_nested_model_file(self):
+        with patch("agent.inference.hugging_face_review.httpx.AsyncClient") as client:
+            with self.assertRaises(HuggingFaceReviewError):
+                await HuggingFaceMetadataReviewService().review(
+                    "org/model", REVISION, "transformer/../outside.json"
+                )
+        client.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
