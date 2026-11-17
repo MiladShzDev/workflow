@@ -145,8 +145,8 @@ Focused regression source covers explicit task/mode/mask capability parsing and 
 From backend/:
 
 ```bash
-python -m unittest tests.test_image_generation_mlx tests.test_multimodal_capabilities tests.test_chat_asset_manager tests.test_chat_asset_api -v
-python -m compileall -q agent/inference/image_generation_mlx.py agent/inference/multimodal_capabilities.py api/image_generation.py tests/test_image_generation_mlx.py tests/test_multimodal_capabilities.py
+python -m unittest tests.test_image_generation_mlx tests.test_image_generation_api tests.test_multimodal_capabilities tests.test_chat_asset_manager tests.test_chat_asset_api -v
+python -m compileall -q agent/inference/image_generation_mlx.py agent/inference/multimodal_capabilities.py api/image_generation.py tests/test_image_generation_mlx.py tests/test_image_generation_api.py tests/test_multimodal_capabilities.py
 ruff check agent/inference/image_generation_mlx.py agent/inference/multimodal_capabilities.py api/image_generation.py tests/test_image_generation_mlx.py tests/test_multimodal_capabilities.py
 git diff --check 18461776f061470cd30122a1a6bfa10787f55015..HEAD
 ```
