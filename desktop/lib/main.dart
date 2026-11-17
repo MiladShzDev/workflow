@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
 import 'screens/project_overview.dart';
@@ -20,6 +21,7 @@ import 'services/provider_definition_service.dart';
 import 'models/gguf_artifact_policy.dart';
 import 'models/chat_attachment_policy.dart';
 import 'services/native_inference_service.dart';
+import 'services/chat_image_asset_service.dart';
 import 'services/computer_use_ingress_service.dart';
 import 'services/computer_use_operation_service.dart';
 import 'services/computer_use_operation_runner.dart';
@@ -142,6 +144,7 @@ class _AgentShellState extends State<AgentShell> {
   Uint8List? _selectedImageSourceBytes;
   String? _imageProgressLabel;
   Completer<void>? _imageAbortTrigger;
+  http.Client? _imageHttpClient;
   List<Map<String, dynamic>> computerUseProposals = const [];
   List<Map<String, dynamic>> computerUseOperations = const [];
   final Set<String> _computerUseOperationDecidingIds = {};
@@ -245,7 +248,7 @@ class _AgentShellState extends State<AgentShell> {
 
   Future<void> _chooseSavedChatImage() async {
     try {
-      final assets = await NativeInferenceService.listSavedChatImages();
+      final assets = await ChatImageAssetService.listSavedImages();
       if (!mounted) return;
       if (assets.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -290,7 +293,7 @@ class _AgentShellState extends State<AgentShell> {
       if (selected == null || !mounted) return;
       final assetId = selected['asset_id']?.toString();
       if (assetId == null || assetId.isEmpty) return;
-      final bytes = await NativeInferenceService.getChatImageBytes(assetId: assetId);
+      final bytes = await ChatImageAssetService.getBytes(assetId: assetId);
       if (!mounted) return;
       setState(() {
         _selectedImageSourceAssetId = assetId;
@@ -320,7 +323,7 @@ class _AgentShellState extends State<AgentShell> {
     String conversationId,
   ) async {
     try {
-      await NativeInferenceService.saveGeneratedChatImage(
+      await ChatImageAssetService.saveGenerated(
         assetId: assetId,
         requestId: requestId,
         conversationId: conversationId,
@@ -356,9 +359,10 @@ class _AgentShellState extends State<AgentShell> {
       );
       return;
     }
-    final selectedModel = _imageModels.where(
+    final matchingModels = _imageModels.where(
       (model) => model['model_id'] == _selectedImageModelId,
-    ).firstOrNull;
+    );
+    final selectedModel = matchingModels.isEmpty ? null : matchingModels.first;
     if (selectedModel == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Select an exact downloaded local image model first.')),
@@ -381,6 +385,7 @@ class _AgentShellState extends State<AgentShell> {
     }
     final requestId = 'local-image-${DateTime.now().microsecondsSinceEpoch}';
     final abortTrigger = Completer<void>();
+    final imageClient = http.Client();
     final imageBytes = attachmentIsImage
         ? Uint8List.fromList((attachment!['bytes'] as List).cast<int>())
         : _selectedImageSourceBytes;
@@ -393,6 +398,7 @@ class _AgentShellState extends State<AgentShell> {
       activeRequestId = requestId;
       _taskCancellationInProgress = false;
       _imageAbortTrigger = abortTrigger;
+      _imageHttpClient = imageClient;
       _imageProgressLabel = 'Preparing local image request…';
       _pendingChatAttachment = null;
       controller.clear();
@@ -439,7 +445,7 @@ class _AgentShellState extends State<AgentShell> {
           if (mediaType == null) {
             throw const FormatException('The attached image media type is missing.');
           }
-          final uploaded = await NativeInferenceService.createTransientChatImage(
+          final uploaded = await ChatImageAssetService.createTransientInput(
             bytes: imageBytes!,
             mediaType: mediaType,
             requestId: requestId,
@@ -468,14 +474,14 @@ class _AgentShellState extends State<AgentShell> {
               mode: 'edit',
               requestId: requestId,
               conversationId: conversationId,
-              abortTrigger: abortTrigger.future,
+              client: imageClient,
             )
           : await NativeInferenceService.generateImage(
               activation: Map<String, dynamic>.from(activation),
               prompt: prompt,
               requestId: requestId,
               conversationId: conversationId,
-              abortTrigger: abortTrigger.future,
+              client: imageClient,
             );
       if (!mounted || activeRequestId != requestId) return;
       final asset = result['asset'];
@@ -484,7 +490,7 @@ class _AgentShellState extends State<AgentShell> {
       }
       final assetId = asset['asset_id'] as String;
       setState(() => _imageProgressLabel = 'Loading the generated image into this conversation…');
-      final outputBytes = await NativeInferenceService.getChatImageBytes(
+      final outputBytes = await ChatImageAssetService.getBytes(
         assetId: assetId,
         requestId: requestId,
         conversationId: conversationId,
@@ -524,7 +530,7 @@ class _AgentShellState extends State<AgentShell> {
       await _loadImageModels();
     } catch (error) {
       final cancelled = abortTrigger.isCompleted;
-      final diagnostic = error.toString().replaceAll(RegExp(r'\\s+'), ' ').trim();
+      final diagnostic = error.toString().replaceAll(RegExp(r'\s+'), ' ').trim();
       final safeDiagnostic = diagnostic.length > 240 ? diagnostic.substring(0, 240) : diagnostic;
       debugPrint('CHAT IMAGE FAILURE request_id=$requestId cancelled=$cancelled detail=$safeDiagnostic');
       if (mounted && activeRequestId == requestId) {
@@ -545,12 +551,14 @@ class _AgentShellState extends State<AgentShell> {
         );
       }
     } finally {
+      imageClient.close();
       if (mounted && activeRequestId == requestId) {
         setState(() {
           activeRequestId = null;
           taskRunning = false;
           _taskCancellationInProgress = false;
           _imageAbortTrigger = null;
+          if (identical(_imageHttpClient, imageClient)) _imageHttpClient = null;
           _imageProgressLabel = null;
         });
       }
@@ -2924,6 +2932,8 @@ class _AgentShellState extends State<AgentShell> {
     final imageAbortTrigger = _imageAbortTrigger;
     if (imageAbortTrigger != null && taskRunning) {
       if (!imageAbortTrigger.isCompleted) imageAbortTrigger.complete();
+      _imageHttpClient?.close();
+      _imageHttpClient = null;
       if (mounted) setState(() => _taskCancellationInProgress = true);
       return;
     }
