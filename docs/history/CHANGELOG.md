@@ -1,3 +1,10 @@
+## 2026-11-17 — Treat an uncreated Chat assets directory as an empty saved inventory
+
+- `ChatAssetManager.list_saved()` now returns an empty list when the configured app-state directory is valid but the `assets/` child has not yet been created. It does not create storage during a read-only inventory operation.
+- The configured root and assets symlink checks remain enforced; save still creates the private assets directory. Other read/delete behavior is unchanged.
+- Added regression coverage for empty inventory without directory creation. Commits: `25a8154df4f2eaf6d216ccb7d6a39a7d3e8e2dc2`, `eec6750147a137089473cb89cf9d6f01ab7f468f`.
+- Local rerun pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — Correct macOS app-state path canonicalization for Chat assets
 
 - Fixed `ChatAssetManager` rejecting valid app-state roots whose ancestor path is a platform symlink (such as `/var` → `/private/var`). The configured root itself remains required to be a real directory, and the assets child remains independently symlink-checked.
