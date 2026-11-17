@@ -543,3 +543,10 @@
 - Evidence provenance: terminal output supplied by the developer; no local Flutter command was run by the assistant.
 - This closes the focused five-file Desktop regression gate only. It does not establish a full Flutter suite pass, real MLX execution, visual quality, memory/latency, cancellation/process-reaping, offline isolation or complete end-to-end acceptance.
 - Next acceptance work remains the Batch 6 target-device checklist in `docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md`. Batch 6 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-11-17 — Local provider detail layout
+
+- Made local GGUF/Ollama provider details vertically scrollable so long model/projector paths and artifact rows do not overflow short content panes.
+- Added a widget-test assertion that selecting the local provider produces no Flutter rendering exception.
+- Focused local revalidation is pending; see `docs/history/VALIDATION_LOG.md`.
