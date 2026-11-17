@@ -10,7 +10,7 @@
 5. Provide `clear_request(request_id, conversation_id)` to release all transient assets for an exact cancelled/terminal request; RequestManager lifecycle wiring remains part of later Chat orchestration.
 6. Record one optional source asset ID for generated/edit outputs. A transient source must have the same request/conversation owner; a previously saved source may be reused.
 7. Provide authenticated local-only metadata/content/save/delete/list APIs. Content responses are `no-store` and `nosniff`. No remote transfer, automatic persistence or cloud sync is allowed.
-7. Keep existing GGUF/Ollama Base64 inference routes unchanged in this batch; later orchestration integrates opaque asset references. Computer Use remains text-only and continues using its own evidence store.
+8. Keep existing GGUF/Ollama Base64 inference routes unchanged in this batch; later orchestration integrates opaque asset references. Computer Use remains text-only and continues using its own evidence store.
 
 **Rationale:** This separates ordinary Chat asset ownership from Computer Use, prevents accidental persistence of user inputs, makes generated-output saving an explicit user action, and bounds both raster decode and retained memory/disk usage. Atomic publication and manifest digests prevent partial outputs from being treated as completed assets.
 
