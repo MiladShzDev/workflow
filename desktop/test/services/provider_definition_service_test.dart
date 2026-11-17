@@ -73,7 +73,10 @@ void main() {
         expect(body['configuration']['model_path'], model.path);
         expect(body['configuration']['mmproj_path'], projector.path);
         expect(body['configuration']['body']['model_path'], model.path);
-        expect(body['configuration']['body'], isNot(contains('mmproj_path')));
+        expect(
+          (body['configuration']['body'] as Map).containsKey('mmproj_path'),
+          isFalse,
+        );
         return http.Response(jsonEncode(body), 201);
       }),
     );
