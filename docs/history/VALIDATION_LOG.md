@@ -1,3 +1,12 @@
+## 2026-11-17 — ADR-085 Chat model picker focused Widget test passed (DEVELOPER-REPORTED)
+
+- Developer pulled `main` from `5536772c5` to `2377d0665` using `git pull --ff-only origin main`.
+- Developer ran `dart format test/screens/agent_home_provider_selector_test.dart`; terminal output confirms the test file was formatted (1 file changed).
+- Developer then ran `flutter test test/screens/agent_home_provider_selector_test.dart` from `desktop/`: **10 tests passed; 0 failures** (`+10: All tests passed!`).
+- Evidence provenance: terminal output supplied by the developer. The assistant did not execute local Flutter or Dart commands.
+- This confirms the focused picker Widget test, including the assertion that a Provider declaring both text-generation and code-generation appears in both specialty groups. It does not establish the broader focused regression suite, analyzer status, full Desktop suite or macOS visual QA.
+- **Status:** focused ADR-085 picker test **PASS (developer-reported)**. Next: run the broader focused regression command covering picker, Provider panel/definition service, image-chat policies/assets/controls and conversation timeline; then provide a fresh scoped analyzer result. macOS visual QA remains pending.
+
 ## 2026-11-17 — ADR-085 multi-specialty picker assertion correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 - Developer reran the focused Widget test after the pump synchronization fix. The timeout was resolved; the test then exposed an incorrect expectation that a Provider declaring both text and code-generation capabilities appears only once in the picker. The actual UI correctly lists it in both specialty groups.
