@@ -2,6 +2,23 @@
 
 **Contract:** `docs/protocols/CHAT_MODEL_SELECTION_CONTRACT.md`
 **Desktop design:** `docs/desktop/UNIFIED_CHAT_MODEL_SELECTION.md`
+**Status:** Initial Desktop source committed; local validation and macOS visual QA pending.
+
+- [x] Define canonical specialty grouping, declared/verified/executable distinction and single-active-model dispatch policy.
+- [x] Replace the Composer Provider dropdown with `+ Add Model` specialty picker.
+- [x] Add selected specialty-coloured model chips with explicit active/remove actions.
+- [x] Reset/prune conversation-scoped selection safely and snapshot one Provider per request.
+- [x] Preserve image-generation, attachments, cancellation and Computer Use source paths (regression validation pending).
+- [ ] Run focused local Flutter tests, analyzer and formatter; complete macOS visual QA.
+
+This UX batch does not implement new speech/audio/video/embedding adapters and does not change Backend routing.
+
+---
+
+## Chat model selection UX batch — ADR-085
+
+**Contract:** `docs/protocols/CHAT_MODEL_SELECTION_CONTRACT.md`
+**Desktop design:** `docs/desktop/UNIFIED_CHAT_MODEL_SELECTION.md`
 **Status:** Contract accepted on main; Desktop implementation started. Local validation pending.
 
 - [x] Define canonical specialty grouping, declared/verified/executable distinction and single-active-model dispatch policy.

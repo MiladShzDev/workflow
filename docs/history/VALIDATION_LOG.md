@@ -1,3 +1,16 @@
+## 2026-11-17 — ADR-085 specialty-based Chat model picker (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a searchable specialty picker and multi-model selection rail in the ordinary Chat Composer. Selected Provider IDs are conversation-scoped; the user explicitly activates one chip for the next message. Provider refresh prunes disabled/missing IDs and conversation switches clear selection.
+- Specialty grouping uses canonical capability IDs. Text/coding and vision are selectable only where the current Chat path can attempt the request; image generation stays on its existing exact local image-mode path. Speech, audio, video, file/research and embeddings specialties are visible but unavailable until typed Chat adapters exist.
+- Computer Use, attachment policy, request cancellation and Backend routing were not changed. No multi-provider fan-out or new inference capability is claimed.
+- Added focused Widget coverage for specialty grouping, adding, activating, unavailable modalities and removing a selected model.
+- **Local validation pending.** From `desktop/`, run:
+  ```bash
+  dart format --output=none --set-exit-if-changed lib/main.dart lib/widgets/chat_model_selection.dart test/screens/agent_home_provider_selector_test.dart
+  flutter test test/screens/agent_home_provider_selector_test.dart
+  flutter analyze --no-pub lib/main.dart lib/widgets/chat_model_selection.dart
+  ```
+- After focused tests, run the relevant existing attachment/image-chat/provider panel regression tests. Real macOS visual QA is also required; no local command has been run by the assistant.
 ## 2026-11-17 — Downloaded GGUF to Chat Provider registration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Source changes replace the inert Downloaded Models **Select** control with **Add to chat**, which registers the exact managed GGUF path as an enabled local Provider definition. The UI prevents duplicate taps, reflects successful/already-present registration and reports errors.
