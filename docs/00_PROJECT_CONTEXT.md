@@ -1,3 +1,9 @@
+## 2026-11-17 — ADR-085 final source review update
+
+- Code-execution-only Providers are visible but cannot be selected for ordinary Chat dispatch. Vision and coding selection require the corresponding declared capability plus an existing text-chat path.
+- Latest source/test revision: `501ff6f236a7083894ead827ec8c7dedaa202f98`; validation/design documentation sync: `4a37a33b920768419a19c9a8e8c0364c8e58be2e`.
+- Local Flutter validation and macOS visual QA remain pending.
+
 ## 2026-11-17 — ADR-085 Chat picker source review update
 
 - Desktop implementation is committed through `01eb3abf142f1e09c7029f15f53e38b3c7899e9b`; Provider taxonomy and design status synchronization is committed through `38a31a10860d6b2ea430b980b63073ec5aad1511`.

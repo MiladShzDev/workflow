@@ -1,3 +1,9 @@
+## 2026-11-17 — ADR-085 final source review update
+
+- Capability admission follow-up and regression for code-execution-only Providers: `501ff6f236a7083894ead827ec8c7dedaa202f98`.
+- Latest Validation Log and Desktop design sync: `4a37a33b920768419a19c9a8e8c0364c8e58be2e`.
+- Ordinary Chat remains single-active-model; code execution and unimplemented modalities remain unavailable. Local Flutter validation and macOS visual QA are pending.
+
 ## 2026-11-17 — ADR-085 Chat picker source review update
 
 - Latest Desktop implementation/test commit: `01eb3abf142f1e09c7029f15f53e38b3c7899e9b`; taxonomy/design synchronization commit: `38a31a10860d6b2ea430b980b63073ec5aad1511`.
