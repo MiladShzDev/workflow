@@ -1,3 +1,26 @@
+## 2026-11-16 — Multimodal Chat Batch 1 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** ADR-083, local/manual/highest-quality execution policy, typed capability contracts/registry, and focused Backend regressions.
+
+**Source commits:**
+- Capability contract: `196991f8c5e1132612349c7ca2c179bd3fc7fd50`
+- Focused tests: `300b70f813c90df39d258cf96d0b1875c9c3b7fb`
+- Multimodal protocol: `5214fa831d41f45e7f615fba3a8cbca61200dff7`
+- Delivery plan: `c1c9d5ba1fc6833992c597860f34d85068ac7f2d`
+
+**Commands required locally from `backend/` (not run by the assistant):**
+```bash
+python -m unittest tests.test_multimodal_capabilities -v
+python -m compileall -q agent/inference/multimodal_capabilities.py tests/test_multimodal_capabilities.py
+git diff --check
+```
+
+**Expected coverage:** fixed local/manual/highest-quality policy; remote/automatic/fallback rejection; exact selected model/runtime resolution; declared-only capability rejection; missing model/capability fail-closed behavior; duplicate profile and malformed identity rejection.
+
+**Not validated:** local execution of the new tests/compile checks; integration with model discovery or Native Inference APIs; Desktop selection UI; asset persistence; image generation/editing engines; packaged runtime; real-model quality or E2E behavior.
+
+**Status:** SOURCE + CONTRACT + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING. No PASS is claimed. Native Inference / Phase 25.7 remains OPEN / NOT ACCEPTED.
+
 ## 2026-11-16 — Local GGUF response normalization and image attachment presentation (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Backend `GGUFInferenceService` now launches the one-shot text CLI with `--no-conversation` and normalizes recognized interactive framing, leading assistant role labels, timing/footer text and startup banners. Startup-only output cannot be surfaced as a model answer.
