@@ -2624,7 +2624,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }) async {
     final repo = detail['model_id'];
     final revision = detail['revision'];
-    final rawFiles = detail['gguf_files'];
+    final packageType = detail['package_type'] == 'mlx_image' ? 'mlx_image' : 'gguf';
+    final rawFiles = detail[packageType == 'mlx_image' ? 'image_files' : 'gguf_files'];
     if (repo is! String ||
         revision is! String ||
         rawFiles is! List ||
@@ -2636,14 +2637,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     for (final raw in rawFiles) {
       if (raw is! Map) continue;
       final file = Map<String, dynamic>.from(raw);
+      final hasSha256 = file['sha256'] is String;
+      final hasGitSha1 = file['git_sha1'] is String;
       if (file['downloadable'] == true &&
           file['filename'] is String &&
-          file['sha256'] is String &&
+          (hasSha256 || hasGitSha1) &&
           file['size_bytes'] is int &&
           (file['size_bytes'] as int) > 0) {
         files.add({
           'filename': file['filename'],
-          'expected_sha256': file['sha256'],
+          if (hasSha256) 'expected_sha256': file['sha256'],
+          if (hasGitSha1) 'expected_git_sha1': file['git_sha1'],
           'size_bytes': file['size_bytes'],
         });
       }
@@ -2652,7 +2656,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         rawFiles.where((value) => value is Map && value['downloadable'] == true).length;
     if (files.isEmpty || files.length != downloadableCount) {
       setState(() => _catalogError =
-          'All downloadable GGUF files must include a verified SHA-256 and known size.');
+          'All downloadable model files must include a verified source digest and known size.');
       return;
     }
     final gateKey = '$repo@$revision';
@@ -2673,6 +2677,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         repoId: repo,
         revision: revision,
         files: files,
+        packageType: packageType,
       );
       if (!mounted) return;
       setState(() => _packageTasksByModel[repo] = task);
