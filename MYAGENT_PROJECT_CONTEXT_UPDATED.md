@@ -340,3 +340,13 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - Access-denied package tasks preserve the pinned model details and provide an in-app review/retry action. Public model download and safe partial resume remain unchanged.
 - Regression coverage added for metadata normalization and Backend/Desktop contract propagation. Local Python/Dart/Flutter validation and live gated download remain pending; no PASS claimed.
 - Details: docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md, docs/desktop/LOCAL_AI_SETUP_SCREEN.md, docs/history/VALIDATION_LOG.md.
+
+
+### Batch 3 — Local Apple Silicon image generation (2026-11-17; SOURCE COMMITTED, LOCAL VALIDATION PENDING)
+
+- MLX-Gen 0.38.0 selected as the first Apple Silicon image generation engine; the adapter uses the public CLI and a pinned executable inside managed `runtimes/mlx-gen`.
+- Model acquisition is integrated with the existing Local AI Setup package downloader/task manager. `package_type=mlx_image` is additive; GGUF remains the default. The existing credential store, task journal, progress, resume/cancel and managed model directory are reused. Nested file packages support pinned LFS SHA-256 and Git blob SHA-1 verification.
+- Added image model inventory, exact revision activation and text-to-image generation endpoints. Activation is only declared capability evidence; successful local generation registers the exact model/runtime pair as verified.
+- Generation runs with network/offline flags, bounded dimensions/prompt, serial concurrency and timeout cleanup. The resulting image is a transient ChatAssetManager asset until explicit save.
+- Runtime installation, local Backend/Desktop validation, actual Apple Silicon generation and saved-asset reload are still pending. The visible Local AI Setup catalog remains GGUF-focused; a full image model discovery/activation UI and unified Chat orchestration remain future work.
+- See `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`, ADR-085, roadmap Batch 3 and `docs/history/VALIDATION_LOG.md`. No acceptance PASS claimed.
