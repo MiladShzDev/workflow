@@ -88,6 +88,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? _storageError;
   String? _storageMessage;
   List<Map<String, dynamic>> _managedModels = const [];
+  List<Map<String, dynamic>> _imageGenerationModels = const [];
+  bool _loadingImageGenerationModels = false;
+  String? _imageGenerationError;
+  String? _imageGenerationMessage;
+  final Map<String, Map<String, dynamic>> _imageGenerationActivations = {};
+  final Set<String> _imageGenerationActivating = {};
   int _downloadedModelsPage = 0;
   int _discoveryModelsPage = 0;
   bool _discoveryHasNextPage = false;
@@ -118,6 +124,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     _refresh();
     _refreshManagedStorage();
     _refreshManagedModels();
+    _refreshImageGenerationModels();
     _refreshHuggingFaceCredentialStatus();
   }
 
@@ -738,6 +745,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           query: query,
           limit: 9,
           cursor: _huggingFaceDiscoveryCursors[page],
+          task: _selectedTaskSpecialty == 'Image generation'
+              ? 'image_generation'
+              : 'gguf',
         );
         results = (response['models'] as List).cast<Map<String, dynamic>>();
         nextCursor = response['next_cursor'] as String?;
@@ -815,18 +825,22 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
 
   Future<void> _selectDiscoveryFilter(String value) async {
+    final selectedTask = value.startsWith('task:')
+        ? value.substring('task:'.length)
+        : null;
     setState(() {
       _showDeviceMatchOnly = value == 'device_match';
       _discoverySort = value == 'popular' || value == 'most_downloaded' ? value : 'default';
-      _selectedTaskSpecialty = value.startsWith('task:')
-          ? value.substring('task:'.length)
-          : null;
+      _selectedTaskSpecialty = selectedTask;
+      if (selectedTask == 'Image generation') _catalogSource = 'hugging_face';
       _onlineModelDetail = null;
       _catalogError = null;
       _recommendationsPage = 0;
     });
     if (_showDeviceMatchOnly) {
       await _loadModelRecommendations();
+    } else if (selectedTask == 'Image generation') {
+      await _searchOnlineModels();
     }
   }
 
@@ -1258,8 +1272,72 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             );
           },
         ),
+        const SizedBox(height: 28),
+        _imageGenerationModelsSection(),
       ],
     );
+  }
+
+  Widget _imageGenerationModelsSection() {
+    return _section('Image generation models', [
+      const Text(
+        'MLX image packages share the existing private model storage and resumable Hugging Face download lifecycle. Activation verifies the pinned model and managed MLX-Gen runtime; it does not claim that image generation has succeeded.',
+        style: TextStyle(color: MyAgentTokens.textSecondary),
+      ),
+      const SizedBox(height: 10),
+      Row(
+        children: [
+          const Spacer(),
+          IconButton(
+            key: const ValueKey<String>('refresh-image-generation-models'),
+            tooltip: 'Refresh image models',
+            onPressed: _loadingImageGenerationModels ? null : _refreshImageGenerationModels,
+            icon: const Icon(Icons.refresh_rounded),
+          ),
+        ],
+      ),
+      if (_imageGenerationError != null)
+        Text(_imageGenerationError!, style: const TextStyle(color: MyAgentTokens.danger)),
+      if (_imageGenerationMessage != null)
+        Text(_imageGenerationMessage!, style: const TextStyle(color: MyAgentTokens.success)),
+      if (_loadingImageGenerationModels) const LinearProgressIndicator(),
+      if (!_loadingImageGenerationModels && _imageGenerationModels.isEmpty)
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 12),
+          child: Text(
+            'No verified image model packages are downloaded yet. Open Discovery Models and choose the Image generation task to find one.',
+            style: TextStyle(color: MyAgentTokens.textSecondary),
+          ),
+        ),
+      ..._imageGenerationModels.map((model) {
+        final repoId = model['repo_id']?.toString() ?? '';
+        final revision = model['revision']?.toString() ?? '';
+        final key = '$repoId@$revision';
+        final activation = _imageGenerationActivations[key];
+        final activating = _imageGenerationActivating.contains(key);
+        return Card(
+          key: ValueKey<String>('image-generation-model-$key'),
+          color: MyAgentTokens.surfaceRaised,
+          child: ListTile(
+            title: Text(repoId.isEmpty ? 'Unknown image model' : repoId),
+            subtitle: Text(
+              'Revision ${revision.isEmpty ? 'unavailable' : revision} · ${_humanBytes(model['size_bytes'])}'
+              '${activation == null ? '' : '\nActivated for this Backend session · generation not yet proven'}',
+            ),
+            isThreeLine: activation != null,
+            trailing: OutlinedButton(
+              key: ValueKey<String>('image-model-activate-$key'),
+              onPressed: activating || repoId.isEmpty || revision.isEmpty
+                  ? null
+                  : () => _activateImageGenerationModel(repoId, revision),
+              child: activating
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : Text(activation == null ? 'Activate' : 'Re-activate'),
+            ),
+          ),
+        );
+      }),
+    ]);
   }
 
   Widget _onlineModelCatalogSection() {
@@ -1286,8 +1364,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       taskLabel: _selectedTaskSpecialty,
       sortBy: _discoverySort,
     );
-    final files = detail?['gguf_files'] is List
-        ? (detail!['gguf_files'] as List).whereType<Map>().map((raw) => Map<String, dynamic>.from(raw)).toList()
+    final packageType = detail?['package_type'] == 'mlx_image' ? 'mlx_image' : 'gguf';
+    final filesKey = packageType == 'mlx_image' ? 'image_files' : 'gguf_files';
+    final files = detail?[filesKey] is List
+        ? (detail![filesKey] as List).whereType<Map>().map((raw) => Map<String, dynamic>.from(raw)).toList()
         : const <Map<String, dynamic>>[];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const SizedBox(height: 2),
@@ -1576,7 +1656,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _statusRow('Provenance', detail['provenance_url']?.toString() ?? 'Unavailable'),
         if (detail['description'] is String)
           Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(detail['description'] as String)),
-        if (files.isEmpty) const Text('No GGUF files were listed for this revision.'),
+        if (files.isEmpty) Text(packageType == 'mlx_image'
+            ? 'No supported MLX image model files were listed for this revision.'
+            : 'No GGUF files were listed for this revision.'),
+        if (detail['image_files_truncated'] == true)
+          const Text('This repository has more than 256 supported files. It cannot be downloaded as one package.', style: TextStyle(color: MyAgentTokens.warning)),
         Builder(builder: (context) {
           final repo = detail['model_id']?.toString() ?? '';
           final task = _packageTasksByModel[repo];
@@ -1585,12 +1669,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           final received = task?['bytes_received'] is int ? task!['bytes_received'] as int : 0;
           final total = task?['total_bytes'] is int ? task!['total_bytes'] as int : null;
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('${files.where((f) => f['downloadable'] == true).length} GGUF files · one click downloads the complete pinned set',
+            Text('${files.where((f) => f['downloadable'] == true).length} ${packageType == 'mlx_image' ? 'MLX model files' : 'GGUF files'} · one click downloads the complete pinned set',
               style: const TextStyle(fontWeight: FontWeight.w600)),
             ...files.map((file) => ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(file['filename'].toString()),
-              subtitle: Text('Size: ${_humanBytes(file['size_bytes'])} · SHA-256: ${file['sha256']?.toString() ?? 'not provided'}'),
+              subtitle: Text('Size: ${_humanBytes(file['size_bytes'])} · Digest: ${file['sha256']?.toString() ?? file['git_sha1']?.toString() ?? 'not provided'}'),
               trailing: const Icon(Icons.verified_user_outlined, size: 18),
             )),
             Align(alignment: Alignment.centerLeft, child: active
@@ -1613,7 +1697,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   Text(progress == null ? 'Downloading · ${_humanBytes(received)}' : 'Downloading ${progress.toStringAsFixed(0)}% · ${_humanBytes(received)} / ${_humanBytes(total)}'),
                 ])
               : FilledButton.icon(
-                  onPressed: repo.isEmpty || _packageStartingModels.contains(repo) || _managedStorage?['model_root_ready'] != true || files.isEmpty
+                  onPressed: repo.isEmpty || _packageStartingModels.contains(repo) || _managedStorage?['model_root_ready'] != true || files.isEmpty || files.length > 256 || detail['image_files_truncated'] == true
                     ? null : () => _startHuggingFaceModelPackage(detail),
                   icon: _packageStartingModels.contains(repo) ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.download_outlined),
                   label: Text(
@@ -1790,6 +1874,72 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       });
     } finally {
       if (mounted) setState(() => _checkingLocalOllama = false);
+    }
+  }
+
+  Future<void> _refreshImageGenerationModels() async {
+    if (_loadingImageGenerationModels) return;
+    setState(() {
+      _loadingImageGenerationModels = true;
+      _imageGenerationError = null;
+    });
+    try {
+      final response = await NativeInferenceService.listDownloadedImageGenerationModels();
+      final rawModels = response['models'];
+      if (rawModels is! List) {
+        throw const FormatException('Image model inventory is malformed.');
+      }
+      final models = rawModels
+          .whereType<Map>()
+          .map((model) => Map<String, dynamic>.from(model))
+          .where((model) =>
+              model['repo_id'] is String &&
+              model['revision'] is String &&
+              model['downloaded'] == true)
+          .toList(growable: false);
+      if (!mounted) return;
+      setState(() => _imageGenerationModels = models);
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() {
+        _imageGenerationModels = const [];
+        _imageGenerationError = 'Could not refresh image model inventory: $exception';
+      });
+    } finally {
+      if (mounted) setState(() => _loadingImageGenerationModels = false);
+    }
+  }
+
+  Future<void> _activateImageGenerationModel(String repoId, String revision) async {
+    final key = '$repoId@$revision';
+    if (_imageGenerationActivating.contains(key)) return;
+    setState(() {
+      _imageGenerationActivating.add(key);
+      _imageGenerationError = null;
+      _imageGenerationMessage = null;
+    });
+    try {
+      final result = await NativeInferenceService.activateImageGenerationModel(
+        repoId: repoId,
+        revision: revision,
+      );
+      final activation = result['activation'];
+      if (activation is! Map ||
+          result['capability_state'] != 'declared' ||
+          result['generation_enabled'] != false ||
+          result['model_loaded'] != false) {
+        throw const FormatException('Image activation response violates the declared-capability contract.');
+      }
+      if (!mounted) return;
+      setState(() {
+        _imageGenerationActivations[key] = Map<String, dynamic>.from(activation);
+        _imageGenerationMessage = 'Model activated for this Backend session. A successful local generation is still required to verify capability.';
+      });
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _imageGenerationError = 'Image model activation failed: $exception');
+    } finally {
+      if (mounted) setState(() => _imageGenerationActivating.remove(key));
     }
   }
 
@@ -2728,8 +2878,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     if (!mounted) return;
     setState(() => _packageTasksByModel[repo] = task);
     if (task['status'] == 'completed') {
-      await _refreshManagedModels();
-      if (mounted) setState(() => _catalogError = 'Package downloaded and SHA-256 verified. Preparation and Ready registration are separate lifecycle steps.');
+      if (detail['package_type'] == 'mlx_image') {
+        await _refreshImageGenerationModels();
+      } else {
+        await _refreshManagedModels();
+      }
+      if (mounted) setState(() => _catalogError = 'Package downloaded and source digest verified. Runtime activation and successful generation are separate lifecycle steps.');
     } else if (task['status'] == 'cancelled') {
       setState(() => _catalogError = 'Download stopped. Partial data was retained; use Download / Resume to continue.');
     } else if (task['status'] == 'failed') {

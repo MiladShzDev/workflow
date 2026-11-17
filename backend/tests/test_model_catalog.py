@@ -360,6 +360,70 @@ class HuggingFaceSearchTests(unittest.IsolatedAsyncioTestCase):
             await HuggingFaceModelCatalog().search_page("llama", cursor="x" * 2049)
 
 
+    async def test_image_generation_search_uses_text_to_image_pipeline_filter(self):
+        service = HuggingFaceModelCatalog()
+        revision = "d" * 40
+        with patch(
+            "agent.inference.model_catalog._json_get_response",
+            new_callable=AsyncMock,
+            return_value=([{
+                "id": "org/image-model", "sha": revision,
+                "pipeline_tag": "text-to-image", "tags": ["text-to-image"],
+                "description": "Local image generation model",
+            }], {}),
+        ) as request, patch(
+            "agent.inference.model_catalog._hugging_face_model_card_image",
+            new_callable=AsyncMock, return_value=None,
+        ), patch.object(
+            service, "detail", new_callable=AsyncMock,
+            return_value={"revision": revision, "image_files": [
+                {"filename": "model.safetensors", "size_bytes": 100, "downloadable": True},
+                {"filename": "config.json", "size_bytes": 20, "downloadable": True},
+            ]},
+        ):
+            results, _ = await service.search_page(
+                "image model", limit=8, task="image_generation",
+            )
+        params = request.await_args.args[1]
+        self.assertEqual(params["pipeline_tag"], "text-to-image")
+        self.assertNotIn("filter", params)
+        self.assertEqual(results[0]["package_type"], "mlx_image")
+        self.assertEqual(results[0]["size_bytes"], 120)
+        self.assertEqual(results[0]["image_file_count"], 2)
+
+    async def test_detail_lists_only_safe_digest_verified_image_package_files(self):
+        revision = "e" * 40
+        payload = {
+            "sha": revision,
+            "pipeline_tag": "text-to-image",
+            "tags": ["text-to-image"],
+            "siblings": [
+                {"rfilename": "transformer/model.safetensors", "size": 100,
+                 "lfs": {"oid": "sha256:" + "a" * 64}},
+                {"rfilename": "tokenizer/config.json", "size": 20, "blobId": "b" * 40},
+                {"rfilename": "custom.py", "size": 10, "blobId": "c" * 40},
+                {"rfilename": "../escape.safetensors", "size": 10, "blobId": "d" * 40},
+                {"rfilename": "README.md", "size": 10, "blobId": "f" * 40},
+            ],
+        }
+        with patch(
+            "agent.inference.model_catalog._json_get",
+            new_callable=AsyncMock, return_value=payload,
+        ):
+            detail = await HuggingFaceModelCatalog().detail("org/image-model", revision)
+        self.assertEqual(detail["package_type"], "mlx_image")
+        self.assertEqual(
+            [item["filename"] for item in detail["image_files"]],
+            ["tokenizer/config.json", "transformer/model.safetensors"],
+        )
+        config = next(item for item in detail["image_files"] if item["filename"].endswith("config.json"))
+        weights = next(item for item in detail["image_files"] if item["filename"].endswith(".safetensors"))
+        self.assertEqual(config["git_sha1"], "b" * 40)
+        self.assertTrue(config["downloadable"])
+        self.assertEqual(weights["sha256"], "a" * 64)
+        self.assertTrue(weights["downloadable"])
+
+
 class ModelRecommendationTests(unittest.IsolatedAsyncioTestCase):
     async def test_recommendations_prioritize_fitting_size_verified_artifact(self):
         service = HuggingFaceModelCatalog()

@@ -16,6 +16,8 @@ _REPO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,95}/[A-Za-z0-9][A-Za-z0-9._-]{
 _SHA = re.compile(r"^[0-9a-fA-F]{40}$")
 _GGUF = re.compile(r"^[^/\\]{1,255}\.gguf$", re.IGNORECASE)
 _DIGEST = re.compile(r"^(?:sha256:)?([0-9a-fA-F]{64})$")
+_GIT_SHA1 = re.compile(r"^[0-9a-fA-F]{40}$")
+_IMAGE_MODEL_EXTENSIONS = {".safetensors", ".json", ".txt", ".model", ".tiktoken", ".merges", ".vocab", ".yaml", ".yml", ".npz"}
 _TRUSTED_HF_PUBLISHERS = {
     "meta-llama", "google", "microsoft", "mistralai", "qwen", "deepseek-ai",
     "nvidia", "ibm", "cohereforai", "stabilityai", "black-forest-labs",
@@ -304,6 +306,11 @@ def _sha256(item: dict) -> str | None:
     return None
 
 
+def _git_sha1(item: dict) -> str | None:
+    raw = item.get("blobId")
+    return raw.lower() if isinstance(raw, str) and _GIT_SHA1.fullmatch(raw) else None
+
+
 def _size(item: dict) -> int | None:
     lfs = item.get("lfs")
     for value in (item.get("size"), lfs.get("size") if isinstance(lfs, dict) else None):
@@ -346,8 +353,11 @@ class HuggingFaceModelCatalog:
 
     async def search_page(
         self, query: str, limit: int = 10, *, cursor: str | None = None,
+        task: str = "gguf",
     ) -> tuple[list[dict[str, object]], str | None]:
         limit = _limit(limit)
+        if task not in {"gguf", "image_generation"}:
+            raise ValueError("unsupported_model_catalog_task")
         query = _text(query, 120)
         if query is None or len(query) < 2:
             raise ValueError("query must contain at least two characters")
@@ -357,10 +367,13 @@ class HuggingFaceModelCatalog:
         ):
             raise ValueError("invalid_cursor")
         params = {
-            "search": query, "filter": "gguf", "sort": "downloads",
-            "direction": "-1", "limit": limit,
+            "search": query, "sort": "downloads", "direction": "-1", "limit": limit,
             "expand": ["sha", "cardData", "downloads", "likes", "pipeline_tag", "tags", "lastModified"],
         }
+        if task == "gguf":
+            params["filter"] = "gguf"
+        else:
+            params["pipeline_tag"] = "text-to-image"
         if cursor is not None:
             params["cursor"] = cursor
         payload, headers = await _json_get_response(_HF_API, params)
@@ -397,6 +410,7 @@ class HuggingFaceModelCatalog:
                 "provenance_url": f"{_HF_WEB}/{repo}/commit/{pinned_revision}" if pinned_revision else None,
                 "trust_tier": _publisher_trust(repo, _TRUSTED_HF_PUBLISHERS)[0],
                 "publisher_label": _publisher_trust(repo, _TRUSTED_HF_PUBLISHERS)[1],
+                "package_type": "mlx_image" if task == "image_generation" else "gguf",
                 "download_started": False, "generation_enabled": False,
             })
         # Prefer explicit thumbnail metadata, then the first image embedded in
@@ -436,31 +450,23 @@ class HuggingFaceModelCatalog:
                         )
                     if not item.get("description") and detail is not None:
                         item["description"] = detail.get("description")
-                    tree_size, file_count = (None, 0)
-                    if isinstance(revision, str) and _SHA.fullmatch(revision):
-                        tree_size, file_count = await _hugging_face_gguf_size_summary(
-                            str(item["model_id"]), revision,
+                    if detail is None:
+                        detail = await self.detail(
+                            str(item["model_id"]),
+                            revision=revision if isinstance(revision, str) and _SHA.fullmatch(revision) else None,
                         )
-                    item["size_bytes"] = tree_size
-                    item["gguf_file_count"] = file_count
-                    if item.get("size_bytes") is None:
-                        if detail is None:
-                            detail = await self.detail(
-                                str(item["model_id"]),
-                                revision=revision if isinstance(revision, str) and _SHA.fullmatch(revision) else None,
-                            )
-                        files = detail.get("gguf_files")
-                        sizes = [
-                            file.get("size_bytes") for file in files
-                            if isinstance(file, dict)
-                            and isinstance(file.get("size_bytes"), int)
-                            and not isinstance(file.get("size_bytes"), bool)
-                            and file["size_bytes"] > 0
-                        ] if isinstance(files, list) else []
-                        item["size_bytes"] = sum(sizes) if sizes else None
-                        if not item["gguf_file_count"]:
-                            item["gguf_file_count"] = len(sizes)
-                    item["size_label"] = "Total size"
+                    package_files_key = "image_files" if task == "image_generation" else "gguf_files"
+                    package_files = detail.get(package_files_key)
+                    sizes = [
+                        file.get("size_bytes") for file in package_files
+                        if isinstance(file, dict)
+                        and isinstance(file.get("size_bytes"), int)
+                        and not isinstance(file.get("size_bytes"), bool)
+                        and file["size_bytes"] > 0
+                    ] if isinstance(package_files, list) else []
+                    item["size_bytes"] = sum(sizes) if sizes else None
+                    item["image_file_count" if task == "image_generation" else "gguf_file_count"] = len(sizes)
+                    item["size_label"] = "Model package size" if task == "image_generation" else "Total size"
                 except (ModelCatalogError, ValueError, TypeError):
                     # Keep any description already retrieved; a failed size lookup
                     # must not discard the model card from the discovery response.
@@ -486,22 +492,49 @@ class HuggingFaceModelCatalog:
         if not isinstance(revision, str) or not _SHA.fullmatch(revision) or not isinstance(siblings, list):
             raise ModelCatalogError("hugging_face_detail_missing_revision_or_files")
         card = payload.get("cardData") if isinstance(payload.get("cardData"), dict) else {}
+        tags = payload.get("tags") if isinstance(payload.get("tags"), list) else []
+        pipeline_tag = _text(payload.get("pipeline_tag"), 100)
+        normalized_pipeline = pipeline_tag.lower().replace("_", "-") if pipeline_tag else ""
+        image_generation_model = (
+            normalized_pipeline in {"text-to-image", "image-generation"}
+            or any(str(tag).lower() in {"text-to-image", "image-generation"} for tag in tags)
+        )
         files = []
+        image_files = []
         for item in siblings:
             if not isinstance(item, dict):
                 continue
             name = item.get("rfilename")
-            if not isinstance(name, str) or not _GGUF.fullmatch(name):
+            if isinstance(name, str) and _GGUF.fullmatch(name):
+                size, digest = _size(item), _sha256(item)
+                files.append({"filename": name, "size_bytes": size, "sha256": digest, "downloadable": size is not None and digest is not None})
+            if not image_generation_model or not isinstance(name, str):
                 continue
-            size, digest = _size(item), _sha256(item)
-            files.append({"filename": name, "size_bytes": size, "sha256": digest, "downloadable": size is not None and digest is not None})
+            if (
+                len(name) > 512 or name.startswith(("/", ".")) or "\\" in name
+                or any(part in {"", ".", ".."} for part in name.split("/"))
+                or any(ord(char) < 32 for char in name)
+            ):
+                continue
+            suffix = "." + name.rsplit(".", 1)[-1].lower() if "." in name else ""
+            if suffix not in _IMAGE_MODEL_EXTENSIONS:
+                continue
+            size, digest, git_sha1 = _size(item), _sha256(item), _git_sha1(item)
+            image_files.append({
+                "filename": name, "size_bytes": size, "sha256": digest,
+                "git_sha1": git_sha1,
+                "downloadable": size is not None and (digest is not None or git_sha1 is not None),
+            })
         files.sort(key=lambda f: (f["size_bytes"] is None, f["size_bytes"] or 0, f["filename"].lower()))
-        tags = payload.get("tags") if isinstance(payload.get("tags"), list) else []
+        image_files.sort(key=lambda f: (f["size_bytes"] is None, f["size_bytes"] or 0, f["filename"].lower()))
         return {
             "model_id": repo_id, "revision": revision.lower(),
+            "package_type": "mlx_image" if image_generation_model else "gguf",
+            "image_files": image_files[:257],
+            "image_files_truncated": len(image_files) > 256,
             "license_id": _text(card.get("license"), 128),
             "gated": _is_gated(payload.get("gated")),
-            "pipeline_tag": _text(payload.get("pipeline_tag"), 100),
+            "pipeline_tag": pipeline_tag,
             "task_label": _infer_task_label(payload.get("pipeline_tag"), tags, repo_id, card.get("description")),
             "description": _text(card.get("description") or card.get("summary"), 2000),
             "downloads": payload.get("downloads") if isinstance(payload.get("downloads"), int) else None,

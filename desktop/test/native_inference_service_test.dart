@@ -1906,5 +1906,29 @@ Return only the text actually captured by the trusted local observation mechanis
     },
   );
 
+  
+  test('searches the Hugging Face text-to-image catalog without changing GGUF defaults', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'GET');
+      expect(request.url.queryParameters['task'], 'image_generation');
+      expect(request.url.queryParameters['q'], 'flux');
+      return http.Response(
+        jsonEncode({
+          'models': [{'model_id': 'org/flux-model', 'package_type': 'mlx_image'}],
+          'next_cursor': null,
+          'download_started': false,
+          'generation_enabled': false,
+        }),
+        200,
+      );
+    });
+    final result = await NativeInferenceService.searchHuggingFaceCatalog(
+      query: 'flux',
+      task: 'image_generation',
+      client: client,
+    );
+    expect((result['models'] as List).single['package_type'], 'mlx_image');
+  });
+
 
 }
