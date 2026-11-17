@@ -3,9 +3,9 @@ enum ChatAttachmentKind { image, text, unsupported }
 /// Conservative local-chat attachment capability policy.
 ///
 /// Selection is intentionally broader than execution: the picker accepts any
-/// file, while this policy only advertises formats with an implemented
-/// extraction/inference path. Runtime vision capability is verified by the
-/// selected inference engine before image bytes are dispatched.
+/// file, while this policy only admits formats with an implemented
+/// extraction/inference path. GGUF image admission requires separate projector
+/// metadata; the Backend still revalidates the runtime and projector at dispatch.
 class ChatAttachmentPolicy {
   ChatAttachmentPolicy._();
 
