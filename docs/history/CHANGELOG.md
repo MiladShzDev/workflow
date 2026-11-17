@@ -1,3 +1,9 @@
+## 2026-11-17 — Desktop image-chat analyzer warning fixes
+
+- Fixed the post-`await` `BuildContext` lifecycle check in the generated-image save flow and removed analyzer-confirmed unnecessary non-null assertions in image attachment handling.
+- Commit: `f3ac0ec97eada1ed35942e99133a6adc7ae0ebc4`.
+- Latest supplied analyzer output: 114 diagnostics (3 warnings, 111 infos); local post-fix analyzer/test rerun is pending.
+
 ## 2026-11-17 — Batch 6 Backend full local software validation passed
 
 - Developer-reported focused Ruff 0.17.5 check across 11 Batch 6 Backend implementation/test files: **All checks passed!**
