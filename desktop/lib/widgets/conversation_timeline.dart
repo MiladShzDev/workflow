@@ -350,8 +350,9 @@ class _ConversationImageAssetCardState extends State<_ConversationImageAssetCard
   void _refresh() {
     final requestId = widget.requestId;
     final conversationId = requestId == null ? null : widget.conversationId;
-    _bytesFuture = widget.initialBytes != null
-        ? Future<Uint8List>.value(widget.initialBytes)
+    final initialBytes = widget.initialBytes;
+    _bytesFuture = initialBytes != null
+        ? Future<Uint8List>.value(initialBytes)
         : ChatImageAssetService.getBytes(
             assetId: widget.assetId,
             requestId: requestId,
