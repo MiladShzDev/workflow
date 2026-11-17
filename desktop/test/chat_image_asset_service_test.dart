@@ -27,7 +27,13 @@ void main() {
     final client = MockClient((request) async {
       expect(request.method, 'GET');
       expect(request.url.path, '/api/v1/chat-assets');
-      expect(request.headers['authorization'], startsWith('Bearer '));
+      expect(
+        request.headers.entries.any(
+          (entry) => entry.key.toLowerCase() == 'authorization' &&
+              entry.value.startsWith('Bearer '),
+        ),
+        isTrue,
+      );
       return http.Response(jsonEncode({
         'assets': [
           {'asset_id': assetId, 'saved': true, 'purpose': 'generated'},
