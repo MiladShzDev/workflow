@@ -131,7 +131,7 @@ Manual acceptance on the target Mac must install the pinned runtime, download on
 
 - POST /api/v1/image-generation/edit accepts an opaque request-owned source_asset_id, exact activation fingerprints, prompt, explicit mode, and optional mask asset ID, strength and seed.
 - Source and mask bytes are read from ChatAssetManager only after request/conversation ownership checks. No local path is returned to Desktop or Provider.
-- Image-to-image uses the MLX-Gen public generate --image ... --i2i-mode contract. Latent variation requires a bounded image_strength; edit/reference mode rejects it.
+- Image-to-image uses the MLX-Gen public generate --image ... --i2i-mode contract. Latent variation accepts an optional bounded image_strength and otherwise uses the model/runtime default; edit/reference mode rejects it.
 - Inpainting requires one source and one mask, exact matching raster dimensions, and an exact model capability with mask support. The mask is normalized to a one-channel binary PNG: white pixels are repainted and black pixels are preserved. Masked edit rejects latent strength.
 - The source asset is never overwritten. The output is decoded and registered as a distinct transient generated asset with source_asset_id lineage. It remains unsaved until the existing explicit authenticated save action.
 - The existing serial execution lock, offline environment, managed executable validation, 30-minute timeout, cancellation/reaping and temporary-directory cleanup are reused.
