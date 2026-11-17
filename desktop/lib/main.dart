@@ -390,6 +390,8 @@ class _AgentShellState extends State<AgentShell> {
     final sourceLabel = attachmentIsImage
         ? attachment!['name']?.toString() ?? 'Attached image'
         : _selectedImageSourceLabel;
+    String? task;
+    String? completedAssetId;
     setState(() {
       conversationStarted = true;
       taskRunning = true;
@@ -430,7 +432,7 @@ class _AgentShellState extends State<AgentShell> {
         throw const FormatException('Image model activation returned an invalid selection.');
       }
       final hasSource = _selectedImageSourceAssetId != null || attachmentIsImage;
-      final task = _imageTaskMode == 'auto'
+      task = _imageTaskMode == 'auto'
           ? (hasSource ? 'edit' : 'generate')
           : _imageTaskMode;
       String? sourceAssetId;
@@ -498,6 +500,7 @@ class _AgentShellState extends State<AgentShell> {
         throw const FormatException('Image generation completed without an asset reference.');
       }
       final assetId = asset['asset_id'] as String;
+      completedAssetId = assetId;
       setState(() => _imageProgressLabel = 'Loading the generated image into this conversation…');
       final outputBytes = await ChatImageAssetService.getBytes(
         assetId: assetId,
@@ -544,19 +547,28 @@ class _AgentShellState extends State<AgentShell> {
       final safeDiagnostic = diagnostic.length > 240 ? diagnostic.substring(0, 240) : diagnostic;
       debugPrint('CHAT IMAGE FAILURE request_id=$requestId cancelled=$cancelled detail=$safeDiagnostic');
       if (mounted && activeRequestId == requestId) {
-        final message = cancelled
-            ? 'Image request cancelled. The original/source image was not modified.'
-            : 'Image request failed: $safeDiagnostic';
+        final message = completedAssetId != null
+            ? 'Image generation completed, but the preview could not be loaded. The temporary result is being retried in this conversation; save it before its retention period expires.'
+            : cancelled
+                ? 'Image request cancelled. The original/source image was not modified.'
+                : 'Image request failed: $safeDiagnostic';
         setState(() {
           conversationMessages = [
             ...conversationMessages,
-            {'role': 'assistant', 'content': message},
+            {
+              'role': 'assistant',
+              'content': message,
+              if (completedAssetId != null) 'image_asset_id': completedAssetId,
+              if (completedAssetId != null) 'request_id': requestId,
+            },
           ];
         });
         await TaskService.appendConversationMessage(
           conversationId,
           role: 'assistant',
-          content: message,
+          content: completedAssetId == null
+              ? message
+              : '$message\\n\\n[MYAGENT_IMAGE_ASSET:$completedAssetId]',
           requestId: requestId,
         );
       }
