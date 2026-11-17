@@ -1,3 +1,20 @@
+## 2026-11-17 — Batch 6 acceptance harness and integration regression committed (LOCAL VALIDATION PENDING)
+
+- Added `backend/tests/test_multimodal_chat_image_lifecycle.py`, an authenticated FastAPI integration regression covering image generation, capability evidence registration, source-bound edit, source immutability, transient-by-default behavior, explicit save, and saved-asset reload through a fresh `ChatAssetManager` instance.
+- The adapter is deterministic and mocked in this test. It validates the Backend API/asset lifecycle integration only; it does **not** execute MLX-Gen or establish image quality, runtime performance or Apple Silicon compatibility.
+- Added `docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md` with full Backend/Flutter commands, exact-model macOS runtime gates, RAM/latency/quality/stability evidence requirements, full ordinary-Chat conversation scenario and failure-path checklist.
+- Source test commit: `3d20aa626a0205f91cec415924ab8d6526cc6ca9`; acceptance protocol commit: `a428c7eeec09646c40ef6f8fd5555f98a659ddf3`; roadmap update commit: `d00c267a92fa73bf04e8d938ce8f355f30b7d6f9`.
+- **Validation status:** the new integration test has not yet been run locally. No Batch 6 test, real-model, performance, visual-quality, offline, packaged or full-conversation PASS is claimed. Run the commands and record actual device evidence from the acceptance protocol before closing the batch.
+
+## 2026-11-17 — Batch 5 focused local validation evidence supplied by developer
+
+- Backend command covering image API, MLX adapter, capability registry, ChatAssetManager and Chat Asset API: **53/53 tests passed**. Targeted `compileall` completed without errors; targeted Ruff output: **All checks passed!**
+- Desktop command covering Chat image asset service, deterministic task policy, composer controls and NativeInference regressions: **84/84 tests passed**.
+- `flutter analyze` reported **115 diagnostics**, including 3 unnecessary non-null assertion warnings and info/deprecation diagnostics; no analyzer errors were reported. This is not a clean analyzer pass.
+- `dart format` formatted one file locally; the subsequent reported Git status showed no remaining diff for that service file. A final non-mutating formatter check and full-suite validation are still pending.
+- Evidence provenance: terminal output supplied by the developer. The assistant did not execute these commands.
+- Batch 5 focused Backend/Desktop test gates are developer-reported PASS. Full suite, clean analyzer/formatter, real Apple Silicon model, visual QA and end-to-end acceptance remain open and are now covered by the Batch 6 acceptance protocol.
+
 ## 2026-11-17 — Batch 4 focused Ruff validation passed (developer-reported)
 
 - Developer pulled main through commit 8c4af93fd97a5de9ab52a0dd1cd04993dc87d5d1 and ran Ruff 0.17.5 from backend/ against the six Batch 4 Backend files using the documented six-file `python -m ruff check` command.
