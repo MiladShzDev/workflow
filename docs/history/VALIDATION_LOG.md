@@ -1,10 +1,10 @@
 ## 2026-11-17 — Chat vision sidecar and Composer layout batch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Desktop source now discovers one unambiguous non-empty regular adjacent GGUF projector, using the same candidate inventory boundary as Backend separately from the main model, stores it as `configuration.mmproj_path`, and enriches local GGUF Provider capabilities with `vision`/`image-input`. Missing or ambiguous sidecars do not enable the GGUF vision attachment path.
-- Latest source/test commit at this review point: `714ea5e9a8def8449f1ad1ae6e5e8fa11762a38c` (main branch).
+- Latest source/test commit at this review point: `b1ec31287e595784da947760a88bdea1be81f7d7` (main branch).
 - Provider management and the `+ Add Model` picker display the projector separately; it remains excluded as a standalone model. The Local Image Mode toggle was removed from the Chat Composer; vision image attachments use the selected Provider automatically.
 - Selected-model chips now sit below the dark prompt field, as a sibling surface inside the outer glass Composer frame.
-- Added regression source for provider registration/list enrichment, ambiguous-sidecar pruning, Provider detail display, picker vision admission/sidecar label, image attachment gating, removed Composer toggle and chip layout. The pre-existing `agent_home_provider_selector_test.dart` was restored unchanged on `main` so the developer's local formatter-only modification to that file remains isolated; the new vision/layout Widget coverage lives in `agent_home_vision_provider_test.dart`.
+- Added regression source for provider registration/list enrichment, ambiguous-sidecar pruning, Provider detail display, picker vision admission/sidecar label, fail-closed GGUF image attachment gating, removed Composer toggle and chip layout. The pre-existing `agent_home_provider_selector_test.dart` was restored unchanged on `main` so the developer's local formatter-only modification to that file remains isolated; the new vision/layout Widget coverage lives in `agent_home_vision_provider_test.dart`.
 - **Validation status: NOT RUN by assistant.** Run the focused Flutter tests and analyzer below from `desktop/`; then run the full suite as needed. No formatter, test, analyzer, real-model or macOS visual PASS is claimed.
 
   ```bash
