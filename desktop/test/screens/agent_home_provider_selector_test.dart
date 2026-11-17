@@ -352,7 +352,7 @@ void main() {
     expect(selected, containsAll(['local-model', 'local-vision']));
     expect(find.byKey(const ValueKey<String>('chat-selected-model-rail')), findsOneWidget);
     expect(find.text('Qwen2.5-7B-Instruct'), findsOneWidget);
-    expect(find.text('Coding'), findsOneWidget);
+    expect(find.text('Text & conversation'), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('chat-task-routing-guidance')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
