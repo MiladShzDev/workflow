@@ -252,7 +252,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
               final projectorPath = ProviderDefinitionService.findAdjacentProjectorPath(modelPath);
               final projectorName = projectorPath == null
                   ? null
-                  : projectorPath.replaceAll('\\\\', '/').split('/').last;
+                  : projectorPath.replaceAll(String.fromCharCode(92), '/').split('/').last;
               final slug = modelId.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
               final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
               return ListTile(
@@ -804,7 +804,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
                                   : [
                                       '${provider['provider_type']} • ${provider['provider_type'] == 'local' ? (provider['enabled'] == true ? 'Local model' : 'Disabled') : _runtimeLabel(id)}',
                                       if (configuration is Map && configuration['mmproj_path'] is String)
-                                        'Vision sidecar · ${(configuration['mmproj_path'] as String).replaceAll('\\\\', '/').split('/').last}',
+                                        'Vision sidecar · ${(configuration['mmproj_path'] as String).replaceAll(String.fromCharCode(92), '/').split('/').last}',
                                     ].join(' · '),
                               style: TextStyle(
                                 color: provider['provider_type'] == 'local'
