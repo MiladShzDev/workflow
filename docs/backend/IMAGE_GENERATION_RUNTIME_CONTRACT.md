@@ -3,7 +3,7 @@
 **Implementation state:** source committed on `main`; local validation and real-device generation are pending.  
 **Selected engine:** MLX-Gen `0.38.0`, through its public `mlxgen` CLI.  
 **Execution target:** macOS Apple Silicon with Metal explicitly reported as supported.  
-**Scope:** text-to-image only. Image-to-image, inpainting, masks, LoRA UX, video, automatic routing and remote execution are excluded.
+**Original Batch 3 scope:** text-to-image only. Batch 4 extends the same pinned runtime with capability-gated image-to-image and inpainting; LoRA UX, video, automatic routing and remote execution remain excluded.
 
 ## Engine decision
 
@@ -140,3 +140,22 @@ Manual acceptance on the target Mac must install the pinned runtime, download on
 
 Focused regression source covers explicit task/mode/mask capability parsing and registry evidence merging. Local Backend tests, compilation, real MLX-Gen 0.38.0 CLI capability probing, image-to-image visual QA, inpainting visual QA, cancellation/timeout and save/reload remain required. Runtime documentation describes these CLI routes, but this does not establish that a specific installed model supports them or that its visual quality passed local QA.
 
+### Batch 4 focused local validation commands
+
+From backend/:
+
+```bash
+python -m unittest tests.test_image_generation_mlx tests.test_multimodal_capabilities tests.test_chat_asset_manager tests.test_chat_asset_api -v
+python -m compileall -q agent/inference/image_generation_mlx.py agent/inference/multimodal_capabilities.py api/image_generation.py tests/test_image_generation_mlx.py tests/test_multimodal_capabilities.py
+ruff check agent/inference/image_generation_mlx.py agent/inference/multimodal_capabilities.py api/image_generation.py tests/test_image_generation_mlx.py tests/test_multimodal_capabilities.py
+git diff --check 18461776f061470cd30122a1a6bfa10787f55015..HEAD
+```
+
+From desktop/:
+
+```bash
+dart format --set-exit-if-changed lib/services/native_inference_service.dart test/native_inference_service_test.dart
+flutter test test/native_inference_service_test.dart
+```
+
+Manual Apple Silicon acceptance must use one exact activated model whose capability output includes image-to-image and, for inpainting, supports_mask=true. Verify original-source bytes/digest are unchanged, output has a distinct asset ID and source_asset_id lineage, transient output remains unsaved, explicit save/reload succeeds, and cancellation/timeout leaves no child process or temporary directory. No acceptance is inferred from mocked tests or capability metadata alone.
