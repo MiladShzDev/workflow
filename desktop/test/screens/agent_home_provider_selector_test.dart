@@ -373,18 +373,18 @@ void main() {
       180,
       scrollable: pickerScrollable,
     );
+    expect(find.text('Speech to text'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Text to speech & audio output'),
       180,
       scrollable: pickerScrollable,
     );
+    expect(find.text('Text to speech & audio output'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Speech Model'),
       180,
       scrollable: pickerScrollable,
     );
-    expect(find.text('Speech to text'), findsOneWidget);
-    expect(find.text('Text to speech & audio output'), findsOneWidget);
     expect(find.text('Speech Model'), findsOneWidget);
     final speechOption = tester.widget<CheckboxListTile>(
       find.byKey(const ValueKey<String>('chat-model-option-voice-model-tts')),
