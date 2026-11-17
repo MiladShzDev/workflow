@@ -18,7 +18,7 @@ from agent.inference.multimodal_capabilities import (
 
 class MultimodalCapabilityContractTests(unittest.TestCase):
     def setUp(self):
-        self.model = LocalModelRef("llama_cpp_gguf", "gemma3_4b", "runtime_sha256", "model_sha256")
+        self.model = LocalModelRef("llama_cpp_gguf", "gemma3_4b", "a" * 64, "b" * 64)
         self.registry = MultimodalCapabilityRegistry()
 
     def test_policy_is_local_manual_highest_quality_without_fallback(self):
@@ -76,7 +76,7 @@ class MultimodalCapabilityContractTests(unittest.TestCase):
             )
 
     def test_missing_capability_fails_without_selecting_another_model(self):
-        other = LocalModelRef("ollama", "llava_local", "ollama_runtime_v1", "llava_model_digest")
+        other = LocalModelRef("ollama", "llava_local", "c" * 64, "d" * 64)
         self.registry.register(
             LocalModelCapabilityProfile(
                 other,
@@ -107,7 +107,7 @@ class MultimodalCapabilityContractTests(unittest.TestCase):
             )
 
     def test_profile_rejects_remote_and_duplicate_evidence(self):
-        remote = LocalModelRef("remote_api", "model_x", "remote_runtime", "remote_model", ExecutionScope.REMOTE)
+        remote = LocalModelRef("remote_api", "model_x", "e" * 64, "f" * 64, ExecutionScope.REMOTE)
         with self.assertRaisesRegex(ValueError, "remote_execution_forbidden"):
             LocalModelCapabilityProfile(remote, ())
         evidence = CapabilityEvidence(
@@ -121,13 +121,13 @@ class MultimodalCapabilityContractTests(unittest.TestCase):
 
     def test_invalid_model_identifiers_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "invalid_model_id"):
-            LocalModelRef("ollama", "../outside", "runtime_sha256", "model_sha256")
+            LocalModelRef("ollama", "../outside", "a" * 64, "b" * 64)
 
     def test_model_and_runtime_fingerprints_are_required(self):
         with self.assertRaisesRegex(ValueError, "invalid_runtime_fingerprint"):
-            LocalModelRef("ollama", "llava", "", "model_digest")
+            LocalModelRef("ollama", "llava", "", "b" * 64)
         with self.assertRaisesRegex(ValueError, "invalid_model_fingerprint"):
-            LocalModelRef("ollama", "llava", "runtime_digest", "../model")
+            LocalModelRef("ollama", "llava", "a" * 64, "g" * 64)
 
     def test_capability_evidence_does_not_transfer_to_revised_model_artifact(self):
         evidence = CapabilityEvidence(
@@ -138,7 +138,7 @@ class MultimodalCapabilityContractTests(unittest.TestCase):
         )
         self.registry.register(LocalModelCapabilityProfile(self.model, (evidence,)))
         revised = LocalModelRef(
-            "llama_cpp_gguf", "gemma3_4b", "runtime_sha256", "new_model_sha256"
+            "llama_cpp_gguf", "gemma3_4b", "a" * 64, "c" * 64
         )
         with self.assertRaisesRegex(
             CapabilityResolutionError, "selected_model_not_registered"
