@@ -1,6 +1,6 @@
 # Chat Model Selection Contract
 
-**Status:** Accepted for Desktop UI implementation; local validation pending.
+**Status:** Task-role selection and dispatch contract implemented in Desktop source; local validation pending.
 **Decision:** ADR-085
 **Scope:** Ordinary Chat model discovery, specialty grouping, per-conversation model selection and Composer presentation. This contract does not expand inference/runtime capability and does not change Computer Use.
 
@@ -9,10 +9,10 @@
 1. Replace the single model dropdown in the Chat Composer with a `+ Add Model` action.
 2. The action opens a searchable, scrollable specialty picker. Specialty sections remain visible when empty so users can understand the intended capability taxonomy.
 3. Only enabled Provider definitions are candidates. A Provider appears only in sections justified by its canonical declared capability IDs; display names, model names, extensions and provider type are never used to infer a capability.
-4. Adding a model adds its Provider ID to the active conversation's in-memory Chat selection. It does not create, enable, load, download or execute a Provider.
-5. Multiple models may be added to the same conversation. A model is added once. Removing a model from the Composer selection does not disable or delete its Provider definition.
+4. Selecting a Provider assigns it to the chosen executable task role (`text` or `vision`) in the active conversation's in-memory Chat selection. A Provider may be assigned to more than one role. It does not create, enable, load, download or execute a Provider.
+5. Multiple models may be assigned in the same conversation, with at most one exact Provider per task role. The same Provider ID is stored once in the selected-model rail even if assigned to multiple roles. Removing its chip clears all role assignments for that Provider but does not disable or delete its Provider definition.
 6. The Composer displays selected models as specialty-coloured outlined neon chips below (outside) the dark prompt input, but still inside the surrounding glass frame. Each chip shows the model display name and its specialty. Chips are keyboard/screen-reader accessible and expose an explicit remove action.
-7. Exactly one selected model is the active target for the next ordinary text/vision message. Selecting a chip makes it active; other chips remain available. A message is dispatched once to that exact Provider. There is no implicit fan-out, ensemble, ranking, automatic substitution or fallback.
+7. All assigned task-role models remain available in the conversation. Plain text and text-file messages route to the Provider assigned to `text`; image attachments route to the Provider assigned to `vision`. Image generation/editing routes to the separately selected exact local image-generation model exposed in the same Composer. Each operation dispatches once to its matching exact model; there is no implicit fan-out, ensemble, ranking, automatic substitution or fallback. If a role has no valid assignment, the operation is blocked with guidance.
 8. Existing Computer Use remains a separate execution mode and must not inherit the selected-model collection or multimodal attachment payloads.
 
 ## 2. Canonical specialty taxonomy and presentation
@@ -42,19 +42,19 @@ Capability metadata has three separate meanings: declared, verified and executab
 - Verified runtime evidence is required wherever the underlying inference contract requires it (notably local multimodal tasks under ADR-083).
 - The Chat UI may mark a specialty executable only when a matching end-to-end Chat dispatch path exists in the current build. A catalogue declaration or manually edited capability profile is not proof of execution support.
 - Ordinary text generation remains dispatchable through its existing Provider route. A local GGUF Provider exposes the Vision specialty only when Desktop finds exactly one regular adjacent `mmproj` sidecar; the main GGUF and `mmproj_path` remain separate configuration artifacts. Selecting that Provider makes ordinary image attachments available without a separate Local Image Mode toggle; the existing attachment policy and Backend runtime/projector validation remain authoritative.
-- Image generation is not a Chat Composer mode in this UI. It remains a separately managed image-generation workflow and must not be routed through the text Provider endpoint.
+- Image generation/editing is available from the ordinary Chat Composer through a dedicated exact-model selector populated from the downloaded local image-generation inventory. It uses the existing `NativeInferenceService` image activation/generate/edit path and `ChatImageAssetService` lifecycle, never the text Provider endpoint. Auto task policy generates when no source image is selected and edits when an attached or saved source image is present.
 - STT, TTS, audio analysis, video generation/understanding and embeddings remain visible as planned specialties but are marked unavailable until their typed request/response contract, adapter, lifecycle, cancellation and tests are implemented. Selecting an unavailable specialty cannot dispatch a request.
 - Code generation is a text-generation specialization when the selected Provider supports the existing text Chat path. Code execution is not enabled merely because a Provider declares it; it remains outside ordinary Chat dispatch and must use its separately governed execution boundary.
 
 ## 4. Selection state and lifecycle
 
 - Provider definitions are global configuration; selected Provider IDs are conversation UI state and are not persisted into Provider definitions.
-- Initial selection is empty. Do not silently choose the first Provider. The user must explicitly add and activate a model before sending.
-- On Provider refresh, retain only selected IDs that still refer to enabled Providers. If the active Provider disappears or becomes disabled, clear the active ID and require explicit reselection.
+- Initial task-role assignments are empty. Do not silently choose the first Provider or image model. The user explicitly assigns a Provider in each required task role and explicitly chooses an image-generation model before using that task.
+- On Provider refresh, retain only task-role assignments whose Provider still exists and is enabled. If an assigned Provider disappears or becomes disabled, clear only the affected role and require explicit reselection. The selected-model rail is the unique set of assigned Provider IDs.
 - On conversation switch/new conversation, selection is reset unless a future versioned conversation preference contract explicitly persists it. No cross-conversation leakage.
-- While a request is running, Add/Remove/Activate controls are disabled. Each request snapshots exactly one active Provider ID before dispatch; later UI changes cannot mutate the in-flight target.
+- While a request is running, Add/Remove/role-assignment controls are disabled. Each request snapshots the exact Provider assigned to its task role before dispatch; image generation separately snapshots its exact selected image-model revision. Later UI changes cannot mutate the in-flight target.
 - The selected Provider is revalidated immediately before dispatch. Unsupported attachment/mode combinations fail closed using the existing `ChatAttachmentPolicy`.
-- Vision image attachments are dispatched only through the exact active Provider and only when its GGUF sidecar metadata is present; missing/ambiguous runtime projector state fails closed. No hidden Provider substitution or multi-provider dispatch is allowed.
+- Vision image attachments are dispatched only through the Provider explicitly assigned to the `vision` role. GGUF requires its separate `mmproj_path`; missing projector state fails closed. Text messages use the separately assigned `text` role. Image generation/editing uses only the explicitly selected local image-generation model. No hidden Provider substitution or multi-provider dispatch is allowed.
 
 ## 5. UX and accessibility
 
@@ -79,13 +79,13 @@ Capability metadata has three separate meanings: declared, verified and executab
 2. `+ Add Model` opens the specialty picker and search filters model rows without changing capability classification; a GGUF row with a separate sidecar displays its sidecar filename without exposing filesystem paths.
 3. Enabled Provider definitions are grouped by exact capability IDs; one Provider with multiple capabilities is represented in each relevant specialty and stored once.
 4. Disabled Providers and invalid/auxiliary GGUF projector artifacts are excluded as standalone models; an associated projector is shown separately on its main model row.
-5. Adding, activating and removing models updates the chips deterministically; no duplicates.
+5. Assigning and removing models updates task roles deterministically; one Provider per role and no duplicate Provider chips. A single Provider may occupy both text and vision roles.
 6. Initial load and Provider refresh never auto-select the first Provider.
-7. Sending requires one explicitly active eligible Provider and dispatches exactly once to its snapshot.
-8. Existing text, attachment, cancellation, timeline and Computer Use behavior has regression coverage; selecting a vision-capable GGUF automatically enables its image attachment path.
+7. Plain text dispatches to the explicit `text` role; image attachments dispatch to the explicit local `vision` role; generation/edit dispatches to the exact selected local image model. Each operation dispatches once.
+8. Existing text, attachment, cancellation, timeline and Computer Use behavior has regression coverage; the exact `vision` role is projector-gated and the exact image-generation model is selected in the same Composer.
 9. Unsupported specialty rows are visibly unavailable and cannot be selected for execution.
 10. Focused widget/service tests, analyzer and formatter run locally on the developer machine; real macOS visual QA remains a separate acceptance step.
 
 ## 8. Implementation boundary
 
-This first implementation batch changes only Desktop selection/presentation and its tests. It does not add backend inference adapters or claim new modality support. Provider capability taxonomy extensions and modality adapters must be delivered in separately bounded protocol/implementation batches.
+This Desktop batch changes task-role selection, deterministic text/vision routing, and exposes the already implemented local image-generation workflow in the Composer. It does not add Backend inference adapters or claim new runtime modalities. Speech/audio/video/embeddings and other unsupported adapters remain separate protocol/implementation batches.
