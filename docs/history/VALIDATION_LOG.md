@@ -1,3 +1,13 @@
+## 2026-11-17 — Batch 2 revalidation exposed missing-directory inventory regression; follow-up committed (LOCAL REVALIDATION PENDING)
+
+- Developer reran the documented focused command from `backend/`: **50 tests run; 49 passed; 1 error**. The sole error was `test_app_state_root_accepts_symlinked_ancestor`, raised by `list_saved()` when the configured app-state directory existed but its `assets/` child had not yet been created.
+- The failure was not evidence of a remaining symlink-ancestor rejection: `list_saved()` failed on the absent assets directory before the test exercised the later generated-save path.
+- Corrected `_safe_asset_root` with an explicit `missing_ok` option used only by saved-asset inventory. The app-state root and assets symlink checks still run; a missing assets child now yields an empty inventory without creating storage. Other read/delete paths retain their not-configured/not-found behavior, and save still creates the directory.
+- Added `test_empty_saved_inventory_does_not_create_asset_directory`; the existing symlinked-ancestor test also exercises the save/create path.
+- Fix commits: manager `25a8154df4f2eaf6d216ccb7d6a39a7d3e8e2dc2`; regression `eec6750147a137089473cb89cf9d6f01ab7f468f`.
+- Developer-reported `compileall` and `git diff --check` completed without reported errors for the preceding commit range, but they predate this follow-up. The assistant did not run local tests, compileall or diff-check.
+- Re-run the focused three-module unittest command, targeted compileall and full-range diff-check after pulling both commits. **Batch 2 remains unaccepted until fresh local evidence is supplied.**
+
 ## 2026-11-17 — Multimodal Chat Batch 2 first developer validation FAILED; storage-root correction committed
 
 - Developer ran from `backend/` with the project virtual environment:
