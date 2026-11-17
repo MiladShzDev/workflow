@@ -1,0 +1,509 @@
+import 'package:flutter/material.dart';
+
+import '../design_system/myagent_tokens.dart';
+
+class ChatModelSpecialty {
+  const ChatModelSpecialty({
+    required this.id,
+    required this.label,
+    required this.capabilityIds,
+    required this.color,
+    required this.icon,
+    required this.executableInChat,
+    required this.unavailableReason,
+  });
+
+  final String id;
+  final String label;
+  final Set<String> capabilityIds;
+  final Color color;
+  final IconData icon;
+  final bool executableInChat;
+  final String unavailableReason;
+
+  static const all = <ChatModelSpecialty>[
+    ChatModelSpecialty(
+      id: 'text',
+      label: 'Text & conversation',
+      capabilityIds: {'chat', 'text-generation', 'reasoning'},
+      color: Color(0xFF35D6E8),
+      icon: Icons.chat_bubble_outline_rounded,
+      executableInChat: true,
+      unavailableReason: '',
+    ),
+    ChatModelSpecialty(
+      id: 'coding',
+      label: 'Coding',
+      capabilityIds: {'code-generation', 'code-execution'},
+      color: Color(0xFFA78BFA),
+      icon: Icons.code_rounded,
+      executableInChat: true,
+      unavailableReason: '',
+    ),
+    ChatModelSpecialty(
+      id: 'vision',
+      label: 'Image understanding',
+      capabilityIds: {'vision', 'image-input'},
+      color: Color(0xFF60A5FA),
+      icon: Icons.visibility_outlined,
+      executableInChat: true,
+      unavailableReason: '',
+    ),
+    ChatModelSpecialty(
+      id: 'image',
+      label: 'Image generation & editing',
+      capabilityIds: {'image-generation'},
+      color: Color(0xFFF472B6),
+      icon: Icons.image_outlined,
+      executableInChat: false,
+      unavailableReason: 'Use the dedicated local Image mode until a Provider dispatch adapter is available.',
+    ),
+    ChatModelSpecialty(
+      id: 'stt',
+      label: 'Speech to text',
+      capabilityIds: {'voice-input'},
+      color: Color(0xFF4ADE80),
+      icon: Icons.transcribe_rounded,
+      executableInChat: false,
+      unavailableReason: 'Speech recognition is not connected to ordinary Chat yet.',
+    ),
+    ChatModelSpecialty(
+      id: 'tts',
+      label: 'Text to speech & audio output',
+      capabilityIds: {'voice-output'},
+      color: Color(0xFFFB923C),
+      icon: Icons.volume_up_outlined,
+      executableInChat: false,
+      unavailableReason: 'Speech synthesis is not connected to ordinary Chat yet.',
+    ),
+    ChatModelSpecialty(
+      id: 'audio-analysis',
+      label: 'Audio analysis',
+      capabilityIds: {'audio-analysis'},
+      color: Color(0xFFFBBF24),
+      icon: Icons.graphic_eq_rounded,
+      executableInChat: false,
+      unavailableReason: 'No typed audio-analysis adapter is available yet.',
+    ),
+    ChatModelSpecialty(
+      id: 'video',
+      label: 'Video generation',
+      capabilityIds: {'video-generation'},
+      color: Color(0xFFFB7185),
+      icon: Icons.movie_creation_outlined,
+      executableInChat: false,
+      unavailableReason: 'Video generation is not connected to ordinary Chat yet.',
+    ),
+    ChatModelSpecialty(
+      id: 'video-understanding',
+      label: 'Video understanding',
+      capabilityIds: {'video-understanding'},
+      color: Color(0xFFE879F9),
+      icon: Icons.video_library_outlined,
+      executableInChat: false,
+      unavailableReason: 'No typed video-understanding adapter is available yet.',
+    ),
+    ChatModelSpecialty(
+      id: 'files',
+      label: 'File & document analysis',
+      capabilityIds: {'file-input', 'file-analysis'},
+      color: Color(0xFF2DD4BF),
+      icon: Icons.description_outlined,
+      executableInChat: false,
+      unavailableReason: 'File analysis is not yet a dedicated Provider dispatch mode.',
+    ),
+    ChatModelSpecialty(
+      id: 'research',
+      label: 'Web & research',
+      capabilityIds: {'web-browsing', 'deep-research'},
+      color: Color(0xFF818CF8),
+      icon: Icons.travel_explore_rounded,
+      executableInChat: false,
+      unavailableReason: 'Research routing remains separate from ordinary Chat model dispatch.',
+    ),
+    ChatModelSpecialty(
+      id: 'embeddings',
+      label: 'Embeddings & semantic search',
+      capabilityIds: {'embeddings'},
+      color: Color(0xFFA3E635),
+      icon: Icons.hub_outlined,
+      executableInChat: false,
+      unavailableReason: 'No embeddings adapter is available in ordinary Chat yet.',
+    ),
+  ];
+
+  static Set<String> capabilitiesOf(Map<String, dynamic> provider) {
+    final result = <String>{};
+    final direct = provider['capabilities'];
+    if (direct is List) {
+      result.addAll(direct.whereType<String>());
+    }
+    final configuration = provider['configuration'];
+    if (configuration is Map) {
+      final profile = configuration['capability_profile'];
+      if (profile is Map && profile['capabilities'] is List) {
+        result.addAll((profile['capabilities'] as List).whereType<String>());
+      }
+    }
+    return result;
+  }
+
+  static List<ChatModelSpecialty> forProvider(
+    Map<String, dynamic> provider,
+  ) {
+    final capabilities = capabilitiesOf(provider);
+    return all
+        .where((specialty) =>
+            specialty.capabilityIds.any(capabilities.contains))
+        .toList(growable: false);
+  }
+
+  static ChatModelSpecialty primaryFor(Map<String, dynamic> provider) {
+    final specialties = forProvider(provider);
+    for (final id in const ['coding', 'text', 'vision', 'image']) {
+      for (final specialty in specialties) {
+        if (specialty.id == id) return specialty;
+      }
+    }
+    return specialties.isEmpty
+        ? all.first
+        : specialties.first;
+  }
+
+  static bool canSelect(Map<String, dynamic> provider,
+      ChatModelSpecialty specialty) {
+    if (!specialty.executableInChat) return false;
+    final capabilities = capabilitiesOf(provider);
+    if (!specialty.capabilityIds.any(capabilities.contains)) return false;
+    if (specialty.id == 'coding' || specialty.id == 'text') {
+      return capabilities.contains('text-generation') ||
+          capabilities.contains('chat');
+    }
+    return true;
+  }
+}
+
+class ChatModelSelectionDialog extends StatefulWidget {
+  const ChatModelSelectionDialog({
+    super.key,
+    required this.providers,
+    required this.selectedProviderIds,
+  });
+
+  final List<Map<String, dynamic>> providers;
+  final Set<String> selectedProviderIds;
+
+  @override
+  State<ChatModelSelectionDialog> createState() =>
+      _ChatModelSelectionDialogState();
+}
+
+class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
+  final TextEditingController _searchController = TextEditingController();
+  late final Set<String> _selected = Set<String>.from(
+    widget.selectedProviderIds,
+  );
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  String _label(Map<String, dynamic> provider) {
+    final name = provider['display_name']?.toString().trim();
+    return name == null || name.isEmpty
+        ? provider['id']?.toString() ?? 'Unnamed model'
+        : name;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final query = _searchController.text.trim().toLowerCase();
+    final width = MediaQuery.sizeOf(context).width;
+    return Dialog(
+      key: const ValueKey<String>('chat-model-selection-dialog'),
+      backgroundColor: MyAgentTokens.surfaceRaised,
+      surfaceTintColor: Colors.transparent,
+      insetPadding: const EdgeInsets.all(28),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: MyAgentTokens.primaryBright.withValues(alpha: 0.22)),
+      ),
+      child: SizedBox(
+        width: width < 760 ? width - 56 : 720,
+        height: 620,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 20, 16, 12),
+              child: Row(
+                children: [
+                  const Icon(Icons.add_circle_outline_rounded,
+                      color: MyAgentTokens.primaryBright),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text('Add models to Chat',
+                        style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+                  ),
+                  IconButton(
+                    key: const ValueKey<String>('chat-model-picker-close'),
+                    tooltip: 'Close',
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: TextField(
+                key: const ValueKey<String>('chat-model-picker-search'),
+                controller: _searchController,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  hintText: 'Search models or specialties',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  filled: true,
+                  fillColor: MyAgentTokens.surfaceInset,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(color: MyAgentTokens.borderStrong),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(color: MyAgentTokens.borderStrong),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: ListView(
+                key: const ValueKey<String>('chat-model-picker-list'),
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+                children: [
+                  for (final specialty in ChatModelSpecialty.all)
+                    _buildSpecialty(specialty, query),
+                ],
+              ),
+            ),
+            const Divider(height: 1, color: MyAgentTokens.borderStrong),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${_selected.length} model${_selected.length == 1 ? '' : 's'} selected',
+                      style: const TextStyle(color: MyAgentTokens.textSecondary),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: const Text('Cancel'),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton(
+                    key: const ValueKey<String>('chat-model-picker-done'),
+                    onPressed: () => Navigator.of(context).pop(_selected),
+                    child: const Text('Done'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSpecialty(ChatModelSpecialty specialty, String query) {
+    final matches = widget.providers.where((provider) {
+      final providerSpecialties = ChatModelSpecialty.forProvider(provider);
+      if (!providerSpecialties.any((item) => item.id == specialty.id)) {
+        return false;
+      }
+      final haystack =
+          '${_label(provider)} ${provider['id']} ${specialty.label}'.toLowerCase();
+      return query.isEmpty || haystack.contains(query);
+    }).toList(growable: false);
+    if (query.isNotEmpty &&
+        !specialty.label.toLowerCase().contains(query) &&
+        matches.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(specialty.icon, size: 17, color: specialty.color),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(specialty.label,
+                    style: TextStyle(
+                      color: specialty.color,
+                      fontWeight: FontWeight.w700,
+                    )),
+              ),
+              Text('${matches.length}',
+                  style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 11)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          if (matches.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(left: 25, bottom: 4),
+              child: Text(
+                'No enabled Provider declares this capability.',
+                style: TextStyle(
+                    color: MyAgentTokens.textMuted.withValues(alpha: 0.8),
+                    fontSize: 11),
+              ),
+            )
+          else
+            for (final provider in matches)
+              _buildProviderRow(provider, specialty),
+          if (!specialty.executableInChat)
+            Padding(
+              padding: const EdgeInsets.only(left: 25, top: 2),
+              child: Text(
+                specialty.unavailableReason,
+                style: const TextStyle(
+                    color: MyAgentTokens.textMuted, fontSize: 11),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProviderRow(
+    Map<String, dynamic> provider,
+    ChatModelSpecialty specialty,
+  ) {
+    final id = provider['id']?.toString() ?? '';
+    final selected = _selected.contains(id);
+    final selectable = ChatModelSpecialty.canSelect(provider, specialty);
+    final local = provider['provider_type'] == 'local';
+    return Opacity(
+      opacity: selectable ? 1 : 0.48,
+      child: CheckboxListTile(
+        key: ValueKey<String>('chat-model-option-$id-${specialty.id}'),
+        value: selected,
+        onChanged: !selectable || id.isEmpty
+            ? null
+            : (checked) => setState(() {
+                  if (checked == true) {
+                    _selected.add(id);
+                  } else {
+                    _selected.remove(id);
+                  }
+                }),
+        dense: true,
+        controlAffinity: ListTileControlAffinity.leading,
+        activeColor: specialty.color,
+        contentPadding: const EdgeInsets.only(left: 20, right: 8),
+        title: Text(_label(provider),
+            maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: Text(
+          selectable
+              ? (local ? 'Local Provider · Ready for Chat selection' : 'Provider · Ready for Chat selection')
+              : specialty.unavailableReason,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 11, color: MyAgentTokens.textMuted),
+        ),
+      ),
+    );
+  }
+}
+
+class ChatModelChip extends StatelessWidget {
+  const ChatModelChip({
+    super.key,
+    required this.label,
+    required this.specialty,
+    required this.active,
+    required this.enabled,
+    required this.onTap,
+    required this.onRemove,
+  });
+
+  final String label;
+  final ChatModelSpecialty specialty;
+  final bool active;
+  final bool enabled;
+  final VoidCallback onTap;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = specialty.color;
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: const ValueKey<String>('chat-model-chip-surface'),
+        borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+        onTap: enabled ? onTap : null,
+        child: AnimatedContainer(
+          duration: MyAgentTokens.animationStandard,
+          padding: const EdgeInsets.fromLTRB(11, 6, 5, 6),
+          decoration: BoxDecoration(
+            color: active ? color.withValues(alpha: 0.12) : Colors.transparent,
+            borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+            border: Border.all(
+              color: color.withValues(alpha: active ? 0.95 : 0.58),
+              width: active ? 1.4 : 1,
+            ),
+            boxShadow: active
+                ? [BoxShadow(color: color.withValues(alpha: 0.22), blurRadius: 12)]
+                : const [],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(specialty.icon, size: 14, color: color),
+              const SizedBox(width: 6),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 190),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.94),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        )),
+                    Text(specialty.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: color, fontSize: 9)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 4),
+              IconButton(
+                key: ValueKey<String>('chat-model-chip-remove-$label'),
+                tooltip: 'Remove model from Chat',
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints.tightFor(width: 24, height: 24),
+                padding: EdgeInsets.zero,
+                onPressed: enabled ? onRemove : null,
+                icon: Icon(Icons.close_rounded, size: 13, color: color),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

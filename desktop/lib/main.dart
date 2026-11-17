@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import 'screens/project_overview.dart';
 import 'screens/settings_hub_screen.dart';
 import 'widgets/conversation_timeline.dart';
+import 'widgets/chat_model_selection.dart';
 import 'widgets/unified_image_chat_controls.dart';
 import 'design_system/myagent_components.dart';
 import 'design_system/myagent_theme.dart';
@@ -132,6 +133,7 @@ class _AgentShellState extends State<AgentShell> {
   bool _taskCancellationInProgress = false;
   List<Map<String, dynamic>> chatProviders = const [];
   String? selectedChatProviderId;
+  final Set<String> selectedChatProviderIds = <String>{};
   bool loadingChatProviders = true;
   bool _computerUseEnabled = false;
   Map<String, dynamic>? _pendingChatAttachment;
@@ -196,13 +198,16 @@ class _AgentShellState extends State<AgentShell> {
           .toList(growable: false);
       setState(() {
         chatProviders = enabled;
-        if (selectedChatProviderId == null ||
-            !enabled.any(
-              (provider) => provider['id'] == selectedChatProviderId,
-            )) {
-          selectedChatProviderId = enabled.isEmpty
-              ? null
-              : enabled.first['id'] as String;
+        final enabledIds = enabled
+            .map((provider) => provider['id']?.toString())
+            .whereType<String>()
+            .toSet();
+        selectedChatProviderIds.removeWhere(
+          (providerId) => !enabledIds.contains(providerId),
+        );
+        if (selectedChatProviderId != null &&
+            !enabledIds.contains(selectedChatProviderId)) {
+          selectedChatProviderId = null;
         }
         loadingChatProviders = false;
       });
@@ -211,6 +216,7 @@ class _AgentShellState extends State<AgentShell> {
       setState(() {
         chatProviders = const [];
         selectedChatProviderId = null;
+        selectedChatProviderIds.clear();
         loadingChatProviders = false;
       });
       debugPrint('CHAT PROVIDER LIST ERROR: $error');
@@ -719,6 +725,8 @@ class _AgentShellState extends State<AgentShell> {
     }
     setState(() {
       activeConversationId = conversation['conversation_id'] as String;
+      selectedChatProviderIds.clear();
+      selectedChatProviderId = null;
       conversations = [
         conversation,
         ...conversations.where(
@@ -891,6 +899,8 @@ class _AgentShellState extends State<AgentShell> {
     final generation = ++_conversationLoadGeneration;
     setState(() {
       activeConversationId = id;
+      selectedChatProviderIds.clear();
+      selectedChatProviderId = null;
       conversationStarted = true;
       conversationMessages = const [];
       computerUseProposals = const [];
@@ -2072,7 +2082,7 @@ class _AgentShellState extends State<AgentShell> {
     final selectedProvider = _selectedChatProvider();
     if (selectedProvider == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Add or enable a provider in Settings before sending a prompt.')),
+        const SnackBar(content: Text('Add a model with + Add Model, then activate its chip before sending.')),
       );
       return;
     }
@@ -3104,6 +3114,20 @@ class _AgentShellState extends State<AgentShell> {
                       cancellationInProgress: _taskCancellationInProgress,
                       providers: chatProviders,
                       selectedProviderId: selectedChatProviderId,
+                      selectedProviderIds: selectedChatProviderIds,
+                      onSelectedProviderIdsChanged: (ids) {
+                        if (!taskRunning) {
+                          setState(() {
+                            selectedChatProviderIds
+                              ..clear()
+                              ..addAll(ids);
+                            if (selectedChatProviderId != null &&
+                                !selectedChatProviderIds.contains(selectedChatProviderId)) {
+                              selectedChatProviderId = null;
+                            }
+                          });
+                        }
+                      },
                       providersLoading: loadingChatProviders,
                       conversationStarted: conversationStarted,
                       computerUseEnabled: _computerUseEnabled,
@@ -3126,8 +3150,12 @@ class _AgentShellState extends State<AgentShell> {
                           : null,
                       onClearAttachment: () =>
                           setState(() => _pendingChatAttachment = null),
-                      onProviderChanged: (id) =>
-                          setState(() => selectedChatProviderId = id),
+                      onProviderChanged: (id) {
+                        if (!taskRunning && id != null &&
+                            selectedChatProviderIds.contains(id)) {
+                          setState(() => selectedChatProviderId = id);
+                        }
+                      },
                       imageModels: _imageModels,
                       selectedImageModelId: _selectedImageModelId,
                       onImageModelChanged: (id) {
@@ -3195,6 +3223,8 @@ class AgentHome extends StatelessWidget {
   final bool cancellationInProgress;
   final List<Map<String, dynamic>> providers;
   final String? selectedProviderId;
+  final Set<String> selectedProviderIds;
+  final ValueChanged<Set<String>>? onSelectedProviderIdsChanged;
   final bool providersLoading;
   final ValueChanged<String?> onProviderChanged;
   final bool conversationStarted;
@@ -3247,6 +3277,8 @@ class AgentHome extends StatelessWidget {
     this.cancellationInProgress = false,
     required this.providers,
     required this.selectedProviderId,
+    this.selectedProviderIds = const <String>{},
+    this.onSelectedProviderIdsChanged,
     required this.providersLoading,
     required this.onProviderChanged,
     required this.computerUseEnabled,
@@ -3441,6 +3473,58 @@ class AgentHome extends StatelessWidget {
                     if (!taskRunning) onSend();
                   },
                 ),
+                if (selectedProviderIds.isNotEmpty)
+                  Padding(
+                    key: const ValueKey<String>('chat-selected-model-rail'),
+                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: providers
+                          .where((provider) =>
+                              selectedProviderIds.contains(
+                                provider['id']?.toString(),
+                              ))
+                          .map((provider) {
+                            final providerId = provider['id']?.toString() ?? '';
+                            final specialty =
+                                ChatModelSpecialty.primaryFor(provider);
+                            final active = providerId == selectedProviderId;
+                            return ChatModelChip(
+                              key: ValueKey<String>(
+                                'chat-model-chip-$providerId',
+                              ),
+                              label: _providerModelLabel(provider),
+                              specialty: specialty,
+                              active: active,
+                              enabled: !taskRunning,
+                              onTap: () => onProviderChanged(providerId),
+                              onRemove: () {
+                                final next = Set<String>.from(
+                                  selectedProviderIds,
+                                )..remove(providerId);
+                                onSelectedProviderIdsChanged?.call(next);
+                              },
+                            );
+                          })
+                          .toList(growable: false),
+                    ),
+                  )
+                else if (!providersLoading && providers.isNotEmpty)
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(10, 0, 10, 8),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        'Add a model, then select its chip to use it.',
+                        key: ValueKey<String>('chat-model-selection-guidance'),
+                        style: TextStyle(
+                          color: MyAgentTokens.textMuted,
+                          fontSize: 11,
+                        ),
+                      ),
+                    ),
+                  ),
                 if (pendingAttachmentImageBytes != null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
@@ -3550,97 +3634,41 @@ class AgentHome extends StatelessWidget {
                         child: const Icon(Icons.mic_none_rounded, size: 19),
                       ),
                     );
-                    final selectorLabelMaxWidth = (constraints.maxWidth * 0.28)
-                        .clamp(96.0, 180.0)
-                        .toDouble();
-                    final modelSelector = PopupMenuButton<String>(
-                      key: const ValueKey<String>('chat-provider-selector'),
-                      enabled: !providersLoading && providers.isNotEmpty,
-                      tooltip: 'Choose model',
-                      onSelected: onProviderChanged,
-                      offset: const Offset(0, 8),
-                      color: MyAgentTokens.surfaceRaised,
-                      surfaceTintColor: Colors.transparent,
-                      constraints: const BoxConstraints(
-                        minWidth: 190,
-                        maxWidth: 220,
-                        minHeight: 240,
-                        maxHeight: 360,
-                      ),
-                      menuPadding: const EdgeInsets.symmetric(vertical: 8),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18),
+                    final modelSelector = OutlinedButton.icon(
+                      key: const ValueKey<String>('chat-add-model'),
+                      onPressed: providersLoading || taskRunning
+                          ? null
+                          : () async {
+                              final selected = await showDialog<Set<String>>(
+                                context: context,
+                                barrierDismissible: true,
+                                builder: (dialogContext) =>
+                                    ChatModelSelectionDialog(
+                                      providers: providers,
+                                      selectedProviderIds: selectedProviderIds,
+                                    ),
+                              );
+                              if (selected != null) {
+                                onSelectedProviderIdsChanged?.call(selected);
+                              }
+                            },
+                      icon: const Icon(Icons.add_rounded, size: 17),
+                      label: const Text('Add Model'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: MyAgentTokens.primaryBright,
                         side: BorderSide(
                           color: MyAgentTokens.primaryBright.withValues(
-                            alpha: 0.28,
+                            alpha: 0.72,
                           ),
                         ),
-                      ),
-                      itemBuilder: (context) => providers
-                          .map((provider) {
-                            final isSelected =
-                                provider['id'] == selectedProviderId;
-                            return PopupMenuItem<String>(
-                              value: provider['id'] as String,
-                              height: 44,
-                              child: Text(
-                                _providerModelLabel(provider),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: isSelected
-                                      ? MyAgentTokens.primaryBright
-                                      : Colors.white.withValues(alpha: 0.88),
-                                ),
-                              ),
-                            );
-                          })
-                          .toList(growable: false),
-                      child: Container(
-                        key: const ValueKey<String>(
-                          'chat-provider-selector-trigger',
-                        ),
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: MyAgentTokens.primary.withValues(alpha: 0.22),
+                        shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
                             MyAgentTokens.radiusPill,
                           ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            ConstrainedBox(
-                              constraints: BoxConstraints(
-                                maxWidth: selectorLabelMaxWidth,
-                              ),
-                              child: Text(
-                                providers.any(
-                                      (p) => p['id'] == selectedProviderId,
-                                    )
-                                    ? _providerModelLabel(
-                                        providers.firstWhere(
-                                          (p) => p['id'] == selectedProviderId,
-                                        ),
-                                      )
-                                    : (providersLoading
-                                          ? 'Loading models…'
-                                          : 'Choose model'),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: MyAgentTokens.primaryBright,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            const Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              size: 18,
-                              color: MyAgentTokens.primaryBright,
-                            ),
-                          ],
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 9,
                         ),
                       ),
                     );
