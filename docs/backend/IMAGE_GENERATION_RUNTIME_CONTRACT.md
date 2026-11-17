@@ -65,7 +65,7 @@ The 8 GiB floor is a conservative admission floor, not a promise that every mode
 
 `POST /api/v1/image-generation/generate` accepts the exact activated model/runtime fingerprints, prompt, request/conversation IDs, optional dimensions and optional seed.
 
-- Local-only subprocess execution: the adapter sets `HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`, disables telemetry and does not pass Hugging Face credentials to the runtime.
+- Offline subprocess execution: the adapter sets `HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`, disables telemetry and passes no Hugging Face credentials. This blocks the supported Hugging Face/Transformers download paths; it is not an OS-level network sandbox, so network-isolation acceptance remains mandatory.
 - One generation at a time per Backend process; 30-minute hard timeout; subprocess is terminated/reaped on cancellation or timeout.
 - Prompt is bounded to 8,000 characters. Width/height are bounded to 64–1,024 and at most 1,048,576 pixels. Seed is bounded to an unsigned 32-bit integer.
 - The adapter uses the model-native default quality settings; it does not invent a universal steps/guidance preset across model families.
