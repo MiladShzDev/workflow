@@ -3495,10 +3495,17 @@ class AgentHome extends StatelessWidget {
                     .map((provider) {
                       final providerId = provider['id']?.toString() ?? '';
                       final specialty = ChatModelSpecialty.primaryFor(provider);
+                      final taskRoleSummary = selectedProviderByTask.entries
+                          .where((entry) => entry.value == providerId)
+                          .map((entry) => entry.key == 'vision'
+                              ? 'Image understanding'
+                              : 'Text & conversation')
+                          .join(' · ');
                       return ChatModelChip(
                         key: ValueKey<String>('chat-model-chip-$providerId'),
                         label: _providerModelLabel(provider),
                         specialty: specialty,
+                        taskRoleSummary: taskRoleSummary,
                         active: true,
                         enabled: !taskRunning,
                         onTap: null,
@@ -3516,7 +3523,7 @@ class AgentHome extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
               child: Text(
-                'Selected models stay available; text and image tasks use their matching model.',
+                'Text, image understanding and image creation use their assigned models.',
                 key: ValueKey<String>('chat-task-routing-guidance'),
                 style: TextStyle(
                   color: MyAgentTokens.textMuted,
