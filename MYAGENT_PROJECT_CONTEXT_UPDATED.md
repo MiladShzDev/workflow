@@ -1,3 +1,9 @@
+## 2026-11-17 — Batch 4 validation status
+
+- Focused Backend Ruff 0.17.5 check: **PASS**, six targeted files, zero findings (developer-reported; final formatting commit 8c4af93fd97a5de9ab52a0dd1cd04993dc87d5d1).
+- Focused Backend unit tests: **51/51 PASS**; focused Desktop service tests: **71/71 PASS**; targeted Backend compileall: PASS (developer-reported).
+- Batch 4 is still **not accepted** until real Apple Silicon image-to-image/inpainting, visual QA, save/reload and target-device failure-path validation pass. See docs/history/VALIDATION_LOG.md and docs/roadmap/MULTIMODAL_CHAT_DELIVERY_PLAN.md.
+
 ## 2026-11-17 — Batch 4 Ruff findings addressed in source; local rerun pending
 
 - Developer installed Ruff 0.17.5 in the Backend virtual environment and ran the six-file focused lint command. The first run reported **24 findings** (13 auto-fixable), including import formatting, unnecessary UTF-8 encode arguments, deprecated asyncio timeout alias use, broad capability-resolution exception handling, intentional `ValueError` type-contract checks and a nested test context manager.
