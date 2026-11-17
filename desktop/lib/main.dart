@@ -3486,7 +3486,6 @@ class AgentHome extends StatelessWidget {
                     .map((provider) {
                       final providerId = provider['id']?.toString() ?? '';
                       final specialty = ChatModelSpecialty.primaryFor(provider);
-                      final active = providerId == selectedProviderId;
                       return ChatModelChip(
                         key: ValueKey<String>('chat-model-chip-$providerId'),
                         label: _providerModelLabel(provider),
@@ -3504,7 +3503,7 @@ class AgentHome extends StatelessWidget {
                     .toList(growable: false),
               ),
             ),
-          if (selectedProviderIds.isNotEmpty && selectedProviderId == null)
+          if (selectedProviderIds.isNotEmpty)
             const Padding(
               padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
               child: Text(
@@ -3704,6 +3703,9 @@ class AgentHome extends StatelessWidget {
                   ),
                 ),
               );
+              final hasSelectedImageModel = imageModels.any(
+                (model) => model['model_id'] == selectedImageModelId,
+              );
               final imageModelSelector = SizedBox(
                 width: 168,
                 child: DropdownButton<String>(
@@ -3732,7 +3734,7 @@ class AgentHome extends StatelessWidget {
                 IconButton(
                   key: const ValueKey<String>('chat-image-generate'),
                   tooltip: 'Generate or edit image with the selected image model',
-                  onPressed: taskRunning || selectedImageModelId == null
+                  onPressed: taskRunning || !hasSelectedImageModel
                       ? null
                       : onGenerateImage,
                   icon: const Icon(Icons.auto_awesome_rounded, size: 19),
