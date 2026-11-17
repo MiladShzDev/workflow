@@ -364,11 +364,24 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.drag(
-      find.byKey(const ValueKey<String>('chat-model-picker-list')),
-      const Offset(0, -350),
+    final pickerList = find.byKey(
+      const ValueKey<String>('chat-model-picker-list'),
     );
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.scrollUntilVisible(
+      find.text('Speech to text'),
+      180,
+      scrollable: pickerList,
+    );
+    await tester.scrollUntilVisible(
+      find.text('Text to speech & audio output'),
+      180,
+      scrollable: pickerList,
+    );
+    await tester.scrollUntilVisible(
+      find.text('Speech Model'),
+      180,
+      scrollable: pickerList,
+    );
     expect(find.text('Speech to text'), findsOneWidget);
     expect(find.text('Text to speech & audio output'), findsOneWidget);
     expect(find.text('Speech Model'), findsOneWidget);
