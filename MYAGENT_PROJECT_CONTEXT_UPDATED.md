@@ -4,14 +4,14 @@
 - Added authenticated local routes in `backend/api/chat_assets.py` for transient upload, saved-asset listing, metadata/content read, explicit generated-output save and delete. Wired route, 30-second expiry sweep and shutdown memory cleanup in `backend/main.py`. Added pinned `Pillow==12.3.0`.
 - Added `backend/tests/test_chat_asset_manager.py` and `backend/tests/test_chat_asset_api.py`. No local tests, compileall or diff-check have been run by the assistant; developer validation is pending.
 - Existing Local GGUF/Ollama inference payloads remain Base64 and Flutter attachment integration is not included in Batch 2. Generated outputs are not advertised as available because no accepted generation runtime exists. Computer Use remains text-only and separate.
-- Code file-head commits: manager `57381d4943959ab0f4c74d85df3ff5f7e45a723e`; API `7f7eb78e80ec6d087bac7800a01623a613c6cfe1`; app lifecycle `a465408db45de97c18315a621f2e692cf65bffc4`; Pillow pin `a05fa8a0add00a7b964abb414f65466cea903fd9`; manager tests `33afb0c1314f12e40379c8ed3d5c2ff9ad8f4aa5`; API tests `e655bb13dac10cb39e763cc3dbee2aecbb12eafe`.
-- Architecture/contract/docs: ADR-084 `a00c5485ecf0a4f019ea403fb51131ead3c28eaf`; Backend Asset contract `25f91de2e07c7f0777052b285f3af4c2a6effecd`; Multimodal contract `5e24ddb5ed5954f1d6551e7ee9293a2963ed741a`; Chat Attachment contract `b505a4a93512bd9e93261701a89da254a5d3b67d`; roadmap `466d8f5aa7d37991ca7bbb4b197877009547dd04`; system architecture `00de2b03bb5e5c14d56456561b84a7b049e1ba03`; Validation Log `cb85cbacadf63a10b2dd15d92746507ac8f11a43`; Changelog `90de8cbe1aa4c6cb86f333670a1565a849fe348f`.
+- Code file-head commits: manager `57381d4943959ab0f4c74d85df3ff5f7e45a723e`; API `29270417812142767e7c79bffbaa8dbf62400b65`; app lifecycle `a465408db45de97c18315a621f2e692cf65bffc4`; AgentContainer terminal cleanup `3bac137fa5002b2bc5314e5245265af6a342bcc0`; Pillow pin `a05fa8a0add00a7b964abb414f65466cea903fd9`; manager tests `33afb0c1314f12e40379c8ed3d5c2ff9ad8f4aa5`; API tests `e655bb13dac10cb39e763cc3dbee2aecbb12eafe`.
+- Architecture/contract/docs: ADR-084 `9442d692628c8e1d4d959dd10c6a1cca34717d54`; Backend Asset contract `df85f96500f24710eb67c56187cb00ff93884438`; Multimodal contract `5e24ddb5ed5954f1d6551e7ee9293a2963ed741a`; Chat Attachment contract `b505a4a93512bd9e93261701a89da254a5d3b67d`; roadmap `c486067feea0c6f51bfd2561ee88b6fed39efa85`; system architecture `145445c36fa3e63923e0c886e9240521c975100a`; Validation Log `cb85cbacadf63a10b2dd15d92746507ac8f11a43`; Changelog `5cc2cbec40dd69782579e9f1f7de733471757265`.
 
 **Developer-local validation required from `backend/`:**
 ```bash
 python -m pip install -r requirements.txt
 python -m unittest tests.test_chat_asset_manager tests.test_chat_asset_api -v
-python -m compileall -q agent/inference/image_input.py agent/inference/chat_asset_manager.py api/chat_assets.py tests/test_chat_asset_manager.py tests/test_chat_asset_api.py
+python -m compileall -q agent/inference/image_input.py agent/inference/chat_asset_manager.py api/chat_assets.py core/agent_container.py tests/test_chat_asset_manager.py tests/test_chat_asset_api.py
 git diff --check 3905072d6014cf0a6e13c6283fca161d68c9a503..HEAD
 ```
 
