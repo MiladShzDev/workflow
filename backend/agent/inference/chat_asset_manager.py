@@ -248,12 +248,22 @@ class ChatAssetManager:
     def _safe_asset_root(self, *, create: bool) -> Path:
         root = self._app_state_root
         try:
+            if not root.is_absolute():
+                raise ChatAssetError("unsafe_asset_storage_root")
             if root.is_symlink():
                 raise ChatAssetError("unsafe_asset_storage_root")
             if not root.exists():
                 raise ChatAssetError("asset_storage_not_configured")
+            # macOS commonly exposes temporary and user directories through
+            # symlinked ancestors (for example /var -> /private/var). Reject a
+            # symlink at the configured root itself, but compare its resolved
+            # location with the resolved parent rather than the lexical path.
+            resolved_parent = root.parent.resolve(strict=True)
             resolved_root = root.resolve(strict=True)
-            if resolved_root != root or not resolved_root.is_dir():
+            if (
+                resolved_root != resolved_parent / root.name
+                or not resolved_root.is_dir()
+            ):
                 raise ChatAssetError("unsafe_asset_storage_root")
             if self._asset_root.is_symlink():
                 raise ChatAssetError("unsafe_asset_storage_directory")
