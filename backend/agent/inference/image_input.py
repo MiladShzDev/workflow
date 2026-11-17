@@ -4,6 +4,8 @@ from __future__ import annotations
 from typing import Any
 
 MAX_IMAGE_BYTES = 4 * 1024 * 1024
+MAX_IMAGE_DIMENSION = 8192
+MAX_IMAGE_PIXELS = 4_194_304
 SUPPORTED_IMAGE_MEDIA_TYPES = frozenset(
     {"image/jpeg", "image/png", "image/webp"}
 )
@@ -124,9 +126,9 @@ def validate_image_input(
     if (
         width <= 0
         or height <= 0
-        or width > 8192
-        or height > 8192
-        or width * height > 4_194_304
+        or width > MAX_IMAGE_DIMENSION
+        or height > MAX_IMAGE_DIMENSION
+        or width * height > MAX_IMAGE_PIXELS
     ):
         raise ImageInputError("image_dimensions_out_of_bounds")
     return image, media_type
