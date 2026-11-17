@@ -5513,3 +5513,6 @@ Hugging Face package downloads now have OS SecretStore-backed token management, 
 - Developer-reported focused image/chat/native-inference suite: **102/102 passed**; full Desktop `flutter test`: **603/603 passed**, on source revision `c3cd7000d5c24f3a55e77f2e0fb5f8be15e9d916`.
 - Generated-image timeline regression now passes after assigning distinct keys to its card and inner Image.
 - This closes the current Flutter test gate only. Backend full-suite/static validation and real Apple Silicon MLX performance, quality, stability, offline and full ordinary-Chat acceptance remain pending. See `docs/history/VALIDATION_LOG.md` and the Batch 6 acceptance runbook.
+
+
+2026-11-17: Developer-reported fresh full Desktop `flutter test` passed **603/603**. Formatter dry-run (`dart format --output=none --set-exit-if-changed lib test`) reported 101/118 files would change; no formatting edits are inferred or applied, and formatter gate remains open. Prior analyzer result remains 110 infos, zero warnings/errors. Batch 6 remains unaccepted pending real Apple Silicon runtime and end-to-end acceptance. See `docs/history/VALIDATION_LOG.md`.
