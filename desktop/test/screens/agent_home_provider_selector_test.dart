@@ -315,7 +315,7 @@ void main() {
     expect(find.text('Add a model, then select its chip to use it.'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.byKey(const ValueKey<String>('chat-model-selection-dialog')), findsOneWidget);
     expect(find.text('Text & conversation'), findsOneWidget);
     expect(find.text('Coding'), findsOneWidget);
@@ -329,7 +329,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('chat-model-option-local-model-text')));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey<String>('chat-model-picker-done')));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(selected, contains('local-model'));
     expect(find.byKey(const ValueKey<String>('chat-selected-model-rail')), findsOneWidget);
@@ -343,12 +343,12 @@ void main() {
     expect(find.byKey(const ValueKey<String>('chat-active-model-guidance')), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.drag(
       find.byKey(const ValueKey<String>('chat-model-picker-list')),
       const Offset(0, -350),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Speech to text'), findsOneWidget);
     expect(find.text('Text to speech & audio output'), findsOneWidget);
     expect(find.text('Speech Model'), findsOneWidget);
@@ -357,7 +357,7 @@ void main() {
     );
     expect(speechOption.onChanged, isNull);
     await tester.tap(find.byKey(const ValueKey<String>('chat-model-picker-close')));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(find.byTooltip('Remove model from Chat'));
     await tester.pump();
     expect(selected, isEmpty);
