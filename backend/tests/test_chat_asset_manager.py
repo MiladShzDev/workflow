@@ -57,6 +57,7 @@ class ChatAssetManagerTests(unittest.TestCase):
         self.assertTrue(metadata["asset_id"].startswith("ast_"))
         self.assertEqual(metadata["purpose"], "input")
         self.assertFalse(metadata["saved"])
+        self.assertTrue(metadata["expires_at"])
         self.assertNotIn("path", metadata)
         self.assertEqual(metadata["size_bytes"], len(_PNG))
         self.assertEqual(self._get_bytes(metadata["asset_id"]), (_PNG, "image/png"))
@@ -112,6 +113,17 @@ class ChatAssetManagerTests(unittest.TestCase):
         with self.assertRaisesRegex(ChatAssetError, "invalid_image_data"):
             self._create(malformed, "image/png")
 
+    def test_lineage_cannot_cross_transient_request_ownership(self):
+        source = self.manager.create_transient(
+            _PNG, "image/png", request_id="other-request",
+            conversation_id="conversation-1",
+        )
+        with self.assertRaisesRegex(ChatAssetError, "source_asset_ownership_mismatch"):
+            self._create(
+                _PNG, "image/png", purpose="generated",
+                source_asset_id=source["asset_id"],
+            )
+
     def test_lineage_requires_existing_source_and_generated_purpose(self):
         with self.assertRaisesRegex(ChatAssetError, "source_asset_not_found"):
             self._create(
@@ -141,6 +153,13 @@ class ChatAssetManagerTests(unittest.TestCase):
             self.assertEqual(self.manager.cleanup_expired(), 1)
             with self.assertRaisesRegex(ChatAssetError, "asset_not_found"):
                 self._get_metadata(metadata["asset_id"])
+
+    def test_saved_asset_byte_quota_is_enforced_without_publication(self):
+        output = self._create(_PNG, "image/png", purpose="generated")
+        with patch.object(ChatAssetManager, "MAX_SAVED_BYTES", len(_PNG) - 1):
+            with self.assertRaisesRegex(ChatAssetError, "saved_asset_byte_quota_exceeded"):
+                self._save_generated(output["asset_id"])
+        self.assertEqual(list((self.root / "assets").iterdir()), [])
 
     def test_saved_asset_quota_is_enforced_without_partial_directory(self):
         output = self._create(_PNG, "image/png", purpose="generated")
