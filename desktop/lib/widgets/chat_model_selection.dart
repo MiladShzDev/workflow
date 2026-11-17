@@ -31,10 +31,23 @@ class ChatModelRouter {
             : 'ollama';
         if (modelKind != 'gguf' && modelKind != 'ollama') return false;
         if (modelKind == 'gguf') {
+          final modelPath = configuration is Map
+              ? configuration['model_path']?.toString().trim()
+              : null;
           final projector = configuration is Map
               ? configuration['mmproj_path']?.toString().trim()
               : null;
-          if (projector == null || projector.isEmpty) return false;
+          if (modelPath == null ||
+              modelPath.isEmpty ||
+              projector == null ||
+              projector.isEmpty) {
+            return false;
+          }
+        } else {
+          final modelId = configuration is Map
+              ? configuration['model_id']?.toString().trim()
+              : null;
+          if (modelId == null || modelId.isEmpty) return false;
         }
       }
       return true;
