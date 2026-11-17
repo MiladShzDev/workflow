@@ -11,7 +11,7 @@
   dart format --output=none --set-exit-if-changed \
     lib/main.dart lib/models/chat_attachment_policy.dart \
     lib/services/provider_definition_service.dart \
-    lib/widgets/chat_model_selection.dart lib/screens/provider_panel.dart \
+    lib/widgets/chat_model_selection.dart \
     test/models/chat_attachment_policy_test.dart \
     test/services/provider_definition_service_test.dart \
     test/screens/provider_panel_dynamic_test.dart \
