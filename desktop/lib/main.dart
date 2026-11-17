@@ -758,6 +758,10 @@ class _AgentShellState extends State<AgentShell> {
       _conversationLoadGeneration++;
       _computerUseEnabled = false;
       _pendingChatAttachment = null;
+      _selectedImageModelId = null;
+      _selectedImageSourceAssetId = null;
+      _selectedImageSourceLabel = null;
+      _selectedImageSourceBytes = null;
       controller.clear();
     });
   }
@@ -926,6 +930,10 @@ class _AgentShellState extends State<AgentShell> {
       conversationError = null;
       _computerUseEnabled = false;
       _pendingChatAttachment = null;
+      _selectedImageModelId = null;
+      _selectedImageSourceAssetId = null;
+      _selectedImageSourceLabel = null;
+      _selectedImageSourceBytes = null;
       controller.clear();
     });
     final transcript = await TaskService.getConversation(id);
