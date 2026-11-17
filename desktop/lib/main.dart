@@ -417,13 +417,13 @@ class _AgentShellState extends State<AgentShell> {
         },
       ];
     });
-    await TaskService.appendConversationMessage(
-      conversationId,
-      role: 'user',
-      content: prompt,
-      requestId: requestId,
-    );
     try {
+      await TaskService.appendConversationMessage(
+        conversationId,
+        role: 'user',
+        content: prompt,
+        requestId: requestId,
+      );
       if (!mounted || activeRequestId != requestId) return;
       setState(() => _imageProgressLabel = 'Validating the selected model and runtime…');
       final activationResponse = await NativeInferenceService.activateImageGenerationModel(
