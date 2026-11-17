@@ -234,9 +234,7 @@ class _AgentShellState extends State<AgentShell> {
       setState(() {
         _imageModels = models;
         if (!_imageModels.any((model) => model['model_id'] == _selectedImageModelId)) {
-          _selectedImageModelId = models.isEmpty
-              ? null
-              : models.first['model_id'] as String;
+          _selectedImageModelId = null;
         }
       });
     } catch (error) {
@@ -3080,10 +3078,13 @@ class _AgentShellState extends State<AgentShell> {
                       onImageModelChanged: (id) =>
                           setState(() => _selectedImageModelId = id),
                       imageComposerEnabled: _imageComposerEnabled,
-                      onImageComposerChanged: (enabled) => setState(() {
-                        _imageComposerEnabled = enabled;
-                        if (enabled) _computerUseEnabled = false;
-                      }),
+                      onImageComposerChanged: (enabled) {
+                        setState(() {
+                          _imageComposerEnabled = enabled;
+                          if (enabled) _computerUseEnabled = false;
+                        });
+                        if (enabled) unawaited(_loadImageModels());
+                      },
                       imageTaskMode: _imageTaskMode,
                       onImageTaskModeChanged: (mode) =>
                           setState(() => _imageTaskMode = mode),
