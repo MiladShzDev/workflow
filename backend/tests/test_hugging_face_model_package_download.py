@@ -187,7 +187,7 @@ class ModelPackageDownloaderContractTests(unittest.TestCase):
         import httpx
 
         payload = b'{"model_type":"diffusion"}'
-        git_sha1 = hashlib.sha1(f"blob {len(payload)}\\0".encode("ascii") + payload).hexdigest()
+        git_sha1 = hashlib.sha1(f"blob {len(payload)}\0".encode("ascii") + payload).hexdigest()
         filename = "transformer/config/model_config.json"
 
         async def handler(request):
