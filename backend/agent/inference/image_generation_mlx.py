@@ -271,30 +271,66 @@ class MlxGenImageGenerationAdapter:
 
     @staticmethod
     def _image_edit_capabilities(value: Any) -> dict[str, Any]:
-        modes: set[str] = set()
-        mask = False
-        def visit(item: Any) -> None:
-            nonlocal mask
+        rows: list[dict[str, Any]] = []
+
+        def collect(item: Any) -> None:
             if isinstance(item, list):
                 for child in item:
-                    visit(child)
-            elif isinstance(item, dict):
-                for key, child in item.items():
-                    if key in {"i2i_modes", "image_to_image_modes", "internal_modes", "internal_mode", "i2i_mode"}:
-                        candidates = child if isinstance(child, list) else [child]
-                        for candidate in candidates:
-                            if isinstance(candidate, str):
-                                mode = candidate.lower().replace("_", "-")
-                                if mode in {"edit-reference", "edit"}:
-                                    modes.add("edit")
-                                elif mode in {"latent-img2img", "latent"}:
-                                    modes.add("variation")
-                    if key in {"supports_mask", "supports_inpaint", "supports_masked_edit"} and child is True:
-                        mask = True
-                    if isinstance(child, (dict, list)):
+                    collect(child)
+                return
+            if not isinstance(item, dict):
+                return
+            direct_task = any(
+                isinstance(item.get(key), str)
+                and item[key].lower().replace("_", "-") == "image-to-image"
+                for key in ("task", "public_task")
+            )
+            for key in ("tasks", "public_tasks"):
+                candidates = item.get(key)
+                candidates = candidates if isinstance(candidates, list) else [candidates]
+                direct_task = direct_task or any(
+                    isinstance(candidate, str)
+                    and candidate.lower().replace("_", "-") == "image-to-image"
+                    for candidate in candidates
+                )
+            if direct_task:
+                rows.append(item)
+                return
+            for child in item.values():
+                if isinstance(child, (dict, list)):
+                    collect(child)
+
+        collect(value)
+        modes: set[str] = set()
+        mask = False
+
+        def inspect_row(row: dict[str, Any]) -> None:
+            nonlocal mask
+            def visit(item: Any) -> None:
+                nonlocal mask
+                if isinstance(item, list):
+                    for child in item:
                         visit(child)
-        visit(value)
-        supported = MlxGenImageGenerationAdapter._has_public_task(value, "image-to-image")
+                elif isinstance(item, dict):
+                    for key, child in item.items():
+                        if key in {"i2i_modes", "image_to_image_modes", "internal_modes", "internal_mode", "i2i_mode"}:
+                            candidates = child if isinstance(child, list) else [child]
+                            for candidate in candidates:
+                                if isinstance(candidate, str):
+                                    mode = candidate.lower().replace("_", "-")
+                                    if mode in {"edit-reference", "edit"}:
+                                        modes.add("edit")
+                                    elif mode in {"latent-img2img", "latent"}:
+                                        modes.add("variation")
+                        if key in {"supports_mask", "supports_inpaint", "supports_masked_edit"} and child is True:
+                            mask = True
+                        if isinstance(child, (dict, list)):
+                            visit(child)
+            visit(row)
+
+        for row in rows:
+            inspect_row(row)
+        supported = bool(rows)
         return {
             "supported": supported,
             "modes": sorted(modes) if supported else [],
