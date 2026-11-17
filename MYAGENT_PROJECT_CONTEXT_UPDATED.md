@@ -1,6 +1,7 @@
 ## 2026-11-17 — Batch 6 multimodal acceptance in progress
 
 - Added a Backend API/asset lifecycle integration regression for generate → edit → explicit save → fresh-manager restart/reload. The adapter is mocked; no real MLX execution is implied.
+- Added a Flutter ConversationTimeline widget regression for generated-image rendering, hidden internal asset markers and request-bound explicit save; removed redundant metadata I/O when image bytes/state are already loaded.
 - Added docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md with full local test commands, Apple Silicon real-model gates, RAM/latency/quality/stability measurement, offline/failure-path checks and the complete ordinary-Chat scenario.
 - Backend full suite, Flutter full suite, final formatter/analyzer review, real-model execution and device-level evidence remain pending. No Batch 6 acceptance PASS is claimed.
 ## 2026-11-17 — Batch 5 Unified Chat image integration (FOCUSED VALIDATION PASSED; ACCEPTANCE PENDING)
