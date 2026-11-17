@@ -54,7 +54,7 @@ def _raise_error(exc: MlxGenError) -> None:
     if code in {
         "IMAGE_RUNTIME_NOT_INSTALLED", "MODEL_STORE_NOT_READY",
         "IMAGE_RUNTIME_LAUNCH_FAILED", "IMAGE_RUNTIME_STORAGE_UNSAFE",
-        "METAL_NOT_VERIFIED",
+        "IMAGE_RUNTIME_VERSION_UNSUPPORTED", "METAL_NOT_VERIFIED",
     }:
         status = 503
     elif code in {
