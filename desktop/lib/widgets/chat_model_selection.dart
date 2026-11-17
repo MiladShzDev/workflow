@@ -2,6 +2,39 @@ import 'package:flutter/material.dart';
 
 import '../design_system/myagent_tokens.dart';
 
+enum ChatModelTask { text, vision }
+
+class ChatModelRouter {
+  ChatModelRouter._();
+
+  static List<Map<String, dynamic>> candidates({
+    required List<Map<String, dynamic>> providers,
+    required Map<String, String> selectedProviderByTask,
+    required ChatModelTask task,
+  }) {
+    final specialty = ChatModelSpecialty.all.firstWhere(
+      (item) => item.id == task.name,
+    );
+    final selectedId = selectedProviderByTask[task.name];
+    if (selectedId == null) return const [];
+    return providers.where((provider) {
+      if (provider['id']?.toString() != selectedId ||
+          provider['enabled'] != true ||
+          !ChatModelSpecialty.canSelect(provider, specialty)) {
+        return false;
+      }
+      if (task == ChatModelTask.vision) {
+        final configuration = provider['configuration'];
+        if (configuration is Map && configuration['model_kind'] == 'gguf') {
+          final projector = configuration['mmproj_path']?.toString().trim();
+          if (projector == null || projector.isEmpty) return false;
+        }
+      }
+      return true;
+    }).toList(growable: false);
+  }
+}
+
 class ChatModelSpecialty {
   const ChatModelSpecialty({
     required this.id,
@@ -193,11 +226,11 @@ class ChatModelSelectionDialog extends StatefulWidget {
   const ChatModelSelectionDialog({
     super.key,
     required this.providers,
-    required this.selectedProviderIds,
+    required this.selectedProviderByTask,
   });
 
   final List<Map<String, dynamic>> providers;
-  final Set<String> selectedProviderIds;
+  final Map<String, String> selectedProviderByTask;
 
   @override
   State<ChatModelSelectionDialog> createState() =>
@@ -206,9 +239,8 @@ class ChatModelSelectionDialog extends StatefulWidget {
 
 class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
   final TextEditingController _searchController = TextEditingController();
-  late final Set<String> _selected = Set<String>.from(
-    widget.selectedProviderIds,
-  );
+  late final Map<String, String> _selectedByTask =
+      Map<String, String>.from(widget.selectedProviderByTask);
 
   @override
   void dispose() {
@@ -303,7 +335,7 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
                 children: [
                   Expanded(
                     child: Text(
-                      '${_selected.length} model${_selected.length == 1 ? '' : 's'} selected',
+                      '${_selectedByTask.values.toSet().length} models · ${_selectedByTask.length} task roles selected',
                       style: const TextStyle(color: MyAgentTokens.textSecondary),
                     ),
                   ),
@@ -314,7 +346,7 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
                   const SizedBox(width: 8),
                   FilledButton(
                     key: const ValueKey<String>('chat-model-picker-done'),
-                    onPressed: () => Navigator.of(context).pop(_selected),
+                    onPressed: () => Navigator.of(context).pop(_selectedByTask),
                     child: const Text('Done'),
                   ),
                 ],
@@ -416,7 +448,7 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
     ChatModelSpecialty specialty,
   ) {
     final id = provider['id']?.toString() ?? '';
-    final selected = _selected.contains(id);
+    final selected = _selectedByTask[specialty.id] == id;
     final selectable = ChatModelSpecialty.canSelect(provider, specialty);
     final local = provider['provider_type'] == 'local';
     final configuration = provider['configuration'];
@@ -435,9 +467,9 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
             ? null
             : (checked) => setState(() {
                   if (checked == true) {
-                    _selected.add(id);
-                  } else {
-                    _selected.remove(id);
+                    _selectedByTask[specialty.id] = id;
+                  } else if (_selectedByTask[specialty.id] == id) {
+                    _selectedByTask.remove(specialty.id);
                   }
                 }),
         dense: true,
@@ -471,7 +503,7 @@ class ChatModelChip extends StatelessWidget {
     required this.specialty,
     required this.active,
     required this.enabled,
-    required this.onTap,
+    this.onTap,
     required this.onRemove,
   });
 
@@ -479,7 +511,7 @@ class ChatModelChip extends StatelessWidget {
   final ChatModelSpecialty specialty;
   final bool active;
   final bool enabled;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final VoidCallback onRemove;
 
   @override
@@ -488,9 +520,9 @@ class ChatModelChip extends StatelessWidget {
     return Semantics(
       button: true,
       selected: active,
-      label: '$label, ${specialty.label}${active ? ', active for next message' : ''}',
+      label: '$label, ${specialty.label}, selected and available for matching tasks',
       child: Tooltip(
-        message: active ? 'Active for the next message' : 'Select for the next message',
+        message: 'Selected for matching Chat tasks',
         child: Material(
           color: Colors.transparent,
           child: InkWell(
