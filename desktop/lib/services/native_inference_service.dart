@@ -1664,10 +1664,12 @@ Fresh local AX evidence:
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final response = await requestClient.get(
-        Uri.parse('http://127.0.0.1:8765/api/v1/image-generation/models'),
-        headers: LocalBackendAuth.headers(),
-      ).timeout(const Duration(seconds: 15));
+      final response = await requestClient
+          .get(
+            Uri.parse('http://127.0.0.1:8765/api/v1/image-generation/models'),
+            headers: LocalBackendAuth.headers(),
+          )
+          .timeout(const Duration(seconds: 15));
       final decoded = jsonDecode(response.body);
       if (response.statusCode != 200 ||
           decoded is! Map<String, dynamic> ||
@@ -1695,14 +1697,16 @@ Fresh local AX evidence:
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final response = await requestClient.post(
-        Uri.parse('http://127.0.0.1:8765/api/v1/image-generation/activate'),
-        headers: {
-          ...LocalBackendAuth.headers(),
-          'content-type': 'application/json',
-        },
-        body: jsonEncode({'repo_id': repoId.trim(), 'revision': revision}),
-      ).timeout(const Duration(minutes: 10));
+      final response = await requestClient
+          .post(
+            Uri.parse('http://127.0.0.1:8765/api/v1/image-generation/activate'),
+            headers: {
+              ...LocalBackendAuth.headers(),
+              'content-type': 'application/json',
+            },
+            body: jsonEncode({'repo_id': repoId.trim(), 'revision': revision}),
+          )
+          .timeout(const Duration(minutes: 10));
       final decoded = jsonDecode(response.body);
       if (response.statusCode != 200 ||
           decoded is! Map<String, dynamic> ||
