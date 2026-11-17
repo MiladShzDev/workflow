@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../design_system/myagent_tokens.dart';
 import '../services/computer_use_operation_runner.dart';
-import '../services/native_inference_service.dart';
+import '../services/chat_image_asset_service.dart';
 import '../services/computer_use_operation_service.dart';
 
 /// Renders the persisted turns for the currently selected conversation.
@@ -217,9 +217,9 @@ class ConversationTimeline extends StatelessWidget {
           final message = messages[index];
           final isUser = message['role'] == 'user';
           final rawText = message['content'] as String? ?? '';
-          final marker = RegExp(r'\\[MYAGENT_IMAGE_ASSET:(ast_[A-Za-z0-9_-]{32})\\]').firstMatch(rawText);
+          final marker = RegExp(r'\[MYAGENT_IMAGE_ASSET:(ast_[A-Za-z0-9_-]{32})\]').firstMatch(rawText);
           final imageAssetId = message['image_asset_id']?.toString() ?? marker?.group(1);
-          final text = rawText.replaceAll(RegExp(r'\\n?\\n?\\[MYAGENT_IMAGE_ASSET:ast_[A-Za-z0-9_-]{32}\\]'), '').trim();
+          final text = rawText.replaceAll(RegExp(r'\n?\n?\[MYAGENT_IMAGE_ASSET:ast_[A-Za-z0-9_-]{32}\]'), '').trim();
           final rawImageBytes = message['image_bytes'];
           final imageBytes =
               rawImageBytes is List && rawImageBytes.isNotEmpty
@@ -347,12 +347,12 @@ class _ConversationImageAssetCardState extends State<_ConversationImageAssetCard
   void _refresh() {
     _bytesFuture = widget.initialBytes != null
         ? Future<Uint8List>.value(widget.initialBytes)
-        : NativeInferenceService.getChatImageBytes(
+        : ChatImageAssetService.getBytes(
             assetId: widget.assetId,
             requestId: widget.requestId,
             conversationId: widget.conversationId,
           );
-    _metadataFuture = NativeInferenceService.getChatImageMetadata(
+    _metadataFuture = ChatImageAssetService.getMetadata(
       assetId: widget.assetId,
       requestId: widget.requestId,
       conversationId: widget.conversationId,
