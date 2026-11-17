@@ -434,9 +434,10 @@ class ChatAssetManager:
             self._purge_expired_locked(time.monotonic())
             if not isinstance(asset_id, str) or not self._ASSET_ID.fullmatch(asset_id):
                 raise ChatAssetError("invalid_asset_id")
-            item = self._entries.pop(asset_id, None)
+            item = self._entries.get(asset_id)
             if item is not None:
                 self._require_transient_owner(item["metadata"], request_id, conversation_id)
+                self._entries.pop(asset_id)
                 self._transient_bytes -= len(item["image"])
                 return
             root = self._safe_asset_root(create=False)
