@@ -1198,3 +1198,8 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Developer-reported scoped analyzer after the prior style cleanup: **5 warnings and 2 info diagnostics**, with no error diagnostics. The warnings were caused by incorrectly applying null-aware collection markers to non-null map keys/list elements; the two remaining infos were conditional map-entry null checks.
 - Corrected the collection expressions using nullable map spreads and a null-check pattern for the optional sidecar label. No behavior change is intended.
 - The latest source commits are on `main`; rerun the same seven-path analyzer command before claiming a clean result. Focused regression tests and Dart formatting have not yet been rerun for this correction.
+
+## 2026-11-17 — Final scoped analyzer lint correction
+
+- Developer-reported analyzer after the previous correction: **1 info, 0 warnings, 0 errors** (`use_null_aware_elements` at `desktop/lib/screens/provider_panel.dart:276`).
+- Replaced the remaining conditional map entry with Dart's null-aware map element syntax in commit `d698f9d7ff81444ab0477e4ac0dc777019a0e9a6`. This is intended as a syntax-only change; post-change analyzer, focused tests, and formatting remain pending.
