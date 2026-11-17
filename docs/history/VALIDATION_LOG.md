@@ -1,3 +1,11 @@
+## 2026-11-17 — Desktop analyzer review and warning fixes committed (LOCAL REVALIDATION PENDING)
+
+- Developer supplied the full `flutter analyze --no-pub` output: **114 diagnostics** total, comprising **3 warnings** and **111 infos**; the supplied output contains no `error` diagnostics.
+- Fixed the `use_build_context_synchronously` finding in the image-save flow by checking `mounted` again after the awaited model refresh. Removed three analyzer-confirmed unnecessary non-null assertions from image attachment handling.
+- Source commit: `f3ac0ec97eada1ed35942e99133a6adc7ae0ebc4` on `main`.
+- Developer-reported formatter check passed for the 11 targeted Dart files (`Formatted 11 files (0 changed)`). This does not establish that every file under `desktop/lib` and `desktop/test` is formatted.
+- **Retest required:** rerun `flutter analyze --no-pub` and the focused image-chat tests after pulling the commit. No post-fix analyzer or test PASS is claimed. Remaining info diagnostics are not broadly suppressed or auto-fixed; they require scoped review.
+
 ## 2026-11-17 — Batch 6 Backend full local software validation passed (DEVELOPER-REPORTED)
 
 - Tested source revision: `9588d7940139712127a9bbbc6c1d80ecf993fae0` on `main` (the developer pulled the latest Ruff formatting corrections before these runs).
