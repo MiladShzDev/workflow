@@ -1761,4 +1761,74 @@ Return only the text actually captured by the trusted local observation mechanis
       );
     },
   );
+
+  test('routes MLX image package downloads through the shared Hugging Face task API', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/native-inference/hugging-face/model-download-tasks');
+      final payload = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(payload['package_type'], 'mlx_image');
+      expect(payload['consent_granted'], isTrue);
+      expect(payload['files'], isA<List>());
+      return http.Response(jsonEncode({
+        'download': {'task_id': 'a' * 32, 'status': 'queued'},
+        'generation_enabled': false,
+        'model_loaded': false,
+      }), 202);
+    });
+    final task = await NativeInferenceService.startHuggingFaceModelPackageTask(
+      repoId: 'org/image-model',
+      revision: 'b' * 40,
+      files: [{
+        'filename': 'transformer/config.json',
+        'expected_git_sha1': 'c' * 40,
+        'size_bytes': 128,
+      }],
+      packageType: 'mlx_image',
+      client: client,
+    );
+    expect(task['task_id'], 'a' * 32);
+    expect(task['status'], 'queued');
+  });
+
+  test('lists downloaded image models through the authenticated local API', () async {
+    await _initializeLocalBackendAuthForTest();
+    final client = MockClient((request) async {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/v1/image-generation/models');
+      expect(request.headers['authorization'], startsWith('Bearer '));
+      return http.Response(jsonEncode({
+        'runtime_id': 'mlxgen_mlx',
+        'models': [{'model_id': 'd' * 32, 'downloaded': true}],
+      }), 200);
+    });
+    final result = await NativeInferenceService.listDownloadedImageGenerationModels(client: client);
+    expect(result['runtime_id'], 'mlxgen_mlx');
+    expect((result['models'] as List).length, 1);
+  });
+
+  test('activates one exact image model revision without claiming verified generation', () async {
+    await _initializeLocalBackendAuthForTest();
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/image-generation/activate');
+      final payload = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(payload['repo_id'], 'org/image-model');
+      expect(payload['revision'], 'e' * 40);
+      return http.Response(jsonEncode({
+        'activation': {'model_id': 'f' * 32},
+        'capability_state': 'declared',
+        'generation_enabled': false,
+        'model_loaded': false,
+      }), 200);
+    });
+    final result = await NativeInferenceService.activateImageGenerationModel(
+      repoId: 'org/image-model',
+      revision: 'e' * 40,
+      client: client,
+    );
+    expect(result['capability_state'], 'declared');
+    expect(result['generation_enabled'], isFalse);
+  });
+
 }
