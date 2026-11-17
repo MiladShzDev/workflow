@@ -121,7 +121,7 @@ class HuggingFaceModelPackageDownloader:
         progress_callback: Callable[[int, int | None, str], None] | None = None,
         package_type: str = "gguf",
     ) -> dict[str, Any]:
-        if package_type not in {"gguf", "mlx_image"}:
+        if not isinstance(package_type, str) or package_type not in {"gguf", "mlx_image"}:
             raise ModelPackageDownloadError("unsupported_model_package_type")
         if consent_granted is not True:
             raise ModelPackageDownloadError("explicit_download_consent_required")
