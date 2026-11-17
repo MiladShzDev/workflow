@@ -1,3 +1,27 @@
+## ADR-083 — Local-only manually selected multimodal Chat capability boundary (2026-11-16; BATCH 1 SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** ADR-081/082 establish bounded local image understanding in ordinary Chat, but no unified task/model selection contract exists for text generation, image understanding, image generation and image editing. The existing Web Provider capability taxonomy is service-level metadata and must not be mistaken for a verified local runtime capability. Native Inference also remains subject to its separate release/model lifecycle gates.
+
+**Decision:**
+1. The multimodal Chat execution policy is **local only**. Cloud/API model execution, remote asset transfer and remote fallback are prohibited.
+2. Routing is **manual**. The user selects the exact local model/runtime for the task. No automatic ranking, substitution, provider fan-out, retry against another model or fallback is permitted.
+3. Quality target is **highest quality**. This is not a benchmark ranking: no comparable validated cross-model quality dataset exists. The selected model remains user-chosen; adapters must use the highest-quality documented profile supported by that exact model/runtime and must not silently trade quality for speed.
+4. Define canonical task IDs for text generation, image understanding, image generation and image editing. Capability evidence is bound to the exact local model/runtime identity. Only verified evidence admits execution; declared or manually supplied capability data does not establish runtime readiness.
+5. Add a deterministic Backend capability registry that resolves only an explicit `runtime_id` + `model_id` + task selection. Missing, remote, unsupported or unverified selections fail closed. The registry does not discover, rank, load or dispatch models.
+6. Retain existing Local GGUF/Ollama text and image-understanding adapters. Do not claim image generation/editing support until a dedicated local engine/model adapter, asset lifecycle, resource/cancellation controls and real-model validation are implemented.
+7. Asset Management is a separate required boundary before generated or reusable images are persisted. Model adapters receive bounded bytes or opaque asset references, never ambient filesystem authority.
+8. Computer Use remains text-only and isolated. No image, screenshot, generated image, binary or multimodal payload is sent to its model/runtime. Workspace mutations continue through ActionProtocol → ActionValidator → ActionExecutor.
+
+**Rationale:** Explicit local execution and manual model selection preserve user control, privacy and reproducibility. Exact capability evidence prevents service metadata or model naming from enabling an unsupported path. A separate registry avoids conflating legacy Web Provider ranking with local runtime/model readiness.
+
+**Consequences:** Batch 1 adds the typed capability contract and pure registry only. It does not enable image generation/editing, asset persistence, runtime acquisition, UI selection or end-to-end orchestration. Those remain separate delivery batches in `docs/roadmap/MULTIMODAL_CHAT_DELIVERY_PLAN.md`. Native Inference / Phase 25.7 remains OPEN / NOT ACCEPTED.
+
+**Protocol:** `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`.
+
+**Status:** Backend contract and focused test source plus architecture/roadmap documentation are committed on `main`. Local Backend tests and compile checks remain pending; no validation PASS is claimed.
+
+---
+
 ## ADR-082 — One general chat attachment boundary with capability-gated dispatch (2026-11-16; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Context:** The chat composer previously exposed separate image and Computer Use text-file controls. The image control was disconnected from its owning shell, and the paperclip was limited to a Computer Use disclosure workflow. A general chat attachment affordance must accept arbitrary file types without implying that every model or inference route can consume every format.
