@@ -612,3 +612,8 @@
 - Developer-reported focused eight-file Flutter suite passed: **45/45 tests** (`00:05 +45: All tests passed!`). This includes the model-picker lazy-list scrolling/assertion regression.
 - Dependency resolution completed; 22 newer package versions remain outside current dependency constraints. No dependency changes were made.
 - This closes only the focused eight-file regression gate. Analyzer, formatter, full Desktop suite, and platform/device acceptance remain separate gates. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-17 — Scoped Chat/provider analyzer style cleanup
+
+- Reviewed the developer-reported seven-path analyzer output (17 infos, zero warnings/errors) and applied narrow style-only cleanups for null-aware collection syntax, braces and interpolation in the three affected production files.
+- Post-edit analyzer and formatter verification remain pending. The focused eight-file regression result of 45/45 predates these style-only edits; no new test pass is claimed.
