@@ -1,0 +1,116 @@
+# Batch 3 — Local Apple Silicon Image Generation Runtime
+
+**Implementation state:** source committed on `main`; local validation and real-device generation are pending.  
+**Selected engine:** MLX-Gen `0.38.0`, through its public `mlxgen` CLI.  
+**Execution target:** macOS Apple Silicon with Metal explicitly reported as supported.  
+**Scope:** text-to-image only. Image-to-image, inpainting, masks, LoRA UX, video, automatic routing and remote execution are excluded.
+
+## Engine decision
+
+MLX-Gen is selected because it provides a unified public `mlxgen generate` command, a model capability inspection command, local-path model support, JSONL runtime events, and Apple MLX-backed model execution. The adapter intentionally uses the CLI integration boundary documented by MLX-Gen rather than importing model-family internals. Its documented Python API remains available for a later warm-worker optimization, but is not used in this first integration.
+
+The adapter pins `mlx-gen==0.38.0` and rejects any other runtime release. It requires the executable at:
+
+```text
+<MYAGENT_APP_STATE_ROOT>/runtimes/mlx-gen/bin/mlxgen
+```
+
+The optional `MYAGENT_MLXGEN_EXECUTABLE` override is accepted only when the resolved executable remains inside the managed runtime root. No executable is resolved from arbitrary PATH entries.
+
+## Runtime provisioning
+
+Runtime provisioning is separate from model acquisition. It is deliberately not performed at application startup or implicitly by a generation request.
+
+After the user has provisioned Managed Inference Storage, install the pinned runtime into the managed runtime directory on an Apple Silicon Mac:
+
+```bash
+RUNTIME_ROOT="$HOME/Library/Application Support/MYAGENT/runtimes/mlx-gen"
+python3 -m venv "$RUNTIME_ROOT"
+"$RUNTIME_ROOT/bin/python" -m pip install --upgrade pip
+"$RUNTIME_ROOT/bin/python" -m pip install "mlx-gen==0.38.0"
+"$RUNTIME_ROOT/bin/mlxgen" --help
+```
+
+If the application uses a different configured app-state root, replace the path above with that root's `runtimes/mlx-gen` child. The runtime must print the pinned MLX-Gen release label in `mlxgen --help`. A runtime that is absent, outside the managed root, not executable, or on another version fails closed.
+
+The runtime package itself is not downloaded by the Hugging Face model package task. This avoids confusing executable/runtime installation with model download consent.
+
+## Reuse of Local AI Setup model acquisition
+
+Image models use the existing Hugging Face model package lifecycle. No second downloader, progress journal, credential store, resume implementation, or model directory is introduced.
+
+- Existing endpoint: `POST /api/v1/native-inference/hugging-face/model-download-tasks`.
+- Existing task manager and journal: `HuggingFaceModelPackageTaskManager`.
+- Existing downloader and managed destination: `HuggingFaceModelPackageDownloader` under `ManagedInferenceStorage.model_root`.
+- New optional request field: `package_type: "mlx_image"`; omitted/default remains `"gguf"`.
+- Existing explicit consent, pinned revision, metadata review, Keychain/OAuth credential handling, bounded package size, resumable partial files, task cancellation, progress and restart recovery remain shared.
+- The package downloader keeps the GGUF parser gate for GGUF packages. MLX image packages skip GGUF parsing and publish a distinct completion marker status: `downloaded_and_digest_verified`.
+- Hugging Face files backed by Git blobs (for example small JSON configs) can be reviewed by their pinned `blobId`; the downloader verifies the Git object SHA-1 header and also records the computed SHA-256. LFS files continue to use source SHA-256. Nested relative paths are accepted with traversal and symlink protections.
+- Only a completed marker with `package_type=mlx_image` appears in `GET /api/v1/image-generation/models`.
+
+The Local AI Setup service exposes `packageType: 'mlx_image'` for callers that select an image model. Existing GGUF callers omit it and retain their existing payload and behavior.
+
+## Model activation and capability evidence
+
+1. The user downloads an exact Hugging Face `repo_id + revision` through Local AI Setup.
+2. `GET /api/v1/image-generation/models` lists completed image packages in the same managed model store.
+3. `POST /api/v1/image-generation/activate` accepts only `repo_id` and immutable 40-character revision.
+4. Activation verifies macOS, arm64, Metal support, an 8 GiB available-RAM floor, the pinned runtime version, the package completion marker, every model file's size and SHA-256, and the model's `text-to-image` capability via `mlxgen capabilities --model <local-path>`.
+5. Activation returns a fingerprinted model/runtime selection in `declared` state. It does not claim a model is loaded or that generation has already succeeded.
+6. The first successful generation registers `IMAGE_GENERATION` as `VERIFIED` in the existing `MultimodalCapabilityRegistry`, bound to the exact runtime and model fingerprints. Later requests must resolve that exact manual selection. A changed runtime or package invalidates the selection.
+
+The 8 GiB floor is a conservative admission floor, not a promise that every model fits. Model-specific memory needs can be higher; runtime OOM and timeout errors remain failures, never fallback triggers.
+
+## Generation and asset lifecycle
+
+`POST /api/v1/image-generation/generate` accepts the exact activated model/runtime fingerprints, prompt, request/conversation IDs, optional dimensions and optional seed.
+
+- Local-only subprocess execution: the adapter sets `HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`, disables telemetry and does not pass Hugging Face credentials to the runtime.
+- One generation at a time per Backend process; 30-minute hard timeout; subprocess is terminated/reaped on cancellation or timeout.
+- Prompt is bounded to 8,000 characters. Width/height are bounded to 64–1,024 and at most 1,048,576 pixels. Seed is bounded to an unsigned 32-bit integer.
+- The adapter uses the model-native default quality settings; it does not invent a universal steps/guidance preset across model families.
+- Output is written only to a private temporary directory below app state, decoded/validated by the existing `ChatAssetManager`, and registered as a transient `purpose=generated` asset with request/conversation ownership. If the PNG exceeds the ChatAssetManager byte limit, it is normalized to WebP before registration.
+- Generation does not persist the image. Existing authenticated Chat Asset save flow remains the only path to durable storage.
+
+## API surface
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/api/v1/image-generation/models` | List completed MLX image packages in shared model storage |
+| POST | `/api/v1/image-generation/activate` | Verify and activate one exact model revision |
+| POST | `/api/v1/image-generation/generate` | Generate one image and return an opaque transient asset |
+
+All image-generation routes require the local Desktop client authentication dependency. No local filesystem path is returned to Desktop.
+
+## Validation status and acceptance still required
+
+Source regressions are committed for:
+- MLX-Gen model identity and capability parsing;
+- offline environment and credential exclusion;
+- non-LFS Git blob and nested-file package acquisition;
+- existing GGUF download behavior remains the default package type;
+- the existing Local AI Setup package endpoint accepts the optional image package type.
+
+**Not yet validated locally:** Python tests, Python compilation, Ruff/format checks, Desktop formatting/tests, runtime installation, model activation, a real generated image, asset retrieval/save, cancellation, timeout, low-memory refusal and network isolation. Do not advertise image generation as accepted until these checks and a real Apple Silicon generation are completed.
+
+Recommended focused Backend command (from `backend/`):
+
+```bash
+python -m unittest \
+  tests.test_hugging_face_review \
+  tests.test_hugging_face_model_package_download \
+  tests.test_hugging_face_model_package_recovery \
+  tests.test_native_inference_download_api \
+  tests.test_image_generation_mlx -v
+python -m compileall -q agent/inference/model_package_downloader.py agent/inference/hugging_face_model_package_tasks.py agent/inference/image_generation_mlx.py agent/inference/hugging_face_review.py api/native_inference.py api/image_generation.py main.py tests/test_hugging_face_review.py tests/test_hugging_face_model_package_download.py tests/test_native_inference_download_api.py tests/test_image_generation_mlx.py
+git diff --check
+```
+
+Desktop service regression and formatting (from `desktop/`):
+
+```bash
+dart format --set-exit-if-changed lib/services/native_inference_service.dart test/native_inference_service_test.dart
+flutter test test/native_inference_service_test.dart
+```
+
+Manual acceptance on the target Mac must install the pinned runtime, download one exact model through Local AI Setup, activate it, generate a PNG, confirm transient asset metadata/content, explicitly save it, and verify the saved asset after restart. Also verify no network requests occur during activation/generation and that cancellation leaves no child process or temporary output.
