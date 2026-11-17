@@ -699,15 +699,18 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Source changes on `main` add the MLX-Gen 0.38.0 adapter, authenticated image model inventory/activation/generation endpoints, shared Local AI Setup package-type support, nested model snapshot file review, Git blob SHA-1 verification and transient ChatAssetManager output registration.
 - Focused regression source added/updated:
   - `tests/test_image_generation_mlx.py`
+  - `tests/test_model_source_contract.py`
   - `tests/test_hugging_face_model_package_download.py`
+  - `tests/test_hugging_face_model_package_recovery.py`
   - `tests/test_hugging_face_review.py`
   - `tests/test_native_inference_download_api.py`
+  - `desktop/test/native_inference_service_test.dart`
 - Desktop service now accepts optional `packageType='mlx_image'`; existing GGUF callers retain the default.
 - The assistant did not execute Python, Flutter, Dart, formatter, analyzer, model downloads or generation. No local validation PASS is claimed.
 - Required Backend commands from `backend/`:
   ```bash
   python -m unittest tests.test_model_source_contract tests.test_hugging_face_review tests.test_hugging_face_model_package_download tests.test_hugging_face_model_package_recovery tests.test_native_inference_download_api tests.test_image_generation_mlx -v
-  python -m compileall -q agent/inference/model_sources.py agent/inference/model_package_downloader.py agent/inference/hugging_face_model_package_tasks.py agent/inference/image_generation_mlx.py agent/inference/hugging_face_review.py api/native_inference.py api/image_generation.py main.py tests/test_hugging_face_review.py tests/test_hugging_face_model_package_download.py tests/test_native_inference_download_api.py tests/test_image_generation_mlx.py
+  python -m compileall -q agent/inference/model_sources.py agent/inference/model_package_downloader.py agent/inference/hugging_face_model_package_tasks.py agent/inference/image_generation_mlx.py agent/inference/hugging_face_review.py api/native_inference.py api/image_generation.py main.py tests/test_model_source_contract.py tests/test_hugging_face_review.py tests/test_hugging_face_model_package_download.py tests/test_native_inference_download_api.py tests/test_image_generation_mlx.py
   git diff --check
   ```
 - Required Desktop commands from `desktop/`:
