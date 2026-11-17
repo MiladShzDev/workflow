@@ -85,7 +85,7 @@ class HuggingFaceModelPackageDownloader:
         self._transport = transport
 
     @staticmethod
-    def model_directory(root: str | Path, repo_id: str, revision: str) -> Path:
+    def model_directory(root: str | Path, repo_id: str, revision: str, *, create: bool = True) -> Path:
         repo = validate_hugging_face_repo_id(repo_id)
         rev = validate_hugging_face_revision(revision)
         identity = hashlib.sha256(f"{repo}@{rev}".encode()).hexdigest()[:20]
@@ -97,7 +97,8 @@ class HuggingFaceModelPackageDownloader:
         if not base.is_dir() or base.is_symlink():
             raise ModelPackageDownloadError("unsafe_model_store_root")
         target = base / f"{slug}-{identity}"
-        target.mkdir(mode=0o700, parents=False, exist_ok=True)
+        if create:
+            target.mkdir(mode=0o700, parents=False, exist_ok=True)
         resolved = target.resolve(strict=True)
         if resolved.parent != base or target.is_symlink() or not resolved.is_dir():
             raise ModelPackageDownloadError("unsafe_model_directory")
@@ -136,6 +137,10 @@ class HuggingFaceModelPackageDownloader:
                 prior = json.loads(manifest.read_text("utf-8"))
             except (OSError, ValueError) as exc:
                 raise ModelPackageDownloadError("invalid_resume_manifest") from exc
+            # Journals/manifests written before package typing represent the
+            # original GGUF-only lifecycle; preserve their resumability.
+            if isinstance(prior, dict):
+                prior.setdefault("package_type", "gguf")
             if prior != manifest_data:
                 raise ModelPackageDownloadError("resume_manifest_mismatch")
         else:
