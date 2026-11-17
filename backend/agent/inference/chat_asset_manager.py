@@ -22,6 +22,8 @@ from typing import Any
 
 from agent.inference.image_input import (
     MAX_IMAGE_BYTES,
+    MAX_IMAGE_DIMENSION,
+    MAX_IMAGE_PIXELS,
     ImageInputError,
     validate_image_input,
 )
@@ -99,8 +101,8 @@ class ChatAssetManager:
             with Image.open(io.BytesIO(image), formats=[expected_format]) as decoded:
                 width, height = decoded.size
                 if (
-                    width <= 0 or height <= 0 or width > 8192 or height > 8192
-                    or width * height > 4_194_304
+                    width <= 0 or height <= 0 or width > MAX_IMAGE_DIMENSION or height > MAX_IMAGE_DIMENSION
+                    or width * height > MAX_IMAGE_PIXELS
                 ):
                     raise ChatAssetError("image_dimensions_out_of_bounds")
                 if getattr(decoded, "n_frames", 1) != 1:
@@ -299,9 +301,9 @@ class ChatAssetManager:
             if (
                 type(data.get("size_bytes")) is not int
                 or not 1 <= data["size_bytes"] <= MAX_IMAGE_BYTES
-                or type(data.get("width")) is not int or not 1 <= data["width"] <= 8192
-                or type(data.get("height")) is not int or not 1 <= data["height"] <= 8192
-                or data["width"] * data["height"] > 4_194_304
+                or type(data.get("width")) is not int or not 1 <= data["width"] <= MAX_IMAGE_DIMENSION
+                or type(data.get("height")) is not int or not 1 <= data["height"] <= MAX_IMAGE_DIMENSION
+                or data["width"] * data["height"] > MAX_IMAGE_PIXELS
                 or data.get("media_type") not in self._MEDIA_EXTENSIONS
                 or not isinstance(data.get("sha256"), str)
                 or not re.fullmatch(r"[0-9a-f]{64}", data["sha256"])
