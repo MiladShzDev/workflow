@@ -1,3 +1,10 @@
+## 2026-11-17 — Picker test compilation follow-up (REVALIDATION PENDING)
+
+## 2026-11-17 — Picker test compilation follow-up (REVALIDATION PENDING)
+
+- Third local focused-suite attempt failed to compile the picker test due to a duplicate `pickerList` declaration in one scope. Reused the existing finder; test-only commit: `7fc62797aea67b29910312860a2935757afe5092`.
+- Pull and rerun the focused suite before treating this batch as validated.
+
 ## 2026-11-17 — Model-picker speech-section test follow-up (REVALIDATION PENDING)
 
 ## 2026-11-17 — Model-picker speech-section test follow-up (REVALIDATION PENDING)
