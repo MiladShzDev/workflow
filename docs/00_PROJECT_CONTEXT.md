@@ -1,3 +1,9 @@
+## 2026-11-17 — Batch 2 macOS storage-root correction committed; revalidation pending
+
+- Developer-reported first focused run: 49 tests, 39 passed and 10 failed/errored. Failures shared an over-strict resolved-path comparison that rejected valid macOS paths with symlinked ancestors.
+- Corrected `ChatAssetManager` to reject a symlink at the configured app-state root while allowing a legitimate canonicalized parent path; added a regression test. Fix commits: `d02ed72b85fc25bd466500c31abb775bc80ebd3e`, `3809cddd752def84f8d709892c1f918c2604f54f`.
+- Batch 2 remains **not accepted** until the developer reruns the focused suite, compileall and full-range diff-check. Evidence: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — Multimodal Chat Batch 2 Asset Management source committed (local validation pending)
 
 - Added the dedicated Backend `ChatAssetManager` and authenticated local API, isolated from Computer Use's `VisualEvidenceStore`.
