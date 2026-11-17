@@ -181,6 +181,8 @@ class MultimodalCapabilityRegistry:
         if existing is None:
             self._profiles[key] = profile
             return
+        if not profile.evidence:
+            raise ValueError("capability_profile_already_registered")
         merged = {item.task: item for item in existing.evidence}
         for item in profile.evidence:
             if item.task in merged:
