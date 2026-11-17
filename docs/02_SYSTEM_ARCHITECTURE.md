@@ -570,3 +570,14 @@ Hugging Face package credentials are held by the platform SecretStore behind aut
 ## Native inference — Hugging Face account authorization (2026-11-16)
 
 Desktop owns the user-facing public OAuth Authorization Code + PKCE lifecycle for Hugging Face model acquisition. It creates a random PKCE verifier/state, opens the Hugging Face authorization URL in the system browser, and receives the authorization code through a one-shot loopback-only callback listener. Desktop exchanges the code using S256 proof and transfers the resulting access token only to the authenticated loopback Backend credential endpoint. Backend remains the sole persistence authority and stores the credential in the OS-native SecretStore. The credential value is never returned through status APIs or serialized into package task journals. Public repositories remain accessible without sign-in; after browser approval a previously blocked gated package task is automatically retried with the stored gated-repository-scoped credential. See ADR **Hugging Face native Desktop authentication via public OAuth PKCE** and `docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md`.
+
+
+## Local image generation runtime — Batch 3 (2026-11-17; SOURCE COMMITTED, VALIDATION PENDING)
+
+The first Apple Silicon image-generation route is a local MLX-Gen `0.38.0` subprocess adapter. It is isolated under the existing Managed Inference Storage runtime root and requires macOS arm64 plus explicitly reported Metal support. It uses the public `mlxgen capabilities` and `mlxgen generate --json-events` interfaces, and refuses unpinned runtime versions or executables outside managed storage.
+
+Image model acquisition is an extension of the existing Hugging Face package lifecycle, not a parallel subsystem: Local AI Setup's package task endpoint, task manager, downloader, SecretStore credential path, journal, resume/cancel semantics and managed `models/` directory are reused with an optional `package_type=mlx_image`. GGUF remains the default and retains its parser gate. Image packages support pinned LFS SHA-256 or Git blob SHA-1 integrity for nested files.
+
+Activation is not equivalent to model verification. The adapter probes text-to-image capability and returns a declared selection. Only a successful real generation registers the exact runtime/model fingerprints as verified in the multimodal capability registry. Inference runs with Hugging Face/Transformers offline flags, serial concurrency, resource/prompt/dimension bounds and timeout cleanup. The output becomes a request-bound transient ChatAssetManager asset; persistence still requires explicit save.
+
+Runtime installation, real-device generation, local test execution and Desktop end-to-end validation remain pending. Image editing and unified Chat UI are not part of Batch 3. See `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md` and ADR-085.
