@@ -1,3 +1,10 @@
+## 2026-11-17 — Automatic GGUF Vision and separate projector presentation
+
+- Removed the Local Image Mode toggle from the Chat Composer. A selected local GGUF with one adjacent `mmproj` now exposes Vision capability and uses the existing image attachment/vision endpoint automatically.
+- Kept main GGUF weights and `mmproj` in separate Provider configuration fields. Provider management and the Add Model picker display the projector separately; it is not a standalone model.
+- Moved selected-model chips outside the dark prompt input and below it, inside the glass Composer frame.
+- Added focused service, attachment-policy, Provider-panel and picker/layout regressions. Local validation and macOS visual QA remain pending.
+
 ## 2026-11-17 — Chat picker multi-specialty test assertion
 
 - Corrected the Widget test to expect the same Provider label in both Text and Coding groups when it declares both capabilities. Commit: `16db089089432ed512adc3e3f6f77759c8f24683`. Local revalidation pending.
