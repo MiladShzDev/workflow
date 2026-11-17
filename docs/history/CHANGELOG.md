@@ -1,3 +1,9 @@
+## 2026-11-17 — Correct macOS app-state path canonicalization for Chat assets
+
+- Fixed `ChatAssetManager` rejecting valid app-state roots whose ancestor path is a platform symlink (such as `/var` → `/private/var`). The configured root itself remains required to be a real directory, and the assets child remains independently symlink-checked.
+- Added a regression test for a valid symlinked ancestor; existing symlink-root protections remain in place.
+- Developer's first focused Batch 2 run exposed 10 failures/errors (39/49 passed); the fix is committed but requires local rerun. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — Add Backend Chat Asset Management (Batch 2)
 
 - Added a dedicated request-bound ChatAssetManager, separate from Computer Use visual evidence storage.
