@@ -110,6 +110,30 @@ class MultimodalCapabilityContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid_model_id"):
             LocalModelRef("ollama", "../outside", "runtime_sha256", "model_sha256")
 
+    def test_model_and_runtime_fingerprints_are_required(self):
+        with self.assertRaisesRegex(ValueError, "invalid_runtime_fingerprint"):
+            LocalModelRef("ollama", "llava", "", "model_digest")
+        with self.assertRaisesRegex(ValueError, "invalid_model_fingerprint"):
+            LocalModelRef("ollama", "llava", "runtime_digest", "../model")
+
+    def test_capability_evidence_does_not_transfer_to_revised_model_artifact(self):
+        evidence = CapabilityEvidence(
+            MultimodalTask.IMAGE_UNDERSTANDING,
+            CapabilityEvidenceState.VERIFIED,
+            "runtime_probe",
+            "probe:vision:1",
+        )
+        self.registry.register(LocalModelCapabilityProfile(self.model, (evidence,)))
+        revised = LocalModelRef(
+            "llama_cpp_gguf", "gemma3_4b", "runtime_sha256", "new_model_sha256"
+        )
+        with self.assertRaisesRegex(
+            CapabilityResolutionError, "selected_model_not_registered"
+        ):
+            self.registry.resolve(
+                ManualCapabilitySelection(revised, MultimodalTask.IMAGE_UNDERSTANDING)
+            )
+
     def test_duplicate_profile_registration_is_rejected(self):
         profile = LocalModelCapabilityProfile(self.model, ())
         self.registry.register(profile)
