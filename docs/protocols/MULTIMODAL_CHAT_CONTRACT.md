@@ -1,6 +1,6 @@
 # Multimodal Chat Contract
 
-**Status:** Batch 1 contract baseline and focused local validation confirmed (developer-reported); later delivery batches pending
+**Status:** Batch 1 focused local validation confirmed (developer-reported); Batch 2 Backend source/tests committed, developer-local validation pending
 **Decision:** ADR-083
 **Scope:** Ordinary Chat orchestration for text, image understanding, image generation and image editing. This contract does not change Computer Use.
 
@@ -92,7 +92,7 @@ A future multimodal request must carry:
 - opaque managed asset identifiers for image input, where required;
 - a versioned quality profile identifier supported by that adapter.
 
-Do not place raw local filesystem paths in the Chat transcript, API response, provider context or telemetry. Image bytes remain transient in the current attachment path. Persistent/reusable generated outputs require the separate Asset Management contract before generation/editing is enabled.
+Do not place raw local filesystem paths in the Chat transcript, API response, provider context or telemetry. Batch 2 adds the Backend ChatAssetManager and authenticated local asset API: transient inputs/generated results use request-bound opaque IDs, and generated outputs persist only after explicit user save. The existing GGUF/Ollama inference endpoints still accept their legacy Base64 payloads; migration to asset IDs belongs to later Chat orchestration. This lifecycle does not itself enable generation/editing.
 
 ## 7. Failure and lifecycle semantics
 
@@ -114,7 +114,7 @@ No failure category permits cloud fallback, automatic model substitution or a se
 
 - Providers and inference adapters reason or generate content; they do not mutate Workspace or arbitrary filesystem paths.
 - Model output remains untrusted. Workspace changes continue exclusively through ActionProtocol → ActionValidator → ActionExecutor.
-- Asset reads/writes are owned by the future Backend Asset Management boundary; model adapters receive bounded in-memory bytes or opaque asset handles, never ambient filesystem authority.
+- Ordinary Chat asset reads/writes are owned by Backend `ChatAssetManager`; model adapters receive bounded decoded bytes or opaque asset handles, never ambient filesystem authority. Only explicitly saved generated outputs are durable. Computer Use continues to use its separate VisualEvidenceStore.
 - Computer Use remains text-only. No image, screenshot, generated image, binary or multimodal payload is sent to its model/runtime.
 - Remote endpoints and cloud model IDs are not valid targets for this capability.
 
@@ -126,13 +126,14 @@ No failure category permits cloud fallback, automatic model substitution or a se
 | Image understanding | GGUF vision and Ollama vision paths exist with capability checks | Existing behavior retained; registry contract added |
 | Image generation | No accepted local generation adapter/runtime found in the reviewed source | Not executable; capability remains unavailable |
 | Image editing | No accepted local editing adapter/runtime found in the reviewed source | Not executable; capability remains unavailable |
+| Chat asset lifecycle | Backend ChatAssetManager, authenticated local API, transient ownership/TTL and explicit generated-output save | Backend lifecycle source committed; local validation and inference/UI integration pending |
 
 Do not mark image generation/editing as supported because a model catalog or Web provider declares it. The relevant local engine, model lifecycle, security review and real-model validation must exist first.
 
 ## 10. Delivery sequence
 
 1. **Batch 1 — Capability contracts and manual local admission:** this document, ADR-083, typed Backend capability registry and focused tests.
-2. **Batch 2 — Asset Management:** bounded local asset identities, transient input handling, generated-output lifecycle, retention and cleanup.
+2. **Batch 2 — Asset Management:** Backend ChatAssetManager, request/conversation-bound opaque IDs, bounded Pillow raster decoding, quotas/TTL, atomic explicit generated-output persistence, lineage and authenticated local APIs. Source and tests are committed; developer-local validation is pending. Existing inference routes are not migrated yet.
 3. **Batch 3 — Local image generation runtime:** runtime/model compatibility, verified artifacts, quality profiles, cancellation/resource limits and real-model tests.
 4. **Batch 4 — Local image editing runtime:** image-to-image/inpainting contracts, source/output asset lineage, safety and real-model tests.
 5. **Batch 5 — Unified Chat orchestration/UI:** explicit task/model selection, staged progress, same-conversation results and partial-failure semantics.
