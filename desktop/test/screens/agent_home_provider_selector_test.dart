@@ -4,7 +4,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/main.dart' show AgentHome, TopBar;
-import 'package:desktop/design_system/myagent_tokens.dart';
 import 'package:desktop/widgets/conversation_timeline.dart';
 
 void main() {
@@ -277,23 +276,25 @@ void main() {
 
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
-        body: AgentHome(
-          conversationMessages: const [],
-          conversationLoading: false,
-          conversationError: null,
-          onRetryConversation: null,
-          controller: controller,
-          onSend: () {},
-          onCancel: () {},
-          taskRunning: false,
-          providers: providers,
-          selectedProviderId: null,
-          selectedProviderIds: selected,
-          onSelectedProviderIdsChanged: (value) => selected = value,
-          providersLoading: false,
-          computerUseEnabled: false,
-          onComputerUseChanged: (_) {},
-          onProviderChanged: (value) => active = value,
+        body: StatefulBuilder(
+          builder: (context, setState) => AgentHome(
+            conversationMessages: const [],
+            conversationLoading: false,
+            conversationError: null,
+            onRetryConversation: null,
+            controller: controller,
+            onSend: () {},
+            onCancel: () {},
+            taskRunning: false,
+            providers: providers,
+            selectedProviderId: active,
+            selectedProviderIds: selected,
+            onSelectedProviderIdsChanged: (value) => setState(() => selected = value),
+            providersLoading: false,
+            computerUseEnabled: false,
+            onComputerUseChanged: (_) {},
+            onProviderChanged: (value) => setState(() => active = value),
+          ),
         ),
       ),
     ));
@@ -322,7 +323,7 @@ void main() {
     expect(selected, contains('local-model'));
     expect(find.byKey(const ValueKey<String>('chat-selected-model-rail')), findsOneWidget);
     expect(find.text('Qwen2.5-7B-Instruct.gguf · GGUF'), findsOneWidget);
-    expect(find.text('Coding'), findsNothing);
+    expect(find.text('Coding'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-model-chip-local-model')));
     await tester.pump();
