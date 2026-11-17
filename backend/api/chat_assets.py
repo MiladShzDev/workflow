@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import threading
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
@@ -20,22 +21,27 @@ router = APIRouter(
     dependencies=[Depends(require_local_desktop_client)],
 )
 _MAX_BASE64_LENGTH = ((MAX_IMAGE_BYTES + 2) // 3) * 4
+_MANAGER_INIT_LOCK = threading.Lock()
 
 
 def _manager(request: Request) -> ChatAssetManager:
     manager = getattr(request.app.state, "chat_asset_manager", None)
     if isinstance(manager, ChatAssetManager):
         return manager
-    try:
-        storage = ManagedInferenceStorage.from_environment()
-    except ManagedInferenceStorageError as exc:
-        raise HTTPException(
-            status_code=503,
-            detail={"code": str(exc).upper()},
-        ) from exc
-    manager = ChatAssetManager(storage.app_state_root)
-    request.app.state.chat_asset_manager = manager
-    return manager
+    with _MANAGER_INIT_LOCK:
+        manager = getattr(request.app.state, "chat_asset_manager", None)
+        if isinstance(manager, ChatAssetManager):
+            return manager
+        try:
+            storage = ManagedInferenceStorage.from_environment()
+        except ManagedInferenceStorageError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail={"code": str(exc).upper()},
+            ) from exc
+        manager = ChatAssetManager(storage.app_state_root)
+        request.app.state.chat_asset_manager = manager
+        return manager
 
 
 def _raise_asset_error(exc: ChatAssetError) -> None:
