@@ -524,7 +524,7 @@ class MlxGenImageGenerationAdapter:
         """Create a distinct edited asset while retaining the original source."""
         if (
             not isinstance(prompt, str) or not prompt.strip()
-            or len(prompt) > self.MAX_PROMPT_CHARS or "\\x00" in prompt
+            or len(prompt) > self.MAX_PROMPT_CHARS or "\x00" in prompt
         ):
             raise MlxGenError("INVALID_IMAGE_EDIT_PROMPT")
         if mode not in {"edit", "variation"}:
