@@ -1,6 +1,6 @@
 # Multimodal Chat Contract
 
-**Status:** Batch 1 focused local validation confirmed (developer-reported); Batch 2 Backend source/tests committed, developer-local validation pending
+**Status:** Batch 1 focused validation confirmed; Batch 2 focused Backend validation passed (developer-reported); Batches 3–4 real Apple Silicon runtime/visual acceptance pending; Batch 5 focused Backend (53/53) and Desktop (84/84) tests plus compileall/Ruff passed (developer-reported), analyzer/formatter/full-suite follow-up pending; Batch 6 integration regression and acceptance protocol committed, local/full-device evidence pending.
 **Decision:** ADR-083
 **Scope:** Ordinary Chat orchestration for text, image understanding, image generation and image editing. This contract does not change Computer Use.
 
@@ -130,7 +130,7 @@ No failure category permits cloud fallback, automatic model substitution or a se
 
 Do not mark image generation/editing as supported because a model catalog or Web provider declares it. The relevant local engine, model lifecycle, security review and real-model validation must exist first. Auto capability mode never auto-selects a model; a model must be selected explicitly before dispatch.
 
-Batch 5 adds a user-visible ordinary Chat image mode. Its exact model selection is manual; Auto capability only infers generate versus source-edit from whether a source image is attached/reused and chooses a supported edit mode from that selected model. This is not automatic model routing and does not make unverified capabilities executable.
+Batch 5 adds a user-visible ordinary Chat image mode. Its exact model selection is manual; Auto capability only infers generate versus source-edit from whether a source image is attached/reused and chooses a supported edit mode from that selected model. This is not automatic model routing and does not make unverified capabilities executable. Developer-reported focused tests pass (Backend 53/53, Desktop 84/84); full suites and real-device acceptance remain pending. Batch 6 adds an API/asset lifecycle integration regression and a detailed local acceptance protocol. See `docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md`.
 
 ## 10. Delivery sequence
 
