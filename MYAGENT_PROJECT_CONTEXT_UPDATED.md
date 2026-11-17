@@ -2,6 +2,7 @@
 
 - Added a Backend API/asset lifecycle integration regression for generate → edit → explicit save → fresh-manager restart/reload. The adapter is mocked; no real MLX execution is implied.
 - Added a Flutter ConversationTimeline widget regression for generated-image rendering, hidden internal asset markers and request-bound explicit save; removed redundant metadata I/O when image bytes/state are already loaded.
+- Developer-reported first full Flutter run: 602 passed / 1 failed; the sole failure was malformed Base64 in the new widget-test image fixture. Corrected on main in commit 572a953e5f5a3e89308f80a60c5a8c94148c5871; focused/full reruns pending.
 - Added docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md with full local test commands, Apple Silicon real-model gates, RAM/latency/quality/stability measurement, offline/failure-path checks and the complete ordinary-Chat scenario.
 - Backend full suite, Flutter full suite, final formatter/analyzer review, real-model execution and device-level evidence remain pending. No Batch 6 acceptance PASS is claimed.
 ## 2026-11-17 — Batch 5 Unified Chat image integration (FOCUSED VALIDATION PASSED; ACCEPTANCE PENDING)
