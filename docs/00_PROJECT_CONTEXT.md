@@ -5498,3 +5498,10 @@ Hugging Face package downloads now have OS SecretStore-backed token management, 
 - Runtime installation, local Backend/Desktop checks and real Apple Silicon generation/asset-save acceptance remain pending. No PASS is claimed. See `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`, ADR-085 and `docs/history/VALIDATION_LOG.md`.
 
 2026-11-17: Batch 4 image editing source is committed on main. The pinned local MLX-Gen adapter now supports capability-gated image-to-image and optional inpainting through request-bound ChatAssetManager IDs. Original assets remain unchanged; output assets are transient, separate and lineage-linked until explicit save. Local validation and real Apple Silicon visual QA remain pending. See docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md, ADR-085 Amendment A, docs/roadmap/MULTIMODAL_CHAT_DELIVERY_PLAN.md and docs/history/VALIDATION_LOG.md.
+
+
+## 2026-11-17 — Batch 6 Desktop Flutter validation update
+
+- Developer-reported focused image/chat/native-inference suite: **102/102 passed**; full Desktop `flutter test`: **603/603 passed**, on source revision `c3cd7000d5c24f3a55e77f2e0fb5f8be15e9d916`.
+- Generated-image timeline regression now passes after assigning distinct keys to its card and inner Image.
+- This closes the current Flutter test gate only. Backend full-suite/static validation and real Apple Silicon MLX performance, quality, stability, offline and full ordinary-Chat acceptance remain pending. See `docs/history/VALIDATION_LOG.md` and the Batch 6 acceptance runbook.
