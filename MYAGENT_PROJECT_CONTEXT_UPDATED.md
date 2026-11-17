@@ -1,3 +1,8 @@
+## 2026-11-17 — Provider panel GGUF Widget test fixture follow-up
+
+- The developer's isolated single-concurrency run completed the first two Provider-panel tests, then was manually interrupted during the GGUF main-model/mmproj test. The stream/sink errors appeared during interrupted shutdown and are not treated as the root cause.
+- Updated the test fixture to use synchronous temporary-file setup/cleanup in the Widget test FakeAsync zone and bounded frame pumps. Test-only commit: `26752f79ea58dce86fa97a478d385f0975125801`.
+- Local revalidation is pending; no PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
 ## 2026-11-17 — Chat vision local test feedback follow-up
 
 - Developer's first focused run found two test-only issues: a fixed GGUF test path could detect a real local projector, and a Vision label assertion matched both picker and chip content. Tests were isolated/scoped; no production behavior changed.
