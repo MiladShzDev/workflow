@@ -6,6 +6,7 @@ become durable only after an explicit save request from the trusted Desktop.
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import os
 import re
@@ -55,6 +56,7 @@ class ChatAssetManager:
         self._entries: dict[str, dict[str, Any]] = {}
         self._transient_bytes = 0
         self._lock = threading.RLock()
+        self._decode_lock = threading.Lock()
 
     @staticmethod
     def _now() -> datetime:
@@ -79,6 +81,36 @@ class ChatAssetManager:
             except OSError:
                 pass
             raise
+
+    @staticmethod
+    def _decode_bounded(image: bytes, media_type: str) -> tuple[int, int]:
+        """Fully decode one frame only after enforcing the pixel budget."""
+        try:
+            from PIL import Image, UnidentifiedImageError
+        except ImportError as exc:
+            raise ChatAssetError("image_decoder_unavailable") from exc
+
+        expected_format = {
+            "image/jpeg": "JPEG",
+            "image/png": "PNG",
+            "image/webp": "WEBP",
+        }[media_type]
+        try:
+            with Image.open(io.BytesIO(image), formats=[expected_format]) as decoded:
+                width, height = decoded.size
+                if (
+                    width <= 0 or height <= 0 or width > 8192 or height > 8192
+                    or width * height > 4_194_304
+                ):
+                    raise ChatAssetError("image_dimensions_out_of_bounds")
+                if getattr(decoded, "n_frames", 1) != 1:
+                    raise ChatAssetError("animated_images_not_supported")
+                decoded.load()
+                return width, height
+        except ChatAssetError:
+            raise
+        except (UnidentifiedImageError, OSError, ValueError, SyntaxError) as exc:
+            raise ChatAssetError("invalid_image_data") from exc
 
     def _new_asset_id(self) -> str:
         return "ast_" + secrets.token_urlsafe(24)
@@ -120,10 +152,12 @@ class ChatAssetManager:
             for value in (request_id, conversation_id)
         ):
             raise ChatAssetError("invalid_asset_ownership")
-        try:
-            validated, normalized_media_type = validate_image_input(image, media_type)
-        except ImageInputError as exc:
-            raise ChatAssetError(str(exc)) from exc
+        with self._decode_lock:
+            try:
+                validated, normalized_media_type = validate_image_input(image, media_type)
+                dimensions = self._decode_bounded(validated, normalized_media_type)
+            except ImageInputError as exc:
+                raise ChatAssetError(str(exc)) from exc
 
         with self._lock:
             self._purge_expired_locked(time.monotonic())
@@ -164,10 +198,6 @@ class ChatAssetManager:
             }
             # Dimensions are extracted by the same bounded format validator used
             # by the inference adapters; no image decoder is invoked here.
-            from agent.inference.image_input import image_dimensions
-            dimensions = image_dimensions(validated, normalized_media_type)
-            if dimensions is None:
-                raise ChatAssetError("invalid_image_dimensions")
             metadata["width"], metadata["height"] = dimensions
             self._entries[asset_id] = {
                 "image": bytes(validated),
