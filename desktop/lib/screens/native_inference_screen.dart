@@ -1254,7 +1254,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       final slug = modelId.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
       final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
       final providerId = 'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}';
-      final existingProvider = existing.where((provider) => provider['id'] == providerId).firstOrNull;
+      final matchingProviders = existing.where((provider) => provider['id'] == providerId).toList(growable: false);
+      final existingProvider = matchingProviders.isEmpty ? null : matchingProviders.first;
       if (existingProvider != null) {
         final configuration = existingProvider['configuration'];
         final existingPath = configuration is Map ? configuration['model_path'] : null;
