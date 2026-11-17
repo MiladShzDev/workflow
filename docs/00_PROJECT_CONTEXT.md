@@ -1,3 +1,8 @@
+## 2026-11-17 — Chat vision test feedback follow-up (TEST FIXES COMMITTED; REVALIDATION PENDING)
+
+- Corrected two brittle test expectations found by the developer's first local focused run: isolate the no-projector GGUF registration test from machine-specific adjacent files, and scope the Vision label assertion to the selected-model rail.
+- Test commits: `20d7d49305dde57e2b6fa221d71c81a9353cd157`, `be77a7768aeddbb540fca063296903d489f764e1`. No implementation behavior changed. Local rerun remains pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — Chat vision capability and separate GGUF projector presentation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Removed the Local Image Mode Composer toggle. Image understanding is enabled by selecting a local GGUF Provider with a unique adjacent `mmproj`; the existing image attachment path dispatches through the verified GGUF vision endpoint. Image generation remains separate from ordinary Chat model selection.
