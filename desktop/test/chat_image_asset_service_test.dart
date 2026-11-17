@@ -1,0 +1,101 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:desktop/services/chat_image_asset_service.dart';
+import 'package:desktop/services/local_backend_auth.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+Future<void> _initializeAuth() async {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  const channel = MethodChannel('com.myagent/backend-supervisor');
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(channel, (_) async => 'a' * 64);
+  await LocalBackendAuth.initialize();
+}
+
+void main() {
+  const assetId = 'ast_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+  const requestId = 'local-image-123';
+  const conversationId = 'c' * 32;
+
+  setUpAll(_initializeAuth);
+
+  test('lists only saved generated images from the local asset API', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/v1/chat-assets');
+      expect(request.headers['authorization'], startsWith('Bearer '));
+      return http.Response(jsonEncode({
+        'assets': [
+          {'asset_id': assetId, 'saved': true, 'purpose': 'generated'},
+          {'asset_id': 'ignored', 'saved': false, 'purpose': 'input'},
+        ],
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final assets = await ChatImageAssetService.listSavedImages(client: client);
+    expect(assets, hasLength(1));
+    expect(assets.single['asset_id'], assetId);
+  });
+
+  test('loads image bytes with request ownership for transient assets', () async {
+    final bytes = Uint8List.fromList([137, 80, 78, 71, 1, 2, 3, 4]);
+    final client = MockClient((request) async {
+      expect(request.url.path, '/api/v1/chat-assets/$assetId/content');
+      expect(request.url.queryParameters['request_id'], requestId);
+      expect(request.url.queryParameters['conversation_id'], conversationId);
+      return http.Response.bytes(bytes, 200, headers: {'content-type': 'image/png'});
+    });
+    final loaded = await ChatImageAssetService.getBytes(
+      assetId: assetId, requestId: requestId, conversationId: conversationId, client: client,
+    );
+    expect(loaded, bytes);
+  });
+
+  test('creates a request-bound transient image input', () async {
+    final bytes = Uint8List.fromList([1, 2, 3, 4]);
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/chat-assets/transient');
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(body['image_base64'], base64Encode(bytes));
+      expect(body['media_type'], 'image/png');
+      expect(body['request_id'], requestId);
+      expect(body['conversation_id'], conversationId);
+      return http.Response(jsonEncode({
+        'asset_id': assetId, 'purpose': 'input', 'saved': false,
+      }), 201, headers: {'content-type': 'application/json'});
+    });
+    final result = await ChatImageAssetService.createTransientInput(
+      bytes: bytes, mediaType: 'image/png', requestId: requestId,
+      conversationId: conversationId, client: client,
+    );
+    expect(result['asset_id'], assetId);
+  });
+
+  test('saves a generated image only with its original request identity', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/chat-assets/$assetId/save');
+      expect(jsonDecode(request.body), {
+        'request_id': requestId, 'conversation_id': conversationId,
+      });
+      return http.Response(jsonEncode({
+        'asset_id': assetId, 'saved': true,
+      }), 200, headers: {'content-type': 'application/json'});
+    });
+    final result = await ChatImageAssetService.saveGenerated(
+      assetId: assetId, requestId: requestId, conversationId: conversationId, client: client,
+    );
+    expect(result['saved'], isTrue);
+  });
+
+  test('rejects malformed asset IDs before making a request', () async {
+    await expectLater(
+      ChatImageAssetService.getBytes(assetId: 'not-an-asset'),
+      throwsArgumentError,
+    );
+  });
+}
