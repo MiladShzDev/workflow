@@ -1090,3 +1090,13 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - This confirms the full Flutter test gate only. It does not establish a fresh analyzer/formatter pass, macOS visual QA, live provider OAuth, or Apple Silicon MLX runtime, performance, memory, image-quality, offline, cancellation, and end-to-end acceptance.
 - **Status: FULL DESKTOP FLUTTER TEST SUITE PASS (606); remaining platform/device acceptance gates stay open.**
 
+
+
+## 2026-11-17 — Local GGUF provider details overflow fix (LOCAL REVALIDATION PENDING)
+
+- Developer pulled `main` from `b09c3f24e` to `dfc2f9818` and reran `flutter test --concurrency=1 -r expanded test/screens/provider_panel_dynamic_test.dart`.
+- The prior FakeAsync/filesystem stall no longer occurred. The run exposed a real layout failure in `shows the main GGUF and mmproj as separate Provider artifacts`: `RenderFlex overflowed by 169 pixels` in `provider_panel.dart` while the local provider detail view had only 211 px of vertical space.
+- Changed the local provider detail content to a `SingleChildScrollView`, preserving the surrounding provider header and request lifecycle panel. Added an explicit `tester.takeException() == null` regression assertion after selecting the local provider.
+- Source commit: `4ff667e12403d4d445b8884be605fdbb4a69d69d`; test commit: `0a97c8528828fa62de54933a004dbf6485bf4984`.
+- This is a narrow UI layout correction; no provider persistence, inference, backend data, or user-local data was changed. The developer's local `backend/data` changes and untracked files were left untouched.
+- **Validation status: PENDING.** The reported run is pre-fix evidence; rerun the isolated test on the latest `main`, then the four-file provider/chat regression suite. Do not claim PASS until the post-fix terminal output is supplied.
