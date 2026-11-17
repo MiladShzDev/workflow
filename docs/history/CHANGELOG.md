@@ -599,3 +599,9 @@
 - Corrected the speech-specialty test scrolling helper to pass the actual descendant `Scrollable`, rather than the keyed `ListView` widget finder.
 - Test-only change; local focused Flutter revalidation is pending. No PASS is claimed.
 - Commit: `f3e482fe33c75181d95ebf9f67d12468769e04b2`.
+
+
+### 2026-11-17 — Chat model picker lazy-list assertion correction
+
+- Updated the Widget test to assert each speech-specialty heading while it is actually visible, rather than expecting multiple off-screen lazy-list children to remain mounted simultaneously.
+- Test-only commit: b44190494f9919987e8fe365749a5daec948ec05. Local focused Flutter revalidation is pending; no PASS is claimed.
