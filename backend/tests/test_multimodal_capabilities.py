@@ -18,7 +18,7 @@ from agent.inference.multimodal_capabilities import (
 
 class MultimodalCapabilityContractTests(unittest.TestCase):
     def setUp(self):
-        self.model = LocalModelRef("llama_cpp_gguf", "gemma3_4b")
+        self.model = LocalModelRef("llama_cpp_gguf", "gemma3_4b", "runtime_sha256", "model_sha256")
         self.registry = MultimodalCapabilityRegistry()
 
     def test_policy_is_local_manual_highest_quality_without_fallback(self):
@@ -72,7 +72,7 @@ class MultimodalCapabilityContractTests(unittest.TestCase):
             )
 
     def test_missing_capability_fails_without_selecting_another_model(self):
-        other = LocalModelRef("ollama", "llava_local")
+        other = LocalModelRef("ollama", "llava_local", "ollama_runtime_v1", "llava_model_digest")
         self.registry.register(
             LocalModelCapabilityProfile(
                 other,
@@ -94,7 +94,7 @@ class MultimodalCapabilityContractTests(unittest.TestCase):
             )
 
     def test_profile_rejects_remote_and_duplicate_evidence(self):
-        remote = LocalModelRef("remote_api", "model_x", ExecutionScope.REMOTE)
+        remote = LocalModelRef("remote_api", "model_x", "remote_runtime", "remote_model", ExecutionScope.REMOTE)
         with self.assertRaisesRegex(ValueError, "remote_execution_forbidden"):
             LocalModelCapabilityProfile(remote, ())
         evidence = CapabilityEvidence(
@@ -108,7 +108,7 @@ class MultimodalCapabilityContractTests(unittest.TestCase):
 
     def test_invalid_model_identifiers_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "invalid_model_id"):
-            LocalModelRef("ollama", "../outside")
+            LocalModelRef("ollama", "../outside", "runtime_sha256", "model_sha256")
 
     def test_duplicate_profile_registration_is_rejected(self):
         profile = LocalModelCapabilityProfile(self.model, ())
