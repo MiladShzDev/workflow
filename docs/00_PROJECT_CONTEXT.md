@@ -5535,3 +5535,8 @@ Hugging Face package downloads now have OS SecretStore-backed token management, 
 - Triaged the developer-provided full Desktop analyzer run (110 info, 0 warnings, 0 errors). Only the two deprecated dropdown value properties inside the image-chat controls were in this bounded change scope.
 - Migrated them to `initialValue` with selection-sensitive keys to keep external model/task changes reflected; added widget regression coverage. Commits: `5819a21bdab18b9734aec9ad0d0eae33f48ddbaf`, `b802cd98a83c2ab7699e78e22f2e576649de2fcc`.
 - Local post-change test/analyzer rerun is pending. Batch 6 remains OPEN / NOT ACCEPTED; see the acceptance checklist and Validation Log.
+
+## 2026-11-17 — Follow-up image-chat validation
+
+- Developer-reported focused widget test: 3 passed. Full Desktop analyzer: 108 info diagnostics, no warning/error diagnostics shown; the two deprecated dropdown findings are resolved.
+- Formatter check identified one unformatted test file; check-only mode did not apply formatting. Formatter validation remains pending. Batch 6 remains OPEN / NOT ACCEPTED; see Validation Log and Batch 6 acceptance checklist.
