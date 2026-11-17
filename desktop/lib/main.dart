@@ -221,9 +221,10 @@ class _AgentShellState extends State<AgentShell> {
   }
 
   List<Map<String, dynamic>> _selectedComputerUseProviders() {
+    final selectedIds = selectedChatProviderIds;
     return chatProviders.where((provider) {
       final id = provider['id']?.toString();
-      if (id == null || !selectedChatProviderIds.contains(id)) return false;
+      if (id == null || !selectedIds.contains(id)) return false;
       final type = provider['provider_type']?.toString();
       final configuration = provider['configuration'];
       final modelKind = configuration is Map
