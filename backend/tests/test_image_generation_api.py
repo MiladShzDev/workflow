@@ -1,0 +1,109 @@
+import unittest
+from unittest.mock import patch
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from agent.inference.multimodal_capabilities import (
+    ManualCapabilitySelection,
+    MultimodalTask,
+)
+from api.image_generation import _activation_key, router
+
+
+class _FakeImageAdapter:
+    async def edit(self, **kwargs):
+        return {
+            "status": "completed",
+            "asset": {"asset_id": "ast_" + "a" * 32, "source_asset_id": "source-asset"},
+            "saved": False,
+            "source_asset_id": "source-asset",
+            "model_id": "model-id",
+            "runtime_id": "mlxgen_mlx",
+            "mode": "edit",
+            "inpainting": True,
+        }
+
+
+class ImageEditingApiTests(unittest.TestCase):
+    def setUp(self):
+        self.activation = {
+            "runtime_id": "mlxgen_mlx",
+            "model_id": "model-id",
+            "runtime_fingerprint": "a" * 64,
+            "model_fingerprint": "b" * 64,
+            "repo_id": "org/model",
+            "revision": "c" * 40,
+            "image_editing": {
+                "supported": True,
+                "modes": ["edit"],
+                "supports_mask": True,
+            },
+        }
+        app = FastAPI()
+        app.state.image_generation_activations = {
+            _activation_key(
+                self.activation["model_id"],
+                self.activation["runtime_fingerprint"],
+                self.activation["model_fingerprint"],
+            ): self.activation,
+        }
+        app.include_router(router)
+        self.client = TestClient(app)
+        self.auth_patch = patch("api.local_client_auth._LOCAL_CLIENT_TOKEN", "a" * 64)
+        self.auth_patch.start()
+        self.headers = {"Authorization": "Bearer " + "a" * 64}
+        self.adapter_patch = patch("api.image_generation._adapter", return_value=_FakeImageAdapter())
+        self.assets_patch = patch("api.image_generation._asset_manager", return_value=object())
+        self.adapter_patch.start()
+        self.assets_patch.start()
+
+    def tearDown(self):
+        self.assets_patch.stop()
+        self.adapter_patch.stop()
+        self.auth_patch.stop()
+
+    def test_edit_requires_the_exact_request_shape(self):
+        response = self.client.post(
+            "/api/v1/image-generation/edit",
+            headers=self.headers,
+            json={"source_asset_id": "source-asset"},
+        )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["detail"]["code"], "INVALID_IMAGE_EDIT_REQUEST")
+
+    def test_successful_edit_registers_verified_task_and_keeps_output_transient(self):
+        response = self.client.post(
+            "/api/v1/image-generation/edit",
+            headers=self.headers,
+            json={
+                "model_id": self.activation["model_id"],
+                "runtime_fingerprint": self.activation["runtime_fingerprint"],
+                "model_fingerprint": self.activation["model_fingerprint"],
+                "prompt": "Replace the selected object",
+                "request_id": "request-1",
+                "conversation_id": "conversation-1",
+                "source_asset_id": "source-asset",
+                "mask_asset_id": "mask-asset",
+                "mode": "edit",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["source_asset_id"], "source-asset")
+        self.assertFalse(body["saved"])
+        self.assertEqual(body["capability_state"], "verified")
+        self.assertEqual(self.activation["image_editing_state"], "verified")
+        registry = self.client.app.state.multimodal_capability_registry
+        from agent.inference.multimodal_capabilities import LocalModelRef
+        model = LocalModelRef(
+            "mlxgen_mlx", "model-id", "a" * 64, "b" * 64,
+        )
+        evidence = registry.resolve(
+            ManualCapabilitySelection(model, MultimodalTask.IMAGE_EDITING),
+        )
+        self.assertEqual(evidence.source, "successful_local_image_edit")
+
+
+if __name__ == "__main__":
+    unittest.main()
