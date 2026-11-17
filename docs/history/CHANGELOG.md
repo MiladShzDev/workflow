@@ -1,3 +1,8 @@
+
+
+## 2026-11-17 — Provider panel analyzer/formatter feedback recorded
+
+- Recorded developer-reported scoped Desktop analyzer output (22 diagnostics: 4 warnings, 18 infos; no errors shown) and formatter dry-run output (2 targeted files require formatting). Cleanup and fresh local revalidation remain pending; no clean-analyzer or formatter PASS is claimed.
 ## 2026-11-17 — Provider panel GGUF sidecar Widget test fixture correction
 
 - Replaced asynchronous temporary-file setup/cleanup inside the `testWidgets` FakeAsync zone with synchronous fixture operations.
