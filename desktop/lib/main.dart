@@ -334,7 +334,7 @@ class _AgentShellState extends State<AgentShell> {
         conversationId: conversationId,
       );
       if (!mounted) return;
-      setState(() {
+      if (activeConversationId == conversationId) setState(() {
         conversationMessages = conversationMessages.map((message) {
           if (message['image_asset_id'] == assetId) {
             return {...message, 'image_saved': true};
@@ -521,24 +521,26 @@ class _AgentShellState extends State<AgentShell> {
           ? 'Image edit completed. Save it to keep it in your local image library.'
           : 'Image generated. Save it to keep it in your local image library.';
       final transcriptContent = '$assistantText\n\n[MYAGENT_IMAGE_ASSET:$assetId]';
-      setState(() {
-        conversationMessages = [
-          ...conversationMessages,
-          {
-            'role': 'assistant',
-            'content': assistantText,
+      if (activeConversationId == conversationId) {
+        setState(() {
+          conversationMessages = [
+            ...conversationMessages,
+            {
+              'role': 'assistant',
+              'content': assistantText,
             'image_asset_id': assetId,
             'image_bytes': outputBytes,
             'image_saved': false,
             'request_id': requestId,
             'model_id': result['model_id'],
           },
-        ];
-        _imageProgressLabel = 'Image ready in this conversation.';
-        _selectedImageSourceAssetId = null;
-        _selectedImageSourceLabel = null;
-        _selectedImageSourceBytes = null;
-      });
+          ];
+          _imageProgressLabel = 'Image ready in this conversation.';
+          _selectedImageSourceAssetId = null;
+          _selectedImageSourceLabel = null;
+          _selectedImageSourceBytes = null;
+        });
+      }
       final saved = await TaskService.appendConversationMessage(
         conversationId,
         role: 'assistant',
@@ -560,17 +562,19 @@ class _AgentShellState extends State<AgentShell> {
             : cancelled
                 ? 'Image request cancelled. The original/source image was not modified.'
                 : 'Image request failed: $safeDiagnostic';
-        setState(() {
-          conversationMessages = [
-            ...conversationMessages,
-            {
-              'role': 'assistant',
-              'content': message,
+        if (activeConversationId == conversationId) {
+          setState(() {
+            conversationMessages = [
+              ...conversationMessages,
+              {
+                'role': 'assistant',
+                'content': message,
               if (completedAssetId != null) 'image_asset_id': completedAssetId,
               if (completedAssetId != null) 'request_id': requestId,
-            },
-          ];
-        });
+              },
+            ];
+          });
+        }
         await TaskService.appendConversationMessage(
           conversationId,
           role: 'assistant',
@@ -696,6 +700,7 @@ class _AgentShellState extends State<AgentShell> {
   }
 
   Future<void> startNewChat({bool showError = true}) async {
+    if (_imageAbortTrigger != null) await cancelActiveTask();
     final conversation = await TaskService.createConversation();
     if (!mounted) return;
     if (conversation == null || conversation['conversation_id'] is! String) {
@@ -875,6 +880,7 @@ class _AgentShellState extends State<AgentShell> {
   }
 
   Future<void> openConversation(String id) async {
+    if (_imageAbortTrigger != null) await cancelActiveTask();
     final generation = ++_conversationLoadGeneration;
     setState(() {
       activeConversationId = id;
