@@ -72,6 +72,7 @@ async def _await_with_disconnect(request: Request, operation):
     """Cancel the exact MLX subprocess task when the Desktop closes its request."""
     task = asyncio.create_task(operation)
     try:
+        await asyncio.sleep(0)
         while not task.done():
             if await request.is_disconnected():
                 task.cancel()
