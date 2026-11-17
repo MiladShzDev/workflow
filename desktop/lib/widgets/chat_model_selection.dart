@@ -160,7 +160,7 @@ class ChatModelSpecialty {
 
   static ChatModelSpecialty primaryFor(Map<String, dynamic> provider) {
     final specialties = forProvider(provider);
-    for (final id in const ['coding', 'text', 'vision', 'image']) {
+    for (final id in const ['vision', 'coding', 'text', 'image']) {
       for (final specialty in specialties) {
         if (specialty.id == id) return specialty;
       }
@@ -419,6 +419,13 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
     final selected = _selected.contains(id);
     final selectable = ChatModelSpecialty.canSelect(provider, specialty);
     final local = provider['provider_type'] == 'local';
+    final configuration = provider['configuration'];
+    final projectorPath = configuration is Map
+        ? configuration['mmproj_path']?.toString()
+        : null;
+    final projectorName = projectorPath == null || projectorPath.trim().isEmpty
+        ? null
+        : projectorPath.replaceAll('\\\\', '/').split('/').last;
     return Opacity(
       opacity: selectable ? 1 : 0.48,
       child: CheckboxListTile(
@@ -441,7 +448,10 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
             maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(
           selectable
-              ? (local ? 'Local Provider · Ready for Chat selection' : 'Provider · Ready for Chat selection')
+              ? [
+                  local ? 'Local Provider · Ready for Chat selection' : 'Provider · Ready for Chat selection',
+                  if (projectorName != null) 'Vision sidecar · $projectorName',
+                ].join(' · ')
               : _unavailableReason(provider, specialty),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
