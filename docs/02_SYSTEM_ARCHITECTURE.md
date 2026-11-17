@@ -1,3 +1,13 @@
+## Ordinary Chat Asset Management boundary — ADR-084 (2026-11-17)
+
+Ordinary Chat image assets are owned by the Backend `ChatAssetManager`, a separate boundary from Computer Use's `VisualEvidenceStore`. The manager issues opaque asset IDs and binds transient input/generated assets to an exact request and conversation. The API never returns local filesystem paths; local inference adapters receive bounded bytes or an opaque asset handle, not ambient filesystem authority.
+
+Input images and generated outputs remain memory-only for 15 minutes by default, with bounded full raster decoding, one-frame-only JPEG/PNG/WebP support, per-image and aggregate memory quotas, and process-shutdown cleanup. A generated result becomes durable only after an explicit authenticated Desktop save action. Saved generated assets use a private app-state `assets/` directory, SHA-256 manifest, atomic staging-directory publication, disk quotas and explicit deletion. User input assets cannot be saved through this contract.
+
+The current GGUF/Ollama vision endpoints still accept their existing Base64 payloads; this batch adds the separate asset lifecycle/API but does not yet migrate inference dispatch or the Flutter attachment UI. Later Chat orchestration must pass request-bound asset IDs, release assets on cancellation/timeout, and preserve source lineage for edits. Computer Use remains text-only and its evidence store is unchanged. See ADR-084 and `docs/backend/CHAT_ASSET_MANAGEMENT_CONTRACT.md`.
+
+---
+
 ## Ordinary Chat multimodal capability boundary — ADR-083 (2026-11-16)
 
 Ordinary Chat uses a local-only, manually selected task/model flow. The exact selected `runtime_id` + `model_id` + immutable runtime/model fingerprints must have verified evidence for the requested task in the Backend Multimodal Capability Registry. The registry is an admission check, not an automatic router: no model ranking, substitution, fan-out, cloud execution or fallback is allowed. The quality target is highest quality for the selected model/runtime; it is not a cross-model benchmark ranking.
