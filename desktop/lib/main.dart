@@ -3521,57 +3521,18 @@ class AgentHome extends StatelessWidget {
                 ],
               ),
             ),
-                const SizedBox(height: 4),
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final compact = constraints.maxWidth < 420;
-                    const circle = Size(42, 42);
-                    final action = taskRunning
-                        ? Tooltip(
-                            message: 'Cancel',
-                            child: OutlinedButton(
-                              onPressed: cancellationInProgress || !canCancel
-                                  ? null
-                                  : onCancel,
-                              style: OutlinedButton.styleFrom(
-                                shape: const CircleBorder(),
-                                side: BorderSide.none,
-                                padding: EdgeInsets.zero,
-                                minimumSize: circle,
-                                fixedSize: circle,
-                              ),
-                              child: cancellationInProgress
-                                  ? const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : const Icon(Icons.stop_rounded, size: 19),
-                            ),
-                          )
-                        : Tooltip(
-                            message: 'Send',
-                            child: FilledButton(
-                              onPressed: onSend,
-                              style: FilledButton.styleFrom(
-                                shape: const CircleBorder(),
-                                padding: EdgeInsets.zero,
-                                minimumSize: circle,
-                                fixedSize: circle,
-                              ),
-                              child: const Icon(
-                                Icons.arrow_upward_rounded,
-                                size: 20,
-                              ),
-                            ),
-                          );
-                    final voice = Tooltip(
-                      message: 'Voice',
+          const SizedBox(height: 4),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final compact = constraints.maxWidth < 420;
+              const circle = Size(42, 42);
+              final action = taskRunning
+                  ? Tooltip(
+                      message: 'Cancel',
                       child: OutlinedButton(
-                        key: const ValueKey<String>('voice-button'),
-                        onPressed: null,
+                        onPressed: cancellationInProgress || !canCancel
+                            ? null
+                            : onCancel,
                         style: OutlinedButton.styleFrom(
                           shape: const CircleBorder(),
                           side: BorderSide.none,
@@ -3579,106 +3540,145 @@ class AgentHome extends StatelessWidget {
                           minimumSize: circle,
                           fixedSize: circle,
                         ),
-                        child: const Icon(Icons.mic_none_rounded, size: 19),
+                        child: cancellationInProgress
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.stop_rounded, size: 19),
                       ),
-                    );
-                    final modelSelector = OutlinedButton.icon(
-                      key: const ValueKey<String>('chat-add-model'),
-                      onPressed: providersLoading || taskRunning
-                          ? null
-                          : () async {
-                              final refreshedProviders =
-                                  await onRefreshProviders?.call();
-                              if (!context.mounted) return;
-                              final selected = await showDialog<Set<String>>(
-                                context: context,
-                                barrierDismissible: true,
-                                builder: (dialogContext) =>
-                                    ChatModelSelectionDialog(
-                                      providers: refreshedProviders ?? providers,
-                                      selectedProviderIds: selectedProviderIds,
-                                    ),
-                              );
-                              if (selected != null) {
-                                onSelectedProviderIdsChanged?.call(selected);
-                              }
-                            },
-                      icon: const Icon(Icons.add_rounded, size: 17),
-                      label: const Text('Add Model'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: MyAgentTokens.primaryBright,
-                        side: BorderSide(
-                          color: MyAgentTokens.primaryBright.withValues(
-                            alpha: 0.72,
-                          ),
+                    )
+                  : Tooltip(
+                      message: 'Send',
+                      child: FilledButton(
+                        onPressed: onSend,
+                        style: FilledButton.styleFrom(
+                          shape: const CircleBorder(),
+                          padding: EdgeInsets.zero,
+                          minimumSize: circle,
+                          fixedSize: circle,
                         ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            MyAgentTokens.radiusPill,
-                          ),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 9,
+                        child: const Icon(
+                          Icons.arrow_upward_rounded,
+                          size: 20,
                         ),
                       ),
                     );
-                    final toggles = Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        IconButton(
-                          key: const ValueKey<String>('chat-attachment-picker'),
-                          tooltip: 'Attach a file',
-                          onPressed: taskRunning ? null : onPickAttachment,
-                          icon: const Icon(Icons.attach_file_rounded, size: 19),
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        const _ComposerToggle(
-                          key: ValueKey<String>('web-search-toggle'),
-                          tooltip: 'Search the web',
-                          icon: Icons.language_rounded,
-                        ),
-                        _ComposerToggle(
-                          key: const ValueKey<String>('computer-use-toggle'),
-                          tooltip: 'Computer use',
-                          icon: Icons.desktop_windows_outlined,
-                          label: 'Computer use',
-                          value: computerUseEnabled,
-                          onChanged: onComputerUseChanged,
-                        ),
-                        modelSelector,
-                      ],
-                    );
+              final voice = Tooltip(
+                message: 'Voice',
+                child: OutlinedButton(
+                  key: const ValueKey<String>('voice-button'),
+                  onPressed: null,
+                  style: OutlinedButton.styleFrom(
+                    shape: const CircleBorder(),
+                    side: BorderSide.none,
+                    padding: EdgeInsets.zero,
+                    minimumSize: circle,
+                    fixedSize: circle,
+                  ),
+                  child: const Icon(Icons.mic_none_rounded, size: 19),
+                ),
+              );
+              final modelSelector = OutlinedButton.icon(
+                key: const ValueKey<String>('chat-add-model'),
+                onPressed: providersLoading || taskRunning
+                    ? null
+                    : () async {
+                        final refreshedProviders =
+                            await onRefreshProviders?.call();
+                        if (!context.mounted) return;
+                        final selected = await showDialog<Set<String>>(
+                          context: context,
+                          barrierDismissible: true,
+                          builder: (dialogContext) =>
+                              ChatModelSelectionDialog(
+                                providers: refreshedProviders ?? providers,
+                                selectedProviderIds: selectedProviderIds,
+                              ),
+                        );
+                        if (selected != null) {
+                          onSelectedProviderIdsChanged?.call(selected);
+                        }
+                      },
+                icon: const Icon(Icons.add_rounded, size: 17),
+                label: const Text('Add Model'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: MyAgentTokens.primaryBright,
+                  side: BorderSide(
+                    color: MyAgentTokens.primaryBright.withValues(
+                      alpha: 0.72,
+                    ),
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(
+                      MyAgentTokens.radiusPill,
+                    ),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 9,
+                  ),
+                ),
+              );
+              final toggles = Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  IconButton(
+                    key: const ValueKey<String>('chat-attachment-picker'),
+                    tooltip: 'Attach a file',
+                    onPressed: taskRunning ? null : onPickAttachment,
+                    icon: const Icon(Icons.attach_file_rounded, size: 19),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  const _ComposerToggle(
+                    key: ValueKey<String>('web-search-toggle'),
+                    tooltip: 'Search the web',
+                    icon: Icons.language_rounded,
+                  ),
+                  _ComposerToggle(
+                    key: const ValueKey<String>('computer-use-toggle'),
+                    tooltip: 'Computer use',
+                    icon: Icons.desktop_windows_outlined,
+                    label: 'Computer use',
+                    value: computerUseEnabled,
+                    onChanged: onComputerUseChanged,
+                  ),
+                  modelSelector,
+                ],
+              );
 
-                    if (compact) {
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          toggles,
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              const Spacer(),
-                              voice,
-                              const SizedBox(width: 8),
-                              action,
-                            ],
-                          ),
-                        ],
-                      );
-                    }
-                    return Row(
+              if (compact) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    toggles,
+                    const SizedBox(height: 4),
+                    Row(
                       children: [
-                        Expanded(child: toggles),
+                        const Spacer(),
                         voice,
                         const SizedBox(width: 8),
                         action,
                       ],
-                    );
-                  },
-                ),
+                    ),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  Expanded(child: toggles),
+                  voice,
+                  const SizedBox(width: 8),
+                  action,
+                ],
+              );
+            },
+          ),
         ],
       ),
     );
