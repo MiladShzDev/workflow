@@ -102,6 +102,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String _activeCatalogQuery = '';
   int _recommendationsPage = 0;
   final Set<String> _addingProviderPaths = <String>{};
+  final Set<String> _providerPathsAddedToChat = <String>{};
   bool _loadingModels = false;
   bool _generating = false;
   bool _checkingLocalOllama = false;
@@ -1254,13 +1255,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
       final providerId = 'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}';
       if (existing.any((provider) => provider['id'] == providerId)) {
-        throw StateError('This model is already configured as a local Provider. Open Settings → Providers to manage it.');
+        if (mounted) setState(() => _providerPathsAddedToChat.add(path));
+        return;
       }
       await ProviderDefinitionService.createLocalGguf(
         modelId: modelId,
         modelPath: path,
       );
       if (!mounted) return;
+      setState(() => _providerPathsAddedToChat.add(path));
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('$modelId added to Chat providers.')),
       );
@@ -1300,13 +1303,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               return const Text('Installed in Ollama', style: TextStyle(fontSize: 11, color: MyAgentTokens.textSecondary));
             }
             final adding = _addingProviderPaths.contains(path);
+            final added = _providerPathsAddedToChat.contains(path);
             return TextButton.icon(
               key: ValueKey<String>('add-downloaded-model-to-chat-$path'),
-              onPressed: adding ? null : () => _addDownloadedModelToChat(model),
+              onPressed: adding || added ? null : () => _addDownloadedModelToChat(model),
               icon: adding
                   ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
                   : const Icon(Icons.add_to_queue_rounded, size: 16),
-              label: Text(adding ? 'Adding…' : 'Add to chat'),
+              label: Text(adding ? 'Adding…' : added ? 'Added to chat' : 'Add to chat'),
             );
           },
         ),
