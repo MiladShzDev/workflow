@@ -169,7 +169,9 @@ void main() {
   testWidgets('shows the main GGUF and mmproj as separate Provider artifacts', (tester) async {
     // testWidgets runs in a FakeAsync zone. Keep fixture filesystem work
     // synchronous so real async file I/O cannot stall the widget test.
-    final directory = Directory.systemTemp.createTempSync('provider-mmproj-ui-');
+    final directory = Directory.systemTemp.createTempSync(
+      'provider-mmproj-ui-',
+    );
     addTearDown(() => directory.deleteSync(recursive: true));
     final model = File('${directory.path}/gemma-main.gguf');
     final projector = File('${directory.path}/mmproj-gemma.gguf');
