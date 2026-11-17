@@ -1,3 +1,8 @@
+## 2026-11-17 — ADR-085 multi-specialty test assertion follow-up
+
+- The picker intentionally lists a multi-capability Provider in each matching specialty. Updated the Widget assertion accordingly after the developer run exposed the overly strict one-match expectation.
+- Source/test commit: `16db089089432ed512adc3e3f6f77759c8f24683`; local revalidation pending.
+
 ## 2026-11-17 — ADR-085 picker test synchronization follow-up
 
 - Corrected the specialty-picker Widget test to use bounded frame pumping rather than `pumpAndSettle()`, which timed out in the developer's first focused run.
