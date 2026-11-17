@@ -1,3 +1,10 @@
+## 2026-11-17 — Model-picker speech-section test follow-up (REVALIDATION PENDING)
+
+## 2026-11-17 — Model-picker speech-section test follow-up (REVALIDATION PENDING)
+
+- Second local run after the first test fix: 43 passed, one failed because a fixed drag did not materialize the off-screen Speech to text entry in the lazy list.
+- Corrected the test to use `scrollUntilVisible` for each speech-section assertion; test-only commit: `e6aef3be82b0367be388dc83bc7f9324a2dfc9d2`. Focused suite rerun is still required.
+
 ## 2026-11-17 — Task-role picker Widget test follow-up (REVALIDATION PENDING)
 
 ## 2026-11-17 — Task-role picker Widget test follow-up (REVALIDATION PENDING)
