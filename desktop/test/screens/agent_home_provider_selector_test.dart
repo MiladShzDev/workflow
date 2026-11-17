@@ -266,6 +266,18 @@ void main() {
         'capabilities': ['text-generation', 'code-generation'],
       },
       {
+        'id': 'local-vision',
+        'display_name': 'Gemma Vision',
+        'provider_type': 'local',
+        'enabled': true,
+        'capabilities': ['chat', 'text-generation', 'vision', 'image-input'],
+        'configuration': {
+          'model_kind': 'gguf',
+          'model_path': '/models/gemma.gguf',
+          'mmproj_path': '/models/mmproj-gemma.gguf',
+        },
+      },
+      {
         'id': 'exec-only',
         'display_name': 'Sandbox Runner',
         'provider_type': 'web',
@@ -337,6 +349,20 @@ void main() {
     expect(find.text('Qwen2.5-7B-Instruct'), findsOneWidget);
     expect(find.text('Coding'), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('chat-active-model-guidance')), findsOneWidget);
+    expect(
+      find.ancestor(
+        of: find.byKey(const ValueKey<String>('chat-selected-model-rail')),
+        matching: find.byKey(const ValueKey<String>('chat-composer-input-surface')),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.ancestor(
+        of: find.byKey(const ValueKey<String>('chat-selected-model-rail')),
+        matching: find.byKey(const ValueKey<String>('chat-composer-frame')),
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-model-chip-local-model')));
     await tester.pump();
