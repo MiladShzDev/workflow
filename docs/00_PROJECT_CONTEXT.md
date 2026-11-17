@@ -3,7 +3,7 @@
 - Added the dedicated Backend `ChatAssetManager` and authenticated local API, isolated from Computer Use's `VisualEvidenceStore`.
 - Transient JPEG/PNG/WebP assets use opaque IDs bound to exact request/conversation identity, one-frame bounded Pillow decoding using shared 4 MiB / 8192-axis / 4,194,304-pixel limits, 64-entry / 16 MiB aggregate memory limits and 15-minute TTL.
 - User inputs and generated results remain transient by default. Only internally marked generated outputs can be persisted, and only after explicit authenticated Desktop save; durable output uses a private app-state directory, atomic publication, SHA-256 integrity and 256-entry / 512 MiB quotas. Saved assets remain until explicit deletion.
-- Added source lineage, request-scoped `clear_request` cancellation cleanup, symlink/traversal protection, partial-write/staging cleanup, local list/metadata/content/save/delete endpoints and app expiry/shutdown cleanup.
+- Added source lineage, request-scoped `clear_request` wired into AgentContainer terminal cleanup, symlink/traversal protection, partial-write/staging cleanup, local list/metadata/content/save/delete endpoints and app expiry/shutdown cleanup.
 - Existing GGUF/Ollama inference requests still use their legacy Base64 payloads; Flutter integration and generation/editing runtimes are not part of this batch. Computer Use remains text-only.
 - Focused manager/API tests are committed but developer-local tests, compileall and diff-check are pending; no PASS is claimed. See ADR-084, `docs/backend/CHAT_ASSET_MANAGEMENT_CONTRACT.md`, `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
 
