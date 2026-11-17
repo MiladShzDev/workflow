@@ -1,3 +1,11 @@
+## 2026-11-17 — Batch 4 compile and Desktop service tests pass; lint/format review remains open
+
+- Developer-reported targeted Backend `compileall`: completed without errors.
+- Developer-reported `flutter test test/native_inference_service_test.dart`: **71/71 passed**.
+- Ruff did not run because the executable is unavailable in the local environment (`zsh: command not found: ruff`).
+- Dart formatter changed the two targeted Desktop files; review those local diffs before committing any formatting changes to `main`.
+- Full-range `git diff --check`, real Apple Silicon image-to-image/inpainting and visual/save-reload checks remain pending. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — Batch 4 image-editing focused Backend regressions pass
 
 - Developer-reported local Backend suite: **51/51 passed** across MLX-Gen image generation/editing, image-edit API, multimodal capability registry, ChatAssetManager and Chat Asset API.
