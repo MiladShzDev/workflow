@@ -3,7 +3,7 @@
 - Added a dedicated request-bound ChatAssetManager, separate from Computer Use visual evidence storage.
 - Added bounded one-frame JPEG/PNG/WebP raster decoding with Pillow, transient TTL/quotas, opaque IDs, request/conversation ownership and explicit generated-output persistence.
 - Added private atomic saved-output publication, SHA-256 manifest integrity, source lineage, symlink/traversal protection, saved quotas and cleanup.
-- Added authenticated local Chat asset list/metadata/content/save/delete API and wired expiry/shutdown cleanup into the Backend lifecycle.
+- Added authenticated local Chat asset list/metadata/content/save/delete API and wired expiry/shutdown cleanup into the Backend lifecycle. AgentContainer terminal cleanup releases inputs on successful completion and all transient assets on failure/cancellation, while preserving generated outputs for display/save.
 - User inputs remain transient and cannot be saved through this API. Generated outputs persist only after an explicit save action. Existing GGUF/Ollama Base64 inference routes and Flutter attachment UI are not yet migrated; Computer Use remains text-only.
 - Added focused Backend manager/API regression tests. Developer-local test/compile/diff-check evidence is pending; no validation PASS is claimed.
 - See `docs/backend/CHAT_ASSET_MANAGEMENT_CONTRACT.md`, ADR-084 and `docs/history/VALIDATION_LOG.md`.
