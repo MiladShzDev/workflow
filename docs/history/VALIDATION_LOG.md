@@ -1,3 +1,12 @@
+## 2026-11-17 — Desktop image-chat formatter scope review (SOURCE REVIEW COMPLETE; LOCAL BROAD GATE OPEN)
+
+- Reviewed the exact 11 Dart paths changed by formatter commit `94cf3cf13da3204a0820439491091e89bcc252a1`: `desktop/lib/models/chat_attachment_policy.dart`, `desktop/lib/models/chat_image_task_policy.dart`, `desktop/lib/services/chat_image_asset_service.dart`, `desktop/lib/services/native_inference_service.dart`, `desktop/lib/widgets/conversation_timeline.dart`, `desktop/lib/widgets/unified_image_chat_controls.dart`, and the five corresponding image-chat/native-inference/timeline test files.
+- All 11 current `main` file blobs are identical to their blobs at `94cf3cf13`. The prior developer-reported targeted formatter check recorded `Formatted 11 files (0 changed)`; source review therefore found no new formatter drift in this bounded feature set.
+- `desktop/lib/main.dart` is not one of those 11 formatter-targeted paths. Compared with `94cf3cf13`, its only source changes are the post-await `mounted` guard and three unnecessary-null-assertion removals from analyzer fix commit `f3ac0ec97eada1ed35942e99133a6adc7ae0ebc4`; no broad formatting rewrite is warranted.
+- The later developer-reported dry-run across all `lib test` scanned 118 files and reported 101 that would change. That broad result does not identify the paths or justify formatting unrelated files; `--output=none` did not rewrite them.
+- No Dart source files changed in this review. No local files, runtime data, Xcode scheme or unrelated working-tree state were accessed or modified.
+- **Status:** bounded image-chat formatter scope reviewed; no code patch required. The repository-wide formatter gate remains open until the remaining paths are separately scoped. Existing developer-reported 603/603 Flutter suite and 110-info/zero-warning/zero-error analyzer evidence remain attributed to the developer. Batch 6 remains OPEN / NOT ACCEPTED pending actual Apple Silicon MLX and complete device/end-to-end acceptance.
+
 ## 2026-11-17 — Desktop post-fix analyzer and focused image-chat revalidation passed (DEVELOPER-REPORTED)
 
 - Tested revision: `6c48861ae6b027d9cbe91bc1d7c9fa4bed3b2b69` on `main`; developer confirmed `git pull --ff-only origin main` fast-forwarded from `94cf3cf13` to `6c48861ae`.
