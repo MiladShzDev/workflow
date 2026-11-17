@@ -3406,125 +3406,121 @@ class AgentHome extends StatelessWidget {
               borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
             ),
             child: TextField(
-                  controller: controller,
-                  minLines: 2,
-                  maxLines: 6,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    hintText: 'Ask me anything…',
-                    filled: false,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
-                    ),
-                  ),
-                  onSubmitted: (_) {
-                    if (!taskRunning) onSend();
-                  },
+              controller: controller,
+              minLines: 2,
+              maxLines: 6,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                hintText: 'Ask me anything…',
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
                 ),
+              ),
+              onSubmitted: (_) {
+                if (!taskRunning) onSend();
+              },
+            ),
           ),
           if (selectedProviderIds.isNotEmpty)
-                  Padding(
-                    key: const ValueKey<String>('chat-selected-model-rail'),
-                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
-                    child: Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: providers
-                          .where((provider) =>
-                              selectedProviderIds.contains(
-                                provider['id']?.toString(),
-                              ))
-                          .map((provider) {
-                            final providerId = provider['id']?.toString() ?? '';
-                            final specialty =
-                                ChatModelSpecialty.primaryFor(provider);
-                            final active = providerId == selectedProviderId;
-                            return ChatModelChip(
-                              key: ValueKey<String>(
-                                'chat-model-chip-$providerId',
-                              ),
-                              label: _providerModelLabel(provider),
-                              specialty: specialty,
-                              active: active,
-                              enabled: !taskRunning,
-                              onTap: () => onProviderChanged(providerId),
-                              onRemove: () {
-                                final next = Set<String>.from(
-                                  selectedProviderIds,
-                                )..remove(providerId);
-                                onSelectedProviderIdsChanged?.call(next);
-                              },
-                            );
-                          })
-                          .toList(growable: false),
-                    ),
+            Padding(
+              key: const ValueKey<String>('chat-selected-model-rail'),
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: providers
+                    .where((provider) =>
+                        selectedProviderIds.contains(
+                          provider['id']?.toString(),
+                        ))
+                    .map((provider) {
+                      final providerId = provider['id']?.toString() ?? '';
+                      final specialty = ChatModelSpecialty.primaryFor(provider);
+                      final active = providerId == selectedProviderId;
+                      return ChatModelChip(
+                        key: ValueKey<String>('chat-model-chip-$providerId'),
+                        label: _providerModelLabel(provider),
+                        specialty: specialty,
+                        active: active,
+                        enabled: !taskRunning,
+                        onTap: () => onProviderChanged(providerId),
+                        onRemove: () {
+                          final next = Set<String>.from(selectedProviderIds)
+                            ..remove(providerId);
+                          onSelectedProviderIdsChanged?.call(next);
+                        },
+                      );
+                    })
+                    .toList(growable: false),
+              ),
+            ),
+          if (selectedProviderIds.isNotEmpty && selectedProviderId == null)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
+              child: Text(
+                'Select one model chip to activate it for the next message.',
+                key: ValueKey<String>('chat-active-model-guidance'),
+                style: TextStyle(
+                  color: MyAgentTokens.textMuted,
+                  fontSize: 10,
+                ),
+              ),
+            )
+          else if (!providersLoading && providers.isNotEmpty)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(10, 0, 10, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Add a model, then select its chip to use it.',
+                  key: ValueKey<String>('chat-model-selection-guidance'),
+                  style: TextStyle(
+                    color: MyAgentTokens.textMuted,
+                    fontSize: 11,
                   ),
-                if (selectedProviderIds.isNotEmpty && selectedProviderId == null)
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
+                ),
+              ),
+            ),
+          if (pendingAttachmentImageBytes != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: _PendingImageAttachmentPreview(
+                  bytes: pendingAttachmentImageBytes!,
+                  onRemove: onClearAttachment,
+                ),
+              ),
+            )
+          else if (pendingAttachmentName != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+              child: Row(
+                children: [
+                  const Icon(Icons.attach_file_rounded, size: 16),
+                  const SizedBox(width: 6),
+                  Expanded(
                     child: Text(
-                      'Select one model chip to activate it for the next message.',
-                      key: ValueKey<String>('chat-active-model-guidance'),
-                      style: TextStyle(
-                        color: MyAgentTokens.textMuted,
-                        fontSize: 10,
-                      ),
-                    ),
-                  )
-                else if (!providersLoading && providers.isNotEmpty)
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(10, 0, 10, 8),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Add a model, then select its chip to use it.',
-                        key: ValueKey<String>('chat-model-selection-guidance'),
-                        style: TextStyle(
-                          color: MyAgentTokens.textMuted,
-                          fontSize: 11,
-                        ),
-                      ),
+                      pendingAttachmentName!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                if (pendingAttachmentImageBytes != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: _PendingImageAttachmentPreview(
-                        bytes: pendingAttachmentImageBytes!,
-                        onRemove: onClearAttachment,
-                      ),
-                    ),
-                  )
-                else if (pendingAttachmentName != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.attach_file_rounded, size: 16),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            pendingAttachmentName!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        IconButton(
-                          key: const ValueKey<String>('chat-attachment-clear'),
-                          tooltip: 'Remove selected attachment',
-                          visualDensity: VisualDensity.compact,
-                          onPressed: onClearAttachment,
-                          icon: const Icon(Icons.close_rounded, size: 16),
-                        ),
-                      ],
-                    ),
+                  IconButton(
+                    key: const ValueKey<String>('chat-attachment-clear'),
+                    tooltip: 'Remove selected attachment',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onClearAttachment,
+                    icon: const Icon(Icons.close_rounded, size: 16),
                   ),
+                ],
+              ),
+            ),
                 const SizedBox(height: 4),
                 LayoutBuilder(
                   builder: (context, constraints) {
