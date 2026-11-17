@@ -10,7 +10,6 @@ from fastapi.testclient import TestClient
 from agent.inference.chat_asset_manager import ChatAssetManager
 from api.chat_assets import router
 
-
 _PNG = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/6XcAAAAASUVORK5CYII="
 )
