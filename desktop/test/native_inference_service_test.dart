@@ -1863,4 +1863,48 @@ Return only the text actually captured by the trusted local observation mechanis
     },
   );
 
+  test(
+    'requests local image generation and returns only a transient asset',
+    () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/image-generation/generate');
+        expect(request.headers['authorization'], startsWith('Bearer '));
+        final payload = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(payload['model_id'], 'model-id');
+        expect(payload['prompt'], 'A mountain lake at dawn');
+        expect(payload['width'], 768);
+        expect(payload['height'], 768);
+        return http.Response(
+          jsonEncode({
+            'status': 'completed',
+            'asset': {'asset_id': 'asset-id', 'media_type': 'image/png'},
+            'saved': false,
+            'capability_state': 'verified',
+            'generation_enabled': true,
+          }),
+          200,
+        );
+      });
+      final result = await NativeInferenceService.generateImage(
+        activation: {
+          'runtime_id': 'mlxgen_mlx',
+          'model_id': 'model-id',
+          'runtime_fingerprint': List.filled(64, 'a').join(),
+          'model_fingerprint': List.filled(64, 'b').join(),
+        },
+        prompt: 'A mountain lake at dawn',
+        requestId: 'request-id',
+        conversationId: 'conversation-id',
+        width: 768,
+        height: 768,
+        client: client,
+      );
+      expect(result['saved'], isFalse);
+      expect((result['asset'] as Map)['asset_id'], 'asset-id');
+    },
+  );
+
+
 }
