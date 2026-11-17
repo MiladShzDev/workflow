@@ -5699,3 +5699,9 @@ Developer-reported local run of the focused eight-file Chat/provider Flutter reg
 - Focused eight-file Chat/provider Flutter regression suite: developer-reported **45/45 passed**.
 - Scoped seven-path analyzer before the latest style cleanup: **17 info, 0 warning, 0 error**. Three production files received style-only cleanup; post-edit analyzer is pending.
 - Dart formatting remains pending for `desktop/lib/screens/provider_panel.dart` and `desktop/test/screens/provider_panel_dynamic_test.dart`. See `docs/history/VALIDATION_LOG.md` for evidence and scope.
+
+## Latest Chat/provider analyzer state — 2026-11-17
+
+- The previous style cleanup produced 5 warnings and 2 info diagnostics in the developer's follow-up scoped analyzer run. A follow-up correction is committed on `main`; post-correction analyzer validation is pending.
+- Focused Chat/provider regression remains developer-reported 45/45 on the earlier tested revision; rerun after the latest collection-syntax correction is pending.
+- Dart formatting remains open for the Provider panel source and dynamic test.
