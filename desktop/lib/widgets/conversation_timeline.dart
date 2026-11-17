@@ -348,17 +348,19 @@ class _ConversationImageAssetCardState extends State<_ConversationImageAssetCard
   }
 
   void _refresh() {
+    final requestId = widget.requestId;
+    final conversationId = requestId == null ? null : widget.conversationId;
     _bytesFuture = widget.initialBytes != null
         ? Future<Uint8List>.value(widget.initialBytes)
         : ChatImageAssetService.getBytes(
             assetId: widget.assetId,
-            requestId: widget.requestId,
-            conversationId: widget.conversationId,
+            requestId: requestId,
+            conversationId: conversationId,
           );
     _metadataFuture = ChatImageAssetService.getMetadata(
       assetId: widget.assetId,
-      requestId: widget.requestId,
-      conversationId: widget.conversationId,
+      requestId: requestId,
+      conversationId: conversationId,
     );
   }
 
