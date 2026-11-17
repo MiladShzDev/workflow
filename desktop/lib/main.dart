@@ -911,6 +911,7 @@ class _AgentShellState extends State<AgentShell> {
     final generation = ++_conversationLoadGeneration;
     setState(() {
       activeConversationId = id;
+      selectedChatProviderByTask.clear();
       selectedChatProviderIds.clear();
 
       conversationStarted = true;
