@@ -79,7 +79,7 @@ A selection is an opaque pair:
 
 All four values bind capability evidence to one exact runtime/model artifact pair. A changed runtime or model fingerprint is a different selection and must be re-probed/re-verified. These identifiers are not filesystem paths. The Backend resolves them through its existing managed model/runtime inventory and applies the existing path, digest, signature and runtime-verification rules. The Desktop must not send arbitrary executable paths or ask the model to choose another model.
 
-Batch 1 adds a pure Backend capability contract and registry. It does not yet populate the registry from model discovery or dispatch generation/editing.
+Batch 1 added a pure Backend capability contract and registry. Batch 3 now adds the MLX-Gen image-generation adapter and API. Activation reports capability as `declared`; only a successful local generation registers the exact model/runtime pair as `VERIFIED`. Local tests and real Apple Silicon acceptance remain pending.
 
 ## 6. Request identity and payload boundary
 
@@ -124,7 +124,7 @@ No failure category permits cloud fallback, automatic model substitution or a se
 |---|---|---|
 | Text generation | Local GGUF and Local Ollama adapters exist | Existing behavior retained |
 | Image understanding | GGUF vision and Ollama vision paths exist with capability checks | Existing behavior retained; registry contract added |
-| Image generation | No accepted local generation adapter/runtime found in the reviewed source | Not executable; capability remains unavailable |
+| Image generation | MLX-Gen 0.38.0 adapter, managed model-package reuse, exact activation and transient output API are committed; local validation and real Apple Silicon generation are pending | Source implementation exists; capability remains unaccepted until successful real generation registers exact model/runtime evidence |
 | Image editing | No accepted local editing adapter/runtime found in the reviewed source | Not executable; capability remains unavailable |
 | Chat asset lifecycle | Backend ChatAssetManager, authenticated local API, transient ownership/TTL and explicit generated-output save | Backend lifecycle source committed; local validation and inference/UI integration pending |
 
