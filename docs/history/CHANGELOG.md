@@ -605,3 +605,10 @@
 
 - Updated the Widget test to assert each speech-specialty heading while it is actually visible, rather than expecting multiple off-screen lazy-list children to remain mounted simultaneously.
 - Test-only commit: b44190494f9919987e8fe365749a5daec948ec05. Local focused Flutter revalidation is pending; no PASS is claimed.
+
+
+### 2026-11-17 — Focused Chat/provider regression suite validated
+
+- Developer-reported focused eight-file Flutter suite passed: **45/45 tests** (`00:05 +45: All tests passed!`). This includes the model-picker lazy-list scrolling/assertion regression.
+- Dependency resolution completed; 22 newer package versions remain outside current dependency constraints. No dependency changes were made.
+- This closes only the focused eight-file regression gate. Analyzer, formatter, full Desktop suite, and platform/device acceptance remain separate gates. See `docs/history/VALIDATION_LOG.md`.
