@@ -1,3 +1,10 @@
+## 2026-11-17 — Batch 3 Local AI Setup image model UI source committed (LOCAL VALIDATION PENDING)
+
+- The visible Local AI Setup screen now includes Hugging Face text-to-image discovery, pinned MLX package file review/download, downloaded image-model inventory and exact revision activation.
+- The implementation reuses the existing package task/downloader and managed model store. Activation remains `declared`; only a successful real generation can verify capability.
+- Backend and Desktop regression source has been added, but local execution/formatting and real Apple Silicon runtime validation remain pending. Unified Chat generation controls and end-to-end asset save remain open.
+- See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`, `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`, `docs/roadmap/MULTIMODAL_CHAT_DELIVERY_PLAN.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — Batch 2 Image Asset Management focused Backend validation passed
 
 - Developer pulled through `638558906ec72f9387af027c6f849601a1210cdd` and reran the three focused Backend unittest modules: **51/51 passed**.
