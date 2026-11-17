@@ -67,6 +67,39 @@ void main() {
     expect(find.byType(Image), findsOneWidget);
   });
 
+  testWidgets('renders a generated assistant image without exposing its asset marker', (tester) async {
+    const assetId = 'ast_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+    final imageBytes = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/6XcAAAAASUVORK5CYII=',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: [
+              {
+                'role': 'assistant',
+                'content': 'Here is the generated result.\\n[MYAGENT_IMAGE_ASSET:$assetId]',
+                'image_asset_id': assetId,
+                'image_bytes': imageBytes,
+                'image_saved': false,
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(
+      find.byKey(const ValueKey<String>('conversation-generated-image-$assetId')),
+      findsOneWidget,
+    );
+    expect(find.text('Here is the generated result.'), findsOneWidget);
+    expect(find.textContaining('MYAGENT_IMAGE_ASSET'), findsNothing);
+    expect(find.byType(Image), findsOneWidget);
+  });
+
   testWidgets('shows loading and retryable error states', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
