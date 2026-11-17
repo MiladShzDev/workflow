@@ -483,3 +483,9 @@
 - The test formatting edit remains local and awaits diff review/synchronization to main.
 
 - Synchronized the reviewed formatting-only cleanup in `desktop/test/unified_image_chat_controls_test.dart` to `main` (`181c319216a84405079cd9b31e10df0d2fe0e647`).
+
+## 2026-11-17 — Desktop image asset analyzer cleanup
+
+- Replaced conditional map entries with null-aware entries and endpoint string concatenation with interpolation in the Chat image asset service; removed a redundant typed-data test import.
+- Commits: `b7daa86ab78ce334d783e7c908c410c25dcc81f6`, `0efc1733e38806179897517219e482e4bab0c7c1`.
+- Local revalidation is pending; no new test/analyzer PASS is claimed.
