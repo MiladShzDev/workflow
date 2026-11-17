@@ -1,3 +1,12 @@
+## 2026-11-17 — Batch 4 focused Ruff validation passed (developer-reported)
+
+- Developer pulled main through commit 8c4af93fd97a5de9ab52a0dd1cd04993dc87d5d1 and ran Ruff 0.17.5 from backend/ against the six Batch 4 Backend files using the documented six-file `python -m ruff check` command.
+- Result: **PASS — All checks passed!** (zero Ruff findings).
+- The final Ruff correction removed one excess blank line between the import block and _IDENTIFIER; commit: 8c4af93fd97a5de9ab52a0dd1cd04993dc87d5d1.
+- Evidence provenance: terminal output supplied by the developer; the assistant did not execute Ruff locally.
+- Previously supplied focused Backend unit tests remain **51/51 PASS** and focused Desktop service tests **71/71 PASS**; targeted Backend compileall also completed without errors. These are separate developer-reported validations.
+- **Status:** focused Backend Ruff PASS. Batch 4 remains **not accepted** pending real Apple Silicon image-to-image/inpainting validation, visual QA, save/reload and target-device failure-path checks.
+
 ## 2026-11-17 — Batch 4 Ruff findings addressed in source; local rerun pending
 
 - Developer installed Ruff 0.17.5 in the Backend virtual environment and ran the six-file focused lint command. The first run reported **24 findings** (13 auto-fixable), including import formatting, unnecessary UTF-8 encode arguments, deprecated asyncio timeout alias use, broad capability-resolution exception handling, intentional `ValueError` type-contract checks and a nested test context manager.
