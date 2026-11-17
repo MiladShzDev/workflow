@@ -471,3 +471,8 @@
 - Triaged the full developer-provided analyzer output: 110 info diagnostics, no warnings/errors. Kept unrelated legacy/style diagnostics out of this bounded patch.
 - Replaced deprecated `DropdownButtonFormField.value` usage in the model and task selectors with `initialValue`; selection-sensitive keys preserve externally driven changes. Added a widget regression for model/task selection updates.
 - Commits: `5819a21bdab18b9734aec9ad0d0eae33f48ddbaf`, `b802cd98a83c2ab7699e78e22f2e576649de2fcc`. Local validation after these commits is pending.
+
+## 2026-11-17 — Image-chat dropdown follow-up validation
+
+- Focused widget test reported by developer: 3 passed. Full Desktop analyzer reports 108 info diagnostics and no warning/error diagnostics; the two deprecated dropdown findings are gone.
+- Formatter check identified one test file needing formatting. Since check-only mode was used, formatting has not yet been applied; formatter gate remains pending.
