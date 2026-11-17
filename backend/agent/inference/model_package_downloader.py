@@ -108,7 +108,10 @@ class HuggingFaceModelPackageDownloader:
         model_store_root: str | Path, consent_granted: bool,
         hf_token: str | None = None,
         progress_callback: Callable[[int, int | None, str], None] | None = None,
+        package_type: str = "gguf",
     ) -> dict[str, Any]:
+        if package_type not in {"gguf", "mlx_image"}:
+            raise ModelPackageDownloadError("unsupported_model_package_type")
         if consent_granted is not True:
             raise ModelPackageDownloadError("explicit_download_consent_required")
         if hf_token is not None and (not isinstance(hf_token, str) or not re.fullmatch(r"hf_[A-Za-z0-9._~+/-]{10,4096}={0,2}", hf_token)):
@@ -123,7 +126,7 @@ class HuggingFaceModelPackageDownloader:
         folder = self.model_directory(model_store_root, repo_id, revision)
         manifest = folder / ".myagent-package.json"
         manifest_data = {
-            "repo_id": repo_id, "revision": revision,
+            "repo_id": repo_id, "revision": revision, "package_type": package_type,
             "files": [{"filename": n, "sha256": h, "size_bytes": s} for n, h, s in validated],
         }
         if manifest.is_symlink():
@@ -272,43 +275,41 @@ class HuggingFaceModelPackageDownloader:
             partial.unlink()
             total_done += received
             results.append({"filename": filename, "path": str(destination), "size_bytes": received, "sha256": actual})
-        # Digest verification is necessary but not sufficient: every GGUF
-        # artifact must also have a structurally valid, bounded metadata header
-        # before the package is published to the managed-model inventory.
-        from agent.inference.gguf_parser import GGUFMetadataParser, GGUFParseError
-
-        gguf_files = [item for item in results if item["filename"].lower().endswith(".gguf")]
-        if not gguf_files:
-            raise ModelPackageDownloadError("model_package_contains_no_gguf")
+        # GGUF packages retain their existing parser gate. MLX image packages
+        # are source-model snapshots consumed by MLX-Gen; every file has already
+        # passed the same pinned-revision SHA-256 and size verification above.
         prepared = []
-        parser = GGUFMetadataParser()
-        for item in gguf_files:
-            artifact = folder.joinpath(*item["filename"].split("/"))
-            try:
-                metadata = await asyncio.to_thread(parser.parse, artifact)
-            except (GGUFParseError, OSError, ValueError) as exc:
-                raise ModelPackageDownloadError("model_package_gguf_validation_failed") from exc
-            prepared.append({
-                "filename": item["filename"],
-                "version": metadata.version,
-                "tensor_count": metadata.tensor_count,
-                "metadata_kv_count": metadata.metadata_kv_count,
-                "architecture": metadata.architecture,
-                "model_name": metadata.model_name,
-                "context_length": metadata.context_length,
-                "block_count": metadata.block_count,
-                "embedding_length": metadata.embedding_length,
-                "file_type": metadata.file_type,
-                "tokenizer_model": metadata.tokenizer_model,
-            })
+        if package_type == "gguf":
+            from agent.inference.gguf_parser import GGUFMetadataParser, GGUFParseError
+            gguf_files = [item for item in results if item["filename"].lower().endswith(".gguf")]
+            if not gguf_files:
+                raise ModelPackageDownloadError("model_package_contains_no_gguf")
+            parser = GGUFMetadataParser()
+            for item in gguf_files:
+                artifact = folder.joinpath(*item["filename"].split("/"))
+                try:
+                    metadata = await asyncio.to_thread(parser.parse, artifact)
+                except (GGUFParseError, OSError, ValueError) as exc:
+                    raise ModelPackageDownloadError("model_package_gguf_validation_failed") from exc
+                prepared.append({
+                    "filename": item["filename"], "version": metadata.version,
+                    "tensor_count": metadata.tensor_count, "metadata_kv_count": metadata.metadata_kv_count,
+                    "architecture": metadata.architecture, "model_name": metadata.model_name,
+                    "context_length": metadata.context_length, "block_count": metadata.block_count,
+                    "embedding_length": metadata.embedding_length, "file_type": metadata.file_type,
+                    "tokenizer_model": metadata.tokenizer_model,
+                })
 
         completion = folder / ".myagent-package-complete.json"
         if completion.is_symlink():
             raise ModelPackageDownloadError("unsafe_package_completion_marker")
+        completion_status = (
+            "downloaded_digest_verified_and_gguf_validated"
+            if package_type == "gguf" else "downloaded_and_digest_verified"
+        )
         marker_data = {
-            "repo_id": repo_id, "revision": revision, "files": results,
-            "gguf_metadata": prepared,
-            "status": "downloaded_digest_verified_and_gguf_validated",
+            "repo_id": repo_id, "revision": revision, "package_type": package_type,
+            "files": results, "gguf_metadata": prepared, "status": completion_status,
         }
         fd, temp_marker = tempfile.mkstemp(prefix=".complete-", dir=folder)
         try:
@@ -320,7 +321,7 @@ class HuggingFaceModelPackageDownloader:
         finally:
             Path(temp_marker).unlink(missing_ok=True)
         return {
-            "status": "downloaded_digest_verified_and_gguf_validated", "model_id": repo_id,
+            "status": completion_status, "package_type": package_type, "model_id": repo_id,
             "revision": revision, "model_directory": str(folder),
             "files": results, "gguf_metadata": prepared, "bytes_received": total_done,
             "total_bytes": total_expected or None, "generation_enabled": False,
