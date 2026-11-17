@@ -1,3 +1,11 @@
+## 2026-11-17 — Batch 6 Desktop post-fix revalidation update (focused PASS; device acceptance pending)
+
+- Developer-reported `flutter analyze --no-pub` after pulling main: **110 info diagnostics, zero warnings and zero errors**. The previous three warnings are resolved; remaining informational lints are not treated as a clean analyzer result.
+- Developer-reported focused Flutter image-chat/native-inference/Timeline suite: **102/102 PASS**.
+- Earlier full Flutter suite remains developer-reported **603/603 PASS**; it was not rerun in this update. Formatter evidence remains scoped to the 11 targeted Dart files.
+- Exact commands, tested revision and evidence provenance are recorded in `docs/history/VALIDATION_LOG.md`.
+- **Batch 6 remains OPEN / NOT ACCEPTED.** Real Apple Silicon MLX execution, exact capability evidence, RAM/latency, visual quality, stability, offline/network isolation, cancellation/process cleanup and the complete ordinary-Chat text/vision/generation/edit/save/reload flow remain pending. See `docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md`.
+
 ## 2026-11-17 — Batch 6 software validation update (Backend PASS; device acceptance pending)
 
 - Developer-reported Backend focused Ruff 0.17.5 check across 11 image-generation, capability, asset and lifecycle files: **All checks passed!**
