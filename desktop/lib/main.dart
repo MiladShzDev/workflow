@@ -20,6 +20,7 @@ import 'services/task_service.dart';
 import 'services/provider_definition_service.dart';
 import 'models/gguf_artifact_policy.dart';
 import 'models/chat_attachment_policy.dart';
+import 'models/chat_image_task_policy.dart';
 import 'services/native_inference_service.dart';
 import 'services/chat_image_asset_service.dart';
 import 'services/computer_use_ingress_service.dart';
@@ -436,15 +437,13 @@ class _AgentShellState extends State<AgentShell> {
         throw const FormatException('Image model activation returned an invalid selection.');
       }
       final hasSource = _selectedImageSourceAssetId != null || attachmentIsImage;
-      task = _imageTaskMode == 'auto'
-          ? (hasSource ? 'edit' : 'generate')
-          : _imageTaskMode;
+      task = ChatImageTaskPolicy.resolveTask(
+        selection: _imageTaskMode,
+        hasSourceImage: hasSource,
+      );
       String? sourceAssetId;
       String? sourceEditMode;
       if (task == 'edit') {
-        if (!hasSource) {
-          throw StateError('Select or attach a source image before choosing Edit.');
-        }
         if (attachmentIsImage) {
           setState(() => _imageProgressLabel = 'Registering the source image in this conversation…');
           final mediaType = attachment!['media_type']?.toString();
@@ -467,15 +466,7 @@ class _AgentShellState extends State<AgentShell> {
         if (editing is! Map || editing['supported'] != true || modes is! List) {
           throw StateError('The manually selected model has no verified image-edit capability. No other model was selected.');
         }
-        final supportedEditMode = modes.contains('edit')
-            ? 'edit'
-            : modes.contains('variation')
-                ? 'variation'
-                : null;
-        if (supportedEditMode == null) {
-          throw StateError('The selected model does not support a source-image operation. No other model was selected.');
-        }
-        sourceEditMode = supportedEditMode;
+        sourceEditMode = ChatImageTaskPolicy.resolveSourceEditMode(modes);
       }
       if (!mounted || activeRequestId != requestId) return;
       setState(() => _imageProgressLabel = task == 'edit'
