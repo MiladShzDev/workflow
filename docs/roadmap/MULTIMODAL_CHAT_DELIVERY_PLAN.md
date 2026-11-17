@@ -2,12 +2,12 @@
 
 **Architecture decision:** ADR-083
 **Contract:** `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`
-**Status:** Batch 1 focused validation confirmed; Batch 2 focused Backend validation passed; Batch 3 local/runtime validation pending; Batch 4 focused Backend tests (51/51), Desktop service tests (71/71), targeted compileall and six-file Ruff check passed (developer-reported); hardware acceptance remains pending
-**Execution policy:** local only · manual selection · highest quality
+**Status:** Batch 1 focused validation confirmed; Batch 2 focused Backend validation passed; Batch 3 local/runtime validation pending; Batch 4 focused Backend tests (51/51), Desktop service tests (71/71), targeted compileall and six-file Ruff check passed (developer-reported); Batch 5 source implementation committed on main with local validation pending; hardware and end-to-end acceptance remain deferred to Batch 6
+**Execution policy:** local only · exact model selected manually · explicit or source-bounded Auto capability task mode · highest quality
 
 ## Product outcome
 
-One ordinary Chat conversation supports text generation, image understanding, image generation and image editing through explicitly selected local models/runtimes. The user chooses the capability and exact local model. No remote/cloud execution, automatic routing, model substitution or fallback is allowed.
+One ordinary Chat conversation supports text generation, image understanding, image generation and image editing through exact user-selected local models/runtimes. The user explicitly enters image mode and selects the exact image model; task may be explicit or inferred from source-image presence within that selected model's verified capabilities. No remote/cloud execution, automatic model selection, model substitution or fallback is allowed.
 
 This is a target, not a claim that all four capabilities currently work. Repository review found current Local GGUF/Ollama text generation and bounded image-understanding routes. It did not establish an accepted local image-generation or image-editing runtime.
 
@@ -68,13 +68,21 @@ This is a target, not a claim that all four capabilities currently work. Reposit
 - [ ] Provision the pinned runtime and verify image-to-image and inpainting on exact models that report those capabilities; complete visual QA and save/reload checks.
 - [ ] Validate cancellation, timeout, low-memory refusal and offline network behavior on target Apple Silicon.
 
-### Batch 5 — Unified Chat orchestration and UI
+### Batch 5 — Unified Chat orchestration and UI (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
-- One conversation surface with explicit task and model selection.
-- Manual selection is visible and bound to each request.
-- Stage status/progress and partial-success reporting.
-- No auto-fallback, duplicate generation or hidden second execution.
-- Keep Computer Use text-only and isolated.
+- [x] Add an image-mode entry point to the ordinary Chat composer without changing the existing text/vision provider path.
+- [x] Require explicit selection of one exact downloaded local image model; do not auto-select, rank, substitute or fall back to another model.
+- [x] Add explicit Generate/Edit choices and a user-visible Auto capability mode: infer generation when no source image exists; infer source editing when an attached or saved source image exists.
+- [x] Constrain source editing to modes reported by the exact selected model (`edit` preferred, otherwise `variation`); unsupported capability fails closed.
+- [x] Render transient generated output inside the conversation and persist an opaque asset marker so explicitly saved images can be reloaded from transcript history.
+- [x] Provide a saved-image library picker and reuse saved output as a later source image.
+- [x] Add stage-level progress, request-scoped HTTP cancellation, Backend disconnect monitoring/process cancellation, stable diagnostic messages and partial-success reporting when generation finishes but preview retrieval fails.
+- [x] Keep generated outputs transient until the user explicitly saves them; preserve source assets and lineage.
+- [x] Keep Computer Use text-only and isolated.
+- [ ] Developer-local Flutter formatting, analyzer and focused Desktop tests for the new asset service, composer controls and existing Native Inference regressions.
+- [ ] Developer-local Backend focused image API/cancellation regression suite and targeted compileall.
+- [ ] Developer-local full-range diff-check and review of the final local test evidence.
+- [ ] End-to-end, real Apple Silicon model/visual, persistence/restart and packaged acceptance are deferred to Batch 6.
 
 ### Batch 6 — End-to-end acceptance
 
