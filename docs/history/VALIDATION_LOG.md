@@ -15,7 +15,7 @@
 ```bash
 python -m unittest tests.test_multimodal_capabilities -v
 python -m compileall -q agent/inference/multimodal_capabilities.py tests/test_multimodal_capabilities.py
-git show --check --oneline HEAD
+git diff --check 570a090178ac0b71d5e8eb7a9ffe057c27e9b6d0..HEAD
 ```
 
 **Expected coverage:** fixed local/manual/highest-quality policy; remote/automatic/fallback rejection; exact selected model/runtime resolution; declared-only capability rejection; missing model/capability fail-closed behavior; duplicate profile and malformed identity rejection.
