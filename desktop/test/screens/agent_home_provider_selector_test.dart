@@ -353,7 +353,7 @@ void main() {
     expect(find.byKey(const ValueKey<String>('chat-selected-model-rail')), findsOneWidget);
     expect(find.text('Qwen2.5-7B-Instruct'), findsOneWidget);
     expect(find.text('Coding'), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('chat-model-selection-guidance')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('chat-active-model-guidance')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
     await tester.pump(const Duration(milliseconds: 500));
