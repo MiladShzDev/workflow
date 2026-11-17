@@ -9,7 +9,7 @@
 The Composer owns three model-selection surfaces:
 1. **Add Model action** — a compact outlined action in the existing Composer toolbar.
 2. **Specialty picker dialog** — searchable, scrollable groups. Sections are stable even when empty. Each model row shows its display name, provider/local marker, capability summary and whether this Chat build can execute it.
-3. **Selected model rail** — wrapping specialty-coloured chips below the prompt field and above attachment/image controls. The active model is visually stronger and drives the next ordinary message; other chips remain selected but inactive.
+3. **Selected model rail** — wrapping specialty-coloured chips immediately below (outside) the dark prompt input, while remaining inside the surrounding glass Composer frame. The active model is visually stronger and drives the next ordinary message; other chips remain selected but inactive.
 
 ## State ownership
 
@@ -17,11 +17,15 @@ The Composer owns three model-selection surfaces:
 
 ## Classification
 
-Use canonical Provider capability IDs. One Provider can be displayed in multiple specialty sections; its stable Provider ID prevents duplicate selection. Unknown capabilities do not imply support. Local GGUF auxiliary projector files remain excluded by the existing artifact policy.
+Use canonical Provider capability IDs. One Provider can be displayed in multiple specialty sections; its stable Provider ID prevents duplicate selection. Unknown capabilities do not imply support. Local GGUF projector files remain excluded as standalone models. When exactly one regular adjacent `mmproj` sidecar exists, Desktop attaches its path as separate Provider metadata and shows its filename in Provider management and the Add Model picker.
 
 ## Execution compatibility
 
-The current ordinary message path still dispatches one selected Provider. Existing image generation remains on its exact local image model path. Image understanding continues through the current attachment policy. Speech, audio, video and embeddings groups remain unavailable until their request/response and adapter contracts exist. Computer Use remains separate.
+The current ordinary message path still dispatches one selected Provider. A selected GGUF Provider with a separate adjacent `mmproj` sidecar advertises Vision and automatically accepts supported image attachments through the existing GGUF vision route; there is no Local Image Mode toggle in the Composer. Image generation remains a separate setup/runtime workflow and is not exposed as an ordinary Chat Provider capability. Speech, audio, video and embeddings groups remain unavailable until their request/response and adapter contracts exist. Computer Use remains separate.
+
+## Composer layout
+
+The dark inset surface contains only the prompt field. Selected-model chips, activation guidance, attachment preview and Composer actions sit below that dark surface as siblings inside the glass frame. This keeps model chips visually outside the black prompt field while preserving one glass Composer surface.
 
 ## Visual language
 
