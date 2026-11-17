@@ -5,22 +5,14 @@
 - Provider management and the `+ Add Model` picker display the projector separately; it remains excluded as a standalone model. The Local Image Mode toggle was removed from the Chat Composer; vision image attachments use the selected Provider automatically.
 - Selected-model chips now sit below the dark prompt field, as a sibling surface inside the outer glass Composer frame.
 - Added regression source for provider registration/list enrichment, ambiguous-sidecar pruning, Provider detail display, picker vision admission/sidecar label, image attachment gating, removed Composer toggle and chip layout. The pre-existing `agent_home_provider_selector_test.dart` was restored unchanged on `main` so the developer's local formatter-only modification to that file remains isolated; the new vision/layout Widget coverage lives in `agent_home_vision_provider_test.dart`.
-- **Validation status: NOT RUN by assistant.** Run the focused Flutter commands below from `desktop/`; then run the full suite and analyzer as needed. No formatter, test, analyzer, real-model or macOS visual PASS is claimed.
+- **Validation status: NOT RUN by assistant.** Run the focused Flutter tests and analyzer below from `desktop/`; then run the full suite as needed. No formatter, test, analyzer, real-model or macOS visual PASS is claimed.
 
   ```bash
-  dart format --output=none --set-exit-if-changed \
-    lib/main.dart lib/models/chat_attachment_policy.dart \
-    lib/services/provider_definition_service.dart \
-    lib/widgets/chat_model_selection.dart \
-    test/models/chat_attachment_policy_test.dart \
-    test/services/provider_definition_service_test.dart \
-    test/screens/provider_panel_dynamic_test.dart \
-    test/screens/agent_home_vision_provider_test.dart
   flutter test \
     test/models/chat_attachment_policy_test.dart \
     test/services/provider_definition_service_test.dart \
     test/screens/provider_panel_dynamic_test.dart \
-    test/screens/agent_home_provider_selector_test.dart
+    test/screens/agent_home_vision_provider_test.dart
   flutter analyze --no-pub \
     lib/main.dart lib/models/chat_attachment_policy.dart \
     lib/services/provider_definition_service.dart \
