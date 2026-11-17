@@ -1,3 +1,14 @@
+## 2026-11-17 — Downloaded GGUF to Chat Provider registration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Source changes replace the inert Downloaded Models **Select** control with **Add to chat**, which registers the exact managed GGUF path as an enabled local Provider definition. The UI prevents duplicate taps, reflects successful/already-present registration and reports errors.
+- `ProviderDefinitionService.createLocalGguf` centralizes the registration contract and is reused by Settings → Providers. It preserves the exact absolute path, stable local Provider ID, existing GGUF generation endpoint, request body and chat/text-generation capabilities; it rejects relative paths and auxiliary projector sidecars.
+- Added service tests covering the exact registration payload and rejection of projector/relative paths. No local tests or analyzer commands were run by the assistant; no PASS is claimed.
+- Developer validation from `desktop/`:
+  - `dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart lib/screens/provider_panel.dart lib/services/provider_definition_service.dart test/services/provider_definition_service_test.dart`
+  - `flutter test test/services/provider_definition_service_test.dart test/screens/provider_panel_dynamic_test.dart`
+  - `flutter analyze --no-pub lib/screens/native_inference_screen.dart lib/screens/provider_panel.dart lib/services/provider_definition_service.dart`
+- This action only registers a Provider; it does not load or run the model. Runtime verification, available-memory checks and real generation remain separate gates.
+
 ## 2026-11-17 — Developer-confirmed targeted image-chat formatter gate passed
 
 - Developer pulled `main` successfully from `2b9ca1fd5` to `25cf70c74` using `git pull --ff-only origin main`.
