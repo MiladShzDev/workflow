@@ -18,7 +18,9 @@ _PNG = base64.b64decode(
 
 
 class _LifecycleImageAdapter:
-    async def generate(self, *, activation, prompt, request_id, conversation_id, asset_manager, **_kwargs):
+    async def generate(
+        self, *, activation, prompt, request_id, conversation_id, asset_manager, **_kwargs,
+    ):
         asset = asset_manager.create_transient(
             _PNG,
             "image/png",
@@ -93,6 +95,7 @@ class MultimodalChatImageLifecycleTests(unittest.TestCase):
         }
         app.include_router(image_generation_router)
         app.include_router(chat_assets_router)
+        self.app = app
         self.client = TestClient(app)
         self.auth_patch = patch("api.local_client_auth._LOCAL_CLIENT_TOKEN", "a" * 64)
         self.adapter_patch = patch(
@@ -190,7 +193,7 @@ class MultimodalChatImageLifecycleTests(unittest.TestCase):
         # outputs survive; transient source/generated entries are gone.
         self.manager.close()
         restarted_manager = ChatAssetManager(self.root)
-        self.client.app.state.chat_asset_manager = restarted_manager
+        self.app.state.chat_asset_manager = restarted_manager
         reloaded = restarted_manager.get_bytes(edited_id)
         self.assertEqual(reloaded, (_PNG, "image/png"))
         transient_after_restart = self.client.get(
