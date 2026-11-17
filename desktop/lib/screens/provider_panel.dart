@@ -403,11 +403,12 @@ class _ProviderPanelState extends State<ProviderPanel> {
       final config = provider['configuration'] is Map ? Map<String, dynamic>.from(provider['configuration'] as Map) : const <String, dynamic>{};
       final gguf = config['model_kind'] == 'gguf';
       setState(() {
-        currentView = Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+        currentView = SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
               Text(
                 provider['display_name']?.toString() ?? 'Local AI Provider',
                 style: Theme.of(context).textTheme.headlineSmall,
@@ -432,7 +433,8 @@ class _ProviderPanelState extends State<ProviderPanel> {
                   title: const Text('Separate mmproj vision sidecar'),
                   subtitle: SelectableText(config['mmproj_path'] as String),
                 ),
-            ],
+              ],
+            ),
           ),
         );
       });
