@@ -15,6 +15,7 @@ from api.conversations import router as conversations_router
 from api.computer_use_approvals import approval_store, router as computer_use_approvals_router
 from api.computer_use_disclosures import router as computer_use_disclosures_router
 from api.computer_use_diagnostics import router as computer_use_diagnostics_router
+from api.chat_assets import router as chat_assets_router
 from api.metrics import router as metrics_router
 from api.native_inference import router as native_inference_router
 from api.provider_definitions import router as provider_definitions_router
@@ -47,6 +48,9 @@ async def lifespan(_app: FastAPI):
                 try:
                     container.cleanup_expired_computer_use_payloads()
                     container.computer_use_session_store.expire_due_sessions()
+                    asset_manager = getattr(_app.state, "chat_asset_manager", None)
+                    if asset_manager is not None:
+                        asset_manager.cleanup_expired()
                 except Exception:
                     logger.exception("Computer Use payload expiry sweep failed")
 
@@ -61,6 +65,9 @@ async def lifespan(_app: FastAPI):
                 except asyncio.CancelledError:
                     pass
         finally:
+            asset_manager = getattr(_app.state, "chat_asset_manager", None)
+            if asset_manager is not None:
+                asset_manager.close()
             container.close()
 
 
@@ -115,3 +122,4 @@ app.include_router(provider_capability_profiles_router)
 app.include_router(events_router)
 app.include_router(metrics_router)
 app.include_router(native_inference_router)
+app.include_router(chat_assets_router)
