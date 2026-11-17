@@ -110,6 +110,37 @@ void main() {
     expect(provider['configuration']['mmproj_path'], projector.path);
   });
 
+  test('list does not advertise vision when adjacent projector files are ambiguous', () async {
+    final directory = await Directory.systemTemp.createTemp('gguf-vision-ambiguous-');
+    addTearDown(() => directory.delete(recursive: true));
+    final model = File('${directory.path}/model.gguf');
+    await model.writeAsBytes([1]);
+    await File('${directory.path}/mmproj-a.gguf').writeAsBytes([2]);
+    await File('${directory.path}/mmproj-b.gguf').writeAsBytes([3]);
+
+    ProviderDefinitionService.setHttpClient(
+      MockClient((request) async => http.Response(jsonEncode({
+        'providers': [{
+          'id': 'ambiguous-gguf',
+          'display_name': 'Ambiguous GGUF',
+          'provider_type': 'local',
+          'enabled': true,
+          'capabilities': ['chat', 'text-generation', 'vision', 'image-input'],
+          'configuration': {
+            'model_kind': 'gguf',
+            'model_path': model.path,
+            'mmproj_path': '${directory.path}/mmproj-a.gguf',
+          },
+        }],
+      }), 200)),
+    );
+
+    final provider = (await ProviderDefinitionService.list()).single;
+    expect(provider['capabilities'], isNot(contains('vision')));
+    expect(provider['capabilities'], isNot(contains('image-input')));
+    expect(provider['configuration'], isNot(contains('mmproj_path')));
+  });
+
   test('list validates dynamic provider definitions', () async {
     ProviderDefinitionService.setHttpClient(
       MockClient((request) async {
