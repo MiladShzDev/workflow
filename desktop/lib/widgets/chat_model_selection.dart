@@ -200,7 +200,7 @@ class ChatModelSpecialty {
 
   static ChatModelSpecialty primaryFor(Map<String, dynamic> provider) {
     final specialties = forProvider(provider);
-    for (final id in const ['vision', 'coding', 'text', 'image']) {
+    for (final id in const ['vision', 'text', 'image']) {
       for (final specialty in specialties) {
         if (specialty.id == id) return specialty;
       }
@@ -508,6 +508,7 @@ class ChatModelChip extends StatelessWidget {
     super.key,
     required this.label,
     required this.specialty,
+    this.taskRoleSummary,
     required this.active,
     required this.enabled,
     this.onTap,
@@ -516,6 +517,7 @@ class ChatModelChip extends StatelessWidget {
 
   final String label;
   final ChatModelSpecialty specialty;
+  final String? taskRoleSummary;
   final bool active;
   final bool enabled;
   final VoidCallback? onTap;
@@ -568,7 +570,7 @@ class ChatModelChip extends StatelessWidget {
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                         )),
-                    Text(specialty.label,
+                    Text(taskRoleSummary ?? specialty.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(color: color, fontSize: 9)),
