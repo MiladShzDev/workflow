@@ -1,3 +1,26 @@
+## 2026-11-17 — Batch 6 Backend full local software validation passed (DEVELOPER-REPORTED)
+
+- Tested source revision: `9588d7940139712127a9bbbc6c1d80ecf993fae0` on `main` (the developer pulled the latest Ruff formatting corrections before these runs).
+- From `backend/`, focused Ruff 0.17.5 command covering 11 files:
+  ```bash
+  python -m ruff check agent/inference/chat_asset_manager.py agent/inference/image_generation_mlx.py agent/inference/multimodal_capabilities.py api/image_generation.py api/chat_assets.py tests/test_chat_asset_api.py tests/test_chat_asset_manager.py tests/test_image_generation_mlx.py tests/test_image_generation_api.py tests/test_multimodal_chat_image_lifecycle.py tests/test_multimodal_capabilities.py
+  ```
+  Result: **PASS — All checks passed!**
+- Full Backend test suite:
+  ```bash
+  python -m unittest discover -s tests -p 'test_*.py' -v
+  ```
+  Result: **3,233 tests run in 14.990s; OK; 11 skipped; no failures or errors.**
+- Syntax compilation:
+  ```bash
+  python -m compileall -q agent api core tests
+  ```
+  Result: **PASS** — command completed with no output or reported errors.
+- Evidence provenance: terminal output supplied by the developer. The assistant did not execute these local commands.
+- Earlier Batch 6 Desktop evidence remains: focused Flutter suite **102/102 PASS** and full `flutter test` **603/603 PASS** (developer-reported). `flutter analyze` had **115 diagnostics** (no errors reported), so analyzer is not recorded as clean; formatter follow-up remains pending.
+- **Software validation status:** Backend Ruff, full unittest suite and compileall **PASS**; Desktop focused/full tests **PASS**; Desktop analyzer/formatter follow-up **PENDING**.
+- **Batch 6 / Native Inference acceptance remains OPEN / NOT ACCEPTED.** Real Apple Silicon MLX execution, exact model/runtime capability evidence, latency/RAM, image quality, repeated-run stability, offline/network isolation, cancellation/resource cleanup, and complete ordinary-Chat text → vision → generation → edit → explicit save/reload scenario remain unverified. Follow `docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md`.
+ 
 ## 2026-11-17 — Batch 6 developer-reported Flutter full-suite failure and fixture correction
 
 - Developer ran the full Flutter suite: **602 passed, 1 failed**. The only reported failure was the new ConversationTimeline generated-image widget test, which threw FormatException inside base64Decode before the widget was constructed.
