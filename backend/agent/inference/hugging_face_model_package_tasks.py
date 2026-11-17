@@ -150,7 +150,7 @@ class HuggingFaceModelPackageTaskManager:
                     if total is not None and (isinstance(total, bool) or not isinstance(total, int) or total < 0):
                         continue
                     package_type = data.get("package_type", "gguf")
-                    if package_type not in {"gguf", "mlx_image"}:
+                    if not isinstance(package_type, str) or package_type not in {"gguf", "mlx_image"}:
                         continue
                     record = _Task(
                         task_id=task_id, repo_id=repo_id, revision=revision,
