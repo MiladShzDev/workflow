@@ -167,12 +167,14 @@ void main() {
   );
 
   testWidgets('shows the main GGUF and mmproj as separate Provider artifacts', (tester) async {
-    final directory = await Directory.systemTemp.createTemp('provider-mmproj-ui-');
-    addTearDown(() => directory.delete(recursive: true));
+    // testWidgets runs in a FakeAsync zone. Keep fixture filesystem work
+    // synchronous so real async file I/O cannot stall the widget test.
+    final directory = Directory.systemTemp.createTempSync('provider-mmproj-ui-');
+    addTearDown(() => directory.deleteSync(recursive: true));
     final model = File('${directory.path}/gemma-main.gguf');
     final projector = File('${directory.path}/mmproj-gemma.gguf');
-    await model.writeAsBytes([1, 2, 3]);
-    await projector.writeAsBytes([4, 5, 6]);
+    model.writeAsBytesSync([1, 2, 3]);
+    projector.writeAsBytesSync([4, 5, 6]);
 
     ProviderDefinitionService.setHttpClient(MockClient((request) async {
       return http.Response(jsonEncode({
@@ -189,10 +191,13 @@ void main() {
     }));
 
     await tester.pumpWidget(_buildPanel());
-    await tester.pumpAndSettle();
+    // Use bounded frames rather than global animation settling. The panel
+    // loads providers/catalog asynchronously and contains progress indicators.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
     expect(find.textContaining('Vision sidecar'), findsOneWidget);
     await tester.tap(find.text('Gemma Vision'));
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(find.text('Main GGUF model file'), findsOneWidget);
     expect(find.text('Separate mmproj vision sidecar'), findsOneWidget);
