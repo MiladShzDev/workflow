@@ -10,7 +10,6 @@ import hashlib
 import json
 import os
 import platform
-import shutil
 import stat
 import sys
 import tempfile
