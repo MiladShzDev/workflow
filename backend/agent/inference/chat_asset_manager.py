@@ -16,9 +16,9 @@ import stat
 import tempfile
 import threading
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from agent.inference.image_input import (
     MAX_IMAGE_BYTES,
@@ -46,7 +46,7 @@ class ChatAssetManager:
     MAX_SAVED_ENTRIES = 256
     MAX_SAVED_BYTES = 512 * 1024 * 1024
     _ASSET_ID = re.compile(r"^ast_[A-Za-z0-9_-]{32}$")
-    _MEDIA_EXTENSIONS = {
+    _MEDIA_EXTENSIONS: ClassVar[dict[str, str]] = {
         "image/jpeg": ".jpg",
         "image/png": ".png",
         "image/webp": ".webp",
@@ -62,7 +62,7 @@ class ChatAssetManager:
 
     @staticmethod
     def _now() -> datetime:
-        return datetime.now(timezone.utc)
+        return datetime.now(UTC)
 
     @staticmethod
     def _timestamp(value: datetime) -> str:
