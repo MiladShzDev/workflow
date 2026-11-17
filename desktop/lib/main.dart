@@ -556,7 +556,7 @@ class _AgentShellState extends State<AgentShell> {
       debugPrint('CHAT IMAGE FAILURE request_id=$requestId cancelled=$cancelled detail=$safeDiagnostic');
       if (mounted && activeRequestId == requestId) {
         final message = completedAssetId != null
-            ? 'Image generation completed, but the preview could not be loaded. The temporary result is being retried in this conversation; save it before its retention period expires.'
+            ? 'Image generation completed, but the preview could not be loaded. The temporary result is being retried in this conversation; save it before its retention period expires. Diagnostic: $safeDiagnostic'
             : cancelled
                 ? 'Image request cancelled. The original/source image was not modified.'
                 : 'Image request failed: $safeDiagnostic';
