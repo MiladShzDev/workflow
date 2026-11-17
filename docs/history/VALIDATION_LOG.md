@@ -692,3 +692,28 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Evidence provenance: terminal output supplied by the developer; the assistant did not execute the command.
 - Scope: this confirms the focused Backend native inference API, Ollama inference and GGUF vision regression slice. It does not validate the Flutter/Desktop attachment picker and composer, full repository suites, or live model/hardware inference. The broader Chat Attachment Contract remains subject to its remaining Desktop/manual acceptance checks.
 - **Status: FOCUSED BACKEND REGRESSION PASS (developer-reported); Desktop and end-to-end attachment validation remain pending.**
+
+
+## 2026-11-17 — Batch 3 MLX image generation source and regression tests committed (LOCAL VALIDATION PENDING)
+
+- Source changes on `main` add the MLX-Gen 0.38.0 adapter, authenticated image model inventory/activation/generation endpoints, shared Local AI Setup package-type support, nested model snapshot file review, Git blob SHA-1 verification and transient ChatAssetManager output registration.
+- Focused regression source added/updated:
+  - `tests/test_image_generation_mlx.py`
+  - `tests/test_hugging_face_model_package_download.py`
+  - `tests/test_hugging_face_review.py`
+  - `tests/test_native_inference_download_api.py`
+- Desktop service now accepts optional `packageType='mlx_image'`; existing GGUF callers retain the default.
+- The assistant did not execute Python, Flutter, Dart, formatter, analyzer, model downloads or generation. No local validation PASS is claimed.
+- Required Backend commands from `backend/`:
+  ```bash
+  python -m unittest tests.test_hugging_face_review tests.test_hugging_face_model_package_download tests.test_hugging_face_model_package_recovery tests.test_native_inference_download_api tests.test_image_generation_mlx -v
+  python -m compileall -q agent/inference/model_package_downloader.py agent/inference/hugging_face_model_package_tasks.py agent/inference/image_generation_mlx.py agent/inference/hugging_face_review.py api/native_inference.py api/image_generation.py main.py tests/test_hugging_face_review.py tests/test_hugging_face_model_package_download.py tests/test_native_inference_download_api.py tests/test_image_generation_mlx.py
+  git diff --check
+  ```
+- Required Desktop commands from `desktop/`:
+  ```bash
+  dart format --set-exit-if-changed lib/services/native_inference_service.dart test/native_inference_service_test.dart
+  flutter test test/native_inference_service_test.dart
+  ```
+- Manual acceptance still requires explicit runtime provisioning at `runtimes/mlx-gen`, Apple Silicon/Metal confirmation, download through Local AI Setup, exact model activation, a real generated image, transient asset retrieval, explicit save/reload, cancellation/timeout cleanup and confirmation that activation/generation make no network requests.
+- Status: **SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION AND REAL-DEVICE ACCEPTANCE PENDING.**
