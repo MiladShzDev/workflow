@@ -9,6 +9,54 @@ import 'package:desktop/services/provider_definition_service.dart';
 void main() {
   tearDown(ProviderDefinitionService.resetHttpClient);
 
+  test('createLocalGguf creates an enabled local chat provider with exact model path', () async {
+    ProviderDefinitionService.setHttpClient(
+      MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/provider-definitions');
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['id'], 'local-gguf-gemma-3-4b');
+        expect(body['display_name'], 'Gemma 3 4B');
+        expect(body['provider_type'], 'local');
+        expect(body['endpoint'], 'http://127.0.0.1:8765/api/v1/native-inference/gguf/generate');
+        expect(body['enabled'], isTrue);
+        expect(body['capabilities'], ['chat', 'text-generation']);
+        expect(body['configuration'], {
+          'model_kind': 'gguf',
+          'model_path': '/Volumes/SSD/myagent/models/gemma-3-4b-it-q4_0.gguf',
+          'body': {
+            'model_path': '/Volumes/SSD/myagent/models/gemma-3-4b-it-q4_0.gguf',
+            'max_tokens': 512,
+          },
+        });
+        return http.Response(jsonEncode(body), 201);
+      }),
+    );
+
+    final result = await ProviderDefinitionService.createLocalGguf(
+      modelId: 'Gemma 3 4B',
+      modelPath: '/Volumes/SSD/myagent/models/gemma-3-4b-it-q4_0.gguf',
+    );
+    expect(result['id'], 'local-gguf-gemma-3-4b');
+  });
+
+  test('createLocalGguf rejects projector sidecars and relative paths', () async {
+    await expectLater(
+      ProviderDefinitionService.createLocalGguf(
+        modelId: 'Gemma projector',
+        modelPath: '/Volumes/SSD/myagent/models/mmproj-model-f16-4B.gguf',
+      ),
+      throwsArgumentError,
+    );
+    await expectLater(
+      ProviderDefinitionService.createLocalGguf(
+        modelId: 'Gemma',
+        modelPath: 'models/gemma.gguf',
+      ),
+      throwsArgumentError,
+    );
+  });
+
   test('list validates dynamic provider definitions', () async {
     ProviderDefinitionService.setHttpClient(
       MockClient((request) async {
