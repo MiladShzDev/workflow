@@ -211,12 +211,20 @@ class MlxGenImageGenerationAdapter:
 
     @staticmethod
     def _has_text_to_image(value: Any) -> bool:
-        if isinstance(value, str):
-            return value.lower().replace("_", "-") == "text-to-image"
         if isinstance(value, list):
             return any(MlxGenImageGenerationAdapter._has_text_to_image(item) for item in value)
         if isinstance(value, dict):
-            return any(MlxGenImageGenerationAdapter._has_text_to_image(item) for item in value.values())
+            for key, item in value.items():
+                if key in {"task", "tasks", "public_task", "public_tasks"}:
+                    candidates = item if isinstance(item, list) else [item]
+                    if any(
+                        isinstance(candidate, str)
+                        and candidate.lower().replace("_", "-") == "text-to-image"
+                        for candidate in candidates
+                    ):
+                        return True
+                if isinstance(item, (dict, list)) and MlxGenImageGenerationAdapter._has_text_to_image(item):
+                    return True
         return False
 
     async def activate(self, repo_id: str, revision: str) -> dict[str, Any]:
@@ -336,9 +344,6 @@ class MlxGenImageGenerationAdapter:
                     from io import BytesIO
                     from PIL import Image
                     with Image.open(BytesIO(image)) as decoded:
-                        decoded.convert("RGB").save(
-                            BytesIO(), format="WEBP", quality=92, method=6,
-                        )
                         buffer = BytesIO()
                         decoded.convert("RGB").save(buffer, format="WEBP", quality=88, method=6)
                         image = buffer.getvalue()
