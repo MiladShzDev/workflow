@@ -1,3 +1,8 @@
+## 2026-11-17 — Chat picker Widget test synchronization follow-up
+
+- Replaced unbounded `pumpAndSettle()` calls inside the specialty-picker Widget test with bounded 500 ms pumps after dialog and scroll interactions. The developer-reported initial run timed out at `pumpAndSettle()`; the fix awaits local revalidation.
+- Test commit: `e81ae923ef2e00911bac0f63f49c88a2a4fc51f4`. No validation PASS is claimed.
+
 ## 2026-11-17 — Specialty-based Chat model picker
 
 - Replaced the compact single-Provider dropdown with a searchable `+ Add Model` specialty picker and a wrapping neon-outline selected-model rail in the Composer.
