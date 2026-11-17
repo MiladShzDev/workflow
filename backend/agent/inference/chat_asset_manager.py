@@ -129,6 +129,25 @@ class ChatAssetManager:
         with self._lock:
             return self._purge_expired_locked(time.monotonic())
 
+    def clear_request(self, request_id: str, conversation_id: str) -> int:
+        """Release every transient asset owned by one cancelled/terminal request."""
+        if any(
+            not isinstance(value, str) or not value.strip() or len(value) > 128
+            for value in (request_id, conversation_id)
+        ):
+            raise ChatAssetError("invalid_asset_ownership")
+        with self._lock:
+            self._purge_expired_locked(time.monotonic())
+            owned = [
+                asset_id for asset_id, item in self._entries.items()
+                if item["metadata"]["request_id"] == request_id
+                and item["metadata"]["conversation_id"] == conversation_id
+            ]
+            for asset_id in owned:
+                item = self._entries.pop(asset_id)
+                self._transient_bytes -= len(item["image"])
+            return len(owned)
+
     def close(self) -> None:
         """Release all transient image bytes when the owning app shuts down."""
         with self._lock:
