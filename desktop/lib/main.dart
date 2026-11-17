@@ -131,7 +131,7 @@ class _AgentShellState extends State<AgentShell> {
   bool taskRunning = false;
   bool _taskCancellationInProgress = false;
   List<Map<String, dynamic>> chatProviders = const [];
-  String? selectedChatProviderId;
+  final Map<String, String> selectedChatProviderByTask = <String, String>{};
   final Set<String> selectedChatProviderIds = <String>{};
   bool loadingChatProviders = true;
   bool _computerUseEnabled = false;
@@ -139,7 +139,7 @@ class _AgentShellState extends State<AgentShell> {
   bool _chatAttachmentBusy = false;
   List<Map<String, dynamic>> _imageModels = const [];
   String? _selectedImageModelId;
-  String _imageTaskMode = 'auto';
+  final String _imageTaskMode = 'auto';
   String? _selectedImageSourceAssetId;
   String? _selectedImageSourceLabel;
   Uint8List? _selectedImageSourceBytes;
@@ -200,13 +200,12 @@ class _AgentShellState extends State<AgentShell> {
             .map((provider) => provider['id']?.toString())
             .whereType<String>()
             .toSet();
-        selectedChatProviderIds.removeWhere(
-          (providerId) => !enabledIds.contains(providerId),
+        selectedChatProviderByTask.removeWhere(
+          (task, providerId) => !enabledIds.contains(providerId),
         );
-        if (selectedChatProviderId != null &&
-            !enabledIds.contains(selectedChatProviderId)) {
-          selectedChatProviderId = null;
-        }
+        selectedChatProviderIds
+          ..clear()
+          ..addAll(selectedChatProviderByTask.values);
         loadingChatProviders = false;
       });
       return enabled;
@@ -214,7 +213,7 @@ class _AgentShellState extends State<AgentShell> {
       if (!mounted) return const <Map<String, dynamic>>[];
       setState(() {
         chatProviders = const [];
-        selectedChatProviderId = null;
+        selectedChatProviderByTask.clear();
         selectedChatProviderIds.clear();
         loadingChatProviders = false;
       });
@@ -223,15 +222,24 @@ class _AgentShellState extends State<AgentShell> {
     }
   }
 
-  Map<String, dynamic>? _selectedChatProvider() {
-    if (selectedChatProviderId == null ||
-        !selectedChatProviderIds.contains(selectedChatProviderId)) {
-      return null;
-    }
-    for (final provider in chatProviders) {
-      if (provider['id'] == selectedChatProviderId) return provider;
-    }
-    return null;
+  List<Map<String, dynamic>> _selectedComputerUseProviders() {
+    return chatProviders.where((provider) {
+      final id = provider['id']?.toString();
+      if (id == null || !selectedChatProviderIds.contains(id)) return false;
+      final type = provider['provider_type']?.toString();
+      final configuration = provider['configuration'];
+      final modelKind = configuration is Map
+          ? configuration['model_kind']?.toString() ??
+              (type == 'local' ? 'ollama' : '')
+          : '';
+      if (type == 'local') return modelKind == 'ollama';
+      if (type == 'api') {
+        final modelId = _apiProviderModelId(provider);
+        return modelId != null &&
+            _apiVisionProviderModels.contains('$id::$modelId');
+      }
+      return false;
+    }).toList(growable: false);
   }
 
   Future<void> _loadImageModels() async {
@@ -729,8 +737,8 @@ class _AgentShellState extends State<AgentShell> {
     }
     setState(() {
       activeConversationId = conversation['conversation_id'] as String;
+      selectedChatProviderByTask.clear();
       selectedChatProviderIds.clear();
-      selectedChatProviderId = null;
       conversations = [
         conversation,
         ...conversations.where(
@@ -904,7 +912,7 @@ class _AgentShellState extends State<AgentShell> {
     setState(() {
       activeConversationId = id;
       selectedChatProviderIds.clear();
-      selectedChatProviderId = null;
+
       conversationStarted = true;
       conversationMessages = const [];
       computerUseProposals = const [];
@@ -2073,26 +2081,43 @@ class _AgentShellState extends State<AgentShell> {
     final attachment = _pendingChatAttachment;
     if ((text.isEmpty && attachment == null) || taskRunning) return;
     final submittedConversationId = activeConversationId;
-    final selectedProvider = _selectedChatProvider();
-    if (selectedProvider == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Add a model with + Add Model, then activate its chip before sending.')),
-      );
-      return;
-    }
     final computerUseEnabled = _computerUseEnabled;
-    final configuration = selectedProvider['configuration'];
-    final providerType = selectedProvider['provider_type']?.toString() ?? '';
-    final modelKind = configuration is Map
-        ? configuration['model_kind']?.toString() ??
-            (providerType == 'local' ? 'ollama' : '')
-        : '';
     final attachmentKind = attachment == null
         ? null
         : ChatAttachmentKind.values.firstWhere(
             (kind) => kind.name == attachment['kind'],
             orElse: () => ChatAttachmentKind.unsupported,
           );
+    final candidates = computerUseEnabled
+        ? _selectedComputerUseProviders()
+        : ChatModelRouter.candidates(
+            providers: chatProviders,
+            selectedProviderByTask: selectedChatProviderByTask,
+            task: attachmentKind == ChatAttachmentKind.image
+                ? ChatModelTask.vision
+                : ChatModelTask.text,
+          );
+    if (candidates.length != 1) {
+      final taskLabel = computerUseEnabled
+          ? 'Computer Use'
+          : attachmentKind == ChatAttachmentKind.image
+              ? 'image understanding'
+              : 'text conversation';
+      final guidance = candidates.isEmpty
+          ? 'Select a model for $taskLabel in the matching specialty section of Add Model.'
+          : 'The selected model for $taskLabel is no longer available. Refresh Providers and select it again.';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(guidance)),
+      );
+      return;
+    }
+    final selectedProvider = candidates.single;
+    final configuration = selectedProvider['configuration'];
+    final providerType = selectedProvider['provider_type']?.toString() ?? '';
+    final modelKind = configuration is Map
+        ? configuration['model_kind']?.toString() ??
+            (providerType == 'local' ? 'ollama' : '')
+        : '';
     if (attachment != null &&
         !ChatAttachmentPolicy.isSupported(
           providerType: providerType,
@@ -3109,19 +3134,18 @@ class _AgentShellState extends State<AgentShell> {
                       canCancel: activeRequestId != null,
                       cancellationInProgress: _taskCancellationInProgress,
                       providers: chatProviders,
-                      selectedProviderId: selectedChatProviderId,
                       selectedProviderIds: selectedChatProviderIds,
                       onRefreshProviders: loadChatProviders,
-                      onSelectedProviderIdsChanged: (ids) {
+                      selectedProviderByTask: selectedChatProviderByTask,
+                      onSelectedProviderByTaskChanged: (selections) {
                         if (!taskRunning) {
                           setState(() {
+                            selectedChatProviderByTask
+                              ..clear()
+                              ..addAll(selections);
                             selectedChatProviderIds
                               ..clear()
-                              ..addAll(ids);
-                            if (selectedChatProviderId != null &&
-                                !selectedChatProviderIds.contains(selectedChatProviderId)) {
-                              selectedChatProviderId = null;
-                            }
+                              ..addAll(selections.values);
                           });
                         }
                       },
@@ -3146,14 +3170,21 @@ class _AgentShellState extends State<AgentShell> {
                           : null,
                       onClearAttachment: () =>
                           setState(() => _pendingChatAttachment = null),
-                      onProviderChanged: (id) {
-                        if (!taskRunning && id != null &&
-                            selectedChatProviderIds.contains(id)) {
-                          setState(() => selectedChatProviderId = id);
-                        }
-                      },
+
                       conversationId: activeConversationId,
                       onSaveGeneratedImage: _saveGeneratedChatImage,
+                      imageModels: _imageModels,
+                      selectedImageModelId: _selectedImageModelId,
+                      onImageModelChanged: (id) {
+                        if (!taskRunning) {
+                          setState(() => _selectedImageModelId = id);
+                        }
+                      },
+                      onGenerateImage: _sendImageGenerationPrompt,
+                      onChooseSavedImage: _chooseSavedChatImage,
+                      onClearSavedImage: _clearSelectedChatImage,
+                      selectedImageSourceLabel: _selectedImageSourceLabel,
+                      imageProgressLabel: _imageProgressLabel,
                     ),
                   ),
                 ],
@@ -3196,12 +3227,11 @@ class AgentHome extends StatelessWidget {
   final bool canCancel;
   final bool cancellationInProgress;
   final List<Map<String, dynamic>> providers;
-  final String? selectedProviderId;
   final Set<String> selectedProviderIds;
+  final Map<String, String> selectedProviderByTask;
   final Future<List<Map<String, dynamic>>> Function()? onRefreshProviders;
-  final ValueChanged<Set<String>>? onSelectedProviderIdsChanged;
+  final ValueChanged<Map<String, String>>? onSelectedProviderByTaskChanged;
   final bool providersLoading;
-  final ValueChanged<String?> onProviderChanged;
   final bool conversationStarted;
   final bool computerUseEnabled;
   final ValueChanged<bool> onComputerUseChanged;
@@ -3211,6 +3241,14 @@ class AgentHome extends StatelessWidget {
   final VoidCallback? onClearAttachment;
   final String? conversationId;
   final Future<void> Function(String, String, String)? onSaveGeneratedImage;
+  final List<Map<String, dynamic>> imageModels;
+  final String? selectedImageModelId;
+  final ValueChanged<String?>? onImageModelChanged;
+  final VoidCallback? onGenerateImage;
+  final VoidCallback? onChooseSavedImage;
+  final VoidCallback? onClearSavedImage;
+  final String? selectedImageSourceLabel;
+  final String? imageProgressLabel;
 
   const AgentHome({
     super.key,
@@ -3240,12 +3278,11 @@ class AgentHome extends StatelessWidget {
     this.canCancel = true,
     this.cancellationInProgress = false,
     required this.providers,
-    required this.selectedProviderId,
     this.selectedProviderIds = const <String>{},
+    this.selectedProviderByTask = const <String, String>{},
     this.onRefreshProviders,
-    this.onSelectedProviderIdsChanged,
+    this.onSelectedProviderByTaskChanged,
     required this.providersLoading,
-    required this.onProviderChanged,
     required this.computerUseEnabled,
     required this.onComputerUseChanged,
     this.onPickAttachment,
@@ -3254,6 +3291,14 @@ class AgentHome extends StatelessWidget {
     this.onClearAttachment,
     this.conversationId,
     this.onSaveGeneratedImage,
+    this.imageModels = const [],
+    this.selectedImageModelId,
+    this.onImageModelChanged,
+    this.onGenerateImage,
+    this.onChooseSavedImage,
+    this.onClearSavedImage,
+    this.selectedImageSourceLabel,
+    this.imageProgressLabel,
     this.conversationStarted = false,
   });
 
@@ -3369,7 +3414,7 @@ class AgentHome extends StatelessWidget {
                 const SizedBox(width: 8),
                 const Expanded(
                   child: Text(
-                    'Add specialist models and choose one for each message',
+                    'Add specialist models; Chat routes each task to its matching model',
                     style: TextStyle(
                       color: MyAgentTokens.textSecondary,
                       fontSize: 12,
@@ -3446,13 +3491,13 @@ class AgentHome extends StatelessWidget {
                         key: ValueKey<String>('chat-model-chip-$providerId'),
                         label: _providerModelLabel(provider),
                         specialty: specialty,
-                        active: active,
+                        active: true,
                         enabled: !taskRunning,
-                        onTap: () => onProviderChanged(providerId),
+                        onTap: null,
                         onRemove: () {
-                          final next = Set<String>.from(selectedProviderIds)
-                            ..remove(providerId);
-                          onSelectedProviderIdsChanged?.call(next);
+                          final next = Map<String, String>.from(selectedProviderByTask)
+                            ..removeWhere((task, id) => id == providerId);
+                          onSelectedProviderByTaskChanged?.call(next);
                         },
                       );
                     })
@@ -3463,7 +3508,7 @@ class AgentHome extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
               child: Text(
-                'Select one model chip to activate it for the next message.',
+                'Selected models stay available; text and image tasks use their matching model.',
                 key: ValueKey<String>('chat-active-model-guidance'),
                 style: TextStyle(
                   color: MyAgentTokens.textMuted,
@@ -3477,12 +3522,48 @@ class AgentHome extends StatelessWidget {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Add a model, then select its chip to use it.',
+                  'Select one model per task type to keep routing unambiguous.',
                   key: ValueKey<String>('chat-model-selection-guidance'),
                   style: TextStyle(
                     color: MyAgentTokens.textMuted,
                     fontSize: 11,
                   ),
+                ),
+              ),
+            ),
+          if (selectedImageSourceLabel != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+              child: Row(
+                children: [
+                  const Icon(Icons.photo_library_outlined, size: 15),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      selectedImageSourceLabel!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey<String>('chat-saved-image-clear'),
+                    tooltip: 'Clear saved image source',
+                    onPressed: taskRunning ? null : onClearSavedImage,
+                    icon: const Icon(Icons.close_rounded, size: 15),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ],
+              ),
+            ),
+          if (imageProgressLabel != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 2, 10, 6),
+              child: Text(
+                imageProgressLabel!,
+                key: const ValueKey<String>('chat-image-progress'),
+                style: const TextStyle(
+                  color: MyAgentTokens.textSecondary,
+                  fontSize: 11,
                 ),
               ),
             ),
@@ -3590,17 +3671,17 @@ class AgentHome extends StatelessWidget {
                         final refreshedProviders =
                             await onRefreshProviders?.call();
                         if (!context.mounted) return;
-                        final selected = await showDialog<Set<String>>(
+                        final selected = await showDialog<Map<String, String>>(
                           context: context,
                           barrierDismissible: true,
                           builder: (dialogContext) =>
                               ChatModelSelectionDialog(
                                 providers: refreshedProviders ?? providers,
-                                selectedProviderIds: selectedProviderIds,
+                                selectedProviderByTask: selectedProviderByTask,
                               ),
                         );
                         if (selected != null) {
-                          onSelectedProviderIdsChanged?.call(selected);
+                          onSelectedProviderByTaskChanged?.call(selected);
                         }
                       },
                 icon: const Icon(Icons.add_rounded, size: 17),
@@ -3623,6 +3704,46 @@ class AgentHome extends StatelessWidget {
                   ),
                 ),
               );
+              final imageModelSelector = SizedBox(
+                width: 168,
+                child: DropdownButton<String>(
+                  key: const ValueKey<String>('chat-image-model-selector'),
+                  isExpanded: true,
+                  value: imageModels.any(
+                    (model) => model['model_id'] == selectedImageModelId,
+                  )
+                      ? selectedImageModelId
+                      : null,
+                  hint: const Text('Image model', overflow: TextOverflow.ellipsis),
+                  items: imageModels.map((model) {
+                    final id = model['model_id'] as String;
+                    return DropdownMenuItem<String>(
+                      value: id,
+                      child: Text(id, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    );
+                  }).toList(growable: false),
+                  onChanged: taskRunning || imageModels.isEmpty
+                      ? null
+                      : onImageModelChanged,
+                ),
+              );
+              final imageActions = [
+                imageModelSelector,
+                IconButton(
+                  key: const ValueKey<String>('chat-image-generate'),
+                  tooltip: 'Generate or edit image with the selected image model',
+                  onPressed: taskRunning || selectedImageModelId == null
+                      ? null
+                      : onGenerateImage,
+                  icon: const Icon(Icons.auto_awesome_rounded, size: 19),
+                ),
+                IconButton(
+                  key: const ValueKey<String>('chat-image-reuse-saved'),
+                  tooltip: 'Reuse a saved generated image',
+                  onPressed: taskRunning ? null : onChooseSavedImage,
+                  icon: const Icon(Icons.photo_library_outlined, size: 19),
+                ),
+              ];
               final toggles = Wrap(
                 spacing: 8,
                 runSpacing: 4,
@@ -3649,6 +3770,7 @@ class AgentHome extends StatelessWidget {
                     onChanged: onComputerUseChanged,
                   ),
                   modelSelector,
+                  ...imageActions,
                 ],
               );
 
