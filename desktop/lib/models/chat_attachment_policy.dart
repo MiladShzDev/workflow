@@ -170,13 +170,15 @@ class ChatAttachmentPolicy {
     required String modelKind,
     required ChatAttachmentKind attachmentKind,
     required bool computerUseEnabled,
-    bool visionCapable = true,
+    bool visionCapable = false,
   }) {
     if (providerType != 'local') return false;
     if (computerUseEnabled) {
       return modelKind == 'ollama' && attachmentKind == ChatAttachmentKind.text;
     }
-    if (attachmentKind == ChatAttachmentKind.image && !visionCapable) {
+    if (modelKind == 'gguf' &&
+        attachmentKind == ChatAttachmentKind.image &&
+        !visionCapable) {
       return false;
     }
     return (modelKind == 'gguf' || modelKind == 'ollama') &&
