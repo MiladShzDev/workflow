@@ -178,7 +178,7 @@ class _AgentShellState extends State<AgentShell> {
     super.dispose();
   }
 
-  Future<void> loadChatProviders() async {
+  Future<List<Map<String, dynamic>>> loadChatProviders() async {
     try {
       final loaded = await ProviderDefinitionService.list(
         includeDisabled: false,
@@ -211,6 +211,7 @@ class _AgentShellState extends State<AgentShell> {
         }
         loadingChatProviders = false;
       });
+      return enabled;
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -220,6 +221,7 @@ class _AgentShellState extends State<AgentShell> {
         loadingChatProviders = false;
       });
       debugPrint('CHAT PROVIDER LIST ERROR: $error');
+      return const <Map<String, dynamic>>[];
     }
   }
 
@@ -3229,7 +3231,7 @@ class AgentHome extends StatelessWidget {
   final List<Map<String, dynamic>> providers;
   final String? selectedProviderId;
   final Set<String> selectedProviderIds;
-  final Future<void> Function()? onRefreshProviders;
+  final Future<List<Map<String, dynamic>>> Function()? onRefreshProviders;
   final ValueChanged<Set<String>>? onSelectedProviderIdsChanged;
   final bool providersLoading;
   final ValueChanged<String?> onProviderChanged;
@@ -3646,14 +3648,15 @@ class AgentHome extends StatelessWidget {
                       onPressed: providersLoading || taskRunning
                           ? null
                           : () async {
-                              await onRefreshProviders?.call();
+                              final refreshedProviders =
+                                  await onRefreshProviders?.call();
                               if (!context.mounted) return;
                               final selected = await showDialog<Set<String>>(
                                 context: context,
                                 barrierDismissible: true,
                                 builder: (dialogContext) =>
                                     ChatModelSelectionDialog(
-                                      providers: providers,
+                                      providers: refreshedProviders ?? providers,
                                       selectedProviderIds: selectedProviderIds,
                                     ),
                               );
