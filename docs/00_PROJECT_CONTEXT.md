@@ -3,7 +3,7 @@
 - Developer-reported Backend focused Ruff 0.17.5 check across 11 image-generation, capability, asset and lifecycle files: **All checks passed!**
 - Developer-reported full Backend suite: **3,233 tests passed; 11 skipped; no failures/errors** (`14.990s`).
 - Developer-reported `python -m compileall -q agent api core tests`: **PASS**, no output/errors.
-- Desktop developer-reported focused Flutter tests: **102/102 PASS**; full `flutter test`: **603/603 PASS**. `flutter analyze` still reports 115 diagnostics (no errors reported); this is not a clean analyzer pass, and formatter follow-up remains pending.
+- Desktop developer-reported focused Flutter tests: **102/102 PASS**; full `flutter test`: **603/603 PASS**. The latest supplied analyzer output reported **114 diagnostics** (3 warnings, 111 infos; no errors in the supplied output). The 11 targeted Dart files passed the formatter check. Fixes for the three analyzer warnings are committed and await local revalidation; remaining analyzer infos and device acceptance remain open.
 - Validation evidence and exact Backend commands are recorded in `docs/history/VALIDATION_LOG.md`.
 - **Batch 6 remains OPEN / NOT ACCEPTED.** Real Apple Silicon MLX model execution, exact capability evidence, RAM/latency, visual quality, stability, offline/network isolation, cancellation/process cleanup and the complete ordinary-Chat text/vision/generation/edit/save/reload flow remain pending. See `docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md`.
 
