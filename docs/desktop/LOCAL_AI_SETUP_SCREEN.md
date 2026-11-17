@@ -1,3 +1,10 @@
+## 2026-11-17 — GGUF vision projector displayed as a separate Provider artifact
+
+- Main model weights remain the standalone Provider model. A unique adjacent `mmproj` file is stored separately in `configuration.mmproj_path`; it is never combined with the main model path or offered as a second runnable model.
+- Provider management shows the main GGUF and the separate projector in distinct rows. The Add Model picker shows the associated projector filename under the main model in its Text/Vision specialty rows.
+- A main GGUF with exactly one regular adjacent projector gains `vision` and `image-input` capability metadata. Selecting that Provider enables image attachment in ordinary Chat automatically; no Local Image Mode toggle is shown in the Composer. Backend still validates the projector and packaged vision runtime for each image request.
+- Local Flutter formatting, focused tests/analyzer, macOS visual QA and a real Gemma vision smoke test remain pending; no PASS is claimed.
+
 ## 2026-11-17 — Downloaded GGUF models can be added to Chat directly
 
 - Replaced the no-op **Select** action in the Downloaded Models cards with **Add to chat**. The action creates an enabled local GGUF Provider definition from the exact managed model path and reports progress/success/failure in the UI; it does not load or execute the model.
