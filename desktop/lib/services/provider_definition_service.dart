@@ -62,23 +62,28 @@ class ProviderDefinitionService {
     final normalizedPath = modelPath.trim();
     if (normalizedPath.isEmpty || !File(normalizedPath).isAbsolute) return null;
     final directory = File(normalizedPath).parent;
-    if (!directory.existsSync()) return null;
-    final candidates = directory
-        .listSync(followLinks: false)
-        .where((entity) {
-          if (FileSystemEntity.typeSync(entity.path, followLinks: false) !=
-              FileSystemEntityType.file) {
-            return false;
-          }
-          final name = entity.uri.pathSegments.isEmpty
-              ? entity.path
-              : entity.uri.pathSegments.last;
-          return name.toLowerCase().endsWith('.gguf') &&
-              GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(name);
-        })
-        .map((entity) => entity.path)
-        .toList(growable: false);
-    return candidates.length == 1 ? candidates.single : null;
+    try {
+      if (!directory.existsSync()) return null;
+      final candidates = directory
+          .listSync(followLinks: false)
+          .where((entity) {
+            if (FileSystemEntity.typeSync(entity.path, followLinks: false) !=
+                FileSystemEntityType.file) {
+              return false;
+            }
+            final name = entity.path
+                .replaceAll(String.fromCharCode(92), '/')
+                .split('/')
+                .last;
+            return name.toLowerCase().endsWith('.gguf') &&
+                GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(name);
+          })
+          .map((entity) => entity.path)
+          .toList(growable: false);
+      return candidates.length == 1 ? candidates.single : null;
+    } on FileSystemException {
+      return null;
+    }
   }
 
   static void _enrichLocalGgufVisionMetadata(Map<String, dynamic> provider) {
@@ -90,15 +95,21 @@ class ProviderDefinitionService {
     final modelPath = configuration['model_path'];
     if (modelPath is! String) return;
     final projectorPath = findAdjacentProjectorPath(modelPath);
-    if (projectorPath == null) return;
-    configuration['mmproj_path'] = projectorPath;
-    provider['configuration'] = configuration;
     final capabilities = provider['capabilities'] is List
         ? List<String>.from((provider['capabilities'] as List).whereType<String>())
         : <String>[];
-    for (final capability in const ['vision', 'image-input']) {
-      if (!capabilities.contains(capability)) capabilities.add(capability);
+    if (projectorPath == null) {
+      configuration.remove('mmproj_path');
+      capabilities.removeWhere(
+        (capability) => capability == 'vision' || capability == 'image-input',
+      );
+    } else {
+      configuration['mmproj_path'] = projectorPath;
+      for (final capability in const ['vision', 'image-input']) {
+        if (!capabilities.contains(capability)) capabilities.add(capability);
+      }
     }
+    provider['configuration'] = configuration;
     provider['capabilities'] = capabilities;
   }
 
