@@ -9,7 +9,6 @@ import re
 from dataclasses import dataclass
 from enum import Enum
 
-
 _IDENTIFIER = re.compile(r"^[a-z0-9][a-z0-9._:-]{0,127}$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
