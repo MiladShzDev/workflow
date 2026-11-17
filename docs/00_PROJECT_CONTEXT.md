@@ -1,3 +1,9 @@
+## 2026-11-17 — ADR-085 Chat model picker implementation
+
+- The ordinary Chat Composer now has a source implementation for `+ Add Model`, capability-grouped specialty sections and specialty-coloured model chips.
+- Selection is conversation-scoped and manual; exactly one active Provider is dispatched per message. Unsupported modalities remain unavailable. Local Flutter validation and macOS visual QA are pending.
+- Contract: `docs/protocols/CHAT_MODEL_SELECTION_CONTRACT.md`; design: `docs/desktop/UNIFIED_CHAT_MODEL_SELECTION.md`.
+
 ## 2026-11-17 — ADR-085 Chat model selection contract
 
 - Ordinary Chat model selection is moving from a single Provider dropdown to a capability-grouped `+ Add Model` picker and specialty-coloured selected-model chips.

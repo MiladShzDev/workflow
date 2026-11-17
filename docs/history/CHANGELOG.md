@@ -1,3 +1,9 @@
+## 2026-11-17 — Specialty-based Chat model picker
+
+- Replaced the compact single-Provider dropdown with a searchable `+ Add Model` specialty picker and a wrapping neon-outline selected-model rail in the Composer.
+- Added explicit active-model selection, remove actions, conversation-scoped state, capability-based grouping and unavailable states for modalities without Chat adapters.
+- No backend routing or new modality execution was introduced. Local Flutter validation and macOS visual QA remain pending.
+
 ## 2026-11-17 — ADR-085 Chat model selection contract
 
 - Defined capability-grouped `+ Add Model` selection, specialty-coloured Composer chips, explicit single-model dispatch and fail-closed handling for unimplemented modalities.
