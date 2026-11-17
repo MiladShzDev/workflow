@@ -614,3 +614,11 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - Latest developer-run focused eight-file Flutter suite: 43 passed, 1 failed. Failure was a Flutter test API finder-type mismatch: `scrollUntilVisible` requires a `Scrollable` finder, not the keyed `ListView` finder.
 - Test-only correction committed on `main`: `f3e482fe33c75181d95ebf9f67d12468769e04b2`. The test now finds the `Scrollable` descendant of the picker ListView.
 - Focused suite rerun is pending. No PASS is claimed for this correction.
+
+
+## 2026-11-17 — Model-picker lazy-list assertion follow-up (REVALIDATION PENDING)
+
+- Developer's latest focused eight-file Flutter run: **44 passed, 1 failed**. The prior Scrollable finder type error is resolved; the remaining test incorrectly expected several off-screen lazy-list headings to stay mounted after scrolling past them.
+- Updated the test to assert each heading immediately after it becomes visible. Production code is unchanged.
+- Test-only commit: b44190494f9919987e8fe365749a5daec948ec05.
+- Pull latest main and rerun the focused eight-file suite. No PASS is claimed until the new local output confirms it. See docs/history/VALIDATION_LOG.md.
