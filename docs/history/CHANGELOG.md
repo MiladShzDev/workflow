@@ -1,3 +1,8 @@
+## 2026-11-17 — ADR-085 task-role Chat routing and image-generation controls
+
+- Replaced one globally active Provider with explicit `text` and `vision` role assignments. Text and image messages route to their corresponding exact local/Provider targets; each role is singular and no fan-out or automatic fallback is introduced.
+- Connected the existing exact local image-generation model selector, Generate/Edit action, saved-image reuse and progress/source controls to the ordinary Chat Composer.
+- Added router and Composer-control regression tests and updated the existing model-selection/vision/cancellation Widget tests. Local Flutter validation and Dart formatting remain pending.
 
 
 ## 2026-11-17 — Provider panel analyzer/formatter feedback recorded
