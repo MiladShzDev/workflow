@@ -237,3 +237,13 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Local executi
 - First-run defaults are CPU-only to avoid silently enabling accelerator offload before the user explicitly chooses and saves a hardware target.
 - These options do not configure Ollama; Ollama retains its independent runtime/model options.
 - Acceptance evidence still requires local Flutter format/analyzer/tests and a real GGUF generation with captured effective inference settings.
+
+
+## 2026-11-17 — Shared model package lifecycle for MLX image generation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Image-generation model snapshots use the existing `HuggingFaceModelPackageTaskManager` and `HuggingFaceModelPackageDownloader` under the same managed `models/` directory. There is no second download task manager, credential store, resume journal, cache or model directory.
+- The existing `POST /api/v1/native-inference/hugging-face/model-download-tasks` accepts optional `package_type=mlx_image`. Omission/default remains `gguf`; GGUF validation and existing behavior are preserved. The Desktop NativeInferenceService now exposes optional `packageType` for the existing Local AI Setup package task call.
+- MLX image packages skip GGUF parsing and publish a separate completion status `downloaded_and_digest_verified`; inventory is exposed by `GET /api/v1/image-generation/models`. Runtime capability probing and successful generation remain separate from download completion.
+- Nested model snapshot paths are accepted only as safe relative paths. Hugging Face metadata review now returns both LFS SHA-256 and Git `blobId` where available. Non-LFS files are verified using the Git object header `blob <size>\\0`; the downloader also records the computed SHA-256. Resume, cancellation, bounded package size and atomic completion markers remain shared.
+- The MLX-Gen adapter uses only the managed runtime path `runtimes/mlx-gen/bin/mlxgen`, requires release `0.38.0`, and never auto-installs or searches arbitrary PATH. See `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`.
+- Local validation and live Apple Silicon generation remain pending; no runtime/model readiness or end-to-end acceptance is claimed.
