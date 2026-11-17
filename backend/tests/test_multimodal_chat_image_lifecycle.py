@@ -193,6 +193,12 @@ class MultimodalChatImageLifecycleTests(unittest.TestCase):
         self.client.app.state.chat_asset_manager = restarted_manager
         reloaded = restarted_manager.get_bytes(edited_id)
         self.assertEqual(reloaded, (_PNG, "image/png"))
+        transient_after_restart = self.client.get(
+            f"/api/v1/chat-assets/{source_id}/content",
+            headers=self.headers,
+            params=self.identity,
+        )
+        self.assertEqual(transient_after_restart.status_code, 404)
         saved_inventory = self.client.get(
             "/api/v1/chat-assets",
             headers=self.headers,
