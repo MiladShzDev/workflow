@@ -58,7 +58,8 @@ def _raise_error(exc: MlxGenError) -> None:
         "IMAGE_RUNTIME_NOT_INSTALLED", "MODEL_STORE_NOT_READY",
         "IMAGE_RUNTIME_LAUNCH_FAILED", "IMAGE_RUNTIME_STORAGE_UNSAFE",
         "IMAGE_RUNTIME_VERSION_UNSUPPORTED", "IMAGE_RUNTIME_REQUIRES_APPLE_SILICON",
-        "IMAGE_SYSTEM_PROFILE_UNAVAILABLE", "METAL_NOT_VERIFIED",
+        "IMAGE_SYSTEM_PROFILE_UNAVAILABLE", "IMAGE_MODEL_RESOURCE_LIMIT_EXCEEDED",
+        "METAL_NOT_VERIFIED",
     }:
         status = 503
     elif code in {
@@ -68,7 +69,7 @@ def _raise_error(exc: MlxGenError) -> None:
         status = 409
     elif code in {"IMAGE_GENERATION_TIMED_OUT"}:
         status = 504
-    elif code in {"IMAGE_MODEL_RESOURCE_LIMIT_EXCEEDED", "IMAGE_GENERATION_OUTPUT_TOO_LARGE"}:
+    elif code == "IMAGE_GENERATION_OUTPUT_TOO_LARGE":
         status = 413
     elif code in {
         "IMAGE_GENERATION_FAILED", "IMAGE_MODEL_CAPABILITY_PROBE_FAILED",
