@@ -277,7 +277,7 @@ class ConversationTimeline extends StatelessWidget {
                     ],
                     if (imageAssetId != null && !isUser)
                       _ConversationImageAssetCard(
-                        key: ValueKey<String>('conversation-generated-image-$imageAssetId'),
+                        key: ValueKey<String>('conversation-generated-image-card-$imageAssetId'),
                         assetId: imageAssetId,
                         requestId: message['request_id']?.toString(),
                         conversationId: conversationId,
