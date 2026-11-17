@@ -446,3 +446,10 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - The command sequence included a harmless `cd desktop` failure because the shell was already in that directory; subsequent commands ran from the correct location.
 - Latest analyzer evidence remains **110 info, 0 warning, 0 error** from the previous supplied run.
 - Full test gate is passed; Batch 6 remains open pending scoped formatting/analyzer review and real Apple Silicon MLX/hardware/end-to-end acceptance. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-17 — Desktop analyzer triage and image dropdown deprecation fix (LOCAL REVALIDATION PENDING)
+
+- Developer-provided full analyzer output: 110 info diagnostics, zero warnings and zero errors. Remaining informational findings were triaged by scope; only the two deprecated dropdown value properties in the image-chat controls were changed in this slice.
+- Migrated image model/task dropdowns to `initialValue` while using selection-sensitive keys to preserve parent-driven updates; added a widget regression for externally changed model/task selections.
+- Source commits: `5819a21bdab18b9734aec9ad0d0eae33f48ddbaf`, `b802cd98a83c2ab7699e78e22f2e576649de2fcc`. Post-change local analyzer and widget-test evidence is pending.
+- Batch 6 remains OPEN / NOT ACCEPTED pending real Apple Silicon MLX and complete device/end-to-end acceptance.
