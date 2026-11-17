@@ -54,21 +54,31 @@ def _safe_url(url: str) -> bool:
 
 
 def _validate_file(item: dict[str, Any]) -> tuple[str, str, int | None]:
-    if not isinstance(item, dict) or set(item) - {"filename", "sha256", "size_bytes"}:
+    if not isinstance(item, dict) or set(item) - {"filename", "sha256", "git_sha1", "size_bytes"}:
         raise ModelPackageDownloadError("invalid_package_file")
     name = item.get("filename")
     if (not isinstance(name, str) or not name or len(name) > 512 or name.startswith("/")
             or "\\" in name or any(part in {"", ".", ".."} for part in name.split("/"))
             or any(ord(ch) < 32 for ch in name)):
         raise ModelPackageDownloadError("invalid_package_filename")
-    try:
-        digest = validate_sha256(item.get("sha256"))
-    except (ModelSourceValidationError, TypeError) as exc:
-        raise ModelPackageDownloadError("invalid_package_digest") from exc
+    digest = item.get("sha256")
+    git_sha1 = item.get("git_sha1")
+    if digest is not None:
+        try:
+            digest = validate_sha256(digest)
+        except (ModelSourceValidationError, TypeError) as exc:
+            raise ModelPackageDownloadError("invalid_package_digest") from exc
+    if git_sha1 is not None and (
+        not isinstance(git_sha1, str) or not re.fullmatch(r"[0-9a-fA-F]{40}", git_sha1)
+    ):
+        raise ModelPackageDownloadError("invalid_package_git_digest")
+    if digest is None and git_sha1 is None:
+        raise ModelPackageDownloadError("missing_package_digest")
+    selected_digest = digest if digest is not None else "git-sha1:" + git_sha1.lower()
     size = item.get("size_bytes")
-    if size is not None and (isinstance(size, bool) or not isinstance(size, int) or not 1 <= size <= _MAX_FILE_BYTES):
+    if isinstance(size, bool) or not isinstance(size, int) or not 1 <= size <= _MAX_FILE_BYTES:
         raise ModelPackageDownloadError("invalid_package_size")
-    return name, digest, size
+    return name, selected_digest, size
 
 
 class HuggingFaceModelPackageDownloader:
@@ -128,7 +138,12 @@ class HuggingFaceModelPackageDownloader:
         manifest = folder / ".myagent-package.json"
         manifest_data = {
             "repo_id": repo_id, "revision": revision, "package_type": package_type,
-            "files": [{"filename": n, "sha256": h, "size_bytes": s} for n, h, s in validated],
+            "files": [
+                {"filename": n, "sha256": h if not h.startswith("git-sha1:") else None,
+                 "git_sha1": h.removeprefix("git-sha1:") if h.startswith("git-sha1:") else None,
+                 "size_bytes": s}
+                for n, h, s in validated
+            ],
         }
         if manifest.is_symlink():
             raise ModelPackageDownloadError("unsafe_resume_manifest")
@@ -154,8 +169,8 @@ class HuggingFaceModelPackageDownloader:
             finally:
                 Path(temp).unlink(missing_ok=True)
 
-        total_expected = sum(size or 0 for _, _, size in validated)
-        if any(size is None for _, _, size in validated) or total_expected > _MAX_PACKAGE_BYTES:
+        total_expected = sum(size for _, _, size in validated)
+        if total_expected > _MAX_PACKAGE_BYTES:
             raise ModelPackageDownloadError("model_package_size_limit")
         try:
             retained = 0
@@ -174,18 +189,28 @@ class HuggingFaceModelPackageDownloader:
             raise ModelPackageDownloadError(_storage_error_code(exc)) from None
         total_done = 0
         results = []
-        for filename, expected_hash, expected_size in validated:
+        for filename, expected_digest, expected_size in validated:
             destination = folder.joinpath(*filename.split("/"))
             destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
             resolved_parent = destination.parent.resolve(strict=True)
             if folder not in (resolved_parent, *resolved_parent.parents) or destination.is_symlink():
                 raise ModelPackageDownloadError("unsafe_package_destination")
             if destination.exists():
-                if not destination.is_file() or await asyncio.to_thread(_sha256_file, destination) != expected_hash:
+                if not destination.is_file():
+                    raise ModelPackageDownloadError("existing_package_file_digest_mismatch")
+                existing_sha = await asyncio.to_thread(_sha256_file, destination)
+                if expected_digest.startswith("git-sha1:"):
+                    existing_git = await asyncio.to_thread(_git_blob_sha1_file, destination)
+                    valid_existing = existing_git == expected_digest.removeprefix("git-sha1:")
+                else:
+                    valid_existing = existing_sha == expected_digest
+                if not valid_existing:
                     raise ModelPackageDownloadError("existing_package_file_digest_mismatch")
                 size = destination.stat().st_size
                 total_done += size
-                results.append({"filename": filename, "path": str(destination), "size_bytes": size, "sha256": expected_hash})
+                results.append({"filename": filename, "path": str(destination), "size_bytes": size,
+                                "sha256": existing_sha,
+                                "git_sha1": await asyncio.to_thread(_git_blob_sha1_file, destination)})
                 if progress_callback:
                     progress_callback(total_done, total_expected or None, filename)
                 continue
@@ -197,12 +222,14 @@ class HuggingFaceModelPackageDownloader:
                 partial.unlink(missing_ok=True)
                 offset = 0
             digest = hashlib.sha256()
+            git_digest = hashlib.sha1(f"blob {expected_size}\\0".encode("ascii"))
             if offset:
                 with partial.open("rb") as existing:
                     while True:
                         chunk = existing.read(_CHUNK)
                         if not chunk: break
                         digest.update(chunk)
+                        git_digest.update(chunk)
             encoded_repo = "/".join(quote(part, safe="") for part in repo_id.split("/"))
             encoded_name = "/".join(quote(part, safe="") for part in filename.split("/"))
             url = f"{_HF_ROOT}/{encoded_repo}/resolve/{revision}/{encoded_name}?download=true"
@@ -235,6 +262,7 @@ class HuggingFaceModelPackageDownloader:
                             # Server ignored Range: restart safely, never append a full body.
                             offset = received = 0
                             digest = hashlib.sha256()
+                            git_digest = hashlib.sha1(f"blob {expected_size}\\0".encode("ascii"))
                             mode = "wb"
                         elif offset and response.status_code == 206:
                             content_range = response.headers.get("content-range", "")
@@ -260,6 +288,7 @@ class HuggingFaceModelPackageDownloader:
                                     raise ModelPackageDownloadError("model_artifact_exceeds_size_limit")
                                 output.write(chunk)
                                 digest.update(chunk)
+                                git_digest.update(chunk)
                                 if progress_callback:
                                     progress_callback(total_done + received, total_expected or None, filename)
                             output.flush()
@@ -270,7 +299,11 @@ class HuggingFaceModelPackageDownloader:
             if received == 0 or (expected_size is not None and received != expected_size):
                 raise ModelPackageDownloadError("model_artifact_size_mismatch")
             actual = digest.hexdigest()
-            if actual != expected_hash:
+            actual_git = git_digest.hexdigest()
+            if (
+                (expected_digest.startswith("git-sha1:") and actual_git != expected_digest.removeprefix("git-sha1:"))
+                or (not expected_digest.startswith("git-sha1:") and actual != expected_digest)
+            ):
                 partial.unlink(missing_ok=True)
                 raise ModelPackageDownloadError("model_artifact_digest_mismatch")
             try:
@@ -279,7 +312,8 @@ class HuggingFaceModelPackageDownloader:
                 raise ModelPackageDownloadError("package_destination_race") from exc
             partial.unlink()
             total_done += received
-            results.append({"filename": filename, "path": str(destination), "size_bytes": received, "sha256": actual})
+            results.append({"filename": filename, "path": str(destination), "size_bytes": received,
+                            "sha256": actual, "git_sha1": actual_git})
         # GGUF packages retain their existing parser gate. MLX image packages
         # are source-model snapshots consumed by MLX-Gen; every file has already
         # passed the same pinned-revision SHA-256 and size verification above.
@@ -336,6 +370,15 @@ class HuggingFaceModelPackageDownloader:
 
 def _sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(_CHUNK), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _git_blob_sha1_file(path: Path) -> str:
+    size = path.stat().st_size
+    digest = hashlib.sha1(f"blob {size}\\0".encode("ascii"))
     with path.open("rb") as stream:
         for chunk in iter(lambda: stream.read(_CHUNK), b""):
             digest.update(chunk)
