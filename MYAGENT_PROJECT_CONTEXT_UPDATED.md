@@ -1,3 +1,9 @@
+## 2026-11-17 — ADR-085 picker Widget test synchronization correction
+
+- Replaced unbounded `pumpAndSettle()` calls in the specialty-picker Widget test with bounded 500 ms pumps after route and scroll interactions.
+- Fix commit: `e81ae923ef2e00911bac0f63f49c88a2a4fc51f4`.
+- Developer's first focused run failed with a `pumpAndSettle` timeout; rerun is pending. The analyzer reported 16 infos and no warnings/errors. See `docs/history/VALIDATION_LOG.md`.
+ 
 ## 2026-11-17 — ADR-085 Composer UX final source update
 
 - Added explicit activate-model guidance and accessible active-state feedback to the specialty chips. Latest source/test commit: `a09a535bd17c5ed3f4fd6d240e28ed4d2af389d1`.
