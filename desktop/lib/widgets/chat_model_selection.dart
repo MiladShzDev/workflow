@@ -175,11 +175,18 @@ class ChatModelSpecialty {
     if (!specialty.executableInChat) return false;
     final capabilities = capabilitiesOf(provider);
     if (!specialty.capabilityIds.any(capabilities.contains)) return false;
-    if (specialty.id == 'coding' || specialty.id == 'text') {
-      return capabilities.contains('text-generation') ||
-          capabilities.contains('chat');
+    final supportsTextChat = capabilities.contains('text-generation') ||
+        capabilities.contains('chat');
+    if (!supportsTextChat) return false;
+    if (specialty.id == 'coding') {
+      return capabilities.contains('code-generation') ||
+          capabilities.contains('code-execution');
     }
-    return true;
+    if (specialty.id == 'vision') {
+      return capabilities.contains('vision') ||
+          capabilities.contains('image-input');
+    }
+    return specialty.id == 'text';
   }
 }
 

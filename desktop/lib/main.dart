@@ -183,7 +183,7 @@ class _AgentShellState extends State<AgentShell> {
       final loaded = await ProviderDefinitionService.list(
         includeDisabled: false,
       );
-      if (!mounted) return;
+      if (!mounted) return const <Map<String, dynamic>>[];
       final enabled = loaded
           .where((provider) {
             if (provider['enabled'] != true) return false;
@@ -213,7 +213,7 @@ class _AgentShellState extends State<AgentShell> {
       });
       return enabled;
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted) return const <Map<String, dynamic>>[];
       setState(() {
         chatProviders = const [];
         selectedChatProviderId = null;
