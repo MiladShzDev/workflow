@@ -52,7 +52,7 @@ async def lifespan(_app: FastAPI):
                     if asset_manager is not None:
                         asset_manager.cleanup_expired()
                 except Exception:
-                    logger.exception("Computer Use payload expiry sweep failed")
+                    logger.exception("Temporary payload expiry sweep failed")
 
         cleanup_task = asyncio.create_task(purge_expired_payloads())
         yield
