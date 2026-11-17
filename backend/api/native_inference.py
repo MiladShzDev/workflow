@@ -1208,7 +1208,7 @@ async def start_hugging_face_model_package_download(payload: dict):
     if not isinstance(payload, dict) or set(payload) - {"repo_id", "revision", "files", "consent_granted", "package_type"} or not {"repo_id", "revision", "files", "consent_granted"}.issubset(payload):
         raise HTTPException(status_code=422, detail={"code": "INVALID_MODEL_PACKAGE_REQUEST"})
     package_type = payload.get("package_type", "gguf")
-    if package_type not in {"gguf", "mlx_image"}:
+    if not isinstance(package_type, str) or package_type not in {"gguf", "mlx_image"}:
         raise HTTPException(status_code=422, detail={"code": "UNSUPPORTED_MODEL_PACKAGE_TYPE"})
     if payload.get("consent_granted") is not True:
         raise HTTPException(status_code=400, detail={"code": "EXPLICIT_DOWNLOAD_CONSENT_REQUIRED"})
