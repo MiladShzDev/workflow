@@ -36,6 +36,8 @@ class MultimodalCapabilityContractTests(unittest.TestCase):
             MultimodalExecutionPolicy(routing="automatic")
         with self.assertRaisesRegex(ValueError, "model_fallback_forbidden"):
             MultimodalExecutionPolicy(allow_fallback=True)
+        with self.assertRaisesRegex(ValueError, "remote_execution_forbidden"):
+            MultimodalExecutionPolicy(allow_remote=True)
 
     def test_resolves_exact_user_selected_verified_capability(self):
         evidence = CapabilityEvidence(
@@ -91,6 +93,15 @@ class MultimodalCapabilityContractTests(unittest.TestCase):
         ):
             self.registry.resolve(
                 ManualCapabilitySelection(self.model, MultimodalTask.IMAGE_UNDERSTANDING)
+            )
+
+    def test_selected_model_without_requested_capability_fails_closed(self):
+        self.registry.register(LocalModelCapabilityProfile(self.model, ()))
+        with self.assertRaisesRegex(
+            CapabilityResolutionError, "selected_model_lacks_capability"
+        ):
+            self.registry.resolve(
+                ManualCapabilitySelection(self.model, MultimodalTask.IMAGE_EDITING)
             )
 
     def test_profile_rejects_remote_and_duplicate_evidence(self):
