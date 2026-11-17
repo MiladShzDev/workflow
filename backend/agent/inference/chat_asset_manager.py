@@ -131,11 +131,12 @@ class ChatAssetManager:
         with self._lock:
             return self._purge_expired_locked(time.monotonic())
 
-    def clear_request(self, request_id: str, conversation_id: str) -> int:
-        """Release every transient asset owned by one cancelled/terminal request."""
+    def clear_request(self, request_id: str, conversation_id: str | None = None) -> int:
+        """Release transient assets for one cancelled/terminal request."""
+        identities = (request_id,) if conversation_id is None else (request_id, conversation_id)
         if any(
             not isinstance(value, str) or not value.strip() or len(value) > 128
-            for value in (request_id, conversation_id)
+            for value in identities
         ):
             raise ChatAssetError("invalid_asset_ownership")
         with self._lock:
@@ -143,7 +144,7 @@ class ChatAssetManager:
             owned = [
                 asset_id for asset_id, item in self._entries.items()
                 if item["metadata"]["request_id"] == request_id
-                and item["metadata"]["conversation_id"] == conversation_id
+                and (conversation_id is None or item["metadata"]["conversation_id"] == conversation_id)
             ]
             for asset_id in owned:
                 item = self._entries.pop(asset_id)
