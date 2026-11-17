@@ -1,3 +1,22 @@
+## 2026-11-17 — Desktop post-fix analyzer and focused image-chat revalidation passed (DEVELOPER-REPORTED)
+
+- Tested revision: `6c48861ae6b027d9cbe91bc1d7c9fa4bed3b2b69` on `main`; developer confirmed `git pull --ff-only origin main` fast-forwarded from `94cf3cf13` to `6c48861ae`.
+- From `desktop/`, command `flutter analyze --no-pub`: **110 info diagnostics; 0 warnings; 0 errors**. The analyzer is not fully clean because informational lints remain. This confirms the three previously reported warnings are no longer present in the supplied post-fix output.
+- Focused regression command:
+  ```bash
+  flutter test \
+    test/chat_image_asset_service_test.dart \
+    test/chat_image_task_policy_test.dart \
+    test/unified_image_chat_controls_test.dart \
+    test/native_inference_service_test.dart \
+    test/widgets/conversation_timeline_test.dart
+  ```
+  Result: **PASS — 102 tests passed; All tests passed!**
+- Evidence provenance: terminal output supplied by the developer; the assistant did not execute local Flutter commands.
+- Earlier developer-reported full Flutter suite remains **603/603 PASS**; it was not rerun in this update. The prior formatter check remains limited to the 11 targeted Dart files.
+- **Desktop post-fix focused regression gate: PASS.** Remaining 110 info diagnostics require scoped review; no broad auto-fix or suppression is applied. Full analyzer cleanliness and full-suite rerun are not claimed.
+- **Batch 6 remains OPEN / NOT ACCEPTED.** Real Apple Silicon MLX execution, hardware/model capability evidence, latency/RAM, visual quality, repeated-run stability, offline/network isolation, failure-path cleanup and complete ordinary-Chat end-to-end acceptance remain pending.
+
 ## 2026-11-17 — Desktop analyzer review and warning fixes committed (LOCAL REVALIDATION PENDING)
 
 - Developer supplied the full `flutter analyze --no-pub` output: **114 diagnostics** total, comprising **3 warnings** and **111 infos**; the supplied output contains no `error` diagnostics.
