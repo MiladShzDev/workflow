@@ -3909,4 +3909,25 @@ Desktop retains the original User prompt in memory so later approved Operations 
 - The 8 GiB available-RAM threshold is only an admission floor, not a per-model memory guarantee.
 - No image-generation acceptance is claimed until focused local tests, pinned runtime installation and real Apple Silicon generation/asset-save checks pass.
 
-**References:** `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`; MLX-Gen public API docs and project metadata. 
+**References:** `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`; MLX-Gen public API docs and project metadata.
+
+
+### ADR-085 Amendment A — Capability-gated local image editing (Batch 4; 2026-11-17; SOURCE COMMITTED, VALIDATION PENDING)
+
+**Context:** The same managed MLX-Gen runtime can expose image-to-image edit/reference, latent variation and masked inpainting for selected model rows. Editing must not introduce a second model lifecycle or mutate the original Chat asset.
+
+**Decision:**
+- Extend the existing MLX-Gen adapter and authenticated image-generation API; do not add another runtime, downloader, model store or asset manager.
+- Declare image editing only when the exact activated model's capabilities JSON explicitly advertises the image-to-image public task and an applicable internal mode. Declare inpainting only when the exact capability explicitly advertises mask support.
+- Accept only request/conversation-owned opaque source and mask asset IDs. Read their bytes through ChatAssetManager; never expose filesystem paths.
+- Keep the original source immutable. Publish each successful edit as a distinct transient generated asset with source_asset_id lineage. Existing explicit authenticated save remains the only durable persistence path.
+- Reuse the existing offline subprocess environment, serial execution lock, managed executable verification, timeout/cancellation/reaping and private temporary-directory cleanup.
+- Merge separately verified IMAGE_GENERATION and IMAGE_EDITING evidence for the same exact runtime/model fingerprints in the capability registry; duplicate evidence for the same task remains rejected.
+
+**Consequences / limitations:**
+- Models without explicit image-to-image modes remain unavailable for editing. Models without explicit mask support remain unavailable for inpainting.
+- Mask pixels are normalized to binary grayscale with white meaning repaint and black meaning preserve; source/mask dimensions must match exactly.
+- Capability metadata is only a dispatch contract, not visual-quality evidence. Local Apple Silicon image-to-image and inpainting visual QA, save/reload and cancellation/timeout validation remain mandatory.
+- Unified Chat UI remains in Batch 5; Computer Use remains text-only and unchanged.
+
+**Status:** Source and focused regression tests are committed on main. Local validation and real-device visual acceptance are pending. See docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md and docs/history/VALIDATION_LOG.md.
