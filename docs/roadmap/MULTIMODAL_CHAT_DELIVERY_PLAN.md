@@ -2,7 +2,7 @@
 
 **Architecture decision:** ADR-083
 **Contract:** `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`
-**Status:** Batch 1 focused validation confirmed; Batch 2 focused Backend validation passed; Batch 3 local/runtime validation pending; Batch 4 focused Backend unit tests passed (51/51, developer-reported) but static/Desktop/hardware acceptance remains pending
+**Status:** Batch 1 focused validation confirmed; Batch 2 focused Backend validation passed; Batch 3 local/runtime validation pending; Batch 4 focused Backend unit tests passed (51/51, developer-reported); Ruff findings corrected on `main` but local rerun, Desktop diff review and hardware acceptance remain pending
 **Execution policy:** local only · manual selection · highest quality
 
 ## Product outcome
