@@ -3886,3 +3886,27 @@ Desktop retains the original User prompt in memory so later approved Operations 
 **Consequences:** Users no longer enter tokens or one-time codes manually. Account authorization remains an explicit approval in the Hugging Face browser. Private repository access and write operations are not requested. The OAuth app must register the loopback redirect URI and have the intended read scopes. The access token is not automatically refreshed; users can reconnect after expiry.
 
 **Validation:** Desktop OAuth success/denial and loopback callback regressions are added. Local Dart formatting, Flutter tests, analyzer and manual browser authorization plus gated/public model download/resume checks remain pending; no PASS is claimed. See `docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+
+## ADR-085 — Apple Silicon local image generation through MLX-Gen (2026-11-17; SOURCE COMMITTED, LOCAL VALIDATION PENDING)
+
+**Context:** Batch 3 needs a local image-generation engine for Apple Silicon and must reuse the existing Local AI Setup model download lifecycle rather than introduce a parallel downloader or cache.
+
+**Decision:**
+- Select MLX-Gen `0.38.0` as the initial Apple Silicon image-generation engine. Integrate through the documented public `mlxgen` CLI (`capabilities`, `generate --json-events`) and local model paths; do not bind MYAGENT to model-family internals.
+- Run only on macOS arm64 when Metal support is explicitly reported. Require the pinned runtime executable inside Managed Inference Storage `runtimes/mlx-gen`; do not search arbitrary PATH or auto-install at startup.
+- Reuse `HuggingFaceModelPackageTaskManager`, `HuggingFaceModelPackageDownloader`, `ManagedInferenceStorage.model_root`, the existing HF credential store, package task journal, explicit consent, pinned revision, resume and cancellation. Add `package_type=mlx_image` to the existing package endpoint. GGUF remains the default and retains its parser gate.
+- Accept both LFS SHA-256 and pinned Git blob SHA-1 for model snapshot files. Verify the selected source digest while streaming; record computed SHA-256 for every completed file. Permit nested relative file paths only after traversal/symlink checks.
+- Activation verifies exact local package integrity, runtime version, Apple Silicon/Metal and available-RAM floor, then asks MLX-Gen for the model's text-to-image capability. This result is `declared`, not verified.
+- Only a successful real generation registers the exact runtime/model fingerprint as `IMAGE_GENERATION=VERIFIED` in the existing manual capability registry. No automatic model substitution or remote fallback.
+- Generation is offline, serial per Backend process, bounded by prompt/dimensions/pixel count, a 30-minute timeout and process cleanup. The output is registered through ChatAssetManager as a transient generated asset; durable save remains explicit and uses the existing asset API.
+- Use the model-native quality defaults rather than imposing one steps/guidance profile on every model family.
+
+**Consequences / limitations:**
+- Runtime installation is a separate explicit provisioning step. This batch does not implement a runtime binary downloader or a new model-download UI; it exposes the package type through the existing Desktop service so Local AI Setup can route image packages through the shared lifecycle.
+- Image editing, inpainting, LoRA selection, warm-worker optimization and unified Chat UI remain later batches.
+- The 8 GiB available-RAM threshold is only an admission floor, not a per-model memory guarantee.
+- No image-generation acceptance is claimed until focused local tests, pinned runtime installation and real Apple Silicon generation/asset-save checks pass.
+
+**References:** `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`; MLX-Gen public API docs and project metadata. 
