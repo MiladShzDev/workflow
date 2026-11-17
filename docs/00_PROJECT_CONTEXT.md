@@ -1,3 +1,10 @@
+## 2026-11-17 — Desktop image-chat formatter scope review
+
+- Reviewed all 11 Dart paths in the existing image-chat formatter batch; their current `main` blobs are identical to formatter commit `94cf3cf13`. The prior developer-reported targeted formatter check was 11 files, 0 changes.
+- `desktop/lib/main.dart` has only the four analyzer-fix edits since that formatter commit and was not part of the targeted 11-file batch. No further feature formatting patch is justified.
+- The broad 118-file dry-run reported 101 files would change but did not modify files; repository-wide formatting remains open and unrelated files are not mass-formatted.
+- No source files were changed in this review. Batch 6 remains OPEN / NOT ACCEPTED pending real Apple Silicon MLX and complete device/end-to-end evidence. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — Batch 6 Desktop post-fix revalidation update (focused PASS; device acceptance pending)
 
 - Developer-reported `flutter analyze --no-pub` after pulling main: **110 info diagnostics, zero warnings and zero errors**. The previous three warnings are resolved; remaining informational lints are not treated as a clean analyzer result.
