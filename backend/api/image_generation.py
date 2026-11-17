@@ -7,8 +7,24 @@ import json
 from fastapi import APIRouter, Depends, HTTPException, Request
 
 from agent.inference.chat_asset_manager import ChatAssetManager
-from agent.inference.image_generation_mlx import MlxGenError, MlxGenImageGenerationAdapter
-from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+from agent.inference.image_generation_mlx import (
+    MlxGenError,
+    MlxGenImageGenerationAdapter,
+)
+from agent.inference.managed_storage import (
+    ManagedInferenceStorage,
+    ManagedInferenceStorageError,
+)
+from agent.inference.multimodal_capabilities import (
+    CapabilityEvidence,
+    CapabilityEvidenceState,
+    CapabilityResolutionError,
+    LocalModelCapabilityProfile,
+    LocalModelRef,
+    ManualCapabilitySelection,
+    MultimodalCapabilityRegistry,
+    MultimodalTask,
+)
 from api.local_client_auth import require_local_desktop_client
 
 router = APIRouter(
@@ -117,7 +133,7 @@ async def list_downloaded_image_models():
                 if isinstance(entry, dict) and type(entry.get("size_bytes")) is int
             )
             model_id = hashlib.sha256(
-                f"{manifest.get('repo_id')}@{manifest.get('revision')}".encode("utf-8")
+                f"{manifest.get('repo_id')}@{manifest.get('revision')}".encode()
             ).hexdigest()[:32]
             models.append({
                 "model_id": model_id,
@@ -181,11 +197,6 @@ async def generate_image(payload: dict, request: Request):
     ))
     if not isinstance(activation, dict):
         raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_ACTIVATION_STALE"})
-    from agent.inference.multimodal_capabilities import (
-        CapabilityEvidence, CapabilityEvidenceState, LocalModelCapabilityProfile,
-        LocalModelRef, ManualCapabilitySelection, MultimodalCapabilityRegistry,
-        MultimodalTask,
-    )
     registry = getattr(request.app.state, "multimodal_capability_registry", None)
     if not isinstance(registry, MultimodalCapabilityRegistry):
         registry = MultimodalCapabilityRegistry()
@@ -199,7 +210,7 @@ async def generate_image(payload: dict, request: Request):
     if activation.get("capability_state") == "verified":
         try:
             registry.resolve(ManualCapabilitySelection(model_ref, MultimodalTask.IMAGE_GENERATION))
-        except Exception as exc:
+        except CapabilityResolutionError as exc:
             raise HTTPException(status_code=409, detail={"code": "IMAGE_CAPABILITY_EVIDENCE_MISSING"}) from exc
     elif activation.get("capability_state") != "declared":
         raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_ACTIVATION_STALE"})
@@ -217,7 +228,7 @@ async def generate_image(payload: dict, request: Request):
         if activation.get("capability_state") == "declared":
             try:
                 registry.resolve(ManualCapabilitySelection(model_ref, MultimodalTask.IMAGE_GENERATION))
-            except Exception:
+            except CapabilityResolutionError:
                 evidence_id = "generation:" + activation["runtime_fingerprint"] + ":" + activation["model_fingerprint"]
                 try:
                     registry.register(LocalModelCapabilityProfile(
@@ -267,11 +278,6 @@ async def edit_image(payload: dict, request: Request):
     ))
     if not isinstance(activation, dict):
         raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_ACTIVATION_STALE"})
-    from agent.inference.multimodal_capabilities import (
-        CapabilityEvidence, CapabilityEvidenceState, LocalModelCapabilityProfile,
-        LocalModelRef, ManualCapabilitySelection, MultimodalCapabilityRegistry,
-        MultimodalTask,
-    )
     model_ref = LocalModelRef(
         runtime_id=activation["runtime_id"],
         model_id=activation["model_id"],
@@ -285,7 +291,7 @@ async def edit_image(payload: dict, request: Request):
     if activation.get("image_editing_state") == "verified":
         try:
             registry.resolve(ManualCapabilitySelection(model_ref, MultimodalTask.IMAGE_EDITING))
-        except Exception as exc:
+        except CapabilityResolutionError as exc:
             raise HTTPException(status_code=409, detail={"code": "IMAGE_EDITING_EVIDENCE_MISSING"}) from exc
     elif activation.get("image_editing_state", "declared") != "declared":
         raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_ACTIVATION_STALE"})
