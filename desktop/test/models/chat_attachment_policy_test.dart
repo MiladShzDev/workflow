@@ -103,6 +103,29 @@ void main() {
       },
     );
 
+    test('requires an associated projector before GGUF image attachments are enabled', () {
+      expect(
+        ChatAttachmentPolicy.isSupported(
+          providerType: 'local',
+          modelKind: 'gguf',
+          attachmentKind: ChatAttachmentKind.image,
+          computerUseEnabled: false,
+          visionCapable: false,
+        ),
+        isFalse,
+      );
+      expect(
+        ChatAttachmentPolicy.isSupported(
+          providerType: 'local',
+          modelKind: 'gguf',
+          attachmentKind: ChatAttachmentKind.image,
+          computerUseEnabled: false,
+          visionCapable: true,
+        ),
+        isTrue,
+      );
+    });
+
     test('returns unsupported for formats without an implemented reader', () {
       for (final filename in [
         'report.pdf',
