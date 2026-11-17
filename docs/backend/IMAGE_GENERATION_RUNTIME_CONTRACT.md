@@ -7,7 +7,7 @@
 
 ## Engine decision
 
-MLX-Gen is selected because it provides a unified public `mlxgen generate` command, a model capability inspection command, local-path model support, JSONL runtime events, and Apple MLX-backed model execution. The adapter intentionally uses the CLI integration boundary documented by MLX-Gen rather than importing model-family internals. Its documented Python API remains available for a later warm-worker optimization, but is not used in this first integration.
+MLX-Gen is selected because it provides a unified public `mlxgen generate` command, a model capability inspection command, local-path model support, JSONL runtime events, and Apple MLX-backed model execution. The adapter intentionally uses the CLI integration boundary documented by MLX-Gen rather than importing model-family internals. Its documented Python API remains available for a later warm-worker optimization, but is not used in this first integration. The selected release is published as an Apple Silicon/MLX package on PyPI and the public CLI documents local model paths, capability inspection and JSONL generation events: https://pypi.org/project/mlx-gen/0.38.0/ and https://www.lpalbou.info/mlx-gen/api/.
 
 The adapter pins `mlx-gen==0.38.0` and rejects any other runtime release. It requires the executable at:
 
