@@ -2121,7 +2121,7 @@ class _AgentShellState extends State<AgentShell> {
               : 'text conversation';
       final guidance = candidates.isEmpty
           ? 'Select a model for $taskLabel in the matching specialty section of Add Model.'
-          : 'The selected model for $taskLabel is no longer available. Refresh Providers and select it again.';
+          : 'More than one eligible model matches $taskLabel. Remove the extra assignment or resolve duplicate Provider definitions.';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(guidance)),
       );
