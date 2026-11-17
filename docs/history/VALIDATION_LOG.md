@@ -1100,3 +1100,14 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Source commits: `4ff667e12403d4d445b8884be605fdbb4a69d69d`, `ba66c09004e8d57e11f17e391e1c6f998224827c`, `2a6c9c3dea2c5329d81d4f6aac7f71c5c71206ae`; test commit: `0a97c8528828fa62de54933a004dbf6485bf4984`.
 - This is a narrow UI layout correction; no provider persistence, inference, backend data, or user-local data was changed. The developer's local `backend/data` changes and untracked files were left untouched.
 - **Validation status: PENDING.** The reported run is pre-fix evidence; rerun the isolated test on the latest `main`, then the four-file provider/chat regression suite. Do not claim PASS until the post-fix terminal output is supplied.
+
+
+## 2026-11-17 — Provider panel overflow fix revalidated by developer
+
+- Developer pulled `main` from `dfc2f9818` to `dcdc36182` using `git pull --ff-only origin main`.
+- Isolated command: `flutter test --concurrency=1 -r expanded test/screens/provider_panel_dynamic_test.dart`.
+- Exact reported result: **7 tests passed; no failures** (`00:00 +7: All tests passed!`). The local GGUF/mmproj artifact test completed without the previous 169 px RenderFlex overflow.
+- Focused four-file regression command: `flutter test test/models/chat_attachment_policy_test.dart test/services/provider_definition_service_test.dart test/screens/provider_panel_dynamic_test.dart test/screens/agent_home_vision_provider_test.dart`.
+- Exact reported result: **28 tests passed; no failures** (`00:01 +28: All tests passed!`).
+- Evidence provenance: developer-supplied terminal output. Dependency resolution completed; the notice about 22 packages with newer versions incompatible with current constraints is informational and no dependency upgrade was made.
+- **Status: focused provider/chat regression gate PASS (28 tests).** This does not establish a full Desktop suite, analyzer/formatter gate, or platform/device acceptance. The next bounded check is the scoped Flutter analyzer command for the affected provider/chat source files.
