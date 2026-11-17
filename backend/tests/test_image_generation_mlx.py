@@ -23,9 +23,11 @@ class MlxGenImageGenerationAdapterTests(unittest.TestCase):
 
     def test_rejects_malformed_model_identity(self):
         for repo, revision in (("../escape", "a" * 40), ("org/model", ""), ("org/model/extra", "a" * 40)):
-            with self.subTest(repo=repo, revision=revision):
-                with self.assertRaisesRegex(MlxGenError, "INVALID_IMAGE_MODEL_SELECTION"):
-                    MlxGenImageGenerationAdapter._model_id(repo, revision)
+            with (
+                self.subTest(repo=repo, revision=revision),
+                self.assertRaisesRegex(MlxGenError, "INVALID_IMAGE_MODEL_SELECTION"),
+            ):
+                MlxGenImageGenerationAdapter._model_id(repo, revision)
 
     def test_capability_parser_requires_an_explicit_text_to_image_task(self):
         self.assertTrue(MlxGenImageGenerationAdapter._has_text_to_image({
