@@ -86,8 +86,10 @@ class UnifiedImageChatControls extends StatelessWidget {
               )
             else
               DropdownButtonFormField<String>(
-                key: const ValueKey<String>('unified-image-model-selector'),
-                value:
+                key: ValueKey<String>(
+                  'unified-image-model-selector:${selectedModelId ?? 'none'}',
+                ),
+                initialValue:
                     models.any((model) => model['model_id'] == selectedModelId)
                     ? selectedModelId
                     : null,
@@ -123,8 +125,8 @@ class UnifiedImageChatControls extends StatelessWidget {
               ),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
-              key: const ValueKey<String>('unified-image-task-selector'),
-              value: taskMode,
+              key: ValueKey<String>('unified-image-task-selector:$taskMode'),
+              initialValue: taskMode,
               isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Image task',
