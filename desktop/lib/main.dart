@@ -423,6 +423,7 @@ class _AgentShellState extends State<AgentShell> {
       final activationResponse = await NativeInferenceService.activateImageGenerationModel(
         repoId: selectedModel['repo_id'] as String,
         revision: selectedModel['revision'] as String,
+        client: imageClient,
       );
       final activation = activationResponse['activation'];
       if (activation is! Map<String, dynamic>) {
@@ -448,6 +449,7 @@ class _AgentShellState extends State<AgentShell> {
             mediaType: mediaType,
             requestId: requestId,
             conversationId: conversationId,
+            client: imageClient,
           );
           sourceAssetId = uploaded['asset_id'] as String;
         } else {
@@ -492,6 +494,7 @@ class _AgentShellState extends State<AgentShell> {
         assetId: assetId,
         requestId: requestId,
         conversationId: conversationId,
+        client: imageClient,
       );
       if (!mounted || activeRequestId != requestId) return;
       final assistantText = task == 'edit'
