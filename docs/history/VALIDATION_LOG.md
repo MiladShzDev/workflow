@@ -1,3 +1,9 @@
+## 2026-11-17 — ADR-085 multi-specialty picker assertion correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+- Developer reran the focused Widget test after the pump synchronization fix. The timeout was resolved; the test then exposed an incorrect expectation that a Provider declaring both text and code-generation capabilities appears only once in the picker. The actual UI correctly lists it in both specialty groups.
+- Updated the test to expect two matching model labels and documented why the duplicate is intentional. Source/test commit: `16db089089432ed512adc3e3f6f77759c8f24683`.
+- The focused test, formatter and analyzer have not yet been rerun after this correction. No PASS is claimed.
+
 ## 2026-11-17 — ADR-085 picker test pump synchronization correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 - Developer-reported focused suite reached the new Chat picker Widget test and failed at its first `pumpAndSettle()` with a timeout. The supplied run reports 55 completed tests before the failure; this is a failed suite, not a pass.
