@@ -1,3 +1,9 @@
+## 2026-11-17 — ADR-085 task-role Chat routing and image generation controls (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Ordinary Chat now stores explicit `text` and `vision` task-role Provider assignments instead of one globally active Provider. One exact Provider is assigned per role; the same Provider may fill both. Text and image attachments route to their matching roles without fan-out.
+- The ordinary Chat Composer now exposes the existing exact local image-generation model inventory and Generate/Edit actions, plus saved-image reuse and progress/source controls. This is the existing local Native Inference + Chat Asset path, not a text Provider route.
+- Source, task-router regression and Composer-control tests are committed on `main`. Local Flutter tests/analyzer and macOS visual QA are pending; no PASS is claimed. The two Provider-panel files still require actual Dart formatter execution. See `docs/protocols/CHAT_MODEL_SELECTION_CONTRACT.md`, `docs/desktop/UNIFIED_CHAT_MODEL_SELECTION.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — Provider panel analyzer/formatter feedback (CLEANUP PENDING)
 
 - Developer-reported scoped analyzer output: 22 diagnostics (4 warnings, 18 infos; no errors shown), including unused declarations in `lib/main.dart`. The targeted formatter dry run reports that `provider_panel.dart` and `provider_panel_dynamic_test.dart` need formatting.
