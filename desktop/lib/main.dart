@@ -132,7 +132,9 @@ class _AgentShellState extends State<AgentShell> {
   bool _taskCancellationInProgress = false;
   List<Map<String, dynamic>> chatProviders = const [];
   final Map<String, String> selectedChatProviderByTask = <String, String>{};
-  final Set<String> selectedChatProviderIds = <String>{};
+
+  Set<String> get selectedChatProviderIds =>
+      selectedChatProviderByTask.values.toSet();
   bool loadingChatProviders = true;
   bool _computerUseEnabled = false;
   Map<String, dynamic>? _pendingChatAttachment;
@@ -203,9 +205,6 @@ class _AgentShellState extends State<AgentShell> {
         selectedChatProviderByTask.removeWhere(
           (task, providerId) => !enabledIds.contains(providerId),
         );
-        selectedChatProviderIds
-          ..clear()
-          ..addAll(selectedChatProviderByTask.values);
         loadingChatProviders = false;
       });
       return enabled;
@@ -214,7 +213,6 @@ class _AgentShellState extends State<AgentShell> {
       setState(() {
         chatProviders = const [];
         selectedChatProviderByTask.clear();
-        selectedChatProviderIds.clear();
         loadingChatProviders = false;
       });
       debugPrint('CHAT PROVIDER LIST ERROR: $error');
@@ -738,7 +736,6 @@ class _AgentShellState extends State<AgentShell> {
     setState(() {
       activeConversationId = conversation['conversation_id'] as String;
       selectedChatProviderByTask.clear();
-      selectedChatProviderIds.clear();
       conversations = [
         conversation,
         ...conversations.where(
@@ -3152,9 +3149,6 @@ class _AgentShellState extends State<AgentShell> {
                             selectedChatProviderByTask
                               ..clear()
                               ..addAll(selections);
-                            selectedChatProviderIds
-                              ..clear()
-                              ..addAll(selections.values);
                           });
                         }
                       },
