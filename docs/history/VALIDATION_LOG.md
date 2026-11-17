@@ -1,3 +1,12 @@
+## 2026-11-17 — Developer-confirmed targeted image-chat formatter gate passed
+
+- Developer pulled `main` successfully from `2b9ca1fd5` to `25cf70c74` using `git pull --ff-only origin main`.
+- From `desktop/`, developer ran `dart format --output=none --set-exit-if-changed` against the 11 scoped image-chat/model/service/widget/test Dart paths listed in the preceding formatter scope review.
+- Exact result: **Formatted 11 files (0 changed)**. The targeted formatter gate is now **PASS** on the pulled revision.
+- Evidence provenance: terminal output supplied by the developer; no local command was run by the assistant.
+- This does not close the separate repository-wide formatter gate: the earlier `lib test` dry-run reported 101/118 files would change, and no broad formatting was applied.
+- Next scoped follow-up is review of the remaining analyzer informational diagnostics; request a fresh full `flutter analyze --no-pub` output before selecting any feature-specific correctness/deprecation fixes. Batch 6 remains OPEN / NOT ACCEPTED pending real Apple Silicon MLX and complete device/end-to-end acceptance.
+
 ## 2026-11-17 — Desktop image-chat formatter scope review (SOURCE REVIEW COMPLETE; LOCAL BROAD GATE OPEN)
 
 - Reviewed the exact 11 Dart paths changed by formatter commit `94cf3cf13da3204a0820439491091e89bcc252a1`: `desktop/lib/models/chat_attachment_policy.dart`, `desktop/lib/models/chat_image_task_policy.dart`, `desktop/lib/services/chat_image_asset_service.dart`, `desktop/lib/services/native_inference_service.dart`, `desktop/lib/widgets/conversation_timeline.dart`, `desktop/lib/widgets/unified_image_chat_controls.dart`, and the five corresponding image-chat/native-inference/timeline test files.
