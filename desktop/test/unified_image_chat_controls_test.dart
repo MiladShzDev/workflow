@@ -36,16 +36,13 @@ void main() {
     expect(find.text('Local image mode'), findsOneWidget);
     expect(find.text('Exact local image model'), findsOneWidget);
     expect(find.text('Auto: generate or edit from source'), findsOneWidget);
-    await tester.tap(
-      find.byType(DropdownButtonFormField<String>).first,
-    );
+    await tester.tap(find.byType(DropdownButtonFormField<String>).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('org/image-model · 12345678').last);
     await tester.pumpAndSettle();
     expect(selectedModelId, 'model-1');
     expect(enabled, isFalse);
   });
-
 
   testWidgets('reflects externally changed model and task selections', (
     tester,
