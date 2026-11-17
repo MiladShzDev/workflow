@@ -3,10 +3,13 @@
 **Scope:** ADR-083, local/manual/highest-quality execution policy, typed capability contracts/registry, and focused Backend regressions.
 
 **Source commits:**
-- Capability contract: `196991f8c5e1132612349c7ca2c179bd3fc7fd50`, fingerprint binding/type correction `d0219fe88f906a169609268eb2889810158c6576`, `8a229b47b9bc7a28ea38f7c1388a5bea67b162c2, strict policy type validation `1eb6f456dfcd46eb006d26da5f888f14972495ea`, SHA-256 fingerprint enforcement `51b5de459eaa24b1e010a257d1ddc892779c00a9`, source formatting cleanup `9a89a3fa0570f7da6b96f768f964ab0c57136fe6``
-- Focused tests: `300b70f813c90df39d258cf96d0b1875c9c3b7fb`, fingerprint-isolation regressions `8ae23a7a5e905e2022ef9d801e76b6d42765a96a`, `a3f39f71340f9276ed6d9c5b359122b2f98ed187`, missing-capability/remote-policy regressions `597083a3b1ba542b404feff175a8039125c55506`, strict policy flag validation `db73b0ed3aeca8747bf621d8503b1ddfd4893a5c`, SHA-256/fingerprint regressions `3291c2cc41d331f48af6f68398ec3e4f42169152`, test formatting cleanup `594a579e2eb2d4700dc4502d89efb5304e884684`
-- Multimodal protocol: `5214fa831d41f45e7f615fba3a8cbca61200dff7`
-- Delivery plan: `c1c9d5ba1fc6833992c597860f34d85068ac7f2d`
+- Capability contract: `196991f8c5e1132612349c7ca2c179bd3fc7fd50`; fingerprint binding/type correction `d0219fe88f906a169609268eb2889810158c6576`, `8a229b47b9bc7a28ea38f7c1388a5bea67b162c2`; strict policy validation `1eb6f456dfcd46eb006d26da5f888f14972495ea`; SHA-256 fingerprint enforcement `51b5de459eaa24b1e010a257d1ddc892779c00a9`; source formatting cleanup `9a89a3fa0570f7da6b96f768f964ab0c57136fe6`.
+- Focused tests: `300b70f813c90df39d258cf96d0b1875c9c3b7fb`; fingerprint-isolation regressions `8ae23a7a5e905e2022ef9d801e76b6d42765a96a`, `a3f39f71340f9276ed6d9c5b359122b2f98ed187`; missing-capability/remote-policy regressions `597083a3b1ba542b404feff175a8039125c55506`; strict policy flags `db73b0ed3aeca8747bf621d8503b1ddfd4893a5c`; SHA-256 regressions `3291c2cc41d331f48af6f68398ec3e4f42169152`; test formatting cleanup `594a579e2eb2d4700dc4502d89efb5304e884684`.
+- Multimodal protocol: `5214fa831d41f45e7f615fba3a8cbca61200dff7`; fingerprint clarification `261be6d2a0a959aab69496f51fa607f3d980027b`; SHA-256 contract clarification `67260e48bab75f6950eeac88bfa7f6bc196cb07d`.
+- Delivery plan: `c1c9d5ba1fc6833992c597860f34d85068ac7f2d`.
+- ADR: `440b60b7ccee34fa305f9d5766c43f630e7e5cf8`; immutable identity clarification `1e7aa46f12f40a72773988f0876e6bec2577ae6e`.
+- System architecture: `e9f087459787073c6a221a54cb3e24a9b453f955`; identity clarification `c6e3ea7c03f5c0201e57c80a5f5e2aa132429e83`.
+
 
 **Commands required locally from `backend/` (not run by the assistant):**
 ```bash
