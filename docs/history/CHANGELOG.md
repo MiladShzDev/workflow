@@ -1,3 +1,9 @@
+## 2026-11-17 — Targeted image-chat formatter gate passed
+
+- Developer pulled `main` to `25cf70c74` and reran the scoped formatter check across 11 image-chat Dart paths: **Formatted 11 files (0 changed)**.
+- Feature-scoped formatter gate is PASS. Repository-wide formatter cleanup remains separately open; no mass formatting was applied.
+- Next: scoped review of fresh analyzer informational diagnostics. Batch 6 remains open pending Apple Silicon MLX and full device/end-to-end acceptance.
+
 ## 2026-11-17 — Desktop image-chat formatter scope review
 
 - Reviewed the 11 Dart paths in the existing formatter batch against current `main`; all file blobs remain identical to formatter commit `94cf3cf13`. Existing developer-reported targeted formatter check: 11 files, 0 changed.
