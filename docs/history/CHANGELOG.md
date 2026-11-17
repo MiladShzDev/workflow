@@ -1,3 +1,9 @@
+## 2026-11-17 — Desktop image-chat formatter scope review
+
+- Reviewed the 11 Dart paths in the existing formatter batch against current `main`; all file blobs remain identical to formatter commit `94cf3cf13`. Existing developer-reported targeted formatter check: 11 files, 0 changed.
+- Confirmed `main.dart` contains only the four analyzer-fix edits since that formatter commit; no additional formatting-only source commit was necessary.
+- The repository-wide 101/118 dry-run remains an open, separately scoped cleanup item; no broad formatting was applied. Batch 6 remains open pending Apple Silicon MLX and full device/end-to-end acceptance.
+
 ## 2026-11-17 — Desktop post-fix analyzer and focused image-chat revalidation
 
 - Developer pulled `main` through `6c48861ae6b027d9cbe91bc1d7c9fa4bed3b2b69`.
