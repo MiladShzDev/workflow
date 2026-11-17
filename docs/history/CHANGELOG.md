@@ -1,3 +1,10 @@
+## 2026-11-17 — Batch 4 focused Backend lint passed (developer-reported)
+
+- Ruff 0.17.5 completed successfully on the six Batch 4 Backend implementation/test files: **All checks passed; zero findings**.
+- Final import-spacing correction: 8c4af93fd97a5de9ab52a0dd1cd04993dc87d5d1.
+- Focused Backend tests (51/51), focused Desktop service tests (71/71) and targeted Backend compileall were also previously reported successful.
+- Real Apple Silicon image editing/inpainting, visual QA and save/reload acceptance remain outstanding; Batch 4 is not yet accepted.
+
 ## 2026-11-17 — Batch 4 Ruff findings addressed in source; local rerun pending
 
 - Developer installed Ruff 0.17.5 in the Backend virtual environment and ran the six-file focused lint command. The first run reported **24 findings** (13 auto-fixable), including import formatting, unnecessary UTF-8 encode arguments, deprecated asyncio timeout alias use, broad capability-resolution exception handling, intentional `ValueError` type-contract checks and a nested test context manager.
