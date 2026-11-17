@@ -1,3 +1,8 @@
+## 2026-11-17 — ADR-085 Composer UX final source update
+
+- Added explicit activate-model guidance and accessible active-state feedback to the specialty chips. Latest source/test commit: `a09a535bd17c5ed3f4fd6d240e28ed4d2af389d1`.
+- Local Flutter validation and macOS visual QA remain pending; see Validation Log.
+
 ## 2026-11-17 — ADR-085 final source review update
 
 - Capability admission follow-up and regression for code-execution-only Providers: `501ff6f236a7083894ead827ec8c7dedaa202f98`.

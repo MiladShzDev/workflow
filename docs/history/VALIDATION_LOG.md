@@ -1,3 +1,10 @@
+## 2026-11-17 — ADR-085 Composer guidance and chip accessibility (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added explicit guidance when models are added but none is active, active-state tooltip/semantics on specialty chips, and corrected Composer copy to avoid implying cloud execution.
+- Added a Widget assertion for the add → activate guidance transition.
+- Latest source/test commit: `a09a535bd17c5ed3f4fd6d240e28ed4d2af389d1`.
+- Local formatting, focused Flutter tests, analyzer and macOS visual QA remain pending. No PASS is claimed.
+
 ## 2026-11-17 — ADR-085 capability boundary review (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Follow-up source review tightened coding admission: `code-generation` may use the ordinary text Chat route; `code-execution` alone remains visible but disabled and cannot imply an execution adapter. Vision selection also requires a text-chat path and remains subject to the existing attachment policy.

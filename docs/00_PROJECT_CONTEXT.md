@@ -1,3 +1,8 @@
+## 2026-11-17 — ADR-085 Composer UX final source update
+
+- Composer now clarifies that one model must be activated for the next message and exposes active chip semantics/tooltips. Latest source/test commit: `a09a535bd17c5ed3f4fd6d240e28ed4d2af389d1`.
+- Local formatter, focused Flutter tests, analyzer and macOS visual QA remain pending.
+
 ## 2026-11-17 — ADR-085 final source review update
 
 - Code-execution-only Providers are visible but cannot be selected for ordinary Chat dispatch. Vision and coding selection require the corresponding declared capability plus an existing text-chat path.
