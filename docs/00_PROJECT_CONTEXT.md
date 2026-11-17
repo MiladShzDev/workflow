@@ -1,3 +1,8 @@
+## 2026-11-17 — ADR-085 picker test synchronization follow-up
+
+- Corrected the specialty-picker Widget test to use bounded frame pumping rather than `pumpAndSettle()`, which timed out in the developer's first focused run.
+- Test correction: `e81ae923ef2e00911bac0f63f49c88a2a4fc51f4`. Local rerun is pending; no test PASS is claimed.
+
 ## 2026-11-17 — ADR-085 Composer UX final source update
 
 - Composer now clarifies that one model must be activated for the next message and exposes active chip semantics/tooltips. Latest source/test commit: `a09a535bd17c5ed3f4fd6d240e28ed4d2af389d1`.
