@@ -2535,7 +2535,7 @@ class _AgentShellState extends State<AgentShell> {
           '';
       content = content
           .replaceAll(
-            RegExp(r'\\n?\\n?\\[MYAGENT_IMAGE_ASSET:ast_[A-Za-z0-9_-]{32}\\]'),
+            RegExp(r'\n?\n?\[MYAGENT_IMAGE_ASSET:ast_[A-Za-z0-9_-]{32}\]'),
             '',
           )
           .trim();
