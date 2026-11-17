@@ -11,7 +11,7 @@
 3. Only enabled Provider definitions are candidates. A Provider appears only in sections justified by its canonical declared capability IDs; display names, model names, extensions and provider type are never used to infer a capability.
 4. Adding a model adds its Provider ID to the active conversation's in-memory Chat selection. It does not create, enable, load, download or execute a Provider.
 5. Multiple models may be added to the same conversation. A model is added once. Removing a model from the Composer selection does not disable or delete its Provider definition.
-6. The Composer displays selected models as specialty-coloured outlined neon chips within the glass surface below the prompt field. Each chip shows the model display name and its specialty. Chips are keyboard/screen-reader accessible and expose an explicit remove action.
+6. The Composer displays selected models as specialty-coloured outlined neon chips below (outside) the dark prompt input, but still inside the surrounding glass frame. Each chip shows the model display name and its specialty. Chips are keyboard/screen-reader accessible and expose an explicit remove action.
 7. Exactly one selected model is the active target for the next ordinary text/vision message. Selecting a chip makes it active; other chips remain available. A message is dispatched once to that exact Provider. There is no implicit fan-out, ensemble, ranking, automatic substitution or fallback.
 8. Existing Computer Use remains a separate execution mode and must not inherit the selected-model collection or multimodal attachment payloads.
 
@@ -41,7 +41,8 @@ Capability metadata has three separate meanings: declared, verified and executab
 - Declared capability determines specialty grouping only.
 - Verified runtime evidence is required wherever the underlying inference contract requires it (notably local multimodal tasks under ADR-083).
 - The Chat UI may mark a specialty executable only when a matching end-to-end Chat dispatch path exists in the current build. A catalogue declaration or manually edited capability profile is not proof of execution support.
-- For this initial UI slice, existing ordinary text generation remains dispatchable through its existing Provider route. Existing image understanding remains subject to the current attachment policy and exact Provider/model checks. Image generation remains in its existing explicit local image-mode flow and its exact downloaded model/runtime verification; the specialty picker must not route it through the text Provider endpoint.
+- Ordinary text generation remains dispatchable through its existing Provider route. A local GGUF Provider exposes the Vision specialty only when Desktop finds exactly one regular adjacent `mmproj` sidecar; the main GGUF and `mmproj_path` remain separate configuration artifacts. Selecting that Provider makes ordinary image attachments available without a separate Local Image Mode toggle; the existing attachment policy and Backend runtime/projector validation remain authoritative.
+- Image generation is not a Chat Composer mode in this UI. It remains a separately managed image-generation workflow and must not be routed through the text Provider endpoint.
 - STT, TTS, audio analysis, video generation/understanding and embeddings remain visible as planned specialties but are marked unavailable until their typed request/response contract, adapter, lifecycle, cancellation and tests are implemented. Selecting an unavailable specialty cannot dispatch a request.
 - Code generation is a text-generation specialization when the selected Provider supports the existing text Chat path. Code execution is not enabled merely because a Provider declares it; it remains outside ordinary Chat dispatch and must use its separately governed execution boundary.
 
@@ -53,7 +54,7 @@ Capability metadata has three separate meanings: declared, verified and executab
 - On conversation switch/new conversation, selection is reset unless a future versioned conversation preference contract explicitly persists it. No cross-conversation leakage.
 - While a request is running, Add/Remove/Activate controls are disabled. Each request snapshots exactly one active Provider ID before dispatch; later UI changes cannot mutate the in-flight target.
 - The selected Provider is revalidated immediately before dispatch. Unsupported attachment/mode combinations fail closed using the existing `ChatAttachmentPolicy`.
-- Image generation selection remains separately exact and manual until a unified typed modality dispatcher is implemented. No hidden conversion between image mode and text Provider mode.
+- Vision image attachments are dispatched only through the exact active Provider and only when its GGUF sidecar metadata is present; missing/ambiguous runtime projector state fails closed. No hidden Provider substitution or multi-provider dispatch is allowed.
 
 ## 5. UX and accessibility
 
@@ -75,13 +76,13 @@ Capability metadata has three separate meanings: declared, verified and executab
 ## 7. Acceptance criteria
 
 1. The old single-provider dropdown is absent from the Composer.
-2. `+ Add Model` opens the specialty picker and search filters model rows without changing capability classification.
+2. `+ Add Model` opens the specialty picker and search filters model rows without changing capability classification; a GGUF row with a separate sidecar displays its sidecar filename without exposing filesystem paths.
 3. Enabled Provider definitions are grouped by exact capability IDs; one Provider with multiple capabilities is represented in each relevant specialty and stored once.
-4. Disabled Providers and invalid/auxiliary GGUF projector artifacts are excluded.
+4. Disabled Providers and invalid/auxiliary GGUF projector artifacts are excluded as standalone models; an associated projector is shown separately on its main model row.
 5. Adding, activating and removing models updates the chips deterministically; no duplicates.
 6. Initial load and Provider refresh never auto-select the first Provider.
 7. Sending requires one explicitly active eligible Provider and dispatches exactly once to its snapshot.
-8. Existing text, attachment, image-generation, cancellation, timeline and Computer Use behavior has regression coverage.
+8. Existing text, attachment, cancellation, timeline and Computer Use behavior has regression coverage; selecting a vision-capable GGUF automatically enables its image attachment path.
 9. Unsupported specialty rows are visibly unavailable and cannot be selected for execution.
 10. Focused widget/service tests, analyzer and formatter run locally on the developer machine; real macOS visual QA remains a separate acceptance step.
 
