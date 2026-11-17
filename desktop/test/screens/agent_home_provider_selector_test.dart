@@ -364,9 +364,6 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
     await tester.pump(const Duration(milliseconds: 500));
-    final pickerList = find.byKey(
-      const ValueKey<String>('chat-model-picker-list'),
-    );
     await tester.scrollUntilVisible(
       find.text('Speech to text'),
       180,
