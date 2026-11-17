@@ -6,10 +6,10 @@
 - Added full single-frame JPEG/PNG/WebP raster decoding via pinned Pillow, with 4 MiB encoded size, 8192-pixel axis, 4,194,304-pixel, 64-entry, 16 MiB aggregate transient limits and 15-minute TTL.
 - Added explicit save-only-for-generated-output, private app-state asset storage, 256-entry / 512 MiB saved quotas, SHA-256 manifests, atomic staging-directory publication, cleanup and source lineage.
 - Added authenticated local list/metadata/content/save/delete APIs. Existing GGUF/Ollama inference payloads and Flutter attachment flow remain unchanged; Computer Use remains text-only.
-- Added focused manager and API regressions for ownership, decode rejection, transient/saved quotas, expiry, path traversal, symlink isolation, partial writes, staging cleanup, request-scoped cancellation, integrity and authentication.
+- Added focused manager/API and AgentContainer terminal-lifecycle regressions for ownership, decode rejection, transient/saved quotas, expiry, path traversal, symlink isolation, partial writes, staging cleanup, request-scoped cancellation, generated-output retention, integrity and authentication.
 
 **Implementation commits (file-head commits):**
-- Manager: `7df47c8843e7b05a3f666ce710027f4c635873d2` (request-scoped cleanup API).
+- Manager: `085247255d33bd964100d67c28d123b6bf0f2216` (final ID/purpose validation).
 - API: `29270417812142767e7c79bffbaa8dbf62400b65` (registers manager with lifecycle container).
 - App router/lifecycle wiring: `a465408db45de97c18315a621f2e692cf65bffc4`; AgentContainer terminal cleanup integration: `3bac137fa5002b2bc5314e5245265af6a342bcc0`.
 - Pillow dependency: `a05fa8a0add00a7b964abb414f65466cea903fd9`.
@@ -20,8 +20,8 @@
 **Commands required locally from `backend/` (not run by the assistant):**
 ```bash
 python -m pip install -r requirements.txt
-python -m unittest tests.test_chat_asset_manager tests.test_chat_asset_api -v
-python -m compileall -q agent/inference/image_input.py agent/inference/chat_asset_manager.py api/chat_assets.py tests/test_chat_asset_manager.py tests/test_chat_asset_api.py
+python -m unittest tests.test_chat_asset_manager tests.test_chat_asset_api tests.test_agent_container_computer_use_composition -v
+python -m compileall -q agent/inference/image_input.py agent/inference/chat_asset_manager.py api/chat_assets.py core/agent_container.py tests/test_chat_asset_manager.py tests/test_chat_asset_api.py tests/test_agent_container_computer_use_composition.py
 git diff --check 3905072d6014cf0a6e13c6283fca161d68c9a503..HEAD
 ```
 
