@@ -160,5 +160,39 @@ class MultimodalCapabilityContractTests(unittest.TestCase):
             self.registry.register(profile)
 
 
+    def test_registry_merges_distinct_verified_tasks_for_same_exact_model(self):
+        generation = CapabilityEvidence(
+            MultimodalTask.IMAGE_GENERATION, CapabilityEvidenceState.VERIFIED,
+            "successful_local_generation", "generation:one",
+        )
+        editing = CapabilityEvidence(
+            MultimodalTask.IMAGE_EDITING, CapabilityEvidenceState.VERIFIED,
+            "successful_local_image_edit", "editing:one",
+        )
+        self.registry.register(LocalModelCapabilityProfile(self.model, (generation,)))
+        self.registry.register(LocalModelCapabilityProfile(self.model, (editing,)))
+        self.assertIs(
+            self.registry.resolve(ManualCapabilitySelection(
+                self.model, MultimodalTask.IMAGE_GENERATION,
+            )).task,
+            MultimodalTask.IMAGE_GENERATION,
+        )
+        self.assertIs(
+            self.registry.resolve(ManualCapabilitySelection(
+                self.model, MultimodalTask.IMAGE_EDITING,
+            )).task,
+            MultimodalTask.IMAGE_EDITING,
+        )
+
+    def test_registry_still_rejects_duplicate_evidence_for_same_task(self):
+        evidence = CapabilityEvidence(
+            MultimodalTask.IMAGE_EDITING, CapabilityEvidenceState.VERIFIED,
+            "successful_local_image_edit", "editing:one",
+        )
+        self.registry.register(LocalModelCapabilityProfile(self.model, (evidence,)))
+        with self.assertRaisesRegex(ValueError, "capability_profile_already_registered"):
+            self.registry.register(LocalModelCapabilityProfile(self.model, (evidence,)))
+
+
 if __name__ == "__main__":
     unittest.main()
