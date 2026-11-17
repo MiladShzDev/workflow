@@ -49,6 +49,7 @@ class ImageEditingApiTests(unittest.TestCase):
             ): self.activation,
         }
         app.include_router(router)
+        self.app = app
         self.client = TestClient(app)
         self.auth_patch = patch("api.local_client_auth._LOCAL_CLIENT_TOKEN", "a" * 64)
         self.auth_patch.start()
@@ -94,7 +95,7 @@ class ImageEditingApiTests(unittest.TestCase):
         self.assertFalse(body["saved"])
         self.assertEqual(body["capability_state"], "verified")
         self.assertEqual(self.activation["image_editing_state"], "verified")
-        registry = self.client.app.state.multimodal_capability_registry
+        registry = self.app.state.multimodal_capability_registry
         from agent.inference.multimodal_capabilities import LocalModelRef
         model = LocalModelRef(
             "mlxgen_mlx", "model-id", "a" * 64, "b" * 64,
