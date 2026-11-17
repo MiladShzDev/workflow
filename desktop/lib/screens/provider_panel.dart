@@ -265,7 +265,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
                 title: Text(modelId),
                 subtitle: Text([
                   'Downloaded · ${model['size_bytes']?.toString() ?? 'size unknown'} bytes',
-                  ? 'Vision sidecar · $projectorName',
+                  if (projectorName case final name?) 'Vision sidecar · $name',
                 ].join(' · ')),
                 onTap: () => Navigator.pop(dialogContext, {
                   'id': 'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}',
