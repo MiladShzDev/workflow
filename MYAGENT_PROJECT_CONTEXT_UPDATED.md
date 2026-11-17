@@ -1,3 +1,9 @@
+## 2026-11-17 — ADR-085 Chat model selection contract
+
+- Accepted a capability-grouped `+ Add Model` picker and multi-model conversation selection with exactly one explicitly active Provider per message. Specialty grouping uses canonical capability IDs; declared metadata is not runtime evidence.
+- Unsupported speech/audio/video/embedding specialties remain visible but unavailable until typed execution contracts and adapters exist. Existing local image generation, attachment policy, Computer Use isolation and ActionProtocol boundary remain unchanged.
+- Contract: `docs/protocols/CHAT_MODEL_SELECTION_CONTRACT.md`; Desktop design: `docs/desktop/UNIFIED_CHAT_MODEL_SELECTION.md`. Desktop implementation begins on `main`; local validation is pending.
+
 ## 2026-11-17 — Downloaded model to Chat Provider action
 
 - Native Inference Downloaded Models cards replace the no-op **Select** action with **Add to chat**. It registers the managed GGUF model as an enabled local Provider using its exact path, with progress and result feedback.

@@ -1,3 +1,24 @@
+## ADR-085 — Capability-grouped multi-model selection in Ordinary Chat (2026-11-17; CONTRACT ACCEPTED, DESKTOP IMPLEMENTATION STARTED)
+
+**Context:** Ordinary Chat currently exposes one compact Provider dropdown. Provider definitions already carry canonical capability IDs, while multimodal Chat has a separate explicit local image-model flow. A single dropdown hides specialty, cannot keep multiple candidate models in a conversation and risks conflating declared service metadata with actual executable runtime support.
+
+**Decision:**
+1. Replace the single Composer Provider dropdown with a `+ Add Model` specialty picker and selected-model chips.
+2. Group Provider definitions by canonical capability IDs from `docs/protocols/PROVIDER_CAPABILITY_TAXONOMY.md`; never infer capability from a name, extension or provider type. A Provider may appear in multiple relevant sections but is selected/stored once.
+3. Separate declared capability, verified runtime evidence and executable-in-this-Chat-build. UI grouping may use declared metadata; dispatch requires the existing task-specific execution contract and evidence. Unsupported modalities remain visible as unavailable and cannot be dispatched.
+4. Permit multiple models in a conversation UI selection but exactly one active Provider per ordinary message. No fan-out, ensemble, ranking, automatic selection, substitution or fallback.
+5. Selection is explicit and conversation-scoped in Desktop state. Initial selection is empty; provider refresh prunes stale/disabled IDs; conversation switch resets selection; in-flight requests snapshot one Provider ID and selection controls are disabled.
+6. Preserve the separate exact local image generation flow, existing attachment policy, Computer Use isolation and ActionProtocol → ActionValidator → ActionExecutor workspace mutation boundary.
+7. Use distinct specialty accents and accessible outlined neon chips inside the glass Composer surface.
+
+**Rationale:** This improves model discoverability and composition without weakening deterministic routing, runtime evidence, privacy or existing execution boundaries.
+
+**Consequences:** The initial batch is a Desktop UX/state change only. It does not implement STT/TTS/audio/video/embeddings adapters, does not make service-level declarations executable and does not change Backend Provider routing. Those capabilities require their own typed contracts and validated adapters.
+
+**Protocol:** `docs/protocols/CHAT_MODEL_SELECTION_CONTRACT.md` and `docs/protocols/PROVIDER_CAPABILITY_TAXONOMY.md`.
+
+**Status:** Contract recorded on `main`; Desktop implementation and local validation are in progress.
+
 ## ADR-084 — Request-bound Chat Asset Management and explicit generated-output persistence (2026-11-17; BATCH 2 SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 **Context:** ADR-081/082 preserve transient ordinary Chat image-understanding inputs, while ADR-083 defines managed opaque asset references as the target boundary for multimodal inference. The repository had no separate Chat asset lifecycle. Reusing Computer Use's `VisualEvidenceStore` would mix unrelated ownership, approval, retention and model-boundary rules. Persisting every generated image automatically would also make image creation a hidden filesystem side effect.

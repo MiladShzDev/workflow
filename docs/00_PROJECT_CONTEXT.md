@@ -1,3 +1,9 @@
+## 2026-11-17 — ADR-085 Chat model selection contract
+
+- Ordinary Chat model selection is moving from a single Provider dropdown to a capability-grouped `+ Add Model` picker and specialty-coloured selected-model chips.
+- Multiple models may be present in one conversation, but exactly one explicitly active Provider is dispatched per message. Grouping uses canonical capability IDs; declared capabilities do not establish executable support.
+- Unsupported modalities remain visible/unavailable until typed adapters and evidence exist. Contract: `docs/protocols/CHAT_MODEL_SELECTION_CONTRACT.md`; Desktop design: `docs/desktop/UNIFIED_CHAT_MODEL_SELECTION.md`. Implementation and local validation status are tracked in the roadmap and Validation Log.
+
 ## 2026-11-17 — Local GGUF Provider registration UX
 
 - Downloaded GGUF model cards now expose **Add to chat** instead of the inert **Select** action. Registration creates an enabled local Provider definition using the exact managed model path and reports progress, duplicate/already-added state, success or failure.

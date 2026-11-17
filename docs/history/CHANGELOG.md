@@ -1,3 +1,8 @@
+## 2026-11-17 — ADR-085 Chat model selection contract
+
+- Defined capability-grouped `+ Add Model` selection, specialty-coloured Composer chips, explicit single-model dispatch and fail-closed handling for unimplemented modalities.
+- Added the Chat Model Selection Contract, Desktop information architecture and ADR-085. Desktop implementation follows as a separate source batch; no new inference capability is claimed.
+
 ## 2026-11-17 — Add downloaded GGUF models to Chat
 
 - Replaced the inert Downloaded Models **Select** button with an **Add to chat** action that creates an enabled local Provider using the managed GGUF model's exact path.
