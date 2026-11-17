@@ -1930,5 +1930,51 @@ Return only the text actually captured by the trusted local observation mechanis
     expect((result['models'] as List).single['package_type'], 'mlx_image');
   });
 
+  test('requests local image editing with source lineage and transient output', () async {
+    await _initializeLocalBackendAuthForTest();
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/image-generation/edit');
+      final payload = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(payload['source_asset_id'], 'source-asset');
+      expect(payload['mask_asset_id'], 'mask-asset');
+      expect(payload['mode'], 'edit');
+      return http.Response(
+        jsonEncode({
+          'status': 'completed',
+          'asset': {'asset_id': 'edited-asset', 'source_asset_id': 'source-asset'},
+          'source_asset_id': 'source-asset',
+          'saved': false,
+          'capability_state': 'verified',
+          'generation_enabled': true,
+        }),
+        200,
+      );
+    });
+    final result = await NativeInferenceService.editImage(
+      activation: {
+        'runtime_id': 'mlxgen_mlx',
+        'model_id': 'model-id',
+        'runtime_fingerprint': List.filled(64, 'a').join(),
+        'model_fingerprint': List.filled(64, 'b').join(),
+        'image_editing': {
+          'supported': true,
+          'modes': ['edit'],
+          'supports_mask': true,
+        },
+      },
+      sourceAssetId: 'source-asset',
+      maskAssetId: 'mask-asset',
+      prompt: 'Replace the marked object with a red flower',
+      mode: 'edit',
+      requestId: 'request-id',
+      conversationId: 'conversation-id',
+      client: client,
+    );
+    expect(result['saved'], isFalse);
+    expect(result['source_asset_id'], 'source-asset');
+    expect((result['asset'] as Map)['asset_id'], 'edited-asset');
+  });
+
 
 }
