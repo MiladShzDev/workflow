@@ -1,3 +1,9 @@
+### Multimodal Chat Batch 2 — inventory path revalidation hardened — 2026-11-17 (REVALIDATION REQUIRED)
+
+- Follow-up review added an `lstat` and resolved-parent check before inventory scans, preserving symlink and app-state boundary enforcement if the assets directory appears after the missing-directory check.
+- Commit: `d65db4a5702a5ba12e6f186ae30ab3af302d89f1`.
+- All Batch 2 follow-up changes remain locally unvalidated; rerun the focused tests, compileall and full-range diff-check. Batch 2 remains unaccepted.
+
 ### Multimodal Chat Batch 2 — empty-inventory regression follow-up committed — 2026-11-17 (REVALIDATION REQUIRED)
 
 - Developer rerun: 49/50 focused tests passed. The remaining error was `list_saved()` treating an uncreated `assets/` child as unconfigured storage, before the symlinked-ancestor save path was exercised.
