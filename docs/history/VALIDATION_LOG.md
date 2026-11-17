@@ -1,3 +1,21 @@
+## 2026-11-17 — Batch 4 focused Backend image-editing validation passed (developer-reported; full batch pending)
+
+- Developer supplied the local Backend unittest output after pulling the duplicate-empty-profile registration fix on `main`.
+- Command from `backend/`:
+  ```bash
+  python -m unittest \
+    tests.test_image_generation_mlx \
+    tests.test_image_generation_api \
+    tests.test_multimodal_capabilities \
+    tests.test_chat_asset_manager \
+    tests.test_chat_asset_api -v
+  ```
+- Result: **51 tests passed, 0 failures, 0 errors** (`Ran 51 tests in 0.197s`, `OK`). This covers the MLX-Gen image-generation/edit capability adapter, edit API, capability registry, ChatAssetManager and Chat Asset API.
+- The preceding registry correction is committed on `main`: `342f8e6a2a768bdc50cbc7ac7c519bcb15ec9957` (`reject duplicate empty capability profile registrations`).
+- Evidence provenance: terminal output supplied by the developer. The assistant did not execute these local tests.
+- Compileall, Ruff, Dart format, Flutter tests, full-range diff-check, real MLX-Gen image-to-image/inpainting on capability-matched models, visual QA and save/reload checks are **not evidenced by this run**.
+- **Status: BATCH 4 FOCUSED BACKEND UNIT TESTS PASS (developer-reported); BATCH 4 NOT YET ACCEPTED.**
+
 ## 2026-11-17 — Batch 2 Image Asset Management focused Backend validation passed (DEVELOPER-REPORTED)
 
 - Developer pulled `origin/main` from `e7803ca09` to `638558906ec72f9387af027c6f849601a1210cdd` with a fast-forward; the pull updated the asset-manager implementation, regression test and project records.
