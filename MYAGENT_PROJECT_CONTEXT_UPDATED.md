@@ -1,3 +1,10 @@
+## 2026-11-17 — Batch 4 focused Backend image-editing tests passed (developer-reported; acceptance pending)
+
+- The developer reran the five focused Backend unittest modules after the registry fix: **51/51 passed** (`Ran 51 tests in 0.197s`, `OK`).
+- Fix commit on `main`: `342f8e6a2a768bdc50cbc7ac7c519bcb15ec9957`.
+- This closes the focused Backend unit-test gate only. Compileall, Ruff, Dart format, Flutter tests, diff-check, real Apple Silicon image-to-image/inpainting and visual/save-reload acceptance remain open.
+- See `docs/roadmap/MULTIMODAL_CHAT_DELIVERY_PLAN.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — Batch 3 image-model discovery and activation UI source committed (LOCAL VALIDATION PENDING)
 
 - Local AI Setup now has image-generation discovery, pinned MLX package file selection/download, downloaded image-model inventory and explicit exact-revision activation.
