@@ -42,6 +42,8 @@ class ChatAssetApiTests(unittest.TestCase):
             json={
                 "image_base64": base64.b64encode(_PNG).decode("ascii"),
                 "media_type": "image/png",
+                "request_id": "request-1",
+                "conversation_id": "conversation-1",
             },
         )
         self.assertEqual(response.status_code, 201)
@@ -54,6 +56,7 @@ class ChatAssetApiTests(unittest.TestCase):
         content = self.client.get(
             f"/api/v1/chat-assets/{metadata['asset_id']}/content",
             headers=self.headers,
+            params={"request_id": "request-1", "conversation_id": "conversation-1"},
         )
         self.assertEqual(content.status_code, 200)
         self.assertEqual(content.content, _PNG)
@@ -61,10 +64,13 @@ class ChatAssetApiTests(unittest.TestCase):
         self.assertFalse((self.root / "assets").exists())
 
     def test_transient_input_save_endpoint_is_rejected(self):
-        metadata = self.manager.create_transient(_PNG, "image/png")
+        metadata = self.manager.create_transient(
+            _PNG, "image/png", request_id="request-1", conversation_id="conversation-1"
+        )
         response = self.client.post(
             f"/api/v1/chat-assets/{metadata['asset_id']}/save",
             headers=self.headers,
+            json={"request_id": "request-1", "conversation_id": "conversation-1"},
         )
         self.assertEqual(response.status_code, 422)
         self.assertEqual(
@@ -73,15 +79,19 @@ class ChatAssetApiTests(unittest.TestCase):
         )
 
     def test_generated_asset_can_be_saved_only_by_explicit_endpoint(self):
-        source = self.manager.create_transient(_PNG, "image/png")
+        source = self.manager.create_transient(
+            _PNG, "image/png", request_id="request-1", conversation_id="conversation-1"
+        )
         generated = self.manager.create_transient(
-            _PNG, "image/png", purpose="generated", source_asset_id=source["asset_id"]
+            _PNG, "image/png", purpose="generated", source_asset_id=source["asset_id"],
+            request_id="request-1", conversation_id="conversation-1",
         )
         self.assertFalse((self.root / "assets").exists())
 
         response = self.client.post(
             f"/api/v1/chat-assets/{generated['asset_id']}/save",
             headers=self.headers,
+            json={"request_id": "request-1", "conversation_id": "conversation-1"},
         )
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.json()["saved"])
@@ -95,7 +105,10 @@ class ChatAssetApiTests(unittest.TestCase):
         response = self.client.post(
             "/api/v1/chat-assets/transient",
             headers=self.headers,
-            json={"image_base64": "not base64!", "media_type": "image/png"},
+            json={
+                "image_base64": "not base64!", "media_type": "image/png",
+                "request_id": "request-1", "conversation_id": "conversation-1",
+            },
         )
         self.assertEqual(response.status_code, 422)
         self.assertEqual(response.json()["detail"]["code"], "INVALID_IMAGE_ENCODING")
