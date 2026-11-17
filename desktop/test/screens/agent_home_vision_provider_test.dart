@@ -19,7 +19,7 @@ void main() {
 
       final controller = TextEditingController();
       addTearDown(controller.dispose);
-      String? activeProviderId;
+      Map<String, String> selectedProviderByTask = <String, String>{};
       Set<String> selectedProviderIds = <String>{};
       final providers = <Map<String, dynamic>>[
         {
@@ -50,20 +50,15 @@ void main() {
                 onCancel: () {},
                 taskRunning: false,
                 providers: providers,
-                selectedProviderId: activeProviderId,
                 selectedProviderIds: selectedProviderIds,
-                onSelectedProviderIdsChanged: (ids) => setState(() {
-                  selectedProviderIds = ids;
-                  if (activeProviderId != null &&
-                      !selectedProviderIds.contains(activeProviderId)) {
-                    activeProviderId = null;
-                  }
+                selectedProviderByTask: selectedProviderByTask,
+                onSelectedProviderByTaskChanged: (selections) => setState(() {
+                  selectedProviderByTask = selections;
+                  selectedProviderIds = selections.values.toSet();
                 }),
                 providersLoading: false,
                 computerUseEnabled: false,
                 onComputerUseChanged: (_) {},
-                onProviderChanged: (id) =>
-                    setState(() => activeProviderId = id),
               ),
             ),
           ),
