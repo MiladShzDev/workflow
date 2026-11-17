@@ -5693,3 +5693,9 @@ The developer's latest focused eight-file run reported 44 passes and one failure
 ### Chat model picker and provider regression validation — 2026-11-17
 
 Developer-reported local run of the focused eight-file Chat/provider Flutter regression suite passed **45/45 tests** after pulling `main` at `d57f01a43`. This confirms the picker scrolling/assertion follow-up and the other seven selected test files for this bounded gate. It does not imply a full Desktop suite, analyzer/formatter pass, or platform/device acceptance. See `docs/history/VALIDATION_LOG.md`.
+
+## Latest Desktop Chat/provider validation state — 2026-11-17
+
+- Focused eight-file Chat/provider Flutter regression suite: developer-reported **45/45 passed**.
+- Scoped seven-path analyzer before the latest style cleanup: **17 info, 0 warning, 0 error**. Three production files received style-only cleanup; post-edit analyzer is pending.
+- Dart formatting remains pending for `desktop/lib/screens/provider_panel.dart` and `desktop/test/screens/provider_panel_dynamic_test.dart`. See `docs/history/VALIDATION_LOG.md` for evidence and scope.
