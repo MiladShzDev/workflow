@@ -183,5 +183,49 @@ class ModelPackageDownloaderContractTests(unittest.TestCase):
                 ))
 
 
+    def test_accepts_nested_non_lfs_files_pinned_by_git_blob_sha1(self):
+        import httpx
+
+        payload = b'{"model_type":"diffusion"}'
+        git_sha1 = hashlib.sha1(f"blob {len(payload)}\\0".encode("ascii") + payload).hexdigest()
+        filename = "transformer/config/model_config.json"
+
+        async def handler(request):
+            return httpx.Response(200, content=payload, request=request)
+
+        async def run(root):
+            downloader = HuggingFaceModelPackageDownloader(transport=httpx.MockTransport(handler))
+            return await downloader.download(
+                repo_id="org/image-model", revision="e" * 40,
+                files=[{
+                    "filename": filename, "git_sha1": git_sha1, "size_bytes": len(payload),
+                }],
+                model_store_root=root, consent_granted=True, package_type="mlx_image",
+            )
+
+        with tempfile.TemporaryDirectory() as temporary:
+            result = asyncio.run(run(Path(temporary)))
+            self.assertEqual(result["status"], "downloaded_and_digest_verified")
+            artifact = Path(result["model_directory"]) / filename
+            self.assertEqual(artifact.read_bytes(), payload)
+            self.assertEqual(result["files"][0]["git_sha1"], git_sha1)
+            self.assertEqual(result["files"][0]["sha256"], hashlib.sha256(payload).hexdigest())
+
+    def test_git_blob_sha1_digest_requires_safe_relative_path(self):
+        from agent.inference.model_package_downloader import _validate_file
+
+        git_sha1 = "a" * 40
+        self.assertEqual(
+            _validate_file({
+                "filename": "unet/config.json", "git_sha1": git_sha1, "size_bytes": 12,
+            })[1],
+            "git-sha1:" + git_sha1,
+        )
+        with self.assertRaises(ModelPackageDownloadError):
+            _validate_file({
+                "filename": "../outside.json", "git_sha1": git_sha1, "size_bytes": 12,
+            })
+
+
 if __name__ == "__main__":
     unittest.main()
