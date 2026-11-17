@@ -3,7 +3,7 @@
 - Removed the Local Image Mode Composer toggle. Image understanding is enabled by selecting a local GGUF Provider with a unique adjacent `mmproj`; the existing image attachment path dispatches through the verified GGUF vision endpoint. Image generation remains separate from ordinary Chat model selection.
 - The main GGUF and projector remain distinct (`model_path` and `mmproj_path`). Provider management and the `+ Add Model` picker display the projector separately, and the picker lists the main model under Vision only when the sidecar is present.
 - Selected model chips now render below the dark prompt input, within the surrounding glass Composer frame.
-- Source and regression tests are committed on `main` through `19b4d0ec8550c4c3b0b425f7c9725f341ab5e781`; local Flutter formatter/tests/analyzer and macOS visual QA are pending. See `docs/protocols/CHAT_MODEL_SELECTION_CONTRACT.md`, `docs/protocols/CHAT_ATTACHMENT_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+- Source and regression tests are committed on `main` through `acbfa7216e40c553cd8352315952b0fcadad5bc8`; local Flutter formatter/tests/analyzer and macOS visual QA are pending. See `docs/protocols/CHAT_MODEL_SELECTION_CONTRACT.md`, `docs/protocols/CHAT_ATTACHMENT_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-17 — ADR-085 multi-specialty test assertion follow-up
 
