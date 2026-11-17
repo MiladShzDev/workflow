@@ -13,6 +13,7 @@ import platform
 import stat
 import sys
 import tempfile
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 
@@ -98,12 +99,14 @@ class MlxGenImageGenerationAdapter:
             rev = validate_hugging_face_revision(revision)
         except (TypeError, ValueError) as exc:
             raise MlxGenError("INVALID_IMAGE_MODEL_SELECTION") from exc
-        return hashlib.sha256(f"{repo}@{rev}".encode("utf-8")).hexdigest()[:32]
+        return hashlib.sha256(f"{repo}@{rev}".encode()).hexdigest()[:32]
 
     def _resolve_model(
         self, repo_id: str, revision: str, *, verify_hashes: bool = True,
     ) -> tuple[Path, dict[str, Any], str, str]:
-        from agent.inference.model_package_downloader import HuggingFaceModelPackageDownloader
+        from agent.inference.model_package_downloader import (
+            HuggingFaceModelPackageDownloader,
+        )
 
         root = self._storage.model_root
         if root.is_symlink() or not root.is_dir():
@@ -211,12 +214,12 @@ class MlxGenImageGenerationAdapter:
                     pass
             try:
                 await asyncio.wait_for(process.wait(), timeout=5)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 if process.returncode is None:
                     process.kill()
                 await process.wait()
             raise
-        except asyncio.TimeoutError as exc:
+        except TimeoutError as exc:
             if process.returncode is None:
                 try:
                     process.terminate()
@@ -224,7 +227,7 @@ class MlxGenImageGenerationAdapter:
                     pass
             try:
                 await asyncio.wait_for(process.wait(), timeout=5)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 if process.returncode is None:
                     process.kill()
                 await process.wait()
@@ -456,7 +459,6 @@ class MlxGenImageGenerationAdapter:
             media_type = "image/png"
             if len(image) > asset_manager.MAX_IMAGE_BYTES:
                 try:
-                    from io import BytesIO
                     from PIL import Image
                     with Image.open(BytesIO(image)) as decoded:
                         buffer = BytesIO()
@@ -608,7 +610,6 @@ class MlxGenImageGenerationAdapter:
                         "--i2i-mode", "edit" if mode == "edit" else "latent",
                     ]
                     if mask is not None:
-                        from io import BytesIO
                         from PIL import Image
                         try:
                             with Image.open(BytesIO(mask)) as decoded:
@@ -640,7 +641,6 @@ class MlxGenImageGenerationAdapter:
             media_type = "image/png"
             if len(image) > asset_manager.MAX_IMAGE_BYTES:
                 try:
-                    from io import BytesIO
                     from PIL import Image
                     with Image.open(BytesIO(image)) as decoded:
                         buffer = BytesIO()
