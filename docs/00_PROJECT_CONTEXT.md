@@ -1,3 +1,10 @@
+## 2026-11-17 — Task-role picker test follow-up (LOCAL REVALIDATION PENDING)
+
+## 2026-11-17 — Task-role picker test follow-up (LOCAL REVALIDATION PENDING)
+
+- The first developer-run focused suite after the task-role/image Composer changes reported 43 passing tests and one picker Widget-test failure. The failing test attempted to locate a Vision row before scrolling the lazy specialty list.
+- Updated the test to scroll before locating the row; test-only commit: `7eb2a085f9808f8822b5b5b112fa0ab9f9e0cd25`. Rerun the focused suite locally before treating this as validated. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — Task-role routing final review refinements (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Provider refresh now prunes task-role assignments against the actual executable text/vision router, including local-only vision and GGUF projector requirements. Conversation switches reset role assignments and selected image/source state.
