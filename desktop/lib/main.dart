@@ -3058,6 +3058,7 @@ class _AgentShellState extends State<AgentShell> {
                       computerUseEnabled: _computerUseEnabled,
                       onComputerUseChanged: (enabled) => setState(() {
                         _computerUseEnabled = enabled;
+                        if (enabled) _imageComposerEnabled = false;
                         if (!enabled) _pendingChatAttachment = null;
                       }),
                       onPickAttachment: _pickChatAttachment,
