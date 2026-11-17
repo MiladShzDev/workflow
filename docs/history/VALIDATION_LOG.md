@@ -934,3 +934,11 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Focused widget test remains developer-reported PASS (3 tests). Latest full analyzer remains 108 info diagnostics with no warnings/errors shown. Batch 6 remains OPEN / NOT ACCEPTED pending Apple Silicon MLX/device acceptance.
 
 - Follow-up synchronization: reviewed the developer-provided formatting-only diff and applied it to `desktop/test/unified_image_chat_controls_test.dart` on `main` in commit `181c319216a84405079cd9b31e10df0d2fe0e647`. No behavioral source changes were included.
+
+## 2026-11-17 — Targeted image-chat analyzer cleanup committed (local revalidation pending)
+
+- Developer-reported `flutter analyze --no-pub` on `main` revision `28e206c39`: **108 info diagnostics, 0 warnings, 0 errors**. This is not a clean analyzer result; the supplied output identifies eight informational findings in `chat_image_asset_service.dart` and one redundant import in its focused test.
+- Applied behavior-preserving Dart lint cleanups only to `desktop/lib/services/chat_image_asset_service.dart`: null-aware map entries and string interpolation for local asset endpoint construction. Removed the redundant `dart:typed_data` import from `desktop/test/chat_image_asset_service_test.dart` (the Flutter services import already provides the used typed-data symbols).
+- Source commit: `b7daa86ab78ce334d783e7c908c410c25dcc81f6`; focused test import cleanup: `0efc1733e38806179897517219e482e4bab0c7c1`.
+- No local commands were run by the assistant. **Retest pending:** pull `main`, rerun `flutter analyze --no-pub` and `flutter test test/chat_image_asset_service_test.dart`. The pre-change analyzer output is evidence for revision `28e206c39`, not for the new commits. No post-change PASS is claimed.
+- Findings in `native_inference_service.dart`, `main.dart`, Computer Use, WebView and unrelated tests remain untouched; they require separate bounded reviews. Batch 6 remains OPEN / NOT ACCEPTED pending the documented real Apple Silicon MLX and full-conversation acceptance gates.
