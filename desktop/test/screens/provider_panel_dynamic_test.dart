@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -164,6 +165,40 @@ void main() {
       expect(find.textContaining('google_ai_studio'), findsNothing);
     },
   );
+
+  testWidgets('shows the main GGUF and mmproj as separate Provider artifacts', (tester) async {
+    final directory = await Directory.systemTemp.createTemp('provider-mmproj-ui-');
+    addTearDown(() => directory.delete(recursive: true));
+    final model = File('${directory.path}/gemma-main.gguf');
+    final projector = File('${directory.path}/mmproj-gemma.gguf');
+    await model.writeAsBytes([1, 2, 3]);
+    await projector.writeAsBytes([4, 5, 6]);
+
+    ProviderDefinitionService.setHttpClient(MockClient((request) async {
+      return http.Response(jsonEncode({
+        'providers': [{
+          'id': 'local-gguf-gemma',
+          'display_name': 'Gemma Vision',
+          'provider_type': 'local',
+          'endpoint': 'http://127.0.0.1:8765/api/v1/native-inference/gguf/generate',
+          'enabled': true,
+          'capabilities': ['chat', 'text-generation'],
+          'configuration': {'model_kind': 'gguf', 'model_path': model.path},
+        }],
+      }), 200);
+    }));
+
+    await tester.pumpWidget(_buildPanel());
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Vision sidecar'), findsOneWidget);
+    await tester.tap(find.text('Gemma Vision'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Main GGUF model file'), findsOneWidget);
+    expect(find.text('Separate mmproj vision sidecar'), findsOneWidget);
+    expect(find.text(model.path), findsOneWidget);
+    expect(find.text(projector.path), findsOneWidget);
+  });
 
   testWidgets('adds a provider through the bundled Web catalog', (tester) async {
     var getCount = 0;
