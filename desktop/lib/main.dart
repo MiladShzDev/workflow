@@ -167,6 +167,10 @@ class _AgentShellState extends State<AgentShell> {
 
   @override
   void dispose() {
+    final imageAbort = _imageAbortTrigger;
+    if (imageAbort != null && !imageAbort.isCompleted) imageAbort.complete();
+    _imageHttpClient?.close();
+    _imageHttpClient = null;
     controller.dispose();
     super.dispose();
   }
