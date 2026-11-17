@@ -1159,3 +1159,11 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Exact reported result: **28 tests passed; no failures** (`00:01 +28: All tests passed!`).
 - Evidence provenance: developer-supplied terminal output. Dependency resolution completed; the notice about 22 packages with newer versions incompatible with current constraints is informational and no dependency upgrade was made.
 - **Status: focused provider/chat regression gate PASS (28 tests).** This does not establish a full Desktop suite, analyzer/formatter gate, or platform/device acceptance. The next bounded check is the scoped Flutter analyzer command for the affected provider/chat source files.
+
+
+## 2026-11-17 — Picker Scrollable finder correction (LOCAL REVALIDATION PENDING)
+
+- Developer reran the focused eight-file Flutter suite after commit `7fc62797`: **43 tests passed and 1 failed**. The failure was a test-framework type error in `scrollUntilVisible`: the test passed the keyed `ListView` finder where Flutter requires a finder resolving to its descendant `Scrollable`.
+- Updated the test to locate the `Scrollable` beneath the keyed picker ListView and use that finder for the three speech-specialty scroll operations. This is a test-only correction; production code is unchanged.
+- Source commit: `f3e482fe33c75181d95ebf9f67d12468769e04b2`.
+- **Revalidation pending:** rerun the focused eight-file suite locally after pulling this commit. The previous 43/1 result is not a pass for this correction.
