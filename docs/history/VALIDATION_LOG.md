@@ -6,14 +6,14 @@
 - Added full single-frame JPEG/PNG/WebP raster decoding via pinned Pillow, with 4 MiB encoded size, 8192-pixel axis, 4,194,304-pixel, 64-entry, 16 MiB aggregate transient limits and 15-minute TTL.
 - Added explicit save-only-for-generated-output, private app-state asset storage, 256-entry / 512 MiB saved quotas, SHA-256 manifests, atomic staging-directory publication, cleanup and source lineage.
 - Added authenticated local list/metadata/content/save/delete APIs. Existing GGUF/Ollama inference payloads and Flutter attachment flow remain unchanged; Computer Use remains text-only.
-- Added focused manager and API regressions for ownership, decode rejection, transient/saved quotas, expiry, path traversal, symlink isolation, partial writes, staging cleanup, integrity and authentication.
+- Added focused manager and API regressions for ownership, decode rejection, transient/saved quotas, expiry, path traversal, symlink isolation, partial writes, staging cleanup, request-scoped cancellation, integrity and authentication.
 
 **Implementation commits (file-head commits):**
-- Manager: `57381d4943959ab0f4c74d85df3ff5f7e45a723e` (final manifest-size guard).
+- Manager: `fac95a19056553668fe0219fafdac4778bc6c4c8` (request-scoped cancellation cleanup).
 - API: `7f7eb78e80ec6d087bac7800a01623a613c6cfe1`.
 - App router/lifecycle wiring: `a465408db45de97c18315a621f2e692cf65bffc4`.
 - Pillow dependency: `a05fa8a0add00a7b964abb414f65466cea903fd9`.
-- Manager tests: `33afb0c1314f12e40379c8ed3d5c2ff9ad8f4aa5` (final fixture clarification).
+- Manager tests: `2c82b3165d539bc0db52b3ef2520ff0a18e447f3` (request-scoped cancellation regression).
 - API tests: `e655bb13dac10cb39e763cc3dbee2aecbb12eafe`.
 - Contract: `001e74a328fcd1fbdd9ccd8f84d6be18a47a04cb`; ADR-084: `ee842a38a49379c8ff619669386962d36d7b5f04`; multimodal protocol: `5e24ddb5ed5954f1d6551e7ee9293a2963ed741a`; attachment protocol: `b505a4a93512bd9e93261701a89da254a5d3b67d`; roadmap: `01490bfa0cca4236165e0af9c517775cbd659a85`; system architecture: `00de2b03bb5e5c14d56456561b84a7b049e1ba03`.
 
