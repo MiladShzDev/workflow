@@ -729,3 +729,12 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Local AI Setup now presents the downloaded image-model inventory and exact revision activation. The UI preserves declared-versus-verified semantics and does not claim successful generation from activation.
 - Added Backend catalog/API regressions and a Desktop service regression. These source tests have not been executed by the assistant. Developer-local focused Backend tests, compileall, Dart formatting and Flutter tests are required before treating this UI slice as validated.
 - Unified Chat generation controls, real Apple Silicon generation, asset retrieval/save, cancellation/timeout and network-isolation acceptance remain open.
+
+## 2026-11-17 — Batch 4 image editing implementation (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added MlxGenImageGenerationAdapter.edit and authenticated POST /api/v1/image-generation/edit. Requests bind exact activated model/runtime fingerprints and request/conversation-owned source and optional mask asset IDs.
+- Capability admission is model-specific: image-to-image requires an explicit image-to-image public task and advertised edit/latent mode; inpainting additionally requires explicit mask support. Mask dimensions must exactly match the source; mask bytes are normalized to binary grayscale PNG (white repaints, black preserves).
+- Source bytes are never mutated. Every successful edit creates a separate transient generated asset with source_asset_id lineage. Existing explicit generated-asset save remains the only persistence path.
+- The adapter reuses managed executable pinning, offline environment, serial lock, bounded prompt, 30-minute timeout, cancellation/process reaping and private temporary cleanup.
+- Added Backend regressions for image-edit task/mode/mask capability parsing and registry evidence merging, plus a Desktop service regression.
+- Validation evidence: not run by the assistant; no local test, compile, Ruff, Flutter, real-runtime or visual-quality PASS is claimed. Run the focused Backend and Desktop commands and test on Apple Silicon with exact models that advertise the required capabilities.
