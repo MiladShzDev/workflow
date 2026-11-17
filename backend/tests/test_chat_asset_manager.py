@@ -53,29 +53,29 @@ class ChatAssetManagerTests(unittest.TestCase):
         )
 
     def test_input_is_opaque_transient_and_not_written_to_disk(self):
-        metadata = self.manager.create_transient(_PNG, "image/png")
+        metadata = self._create(_PNG, "image/png")
 
         self.assertTrue(metadata["asset_id"].startswith("ast_"))
         self.assertEqual(metadata["purpose"], "input")
         self.assertFalse(metadata["saved"])
         self.assertNotIn("path", metadata)
         self.assertEqual(metadata["size_bytes"], len(_PNG))
-        self.assertEqual(self.manager.get_bytes(metadata["asset_id"]), (_PNG, "image/png"))
+        self.assertEqual(self._get_bytes(metadata["asset_id"]), (_PNG, "image/png"))
         self.assertFalse((self.root / "assets").exists())
 
     def test_generated_output_requires_explicit_save_and_survives_restart(self):
-        source = self.manager.create_transient(_PNG, "image/png")
-        output = self.manager.create_transient(
+        source = self._create(_PNG, "image/png")
+        output = self._create(
             _PNG, "image/png", purpose="generated", source_asset_id=source["asset_id"]
         )
 
         self.assertFalse(output["saved"])
         self.assertFalse((self.root / "assets").exists())
-        saved = self.manager.save_generated(output["asset_id"])
+        saved = self._save_generated(output["asset_id"])
 
         self.assertTrue(saved["saved"])
         self.assertEqual(saved["source_asset_id"], source["asset_id"])
-        self.assertEqual(self.manager.get_bytes(output["asset_id"]), (_PNG, "image/png"))
+        self.assertEqual(self._get_bytes(output["asset_id"]), (_PNG, "image/png"))
         if os.name != "nt":
             image_path = self.root / "assets" / output["asset_id"] / "image.bin"
             self.assertEqual(image_path.stat().st_mode & 0o777, 0o600)
@@ -89,50 +89,50 @@ class ChatAssetManagerTests(unittest.TestCase):
             restarted.close()
 
     def test_user_input_cannot_be_persisted_as_generated_output(self):
-        source = self.manager.create_transient(_PNG, "image/png")
+        source = self._create(_PNG, "image/png")
         with self.assertRaisesRegex(ChatAssetError, "only_generated_assets_can_be_saved"):
-            self.manager.save_generated(source["asset_id"])
+            self._save_generated(source["asset_id"])
         self.assertFalse((self.root / "assets").exists())
 
     def test_lineage_requires_existing_source_and_generated_purpose(self):
         with self.assertRaisesRegex(ChatAssetError, "source_asset_not_found"):
-            self.manager.create_transient(
+            self._create(
                 _PNG, "image/png", purpose="generated", source_asset_id="ast_" + "a" * 32
             )
-        source = self.manager.create_transient(_PNG, "image/png")
+        source = self._create(_PNG, "image/png")
         with self.assertRaisesRegex(ChatAssetError, "asset_lineage_requires_generated_output"):
-            self.manager.create_transient(
+            self._create(
                 _PNG, "image/png", purpose="input", source_asset_id=source["asset_id"]
             )
 
     def test_transient_entry_and_byte_quotas_are_enforced(self):
         with patch.object(ChatAssetManager, "MAX_TRANSIENT_ENTRIES", 1):
-            self.manager.create_transient(_PNG, "image/png")
+            self._create(_PNG, "image/png")
             with self.assertRaisesRegex(ChatAssetError, "transient_asset_entry_quota_exceeded"):
-                self.manager.create_transient(_PNG, "image/png")
+                self._create(_PNG, "image/png")
 
         self.manager.close()
         with patch.object(ChatAssetManager, "MAX_TRANSIENT_BYTES", len(_PNG)):
-            self.manager.create_transient(_PNG, "image/png")
+            self._create(_PNG, "image/png")
             with self.assertRaisesRegex(ChatAssetError, "transient_asset_byte_quota_exceeded"):
-                self.manager.create_transient(_PNG, "image/png")
+                self._create(_PNG, "image/png")
 
     def test_expired_transient_assets_are_purged(self):
-        metadata = self.manager.create_transient(_PNG, "image/png")
+        metadata = self._create(_PNG, "image/png")
         with patch("agent.inference.chat_asset_manager.time.monotonic", return_value=10_000_000):
             self.assertEqual(self.manager.cleanup_expired(), 1)
             with self.assertRaisesRegex(ChatAssetError, "asset_not_found"):
-                self.manager.get_metadata(metadata["asset_id"])
+                self._get_metadata(metadata["asset_id"])
 
     def test_saved_asset_quota_is_enforced_without_partial_directory(self):
-        output = self.manager.create_transient(_PNG, "image/png", purpose="generated")
+        output = self._create(_PNG, "image/png", purpose="generated")
         with patch.object(ChatAssetManager, "MAX_SAVED_ENTRIES", 0):
             with self.assertRaisesRegex(ChatAssetError, "saved_asset_entry_quota_exceeded"):
-                self.manager.save_generated(output["asset_id"])
+                self._save_generated(output["asset_id"])
         self.assertEqual(list((self.root / "assets").iterdir()), [])
 
     def test_partial_write_failure_removes_staging_and_keeps_transient_asset(self):
-        output = self.manager.create_transient(_PNG, "image/png", purpose="generated")
+        output = self._create(_PNG, "image/png", purpose="generated")
         original = self.manager._write_private_file
         calls = 0
 
@@ -145,19 +145,19 @@ class ChatAssetManagerTests(unittest.TestCase):
 
         with patch.object(self.manager, "_write_private_file", side_effect=fail_second_write):
             with self.assertRaisesRegex(ChatAssetError, "asset_persistence_failed"):
-                self.manager.save_generated(output["asset_id"])
+                self._save_generated(output["asset_id"])
 
         root = self.root / "assets"
         self.assertEqual(list(root.iterdir()), [])
-        self.assertEqual(self.manager.get_bytes(output["asset_id"]), (_PNG, "image/png"))
+        self.assertEqual(self._get_bytes(output["asset_id"]), (_PNG, "image/png"))
 
     def test_symlink_asset_root_is_rejected(self):
         elsewhere = Path(self.temporary.name) / "outside"
         elsewhere.mkdir()
         (self.root / "assets").symlink_to(elsewhere, target_is_directory=True)
-        output = self.manager.create_transient(_PNG, "image/png", purpose="generated")
+        output = self._create(_PNG, "image/png", purpose="generated")
         with self.assertRaisesRegex(ChatAssetError, "unsafe_asset_storage_directory"):
-            self.manager.save_generated(output["asset_id"])
+            self._save_generated(output["asset_id"])
         self.assertEqual(list(elsewhere.iterdir()), [])
 
     def test_symlink_asset_entry_is_rejected(self):
@@ -171,29 +171,29 @@ class ChatAssetManagerTests(unittest.TestCase):
 
     def test_asset_identifier_traversal_is_rejected(self):
         with self.assertRaisesRegex(ChatAssetError, "asset_not_found"):
-            self.manager.get_metadata("../outside")
+            self._get_metadata("../outside")
         with self.assertRaisesRegex(ChatAssetError, "invalid_asset_id"):
-            self.manager.delete("../outside")
+            self._delete("../outside")
 
     def test_saved_bytes_are_verified_against_manifest_digest(self):
-        output = self.manager.create_transient(_PNG, "image/png", purpose="generated")
-        self.manager.save_generated(output["asset_id"])
+        output = self._create(_PNG, "image/png", purpose="generated")
+        self._save_generated(output["asset_id"])
         image_path = self.root / "assets" / output["asset_id"] / "image.bin"
         image_path.write_bytes(b"tampered")
         with self.assertRaisesRegex(ChatAssetError, "saved_asset_integrity_failed"):
-            self.manager.get_bytes(output["asset_id"])
+            self._get_bytes(output["asset_id"])
 
     def test_delete_releases_transient_and_persistent_assets(self):
-        transient = self.manager.create_transient(_PNG, "image/png")
-        self.manager.delete(transient["asset_id"])
+        transient = self._create(_PNG, "image/png")
+        self._delete(transient["asset_id"])
         with self.assertRaisesRegex(ChatAssetError, "asset_not_found"):
-            self.manager.get_metadata(transient["asset_id"])
+            self._get_metadata(transient["asset_id"])
 
-        generated = self.manager.create_transient(_PNG, "image/png", purpose="generated")
-        self.manager.save_generated(generated["asset_id"])
-        self.manager.delete(generated["asset_id"])
+        generated = self._create(_PNG, "image/png", purpose="generated")
+        self._save_generated(generated["asset_id"])
+        self._delete(generated["asset_id"])
         with self.assertRaisesRegex(ChatAssetError, "asset_not_found"):
-            self.manager.get_metadata(generated["asset_id"])
+            self._get_metadata(generated["asset_id"])
 
 
 if __name__ == "__main__":
