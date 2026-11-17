@@ -56,7 +56,7 @@ The Local AI Setup service exposes `packageType: 'mlx_image'` for callers that s
 2. `GET /api/v1/image-generation/models` lists completed image packages in the same managed model store.
 3. `POST /api/v1/image-generation/activate` accepts only `repo_id` and immutable 40-character revision.
 4. Activation verifies macOS, arm64, Metal support, an 8 GiB available-RAM floor, the pinned runtime version, the package completion marker, every model file's size and SHA-256, and the model's `text-to-image` capability via `mlxgen capabilities --model <local-path>`.
-5. Activation returns a fingerprinted model/runtime selection in `declared` state. It does not claim a model is loaded or that generation has already succeeded.
+5. Activation returns a fingerprinted model/runtime selection in `declared` state. It does not claim a model is loaded or that generation has already succeeded. Activation selections are held in Backend process memory; after a Backend restart, the model must be activated again.
 6. The first successful generation registers `IMAGE_GENERATION` as `VERIFIED` in the existing `MultimodalCapabilityRegistry`, bound to the exact runtime and model fingerprints. Later requests must resolve that exact manual selection. A changed runtime or package invalidates the selection.
 
 The 8 GiB floor is a conservative admission floor, not a promise that every model fits. Model-specific memory needs can be higher; runtime OOM and timeout errors remain failures, never fallback triggers.
