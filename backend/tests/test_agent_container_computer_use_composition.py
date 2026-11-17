@@ -100,6 +100,40 @@ class AgentContainerComputerUseCompositionTests(unittest.TestCase):
         self.assertEqual(AgentContainer._on_request_terminal(instance, "request-1"), 4)
         instance.cleanup_computer_use_payloads_for_request.assert_called_once_with("request-1")
 
+    def test_terminal_callback_preserves_generated_assets_after_success(self):
+        from core.agent_container import AgentContainer
+
+        instance = AgentContainer.__new__(AgentContainer)
+        instance.request_manager = Mock()
+        instance.request_manager.get.return_value = {
+            "computer_use_enabled": False, "status": "completed"
+        }
+        instance.chat_asset_manager = Mock()
+        instance.cleanup_computer_use_payloads_for_request = Mock(return_value=0)
+
+        self.assertEqual(AgentContainer._on_request_terminal(instance, "request-1"), 0)
+        instance.chat_asset_manager.clear_request.assert_called_once_with(
+            "request-1", purpose="input"
+        )
+
+    def test_terminal_callback_clears_all_transient_assets_after_failure_or_cancellation(self):
+        from core.agent_container import AgentContainer
+
+        for terminal_status in ("failed", "cancelled"):
+            with self.subTest(status=terminal_status):
+                instance = AgentContainer.__new__(AgentContainer)
+                instance.request_manager = Mock()
+                instance.request_manager.get.return_value = {
+                    "computer_use_enabled": False, "status": terminal_status
+                }
+                instance.chat_asset_manager = Mock()
+                instance.cleanup_computer_use_payloads_for_request = Mock(return_value=0)
+
+                self.assertEqual(
+                    AgentContainer._on_request_terminal(instance, "request-1"), 0
+                )
+                instance.chat_asset_manager.clear_request.assert_called_once_with("request-1")
+
     def test_registering_approval_store_replays_durable_terminal_cleanup(self):
         from pathlib import Path
         from core.agent_container import AgentContainer
