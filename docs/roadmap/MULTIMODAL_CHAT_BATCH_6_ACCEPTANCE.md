@@ -2,7 +2,7 @@
 
 **Scope:** final integration and target-device acceptance for Batches 1–5.
 **Branch:** `main`
-**Status:** Backend full-suite, focused Ruff and compileall PASS (developer-reported); Flutter focused/full tests PASS (developer-reported). Desktop formatter/analyzer follow-up and Apple Silicon model, performance, visual-quality, offline, failure-path and full-conversation acceptance remain pending.
+**Status:** Backend full-suite, focused Ruff and compileall PASS (developer-reported); Flutter focused/full tests PASS (developer-reported). The 11 targeted Dart files passed the formatter check; three analyzer warnings have been corrected in source and await local revalidation. Remaining analyzer infos, plus Apple Silicon model, performance, visual-quality, offline, failure-path and full-conversation acceptance remain pending.
 **Execution policy:** local-only · exact manually selected model/runtime · no fallback or substitution.
 
 This document is the acceptance record template and repeatable procedure. Source-level tests and mocked adapters do not count as proof that MLX-Gen ran successfully on Apple Silicon.
