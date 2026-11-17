@@ -11,7 +11,6 @@ from agent.inference.chat_asset_manager import ChatAssetManager
 from api.chat_assets import router as chat_assets_router
 from api.image_generation import router as image_generation_router
 
-
 _PNG = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/6XcAAAAASUVORK5CYII="
 )
