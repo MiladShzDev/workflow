@@ -1,10 +1,12 @@
-## 2026-11-17 — Batch 6 multimodal acceptance in progress
+## 2026-11-17 — Batch 6 software validation update (Backend PASS; device acceptance pending)
 
-- Added a Backend API/asset lifecycle integration regression for generate → edit → explicit save → fresh-manager restart/reload. The adapter is mocked; no real MLX execution is implied.
-- Added a Flutter ConversationTimeline widget regression for generated-image rendering, hidden internal asset markers and request-bound explicit save; removed redundant metadata I/O when image bytes/state are already loaded.
-- Developer-reported first full Flutter run: 602 passed / 1 failed; the sole failure was malformed Base64 in the new widget-test image fixture. Corrected on main in commit 572a953e5f5a3e89308f80a60c5a8c94148c5871; focused/full reruns pending.
-- Added docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md with full local test commands, Apple Silicon real-model gates, RAM/latency/quality/stability measurement, offline/failure-path checks and the complete ordinary-Chat scenario.
-- Backend full suite, Flutter full suite, final formatter/analyzer review, real-model execution and device-level evidence remain pending. No Batch 6 acceptance PASS is claimed.
+- Developer-reported Backend focused Ruff 0.17.5 check across 11 image-generation, capability, asset and lifecycle files: **All checks passed!**
+- Developer-reported full Backend suite: **3,233 tests passed; 11 skipped; no failures/errors** (`14.990s`).
+- Developer-reported `python -m compileall -q agent api core tests`: **PASS**, no output/errors.
+- Desktop developer-reported focused Flutter tests: **102/102 PASS**; full `flutter test`: **603/603 PASS**. `flutter analyze` still reports 115 diagnostics (no errors reported); this is not a clean analyzer pass, and formatter follow-up remains pending.
+- Validation evidence and exact Backend commands are recorded in `docs/history/VALIDATION_LOG.md`.
+- **Batch 6 remains OPEN / NOT ACCEPTED.** Real Apple Silicon MLX model execution, exact capability evidence, RAM/latency, visual quality, stability, offline/network isolation, cancellation/process cleanup and the complete ordinary-Chat text/vision/generation/edit/save/reload flow remain pending. See `docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md`.
+
 ## 2026-11-17 — Batch 5 Unified Chat image integration (FOCUSED VALIDATION PASSED; ACCEPTANCE PENDING)
 
 - Ordinary Chat now has local image mode, explicit exact-model selection, source-bounded Auto capability, generated-image timeline rendering, saved-image reuse, stage progress, request cancellation and diagnostic/partial-success handling.
