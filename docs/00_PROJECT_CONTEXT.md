@@ -5678,3 +5678,8 @@ Local provider detail content now uses a vertical scroll view inside the existin
 ## 2026-11-17 — Provider panel focused validation
 
 Developer-reported local validation on `dcdc36182`: isolated `provider_panel_dynamic_test.dart` passed 7/7; the focused four-file provider/chat regression suite passed 28/28. This validates the local provider detail scrolling correction and its focused regression scope only. Full Desktop suite, analyzer/formatter and platform/device acceptance are not implied. Evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+
+
+### Chat model picker test follow-up — 2026-11-17
+
+The latest developer run of the focused eight-file suite reported 43 passes and one failure because `scrollUntilVisible` received the keyed `ListView` finder instead of its descendant `Scrollable`. The test now targets that descendant for the speech-specialty scrolls (test-only commit `f3e482fe33c75181d95ebf9f67d12468769e04b2`). Local rerun is pending; do not treat the prior 43/1 run as a pass.
