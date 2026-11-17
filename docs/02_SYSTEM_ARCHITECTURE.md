@@ -4,7 +4,7 @@ Ordinary Chat image assets are owned by the Backend `ChatAssetManager`, a separa
 
 Input images and generated outputs remain memory-only for 15 minutes by default, with bounded full raster decoding, one-frame-only JPEG/PNG/WebP support, per-image and aggregate memory quotas, and process-shutdown cleanup. A generated result becomes durable only after an explicit authenticated Desktop save action. Saved generated assets use a private app-state `assets/` directory, SHA-256 manifest, atomic staging-directory publication, disk quotas and explicit deletion. User input assets cannot be saved through this contract.
 
-The current GGUF/Ollama vision endpoints still accept their existing Base64 payloads; this batch adds the separate asset lifecycle/API but does not yet migrate inference dispatch or the Flutter attachment UI. Later Chat orchestration must pass request-bound asset IDs, release assets on cancellation/timeout, and preserve source lineage for edits. Computer Use remains text-only and its evidence store is unchanged. See ADR-084 and `docs/backend/CHAT_ASSET_MANAGEMENT_CONTRACT.md`.
+The current GGUF/Ollama vision endpoints still accept their existing Base64 payloads; this batch adds the separate asset lifecycle/API but does not yet migrate inference dispatch or the Flutter attachment UI. AgentContainer terminal cleanup now releases transient inputs on successful completion and all transient assets on failure/cancellation, while preserving generated outputs for display/save; TTL and shutdown remain backstops. Later Chat orchestration must pass request-bound asset IDs and preserve source lineage for edits. Computer Use remains text-only and its evidence store is unchanged. See ADR-084 and `docs/backend/CHAT_ASSET_MANAGEMENT_CONTRACT.md`.
 
 ---
 
