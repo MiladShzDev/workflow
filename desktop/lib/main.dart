@@ -461,8 +461,8 @@ class _AgentShellState extends State<AgentShell> {
           'role': 'user',
           'content': prompt,
           'request_id': requestId,
-          ? 'image_bytes': imageBytes,
-          ? 'image_source_label': sourceLabel,
+          ...?(imageBytes == null ? null : {'image_bytes': imageBytes}),
+          ...?(sourceLabel == null ? null : {'image_source_label': sourceLabel}),
         },
       ];
     });
@@ -603,8 +603,8 @@ class _AgentShellState extends State<AgentShell> {
               {
                 'role': 'assistant',
                 'content': message,
-                ? 'image_asset_id': completedAssetId,
-                ? 'request_id': requestId,
+                ...?(completedAssetId == null ? null : {'image_asset_id': completedAssetId}),
+                'request_id': requestId,
               },
             ];
           });
