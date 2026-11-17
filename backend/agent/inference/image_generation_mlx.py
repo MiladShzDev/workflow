@@ -115,6 +115,8 @@ class MlxGenImageGenerationAdapter:
             manifest = json.loads(marker.read_text("utf-8"))
         except MlxGenError:
             raise
+        except FileNotFoundError as exc:
+            raise MlxGenError("IMAGE_MODEL_NOT_DOWNLOADED") from exc
         except (OSError, RuntimeError, ValueError, TypeError) as exc:
             raise MlxGenError("IMAGE_MODEL_PACKAGE_INVALID") from exc
         if (
