@@ -182,6 +182,8 @@ class ChatAssetManager:
         try:
             if root.is_symlink():
                 raise ChatAssetError("unsafe_asset_storage_root")
+            if not root.exists():
+                raise ChatAssetError("asset_storage_not_configured")
             resolved_root = root.resolve(strict=True)
             if resolved_root != root or not resolved_root.is_dir():
                 raise ChatAssetError("unsafe_asset_storage_root")
@@ -221,7 +223,7 @@ class ChatAssetManager:
                 manifest.is_symlink() or image_path.is_symlink()
                 or not manifest.is_file() or not image_path.is_file()
                 or manifest.stat().st_size > 8192
-                or image_path.stat().st_size > MAX_IMAGE_BYTES
+                or not 1 <= image_path.stat().st_size <= MAX_IMAGE_BYTES
             ):
                 return None
             data = json.loads(manifest.read_text(encoding="utf-8"))
@@ -234,7 +236,21 @@ class ChatAssetManager:
                 not isinstance(data, dict) or set(data) != required
                 or data.get("asset_id") != asset_id
                 or data.get("purpose") != "generated"
-                or data.get("size_bytes") != image_path.stat().st_size
+            ):
+                return None
+            if (
+                type(data.get("size_bytes")) is not int
+                or not 1 <= data["size_bytes"] <= MAX_IMAGE_BYTES
+                or type(data.get("width")) is not int or not 1 <= data["width"] <= 8192
+                or type(data.get("height")) is not int or not 1 <= data["height"] <= 8192
+                or data.get("media_type") not in self._MEDIA_EXTENSIONS
+                or not isinstance(data.get("sha256"), str)
+                or not re.fullmatch(r"[0-9a-f]{64}", data["sha256"])
+                or not isinstance(data.get("created_at"), str)
+                or not isinstance(data.get("saved_at"), str)
+                or (data.get("source_asset_id") is not None
+                    and (not isinstance(data["source_asset_id"], str)
+                         or not self._ASSET_ID.fullmatch(data["source_asset_id"])))
             ):
                 return None
             if any(
@@ -323,7 +339,7 @@ class ChatAssetManager:
                     if metadata is None:
                         raise ChatAssetError("saved_asset_manifest_invalid")
                     count += 1
-                    total_bytes += int(metadata["size_bytes"])
+                    total_bytes += (root / entry.name / "image.bin").stat().st_size
         except ChatAssetError:
             raise
         except OSError as exc:
