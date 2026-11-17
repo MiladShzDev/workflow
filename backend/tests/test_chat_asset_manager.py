@@ -222,6 +222,14 @@ class ChatAssetManagerTests(unittest.TestCase):
         self.assertEqual(list(root.iterdir()), [])
         self.assertEqual(self._get_bytes(output["asset_id"]), (_PNG, "image/png"))
 
+    def test_empty_saved_inventory_does_not_create_asset_directory(self):
+        asset_root = self.root / "assets"
+        self.assertFalse(asset_root.exists())
+
+        self.assertEqual(self.manager.list_saved(), [])
+
+        self.assertFalse(asset_root.exists())
+
     def test_abandoned_staging_directory_is_removed_during_inventory(self):
         root = self.root / "assets"
         root.mkdir(mode=0o700)
