@@ -85,6 +85,10 @@ async def create_transient_chat_input(payload: dict, request: Request):
         raise HTTPException(status_code=413, detail={"code": "IMAGE_PAYLOAD_TOO_LARGE"})
     if not isinstance(media_type, str):
         raise HTTPException(status_code=422, detail={"code": "UNSUPPORTED_IMAGE_MEDIA_TYPE"})
+    for key in ("request_id", "conversation_id"):
+        value = payload.get(key)
+        if not isinstance(value, str) or not value.strip() or len(value) > 128:
+            raise HTTPException(status_code=422, detail={"code": "INVALID_ASSET_OWNERSHIP"})
     try:
         image = base64.b64decode(encoded, validate=True)
     except (binascii.Error, ValueError) as exc:
