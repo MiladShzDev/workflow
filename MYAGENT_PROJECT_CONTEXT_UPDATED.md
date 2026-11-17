@@ -453,3 +453,10 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - Migrated image model/task dropdowns to `initialValue` while using selection-sensitive keys to preserve parent-driven updates; added a widget regression for externally changed model/task selections.
 - Source commits: `5819a21bdab18b9734aec9ad0d0eae33f48ddbaf`, `b802cd98a83c2ab7699e78e22f2e576649de2fcc`. Post-change local analyzer and widget-test evidence is pending.
 - Batch 6 remains OPEN / NOT ACCEPTED pending real Apple Silicon MLX and complete device/end-to-end acceptance.
+
+## 2026-11-17 — Follow-up local validation (formatter pending)
+
+- Developer-reported focused image-chat widget test: **3 passed**.
+- Full Desktop analyzer: **108 info diagnostics**, no warning/error diagnostics shown; two deprecated dropdown diagnostics disappeared after the migration. Analyzer is not lint-clean.
+- Formatter check found `test/unified_image_chat_controls_test.dart` would change (1 of 2 files); because `--output=none` was used, no formatting was applied. Formatter gate remains pending.
+- Batch 6 remains OPEN / NOT ACCEPTED pending real Apple Silicon MLX and full device/end-to-end acceptance.
