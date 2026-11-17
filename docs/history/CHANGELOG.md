@@ -1,3 +1,8 @@
+## 2026-11-17 — Batch 6 Flutter test fixture correction
+
+- Fixed the generated-image timeline widget test's malformed Base64 PNG fixture; commit 572a953e5f5a3e89308f80a60c5a8c94148c5871.
+- Developer's pre-fix full Flutter run reported **602 passed, 1 failed**; focused run reported **101 passed, 1 failed**. The sole reported failure was the fixture decode, not image-generation runtime behavior. Post-fix retest remains pending.
+
 ## 2026-11-17 — Batch 6 acceptance and integration coverage started
 
 - Added a Backend authenticated API/asset lifecycle integration regression for generate → edit → explicit save → app-manager restart → saved-image reload. The test uses a deterministic fake adapter and is not a substitute for a real MLX-Gen run.
