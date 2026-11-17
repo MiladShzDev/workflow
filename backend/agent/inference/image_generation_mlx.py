@@ -261,7 +261,7 @@ class MlxGenImageGenerationAdapter:
             "runtime_fingerprint": runtime_fingerprint,
             "model_fingerprint": model_fingerprint,
             "capability": "image_generation",
-            "capability_state": "verified",
+            "capability_state": "declared",
             "available_ram_bytes": profile.available_ram_bytes,
             "minimum_ram_bytes": self.MIN_AVAILABLE_RAM_BYTES,
             "quality_profile": "model_native_default",
