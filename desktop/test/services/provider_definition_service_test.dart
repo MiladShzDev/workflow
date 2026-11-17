@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -55,6 +56,58 @@ void main() {
       ),
       throwsArgumentError,
     );
+  });
+
+  test('createLocalGguf keeps mmproj separate and declares vision capability', () async {
+    final directory = await Directory.systemTemp.createTemp('gguf-vision-provider-');
+    addTearDown(() => directory.delete(recursive: true));
+    final model = File('${directory.path}/gemma-main.gguf');
+    final projector = File('${directory.path}/mmproj-model-f16.gguf');
+    await model.writeAsBytes([1, 2, 3]);
+    await projector.writeAsBytes([4, 5, 6]);
+
+    ProviderDefinitionService.setHttpClient(
+      MockClient((request) async {
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['capabilities'], ['chat', 'text-generation', 'vision', 'image-input']);
+        expect(body['configuration']['model_path'], model.path);
+        expect(body['configuration']['mmproj_path'], projector.path);
+        expect(body['configuration']['body']['model_path'], model.path);
+        expect(body['configuration']['body'], isNot(contains('mmproj_path')));
+        return http.Response(jsonEncode(body), 201);
+      }),
+    );
+
+    await ProviderDefinitionService.createLocalGguf(
+      modelId: 'Gemma Vision',
+      modelPath: model.path,
+    );
+  });
+
+  test('list enriches legacy GGUF providers when one adjacent projector exists', () async {
+    final directory = await Directory.systemTemp.createTemp('gguf-vision-list-');
+    addTearDown(() => directory.delete(recursive: true));
+    final model = File('${directory.path}/model.gguf');
+    final projector = File('${directory.path}/mmproj-model.gguf');
+    await model.writeAsBytes([1]);
+    await projector.writeAsBytes([2]);
+
+    ProviderDefinitionService.setHttpClient(
+      MockClient((request) async => http.Response(jsonEncode({
+        'providers': [{
+          'id': 'legacy-gguf',
+          'display_name': 'Legacy GGUF',
+          'provider_type': 'local',
+          'enabled': true,
+          'capabilities': ['chat', 'text-generation'],
+          'configuration': {'model_kind': 'gguf', 'model_path': model.path},
+        }],
+      }), 200)),
+    );
+
+    final provider = (await ProviderDefinitionService.list()).single;
+    expect(provider['capabilities'], containsAll(['vision', 'image-input']));
+    expect(provider['configuration']['mmproj_path'], projector.path);
   });
 
   test('list validates dynamic provider definitions', () async {
