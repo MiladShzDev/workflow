@@ -1,3 +1,10 @@
+### Multimodal Chat Batch 2 — empty-inventory regression follow-up committed — 2026-11-17 (REVALIDATION REQUIRED)
+
+- Developer rerun: 49/50 focused tests passed. The remaining error was `list_saved()` treating an uncreated `assets/` child as unconfigured storage, before the symlinked-ancestor save path was exercised.
+- Updated saved inventory to validate the configured app-state root and return an empty list when the assets directory has not yet been created; no directory is created by inventory. Added a regression for this behavior.
+- Fix commits: `25a8154df4f2eaf6d216ccb7d6a39a7d3e8e2dc2` and `eec6750147a137089473cb89cf9d6f01ab7f468f`.
+- Re-run the focused Batch 2 suite, targeted compileall and full-range diff-check after pulling. The correction is not locally validated; Batch 2 remains unaccepted. See `docs/history/VALIDATION_LOG.md`.
+
 ### Multimodal Chat Batch 2 — macOS storage-root correction committed — 2026-11-17 (REVALIDATION REQUIRED)
 
 - Developer's first focused run reported 49 tests: 39 passed, 6 failures and 4 errors. The common cause was rejecting valid app-state paths when a macOS ancestor (for example `/var`) resolves through a platform symlink.
