@@ -1,3 +1,13 @@
+## Ordinary Chat multimodal capability boundary — ADR-083 (2026-11-16)
+
+Ordinary Chat uses a local-only, manually selected task/model flow. The exact selected `runtime_id` + `model_id` must have verified evidence for the requested task in the Backend Multimodal Capability Registry. The registry is an admission check, not an automatic router: no model ranking, substitution, fan-out, cloud execution or fallback is allowed. The quality target is highest quality for the selected model/runtime; it is not a cross-model benchmark ranking.
+
+The target Chat flow is Flutter Desktop → manual task/model selection → FastAPI multimodal request orchestration → capability registry → one local adapter → typed response/managed asset reference. Existing Local GGUF/Ollama text and vision paths remain intact. Image generation/editing are not yet supported by an accepted local runtime and must remain unavailable until their dedicated adapter, asset lifecycle and real-model validation are complete.
+
+Computer Use remains text-only and isolated. Providers/adapters cannot mutate Workspace; Workspace mutation remains ActionProtocol → ActionValidator → ActionExecutor. See ADR-083 and `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`.
+
+---
+
 ## Current ordinary Chat attachment boundary — 2026-11-16 (ADR-082)
 
 Ordinary Chat uses one general paperclip picker. The picker accepts arbitrary file types, but dispatch is capability-gated: bounded UTF-8 text/reference files are converted to untrusted prompt data for Local GGUF/Ollama; JPEG/PNG/WebP images go only to a verified GGUF vision runtime or an Ollama model whose live `/api/show` capability includes `vision`. Other formats and Providers without an attachment contract fail closed with `Not supported`. Selected bytes are transient and are not persisted in conversation history.
