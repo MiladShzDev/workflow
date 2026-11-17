@@ -1793,6 +1793,85 @@ Fresh local AX evidence:
     }
   }
 
+  static Future<Map<String, dynamic>> editImage({
+    required Map<String, dynamic> activation,
+    required String sourceAssetId,
+    required String prompt,
+    required String mode,
+    required String requestId,
+    required String conversationId,
+    String? maskAssetId,
+    double? imageStrength,
+    int? seed,
+    http.Client? client,
+  }) async {
+    final modelId = activation['model_id'];
+    final runtimeFingerprint = activation['runtime_fingerprint'];
+    final modelFingerprint = activation['model_fingerprint'];
+    final editing = activation['image_editing'];
+    final modes = editing is Map ? editing['modes'] : null;
+    final supportsMask = editing is Map && editing['supports_mask'] == true;
+    if (activation['runtime_id'] != 'mlxgen_mlx' ||
+        modelId is! String ||
+        runtimeFingerprint is! String ||
+        modelFingerprint is! String ||
+        modes is! List ||
+        !modes.contains(mode) ||
+        (maskAssetId != null && (!supportsMask || mode != 'edit')) ||
+        sourceAssetId.trim().isEmpty ||
+        prompt.trim().isEmpty ||
+        requestId.trim().isEmpty ||
+        conversationId.trim().isEmpty) {
+      throw ArgumentError(
+        'The selected model must explicitly support this image-edit operation.',
+      );
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            Uri.parse('http://127.0.0.1:8765/api/v1/image-generation/edit'),
+            headers: {
+              ...LocalBackendAuth.headers(),
+              'content-type': 'application/json',
+            },
+            body: jsonEncode({
+              'model_id': modelId,
+              'runtime_fingerprint': runtimeFingerprint,
+              'model_fingerprint': modelFingerprint,
+              'source_asset_id': sourceAssetId,
+              'prompt': prompt,
+              'mode': mode,
+              'request_id': requestId,
+              'conversation_id': conversationId,
+              if (maskAssetId != null) 'mask_asset_id': maskAssetId,
+              if (imageStrength != null) 'image_strength': imageStrength,
+              if (seed != null) 'seed': seed,
+            }),
+          )
+          .timeout(const Duration(minutes: 31));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['status'] != 'completed' ||
+          decoded['asset'] is! Map ||
+          decoded['saved'] != false ||
+          decoded['source_asset_id'] != sourceAssetId ||
+          decoded['capability_state'] != 'verified' ||
+          decoded['generation_enabled'] != true) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw StateError(
+          'Local image editing failed: \${code ?? 'HTTP_\${response.statusCode}'}',
+        );
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> getHuggingFaceModelPackageTask({
     required String taskId,
     http.Client? client,
