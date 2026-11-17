@@ -818,3 +818,15 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - The adapter reuses managed executable pinning, offline environment, serial lock, bounded prompt, 30-minute timeout, cancellation/process reaping and private temporary cleanup.
 - Added Backend regressions for image-edit task/mode/mask capability parsing and registry evidence merging, plus authenticated API shape/evidence and Desktop service regressions.
 - Validation evidence: not run by the assistant; no local test, compile, Ruff, Flutter, real-runtime or visual-quality PASS is claimed. Run the focused Backend and Desktop commands and test on Apple Silicon with exact models that advertise the required capabilities.
+
+## 2026-11-17 — Batch 6 Desktop Flutter validation passed (DEVELOPER-REPORTED)
+
+- Developer supplied terminal output after pulling commit `c3cd7000d5c24f3a55e77f2e0fb5f8be15e9d916`.
+- Focused image/chat/native-inference regression command:
+  `flutter test test/chat_image_asset_service_test.dart test/chat_image_task_policy_test.dart test/unified_image_chat_controls_test.dart test/widgets/conversation_timeline_test.dart test/native_inference_service_test.dart`
+  **102 tests passed; 0 failures**.
+- Full Desktop suite: `flutter test` — **603 tests passed; 0 failures** (`All tests passed!`).
+- This rerun verifies the generated-image timeline test after separating the image-card key from the inner Image key. It supersedes the earlier developer-reported 602-pass/1-failure run caused by the malformed test fixture, and the subsequent 101-pass/1-failure duplicate-key assertion.
+- Evidence is developer-provided terminal output; the assistant did not execute these local commands.
+- Still pending: final formatter check, Flutter analyzer follow-up (previous run reported 115 diagnostics, no errors), full Backend suite/compile/static checks, and all real Apple Silicon MLX runtime, RAM/latency/quality/stability, offline, cancellation and full ordinary-Chat conversation acceptance gates.
+- Status: **DESKTOP FLUTTER TEST GATE PASSED; BATCH 6 AND MULTIMODAL ACCEPTANCE PENDING**.
