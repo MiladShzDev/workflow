@@ -1224,19 +1224,35 @@ async def start_hugging_face_model_package_download(payload: dict):
     try:
         reviewer = HuggingFaceMetadataReviewService()
         for item in files:
-            if not isinstance(item, dict) or set(item) != {"filename", "expected_sha256", "size_bytes"}:
+            if (
+                not isinstance(item, dict)
+                or set(item) - {"filename", "expected_sha256", "expected_git_sha1", "size_bytes"}
+                or not {"filename", "size_bytes"}.issubset(item)
+            ):
                 raise ValueError("invalid_package_file")
             filename = item["filename"]
             if not isinstance(filename, str) or filename in seen:
                 raise ValueError("invalid_package_filename")
             seen.add(filename)
             review = await reviewer.review(repo_id, revision, filename, hf_token=hf_token)
-            if review.get("review_metadata_complete") is not True or review.get("expected_sha256") != item["expected_sha256"]:
+            supplied_sha256 = item.get("expected_sha256")
+            supplied_git_sha1 = item.get("expected_git_sha1")
+            if (
+                review.get("review_metadata_complete") is not True
+                or (supplied_sha256 is None and supplied_git_sha1 is None)
+                or (supplied_sha256 is not None and supplied_sha256 != review.get("expected_sha256"))
+                or (supplied_git_sha1 is not None and supplied_git_sha1 != review.get("expected_git_sha1"))
+            ):
                 raise ValueError("package_metadata_or_digest_mismatch")
             size = item["size_bytes"]
-            if size is not None and (isinstance(size, bool) or not isinstance(size, int) or size < 1):
+            if isinstance(size, bool) or not isinstance(size, int) or size < 1:
                 raise ValueError("invalid_package_size")
-            reviewed.append({"filename": filename, "sha256": review["expected_sha256"], "size_bytes": size})
+            reviewed.append({
+                "filename": filename,
+                "sha256": review.get("expected_sha256"),
+                "git_sha1": review.get("expected_git_sha1"),
+                "size_bytes": size,
+            })
         storage = ManagedInferenceStorage.from_environment()
         root = storage.model_root.resolve(strict=True)
         if storage.model_root.is_symlink() or not root.is_dir() or root != storage.model_root:
