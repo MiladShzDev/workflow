@@ -1,3 +1,11 @@
+## 2026-11-17 — Picker test follow-up: off-screen speech specialties
+
+## 2026-11-17 — Picker test follow-up: off-screen speech specialties
+
+- Developer reran the focused eight-file suite after the first picker-test correction. The suite again reported **43 passing tests and 1 failing test**, now at the later assertion for `Speech to text` in the same model-picker Widget test. The second dialog used a fixed-distance drag, which did not reliably bring the lazy-list speech section into the widget tree.
+- Replaced the fixed drag with `WidgetTester.scrollUntilVisible` for the Speech to text, Text to speech and Speech Model entries. Test-only commit: `e6aef3be82b0367be388dc83bc7f9324a2dfc9d2`.
+- **Revalidation pending:** rerun the focused suite locally. The prior 43/1 result is not a pass for this new correction.
+
 ## 2026-11-17 — Task-role picker Widget test failure and test-fixture correction
 
 ## 2026-11-17 — Task-role picker Widget test failure and test-fixture correction
