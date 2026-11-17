@@ -3132,7 +3132,6 @@ class _AgentShellState extends State<AgentShell> {
                         if (taskRunning) return;
                         setState(() {
                           _computerUseEnabled = enabled;
-                          if (enabled) _imageComposerEnabled = false;
                           if (!enabled) _pendingChatAttachment = null;
                         });
                       },
