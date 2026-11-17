@@ -1,3 +1,10 @@
+## 2026-11-17 — Batch 4 compile and Desktop service tests (developer-reported)
+
+- Targeted Backend `compileall` completed without errors.
+- Desktop `flutter test test/native_inference_service_test.dart`: **71/71 passed**.
+- Ruff remains unrun because the executable is unavailable. Dart format changed two local files; review their diffs before committing to `main`.
+- Batch 4 remains not accepted pending Ruff, diff review/check and real Apple Silicon image-editing/inpainting QA.
+
 ## 2026-11-17 — Batch 4 focused Backend image-editing tests passed (developer-reported)
 
 - The five focused Backend unittest modules for MLX-Gen image generation/editing, image-edit API, multimodal capability registry and Chat assets now pass: **51/51**.
