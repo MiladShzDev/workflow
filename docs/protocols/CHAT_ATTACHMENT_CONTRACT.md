@@ -55,3 +55,12 @@ Computer Use does not use the ordinary image/binary path. In Computer Use mode, 
 ## 7. Validation gate
 
 Required local commands and manual acceptance checks are tracked in `docs/history/VALIDATION_LOG.md`. Source and regression tests are committed, but local formatter, Flutter/Backend tests, analyzer, rebuilt macOS app and real GGUF/Ollama image smoke tests remain pending. No PASS is claimed.
+
+## 8. Image generation/editing and unified multimodal contract
+
+The current attachment contract covers input selection and the existing Local GGUF/Ollama image-understanding paths only. It does **not** establish image generation or image editing support. Those capabilities remain unavailable until a verified local engine/model adapter and the separate managed Asset Management lifecycle are implemented.
+
+The target local-only/manual-selection/highest-quality policy, exact model/runtime capability evidence, no-fallback behavior and delivery gates are defined in `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md` (ADR-083). Do not interpret Web Provider catalog declarations or a model's advertised capability as proof that a local runtime can execute generation/editing.
+
+Computer Use remains text-only under Section 5; ADR-083 does not widen that boundary.
+
