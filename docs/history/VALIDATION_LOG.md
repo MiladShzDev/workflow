@@ -1,9 +1,9 @@
 ## 2026-11-17 — Batch 6 acceptance harness and integration regression committed (LOCAL VALIDATION PENDING)
 
-- Added `backend/tests/test_multimodal_chat_image_lifecycle.py`, an authenticated FastAPI integration regression covering image generation, capability evidence registration, source-bound edit, source immutability, transient-by-default behavior, explicit save, and saved-asset reload through a fresh `ChatAssetManager` instance.
+- Added `backend/tests/test_multimodal_chat_image_lifecycle.py`, an authenticated FastAPI integration regression covering image generation, capability evidence registration, source-bound edit, source immutability, transient-by-default behavior, explicit save, proof that unsaved transient assets do not survive restart, and saved-asset reload through a fresh `ChatAssetManager` instance.
 - The adapter is deterministic and mocked in this test. It validates the Backend API/asset lifecycle integration only; it does **not** execute MLX-Gen or establish image quality, runtime performance or Apple Silicon compatibility.
 - Added `docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md` with full Backend/Flutter commands, exact-model macOS runtime gates, RAM/latency/quality/stability evidence requirements, full ordinary-Chat conversation scenario and failure-path checklist.
-- Source test commit: `3d20aa626a0205f91cec415924ab8d6526cc6ca9`; acceptance protocol commit: `a428c7eeec09646c40ef6f8fd5555f98a659ddf3`; roadmap update commit: `d00c267a92fa73bf04e8d938ce8f355f30b7d6f9`.
+- Source test commit: `877a20404491b955d65b10b0bceb9a5e76b60c2c`; acceptance protocol commit: `a428c7eeec09646c40ef6f8fd5555f98a659ddf3`; roadmap update commit: `d00c267a92fa73bf04e8d938ce8f355f30b7d6f9`.
 - **Validation status:** the new integration test has not yet been run locally. No Batch 6 test, real-model, performance, visual-quality, offline, packaged or full-conversation PASS is claimed. Run the commands and record actual device evidence from the acceptance protocol before closing the batch.
 
 ## 2026-11-17 — Batch 5 focused local validation evidence supplied by developer
