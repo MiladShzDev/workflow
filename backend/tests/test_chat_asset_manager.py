@@ -241,6 +241,29 @@ class ChatAssetManagerTests(unittest.TestCase):
             )
         self.assertEqual(self._get_bytes(asset["asset_id"]), (_PNG, "image/png"))
 
+    def test_app_state_root_accepts_symlinked_ancestor(self):
+        actual_parent = Path(self.temporary.name) / "actual-parent"
+        actual_parent.mkdir()
+        alias_parent = Path(self.temporary.name) / "parent-alias"
+        alias_parent.symlink_to(actual_parent, target_is_directory=True)
+        aliased_root = alias_parent / "app-state"
+        aliased_root.mkdir(mode=0o700)
+
+        manager = ChatAssetManager(aliased_root)
+        try:
+            self.assertEqual(manager.list_saved(), [])
+            generated = manager.create_transient(
+                _PNG, "image/png", purpose="generated",
+                request_id="request-1", conversation_id="conversation-1",
+            )
+            saved = manager.save_generated(
+                generated["asset_id"], request_id="request-1",
+                conversation_id="conversation-1",
+            )
+            self.assertTrue(saved["saved"])
+        finally:
+            manager.close()
+
     def test_symlink_asset_root_is_rejected(self):
         elsewhere = Path(self.temporary.name) / "outside"
         elsewhere.mkdir()
