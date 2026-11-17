@@ -263,7 +263,11 @@ class MlxGenImageGenerationAdapter:
                     return True
             if key in {"tasks", "public_tasks"}:
                 candidates = item if isinstance(item, list) else [item]
-                if any(isinstance(candidate, str) and candidate.lower().replace("_", "-") == expected for candidate in candidates):
+                if any(
+                    isinstance(candidate, str)
+                    and candidate.lower().replace("_", "-") == expected
+                    for candidate in candidates
+                ):
                     return True
             if isinstance(item, (dict, list)) and MlxGenImageGenerationAdapter._has_public_task(item, expected):
                 return True
