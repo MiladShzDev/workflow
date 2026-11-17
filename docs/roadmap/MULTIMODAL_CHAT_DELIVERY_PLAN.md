@@ -2,7 +2,7 @@
 
 **Architecture decision:** ADR-083
 **Contract:** `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`
-**Status:** Batch 1 source/contract and focused local validation confirmed (developer-reported); Batch 2 not started
+**Status:** Batch 1 focused local validation confirmed (developer-reported); Batch 2 Backend source and tests committed on `main`, developer-local validation pending
 **Execution policy:** local only · manual selection · highest quality
 
 ## Product outcome
@@ -24,11 +24,18 @@ This is a target, not a claim that all four capabilities currently work. Reposit
 
 ### Batch 2 — Asset Management
 
-- Managed opaque asset IDs; no raw paths in Chat/provider payloads.
-- Bounded image decoding, dimensions, byte and aggregate memory limits.
-- Transient input assets and explicit generated-output persistence/retention.
-- Atomic output publication, cleanup, cancellation and lineage for edits.
-- Tests for traversal/symlink isolation, quotas, expiry, partial writes and cleanup.
+- [x] Add a dedicated Backend ChatAssetManager, separate from Computer Use VisualEvidenceStore.
+- [x] Generate opaque asset IDs and bind transient assets to exact request/conversation ownership.
+- [x] Fully decode one JPEG/PNG/WebP frame with pinned Pillow after enforcing 4 MiB, 8192-axis and 4,194,304-pixel bounds.
+- [x] Enforce 64-entry / 16 MiB transient quotas, 15-minute TTL and process-shutdown cleanup.
+- [x] Keep inputs and generated outputs transient by default; reject persistence of user-input assets.
+- [x] Persist generated outputs only after explicit authenticated Desktop save; enforce 256-entry / 512 MiB saved quotas.
+- [x] Publish private files atomically with SHA-256 manifest, integrity checks, symlink/traversal guards and staging cleanup.
+- [x] Record source asset lineage for generated/edit outputs.
+- [x] Add authenticated local list/metadata/content/save/delete API; never return local paths.
+- [x] Add manager/API regression tests for ownership, decoder rejection, quotas, expiry, symlinks, traversal, integrity, partial writes and cleanup.
+- [ ] Developer local Backend tests, compileall and diff-check.
+- [ ] Integrate inference adapters and Chat UI with opaque asset IDs (later orchestration batch; legacy Base64 routes remain unchanged).
 
 ### Batch 3 — Local image generation runtime
 
