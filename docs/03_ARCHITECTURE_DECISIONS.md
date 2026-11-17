@@ -22,13 +22,13 @@
 
 ---
 
-## ADR-083 — Local-only manually selected multimodal Chat capability boundary (2026-11-16; BATCH 1 FOCUSED LOCAL VALIDATION CONFIRMED — DEVELOPER-REPORTED)
+## ADR-083 — Local-only multimodal Chat capability boundary with explicit model selection (2026-11-16; BATCH 1 FOCUSED LOCAL VALIDATION CONFIRMED — DEVELOPER-REPORTED)
 
 **Context:** ADR-081/082 establish bounded local image understanding in ordinary Chat, but no unified task/model selection contract exists for text generation, image understanding, image generation and image editing. The existing Web Provider capability taxonomy is service-level metadata and must not be mistaken for a verified local runtime capability. Native Inference also remains subject to its separate release/model lifecycle gates.
 
 **Decision:**
 1. The multimodal Chat execution policy is **local only**. Cloud/API model execution, remote asset transfer and remote fallback are prohibited.
-2. Routing is **manual**. The user selects the exact local model/runtime for the task. No automatic ranking, substitution, provider fan-out, retry against another model or fallback is permitted.
+2. Exact model/runtime selection is always **manual**. The user chooses the exact downloaded local model. An explicit, user-visible **Auto capability** task mode may infer only the operation from request structure: no source image means image generation; an attached or previously saved source image means image editing. The inferred operation is constrained to capabilities declared by that exact selected model and then admitted by the verified registry. For source-image work, choose `edit` when supported, otherwise `variation` when supported. Unsupported operations fail closed; do not switch to generation, rank/select/substitute another model, fan out, retry against another model or fall back.
 3. Quality target is **highest quality**. This is not a benchmark ranking: no comparable validated cross-model quality dataset exists. The selected model remains user-chosen; adapters must use the highest-quality documented profile supported by that exact model/runtime and must not silently trade quality for speed.
 4. Define canonical task IDs for text generation, image understanding, image generation and image editing. Capability evidence is bound to the exact local model/runtime identity and immutable runtime/model fingerprints. Only verified evidence admits execution; declared or manually supplied capability data does not establish runtime readiness.
 5. Add a deterministic Backend capability registry that resolves only an explicit `runtime_id` + `model_id` + task selection. Missing, remote, unsupported or unverified selections fail closed. The registry does not discover, rank, load or dispatch models.
@@ -36,7 +36,7 @@
 7. Asset Management is a separate required boundary before generated or reusable images are persisted. Model adapters receive bounded bytes or opaque asset references, never ambient filesystem authority.
 8. Computer Use remains text-only and isolated. No image, screenshot, generated image, binary or multimodal payload is sent to its model/runtime. Workspace mutations continue through ActionProtocol → ActionValidator → ActionExecutor.
 
-**Rationale:** Explicit local execution and manual model selection preserve user control, privacy and reproducibility. Exact capability evidence prevents service metadata or model naming from enabling an unsupported path. A separate registry avoids conflating legacy Web Provider ranking with local runtime/model readiness.
+**Rationale:** Manual exact-model selection preserves user control, privacy and reproducibility. The opt-in Auto capability mode removes repetitive task selection without routing to a different model: its deterministic source-image rule is bounded to the exact user-selected model and verified capability evidence. Exact capability evidence prevents service metadata or model naming from enabling an unsupported path. A separate registry avoids conflating legacy Web Provider ranking with local runtime/model readiness.
 
 **Consequences:** Batch 1 adds the typed capability contract and pure registry only. It does not enable image generation/editing, asset persistence, runtime acquisition, UI selection or end-to-end orchestration. Those remain separate delivery batches in `docs/roadmap/MULTIMODAL_CHAT_DELIVERY_PLAN.md`. Native Inference / Phase 25.7 remains OPEN / NOT ACCEPTED.
 
