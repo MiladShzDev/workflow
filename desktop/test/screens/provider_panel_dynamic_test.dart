@@ -196,8 +196,18 @@ void main() {
 
     expect(find.text('Main GGUF model file'), findsOneWidget);
     expect(find.text('Separate mmproj vision sidecar'), findsOneWidget);
-    expect(find.text(model.path), findsOneWidget);
-    expect(find.text(projector.path), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is SelectableText && widget.data == model.path,
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is SelectableText && widget.data == projector.path,
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('adds a provider through the bundled Web catalog', (tester) async {
