@@ -63,7 +63,7 @@ def _raise_asset_error(exc: ChatAssetError) -> None:
 
 
 @router.get("")
-async def list_saved_chat_assets(request: Request):
+def list_saved_chat_assets(request: Request):
     """List only explicitly saved generated images; never return local paths."""
     try:
         return {"assets": _manager(request).list_saved()}
@@ -74,7 +74,7 @@ async def list_saved_chat_assets(request: Request):
 
 
 @router.post("/transient", status_code=status.HTTP_201_CREATED)
-async def create_transient_chat_input(payload: dict, request: Request):
+def create_transient_chat_input(payload: dict, request: Request):
     """Accept one bounded user image into memory without persisting its bytes."""
     if not isinstance(payload, dict) or set(payload) != {
         "image_base64", "media_type", "request_id", "conversation_id"
@@ -108,7 +108,7 @@ async def create_transient_chat_input(payload: dict, request: Request):
 
 
 @router.get("/{asset_id}")
-async def get_chat_asset_metadata(
+def get_chat_asset_metadata(
     asset_id: str, request: Request,
     request_id: str | None = None, conversation_id: str | None = None,
 ):
@@ -121,7 +121,7 @@ async def get_chat_asset_metadata(
 
 
 @router.get("/{asset_id}/content")
-async def get_chat_asset_content(
+def get_chat_asset_content(
     asset_id: str, request: Request,
     request_id: str | None = None, conversation_id: str | None = None,
 ):
@@ -142,7 +142,7 @@ async def get_chat_asset_content(
 
 
 @router.post("/{asset_id}/save")
-async def save_generated_chat_asset(asset_id: str, payload: dict, request: Request):
+def save_generated_chat_asset(asset_id: str, payload: dict, request: Request):
     """Make a generated result durable only after an explicit Desktop action."""
     if not isinstance(payload, dict) or set(payload) != {"request_id", "conversation_id"}:
         raise HTTPException(status_code=422, detail={"code": "INVALID_CHAT_ASSET_SAVE_REQUEST"})
@@ -156,7 +156,7 @@ async def save_generated_chat_asset(asset_id: str, payload: dict, request: Reque
 
 
 @router.delete("/{asset_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_chat_asset(
+def delete_chat_asset(
     asset_id: str, request: Request,
     request_id: str | None = None, conversation_id: str | None = None,
 ):
