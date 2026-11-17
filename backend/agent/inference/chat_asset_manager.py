@@ -131,9 +131,14 @@ class ChatAssetManager:
         with self._lock:
             return self._purge_expired_locked(time.monotonic())
 
-    def clear_request(self, request_id: str, conversation_id: str | None = None) -> int:
-        """Release transient assets for one cancelled/terminal request."""
+    def clear_request(
+        self, request_id: str, conversation_id: str | None = None,
+        *, purpose: str | None = None,
+    ) -> int:
+        """Release selected transient assets for one terminal request."""
         identities = (request_id,) if conversation_id is None else (request_id, conversation_id)
+        if purpose is not None and purpose not in {"input", "generated"}:
+            raise ChatAssetError("invalid_asset_purpose")
         if any(
             not isinstance(value, str) or not value.strip() or len(value) > 128
             for value in identities
@@ -145,6 +150,7 @@ class ChatAssetManager:
                 asset_id for asset_id, item in self._entries.items()
                 if item["metadata"]["request_id"] == request_id
                 and (conversation_id is None or item["metadata"]["conversation_id"] == conversation_id)
+                and (purpose is None or item["metadata"]["purpose"] == purpose)
             ]
             for asset_id in owned:
                 item = self._entries.pop(asset_id)
