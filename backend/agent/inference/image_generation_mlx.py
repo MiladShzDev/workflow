@@ -100,7 +100,9 @@ class MlxGenImageGenerationAdapter:
             raise MlxGenError("INVALID_IMAGE_MODEL_SELECTION") from exc
         return hashlib.sha256(f"{repo}@{rev}".encode("utf-8")).hexdigest()[:32]
 
-    def _resolve_model(self, repo_id: str, revision: str) -> tuple[Path, dict[str, Any], str]:
+    def _resolve_model(
+        self, repo_id: str, revision: str, *, verify_hashes: bool = True,
+    ) -> tuple[Path, dict[str, Any], str, str]:
         from agent.inference.model_package_downloader import HuggingFaceModelPackageDownloader
 
         root = self._storage.model_root
@@ -144,6 +146,7 @@ class MlxGenImageGenerationAdapter:
             sort_keys=True, separators=(",", ":"),
         ).encode("utf-8"))
         total_bytes = 0
+        stat_entries = []
         for entry in manifest["files"]:
             if not isinstance(entry, dict):
                 raise MlxGenError("IMAGE_MODEL_PACKAGE_INVALID")
@@ -163,8 +166,11 @@ class MlxGenImageGenerationAdapter:
                 resolved = artifact.resolve(strict=True)
                 resolved.relative_to(folder)
                 info = resolved.stat()
-                if info.st_size != expected_size or self._sha256_file(resolved) != expected_hash:
+                if info.st_size != expected_size:
                     raise MlxGenError("IMAGE_MODEL_INTEGRITY_FAILED")
+                if verify_hashes and self._sha256_file(resolved) != expected_hash:
+                    raise MlxGenError("IMAGE_MODEL_INTEGRITY_FAILED")
+                stat_entries.append((name, info.st_size, info.st_mtime_ns, info.st_ino))
             except MlxGenError:
                 raise
             except (OSError, RuntimeError, ValueError) as exc:
@@ -172,7 +178,10 @@ class MlxGenImageGenerationAdapter:
             total_bytes += expected_size
         if total_bytes <= 0:
             raise MlxGenError("IMAGE_MODEL_PACKAGE_INVALID")
-        return folder, manifest, model_id
+        stat_fingerprint = hashlib.sha256(json.dumps(
+            stat_entries, separators=(",", ":"),
+        ).encode("utf-8")).hexdigest()
+        return folder, manifest, model_id, stat_fingerprint
 
     @staticmethod
     def _offline_environment() -> dict[str, str]:
@@ -264,7 +273,9 @@ class MlxGenImageGenerationAdapter:
         version_output = (version_stdout + version_stderr).decode("utf-8", errors="replace")
         if version_code != 0 or f"MLX-Gen {self.EXPECTED_VERSION}" not in version_output:
             raise MlxGenError("IMAGE_RUNTIME_VERSION_UNSUPPORTED")
-        folder, manifest, model_id = await asyncio.to_thread(self._resolve_model, repo_id, revision)
+        folder, manifest, model_id, model_stat_fingerprint = await asyncio.to_thread(
+            self._resolve_model, repo_id, revision, verify_hashes=True,
+        )
         code, stdout, _stderr = await self._run(
             [str(executable), "capabilities", "--model", str(folder)], timeout=60,
         )
@@ -291,6 +302,7 @@ class MlxGenImageGenerationAdapter:
             "revision": revision,
             "runtime_fingerprint": runtime_fingerprint,
             "model_fingerprint": model_fingerprint,
+            "model_stat_fingerprint": model_stat_fingerprint,
             "capability": "image_generation",
             "capability_state": "declared",
             "available_ram_bytes": profile.available_ram_bytes,
@@ -325,8 +337,8 @@ class MlxGenImageGenerationAdapter:
 
         async with self._generation_lock:
             executable = self._executable()
-            folder, manifest, model_id = await asyncio.to_thread(
-                self._resolve_model, activation["repo_id"], activation["revision"]
+            folder, manifest, model_id, model_stat_fingerprint = await asyncio.to_thread(
+                self._resolve_model, activation["repo_id"], activation["revision"], verify_hashes=False,
             )
             executable_digest = await asyncio.to_thread(self._sha256_file, executable)
             runtime_fingerprint = hashlib.sha256(
@@ -341,6 +353,7 @@ class MlxGenImageGenerationAdapter:
                 or activation.get("model_id") != model_id
                 or activation.get("runtime_fingerprint") != runtime_fingerprint
                 or activation.get("model_fingerprint") != model_fingerprint
+                or activation.get("model_stat_fingerprint") != model_stat_fingerprint
             ):
                 raise MlxGenError("IMAGE_MODEL_ACTIVATION_STALE")
             try:
