@@ -1,3 +1,9 @@
+## 2026-11-17 — Targeted image-chat formatter gate passed
+
+- Developer pulled `main` to `25cf70c74` and confirmed the 11 scoped image-chat/model/service/widget/test Dart paths with `dart format --output=none --set-exit-if-changed`: **Formatted 11 files (0 changed)**.
+- The bounded image-chat formatter gate is PASS. The separate repository-wide formatter gate remains open (earlier dry-run: 101/118 files would change; no broad formatting was applied).
+- Next: obtain fresh full `flutter analyze --no-pub` output and triage only relevant informational diagnostics. Batch 6 remains OPEN / NOT ACCEPTED pending real Apple Silicon MLX and complete device/end-to-end acceptance.
+
 ## 2026-11-17 — Desktop image-chat formatter scope review
 
 - Reviewed the 11 Dart paths covered by the existing image-chat formatter commit/check. Their current `main` blobs are unchanged from formatter commit `94cf3cf13`; the previously recorded developer formatter check reported 11 files, 0 changes. No additional feature-scope formatting patch is needed.
