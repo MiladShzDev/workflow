@@ -69,7 +69,7 @@ def _raise_error(exc: MlxGenError) -> None:
         status = 409
     elif code in {"IMAGE_GENERATION_TIMED_OUT"}:
         status = 504
-    elif code == "IMAGE_GENERATION_OUTPUT_TOO_LARGE":
+    elif code in {"IMAGE_GENERATION_OUTPUT_TOO_LARGE", "IMAGE_EDIT_OUTPUT_TOO_LARGE"}:
         status = 413
     elif code in {
         "IMAGE_GENERATION_FAILED", "IMAGE_MODEL_CAPABILITY_PROBE_FAILED",
