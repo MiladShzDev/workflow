@@ -2,7 +2,7 @@
 
 **Architecture decision:** ADR-083
 **Contract:** `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`
-**Status:** Batch 1 source/contract committed; local validation pending
+**Status:** Batch 1 source/contract and focused local validation confirmed (developer-reported); Batch 2 not started
 **Execution policy:** local only · manual selection · highest quality
 
 ## Product outcome
@@ -20,7 +20,7 @@ This is a target, not a claim that all four capabilities currently work. Reposit
 - [x] Add a deterministic registry that resolves only the exact user-selected local model/runtime.
 - [x] Reject remote execution, unverified capability, missing model and implicit fallback.
 - [x] Add focused Backend unit tests.
-- [ ] Developer local test/format/compile validation.
+- [x] Developer local focused Backend test/compile validation and full-range `git diff --check` confirmed (developer-reported; see Validation Log).
 
 ### Batch 2 — Asset Management
 
