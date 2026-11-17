@@ -1,3 +1,10 @@
+## 2026-11-17 — Task-role picker test scroll synchronization
+
+## 2026-11-17 — Task-role picker test scroll synchronization
+
+- Corrected the model-picker Widget test to scroll its lazy list before looking up the off-screen Vision option. This addresses the reported `Bad state: No element` from `ensureVisible`; production code is unchanged.
+- Test commit: `7eb2a085f9808f8822b5b5b112fa0ab9f9e0cd25`. Local suite revalidation pending.
+
 ## 2026-11-17 — Task-role routing final review refinements
 
 - Pruned stale/ineligible task-role assignments on Provider refresh, reset image-generation/source selections between conversations, derived the unique selected Provider set from the task-role map, and displayed assigned roles on Composer chips.
