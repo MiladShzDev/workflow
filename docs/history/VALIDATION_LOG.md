@@ -1,3 +1,13 @@
+## 2026-11-17 — ADR-085 Chat picker and related Desktop regression suite passed (DEVELOPER-REPORTED)
+
+- Developer pulled `main` from `2377d0665` to `5199c2b7f` with `git pull --ff-only origin main`.
+- From `desktop/`, developer ran the seven-file focused regression suite:
+  `flutter test test/screens/agent_home_provider_selector_test.dart test/screens/provider_panel_dynamic_test.dart test/services/provider_definition_service_test.dart test/chat_image_asset_service_test.dart test/chat_image_task_policy_test.dart test/unified_image_chat_controls_test.dart test/widgets/conversation_timeline_test.dart`.
+- Exact result: **59 tests passed; no failures** (`00:02 +59: All tests passed!`).
+- Developer then ran scoped analysis on `lib/main.dart`, `lib/widgets/chat_model_selection.dart` and `test/screens/agent_home_provider_selector_test.dart`: **15 info diagnostics; 0 warnings; 0 errors**. Findings are informational style lints, including existing style findings in `main.dart`; this is not a warning-free/clean analyzer result.
+- Evidence provenance: terminal output supplied by the developer. The assistant did not execute local Flutter or Dart commands.
+- **Status:** seven-file focused Desktop regression gate **PASS (developer-reported)**; scoped analyzer completed with 15 infos and no warnings/errors. Full Desktop suite, full analyzer, macOS visual QA and runtime/device acceptance are not established by this run.
+
 ## 2026-11-17 — ADR-085 Chat model picker focused Widget test passed (DEVELOPER-REPORTED)
 
 - Developer pulled `main` from `5536772c5` to `2377d0665` using `git pull --ff-only origin main`.
