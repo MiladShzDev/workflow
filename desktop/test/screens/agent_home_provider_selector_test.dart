@@ -28,11 +28,9 @@ void main() {
               onCancel: () {},
               taskRunning: false,
               providers: const [],
-              selectedProviderId: null,
               providersLoading: false,
               computerUseEnabled: false,
               onComputerUseChanged: (_) {},
-              onProviderChanged: (_) {},
               onPickAttachment: () => pickerCalls++,
               pendingAttachmentName: 'sample.pdf',
               onClearAttachment: () => clearCalls++,
@@ -87,11 +85,9 @@ void main() {
             onCancel: () {},
             taskRunning: false,
             providers: const [],
-            selectedProviderId: null,
             providersLoading: false,
             computerUseEnabled: false,
             onComputerUseChanged: (_) {},
-            onProviderChanged: (_) {},
             pendingAttachmentName: 'm.png',
             pendingAttachmentImageBytes: imageBytes,
             onClearAttachment: () => clearCalls++,
@@ -162,11 +158,9 @@ void main() {
           onCancel: () {},
           taskRunning: true,
           providers: const [],
-          selectedProviderId: null,
           providersLoading: false,
           computerUseEnabled: false,
           onComputerUseChanged: (_) {},
-          onProviderChanged: (_) {},
           conversationStarted: true,
         ),
       ),
@@ -248,7 +242,7 @@ void main() {
     view.devicePixelRatio = 1;
     final controller = TextEditingController();
     addTearDown(controller.dispose);
-    String? active;
+    Map<String, String> selectedByTask = <String, String>{};
     Set<String> selected = <String>{};
     final providers = <Map<String, dynamic>>[
       {
@@ -264,6 +258,18 @@ void main() {
         'provider_type': 'local',
         'enabled': true,
         'capabilities': ['text-generation', 'code-generation'],
+      },
+      {
+        'id': 'local-vision',
+        'display_name': 'Gemma Vision',
+        'provider_type': 'local',
+        'enabled': true,
+        'capabilities': ['chat', 'text-generation', 'vision', 'image-input'],
+        'configuration': {
+          'model_kind': 'gguf',
+          'model_path': '/models/gemma.gguf',
+          'mmproj_path': '/models/mmproj-gemma.gguf',
+        },
       },
       {
         'id': 'exec-only',
@@ -294,16 +300,15 @@ void main() {
             onCancel: () {},
             taskRunning: false,
             providers: providers,
-            selectedProviderId: active,
             selectedProviderIds: selected,
-            onSelectedProviderIdsChanged: (value) => setState(() {
-              selected = value;
-              if (active != null && !selected.contains(active)) active = null;
+            selectedProviderByTask: selectedByTask,
+            onSelectedProviderByTaskChanged: (value) => setState(() {
+              selectedByTask = value;
+              selected = value.values.toSet();
             }),
             providersLoading: false,
             computerUseEnabled: false,
             onComputerUseChanged: (_) {},
-            onProviderChanged: (value) => setState(() => active = value),
           ),
         ),
       ),
@@ -312,7 +317,7 @@ void main() {
     expect(find.byKey(const ValueKey<String>('chat-provider-selector')), findsNothing);
     expect(find.byKey(const ValueKey<String>('chat-add-model')), findsOneWidget);
     expect(find.text('Add Model'), findsOneWidget);
-    expect(find.text('Add a model, then select its chip to use it.'), findsOneWidget);
+    expect(find.text('Select one model per task type to keep routing unambiguous.'), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
     await tester.pump(const Duration(milliseconds: 500));
@@ -329,19 +334,26 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-model-option-local-model-text')));
     await tester.pump();
+    await tester.ensureVisible(
+      find.byKey(const ValueKey<String>('chat-model-option-local-vision-vision')),
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('chat-model-option-local-vision-vision')),
+    );
+    await tester.pump();
+
     await tester.tap(find.byKey(const ValueKey<String>('chat-model-picker-done')));
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(selected, contains('local-model'));
+    expect(selectedByTask, {
+      'text': 'local-model',
+      'vision': 'local-vision',
+    });
+    expect(selected, containsAll(['local-model', 'local-vision']));
     expect(find.byKey(const ValueKey<String>('chat-selected-model-rail')), findsOneWidget);
     expect(find.text('Qwen2.5-7B-Instruct'), findsOneWidget);
     expect(find.text('Coding'), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('chat-active-model-guidance')), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey<String>('chat-model-chip-local-model')));
-    await tester.pump();
-    expect(active, 'local-model');
-    expect(find.byKey(const ValueKey<String>('chat-active-model-guidance')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('chat-model-selection-guidance')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
     await tester.pump(const Duration(milliseconds: 500));
@@ -359,10 +371,14 @@ void main() {
     expect(speechOption.onChanged, isNull);
     await tester.tap(find.byKey(const ValueKey<String>('chat-model-picker-close')));
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(find.byTooltip('Remove model from Chat'));
+    await tester.tap(find.byTooltip('Remove model from Chat').first);
+    await tester.pump();
+    expect(selected.length, 1);
+    expect(selectedByTask.length, 1);
+    await tester.tap(find.byTooltip('Remove model from Chat').first);
     await tester.pump();
     expect(selected, isEmpty);
-    expect(active, isNull);
+    expect(selectedByTask, isEmpty);
     expect(find.byKey(const ValueKey<String>('chat-selected-model-rail')), findsNothing);
   });
 
@@ -382,11 +398,9 @@ void main() {
           onCancel: () {},
           taskRunning: false,
           providers: const [],
-          selectedProviderId: null,
           providersLoading: false,
           computerUseEnabled: false,
           onComputerUseChanged: (_) {},
-          onProviderChanged: (_) {},
         ),
       ),
     ));
@@ -421,11 +435,9 @@ void main() {
             onCancel: () {},
             taskRunning: false,
             providers: const [],
-            selectedProviderId: null,
             providersLoading: false,
             computerUseEnabled: false,
             onComputerUseChanged: (_) {},
-            onProviderChanged: (_) {},
             conversationStarted: started,
           ),
         ),
