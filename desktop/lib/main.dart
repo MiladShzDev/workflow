@@ -11,7 +11,6 @@ import 'screens/project_overview.dart';
 import 'screens/settings_hub_screen.dart';
 import 'widgets/conversation_timeline.dart';
 import 'widgets/chat_model_selection.dart';
-import 'widgets/unified_image_chat_controls.dart';
 import 'design_system/myagent_components.dart';
 import 'design_system/myagent_theme.dart';
 import 'design_system/myagent_tokens.dart';
@@ -140,7 +139,6 @@ class _AgentShellState extends State<AgentShell> {
   bool _chatAttachmentBusy = false;
   List<Map<String, dynamic>> _imageModels = const [];
   String? _selectedImageModelId;
-  bool _imageComposerEnabled = false;
   String _imageTaskMode = 'auto';
   String? _selectedImageSourceAssetId;
   String? _selectedImageSourceLabel;
@@ -2073,16 +2071,6 @@ class _AgentShellState extends State<AgentShell> {
   Future<void> sendMessage() async {
     final text = controller.text.trim();
     final attachment = _pendingChatAttachment;
-    if (_imageComposerEnabled) {
-      if (_computerUseEnabled) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Image mode cannot run inside Computer Use.')),
-        );
-        return;
-      }
-      await _sendImageGenerationPrompt();
-      return;
-    }
     if ((text.isEmpty && attachment == null) || taskRunning) return;
     final submittedConversationId = activeConversationId;
     final selectedProvider = _selectedChatProvider();
@@ -2111,6 +2099,8 @@ class _AgentShellState extends State<AgentShell> {
           modelKind: modelKind,
           attachmentKind: attachmentKind!,
           computerUseEnabled: computerUseEnabled,
+          visionCapable: modelKind != 'gguf' ||
+              (configuration is Map && configuration['mmproj_path'] is String),
         )) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -3163,28 +3153,6 @@ class _AgentShellState extends State<AgentShell> {
                           setState(() => selectedChatProviderId = id);
                         }
                       },
-                      imageModels: _imageModels,
-                      selectedImageModelId: _selectedImageModelId,
-                      onImageModelChanged: (id) {
-                        if (!taskRunning) setState(() => _selectedImageModelId = id);
-                      },
-                      imageComposerEnabled: _imageComposerEnabled,
-                      onImageComposerChanged: (enabled) {
-                        if (taskRunning) return;
-                        setState(() {
-                          _imageComposerEnabled = enabled;
-                          if (enabled) _computerUseEnabled = false;
-                        });
-                        if (enabled) unawaited(_loadImageModels());
-                      },
-                      imageTaskMode: _imageTaskMode,
-                      onImageTaskModeChanged: (mode) {
-                        if (!taskRunning) setState(() => _imageTaskMode = mode);
-                      },
-                      selectedImageSourceLabel: _selectedImageSourceLabel,
-                      onChooseImageSource: _chooseSavedChatImage,
-                      onClearImageSource: _clearSelectedChatImage,
-                      imageProgressLabel: _imageProgressLabel,
                       conversationId: activeConversationId,
                       onSaveGeneratedImage: _saveGeneratedChatImage,
                     ),
@@ -3242,17 +3210,6 @@ class AgentHome extends StatelessWidget {
   final String? pendingAttachmentName;
   final List<int>? pendingAttachmentImageBytes;
   final VoidCallback? onClearAttachment;
-  final List<Map<String, dynamic>> imageModels;
-  final String? selectedImageModelId;
-  final ValueChanged<String?>? onImageModelChanged;
-  final bool imageComposerEnabled;
-  final ValueChanged<bool>? onImageComposerChanged;
-  final String imageTaskMode;
-  final ValueChanged<String>? onImageTaskModeChanged;
-  final String? selectedImageSourceLabel;
-  final VoidCallback? onChooseImageSource;
-  final VoidCallback? onClearImageSource;
-  final String? imageProgressLabel;
   final String? conversationId;
   final Future<void> Function(String, String, String)? onSaveGeneratedImage;
 
@@ -3296,17 +3253,6 @@ class AgentHome extends StatelessWidget {
     this.pendingAttachmentName,
     this.pendingAttachmentImageBytes,
     this.onClearAttachment,
-    this.imageModels = const [],
-    this.selectedImageModelId,
-    this.onImageModelChanged,
-    this.imageComposerEnabled = false,
-    this.onImageComposerChanged,
-    this.imageTaskMode = 'auto',
-    this.onImageTaskModeChanged,
-    this.selectedImageSourceLabel,
-    this.onChooseImageSource,
-    this.onClearImageSource,
-    this.imageProgressLabel,
     this.conversationId,
     this.onSaveGeneratedImage,
     this.conversationStarted = false,
@@ -3453,16 +3399,14 @@ class AgentHome extends StatelessWidget {
               ),
             ),
           Container(
+            key: const ValueKey<String>('chat-composer-input-surface'),
             margin: EdgeInsets.zero,
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               color: MyAgentTokens.surfaceInset,
               borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                TextField(
+            child: TextField(
                   controller: controller,
                   minLines: 2,
                   maxLines: 6,
@@ -3482,7 +3426,8 @@ class AgentHome extends StatelessWidget {
                     if (!taskRunning) onSend();
                   },
                 ),
-                if (selectedProviderIds.isNotEmpty)
+          ),
+          if (selectedProviderIds.isNotEmpty)
                   Padding(
                     key: const ValueKey<String>('chat-selected-model-rail'),
                     padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
@@ -3581,19 +3526,6 @@ class AgentHome extends StatelessWidget {
                       ],
                     ),
                   ),
-                UnifiedImageChatControls(
-                  enabled: imageComposerEnabled,
-                  onEnabledChanged: onImageComposerChanged ?? (_) {},
-                  models: imageModels,
-                  selectedModelId: selectedImageModelId,
-                  onModelChanged: onImageModelChanged ?? (_) {},
-                  taskMode: imageTaskMode,
-                  onTaskModeChanged: onImageTaskModeChanged ?? (_) {},
-                  selectedSourceLabel: selectedImageSourceLabel,
-                  onChooseSource: onChooseImageSource ?? () {},
-                  onClearSource: onClearImageSource ?? () {},
-                  progressLabel: imageProgressLabel,
-                ),
                 const SizedBox(height: 4),
                 LayoutBuilder(
                   builder: (context, constraints) {
@@ -3752,9 +3684,6 @@ class AgentHome extends StatelessWidget {
                     );
                   },
                 ),
-              ],
-            ),
-          ),
         ],
       ),
     );
