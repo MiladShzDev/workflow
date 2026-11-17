@@ -637,3 +637,8 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - Chat/provider focused regression: developer-reported 45/45 pass.
 - Scoped analyzer review identified 17 info-only style diagnostics and no warnings/errors; narrow cleanups are committed, with post-edit analyzer pending.
 - Scoped Dart formatting remains pending for the Provider panel source and dynamic test. See `docs/00_PROJECT_CONTEXT.md` and `docs/history/VALIDATION_LOG.md`.
+
+## Latest validation pointer — 2026-11-17
+
+- Follow-up Dart collection-syntax corrections are committed after the developer reported 5 warnings and 2 info diagnostics; rerun of the scoped analyzer is pending.
+- The focused 45/45 Chat/provider test result predates these latest corrections. Formatter gate remains open. See `docs/00_PROJECT_CONTEXT.md` and `docs/history/VALIDATION_LOG.md`.
