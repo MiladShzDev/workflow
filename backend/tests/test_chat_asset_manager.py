@@ -170,6 +170,25 @@ class ChatAssetManagerTests(unittest.TestCase):
         self.assertEqual(list(root.iterdir()), [])
         self.assertEqual(self._get_bytes(output["asset_id"]), (_PNG, "image/png"))
 
+    def test_abandoned_staging_directory_is_removed_during_inventory(self):
+        root = self.root / "assets"
+        root.mkdir(mode=0o700)
+        abandoned = root / ".tmp-interrupted-save"
+        abandoned.mkdir(mode=0o700)
+        (abandoned / "partial.bin").write_bytes(b"partial")
+
+        self.assertEqual(self.manager.list_saved(), [])
+        self.assertFalse(abandoned.exists())
+
+    def test_transient_asset_ownership_mismatch_does_not_delete_asset(self):
+        asset = self._create(_PNG, "image/png")
+        with self.assertRaisesRegex(ChatAssetError, "asset_not_found"):
+            self.manager.delete(
+                asset["asset_id"], request_id="another-request",
+                conversation_id="conversation-1",
+            )
+        self.assertEqual(self._get_bytes(asset["asset_id"]), (_PNG, "image/png"))
+
     def test_symlink_asset_root_is_rejected(self):
         elsewhere = Path(self.temporary.name) / "outside"
         elsewhere.mkdir()
