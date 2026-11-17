@@ -449,7 +449,9 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
         subtitle: Text(
           selectable
               ? [
-                  local ? 'Local Provider · Ready for Chat selection' : 'Provider · Ready for Chat selection',
+                  local
+                      ? 'Local Provider · Ready for Chat selection'
+                      : 'Provider · Ready for Chat selection',
                   if (projectorName != null) 'Vision sidecar · $projectorName',
                 ].join(' · ')
               : _unavailableReason(provider, specialty),
