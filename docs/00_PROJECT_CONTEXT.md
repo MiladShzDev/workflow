@@ -5630,3 +5630,8 @@ Hugging Face package downloads now have OS SecretStore-backed token management, 
 - Evidence provenance: terminal output supplied by the developer; no local Flutter command was run by the assistant.
 - This closes the focused five-file Desktop regression gate only. It does not establish a full Flutter suite pass, real MLX execution, visual quality, memory/latency, cancellation/process-reaping, offline isolation or complete end-to-end acceptance.
 - Next acceptance work remains the Batch 6 target-device checklist in `docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md`. Batch 6 remains OPEN / NOT ACCEPTED.
+
+
+## 2026-11-17 — Provider panel local-detail layout
+
+Local provider detail content now uses a vertical scroll view inside the existing content pane. This prevents RenderFlex overflow when the available height is constrained, without changing the provider header or request lifecycle panel. A focused widget regression checks for rendering exceptions after selecting a local GGUF provider. Commits: `4ff667e12403d4d445b8884be605fdbb4a69d69d`, `0a97c8528828fa62de54933a004dbf6485bf4984`. Post-fix local Flutter validation is pending; see `docs/history/VALIDATION_LOG.md`.
