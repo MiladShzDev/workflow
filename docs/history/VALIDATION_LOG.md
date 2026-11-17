@@ -1,3 +1,11 @@
+## 2026-11-17 — ADR-085 picker test pump synchronization correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+- Developer-reported focused suite reached the new Chat picker Widget test and failed at its first `pumpAndSettle()` with a timeout. The supplied run reports 55 completed tests before the failure; this is a failed suite, not a pass.
+- Developer-reported scoped analyzer result: 16 info diagnostics, 0 warnings and 0 errors.
+- Updated the picker Widget test to use bounded 500 ms frame pumps for dialog open/close and list-scroll transitions instead of waiting for global animation quiescence. This avoids coupling the test to unrelated continuously scheduled animations in the surrounding Chat screen.
+- Test correction commit: `e81ae923ef2e00911bac0f63f49c88a2a4fc51f4`.
+- The correction has not yet been run locally. Rerun the focused picker test and the complete focused regression command; formatter/analyzer recheck and macOS visual QA remain pending. No PASS is claimed.
+
 ## 2026-11-17 — ADR-085 Composer guidance and chip accessibility (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added explicit guidance when models are added but none is active, active-state tooltip/semantics on specialty chips, and corrected Composer copy to avoid implying cloud execution.
