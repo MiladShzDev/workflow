@@ -932,3 +932,5 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Reported result: `Formatted 2 files (0 changed)`. **Scoped formatter validation: PASS.**
 - The formatter's initial invocation changed the test file locally. The resulting formatted source diff has not yet been supplied/synchronized to `main`; do not treat the local formatting edit as committed. Request the exact `git diff -- test/unified_image_chat_controls_test.dart` (or equivalent patch) to review and apply it.
 - Focused widget test remains developer-reported PASS (3 tests). Latest full analyzer remains 108 info diagnostics with no warnings/errors shown. Batch 6 remains OPEN / NOT ACCEPTED pending Apple Silicon MLX/device acceptance.
+
+- Follow-up synchronization: reviewed the developer-provided formatting-only diff and applied it to `desktop/test/unified_image_chat_controls_test.dart` on `main` in commit `181c319216a84405079cd9b31e10df0d2fe0e647`. No behavioral source changes were included.
