@@ -163,7 +163,8 @@ class ProviderDefinitionService {
         : findAdjacentProjectorPath(normalizedPath);
     if (projectorPath?.trim().isNotEmpty == true) {
       final projector = File(detectedProjector!);
-      if (!projector.isAbsolute ||
+      if (findAdjacentProjectorPath(normalizedPath) != detectedProjector ||
+          !projector.isAbsolute ||
           !detectedProjector.toLowerCase().endsWith('.gguf') ||
           !GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(detectedProjector) ||
           FileSystemEntity.typeSync(detectedProjector, followLinks: false) !=
