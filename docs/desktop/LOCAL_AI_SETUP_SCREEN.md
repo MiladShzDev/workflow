@@ -426,3 +426,11 @@ Package downloads distinguish authentication/access denial, rate limiting, timeo
 - Actual acceptance/request submission remains on Hugging Face in the browser. MYAGENT does not claim to accept terms on the user's behalf. If the author must approve your request manually, wait for approval before continuing.
 - An access-denied package result preserves the exact model detail for an in-app review-and-retry action. Existing package task resume and safe partial-byte reuse remain unchanged. Public model downloads do not receive the extra gate prompt.
 - Added Backend metadata-normalization/API and Desktop response-contract regressions. Local formatting, focused tests, analyzer and live gated download verification remain pending.
+
+
+## 2026-11-17 — Shared model package service supports image model packages (SOURCE COMMITTED; UI/LOCAL VALIDATION PENDING)
+
+- `NativeInferenceService.startHuggingFaceModelPackageTask` now accepts optional `packageType` (`gguf` by default, or `mlx_image`) and forwards the image package type to the existing Backend package task endpoint.
+- Existing GGUF catalog behavior remains the default. The visible Native Inference catalog is still GGUF-focused; image-model discovery, file selection, activation controls and model-specific status presentation are not yet implemented in this screen.
+- Backend image-generation inventory/activation/generation APIs are documented in `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`. Unified Chat UI and model selection remain a later batch.
+- Desktop format/tests and the local Apple Silicon runtime/generation workflow remain pending.
