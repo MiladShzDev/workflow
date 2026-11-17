@@ -533,8 +533,19 @@ class ChatAssetManager:
     def list_saved(self) -> list[dict[str, Any]]:
         with self._lock:
             root = self._safe_asset_root(create=False, missing_ok=True)
-            if not root.exists():
+            try:
+                info = root.lstat()
+            except FileNotFoundError:
                 return []
+            except OSError as exc:
+                raise ChatAssetError("asset_storage_unavailable") from exc
+            if not stat.S_ISDIR(info.st_mode) or stat.S_ISLNK(info.st_mode):
+                raise ChatAssetError("unsafe_asset_storage_directory")
+            resolved_root = root.resolve(strict=True)
+            resolved_app_state = self._app_state_root.resolve(strict=True)
+            if resolved_root.parent != resolved_app_state:
+                raise ChatAssetError("unsafe_asset_storage_directory")
+            root = resolved_root
             self._cleanup_staging_locked(root)
             result = []
             with os.scandir(root) as entries:
