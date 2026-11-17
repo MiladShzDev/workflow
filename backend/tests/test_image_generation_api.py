@@ -1,14 +1,15 @@
+import asyncio
 import unittest
 from unittest.mock import patch
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 
 from agent.inference.multimodal_capabilities import (
     ManualCapabilitySelection,
     MultimodalTask,
 )
-from api.image_generation import _activation_key, router
+from api.image_generation import _activation_key, _await_with_disconnect, router
 
 
 class _FakeImageAdapter:
@@ -104,6 +105,45 @@ class ImageEditingApiTests(unittest.TestCase):
             ManualCapabilitySelection(model, MultimodalTask.IMAGE_EDITING),
         )
         self.assertEqual(evidence.source, "successful_local_image_edit")
+
+
+
+class ImageRequestDisconnectTests(unittest.IsolatedAsyncioTestCase):
+    async def test_client_disconnect_cancels_the_adapter_operation(self):
+        class _DisconnectedRequest:
+            async def is_disconnected(self):
+                return True
+
+        cancelled = asyncio.Event()
+
+        async def operation():
+            try:
+                await asyncio.Event().wait()
+            finally:
+                cancelled.set()
+
+        with self.assertRaises(HTTPException) as raised:
+            await _await_with_disconnect(_DisconnectedRequest(), operation())
+
+        self.assertEqual(raised.exception.status_code, 499)
+        self.assertEqual(raised.exception.detail["code"], "IMAGE_REQUEST_CANCELLED")
+        self.assertTrue(cancelled.is_set())
+
+    async def test_connected_request_returns_the_single_operation_result(self):
+        class _ConnectedRequest:
+            async def is_disconnected(self):
+                return False
+
+        calls = 0
+
+        async def operation():
+            nonlocal calls
+            calls += 1
+            return {"status": "completed"}
+
+        result = await _await_with_disconnect(_ConnectedRequest(), operation())
+        self.assertEqual(result, {"status": "completed"})
+        self.assertEqual(calls, 1)
 
 
 if __name__ == "__main__":
