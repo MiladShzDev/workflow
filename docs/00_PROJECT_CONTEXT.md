@@ -1,3 +1,9 @@
+## 2026-11-17 — Task-role routing final review refinements (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Provider refresh now prunes task-role assignments against the actual executable text/vision router, including local-only vision and GGUF projector requirements. Conversation switches reset role assignments and selected image/source state.
+- The selected Provider set is derived from the task-role map; Composer chips expose assigned role labels, and image generation is enabled only while its exact selected model remains in the downloaded inventory.
+- Latest source commit: `b21ce527caeb9439c84da00bde60d0c0d14c782a`. Latest router test: `fafa3ad21ec395d0695721cacc65994aeced190c`. Local validation and formatter execution remain pending; see Validation Log.
+
 ## 2026-11-17 — ADR-085 task-role Chat routing and image generation controls (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Ordinary Chat now stores explicit `text` and `vision` task-role Provider assignments instead of one globally active Provider. One exact Provider is assigned per role; the same Provider may fill both. Text and image attachments route to their matching roles without fan-out.
