@@ -334,9 +334,16 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-model-option-local-model-text')));
     await tester.pump();
-    await tester.ensureVisible(
-      find.byKey(const ValueKey<String>('chat-model-option-local-vision-vision')),
+    final pickerList = find.byKey(
+      const ValueKey<String>('chat-model-picker-list'),
     );
+    await tester.drag(pickerList, const Offset(0, -480));
+    await tester.pump();
+    final visionOption = find.byKey(
+      const ValueKey<String>('chat-model-option-local-vision-vision'),
+    );
+    expect(visionOption, findsOneWidget);
+    await tester.ensureVisible(visionOption);
     await tester.tap(
       find.byKey(const ValueKey<String>('chat-model-option-local-vision-vision')),
     );
