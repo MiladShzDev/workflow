@@ -1,3 +1,10 @@
+## 2026-11-17 — Revalidate the assets child before saved-inventory scan (LOCAL VALIDATION PENDING)
+
+- Follow-up security review of the missing-directory fix found that the newly allowed missing path must be revalidated if it appears between the initial check and inventory scan.
+- `list_saved()` now uses `lstat`, rejects non-directory/symlink entries, resolves the assets directory and verifies its direct parent is the validated app-state root before scanning. A genuinely absent directory still returns an empty inventory.
+- Commit: `d65db4a5702a5ba12e6f186ae30ab3af302d89f1`.
+- This additional hardening has not been locally tested; rerun the complete focused Batch 2 validation after pulling all follow-up commits.
+
 ## 2026-11-17 — Batch 2 revalidation exposed missing-directory inventory regression; follow-up committed (LOCAL REVALIDATION PENDING)
 
 - Developer reran the documented focused command from `backend/`: **50 tests run; 49 passed; 1 error**. The sole error was `test_app_state_root_accepts_symlinked_ancestor`, raised by `list_saved()` when the configured app-state directory existed but its `assets/` child had not yet been created.
