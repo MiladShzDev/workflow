@@ -8,7 +8,7 @@ from unittest.mock import patch
 from agent.inference.chat_asset_manager import ChatAssetError, ChatAssetManager
 
 
-# A complete 1x1 PNG; keeps tests independent from optional image libraries.
+# A complete 1x1 PNG fixture for the bounded Pillow decoder.
 _PNG = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/6XcAAAAASUVORK5CYII="
 )
