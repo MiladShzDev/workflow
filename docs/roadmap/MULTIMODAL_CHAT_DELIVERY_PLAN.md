@@ -2,7 +2,7 @@
 
 **Architecture decision:** ADR-083
 **Contract:** `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`
-**Status:** Batch 1 focused local validation confirmed (developer-reported); Batch 2 follow-up for empty saved inventory committed after 49/50 focused tests passed; local revalidation pending
+**Status:** Batch 1 focused validation confirmed; Batch 2 focused Backend validation passed; Batch 3 local/runtime validation pending; Batch 4 focused Backend unit tests passed (51/51, developer-reported) but static/Desktop/hardware acceptance remains pending
 **Execution policy:** local only · manual selection · highest quality
 
 ## Product outcome
@@ -56,7 +56,7 @@ This is a target, not a claim that all four capabilities currently work. Reposit
 - The adapter does not claim capability VERIFIED at activation. Only a successful real generation registers the exact model/runtime pair as verified.
 - See `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`. Until local and real-device checks pass, Batch 3 remains implementation-complete but not accepted.
 
-### Batch 4 — Local image editing runtime (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+### Batch 4 — Local image editing runtime (FOCUSED BACKEND UNIT TESTS PASS; FULL ACCEPTANCE PENDING)
 
 - [x] Extend the pinned MLX-Gen adapter with model-capability-gated image-to-image edit/reference and latent variation modes.
 - [x] Add an authenticated local edit endpoint accepting request-bound opaque source/mask asset IDs.
@@ -64,7 +64,7 @@ This is a target, not a claim that all four capabilities currently work. Reposit
 - [x] Gate inpainting on explicit per-model masked-edit capability; validate source/mask ownership and dimensions and normalize white-repaint/black-preserve mask semantics.
 - [x] Reuse offline execution, serial concurrency, timeout, cancellation/process reaping and temporary cleanup.
 - [x] Add focused capability parser, registry and Desktop service regression source.
-- [ ] Run focused Backend tests, compileall, Ruff, Dart format, Flutter tests and diff-check locally.
+- [x] Developer-reported focused Backend unit tests: **51/51 passed** across MLX-Gen adapter, edit API, capability registry and Chat asset modules (2026-11-17; exact command in Validation Log).\n- [ ] Run compileall, Ruff, Dart format, Flutter tests and full-range diff-check locally.
 - [ ] Provision the pinned runtime and verify image-to-image and inpainting on exact models that report those capabilities; complete visual QA and save/reload checks.
 - [ ] Validate cancellation, timeout, low-memory refusal and offline network behavior on target Apple Silicon.
 
