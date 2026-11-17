@@ -2,7 +2,7 @@
 
 **Architecture decision:** ADR-083
 **Contract:** `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`
-**Status:** Batch 1 focused validation confirmed; Batch 2 focused Backend validation passed; Batch 3 local/runtime validation pending; Batch 4 focused Backend unit tests passed (51/51, developer-reported); Ruff findings corrected on `main` but local rerun, Desktop diff review and hardware acceptance remain pending
+**Status:** Batch 1 focused validation confirmed; Batch 2 focused Backend validation passed; Batch 3 local/runtime validation pending; Batch 4 focused Backend tests (51/51), Desktop service tests (71/71), targeted compileall and six-file Ruff check passed (developer-reported); hardware acceptance remains pending
 **Execution policy:** local only · manual selection · highest quality
 
 ## Product outcome
@@ -64,7 +64,7 @@ This is a target, not a claim that all four capabilities currently work. Reposit
 - [x] Gate inpainting on explicit per-model masked-edit capability; validate source/mask ownership and dimensions and normalize white-repaint/black-preserve mask semantics.
 - [x] Reuse offline execution, serial concurrency, timeout, cancellation/process reaping and temporary cleanup.
 - [x] Add focused capability parser, registry and Desktop service regression source.
-- [x] Developer-reported focused Backend unit tests: **51/51 passed** across MLX-Gen adapter, edit API, capability registry and Chat asset modules (2026-11-17; exact command in Validation Log).\n- [x] Developer-reported targeted Backend `compileall` completed without errors.\n- [ ] Ruff check (not run: executable unavailable in developer shell).\n- [ ] Review and commit formatter changes from `dart format` (two local files changed; diff not yet supplied).\n- [x] Developer-reported `flutter test test/native_inference_service_test.dart`: **71/71 passed**.\n- [ ] Run full-range `git diff --check` after reviewing/committing the local formatter diff.
+- [x] Developer-reported focused Backend unit tests: **51/51 passed** across MLX-Gen adapter, edit API, capability registry and Chat asset modules (2026-11-17; exact command in Validation Log).\n- [x] Developer-reported targeted Backend `compileall` completed without errors.\n- [x] Developer-reported Ruff 0.17.5 check on all six targeted Backend files: **All checks passed** (2026-11-17; see Validation Log).\n- [ ] Review and commit formatter changes from `dart format` (two local files changed; diff not yet supplied).\n- [x] Developer-reported `flutter test test/native_inference_service_test.dart`: **71/71 passed**.\n- [ ] Run full-range `git diff --check` after reviewing/committing the local formatter diff.
 - [ ] Provision the pinned runtime and verify image-to-image and inpainting on exact models that report those capabilities; complete visual QA and save/reload checks.
 - [ ] Validate cancellation, timeout, low-memory refusal and offline network behavior on target Apple Silicon.
 
