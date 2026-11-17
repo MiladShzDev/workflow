@@ -1,3 +1,10 @@
+## 2026-11-17 — ADR-085 capability boundary review (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Follow-up source review tightened coding admission: `code-generation` may use the ordinary text Chat route; `code-execution` alone remains visible but disabled and cannot imply an execution adapter. Vision selection also requires a text-chat path and remains subject to the existing attachment policy.
+- Added regression coverage for a code-execution-only Provider being unavailable in ordinary Chat.
+- Latest source/test commit: `501ff6f236a7083894ead827ec8c7dedaa202f98`. Full feature branch head before this validation-log sync: this commit.
+- Local formatter, focused Widget tests, analyzer and macOS visual QA remain pending. No PASS is claimed.
+
 ## 2026-11-17 — ADR-085 specialty-based Chat model picker (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added a searchable specialty picker and multi-model selection rail in the ordinary Chat Composer. Selected Provider IDs are conversation-scoped; the user explicitly activates one chip for the next message. Provider refresh prunes disabled/missing IDs and conversation switches clear selection.

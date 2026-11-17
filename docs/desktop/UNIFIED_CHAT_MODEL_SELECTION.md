@@ -2,7 +2,7 @@
 
 **Contract:** `docs/protocols/CHAT_MODEL_SELECTION_CONTRACT.md`
 **Decision:** ADR-085
-**Status:** Contract, picker, conversation-scoped selection and focused widget coverage committed on `main`; local Flutter validation and macOS visual QA pending.
+**Status:** Contract, picker, conversation-scoped selection, capability fail-closed rules and focused widget coverage committed on `main`; local Flutter validation and macOS visual QA pending.
 
 ## Information architecture
 
