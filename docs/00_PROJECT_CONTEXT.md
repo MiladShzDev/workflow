@@ -5,7 +5,8 @@
 - User inputs and generated results remain transient by default. Only internally marked generated outputs can be persisted, and only after explicit authenticated Desktop save; durable output uses a private app-state directory, atomic publication, SHA-256 integrity and 256-entry / 512 MiB quotas. Saved assets remain until explicit deletion.
 - Added source lineage, request-scoped `clear_request` wired into AgentContainer terminal cleanup, symlink/traversal protection, partial-write/staging cleanup, local list/metadata/content/save/delete endpoints and app expiry/shutdown cleanup.
 - Existing GGUF/Ollama inference requests still use their legacy Base64 payloads; Flutter integration and generation/editing runtimes are not part of this batch. Computer Use remains text-only.
-- Focused manager/API tests are committed but developer-local tests, compileall and diff-check are pending; no PASS is claimed. See ADR-084, `docs/backend/CHAT_ASSET_MANAGEMENT_CONTRACT.md`, `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+- Main source commits: manager `085247255d33bd964100d67c28d123b6bf0f2216`, API `29270417812142767e7c79bffbaa8dbf62400b65`, AgentContainer terminal cleanup `3bac137fa5002b2bc5314e5245265af6a342bcc0`; regression tests `a07b5df7d56e578e5f6325e9dfdd91b8acf84056`, `e655bb13dac10cb39e763cc3dbee2aecbb12eafe`, `f377be3425a99eee5605c957cc0967292940941a`.
+- Focused manager/API/lifecycle tests are committed but developer-local tests, compileall and diff-check are pending; no PASS is claimed. See ADR-084, `docs/backend/CHAT_ASSET_MANAGEMENT_CONTRACT.md`, `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-16 — Multimodal Chat Batch 1 focused validation and whitespace check confirmed
 
