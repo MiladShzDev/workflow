@@ -8,12 +8,12 @@
 
 The Composer owns three model-selection surfaces:
 1. **Add Model action** — a compact outlined action in the existing Composer toolbar.
-2. **Specialty picker dialog** — searchable, scrollable groups. Sections are stable even when empty. Each model row shows its display name, provider/local marker, capability summary and whether this Chat build can execute it.
+2. **Specialty picker dialog** — searchable, scrollable groups. Sections are stable even when empty. Each model row shows its display name, provider/local marker, capability summary and whether this Chat build can execute it. The Coding section remains informational until a dedicated coding task control exists.
 3. **Selected model rail** — wrapping specialty-coloured chips immediately below (outside) the dark prompt input, while remaining inside the surrounding glass Composer frame. Each selected Provider is assigned to one or more task roles. All assigned models remain available; the next operation uses the exact model assigned to its task role.
 
 ## State ownership
 
-`AgentShell` owns the enabled Provider inventory, a task-role-to-Provider-ID map (`text`, `vision`), the unique selected Provider ID set, and the exact selected local image-generation model ID. `AgentHome` receives immutable values and callbacks. The dialog owns only transient search text and temporary presentation state. Provider selection is not persisted in global Provider definitions.
+`AgentShell` owns the enabled Provider inventory, a task-role-to-Provider-ID map (`text`, `vision`), the unique selected Provider ID set, and the exact selected local image-generation model ID. `AgentHome` receives immutable values and callbacks. The dialog owns only transient search text and temporary presentation state. Provider selection is not persisted in global Provider definitions. Text/vision assignments and image-generation/source selection reset when switching conversations.
 
 ## Classification
 
@@ -25,7 +25,7 @@ Plain text and supported text-file messages dispatch to the exact Provider assig
 
 ## Composer layout
 
-The dark inset surface contains only the prompt field. Selected-model chips, activation guidance, attachment preview and Composer actions sit below that dark surface as siblings inside the glass frame. This keeps model chips visually outside the black prompt field while preserving one glass Composer surface.
+The dark inset surface contains only the prompt field. Selected-model chips, task-role labels, image-model selection, activation guidance, attachment preview and Composer actions sit below that dark surface as siblings inside the glass frame. This keeps model chips visually outside the black prompt field while preserving one glass Composer surface.
 
 ## Visual language
 
