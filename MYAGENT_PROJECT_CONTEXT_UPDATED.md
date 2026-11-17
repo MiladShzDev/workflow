@@ -10,8 +10,8 @@
 **Developer-local validation required from `backend/`:**
 ```bash
 python -m pip install -r requirements.txt
-python -m unittest tests.test_chat_asset_manager tests.test_chat_asset_api -v
-python -m compileall -q agent/inference/image_input.py agent/inference/chat_asset_manager.py api/chat_assets.py core/agent_container.py tests/test_chat_asset_manager.py tests/test_chat_asset_api.py
+python -m unittest tests.test_chat_asset_manager tests.test_chat_asset_api tests.test_agent_container_computer_use_composition -v
+python -m compileall -q agent/inference/image_input.py agent/inference/chat_asset_manager.py api/chat_assets.py core/agent_container.py tests/test_chat_asset_manager.py tests/test_chat_asset_api.py tests/test_agent_container_computer_use_composition.py
 git diff --check 3905072d6014cf0a6e13c6283fca161d68c9a503..HEAD
 ```
 
