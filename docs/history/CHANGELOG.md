@@ -3,7 +3,7 @@
 - Added ADR-083 and the multimodal Chat contract: local-only execution, manual exact model/runtime selection, highest-quality target and no automatic fallback.
 - Added a typed Backend capability registry that admits only verified task capability evidence for the exact selected local model/runtime and immutable artifact fingerprints. It does not discover, rank, load or dispatch models.
 - Documented the separate Asset Management, image-generation, image-editing, unified Chat and E2E delivery batches. Existing GGUF/Ollama vision paths and Computer Use isolation are unchanged.
-- Local Backend test/compile validation remains pending; no PASS is claimed.
+- Developer-reported local Backend validation: 11/11 focused tests passed and targeted `compileall` completed without error. The full-range `git diff --check 570a090178ac0b71d5e8eb7a9ffe057c27e9b6d0..HEAD` was rerun after documentation cleanup and exited with no output. These checks do not imply Desktop/runtime integration, Asset Management, image generation/editing or E2E acceptance.
 
 ## 2026-11-16 — Normalize local GGUF text output and improve image attachment UI
 
