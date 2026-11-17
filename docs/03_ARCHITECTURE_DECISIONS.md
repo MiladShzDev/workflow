@@ -7,14 +7,14 @@
 2. Generate cryptographically random opaque asset IDs. Every transient asset is bound to the exact request and conversation identity; raw local paths are never returned to Chat, Providers, or API clients.
 3. Keep input images and generated outputs transient in process memory by default. Enforce JPEG/PNG/WebP, 4 MiB encoded size, 8192-pixel axis, 4,194,304 decoded-pixel, 64-entry and 16 MiB aggregate transient limits, a 15-minute TTL, and one concurrent raster decode per manager. Decode one frame through pinned Pillow; reject animated images.
 4. Persist only internally marked generated outputs, and only after an explicit authenticated Desktop save action. User input assets cannot be persisted through this boundary. Store durable outputs beneath the configured app-state root in a private `assets/` directory, with 256-entry / 512 MiB aggregate quotas, SHA-256 manifest integrity and atomic staging-directory publication. Saved outputs remain until explicit deletion.
-5. Provide `clear_request(request_id, conversation_id)` to release all transient assets for an exact cancelled/terminal request; RequestManager lifecycle wiring remains part of later Chat orchestration.
+5. Wire `clear_request(request_id)` into AgentContainer terminal lifecycle: completed requests release transient inputs but preserve generated outputs for display/save; failed/cancelled requests release all transient assets.
 6. Record one optional source asset ID for generated/edit outputs. A transient source must have the same request/conversation owner; a previously saved source may be reused.
 7. Provide authenticated local-only metadata/content/save/delete/list APIs. Content responses are `no-store` and `nosniff`. No remote transfer, automatic persistence or cloud sync is allowed.
 8. Keep existing GGUF/Ollama Base64 inference routes unchanged in this batch; later orchestration integrates opaque asset references. Computer Use remains text-only and continues using its own evidence store.
 
 **Rationale:** This separates ordinary Chat asset ownership from Computer Use, prevents accidental persistence of user inputs, makes generated-output saving an explicit user action, and bounds both raster decode and retained memory/disk usage. Atomic publication and manifest digests prevent partial outputs from being treated as completed assets.
 
-**Consequences:** Batch 2 provides a Backend lifecycle and API, not a complete Chat UX. The Flutter attachment path and current inference payloads are not yet migrated to asset IDs. Image generation/editing remain unavailable until dedicated local adapters and capability evidence are accepted. Cancellation/timeout orchestration must delete request-owned transient assets; TTL and process shutdown provide cleanup backstops.
+**Consequences:** Batch 2 provides a Backend lifecycle and API, not a complete Chat UX. The Flutter attachment path and current inference payloads are not yet migrated to asset IDs. Image generation/editing remain unavailable until dedicated local adapters and capability evidence are accepted. AgentContainer terminal cleanup releases request-owned transient assets according to outcome; TTL and process shutdown provide cleanup backstops.
 
 **Protocol:** `docs/backend/CHAT_ASSET_MANAGEMENT_CONTRACT.md` and `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`.
 
