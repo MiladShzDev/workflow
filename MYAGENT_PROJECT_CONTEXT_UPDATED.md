@@ -562,3 +562,11 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - Added a widget regression assertion that selecting a local provider produces no rendering exception.
 - Commits: `4ff667e12403d4d445b8884be605fdbb4a69d69d`, `ba66c09004e8d57e11f17e391e1c6f998224827c`, `2a6c9c3dea2c5329d81d4f6aac7f71c5c71206ae`, `0a97c8528828fa62de54933a004dbf6485bf4984`.
 - The developer's pre-fix isolated run exposed a 169 px overflow; post-fix local test rerun remains pending. No PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
+
+
+### Provider panel focused validation (2026-11-17; DEVELOPER-REPORTED)
+
+- Isolated `provider_panel_dynamic_test.dart`: **7/7 passed** after pulling `dcdc36182`.
+- Focused four-file provider/chat regression suite: **28/28 passed**.
+- The local GGUF/mmproj detail test now completes without the previously observed RenderFlex overflow.
+- This closes only the focused regression gate; full Desktop, analyzer/formatter and platform/device acceptance remain separate. See `docs/history/VALIDATION_LOG.md`.
