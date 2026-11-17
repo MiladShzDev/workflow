@@ -201,6 +201,7 @@ void main() {
     await tester.tap(find.text('Gemma Vision'));
     await tester.pump();
 
+    expect(tester.takeException(), isNull);
     expect(find.text('Main GGUF model file'), findsOneWidget);
     expect(find.text('Separate mmproj vision sidecar'), findsOneWidget);
     expect(
