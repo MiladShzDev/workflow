@@ -88,6 +88,7 @@ void main() {
             modelKind: 'gguf',
             attachmentKind: ChatAttachmentKind.image,
             computerUseEnabled: false,
+            visionCapable: true,
           ),
           isTrue,
         );
