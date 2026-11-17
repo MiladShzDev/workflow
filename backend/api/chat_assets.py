@@ -1,0 +1,138 @@
+"""Authenticated local API for ordinary Chat image assets."""
+from __future__ import annotations
+
+import base64
+import binascii
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+
+from agent.inference.chat_asset_manager import ChatAssetError, ChatAssetManager
+from agent.inference.image_input import MAX_IMAGE_BYTES
+from agent.inference.managed_storage import (
+    ManagedInferenceStorage,
+    ManagedInferenceStorageError,
+)
+from api.local_client_auth import require_local_desktop_client
+
+router = APIRouter(
+    prefix="/api/v1/chat-assets",
+    tags=["chat-assets"],
+    dependencies=[Depends(require_local_desktop_client)],
+)
+_MAX_BASE64_LENGTH = ((MAX_IMAGE_BYTES + 2) // 3) * 4
+
+
+def _manager(request: Request) -> ChatAssetManager:
+    manager = getattr(request.app.state, "chat_asset_manager", None)
+    if isinstance(manager, ChatAssetManager):
+        return manager
+    try:
+        storage = ManagedInferenceStorage.from_environment()
+    except ManagedInferenceStorageError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": str(exc).upper()},
+        ) from exc
+    manager = ChatAssetManager(storage.app_state_root)
+    request.app.state.chat_asset_manager = manager
+    return manager
+
+
+def _raise_asset_error(exc: ChatAssetError) -> None:
+    code = exc.code
+    if code in {"asset_not_found", "source_asset_not_found"}:
+        status_code = 404
+    elif code in {
+        "transient_asset_entry_quota_exceeded",
+        "transient_asset_byte_quota_exceeded",
+        "saved_asset_entry_quota_exceeded",
+        "saved_asset_byte_quota_exceeded",
+    }:
+        status_code = 413
+    elif code in {"asset_storage_not_configured", "asset_storage_unavailable",
+                  "unsafe_asset_storage_root", "unsafe_asset_storage_directory",
+                  "unsafe_asset_storage_entry"}:
+        status_code = 503
+    elif code in {"asset_persistence_failed", "asset_read_failed",
+                  "saved_asset_integrity_failed", "saved_asset_manifest_invalid"}:
+        status_code = 500
+    else:
+        status_code = 422
+    raise HTTPException(status_code=status_code, detail={"code": code.upper()}) from exc
+
+
+@router.get("")
+async def list_saved_chat_assets(request: Request):
+    """List only explicitly saved generated images; never return local paths."""
+    try:
+        return {"assets": _manager(request).list_saved()}
+    except ChatAssetError as exc:
+        if exc.code == "asset_storage_not_configured":
+            return {"assets": []}
+        _raise_asset_error(exc)
+
+
+@router.post("/transient", status_code=status.HTTP_201_CREATED)
+async def create_transient_chat_input(payload: dict, request: Request):
+    """Accept one bounded user image into memory without persisting its bytes."""
+    if not isinstance(payload, dict) or set(payload) != {"image_base64", "media_type"}:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_CHAT_ASSET_REQUEST"})
+    encoded = payload.get("image_base64")
+    media_type = payload.get("media_type")
+    if not isinstance(encoded, str) or not 1 <= len(encoded) <= _MAX_BASE64_LENGTH:
+        raise HTTPException(status_code=413, detail={"code": "IMAGE_PAYLOAD_TOO_LARGE"})
+    if not isinstance(media_type, str):
+        raise HTTPException(status_code=422, detail={"code": "UNSUPPORTED_IMAGE_MEDIA_TYPE"})
+    try:
+        image = base64.b64decode(encoded, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_ENCODING"}) from exc
+    if not 1 <= len(image) <= MAX_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail={"code": "IMAGE_PAYLOAD_TOO_LARGE"})
+    try:
+        metadata = _manager(request).create_transient(image, media_type, purpose="input")
+    except ChatAssetError as exc:
+        _raise_asset_error(exc)
+    return {**metadata, "saved": False, "retention_seconds": ChatAssetManager.TRANSIENT_TTL_SECONDS}
+
+
+@router.get("/{asset_id}")
+async def get_chat_asset_metadata(asset_id: str, request: Request):
+    try:
+        return _manager(request).get_metadata(asset_id)
+    except ChatAssetError as exc:
+        _raise_asset_error(exc)
+
+
+@router.get("/{asset_id}/content")
+async def get_chat_asset_content(asset_id: str, request: Request):
+    try:
+        image, media_type = _manager(request).get_bytes(asset_id)
+    except ChatAssetError as exc:
+        _raise_asset_error(exc)
+    return Response(
+        content=image,
+        media_type=media_type,
+        headers={
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
+@router.post("/{asset_id}/save")
+async def save_generated_chat_asset(asset_id: str, request: Request):
+    """Make a generated result durable only after an explicit Desktop action."""
+    try:
+        return _manager(request).save_generated(asset_id)
+    except ChatAssetError as exc:
+        _raise_asset_error(exc)
+
+
+@router.delete("/{asset_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_chat_asset(asset_id: str, request: Request):
+    try:
+        _manager(request).delete(asset_id)
+    except ChatAssetError as exc:
+        _raise_asset_error(exc)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
