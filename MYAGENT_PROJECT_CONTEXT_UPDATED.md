@@ -1,3 +1,8 @@
+## 2026-11-17 — Chat vision local test feedback follow-up
+
+- Developer's first focused run found two test-only issues: a fixed GGUF test path could detect a real local projector, and a Vision label assertion matched both picker and chip content. Tests were isolated/scoped; no production behavior changed.
+- Test commits: `20d7d49305dde57e2b6fa221d71c81a9353cd157`, `be77a7768aeddbb540fca063296903d489f764e1`. Local focused revalidation pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — Chat vision capability and separate GGUF projector presentation
 
 - Removed the Local Image Mode Composer toggle. A local GGUF with exactly one regular adjacent `mmproj` is registered with separate `configuration.mmproj_path` metadata and `vision`/`image-input` capabilities; image attachments then use the existing GGUF vision route automatically when that Provider is active.
