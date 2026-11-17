@@ -1,0 +1,393 @@
+"""Bounded lifecycle for ordinary Chat image assets.
+
+Transient inputs and generated results live in process memory. Generated results
+become durable only after an explicit save request from the trusted Desktop.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import secrets
+import shutil
+import stat
+import tempfile
+import threading
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+from agent.inference.image_input import (
+    MAX_IMAGE_BYTES,
+    ImageInputError,
+    validate_image_input,
+)
+
+
+class ChatAssetError(ValueError):
+    """A Chat asset failed validation, ownership, quota, or storage policy."""
+
+    def __init__(self, code: str) -> None:
+        super().__init__(code)
+        self.code = code
+
+
+class ChatAssetManager:
+    """Request-independent opaque asset store with transient and saved lifetimes."""
+
+    MAX_TRANSIENT_ENTRIES = 64
+    MAX_TRANSIENT_BYTES = 16 * 1024 * 1024
+    TRANSIENT_TTL_SECONDS = 15 * 60
+    MAX_SAVED_ENTRIES = 256
+    MAX_SAVED_BYTES = 512 * 1024 * 1024
+    _ASSET_ID = re.compile(r"^ast_[A-Za-z0-9_-]{32}$")
+    _MEDIA_EXTENSIONS = {
+        "image/jpeg": ".jpg",
+        "image/png": ".png",
+        "image/webp": ".webp",
+    }
+
+    def __init__(self, app_state_root: Path) -> None:
+        self._app_state_root = Path(app_state_root)
+        self._asset_root = self._app_state_root / "assets"
+        self._entries: dict[str, dict[str, Any]] = {}
+        self._transient_bytes = 0
+        self._lock = threading.RLock()
+
+    @staticmethod
+    def _now() -> datetime:
+        return datetime.now(timezone.utc)
+
+    @staticmethod
+    def _timestamp(value: datetime) -> str:
+        return value.isoformat(timespec="seconds")
+
+    @staticmethod
+    def _write_private_file(path: Path, payload: bytes) -> None:
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+        descriptor = os.open(path, flags, 0o600)
+        try:
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+        except Exception:
+            try:
+                os.close(descriptor)
+            except OSError:
+                pass
+            raise
+
+    def _new_asset_id(self) -> str:
+        return "ast_" + secrets.token_urlsafe(24)
+
+    def _purge_expired_locked(self, now_monotonic: float) -> int:
+        expired = [
+            asset_id for asset_id, item in self._entries.items()
+            if item["expires_at_monotonic"] <= now_monotonic
+        ]
+        for asset_id in expired:
+            item = self._entries.pop(asset_id)
+            self._transient_bytes -= len(item["image"])
+        return len(expired)
+
+    def cleanup_expired(self) -> int:
+        with self._lock:
+            return self._purge_expired_locked(time.monotonic())
+
+    def create_transient(
+        self,
+        image: bytes,
+        media_type: str,
+        *,
+        purpose: str = "input",
+        source_asset_id: str | None = None,
+    ) -> dict[str, Any]:
+        if purpose not in {"input", "generated"}:
+            raise ChatAssetError("invalid_asset_purpose")
+        try:
+            validated, normalized_media_type = validate_image_input(image, media_type)
+        except ImageInputError as exc:
+            raise ChatAssetError(str(exc)) from exc
+
+        with self._lock:
+            self._purge_expired_locked(time.monotonic())
+            if len(self._entries) >= self.MAX_TRANSIENT_ENTRIES:
+                raise ChatAssetError("transient_asset_entry_quota_exceeded")
+            if self._transient_bytes + len(validated) > self.MAX_TRANSIENT_BYTES:
+                raise ChatAssetError("transient_asset_byte_quota_exceeded")
+
+            source_metadata = None
+            if source_asset_id is not None:
+                source_metadata = self._metadata_locked(source_asset_id)
+                if source_metadata is None:
+                    raise ChatAssetError("source_asset_not_found")
+                if purpose != "generated":
+                    raise ChatAssetError("asset_lineage_requires_generated_output")
+
+            now = self._now()
+            expires = now + timedelta(seconds=self.TRANSIENT_TTL_SECONDS)
+            asset_id = self._new_asset_id()
+            metadata = {
+                "asset_id": asset_id,
+                "purpose": purpose,
+                "media_type": normalized_media_type,
+                "size_bytes": len(validated),
+                "sha256": hashlib.sha256(validated).hexdigest(),
+                "width": source_metadata.get("width") if False else None,
+                "height": source_metadata.get("height") if False else None,
+                "created_at": self._timestamp(now),
+                "saved": False,
+                "source_asset_id": source_asset_id,
+            }
+            # Dimensions are extracted by the same bounded format validator used
+            # by the inference adapters; no image decoder is invoked here.
+            from agent.inference.image_input import image_dimensions
+            dimensions = image_dimensions(validated, normalized_media_type)
+            if dimensions is None:
+                raise ChatAssetError("invalid_image_dimensions")
+            metadata["width"], metadata["height"] = dimensions
+            self._entries[asset_id] = {
+                "image": bytes(validated),
+                "metadata": metadata,
+                "expires_at_monotonic": time.monotonic() + self.TRANSIENT_TTL_SECONDS,
+            }
+            self._transient_bytes += len(validated)
+            return dict(metadata)
+
+    def _safe_asset_root(self, *, create: bool) -> Path:
+        root = self._app_state_root
+        try:
+            if root.is_symlink():
+                raise ChatAssetError("unsafe_asset_storage_root")
+            resolved_root = root.resolve(strict=True)
+            if resolved_root != root or not resolved_root.is_dir():
+                raise ChatAssetError("unsafe_asset_storage_root")
+            if self._asset_root.is_symlink():
+                raise ChatAssetError("unsafe_asset_storage_directory")
+            if not self._asset_root.exists():
+                if not create:
+                    raise ChatAssetError("asset_storage_not_configured")
+                self._asset_root.mkdir(mode=0o700)
+            info = self._asset_root.lstat()
+            if not stat.S_ISDIR(info.st_mode) or stat.S_ISLNK(info.st_mode):
+                raise ChatAssetError("unsafe_asset_storage_directory")
+            resolved_assets = self._asset_root.resolve(strict=True)
+            if resolved_assets.parent != resolved_root:
+                raise ChatAssetError("unsafe_asset_storage_directory")
+            if os.name != "nt":
+                os.chmod(resolved_assets, 0o700)
+            return resolved_assets
+        except ChatAssetError:
+            raise
+        except OSError as exc:
+            raise ChatAssetError("asset_storage_unavailable") from exc
+
+    def _read_saved_metadata_locked(self, asset_id: str) -> dict[str, Any] | None:
+        if not self._ASSET_ID.fullmatch(asset_id):
+            return None
+        try:
+            root = self._safe_asset_root(create=False)
+            directory = root / asset_id
+            if directory.is_symlink() or not directory.is_dir():
+                return None
+            if directory.resolve(strict=True).parent != root:
+                return None
+            manifest = directory / "manifest.json"
+            image_path = directory / "image.bin"
+            if (
+                manifest.is_symlink() or image_path.is_symlink()
+                or not manifest.is_file() or not image_path.is_file()
+                or manifest.stat().st_size > 8192
+                or image_path.stat().st_size > MAX_IMAGE_BYTES
+            ):
+                return None
+            data = json.loads(manifest.read_text(encoding="utf-8"))
+            required = {
+                "asset_id", "purpose", "media_type", "size_bytes", "sha256",
+                "width", "height", "created_at", "saved_at", "source_asset_id",
+            }
+            if (
+                not isinstance(data, dict) or set(data) != required
+                or data.get("asset_id") != asset_id
+                or data.get("purpose") != "generated"
+                or data.get("size_bytes") != image_path.stat().st_size
+            ):
+                return None
+            return data
+        except (OSError, ValueError, TypeError, json.JSONDecodeError, ChatAssetError):
+            return None
+
+    def _metadata_locked(self, asset_id: str) -> dict[str, Any] | None:
+        if not isinstance(asset_id, str) or not self._ASSET_ID.fullmatch(asset_id):
+            return None
+        item = self._entries.get(asset_id)
+        if item is not None:
+            return dict(item["metadata"])
+        return self._read_saved_metadata_locked(asset_id)
+
+    def get_metadata(self, asset_id: str) -> dict[str, Any]:
+        with self._lock:
+            self._purge_expired_locked(time.monotonic())
+            metadata = self._metadata_locked(asset_id)
+            if metadata is None:
+                raise ChatAssetError("asset_not_found")
+            return metadata
+
+    def get_bytes(self, asset_id: str) -> tuple[bytes, str]:
+        with self._lock:
+            self._purge_expired_locked(time.monotonic())
+            item = self._entries.get(asset_id) if isinstance(asset_id, str) else None
+            if item is not None:
+                return bytes(item["image"]), str(item["metadata"]["media_type"])
+            metadata = self._read_saved_metadata_locked(asset_id)
+            if metadata is None:
+                raise ChatAssetError("asset_not_found")
+            root = self._safe_asset_root(create=False)
+            image_path = root / asset_id / "image.bin"
+            try:
+                image = image_path.read_bytes()
+            except OSError as exc:
+                raise ChatAssetError("asset_read_failed") from exc
+            if (
+                len(image) != metadata["size_bytes"]
+                or hashlib.sha256(image).hexdigest() != metadata["sha256"]
+            ):
+                raise ChatAssetError("saved_asset_integrity_failed")
+            try:
+                validate_image_input(image, metadata["media_type"])
+            except ImageInputError as exc:
+                raise ChatAssetError("saved_asset_integrity_failed") from exc
+            return image, str(metadata["media_type"])
+
+    def _saved_inventory_locked(self, root: Path) -> tuple[int, int]:
+        count = total_bytes = 0
+        try:
+            with os.scandir(root) as entries:
+                for entry in entries:
+                    if entry.name.startswith(".tmp-"):
+                        continue
+                    if not self._ASSET_ID.fullmatch(entry.name):
+                        continue
+                    if entry.is_symlink() or not entry.is_dir(follow_symlinks=False):
+                        raise ChatAssetError("unsafe_asset_storage_entry")
+                    metadata = self._read_saved_metadata_locked(entry.name)
+                    if metadata is None:
+                        raise ChatAssetError("saved_asset_manifest_invalid")
+                    count += 1
+                    total_bytes += int(metadata["size_bytes"])
+        except ChatAssetError:
+            raise
+        except OSError as exc:
+            raise ChatAssetError("asset_storage_unavailable") from exc
+        return count, total_bytes
+
+    def save_generated(self, asset_id: str) -> dict[str, Any]:
+        with self._lock:
+            self._purge_expired_locked(time.monotonic())
+            if not isinstance(asset_id, str) or not self._ASSET_ID.fullmatch(asset_id):
+                raise ChatAssetError("invalid_asset_id")
+            item = self._entries.get(asset_id)
+            if item is None:
+                saved = self._read_saved_metadata_locked(asset_id)
+                if saved is None:
+                    raise ChatAssetError("asset_not_found")
+                return {**saved, "saved": True}
+            metadata = item["metadata"]
+            if metadata["purpose"] != "generated":
+                raise ChatAssetError("only_generated_assets_can_be_saved")
+            root = self._safe_asset_root(create=True)
+            count, total_bytes = self._saved_inventory_locked(root)
+            image = bytes(item["image"])
+            if count >= self.MAX_SAVED_ENTRIES:
+                raise ChatAssetError("saved_asset_entry_quota_exceeded")
+            if total_bytes + len(image) > self.MAX_SAVED_BYTES:
+                raise ChatAssetError("saved_asset_byte_quota_exceeded")
+
+            final_directory = root / asset_id
+            if final_directory.exists() or final_directory.is_symlink():
+                raise ChatAssetError("asset_already_exists")
+            now = self._timestamp(self._now())
+            manifest = {
+                "asset_id": asset_id,
+                "purpose": "generated",
+                "media_type": metadata["media_type"],
+                "size_bytes": len(image),
+                "sha256": metadata["sha256"],
+                "width": metadata["width"],
+                "height": metadata["height"],
+                "created_at": metadata["created_at"],
+                "saved_at": now,
+                "source_asset_id": metadata["source_asset_id"],
+            }
+            staging_directory = Path(tempfile.mkdtemp(prefix=".tmp-", dir=root))
+            published = False
+            try:
+                if os.name != "nt":
+                    os.chmod(staging_directory, 0o700)
+                self._write_private_file(staging_directory / "image.bin", image)
+                self._write_private_file(
+                    staging_directory / "manifest.json",
+                    json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8"),
+                )
+                directory_fd = os.open(staging_directory, os.O_RDONLY)
+                try:
+                    os.fsync(directory_fd)
+                finally:
+                    os.close(directory_fd)
+                if final_directory.exists() or final_directory.is_symlink():
+                    raise ChatAssetError("asset_already_exists")
+                os.rename(staging_directory, final_directory)
+                published = True
+                root_fd = os.open(root, os.O_RDONLY)
+                try:
+                    os.fsync(root_fd)
+                finally:
+                    os.close(root_fd)
+            except Exception as exc:
+                if published:
+                    shutil.rmtree(final_directory, ignore_errors=True)
+                if staging_directory.exists():
+                    shutil.rmtree(staging_directory, ignore_errors=True)
+                if isinstance(exc, ChatAssetError):
+                    raise
+                raise ChatAssetError("asset_persistence_failed") from exc
+
+            self._entries.pop(asset_id, None)
+            self._transient_bytes -= len(image)
+            return {**manifest, "saved": True}
+
+    def list_saved(self) -> list[dict[str, Any]]:
+        with self._lock:
+            root = self._safe_asset_root(create=False)
+            result = []
+            with os.scandir(root) as entries:
+                for entry in sorted(entries, key=lambda item: item.name):
+                    if not self._ASSET_ID.fullmatch(entry.name):
+                        continue
+                    if entry.is_symlink() or not entry.is_dir(follow_symlinks=False):
+                        raise ChatAssetError("unsafe_asset_storage_entry")
+                    metadata = self._read_saved_metadata_locked(entry.name)
+                    if metadata is None:
+                        raise ChatAssetError("saved_asset_manifest_invalid")
+                    result.append(metadata)
+            return result
+
+    def delete(self, asset_id: str) -> None:
+        with self._lock:
+            self._purge_expired_locked(time.monotonic())
+            if not isinstance(asset_id, str) or not self._ASSET_ID.fullmatch(asset_id):
+                raise ChatAssetError("invalid_asset_id")
+            item = self._entries.pop(asset_id, None)
+            if item is not None:
+                self._transient_bytes -= len(item["image"])
+                return
+            root = self._safe_asset_root(create=False)
+            directory = root / asset_id
+            if directory.is_symlink() or not directory.is_dir():
+                raise ChatAssetError("asset_not_found")
+            if directory.resolve(strict=True).parent != root:
+                raise ChatAssetError("unsafe_asset_storage_entry")
+            shutil.rmtree(directory)
