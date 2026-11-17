@@ -549,8 +549,6 @@ class MlxGenImageGenerationAdapter:
                 raise MlxGenError("IMAGE_MASK_MODE_CONFLICT")
             if image_strength is not None:
                 raise MlxGenError("IMAGE_MASK_STRENGTH_CONFLICT")
-        elif mode == "variation" and image_strength is None:
-            raise MlxGenError("IMAGE_STRENGTH_REQUIRED")
         elif mode == "edit" and image_strength is not None:
             raise MlxGenError("IMAGE_STRENGTH_NOT_SUPPORTED_FOR_EDIT")
 
