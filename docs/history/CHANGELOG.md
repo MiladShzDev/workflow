@@ -1,3 +1,10 @@
+## 2026-11-17 — Batch 2 Image Asset Management focused Backend validation passed
+
+- Developer-reported local focused suite: **51 tests passed** across ChatAssetManager, Chat Asset API and AgentContainer Computer Use composition.
+- Targeted `compileall` and `git diff --check 3905072d6014cf0a6e13c6283fca161d68c9a503..HEAD` completed without reported errors.
+- The symlinked-ancestor and empty-inventory regressions both pass. Local runtime data and the Xcode scheme change remained untouched.
+- This is focused Backend validation, not full Desktop or end-to-end multimodal acceptance. Exact commands/evidence provenance: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — Revalidate Chat asset directory before inventory scan
 
 - Added an `lstat`/resolved-parent validation after allowing a missing assets directory, so a directory that appears before inventory is scanned is still checked for symlink and parent-boundary violations.
