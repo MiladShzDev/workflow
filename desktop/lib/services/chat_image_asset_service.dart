@@ -49,11 +49,11 @@ class ChatImageAssetService {
     final requestClient = client ?? http.Client();
     try {
       final query = <String, String>{
-        if (requestId != null) 'request_id': requestId,
-        if (conversationId != null) 'conversation_id': conversationId,
+        'request_id': ?requestId,
+        'conversation_id': ?conversationId,
       };
       final uri = Uri.parse(
-        _baseUrl + '/' + Uri.encodeComponent(assetId),
+        '$_baseUrl/${Uri.encodeComponent(assetId)}',
       ).replace(queryParameters: query.isEmpty ? null : query);
       final response = await requestClient
           .get(uri, headers: LocalBackendAuth.headers())
@@ -85,11 +85,11 @@ class ChatImageAssetService {
     final requestClient = client ?? http.Client();
     try {
       final query = <String, String>{
-        if (requestId != null) 'request_id': requestId,
-        if (conversationId != null) 'conversation_id': conversationId,
+        'request_id': ?requestId,
+        'conversation_id': ?conversationId,
       };
       final uri = Uri.parse(
-        _baseUrl + '/' + Uri.encodeComponent(assetId) + '/content',
+        '$_baseUrl/${Uri.encodeComponent(assetId)}/content',
       ).replace(queryParameters: query.isEmpty ? null : query);
       final response = await requestClient
           .get(uri, headers: LocalBackendAuth.headers())
@@ -134,7 +134,7 @@ class ChatImageAssetService {
     try {
       final response = await requestClient
           .post(
-            Uri.parse(_baseUrl + '/transient'),
+            Uri.parse('$_baseUrl/transient'),
             headers: {
               ...LocalBackendAuth.headers(),
               'content-type': 'application/json',
@@ -177,7 +177,7 @@ class ChatImageAssetService {
     try {
       final response = await requestClient
           .post(
-            Uri.parse(_baseUrl + '/' + Uri.encodeComponent(assetId) + '/save'),
+            Uri.parse('$_baseUrl/${Uri.encodeComponent(assetId)}/save'),
             headers: {
               ...LocalBackendAuth.headers(),
               'content-type': 'application/json',
