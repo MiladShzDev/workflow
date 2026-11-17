@@ -70,7 +70,7 @@ void main() {
   testWidgets('renders a generated assistant image without exposing its asset marker', (tester) async {
     const assetId = 'ast_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
     final imageBytes = base64Decode(
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1LHAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/6XcAAAAASUVORK5CYII=',
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC0lEQVR42mP8/x8AAwMCAO+/6XcAAAAASUVORK5CYII=',
     );
     String? savedAssetId;
     String? savedRequestId;
