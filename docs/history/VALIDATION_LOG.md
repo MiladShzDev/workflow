@@ -1,3 +1,20 @@
+## 2026-11-17 — Provider panel GGUF sidecar Widget fixture hang follow-up (TEST FIX COMMITTED; LOCAL REVALIDATION PENDING)
+
+- Developer reran `flutter test --concurrency=1 -r expanded test/screens/provider_panel_dynamic_test.dart`. The first two tests completed; the GGUF main-model/mmproj Widget test started but did not complete before the developer interrupted the process with Ctrl-C at approximately 20 seconds.
+- The shutdown then emitted `Bad state: Cannot close sink while adding stream` and `Bad state: Cannot add event while adding stream`. Because the process was manually interrupted, these shutdown errors are not evidence of an assertion failure or proof of a Flutter Test transport defect.
+- Source review found asynchronous temporary-directory creation and file writes inside `testWidgets`, which runs in a FakeAsync zone. The fixture now uses synchronous temporary-file setup/cleanup, and this test uses bounded frame pumps rather than global `pumpAndSettle()`.
+- Test-only fix commit: `26752f79ea58dce86fa97a478d385f0975125801`. No Production behavior was changed. The suspected stall cause remains unconfirmed until local rerun.
+- **Validation status: NOT RUN after the correction.** Re-run the isolated test first, then the four-file focused suite. Do not record PASS until fresh local output is supplied.
+
+  ```bash
+  flutter test --concurrency=1 -r expanded test/screens/provider_panel_dynamic_test.dart
+  flutter test \
+    test/models/chat_attachment_policy_test.dart \
+    test/services/provider_definition_service_test.dart \
+    test/screens/provider_panel_dynamic_test.dart \
+    test/screens/agent_home_vision_provider_test.dart
+  ```
+
 ## 2026-11-17 — Chat vision local test feedback corrections (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 - Developer-reported focused Flutter run exposed two test expectation issues after pulling `e43eb8dd3d02b97ba87fc7b5b5d74786c4fcad5a`:
