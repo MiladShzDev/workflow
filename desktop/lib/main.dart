@@ -461,8 +461,8 @@ class _AgentShellState extends State<AgentShell> {
           'role': 'user',
           'content': prompt,
           'request_id': requestId,
-          if (imageBytes != null) 'image_bytes': imageBytes,
-          if (sourceLabel != null) 'image_source_label': sourceLabel,
+          ? 'image_bytes': imageBytes,
+          ? 'image_source_label': sourceLabel,
         },
       ];
     });
@@ -603,8 +603,8 @@ class _AgentShellState extends State<AgentShell> {
               {
                 'role': 'assistant',
                 'content': message,
-                if (completedAssetId != null) 'image_asset_id': completedAssetId,
-                if (completedAssetId != null) 'request_id': requestId,
+                ? 'image_asset_id': completedAssetId,
+                ? 'request_id': requestId,
               },
             ];
           });
@@ -738,10 +738,11 @@ class _AgentShellState extends State<AgentShell> {
     final conversation = await TaskService.createConversation();
     if (!mounted) return;
     if (conversation == null || conversation['conversation_id'] is! String) {
-      if (showError)
+      if (showError) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Could not create a new chat')),
         );
+      }
       return;
     }
     setState(() {
@@ -1487,8 +1488,9 @@ class _AgentShellState extends State<AgentShell> {
                     : null;
                 if (targets is! List ||
                     targets.length != 1 ||
-                    targets.single is! String)
+                    targets.single is! String) {
                   return;
+                }
                 final applicationId = targets.single as String;
                 final consent = visual is Map
                     ? visual['desktop_consent']
@@ -1634,7 +1636,7 @@ class _AgentShellState extends State<AgentShell> {
       }
 
       if (!result.succeeded) {
-        debugPrint('COMPUTER USE OPERATION STOPPED: ' + result.resultCode);
+        debugPrint('COMPUTER USE OPERATION STOPPED: ${result.resultCode}');
         if (mounted && activeConversationId == conversationId) {
           final message = result.mayHaveSideEffects
               ? 'نتیجهٔ یک Action ممکن است نامشخص باشد. وضعیت پایدار عملیات را بررسی کنید؛ اجرای مجدد خودکار انجام نمی‌شود.'
@@ -1681,10 +1683,11 @@ class _AgentShellState extends State<AgentShell> {
       );
       await _loadComputerUseProposals(conversationId);
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Action decision failed: $error')),
         );
+      }
     }
   }
 
@@ -1729,8 +1732,9 @@ class _AgentShellState extends State<AgentShell> {
         ),
       );
     } finally {
-      if (mounted)
+      if (mounted) {
         setState(() => _computerUseExecutingProposalIds.remove(proposalId));
+      }
     }
   }
 
@@ -2059,8 +2063,9 @@ class _AgentShellState extends State<AgentShell> {
         ),
       );
     } finally {
-      if (mounted)
+      if (mounted) {
         setState(() => _computerUseCancellingProposalIds.remove(proposalId));
+      }
     }
   }
 
@@ -2415,8 +2420,9 @@ class _AgentShellState extends State<AgentShell> {
         content: prompt,
         requestId: requestId,
       );
-      if (!saved)
+      if (!saved) {
         throw StateError('Could not persist the Computer Use request.');
+      }
       await ComputerUseIngressService.createSession(
         requestId: requestId,
         conversationId: conversationId,
@@ -2666,15 +2672,17 @@ class _AgentShellState extends State<AgentShell> {
         content: userMessageContent,
         requestId: requestId,
       );
-      if (!saved && mounted)
+      if (!saved && mounted) {
         debugPrint('LOCAL CHAT: user message was not persisted');
+      }
     }
     if (!mounted) return;
     setState(() => activeRequestId = requestId);
     if (computerUseEnabled && registerComputerUseSession) {
       try {
-        if (conversationId == null)
+        if (conversationId == null) {
           throw StateError('Computer Use requires an active conversation.');
+        }
         await _registerComputerUseSession(
           requestId: requestId,
           conversationId: conversationId,
@@ -2997,8 +3005,9 @@ class _AgentShellState extends State<AgentShell> {
           content: responseText,
           requestId: requestId,
         );
-        if (!saved && mounted)
+        if (!saved && mounted) {
           debugPrint('LOCAL CHAT: assistant response was not persisted');
+        }
       }
     } catch (error) {
       // A confirmed cancellation clears activeRequestId. Ignore any late HTTP
@@ -3034,8 +3043,9 @@ class _AgentShellState extends State<AgentShell> {
       return;
     }
     final requestId = activeRequestId;
-    if (requestId == null || !taskRunning || _taskCancellationInProgress)
+    if (requestId == null || !taskRunning || _taskCancellationInProgress) {
       return;
+    }
     setState(() => _taskCancellationInProgress = true);
     // Stop any local one-shot capture for this request before waiting on the
     // Backend cancellation round-trip. A failed request cancellation must not
