@@ -17,6 +17,10 @@ from pathlib import Path
 from typing import Any
 
 from agent.inference.managed_storage import ManagedInferenceStorage
+from agent.inference.model_sources import (
+    validate_hugging_face_repo_id,
+    validate_hugging_face_revision,
+)
 from agent.inference.system_profiler import SystemProfiler
 
 
@@ -89,14 +93,12 @@ class MlxGenImageGenerationAdapter:
 
     @staticmethod
     def _model_id(repo_id: str, revision: str) -> str:
-        if (
-            not isinstance(repo_id, str) or not 3 <= len(repo_id) <= 256
-            or repo_id.count("/") != 1 or any(not part for part in repo_id.split("/"))
-            or not isinstance(revision, str) or not 1 <= len(revision) <= 128
-            or any(ord(ch) < 33 for ch in repo_id + revision)
-        ):
-            raise MlxGenError("INVALID_IMAGE_MODEL_SELECTION")
-        return hashlib.sha256(f"{repo_id}@{revision}".encode("utf-8")).hexdigest()[:32]
+        try:
+            repo = validate_hugging_face_repo_id(repo_id)
+            rev = validate_hugging_face_revision(revision)
+        except (TypeError, ValueError) as exc:
+            raise MlxGenError("INVALID_IMAGE_MODEL_SELECTION") from exc
+        return hashlib.sha256(f"{repo}@{rev}".encode("utf-8")).hexdigest()[:32]
 
     def _resolve_model(self, repo_id: str, revision: str) -> tuple[Path, dict[str, Any], str]:
         from agent.inference.model_package_downloader import HuggingFaceModelPackageDownloader
@@ -104,6 +106,11 @@ class MlxGenImageGenerationAdapter:
         root = self._storage.model_root
         if root.is_symlink() or not root.is_dir():
             raise MlxGenError("MODEL_STORE_NOT_READY")
+        try:
+            repo_id = validate_hugging_face_repo_id(repo_id)
+            revision = validate_hugging_face_revision(revision)
+        except (TypeError, ValueError) as exc:
+            raise MlxGenError("INVALID_IMAGE_MODEL_SELECTION") from exc
         model_id = self._model_id(repo_id, revision)
         try:
             folder = HuggingFaceModelPackageDownloader.model_directory(root, repo_id, revision, create=False)
