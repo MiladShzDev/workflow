@@ -466,3 +466,5 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - Developer formatted the image-chat widget test and reran the scoped check-only formatter command; result: 2 files, 0 changed (PASS).
 - The formatting edit is currently local only; its exact diff must be reviewed and synchronized to main before considering the repository source formatted. Focused widget test: 3 passed. Full analyzer: 108 info diagnostics, no warnings/errors shown.
 - Batch 6 remains OPEN / NOT ACCEPTED pending real Apple Silicon MLX and full device/end-to-end acceptance.
+
+- The reviewed formatting-only diff for `desktop/test/unified_image_chat_controls_test.dart` is now synchronized to `main` (`181c319216a84405079cd9b31e10df0d2fe0e647`).
