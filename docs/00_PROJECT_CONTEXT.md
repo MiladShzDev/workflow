@@ -5688,3 +5688,8 @@ The latest developer run of the focused eight-file suite reported 43 passes and 
 ### Chat model picker test follow-up — 2026-11-17
 
 The developer's latest focused eight-file run reported 44 passes and one failure. The Scrollable finder correction worked; the remaining failure came from asserting three specialty headings simultaneously after sequential scrolling through a lazy ListView. The test now checks each heading immediately after scrolling it into view (test-only commit b44190494f9919987e8fe365749a5daec948ec05). Local rerun is pending; the suite is not yet validated. See docs/history/VALIDATION_LOG.md.
+
+
+### Chat model picker and provider regression validation — 2026-11-17
+
+Developer-reported local run of the focused eight-file Chat/provider Flutter regression suite passed **45/45 tests** after pulling `main` at `d57f01a43`. This confirms the picker scrolling/assertion follow-up and the other seven selected test files for this bounded gate. It does not imply a full Desktop suite, analyzer/formatter pass, or platform/device acceptance. See `docs/history/VALIDATION_LOG.md`.
