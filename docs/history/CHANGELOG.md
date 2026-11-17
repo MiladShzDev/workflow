@@ -1,3 +1,10 @@
+## 2026-11-17 — Reliable scrolling for speech specialties in picker test
+
+## 2026-11-17 — Reliable scrolling for speech specialties in picker test
+
+- Replaced a fixed-distance drag in the model-picker Widget test with `scrollUntilVisible` for off-screen speech specialty entries. Production code remains unchanged.
+- Test commit: `e6aef3be82b0367be388dc83bc7f9324a2dfc9d2`. Local rerun pending.
+
 ## 2026-11-17 — Task-role picker test scroll synchronization
 
 ## 2026-11-17 — Task-role picker test scroll synchronization
