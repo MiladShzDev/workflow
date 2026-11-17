@@ -1863,7 +1863,7 @@ Fresh local AX evidence:
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
         throw StateError(
-          'Local image editing failed: \${code ?? 'HTTP_\${response.statusCode}'}',
+          'Local image editing failed: ${code ?? 'HTTP_${response.statusCode}'}',
         );
       }
       return decoded;
