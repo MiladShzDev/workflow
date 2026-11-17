@@ -90,7 +90,7 @@ void main() {
               messages: [
                 {
                   'role': 'assistant',
-                  'content': 'Here is the generated result.\\n[MYAGENT_IMAGE_ASSET:$assetId]',
+                  'content': 'Here is the generated result.\n[MYAGENT_IMAGE_ASSET:$assetId]',
                   'image_asset_id': assetId,
                   'image_bytes': imageBytes,
                   'image_saved': false,
