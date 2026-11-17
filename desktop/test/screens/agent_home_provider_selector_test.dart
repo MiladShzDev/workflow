@@ -333,7 +333,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.drag(
       find.byKey(const ValueKey<String>('chat-model-picker-list')),
-      const Offset(0, -1000),
+      const Offset(0, -350),
     );
     await tester.pumpAndSettle();
     expect(find.text('Speech to text'), findsOneWidget);
