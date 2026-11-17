@@ -18,7 +18,9 @@ from agent.inference.multimodal_capabilities import (
 
 class MultimodalCapabilityContractTests(unittest.TestCase):
     def setUp(self):
-        self.model = LocalModelRef("llama_cpp_gguf", "gemma3_4b", "a" * 64, "b" * 64)
+        self.model = LocalModelRef(
+            "llama_cpp_gguf", "gemma3_4b", "a" * 64, "b" * 64
+        )
         self.registry = MultimodalCapabilityRegistry()
 
     def test_policy_is_local_manual_highest_quality_without_fallback(self):
@@ -76,7 +78,9 @@ class MultimodalCapabilityContractTests(unittest.TestCase):
             )
 
     def test_missing_capability_fails_without_selecting_another_model(self):
-        other = LocalModelRef("ollama", "llava_local", "c" * 64, "d" * 64)
+        other = LocalModelRef(
+            "ollama", "llava_local", "c" * 64, "d" * 64
+        )
         self.registry.register(
             LocalModelCapabilityProfile(
                 other,
@@ -107,7 +111,9 @@ class MultimodalCapabilityContractTests(unittest.TestCase):
             )
 
     def test_profile_rejects_remote_and_duplicate_evidence(self):
-        remote = LocalModelRef("remote_api", "model_x", "e" * 64, "f" * 64, ExecutionScope.REMOTE)
+        remote = LocalModelRef(
+            "remote_api", "model_x", "e" * 64, "f" * 64, ExecutionScope.REMOTE
+        )
         with self.assertRaisesRegex(ValueError, "remote_execution_forbidden"):
             LocalModelCapabilityProfile(remote, ())
         evidence = CapabilityEvidence(
