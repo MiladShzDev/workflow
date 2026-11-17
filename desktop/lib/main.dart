@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'screens/project_overview.dart';
 import 'screens/settings_hub_screen.dart';
 import 'widgets/conversation_timeline.dart';
+import 'widgets/unified_image_chat_controls.dart';
 import 'design_system/myagent_components.dart';
 import 'design_system/myagent_theme.dart';
 import 'design_system/myagent_tokens.dart';
@@ -132,6 +133,15 @@ class _AgentShellState extends State<AgentShell> {
   bool _computerUseEnabled = false;
   Map<String, dynamic>? _pendingChatAttachment;
   bool _chatAttachmentBusy = false;
+  List<Map<String, dynamic>> _imageModels = const [];
+  String? _selectedImageModelId;
+  bool _imageComposerEnabled = false;
+  String _imageTaskMode = 'auto';
+  String? _selectedImageSourceAssetId;
+  String? _selectedImageSourceLabel;
+  Uint8List? _selectedImageSourceBytes;
+  String? _imageProgressLabel;
+  Completer<void>? _imageAbortTrigger;
   List<Map<String, dynamic>> computerUseProposals = const [];
   List<Map<String, dynamic>> computerUseOperations = const [];
   final Set<String> _computerUseOperationDecidingIds = {};
@@ -149,6 +159,7 @@ class _AgentShellState extends State<AgentShell> {
     super.initState();
     loadConversations();
     loadChatProviders();
+    _loadImageModels();
   }
 
   @override
@@ -203,6 +214,347 @@ class _AgentShellState extends State<AgentShell> {
       if (provider['id'] == selectedChatProviderId) return provider;
     }
     return null;
+  }
+
+  Future<void> _loadImageModels() async {
+    try {
+      final result = await NativeInferenceService.listDownloadedImageGenerationModels();
+      final models = (result['models'] as List)
+          .whereType<Map>()
+          .map((model) => Map<String, dynamic>.from(model))
+          .where((model) =>
+              model['model_id'] is String &&
+              model['repo_id'] is String &&
+              model['revision'] is String)
+          .toList(growable: false);
+      if (!mounted) return;
+      setState(() {
+        _imageModels = models;
+        if (!_imageModels.any((model) => model['model_id'] == _selectedImageModelId)) {
+          _selectedImageModelId = models.isEmpty
+              ? null
+              : models.first['model_id'] as String;
+        }
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _imageModels = const []);
+      debugPrint('CHAT IMAGE MODEL INVENTORY ERROR: $error');
+    }
+  }
+
+  Future<void> _chooseSavedChatImage() async {
+    try {
+      final assets = await NativeInferenceService.listSavedChatImages();
+      if (!mounted) return;
+      if (assets.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No saved generated images are available yet.')),
+        );
+        return;
+      }
+      final selected = await showDialog<Map<String, dynamic>>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Reuse a saved image'),
+          content: SizedBox(
+            width: 480,
+            height: 360,
+            child: ListView.separated(
+              itemCount: assets.length,
+              separatorBuilder: (_, _) => const Divider(height: 1),
+              itemBuilder: (context, index) {
+                final asset = assets[index];
+                final assetId = asset['asset_id']?.toString() ?? '';
+                final width = asset['width']?.toString() ?? '?';
+                final height = asset['height']?.toString() ?? '?';
+                final savedAt = asset['saved_at']?.toString() ?? '';
+                return ListTile(
+                  key: ValueKey<String>('saved-chat-image-$assetId'),
+                  leading: const Icon(Icons.image_outlined),
+                  title: Text('$width × $height image'),
+                  subtitle: Text(savedAt),
+                  onTap: () => Navigator.of(dialogContext).pop(asset),
+                );
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      );
+      if (selected == null || !mounted) return;
+      final assetId = selected['asset_id']?.toString();
+      if (assetId == null || assetId.isEmpty) return;
+      final bytes = await NativeInferenceService.getChatImageBytes(assetId: assetId);
+      if (!mounted) return;
+      setState(() {
+        _selectedImageSourceAssetId = assetId;
+        _selectedImageSourceLabel =
+            'Saved image · ${selected['width'] ?? '?'} × ${selected['height'] ?? '?'}';
+        _selectedImageSourceBytes = bytes;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not load saved images: $error')),
+      );
+    }
+  }
+
+  void _clearSelectedChatImage() {
+    setState(() {
+      _selectedImageSourceAssetId = null;
+      _selectedImageSourceLabel = null;
+      _selectedImageSourceBytes = null;
+    });
+  }
+
+  Future<void> _saveGeneratedChatImage(
+    String assetId,
+    String requestId,
+    String conversationId,
+  ) async {
+    try {
+      await NativeInferenceService.saveGeneratedChatImage(
+        assetId: assetId,
+        requestId: requestId,
+        conversationId: conversationId,
+      );
+      if (!mounted) return;
+      setState(() {
+        conversationMessages = conversationMessages.map((message) {
+          if (message['image_asset_id'] == assetId) {
+            return {...message, 'image_saved': true};
+          }
+          return message;
+        }).toList(growable: false);
+      });
+      await _loadImageModels();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Generated image saved to your local image library.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not save generated image: $error')),
+      );
+    }
+  }
+
+  Future<void> _sendImageGenerationPrompt() async {
+    final prompt = controller.text.trim();
+    final conversationId = activeConversationId;
+    if (prompt.isEmpty || taskRunning) return;
+    if (conversationId == null || conversationId.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Create or select a conversation first.')),
+      );
+      return;
+    }
+    final selectedModel = _imageModels.where(
+      (model) => model['model_id'] == _selectedImageModelId,
+    ).firstOrNull;
+    if (selectedModel == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Select an exact downloaded local image model first.')),
+      );
+      return;
+    }
+    if (_computerUseEnabled) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Image generation is separate from Computer Use. Turn off Computer Use first.')),
+      );
+      return;
+    }
+    final attachment = _pendingChatAttachment;
+    final attachmentIsImage = attachment != null && attachment['kind'] == 'image';
+    if (attachment != null && !attachmentIsImage) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Image mode accepts only image attachments.')),
+      );
+      return;
+    }
+    final requestId = 'local-image-${DateTime.now().microsecondsSinceEpoch}';
+    final abortTrigger = Completer<void>();
+    final imageBytes = attachmentIsImage
+        ? Uint8List.fromList((attachment!['bytes'] as List).cast<int>())
+        : _selectedImageSourceBytes;
+    final sourceLabel = attachmentIsImage
+        ? attachment!['name']?.toString() ?? 'Attached image'
+        : _selectedImageSourceLabel;
+    setState(() {
+      conversationStarted = true;
+      taskRunning = true;
+      activeRequestId = requestId;
+      _taskCancellationInProgress = false;
+      _imageAbortTrigger = abortTrigger;
+      _imageProgressLabel = 'Preparing local image request…';
+      _pendingChatAttachment = null;
+      controller.clear();
+      conversationMessages = [
+        ...conversationMessages,
+        {
+          'role': 'user',
+          'content': prompt,
+          'request_id': requestId,
+          if (imageBytes != null) 'image_bytes': imageBytes,
+          if (sourceLabel != null) 'image_source_label': sourceLabel,
+        },
+      ];
+    });
+    await TaskService.appendConversationMessage(
+      conversationId,
+      role: 'user',
+      content: prompt,
+      requestId: requestId,
+    );
+    try {
+      if (!mounted || activeRequestId != requestId) return;
+      setState(() => _imageProgressLabel = 'Validating the selected model and runtime…');
+      final activationResponse = await NativeInferenceService.activateImageGenerationModel(
+        repoId: selectedModel['repo_id'] as String,
+        revision: selectedModel['revision'] as String,
+      );
+      final activation = activationResponse['activation'];
+      if (activation is! Map<String, dynamic>) {
+        throw const FormatException('Image model activation returned an invalid selection.');
+      }
+      final hasSource = _selectedImageSourceAssetId != null || attachmentIsImage;
+      final task = _imageTaskMode == 'auto'
+          ? (hasSource ? 'edit' : 'generate')
+          : _imageTaskMode;
+      String? sourceAssetId;
+      if (task == 'edit') {
+        if (!hasSource) {
+          throw StateError('Select or attach a source image before choosing Edit.');
+        }
+        if (attachmentIsImage) {
+          setState(() => _imageProgressLabel = 'Registering the source image in this conversation…');
+          final mediaType = attachment!['media_type']?.toString();
+          if (mediaType == null) {
+            throw const FormatException('The attached image media type is missing.');
+          }
+          final uploaded = await NativeInferenceService.createTransientChatImage(
+            bytes: imageBytes!,
+            mediaType: mediaType,
+            requestId: requestId,
+            conversationId: conversationId,
+          );
+          sourceAssetId = uploaded['asset_id'] as String;
+        } else {
+          sourceAssetId = _selectedImageSourceAssetId;
+        }
+        final editing = activation['image_editing'];
+        final modes = editing is Map ? editing['modes'] : null;
+        if (editing is! Map || editing['supported'] != true ||
+            modes is! List || !modes.contains('edit')) {
+          throw StateError('The manually selected model has no verified image-edit capability. No other model was selected.');
+        }
+      }
+      if (!mounted || activeRequestId != requestId) return;
+      setState(() => _imageProgressLabel = task == 'edit'
+          ? 'Editing the selected source image locally…'
+          : 'Generating a new image locally…');
+      final result = task == 'edit'
+          ? await NativeInferenceService.editImage(
+              activation: Map<String, dynamic>.from(activation),
+              sourceAssetId: sourceAssetId!,
+              prompt: prompt,
+              mode: 'edit',
+              requestId: requestId,
+              conversationId: conversationId,
+              abortTrigger: abortTrigger.future,
+            )
+          : await NativeInferenceService.generateImage(
+              activation: Map<String, dynamic>.from(activation),
+              prompt: prompt,
+              requestId: requestId,
+              conversationId: conversationId,
+              abortTrigger: abortTrigger.future,
+            );
+      if (!mounted || activeRequestId != requestId) return;
+      final asset = result['asset'];
+      if (asset is! Map || asset['asset_id'] is! String) {
+        throw const FormatException('Image generation completed without an asset reference.');
+      }
+      final assetId = asset['asset_id'] as String;
+      setState(() => _imageProgressLabel = 'Loading the generated image into this conversation…');
+      final outputBytes = await NativeInferenceService.getChatImageBytes(
+        assetId: assetId,
+        requestId: requestId,
+        conversationId: conversationId,
+      );
+      if (!mounted || activeRequestId != requestId) return;
+      final assistantText = task == 'edit'
+          ? 'Image edit completed. Save it to keep it in your local image library.'
+          : 'Image generated. Save it to keep it in your local image library.';
+      final transcriptContent = '$assistantText\n\n[MYAGENT_IMAGE_ASSET:$assetId]';
+      setState(() {
+        conversationMessages = [
+          ...conversationMessages,
+          {
+            'role': 'assistant',
+            'content': assistantText,
+            'image_asset_id': assetId,
+            'image_bytes': outputBytes,
+            'image_saved': false,
+            'request_id': requestId,
+            'model_id': result['model_id'],
+          },
+        ];
+        _imageProgressLabel = 'Image ready in this conversation.';
+        _selectedImageSourceAssetId = null;
+        _selectedImageSourceLabel = null;
+        _selectedImageSourceBytes = null;
+      });
+      final saved = await TaskService.appendConversationMessage(
+        conversationId,
+        role: 'assistant',
+        content: transcriptContent,
+        requestId: requestId,
+      );
+      if (!saved && mounted) {
+        debugPrint('CHAT IMAGE: assistant image reference was not persisted');
+      }
+      await _loadImageModels();
+    } catch (error) {
+      final cancelled = abortTrigger.isCompleted;
+      final diagnostic = error.toString().replaceAll(RegExp(r'\\s+'), ' ').trim();
+      final safeDiagnostic = diagnostic.length > 240 ? diagnostic.substring(0, 240) : diagnostic;
+      debugPrint('CHAT IMAGE FAILURE request_id=$requestId cancelled=$cancelled detail=$safeDiagnostic');
+      if (mounted && activeRequestId == requestId) {
+        final message = cancelled
+            ? 'Image request cancelled. The original/source image was not modified.'
+            : 'Image request failed: $safeDiagnostic';
+        setState(() {
+          conversationMessages = [
+            ...conversationMessages,
+            {'role': 'assistant', 'content': message},
+          ];
+        });
+        await TaskService.appendConversationMessage(
+          conversationId,
+          role: 'assistant',
+          content: message,
+          requestId: requestId,
+        );
+      }
+    } finally {
+      if (mounted && activeRequestId == requestId) {
+        setState(() {
+          activeRequestId = null;
+          taskRunning = false;
+          _taskCancellationInProgress = false;
+          _imageAbortTrigger = null;
+          _imageProgressLabel = null;
+        });
+      }
+    }
   }
 
   Future<void> _pickChatAttachment() async {
@@ -1654,6 +2006,16 @@ class _AgentShellState extends State<AgentShell> {
   Future<void> sendMessage() async {
     final text = controller.text.trim();
     final attachment = _pendingChatAttachment;
+    if (_imageComposerEnabled) {
+      if (_computerUseEnabled) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Image mode cannot run inside Computer Use.')),
+        );
+        return;
+      }
+      await _sendImageGenerationPrompt();
+      return;
+    }
     if ((text.isEmpty && attachment == null) || taskRunning) return;
     final submittedConversationId = activeConversationId;
     final selectedProvider = _selectedChatProvider();
@@ -2559,6 +2921,12 @@ class _AgentShellState extends State<AgentShell> {
   }
 
   Future<void> cancelActiveTask() async {
+    final imageAbortTrigger = _imageAbortTrigger;
+    if (imageAbortTrigger != null && taskRunning) {
+      if (!imageAbortTrigger.isCompleted) imageAbortTrigger.complete();
+      if (mounted) setState(() => _taskCancellationInProgress = true);
+      return;
+    }
     final requestId = activeRequestId;
     if (requestId == null || !taskRunning || _taskCancellationInProgress)
       return;
@@ -2697,6 +3065,24 @@ class _AgentShellState extends State<AgentShell> {
                           setState(() => _pendingChatAttachment = null),
                       onProviderChanged: (id) =>
                           setState(() => selectedChatProviderId = id),
+                      imageModels: _imageModels,
+                      selectedImageModelId: _selectedImageModelId,
+                      onImageModelChanged: (id) =>
+                          setState(() => _selectedImageModelId = id),
+                      imageComposerEnabled: _imageComposerEnabled,
+                      onImageComposerChanged: (enabled) => setState(() {
+                        _imageComposerEnabled = enabled;
+                        if (enabled) _computerUseEnabled = false;
+                      }),
+                      imageTaskMode: _imageTaskMode,
+                      onImageTaskModeChanged: (mode) =>
+                          setState(() => _imageTaskMode = mode),
+                      selectedImageSourceLabel: _selectedImageSourceLabel,
+                      onChooseImageSource: _chooseSavedChatImage,
+                      onClearImageSource: _clearSelectedChatImage,
+                      imageProgressLabel: _imageProgressLabel,
+                      conversationId: activeConversationId,
+                      onSaveGeneratedImage: _saveGeneratedChatImage,
                     ),
                   ),
                 ],
@@ -2749,6 +3135,19 @@ class AgentHome extends StatelessWidget {
   final String? pendingAttachmentName;
   final List<int>? pendingAttachmentImageBytes;
   final VoidCallback? onClearAttachment;
+  final List<Map<String, dynamic>> imageModels;
+  final String? selectedImageModelId;
+  final ValueChanged<String?> onImageModelChanged;
+  final bool imageComposerEnabled;
+  final ValueChanged<bool> onImageComposerChanged;
+  final String imageTaskMode;
+  final ValueChanged<String> onImageTaskModeChanged;
+  final String? selectedImageSourceLabel;
+  final VoidCallback onChooseImageSource;
+  final VoidCallback onClearImageSource;
+  final String? imageProgressLabel;
+  final String? conversationId;
+  final Future<void> Function(String, String, String)? onSaveGeneratedImage;
 
   const AgentHome({
     super.key,
@@ -2787,6 +3186,19 @@ class AgentHome extends StatelessWidget {
     this.pendingAttachmentName,
     this.pendingAttachmentImageBytes,
     this.onClearAttachment,
+    this.imageModels = const [],
+    this.selectedImageModelId,
+    required this.onImageModelChanged,
+    this.imageComposerEnabled = false,
+    required this.onImageComposerChanged,
+    this.imageTaskMode = 'auto',
+    required this.onImageTaskModeChanged,
+    this.selectedImageSourceLabel,
+    required this.onChooseImageSource,
+    required this.onClearImageSource,
+    this.imageProgressLabel,
+    this.conversationId,
+    this.onSaveGeneratedImage,
     this.conversationStarted = false,
   });
 
@@ -2995,6 +3407,19 @@ class AgentHome extends StatelessWidget {
                       ],
                     ),
                   ),
+                UnifiedImageChatControls(
+                  enabled: imageComposerEnabled,
+                  onEnabledChanged: onImageComposerChanged,
+                  models: imageModels,
+                  selectedModelId: selectedImageModelId,
+                  onModelChanged: onImageModelChanged,
+                  taskMode: imageTaskMode,
+                  onTaskModeChanged: onImageTaskModeChanged,
+                  selectedSourceLabel: selectedImageSourceLabel,
+                  onChooseSource: onChooseImageSource,
+                  onClearSource: onClearImageSource,
+                  progressLabel: imageProgressLabel,
+                ),
                 const SizedBox(height: 4),
                 LayoutBuilder(
                   builder: (context, constraints) {
@@ -3255,6 +3680,8 @@ class AgentHome extends StatelessWidget {
                     error: conversationError,
                     onRetry: onRetryConversation,
                     isAssistantLoading: taskRunning,
+                    conversationId: conversationId,
+                    onSaveImage: onSaveGeneratedImage,
                   ),
                   const SizedBox(height: 28),
                   composer,
@@ -3308,6 +3735,8 @@ class AgentHome extends StatelessWidget {
                     expand: true,
                     showEmptyState: false,
                     isAssistantLoading: taskRunning,
+                    conversationId: conversationId,
+                    onSaveImage: onSaveGeneratedImage,
                   ),
                 ),
               ],
