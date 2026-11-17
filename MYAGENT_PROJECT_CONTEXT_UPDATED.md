@@ -1,3 +1,12 @@
+## 2026-11-17 — Batch 4 Ruff findings addressed in source; local rerun pending
+
+- Developer installed Ruff 0.17.5 in the Backend virtual environment and ran the six-file focused lint command. The first run reported **24 findings** (13 auto-fixable), including import formatting, unnecessary UTF-8 encode arguments, deprecated asyncio timeout alias use, broad capability-resolution exception handling, intentional `ValueError` type-contract checks and a nested test context manager.
+- Reviewed and updated the affected Backend adapter, capability registry, image-generation API and adapter test on `main`. Capability-resolution paths now catch `CapabilityResolutionError` rather than blind `Exception`; validation APIs retain their established `ValueError` contract with explicit `TRY004` suppressions.
+- Source commits: `92454a0d039bd12f5d5aae179e7bca43e6ee5360`, `9f1b765c3148716c08c48f58a54b0a96bc6160e1`, `de2e77f1e222e33627cf1b9553ea7dfe4162370f`, `3e645f0d36faef67e53210830d4c7dcbc69d5c9b`.
+- Developer-reported `git diff --check` completed without output. Ruff has **not yet been rerun** against these corrections; no lint PASS is claimed. Focused unit tests and compileall must also be rerun after pulling the new commits.
+- The local `git status` output contains runtime/request data and a local Xcode scheme modification; none of these are part of the source commits. The Desktop Dart formatter diff remains unreviewed because the supplied diff command used paths relative to `backend/` instead of `../desktop/`.
+- **Status:** Ruff correction committed; local lint/test revalidation pending; Batch 4 remains not accepted.
+
 ## 2026-11-17 — Batch 4 compile and Desktop service tests (developer-reported)
 
 - Targeted Backend `compileall`: PASS (no errors).
