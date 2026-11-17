@@ -115,6 +115,19 @@ class ChatAssetManagerTests(unittest.TestCase):
             (_PNG, "image/png"),
         )
 
+    def test_completed_request_can_clear_inputs_while_preserving_generated_output(self):
+        source = self._create(_PNG, "image/png")
+        generated = self._create(
+            _PNG, "image/png", purpose="generated", source_asset_id=source["asset_id"]
+        )
+        self.assertEqual(
+            self.manager.clear_request("request-1", purpose="input"),
+            1,
+        )
+        with self.assertRaisesRegex(ChatAssetError, "asset_not_found"):
+            self._get_metadata(source["asset_id"])
+        self.assertEqual(self._get_bytes(generated["asset_id"]), (_PNG, "image/png"))
+
     def test_transient_assets_are_bound_to_exact_request_and_conversation(self):
         asset = self._create(_PNG, "image/png")
         with self.assertRaisesRegex(ChatAssetError, "asset_not_found"):
