@@ -481,3 +481,5 @@
 
 - Scoped formatter check reported PASS (2 files, 0 changed) after the developer formatted the test file. Focused widget test: 3 passed; full analyzer: 108 info diagnostics and no warnings/errors shown.
 - The test formatting edit remains local and awaits diff review/synchronization to main.
+
+- Synchronized the reviewed formatting-only cleanup in `desktop/test/unified_image_chat_controls_test.dart` to `main` (`181c319216a84405079cd9b31e10df0d2fe0e647`).
