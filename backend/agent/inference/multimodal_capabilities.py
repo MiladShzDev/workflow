@@ -68,7 +68,7 @@ class LocalModelRef:
             ):
                 raise ValueError(f"invalid_{field_name}")
         if not isinstance(self.scope, ExecutionScope):
-            raise ValueError("invalid_execution_scope")
+            raise ValueError("invalid_execution_scope")  # noqa: TRY004 - stable validation contract
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,9 +80,9 @@ class CapabilityEvidence:
 
     def __post_init__(self) -> None:
         if not isinstance(self.task, MultimodalTask):
-            raise ValueError("invalid_capability_task")
+            raise ValueError("invalid_capability_task")  # noqa: TRY004 - stable validation contract
         if not isinstance(self.state, CapabilityEvidenceState):
-            raise ValueError("invalid_capability_evidence_state")
+            raise ValueError("invalid_capability_evidence_state")  # noqa: TRY004 - stable validation contract
         for field_name in ("source", "evidence_id"):
             value = getattr(self, field_name)
             if (
@@ -101,11 +101,11 @@ class LocalModelCapabilityProfile:
 
     def __post_init__(self) -> None:
         if not isinstance(self.model, LocalModelRef):
-            raise ValueError("invalid_model_reference")
+            raise ValueError("invalid_model_reference")  # noqa: TRY004 - stable validation contract
         if self.model.scope is not ExecutionScope.LOCAL:
             raise ValueError("remote_execution_forbidden")
         if not isinstance(self.evidence, tuple):
-            raise ValueError("capability_evidence_must_be_tuple")
+            raise ValueError("capability_evidence_must_be_tuple")  # noqa: TRY004 - stable validation contract
         if any(not isinstance(item, CapabilityEvidence) for item in self.evidence):
             raise ValueError("invalid_capability_evidence")
         tasks = [item.task for item in self.evidence]
@@ -122,9 +122,9 @@ class ManualCapabilitySelection:
 
     def __post_init__(self) -> None:
         if not isinstance(self.model, LocalModelRef):
-            raise ValueError("invalid_model_reference")
+            raise ValueError("invalid_model_reference")  # noqa: TRY004 - stable validation contract
         if not isinstance(self.task, MultimodalTask):
-            raise ValueError("invalid_capability_task")
+            raise ValueError("invalid_capability_task")  # noqa: TRY004 - stable validation contract
         if self.model.scope is not ExecutionScope.LOCAL:
             raise ValueError("remote_execution_forbidden")
 
@@ -141,7 +141,7 @@ class MultimodalExecutionPolicy:
 
     def __post_init__(self) -> None:
         if not isinstance(self.allow_remote, bool) or not isinstance(self.allow_fallback, bool):
-            raise ValueError("invalid_execution_policy_flag")
+            raise ValueError("invalid_execution_policy_flag")  # noqa: TRY004 - stable validation contract
         if self.scope is not ExecutionScope.LOCAL or self.allow_remote:
             raise ValueError("remote_execution_forbidden")
         if self.routing is not RoutingMode.MANUAL:
@@ -170,7 +170,7 @@ class MultimodalCapabilityRegistry:
 
     def register(self, profile: LocalModelCapabilityProfile) -> None:
         if not isinstance(profile, LocalModelCapabilityProfile):
-            raise ValueError("invalid_capability_profile")
+            raise ValueError("invalid_capability_profile")  # noqa: TRY004 - stable validation contract
         key = (
             profile.model.runtime_id,
             profile.model.model_id,
