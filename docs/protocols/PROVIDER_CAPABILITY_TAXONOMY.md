@@ -26,6 +26,9 @@ Runtime capability is established separately through the persisted capability-pr
 | `voice-input` | Accept spoken/voice input. |
 | `voice-output` | Produce spoken/audio responses. |
 | `multimodal-input` | Accept more than one input modality in the same interaction. |
+| `audio-analysis` | Analyze audio beyond transcription, such as classification or acoustic understanding. |
+| `video-understanding` | Interpret video frames or temporal video content. |
+| `embeddings` | Produce vector embeddings for semantic retrieval or similarity. |
 
 ## Evidence semantics
 

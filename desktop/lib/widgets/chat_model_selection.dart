@@ -220,7 +220,8 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
   @override
   Widget build(BuildContext context) {
     final query = _searchController.text.trim().toLowerCase();
-    final width = MediaQuery.sizeOf(context).width;
+    final viewport = MediaQuery.sizeOf(context);
+    final width = viewport.width;
     return Dialog(
       key: const ValueKey<String>('chat-model-selection-dialog'),
       backgroundColor: MyAgentTokens.surfaceRaised,
@@ -232,7 +233,7 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
       ),
       child: SizedBox(
         width: width < 760 ? width - 56 : 720,
-        height: 620,
+        height: (viewport.height - 56).clamp(320.0, 620.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -447,7 +448,6 @@ class ChatModelChip extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        key: const ValueKey<String>('chat-model-chip-surface'),
         borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
         onTap: enabled ? onTap : null,
         child: AnimatedContainer(
