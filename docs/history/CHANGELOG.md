@@ -1,3 +1,11 @@
+## 2026-11-17 — Desktop post-fix analyzer and focused image-chat revalidation
+
+- Developer pulled `main` through `6c48861ae6b027d9cbe91bc1d7c9fa4bed3b2b69`.
+- Developer-reported `flutter analyze --no-pub`: **110 info diagnostics, 0 warnings, 0 errors**. Remaining infos are still open for scoped review; analyzer is not recorded as fully clean.
+- Developer-reported focused image asset/task policy/unified controls/native inference/ConversationTimeline test command: **102/102 passed**.
+- Earlier full Flutter suite evidence remains **603/603 PASS** and was not rerun in this update; formatter evidence remains limited to the 11 targeted files.
+- Batch 6 remains open pending real Apple Silicon MLX and full device/end-to-end acceptance. Exact evidence is in `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — Desktop image-chat analyzer warning fixes
 
 - Fixed the post-`await` `BuildContext` lifecycle check in the generated-image save flow and removed analyzer-confirmed unnecessary non-null assertions in image attachment handling.
