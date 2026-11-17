@@ -1,3 +1,11 @@
+## 2026-11-16 — Multimodal Chat Batch 1 architecture and capability contracts
+
+- Accepted ADR-083: local-only execution, manual exact model/runtime selection and highest-quality target; remote execution, automatic routing, substitution and fallback are prohibited.
+- Added Backend typed capability evidence/profile/selection contracts and a deterministic registry. Only verified capability evidence for the exact selected local model/runtime can be admitted.
+- Existing Local GGUF/Ollama text and image-understanding paths are retained. No accepted local image-generation or image-editing runtime was found in the reviewed source; both remain unavailable.
+- Added `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md` and `docs/roadmap/MULTIMODAL_CHAT_DELIVERY_PLAN.md`. Asset Management, generation/editing engines and unified Chat orchestration remain future batches.
+- Focused Backend tests, compile checks and local validation are pending. This does not close or accept Native Inference / Phase 25.7. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-16 — Gemma 3 Debug image request confirmed; CLI/UI presentation fixes committed (LOCAL RERUN PENDING)
 
 - Developer-reported macOS Debug build completed and launched with the fresh Xcode 27.2 candidate. The app bundle contains `llama-cli`, `llama-server`, `llama-gguf`, `whisper-cli`, and candidate/staged payload metadata.
