@@ -3424,7 +3424,7 @@ class AgentHome extends StatelessWidget {
                 const SizedBox(width: 8),
                 const Expanded(
                   child: Text(
-                    'Chat with powerful cloud and local ai models',
+                    'Add specialist models and choose one for each message',
                     style: TextStyle(
                       color: MyAgentTokens.textSecondary,
                       fontSize: 12,
@@ -3517,6 +3517,18 @@ class AgentHome extends StatelessWidget {
                             );
                           })
                           .toList(growable: false),
+                    ),
+                  ),
+                if (selectedProviderIds.isNotEmpty && selectedProviderId == null)
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
+                    child: Text(
+                      'Select one model chip to activate it for the next message.',
+                      key: ValueKey<String>('chat-active-model-guidance'),
+                      style: TextStyle(
+                        color: MyAgentTokens.textMuted,
+                        fontSize: 10,
+                      ),
                     ),
                   )
                 else if (!providersLoading && providers.isNotEmpty)

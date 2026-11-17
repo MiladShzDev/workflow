@@ -473,12 +473,18 @@ class ChatModelChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = specialty.color;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
-        onTap: enabled ? onTap : null,
-        child: AnimatedContainer(
+    return Semantics(
+      button: true,
+      selected: active,
+      label: '$label, ${specialty.label}${active ? ', active for next message' : ''}',
+      child: Tooltip(
+        message: active ? 'Active for the next message' : 'Select for the next message',
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+            onTap: enabled ? onTap : null,
+            child: AnimatedContainer(
           duration: MyAgentTokens.animationStandard,
           padding: const EdgeInsets.fromLTRB(11, 6, 5, 6),
           decoration: BoxDecoration(
@@ -529,6 +535,8 @@ class ChatModelChip extends StatelessWidget {
                 icon: Icon(Icons.close_rounded, size: 13, color: color),
               ),
             ],
+          ),
+            ),
           ),
         ),
       ),
