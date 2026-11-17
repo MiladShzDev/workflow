@@ -1,3 +1,10 @@
+## 2026-11-16 — Define local multimodal Chat Batch 1
+
+- Added ADR-083 and the multimodal Chat contract: local-only execution, manual exact model/runtime selection, highest-quality target and no automatic fallback.
+- Added a typed Backend capability registry that admits only verified task capability evidence for the exact selected local model/runtime. It does not discover, rank, load or dispatch models.
+- Documented the separate Asset Management, image-generation, image-editing, unified Chat and E2E delivery batches. Existing GGUF/Ollama vision paths and Computer Use isolation are unchanged.
+- Local Backend test/compile validation remains pending; no PASS is claimed.
+
 ## 2026-11-16 — Normalize local GGUF text output and improve image attachment UI
 
 - Prevented llama.cpp CLI startup/help framing and leading `Assistant:` labels from leaking into ordinary Local Chat responses; the text CLI now requests non-conversation output.
