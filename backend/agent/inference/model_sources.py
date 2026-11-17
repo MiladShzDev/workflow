@@ -114,6 +114,7 @@ class ModelSourceReference:
     license_id: str | None = None
     source_url: str | None = None
     provenance_url: str | None = None
+    expected_git_sha1: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.source_kind, ModelSourceKind):
@@ -130,9 +131,12 @@ class ModelSourceReference:
             object.__setattr__(self, "revision", validate_hugging_face_revision(self.revision))
             if self.artifact_filename is None:
                 raise ModelSourceValidationError("Hugging Face sources require an explicit artifact filename")
-            filename = _required_text(self.artifact_filename, "artifact_filename", max_length=255)
-            if filename in {".", ".."} or "/" in filename or "\\" in filename or filename.startswith("."):
-                raise ModelSourceValidationError("artifact_filename must be a simple filename")
+            filename = _required_text(self.artifact_filename, "artifact_filename", max_length=512)
+            if (
+                filename.startswith("/") or "\\" in filename
+                or any(part in {"", ".", ".."} or part.startswith(".") for part in filename.split("/"))
+            ):
+                raise ModelSourceValidationError("artifact_filename must be a safe relative path")
             object.__setattr__(self, "artifact_filename", filename)
         else:
             normalized_id = _required_text(self.model_id, "local_model_path", max_length=4096)
@@ -141,6 +145,13 @@ class ModelSourceReference:
 
         if self.expected_sha256 is not None:
             object.__setattr__(self, "expected_sha256", validate_sha256(self.expected_sha256))
+        if self.expected_git_sha1 is not None and (
+            not isinstance(self.expected_git_sha1, str)
+            or not re.fullmatch(r"[0-9a-fA-F]{40}", self.expected_git_sha1)
+        ):
+            raise ModelSourceValidationError("expected_git_sha1 must be a 40-character Git object hash")
+        if self.expected_git_sha1 is not None:
+            object.__setattr__(self, "expected_git_sha1", self.expected_git_sha1.lower())
         if self.license_id is not None:
             object.__setattr__(self, "license_id", _required_text(self.license_id, "license_id", max_length=128))
         if self.source_url is not None:
@@ -151,4 +162,7 @@ class ModelSourceReference:
     @property
     def review_metadata_complete(self) -> bool:
         """Whether the minimum provenance/license/integrity fields are present."""
-        return bool(self.license_id and self.source_url and self.provenance_url and self.expected_sha256)
+        return bool(
+            self.license_id and self.source_url and self.provenance_url
+            and (self.expected_sha256 or self.expected_git_sha1)
+        )
