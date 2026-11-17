@@ -705,7 +705,7 @@ The developer's `compileall` command produced no reported errors. The assistant 
   - `tests/test_hugging_face_review.py`
   - `tests/test_native_inference_download_api.py`
   - `desktop/test/native_inference_service_test.dart`
-- Desktop service now accepts optional `packageType='mlx_image'`; existing GGUF callers retain the default.
+- Desktop service now exposes optional `packageType='mlx_image'`, downloaded image inventory, exact model activation and transient image generation; existing GGUF callers retain the default.
 - The assistant did not execute Python, Flutter, Dart, formatter, analyzer, model downloads or generation. No local validation PASS is claimed.
 - Required Backend commands from `backend/`:
   ```bash
