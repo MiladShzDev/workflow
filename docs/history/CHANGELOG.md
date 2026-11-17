@@ -1,3 +1,7 @@
+## 2026-11-17 — Chat picker multi-specialty test assertion
+
+- Corrected the Widget test to expect the same Provider label in both Text and Coding groups when it declares both capabilities. Commit: `16db089089432ed512adc3e3f6f77759c8f24683`. Local revalidation pending.
+
 ## 2026-11-17 — Chat picker Widget test synchronization follow-up
 
 - Replaced unbounded `pumpAndSettle()` calls inside the specialty-picker Widget test with bounded 500 ms pumps after dialog and scroll interactions. The developer-reported initial run timed out at `pumpAndSettle()`; the fix awaits local revalidation.
