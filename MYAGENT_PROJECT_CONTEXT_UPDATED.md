@@ -1,3 +1,9 @@
+## 2026-11-17 — ADR-085 Chat picker source review update
+
+- Latest Desktop implementation/test commit: `01eb3abf142f1e09c7029f15f53e38b3c7899e9b`; taxonomy/design synchronization commit: `38a31a10860d6b2ea430b980b63073ec5aad1511`.
+- Provider inventory is refreshed when opening the picker; exactly one explicitly active model is required. Text/vision selection requires a text-chat path; unsupported modality sections remain disabled.
+- Local focused Flutter validation and macOS visual QA are still pending. No PASS is claimed.
+
 ## 2026-11-17 — ADR-085 Chat model picker implementation committed
 
 - Added the ordinary Chat `+ Add Model` picker, canonical capability-based specialty groups and specialty-coloured outlined model chips. Multiple models can be present in one conversation; exactly one must be explicitly activated for a message.

@@ -1,3 +1,9 @@
+## 2026-11-17 — ADR-085 Chat picker source review update
+
+- Desktop implementation is committed through `01eb3abf142f1e09c7029f15f53e38b3c7899e9b`; Provider taxonomy and design status synchronization is committed through `38a31a10860d6b2ea430b980b63073ec5aad1511`.
+- Opening the picker refreshes enabled Providers; model selection remains explicit and single-target. Unsupported specialties are visible but disabled.
+- Focused Flutter validation and macOS visual QA remain pending.
+
 ## 2026-11-17 — ADR-085 Chat model picker implementation
 
 - The ordinary Chat Composer now has a source implementation for `+ Add Model`, capability-grouped specialty sections and specialty-coloured model chips.
