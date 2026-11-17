@@ -434,3 +434,11 @@ Package downloads distinguish authentication/access denial, rate limiting, timeo
 - Existing GGUF catalog behavior remains the default. The visible Native Inference catalog is still GGUF-focused; image-model discovery, file selection, activation controls and model-specific status presentation are not yet implemented in this screen.
 - Backend image-generation inventory/activation/generation APIs are documented in `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`. Unified Chat UI and model selection remain a later batch.
 - Desktop format/tests and the local Apple Silicon runtime/generation workflow remain pending.
+
+
+## 2026-11-17 — Image model lifecycle service bindings (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Existing Local AI Setup package download helper now routes a detail payload marked `package_type=mlx_image` with `image_files` through the same resumable Hugging Face package task endpoint. It accepts either source SHA-256 or Git blob SHA-1 metadata and keeps `gguf` as the default.
+- `NativeInferenceService` exposes `listDownloadedImageGenerationModels` and `activateImageGenerationModel` for the new local image model inventory/activation API. Activation deliberately reports `capability_state=declared`, `generation_enabled=false` and `model_loaded=false` until a real generation succeeds.
+- Added Desktop service regression tests for image package task routing, inventory listing and exact revision activation. The existing visible catalog still searches/displays GGUF models; image model discovery, file-list presentation and activation controls remain a UI integration task.
+- Local Dart formatting and Flutter tests remain pending.
