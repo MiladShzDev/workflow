@@ -92,7 +92,7 @@ A multimodal request must carry:
 - opaque managed asset identifiers for image input, where required;
 - a versioned quality profile identifier supported by that adapter.
 
-Do not place raw local filesystem paths in the Chat transcript, API response, provider context or telemetry. Batch 2 adds the Backend ChatAssetManager and authenticated local asset API: transient inputs/generated results use request-bound opaque IDs, and generated outputs persist only after explicit user save. The existing GGUF/Ollama inference endpoints still accept their legacy Base64 payloads; migration to asset IDs belongs to later Chat orchestration. This lifecycle does not itself enable generation/editing.
+Do not place raw local filesystem paths in the Chat transcript, API response, provider context or telemetry. Batch 2 adds the Backend ChatAssetManager and authenticated local asset API: transient inputs/generated results use request-bound opaque IDs, and generated outputs persist only after explicit user save. Batch 5 integrates the MLX-Gen image-generation/editing path with these opaque asset IDs and the ordinary Chat timeline. Existing GGUF/Ollama text and image-understanding paths remain unchanged and continue to use their established attachment contracts.
 
 ## 7. Failure and lifecycle semantics
 
@@ -124,11 +124,13 @@ No failure category permits cloud fallback, automatic model substitution or a se
 |---|---|---|
 | Text generation | Local GGUF and Local Ollama adapters exist | Existing behavior retained |
 | Image understanding | GGUF vision and Ollama vision paths exist with capability checks | Existing behavior retained; registry contract added |
-| Image generation | MLX-Gen 0.38.0 adapter, managed model-package reuse, exact activation and transient output API are committed; local validation and real Apple Silicon generation are pending | Source implementation exists; capability remains unaccepted until successful real generation registers exact model/runtime evidence |
+| Image generation | MLX-Gen 0.38.0 adapter, managed model-package reuse, exact activation, transient output API and Batch 5 Chat composer/timeline integration are committed; new Desktop/Backend local validation and real Apple Silicon generation are pending | Source implementation exists; capability remains unaccepted until successful real generation registers exact model/runtime evidence |
 | Image editing | MLX-Gen 0.38.0 image-to-image/edit and latent-variation adapter, capability-gated API and source/output asset lineage are committed; focused Backend tests are reported passing; real Apple Silicon runtime/visual validation remains pending | Source implementation exists; capability remains unaccepted until the exact selected model completes a real local edit and registers verified evidence |
-| Chat asset lifecycle | Backend ChatAssetManager, authenticated local API, transient ownership/TTL and explicit generated-output save | Backend lifecycle source committed; local validation and inference/UI integration pending |
+| Chat asset lifecycle | Backend ChatAssetManager, authenticated local API, transient ownership/TTL, explicit generated-output save and Desktop asset client/reuse picker are committed | Source integration exists; Batch 5 local validation and Batch 6 persistence/restart acceptance remain pending |
 
 Do not mark image generation/editing as supported because a model catalog or Web provider declares it. The relevant local engine, model lifecycle, security review and real-model validation must exist first. Auto capability mode never auto-selects a model; a model must be selected explicitly before dispatch.
+
+Batch 5 adds a user-visible ordinary Chat image mode. Its exact model selection is manual; Auto capability only infers generate versus source-edit from whether a source image is attached/reused and chooses a supported edit mode from that selected model. This is not automatic model routing and does not make unverified capabilities executable.
 
 ## 10. Delivery sequence
 
