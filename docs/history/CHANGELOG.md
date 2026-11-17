@@ -465,3 +465,9 @@
 - Formatter dry-run found 101 of 118 files would change; no mass-formatting changes were applied. Formatter gate remains open.
 - Prior analyzer result: 110 infos, no warnings/errors.
 - Hardware MLX, performance/RAM, visual quality, offline/failure/cancellation and complete ordinary-Chat acceptance remain pending. Batch 6 is not accepted.
+
+## 2026-11-17 — Desktop image-chat dropdown deprecation fix (LOCAL REVALIDATION PENDING)
+
+- Triaged the full developer-provided analyzer output: 110 info diagnostics, no warnings/errors. Kept unrelated legacy/style diagnostics out of this bounded patch.
+- Replaced deprecated `DropdownButtonFormField.value` usage in the model and task selectors with `initialValue`; selection-sensitive keys preserve externally driven changes. Added a widget regression for model/task selection updates.
+- Commits: `5819a21bdab18b9734aec9ad0d0eae33f48ddbaf`, `b802cd98a83c2ab7699e78e22f2e576649de2fcc`. Local validation after these commits is pending.
