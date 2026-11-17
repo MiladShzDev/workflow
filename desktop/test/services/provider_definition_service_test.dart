@@ -138,7 +138,10 @@ void main() {
     final provider = (await ProviderDefinitionService.list()).single;
     expect(provider['capabilities'], isNot(contains('vision')));
     expect(provider['capabilities'], isNot(contains('image-input')));
-    expect(provider['configuration'], isNot(contains('mmproj_path')));
+    expect(
+      (provider['configuration'] as Map).containsKey('mmproj_path'),
+      isFalse,
+    );
   });
 
   test('list validates dynamic provider definitions', () async {
