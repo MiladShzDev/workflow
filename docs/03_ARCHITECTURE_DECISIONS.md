@@ -1,4 +1,27 @@
-## ADR-083 — Local-only manually selected multimodal Chat capability boundary (2026-11-16; BATCH 1 SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## ADR-084 — Request-bound Chat Asset Management and explicit generated-output persistence (2026-11-17; BATCH 2 SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** ADR-081/082 preserve transient ordinary Chat image-understanding inputs, while ADR-083 defines managed opaque asset references as the target boundary for multimodal inference. The repository had no separate Chat asset lifecycle. Reusing Computer Use's `VisualEvidenceStore` would mix unrelated ownership, approval, retention and model-boundary rules. Persisting every generated image automatically would also make image creation a hidden filesystem side effect.
+
+**Decision:**
+1. Add a dedicated Backend `ChatAssetManager` for ordinary Chat images. It is separate from Computer Use evidence storage and does not grant Provider/model adapters filesystem authority.
+2. Generate cryptographically random opaque asset IDs. Every transient asset is bound to the exact request and conversation identity; raw local paths are never returned to Chat, Providers, or API clients.
+3. Keep input images and generated outputs transient in process memory by default. Enforce JPEG/PNG/WebP, 4 MiB encoded size, 8192-pixel axis, 4,194,304 decoded-pixel, 64-entry and 16 MiB aggregate transient limits, a 15-minute TTL, and one concurrent raster decode per manager. Decode one frame through pinned Pillow; reject animated images.
+4. Persist only internally marked generated outputs, and only after an explicit authenticated Desktop save action. User input assets cannot be persisted through this boundary. Store durable outputs beneath the configured app-state root in a private `assets/` directory, with 256-entry / 512 MiB aggregate quotas, SHA-256 manifest integrity and atomic staging-directory publication. Saved outputs remain until explicit deletion.
+5. Record one optional source asset ID for generated/edit outputs. A transient source must have the same request/conversation owner; a previously saved source may be reused.
+6. Provide authenticated local-only metadata/content/save/delete/list APIs. Content responses are `no-store` and `nosniff`. No remote transfer, automatic persistence or cloud sync is allowed.
+7. Keep existing GGUF/Ollama Base64 inference routes unchanged in this batch; later orchestration integrates opaque asset references. Computer Use remains text-only and continues using its own evidence store.
+
+**Rationale:** This separates ordinary Chat asset ownership from Computer Use, prevents accidental persistence of user inputs, makes generated-output saving an explicit user action, and bounds both raster decode and retained memory/disk usage. Atomic publication and manifest digests prevent partial outputs from being treated as completed assets.
+
+**Consequences:** Batch 2 provides a Backend lifecycle and API, not a complete Chat UX. The Flutter attachment path and current inference payloads are not yet migrated to asset IDs. Image generation/editing remain unavailable until dedicated local adapters and capability evidence are accepted. Cancellation/timeout orchestration must delete request-owned transient assets; TTL and process shutdown provide cleanup backstops.
+
+**Protocol:** `docs/backend/CHAT_ASSET_MANAGEMENT_CONTRACT.md` and `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`.
+
+**Status:** Backend manager, authenticated API, pinned decoder dependency and focused regression tests are committed on `main`. Developer-local tests/compile and diff-check are pending; no PASS is claimed.
+
+---
+
+## ADR-083 — Local-only manually selected multimodal Chat capability boundary (2026-11-16; BATCH 1 FOCUSED LOCAL VALIDATION CONFIRMED — DEVELOPER-REPORTED)
 
 **Context:** ADR-081/082 establish bounded local image understanding in ordinary Chat, but no unified task/model selection contract exists for text generation, image understanding, image generation and image editing. The existing Web Provider capability taxonomy is service-level metadata and must not be mistaken for a verified local runtime capability. Native Inference also remains subject to its separate release/model lifecycle gates.
 
