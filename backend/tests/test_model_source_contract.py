@@ -64,6 +64,31 @@ class ModelSourceContractTests(unittest.TestCase):
         )
         self.assertTrue(ref.review_metadata_complete)
 
+    def test_nested_hugging_face_file_can_use_git_blob_integrity(self):
+        ref = ModelSourceReference(
+            source_kind=ModelSourceKind.HUGGING_FACE,
+            trust_tier=ModelTrustTier.USER_SUPPLIED,
+            model_id="org/model",
+            revision="a" * 40,
+            artifact_filename="transformer/config/model_config.json",
+            expected_git_sha1="C" * 40,
+            license_id="mit",
+            source_url="https://huggingface.co/org/model",
+            provenance_url="https://huggingface.co/org/model/commit/" + "a" * 40,
+        )
+        self.assertEqual(ref.expected_git_sha1, "c" * 40)
+        self.assertTrue(ref.review_metadata_complete)
+
+    def test_nested_hugging_face_file_rejects_traversal(self):
+        with self.assertRaises(ModelSourceValidationError):
+            ModelSourceReference(
+                source_kind=ModelSourceKind.HUGGING_FACE,
+                trust_tier=ModelTrustTier.USER_SUPPLIED,
+                model_id="org/model",
+                revision="a" * 40,
+                artifact_filename="transformer/../outside.json",
+            )
+
     def test_metadata_urls_reject_non_https_credentials_and_fragments(self):
         base = dict(
             source_kind=ModelSourceKind.OLLAMA,
