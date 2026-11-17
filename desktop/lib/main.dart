@@ -250,6 +250,7 @@ class _AgentShellState extends State<AgentShell> {
   }
 
   Future<void> _chooseSavedChatImage() async {
+    if (taskRunning) return;
     try {
       final assets = await ChatImageAssetService.listSavedImages();
       if (!mounted) return;
@@ -313,6 +314,7 @@ class _AgentShellState extends State<AgentShell> {
   }
 
   void _clearSelectedChatImage() {
+    if (taskRunning) return;
     setState(() {
       _selectedImageSourceAssetId = null;
       _selectedImageSourceLabel = null;
@@ -379,6 +381,10 @@ class _AgentShellState extends State<AgentShell> {
       return;
     }
     final attachment = _pendingChatAttachment;
+    final selectedSourceAssetId = _selectedImageSourceAssetId;
+    final selectedSourceBytes = _selectedImageSourceBytes;
+    final selectedSourceLabel = _selectedImageSourceLabel;
+    final taskSelection = _imageTaskMode;
     final attachmentIsImage = attachment != null && attachment['kind'] == 'image';
     if (attachment != null && !attachmentIsImage) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -391,10 +397,10 @@ class _AgentShellState extends State<AgentShell> {
     final imageClient = http.Client();
     final imageBytes = attachmentIsImage
         ? Uint8List.fromList((attachment!['bytes'] as List).cast<int>())
-        : _selectedImageSourceBytes;
+        : selectedSourceBytes;
     final sourceLabel = attachmentIsImage
         ? attachment!['name']?.toString() ?? 'Attached image'
-        : _selectedImageSourceLabel;
+        : selectedSourceLabel;
     String? task;
     String? completedAssetId;
     setState(() {
@@ -436,9 +442,9 @@ class _AgentShellState extends State<AgentShell> {
       if (activation is! Map<String, dynamic>) {
         throw const FormatException('Image model activation returned an invalid selection.');
       }
-      final hasSource = _selectedImageSourceAssetId != null || attachmentIsImage;
+      final hasSource = selectedSourceAssetId != null || attachmentIsImage;
       task = ChatImageTaskPolicy.resolveTask(
-        selection: _imageTaskMode,
+        selection: taskSelection,
         hasSourceImage: hasSource,
       );
       String? sourceAssetId;
@@ -459,7 +465,7 @@ class _AgentShellState extends State<AgentShell> {
           );
           sourceAssetId = uploaded['asset_id'] as String;
         } else {
-          sourceAssetId = _selectedImageSourceAssetId;
+          sourceAssetId = selectedSourceAssetId;
         }
         final editing = activation['image_editing'];
         final modes = editing is Map ? editing['modes'] : null;
@@ -3081,11 +3087,14 @@ class _AgentShellState extends State<AgentShell> {
                       providersLoading: loadingChatProviders,
                       conversationStarted: conversationStarted,
                       computerUseEnabled: _computerUseEnabled,
-                      onComputerUseChanged: (enabled) => setState(() {
-                        _computerUseEnabled = enabled;
-                        if (enabled) _imageComposerEnabled = false;
-                        if (!enabled) _pendingChatAttachment = null;
-                      }),
+                      onComputerUseChanged: (enabled) {
+                        if (taskRunning) return;
+                        setState(() {
+                          _computerUseEnabled = enabled;
+                          if (enabled) _imageComposerEnabled = false;
+                          if (!enabled) _pendingChatAttachment = null;
+                        });
+                      },
                       onPickAttachment: _pickChatAttachment,
                       pendingAttachmentName:
                           _pendingChatAttachment?['name']?.toString(),
@@ -3101,10 +3110,12 @@ class _AgentShellState extends State<AgentShell> {
                           setState(() => selectedChatProviderId = id),
                       imageModels: _imageModels,
                       selectedImageModelId: _selectedImageModelId,
-                      onImageModelChanged: (id) =>
-                          setState(() => _selectedImageModelId = id),
+                      onImageModelChanged: (id) {
+                        if (!taskRunning) setState(() => _selectedImageModelId = id);
+                      },
                       imageComposerEnabled: _imageComposerEnabled,
                       onImageComposerChanged: (enabled) {
+                        if (taskRunning) return;
                         setState(() {
                           _imageComposerEnabled = enabled;
                           if (enabled) _computerUseEnabled = false;
@@ -3112,8 +3123,9 @@ class _AgentShellState extends State<AgentShell> {
                         if (enabled) unawaited(_loadImageModels());
                       },
                       imageTaskMode: _imageTaskMode,
-                      onImageTaskModeChanged: (mode) =>
-                          setState(() => _imageTaskMode = mode),
+                      onImageTaskModeChanged: (mode) {
+                        if (!taskRunning) setState(() => _imageTaskMode = mode);
+                      },
                       selectedImageSourceLabel: _selectedImageSourceLabel,
                       onChooseImageSource: _chooseSavedChatImage,
                       onClearImageSource: _clearSelectedChatImage,
