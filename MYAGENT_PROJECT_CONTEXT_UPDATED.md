@@ -1,3 +1,14 @@
+### Multimodal Chat Batch 1 — local-only capability contracts committed — 2026-11-16 (LOCAL VALIDATION PENDING)
+
+- Reviewed the current architecture, ADR-081/082, Chat Attachment Contract, Native Inference delivery plan, existing provider capability taxonomy and actual local GGUF/Ollama inference adapters.
+- Accepted ADR-083: execution local-only; exact model/runtime selection manual; highest-quality target; no cloud, automatic routing, substitution or fallback.
+- Added a separate typed Backend multimodal capability registry. Admission requires verified task evidence bound to the exact local `runtime_id`, `model_id`, runtime fingerprint and model fingerprint. The registry does not discover, rank, load or dispatch models.
+- Existing Local GGUF/Ollama text and image-understanding paths remain unchanged. No accepted local image-generation or image-editing runtime was established; those capabilities remain unavailable pending dedicated engine, Asset Management, orchestration and real-model validation.
+- Computer Use remains text-only; Workspace mutations remain behind ActionProtocol → ActionValidator → ActionExecutor. Native Inference / Phase 25.7 remains OPEN / NOT ACCEPTED.
+- Source commits: capability contract `196991f8c5e1132612349c7ca2c179bd3fc7fd50`, fingerprint/type hardening `d0219fe88f906a169609268eb2889810158c6576`, `8a229b47b9bc7a28ea38f7c1388a5bea67b162c2`; tests `300b70f813c90df39d258cf96d0b1875c9c3b7fb`, `8ae23a7a5e905e2022ef9d801e76b6d42765a96a`, `a3f39f71340f9276ed6d9c5b359122b2f98ed187`, `597083a3b1ba542b404feff175a8039125c55506`.
+- Protocol `5214fa831d41f45e7f615fba3a8cbca61200dff7` (fingerprint clarification `261be6d2a0a959aab69496f51fa607f3d980027b`); roadmap `c1c9d5ba1fc6833992c597860f34d85068ac7f2d`; ADR `440b60b7ccee34fa305f9d5766c43f630e7e5cf8` (identity clarification `1e7aa46f12f40a72773988f0876e6bec2577ae6e`).
+- Local tests, compile check and Desktop/runtime integration remain pending. See `docs/history/VALIDATION_LOG.md`.
+
 ### Gemma 3 Debug image request confirmed; local output and attachment presentation fixes committed — 2026-11-16 (LOCAL RERUN PENDING)
 
 - Developer-reported fresh macOS Debug app build/launch succeeded with the Xcode 27.2 candidate. The app bundle contains all four staged executables (`llama-cli`, `llama-server`, `llama-gguf`, `whisper-cli`) plus candidate/staged metadata.
