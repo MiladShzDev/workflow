@@ -1,3 +1,33 @@
+## 2026-11-17 — Chat vision sidecar and Composer layout batch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Desktop source now discovers one regular adjacent GGUF projector separately from the main model, stores it as `configuration.mmproj_path`, and enriches local GGUF Provider capabilities with `vision`/`image-input`. Missing or ambiguous sidecars do not enable the GGUF vision attachment path.
+- Provider management and the `+ Add Model` picker display the projector separately; it remains excluded as a standalone model. The Local Image Mode toggle was removed from the Chat Composer; vision image attachments use the selected Provider automatically.
+- Selected-model chips now sit below the dark prompt field, as a sibling surface inside the outer glass Composer frame.
+- Added regression source for provider registration/list enrichment, Provider detail display, picker vision admission/sidecar label, image attachment gating, removed Composer toggle and chip layout.
+- **Validation status: NOT RUN by assistant.** Run the focused Flutter commands below from `desktop/`; then run the full suite and analyzer as needed. No formatter, test, analyzer, real-model or macOS visual PASS is claimed.
+
+  ```bash
+  dart format --output=none --set-exit-if-changed \
+    lib/main.dart lib/models/chat_attachment_policy.dart \
+    lib/services/provider_definition_service.dart \
+    lib/widgets/chat_model_selection.dart lib/screens/provider_panel.dart \
+    test/models/chat_attachment_policy_test.dart \
+    test/services/provider_definition_service_test.dart \
+    test/screens/provider_panel_dynamic_test.dart \
+    test/screens/agent_home_provider_selector_test.dart
+  flutter test \
+    test/models/chat_attachment_policy_test.dart \
+    test/services/provider_definition_service_test.dart \
+    test/screens/provider_panel_dynamic_test.dart \
+    test/screens/agent_home_provider_selector_test.dart
+  flutter analyze --no-pub \
+    lib/main.dart lib/models/chat_attachment_policy.dart \
+    lib/services/provider_definition_service.dart \
+    lib/widgets/chat_model_selection.dart lib/screens/provider_panel.dart
+  ```
+
+- After software validation, macOS visual QA must confirm the selected-model rail is outside the dark prompt field, inside the glass frame; Provider and Add Model screens must show main GGUF and projector as separate artifacts. A real GGUF image turn still requires verified `llama-server` and successful model/runtime evidence.
+
 ## 2026-11-17 — ADR-085 Chat picker and related Desktop regression suite passed (DEVELOPER-REPORTED)
 
 - Developer pulled `main` from `2377d0665` to `5199c2b7f` with `git pull --ff-only origin main`.
