@@ -1,10 +1,19 @@
+## 2026-11-17 — Multimodal Chat Batch 2 Asset Management source committed (local validation pending)
+
+- Added the dedicated Backend `ChatAssetManager` and authenticated local API, isolated from Computer Use's `VisualEvidenceStore`.
+- Transient JPEG/PNG/WebP assets use opaque IDs bound to exact request/conversation identity, one-frame bounded Pillow decoding, 4 MiB / 4,194,304-pixel limits, 64-entry / 16 MiB aggregate memory limits and 15-minute TTL.
+- User inputs and generated results remain transient by default. Only internally marked generated outputs can be persisted, and only after explicit authenticated Desktop save; durable output uses a private app-state directory, atomic publication, SHA-256 integrity and 256-entry / 512 MiB quotas. Saved assets remain until explicit deletion.
+- Added source lineage, symlink/traversal protection, partial-write/staging cleanup, local list/metadata/content/save/delete endpoints and app expiry/shutdown cleanup.
+- Existing GGUF/Ollama inference requests still use their legacy Base64 payloads; Flutter integration and generation/editing runtimes are not part of this batch. Computer Use remains text-only.
+- Focused manager/API tests are committed but developer-local tests, compileall and diff-check are pending; no PASS is claimed. See ADR-084, `docs/backend/CHAT_ASSET_MANAGEMENT_CONTRACT.md`, `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-16 — Multimodal Chat Batch 1 focused validation and whitespace check confirmed
 
 - Accepted ADR-083: local-only execution, manual exact model/runtime selection and highest-quality target; remote execution, automatic routing, substitution and fallback are prohibited.
 - Added Backend typed capability evidence/profile/selection contracts and a deterministic registry. Only verified capability evidence for the exact selected local model/runtime and immutable artifact fingerprints can be admitted.
 - Existing Local GGUF/Ollama text and image-understanding paths are retained. No accepted local image-generation or image-editing runtime was found in the reviewed source; both remain unavailable.
-- Added `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md` and `docs/roadmap/MULTIMODAL_CHAT_DELIVERY_PLAN.md`. Asset Management, generation/editing engines and unified Chat orchestration remain future batches.
-- Developer-reported local Backend validation: `python -m unittest tests.test_multimodal_capabilities -v` — **11/11 passed**; targeted `python -m compileall -q agent/inference/multimodal_capabilities.py tests/test_multimodal_capabilities.py` completed without error; and `git diff --check 570a090178ac0b71d5e8eb7a9ffe057c27e9b6d0..HEAD` exited with no output (**PASS**). This closes only the focused Batch 1 contract/tests and whitespace checks; it does not close or accept Native Inference / Phase 25.7. Desktop/runtime integration, Asset Management, image generation/editing engines and E2E remain pending. See `docs/history/VALIDATION_LOG.md`.
+- Added `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md` and `docs/roadmap/MULTIMODAL_CHAT_DELIVERY_PLAN.md`. Batch 2 Asset Management source/tests are now committed with developer-local validation pending; generation/editing engines and unified Chat orchestration remain future batches.
+- Developer-reported local Backend validation: `python -m unittest tests.test_multimodal_capabilities -v` — **11/11 passed**; targeted `python -m compileall -q agent/inference/multimodal_capabilities.py tests/test_multimodal_capabilities.py` completed without error; and `git diff --check 570a090178ac0b71d5e8eb7a9ffe057c27e9b6d0..HEAD` exited with no output (**PASS**). This closes only the focused Batch 1 contract/tests and whitespace checks; it does not close or accept Native Inference / Phase 25.7. Batch 2 Asset Management source/tests are now committed but local validation and inference/UI integration remain pending; image generation/editing engines and E2E remain pending. See `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-16 — Gemma 3 Debug image request confirmed; CLI/UI presentation fixes committed (LOCAL RERUN PENDING)
 
