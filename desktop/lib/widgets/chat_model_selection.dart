@@ -267,6 +267,8 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
     final query = _searchController.text.trim().toLowerCase();
     final viewport = MediaQuery.sizeOf(context);
     final width = viewport.width;
+    final selectedModelCount = _selectedByTask.values.toSet().length;
+    final selectedRoleCount = _selectedByTask.length;
     return Dialog(
       key: const ValueKey<String>('chat-model-selection-dialog'),
       backgroundColor: MyAgentTokens.surfaceRaised,
@@ -342,7 +344,7 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
                 children: [
                   Expanded(
                     child: Text(
-                      '${_selectedByTask.values.toSet().length} models · ${_selectedByTask.length} task roles selected',
+                      '$selectedModelCount model${selectedModelCount == 1 ? '' : 's'} · $selectedRoleCount task role${selectedRoleCount == 1 ? '' : 's'} selected',
                       style: const TextStyle(color: MyAgentTokens.textSecondary),
                     ),
                   ),
