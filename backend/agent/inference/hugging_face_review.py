@@ -152,6 +152,7 @@ class HuggingFaceMetadataReviewService:
             license_id=license_id,
             source_url=source_url,
             provenance_url=provenance_url,
+            expected_git_sha1=git_sha1,
         )
         return {
             "model_id": reference.model_id,
@@ -164,7 +165,7 @@ class HuggingFaceMetadataReviewService:
             "license_id": reference.license_id,
             "source_url": reference.source_url,
             "provenance_url": reference.provenance_url,
-            "review_metadata_complete": bool(reference.expected_sha256 or git_sha1),
+            "review_metadata_complete": reference.review_metadata_complete,
             "download_started": False,
             "generation_enabled": False,
         }
