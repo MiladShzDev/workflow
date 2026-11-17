@@ -156,6 +156,10 @@ class HuggingFaceModelPackageDownloader:
             # original GGUF-only lifecycle; preserve their resumability.
             if isinstance(prior, dict):
                 prior.setdefault("package_type", "gguf")
+                if isinstance(prior.get("files"), list):
+                    for prior_file in prior["files"]:
+                        if isinstance(prior_file, dict):
+                            prior_file.setdefault("git_sha1", None)
             if prior != manifest_data:
                 raise ModelPackageDownloadError("resume_manifest_mismatch")
         else:
