@@ -155,7 +155,7 @@ class MultimodalCapabilityRegistry:
     """Resolve only the exact user-selected local model and verified task."""
 
     def __init__(self) -> None:
-        self._profiles: dict[tuple[str, str], LocalModelCapabilityProfile] = {}
+        self._profiles: dict[tuple[str, str, str, str], LocalModelCapabilityProfile] = {}
 
     def register(self, profile: LocalModelCapabilityProfile) -> None:
         if not isinstance(profile, LocalModelCapabilityProfile):
