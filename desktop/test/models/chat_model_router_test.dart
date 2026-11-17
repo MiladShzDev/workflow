@@ -69,6 +69,29 @@ void main() {
     );
   });
 
+  test('one Provider may fill both text and vision roles without fan-out', () {
+    const selected = {
+      'text': 'vision-model',
+      'vision': 'vision-model',
+    };
+
+    final textTarget = ChatModelRouter.candidates(
+      providers: providers,
+      selectedProviderByTask: selected,
+      task: ChatModelTask.text,
+    );
+    final visionTarget = ChatModelRouter.candidates(
+      providers: providers,
+      selectedProviderByTask: selected,
+      task: ChatModelTask.vision,
+    );
+
+    expect(textTarget, hasLength(1));
+    expect(visionTarget, hasLength(1));
+    expect(textTarget.single['id'], 'vision-model');
+    expect(visionTarget.single['id'], 'vision-model');
+  });
+
   test('does not fan out when task roles point to different providers', () {
     const selected = {
       'text': 'text-model',
