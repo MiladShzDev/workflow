@@ -1,3 +1,21 @@
+## 2026-11-17 — Batch 4 Backend compile and Desktop service test validation (developer-reported; lint/format review pending)
+
+- Developer-reported Backend syntax compilation completed without errors:
+  ```bash
+  python -m compileall -q \
+    agent/inference/image_generation_mlx.py \
+    agent/inference/multimodal_capabilities.py \
+    api/image_generation.py \
+    tests/test_image_generation_mlx.py \
+    tests/test_image_generation_api.py \
+    tests/test_multimodal_capabilities.py
+  ```
+- Ruff was **not run**: the shell returned `zsh: command not found: ruff`. This is an unavailable-tool result, not a lint pass or a source lint failure. The pinned Backend runtime requirements do not currently include Ruff.
+- Developer ran `dart format --set-exit-if-changed` on `lib/services/native_inference_service.dart` and `test/native_inference_service_test.dart`; formatter reported **2 files changed**. These are local modifications and have not yet been reviewed or committed to `main`.
+- Developer-reported Desktop test result: `flutter test test/native_inference_service_test.dart` — **71 tests passed** (`All tests passed!`).
+- Evidence provenance: terminal output supplied by the developer; the assistant did not execute local commands.
+- **Status:** Backend compile PASS; focused Desktop tests PASS; Ruff pending; formatter-produced source diff requires review before it can be applied to `main`; full-range diff-check and real Apple Silicon image-editing/inpainting acceptance remain pending.
+
 ## 2026-11-17 — Batch 4 focused Backend image-editing validation passed (developer-reported; full batch pending)
 
 - Developer supplied the local Backend unittest output after pulling the duplicate-empty-profile registration fix on `main`.
