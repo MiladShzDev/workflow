@@ -101,5 +101,40 @@ class NativeInferenceModelDownloadApiTests(unittest.TestCase):
         self.assertEqual(response.json()["detail"]["code"], "MODEL_ARTIFACT_DIGEST_MISMATCH")
 
 
+    def test_routes_mlx_image_package_through_existing_managed_download_tasks(self):
+        from agent.inference.hugging_face_review import HuggingFaceMetadataReviewService
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "models").mkdir()
+            manager = type("Manager", (), {})()
+            manager.start = AsyncMock(return_value={
+                "task_id": "a" * 32, "status": "queued", "package_type": "mlx_image",
+            })
+            payload = {
+                "repo_id": "org/image-model",
+                "revision": "c" * 40,
+                "files": [{
+                    "filename": "model_index.json",
+                    "expected_sha256": "b" * 64,
+                    "size_bytes": 64,
+                }],
+                "consent_granted": True,
+                "package_type": "mlx_image",
+            }
+            with patch.dict(os.environ, {"MYAGENT_APP_STATE_ROOT": str(root)}, clear=True), patch(
+                "api.native_inference._get_hugging_face_download_token", return_value="hf_abcdefghij123456"
+            ), patch.object(
+                HuggingFaceMetadataReviewService, "review", new_callable=AsyncMock,
+                return_value={"review_metadata_complete": True, "expected_sha256": "b" * 64},
+            ), patch("api.native_inference._get_hf_model_package_tasks", return_value=manager):
+                response = self.client.post("/api/v1/native-inference/hugging-face/model-download-tasks", json=payload)
+
+            self.assertEqual(response.status_code, 202)
+            manager.start.assert_awaited_once()
+            self.assertEqual(manager.start.await_args.kwargs["package_type"], "mlx_image")
+            self.assertEqual(manager.start.await_args.kwargs["files"][0]["filename"], "model_index.json")
+
+
 if __name__ == "__main__":
     unittest.main()
