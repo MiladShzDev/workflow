@@ -18,11 +18,18 @@
 | File class | Formats | Eligible model/runtime | Dispatch |
 |---|---|---|---|
 | UTF-8 text/reference | TXT, Markdown, JSON, CSV, XML, YAML, HTML, CSS, common source files, TOML, INI, LOG, SQL, common build files and text dotfiles | Local GGUF and Local Ollama | Decode strict UTF-8, reject NUL, append JSON-escaped untrusted reference content to the current prompt |
-| Image | JPEG, PNG, WebP | Local GGUF | Existing verified one-shot `llama-server` + main GGUF + unique valid adjacent `mmproj` path (ADR-081) |
+| Image | JPEG, PNG, WebP | Local GGUF with separately registered adjacent `mmproj` | Existing verified one-shot `llama-server` + main GGUF + unique valid adjacent `mmproj` path (ADR-081); Desktop enables this only for the selected vision-capable Provider |
 | Image | JPEG, PNG, WebP | Local Ollama | Only when the selected model's live `/api/show` response includes `vision`; Backend checks active Request immediately before image-bearing `/api/generate` |
 | Other / unimplemented | PDF, Office, archives, audio, video, GIF, unknown extensions and other binary formats | None currently | Selectable, but sending returns `Not supported` |
 
 Remote/API Providers currently have no ordinary Chat attachment transport contract and therefore return `Not supported` for attachments. Do not silently drop an attachment and continue the prompt as if the file was received.
+
+### GGUF model/projector registration and Composer capability
+
+- The main GGUF and its auxiliary `mmproj` are distinct files. Desktop stores the main file in `configuration.model_path` and the associated sidecar in `configuration.mmproj_path`; the projector is never registered as a second runnable Provider or concatenated into the main model path.
+- A local GGUF Provider is listed under Image understanding only when exactly one adjacent regular `.gguf` projector with an `mmproj`/`projector` filename marker is present. The Provider list and `+ Add Model` picker show the sidecar filename separately from the main model.
+- With that vision-capable Provider explicitly active, attaching a supported image uses the existing GGUF vision endpoint automatically. There is no separate Local Image Mode switch. A GGUF without an associated sidecar rejects image attachments before dispatch.
+- Backend remains authoritative: it revalidates the main model, unique adjacent projector, packaged vision executable and image payload before starting inference. UI metadata does not replace runtime verification.
 
 ## 3. Local Ollama image request
 
