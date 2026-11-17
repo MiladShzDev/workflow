@@ -1,8 +1,8 @@
 import base64
 import os
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 from unittest.mock import patch
 
 from agent.inference.chat_asset_manager import ChatAssetError, ChatAssetManager
