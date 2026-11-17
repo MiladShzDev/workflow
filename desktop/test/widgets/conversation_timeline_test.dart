@@ -67,7 +67,9 @@ void main() {
     expect(find.byType(Image), findsOneWidget);
   });
 
-  testWidgets('renders a generated assistant image without exposing its asset marker', (tester) async {
+  testWidgets(
+    'renders a generated assistant image without exposing its asset marker',
+    (tester) async {
     const assetId = 'ast_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
     final imageBytes = base64Decode(
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC0lEQVR42mP8/x8AAwMCAO+/6XcAAAAASUVORK5CYII=',
@@ -99,7 +101,7 @@ void main() {
         ),
       ),
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(
       find.byKey(const ValueKey<String>('conversation-generated-image-$assetId')),
@@ -117,7 +119,8 @@ void main() {
     expect(savedAssetId, assetId);
     expect(savedRequestId, 'request-1');
     expect(savedConversationId, 'conversation-1');
-  });
+    },
+  );
 
   testWidgets('shows loading and retryable error states', (tester) async {
     await tester.pumpWidget(
