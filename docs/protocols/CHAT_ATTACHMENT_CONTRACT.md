@@ -58,7 +58,7 @@ Required local commands and manual acceptance checks are tracked in `docs/histor
 
 ## 8. Image generation/editing and unified multimodal contract
 
-The current attachment contract covers input selection and the existing Local GGUF/Ollama image-understanding paths only. It does **not** establish image generation or image editing support. Those capabilities remain unavailable until a verified local engine/model adapter and the separate managed Asset Management lifecycle are implemented.
+The current attachment contract covers input selection and the existing Local GGUF/Ollama image-understanding paths only. Batch 2 now provides a separate Backend ChatAssetManager with request-bound transient assets and explicit persistence for generated outputs, but the existing inference endpoints still use their legacy Base64 payloads until later Chat orchestration. It does **not** establish image generation or image editing support. Those capabilities remain unavailable until verified local engine/model adapters, integration and capability-specific validation are complete.
 
 The target local-only/manual-selection/highest-quality policy, exact model/runtime capability evidence, no-fallback behavior and delivery gates are defined in `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md` (ADR-083). Do not interpret Web Provider catalog declarations or a model's advertised capability as proof that a local runtime can execute generation/editing.
 
