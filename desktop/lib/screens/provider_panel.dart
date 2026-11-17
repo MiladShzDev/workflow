@@ -254,9 +254,10 @@ class _ProviderPanelState extends State<ProviderPanel> {
               final modelPath = model['path'] as String;
               final modelId = model['model_id'] as String;
               final projectorPath = ProviderDefinitionService.findAdjacentProjectorPath(modelPath);
-              final projectorName = projectorPath == null
-                  ? null
-                  : projectorPath.replaceAll(String.fromCharCode(92), '/').split('/').last;
+              final projectorName = projectorPath
+                  ?.replaceAll(String.fromCharCode(92), '/')
+                  .split('/')
+                  .last;
               final slug = modelId.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
               final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
               return ListTile(
@@ -264,7 +265,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
                 title: Text(modelId),
                 subtitle: Text([
                   'Downloaded · ${model['size_bytes']?.toString() ?? 'size unknown'} bytes',
-                  if (projectorName != null) 'Vision sidecar · $projectorName',
+                  ? 'Vision sidecar · $projectorName',
                 ].join(' · ')),
                 onTap: () => Navigator.pop(dialogContext, {
                   'id': 'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}',
