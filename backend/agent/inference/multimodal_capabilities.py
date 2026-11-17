@@ -177,9 +177,18 @@ class MultimodalCapabilityRegistry:
             profile.model.runtime_fingerprint,
             profile.model.model_fingerprint,
         )
-        if key in self._profiles:
-            raise ValueError("capability_profile_already_registered")
-        self._profiles[key] = profile
+        existing = self._profiles.get(key)
+        if existing is None:
+            self._profiles[key] = profile
+            return
+        merged = {item.task: item for item in existing.evidence}
+        for item in profile.evidence:
+            if item.task in merged:
+                raise ValueError("capability_profile_already_registered")
+            merged[item.task] = item
+        self._profiles[key] = LocalModelCapabilityProfile(
+            profile.model, tuple(merged[task] for task in sorted(merged, key=lambda item: item.value)),
+        )
 
     def resolve(self, selection: ManualCapabilitySelection) -> CapabilityEvidence:
         if not isinstance(selection, ManualCapabilitySelection):
