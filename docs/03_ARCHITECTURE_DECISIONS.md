@@ -1,3 +1,24 @@
+## ADR-085 amendment — Task-role model activation and deterministic Chat routing (2026-11-17; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** The initial ADR-085 rule of one active Provider per message prevented a conversation from keeping its text, image-understanding and image-generation models simultaneously ready. The existing image-generation pipeline was present in AgentShell but its Composer controls and callbacks were not connected. A single active Provider also made a vision-capable model compete with a text model even when each served a different task.
+
+**Decision:**
+1. Replace one global active Provider ID with an explicit in-memory mapping of task role to Provider ID. The initial executable roles are `text` and `vision`; one exact Provider is assigned per role. The same Provider may occupy both roles.
+2. Route ordinary text and supported text-file messages only to the exact `text` role. Route image attachments only to the exact local `vision` role; GGUF vision remains gated by separate `mmproj_path` metadata. Missing assignments fail closed.
+3. Keep all assigned task-role models selected and visible in the same conversation. The Composer rail shows each unique Provider once; removing a Provider removes all of its task-role assignments but does not mutate the Provider definition.
+4. Surface the existing downloaded local image-generation inventory in the same Composer. The user explicitly selects the exact image model/revision; Generate/Edit invokes the existing local activation, task-policy, asset-management and cancellation path. It never routes through a text Provider endpoint.
+5. Keep one exact target per operation. No fan-out, ensemble, model ranking, silent substitution or fallback is introduced. Ambiguous or missing task assignments are blocked.
+6. Preserve Computer Use as a separate execution mode with its existing local Ollama/API-vision eligibility and approval boundary.
+
+**Rationale:** Task-role assignment lets the conversation keep distinct specialists available without conflating their capabilities or dispatching every message to every selected model. It also makes the existing local image-generation path usable from the same Composer while retaining exact-model choice, local-only asset handling and deterministic dispatch.
+
+**Consequences:** Desktop state now stores task-role assignments rather than one active Provider. Provider refresh prunes invalid role assignments; conversation switches reset them. Image generation remains a separate typed local inference path, but its model selection and actions are available in the ordinary Chat Composer. Local Flutter validation and macOS visual QA are still pending.
+
+**Protocol:** `docs/protocols/CHAT_MODEL_SELECTION_CONTRACT.md`.
+
+**Status:** Source and regression tests committed on `main`; local validation pending.
+
+---
 ## ADR-085 status update — Desktop source committed
 
 Initial Desktop picker/chip source is committed on main; developer-local Flutter validation and macOS visual QA are pending.
