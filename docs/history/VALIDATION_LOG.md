@@ -15,7 +15,7 @@
 - Pillow dependency: `a05fa8a0add00a7b964abb414f65466cea903fd9`.
 - Shared image-input limits: `676a76dfe0e4fa710221af3e99116b8f12b8da62`; manager tests: `2c82b3165d539bc0db52b3ef2520ff0a18e447f3` (request-scoped cancellation regression).
 - API tests: `e655bb13dac10cb39e763cc3dbee2aecbb12eafe`.
-- Contract: `001e74a328fcd1fbdd9ccd8f84d6be18a47a04cb`; ADR-084: `ee842a38a49379c8ff619669386962d36d7b5f04`; multimodal protocol: `5e24ddb5ed5954f1d6551e7ee9293a2963ed741a`; attachment protocol: `b505a4a93512bd9e93261701a89da254a5d3b67d`; roadmap: `01490bfa0cca4236165e0af9c517775cbd659a85`; system architecture: `00de2b03bb5e5c14d56456561b84a7b049e1ba03`.
+- Contract: `25f91de2e07c7f0777052b285f3af4c2a6effecd`; ADR-084: `ee842a38a49379c8ff619669386962d36d7b5f04`; multimodal protocol: `5e24ddb5ed5954f1d6551e7ee9293a2963ed741a`; attachment protocol: `b505a4a93512bd9e93261701a89da254a5d3b67d`; roadmap: `01490bfa0cca4236165e0af9c517775cbd659a85`; system architecture: `00de2b03bb5e5c14d56456561b84a7b049e1ba03`.
 
 **Commands required locally from `backend/` (not run by the assistant):**
 ```bash
