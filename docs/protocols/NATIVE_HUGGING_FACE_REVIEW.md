@@ -102,3 +102,11 @@ The Hugging Face model catalog preserves the Hub's gated metadata (gated: true, 
 MYAGENT must not simulate or submit acceptance of Hugging Face terms. Hugging Face documents that gated access requests are submitted from the browser; automatic approval may grant access immediately, while manual approval requires the repository author to approve the request. The app's in-dialog confirmation is only the user's instruction to retry; the Hub remains authoritative. A subsequent access-denied result keeps the package retry path available and reuses retained partial bytes only under the existing downloader safety checks. Public repositories do not show this additional dialog. See https://huggingface.co/docs/hub/models-gated.
 
 Regression coverage covers normalization of the Hub gated flag, propagation through catalog API metadata, and preservation by the Desktop catalog detail service. Local Backend/Flutter formatting, focused tests, analyzer and live gated-repository flow remain pending; no PASS is claimed.
+
+
+## 2026-11-17 — Nested model package source integrity
+
+- Metadata review accepts safe nested relative file paths for complete model snapshots, while rejecting absolute paths, backslashes, empty/dot/parent segments and hidden path components.
+- LFS-backed files continue to use source SHA-256. Non-LFS repository files use the pinned Hub Git `blobId` SHA-1 and exact file size; the downloader verifies the Git object header `blob <size>\\0` while streaming and records a computed SHA-256 after verification.
+- Typed `ModelSourceReference` now represents either SHA-256 or Git blob SHA-1 integrity while retaining license, source URL and immutable revision requirements. Package download accepts only source-reviewed digests.
+- This extension is used only by `package_type=mlx_image`; existing GGUF packages remain SHA-256 reviewed by default. Local validation is pending.
