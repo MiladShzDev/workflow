@@ -622,3 +622,12 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - Updated the test to assert each heading immediately after it becomes visible. Production code is unchanged.
 - Test-only commit: b44190494f9919987e8fe365749a5daec948ec05.
 - Pull latest main and rerun the focused eight-file suite. No PASS is claimed until the new local output confirms it. See docs/history/VALIDATION_LOG.md.
+
+
+## 2026-11-17 — Focused Chat/provider regression suite PASS (DEVELOPER-REPORTED)
+
+- Developer pulled `main` through commit `d57f01a43` and ran the focused eight-file Flutter regression command from `desktop/`.
+- Exact result: **45/45 tests passed** (`00:05 +45: All tests passed!`). The model-picker lazy-list test now passes along with the ChatModelRouter, image-generation controls, Vision provider, cancellation, provider panel, attachment policy, and provider-definition service tests.
+- The 22-package newer-version notice was informational; no dependency upgrades were performed.
+- This closes only the focused eight-file regression gate. It is not evidence of a full Desktop suite, analyzer/formatter pass, or platform/device acceptance.
+- Next validation: run the scoped Flutter analyzer command recorded in the project context. Formatter status for `provider_panel.dart` and `provider_panel_dynamic_test.dart` remains independently pending.
