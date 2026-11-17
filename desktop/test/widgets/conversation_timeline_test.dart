@@ -70,12 +70,21 @@ void main() {
   testWidgets('renders a generated assistant image without exposing its asset marker', (tester) async {
     const assetId = 'ast_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
     final imageBytes = base64Decode(
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/6XcAAAAASUVORK5CYII=',
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1LHAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/6XcAAAAASUVORK5CYII=',
     );
+    String? savedAssetId;
+    String? savedRequestId;
+    String? savedConversationId;
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: ConversationTimeline(
+            conversationId: 'conversation-1',
+            onSaveImage: (assetId, requestId, conversationId) async {
+              savedAssetId = assetId;
+              savedRequestId = requestId;
+              savedConversationId = conversationId;
+            },
             messages: [
               {
                 'role': 'assistant',
@@ -83,6 +92,7 @@ void main() {
                 'image_asset_id': assetId,
                 'image_bytes': imageBytes,
                 'image_saved': false,
+                'request_id': 'request-1',
               },
             ],
           ),
@@ -98,6 +108,15 @@ void main() {
     expect(find.text('Here is the generated result.'), findsOneWidget);
     expect(find.textContaining('MYAGENT_IMAGE_ASSET'), findsNothing);
     expect(find.byType(Image), findsOneWidget);
+    final saveButton = find.byKey(
+      const ValueKey<String>('save-generated-image-$assetId'),
+    );
+    expect(saveButton, findsOneWidget);
+    await tester.tap(saveButton);
+    await tester.pump();
+    expect(savedAssetId, assetId);
+    expect(savedRequestId, 'request-1');
+    expect(savedConversationId, 'conversation-1');
   });
 
   testWidgets('shows loading and retryable error states', (tester) async {
