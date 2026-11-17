@@ -445,3 +445,11 @@
 - Full `flutter test` passed: **603/603**.
 - The rerun confirms the generated-image timeline regression after the card and inner Image received distinct keys. Earlier failures were confined to the test fixture/assertion and are superseded by this passing run.
 - Formatter/analyzer follow-up, Backend full-suite validation and all real-model/macOS performance and end-to-end acceptance remain pending. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md`.
+
+
+## 2026-11-17 — Batch 6 full Desktop test rerun
+
+- Developer-reported full Desktop `flutter test`: **603/603 passed**.
+- Formatter dry-run found 101 of 118 files would change; no mass-formatting changes were applied. Formatter gate remains open.
+- Prior analyzer result: 110 infos, no warnings/errors.
+- Hardware MLX, performance/RAM, visual quality, offline/failure/cancellation and complete ordinary-Chat acceptance remain pending. Batch 6 is not accepted.
