@@ -27,10 +27,14 @@ _MANAGER_INIT_LOCK = threading.Lock()
 def _manager(request: Request) -> ChatAssetManager:
     manager = getattr(request.app.state, "chat_asset_manager", None)
     if isinstance(manager, ChatAssetManager):
+        from core.agent_container import container
+        container.chat_asset_manager = manager
         return manager
     with _MANAGER_INIT_LOCK:
         manager = getattr(request.app.state, "chat_asset_manager", None)
         if isinstance(manager, ChatAssetManager):
+            from core.agent_container import container
+            container.chat_asset_manager = manager
             return manager
         try:
             storage = ManagedInferenceStorage.from_environment()
@@ -41,6 +45,8 @@ def _manager(request: Request) -> ChatAssetManager:
             ) from exc
         manager = ChatAssetManager(storage.app_state_root)
         request.app.state.chat_asset_manager = manager
+        from core.agent_container import container
+        container.chat_asset_manager = manager
         return manager
 
 
