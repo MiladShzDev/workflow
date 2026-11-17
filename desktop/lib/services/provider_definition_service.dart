@@ -1,6 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:http/http.dart' as http;
+
+import '../models/gguf_artifact_policy.dart';
 
 class ProviderDefinitionService {
   static const String baseUrl = 'http://127.0.0.1:8765';
@@ -50,6 +53,39 @@ class ProviderDefinitionService {
       }
       return value;
     }).toList();
+  }
+
+  static Future<Map<String, dynamic>> createLocalGguf({
+    required String modelId,
+    required String modelPath,
+  }) async {
+    final normalizedId = modelId.trim();
+    final normalizedPath = modelPath.trim();
+    if (normalizedId.isEmpty || normalizedPath.isEmpty) {
+      throw ArgumentError('A model identifier and absolute file path are required.');
+    }
+    if (!File(normalizedPath).isAbsolute) {
+      throw ArgumentError('The GGUF model path must be absolute.');
+    }
+    final filename = normalizedPath.split(Platform.pathSeparator).last;
+    if (GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(filename)) {
+      throw ArgumentError('A multimodal projector is not a standalone chat model.');
+    }
+    final slug = normalizedId.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
+    final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
+    final id = 'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}';
+    return create(
+      id: id,
+      displayName: normalizedId,
+      providerType: 'local',
+      endpoint: 'http://127.0.0.1:8765/api/v1/native-inference/gguf/generate',
+      configuration: {
+        'model_kind': 'gguf',
+        'model_path': normalizedPath,
+        'body': {'model_path': normalizedPath, 'max_tokens': 512},
+      },
+      capabilities: const ['chat', 'text-generation'],
+    );
   }
 
   static Future<Map<String, dynamic>> create({
