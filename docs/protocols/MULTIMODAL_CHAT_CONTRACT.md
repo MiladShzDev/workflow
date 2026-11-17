@@ -1,6 +1,6 @@
 # Multimodal Chat Contract
 
-**Status:** Batch 1 contract baseline; capability registry source added; local validation pending
+**Status:** Batch 1 contract baseline and focused local validation confirmed (developer-reported); later delivery batches pending
 **Decision:** ADR-083
 **Scope:** Ordinary Chat orchestration for text, image understanding, image generation and image editing. This contract does not change Computer Use.
 
