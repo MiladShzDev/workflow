@@ -245,7 +245,7 @@ class ChatAssetManager:
             self._transient_bytes += len(validated)
             return dict(metadata)
 
-    def _safe_asset_root(self, *, create: bool) -> Path:
+    def _safe_asset_root(self, *, create: bool, missing_ok: bool = False) -> Path:
         root = self._app_state_root
         try:
             if not root.is_absolute():
@@ -269,6 +269,8 @@ class ChatAssetManager:
                 raise ChatAssetError("unsafe_asset_storage_directory")
             if not self._asset_root.exists():
                 if not create:
+                    if missing_ok:
+                        return resolved_root / "assets"
                     raise ChatAssetError("asset_storage_not_configured")
                 self._asset_root.mkdir(mode=0o700)
             info = self._asset_root.lstat()
@@ -530,7 +532,9 @@ class ChatAssetManager:
 
     def list_saved(self) -> list[dict[str, Any]]:
         with self._lock:
-            root = self._safe_asset_root(create=False)
+            root = self._safe_asset_root(create=False, missing_ok=True)
+            if not root.exists():
+                return []
             self._cleanup_staging_locked(root)
             result = []
             with os.scandir(root) as entries:
