@@ -56,12 +56,17 @@ This is a target, not a claim that all four capabilities currently work. Reposit
 - The adapter does not claim capability VERIFIED at activation. Only a successful real generation registers the exact model/runtime pair as verified.
 - See `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`. Until local and real-device checks pass, Batch 3 remains implementation-complete but not accepted.
 
-### Batch 4 — Local image editing runtime
+### Batch 4 — Local image editing runtime (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
-- Define image-to-image and inpainting operations over managed asset IDs.
-- Preserve source assets; publish a distinct output asset with lineage metadata.
-- Validate masks, dimensions, formats, resource limits and model compatibility.
-- Add cancellation, timeout, cleanup and real local edit tests.
+- [x] Extend the pinned MLX-Gen adapter with model-capability-gated image-to-image edit/reference and latent variation modes.
+- [x] Add an authenticated local edit endpoint accepting request-bound opaque source/mask asset IDs.
+- [x] Preserve source assets and publish a distinct generated output with source lineage; persistence remains explicit through the existing save API.
+- [x] Gate inpainting on explicit per-model masked-edit capability; validate source/mask ownership and dimensions and normalize white-repaint/black-preserve mask semantics.
+- [x] Reuse offline execution, serial concurrency, timeout, cancellation/process reaping and temporary cleanup.
+- [x] Add focused capability parser, registry and Desktop service regression source.
+- [ ] Run focused Backend tests, compileall, Ruff, Dart format, Flutter tests and diff-check locally.
+- [ ] Provision the pinned runtime and verify image-to-image and inpainting on exact models that report those capabilities; complete visual QA and save/reload checks.
+- [ ] Validate cancellation, timeout, low-memory refusal and offline network behavior on target Apple Silicon.
 
 ### Batch 5 — Unified Chat orchestration and UI
 
