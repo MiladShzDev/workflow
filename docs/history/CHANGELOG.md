@@ -2,7 +2,7 @@
 
 - Added a Backend authenticated API/asset lifecycle integration regression for generate → edit → explicit save → app-manager restart → saved-image reload. The test uses a deterministic fake adapter and is not a substitute for a real MLX-Gen run.
 - Added the Batch 6 acceptance protocol for full Backend/Flutter suites, Apple Silicon real-model validation, latency/RAM/quality/stability measurement, offline behavior, failure paths and one complete text + image-analysis + generation + edit conversation.
-- Commits: integration test `3d20aa626a0205f91cec415924ab8d6526cc6ca9`; acceptance protocol `a428c7eeec09646c40ef6f8fd5555f98a659ddf3`; roadmap `d00c267a92fa73bf04e8d938ce8f355f30b7d6f9`.
+- Commits: integration test `877a20404491b955d65b10b0bceb9a5e76b60c2c`; acceptance protocol `a428c7eeec09646c40ef6f8fd5555f98a659ddf3`; roadmap `d00c267a92fa73bf04e8d938ce8f355f30b7d6f9`.
 - Local test execution and all Apple Silicon/device acceptance remain pending. No Batch 6 PASS is claimed.
 
 ## 2026-11-17 — Batch 5 Unified Chat image integration (FOCUSED TESTS PASSED; FULL ACCEPTANCE PENDING)
