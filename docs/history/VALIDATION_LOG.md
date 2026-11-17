@@ -1,3 +1,12 @@
+## 2026-11-17 — Task-role picker Widget test failure and test-fixture correction
+
+## 2026-11-17 — Task-role picker Widget test failure and test-fixture correction
+
+- Developer ran the requested focused suite locally after pulling `c43303c7`: **43 tests passed and 1 failed**. The only failure was `chat model picker groups capabilities and adds removable specialty chips` in `desktop/test/screens/agent_home_provider_selector_test.dart`, at the call to `ensureVisible` for the Vision option.
+- Source review confirmed the dialog uses a lazy `ListView`; the Vision section was below the initial viewport and had not been built, so the finder returned no element. This was a test synchronization/scrolling defect, not evidence of a production routing failure.
+- Corrected the test to scroll the keyed picker list before finding and ensuring visibility of the Vision option. Test-only commit: `7eb2a085f9808f8822b5b5b112fa0ab9f9e0cd25`.
+- **Revalidation pending:** rerun the same focused suite locally. No PASS is claimed for the corrected test or suite until that rerun completes.
+
 ## 2026-11-17 — Task-role routing final source review follow-ups (LOCAL VALIDATION STILL PENDING)
 
 - Final source review follow-ups on `main`: task-role assignments are pruned against current executable capability/projector state on Provider refresh; conversation switches clear task-role assignments, selected image-generation model and unsaved source image; the unique selected Provider ID set is derived from the task-role map; Composer chips show their assigned role labels; the image-generation action is disabled unless the exact selected model remains in the downloaded inventory.
