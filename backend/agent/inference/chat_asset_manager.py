@@ -145,7 +145,7 @@ class ChatAssetManager:
         request_id: str,
         conversation_id: str,
     ) -> dict[str, Any]:
-        if purpose not in {"input", "generated"}:
+        if not isinstance(purpose, str) or purpose not in {"input", "generated"}:
             raise ChatAssetError("invalid_asset_purpose")
         if any(
             not isinstance(value, str) or not value.strip() or len(value) > 128
@@ -199,6 +199,7 @@ class ChatAssetManager:
                 "width": None,
                 "height": None,
                 "created_at": self._timestamp(now),
+                "expires_at": self._timestamp(expires),
                 "saved": False,
                 "source_asset_id": source_asset_id,
                 "request_id": request_id,
@@ -241,7 +242,7 @@ class ChatAssetManager:
             return resolved_assets
         except ChatAssetError:
             raise
-        except OSError as exc:
+        except (OSError, RuntimeError, ValueError) as exc:
             raise ChatAssetError("asset_storage_unavailable") from exc
 
     def _read_saved_metadata_locked(self, asset_id: str) -> dict[str, Any] | None:
@@ -297,7 +298,7 @@ class ChatAssetManager:
             ):
                 return None
             return {**data, "saved": True}
-        except (OSError, ValueError, TypeError, json.JSONDecodeError, ChatAssetError):
+        except (OSError, RuntimeError, ValueError, TypeError, json.JSONDecodeError, ChatAssetError):
             return None
 
     def _metadata_locked(self, asset_id: str) -> dict[str, Any] | None:
