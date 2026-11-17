@@ -554,3 +554,11 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - Evidence provenance: terminal output supplied by the developer; no local Flutter command was run by the assistant.
 - This closes the focused five-file Desktop regression gate only. It does not establish a full Flutter suite pass, real MLX execution, visual quality, memory/latency, cancellation/process-reaping, offline isolation or complete end-to-end acceptance.
 - Next acceptance work remains the Batch 6 target-device checklist in `docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md`. Batch 6 remains OPEN / NOT ACCEPTED.
+
+
+### Provider panel local-detail layout (2026-11-17; LOCAL REVALIDATION PENDING)
+
+- Local GGUF/Ollama provider detail content is now vertically scrollable within the existing content pane to avoid RenderFlex overflow in short viewports.
+- Added a widget regression assertion that selecting a local provider produces no rendering exception.
+- Commits: `4ff667e12403d4d445b8884be605fdbb4a69d69d`, `0a97c8528828fa62de54933a004dbf6485bf4984`.
+- The developer's pre-fix isolated run exposed a 169 px overflow; post-fix local test rerun remains pending. No PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
