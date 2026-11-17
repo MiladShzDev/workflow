@@ -50,9 +50,15 @@ class LocalModelRef:
     scope: ExecutionScope = ExecutionScope.LOCAL
 
     def __post_init__(self) -> None:
-        if not isinstance(self.runtime_id, str) or not _IDENTIFIER.fullmatch(self.runtime_id):
+        if (
+            not isinstance(self.runtime_id, str)
+            or not _IDENTIFIER.fullmatch(self.runtime_id)
+        ):
             raise ValueError("invalid_runtime_id")
-        if not isinstance(self.model_id, str) or not _IDENTIFIER.fullmatch(self.model_id):
+        if (
+            not isinstance(self.model_id, str)
+            or not _IDENTIFIER.fullmatch(self.model_id)
+        ):
             raise ValueError("invalid_model_id")
         for field_name in ("runtime_fingerprint", "model_fingerprint"):
             value = getattr(self, field_name)
@@ -158,7 +164,9 @@ class MultimodalCapabilityRegistry:
     """Resolve only the exact user-selected local model and verified task."""
 
     def __init__(self) -> None:
-        self._profiles: dict[tuple[str, str, str, str], LocalModelCapabilityProfile] = {}
+        self._profiles: dict[
+            tuple[str, str, str, str], LocalModelCapabilityProfile
+        ] = {}
 
     def register(self, profile: LocalModelCapabilityProfile) -> None:
         if not isinstance(profile, LocalModelCapabilityProfile):
