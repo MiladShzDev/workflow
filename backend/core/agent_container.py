@@ -764,6 +764,15 @@ class AgentContainer:
                     reconcile_terminal_request_session(self.computer_use_session_store, state)
                 except Exception as exc:
                     errors.append(exc)
+        asset_manager = getattr(self, "chat_asset_manager", None)
+        if asset_manager is not None:
+            try:
+                if isinstance(state, dict) and state.get("status") == "completed":
+                    asset_manager.clear_request(request_id, purpose="input")
+                else:
+                    asset_manager.clear_request(request_id)
+            except Exception as exc:
+                errors.append(exc)
         cleaned = 0
         try:
             cleaned = self.cleanup_computer_use_payloads_for_request(request_id)
@@ -804,6 +813,9 @@ class AgentContainer:
 
     def close(self) -> None:
         """Release request-scoped OS helpers and all temporary payload files."""
+        asset_manager = getattr(self, "chat_asset_manager", None)
+        if asset_manager is not None:
+            asset_manager.close()
         if getattr(self, "_payload_resources_closed", False):
             return
         try:
