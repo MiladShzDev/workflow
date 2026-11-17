@@ -1,5 +1,4 @@
 import base64
-import json
 import os
 import tempfile
 import unittest
@@ -217,7 +216,7 @@ class ChatAssetManagerTests(unittest.TestCase):
         output = self._create(_PNG, "image/png", purpose="generated")
         self._save_generated(output["asset_id"])
         image_path = self.root / "assets" / output["asset_id"] / "image.bin"
-        image_path.write_bytes(b"tampered")
+        image_path.write_bytes(b"x" * len(_PNG))
         with self.assertRaisesRegex(ChatAssetError, "saved_asset_integrity_failed"):
             self._get_bytes(output["asset_id"])
 
