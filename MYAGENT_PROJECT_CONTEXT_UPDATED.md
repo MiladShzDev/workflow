@@ -1,3 +1,10 @@
+## 2026-11-17 — Task-role picker Widget test follow-up (REVALIDATION PENDING)
+
+## 2026-11-17 — Task-role picker Widget test follow-up (REVALIDATION PENDING)
+
+- Developer-reported local run after pulling `c43303c7`: 43 tests passed, one model-picker Widget test failed because the test queried an off-screen lazy-list Vision row before scrolling.
+- Corrected the test to scroll the picker list before lookup; test-only commit: `7eb2a085f9808f8822b5b5b112fa0ab9f9e0cd25`. The same local focused suite must be rerun; no PASS is claimed yet. Details: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — Task-role routing final review refinements (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Final source review prunes task-role assignments against executable capability/projector state, resets task-role and image-generation/source selections between conversations, derives the unique selected Provider set from the role map, labels Composer chips with assigned roles and disables image generation if the selected exact model is no longer downloaded.
