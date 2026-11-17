@@ -74,7 +74,8 @@ def _raise_error(exc: MlxGenError) -> None:
     elif code in {
         "IMAGE_GENERATION_FAILED", "IMAGE_MODEL_CAPABILITY_PROBE_FAILED",
         "IMAGE_MODEL_CAPABILITY_PROBE_INVALID", "IMAGE_GENERATION_OUTPUT_MISSING",
-        "IMAGE_GENERATION_OUTPUT_READ_FAILED",
+        "IMAGE_GENERATION_OUTPUT_READ_FAILED", "IMAGE_EDIT_FAILED", "IMAGE_EDIT_OUTPUT_MISSING",
+        "IMAGE_EDIT_OUTPUT_READ_FAILED",
     }:
         status = 502
     raise HTTPException(status_code=status, detail={"code": code}) from exc
@@ -233,3 +234,87 @@ async def generate_image(payload: dict, request: Request):
         return result
     except MlxGenError as exc:
         _raise_error(exc)
+
+@router.post("/edit")
+async def edit_image(payload: dict, request: Request):
+    allowed = {
+        "model_id", "runtime_fingerprint", "model_fingerprint", "prompt",
+        "request_id", "conversation_id", "source_asset_id", "mode",
+        "mask_asset_id", "image_strength", "seed",
+    }
+    required = {
+        "model_id", "runtime_fingerprint", "model_fingerprint", "prompt",
+        "request_id", "conversation_id", "source_asset_id", "mode",
+    }
+    if not isinstance(payload, dict) or set(payload) - allowed or not required.issubset(payload):
+        raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_EDIT_REQUEST"})
+    for key in (
+        "model_id", "runtime_fingerprint", "model_fingerprint", "prompt",
+        "request_id", "conversation_id", "source_asset_id", "mode",
+    ):
+        if not isinstance(payload.get(key), str):
+            raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_EDIT_REQUEST"})
+    activations = getattr(request.app.state, "image_generation_activations", None)
+    if not isinstance(activations, dict):
+        raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_SELECTION_REQUIRED"})
+    activation = activations.get(_activation_key(
+        payload["model_id"], payload["runtime_fingerprint"], payload["model_fingerprint"],
+    ))
+    if not isinstance(activation, dict):
+        raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_ACTIVATION_STALE"})
+    from agent.inference.multimodal_capabilities import (
+        CapabilityEvidence, CapabilityEvidenceState, LocalModelCapabilityProfile,
+        LocalModelRef, ManualCapabilitySelection, MultimodalCapabilityRegistry,
+        MultimodalTask,
+    )
+    model_ref = LocalModelRef(
+        runtime_id=activation["runtime_id"],
+        model_id=activation["model_id"],
+        runtime_fingerprint=activation["runtime_fingerprint"],
+        model_fingerprint=activation["model_fingerprint"],
+    )
+    registry = getattr(request.app.state, "multimodal_capability_registry", None)
+    if not isinstance(registry, MultimodalCapabilityRegistry):
+        registry = MultimodalCapabilityRegistry()
+        request.app.state.multimodal_capability_registry = registry
+    if activation.get("image_editing_state") == "verified":
+        try:
+            registry.resolve(ManualCapabilitySelection(model_ref, MultimodalTask.IMAGE_EDITING))
+        except Exception as exc:
+            raise HTTPException(status_code=409, detail={"code": "IMAGE_EDITING_EVIDENCE_MISSING"}) from exc
+    elif activation.get("image_editing_state", "declared") != "declared":
+        raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_ACTIVATION_STALE"})
+    try:
+        result = await _adapter(request).edit(
+            activation=activation,
+            source_asset_id=payload["source_asset_id"],
+            prompt=payload["prompt"],
+            mode=payload["mode"],
+            request_id=payload["request_id"],
+            conversation_id=payload["conversation_id"],
+            asset_manager=_asset_manager(request),
+            mask_asset_id=payload.get("mask_asset_id"),
+            image_strength=payload.get("image_strength"),
+            seed=payload.get("seed"),
+        )
+        if activation.get("image_editing_state", "declared") == "declared":
+            evidence_id = "image-edit:" + activation["runtime_fingerprint"] + ":" + activation["model_fingerprint"]
+            try:
+                registry.register(LocalModelCapabilityProfile(
+                    model_ref,
+                    (CapabilityEvidence(
+                        MultimodalTask.IMAGE_EDITING,
+                        CapabilityEvidenceState.VERIFIED,
+                        "successful_local_image_edit",
+                        evidence_id,
+                    ),),
+                ))
+            except ValueError:
+                registry.resolve(ManualCapabilitySelection(model_ref, MultimodalTask.IMAGE_EDITING))
+            activation["image_editing_state"] = "verified"
+        result["capability_state"] = activation["image_editing_state"]
+        result["generation_enabled"] = True
+        return result
+    except MlxGenError as exc:
+        _raise_error(exc)
+
