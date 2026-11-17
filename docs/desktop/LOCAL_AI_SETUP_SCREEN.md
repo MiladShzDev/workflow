@@ -442,3 +442,10 @@ Package downloads distinguish authentication/access denial, rate limiting, timeo
 - `NativeInferenceService` exposes `listDownloadedImageGenerationModels` and `activateImageGenerationModel` for the new local image model inventory/activation API. Activation deliberately reports `capability_state=declared`, `generation_enabled=false` and `model_loaded=false` until a real generation succeeds.
 - Added Desktop service regression tests for image package task routing, inventory listing and exact revision activation. The existing visible catalog still searches/displays GGUF models; image model discovery, file-list presentation and activation controls remain a UI integration task.
 - Local Dart formatting and Flutter tests remain pending.
+
+
+## 2026-11-17 — Desktop image generation service binding (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+- `NativeInferenceService.generateImage` now sends the exact activation model/runtime fingerprints, prompt, request/conversation ownership and bounded image settings to the local image-generation API.
+- The service accepts only a completed response with verified capability evidence and a transient asset; it explicitly requires `saved=false`. Durable persistence remains a separate user action.
+- Added a Desktop service regression for authenticated image generation and transient asset response handling. Unified Chat UI wiring remains pending.
