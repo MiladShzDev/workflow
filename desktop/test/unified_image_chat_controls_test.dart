@@ -37,13 +37,57 @@ void main() {
     expect(find.text('Exact local image model'), findsOneWidget);
     expect(find.text('Auto: generate or edit from source'), findsOneWidget);
     await tester.tap(
-      find.byKey(const ValueKey('unified-image-model-selector')),
+      find.byType(DropdownButtonFormField<String>).first,
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('org/image-model · 12345678').last);
     await tester.pumpAndSettle();
     expect(selectedModelId, 'model-1');
     expect(enabled, isFalse);
+  });
+
+
+  testWidgets('reflects externally changed model and task selections', (
+    tester,
+  ) async {
+    Widget buildControls({
+      required String? selectedModelId,
+      required String taskMode,
+    }) {
+      return MaterialApp(
+        home: Scaffold(
+          body: UnifiedImageChatControls(
+            enabled: true,
+            onEnabledChanged: (_) {},
+            models: const [
+              {
+                'model_id': 'model-1',
+                'repo_id': 'org/image-model',
+                'revision': '1234567890abcdef',
+              },
+            ],
+            selectedModelId: selectedModelId,
+            onModelChanged: (_) {},
+            taskMode: taskMode,
+            onTaskModeChanged: (_) {},
+            selectedSourceLabel: null,
+            onChooseSource: () {},
+            onClearSource: () {},
+            progressLabel: null,
+          ),
+        ),
+      );
+    }
+
+    await tester.pumpWidget(
+      buildControls(selectedModelId: null, taskMode: 'auto'),
+    );
+    await tester.pumpWidget(
+      buildControls(selectedModelId: 'model-1', taskMode: 'generate'),
+    );
+
+    expect(find.text('org/image-model · 12345678'), findsOneWidget);
+    expect(find.text('Generate a new image'), findsOneWidget);
   });
 
   testWidgets('shows staged progress and saved-image reuse action', (
