@@ -5430,3 +5430,13 @@ Hugging Face package downloads now have OS SecretStore-backed token management, 
 - Download on a known gated model opens an in-app license/access prompt, links to the exact model page on Hugging Face for the required browser acceptance/request, then allows the user to continue the pinned package download. MYAGENT does not accept terms on the user's behalf.
 - Access-denied task results preserve model details and expose a review/retry action. Public model flow and safe partial resume remain unchanged.
 - Added focused Backend and Desktop regression coverage. Local validation and live gated model access remain pending. Details: docs/protocols/NATIVE_HUGGING_FACE_REVIEW.md, docs/desktop/LOCAL_AI_SETUP_SCREEN.md, docs/history/VALIDATION_LOG.md.
+
+
+## 2026-11-17 — Batch 3 local image generation source implementation (VALIDATION PENDING)
+
+- Selected MLX-Gen 0.38.0 as the initial Apple Silicon image-generation engine. A managed-runtime adapter now checks macOS arm64, Metal, available RAM, pinned runtime release and exact local model integrity.
+- Image model downloads reuse Local AI Setup's existing Hugging Face package task manager/downloader, model store, credential handling, task journal, progress, resume and cancellation. Optional `package_type=mlx_image` extends the existing route; GGUF remains default. Nested model files can be verified with source LFS SHA-256 or pinned Git blob SHA-1.
+- Added local image model inventory, activation and generation API endpoints. Capability remains declared after activation and becomes verified only after a real generation succeeds for the exact model/runtime fingerprint.
+- Generation runs offline and serially with bounds/timeouts; output is registered as a transient generated ChatAssetManager asset. Explicit save remains required for durable storage.
+- The Desktop NativeInferenceService exposes optional image package type; the existing visible catalog remains GGUF-oriented and does not yet provide a complete image-model selection/activation UX. Unified Chat orchestration is still a later batch.
+- Runtime installation, local Backend/Desktop checks and real Apple Silicon generation/asset-save acceptance remain pending. No PASS is claimed. See `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`, ADR-085 and `docs/history/VALIDATION_LOG.md`.
