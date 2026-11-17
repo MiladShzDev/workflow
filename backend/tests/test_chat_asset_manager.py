@@ -94,6 +94,25 @@ class ChatAssetManagerTests(unittest.TestCase):
             self._save_generated(source["asset_id"])
         self.assertFalse((self.root / "assets").exists())
 
+    def test_transient_assets_are_bound_to_exact_request_and_conversation(self):
+        asset = self._create(_PNG, "image/png")
+        with self.assertRaisesRegex(ChatAssetError, "asset_not_found"):
+            self.manager.get_bytes(
+                asset["asset_id"], request_id="other-request",
+                conversation_id="conversation-1",
+            )
+        with self.assertRaisesRegex(ChatAssetError, "asset_not_found"):
+            self.manager.delete(
+                asset["asset_id"], request_id="request-1",
+                conversation_id="other-conversation",
+            )
+        self.assertEqual(self._get_bytes(asset["asset_id"]), (_PNG, "image/png"))
+
+    def test_raster_decode_rejects_truncated_or_corrupt_image_data(self):
+        malformed = b"\\x89PNG\\r\\n\\x1a\\n" + b"\\x00" * 32
+        with self.assertRaisesRegex(ChatAssetError, "invalid_image_data"):
+            self._create(malformed, "image/png")
+
     def test_lineage_requires_existing_source_and_generated_purpose(self):
         with self.assertRaisesRegex(ChatAssetError, "source_asset_not_found"):
             self._create(
