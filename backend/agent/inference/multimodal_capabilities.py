@@ -44,6 +44,8 @@ class LocalModelRef:
 
     runtime_id: str
     model_id: str
+    runtime_fingerprint: str
+    model_fingerprint: str
     scope: ExecutionScope = ExecutionScope.LOCAL
 
     def __post_init__(self) -> None:
@@ -51,6 +53,13 @@ class LocalModelRef:
             raise ValueError("invalid_runtime_id")
         if not isinstance(self.model_id, str) or not _IDENTIFIER.fullmatch(self.model_id):
             raise ValueError("invalid_model_id")
+        for field_name in ("runtime_fingerprint", "model_fingerprint"):
+            value = getattr(self, field_name)
+            if (
+                not isinstance(value, str)
+                or not _IDENTIFIER.fullmatch(value)
+            ):
+                raise ValueError(f"invalid_{field_name}")
         if not isinstance(self.scope, ExecutionScope):
             raise ValueError("invalid_execution_scope")
 
@@ -90,6 +99,8 @@ class LocalModelCapabilityProfile:
             raise ValueError("remote_execution_forbidden")
         if not isinstance(self.evidence, tuple):
             raise ValueError("capability_evidence_must_be_tuple")
+        if any(not isinstance(item, CapabilityEvidence) for item in self.evidence):
+            raise ValueError("invalid_capability_evidence")
         tasks = [item.task for item in self.evidence]
         if len(tasks) != len(set(tasks)):
             raise ValueError("duplicate_capability_evidence")
@@ -149,7 +160,12 @@ class MultimodalCapabilityRegistry:
     def register(self, profile: LocalModelCapabilityProfile) -> None:
         if not isinstance(profile, LocalModelCapabilityProfile):
             raise ValueError("invalid_capability_profile")
-        key = (profile.model.runtime_id, profile.model.model_id)
+        key = (
+            profile.model.runtime_id,
+            profile.model.model_id,
+            profile.model.runtime_fingerprint,
+            profile.model.model_fingerprint,
+        )
         if key in self._profiles:
             raise ValueError("capability_profile_already_registered")
         self._profiles[key] = profile
@@ -160,7 +176,12 @@ class MultimodalCapabilityRegistry:
         if selection.model.scope is not ExecutionScope.LOCAL:
             raise CapabilityResolutionError("remote_execution_forbidden")
 
-        profile = self._profiles.get((selection.model.runtime_id, selection.model.model_id))
+        profile = self._profiles.get((
+            selection.model.runtime_id,
+            selection.model.model_id,
+            selection.model.runtime_fingerprint,
+            selection.model.model_fingerprint,
+        ))
         if profile is None:
             raise CapabilityResolutionError("selected_model_not_registered")
 
@@ -177,4 +198,10 @@ class MultimodalCapabilityRegistry:
     def contains(self, model: LocalModelRef) -> bool:
         if not isinstance(model, LocalModelRef) or model.scope is not ExecutionScope.LOCAL:
             return False
-        return (model.runtime_id, model.model_id) in self._profiles
+        key = (
+            model.runtime_id,
+            model.model_id,
+            model.runtime_fingerprint,
+            model.model_fingerprint,
+        )
+        return key in self._profiles
