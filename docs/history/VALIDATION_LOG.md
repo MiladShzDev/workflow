@@ -918,3 +918,10 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Migrated both image-chat dropdowns to `initialValue`. Their keys now include the externally supplied selection so parent-driven model/task changes reinitialize the FormField instead of leaving stale internal selection state.
 - Added a widget regression covering externally changed model and task selections. Source commits: `5819a21bdab18b9734aec9ad0d0eae33f48ddbaf` and `b802cd98a83c2ab7699e78e22f2e576649de2fcc`.
 - The developer-provided 110-info output predates these commits; no post-change analyzer/test PASS is claimed. Pull latest `main`, rerun the focused widget test and full analyzer, then provide the output. Batch 6 remains OPEN / NOT ACCEPTED pending device/MLX acceptance.
+
+## 2026-11-17 — Developer validation after image-chat dropdown migration
+
+- Developer pulled `main` through `d65263f79` and ran `flutter test test/unified_image_chat_controls_test.dart`: **3 tests passed**.
+- Developer reran `flutter analyze --no-pub`: **108 info diagnostics**, with no warning/error diagnostics shown. This is two fewer info diagnostics than the preceding 110-info run; the two deprecated dropdown-value findings are absent. This is not a clean analyzer gate.
+- Formatting check was invoked with `dart format --output=none --set-exit-if-changed` and reported `Changed test/unified_image_chat_controls_test.dart` / `Formatted 2 files (1 changed)`. Since `--output=none` is a check-only mode, the test file remains unformatted; formatter gate is **NOT PASS** until the file is actually formatted and rechecked.
+- No formatter or test result is claimed beyond the developer-supplied output. Next: run `dart format test/unified_image_chat_controls_test.dart`, then repeat the check-only formatter command and focused widget test. Batch 6 remains OPEN / NOT ACCEPTED pending device/MLX acceptance.
