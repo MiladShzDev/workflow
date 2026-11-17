@@ -1,3 +1,8 @@
+## 2026-11-17 — Task-role routing final review refinements (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Final source review prunes task-role assignments against executable capability/projector state, resets task-role and image-generation/source selections between conversations, derives the unique selected Provider set from the role map, labels Composer chips with assigned roles and disables image generation if the selected exact model is no longer downloaded.
+- Latest Desktop source commit: `b21ce527caeb9439c84da00bde60d0c0d14c782a`; latest router regression test: `fafa3ad21ec395d0695721cacc65994aeced190c`. Local Flutter validation and the requested two-file Dart formatter run remain pending. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — ADR-085 task-role routing and in-Composer image generation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Replaced the single-active-Provider rule with explicit `text` and `vision` task-role assignments. Each role has one exact Provider target; one Provider may fill both roles. Text messages route to `text`, image attachments route to the local projector-gated `vision` role, and no operation fans out.
