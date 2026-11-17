@@ -335,3 +335,14 @@
 - This rerun validates the test-fixture correction committed as `2fc05fee1d7a71edeb89cfd4c0c1be215eb53a71`.
 - Flutter/Desktop attachment UI validation and live model/hardware inference remain separate pending checks; this is not full Chat Attachment Contract acceptance.
 - Evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-17 — Batch 3 local Apple Silicon image generation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Selected MLX-Gen 0.38.0 for Apple Silicon and added a managed-runtime adapter using the public `mlxgen` CLI. Runtime must be provisioned explicitly at `runtimes/mlx-gen`; no automatic executable installation or arbitrary PATH lookup is performed.
+- Extended the existing Local AI Setup Hugging Face package task/downloader with optional `package_type=mlx_image`. GGUF remains the default; credentials, task journal, progress, resume, cancellation and managed model storage are shared. Added nested file support and source integrity verification for LFS SHA-256 and Git blob SHA-1.
+- Added image model inventory/activation/generation API routes. Activation binds exact model/runtime fingerprints and declares capability; only a successful local generation registers verified evidence.
+- Generated output is registered as a transient ChatAssetManager asset. Durable persistence remains explicit through the existing save API.
+- Added focused Backend regressions for MLX adapter contracts, nested/Git-hash package download and model package endpoint routing. Extended the Desktop NativeInferenceService with optional `packageType`.
+- Local Backend/Flutter tests, formatting/static checks, runtime provisioning, actual Apple Silicon image generation, asset save/reload, cancellation and offline-network checks are pending. No PASS or end-to-end acceptance is claimed.
+- Details: `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`, ADR-085, `docs/roadmap/MULTIMODAL_CHAT_DELIVERY_PLAN.md`.
