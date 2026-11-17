@@ -97,6 +97,12 @@ class ChatAssetManager:
         with self._lock:
             return self._purge_expired_locked(time.monotonic())
 
+    def close(self) -> None:
+        """Release all transient image bytes when the owning app shuts down."""
+        with self._lock:
+            self._entries.clear()
+            self._transient_bytes = 0
+
     def create_transient(
         self,
         image: bytes,
@@ -136,8 +142,8 @@ class ChatAssetManager:
                 "media_type": normalized_media_type,
                 "size_bytes": len(validated),
                 "sha256": hashlib.sha256(validated).hexdigest(),
-                "width": source_metadata.get("width") if False else None,
-                "height": source_metadata.get("height") if False else None,
+                "width": None,
+                "height": None,
                 "created_at": self._timestamp(now),
                 "saved": False,
                 "source_asset_id": source_asset_id,
