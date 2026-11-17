@@ -631,3 +631,9 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - The 22-package newer-version notice was informational; no dependency upgrades were performed.
 - This closes only the focused eight-file regression gate. It is not evidence of a full Desktop suite, analyzer/formatter pass, or platform/device acceptance.
 - Next validation: run the scoped Flutter analyzer command recorded in the project context. Formatter status for `provider_panel.dart` and `provider_panel_dynamic_test.dart` remains independently pending.
+
+## Latest validation pointer — 2026-11-17
+
+- Chat/provider focused regression: developer-reported 45/45 pass.
+- Scoped analyzer review identified 17 info-only style diagnostics and no warnings/errors; narrow cleanups are committed, with post-edit analyzer pending.
+- Scoped Dart formatting remains pending for the Provider panel source and dynamic test. See `docs/00_PROJECT_CONTEXT.md` and `docs/history/VALIDATION_LOG.md`.
