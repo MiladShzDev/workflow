@@ -1,3 +1,8 @@
+## 2026-11-17 — Provider panel GGUF Widget test fixture follow-up (REVALIDATION PENDING)
+
+- Corrected the GGUF sidecar Provider-panel Widget fixture to avoid asynchronous filesystem operations inside the `testWidgets` FakeAsync zone and to use bounded frame pumps.
+- Test-only commit: `26752f79ea58dce86fa97a478d385f0975125801`. No Production behavior changed. The developer's interrupted run is recorded as incomplete; the suspected cause is not yet confirmed.
+- Re-run the isolated Provider-panel test and the four-file focused suite. See `docs/history/VALIDATION_LOG.md`; no PASS is claimed.
 ## 2026-11-17 — Chat vision test feedback follow-up (TEST FIXES COMMITTED; REVALIDATION PENDING)
 
 - Corrected two brittle test expectations found by the developer's first local focused run: isolate the no-projector GGUF registration test from machine-specific adjacent files, and scope the Vision label assertion to the selected-model rail.
