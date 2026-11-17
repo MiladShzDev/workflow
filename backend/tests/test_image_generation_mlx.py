@@ -14,6 +14,10 @@ class MlxGenImageGenerationAdapterTests(unittest.TestCase):
         same = MlxGenImageGenerationAdapter._model_id("org/model", "a" * 40)
         other = MlxGenImageGenerationAdapter._model_id("org/model", "b" * 40)
         self.assertEqual(first, same)
+        self.assertEqual(
+            first,
+            MlxGenImageGenerationAdapter._model_id("org/model", "A" * 40),
+        )
         self.assertNotEqual(first, other)
         self.assertEqual(len(first), 32)
 
