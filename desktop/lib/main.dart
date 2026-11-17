@@ -914,7 +914,6 @@ class _AgentShellState extends State<AgentShell> {
     setState(() {
       activeConversationId = id;
       selectedChatProviderByTask.clear();
-      selectedChatProviderIds.clear();
 
       conversationStarted = true;
       conversationMessages = const [];
