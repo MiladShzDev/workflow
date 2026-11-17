@@ -94,6 +94,27 @@ class ChatAssetManagerTests(unittest.TestCase):
             self._save_generated(source["asset_id"])
         self.assertFalse((self.root / "assets").exists())
 
+    def test_clear_request_releases_only_owned_transient_assets(self):
+        first = self._create(_PNG, "image/png")
+        second = self._create(_PNG, "image/png", purpose="generated")
+        other = self.manager.create_transient(
+            _PNG, "image/png", request_id="other-request",
+            conversation_id="conversation-1",
+        )
+
+        self.assertEqual(self.manager.clear_request("request-1", "conversation-1"), 2)
+        with self.assertRaisesRegex(ChatAssetError, "asset_not_found"):
+            self._get_metadata(first["asset_id"])
+        with self.assertRaisesRegex(ChatAssetError, "asset_not_found"):
+            self._get_metadata(second["asset_id"])
+        self.assertEqual(
+            self.manager.get_bytes(
+                other["asset_id"], request_id="other-request",
+                conversation_id="conversation-1",
+            ),
+            (_PNG, "image/png"),
+        )
+
     def test_transient_assets_are_bound_to_exact_request_and_conversation(self):
         asset = self._create(_PNG, "image/png")
         with self.assertRaisesRegex(ChatAssetError, "asset_not_found"):
