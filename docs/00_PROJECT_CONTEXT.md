@@ -5547,3 +5547,8 @@ Hugging Face package downloads now have OS SecretStore-backed token management, 
 - The test formatting edit is not yet synchronized to main; obtain/review its exact diff before applying. Batch 6 remains OPEN / NOT ACCEPTED; see Validation Log and Batch 6 acceptance checklist.
 
 - The developer's formatting-only test diff was reviewed and synchronized to `main` in `181c319216a84405079cd9b31e10df0d2fe0e647`.
+
+## 2026-11-17 — Image-chat analyzer cleanup (local revalidation pending)
+
+- Developer-reported `flutter analyze --no-pub` on `28e206c39`: 108 info diagnostics, zero warnings/errors. Applied narrow, behavior-preserving lint cleanups to `chat_image_asset_service.dart` and its focused test import.
+- Commits: `b7daa86ab78ce334d783e7c908c410c25dcc81f6`, `0efc1733e38806179897517219e482e4bab0c7c1`. Local analyzer and focused service-test reruns are pending. Unrelated analyzer findings were not mass-fixed; Batch 6 remains OPEN / NOT ACCEPTED.
