@@ -83,5 +83,17 @@ class MlxGenImageGenerationAdapterTests(unittest.TestCase):
         )
 
 
+    def test_mask_support_is_bound_to_the_image_to_image_capability_row(self):
+        self.assertEqual(
+            MlxGenImageGenerationAdapter._image_edit_capabilities({
+                "capabilities": [
+                    {"public_task": "image-to-image", "internal_modes": ["edit-reference"]},
+                    {"public_task": "text-to-image", "supports_mask": True},
+                ],
+            }),
+            {"supported": True, "modes": ["edit"], "supports_mask": False},
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
