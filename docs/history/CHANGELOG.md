@@ -497,3 +497,11 @@
 - Developer reran `flutter analyze --no-pub`: **97 info diagnostics, 0 warnings, 0 errors**. This is a reduction from 108 infos on the preceding revision; the 10 service diagnostics and one redundant test import targeted in the cleanup no longer appear in the supplied output.
 - Evidence is developer-provided terminal output. No local test/analyzer command was run by the assistant. The full analyzer is not clean; remaining infos are outside this completed narrow cleanup.
 - Next: run the broader focused Chat image regression set (`chat_image_asset_service_test.dart`, `chat_image_task_policy_test.dart`, `unified_image_chat_controls_test.dart`, `conversation_timeline_test.dart`, and `native_inference_service_test.dart`). Do not mass-fix unrelated analyzer infos. Batch 6 remains OPEN / NOT ACCEPTED pending real Apple Silicon MLX and complete end-to-end device acceptance.
+
+## 2026-11-17 — Focused Unified Chat image regression suite passed
+
+- Developer-reported command from `desktop/`: `flutter test test/chat_image_asset_service_test.dart test/chat_image_task_policy_test.dart test/unified_image_chat_controls_test.dart test/widgets/conversation_timeline_test.dart test/native_inference_service_test.dart`.
+- Exact terminal result: **103 tests passed; no failures reported** (`00:01 +103: All tests passed!`).
+- Evidence provenance: terminal output supplied by the developer; no local Flutter command was run by the assistant.
+- This closes the focused five-file Desktop regression gate only. It does not establish a full Flutter suite pass, real MLX execution, visual quality, memory/latency, cancellation/process-reaping, offline isolation or complete end-to-end acceptance.
+- Next acceptance work remains the Batch 6 target-device checklist in `docs/roadmap/MULTIMODAL_CHAT_BATCH_6_ACCEPTANCE.md`. Batch 6 remains OPEN / NOT ACCEPTED.
