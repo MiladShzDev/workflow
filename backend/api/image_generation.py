@@ -86,14 +86,13 @@ async def _await_with_disconnect(request: Request, operation):
                 )
             await asyncio.wait({task}, timeout=0.2)
         return await task
-    except BaseException:
+    finally:
         if not task.done():
             task.cancel()
             try:
                 await task
             except asyncio.CancelledError:
                 pass
-        raise
 
 
 def _raise_error(exc: MlxGenError) -> None:
