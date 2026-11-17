@@ -44,11 +44,16 @@ class HuggingFaceMetadataReviewService:
         try:
             repo_id = validate_hugging_face_repo_id(repo_id)
             revision = validate_hugging_face_revision(revision)
-            if not isinstance(filename, str) or not filename.strip() or len(filename) > 255:
-                raise ModelSourceValidationError("filename must be a simple filename")
+            if not isinstance(filename, str) or not filename.strip() or len(filename) > 512:
+                raise ModelSourceValidationError("invalid package filename")
             filename = filename.strip()
-            if filename in {".", ".."} or "/" in filename or "\\" in filename or filename.startswith("."):
-                raise ModelSourceValidationError("filename must be a simple filename")
+            if (
+                filename.startswith("/") or "\\" in filename
+                or any(part in {"", ".", ".."} for part in filename.split("/"))
+                or filename.startswith(".")
+                or any(ord(ch) < 32 for ch in filename)
+            ):
+                raise ModelSourceValidationError("invalid package filename")
         except ModelSourceValidationError as exc:
             raise HuggingFaceReviewError("Invalid Hugging Face review request") from exc
 
@@ -124,6 +129,9 @@ class HuggingFaceMetadataReviewService:
                     continue
                 break
 
+        raw_blob_id = matches[0].get("blobId")
+        git_sha1 = raw_blob_id.lower() if isinstance(raw_blob_id, str) and re.fullmatch(r"[0-9a-fA-F]{40}", raw_blob_id) else None
+
         card_data = payload.get("cardData")
         if not isinstance(card_data, dict):
             card_data = {}
@@ -152,10 +160,11 @@ class HuggingFaceMetadataReviewService:
             "source_kind": reference.source_kind.value,
             "trust_tier": reference.trust_tier.value,
             "expected_sha256": reference.expected_sha256,
+            "expected_git_sha1": git_sha1,
             "license_id": reference.license_id,
             "source_url": reference.source_url,
             "provenance_url": reference.provenance_url,
-            "review_metadata_complete": reference.review_metadata_complete,
+            "review_metadata_complete": bool(reference.expected_sha256 or git_sha1),
             "download_started": False,
             "generation_enabled": False,
         }
