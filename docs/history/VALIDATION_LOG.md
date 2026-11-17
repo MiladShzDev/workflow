@@ -1,3 +1,12 @@
+## 2026-11-17 — Chat vision local test feedback corrections (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+- Developer-reported focused Flutter run exposed two test expectation issues after pulling `e43eb8dd3d02b97ba87fc7b5b5d74786c4fcad5a`:
+  - The text-only GGUF registration test used a fixed model directory that may contain a real adjacent `mmproj`; it now creates an isolated temporary directory so it deterministically verifies the no-projector case.
+  - The post-selection Vision specialty label appears both in picker context and the selected chip; the assertion now scopes the expected label to the selected-model rail.
+- Test-only fixes: `20d7d49305dde57e2b6fa221d71c81a9353cd157` and `be77a7768aeddbb540fca063296903d489f764e1`.
+- No production behavior was changed in response to these test failures. The local focused suite has **not** yet been rerun after these corrections; no PASS is claimed.
+- Re-run the four focused Flutter test files listed below from `desktop/`, then the scoped analyzer. Preserve all pre-existing runtime data, `data/` and Xcode scheme modifications.
+
 ## 2026-11-17 — Chat vision sidecar and Composer layout batch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Desktop source now discovers one unambiguous non-empty regular adjacent GGUF projector, using the same candidate inventory boundary as Backend separately from the main model, stores it as `configuration.mmproj_path`, and enriches local GGUF Provider capabilities with `vision`/`image-input`. Missing or ambiguous sidecars do not enable the GGUF vision attachment path.
