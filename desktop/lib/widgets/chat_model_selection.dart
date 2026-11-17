@@ -24,9 +24,16 @@ class ChatModelRouter {
         return false;
       }
       if (task == ChatModelTask.vision) {
+        if (provider['provider_type'] != 'local') return false;
         final configuration = provider['configuration'];
-        if (configuration is Map && configuration['model_kind'] == 'gguf') {
-          final projector = configuration['mmproj_path']?.toString().trim();
+        final modelKind = configuration is Map
+            ? configuration['model_kind']?.toString() ?? 'ollama'
+            : 'ollama';
+        if (modelKind != 'gguf' && modelKind != 'ollama') return false;
+        if (modelKind == 'gguf') {
+          final projector = configuration is Map
+              ? configuration['mmproj_path']?.toString().trim()
+              : null;
           if (projector == null || projector.isEmpty) return false;
         }
       }
