@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../design_system/myagent_tokens.dart';
 import '../services/computer_use_operation_runner.dart';
+import '../services/native_inference_service.dart';
 import '../services/computer_use_operation_service.dart';
 
 /// Renders the persisted turns for the currently selected conversation.
@@ -35,6 +36,8 @@ class ConversationTimeline extends StatelessWidget {
     this.executionStates = const {},
     this.executingProposalIds = const {},
     this.cancellingProposalIds = const {},
+    this.conversationId,
+    this.onSaveImage,
   });
 
   final List<Map<String, dynamic>> messages;
@@ -60,6 +63,8 @@ class ConversationTimeline extends StatelessWidget {
   final Map<String, Map<String, dynamic>> executionStates;
   final Set<String> executingProposalIds;
   final Set<String> cancellingProposalIds;
+  final String? conversationId;
+  final Future<void> Function(String, String, String)? onSaveImage;
 
   @override
   Widget build(BuildContext context) {
@@ -211,7 +216,10 @@ class ConversationTimeline extends StatelessWidget {
           }
           final message = messages[index];
           final isUser = message['role'] == 'user';
-          final text = message['content'] as String? ?? '';
+          final rawText = message['content'] as String? ?? '';
+          final marker = RegExp(r'\\[MYAGENT_IMAGE_ASSET:(ast_[A-Za-z0-9_-]{32})\\]').firstMatch(rawText);
+          final imageAssetId = message['image_asset_id']?.toString() ?? marker?.group(1);
+          final text = rawText.replaceAll(RegExp(r'\\n?\\n?\\[MYAGENT_IMAGE_ASSET:ast_[A-Za-z0-9_-]{32}\\]'), '').trim();
           final rawImageBytes = message['image_bytes'];
           final imageBytes =
               rawImageBytes is List && rawImageBytes.isNotEmpty
@@ -267,6 +275,15 @@ class ConversationTimeline extends StatelessWidget {
                       ),
                       if (text.isNotEmpty) const SizedBox(height: 10),
                     ],
+                    if (imageAssetId != null && !isUser)
+                      _ConversationImageAssetCard(
+                        key: ValueKey<String>('conversation-generated-image-$imageAssetId'),
+                        assetId: imageAssetId,
+                        requestId: message['request_id']?.toString(),
+                        conversationId: conversationId,
+                        initialBytes: imageBytes,
+                        onSave: onSaveImage,
+                      ),
                     if (text.isNotEmpty)
                       SelectableText(
                         text,
@@ -281,6 +298,143 @@ class ConversationTimeline extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _ConversationImageAssetCard extends StatefulWidget {
+  const _ConversationImageAssetCard({
+    super.key,
+    required this.assetId,
+    required this.requestId,
+    required this.conversationId,
+    required this.initialBytes,
+    required this.onSave,
+  });
+
+  final String assetId;
+  final String? requestId;
+  final String? conversationId;
+  final Uint8List? initialBytes;
+  final Future<void> Function(String, String, String)? onSave;
+
+  @override
+  State<_ConversationImageAssetCard> createState() =>
+      _ConversationImageAssetCardState();
+}
+
+class _ConversationImageAssetCardState extends State<_ConversationImageAssetCard> {
+  late Future<Uint8List> _bytesFuture;
+  late Future<Map<String, dynamic>> _metadataFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ConversationImageAssetCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.assetId != widget.assetId ||
+        oldWidget.requestId != widget.requestId ||
+        oldWidget.initialBytes != widget.initialBytes) {
+      _refresh();
+    }
+  }
+
+  void _refresh() {
+    _bytesFuture = widget.initialBytes != null
+        ? Future<Uint8List>.value(widget.initialBytes)
+        : NativeInferenceService.getChatImageBytes(
+            assetId: widget.assetId,
+            requestId: widget.requestId,
+            conversationId: widget.conversationId,
+          );
+    _metadataFuture = NativeInferenceService.getChatImageMetadata(
+      assetId: widget.assetId,
+      requestId: widget.requestId,
+      conversationId: widget.conversationId,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FutureBuilder<Uint8List>(
+            future: _bytesFuture,
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return Container(
+                  key: const ValueKey<String>('conversation-generated-image-unavailable'),
+                  width: 320,
+                  height: 120,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: MyAgentTokens.surfaceInset,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Text(
+                    'Image is unavailable. It may have expired before being saved.',
+                    textAlign: TextAlign.center,
+                  ),
+                );
+              }
+              if (!snapshot.hasData) {
+                return const SizedBox(
+                  width: 320,
+                  height: 180,
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
+              return ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420, maxHeight: 420),
+                  child: Image.memory(
+                    snapshot.data!,
+                    key: ValueKey<String>('conversation-generated-image-${widget.assetId}'),
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) => const SizedBox(
+                      width: 320,
+                      height: 120,
+                      child: Center(child: Icon(Icons.broken_image_outlined)),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+          FutureBuilder<Map<String, dynamic>>(
+            future: _metadataFuture,
+            builder: (context, snapshot) {
+              final metadata = snapshot.data;
+              final canSave = metadata?['saved'] == false &&
+                  widget.requestId != null &&
+                  widget.conversationId != null &&
+                  widget.onSave != null;
+              if (!canSave) return const SizedBox.shrink();
+              return Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: ValueKey<String>('save-generated-image-${widget.assetId}'),
+                  onPressed: () => widget.onSave!(
+                    widget.assetId,
+                    widget.requestId!,
+                    widget.conversationId!,
+                  ),
+                  icon: const Icon(Icons.save_alt_rounded, size: 17),
+                  label: const Text('Save image'),
+                ),
+              );
+            },
+          ),
+        ],
       ),
     );
   }
