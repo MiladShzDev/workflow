@@ -550,3 +550,10 @@
 - Made local GGUF/Ollama provider details vertically scrollable so long model/projector paths and artifact rows do not overflow short content panes.
 - Added a widget-test assertion that selecting the local provider produces no Flutter rendering exception.
 - Focused local revalidation is pending; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-17 — Provider panel overflow fix validated
+
+- Developer-reported isolated provider panel widget test passed: **7/7**.
+- Developer-reported focused provider/chat regression suite passed: **28/28**.
+- The local GGUF/mmproj detail selection no longer produces the previously observed RenderFlex overflow in the focused test. Broader Desktop and platform/device acceptance remain separate gates.
