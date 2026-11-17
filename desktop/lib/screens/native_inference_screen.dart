@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../design_system/myagent_tokens.dart';
 import '../design_system/myagent_components.dart';
 import '../services/native_inference_service.dart';
+import '../services/provider_definition_service.dart';
 import '../services/native_inference_tuning_settings.dart';
 import '../models/model_catalog_presentation.dart';
 import 'bundled_inference_engines_section.dart';
@@ -100,7 +101,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   List<String?> _huggingFaceDiscoveryCursors = [null];
   String _activeCatalogQuery = '';
   int _recommendationsPage = 0;
-  String? _selectedModelPath;
+  final Set<String> _addingProviderPaths = <String>{};
   bool _loadingModels = false;
   bool _generating = false;
   bool _checkingLocalOllama = false;
@@ -608,7 +609,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           throw const FormatException('Completed task omitted the verified artifact result.');
         }
         final completed = Map<String, dynamic>.from(result);
-        await _refreshManagedModels(preferredPath: completed['path'] is String ? completed['path'] as String : null);
+        await _refreshManagedModels();
         if (!mounted) return;
         setState(() {
           _artifactMessage = 'Download completed and SHA-256 verified. Saved '
@@ -1239,6 +1240,40 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             }),
       ];
 
+  Future<void> _addDownloadedModelToChat(Map<String, dynamic> model) async {
+    final path = model['path'];
+    final modelId = model['model_id'];
+    if (path is! String || modelId is! String || path.trim().isEmpty || modelId.trim().isEmpty) {
+      return;
+    }
+    if (_addingProviderPaths.contains(path)) return;
+    setState(() => _addingProviderPaths.add(path));
+    try {
+      final existing = await ProviderDefinitionService.list();
+      final slug = modelId.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
+      final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
+      final providerId = 'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}';
+      if (existing.any((provider) => provider['id'] == providerId)) {
+        throw StateError('This model is already configured as a local Provider. Open Settings → Providers to manage it.');
+      }
+      await ProviderDefinitionService.createLocalGguf(
+        modelId: modelId,
+        modelPath: path,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$modelId added to Chat providers.')),
+      );
+    } catch (exception) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not add model to Chat providers: $exception')),
+      );
+    } finally {
+      if (mounted) setState(() => _addingProviderPaths.remove(path));
+    }
+  }
+
   Widget _downloadedModelsSection() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1264,12 +1299,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             if (path is! String) {
               return const Text('Installed in Ollama', style: TextStyle(fontSize: 11, color: MyAgentTokens.textSecondary));
             }
+            final adding = _addingProviderPaths.contains(path);
             return TextButton.icon(
-              onPressed: _generating ? null : () => setState(() {
-                _selectedModelPath = path;
-                      }),
-              icon: const Icon(Icons.play_arrow, size: 16),
-              label: const Text('Select'),
+              key: ValueKey<String>('add-downloaded-model-to-chat-$path'),
+              onPressed: adding ? null : () => _addDownloadedModelToChat(model),
+              icon: adding
+                  ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.add_to_queue_rounded, size: 16),
+              label: Text(adding ? 'Adding…' : 'Add to chat'),
             );
           },
         ),
@@ -1953,24 +1990,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
-  Future<void> _refreshManagedModels({String? preferredPath}) async {
+  Future<void> _refreshManagedModels() async {
     if (_loadingModels) return;
     setState(() => _loadingModels = true);
     try {
       final models = await NativeInferenceService.listManagedGgufModels();
       if (!mounted) return;
-      final availablePaths = models
-          .map((model) => model['path'])
-          .whereType<String>()
-          .toSet();
-      setState(() {
-        _managedModels = models;
-        if (preferredPath != null && availablePaths.contains(preferredPath)) {
-          _selectedModelPath = preferredPath;
-        } else if (_selectedModelPath == null || !availablePaths.contains(_selectedModelPath)) {
-          _selectedModelPath = models.isEmpty ? null : models.first['path'] as String?;
-        }
-      });
+      setState(() => _managedModels = models);
     } catch (_) {
       // Keep the current model selection when the refresh fails.
     } finally {
