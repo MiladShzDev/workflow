@@ -32,6 +32,7 @@ class MlxGenError(RuntimeError):
 class MlxGenImageGenerationAdapter:
     RUNTIME_ID = "mlxgen_mlx"
     PACKAGE_TYPE = "mlx_image"
+    EXPECTED_VERSION = "0.38.0"
     MIN_AVAILABLE_RAM_BYTES = 8 * 1024**3
     MAX_PROMPT_CHARS = 8000
     MAX_DIMENSION = 1024
@@ -236,6 +237,12 @@ class MlxGenImageGenerationAdapter:
         if SystemProfiler._metal_support() is not True:
             raise MlxGenError("METAL_NOT_VERIFIED")
         executable = self._executable()
+        version_code, version_stdout, version_stderr = await self._run(
+            [str(executable), "--help"], timeout=30,
+        )
+        version_output = (version_stdout + version_stderr).decode("utf-8", errors="replace")
+        if version_code != 0 or f"MLX-Gen {self.EXPECTED_VERSION}" not in version_output:
+            raise MlxGenError("IMAGE_RUNTIME_VERSION_UNSUPPORTED")
         folder, manifest, model_id = await asyncio.to_thread(self._resolve_model, repo_id, revision)
         code, stdout, _stderr = await self._run(
             [str(executable), "capabilities", "--model", str(folder)], timeout=60,
@@ -248,7 +255,10 @@ class MlxGenImageGenerationAdapter:
             raise MlxGenError("IMAGE_MODEL_CAPABILITY_PROBE_INVALID") from exc
         if not self._has_text_to_image(capabilities):
             raise MlxGenError("IMAGE_GENERATION_CAPABILITY_UNSUPPORTED")
-        runtime_fingerprint = await asyncio.to_thread(self._sha256_file, executable)
+        executable_digest = await asyncio.to_thread(self._sha256_file, executable)
+        runtime_fingerprint = hashlib.sha256(
+            f"mlx-gen:{self.EXPECTED_VERSION}:{executable_digest}".encode("ascii")
+        ).hexdigest()
         model_fingerprint = hashlib.sha256(json.dumps(
             {"repo_id": repo_id, "revision": revision, "files": manifest["files"]},
             sort_keys=True, separators=(",", ":"),
@@ -297,7 +307,10 @@ class MlxGenImageGenerationAdapter:
             folder, manifest, model_id = await asyncio.to_thread(
                 self._resolve_model, activation["repo_id"], activation["revision"]
             )
-            runtime_fingerprint = await asyncio.to_thread(self._sha256_file, executable)
+            executable_digest = await asyncio.to_thread(self._sha256_file, executable)
+            runtime_fingerprint = hashlib.sha256(
+                f"mlx-gen:{self.EXPECTED_VERSION}:{executable_digest}".encode("ascii")
+            ).hexdigest()
             model_fingerprint = hashlib.sha256(json.dumps(
                 {"repo_id": activation["repo_id"], "revision": activation["revision"],
                  "files": manifest["files"]}, sort_keys=True, separators=(",", ":"),
