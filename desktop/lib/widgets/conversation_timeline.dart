@@ -358,11 +358,15 @@ class _ConversationImageAssetCardState extends State<_ConversationImageAssetCard
             requestId: requestId,
             conversationId: conversationId,
           );
-    _metadataFuture = ChatImageAssetService.getMetadata(
-      assetId: widget.assetId,
-      requestId: requestId,
-      conversationId: conversationId,
-    );
+    _metadataFuture = initialBytes != null
+        ? Future<Map<String, dynamic>>.value({
+            'saved': widget.alreadySaved,
+          })
+        : ChatImageAssetService.getMetadata(
+            assetId: widget.assetId,
+            requestId: requestId,
+            conversationId: conversationId,
+          );
   }
 
   @override
