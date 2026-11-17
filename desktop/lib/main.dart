@@ -568,7 +568,7 @@ class _AgentShellState extends State<AgentShell> {
           role: 'assistant',
           content: completedAssetId == null
               ? message
-              : '$message\\n\\n[MYAGENT_IMAGE_ASSET:$completedAssetId]',
+              : '$message\n\n[MYAGENT_IMAGE_ASSET:$completedAssetId]',
           requestId: requestId,
         );
       }
