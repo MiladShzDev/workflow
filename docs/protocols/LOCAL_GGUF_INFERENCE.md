@@ -1,3 +1,10 @@
+## 2026-11-17 — Desktop Provider metadata for separate GGUF vision sidecars
+
+- Desktop keeps the main model in `configuration.model_path` and the auxiliary projector in the separate `configuration.mmproj_path` field. It never combines the files or exposes the projector as a runnable model.
+- Exactly one regular adjacent `mmproj`/`projector` GGUF sidecar enriches the main local Provider with `vision` and `image-input` capabilities. Multiple or missing sidecars do not enable Vision; the Add Model picker and Provider details show the associated sidecar filename/path separately.
+- Once the vision-capable Provider is explicitly active, ordinary Chat image attachments use the existing `gguf/vision-generate` route automatically. No Local Image Mode Composer switch is required. Backend continues to resolve and validate the unique adjacent sidecar and verified `llama-server` at request time.
+- Local Flutter validation, packaged runtime verification and a real model/image smoke test remain pending; no inference success is implied by Provider metadata.
+
 ## 2026-11-16 — Local GGUF CLI response framing and presentation
 
 - The text-only `llama-cli` invocation explicitly uses `--no-conversation` in addition to non-interactive output flags. Backend response normalization removes a recognized echoed-prompt boundary, leading `Assistant:` role text, generation timing and CLI shutdown framing.
