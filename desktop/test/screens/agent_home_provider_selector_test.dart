@@ -335,10 +335,12 @@ void main() {
     expect(find.byKey(const ValueKey<String>('chat-selected-model-rail')), findsOneWidget);
     expect(find.text('Qwen2.5-7B-Instruct'), findsOneWidget);
     expect(find.text('Coding'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('chat-active-model-guidance')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-model-chip-local-model')));
     await tester.pump();
     expect(active, 'local-model');
+    expect(find.byKey(const ValueKey<String>('chat-active-model-guidance')), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
     await tester.pumpAndSettle();
