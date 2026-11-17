@@ -36,6 +36,10 @@ def _adapter(request: Request) -> MlxGenImageGenerationAdapter:
     return current
 
 
+def _activation_key(model_id: str, runtime_fingerprint: str, model_fingerprint: str) -> str:
+    return f"{model_id}:{runtime_fingerprint}:{model_fingerprint}"
+
+
 def _asset_manager(request: Request) -> ChatAssetManager:
     current = getattr(request.app.state, "chat_asset_manager", None)
     if isinstance(current, ChatAssetManager):
@@ -132,7 +136,13 @@ async def activate_image_model(payload: dict, request: Request):
         activation = await _adapter(request).activate(payload["repo_id"], payload["revision"])
     except MlxGenError as exc:
         _raise_error(exc)
-    request.app.state.image_generation_activation = activation
+    activations = getattr(request.app.state, "image_generation_activations", None)
+    if not isinstance(activations, dict):
+        activations = {}
+        request.app.state.image_generation_activations = activations
+    activations[_activation_key(
+        activation["model_id"], activation["runtime_fingerprint"], activation["model_fingerprint"],
+    )] = activation
     return {"activation": activation, "generation_enabled": False, "capability_state": "declared", "model_loaded": False}
 
 
@@ -152,14 +162,13 @@ async def generate_image(payload: dict, request: Request):
         or not required.issubset(payload)
     ):
         raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_GENERATION_REQUEST"})
-    activation = getattr(request.app.state, "image_generation_activation", None)
-    if not isinstance(activation, dict):
+    activations = getattr(request.app.state, "image_generation_activations", None)
+    if not isinstance(activations, dict):
         raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_SELECTION_REQUIRED"})
-    if (
-        payload["model_id"] != activation.get("model_id")
-        or payload["runtime_fingerprint"] != activation.get("runtime_fingerprint")
-        or payload["model_fingerprint"] != activation.get("model_fingerprint")
-    ):
+    activation = activations.get(_activation_key(
+        payload["model_id"], payload["runtime_fingerprint"], payload["model_fingerprint"],
+    ))
+    if not isinstance(activation, dict):
         raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_ACTIVATION_STALE"})
     from agent.inference.multimodal_capabilities import (
         CapabilityEvidence, CapabilityEvidenceState, LocalModelCapabilityProfile,
@@ -214,7 +223,6 @@ async def generate_image(payload: dict, request: Request):
                     # same exact artifact while this request was finishing.
                     registry.resolve(ManualCapabilitySelection(model_ref, MultimodalTask.IMAGE_GENERATION))
             activation["capability_state"] = "verified"
-            request.app.state.image_generation_activation = activation
         result["capability_state"] = activation["capability_state"]
         result["generation_enabled"] = True
         return result
