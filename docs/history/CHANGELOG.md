@@ -1,7 +1,7 @@
 ## 2026-11-17 — Task-role routing final review refinements
 
 - Pruned stale/ineligible task-role assignments on Provider refresh, reset image-generation/source selections between conversations, derived the unique selected Provider set from the task-role map, and displayed assigned roles on Composer chips.
-- Tightened the image-generation action to require a model still present in the downloaded local inventory. Local validation remains pending.
+- Tightened the image-generation action to require a model still present in the downloaded local inventory, reset task-role/image selections on conversation switch, and exposed assigned roles on each selected-model chip. Local validation remains pending.
 ## 2026-11-17 — ADR-085 task-role Chat routing and image-generation controls
 
 - Replaced one globally active Provider with explicit `text` and `vision` role assignments. Text and image messages route to their corresponding exact local/Provider targets; each role is singular and no fan-out or automatic fallback is introduced.
