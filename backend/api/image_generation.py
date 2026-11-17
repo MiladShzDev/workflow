@@ -195,16 +195,24 @@ async def generate_image(payload: dict, request: Request):
             seed=payload.get("seed"),
         )
         if activation.get("capability_state") == "declared":
-            evidence_id = "generation:" + activation["runtime_fingerprint"] + ":" + activation["model_fingerprint"]
-            registry.register(LocalModelCapabilityProfile(
-                model_ref,
-                (CapabilityEvidence(
-                    MultimodalTask.IMAGE_GENERATION,
-                    CapabilityEvidenceState.VERIFIED,
-                    "successful_local_generation",
-                    evidence_id,
-                ),),
-            ))
+            try:
+                registry.resolve(ManualCapabilitySelection(model_ref, MultimodalTask.IMAGE_GENERATION))
+            except Exception:
+                evidence_id = "generation:" + activation["runtime_fingerprint"] + ":" + activation["model_fingerprint"]
+                try:
+                    registry.register(LocalModelCapabilityProfile(
+                        model_ref,
+                        (CapabilityEvidence(
+                            MultimodalTask.IMAGE_GENERATION,
+                            CapabilityEvidenceState.VERIFIED,
+                            "successful_local_generation",
+                            evidence_id,
+                        ),),
+                    ))
+                except ValueError:
+                    # A concurrent first generation may have registered the
+                    # same exact artifact while this request was finishing.
+                    registry.resolve(ManualCapabilitySelection(model_ref, MultimodalTask.IMAGE_GENERATION))
             activation["capability_state"] = "verified"
             request.app.state.image_generation_activation = activation
         result["capability_state"] = activation["capability_state"]
