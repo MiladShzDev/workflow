@@ -10,6 +10,7 @@ Runtime capability is established separately through the persisted capability-pr
 
 | ID | Meaning |
 |---|---|
+| `chat` | Participate in an ordinary conversational request/response flow. |
 | `text-generation` | Generate natural-language text responses. |
 | `reasoning` | Multi-step reasoning or problem solving exposed by the service. |
 | `vision` | Interpret visual inputs such as images, screenshots, or diagrams. |
