@@ -1,3 +1,10 @@
+## 2026-11-17 — Batch 2 Image Asset Management focused Backend validation passed
+
+- Developer pulled through `638558906ec72f9387af027c6f849601a1210cdd` and reran the three focused Backend unittest modules: **51/51 passed**.
+- Targeted `compileall` and the full-range `git diff --check` from the developer's command output also completed without errors.
+- Local Git reports `main...origin/main`; pre-existing runtime data and Xcode scheme modifications remain local and were not included in commits.
+- **Batch 2 focused Backend validation: PASS (developer-reported).** This does not imply Desktop/UI or full end-to-end acceptance. See `docs/history/VALIDATION_LOG.md`.
+
 ### Multimodal Chat Batch 2 — inventory path revalidation hardened — 2026-11-17 (REVALIDATION REQUIRED)
 
 - Follow-up review added an `lstat` and resolved-parent check before inventory scans, preserving symlink and app-state boundary enforcement if the assets directory appears after the missing-directory check.
