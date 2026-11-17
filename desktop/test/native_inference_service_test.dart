@@ -1762,10 +1762,15 @@ Return only the text actually captured by the trusted local observation mechanis
     },
   );
 
-  test('routes MLX image package downloads through the shared Hugging Face task API', () async {
+  test(
+    'routes MLX image package downloads through the shared Hugging Face task API',
+    () async {
     final client = MockClient((request) async {
       expect(request.method, 'POST');
-      expect(request.url.path, '/api/v1/native-inference/hugging-face/model-download-tasks');
+      expect(
+        request.url.path,
+        '/api/v1/native-inference/hugging-face/model-download-tasks',
+      );
       final payload = jsonDecode(request.body) as Map<String, dynamic>;
       expect(payload['package_type'], 'mlx_image');
       expect(payload['consent_granted'], isTrue);
@@ -1776,7 +1781,7 @@ Return only the text actually captured by the trusted local observation mechanis
         'model_loaded': false,
       }), 202);
     });
-    final task = await NativeInferenceService.startHuggingFaceModelPackageTask(
+      final task = await NativeInferenceService.startHuggingFaceModelPackageTask(
       repoId: 'org/image-model',
       revision: List.filled(40, 'b').join(),
       files: [{
@@ -1791,7 +1796,9 @@ Return only the text actually captured by the trusted local observation mechanis
     expect(task['status'], 'queued');
   });
 
-  test('lists downloaded image models through the authenticated local API', () async {
+  test(
+    'lists downloaded image models through the authenticated local API',
+    () async {
     await _initializeLocalBackendAuthForTest();
     final client = MockClient((request) async {
       expect(request.method, 'GET');
@@ -1802,12 +1809,17 @@ Return only the text actually captured by the trusted local observation mechanis
         'models': [{'model_id': List.filled(32, 'd').join(), 'downloaded': true}],
       }), 200);
     });
-    final result = await NativeInferenceService.listDownloadedImageGenerationModels(client: client);
+      final result =
+          await NativeInferenceService.listDownloadedImageGenerationModels(
+        client: client,
+      );
     expect(result['runtime_id'], 'mlxgen_mlx');
     expect((result['models'] as List).length, 1);
   });
 
-  test('activates one exact image model revision without claiming verified generation', () async {
+  test(
+    'activates one exact image model revision without claiming verified generation',
+    () async {
     await _initializeLocalBackendAuthForTest();
     final client = MockClient((request) async {
       expect(request.method, 'POST');
@@ -1822,7 +1834,7 @@ Return only the text actually captured by the trusted local observation mechanis
         'model_loaded': false,
       }), 200);
     });
-    final result = await NativeInferenceService.activateImageGenerationModel(
+      final result = await NativeInferenceService.activateImageGenerationModel(
       repoId: 'org/image-model',
       revision: List.filled(40, 'e').join(),
       client: client,
