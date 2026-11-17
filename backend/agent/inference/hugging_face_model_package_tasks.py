@@ -132,7 +132,12 @@ class HuggingFaceModelPackageTaskManager:
                     files = []
                     for raw_file in raw_files:
                         filename, digest, size = _validate_file(raw_file)
-                        files.append({"filename": filename, "sha256": digest, "size_bytes": size})
+                        files.append({
+                            "filename": filename,
+                            "sha256": digest if not digest.startswith("git-sha1:") else None,
+                            "git_sha1": digest.removeprefix("git-sha1:") if digest.startswith("git-sha1:") else None,
+                            "size_bytes": size,
+                        })
                     status = data.get("status")
                     error = data.get("error_code")
                     if status in _ACTIVE:
@@ -167,10 +172,10 @@ class HuggingFaceModelPackageTaskManager:
         if package_type not in {"gguf", "mlx_image"}:
             raise ValueError("unsupported_model_package_type")
         await self.recover(model_store_root)
-        fingerprint = (package_type, repo_id, revision, tuple((x["filename"], x["sha256"]) for x in files))
+        fingerprint = (package_type, repo_id, revision, tuple((x["filename"], x.get("sha256"), x.get("git_sha1")) for x in files))
         async with self._lock:
             for item in self._tasks.values():
-                other = (item.package_type, item.repo_id, item.revision, tuple((x["filename"], x["sha256"]) for x in item.files))
+                other = (item.package_type, item.repo_id, item.revision, tuple((x["filename"], x.get("sha256"), x.get("git_sha1")) for x in item.files))
                 if other == fingerprint and item.status in _ACTIVE:
                     raise ValueError("model_download_already_active")
             if sum(x.status in _ACTIVE for x in self._tasks.values()) >= _MAX_ACTIVE:
