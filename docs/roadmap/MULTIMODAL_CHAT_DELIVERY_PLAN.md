@@ -35,8 +35,8 @@ This is a target, not a claim that all four capabilities currently work. Reposit
 - [x] Wire request-scoped `clear_request` into AgentContainer terminal cleanup: inputs clear on completion; all transient assets clear on failure/cancellation.
 - [x] Add authenticated local list/metadata/content/save/delete API; never return local paths.
 - [x] Add manager/API regression tests for ownership, decoder rejection, quotas, expiry, symlinks, traversal, integrity, partial writes and cleanup.
-- [ ] Developer local Backend tests, compileall and diff-check.
-- First developer run: 49 tests, 39 passed and 10 failed/errored due to macOS symlinked-ancestor path canonicalization; corrected in commits `d02ed72b85fc25bd466500c31abb775bc80ebd3e` and `3809cddd752def84f8d709892c1f918c2604f54f`. Revalidation remains required; see Validation Log.
+- [x] Developer local focused Backend tests, targeted compileall and diff-check: **51/51 tests passed**; all listed commands completed without reported errors (developer-reported, 2026-11-17).
+- Initial macOS symlinked-ancestor path canonicalization failures and the subsequent missing-assets-directory inventory regression were corrected; the symlinked-ancestor and empty-inventory regressions now pass. See `docs/history/VALIDATION_LOG.md` for exact commands and evidence provenance.
 - [ ] Integrate inference adapters and Chat UI with opaque asset IDs (later orchestration batch; legacy Base64 routes remain unchanged).
 
 ### Batch 3 — Local image generation runtime
