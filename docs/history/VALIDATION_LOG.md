@@ -295,7 +295,7 @@ The developer's `compileall` command produced no reported errors. The assistant 
 
 ## 2026-11-16 — Hugging Face 573-character OAuth token compatibility (FOCUSED TESTS PASS; FORMAT CHECK + LIVE OAUTH PENDING)
 
-- Developer-reported Backend command: `pytest -q tests/test_native_inference_api.py tests/test_hugging_face_review.py tests/test_hugging_face_model_package_download.py` → **69 passed, 20 subtests passed in 1.51s**.
+- Developer-reported Backend command: `pytest -q tests/test_native_inference_api.py tests/test_model_source_contract.py tests/test_hugging_face_review.py tests/test_hugging_face_model_package_download.py` → **69 passed, 20 subtests passed in 1.51s**.
 - Developer-reported Desktop command: `flutter test test/native_inference_service_test.dart` → **58 tests passed** (`00:01 +58: All tests passed!`). Dependency resolution completed; newer package notices did not fail the test run.
 - The focused Flutter test and Backend regression suites pass against the long-token compatibility changes.
 - Still pending: run `dart format --set-exit-if-changed lib/services/native_inference_service.dart test/native_inference_service_test.dart` from `desktop/` and confirm zero files changed; then retry Connect Hugging Face once to verify the real OAuth exchange and credential persistence.
@@ -706,8 +706,8 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - The assistant did not execute Python, Flutter, Dart, formatter, analyzer, model downloads or generation. No local validation PASS is claimed.
 - Required Backend commands from `backend/`:
   ```bash
-  python -m unittest tests.test_hugging_face_review tests.test_hugging_face_model_package_download tests.test_hugging_face_model_package_recovery tests.test_native_inference_download_api tests.test_image_generation_mlx -v
-  python -m compileall -q agent/inference/model_package_downloader.py agent/inference/hugging_face_model_package_tasks.py agent/inference/image_generation_mlx.py agent/inference/hugging_face_review.py api/native_inference.py api/image_generation.py main.py tests/test_hugging_face_review.py tests/test_hugging_face_model_package_download.py tests/test_native_inference_download_api.py tests/test_image_generation_mlx.py
+  python -m unittest tests.test_model_source_contract tests.test_hugging_face_review tests.test_hugging_face_model_package_download tests.test_hugging_face_model_package_recovery tests.test_native_inference_download_api tests.test_image_generation_mlx -v
+  python -m compileall -q agent/inference/model_sources.py agent/inference/model_package_downloader.py agent/inference/hugging_face_model_package_tasks.py agent/inference/image_generation_mlx.py agent/inference/hugging_face_review.py api/native_inference.py api/image_generation.py main.py tests/test_hugging_face_review.py tests/test_hugging_face_model_package_download.py tests/test_native_inference_download_api.py tests/test_image_generation_mlx.py
   git diff --check
   ```
 - Required Desktop commands from `desktop/`:
