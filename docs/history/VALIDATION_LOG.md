@@ -1,3 +1,12 @@
+
+
+## 2026-11-17 — Provider panel scoped analyzer and formatter feedback (LOCAL REVALIDATION; CLEANUP PENDING)
+
+- Developer pulled `main` through `fc8bef2d4fdafa125dc617592e5b3bb59b2fcedf` and ran the scoped Desktop analyzer across `lib/main.dart`, `lib/models/chat_attachment_policy.dart`, `lib/services/provider_definition_service.dart`, `lib/widgets/chat_model_selection.dart` and `lib/screens/provider_panel.dart`.
+- Reported result: **22 diagnostics total: 4 warnings and 18 infos**. The supplied output contains no `error` diagnostics. Warnings are unused declarations in `lib/main.dart` (`_imageProgressLabel`, `_chooseSavedChatImage`, `_clearSelectedChatImage`, `_sendImageGenerationPrompt`); informational lints include `prefer_final_fields`, null-aware collection/operator suggestions and brace/string-style suggestions.
+- Developer ran `dart format --output=none --set-exit-if-changed` for `lib/screens/provider_panel.dart` and `test/screens/provider_panel_dynamic_test.dart`. Reported result: **2 files would change**. Because `--output=none` was used, neither file was modified.
+- **Status: analyzer is not clean; formatter gate is not passed.** No additional Flutter tests were reported in this update. The 28/28 focused regression result recorded above remains the latest test evidence and is not invalidated by this analyzer/format feedback.
+- Next action: review and apply only justified source/test formatting and analyzer cleanups on `main`, then rerun the scoped analyzer, formatter gate and focused regression tests locally. No unrelated local files are to be touched.
 ## 2026-11-17 — Provider panel GGUF sidecar Widget fixture hang follow-up (TEST FIX COMMITTED; LOCAL REVALIDATION PENDING)
 
 - Developer reran `flutter test --concurrency=1 -r expanded test/screens/provider_panel_dynamic_test.dart`. The first two tests completed; the GGUF main-model/mmproj Widget test started but did not complete before the developer interrupted the process with Ctrl-C at approximately 20 seconds.
