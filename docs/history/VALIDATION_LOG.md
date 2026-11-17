@@ -925,3 +925,10 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Developer reran `flutter analyze --no-pub`: **108 info diagnostics**, with no warning/error diagnostics shown. This is two fewer info diagnostics than the preceding 110-info run; the two deprecated dropdown-value findings are absent. This is not a clean analyzer gate.
 - Formatting check was invoked with `dart format --output=none --set-exit-if-changed` and reported `Changed test/unified_image_chat_controls_test.dart` / `Formatted 2 files (1 changed)`. Since `--output=none` is a check-only mode, the test file remains unformatted; formatter gate is **NOT PASS** until the file is actually formatted and rechecked.
 - No formatter or test result is claimed beyond the developer-supplied output. Next: run `dart format test/unified_image_chat_controls_test.dart`, then repeat the check-only formatter command and focused widget test. Batch 6 remains OPEN / NOT ACCEPTED pending device/MLX acceptance.
+
+## 2026-11-17 — Focused image-chat formatter gate PASS
+
+- Developer formatted `test/unified_image_chat_controls_test.dart` locally, then reran the scoped check-only command for `unified_image_chat_controls.dart` and `unified_image_chat_controls_test.dart`.
+- Reported result: `Formatted 2 files (0 changed)`. **Scoped formatter validation: PASS.**
+- The formatter's initial invocation changed the test file locally. The resulting formatted source diff has not yet been supplied/synchronized to `main`; do not treat the local formatting edit as committed. Request the exact `git diff -- test/unified_image_chat_controls_test.dart` (or equivalent patch) to review and apply it.
+- Focused widget test remains developer-reported PASS (3 tests). Latest full analyzer remains 108 info diagnostics with no warnings/errors shown. Batch 6 remains OPEN / NOT ACCEPTED pending Apple Silicon MLX/device acceptance.
