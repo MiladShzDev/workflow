@@ -3509,7 +3509,7 @@ class AgentHome extends StatelessWidget {
               padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
               child: Text(
                 'Selected models stay available; text and image tasks use their matching model.',
-                key: ValueKey<String>('chat-active-model-guidance'),
+                key: ValueKey<String>('chat-task-routing-guidance'),
                 style: TextStyle(
                   color: MyAgentTokens.textMuted,
                   fontSize: 10,
