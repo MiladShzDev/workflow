@@ -1,3 +1,10 @@
+## 2026-11-17 — Picker test finder scope correction
+
+## 2026-11-17 — Picker test finder scope correction
+
+- Fixed a duplicate local `pickerList` declaration in the model-picker Widget test by reusing the finder created earlier in the test. Production code unchanged.
+- Test commit: `7fc62797aea67b29910312860a2935757afe5092`. Local focused-suite rerun pending.
+
 ## 2026-11-17 — Reliable scrolling for speech specialties in picker test
 
 ## 2026-11-17 — Reliable scrolling for speech specialties in picker test
