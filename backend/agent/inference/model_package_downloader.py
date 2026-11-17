@@ -226,7 +226,7 @@ class HuggingFaceModelPackageDownloader:
                 partial.unlink(missing_ok=True)
                 offset = 0
             digest = hashlib.sha256()
-            git_digest = hashlib.sha1(f"blob {expected_size}\\0".encode("ascii"))
+            git_digest = hashlib.sha1(f"blob {expected_size}\0".encode("ascii"))
             if offset:
                 with partial.open("rb") as existing:
                     while True:
@@ -266,7 +266,7 @@ class HuggingFaceModelPackageDownloader:
                             # Server ignored Range: restart safely, never append a full body.
                             offset = received = 0
                             digest = hashlib.sha256()
-                            git_digest = hashlib.sha1(f"blob {expected_size}\\0".encode("ascii"))
+                            git_digest = hashlib.sha1(f"blob {expected_size}\0".encode("ascii"))
                             mode = "wb"
                         elif offset and response.status_code == 206:
                             content_range = response.headers.get("content-range", "")
@@ -382,7 +382,7 @@ def _sha256_file(path: Path) -> str:
 
 def _git_blob_sha1_file(path: Path) -> str:
     size = path.stat().st_size
-    digest = hashlib.sha1(f"blob {size}\\0".encode("ascii"))
+    digest = hashlib.sha1(f"blob {size}\0".encode("ascii"))
     with path.open("rb") as stream:
         for chunk in iter(lambda: stream.read(_CHUNK), b""):
             digest.update(chunk)
