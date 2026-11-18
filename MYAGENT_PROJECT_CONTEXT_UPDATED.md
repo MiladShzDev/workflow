@@ -886,3 +886,8 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 ## 2026-11-18 — Selected Chat chip assertion disambiguation (LOCAL REVALIDATION PENDING)
 
 - The selected Text chip intentionally renders the same phrase as both specialty label and task-role summary; the prior `findsOneWidget` text assertion was invalid. The test now inspects the keyed chip's specialty/task-role fields. Test-only commit: `517076149cde6d86277557e06ccc3b9909014d1e`; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-18 — Chat picker Speech test navigation correction (LOCAL REVALIDATION PENDING)
+
+- The Speech regression had assumed specialty content was stacked in one scrollable list. The vertical picker mounts only its active specialty; the test now switches explicitly to `stt` and `tts` before checking their content. Test-only commit: `8946628c860642168548b69ac9fc950ae9ec93d0`; see `docs/history/VALIDATION_LOG.md`.
