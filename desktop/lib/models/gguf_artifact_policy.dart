@@ -8,6 +8,6 @@ class GgufArtifactPolicy {
     if (value == null || value.trim().isEmpty) return false;
     final basename = value.replaceAll('\\', '/').split('/').last.toLowerCase();
     final normalized = basename.replaceAll(RegExp(r'[^a-z0-9]+'), '_');
-    return _auxiliaryName.hasMatch(normalized);
+    return basename.contains('mmproj') || _auxiliaryName.hasMatch(normalized);
   }
 }
