@@ -1208,3 +1208,9 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Corrected `desktop/lib/screens/provider_panel.dart` to use a valid conditional map entry (`if (projectorPath != null) 'mmproj_path': projectorPath,`) after developer-reported analyzer diagnostic `invalid_null_aware_operator`.
 - Commit: `0a2e8e34a4b78ee9e14941e37266eddf238d80af`.
 - Post-change local analyzer, focused regression tests, and formatting are pending; no PASS is claimed.
+
+## 2026-11-17 — Null-aware GGUF sidecar map element
+
+- Replaced the conditional map-entry null check with the Dart 3.8+ null-aware map value element (`'mmproj_path': ?projectorPath`) in `desktop/lib/screens/provider_panel.dart` following the developer-reported `use_null_aware_elements` info diagnostic.
+- Commit: `9874cbc7ccb7fffc40676107441b6237a6dddf5`.
+- Post-change local analyzer, focused regression tests, and formatting are pending; no PASS is claimed.
