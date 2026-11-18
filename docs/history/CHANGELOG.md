@@ -1,3 +1,9 @@
+## 2026-11-18 — Move Chat operational controls into black composer surface
+
+- Moved the complete operational control row into the black prompt inset below the text field, including attachment, web search, Computer Use, Add Model, image actions, Voice and Send/Cancel.
+- Kept selected-model chips and supporting previews/guidance outside the inset. Existing action callbacks and task/model routing remain unchanged.
+- Added a compact-layout Widget regression. Local validation is pending.
+
 ## 2026-11-18 — Fix GGUF Chat generation exit code 1
 
 - Replaced unsupported `llama-cli --no-conversation` with the build-verified `--single-turn` option in the Backend text inference adapter.
