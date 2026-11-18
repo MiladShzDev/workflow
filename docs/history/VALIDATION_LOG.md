@@ -1639,3 +1639,10 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Replaced the brittle semantics-tree finder with direct inspection of the `Semantics` widget owned by the keyed `ChatModelChip`. The regression now asserts the exact accessible label, `container` and `explicitChildNodes` configuration, while continuing to verify specialty and task role separately. This validates the accessibility contract at the widget boundary without assuming how Flutter's test semantics finder indexes the merged tree.
 - Fixed the unrelated scoped analyzer info by using string interpolation in the local model label helper; output is unchanged.
 - **Status: developer-reported focused test FAIL on `987f621c5`. The revised test and lint fix have not been run locally.** No PASS is claimed; formatting, focused test and scoped analyzer remain pending.
+
+
+## 2026-11-18 — Correct Semantics widget label property access (DEVELOPER-REPORTED COMPILE FAIL; REVALIDATION PENDING)
+
+- Developer pulled `d89b6266f`, formatting completed and the formatter check-only pass reported no changes. The focused Widget test failed to compile because Flutter's `Semantics` widget exposes its label through `properties.label`, not a direct `label` getter. Scoped analyzer reported the same single compile-time issue at test line 454.
+- Corrected the assertion to read `chipSemantics.properties.label`. The semantics container and explicit-child-node assertions remain unchanged.
+- **Status: developer-reported compile FAIL on `d89b6266f`; this property-access correction has not been run locally.** No PASS is claimed. Focused test and scoped analyzer revalidation pending.
