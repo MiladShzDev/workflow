@@ -920,3 +920,9 @@
 - User-attached images in the active Chat timeline now render directly without the surrounding glass/message card; optional user-authored prompt text remains in a separate bubble.
 - Image sends now require an explicit non-empty user prompt. Removed the automatically injected image-analysis sentence. Composer pending-preview styling is unchanged.
 - Added ConversationTimeline Widget regressions. Local formatter, focused Flutter test, scoped analyzer and macOS visual validation are pending; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-18 — Make selected Chat chip semantics test matcher tolerant of merged labels
+
+- Updated the Widget test to match the intended accessible chip label with a regular expression, accommodating Flutter's composed/merged semantics label while preserving the direct keyed-chip role assertions.
+- Test-only commit: `46f5fd3b224c78baa6531a6869e323e8b6ef36e3`. Local formatter, focused test and scoped analyzer rerun pending; no production behavior changed.
