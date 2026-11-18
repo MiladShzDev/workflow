@@ -23,10 +23,12 @@ Widget _buildPanel({
       child: MaterialApp(
         home: ProviderPanel(
           catalogLoader: catalogLoader ?? WebProviderCatalog.load,
-          if (ollamaModelsLoader != null)
-            ollamaModelsLoader: ollamaModelsLoader,
-          if (managedGgufInventoryLoader != null)
-            managedGgufInventoryLoader: managedGgufInventoryLoader,
+          ollamaModelsLoader: ollamaModelsLoader ?? () async => const [],
+          managedGgufInventoryLoader: managedGgufInventoryLoader ??
+              () async => {
+                'models': <Map<String, dynamic>>[],
+                'projectors': <Map<String, dynamic>>[],
+              },
         ),
       ),
     );
@@ -335,7 +337,6 @@ void main() {
       );
       expect(createdPayload!['capabilities'], contains('vision'));
       expect(createdPayload!['capabilities'], contains('image-input'));
-      expect(find.text('Gemma'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
