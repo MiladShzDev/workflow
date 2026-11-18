@@ -481,3 +481,16 @@ Package downloads distinguish authentication/access denial, rate limiting, timeo
 - The existing resumable model-package task downloads the complete reviewed MLX image file set into the same managed model store. Download completion refreshes the separate image-model inventory.
 - Downloaded Models now lists completed MLX image packages and offers exact repository/revision activation through the existing local image-generation API. UI labels activation as declared, not verified; successful generation remains the evidence required to verify capability.
 - Unified Chat generation controls remain in the later orchestration batch. Local Dart formatting, Flutter tests/analyzer and live Apple Silicon activation/generation remain pending.
+
+
+## Add Local AI Providers — focused regression validation (2026-11-18)
+
+The dedicated Vision projectors section is presented within the dialog's single parent scrollable list, alongside Ollama models, downloaded GGUF models and manual GGUF selection. The Widget regression scrolls the dialog's actual scrollable to off-screen projector rows before checking unpaired-projector visibility and selecting an eligible paired projector.
+
+Developer-reported local command from `desktop/`:
+
+```bash
+flutter test test/screens/provider_panel_dynamic_test.dart test/models/gguf_artifact_policy_test.dart
+```
+
+Result: **10 tests passed** (`00:02 +10: All tests passed!`). This is focused Widget/artifact-policy coverage only; full Desktop tests, analyzer, formatter, macOS visual QA and real inference acceptance remain separate. See `docs/history/VALIDATION_LOG.md`.
