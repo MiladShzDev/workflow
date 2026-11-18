@@ -1444,3 +1444,12 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Scoped analyzer from `desktop/`: `flutter analyze lib/screens/provider_panel.dart test/screens/provider_panel_dynamic_test.dart` — `No issues found! (ran in 2.0s)`; analyzer gate is PASS.
 - Evidence provenance: terminal output supplied by the developer; commands were not executed by the assistant. Flutter dependency resolution noted 22 newer packages outside current constraints; no package upgrades were performed.
 - **Status: focused Provider specialty Widget test, scoped formatter and scoped analyzer PASS.** This does not establish a full Desktop test-suite pass, full-project analyzer cleanliness, macOS visual QA, or real local-model inference acceptance.
+
+
+## 2026-11-18 — Replace specialty TabBars with responsive sidebars (LOCAL VALIDATION PENDING)
+
+- Replaced the horizontal specialty TabBar in Chat → Add Model and Settings → Providers → Add Local AI Providers with a shared vertical specialty sidebar. The sidebar uses MYAGENT design tokens, specialty-specific icon accents, selected-state treatment and live candidate counts.
+- Widened both dialogs to a responsive desktop maximum of 1040 logical pixels and reorganized the content into a sidebar plus independently scrollable results pane. The manual GGUF picker remains in the local Provider dialog footer.
+- Updated Widget regressions to verify sidebar navigation, specialty isolation, absence of TabBar widgets and the wider dialog layout.
+- Source commits: Chat picker `ed35568b0a95d5dc5687b138e37f5da5ce170b4c`, interpolation correction `309bbefd23bcb57ca66a427560fcae561a88c92a`, local Provider picker `2093e7f9d55d4ea1040fbc5f5f7fa8e4c0e598eb`; Widget test commits: Chat `2d1aecd6ffce8d82cf28d3fa62f4dbf14f3a20d4`, Provider `8dd62e6047eaf8b16f818be314c748bc95442b45`.
+- **Validation status: PENDING.** No Flutter test, formatter, analyzer, macOS build or visual acceptance PASS is claimed for this redesign. Developer must pull `main` and run the commands supplied in the handoff.
