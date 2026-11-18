@@ -273,7 +273,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
                   'configuration': {
                     'model_kind': 'gguf',
                     'model_path': modelPath,
-                    if (projectorPath case final path?) 'mmproj_path': path,
+                    'mmproj_path': ?projectorPath,
                   },
                 }),
               );
