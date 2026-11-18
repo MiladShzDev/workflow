@@ -1,3 +1,8 @@
+## 2026-11-18 — Enable accessibility semantics in selected Chat chip Widget test
+
+- Enabled the Flutter semantics tree in the selected-model chip Widget regression so `find.bySemanticsLabel` can inspect the `ChatModelChip` label already provided by the production `Semantics` widget. Registered semantics-handle cleanup with the test teardown.
+- Retained the accessibility-label assertion; production UI and routing are unchanged. Test-only commit: `a5cabfba572d2b56d35e7a00c965a78b8a6e4af0`. Local formatter, focused test and analyzer rerun pending.
+
 ## 2026-11-18 — Correct ambiguous Vision selected-model chip assertion
 
 - Updated the Agent Home Provider-selector Widget regression to inspect the keyed Vision `ChatModelChip` fields (`specialty.id` and `taskRoleSummary`) instead of expecting the phrase `Image understanding` to occur exactly once in the rendered tree.
