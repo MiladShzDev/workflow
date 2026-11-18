@@ -1623,3 +1623,11 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Source inspection confirms `ChatModelChip` supplies the intended label through a `Semantics` widget. The exact-string finder was too strict for the composed semantics label exposed by Flutter's merged semantics tree. The test now uses a `RegExp` pattern for the intended label while keeping semantics enabled and retaining direct assertions on the keyed chip's `specialty.id` and `taskRoleSummary`.
 - Test-only commit: `46f5fd3b224c78baa6531a6869e323e8b6ef36e3`. Production UI, Provider selection and task routing are unchanged.
 - **Status: developer-reported focused test FAIL on `2746fa38c`; the revised assertion has not yet been run.** No PASS is claimed. Formatter, focused test and scoped analyzer remain pending.
+
+
+## 2026-11-18 — Selected Chat chip semantics node correction (PRODUCTION ACCESSIBILITY FIX; LOCAL REVALIDATION PENDING)
+
+- The developer reran the focused Agent Home test on `797f3725b`; the regex semantics finder still found no matching node. This disproved the previous hypothesis that the failure was only an exact-string matcher issue.
+- Flutter source review identified the actual semantics-tree issue: the chip's outer `Semantics` wrapper did not request its own node, allowing descendant interactive semantics (including the nested remove `IconButton`) to affect how the label was exposed. Updated `ChatModelChip` to use `container: true` and `explicitChildNodes: true`, preserving the chip's accessible label/selected state as its own node and keeping the remove control as a child node. Restored the exact accessible-label assertion in the Widget test.
+- Production accessibility commit: `ff1b98ec0f6f6e769a69c287be10c0c08cf29027`; test assertion commit follows this entry's implementation.
+- **Status: previous developer-reported run FAIL on `797f3725b`. The new semantics implementation has not been run locally.** No PASS is claimed; formatter, focused test and scoped analyzer are pending.
