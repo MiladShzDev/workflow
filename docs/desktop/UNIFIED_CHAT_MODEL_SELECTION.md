@@ -1,3 +1,7 @@
+### Multi-specialty picker test follow-up — 2026-11-18
+
+The vertical specialty picker renders only the active specialty's candidate list. A Provider with multiple declared capabilities is therefore verified by switching between its specialty pages, not by expecting duplicate simultaneously visible rows. The Widget regression now checks the same model in Text and Coding independently and returns to Text before assignment. Test-only commit: `7c43932a7e50781dce7b1f8f6f7ad2e45860ae85`; local rerun pending.
+
 ### Add Model image-selection Widget test follow-up — 2026-11-18
 
 Developer-reported test output exposed an ambiguous `Text & conversation` finder (sidebar label plus active heading) and a `pumpAndSettle()` timeout during Add Model dialog entry. The test now scopes the label to the sidebar and uses bounded transition pumps. These are test-only changes; rerun and formatter/analyzer validation remain pending. Commits: `11c4d42c3bc6e14db917d7c36ffb6ff86d52701b`, `ee64cf639b52eca6135b28566cb84f65318f77df`.
