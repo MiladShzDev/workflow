@@ -1,3 +1,12 @@
+## 2026-11-18 — Provider sidebar validation failure and follow-up
+
+- First developer-reported local run on sidebar revision `72ea61451` exposed Flutter ink-splash assertions for candidate ListTiles: their colored card `DecoratedBox` was between the nearest Material and the ListTile.
+- The specialty-label test finder also matched both the sidebar navigation label and the active results-pane heading. The test now scopes each label lookup to the sidebar key.
+- Candidate rows now own a transparent clipped `Material` surface, preserving the card decoration while allowing ListTile ink effects to render.
+- Follow-up commits: production Material fix `0ba48d633a41e10ec0790dce5006a3746b56865c`; Widget finder correction `959d6373ee88a81d05ed20947e7743da678ab038`.
+- The first run's scoped analyzer also reported two curly-brace infos and one unnecessary-underscore info. The Chat sidebar callback was simplified in `2519e7c9d4977ea5ba9133d05e8cee7c1582ad51`; the two Provider-panel infos remain unverified pending a fresh analyzer run.
+- Focused post-fix Flutter tests, formatter/analyzer rerun and macOS visual QA are pending. No PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Handle lazy specialty-list rows in Provider Widget test
 
 - Developer-reported rerun on `d903b3d68` failed at the Dolphin3 Text-row assertion. The model row was below the visible viewport in a `ListView`; Flutter lazily builds off-screen children, so an immediate `findsOneWidget` was not a valid existence check. This is distinct from the prior inactive-`TabBarView` assertion issue.
