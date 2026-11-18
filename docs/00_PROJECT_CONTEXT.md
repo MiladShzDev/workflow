@@ -1,3 +1,8 @@
+## 2026-11-18 — Chat specialty multi-capability test follow-up (LOCAL REVALIDATION PENDING)
+
+- Latest developer test run exposed a stale assertion expecting a multi-capability Provider to appear twice in one specialty page. The redesigned picker mounts only the active specialty; test now navigates Text → Coding → Text and asserts the Provider in each page.
+- Test-only commit: `7c43932a7e50781dce7b1f8f6f7ad2e45860ae85`. No Production behavior changed. Rerun pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Add Model image-selection Widget test follow-up (LOCAL REVALIDATION PENDING)
 
 - Developer-reported focused Flutter run found two test-only issues: an ambiguous specialty-label finder and an unbounded `pumpAndSettle()` timeout.
