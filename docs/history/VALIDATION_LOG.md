@@ -1,3 +1,12 @@
+## 2026-11-18 — Independent Chat Provider role guidance (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+- Updated `desktop/lib/widgets/chat_model_selection.dart` to explain directly in the Add models to Chat dialog that Text and Image understanding use independent Provider assignments and may use different model families. The note distinguishes this from the required compatibility between a GGUF Vision main model and its own `mmproj` sidecar.
+- Added a Widget regression in `desktop/test/models/chat_model_router_test.dart` that asserts the guidance is rendered.
+- Source commit: `9cfcf96c9a4e05d2337404a11a900437f0663d34`.
+- Test commit: `51ad8fe0f85e0b6014a560d49211bdc5177e1e98`.
+- Validation command to run locally from `desktop/`: `flutter test test/models/chat_model_router_test.dart test/screens/provider_panel_dynamic_test.dart test/services/provider_definition_service_test.dart test/models/gguf_artifact_policy_test.dart test/native_inference_service_test.dart`.
+- **Status: SOURCE/TEST COMMITTED; LOCAL VALIDATION PENDING.** No Flutter test, analyzer, formatter, real-model inference or visual-QA PASS is claimed.
+
 ## 2026-11-18 — GGUF Vision Backend focused regression validation PASS
 
 - Developer-reported local command, run from `backend/` after `git pull --ff-only origin main` advanced the checkout from `0b8b48dc2` to `aff3945b3`:
