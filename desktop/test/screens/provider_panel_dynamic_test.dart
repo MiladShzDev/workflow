@@ -238,7 +238,9 @@ void main() {
         ..createSync();
       final model = File('${package.path}/gemma-main.gguf')
         ..writeAsBytesSync([1, 2, 3]);
-      final projector = File('${package.path}/visionmmprojf16.gguf')
+      final projectorDirectory = Directory('${package.path}/vision')
+        ..createSync();
+      final projector = File('${projectorDirectory.path}/visionmmprojf16.gguf')
         ..writeAsBytesSync([4, 5, 6]);
       final looseProjector = File('${directory.path}/mmproj-unpaired.gguf')
         ..writeAsBytesSync([7, 8, 9]);
