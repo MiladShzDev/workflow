@@ -423,51 +423,48 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
         matches.isEmpty) {
       return const SizedBox.shrink();
     }
-    return Padding(
+    return ListView(
       padding: const EdgeInsets.only(bottom: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Icon(specialty.icon, size: 17, color: specialty.color),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(specialty.label,
-                    style: TextStyle(
-                      color: specialty.color,
-                      fontWeight: FontWeight.w700,
-                    )),
-              ),
-              Text('${matches.length}',
-                  style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 11)),
-            ],
-          ),
-          const SizedBox(height: 6),
-          if (matches.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(left: 25, bottom: 4),
-              child: Text(
-                'No enabled Provider declares this capability.',
-                style: TextStyle(
-                    color: MyAgentTokens.textMuted.withValues(alpha: 0.8),
-                    fontSize: 11),
-              ),
-            )
-          else
-            for (final provider in matches)
-              _buildProviderRow(provider, specialty),
-          if (!specialty.executableInChat)
-            Padding(
-              padding: const EdgeInsets.only(left: 25, top: 2),
-              child: Text(
-                specialty.unavailableReason,
-                style: const TextStyle(
-                    color: MyAgentTokens.textMuted, fontSize: 11),
-              ),
+      children: [
+        Row(
+          children: [
+            Icon(specialty.icon, size: 17, color: specialty.color),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(specialty.label,
+                  style: TextStyle(
+                    color: specialty.color,
+                    fontWeight: FontWeight.w700,
+                  )),
             ),
-        ],
-      ),
+            Text('${matches.length}',
+                style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 11)),
+          ],
+        ),
+        const SizedBox(height: 6),
+        if (matches.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(left: 25, bottom: 4),
+            child: Text(
+              'No enabled Provider declares this capability.',
+              style: TextStyle(
+                  color: MyAgentTokens.textMuted.withValues(alpha: 0.8),
+                  fontSize: 11),
+            ),
+          )
+        else
+          for (final provider in matches)
+            _buildProviderRow(provider, specialty),
+        if (!specialty.executableInChat)
+          Padding(
+            padding: const EdgeInsets.only(left: 25, top: 2),
+            child: Text(
+              specialty.unavailableReason,
+              style: const TextStyle(
+                  color: MyAgentTokens.textMuted, fontSize: 11),
+            ),
+          ),
+      ],
     );
   }
 
