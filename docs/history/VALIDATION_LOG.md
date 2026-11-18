@@ -1,3 +1,12 @@
+## 2026-11-18 — Provider specialty lazy-list test failure (FAIL; test correction committed, rerun pending)
+
+- Developer-reported local command from `desktop/`: `flutter test test/screens/provider_panel_dynamic_test.dart` on pulled revision `d903b3d68`.
+- Result: **FAIL** in `groups local GGUF model families by Text and Vision specialties`, at line 371. The Qwen Text row was found, but the Dolphin3 Text row was not mounted yet.
+- Root cause: specialty rows are children of a `ListView`, whose off-screen children are lazily built. The test attempted an immediate key lookup for a lower row without scrolling it into the viewport. This failure does not establish that Dolphin3 is absent from Text capability data.
+- The current Provider implementation also gates projector association by package path and model-family match; the Qwen projector does not match the Dolphin3 family. No production change was made.
+- Test correction committed on `main`: `de1f5efa40dab29bc30e1d7cc316a917cf3473f5`. The test now scrolls the Text list to Dolphin3 before asserting it, and uses the Vision list's own scrollable for the Vision selection.
+- **Validation after this correction: PENDING.** Re-run the focused test, then formatter and scoped analyzer. No PASS is claimed.
+
 ## 2026-11-18 — Provider specialty test assertion placement final source review
 
 - A source review immediately after the first correction commit found that the Text assertion block had not actually landed before the tab switch. The attempted edit removed the inserted block while deleting the stale copy. This was caught by re-fetching the committed source before asking for another local run.
