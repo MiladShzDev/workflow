@@ -1,3 +1,9 @@
+## 2026-11-18 — Fix GGUF text request compile regression
+
+- Removed the Vision-only `mmproj_path` reference from the text-only GGUF request builder. The selected projector remains attached to the GGUF Vision endpoint request.
+- The reported Flutter run failed during compilation before test execution; post-fix local revalidation is pending.
+
+
 ## 2026-11-18 — Decouple Chat Vision Provider and support explicit projector choices
 
 - Kept Chat `text` and `vision` assignments independent; the Vision Provider now supplies its own main GGUF and exact `mmproj_path` through image dispatch, without depending on the selected text model.
