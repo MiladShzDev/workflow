@@ -1,3 +1,8 @@
+## 2026-11-18 — Provider specialty test lazy-list correction
+
+- Developer-reported rerun on `d903b3d68` failed because the Dolphin3 Text row was a lazy, off-screen `ListView` child and had not been built when the test searched for its key. This is not the earlier inactive-TabBarView problem.
+- Updated the Widget test to scroll the active Text specialty list until Dolphin3 is built before asserting it; Vision scrolling is scoped to the Vision specialty list. No Production code changed. Test commit: `de1f5efa40dab29bc30e1d7cc316a917cf3473f5`. Local rerun, formatter and analyzer remain pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Provider specialty test placement re-reviewed
 
 - Post-commit source inspection caught an error in the first corrective edit: it had removed the inserted Text assertions while deleting the old post-switch assertions. This was fixed before requesting another developer run.
