@@ -891,3 +891,10 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 ## 2026-11-18 — Chat picker Speech test navigation correction (LOCAL REVALIDATION PENDING)
 
 - The Speech regression had assumed specialty content was stacked in one scrollable list. The vertical picker mounts only its active specialty; the test now switches explicitly to `stt` and `tts` before checking their content. Test-only commit: `8946628c860642168548b69ac9fc950ae9ec93d0`; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-18 — Chat model picker focused validation PASS (DEVELOPER-REPORTED)
+
+- On revision `e6fe8495362110cadf723f3c1a83765131813291`, the developer's four-target Flutter suite passed **21/21 tests** and the scoped analyzer across six related paths reported **No issues found**.
+- The test suite covers Chat model routing, image-generation controls, Agent Home Provider selection and unified image-chat controls. The Speech specialty test file was formatted; a separate formatter check-only result was not supplied.
+- This is focused test/analyzer evidence only; full Desktop, macOS visual QA and real local inference acceptance remain separate. Details: `docs/history/VALIDATION_LOG.md`.
