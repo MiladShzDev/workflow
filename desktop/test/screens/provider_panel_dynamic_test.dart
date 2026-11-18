@@ -238,6 +238,8 @@ void main() {
         ..createSync();
       final model = File('${package.path}/gemma-main.gguf')
         ..writeAsBytesSync([1, 2, 3]);
+      final secondModel = File('${package.path}/qwen-main.gguf')
+        ..writeAsBytesSync([11, 12, 13]);
       final projectorDirectory = Directory('${package.path}/vision')
         ..createSync();
       final projector = File('${projectorDirectory.path}/visionmmprojf16.gguf')
@@ -248,6 +250,8 @@ void main() {
         ..writeAsBytesSync([7, 8, 9]);
       const modelId =
           'google/gemma-3-4b-it-qat-q4_0-gguf:gemma-main.gguf';
+      const secondModelId =
+          'Qwen/Qwen3.8-VL-GGUF:qwen-main.gguf';
       var getCount = 0;
       Map<String, dynamic>? createdPayload;
       Map<String, dynamic> providerFromPayload() => {
@@ -285,6 +289,11 @@ void main() {
               'path': model.path,
               'size_bytes': 3,
             },
+            {
+              'model_id': secondModelId,
+              'path': secondModel.path,
+              'size_bytes': 3,
+            },
           ],
           'projectors': [
             {
@@ -299,7 +308,7 @@ void main() {
               'filename': 'mmproj-qwen.gguf',
               'path': secondProjector.path,
               'artifact_type': 'mmproj',
-              'package_model_ids': [modelId],
+              'package_model_ids': [modelId, secondModelId],
             },
             {
               'model_id': 'mmproj-unpaired.gguf',
@@ -357,6 +366,12 @@ void main() {
       expect(tester.widget<ListTile>(secondProjectorFinder).enabled, isTrue);
       await tester.tap(secondProjectorFinder);
       await tester.pump();
+      expect(
+        find.text('Choose main model for mmproj-qwen.gguf'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text(secondModelId));
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(createdPayload, isNotNull);
@@ -367,7 +382,7 @@ void main() {
         createdPayload!['configuration']['mmproj_path'],
         secondProjector.path,
       );
-      expect(createdPayload!['display_name'], contains('mmproj-qwen.gguf'));
+      expect(createdPayload!['display_name'], contains(secondModelId));
       expect(createdPayload!['capabilities'], contains('vision'));
       expect(createdPayload!['capabilities'], contains('image-input'));
       expect(tester.takeException(), isNull);
