@@ -674,7 +674,7 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
                 children: [
                   Expanded(
                     child: Text(
-                      '$selectedModelCount model${selectedModelCount == 1 ? '' : 's'} · $selectedRoleCount task role${selectedRoleCount == 1 ? '' : 's'} selected',
+                      '$selectedModelCount model${selectedModelCount == 1 ? '' : 's'} · $selectedRoleCount assignment${selectedRoleCount == 1 ? '' : 's'} selected',
                       style: const TextStyle(
                         color: MyAgentTokens.textSecondary,
                         fontSize: 12,
