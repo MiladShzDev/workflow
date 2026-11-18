@@ -1,3 +1,11 @@
+## 2026-11-18 — Independent Vision Provider and explicit multi-projector selection (SOURCE + REGRESSION TESTS COMMITTED; LOCAL REVALIDATION PENDING)
+
+- User-reported validation on the preceding `main` revision `8dde5992e65063e256f426f17dbe6e4bffbb16c9`: the focused Desktop command `flutter test test/screens/provider_panel_dynamic_test.dart test/services/provider_definition_service_test.dart test/models/gguf_artifact_policy_test.dart` completed with `All tests passed!` (`+26`), and `python -m pytest tests/test_gguf_vision_inference.py -q` reported **9 passed, 1 AnyIO pytest deprecation warning**. These results predate this follow-up and are not evidence for the changes below.
+- The follow-up removes the single-projector restriction for explicit selection: multiple projector files in a package with exactly one associated main GGUF are independently selectable, each creates a distinct Provider identity, and the exact configured `mmproj_path` is preserved during Provider listing.
+- Chat dispatch now carries the `mmproj_path` from the Provider assigned to the independent `vision` role through Desktop to Backend. Backend validates the exact projector within that main model package; legacy callers without an explicit path retain unique-projector discovery. The `text` role remains independent and may use another Provider/model.
+- Added Desktop Provider service, picker and inference-service regressions plus Backend explicit-selection and package-containment regressions.
+- **Validation status: NOT RUN locally after this follow-up.** Re-run the focused Flutter command above and `python -m pytest tests/test_gguf_vision_inference.py -q` from `backend/`. Real model/image inference and macOS visual QA remain separate acceptance gates.
+
 ## 2026-11-18 — Provider picker scroll regression follow-up (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 - Developer-reported command: `flutter test test/screens/provider_panel_dynamic_test.dart test/models/gguf_artifact_policy_test.dart` (run from `desktop/`). Result: **FAIL**; the new Widget test could not find the unpaired `mmproj-unpaired.gguf` row before selection. The run did not establish a failure in paired Provider creation because the assertion stopped the test first.
