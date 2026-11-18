@@ -1,3 +1,9 @@
+## 2026-11-18 — Specialty TabBar Widget-test visibility follow-up
+
+- The specialty TabBar is horizontally scrollable. A Widget test previously found the Vision tab by text while it was still off-screen, then tapped its off-screen center; the modal barrier received the pointer and the Vision page assertion failed.
+- The test now scrolls the Vision tab into the visible viewport before tapping. This is a test synchronization/visibility correction only; production specialty navigation and Provider grouping behavior are unchanged.
+- Local revalidation of `provider_panel_dynamic_test.dart`, formatting and analyzer remains pending. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Provider definition service syntax correction
 
 ## 2026-11-18 — ProviderDefinitionService duplicate-tail correction
