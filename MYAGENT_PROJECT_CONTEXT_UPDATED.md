@@ -1,3 +1,9 @@
+## 2026-11-17 — Local AI Setup downloaded mmproj visibility (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Settings → Local AI Setup → Downloaded Models now has a separate informational card for each verified `mmproj` artifact found inside a completed GGUF package, with its package model association. Projectors remain non-runnable and cannot be added to Chat.
+- Backend inventory exposes `projectors` separately from runnable `models`; Desktop parses and displays both without changing Provider registration semantics.
+- Implementation/test commits are recorded in Git history. Local Backend/Flutter validation, formatter/analyzer and macOS visual QA remain pending; no PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — Picker test compilation follow-up (REVALIDATION PENDING)
 
 ## 2026-11-17 — Picker test compilation follow-up (REVALIDATION PENDING)
