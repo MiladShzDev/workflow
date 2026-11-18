@@ -1,3 +1,10 @@
+## 2026-11-18 — Specialty-grouped local Provider picker
+
+- Reworked Settings → Providers → Add Local AI Providers to use the same specialty taxonomy and visual grouping as Chat's `+ Add Model` picker, including search.
+- GGUF main weights and their compatible `mmproj` are presented together as one model-family Provider candidate. Models with a projector appear in Text and Image-understanding groups; projector artifacts are no longer independent rows in this picker.
+- Multiple compatible projector choices are resolved from the selected main-model row. Provider storage remains `model_path` plus optional `mmproj_path`; no inference/runtime behavior changed.
+- Added Widget regression coverage for specialty grouping, paired sidecar registration and hiding unpaired projectors. Local Flutter validation remains pending.
+
 - Added matching guidance to Settings → Providers explaining that a GGUF projector is paired only with its compatible main model, independently of Chat Text/Vision role assignments; added Widget coverage.
 
 ## 2026-11-18 — Clarify independent Chat Text/Vision Provider roles
