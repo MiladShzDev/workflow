@@ -3761,19 +3761,9 @@ class AgentHome extends StatelessWidget {
                     .toList(growable: false),
               ),
             ),
-          if (selectedProviderIds.isNotEmpty)
-            const Padding(
-              padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
-              child: Text(
-                'Text, image understanding and image creation use their assigned models.',
-                key: ValueKey<String>('chat-task-routing-guidance'),
-                style: TextStyle(
-                  color: MyAgentTokens.textMuted,
-                  fontSize: 10,
-                ),
-              ),
-            )
-          else if (!providersLoading && providers.isNotEmpty)
+          if (selectedProviderIds.isEmpty &&
+              !providersLoading &&
+              providers.isNotEmpty)
             const Padding(
               padding: EdgeInsets.fromLTRB(10, 0, 10, 8),
               child: Align(
