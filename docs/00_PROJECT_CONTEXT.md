@@ -5757,3 +5757,11 @@ Developer-reported local run of the focused eight-file Chat/provider Flutter reg
 - Dependency resolution completed; 22 package updates are outside current dependency constraints and were not applied.
 - Evidence is developer-supplied terminal output; no Flutter command was run by the assistant and the terminal output did not expose the tested Git SHA.
 - This does not establish a full Desktop suite, analyzer/formatter pass, macOS visual QA, or real local inference acceptance. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-18 — Managed Vision-projector package association correction (LOCAL VALIDATION PENDING)
+
+- Fixed Add Local AI Providers pairing to consume the managed inventory's `package_model_ids` for completed-package projectors, including projectors nested below the package root. Desktop enables selection only for exactly one matching runnable main GGUF; ambiguous/empty associations remain fail-closed, with strict adjacent-file fallback for loose projectors.
+- Added a Widget regression whose projector is nested separately from the main GGUF and is paired through package metadata.
+- Commits: implementation `dab34e6a93390996c2ad17d72b05456d43381be3`; regression `fe316be9e755b2f0fbfcbc915a69cf0c1b08b363`; Desktop docs `436203f9ad89a87c75c9c72f23b4a7dc8799db96`; protocol `fbb6b0f8af829e316df58eb09c2baf1f82ef260e`; validation log `7dc9628d90914243261d985dc2b509786aa8dbac`; changelog `9f3cbc5d5ec15a9e311866ced2170fba9e59b161`.
+- The developer's 10/10 focused Flutter result predates this correction. Re-run the focused suite on the new main revision; no post-change PASS is claimed.
+
