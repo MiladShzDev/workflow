@@ -1,3 +1,8 @@
+## 2026-11-18 — Vision selected-model chip Widget assertion correction (LOCAL REVALIDATION PENDING)
+
+- Developer-reported focused Flutter test failed because a global `Image understanding` text finder matched three widgets. Replaced the ambiguous count assertion with keyed `ChatModelChip` field assertions for the selected Vision Provider; production UI and routing are unchanged.
+- Test-only commit: `54eb52a183d9a93c4826fad81326af583ae65b3d`. Local formatter, focused test and scoped analyzer rerun pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Repair Desktop Chat source corruption (LOCAL VALIDATION PENDING)
 
 - Repaired duplicated widget declarations and malformed regular expressions in `desktop/lib/main.dart` by restoring the last known-good source snapshot and reapplying the intended concise GGUF model-label helper.
