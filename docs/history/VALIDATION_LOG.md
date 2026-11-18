@@ -1,3 +1,10 @@
+## 2026-11-18 — Provider specialty-tab Widget test follow-up (TEST FIX COMMITTED; REVALIDATION PENDING)
+
+- Developer-reported local run after pulling `main` revision `53a9d504f`: `provider_definition_service_test.dart` passed **19 tests** and `chat_model_router_test.dart` passed **6 tests**.
+- `provider_panel_dynamic_test.dart` reached the specialty-grouping test but failed when tapping the horizontally off-screen `Image understanding` tab. The finder located the Text widget, but its center was outside the dialog content and the hit test landed on the modal barrier; the expected Vision page key was consequently absent. This is a test interaction/visibility failure, not evidence that Vision model filtering or Provider creation failed.
+- Updated the Widget test to call `ensureVisible` on the Vision tab and settle the horizontal scroll before tapping. Test-only commit: `ef1a51eb6f4951b41940a3591c4fcf411c34597b`.
+- **Revalidation pending:** rerun `flutter test test/screens/provider_panel_dynamic_test.dart` locally. The two passing test targets above remain valid developer-reported evidence for this run; no PASS is claimed for the Provider-panel target, formatter or analyzer.
+
 ## 2026-11-18 — Provider service syntax and Chat specialty overflow follow-up (SOURCE FIX COMMITTED; LOCAL REVALIDATION PENDING)
 
 ## 2026-11-18 — ProviderDefinitionService duplicate-tail parse regression (DEVELOPER-REPORTED FAIL; SOURCE FIX COMMITTED; REVALIDATION PENDING)
