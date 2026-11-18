@@ -1,7 +1,7 @@
 ## 2026-11-18 — GGUF focused Backend regression validation PASS
 
 - Developer-reported local Backend command after pulling `main` revision `aff3945b3`: `python -m pytest tests/test_gguf_vision_inference.py tests/test_native_inference_api.py::NativeInferenceGGUFVisionApiTests -q` — **15 passed, 1 AnyIO `PytestRemovedIn10Warning` in 0.29s**.
-- Together with the focused Flutter result (**103 tests passed** on `0b8b48dc2**), both reported focused Desktop and Backend suites pass. This is not evidence of real local model/image inference or full-suite/analyzer/visual-QA acceptance. See `docs/history/VALIDATION_LOG.md`.
+- Together with the focused Flutter result (**103 tests passed** on `0b8b48dc2`), both reported focused Desktop and Backend suites pass. This is not evidence of real local model/image inference or full-suite/analyzer/visual-QA acceptance. See `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-18 — GGUF request-scope Flutter regression validation PASS
 
