@@ -6004,3 +6004,8 @@ Developer-reported Flutter rerun failed because the test attempted to scroll the
 ### Selected Chat model chip semantics correction — 2026-11-18
 
 A second developer-reported run showed that changing the finder to a regex did not resolve the missing semantics node. The root cause was the outer `Semantics` wrapper not creating an explicit node in the presence of nested InkWell/IconButton semantics. `ChatModelChip` now uses `container: true` and `explicitChildNodes: true` to expose its label/selected state separately and preserve the remove button as a child action. Production commit: `ff1b98ec0f6f6e769a69c287be10c0c08cf29027`; exact-label test revalidation pending.
+
+
+### Chat chip semantics test follow-up — 2026-11-18
+
+The developer's rerun on `987f621c5` still could not locate the chip through `find.bySemanticsLabel`. The regression now inspects the keyed `ChatModelChip`'s own `Semantics` widget and asserts the exact label, `container` and `explicitChildNodes` configuration directly. The scoped analyzer's informational string-concatenation lint in the local model label helper was also corrected using interpolation. Local revalidation pending; no PASS claimed.
