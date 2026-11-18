@@ -333,13 +333,27 @@ void main() {
     );
     expect(find.text('Coding'), findsOneWidget);
     expect(find.text('Web Alpha'), findsOneWidget);
-    // The same Provider appears once in Text and once in Coding because it declares both capabilities.
-    expect(find.text('Qwen2.5-7B-Instruct.gguf · GGUF'), findsNWidgets(2));
+    // The picker renders only the active specialty page. The same Provider
+    // must therefore be checked independently in Text and Coding.
+    expect(find.text('Qwen2.5-7B-Instruct.gguf · GGUF'), findsOneWidget);
+    await tester.tap(
+      find.byKey(
+        const ValueKey<String>('model-specialty-sidebar-coding'),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('Qwen2.5-7B-Instruct.gguf · GGUF'), findsOneWidget);
     final codeExecutionOnly = tester.widget<CheckboxListTile>(
       find.byKey(const ValueKey<String>('chat-model-option-exec-only-coding')),
     );
     expect(codeExecutionOnly.onChanged, isNull);
 
+    await tester.tap(
+      find.byKey(
+        const ValueKey<String>('model-specialty-sidebar-text'),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
     await tester.tap(find.byKey(const ValueKey<String>('chat-model-option-local-model-text')));
     await tester.pump();
     final pickerList = find.byKey(
