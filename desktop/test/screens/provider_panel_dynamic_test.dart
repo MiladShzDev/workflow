@@ -15,11 +15,18 @@ import 'package:desktop/webviews/ai_webview_manager.dart';
 
 Widget _buildPanel({
   Future<List<WebProviderCatalogEntry>> Function()? catalogLoader,
+  Future<List<Map<String, dynamic>>> Function()? ollamaModelsLoader,
+  Future<Map<String, List<Map<String, dynamic>>>> Function()?
+      managedGgufInventoryLoader,
 }) => ChangeNotifierProvider(
       create: (_) => AIWebViewManager(),
       child: MaterialApp(
         home: ProviderPanel(
           catalogLoader: catalogLoader ?? WebProviderCatalog.load,
+          if (ollamaModelsLoader != null)
+            ollamaModelsLoader: ollamaModelsLoader,
+          if (managedGgufInventoryLoader != null)
+            managedGgufInventoryLoader: managedGgufInventoryLoader,
         ),
       ),
     );
@@ -217,6 +224,121 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'shows managed mmproj files and adds the uniquely paired main GGUF provider',
+    (tester) async {
+      final directory = Directory.systemTemp.createTempSync(
+        'provider-mmproj-choice-',
+      );
+      addTearDown(() => directory.deleteSync(recursive: true));
+      final package = Directory('${directory.path}/gemma-package')
+        ..createSync();
+      final model = File('${package.path}/gemma-main.gguf')
+        ..writeAsBytesSync([1, 2, 3]);
+      final projector = File('${package.path}/mmproj-gemma.gguf')
+        ..writeAsBytesSync([4, 5, 6]);
+      final looseProjector = File('${directory.path}/mmproj-unpaired.gguf')
+        ..writeAsBytesSync([7, 8, 9]);
+      const modelId =
+          'google/gemma-3-4b-it-qat-q4_0-gguf:gemma-main.gguf';
+      var getCount = 0;
+      Map<String, dynamic>? createdPayload;
+      Map<String, dynamic> providerFromPayload() => {
+            ...?createdPayload,
+            'enabled': true,
+          };
+
+      ProviderDefinitionService.setHttpClient(MockClient((request) async {
+        if (request.method == 'GET') {
+          getCount += 1;
+          return http.Response(
+            jsonEncode({
+              'providers': getCount == 1
+                  ? <Map<String, dynamic>>[]
+                  : [providerFromPayload()],
+            }),
+            200,
+          );
+        }
+        if (request.method == 'POST') {
+          createdPayload =
+              jsonDecode(request.body) as Map<String, dynamic>;
+          return http.Response(jsonEncode(createdPayload), 201);
+        }
+        return http.Response('', 404);
+      }));
+
+      await tester.pumpWidget(_buildPanel(
+        catalogLoader: () async => const [],
+        ollamaModelsLoader: () async => const [],
+        managedGgufInventoryLoader: () async => {
+          'models': [
+            {
+              'model_id': modelId,
+              'path': model.path,
+              'size_bytes': 3,
+            },
+          ],
+          'projectors': [
+            {
+              'model_id': 'mmproj-gemma.gguf',
+              'filename': 'mmproj-gemma.gguf',
+              'path': projector.path,
+              'artifact_type': 'mmproj',
+              'package_model_ids': [modelId],
+            },
+            {
+              'model_id': 'mmproj-unpaired.gguf',
+              'filename': 'mmproj-unpaired.gguf',
+              'path': looseProjector.path,
+              'artifact_type': 'mmproj',
+              'package_model_ids': <String>[],
+            },
+          ],
+        },
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      await tester.tap(
+        find.byKey(const ValueKey<String>('add-local-ai-provider')),
+      );
+      await tester.pump();
+
+      expect(find.text('Vision projectors'), findsOneWidget);
+      expect(find.text('mmproj-gemma.gguf'), findsOneWidget);
+      expect(find.text('mmproj-unpaired.gguf'), findsOneWidget);
+      final unpairedTile = tester.widget<ListTile>(
+        find.byKey(
+          const ValueKey<String>(
+            'local-gguf-projector-mmproj-unpaired.gguf',
+          ),
+        ),
+      );
+      expect(unpairedTile.enabled, isFalse);
+
+      await tester.tap(
+        find.byKey(
+          const ValueKey<String>('local-gguf-projector-mmproj-gemma.gguf'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(createdPayload, isNotNull);
+      expect(createdPayload!['provider_type'], 'local');
+      expect(createdPayload!['configuration']['model_path'], model.path);
+      expect(
+        createdPayload!['configuration']['mmproj_path'],
+        projector.path,
+      );
+      expect(createdPayload!['capabilities'], contains('vision'));
+      expect(createdPayload!['capabilities'], contains('image-input'));
+      expect(find.text('Gemma'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('adds a provider through the bundled Web catalog', (tester) async {
     var getCount = 0;
