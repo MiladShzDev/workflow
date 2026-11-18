@@ -40,7 +40,7 @@ void main() {
     expect(enabled, isFalse);
   });
 
-  testWidgets('reflects externally changed model and task selections', (
+  testWidgets('reflects externally changed image task selection', (
     tester,
   ) async {
     Widget buildControls({required String taskMode}) {
