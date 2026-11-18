@@ -1255,6 +1255,7 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(body['threads'], 6);
       expect(body['gpu_layers'], 24);
       expect(body['context_size'], 8192);
+      expect(body.containsKey('mmproj_path'), isFalse);
       return http.Response(
         jsonEncode({
           'status': 'completed',
