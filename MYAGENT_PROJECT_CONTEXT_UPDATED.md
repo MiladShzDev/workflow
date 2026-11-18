@@ -1,3 +1,8 @@
+## 2026-11-18 — Provider specialty test assertion placement correction
+
+- Developer-reported rerun on `041fb508c` confirmed the prior test edit was incomplete: the comment said Text assertions were before the Vision switch, but the actual assertions remained after it. `TabBarView` had correctly removed inactive Text-page children, causing the failure.
+- Moved both Text candidate assertions ahead of the Vision-tab tap; Vision assertions remain after switching. Test-only commit: `6d47c7d630b88aee15bf4a39d3b70b6d399189f5`. Local rerun, formatter and analyzer remain pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Provider specialty Widget active-page assertion follow-up
 
 - Developer-reported rerun after `ef1a51e` passed the Vision-tab visibility/navigation step, then failed because the test expected Text candidate rows to remain mounted while Vision was active. `TabBarView` only exposes the active specialty page's children; Text rows are now asserted before switching to Vision.
