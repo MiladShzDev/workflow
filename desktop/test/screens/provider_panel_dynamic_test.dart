@@ -336,6 +336,7 @@ void main() {
         160,
         scrollable: dialogScrollable,
       );
+      expect(tester.widget<ListTile>(pairedProjectorFinder).enabled, isTrue);
       await tester.tap(pairedProjectorFinder);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
