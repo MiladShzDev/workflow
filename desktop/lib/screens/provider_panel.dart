@@ -330,14 +330,21 @@ class _ProviderPanelState extends State<ProviderPanel> {
                   final parentModel = projectorParentModels[projectorPath];
                   final canSelect = parentModel != null;
                   final modelId = parentModel?['model_id']?.toString();
-                  final projectorSlug = projectorFilename
+                  final projectorIdentity =
+                      projector['model_id']?.toString() ?? projectorFilename;
+                  final projectorSlug = projectorIdentity
                       .toLowerCase()
                       .replaceAll(RegExp('[^a-z0-9]+'), '-');
-                  final slug = '${modelId ?? 'model'}-$projectorSlug'
+                  final modelSlug = (modelId ?? 'model')
                       .toLowerCase()
                       .replaceAll(RegExp('[^a-z0-9]+'), '-');
-                  final providerSlug =
-                      slug.length > 70 ? slug.substring(0, 70) : slug;
+                  final modelPrefix = modelSlug.length > 35
+                      ? modelSlug.substring(0, 35)
+                      : modelSlug;
+                  final projectorSuffix = projectorSlug.length > 30
+                      ? projectorSlug.substring(projectorSlug.length - 30)
+                      : projectorSlug;
+                  final providerSlug = '$modelPrefix-$projectorSuffix';
                   return ListTile(
                     key: ValueKey<String>(
                       'local-gguf-projector-$projectorPath',
@@ -493,6 +500,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
           modelId: choice['display_name'] as String,
           modelPath: config['model_path'] as String,
           projectorPath: config['mmproj_path']?.toString(),
+          providerId: id,
         );
       } else {
         await ProviderDefinitionService.create(
