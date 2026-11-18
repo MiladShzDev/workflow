@@ -2862,6 +2862,7 @@ class _AgentShellState extends State<AgentShell> {
         modelKind: modelKind,
         model: configuration['model_id']?.toString() ?? '',
         modelPath: configuration['model_path']?.toString() ?? '',
+        mmprojPath: configuration['mmproj_path']?.toString(),
         prompt: promptWithContext + computerUsePrompt,
         computerUseEnabled: computerUseEnabled,
         providerId: providerId,
