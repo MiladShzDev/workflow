@@ -1,3 +1,11 @@
+## 2026-11-18 — Capability-grouped Add Local AI Providers picker
+
+- Settings → Providers → Add Local AI Providers now uses the same canonical `ChatModelSpecialty` taxonomy and specialty labels/icons as Chat's `+ Add Model` picker. It includes model search and keeps specialty sections visible when no local model currently advertises that capability.
+- Ollama candidates are grouped under Text & conversation. A downloaded GGUF with an associated compatible `mmproj` appears as one model-family Provider candidate under both Text & conversation and Image understanding; the projector is shown as supporting metadata and is not a standalone selectable Provider row.
+- When a main GGUF has multiple associated projectors, the user selects the exact sidecar from that model-family row. The Provider still stores the main path in `configuration.model_path` and the selected sidecar in `configuration.mmproj_path`.
+- Manual GGUF file selection remains available. This is a Provider-picker presentation change; inference routing, Provider contracts and runtime verification are unchanged.
+- Focused Flutter tests, formatter/analyzer and macOS visual QA must be run locally; no validation PASS is claimed for this source batch.
+
 The Add Local AI Providers dialog now states this boundary beside the projector list: projector pairing is local to its compatible GGUF main model and does not link the Chat Text and Image-understanding assignments. A focused Widget regression covers the explanation.
 
 ## 2026-11-18 — Clarify Provider role versus projector pairing
