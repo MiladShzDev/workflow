@@ -580,7 +580,7 @@ Result: **10 tests passed** (`00:02 +10: All tests passed!`). This is focused Wi
 - **Local verification remains pending.** Please pull `main`, run focused Flutter tests and `flutter run -d macos`; no build/test PASS is claimed from this environment.
 
 
-### Specialty tab navigation — focused validation (2026-11-18)
+### Previous TabBar implementation validation — historical evidence (2026-11-18)
 
 Developer-reported local validation on pulled revision `9b6cfdb4d`:
 
