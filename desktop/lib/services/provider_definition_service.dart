@@ -102,6 +102,40 @@ class ProviderDefinitionService {
     }
   }
 
+  /// Validates one explicitly selected projector within the main model package.
+  /// Unlike automatic discovery, this permits multiple sidecars when the user
+  /// has selected the exact projector for this Provider.
+  static bool isProjectorPathInPackage(String modelPath, String projectorPath) {
+    final normalizedModel = modelPath.trim();
+    final normalizedProjector = projectorPath.trim();
+    if (normalizedModel.isEmpty ||
+        normalizedProjector.isEmpty ||
+        !File(normalizedModel).isAbsolute ||
+        !File(normalizedProjector).isAbsolute) {
+      return false;
+    }
+    try {
+      final modelFile = File(normalizedModel);
+      final projector = File(normalizedProjector);
+      if (FileSystemEntity.typeSync(normalizedProjector, followLinks: false) !=
+          FileSystemEntityType.file) {
+        return false;
+      }
+      final filename = projector.uri.pathSegments.last;
+      if (!filename.toLowerCase().endsWith('.gguf') ||
+          !GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(filename) ||
+          !projector.existsSync() ||
+          projector.lengthSync() <= 0) {
+        return false;
+      }
+      final packageRoot = modelFile.parent.resolveSymbolicLinksSync();
+      final resolved = projector.resolveSymbolicLinksSync();
+      return resolved.startsWith(packageRoot + Platform.pathSeparator);
+    } on FileSystemException {
+      return false;
+    }
+  }
+
   static void _enrichLocalGgufVisionMetadata(Map<String, dynamic> provider) {
     if (provider['provider_type'] != 'local') return;
     final rawConfiguration = provider['configuration'];
@@ -110,7 +144,11 @@ class ProviderDefinitionService {
     if (configuration['model_kind'] != 'gguf') return;
     final modelPath = configuration['model_path'];
     if (modelPath is! String) return;
-    final projectorPath = findAdjacentProjectorPath(modelPath);
+    final configuredProjector = configuration['mmproj_path'];
+    final projectorPath = configuredProjector is String &&
+            isProjectorPathInPackage(modelPath, configuredProjector)
+        ? configuredProjector
+        : findAdjacentProjectorPath(modelPath);
     final capabilities = provider['capabilities'] is List
         ? List<String>.from(
             (provider['capabilities'] as List).whereType<String>(),
@@ -175,20 +213,9 @@ class ProviderDefinitionService {
         ? projectorPath!.trim()
         : findAdjacentProjectorPath(normalizedPath);
     if (projectorPath?.trim().isNotEmpty == true) {
-      final projector = File(detectedProjector!);
-      final uniqueProjectorPath = findAdjacentProjectorPath(normalizedPath);
-      if (uniqueProjectorPath == null ||
-          File(uniqueProjectorPath).resolveSymbolicLinksSync() !=
-              projector.resolveSymbolicLinksSync() ||
-          !projector.isAbsolute ||
-          !detectedProjector.toLowerCase().endsWith('.gguf') ||
-          !GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(detectedProjector) ||
-          FileSystemEntity.typeSync(detectedProjector, followLinks: false) !=
-              FileSystemEntityType.file ||
-          !projector.existsSync() ||
-          projector.lengthSync() <= 0) {
+      if (!isProjectorPathInPackage(normalizedPath, detectedProjector!)) {
         throw ArgumentError(
-          'The mmproj sidecar must be the unique readable, non-empty GGUF projector inside the main model package.',
+          'The selected mmproj sidecar must be a readable, non-empty GGUF projector inside the main model package.',
         );
       }
     }
