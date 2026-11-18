@@ -1,3 +1,8 @@
+## 2026-11-18 — Specialty Widget assertions follow active TabBarView page
+
+- The Provider specialty Widget test now checks Text candidate rows while the Text tab is active, then checks Vision candidate rows after switching to Vision. Inactive `TabBarView` pages are not expected to keep their children mounted in the widget tree.
+- Test-only correction; production specialty grouping and Provider behavior are unchanged. Local rerun, formatter and analyzer remain pending. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Specialty TabBar Widget-test visibility follow-up
 
 - The specialty TabBar is horizontally scrollable. A Widget test previously found the Vision tab by text while it was still off-screen, then tapped its off-screen center; the modal barrier received the pointer and the Vision page assertion failed.
