@@ -1,3 +1,8 @@
+## 2026-11-18 — Stable Provider specialty results-list identity
+
+- The active Provider-backed specialty results `ListView` carries the stable UI key `chat-model-picker-list`, distinct from the specialty sidebar scrollable. Tests and UI automation can target the model-results viewport and reveal lazy/off-screen candidate rows without depending on generic `ListView` ordering.
+- This is a presentation/testability identifier only; it does not change capability classification, role assignment, model selection or dispatch.
+
 ## 2026-11-18 — Image-generation model selection belongs to Add Model
 
 - The Image generation & editing specialty is populated from the downloaded local image-generation inventory, not from the ordinary Text/Vision Provider list. It selects one exact local model revision for the active conversation.
