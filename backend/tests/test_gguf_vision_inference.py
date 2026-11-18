@@ -140,6 +140,52 @@ class GGUFVisionInferenceTests(unittest.TestCase):
         projector_arg = Path(args[args.index("--mmproj") + 1])
         self.assertEqual(projector_arg, projector.resolve())
 
+    def test_uses_the_explicit_projector_when_package_contains_multiple_sidecars(self):
+        selected = Path(self.temp.name) / "mmproj-qwen-vision.gguf"
+        selected.write_bytes(b"selected projector")
+        (Path(self.temp.name) / "mmproj-other-vision.gguf").write_bytes(b"other projector")
+
+        process = _FakeProcess()
+        client = _FakeHttpClient()
+        with patch(
+            "agent.inference.gguf_vision_inference.asyncio.create_subprocess_exec",
+            new=AsyncMock(return_value=process),
+        ) as spawn, patch(
+            "agent.inference.gguf_vision_inference.httpx.AsyncClient",
+            return_value=client,
+        ):
+            asyncio.run(
+                GGUFVisionInferenceService(self.executable).generate(
+                    model_path=str(self.model),
+                    mmproj_path=str(selected),
+                    prompt="Describe this",
+                    image=self.image,
+                    image_media_type="image/jpeg",
+                )
+            )
+        args = spawn.await_args.args
+        self.assertEqual(
+            Path(args[args.index("--mmproj") + 1]),
+            selected.resolve(),
+        )
+
+    def test_rejects_explicit_projector_outside_model_package(self):
+        outside = Path(self.temp.name).parent / "outside-mmproj.gguf"
+        outside.write_bytes(b"outside")
+        try:
+            with self.assertRaisesRegex(GGUFVisionInferenceError, "mmproj_path_unsafe"):
+                asyncio.run(
+                    GGUFVisionInferenceService(self.executable).generate(
+                        model_path=str(self.model),
+                        mmproj_path=str(outside),
+                        prompt="Describe this",
+                        image=self.image,
+                        image_media_type="image/jpeg",
+                    )
+                )
+        finally:
+            outside.unlink(missing_ok=True)
+
     def test_rejects_images_above_pixel_budget(self):
         png = (
             b"\x89PNG\r\n\x1a\n"
