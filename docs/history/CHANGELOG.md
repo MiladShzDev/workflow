@@ -1,3 +1,8 @@
+## 2026-11-18 — GGUF text/Vision request compile regression validated
+
+- The developer reran the five focused Flutter test targets after pulling the text-only `mmproj_path` compile correction. All **103 tests passed**; the previous Dart compile error is resolved on the tested `main` revision.
+- Broader Desktop/Backend validation, analyzer/formatter, real model/image inference and visual QA remain separate gates.
+
 ## 2026-11-18 — Fix GGUF text request compile regression
 
 - Removed the Vision-only `mmproj_path` reference from the text-only GGUF request builder. The selected projector remains attached to the GGUF Vision endpoint request.
