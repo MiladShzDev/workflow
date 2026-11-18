@@ -932,3 +932,9 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - User-attached images render directly in the active Chat timeline, outside the message bubble/card; any user-authored prompt remains in its own bubble. Composer preview styling is unchanged.
 - Image submission now requires an explicit user-authored prompt; the automatic Persian image-analysis fallback was removed.
 - ConversationTimeline Widget regression coverage was added. Local formatter, focused test, scoped analyzer and macOS visual acceptance remain pending; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-18 — Selected Chat chip semantics test matcher follow-up
+
+- Developer-reported rerun on `2746fa38c` failed only at the exact-string semantics label finder. Updated the test to use a regex finder for the composed Flutter semantics label, retaining direct keyed-chip specialty/task-role assertions.
+- Test-only commit: `46f5fd3b224c78baa6531a6869e323e8b6ef36e3`. Formatter, focused test and scoped analyzer revalidation remain pending; no PASS is claimed and production behavior is unchanged.
