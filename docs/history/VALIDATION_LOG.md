@@ -1,3 +1,10 @@
+## 2026-11-18 — Provider picker scroll regression follow-up (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+- Developer-reported command: `flutter test test/screens/provider_panel_dynamic_test.dart test/models/gguf_artifact_policy_test.dart` (run from `desktop/`). Result: **FAIL**; the new Widget test could not find the unpaired `mmproj-unpaired.gguf` row before selection. The run did not establish a failure in paired Provider creation because the assertion stopped the test first.
+- Source inspection confirmed the dialog split choices across several independently constrained `Flexible`/`ListView` children. The picker now uses one vertically scrollable list for Ollama models, projectors, downloaded GGUF models and manual file selection; the Widget regression explicitly scrolls to off-screen projector rows before asserting/selecting them.
+- Fix commits: `37faa877ef110d894ffe9afe6efc9b724e2e0ea6` (single scrollable picker), `35aefe048bc58703f674f42146e6661f8e67c276` (off-screen Widget assertions).
+- **Validation status: FIX COMMITTED; focused Flutter suite must be rerun locally. No PASS is claimed.**
+
 ## 2026-11-18 — Managed mmproj selection in Add Local AI Providers (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - `desktop/lib/screens/provider_panel.dart` now reads the complete managed GGUF inventory and displays all discovered projector artifacts in a dedicated **Vision projectors** section. A row is enabled only if `ProviderDefinitionService.findAdjacentProjectorPath` resolves that exact projector for exactly one runnable main GGUF. Selecting it creates the main GGUF Provider with separate `configuration.mmproj_path`; unpaired and ambiguous projectors remain visible but disabled. No projector becomes a standalone runnable Provider.
