@@ -1,3 +1,9 @@
+## 2026-11-18 — Chat Composer operational controls placement (LOCAL VALIDATION PENDING)
+
+- Moved the full operational control row into the black prompt inset beneath the input: attachment, web search, Computer Use, Add Model, image controls, Voice and Send/Cancel.
+- Selected-model chips and supporting previews/guidance remain outside the inset. Existing callbacks and routing are preserved.
+- Added a compact-width Widget regression. Local Flutter validation, formatting, analyzer and macOS visual QA remain pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — GGUF Chat exit-code-1 root cause and source correction (LOCAL VALIDATION PENDING)
 
 - Developer's exact bundled llama.cpp build rejected Backend's `--no-conversation` argument. The same Gemma GGUF generated successfully with `--single-turn` and closed stdin (`LLAMA_EXIT=0`).
