@@ -1,3 +1,11 @@
+## 2026-11-18 — Specialty sidebar first local validation (FAIL; fixes committed, rerun pending)
+
+- Developer-reported focused Flutter run on `72ea61451` failed in the Provider specialty Widget test due to ListTile ink-effect assertions and a duplicate text finder matching both the sidebar label and results heading.
+- Fixed the candidate row Material surface and scoped the Widget finder to the sidebar. Simplified the shared sidebar separator callback.
+- Follow-up commits: `0ba48d633a41e10ec0790dce5006a3746b56865c`, `959d6373ee88a81d05ed20947e7743da678ab038`, `2519e7c9d4977ea5ba9133d05e8cee7c1582ad51`.
+- Formatter dry-run passed after local formatting (0 changed). The first scoped analyzer run reported three infos; the Provider-panel curly-brace findings still require fresh verification.
+- **Post-fix tests, analyzer and macOS visual QA remain pending.** See `docs/history/VALIDATION_LOG.md`; no PASS is claimed.
+
 ## 2026-11-18 — Specialty picker redesign (LOCAL VALIDATION PENDING)
 
 - Replaced the horizontal specialty TabBars in Chat model selection and Settings → Providers → Add Local AI Providers with a shared vertical sidebar styled from the MYAGENT design-system tokens.
