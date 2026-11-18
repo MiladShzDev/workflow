@@ -1,3 +1,8 @@
+## 2026-11-18 — Provider specialty test lazy-list correction
+
+- Developer-reported Provider Widget rerun failed because the Dolphin3 Text row was outside the `ListView` viewport and therefore not mounted for immediate finder lookup. This is separate from the earlier inactive-TabBarView issue.
+- Test-only correction: scroll the Text list to Dolphin3 before asserting, and scope Vision scrolling to the Vision list. Commit `de1f5efa40dab29bc30e1d7cc316a917cf3473f5`. Focused local test, formatter and analyzer are pending; see Validation Log.
+
 ## 2026-11-18 — Provider specialty test placement re-reviewed
 
 - Re-fetched the committed Widget test after the first correction and found the Text assertion block was still absent before the tab switch. Corrected the source; both Text assertions now execute while Text is the active `TabBarView` page.
