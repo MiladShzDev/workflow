@@ -376,6 +376,7 @@ void main() {
         ),
         findsNothing,
       );
+      expect(find.text('mmproj-unpaired.gguf'), findsNothing);
 
       final visionChoice = find.byKey(
         ValueKey<String>(
