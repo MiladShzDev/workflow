@@ -1,7 +1,7 @@
 ## 2026-11-18 — Decouple Chat Vision Provider and support explicit projector choices
 
 - Kept Chat `text` and `vision` assignments independent; the Vision Provider now supplies its own main GGUF and exact `mmproj_path` through image dispatch, without depending on the selected text model.
-- Multiple projectors in a package associated with exactly one main GGUF are independently selectable and create distinct Provider identities. Explicit projector paths are validated package-scoped and are never silently replaced; legacy auto-discovery remains unique-only.
+- Multiple projectors in a package are independently selectable; when the package contains multiple main GGUF candidates, the user explicitly chooses the compatible model. Each selected pair creates a distinct Provider identity. Explicit projector paths are validated package-scoped and are never silently replaced; legacy auto-discovery remains unique-only.
 - Added Backend and Desktop regression coverage. Local validation after these changes is pending; see `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-18 — Unify Add Local AI Providers picker scrolling
