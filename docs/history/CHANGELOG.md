@@ -726,3 +726,11 @@
 - Final review also preserves the inventory-selected projector path spelling while validating its resolved in-package target, and adds Desktop regressions for nested-projector Provider creation and list-time Vision capability enrichment. Latest related commits: `b7b496406841cb297be0b540681db1e214f48ed1`, `9b7a164f72cc11e754dc275fca3ac1f50afd3f85`, `4fa1e1518d52b9328e911b031beb7b303424064`.
 - Final protocol wording sync: loose-projector fallback is documented as the same strict recursive package-scoped lookup (`b134e9b5801efe37e554648f961211c4d99ab7e6`).
 - Desktop regression test trailing-whitespace cleanup: `a69263bf3b98c3ae32aa11b48d89710fda6fcccf`.
+
+
+## 2026-11-18 — Chat Text/Vision role-independence focused Flutter validation
+
+- Developer-reported local five-target Flutter regression command passed **105/105 tests** on pulled revision prefix `d74bf0bc3` (fast-forward from `761c74a3a`).
+- Command: `flutter test test/models/chat_model_router_test.dart test/screens/provider_panel_dynamic_test.dart test/services/provider_definition_service_test.dart test/models/gguf_artifact_policy_test.dart test/native_inference_service_test.dart`.
+- Dependency resolution succeeded; 22 newer package versions were noted as incompatible with current constraints and were not upgraded. Full Desktop suite, analyzer/formatter, visual QA and real local inference remain separate validation gates.
+- Evidence and scope are documented in `docs/history/VALIDATION_LOG.md`.
