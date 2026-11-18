@@ -3377,7 +3377,7 @@ class AgentHome extends StatelessWidget {
         .map((word) {
           final lower = word.toLowerCase();
           if (RegExp(r'^[0-9]+b$').hasMatch(lower)) {
-            return lower.substring(0, lower.length - 1) + 'B';
+            return '${lower.substring(0, lower.length - 1)}B';
           }
           if (RegExp(r'^[0-9]+[bm]$').hasMatch(lower)) {
             return lower.substring(0, lower.length - 1) +
