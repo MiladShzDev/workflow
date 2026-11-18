@@ -132,8 +132,11 @@ class ProviderDefinitionService {
         return false;
       }
       final packageRoot = modelFile.parent.resolveSymbolicLinksSync();
+      final packagePrefix = packageRoot.endsWith(Platform.pathSeparator)
+          ? packageRoot
+          : packageRoot + Platform.pathSeparator;
       final resolved = projector.resolveSymbolicLinksSync();
-      return resolved.startsWith(packageRoot + Platform.pathSeparator);
+      return resolved.startsWith(packagePrefix);
     } on FileSystemException {
       return false;
     }
@@ -148,9 +151,13 @@ class ProviderDefinitionService {
     try {
       final packageRoot =
           File(modelPath).parent.resolveSymbolicLinksSync();
+      final packagePrefix = packageRoot.endsWith(Platform.pathSeparator)
+          ? packageRoot
+          : packageRoot + Platform.pathSeparator;
       final resolved = File(projectorPath).resolveSymbolicLinksSync();
+      if (!resolved.startsWith(packagePrefix)) return null;
       return resolved
-          .substring(packageRoot.length + 1)
+          .substring(packagePrefix.length)
           .replaceAll(String.fromCharCode(92), '/');
     } on FileSystemException {
       return null;
