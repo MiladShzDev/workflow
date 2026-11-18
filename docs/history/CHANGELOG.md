@@ -864,3 +864,9 @@
 
 - Fixed the Widget regression to switch from Text to Image understanding before locating the Vision-specific Provider row. The test now explicitly verifies the same multi-capability Provider in its Text and Vision specialty pages.
 - Test-only commit: `f66bd44356096109fb314c34020afba7979c10df`. Local revalidation pending; no Production behavior changed.
+
+
+## 2026-11-18 — Restore Chat picker scroll finder in Widget test
+
+- Restored the local `pickerList` finder used by the later speech-specialty scrolling assertions after the Vision navigation test refactor. Test-only correction; Production code unchanged.
+- Commit: `24ee8e83ac29cef7bd064b4782ec92ae088dad7b`. Local format/test/analyzer rerun pending.
