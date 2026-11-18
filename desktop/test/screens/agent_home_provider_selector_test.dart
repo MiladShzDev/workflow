@@ -356,19 +356,24 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
     await tester.tap(find.byKey(const ValueKey<String>('chat-model-option-local-model-text')));
     await tester.pump();
-    final pickerList = find.byKey(
-      const ValueKey<String>('chat-model-picker-list'),
+    // Vision candidates are rendered only while the Vision specialty is active.
+    // This Provider is also text-capable, but its Vision row has a distinct key.
+    expect(
+      find.byKey(const ValueKey<String>('chat-model-option-local-vision-text')),
+      findsOneWidget,
     );
-    await tester.drag(pickerList, const Offset(0, -480));
-    await tester.pump();
+    await tester.tap(
+      find.byKey(
+        const ValueKey<String>('model-specialty-sidebar-vision'),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 250));
     final visionOption = find.byKey(
       const ValueKey<String>('chat-model-option-local-vision-vision'),
     );
     expect(visionOption, findsOneWidget);
     await tester.ensureVisible(visionOption);
-    await tester.tap(
-      find.byKey(const ValueKey<String>('chat-model-option-local-vision-vision')),
-    );
+    await tester.tap(visionOption);
     await tester.pump();
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-model-picker-done')));
