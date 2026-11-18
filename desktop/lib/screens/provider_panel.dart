@@ -398,24 +398,20 @@ class _ProviderPanelState extends State<ProviderPanel> {
                             }
                             final modelId =
                                 parentModel['model_id']?.toString() ?? 'model';
-                            final projectorSlug = projectorIdentity
-                                .toLowerCase()
-                                .replaceAll(RegExp('[^a-z0-9]+'), '-');
-                            final modelSlug = modelId
-                                .toLowerCase()
-                                .replaceAll(RegExp('[^a-z0-9]+'), '-');
-                            final modelPrefix = modelSlug.length > 35
-                                ? modelSlug.substring(0, 35)
-                                : modelSlug;
-                            final projectorSuffix = projectorSlug.length > 30
-                                ? projectorSlug.substring(
-                                    projectorSlug.length - 30,
-                                  )
-                                : projectorSlug;
-                            final providerSlug =
-                                '$modelPrefix-$projectorSuffix';
+                            final projectorIdentityInPackage =
+                                ProviderDefinitionService
+                                    .projectorIdentityInPackage(
+                                      parentModel['path'] as String,
+                                      projectorPath,
+                                    ) ??
+                                projectorIdentity;
+                            final providerId =
+                                ProviderDefinitionService.localGgufProviderId(
+                              modelId: modelId,
+                              projectorIdentity: projectorIdentityInPackage,
+                            );
                             Navigator.pop(dialogContext, {
-                              'id': 'local-gguf-$providerSlug',
+                              'id': providerId,
                               'display_name': '$modelId · $projectorFilename',
                               'configuration': {
                                 'model_kind': 'gguf',
@@ -444,11 +440,18 @@ class _ProviderPanelState extends State<ProviderPanel> {
                       ?.replaceAll(String.fromCharCode(92), '/')
                       .split('/')
                       .last;
-                  final slug = modelId
-                      .toLowerCase()
-                      .replaceAll(RegExp('[^a-z0-9]+'), '-');
-                  final providerSlug =
-                      slug.length > 70 ? slug.substring(0, 70) : slug;
+                  final projectorIdentity =
+                      projectorPath == null
+                          ? null
+                          : ProviderDefinitionService.projectorIdentityInPackage(
+                              modelPath,
+                              projectorPath,
+                            );
+                  final providerId =
+                      ProviderDefinitionService.localGgufProviderId(
+                    modelId: modelId,
+                    projectorIdentity: projectorIdentity,
+                  );
                   return ListTile(
                     leading: const Icon(Icons.download_done_outlined),
                     title: Text(modelId),
@@ -458,9 +461,10 @@ class _ProviderPanelState extends State<ProviderPanel> {
                         'Vision sidecar · $name',
                     ].join(' · ')),
                     onTap: () => Navigator.pop(dialogContext, {
-                      'id':
-                          'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}',
-                      'display_name': modelId,
+                      'id': providerId,
+                      'display_name': projectorName == null
+                          ? modelId
+                          : '$modelId · $projectorName',
                       'configuration': {
                         'model_kind': 'gguf',
                         'model_path': modelPath,
