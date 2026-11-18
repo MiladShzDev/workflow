@@ -8,9 +8,9 @@
 
 ## 2026-11-17 — GGUF vision projector displayed as a separate Provider artifact
 
-- Main model weights remain the standalone Provider model. A unique adjacent `mmproj` file is stored separately in `configuration.mmproj_path`; it is never combined with the main model path or offered as a second runnable model.
+- Main model weights remain the standalone Provider model. A unique regular `mmproj` file anywhere inside its package directory (including nested subdirectories) is stored separately in `configuration.mmproj_path`; it is never combined with the main model path or offered as a second runnable model.
 - Provider management shows the main GGUF and the separate projector in distinct rows. The Add Model picker shows the associated projector filename under the main model in its Text/Vision specialty rows.
-- A main GGUF with exactly one regular adjacent projector gains `vision` and `image-input` capability metadata. Selecting that Provider enables image attachment in ordinary Chat automatically; no Local Image Mode toggle is shown in the Composer. Backend still validates the projector and packaged vision runtime for each image request.
+- A main GGUF with exactly one regular projector in its package directory gains `vision` and `image-input` capability metadata. Selecting that Provider enables image attachment in ordinary Chat automatically; no Local Image Mode toggle is shown in the Composer. Backend still validates the projector and packaged vision runtime for each image request.
 - Local Flutter formatting, focused tests/analyzer, macOS visual QA and a real Gemma vision smoke test remain pending; no PASS is claimed.
 
 ## 2026-11-17 — Downloaded GGUF models can be added to Chat directly
@@ -23,7 +23,7 @@
 
 ## 2026-11-16 — Local GGUF image attachment flow (SOURCE COMMITTED; VALIDATION PENDING)
 
-The ordinary local GGUF chat composer can attach one supported image (JPEG, PNG or WebP) to the prompt. Desktop sends the image bytes transiently to the local Backend vision endpoint; it does not persist the image in chat history. Backend uses the separately verified bundled `llama-server` with the selected main GGUF and its unique adjacent mmproj sidecar. The existing text-only GGUF request remains on `llama-cli`. If the optional vision executable is missing or fails bundle verification, text chat remains available and image analysis fails closed with a typed error. This does not grant image access to Computer Use or other Providers.
+The ordinary local GGUF chat composer can attach one supported image (JPEG, PNG or WebP) to the prompt. Desktop sends the image bytes transiently to the local Backend vision endpoint; it does not persist the image in chat history. Backend uses the separately verified bundled `llama-server` with the selected main GGUF and its unique package-scoped mmproj sidecar. The existing text-only GGUF request remains on `llama-cli`. If the optional vision executable is missing or fails bundle verification, text chat remains available and image analysis fails closed with a typed error. This does not grant image access to Computer Use or other Providers.
 
 The source and Desktop/Backend regressions are committed, but local Backend revalidation, Flutter tests/analyzer, app rebuild/signing and a real-image Gemma smoke test remain pending. Do not represent the UI attachment control as proof that the installed app can yet analyze images.
 
