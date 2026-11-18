@@ -59,11 +59,23 @@ class GGUFVisionInferenceService:
 
     @staticmethod
     def _resolve_projector(model: Path) -> tuple[Path, int]:
+        package_root = model.parent
+        candidates: list[Path] = []
         try:
-            candidates = [
-                item for item in model.parent.iterdir()
-                if item.suffix.lower() == ".gguf" and is_auxiliary_gguf_artifact(item.name)
-            ]
+            for current_dir, directory_names, filenames in os.walk(
+                package_root, topdown=True, followlinks=False
+            ):
+                current = Path(current_dir)
+                directory_names[:] = sorted(
+                    name for name in directory_names
+                    if not (current / name).is_symlink()
+                )
+                for filename in sorted(filenames, key=str.lower):
+                    if (
+                        Path(filename).suffix.lower() == ".gguf"
+                        and is_auxiliary_gguf_artifact(filename)
+                    ):
+                        candidates.append(current / filename)
         except OSError as exc:
             raise GGUFVisionInferenceError("mmproj_inventory_unavailable") from exc
         if not candidates:
@@ -76,11 +88,11 @@ class GGUFVisionInferenceService:
         try:
             resolved = candidate.resolve(strict=True)
             stat = resolved.stat()
+            resolved.relative_to(package_root.resolve(strict=True))
         except (OSError, RuntimeError, ValueError) as exc:
             raise GGUFVisionInferenceError("mmproj_unavailable") from exc
         if (
             not resolved.is_file()
-            or resolved.parent != model.parent
             or not os.access(resolved, os.R_OK)
             or stat.st_size <= 0
             or stat.st_size > _MAX_PROJECTOR_BYTES
