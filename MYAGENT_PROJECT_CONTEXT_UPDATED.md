@@ -1,3 +1,8 @@
+## 2026-11-18 — Managed mmproj selection in Provider settings (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Settings → Providers → Add Local AI Providers now presents discovered `mmproj` files in a dedicated Vision projectors section. Only a projector that is the unique adjacent sidecar for exactly one main GGUF is selectable; selection creates the main model Provider and stores the projector separately in `configuration.mmproj_path`. Unpaired/ambiguous projectors are visible but disabled, and projectors are never standalone Providers.
+- Added focused Widget regression coverage. Local Flutter tests, analyzer, formatter and macOS visual QA remain pending; no PASS is claimed. Details: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Managed GGUF projector inventory validation
 
 - Developer-reported local macOS command `python -m pytest tests/test_native_inference_api.py::ManagedGGUFModelInventoryTests -q`: **3 passed, 1 AnyIO pytest deprecation warning**.
