@@ -678,3 +678,11 @@
 - Result: **10/10 tests passed** (`00:02 +10: All tests passed!`), covering the Provider-panel dynamic Widget tests and GGUF artifact-policy tests.
 - The previously corrected unified scrollable provider-picker layout and projector-row scrolling regression are now validated by this focused suite.
 - The 22-package newer-version notice is informational; no dependency upgrades were made. Full Desktop, analyzer/formatter, and macOS visual acceptance remain separate gates. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-18 — Fix managed Vision-projector selection for nested packages
+
+- Add Local AI Providers now pairs managed projectors using their inventory `package_model_ids` metadata before considering adjacent-file fallback. A projector in a nested package directory can therefore select its unique main GGUF model.
+- Ambiguous package associations remain disabled; selected projectors are stored separately as `mmproj_path`, never as standalone Providers.
+- Added a Widget regression with a nested projector path and package association metadata.
+- Implementation: `dab34e6a93390996c2ad17d72b05456d43381be3`; test: `fe316be9e755b2f0fbfcbc915a69cf0c1b08b363`. Post-change local Flutter validation is pending.
+
