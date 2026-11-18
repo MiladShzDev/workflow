@@ -145,9 +145,12 @@ class ProviderDefinitionService {
     final modelPath = configuration['model_path'];
     if (modelPath is! String) return;
     final configuredProjector = configuration['mmproj_path'];
-    final projectorPath = configuredProjector is String &&
-            isProjectorPathInPackage(modelPath, configuredProjector)
-        ? configuredProjector
+    final hasExplicitProjector = configuredProjector is String &&
+        configuredProjector.trim().isNotEmpty;
+    final projectorPath = hasExplicitProjector
+        ? (isProjectorPathInPackage(modelPath, configuredProjector)
+            ? configuredProjector
+            : null)
         : findAdjacentProjectorPath(modelPath);
     final capabilities = provider['capabilities'] is List
         ? List<String>.from(
