@@ -20,7 +20,7 @@ void main() {
     addTearDown(controller.dispose);
     var generateCalls = 0;
     var reuseCalls = 0;
-    String? selectedModel = 'local-image-model';
+    String? selectedModel;
 
     await tester.pumpWidget(
       MaterialApp(
@@ -56,8 +56,37 @@ void main() {
 
     expect(
       find.byKey(const ValueKey<String>('chat-image-model-selector')),
+      findsNothing,
+    );
+    await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(
+        const ValueKey<String>('model-specialty-sidebar-image'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(
+        const ValueKey<String>(
+          'chat-image-model-option-local-image-model',
+        ),
+      ),
       findsOneWidget,
     );
+    await tester.tap(
+      find.byKey(
+        const ValueKey<String>(
+          'chat-image-model-option-local-image-model',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey<String>('chat-model-picker-done')),
+    );
+    await tester.pumpAndSettle();
+    expect(selectedModel, 'local-image-model');
     await tester.tap(
       find.byKey(const ValueKey<String>('chat-image-generate')),
     );
