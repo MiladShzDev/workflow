@@ -1,3 +1,8 @@
+## 2026-11-18 — Repair Desktop Chat source corruption (LOCAL VALIDATION PENDING)
+
+- Repaired duplicated widget declarations and malformed regular expressions in `desktop/lib/main.dart` by restoring the last known-good source snapshot and reapplying the intended concise GGUF model-label helper.
+- GGUF display names now use the configured main-model path and normalize names such as `Gemma 3 4B`; routing remains unchanged. Local Flutter validation remains pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Concise selected Chat model chips (LOCAL VALIDATION PENDING)
 
 - Selected-model chips show a normalized model name and its assigned specialty only. GGUF labels use the configured main-model filename where available; repository identifiers, quantization/instruction tags, artifact/projector filenames and generic selected/availability text are omitted.
