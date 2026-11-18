@@ -1,3 +1,8 @@
+## 2026-11-18 — Provider specialty test handles lazy ListView children
+
+- Fixed the Dolphin3 Text-row regression assertion by scrolling its specialty `ListView` until the lazy child is built. Scoped scrolling to the active Text/Vision list rather than the first scrollable in the dialog.
+- Test-only commit: `de1f5efa40dab29bc30e1d7cc316a917cf3473f5`. Local revalidation is pending.
+
 ## 2026-11-18 — Finalize Provider specialty test assertion placement
 
 - Source re-review caught and corrected an incomplete intermediate edit: Text candidate assertions are now actually before the specialty-tab switch, not merely described as such in a comment.
