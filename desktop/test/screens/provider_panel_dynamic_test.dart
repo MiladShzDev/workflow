@@ -354,8 +354,15 @@ void main() {
       );
       await tester.pump();
 
+      expect(find.byKey(const ValueKey<String>('local-provider-picker-tabs')), findsOneWidget);
       expect(find.text('Text & conversation'), findsOneWidget);
       expect(find.text('Image understanding'), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('local-provider-specialty-text')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('local-provider-specialty-vision')), findsNothing);
+      await tester.tap(find.text('Image understanding').last);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey<String>('local-provider-specialty-vision')), findsOneWidget);
+      expect(find.byKey(const ValueKey<String>('local-provider-specialty-text')), findsNothing);
       expect(
         find.byKey(const ValueKey<String>('local-provider-picker-search')),
         findsOneWidget,
