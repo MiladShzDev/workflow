@@ -36,7 +36,9 @@ class UnifiedImageChatControls extends StatelessWidget {
   String _modelLabel(Map<String, dynamic> model) {
     final repo = model['repo_id']?.toString() ?? 'Local image model';
     final revision = model['revision']?.toString() ?? '';
-    final shortRevision = revision.length > 8 ? revision.substring(0, 8) : revision;
+    final shortRevision = revision.length > 8
+        ? revision.substring(0, 8)
+        : revision;
     return shortRevision.isEmpty ? repo : '$repo · $shortRevision';
   }
 
@@ -85,7 +87,8 @@ class UnifiedImageChatControls extends StatelessWidget {
             else
               DropdownButtonFormField<String>(
                 key: const ValueKey<String>('unified-image-model-selector'),
-                value: models.any((model) => model['model_id'] == selectedModelId)
+                value:
+                    models.any((model) => model['model_id'] == selectedModelId)
                     ? selectedModelId
                     : null,
                 isExpanded: true,
@@ -95,21 +98,26 @@ class UnifiedImageChatControls extends StatelessWidget {
                   border: OutlineInputBorder(),
                 ),
                 items: models
-                    .where((model) =>
-                        model['model_id'] is String &&
-                        model['repo_id'] is String &&
-                        model['revision'] is String)
-                    .map((model) => DropdownMenuItem<String>(
-                          value: model['model_id'] as String,
-                          child: Tooltip(
-                            message: 'Repository: ${model['repo_id']}\nRevision: ${model['revision']}\nModel ID: ${model['model_id']}',
-                            child: Text(
-                              _modelLabel(model),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                    .where(
+                      (model) =>
+                          model['model_id'] is String &&
+                          model['repo_id'] is String &&
+                          model['revision'] is String,
+                    )
+                    .map(
+                      (model) => DropdownMenuItem<String>(
+                        value: model['model_id'] as String,
+                        child: Tooltip(
+                          message:
+                              'Repository: ${model['repo_id']}\nRevision: ${model['revision']}\nModel ID: ${model['model_id']}',
+                          child: Text(
+                            _modelLabel(model),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                        ))
+                        ),
+                      ),
+                    )
                     .toList(growable: false),
                 onChanged: onModelChanged,
               ),

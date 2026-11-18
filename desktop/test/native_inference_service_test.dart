@@ -44,7 +44,6 @@ Future<int> _sendLoopbackOAuthCallback(Uri uri) async {
   return statusCode;
 }
 
-
 Future<void> _initializeLocalBackendAuthForTest() async {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('com.myagent/backend-supervisor');
@@ -55,21 +54,24 @@ Future<void> _initializeLocalBackendAuthForTest() async {
 
 void main() {
   group('ComputerUseRequestPromptRegistry', () {
-    test('rejects new sessions at capacity without evicting active context', () {
-      final registry = ComputerUseRequestPromptRegistry(maxEntries: 2);
-      expect(registry.store('request-1', 'first prompt'), isTrue);
-      expect(registry.store('request-2', 'second prompt'), isTrue);
+    test(
+      'rejects new sessions at capacity without evicting active context',
+      () {
+        final registry = ComputerUseRequestPromptRegistry(maxEntries: 2);
+        expect(registry.store('request-1', 'first prompt'), isTrue);
+        expect(registry.store('request-2', 'second prompt'), isTrue);
 
-      expect(registry.store('request-3', 'third prompt'), isFalse);
-      expect(registry.length, 2);
-      expect(registry.get('request-1'), 'first prompt');
-      expect(registry.get('request-2'), 'second prompt');
+        expect(registry.store('request-3', 'third prompt'), isFalse);
+        expect(registry.length, 2);
+        expect(registry.get('request-1'), 'first prompt');
+        expect(registry.get('request-2'), 'second prompt');
 
-      expect(registry.remove('request-1'), 'first prompt');
-      expect(registry.store('request-3', 'third prompt'), isTrue);
-      expect(registry.get('request-2'), 'second prompt');
-      expect(registry.get('request-3'), 'third prompt');
-    });
+        expect(registry.remove('request-1'), 'first prompt');
+        expect(registry.store('request-3', 'third prompt'), isTrue);
+        expect(registry.get('request-2'), 'second prompt');
+        expect(registry.get('request-3'), 'third prompt');
+      },
+    );
 
     test('refreshes an existing request without consuming another slot', () {
       final registry = ComputerUseRequestPromptRegistry(maxEntries: 2);
@@ -128,65 +130,76 @@ void main() {
       isNull,
     );
   });
-  test('routes compound launch requests through an approved observation step', () {
-    const prompt = 'textedit را باز کن و داخل آن بنویس سلام';
-    expect(
-      NativeInferenceService.isCompoundLaunchInteractionPrompt(prompt),
-      isTrue,
-    );
-    expect(
-      NativeInferenceService.computerUseApplicationId('TextEdit'),
-      'com.apple.textedit',
-    );
-    expect(
-      NativeInferenceService.computerUseApplicationId('ویرایشگر متن'),
-      'com.apple.textedit',
-    );
-    expect(
-      NativeInferenceService.isCompoundLaunchInteractionPrompt(
-        'Open TextEdit and type hello',
-      ),
-      isTrue,
-    );
-    expect(
-      NativeInferenceService.computerUseApplicationId('unsupported app'),
-      isNull,
-    );
-    expect(
-      NativeInferenceService.isCompoundLaunchInteractionPrompt(
-        'TextEdit را باز کن',
-      ),
-      isFalse,
-    );
-  });
+  test(
+    'routes compound launch requests through an approved observation step',
+    () {
+      const prompt = 'textedit را باز کن و داخل آن بنویس سلام';
+      expect(
+        NativeInferenceService.isCompoundLaunchInteractionPrompt(prompt),
+        isTrue,
+      );
+      expect(
+        NativeInferenceService.computerUseApplicationId('TextEdit'),
+        'com.apple.textedit',
+      );
+      expect(
+        NativeInferenceService.computerUseApplicationId('ویرایشگر متن'),
+        'com.apple.textedit',
+      );
+      expect(
+        NativeInferenceService.isCompoundLaunchInteractionPrompt(
+          'Open TextEdit and type hello',
+        ),
+        isTrue,
+      );
+      expect(
+        NativeInferenceService.computerUseApplicationId('unsupported app'),
+        isNull,
+      );
+      expect(
+        NativeInferenceService.isCompoundLaunchInteractionPrompt(
+          'TextEdit را باز کن',
+        ),
+        isFalse,
+      );
+    },
+  );
 
-  test('builds stage-specific continuation instructions without replaying actions', () {
-    final observationContinuation =
-        NativeInferenceService.buildComputerUseContinuationPrompt(
-      completedAction: 'observe_ui_text',
-      status: 'succeeded',
-    );
-    expect(observationContinuation, contains('Do not propose launch_application'));
-    expect(observationContinuation, contains('observation_ref'));
-    expect(observationContinuation, contains('AXTextField'));
+  test(
+    'builds stage-specific continuation instructions without replaying actions',
+    () {
+      final observationContinuation =
+          NativeInferenceService.buildComputerUseContinuationPrompt(
+            completedAction: 'observe_ui_text',
+            status: 'succeeded',
+          );
+      expect(
+        observationContinuation,
+        contains('Do not propose launch_application'),
+      );
+      expect(observationContinuation, contains('observation_ref'));
+      expect(observationContinuation, contains('AXTextField'));
 
-    final unverifiedContinuation =
-        NativeInferenceService.buildComputerUseContinuationPrompt(
-      completedAction: 'type_text',
-      status: 'unverified',
-    );
-    expect(unverifiedContinuation, contains('Never repeat that Action'));
-    expect(unverifiedContinuation, contains('observe_ui_text'));
-  });
+      final unverifiedContinuation =
+          NativeInferenceService.buildComputerUseContinuationPrompt(
+            completedAction: 'type_text',
+            status: 'unverified',
+          );
+      expect(unverifiedContinuation, contains('Never repeat that Action'));
+      expect(unverifiedContinuation, contains('observe_ui_text'));
+    },
+  );
 
-  test('treats global inventory and strict read-only UI observation as terminal', () {
-    expect(
-      NativeInferenceService.isTerminalComputerUseAction(
-        'observe_running_applications',
-      ),
-      isTrue,
-    );
-    const readOnlyPrompt = '''
+  test(
+    'treats global inventory and strict read-only UI observation as terminal',
+    () {
+      expect(
+        NativeInferenceService.isTerminalComputerUseAction(
+          'observe_running_applications',
+        ),
+        isTrue,
+      );
+      const readOnlyPrompt = '''
 Observe the currently visible UI text in Visual Studio Code (application bundle ID: com.microsoft.VSCode).
 
 This is a strictly read-only observation request.
@@ -199,54 +212,68 @@ If the visible UI text cannot be observed without activating or focusing the app
 
 Return only the text actually captured by the trusted local observation mechanism. Do not infer or invent missing content.
 ''';
-    expect(
-      NativeInferenceService.isStrictReadOnlyUiObservationRequest(readOnlyPrompt),
-      isTrue,
-    );
-    expect(
-      NativeInferenceService.isTerminalComputerUseAction(
-        'observe_ui_text',
-        originalPrompt: readOnlyPrompt,
-      ),
-      isTrue,
-    );
-    expect(
-      NativeInferenceService.isTerminalComputerUseAction('observe_ui_text'),
-      isFalse,
-    );
-    expect(
-      NativeInferenceService.isTerminalComputerUseAction(
-        'observe_ui_text',
-        originalPrompt: 'Open VS Code and type hello in the editor.',
-      ),
-      isFalse,
-    );
-    expect(
-      NativeInferenceService.isTerminalComputerUseAction('launch_application'),
-      isFalse,
-    );
-  });
-
-  test('returns native inference status when backend contract is valid', () async {
-    final client = MockClient((request) async {
-      expect(request.method, 'GET');
-      expect(request.url.path, '/api/v1/native-inference/status');
-      return http.Response(
-        jsonEncode({
-          'runtime': {'supported': false, 'reason_code': 'RUNTIME_NOT_INSTALLED'},
-          'system': {'os_name': 'macOS', 'architecture': 'arm64'},
-          'generation_enabled': false,
-          'runtime_acquisition_enabled': false,
-        }),
-        200,
-        headers: {'content-type': 'application/json'},
+      expect(
+        NativeInferenceService.isStrictReadOnlyUiObservationRequest(
+          readOnlyPrompt,
+        ),
+        isTrue,
       );
-    });
+      expect(
+        NativeInferenceService.isTerminalComputerUseAction(
+          'observe_ui_text',
+          originalPrompt: readOnlyPrompt,
+        ),
+        isTrue,
+      );
+      expect(
+        NativeInferenceService.isTerminalComputerUseAction('observe_ui_text'),
+        isFalse,
+      );
+      expect(
+        NativeInferenceService.isTerminalComputerUseAction(
+          'observe_ui_text',
+          originalPrompt: 'Open VS Code and type hello in the editor.',
+        ),
+        isFalse,
+      );
+      expect(
+        NativeInferenceService.isTerminalComputerUseAction(
+          'launch_application',
+        ),
+        isFalse,
+      );
+    },
+  );
 
-    final result = await NativeInferenceService.getStatus(client: client);
-    expect((result['runtime'] as Map)['reason_code'], 'RUNTIME_NOT_INSTALLED');
-    expect(result['runtime_acquisition_enabled'], isFalse);
-  });
+  test(
+    'returns native inference status when backend contract is valid',
+    () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.path, '/api/v1/native-inference/status');
+        return http.Response(
+          jsonEncode({
+            'runtime': {
+              'supported': false,
+              'reason_code': 'RUNTIME_NOT_INSTALLED',
+            },
+            'system': {'os_name': 'macOS', 'architecture': 'arm64'},
+            'generation_enabled': false,
+            'runtime_acquisition_enabled': false,
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+
+      final result = await NativeInferenceService.getStatus(client: client);
+      expect(
+        (result['runtime'] as Map)['reason_code'],
+        'RUNTIME_NOT_INSTALLED',
+      );
+      expect(result['runtime_acquisition_enabled'], isFalse);
+    },
+  );
 
   test('rejects non-success status responses', () async {
     final client = MockClient((_) async => http.Response('unavailable', 503));
@@ -264,87 +291,123 @@ Return only the text actually captured by the trusted local observation mechanis
     );
   });
 
-  test('reviews a pinned Hugging Face artifact and validates returned identity', () async {
-    final client = MockClient((request) async {
-      expect(request.method, 'GET');
-      expect(request.url.path, '/api/v1/native-inference/hugging-face/review');
-      expect(request.url.queryParameters['repo_id'], 'org/model');
-      expect(request.url.queryParameters['revision'], 'a' * 40);
-      expect(request.url.queryParameters['filename'], 'model.gguf');
-      return http.Response(jsonEncode({
-        'model_id': 'org/model',
-        'revision': 'a' * 40,
-        'artifact_filename': 'model.gguf',
-        'expected_sha256': 'b' * 64,
-        'license_id': 'mit',
-        'source_url': 'https://huggingface.co/org/model',
-        'provenance_url': 'https://huggingface.co/org/model/commit/${'a' * 40}',
-        'review_metadata_complete': true,
-        'download_started': false,
-        'generation_enabled': false,
-      }), 200, headers: {'content-type': 'application/json'});
-    });
-    final result = await NativeInferenceService.reviewHuggingFaceArtifact(
-      repoId: 'org/model',
-      revision: 'a' * 40,
-      filename: 'model.gguf',
-      client: client,
-    );
-    expect(result['expected_sha256'], 'b' * 64);
-    expect(result['review_metadata_complete'], isTrue);
-  });
+  test(
+    'reviews a pinned Hugging Face artifact and validates returned identity',
+    () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(
+          request.url.path,
+          '/api/v1/native-inference/hugging-face/review',
+        );
+        expect(request.url.queryParameters['repo_id'], 'org/model');
+        expect(request.url.queryParameters['revision'], 'a' * 40);
+        expect(request.url.queryParameters['filename'], 'model.gguf');
+        return http.Response(
+          jsonEncode({
+            'model_id': 'org/model',
+            'revision': 'a' * 40,
+            'artifact_filename': 'model.gguf',
+            'expected_sha256': 'b' * 64,
+            'license_id': 'mit',
+            'source_url': 'https://huggingface.co/org/model',
+            'provenance_url':
+                'https://huggingface.co/org/model/commit/${'a' * 40}',
+            'review_metadata_complete': true,
+            'download_started': false,
+            'generation_enabled': false,
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final result = await NativeInferenceService.reviewHuggingFaceArtifact(
+        repoId: 'org/model',
+        revision: 'a' * 40,
+        filename: 'model.gguf',
+        client: client,
+      );
+      expect(result['expected_sha256'], 'b' * 64);
+      expect(result['review_metadata_complete'], isTrue);
+    },
+  );
 
-  test('preserves gated status from Hugging Face model detail metadata', () async {
-    final client = MockClient((request) async {
-      expect(request.method, 'GET');
-      expect(request.url.path, '/api/v1/native-inference/hugging-face/catalog/detail');
-      return http.Response(jsonEncode({
-        'model_id': 'org/model',
-        'revision': 'a' * 40,
-        'license_id': 'llama3',
-        'gated': true,
-        'gguf_files': [
-          {'filename': 'model.gguf', 'size_bytes': 1000, 'sha256': 'b' * 64, 'downloadable': true},
-        ],
-        'download_started': false,
-        'generation_enabled': false,
-      }), 200, headers: {'content-type': 'application/json'});
-    });
-    final detail = await NativeInferenceService.getHuggingFaceCatalogDetail(
-      repoId: 'org/model',
-      client: client,
-    );
-    expect(detail['gated'], isTrue);
-    expect(detail['license_id'], 'llama3');
-  });
+  test(
+    'preserves gated status from Hugging Face model detail metadata',
+    () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(
+          request.url.path,
+          '/api/v1/native-inference/hugging-face/catalog/detail',
+        );
+        return http.Response(
+          jsonEncode({
+            'model_id': 'org/model',
+            'revision': 'a' * 40,
+            'license_id': 'llama3',
+            'gated': true,
+            'gguf_files': [
+              {
+                'filename': 'model.gguf',
+                'size_bytes': 1000,
+                'sha256': 'b' * 64,
+                'downloadable': true,
+              },
+            ],
+            'download_started': false,
+            'generation_enabled': false,
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final detail = await NativeInferenceService.getHuggingFaceCatalogDetail(
+        repoId: 'org/model',
+        client: client,
+      );
+      expect(detail['gated'], isTrue);
+      expect(detail['license_id'], 'llama3');
+    },
+  );
 
-  test('downloads only with explicit consent and enforces verified response contract', () async {
-    final client = MockClient((request) async {
-      expect(request.method, 'POST');
-      expect(request.url.path, '/api/v1/native-inference/hugging-face/download');
-      final body = jsonDecode(request.body) as Map<String, dynamic>;
-      expect(body['consent_granted'], isTrue);
-      expect(body['expected_sha256'], 'b' * 64);
-      return http.Response(jsonEncode({
-        'status': 'downloaded_and_digest_verified',
-        'artifact_filename': 'model.gguf',
-        'sha256': 'b' * 64,
-        'generation_enabled': false,
-        'model_loaded': false,
-        'installation_enabled': false,
-      }), 200, headers: {'content-type': 'application/json'});
-    });
-    final result = await NativeInferenceService.downloadHuggingFaceArtifact(
-      repoId: 'org/model',
-      revision: 'a' * 40,
-      filename: 'model.gguf',
-      expectedSha256: 'b' * 64,
-      consentGranted: true,
-      client: client,
-    );
-    expect(result['status'], 'downloaded_and_digest_verified');
-    expect(result['model_loaded'], isFalse);
-  });
+  test(
+    'downloads only with explicit consent and enforces verified response contract',
+    () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(
+          request.url.path,
+          '/api/v1/native-inference/hugging-face/download',
+        );
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['consent_granted'], isTrue);
+        expect(body['expected_sha256'], 'b' * 64);
+        return http.Response(
+          jsonEncode({
+            'status': 'downloaded_and_digest_verified',
+            'artifact_filename': 'model.gguf',
+            'sha256': 'b' * 64,
+            'generation_enabled': false,
+            'model_loaded': false,
+            'installation_enabled': false,
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final result = await NativeInferenceService.downloadHuggingFaceArtifact(
+        repoId: 'org/model',
+        revision: 'a' * 40,
+        filename: 'model.gguf',
+        expectedSha256: 'b' * 64,
+        consentGranted: true,
+        client: client,
+      );
+      expect(result['status'], 'downloaded_and_digest_verified');
+      expect(result['model_loaded'], isFalse);
+    },
+  );
 
   test('rejects download without consent before sending a request', () async {
     final client = MockClient((_) async {
@@ -363,41 +426,53 @@ Return only the text actually captured by the trusted local observation mechanis
     );
   });
 
-  test('updates managed storage path through backend validation without moving files', () async {
-    final client = MockClient((request) async {
-      expect(request.method, 'POST');
-      expect(request.url.path, '/api/v1/native-inference/storage/path');
-      expect(request.headers['content-type'], 'application/json');
-      expect(jsonDecode(request.body), {'app_state_root': '/tmp/myagent-state'});
-      return http.Response(jsonEncode({
-        'status': 'storage_path_updated',
-        'app_state_root': '/tmp/myagent-state',
-        'model_root': '/tmp/myagent-state/models',
-        'model_root_ready': true,
-        'files_moved': false,
-      }), 200, headers: {'content-type': 'application/json'});
-    });
+  test(
+    'updates managed storage path through backend validation without moving files',
+    () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/native-inference/storage/path');
+        expect(request.headers['content-type'], 'application/json');
+        expect(jsonDecode(request.body), {
+          'app_state_root': '/tmp/myagent-state',
+        });
+        return http.Response(
+          jsonEncode({
+            'status': 'storage_path_updated',
+            'app_state_root': '/tmp/myagent-state',
+            'model_root': '/tmp/myagent-state/models',
+            'model_root_ready': true,
+            'files_moved': false,
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
 
-    final result = await NativeInferenceService.updateManagedStoragePath(
-      appStateRoot: '/tmp/myagent-state',
-      client: client,
-    );
-    expect(result['status'], 'storage_path_updated');
-    expect(result['files_moved'], isFalse);
-  });
-
-  test('rejects relative managed storage paths before network access', () async {
-    final client = MockClient((_) async {
-      fail('Invalid paths must be rejected before a request is sent.');
-    });
-    await expectLater(
-      NativeInferenceService.updateManagedStoragePath(
-        appStateRoot: '../unsafe',
+      final result = await NativeInferenceService.updateManagedStoragePath(
+        appStateRoot: '/tmp/myagent-state',
         client: client,
-      ),
-      throwsA(isA<ArgumentError>()),
-    );
-  });
+      );
+      expect(result['status'], 'storage_path_updated');
+      expect(result['files_moved'], isFalse);
+    },
+  );
+
+  test(
+    'rejects relative managed storage paths before network access',
+    () async {
+      final client = MockClient((_) async {
+        fail('Invalid paths must be rejected before a request is sent.');
+      });
+      await expectLater(
+        NativeInferenceService.updateManagedStoragePath(
+          appStateRoot: '../unsafe',
+          client: client,
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+    },
+  );
 
   test('reads managed storage status without mutating it', () async {
     final client = MockClient((request) async {
@@ -456,95 +531,125 @@ Return only the text actually captured by the trusted local observation mechanis
     expect(result['runtime_activated'], isFalse);
   });
 
-  test('reports managed storage setup failures without masking backend code', () async {
-    final client = MockClient((_) async => http.Response(
+  test(
+    'reports managed storage setup failures without masking backend code',
+    () async {
+      final client = MockClient(
+        (_) async => http.Response(
           jsonEncode({
             'detail': {'code': 'APPLICATION_STATE_ROOT_UNAVAILABLE'},
           }),
           503,
           headers: {'content-type': 'application/json'},
-        ));
+        ),
+      );
 
-    await expectLater(
-      NativeInferenceService.setupManagedStorage(client: client),
-      throwsA(
-        predicate((error) =>
-            error.toString().contains('APPLICATION_STATE_ROOT_UNAVAILABLE')),
-      ),
-    );
-  });
+      await expectLater(
+        NativeInferenceService.setupManagedStorage(client: client),
+        throwsA(
+          predicate(
+            (error) =>
+                error.toString().contains('APPLICATION_STATE_ROOT_UNAVAILABLE'),
+          ),
+        ),
+      );
+    },
+  );
 
   test('lists verified downloaded GGUF models from managed storage', () async {
     final client = MockClient((request) async {
       expect(request.method, 'GET');
       expect(request.url.path, '/api/v1/native-inference/models');
-      return http.Response(jsonEncode({
-        'source_kind': 'managed_model_store',
-        'generation_enabled': false,
-        'models': [{'model_id': 'downloaded.gguf', 'path': '/app/models/downloaded.gguf', 'size_bytes': 4096}],
-      }), 200, headers: {'content-type': 'application/json'});
+      return http.Response(
+        jsonEncode({
+          'source_kind': 'managed_model_store',
+          'generation_enabled': false,
+          'models': [
+            {
+              'model_id': 'downloaded.gguf',
+              'path': '/app/models/downloaded.gguf',
+              'size_bytes': 4096,
+            },
+          ],
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
     });
-    final models = await NativeInferenceService.listManagedGgufModels(client: client);
+    final models = await NativeInferenceService.listManagedGgufModels(
+      client: client,
+    );
     expect(models, hasLength(1));
     expect(models.single['model_id'], 'downloaded.gguf');
     expect(models.single['path'], '/app/models/downloaded.gguf');
   });
 
-
-  test('sends only an explicitly approved text disclosure with its digest and request identity', () async {
-    final client = MockClient((request) async {
-      final body = jsonDecode(request.body) as Map<String, dynamic>;
-      expect(body['computer_use_enabled'], isTrue);
-      expect(body['provider_id'], 'provider-ollama');
-      expect(body['conversation_id'], 'c' * 32);
-      expect(body['request_id'], 'local-request-1');
-      expect(body['disclosure_id'], 'd' * 32);
-      expect(body['disclosure_digest'], 'a' * 64);
-      expect(body.containsKey('images'), isFalse);
-      return http.Response(jsonEncode({
-        'status': 'completed',
-        'model_id': 'qwen2.5:0.5b',
-        'response': 'answer',
-        'generation_enabled': true,
-        'computer_use': {
-          'schema_version': 1,
-          'status': 'untrusted_model_output',
-          'provider_id': 'provider-ollama',
-          'conversation_id': 'c' * 32,
-          'request_id': 'local-request-1',
-          'model_id': 'qwen2.5:0.5b',
-          'proposal_available': false,
-          'execution_enabled': false,
-        },
-      }), 200, headers: {'content-type': 'application/json'});
-    });
-    final result = await NativeInferenceService.generateWithLocalOllama(
-      model: 'qwen2.5:0.5b',
-      prompt: 'summarize this file',
-      computerUseEnabled: true,
-      providerId: 'provider-ollama',
-      conversationId: 'c' * 32,
-      requestId: 'local-request-1',
-      disclosureId: 'd' * 32,
-      disclosureDigest: 'a' * 64,
-      client: client,
-    );
-    expect(result['response'], 'answer');
-  });
-
-  test('rejects a disclosure without Computer Use or a valid digest before network access', () async {
-    final client = MockClient((_) async => fail('Invalid disclosure must not be sent.'));
-    await expectLater(
-      NativeInferenceService.generateWithLocalOllama(
+  test(
+    'sends only an explicitly approved text disclosure with its digest and request identity',
+    () async {
+      final client = MockClient((request) async {
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['computer_use_enabled'], isTrue);
+        expect(body['provider_id'], 'provider-ollama');
+        expect(body['conversation_id'], 'c' * 32);
+        expect(body['request_id'], 'local-request-1');
+        expect(body['disclosure_id'], 'd' * 32);
+        expect(body['disclosure_digest'], 'a' * 64);
+        expect(body.containsKey('images'), isFalse);
+        return http.Response(
+          jsonEncode({
+            'status': 'completed',
+            'model_id': 'qwen2.5:0.5b',
+            'response': 'answer',
+            'generation_enabled': true,
+            'computer_use': {
+              'schema_version': 1,
+              'status': 'untrusted_model_output',
+              'provider_id': 'provider-ollama',
+              'conversation_id': 'c' * 32,
+              'request_id': 'local-request-1',
+              'model_id': 'qwen2.5:0.5b',
+              'proposal_available': false,
+              'execution_enabled': false,
+            },
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final result = await NativeInferenceService.generateWithLocalOllama(
         model: 'qwen2.5:0.5b',
-        prompt: 'hello',
+        prompt: 'summarize this file',
+        computerUseEnabled: true,
+        providerId: 'provider-ollama',
+        conversationId: 'c' * 32,
+        requestId: 'local-request-1',
         disclosureId: 'd' * 32,
-        disclosureDigest: 'invalid',
+        disclosureDigest: 'a' * 64,
         client: client,
-      ),
-      throwsA(isA<ArgumentError>()),
-    );
-  });
+      );
+      expect(result['response'], 'answer');
+    },
+  );
+
+  test(
+    'rejects a disclosure without Computer Use or a valid digest before network access',
+    () async {
+      final client = MockClient(
+        (_) async => fail('Invalid disclosure must not be sent.'),
+      );
+      await expectLater(
+        NativeInferenceService.generateWithLocalOllama(
+          model: 'qwen2.5:0.5b',
+          prompt: 'hello',
+          disclosureId: 'd' * 32,
+          disclosureDigest: 'invalid',
+          client: client,
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+    },
+  );
 
   test('includes the local request ID when Computer Use is disabled', () async {
     final client = MockClient((request) async {
@@ -555,12 +660,16 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(body['request_id'], 'local-request-1');
       expect(body.containsKey('provider_id'), isFalse);
       expect(body.containsKey('conversation_id'), isFalse);
-      return http.Response(jsonEncode({
-        'status': 'completed',
-        'model_id': 'qwen2.5:0.5b',
-        'response': 'local answer',
-        'generation_enabled': true,
-      }), 200, headers: {'content-type': 'application/json'});
+      return http.Response(
+        jsonEncode({
+          'status': 'completed',
+          'model_id': 'qwen2.5:0.5b',
+          'response': 'local answer',
+          'generation_enabled': true,
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
     });
 
     final result = await NativeInferenceService.generateWithLocalOllama(
@@ -572,43 +681,63 @@ Return only the text actually captured by the trusted local observation mechanis
     expect(result['response'], 'local answer');
   });
 
-  test('Computer Use prompt publishes only canonical Backend action names and schemas', () {
-    final prompt = NativeInferenceService.computerUseOutputContract;
-    expect(prompt, contains('"launch_application"'));
-    expect(prompt, contains('one Operation proposal'));
-    expect(prompt, contains('"type":"computer_use_operation"'));
-    expect(prompt, contains('"LAUNCH_APPLICATION"'));
-    expect(prompt, contains('"application.launch"'));
-    expect(prompt, contains('Never include operation_id, approval_id, digest'));
-    expect(prompt, contains('"application":"TextEdit"'));
-    expect(prompt, contains('"observe_ui_text"'));
-    expect(prompt, contains('"application_id":"com.apple.textedit"'));
-    expect(prompt, contains('TARGETED READ-ONLY UI TEXT OBSERVATION'));
-    expect(prompt, contains('NEVER return computer_use_complete before a successful Backend observation result'));
-    expect(
-      prompt,
-      contains(
-        '{"type":"computer_use_action","action":"observe_ui_text","parameters":{"application_id":"<exact user-supplied or trusted bundle identifier>"},"timeout_seconds":30}',
-      ),
-    );
-    expect(prompt, contains('GLOBAL RUNNING-APPLICATION INVENTORY'));
-    expect(
-      prompt,
-      contains('NEVER return a computer_use_operation for this goal'),
-    );
-    expect(
-      prompt,
-      contains(
-        '{"type":"computer_use_action","action":"observe_running_applications","parameters":{},"timeout_seconds":30}',
-      ),
-    );
-    expect(prompt, contains('"type_text"'));
-    expect(prompt, contains('"observation_ref"'));
-    expect(prompt, contains('Never invent aliases such as "open_application"'));
-    expect(prompt, isNot(contains('"action":"open_application"')));
-    expect(prompt, contains('Never propose TYPE_TEXT before a successful observation'));
-    expect(prompt, contains('plus target_application, integer x and integer y'));
-  });
+  test(
+    'Computer Use prompt publishes only canonical Backend action names and schemas',
+    () {
+      final prompt = NativeInferenceService.computerUseOutputContract;
+      expect(prompt, contains('"launch_application"'));
+      expect(prompt, contains('one Operation proposal'));
+      expect(prompt, contains('"type":"computer_use_operation"'));
+      expect(prompt, contains('"LAUNCH_APPLICATION"'));
+      expect(prompt, contains('"application.launch"'));
+      expect(
+        prompt,
+        contains('Never include operation_id, approval_id, digest'),
+      );
+      expect(prompt, contains('"application":"TextEdit"'));
+      expect(prompt, contains('"observe_ui_text"'));
+      expect(prompt, contains('"application_id":"com.apple.textedit"'));
+      expect(prompt, contains('TARGETED READ-ONLY UI TEXT OBSERVATION'));
+      expect(
+        prompt,
+        contains(
+          'NEVER return computer_use_complete before a successful Backend observation result',
+        ),
+      );
+      expect(
+        prompt,
+        contains(
+          '{"type":"computer_use_action","action":"observe_ui_text","parameters":{"application_id":"<exact user-supplied or trusted bundle identifier>"},"timeout_seconds":30}',
+        ),
+      );
+      expect(prompt, contains('GLOBAL RUNNING-APPLICATION INVENTORY'));
+      expect(
+        prompt,
+        contains('NEVER return a computer_use_operation for this goal'),
+      );
+      expect(
+        prompt,
+        contains(
+          '{"type":"computer_use_action","action":"observe_running_applications","parameters":{},"timeout_seconds":30}',
+        ),
+      );
+      expect(prompt, contains('"type_text"'));
+      expect(prompt, contains('"observation_ref"'));
+      expect(
+        prompt,
+        contains('Never invent aliases such as "open_application"'),
+      );
+      expect(prompt, isNot(contains('"action":"open_application"')));
+      expect(
+        prompt,
+        contains('Never propose TYPE_TEXT before a successful observation'),
+      );
+      expect(
+        prompt,
+        contains('plus target_application, integer x and integer y'),
+      );
+    },
+  );
 
   test('extracts target-free global running-application inventory Action', () {
     const proposal = {
@@ -629,7 +758,10 @@ Return only the text actually captured by the trusted local observation mechanis
     const operation = {
       'type': 'computer_use_operation',
       'proposal': {
-        'intent': {'goal': 'Launch Calculator', 'success_conditions': ['application_running']},
+        'intent': {
+          'goal': 'Launch Calculator',
+          'success_conditions': ['application_running'],
+        },
         'scope': {
           'application_targets': ['Calculator'],
           'allowed_paths': [],
@@ -646,143 +778,182 @@ Return only the text actually captured by the trusted local observation mechanis
       },
     };
     final encoded = jsonEncode(operation);
-    expect(NativeInferenceService.extractComputerUseOperation(encoded), operation);
     expect(
-      NativeInferenceService.extractComputerUseOperation('Proposal:\n```json\n$encoded\n```'),
+      NativeInferenceService.extractComputerUseOperation(encoded),
       operation,
     );
-    expect(NativeInferenceService.extractComputerUseOperation('ordinary response'), isNull);
     expect(
       NativeInferenceService.extractComputerUseOperation(
-        jsonEncode({'type': 'computer_use_operation', 'proposal': {'intent': {}}}),
+        'Proposal:\n```json\n$encoded\n```',
       ),
+      operation,
+    );
+    expect(
+      NativeInferenceService.extractComputerUseOperation('ordinary response'),
       isNull,
     );
-    expect(NativeInferenceService.extractComputerUseOperation(encoded.replaceFirst('"type"', '"untrusted_type"')), isNull);
-  });
-
-  test('extracts typed Computer Use JSON from plain, fenced, and explanatory model text', () {
-    const action = {
-      'type': 'computer_use_action',
-      'action': 'launch_application',
-      'parameters': {'application': 'TextEdit'},
-      'timeout_seconds': 30,
-    };
-    final plain = jsonEncode(action);
-    expect(NativeInferenceService.extractComputerUseAction(plain), action);
     expect(
-      NativeInferenceService.extractComputerUseAction('Here is the proposal:\n```json\n$plain\n```'),
-      action,
-    );
-    expect(NativeInferenceService.extractComputerUseAction('ordinary assistant response'), isNull);
-    expect(NativeInferenceService.extractComputerUseAction('{"type":"other"}'), isNull);
-  });
-
-
-  test('builds a local Operation target prompt with bounded AX metadata only', () {
-    final prompt = NativeInferenceService.buildComputerUseOperationActionPrompt(
-      actionType: 'CLICK',
-      sequence: 1,
-      userGoal: 'Click the consent checkbox',
-      axObservation: {
-        'status': 'complete',
-        'reference': 'observation-reference',
-        'application_id': 'com.example.editor',
-        'window_id': 'Document',
-        'process_id': 123,
-        'process_instance_id': 'process-instance',
-        'observed_at': '2026-11-11T12:00:00+00:00',
-        'elements': [
-          {
-            'element_id': 'checkbox-1',
-            'role': 'AXCheckBox',
-            'label': 'Consent',
-            'identifier': 'consent',
-            'enabled': true,
-            'focused': false,
-            'value': 'must-not-be-forwarded',
-          },
-        ],
-      },
-    );
-    expect(prompt, contains('observation-reference'));
-    expect(prompt, contains('checkbox-1'));
-    expect(prompt, contains('AXCheckBox'));
-    expect(prompt, isNot(contains('must-not-be-forwarded')));
-    expect(prompt, contains('local-only'));
-    expect(prompt, contains('"target"'));
-  });
-
-  test('extracts only an exact matching Operation Action target without plaintext', () {
-    const valid = '{"type":"computer_use_operation_action","action_type":"CLICK","parameters":{"target":{"observation_ref":"o","application_id":"com.example.editor","window_id":"Document","element_id":"checkbox-1"}}}';
-    expect(
-      NativeInferenceService.extractComputerUseOperationAction(
-        valid,
-        expectedActionType: 'CLICK',
-      )?['action_type'],
-      'CLICK',
-    );
-    expect(
-      NativeInferenceService.extractComputerUseOperationAction(
-        valid,
-        expectedActionType: 'PRESS_KEY',
+      NativeInferenceService.extractComputerUseOperation(
+        jsonEncode({
+          'type': 'computer_use_operation',
+          'proposal': {'intent': {}},
+        }),
       ),
       isNull,
     );
     expect(
-      NativeInferenceService.extractComputerUseOperationAction(
-        '{"type":"computer_use_operation_action","action_type":"TYPE_TEXT","parameters":{"observation_ref":"o","application_id":"com.example.editor","window_id":"Document","element_id":"field","text":"Hello"}}',
-        expectedActionType: 'TYPE_TEXT',
-      ),
-      isNull,
-    );
-    expect(
-      NativeInferenceService.extractComputerUseOperationAction(
-        'prefix: $valid',
-        expectedActionType: 'CLICK',
+      NativeInferenceService.extractComputerUseOperation(
+        encoded.replaceFirst('"type"', '"untrusted_type"'),
       ),
       isNull,
     );
   });
 
-  test('routes a selected GGUF Chat model to the GGUF inference endpoint', () async {
-    final client = MockClient((request) async {
-      expect(request.method, 'POST');
-      expect(request.url.path, '/api/v1/native-inference/gguf/generate');
-      final body = jsonDecode(request.body) as Map<String, dynamic>;
-      expect(body['model_path'], '/app/models/dolphin3.gguf');
-      expect(body['prompt'], 'hello from chat');
-      expect(body['request_id'], 'local-gguf-chat-1');
-      expect(body['computer_use_enabled'], isFalse);
-      return http.Response(jsonEncode({
-        'status': 'completed',
-        'model_path': '/app/models/dolphin3.gguf',
-        'response': 'GGUF chat response',
-        'generation_enabled': true,
-        'model_loaded': true,
-      }), 200, headers: {'content-type': 'application/json'});
-    });
+  test(
+    'extracts typed Computer Use JSON from plain, fenced, and explanatory model text',
+    () {
+      const action = {
+        'type': 'computer_use_action',
+        'action': 'launch_application',
+        'parameters': {'application': 'TextEdit'},
+        'timeout_seconds': 30,
+      };
+      final plain = jsonEncode(action);
+      expect(NativeInferenceService.extractComputerUseAction(plain), action);
+      expect(
+        NativeInferenceService.extractComputerUseAction(
+          'Here is the proposal:\n```json\n$plain\n```',
+        ),
+        action,
+      );
+      expect(
+        NativeInferenceService.extractComputerUseAction(
+          'ordinary assistant response',
+        ),
+        isNull,
+      );
+      expect(
+        NativeInferenceService.extractComputerUseAction('{"type":"other"}'),
+        isNull,
+      );
+    },
+  );
 
-    final result = await NativeInferenceService.generateForLocalChat(
-      modelKind: 'gguf',
-      model: '',
-      modelPath: '/app/models/dolphin3.gguf',
-      prompt: 'hello from chat',
-      requestId: 'local-gguf-chat-1',
-      client: client,
-    );
-    expect(result['response'], 'GGUF chat response');
-  });
+  test(
+    'builds a local Operation target prompt with bounded AX metadata only',
+    () {
+      final prompt =
+          NativeInferenceService.buildComputerUseOperationActionPrompt(
+            actionType: 'CLICK',
+            sequence: 1,
+            userGoal: 'Click the consent checkbox',
+            axObservation: {
+              'status': 'complete',
+              'reference': 'observation-reference',
+              'application_id': 'com.example.editor',
+              'window_id': 'Document',
+              'process_id': 123,
+              'process_instance_id': 'process-instance',
+              'observed_at': '2026-11-11T12:00:00+00:00',
+              'elements': [
+                {
+                  'element_id': 'checkbox-1',
+                  'role': 'AXCheckBox',
+                  'label': 'Consent',
+                  'identifier': 'consent',
+                  'enabled': true,
+                  'focused': false,
+                  'value': 'must-not-be-forwarded',
+                },
+              ],
+            },
+          );
+      expect(prompt, contains('observation-reference'));
+      expect(prompt, contains('checkbox-1'));
+      expect(prompt, contains('AXCheckBox'));
+      expect(prompt, isNot(contains('must-not-be-forwarded')));
+      expect(prompt, contains('local-only'));
+      expect(prompt, contains('"target"'));
+    },
+  );
 
+  test(
+    'extracts only an exact matching Operation Action target without plaintext',
+    () {
+      const valid =
+          '{"type":"computer_use_operation_action","action_type":"CLICK","parameters":{"target":{"observation_ref":"o","application_id":"com.example.editor","window_id":"Document","element_id":"checkbox-1"}}}';
+      expect(
+        NativeInferenceService.extractComputerUseOperationAction(
+          valid,
+          expectedActionType: 'CLICK',
+        )?['action_type'],
+        'CLICK',
+      );
+      expect(
+        NativeInferenceService.extractComputerUseOperationAction(
+          valid,
+          expectedActionType: 'PRESS_KEY',
+        ),
+        isNull,
+      );
+      expect(
+        NativeInferenceService.extractComputerUseOperationAction(
+          '{"type":"computer_use_operation_action","action_type":"TYPE_TEXT","parameters":{"observation_ref":"o","application_id":"com.example.editor","window_id":"Document","element_id":"field","text":"Hello"}}',
+          expectedActionType: 'TYPE_TEXT',
+        ),
+        isNull,
+      );
+      expect(
+        NativeInferenceService.extractComputerUseOperationAction(
+          'prefix: $valid',
+          expectedActionType: 'CLICK',
+        ),
+        isNull,
+      );
+    },
+  );
+
+  test(
+    'routes a selected GGUF Chat model to the GGUF inference endpoint',
+    () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/native-inference/gguf/generate');
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['model_path'], '/app/models/dolphin3.gguf');
+        expect(body['prompt'], 'hello from chat');
+        expect(body['request_id'], 'local-gguf-chat-1');
+        expect(body['computer_use_enabled'], isFalse);
+        return http.Response(
+          jsonEncode({
+            'status': 'completed',
+            'model_path': '/app/models/dolphin3.gguf',
+            'response': 'GGUF chat response',
+            'generation_enabled': true,
+            'model_loaded': true,
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+
+      final result = await NativeInferenceService.generateForLocalChat(
+        modelKind: 'gguf',
+        model: '',
+        modelPath: '/app/models/dolphin3.gguf',
+        prompt: 'hello from chat',
+        requestId: 'local-gguf-chat-1',
+        client: client,
+      );
+      expect(result['response'], 'GGUF chat response');
+    },
+  );
 
   test('routes an attached image to ordinary local Ollama chat', () async {
     final image = <int>[0xff, 0xd8, 0xff, 0x01, 0x02];
     final client = MockClient((request) async {
       expect(request.method, 'POST');
-      expect(
-        request.url.path,
-        '/api/v1/native-inference/ollama/generate',
-      );
+      expect(request.url.path, '/api/v1/native-inference/ollama/generate');
       final body = jsonDecode(request.body) as Map<String, dynamic>;
       expect(body['model'], 'llava:latest');
       expect(body['prompt'], 'Describe this image');
@@ -866,13 +1037,17 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(base64Decode(body['image_base64'] as String), image);
       expect(body['request_id'], 'local-gguf-vision-1');
       expect(body.containsKey('computer_use_enabled'), isFalse);
-      return http.Response(jsonEncode({
-        'status': 'completed',
-        'model_path': '/app/models/gemma-3-4b-it-q4_0.gguf',
-        'response': 'A mountain and a lake.',
-        'generation_enabled': true,
-        'model_loaded': true,
-      }), 200, headers: {'content-type': 'application/json'});
+      return http.Response(
+        jsonEncode({
+          'status': 'completed',
+          'model_path': '/app/models/gemma-3-4b-it-q4_0.gguf',
+          'response': 'A mountain and a lake.',
+          'generation_enabled': true,
+          'model_loaded': true,
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
     });
 
     final result = await NativeInferenceService.generateForLocalChat(
@@ -889,7 +1064,10 @@ Return only the text actually captured by the trusted local observation mechanis
   });
 
   test('rejects image attachments for unsupported local model kinds', () {
-    final client = MockClient((_) async => fail('Unsupported provider must fail before network access.'));
+    final client = MockClient(
+      (_) async =>
+          fail('Unsupported provider must fail before network access.'),
+    );
     expect(
       () => NativeInferenceService.generateForLocalChat(
         modelKind: 'remote',
@@ -904,111 +1082,146 @@ Return only the text actually captured by the trusted local observation mechanis
     );
   });
 
-  test('rejects GGUF image analysis in Computer Use mode before network access', () async {
-    final client = MockClient((_) async => fail('Computer Use image requests must use the operation-bound flow.'));
-    expect(
-      () => NativeInferenceService.generateForLocalChat(
-        modelKind: 'gguf',
-        model: '',
-        modelPath: '/app/models/gemma.gguf',
-        prompt: 'Describe this',
-        imageBytes: [0xff, 0xd8, 0xff],
-        imageMediaType: 'image/jpeg',
-        computerUseEnabled: true,
-        client: client,
-      ),
-      throwsA(isA<ArgumentError>()),
-    );
-  });
+  test(
+    'rejects GGUF image analysis in Computer Use mode before network access',
+    () async {
+      final client = MockClient(
+        (_) async => fail(
+          'Computer Use image requests must use the operation-bound flow.',
+        ),
+      );
+      expect(
+        () => NativeInferenceService.generateForLocalChat(
+          modelKind: 'gguf',
+          model: '',
+          modelPath: '/app/models/gemma.gguf',
+          prompt: 'Describe this',
+          imageBytes: [0xff, 0xd8, 0xff],
+          imageMediaType: 'image/jpeg',
+          computerUseEnabled: true,
+          client: client,
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+    },
+  );
 
-  test('routes native GGUF Computer Use through bundled inference with correlated untrusted output', () async {
-    final client = MockClient((request) async {
-      expect(request.method, 'POST');
-      expect(request.url.path, '/api/v1/native-inference/gguf/generate');
-      final body = jsonDecode(request.body) as Map<String, dynamic>;
-      expect(body['model_path'], '/app/models/dolphin3.gguf');
-      expect(body['prompt'], contains('text-only boundary'));
-      expect(body['computer_use_enabled'], isTrue);
-      expect(body['provider_id'], 'provider-gguf');
-      expect(body['conversation_id'], 'c' * 32);
-      expect(body['request_id'], 'local-gguf-cu-1');
-      expect(body.keys.where((key) => key.contains('image') || key.contains('base64') || key.contains('media')), isEmpty);
-      return http.Response(jsonEncode({
-        'status': 'completed',
-        'model_path': '/app/models/dolphin3.gguf',
-        'response': '{"type":"computer_use_action","action":"OBSERVE_UI_TEXT","parameters":{"application_bundle_id":"com.apple.TextEdit"}}',
-        'generation_enabled': true,
-        'model_loaded': true,
-        'computer_use': {
-          'schema_version': 1,
-          'status': 'untrusted_model_output',
-          'provider_id': 'provider-gguf',
-          'conversation_id': 'c' * 32,
-          'request_id': 'local-gguf-cu-1',
-          'model_id': 'dolphin3.gguf',
-          'proposal_available': false,
-          'execution_enabled': false,
-        },
-      }), 200, headers: {'content-type': 'application/json'});
-    });
-    final result = await NativeInferenceService.generateForLocalChat(
-      modelKind: 'gguf',
-      model: '',
-      modelPath: '/app/models/dolphin3.gguf',
-      prompt: 'hello\n\nComputer Use is enabled with a text-only boundary.',
-      computerUseEnabled: true,
-      providerId: 'provider-gguf',
-      conversationId: 'c' * 32,
-      requestId: 'local-gguf-cu-1',
-      client: client,
-    );
-    expect(result['response'], contains('computer_use_action'));
-    expect((result['computer_use'] as Map)['execution_enabled'], isFalse);
-  });
-
-  test('rejects native GGUF text-file disclosure before network access', () async {
-    final client = MockClient((_) async => fail('GGUF disclosure must not reach inference.'));
-    expect(
-      () => NativeInferenceService.generateForLocalChat(
+  test(
+    'routes native GGUF Computer Use through bundled inference with correlated untrusted output',
+    () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/native-inference/gguf/generate');
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['model_path'], '/app/models/dolphin3.gguf');
+        expect(body['prompt'], contains('text-only boundary'));
+        expect(body['computer_use_enabled'], isTrue);
+        expect(body['provider_id'], 'provider-gguf');
+        expect(body['conversation_id'], 'c' * 32);
+        expect(body['request_id'], 'local-gguf-cu-1');
+        expect(
+          body.keys.where(
+            (key) =>
+                key.contains('image') ||
+                key.contains('base64') ||
+                key.contains('media'),
+          ),
+          isEmpty,
+        );
+        return http.Response(
+          jsonEncode({
+            'status': 'completed',
+            'model_path': '/app/models/dolphin3.gguf',
+            'response':
+                '{"type":"computer_use_action","action":"OBSERVE_UI_TEXT","parameters":{"application_bundle_id":"com.apple.TextEdit"}}',
+            'generation_enabled': true,
+            'model_loaded': true,
+            'computer_use': {
+              'schema_version': 1,
+              'status': 'untrusted_model_output',
+              'provider_id': 'provider-gguf',
+              'conversation_id': 'c' * 32,
+              'request_id': 'local-gguf-cu-1',
+              'model_id': 'dolphin3.gguf',
+              'proposal_available': false,
+              'execution_enabled': false,
+            },
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final result = await NativeInferenceService.generateForLocalChat(
         modelKind: 'gguf',
         model: '',
         modelPath: '/app/models/dolphin3.gguf',
-        prompt: 'hello',
-        disclosureId: 'd' * 32,
-        disclosureDigest: 'a' * 64,
+        prompt: 'hello\n\nComputer Use is enabled with a text-only boundary.',
+        computerUseEnabled: true,
+        providerId: 'provider-gguf',
+        conversationId: 'c' * 32,
+        requestId: 'local-gguf-cu-1',
         client: client,
-      ),
-      throwsA(isA<ArgumentError>()),
-    );
-  });
+      );
+      expect(result['response'], contains('computer_use_action'));
+      expect((result['computer_use'] as Map)['execution_enabled'], isFalse);
+    },
+  );
 
-  test('sends a local GGUF prompt and validates the generated response envelope', () async {
-    final client = MockClient((request) async {
-      expect(request.method, 'POST');
-      expect(request.url.path, '/api/v1/native-inference/gguf/generate');
-      final body = jsonDecode(request.body) as Map<String, dynamic>;
-      expect(body['model_path'], '/app/models/downloaded.gguf');
-      expect(body['prompt'], 'Explain local inference');
-      expect(body['max_tokens'], 512);
-      expect(body['request_id'], 'local-gguf-request-1');
-      return http.Response(jsonEncode({
-        'status': 'completed',
-        'model_path': '/app/models/downloaded.gguf',
-        'response': 'Local response',
-        'generation_enabled': true,
-        'model_loaded': true,
-      }), 200, headers: {'content-type': 'application/json'});
-    });
+  test(
+    'rejects native GGUF text-file disclosure before network access',
+    () async {
+      final client = MockClient(
+        (_) async => fail('GGUF disclosure must not reach inference.'),
+      );
+      expect(
+        () => NativeInferenceService.generateForLocalChat(
+          modelKind: 'gguf',
+          model: '',
+          modelPath: '/app/models/dolphin3.gguf',
+          prompt: 'hello',
+          disclosureId: 'd' * 32,
+          disclosureDigest: 'a' * 64,
+          client: client,
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+    },
+  );
 
-    final result = await NativeInferenceService.generateWithLocalGGUF(
-      modelPath: '/app/models/downloaded.gguf',
-      prompt: 'Explain local inference',
-      requestId: 'local-gguf-request-1',
-      client: client,
-    );
-    expect(result['response'], 'Local response');
-    expect(result['model_loaded'], isTrue);
-  });
+  test(
+    'sends a local GGUF prompt and validates the generated response envelope',
+    () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/native-inference/gguf/generate');
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['model_path'], '/app/models/downloaded.gguf');
+        expect(body['prompt'], 'Explain local inference');
+        expect(body['max_tokens'], 512);
+        expect(body['request_id'], 'local-gguf-request-1');
+        return http.Response(
+          jsonEncode({
+            'status': 'completed',
+            'model_path': '/app/models/downloaded.gguf',
+            'response': 'Local response',
+            'generation_enabled': true,
+            'model_loaded': true,
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+
+      final result = await NativeInferenceService.generateWithLocalGGUF(
+        modelPath: '/app/models/downloaded.gguf',
+        prompt: 'Explain local inference',
+        requestId: 'local-gguf-request-1',
+        client: client,
+      );
+      expect(result['response'], 'Local response');
+      expect(result['model_loaded'], isTrue);
+    },
+  );
 
   test('sends hardware tuning settings with a local GGUF prompt', () async {
     final client = MockClient((request) async {
@@ -1017,13 +1230,17 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(body['threads'], 6);
       expect(body['gpu_layers'], 24);
       expect(body['context_size'], 8192);
-      return http.Response(jsonEncode({
-        'status': 'completed',
-        'model_path': '/app/models/downloaded.gguf',
-        'response': 'Configured response',
-        'generation_enabled': true,
-        'model_loaded': true,
-      }), 200, headers: {'content-type': 'application/json'});
+      return http.Response(
+        jsonEncode({
+          'status': 'completed',
+          'model_path': '/app/models/downloaded.gguf',
+          'response': 'Configured response',
+          'generation_enabled': true,
+          'model_loaded': true,
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
     });
     await NativeInferenceService.generateWithLocalGGUF(
       modelPath: '/app/models/downloaded.gguf',
@@ -1035,110 +1252,189 @@ Return only the text actually captured by the trusted local observation mechanis
     );
   });
 
-  test('rejects local GGUF prompt requests with invalid arguments before network access', () async {
-    final client = MockClient((_) async {
-      fail('Invalid prompt arguments must be rejected before a request is sent.');
-    });
-    await expectLater(
-      NativeInferenceService.generateWithLocalGGUF(
-        modelPath: '/app/models/downloaded.gguf',
-        prompt: '   ',
+  test(
+    'rejects local GGUF prompt requests with invalid arguments before network access',
+    () async {
+      final client = MockClient((_) async {
+        fail(
+          'Invalid prompt arguments must be rejected before a request is sent.',
+        );
+      });
+      await expectLater(
+        NativeInferenceService.generateWithLocalGGUF(
+          modelPath: '/app/models/downloaded.gguf',
+          prompt: '   ',
+          client: client,
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+    },
+  );
+
+  test(
+    'starts and inspects a cancellable Hugging Face download task',
+    () async {
+      final client = MockClient((request) async {
+        if (request.method == 'POST') {
+          expect(
+            request.url.path,
+            '/api/v1/native-inference/hugging-face/download-tasks',
+          );
+          expect(jsonDecode(request.body)['consent_granted'], isTrue);
+          return http.Response(
+            jsonEncode({
+              'status': 'queued',
+              'download': {'task_id': 'task-123', 'status': 'queued'},
+              'generation_enabled': false,
+            }),
+            202,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        expect(request.method, 'GET');
+        expect(
+          request.url.path,
+          '/api/v1/native-inference/hugging-face/download-tasks/task-123',
+        );
+        return http.Response(
+          jsonEncode({
+            'download': {
+              'task_id': 'task-123',
+              'status': 'running',
+              'bytes_received': 25,
+              'total_bytes': 100,
+              'progress_percent': 25,
+            },
+            'generation_enabled': false,
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final started = await NativeInferenceService.startHuggingFaceDownloadTask(
+        repoId: 'org/model',
+        revision: 'a' * 40,
+        filename: 'model.gguf',
+        expectedSha256: 'b' * 64,
+        consentGranted: true,
         client: client,
-      ),
-      throwsA(isA<ArgumentError>()),
-    );
-  });
-
-
-
-  test('starts and inspects a cancellable Hugging Face download task', () async {
-    final client = MockClient((request) async {
-      if (request.method == 'POST') {
-        expect(request.url.path, '/api/v1/native-inference/hugging-face/download-tasks');
-        expect(jsonDecode(request.body)['consent_granted'], isTrue);
-        return http.Response(jsonEncode({
-          'status': 'queued',
-          'download': {'task_id': 'task-123', 'status': 'queued'},
-          'generation_enabled': false,
-        }), 202, headers: {'content-type': 'application/json'});
-      }
-      expect(request.method, 'GET');
-      expect(request.url.path, '/api/v1/native-inference/hugging-face/download-tasks/task-123');
-      return http.Response(jsonEncode({
-        'download': {'task_id': 'task-123', 'status': 'running', 'bytes_received': 25, 'total_bytes': 100, 'progress_percent': 25},
-        'generation_enabled': false,
-      }), 200, headers: {'content-type': 'application/json'});
-    });
-    final started = await NativeInferenceService.startHuggingFaceDownloadTask(
-      repoId: 'org/model', revision: 'a' * 40, filename: 'model.gguf',
-      expectedSha256: 'b' * 64, consentGranted: true, client: client,
-    );
-    expect(started['task_id'], 'task-123');
-    final status = await NativeInferenceService.getHuggingFaceDownloadTask(taskId: 'task-123', client: client);
-    expect(status['progress_percent'], 25);
-  });
+      );
+      expect(started['task_id'], 'task-123');
+      final status = await NativeInferenceService.getHuggingFaceDownloadTask(
+        taskId: 'task-123',
+        client: client,
+      );
+      expect(status['progress_percent'], 25);
+    },
+  );
 
   test('cancels a Hugging Face download through backend task API', () async {
     final client = MockClient((request) async {
       expect(request.method, 'DELETE');
-      expect(request.url.path, '/api/v1/native-inference/hugging-face/download-tasks/task-123');
-      return http.Response(jsonEncode({
-        'download': {'task_id': 'task-123', 'status': 'cancelled', 'error_code': 'MODEL_DOWNLOAD_CANCELLED'},
-        'generation_enabled': false,
-      }), 200, headers: {'content-type': 'application/json'});
+      expect(
+        request.url.path,
+        '/api/v1/native-inference/hugging-face/download-tasks/task-123',
+      );
+      return http.Response(
+        jsonEncode({
+          'download': {
+            'task_id': 'task-123',
+            'status': 'cancelled',
+            'error_code': 'MODEL_DOWNLOAD_CANCELLED',
+          },
+          'generation_enabled': false,
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
     });
-    final result = await NativeInferenceService.cancelHuggingFaceDownloadTask(taskId: 'task-123', client: client);
+    final result = await NativeInferenceService.cancelHuggingFaceDownloadTask(
+      taskId: 'task-123',
+      client: client,
+    );
     expect(result['status'], 'cancelled');
   });
 
-  test('searches a cursor-paginated Hugging Face catalog without enabling downloads', () async {
-    final client = MockClient((request) async {
-      expect(request.method, 'GET');
-      expect(request.url.path, '/api/v1/native-inference/hugging-face/catalog/search');
-      expect(request.url.queryParameters['q'], 'small model');
-      expect(request.url.queryParameters['cursor'], 'opaque-next-cursor');
-      return http.Response(jsonEncode({
-        'source_kind': 'hugging_face_catalog',
-        'models': [{'model_id': 'org/model', 'revision': 'a' * 40}],
-        'next_cursor': 'opaque-next-cursor-2',
-        'download_started': false,
-        'generation_enabled': false,
-      }), 200, headers: {'content-type': 'application/json'});
-    });
-    final response = await NativeInferenceService.searchHuggingFaceCatalog(
-      query: 'small model', cursor: 'opaque-next-cursor', client: client,
-    );
-    final models = response['models'] as List<Map<String, dynamic>>;
-    expect(models.single['model_id'], 'org/model');
-    expect(response['next_cursor'], 'opaque-next-cursor-2');
-  });
+  test(
+    'searches a cursor-paginated Hugging Face catalog without enabling downloads',
+    () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(
+          request.url.path,
+          '/api/v1/native-inference/hugging-face/catalog/search',
+        );
+        expect(request.url.queryParameters['q'], 'small model');
+        expect(request.url.queryParameters['cursor'], 'opaque-next-cursor');
+        return http.Response(
+          jsonEncode({
+            'source_kind': 'hugging_face_catalog',
+            'models': [
+              {'model_id': 'org/model', 'revision': 'a' * 40},
+            ],
+            'next_cursor': 'opaque-next-cursor-2',
+            'download_started': false,
+            'generation_enabled': false,
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final response = await NativeInferenceService.searchHuggingFaceCatalog(
+        query: 'small model',
+        cursor: 'opaque-next-cursor',
+        client: client,
+      );
+      final models = response['models'] as List<Map<String, dynamic>>;
+      expect(models.single['model_id'], 'org/model');
+      expect(response['next_cursor'], 'opaque-next-cursor-2');
+    },
+  );
 
   test('rejects catalog response that implies a download started', () async {
-    final client = MockClient((_) async => http.Response(jsonEncode({
-      'models': [{'model_id': 'org/model'}],
-      'download_started': true,
-      'generation_enabled': false,
-    }), 200, headers: {'content-type': 'application/json'}));
+    final client = MockClient(
+      (_) async => http.Response(
+        jsonEncode({
+          'models': [
+            {'model_id': 'org/model'},
+          ],
+          'download_started': true,
+          'generation_enabled': false,
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      ),
+    );
     await expectLater(
-      NativeInferenceService.searchOllamaCatalog(query: 'llama', client: client),
+      NativeInferenceService.searchOllamaCatalog(
+        query: 'llama',
+        client: client,
+      ),
       throwsA(isA<FormatException>()),
     );
   });
-
 
   test('discovers installed local Ollama models', () async {
     final client = MockClient((request) async {
       expect(request.method, 'GET');
       expect(request.url.path, '/api/v1/native-inference/ollama/models');
-      return http.Response(jsonEncode({
-        'source_kind': 'ollama',
-        'models': [{'model_id': 'qwen2.5:0.5b'}],
-        'download_started': false,
-        'generation_enabled': false,
-      }), 200, headers: {'content-type': 'application/json'});
+      return http.Response(
+        jsonEncode({
+          'source_kind': 'ollama',
+          'models': [
+            {'model_id': 'qwen2.5:0.5b'},
+          ],
+          'download_started': false,
+          'generation_enabled': false,
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
     });
 
-    final models = await NativeInferenceService.listLocalOllamaModels(client: client);
+    final models = await NativeInferenceService.listLocalOllamaModels(
+      client: client,
+    );
     expect(models.single['model_id'], 'qwen2.5:0.5b');
   });
 
@@ -1150,14 +1446,18 @@ Return only the text actually captured by the trusted local observation mechanis
         'model': 'qwen2.5:0.5b',
         'consent_granted': true,
       });
-      return http.Response(jsonEncode({
-        'status': 'completed',
-        'model_id': 'qwen2.5:0.5b',
-        'source_kind': 'ollama',
-        'download_started': true,
-        'model_available': true,
-        'generation_enabled': false,
-      }), 200, headers: {'content-type': 'application/json'});
+      return http.Response(
+        jsonEncode({
+          'status': 'completed',
+          'model_id': 'qwen2.5:0.5b',
+          'source_kind': 'ollama',
+          'download_started': true,
+          'model_available': true,
+          'generation_enabled': false,
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
     });
 
     final result = await NativeInferenceService.pullOllamaModel(
@@ -1168,23 +1468,27 @@ Return only the text actually captured by the trusted local observation mechanis
     expect(result['model_available'], isTrue);
   });
 
-  test('rejects Ollama model pull without consent before sending a request', () async {
-    final client = MockClient((_) async {
-      fail('No request should be sent without consent');
-    });
-    await expectLater(
-      NativeInferenceService.pullOllamaModel(
-        model: 'qwen2.5:0.5b',
-        consentGranted: false,
-        client: client,
-      ),
-      throwsA(isA<ArgumentError>()),
-    );
-  });
-
+  test(
+    'rejects Ollama model pull without consent before sending a request',
+    () async {
+      final client = MockClient((_) async {
+        fail('No request should be sent without consent');
+      });
+      await expectLater(
+        NativeInferenceService.pullOllamaModel(
+          model: 'qwen2.5:0.5b',
+          consentGranted: false,
+          client: client,
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+    },
+  );
 
   test('streams a selected GGUF file and keeps generation disabled', () async {
-    final directory = await Directory.systemTemp.createTemp('myagent-import-test-');
+    final directory = await Directory.systemTemp.createTemp(
+      'myagent-import-test-',
+    );
     final file = File('${directory.path}/sample.gguf');
     await file.writeAsBytes([71, 71, 85, 70, 1, 2, 3]);
     final client = MockClient((request) async {
@@ -1193,14 +1497,29 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(request.url.queryParameters['filename'], 'sample.gguf');
       expect(request.headers['content-type'], 'application/octet-stream');
       expect(request.bodyBytes, [71, 71, 85, 70, 1, 2, 3]);
-      return http.Response(jsonEncode({
-        'status': 'imported_and_inspected',
-        'model': {'model_id': 'sample.gguf', 'source_kind': 'local_file', 'format': 'gguf', 'size_bytes': 7},
-        'generation_enabled': false, 'model_loaded': false, 'source_file_deleted': false,
-      }), 201, headers: {'content-type': 'application/json'});
+      return http.Response(
+        jsonEncode({
+          'status': 'imported_and_inspected',
+          'model': {
+            'model_id': 'sample.gguf',
+            'source_kind': 'local_file',
+            'format': 'gguf',
+            'size_bytes': 7,
+          },
+          'generation_enabled': false,
+          'model_loaded': false,
+          'source_file_deleted': false,
+        }),
+        201,
+        headers: {'content-type': 'application/json'},
+      );
     });
     try {
-      final result = await NativeInferenceService.importLocalGguf(filePath: file.path, filename: 'sample.gguf', client: client);
+      final result = await NativeInferenceService.importLocalGguf(
+        filePath: file.path,
+        filename: 'sample.gguf',
+        client: client,
+      );
       expect(result['status'], 'imported_and_inspected');
       expect(result['generation_enabled'], isFalse);
       expect(result['source_file_deleted'], isFalse);
@@ -1210,100 +1529,135 @@ Return only the text actually captured by the trusted local observation mechanis
     }
   });
 
-  test('preserves the backend reason when a Computer Use proposal is denied', () async {
-    await _initializeLocalBackendAuthForTest();
-    final client = MockClient((request) async {
-      expect(request.method, 'POST');
-      expect(request.url.path, '/api/v1/computer-use/proposals');
-      return http.Response(jsonEncode({
-        'success': false,
-        'status': 'denied',
-        'reason': 'ui_observation_binding_missing_expired_or_ambiguous',
-      }), 200, headers: {'content-type': 'application/json'});
-    });
-    await expectLater(
-      NativeInferenceService.createComputerUseProposal(
-        conversationId: 'c' * 32,
-        requestId: 'request-1',
-        providerId: 'local',
-        modelId: 'model',
-        action: 'type_text',
-        parameters: const {'target_application': 'TextEdit', 'text': 'سلام'},
-        idempotencyKey: 'request-1-action-1',
-        client: client,
-      ),
-      throwsA(predicate((error) =>
-        error.toString().contains('ui_observation_binding_missing_expired_or_ambiguous'))),
-    );
-  });
-  test('executes only through the authenticated proposal endpoint and accepts failed terminal status', () async {
-    await _initializeLocalBackendAuthForTest();
-    final client = MockClient((request) async {
-      expect(request.method, 'POST');
-      expect(request.url.path, '/api/v1/computer-use/proposals/proposal-1/execute');
-      expect(jsonDecode(request.body), {'digest': 'a' * 64});
-      expect(request.headers['Authorization'], startsWith('Bearer '));
-      return http.Response(jsonEncode({
-        'success': false,
-        'proposal_id': 'proposal-1',
-        'status': 'failed',
-        'result_code': 'adapter_failed',
-        'execution_enabled': false,
-      }), 200, headers: {'content-type': 'application/json'});
-    });
-    final result = await NativeInferenceService.executeComputerUseProposal(
-      proposalId: 'proposal-1',
-      digest: 'a' * 64,
-      client: client,
-    );
-    expect(result['status'], 'failed');
-    expect(result['result_code'], 'adapter_failed');
-    expect(result['execution_enabled'], isFalse);
-  });
-
-  test('accepts unverified status so the Chat can request a fresh observation', () async {
-    await _initializeLocalBackendAuthForTest();
-    final client = MockClient((request) async {
-      expect(request.method, 'POST');
-      return http.Response(jsonEncode({
-        'success': false,
-        'proposal_id': 'proposal-unverified',
-        'status': 'unverified',
-        'result_code': 'action_dispatch_succeeded_outcome_unverified',
-        'execution_enabled': true,
-      }), 200, headers: {'content-type': 'application/json'});
-    });
-    final result = await NativeInferenceService.executeComputerUseProposal(
-      proposalId: 'proposal-unverified',
-      digest: 'c' * 64,
-      client: client,
-    );
-    expect(result['status'], 'unverified');
-  });
-
-  test('does not treat a client completion request as trusted Task evidence', () async {
-    await _initializeLocalBackendAuthForTest();
-    final client = MockClient((request) async {
-      expect(request.method, 'POST');
-      expect(request.url.path, '/api/v1/computer-use/sessions/local-request-1/complete');
-      expect(request.headers['Authorization'], startsWith('Bearer '));
-      expect(jsonDecode(request.body), {'conversation_id': 'c' * 32});
-      return http.Response(
-        jsonEncode({
-          'success': false,
-          'status': 'trusted_completion_evidence_required',
-        }),
-        200,
+  test(
+    'preserves the backend reason when a Computer Use proposal is denied',
+    () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/computer-use/proposals');
+        return http.Response(
+          jsonEncode({
+            'success': false,
+            'status': 'denied',
+            'reason': 'ui_observation_binding_missing_expired_or_ambiguous',
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      await expectLater(
+        NativeInferenceService.createComputerUseProposal(
+          conversationId: 'c' * 32,
+          requestId: 'request-1',
+          providerId: 'local',
+          modelId: 'model',
+          action: 'type_text',
+          parameters: const {'target_application': 'TextEdit', 'text': 'سلام'},
+          idempotencyKey: 'request-1-action-1',
+          client: client,
+        ),
+        throwsA(
+          predicate(
+            (error) => error.toString().contains(
+              'ui_observation_binding_missing_expired_or_ambiguous',
+            ),
+          ),
+        ),
       );
-    });
-    final completed = await NativeInferenceService.completeComputerUseSession(
-      requestId: 'local-request-1',
-      conversationId: 'c' * 32,
-      trigger: ComputerUseSessionCompletionTrigger.modelCompletionSignal,
-      client: client,
-    );
-    expect(completed, isFalse);
-  });
+    },
+  );
+  test(
+    'executes only through the authenticated proposal endpoint and accepts failed terminal status',
+    () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(
+          request.url.path,
+          '/api/v1/computer-use/proposals/proposal-1/execute',
+        );
+        expect(jsonDecode(request.body), {'digest': 'a' * 64});
+        expect(request.headers['Authorization'], startsWith('Bearer '));
+        return http.Response(
+          jsonEncode({
+            'success': false,
+            'proposal_id': 'proposal-1',
+            'status': 'failed',
+            'result_code': 'adapter_failed',
+            'execution_enabled': false,
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final result = await NativeInferenceService.executeComputerUseProposal(
+        proposalId: 'proposal-1',
+        digest: 'a' * 64,
+        client: client,
+      );
+      expect(result['status'], 'failed');
+      expect(result['result_code'], 'adapter_failed');
+      expect(result['execution_enabled'], isFalse);
+    },
+  );
+
+  test(
+    'accepts unverified status so the Chat can request a fresh observation',
+    () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        return http.Response(
+          jsonEncode({
+            'success': false,
+            'proposal_id': 'proposal-unverified',
+            'status': 'unverified',
+            'result_code': 'action_dispatch_succeeded_outcome_unverified',
+            'execution_enabled': true,
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final result = await NativeInferenceService.executeComputerUseProposal(
+        proposalId: 'proposal-unverified',
+        digest: 'c' * 64,
+        client: client,
+      );
+      expect(result['status'], 'unverified');
+    },
+  );
+
+  test(
+    'does not treat a client completion request as trusted Task evidence',
+    () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(
+          request.url.path,
+          '/api/v1/computer-use/sessions/local-request-1/complete',
+        );
+        expect(request.headers['Authorization'], startsWith('Bearer '));
+        expect(jsonDecode(request.body), {'conversation_id': 'c' * 32});
+        return http.Response(
+          jsonEncode({
+            'success': false,
+            'status': 'trusted_completion_evidence_required',
+          }),
+          200,
+        );
+      });
+      final completed = await NativeInferenceService.completeComputerUseSession(
+        requestId: 'local-request-1',
+        conversationId: 'c' * 32,
+        trigger: ComputerUseSessionCompletionTrigger.modelCompletionSignal,
+        client: client,
+      );
+      expect(completed, isFalse);
+    },
+  );
 
   test('does not submit Task completion for non-completion triggers', () async {
     await _initializeLocalBackendAuthForTest();
@@ -1357,109 +1711,154 @@ Return only the text actually captured by the trusted local observation mechanis
     }
   });
 
-  test('accepts an explicitly enabled execution gate from the authenticated Backend', () async {
-    await _initializeLocalBackendAuthForTest();
-    final client = MockClient((request) async {
-      expect(request.method, 'POST');
-      expect(request.url.path, '/api/v1/computer-use/proposals/proposal-enabled/execute');
-      return http.Response(jsonEncode({
-        'success': true,
-        'proposal_id': 'proposal-enabled',
-        'status': 'succeeded',
-        'result_code': 'action_succeeded',
-        'execution_enabled': true,
-      }), 200, headers: {'content-type': 'application/json'});
-    });
-    final result = await NativeInferenceService.executeComputerUseProposal(
-      proposalId: 'proposal-enabled',
-      digest: 'b' * 64,
-      client: client,
-    );
-    expect(result['status'], 'succeeded');
-    expect(result['execution_enabled'], isTrue);
-  });
+  test(
+    'accepts an explicitly enabled execution gate from the authenticated Backend',
+    () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(
+          request.url.path,
+          '/api/v1/computer-use/proposals/proposal-enabled/execute',
+        );
+        return http.Response(
+          jsonEncode({
+            'success': true,
+            'proposal_id': 'proposal-enabled',
+            'status': 'succeeded',
+            'result_code': 'action_succeeded',
+            'execution_enabled': true,
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final result = await NativeInferenceService.executeComputerUseProposal(
+        proposalId: 'proposal-enabled',
+        digest: 'b' * 64,
+        client: client,
+      );
+      expect(result['status'], 'succeeded');
+      expect(result['execution_enabled'], isTrue);
+    },
+  );
 
-  test('requests cancellation through the authenticated proposal endpoint and preserves unknown outcome', () async {
-    await _initializeLocalBackendAuthForTest();
-    final client = MockClient((request) async {
-      expect(request.method, 'POST');
-      expect(request.url.path, '/api/v1/computer-use/proposals/proposal-3/cancel');
-      expect(request.headers['Authorization'], startsWith('Bearer '));
-      return http.Response(jsonEncode({
-        'success': true,
-        'status': 'cancellation_confirmed',
-        'proposal_id': 'proposal-3',
-        'outcome': 'unknown',
-      }), 200, headers: {'content-type': 'application/json'});
-    });
-    final result = await NativeInferenceService.cancelComputerUseProposal(
-      proposalId: 'proposal-3',
-      client: client,
-    );
-    expect(result['status'], 'cancellation_confirmed');
-    expect(result['outcome'], 'unknown');
-  });
+  test(
+    'requests cancellation through the authenticated proposal endpoint and preserves unknown outcome',
+    () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(
+          request.url.path,
+          '/api/v1/computer-use/proposals/proposal-3/cancel',
+        );
+        expect(request.headers['Authorization'], startsWith('Bearer '));
+        return http.Response(
+          jsonEncode({
+            'success': true,
+            'status': 'cancellation_confirmed',
+            'proposal_id': 'proposal-3',
+            'outcome': 'unknown',
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final result = await NativeInferenceService.cancelComputerUseProposal(
+        proposalId: 'proposal-3',
+        client: client,
+      );
+      expect(result['status'], 'cancellation_confirmed');
+      expect(result['outcome'], 'unknown');
+    },
+  );
 
-  test('reads proposal execution status without dispatching an action', () async {
-    await _initializeLocalBackendAuthForTest();
-    final client = MockClient((request) async {
-      expect(request.method, 'GET');
-      expect(request.url.path, '/api/v1/computer-use/proposals/proposal-2/execution');
-      return http.Response(jsonEncode({
-        'success': true,
-        'proposal_id': 'proposal-2',
-        'status': 'unknown',
-        'result_code': 'worker_interrupted',
-        'execution_enabled': false,
-      }), 200, headers: {'content-type': 'application/json'});
-    });
-    final result = await NativeInferenceService.getComputerUseExecutionStatus(
-      proposalId: 'proposal-2',
-      client: client,
-    );
-    expect(result['status'], 'unknown');
-    expect(result['result_code'], 'worker_interrupted');
-  });
+  test(
+    'reads proposal execution status without dispatching an action',
+    () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(
+          request.url.path,
+          '/api/v1/computer-use/proposals/proposal-2/execution',
+        );
+        return http.Response(
+          jsonEncode({
+            'success': true,
+            'proposal_id': 'proposal-2',
+            'status': 'unknown',
+            'result_code': 'worker_interrupted',
+            'execution_enabled': false,
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final result = await NativeInferenceService.getComputerUseExecutionStatus(
+        proposalId: 'proposal-2',
+        client: client,
+      );
+      expect(result['status'], 'unknown');
+      expect(result['result_code'], 'worker_interrupted');
+    },
+  );
 
-  test('Local Ollama Computer Use request contains no disclosure or media fields', () async {
-    final client = MockClient((request) async {
-      expect(request.method, 'POST');
-      expect(request.url.path, '/api/v1/native-inference/ollama/generate');
-      final body = jsonDecode(request.body) as Map<String, dynamic>;
-      expect(body['computer_use_enabled'], isTrue);
-      expect(body['provider_id'], 'provider-local');
-      expect(body['conversation_id'], 'c' * 32);
-      expect(body['request_id'], 'request-text-only');
-      expect(body.containsKey('computer_use_disclosures'), isFalse);
-      expect(body.keys.where((key) => key.contains('image') || key.contains('base64') || key.contains('media')), isEmpty);
-      return http.Response(jsonEncode({
-        'status': 'completed',
-        'model_id': 'qwen2.5:0.5b',
-        'response': 'proposal',
-        'generation_enabled': true,
-        'computer_use': {
-          'schema_version': 1,
-          'status': 'untrusted_model_output',
-          'provider_id': 'provider-local',
-          'conversation_id': 'c' * 32,
-          'request_id': 'request-text-only',
-          'model_id': 'qwen2.5:0.5b',
-          'proposal_available': false,
-          'execution_enabled': false,
-        },
-      }), 200, headers: {'content-type': 'application/json'});
-    });
-    final result = await NativeInferenceService.generateWithLocalOllama(
-      model: 'qwen2.5:0.5b',
-      prompt: 'Use text-only Computer Use.',
-      computerUseEnabled: true,
-      providerId: 'provider-local',
-      conversationId: 'c' * 32,
-      requestId: 'request-text-only',
-      client: client,
-    );
-    expect(result['response'], 'proposal');
-  });
+  test(
+    'Local Ollama Computer Use request contains no disclosure or media fields',
+    () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/native-inference/ollama/generate');
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['computer_use_enabled'], isTrue);
+        expect(body['provider_id'], 'provider-local');
+        expect(body['conversation_id'], 'c' * 32);
+        expect(body['request_id'], 'request-text-only');
+        expect(body.containsKey('computer_use_disclosures'), isFalse);
+        expect(
+          body.keys.where(
+            (key) =>
+                key.contains('image') ||
+                key.contains('base64') ||
+                key.contains('media'),
+          ),
+          isEmpty,
+        );
+        return http.Response(
+          jsonEncode({
+            'status': 'completed',
+            'model_id': 'qwen2.5:0.5b',
+            'response': 'proposal',
+            'generation_enabled': true,
+            'computer_use': {
+              'schema_version': 1,
+              'status': 'untrusted_model_output',
+              'provider_id': 'provider-local',
+              'conversation_id': 'c' * 32,
+              'request_id': 'request-text-only',
+              'model_id': 'qwen2.5:0.5b',
+              'proposal_available': false,
+              'execution_enabled': false,
+            },
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final result = await NativeInferenceService.generateWithLocalOllama(
+        model: 'qwen2.5:0.5b',
+        prompt: 'Use text-only Computer Use.',
+        computerUseEnabled: true,
+        providerId: 'provider-local',
+        conversationId: 'c' * 32,
+        requestId: 'request-text-only',
+        client: client,
+      );
+      expect(result['response'], 'proposal');
+    },
+  );
 
   test('Local image inference sends only a bound evidence reference', () async {
     final client = MockClient((request) async {
@@ -1468,23 +1867,30 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(body['operation_id'], '1' * 32);
       expect(body['approval_id'], '2' * 32);
       expect(body['operation_digest'], 'b' * 64);
-      expect(body.keys.where((key) => key.contains('base64') || key == 'image'), isEmpty);
-      return http.Response(jsonEncode({
-        'status': 'completed',
-        'model_id': 'llava:latest',
-        'response': 'visible control',
-        'generation_enabled': true,
-        'computer_use': {
-          'schema_version': 1,
-          'status': 'untrusted_model_output',
-          'provider_id': 'provider-local',
-          'conversation_id': 'c' * 32,
-          'request_id': 'request-vision',
+      expect(
+        body.keys.where((key) => key.contains('base64') || key == 'image'),
+        isEmpty,
+      );
+      return http.Response(
+        jsonEncode({
+          'status': 'completed',
           'model_id': 'llava:latest',
-          'proposal_available': false,
-          'execution_enabled': false,
-        },
-      }), 200, headers: {'content-type': 'application/json'});
+          'response': 'visible control',
+          'generation_enabled': true,
+          'computer_use': {
+            'schema_version': 1,
+            'status': 'untrusted_model_output',
+            'provider_id': 'provider-local',
+            'conversation_id': 'c' * 32,
+            'request_id': 'request-vision',
+            'model_id': 'llava:latest',
+            'proposal_available': false,
+            'execution_enabled': false,
+          },
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
     });
 
     await NativeInferenceService.generateWithLocalOllama(
@@ -1502,13 +1908,13 @@ Return only the text actually captured by the trusted local observation mechanis
     );
   });
 
-
   test(
     'Hugging Face OAuth PKCE returns to Desktop and stores the token',
     () async {
       await _initializeLocalBackendAuthForTest();
       // Dotted, JWT-like shape (two '.' separators, 573 chars) as returned live.
-      final oauthAccessToken = 'hf_oauth_'
+      final oauthAccessToken =
+          'hf_oauth_'
           '${List<String>.filled(280, 'a').join()}.'
           '${List<String>.filled(140, 'b').join()}.'
           '${List<String>.filled(142, 'c').join()}';
@@ -1546,18 +1952,10 @@ Return only the text actually captured by the trusted local observation mechanis
             request.url.path ==
                 '/api/v1/native-inference/hugging-face/credential') {
           expect(request.method, 'PUT');
-          expect(
-            request.headers['authorization'],
-            'Bearer ${'a' * 64}',
-          );
-          expect(jsonDecode(request.body), {
-            'token': oauthAccessToken,
-          });
+          expect(request.headers['authorization'], 'Bearer ${'a' * 64}');
+          expect(jsonDecode(request.body), {'token': oauthAccessToken});
           return http.Response(
-            jsonEncode({
-              'configured': true,
-              'secret_value_returned': false,
-            }),
+            jsonEncode({'configured': true, 'secret_value_returned': false}),
             200,
           );
         }
@@ -1586,23 +1984,24 @@ Return only the text actually captured by the trusted local observation mechanis
           final redirectUri = Uri.parse(parameters['redirect_uri']!);
           expect(redirectUri.host, '127.0.0.1');
           expect(redirectUri.path, '/oauth/callback');
-          final invalid = redirectUri.replace(queryParameters: {
-            'state': 'incorrect-state',
-            'code': 'ignored-code',
-          });
+          final invalid = redirectUri.replace(
+            queryParameters: {
+              'state': 'incorrect-state',
+              'code': 'ignored-code',
+            },
+          );
           expect(
             await _sendLoopbackOAuthCallback(invalid),
             HttpStatus.badRequest,
           );
 
-          final callback = redirectUri.replace(queryParameters: {
-            'state': parameters['state']!,
-            'code': 'test-authorization-code',
-          });
-          expect(
-            await _sendLoopbackOAuthCallback(callback),
-            HttpStatus.ok,
+          final callback = redirectUri.replace(
+            queryParameters: {
+              'state': parameters['state']!,
+              'code': 'test-authorization-code',
+            },
           );
+          expect(await _sendLoopbackOAuthCallback(callback), HttpStatus.ok);
         },
       );
 
@@ -1617,45 +2016,51 @@ Return only the text actually captured by the trusted local observation mechanis
     },
   );
 
-  test(
-    'Hugging Face OAuth reports safe token endpoint error codes',
-    () async {
-      final client = MockClient((request) async {
-        if (request.url.path == '/oauth/token') {
-          return http.Response(
-            jsonEncode({
-              'error': 'invalid_client',
-              'error_description': 'do not expose this response detail',
-            }),
-            401,
-          );
-        }
-        fail('Unexpected request: ${request.method} ${request.url}');
-      });
+  test('Hugging Face OAuth reports safe token endpoint error codes', () async {
+    final client = MockClient((request) async {
+      if (request.url.path == '/oauth/token') {
+        return http.Response(
+          jsonEncode({
+            'error': 'invalid_client',
+            'error_description': 'do not expose this response detail',
+          }),
+          401,
+        );
+      }
+      fail('Unexpected request: ${request.method} ${request.url}');
+    });
 
-      await expectLater(
-        NativeInferenceService.authenticateHuggingFace(
-          client: client,
-          onAuthorizationRequired: (authorizationUri) async {
-            final parameters = authorizationUri.queryParameters;
-            final redirectUri = Uri.parse(parameters['redirect_uri']!);
-            final callback = redirectUri.replace(queryParameters: {
+    await expectLater(
+      NativeInferenceService.authenticateHuggingFace(
+        client: client,
+        onAuthorizationRequired: (authorizationUri) async {
+          final parameters = authorizationUri.queryParameters;
+          final redirectUri = Uri.parse(parameters['redirect_uri']!);
+          final callback = redirectUri.replace(
+            queryParameters: {
               'state': parameters['state']!,
               'code': 'test-authorization-code',
-            });
-            expect(await _sendLoopbackOAuthCallback(callback), HttpStatus.ok);
-          },
-        ),
-        throwsA(
-          isA<StateError>()
-              .having((error) => error.message, 'message', contains('invalid_client'))
-              .having((error) => error.message, 'message', contains('HTTP 401'))
-              .having((error) => error.message, 'message',
-                  isNot(contains('do not expose this response detail'))),
-        ),
-      );
-    },
-  );
+            },
+          );
+          expect(await _sendLoopbackOAuthCallback(callback), HttpStatus.ok);
+        },
+      ),
+      throwsA(
+        isA<StateError>()
+            .having(
+              (error) => error.message,
+              'message',
+              contains('invalid_client'),
+            )
+            .having((error) => error.message, 'message', contains('HTTP 401'))
+            .having(
+              (error) => error.message,
+              'message',
+              isNot(contains('do not expose this response detail')),
+            ),
+      ),
+    );
+  });
 
   test(
     'Hugging Face OAuth rejects a malformed successful token response',
@@ -1673,22 +2078,26 @@ Return only the text actually captured by the trusted local observation mechanis
           onAuthorizationRequired: (authorizationUri) async {
             final parameters = authorizationUri.queryParameters;
             final redirectUri = Uri.parse(parameters['redirect_uri']!);
-            final callback = redirectUri.replace(queryParameters: {
-              'state': parameters['state']!,
-              'code': 'test-authorization-code',
-            });
+            final callback = redirectUri.replace(
+              queryParameters: {
+                'state': parameters['state']!,
+                'code': 'test-authorization-code',
+              },
+            );
             expect(await _sendLoopbackOAuthCallback(callback), HttpStatus.ok);
           },
         ),
-        throwsA(isA<StateError>().having(
-          (error) => error.message,
-          'message',
-          allOf([
-            contains('without a valid access_token'),
-            contains('missing_access_token'),
-            contains('fields=token_type'),
-          ]),
-        )),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            allOf([
+              contains('without a valid access_token'),
+              contains('missing_access_token'),
+              contains('fields=token_type'),
+            ]),
+          ),
+        ),
       );
     },
   );
@@ -1696,8 +2105,7 @@ Return only the text actually captured by the trusted local observation mechanis
   test(
     'Hugging Face OAuth does not expose malformed token values in diagnostics',
     () async {
-      final malformedToken =
-          'hf_oauth_${List<String>.filled(20, 'a').join()}!';
+      final malformedToken = 'hf_oauth_${List<String>.filled(20, 'a').join()}!';
       final client = MockClient((request) async {
         if (request.url.path == '/oauth/token') {
           return http.Response(
@@ -1714,21 +2122,34 @@ Return only the text actually captured by the trusted local observation mechanis
           onAuthorizationRequired: (authorizationUri) async {
             final parameters = authorizationUri.queryParameters;
             final redirectUri = Uri.parse(parameters['redirect_uri']!);
-            final callback = redirectUri.replace(queryParameters: {
-              'state': parameters['state']!,
-              'code': 'test-authorization-code',
-            });
+            final callback = redirectUri.replace(
+              queryParameters: {
+                'state': parameters['state']!,
+                'code': 'test-authorization-code',
+              },
+            );
             expect(await _sendLoopbackOAuthCallback(callback), HttpStatus.ok);
           },
         ),
         throwsA(
           isA<StateError>()
-              .having((error) => error.message, 'message',
-                  contains('unexpected_token_format'))
-              .having((error) => error.message, 'message',
-                  contains('invalid_char_classes=ascii_punctuation:1,whitespace:0,non_ascii:0'))
-              .having((error) => error.message, 'message',
-                  isNot(contains(malformedToken))),
+              .having(
+                (error) => error.message,
+                'message',
+                contains('unexpected_token_format'),
+              )
+              .having(
+                (error) => error.message,
+                'message',
+                contains(
+                  'invalid_char_classes=ascii_punctuation:1,whitespace:0,non_ascii:0',
+                ),
+              )
+              .having(
+                (error) => error.message,
+                'message',
+                isNot(contains(malformedToken)),
+              ),
         ),
       );
     },
@@ -1747,10 +2168,12 @@ Return only the text actually captured by the trusted local observation mechanis
           onAuthorizationRequired: (authorizationUri) async {
             final parameters = authorizationUri.queryParameters;
             final redirectUri = Uri.parse(parameters['redirect_uri']!);
-            final callback = redirectUri.replace(queryParameters: {
-              'state': parameters['state']!,
-              'error': 'access_denied',
-            });
+            final callback = redirectUri.replace(
+              queryParameters: {
+                'state': parameters['state']!,
+                'error': 'access_denied',
+              },
+            );
             expect(
               await _sendLoopbackOAuthCallback(callback),
               HttpStatus.badRequest,
@@ -1787,19 +2210,20 @@ Return only the text actually captured by the trusted local observation mechanis
           202,
         );
       });
-      final task = await NativeInferenceService.startHuggingFaceModelPackageTask(
-        repoId: 'org/image-model',
-        revision: List.filled(40, 'b').join(),
-        files: [
-          {
-            'filename': 'transformer/config.json',
-            'expected_git_sha1': List.filled(40, 'c').join(),
-            'size_bytes': 128,
-          },
-        ],
-        packageType: 'mlx_image',
-        client: client,
-      );
+      final task =
+          await NativeInferenceService.startHuggingFaceModelPackageTask(
+            repoId: 'org/image-model',
+            revision: List.filled(40, 'b').join(),
+            files: [
+              {
+                'filename': 'transformer/config.json',
+                'expected_git_sha1': List.filled(40, 'c').join(),
+                'size_bytes': 128,
+              },
+            ],
+            packageType: 'mlx_image',
+            client: client,
+          );
       expect(task['task_id'], List.filled(32, 'a').join());
       expect(task['status'], 'queued');
     },
@@ -1825,8 +2249,8 @@ Return only the text actually captured by the trusted local observation mechanis
       });
       final result =
           await NativeInferenceService.listDownloadedImageGenerationModels(
-        client: client,
-      );
+            client: client,
+          );
       expect(result['runtime_id'], 'mlxgen_mlx');
       expect((result['models'] as List).length, 1);
     },
@@ -1852,8 +2276,7 @@ Return only the text actually captured by the trusted local observation mechanis
           200,
         );
       });
-      final result =
-          await NativeInferenceService.activateImageGenerationModel(
+      final result = await NativeInferenceService.activateImageGenerationModel(
         repoId: 'org/image-model',
         revision: List.filled(40, 'e').join(),
         client: client,
@@ -1906,75 +2329,83 @@ Return only the text actually captured by the trusted local observation mechanis
     },
   );
 
-  
-  test('searches the Hugging Face text-to-image catalog without changing GGUF defaults', () async {
-    final client = MockClient((request) async {
-      expect(request.method, 'GET');
-      expect(request.url.queryParameters['task'], 'image_generation');
-      expect(request.url.queryParameters['q'], 'flux');
-      return http.Response(
-        jsonEncode({
-          'models': [{'model_id': 'org/flux-model', 'package_type': 'mlx_image'}],
-          'next_cursor': null,
-          'download_started': false,
-          'generation_enabled': false,
-        }),
-        200,
+  test(
+    'searches the Hugging Face text-to-image catalog without changing GGUF defaults',
+    () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.queryParameters['task'], 'image_generation');
+        expect(request.url.queryParameters['q'], 'flux');
+        return http.Response(
+          jsonEncode({
+            'models': [
+              {'model_id': 'org/flux-model', 'package_type': 'mlx_image'},
+            ],
+            'next_cursor': null,
+            'download_started': false,
+            'generation_enabled': false,
+          }),
+          200,
+        );
+      });
+      final result = await NativeInferenceService.searchHuggingFaceCatalog(
+        query: 'flux',
+        task: 'image_generation',
+        client: client,
       );
-    });
-    final result = await NativeInferenceService.searchHuggingFaceCatalog(
-      query: 'flux',
-      task: 'image_generation',
-      client: client,
-    );
-    expect((result['models'] as List).single['package_type'], 'mlx_image');
-  });
+      expect((result['models'] as List).single['package_type'], 'mlx_image');
+    },
+  );
 
-  test('requests local image editing with source lineage and transient output', () async {
-    await _initializeLocalBackendAuthForTest();
-    final client = MockClient((request) async {
-      expect(request.method, 'POST');
-      expect(request.url.path, '/api/v1/image-generation/edit');
-      final payload = jsonDecode(request.body) as Map<String, dynamic>;
-      expect(payload['source_asset_id'], 'source-asset');
-      expect(payload['mask_asset_id'], 'mask-asset');
-      expect(payload['mode'], 'edit');
-      return http.Response(
-        jsonEncode({
-          'status': 'completed',
-          'asset': {'asset_id': 'edited-asset', 'source_asset_id': 'source-asset'},
-          'source_asset_id': 'source-asset',
-          'saved': false,
-          'capability_state': 'verified',
-          'generation_enabled': true,
-        }),
-        200,
-      );
-    });
-    final result = await NativeInferenceService.editImage(
-      activation: {
-        'runtime_id': 'mlxgen_mlx',
-        'model_id': 'model-id',
-        'runtime_fingerprint': List.filled(64, 'a').join(),
-        'model_fingerprint': List.filled(64, 'b').join(),
-        'image_editing': {
-          'supported': true,
-          'modes': ['edit'],
-          'supports_mask': true,
+  test(
+    'requests local image editing with source lineage and transient output',
+    () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/image-generation/edit');
+        final payload = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(payload['source_asset_id'], 'source-asset');
+        expect(payload['mask_asset_id'], 'mask-asset');
+        expect(payload['mode'], 'edit');
+        return http.Response(
+          jsonEncode({
+            'status': 'completed',
+            'asset': {
+              'asset_id': 'edited-asset',
+              'source_asset_id': 'source-asset',
+            },
+            'source_asset_id': 'source-asset',
+            'saved': false,
+            'capability_state': 'verified',
+            'generation_enabled': true,
+          }),
+          200,
+        );
+      });
+      final result = await NativeInferenceService.editImage(
+        activation: {
+          'runtime_id': 'mlxgen_mlx',
+          'model_id': 'model-id',
+          'runtime_fingerprint': List.filled(64, 'a').join(),
+          'model_fingerprint': List.filled(64, 'b').join(),
+          'image_editing': {
+            'supported': true,
+            'modes': ['edit'],
+            'supports_mask': true,
+          },
         },
-      },
-      sourceAssetId: 'source-asset',
-      maskAssetId: 'mask-asset',
-      prompt: 'Replace the marked object with a red flower',
-      mode: 'edit',
-      requestId: 'request-id',
-      conversationId: 'conversation-id',
-      client: client,
-    );
-    expect(result['saved'], isFalse);
-    expect(result['source_asset_id'], 'source-asset');
-    expect((result['asset'] as Map)['asset_id'], 'edited-asset');
-  });
-
-
+        sourceAssetId: 'source-asset',
+        maskAssetId: 'mask-asset',
+        prompt: 'Replace the marked object with a red flower',
+        mode: 'edit',
+        requestId: 'request-id',
+        conversationId: 'conversation-id',
+        client: client,
+      );
+      expect(result['saved'], isFalse);
+      expect(result['source_asset_id'], 'source-asset');
+      expect((result['asset'] as Map)['asset_id'], 'edited-asset');
+    },
+  );
 }

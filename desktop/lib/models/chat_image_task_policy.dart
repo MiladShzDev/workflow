@@ -16,13 +16,19 @@ class ChatImageTaskPolicy {
         }
         return 'edit';
       default:
-        throw ArgumentError.value(selection, 'selection', 'Unsupported image task mode.');
+        throw ArgumentError.value(
+          selection,
+          'selection',
+          'Unsupported image task mode.',
+        );
     }
   }
 
   static String resolveSourceEditMode(Iterable<dynamic> supportedModes) {
     if (supportedModes.contains('edit')) return 'edit';
     if (supportedModes.contains('variation')) return 'variation';
-    throw StateError('The selected model does not support a source-image operation.');
+    throw StateError(
+      'The selected model does not support a source-image operation.',
+    );
   }
 }

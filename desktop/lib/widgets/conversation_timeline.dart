@@ -217,12 +217,19 @@ class ConversationTimeline extends StatelessWidget {
           final message = messages[index];
           final isUser = message['role'] == 'user';
           final rawText = message['content'] as String? ?? '';
-          final marker = RegExp(r'\[MYAGENT_IMAGE_ASSET:(ast_[A-Za-z0-9_-]{32})\]').firstMatch(rawText);
-          final imageAssetId = message['image_asset_id']?.toString() ?? marker?.group(1);
-          final text = rawText.replaceAll(RegExp(r'\n?\n?\[MYAGENT_IMAGE_ASSET:ast_[A-Za-z0-9_-]{32}\]'), '').trim();
+          final marker = RegExp(
+            r'\[MYAGENT_IMAGE_ASSET:(ast_[A-Za-z0-9_-]{32})\]',
+          ).firstMatch(rawText);
+          final imageAssetId =
+              message['image_asset_id']?.toString() ?? marker?.group(1);
+          final text = rawText
+              .replaceAll(
+                RegExp(r'\n?\n?\[MYAGENT_IMAGE_ASSET:ast_[A-Za-z0-9_-]{32}\]'),
+                '',
+              )
+              .trim();
           final rawImageBytes = message['image_bytes'];
-          final imageBytes =
-              rawImageBytes is List && rawImageBytes.isNotEmpty
+          final imageBytes = rawImageBytes is List && rawImageBytes.isNotEmpty
               ? Uint8List.fromList(rawImageBytes.cast<int>())
               : null;
 
@@ -277,7 +284,9 @@ class ConversationTimeline extends StatelessWidget {
                     ],
                     if (imageAssetId != null && !isUser)
                       _ConversationImageAssetCard(
-                        key: ValueKey<String>('conversation-generated-image-card-$imageAssetId'),
+                        key: ValueKey<String>(
+                          'conversation-generated-image-card-$imageAssetId',
+                        ),
                         assetId: imageAssetId,
                         requestId: message['request_id']?.toString(),
                         conversationId: conversationId,
@@ -327,7 +336,8 @@ class _ConversationImageAssetCard extends StatefulWidget {
       _ConversationImageAssetCardState();
 }
 
-class _ConversationImageAssetCardState extends State<_ConversationImageAssetCard> {
+class _ConversationImageAssetCardState
+    extends State<_ConversationImageAssetCard> {
   late Future<Uint8List> _bytesFuture;
   late Future<Map<String, dynamic>> _metadataFuture;
 
@@ -359,9 +369,7 @@ class _ConversationImageAssetCardState extends State<_ConversationImageAssetCard
             conversationId: conversationId,
           );
     _metadataFuture = initialBytes != null
-        ? Future<Map<String, dynamic>>.value({
-            'saved': widget.alreadySaved,
-          })
+        ? Future<Map<String, dynamic>>.value({'saved': widget.alreadySaved})
         : ChatImageAssetService.getMetadata(
             assetId: widget.assetId,
             requestId: requestId,
@@ -381,7 +389,9 @@ class _ConversationImageAssetCardState extends State<_ConversationImageAssetCard
             builder: (context, snapshot) {
               if (snapshot.hasError) {
                 return Container(
-                  key: const ValueKey<String>('conversation-generated-image-unavailable'),
+                  key: const ValueKey<String>(
+                    'conversation-generated-image-unavailable',
+                  ),
                   width: 320,
                   height: 120,
                   alignment: Alignment.center,
@@ -405,10 +415,15 @@ class _ConversationImageAssetCardState extends State<_ConversationImageAssetCard
               return ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420, maxHeight: 420),
+                  constraints: const BoxConstraints(
+                    maxWidth: 420,
+                    maxHeight: 420,
+                  ),
                   child: Image.memory(
                     snapshot.data!,
-                    key: ValueKey<String>('conversation-generated-image-${widget.assetId}'),
+                    key: ValueKey<String>(
+                      'conversation-generated-image-${widget.assetId}',
+                    ),
                     fit: BoxFit.contain,
                     errorBuilder: (_, _, _) => const SizedBox(
                       width: 320,
@@ -424,8 +439,10 @@ class _ConversationImageAssetCardState extends State<_ConversationImageAssetCard
             future: _metadataFuture,
             builder: (context, snapshot) {
               final metadata = snapshot.data;
-              final canSave = !widget.alreadySaved &&
-                  (widget.initialBytes != null || metadata?['saved'] == false) &&
+              final canSave =
+                  !widget.alreadySaved &&
+                  (widget.initialBytes != null ||
+                      metadata?['saved'] == false) &&
                   widget.requestId != null &&
                   widget.conversationId != null &&
                   widget.onSave != null;
@@ -433,7 +450,9 @@ class _ConversationImageAssetCardState extends State<_ConversationImageAssetCard
               return Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
-                  key: ValueKey<String>('save-generated-image-${widget.assetId}'),
+                  key: ValueKey<String>(
+                    'save-generated-image-${widget.assetId}',
+                  ),
                   onPressed: () => widget.onSave!(
                     widget.assetId,
                     widget.requestId!,

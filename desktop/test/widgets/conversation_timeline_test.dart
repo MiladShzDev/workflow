@@ -34,38 +34,44 @@ void main() {
     expect(find.byType(SelectableText), findsNWidgets(2));
   });
 
-  testWidgets('renders a sent image as a larger rounded square in the user bubble', (tester) async {
-    final imageBytes = base64Decode(
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jXioAAAAASUVORK5CYII=',
-    );
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: ConversationTimeline(
-            messages: [
-              {
-                'role': 'user',
-                'content': 'Describe this image',
-                'model_context_content':
-                    'Describe this image\n[internal image attachment marker]',
-                'image_bytes': imageBytes,
-                'image_media_type': 'image/png',
-              },
-            ],
+  testWidgets(
+    'renders a sent image as a larger rounded square in the user bubble',
+    (tester) async {
+      final imageBytes = base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jXioAAAAASUVORK5CYII=',
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ConversationTimeline(
+              messages: [
+                {
+                  'role': 'user',
+                  'content': 'Describe this image',
+                  'model_context_content':
+                      'Describe this image\n[internal image attachment marker]',
+                  'image_bytes': imageBytes,
+                  'image_media_type': 'image/png',
+                },
+              ],
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    final image = find.byKey(
-      const ValueKey<String>('conversation-image-attachment-0'),
-    );
-    expect(image, findsOneWidget);
-    expect(tester.getSize(image), const Size(176, 176));
-    expect(find.text('Describe this image'), findsOneWidget);
-    expect(find.textContaining('internal image attachment marker'), findsNothing);
-    expect(find.byType(Image), findsOneWidget);
-  });
+      final image = find.byKey(
+        const ValueKey<String>('conversation-image-attachment-0'),
+      );
+      expect(image, findsOneWidget);
+      expect(tester.getSize(image), const Size(176, 176));
+      expect(find.text('Describe this image'), findsOneWidget);
+      expect(
+        find.textContaining('internal image attachment marker'),
+        findsNothing,
+      );
+      expect(find.byType(Image), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'renders a generated assistant image without exposing its asset marker',
@@ -90,7 +96,8 @@ void main() {
               messages: [
                 {
                   'role': 'assistant',
-                  'content': 'Here is the generated result.\n[MYAGENT_IMAGE_ASSET:$assetId]',
+                  'content':
+                      'Here is the generated result.\n[MYAGENT_IMAGE_ASSET:$assetId]',
                   'image_asset_id': assetId,
                   'image_bytes': imageBytes,
                   'image_saved': false,

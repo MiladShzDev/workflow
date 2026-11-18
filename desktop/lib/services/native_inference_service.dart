@@ -275,12 +275,16 @@ Fresh local AX evidence:
   /// Such a request has no follow-up interaction, so its successful observation
   /// is the final result and must not be sent back to the model for another proposal.
   static bool isStrictReadOnlyUiObservationRequest(String prompt) {
-    final normalized = prompt.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+    final normalized = prompt
+        .trim()
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .toLowerCase();
     final requestsVisibleUiText = RegExp(
       r'\b(observe|read|capture)\b.*\b(currently visible|visible)\b.*\b(ui|user interface)\b.*\btext\b',
       dotAll: true,
     ).hasMatch(normalized);
-    final explicitlyReadOnly = normalized.contains('strictly read-only') ||
+    final explicitlyReadOnly =
+        normalized.contains('strictly read-only') ||
         normalized.contains('strict read-only');
     final prohibitsInteraction = RegExp(
       r'\bdo not\b.*\b(launch|activate|focus|click|type|press keys?|modify|switch windows?)\b',
@@ -492,8 +496,11 @@ Fresh local AX evidence:
                 operationDigest != null ||
                 imageBytes.isEmpty ||
                 imageBytes.length > 4 * 1024 * 1024 ||
-                !const {'image/jpeg', 'image/png', 'image/webp'}
-                    .contains(imageMediaType)))) {
+                !const {
+                  'image/jpeg',
+                  'image/png',
+                  'image/webp',
+                }.contains(imageMediaType)))) {
       throw ArgumentError(
         'Image attachments require an ordinary Local Ollama chat and a supported image format.',
       );
@@ -739,7 +746,8 @@ Fresh local AX evidence:
     String? requestId,
     http.Client? client,
   }) async {
-    final validImage = imageBytes.isNotEmpty &&
+    final validImage =
+        imageBytes.isNotEmpty &&
         imageBytes.length <= 4 * 1024 * 1024 &&
         ((imageMediaType == 'image/jpeg' &&
                 imageBytes.length >= 3 &&
@@ -768,14 +776,18 @@ Fresh local AX evidence:
         gpuLayers > 999 ||
         contextSize < 512 ||
         contextSize > 32768) {
-      throw ArgumentError('Select a supported image and GGUF model; image limit is 4 MiB.');
+      throw ArgumentError(
+        'Select a supported image and GGUF model; image limit is 4 MiB.',
+      );
     }
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
       final response = await requestClient
           .post(
-            Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/gguf/vision-generate'),
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/gguf/vision-generate',
+            ),
             headers: const {'content-type': 'application/json'},
             body: jsonEncode({
               'model_path': modelPath.trim(),
@@ -792,19 +804,25 @@ Fresh local AX evidence:
           .timeout(const Duration(minutes: 11));
       final decoded = jsonDecode(response.body);
       if (decoded is! Map<String, dynamic>) {
-        throw const FormatException('GGUF vision response must be a JSON object.');
+        throw const FormatException(
+          'GGUF vision response must be a JSON object.',
+        );
       }
       if (response.statusCode != 200) {
         final detail = decoded['detail'];
         final code = detail is Map ? detail['code'] : null;
-        throw Exception('GGUF vision inference failed: ${code ?? 'HTTP_${response.statusCode}'}');
+        throw Exception(
+          'GGUF vision inference failed: ${code ?? 'HTTP_${response.statusCode}'}',
+        );
       }
       if (decoded['status'] != 'completed' ||
           decoded['model_path'] != modelPath.trim() ||
           decoded['response'] is! String ||
           decoded['generation_enabled'] != true ||
           decoded['model_loaded'] != true) {
-        throw const FormatException('GGUF vision response did not satisfy the generation contract.');
+        throw const FormatException(
+          'GGUF vision response did not satisfy the generation contract.',
+        );
       }
       return decoded;
     } finally {
@@ -987,7 +1005,9 @@ Fresh local AX evidence:
   }) {
     if (!const {'gguf', 'ollama'}.contains(modelKind) &&
         (imageBytes != null || imageMediaType != null)) {
-      throw ArgumentError('Image attachments are unsupported by this local model kind.');
+      throw ArgumentError(
+        'Image attachments are unsupported by this local model kind.',
+      );
     }
     if (modelKind == 'gguf') {
       if (disclosureId != null ||
@@ -1002,7 +1022,9 @@ Fresh local AX evidence:
       }
       if (imageBytes != null) {
         if (computerUseEnabled) {
-          throw ArgumentError('GGUF image analysis is available only outside Computer Use.');
+          throw ArgumentError(
+            'GGUF image analysis is available only outside Computer Use.',
+          );
         }
         if (imageMediaType == null) {
           throw ArgumentError('The selected image media type is required.');
@@ -1017,7 +1039,9 @@ Fresh local AX evidence:
         );
       }
       if (imageMediaType != null) {
-        throw ArgumentError('Image bytes are required when an image media type is supplied.');
+        throw ArgumentError(
+          'Image bytes are required when an image media type is supplied.',
+        );
       }
       return generateWithLocalGGUF(
         modelPath: modelPath,
@@ -1299,7 +1323,7 @@ Fresh local AX evidence:
   /// No client secret is embedded; the access token is stored by Backend.
   static Future<void> authenticateHuggingFace({
     required Future<void> Function(Uri authorizationUri)
-        onAuthorizationRequired,
+    onAuthorizationRequired,
     http.Client? client,
   }) async {
     final ownsClient = client == null;
@@ -1308,9 +1332,9 @@ Fresh local AX evidence:
     try {
       final verifier = _randomOAuthValue(48);
       final state = _randomOAuthValue(32);
-      final challenge = base64Url.encode(
-        sha256.convert(utf8.encode(verifier)).bytes,
-      ).replaceAll('=', '');
+      final challenge = base64Url
+          .encode(sha256.convert(utf8.encode(verifier)).bytes)
+          .replaceAll('=', '');
       callbackServer = await HttpServer.bind(
         InternetAddress.loopbackIPv4,
         0,
@@ -1322,18 +1346,18 @@ Fresh local AX evidence:
         port: callbackServer.port,
         path: _huggingFaceOAuthCallbackPath,
       );
-      final authorizationUri =
-          Uri.parse(_huggingFaceOAuthAuthorizeEndpoint).replace(
-        queryParameters: {
-          'client_id': _huggingFaceOAuthClientId,
-          'redirect_uri': redirectUri.toString(),
-          'response_type': 'code',
-          'scope': 'gated-repos',
-          'state': state,
-          'code_challenge': challenge,
-          'code_challenge_method': 'S256',
-        },
-      );
+      final authorizationUri = Uri.parse(_huggingFaceOAuthAuthorizeEndpoint)
+          .replace(
+            queryParameters: {
+              'client_id': _huggingFaceOAuthClientId,
+              'redirect_uri': redirectUri.toString(),
+              'response_type': 'code',
+              'scope': 'gated-repos',
+              'state': state,
+              'code_challenge': challenge,
+              'code_challenge_method': 'S256',
+            },
+          );
       final callback = Completer<String?>();
       callbackServer.listen((request) async {
         if (request.method != 'GET' ||
@@ -1393,24 +1417,27 @@ Fresh local AX evidence:
       }
       await callbackServer.close(force: true);
       callbackServer = null;
-      final tokenResponse = await requestClient.post(
-        Uri.parse(_huggingFaceOAuthTokenEndpoint),
-        headers: const {
-          'content-type': 'application/x-www-form-urlencoded',
-          'accept': 'application/json',
-        },
-        body: {
-          'grant_type': 'authorization_code',
-          'code': authorizationCode,
-          'redirect_uri': redirectUri.toString(),
-          'client_id': _huggingFaceOAuthClientId,
-          'code_verifier': verifier,
-        },
-      ).timeout(const Duration(seconds: 20));
+      final tokenResponse = await requestClient
+          .post(
+            Uri.parse(_huggingFaceOAuthTokenEndpoint),
+            headers: const {
+              'content-type': 'application/x-www-form-urlencoded',
+              'accept': 'application/json',
+            },
+            body: {
+              'grant_type': 'authorization_code',
+              'code': authorizationCode,
+              'redirect_uri': redirectUri.toString(),
+              'client_id': _huggingFaceOAuthClientId,
+              'code_verifier': verifier,
+            },
+          )
+          .timeout(const Duration(seconds: 20));
       final tokenPayload = _decodeOAuthResponse(tokenResponse);
       if (tokenResponse.statusCode != HttpStatus.ok) {
         final rawErrorCode = tokenPayload['error'];
-        final errorCode = rawErrorCode is String &&
+        final errorCode =
+            rawErrorCode is String &&
                 RegExp(r'^[A-Za-z0-9_.-]{1,64}$').hasMatch(rawErrorCode)
             ? rawErrorCode
             : 'http_${tokenResponse.statusCode}';
@@ -1438,10 +1465,7 @@ Fresh local AX evidence:
 
   static String _randomOAuthValue(int byteCount) {
     final random = Random.secure();
-    final bytes = List<int>.generate(
-      byteCount,
-      (_) => random.nextInt(256),
-    );
+    final bytes = List<int>.generate(byteCount, (_) => random.nextInt(256));
     return base64Url.encode(bytes).replaceAll('=', '');
   }
 
@@ -1466,12 +1490,12 @@ Fresh local AX evidence:
       final shape = decoded == null
           ? 'null'
           : decoded is List
-              ? 'array'
-              : decoded is String
-                  ? 'string'
-                  : decoded is num
-                      ? 'number'
-                      : 'boolean';
+          ? 'array'
+          : decoded is String
+          ? 'string'
+          : decoded is num
+          ? 'number'
+          : 'boolean';
       return 'json_shape=$shape';
     }
     final fields = decoded.keys
@@ -1518,7 +1542,8 @@ Fresh local AX evidence:
           rune == 0x7e || // ~
           rune == 0x2b || // +
           rune == 0x2f || // /
-          rune == 0x3d)) { // =
+          rune == 0x3d)) {
+        // =
         asciiPunctuation++;
       }
     }
@@ -1529,23 +1554,30 @@ Fresh local AX evidence:
   static Map<String, dynamic> _decodeOAuthResponse(http.Response response) {
     try {
       final decoded = jsonDecode(response.body);
-      return decoded is Map<String, dynamic>
-          ? decoded
-          : <String, dynamic>{};
+      return decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
     } on FormatException {
       return <String, dynamic>{};
     }
   }
-  static Future<bool> getHuggingFaceCredentialStatus({http.Client? client}) async {
+
+  static Future<bool> getHuggingFaceCredentialStatus({
+    http.Client? client,
+  }) async {
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final response = await requestClient.get(
-        Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/hugging-face/credential'),
-        headers: LocalBackendAuth.headers(),
-      ).timeout(const Duration(seconds: 10));
+      final response = await requestClient
+          .get(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/hugging-face/credential',
+            ),
+            headers: LocalBackendAuth.headers(),
+          )
+          .timeout(const Duration(seconds: 10));
       final decoded = jsonDecode(response.body);
-      if (response.statusCode != 200 || decoded is! Map || decoded['secret_value_returned'] != false) {
+      if (response.statusCode != 200 ||
+          decoded is! Map ||
+          decoded['secret_value_returned'] != false) {
         throw StateError('Hugging Face credential status is unavailable.');
       }
       return decoded['configured'] == true;
@@ -1554,7 +1586,10 @@ Fresh local AX evidence:
     }
   }
 
-  static Future<void> saveHuggingFaceToken({required String token, http.Client? client}) async {
+  static Future<void> saveHuggingFaceToken({
+    required String token,
+    http.Client? client,
+  }) async {
     final value = token.trim();
     if (!RegExp(r'^hf_[A-Za-z0-9._~+/-]{10,4096}={0,2}$').hasMatch(value)) {
       throw ArgumentError('Enter a valid Hugging Face access token (hf_…).');
@@ -1562,19 +1597,33 @@ Fresh local AX evidence:
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final response = await requestClient.put(
-        Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/hugging-face/credential'),
-        headers: LocalBackendAuth.headers(const {'content-type': 'application/json'}),
-        body: jsonEncode({'token': value}),
-      ).timeout(const Duration(seconds: 15));
+      final response = await requestClient
+          .put(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/hugging-face/credential',
+            ),
+            headers: LocalBackendAuth.headers(const {
+              'content-type': 'application/json',
+            }),
+            body: jsonEncode({'token': value}),
+          )
+          .timeout(const Duration(seconds: 15));
       final decoded = jsonDecode(response.body);
-      if (response.statusCode != 200 || decoded is! Map || decoded['configured'] != true || decoded['secret_value_returned'] != false) {
+      if (response.statusCode != 200 ||
+          decoded is! Map ||
+          decoded['configured'] != true ||
+          decoded['secret_value_returned'] != false) {
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
         final reason = detail is Map ? detail['reason'] : null;
-        final reasonSuffix =
-            reason is String && reason.isNotEmpty ? ' ($reason)' : '';
-        throw StateError('Could not save Hugging Face token: ' + (code?.toString() ?? 'HTTP_' + response.statusCode.toString()) + reasonSuffix);
+        final reasonSuffix = reason is String && reason.isNotEmpty
+            ? ' ($reason)'
+            : '';
+        throw StateError(
+          'Could not save Hugging Face token: ' +
+              (code?.toString() ?? 'HTTP_' + response.statusCode.toString()) +
+              reasonSuffix,
+        );
       }
     } finally {
       if (ownsClient) requestClient.close();
@@ -1585,11 +1634,18 @@ Fresh local AX evidence:
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final response = await requestClient.delete(
-        Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/hugging-face/credential'),        headers: LocalBackendAuth.headers(),
-      ).timeout(const Duration(seconds: 15));
+      final response = await requestClient
+          .delete(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/hugging-face/credential',
+            ),
+            headers: LocalBackendAuth.headers(),
+          )
+          .timeout(const Duration(seconds: 15));
       final decoded = jsonDecode(response.body);
-      if (response.statusCode != 200 || decoded is! Map || decoded['configured'] != false) {
+      if (response.statusCode != 200 ||
+          decoded is! Map ||
+          decoded['configured'] != false) {
         throw StateError('Could not remove Hugging Face token.');
       }
     } finally {

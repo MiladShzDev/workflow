@@ -29,57 +29,79 @@ void main() {
       expect(request.url.path, '/api/v1/chat-assets');
       expect(
         request.headers.entries.any(
-          (entry) => entry.key.toLowerCase() == 'authorization' &&
+          (entry) =>
+              entry.key.toLowerCase() == 'authorization' &&
               entry.value.startsWith('Bearer '),
         ),
         isTrue,
       );
-      return http.Response(jsonEncode({
-        'assets': [
-          {'asset_id': assetId, 'saved': true, 'purpose': 'generated'},
-          {'asset_id': 'ignored', 'saved': false, 'purpose': 'input'},
-        ],
-      }), 200, headers: {'content-type': 'application/json'});
+      return http.Response(
+        jsonEncode({
+          'assets': [
+            {'asset_id': assetId, 'saved': true, 'purpose': 'generated'},
+            {'asset_id': 'ignored', 'saved': false, 'purpose': 'input'},
+          ],
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
     });
     final assets = await ChatImageAssetService.listSavedImages(client: client);
     expect(assets, hasLength(1));
     expect(assets.single['asset_id'], assetId);
   });
 
-  test('loads image bytes with request ownership for transient assets', () async {
-    final bytes = Uint8List.fromList([137, 80, 78, 71, 1, 2, 3, 4]);
-    final client = MockClient((request) async {
-      expect(request.url.path, '/api/v1/chat-assets/$assetId/content');
-      expect(request.url.queryParameters['request_id'], requestId);
-      expect(request.url.queryParameters['conversation_id'], conversationId);
-      return http.Response.bytes(bytes, 200, headers: {'content-type': 'image/png'});
-    });
-    final loaded = await ChatImageAssetService.getBytes(
-      assetId: assetId, requestId: requestId, conversationId: conversationId, client: client,
-    );
-    expect(loaded, bytes);
-  });
+  test(
+    'loads image bytes with request ownership for transient assets',
+    () async {
+      final bytes = Uint8List.fromList([137, 80, 78, 71, 1, 2, 3, 4]);
+      final client = MockClient((request) async {
+        expect(request.url.path, '/api/v1/chat-assets/$assetId/content');
+        expect(request.url.queryParameters['request_id'], requestId);
+        expect(request.url.queryParameters['conversation_id'], conversationId);
+        return http.Response.bytes(
+          bytes,
+          200,
+          headers: {'content-type': 'image/png'},
+        );
+      });
+      final loaded = await ChatImageAssetService.getBytes(
+        assetId: assetId,
+        requestId: requestId,
+        conversationId: conversationId,
+        client: client,
+      );
+      expect(loaded, bytes);
+    },
+  );
 
-  test('reads saved image metadata without transient request identity', () async {
-    final client = MockClient((request) async {
-      expect(request.method, 'GET');
-      expect(request.url.path, '/api/v1/chat-assets/$assetId');
-      expect(request.url.queryParameters, isEmpty);
-      return http.Response(jsonEncode({
-        'asset_id': assetId,
-        'purpose': 'generated',
-        'saved': true,
-        'width': 512,
-        'height': 512,
-      }), 200, headers: {'content-type': 'application/json'});
-    });
-    final metadata = await ChatImageAssetService.getMetadata(
-      assetId: assetId,
-      client: client,
-    );
-    expect(metadata['saved'], isTrue);
-    expect(metadata['width'], 512);
-  });
+  test(
+    'reads saved image metadata without transient request identity',
+    () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.path, '/api/v1/chat-assets/$assetId');
+        expect(request.url.queryParameters, isEmpty);
+        return http.Response(
+          jsonEncode({
+            'asset_id': assetId,
+            'purpose': 'generated',
+            'saved': true,
+            'width': 512,
+            'height': 512,
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final metadata = await ChatImageAssetService.getMetadata(
+        assetId: assetId,
+        client: client,
+      );
+      expect(metadata['saved'], isTrue);
+      expect(metadata['width'], 512);
+    },
+  );
 
   test('creates a request-bound transient image input', () async {
     final bytes = Uint8List.fromList([1, 2, 3, 4]);
@@ -91,33 +113,47 @@ void main() {
       expect(body['media_type'], 'image/png');
       expect(body['request_id'], requestId);
       expect(body['conversation_id'], conversationId);
-      return http.Response(jsonEncode({
-        'asset_id': assetId, 'purpose': 'input', 'saved': false,
-      }), 201, headers: {'content-type': 'application/json'});
+      return http.Response(
+        jsonEncode({'asset_id': assetId, 'purpose': 'input', 'saved': false}),
+        201,
+        headers: {'content-type': 'application/json'},
+      );
     });
     final result = await ChatImageAssetService.createTransientInput(
-      bytes: bytes, mediaType: 'image/png', requestId: requestId,
-      conversationId: conversationId, client: client,
+      bytes: bytes,
+      mediaType: 'image/png',
+      requestId: requestId,
+      conversationId: conversationId,
+      client: client,
     );
     expect(result['asset_id'], assetId);
   });
 
-  test('saves a generated image only with its original request identity', () async {
-    final client = MockClient((request) async {
-      expect(request.method, 'POST');
-      expect(request.url.path, '/api/v1/chat-assets/$assetId/save');
-      expect(jsonDecode(request.body), {
-        'request_id': requestId, 'conversation_id': conversationId,
+  test(
+    'saves a generated image only with its original request identity',
+    () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/chat-assets/$assetId/save');
+        expect(jsonDecode(request.body), {
+          'request_id': requestId,
+          'conversation_id': conversationId,
+        });
+        return http.Response(
+          jsonEncode({'asset_id': assetId, 'saved': true}),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
       });
-      return http.Response(jsonEncode({
-        'asset_id': assetId, 'saved': true,
-      }), 200, headers: {'content-type': 'application/json'});
-    });
-    final result = await ChatImageAssetService.saveGenerated(
-      assetId: assetId, requestId: requestId, conversationId: conversationId, client: client,
-    );
-    expect(result['saved'], isTrue);
-  });
+      final result = await ChatImageAssetService.saveGenerated(
+        assetId: assetId,
+        requestId: requestId,
+        conversationId: conversationId,
+        client: client,
+      );
+      expect(result['saved'], isTrue);
+    },
+  );
 
   test('rejects malformed asset IDs before making a request', () async {
     await expectLater(

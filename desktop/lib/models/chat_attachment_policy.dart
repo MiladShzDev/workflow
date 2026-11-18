@@ -118,12 +118,7 @@ class ChatAttachmentPolicy {
     '.env.production',
   };
 
-  static const Set<String> imageExtensions = {
-    'jpg',
-    'jpeg',
-    'png',
-    'webp',
-  };
+  static const Set<String> imageExtensions = {'jpg', 'jpeg', 'png', 'webp'};
 
   static String extensionOf(String filename) {
     final name = filename.trim();
@@ -178,8 +173,7 @@ class ChatAttachmentPolicy {
   }) {
     if (providerType != 'local') return false;
     if (computerUseEnabled) {
-      return modelKind == 'ollama' &&
-          attachmentKind == ChatAttachmentKind.text;
+      return modelKind == 'ollama' && attachmentKind == ChatAttachmentKind.text;
     }
     return (modelKind == 'gguf' || modelKind == 'ollama') &&
         (attachmentKind == ChatAttachmentKind.text ||
