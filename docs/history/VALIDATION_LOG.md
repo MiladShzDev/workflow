@@ -1366,3 +1366,11 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Pulled source revision prefix: `d74bf0bc3` (fast-forward from `761c74a3a`).
 - Exact terminal result: **105 tests passed; 0 failures** (`00:02 +105: All tests passed!`). Dependency resolution succeeded. Flutter reported 22 packages with newer versions outside current dependency constraints; no upgrades were applied.
 - This is developer-supplied local evidence and closes the selected five test targets at the pulled revision only. It does not imply full Desktop test-suite, analyzer, formatter, macOS visual QA, or real local inference acceptance.
+
+
+## 2026-11-18 — Specialty TabBar model pickers (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+- Chat `+ Add Model` and Settings → Providers → Add Local AI Providers now use horizontal, scrollable specialty tabs. Each selected tab shows only its own specialty's model candidates; search remains available.
+- Added Widget regressions for tab switching and for hiding candidates belonging to non-selected specialties in both pickers.
+- Source commits: `53a8ce54e5ed56f11b22d8b7b0ec1dd1a5ff6b28`, `7e9cf40b045036fcaa6017d06bc148d65466474a`; test commits: `82cc9eb5e6166770ca7c8b29a6b080dd15d0606e`, `5067185a037349449907f9bd0fdc2e3d4a569dc2`.
+- **Validation: NOT RUN locally.** Run `flutter test test/models/chat_model_router_test.dart test/screens/provider_panel_dynamic_test.dart` from `desktop/`, then scoped `dart format --output=none --set-exit-if-changed` for the four changed Dart files and `flutter analyze` on the relevant scope. No PASS is claimed.
