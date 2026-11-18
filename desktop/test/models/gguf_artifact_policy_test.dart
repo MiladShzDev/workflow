@@ -16,6 +16,12 @@ void main() {
         ),
         isTrue,
       );
+      expect(
+        GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(
+          '/models/visionmmprojf16.gguf',
+        ),
+        isTrue,
+      );
     });
 
     test('does not classify ordinary language model files as sidecars', () {
