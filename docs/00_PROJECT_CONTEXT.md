@@ -5954,3 +5954,10 @@ Developer-reported focused Flutter run found two `Text('Text & conversation')` w
 ### Chat picker Speech specialty test correction — 2026-11-18
 
 Developer-reported Flutter rerun failed because the test attempted to scroll the active Text results ListView to Speech specialty content. The picker mounts only the selected specialty page. Updated the test to navigate to `stt` and `tts` explicitly and assert each page's content. Test-only commit: `8946628c860642168548b69ac9fc950ae9ec93d0`; local rerun pending. See `docs/history/VALIDATION_LOG.md`.
+
+
+## Latest Chat model picker validation — 2026-11-18
+
+- Developer-reported focused Flutter regression command passed **21/21 tests** on revision `e6fe8495362110cadf723f3c1a83765131813291`: Chat model router, Chat image-generation controls, Agent Home Provider selector and unified image-chat controls.
+- Scoped analyzer over six related production/test paths: **No issues found**. The Speech specialty test file was formatted; `dart format` reported one file changed. No separate formatter check-only result was supplied.
+- Evidence is recorded in `docs/history/VALIDATION_LOG.md`; this closes only the focused test and scoped analyzer gates, not full Desktop, visual QA or real local inference acceptance.
