@@ -1,3 +1,8 @@
+## 2026-11-18 — Managed GGUF projector inventory validation
+
+- The focused Backend `ManagedGGUFModelInventoryTests` suite passed locally on macOS: **3 passed, 1 AnyIO pytest deprecation warning**. Evidence is developer-reported and recorded in `docs/history/VALIDATION_LOG.md`.
+- Scope is limited to the managed GGUF inventory test class; full Backend validation and Desktop/Flutter validation and visual QA are not implied.
+
 ## 2026-11-18 — Projector inventory test portability follow-up
 
 - Developer's first local run of `ManagedGGUFModelInventoryTests`: **2 passed, 1 failed** because the test compared a macOS-resolved artifact path with an unresolved temporary root. The test now resolves both paths before calling `relative_to`; production behavior is unchanged.
