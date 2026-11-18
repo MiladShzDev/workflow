@@ -1,3 +1,9 @@
+## 2026-11-18 — Correct ambiguous Vision selected-model chip assertion
+
+- Updated the Agent Home Provider-selector Widget regression to inspect the keyed Vision `ChatModelChip` fields (`specialty.id` and `taskRoleSummary`) instead of expecting the phrase `Image understanding` to occur exactly once in the rendered tree.
+- The developer-reported failure found three matching Text widgets; the visible label duplication is a presentation detail, not a Provider-selection or routing defect. Production code is unchanged.
+- Test-only commit: `54eb52a183d9a93c4826fad81326af583ae65b3d`. Local formatter, focused test and scoped analyzer rerun pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Repair malformed Desktop Chat source
 
 - Repaired `desktop/lib/main.dart` after the developer's compiler output exposed duplicated UI class declarations and broken regular expressions introduced during model-label work. Restored the last known-good source snapshot and reapplied the model-name normalization as a single helper change.
