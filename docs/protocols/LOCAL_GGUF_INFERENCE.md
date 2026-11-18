@@ -11,12 +11,12 @@
 - The text-only `gguf/generate` request contains no projector field. Only the image-bearing `gguf/vision-generate` request may include the `mmproj_path` supplied by its Vision Provider; this keeps the auxiliary projector out of the text inference contract.
 - Local Flutter validation, packaged runtime verification and a real model/image smoke test remain pending; no inference success is implied by Provider metadata.
 
-## 2026-11-16 — Local GGUF CLI response framing and presentation
+## 2026-11-18 — Fix llama-cli one-shot invocation for packaged build 11669
 
-- The text-only `llama-cli` invocation explicitly uses `--no-conversation` in addition to non-interactive output flags. Backend response normalization removes a recognized echoed-prompt boundary, leading `Assistant:` role text, generation timing and CLI shutdown framing.
-- Startup banners/help text are never accepted as a successful model response when no prompt boundary was emitted; an empty normalized result follows the existing stable `empty_model_response` error path. Raw stderr and local executable/model paths remain excluded from user-facing errors.
-- This is separate from the verified `llama-server` image route. It does not change image payload handling, projector selection or Computer Use boundaries.
-- Local Backend and Flutter regression validation is pending; see `docs/history/VALIDATION_LOG.md`.
+- Developer-provided macOS evidence showed that the bundled `llama-cli` build `0.7.0-dev (b11669-620d2225c)` rejects `--no-conversation` with `invalid argument`, causing every Backend text-generation request to exit with code 1 before model inference.
+- The same GGUF and executable completed a real prompt successfully when invoked with `--single-turn`, `--no-display-prompt`, `--simple-io`, and stdin closed (`LLAMA_EXIT=0`). The Backend adapter now uses the supported `--single-turn` flag instead of `--no-conversation`; process execution remains shell-free with bounded timeout and cancellation cleanup.
+- Regression coverage asserts the supported one-shot flag is present and the unsupported flag is absent. Existing response normalization continues to strip the echoed prompt, timing and shutdown framing.
+- Developer's direct CLI smoke test is PASS; Backend regression tests after this source change have not yet been run locally. See `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-16 — اصلاح شرط کامل‌بودن بستهٔ llama.cpp برای GGUF Vision
 
