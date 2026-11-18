@@ -62,3 +62,6 @@ No Backend routing, Provider schema migration, model runtime installation, STT/T
 ### Focused validation — 2026-11-18
 
 The developer's five-target Flutter regression suite passed **105/105 tests** on main revision prefix `d74bf0bc3`. This validates the selected Chat model-routing and Provider-related regression scope only; full Desktop tests and other acceptance gates remain distinct. See Validation Log.
+
+
+Both Chat and Settings model pickers present specialties in a horizontal, scrollable TabBar. Selecting a specialty shows only that specialty's model candidates; search filters the active specialty's candidates. Chat role assignment and GGUF projector pairing semantics are unchanged.
