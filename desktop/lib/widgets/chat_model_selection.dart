@@ -242,6 +242,171 @@ class ChatModelSpecialty {
   }
 }
 
+
+class ModelSpecialtySidebar extends StatelessWidget {
+  const ModelSpecialtySidebar({
+    super.key,
+    required this.selectedSpecialtyId,
+    required this.counts,
+    required this.onSelected,
+    required this.sidebarKey,
+  });
+
+  final String selectedSpecialtyId;
+  final Map<String, int> counts;
+  final ValueChanged<ChatModelSpecialty> onSelected;
+  final Key sidebarKey;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: sidebarKey,
+      width: 224,
+      decoration: BoxDecoration(
+        color: MyAgentTokens.sidebar.withValues(alpha: 0.78),
+        borderRadius: BorderRadius.circular(MyAgentTokens.radiusLarge),
+        border: Border.all(color: MyAgentTokens.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 18, 12, 4),
+            child: Text(
+              'SPECIALTIES',
+              style: TextStyle(
+                color: MyAgentTokens.textMuted,
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.15,
+              ),
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(16, 0, 12, 12),
+            child: Text(
+              'Filter models by capability',
+              style: TextStyle(
+                color: MyAgentTokens.textSecondary,
+                fontSize: 11,
+              ),
+            ),
+          ),
+          const Divider(height: 1, color: MyAgentTokens.border),
+          Expanded(
+            child: ListView.separated(
+              padding: const EdgeInsets.all(10),
+              itemCount: ChatModelSpecialty.all.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 4),
+              itemBuilder: (context, index) {
+                final specialty = ChatModelSpecialty.all[index];
+                final selected = specialty.id == selectedSpecialtyId;
+                final count = counts[specialty.id] ?? 0;
+                return Semantics(
+                  button: true,
+                  selected: selected,
+                  label: '\${specialty.label}, $count models',
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      key: ValueKey<String>(
+                        'model-specialty-sidebar-\${specialty.id}',
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => onSelected(specialty),
+                      child: AnimatedContainer(
+                        duration: MyAgentTokens.animationFast,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? MyAgentTokens.primary.withValues(alpha: 0.17)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: selected
+                                ? MyAgentTokens.primaryBright.withValues(
+                                    alpha: 0.42,
+                                  )
+                                : Colors.transparent,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                color: specialty.color.withValues(
+                                  alpha: selected ? 0.18 : 0.08,
+                                ),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                specialty.icon,
+                                size: 17,
+                                color: specialty.color,
+                              ),
+                            ),
+                            const SizedBox(width: 9),
+                            Expanded(
+                              child: Text(
+                                specialty.label,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: selected
+                                      ? MyAgentTokens.textPrimary
+                                      : MyAgentTokens.textSecondary,
+                                  fontSize: 11.5,
+                                  fontWeight: selected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Container(
+                              constraints: const BoxConstraints(minWidth: 22),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: selected
+                                    ? specialty.color.withValues(alpha: 0.18)
+                                    : MyAgentTokens.glass,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                '$count',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: selected
+                                      ? specialty.color
+                                      : MyAgentTokens.textMuted,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class ChatModelSelectionDialog extends StatefulWidget {
   const ChatModelSelectionDialog({
     super.key,
@@ -261,6 +426,17 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
   final TextEditingController _searchController = TextEditingController();
   late final Map<String, String> _selectedByTask =
       Map<String, String>.from(widget.selectedProviderByTask);
+  late String _selectedSpecialtyId;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedSpecialtyId = widget.selectedProviderByTask.containsKey('text')
+        ? 'text'
+        : widget.selectedProviderByTask.containsKey('vision')
+            ? 'vision'
+            : 'text';
+  }
 
   @override
   void dispose() {
@@ -275,38 +451,90 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
         : name;
   }
 
+  List<Map<String, dynamic>> _matchingProviders(
+    ChatModelSpecialty specialty,
+    String query,
+  ) {
+    return widget.providers.where((provider) {
+      final providerSpecialties = ChatModelSpecialty.forProvider(provider);
+      if (!providerSpecialties.any((item) => item.id == specialty.id)) {
+        return false;
+      }
+      final haystack =
+          '\${_label(provider)} \${provider['id']} \${specialty.label}'.toLowerCase();
+      return query.isEmpty || haystack.contains(query);
+    }).toList(growable: false);
+  }
+
   @override
   Widget build(BuildContext context) {
     final query = _searchController.text.trim().toLowerCase();
     final viewport = MediaQuery.sizeOf(context);
-    final width = viewport.width;
     final selectedModelCount = _selectedByTask.values.toSet().length;
     final selectedRoleCount = _selectedByTask.length;
+    final activeSpecialty = ChatModelSpecialty.all.firstWhere(
+      (specialty) => specialty.id == _selectedSpecialtyId,
+    );
+    final specialtyCounts = {
+      for (final specialty in ChatModelSpecialty.all)
+        specialty.id: _matchingProviders(specialty, query).length,
+    };
+
     return Dialog(
       key: const ValueKey<String>('chat-model-selection-dialog'),
       backgroundColor: MyAgentTokens.surfaceRaised,
       surfaceTintColor: Colors.transparent,
-      insetPadding: const EdgeInsets.all(28),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        side: BorderSide(color: MyAgentTokens.primaryBright.withValues(alpha: 0.22)),
+        side: BorderSide(
+          color: MyAgentTokens.primaryBright.withValues(alpha: 0.22),
+        ),
       ),
       child: SizedBox(
-        width: width < 760 ? width - 56 : 720.0,
-        height: (viewport.height - 56).clamp(320.0, 620.0).toDouble(),
+        width: (viewport.width - 48).clamp(520.0, 1040.0).toDouble(),
+        height: (viewport.height - 48).clamp(420.0, 760.0).toDouble(),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 20, 16, 12),
+              padding: const EdgeInsets.fromLTRB(24, 18, 16, 14),
               child: Row(
                 children: [
-                  const Icon(Icons.add_circle_outline_rounded,
-                      color: MyAgentTokens.primaryBright),
-                  const SizedBox(width: 10),
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: MyAgentTokens.primary.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.add_circle_outline_rounded,
+                      color: MyAgentTokens.primaryBright,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
                   const Expanded(
-                    child: Text('Add models to Chat',
-                        style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Add models to Chat',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          'Choose a model for each Chat capability',
+                          style: TextStyle(
+                            color: MyAgentTokens.textMuted,
+                            fontSize: 11,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   IconButton(
                     key: const ValueKey<String>('chat-model-picker-close'),
@@ -317,8 +545,9 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
                 ],
               ),
             ),
+            const Divider(height: 1, color: MyAgentTokens.border),
             const Padding(
-              padding: EdgeInsets.fromLTRB(24, 0, 24, 12),
+              padding: EdgeInsets.fromLTRB(24, 12, 24, 12),
               child: Text(
                 'Text and image understanding use independent Provider assignments and may use different model families. Only a GGUF main model and its own compatible Vision projector must match.',
                 key: ValueKey<String>('chat-model-role-independence-guidance'),
@@ -329,48 +558,56 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: TextField(
-                key: const ValueKey<String>('chat-model-picker-search'),
-                controller: _searchController,
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  hintText: 'Search models or specialties',
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  filled: true,
-                  fillColor: MyAgentTokens.surfaceInset,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: MyAgentTokens.borderStrong),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: MyAgentTokens.borderStrong),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
             Expanded(
-              child: DefaultTabController(
-                length: ChatModelSpecialty.all.length,
-                child: Column(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    TabBar(
-                      key: const ValueKey<String>('chat-model-picker-tabs'),
-                      isScrollable: true,
-                      tabAlignment: TabAlignment.start,
-                      tabs: [
-                        for (final specialty in ChatModelSpecialty.all)
-                          Tab(icon: Icon(specialty.icon, size: 17), text: specialty.label),
-                      ],
+                    ModelSpecialtySidebar(
+                      sidebarKey: const ValueKey<String>(
+                        'chat-model-specialty-sidebar',
+                      ),
+                      selectedSpecialtyId: _selectedSpecialtyId,
+                      counts: specialtyCounts,
+                      onSelected: (specialty) => setState(
+                        () => _selectedSpecialtyId = specialty.id,
+                      ),
                     ),
+                    const SizedBox(width: 16),
                     Expanded(
-                      child: TabBarView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          for (final specialty in ChatModelSpecialty.all)
-                            _buildSpecialty(specialty, query),
+                          TextField(
+                            key: const ValueKey<String>(
+                              'chat-model-picker-search',
+                            ),
+                            controller: _searchController,
+                            onChanged: (_) => setState(() {}),
+                            decoration: InputDecoration(
+                              hintText: 'Search models or specialties',
+                              prefixIcon: const Icon(Icons.search_rounded),
+                              filled: true,
+                              fillColor: MyAgentTokens.surfaceInset,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: BorderSide(
+                                  color: MyAgentTokens.borderStrong,
+                                ),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                borderSide: BorderSide(
+                                  color: MyAgentTokens.borderStrong,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Expanded(
+                            child: _buildSpecialty(activeSpecialty, query),
+                          ),
                         ],
                       ),
                     ),
@@ -380,13 +617,16 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
             ),
             const Divider(height: 1, color: MyAgentTokens.borderStrong),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+              padding: const EdgeInsets.fromLTRB(24, 10, 20, 12),
               child: Row(
                 children: [
                   Expanded(
                     child: Text(
-                      '$selectedModelCount model${selectedModelCount == 1 ? '' : 's'} · $selectedRoleCount task role${selectedRoleCount == 1 ? '' : 's'} selected',
-                      style: const TextStyle(color: MyAgentTokens.textSecondary),
+                      '$selectedModelCount model\${selectedModelCount == 1 ? '' : 's'} · $selectedRoleCount task role\${selectedRoleCount == 1 ? '' : 's'} selected',
+                      style: const TextStyle(
+                        color: MyAgentTokens.textSecondary,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                   TextButton(
