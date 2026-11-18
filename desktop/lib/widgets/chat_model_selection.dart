@@ -720,6 +720,7 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
       return query.isEmpty || haystack.contains(query);
     }).toList(growable: false);
     return ListView(
+      key: const ValueKey<String>('chat-model-picker-list'),
       padding: const EdgeInsets.only(bottom: 14),
       children: [
         Row(
