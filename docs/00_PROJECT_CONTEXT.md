@@ -1,3 +1,8 @@
+## 2026-11-18 — GGUF request-scope focused Flutter validation PASS
+
+- Developer-reported local macOS run after pulling `main` revision `0b8b48dc2`: the focused Provider panel, Provider definition, GGUF artifact policy, native inference service and Chat model router test targets all passed (**103 tests**).
+- This confirms the `mmprojPath` compile regression is resolved for the tested suite. Backend revalidation, full Desktop suite, analyzer/formatter, real image inference and visual QA are not implied. Evidence: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — GGUF request scope compile correction (SOURCE FIX COMMITTED; LOCAL VALIDATION PENDING)
 
 - Removed an out-of-scope `mmprojPath` reference from text-only GGUF request construction; Vision requests retain the selected `mmproj_path`.
