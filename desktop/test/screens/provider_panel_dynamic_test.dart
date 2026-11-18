@@ -360,22 +360,31 @@ void main() {
       expect(find.byKey(const ValueKey<String>('local-provider-specialty-text')), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('local-provider-specialty-vision')), findsNothing);
 
-      expect(
-        find.byKey(
-          ValueKey<String>(
-            'local-provider-choice-${ProviderDefinitionService.localGgufProviderId(modelId: secondModelId)}-text',
-          ),
+      final qwenTextChoice = find.byKey(
+        ValueKey<String>(
+          'local-provider-choice-${ProviderDefinitionService.localGgufProviderId(modelId: secondModelId)}-text',
         ),
-        findsOneWidget,
       );
-      expect(
-        find.byKey(
-          ValueKey<String>(
-            'local-provider-choice-${ProviderDefinitionService.localGgufProviderId(modelId: dolphinModelId)}-text',
-          ),
+      expect(qwenTextChoice, findsOneWidget);
+
+      final dolphinTextChoice = find.byKey(
+        ValueKey<String>(
+          'local-provider-choice-${ProviderDefinitionService.localGgufProviderId(modelId: dolphinModelId)}-text',
         ),
-        findsOneWidget,
       );
+      final textList = find.byKey(
+        const ValueKey<String>('local-provider-specialty-text'),
+      );
+      final textScrollable = find.descendant(
+        of: textList,
+        matching: find.byType(Scrollable),
+      ).first;
+      await tester.scrollUntilVisible(
+        dolphinTextChoice,
+        120,
+        scrollable: textScrollable,
+      );
+      expect(dolphinTextChoice, findsOneWidget);
 
       // TabBarView keeps only the active specialty page in the widget tree.
       // Switch only after asserting the Text candidates on the active page.
@@ -423,14 +432,17 @@ void main() {
           'local-provider-choice-${ProviderDefinitionService.localGgufProviderId(modelId: secondModelId)}-vision',
         ),
       );
-      final dialogScrollable = find.descendant(
-        of: find.byType(AlertDialog).first,
+      final visionList = find.byKey(
+        const ValueKey<String>('local-provider-specialty-vision'),
+      );
+      final visionScrollable = find.descendant(
+        of: visionList,
         matching: find.byType(Scrollable),
       ).first;
       await tester.scrollUntilVisible(
         visionChoice,
         120,
-        scrollable: dialogScrollable,
+        scrollable: visionScrollable,
       );
       await tester.tap(visionChoice);
       await tester.pump();
