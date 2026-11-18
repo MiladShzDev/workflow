@@ -237,73 +237,86 @@ class ConversationTimeline extends StatelessWidget {
             alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 620),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 11,
-                ),
-                decoration: BoxDecoration(
-                  color: isUser
-                      ? MyAgentTokens.primary.withValues(alpha: 0.12)
-                      : MyAgentTokens.surfaceRaised,
-                  border: Border.all(
-                    color: isUser
-                        ? MyAgentTokens.primary.withValues(alpha: 0.25)
-                        : MyAgentTokens.border,
-                  ),
-                  borderRadius: BorderRadius.circular(
-                    MyAgentTokens.radiusLarge,
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (isUser && imageBytes != null) ...[
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(14),
-                        child: Container(
-                          key: ValueKey<String>(
-                            'conversation-image-attachment-$index',
-                          ),
-                          width: 176,
-                          height: 176,
-                          color: Colors.black,
-                          child: Image.memory(
-                            imageBytes,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => const Center(
-                              child: Icon(
-                                Icons.broken_image_outlined,
-                                color: Colors.white70,
-                              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: isUser
+                    ? CrossAxisAlignment.end
+                    : CrossAxisAlignment.start,
+                children: [
+                  if (isUser && imageBytes != null)
+                    ClipRRect(
+                      key: ValueKey<String>(
+                        'conversation-image-attachment-$index',
+                      ),
+                      borderRadius: BorderRadius.circular(14),
+                      child: SizedBox(
+                        width: 176,
+                        height: 176,
+                        child: Image.memory(
+                          imageBytes,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => const Center(
+                            child: Icon(
+                              Icons.broken_image_outlined,
+                              color: Colors.white70,
                             ),
                           ),
                         ),
                       ),
-                      if (text.isNotEmpty) const SizedBox(height: 10),
-                    ],
-                    if (imageAssetId != null && !isUser)
-                      _ConversationImageAssetCard(
-                        key: ValueKey<String>(
-                          'conversation-generated-image-card-$imageAssetId',
+                    ),
+                  if (isUser && imageBytes != null && text.isNotEmpty)
+                    const SizedBox(height: 8),
+                  if (text.isNotEmpty || (!isUser && imageAssetId != null))
+                    Container(
+                      key: ValueKey<String>(
+                        'conversation-message-bubble-$index',
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 11,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isUser
+                            ? MyAgentTokens.primary.withValues(alpha: 0.12)
+                            : MyAgentTokens.surfaceRaised,
+                        border: Border.all(
+                          color: isUser
+                              ? MyAgentTokens.primary.withValues(alpha: 0.25)
+                              : MyAgentTokens.border,
                         ),
-                        assetId: imageAssetId,
-                        requestId: message['request_id']?.toString(),
-                        conversationId: conversationId,
-                        initialBytes: imageBytes,
-                        alreadySaved: message['image_saved'] == true,
-                        onSave: onSaveImage,
+                        borderRadius: BorderRadius.circular(
+                          MyAgentTokens.radiusLarge,
+                        ),
                       ),
-                    if (text.isNotEmpty)
-                      SelectableText(
-                        text,
-                        key: ValueKey<String>('conversation-message-$index'),
-                        style: Theme.of(
-                          context,
-                        ).textTheme.bodyMedium?.copyWith(height: 1.45),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (imageAssetId != null && !isUser)
+                            _ConversationImageAssetCard(
+                              key: ValueKey<String>(
+                                'conversation-generated-image-card-$imageAssetId',
+                              ),
+                              assetId: imageAssetId,
+                              requestId: message['request_id']?.toString(),
+                              conversationId: conversationId,
+                              initialBytes: imageBytes,
+                              alreadySaved: message['image_saved'] == true,
+                              onSave: onSaveImage,
+                            ),
+                          if (text.isNotEmpty)
+                            SelectableText(
+                              text,
+                              key: ValueKey<String>(
+                                'conversation-message-$index',
+                              ),
+                              style: Theme.of(
+                                context,
+                              ).textTheme.bodyMedium?.copyWith(height: 1.45),
+                            ),
+                        ],
                       ),
-                  ],
-                ),
+                    ),
+                ],
               ),
             ),
           );
