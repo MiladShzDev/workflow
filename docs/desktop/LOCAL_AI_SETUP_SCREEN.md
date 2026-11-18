@@ -1,3 +1,10 @@
+## 2026-11-17 — Downloaded GGUF packages display their mmproj artifacts
+
+- The managed inventory now returns verified auxiliary projector artifacts separately from runnable GGUF models. Downloaded Models renders each projector as its own clearly labelled **Vision projector** card and identifies the text-generation model(s) in the same completed package.
+- Projector cards are informational only: they cannot be added to Chat or treated as standalone models. The existing main-model Provider registration and Vision sidecar validation remain unchanged.
+- Only regular GGUF files recorded in a completed package manifest and matching the recorded size are exposed. Root-level loose projectors, partial packages, symlinks and unverified files remain excluded.
+- Backend/Flutter regression source is committed; local tests, analyzer, formatter and visual QA are pending. No validation PASS is claimed.
+
 ## 2026-11-17 — GGUF vision projector displayed as a separate Provider artifact
 
 - Main model weights remain the standalone Provider model. A unique adjacent `mmproj` file is stored separately in `configuration.mmproj_path`; it is never combined with the main model path or offered as a second runnable model.
