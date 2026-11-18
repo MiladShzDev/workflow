@@ -112,3 +112,8 @@ A selected Text `ChatModelChip` renders both its specialty label and task-role s
 ### Speech specialty Widget-test navigation — 2026-11-18
 
 The picker renders one active specialty results list at a time. Tests for Speech-to-text and Text-to-speech must select the `stt` and `tts` sidebar entries respectively, then scope assertions to the active results list. They must not scroll a Text specialty list expecting Speech sections from the former stacked layout. Test-only correction: `8946628c860642168548b69ac9fc950ae9ec93d0`; local revalidation pending.
+
+
+### Focused Chat picker validation — 2026-11-18
+
+The developer-reported four-target Flutter regression suite passed **21/21 tests** on main revision `e6fe8495362110cadf723f3c1a83765131813291`, covering Chat model routing, image-generation controls, Agent Home Provider selection and unified image-chat controls. The scoped analyzer over six production/test paths reported **No issues found**. The Speech specialty test file was formatted during the handoff (`dart format` reported one file changed); no separate formatter check-only result was supplied. This closes the focused test and scoped analyzer gates only. Full Desktop tests, macOS visual QA and real local image-generation/inference acceptance remain separate. Exact evidence: `docs/history/VALIDATION_LOG.md`.
