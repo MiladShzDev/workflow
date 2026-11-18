@@ -660,8 +660,10 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
             models.mkdir()
             (models / 'downloaded.gguf').write_bytes(b'gguf')
             (models / 'ignore.bin').write_bytes(b'other')
+            (models / 'mmproj-sidecar.gguf').write_bytes(b'projector')
             try:
                 (models / 'linked.gguf').symlink_to(models / 'downloaded.gguf')
+                (models / 'linked-mmproj-sidecar.gguf').symlink_to(models / 'mmproj-sidecar.gguf')
             except OSError:
                 pass
             app = FastAPI()
@@ -672,6 +674,7 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
             payload = response.json()
             self.assertEqual([item['model_id'] for item in payload['models']], ['downloaded.gguf'])
             self.assertEqual(payload['models'][0]['size_bytes'], 4)
+            self.assertEqual([item['filename'] for item in payload['projectors']], ['mmproj-sidecar.gguf'])
             self.assertFalse(payload['generation_enabled'])
 
     def test_model_inventory_uses_default_private_app_root_without_environment_override(self):
