@@ -74,7 +74,9 @@ Capability metadata has three separate meanings: declared, verified and executab
 ## 5. UX and accessibility
 
 - Picker: modal dialog with title, search field, specialty navigation/sections, model rows, capability/status labels, selected state and close action.
-- Model row: display name, Provider type/local indicator, specialty/capability summary, and clear unavailable reason when not executable.
+- Provider model row: display name, Provider type/local indicator, specialty/capability summary, and clear unavailable reason when not executable.
+- Image-generation model row: repository/model identifier and exact revision from the downloaded local inventory; do not expose filesystem paths. The image specialty empty state points to Local AI Setup for downloading models.
+- The Composer exposes no image-model dropdown; its Generate/Edit action is enabled only for the exact model selected in Add Model.
 - Composer chips: outlined border and restrained outer glow using the specialty accent; active chip uses stronger border/glow and selected semantics. Keep text contrast accessible and avoid colour as the only signal; show specialty label/icon.
 - Empty states distinguish no enabled Providers from enabled Providers that do not declare a supported capability.
 - Responsive layout must wrap chips and retain usable Composer controls at narrow desktop widths.
