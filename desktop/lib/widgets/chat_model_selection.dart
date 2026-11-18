@@ -297,7 +297,7 @@ class ModelSpecialtySidebar extends StatelessWidget {
             child: ListView.separated(
               padding: const EdgeInsets.all(10),
               itemCount: ChatModelSpecialty.all.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 4),
+              separatorBuilder: (_, _) => const SizedBox(height: 4),
               itemBuilder: (context, index) {
                 final specialty = ChatModelSpecialty.all[index];
                 final selected = specialty.id == selectedSpecialtyId;
