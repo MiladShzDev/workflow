@@ -1546,3 +1546,12 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Replaced the text finder with a semantic assertion against the keyed `ChatModelChip` for `local-model`, checking `specialty.id == 'text'` and `taskRoleSummary == 'Text & conversation'`. No Production code changed.
 - Test-only commit: `517076149cde6d86277557e06ccc3b9909014d1e`.
 - **Status: focused test FAIL on developer-reported revision; corrected test has not yet been formatted or rerun.** No PASS is claimed. Next: pull `main`, format the test, rerun the four-target Flutter suite, then run scoped analyzer.
+
+
+## 2026-11-18 — Chat picker Speech specialty test follows active-page navigation (DEVELOPER-REPORTED FAIL; TEST FIX COMMITTED; REVALIDATION PENDING)
+
+- Developer reran the four focused Flutter targets after pulling `c4c1f9c3c`. The Chat picker Widget test failed in `scrollUntilVisible` with `StateError: Bad state: No element` while looking for the scrollable beneath `chat-model-picker-list`.
+- Source review confirmed the test still treated Speech to text, Text to speech & audio output and their model rows as sections in one stacked list. The production picker intentionally mounts only the active specialty page; after reopening with a Text assignment, the active page is Text, so the test's attempt to scroll that page to Speech content was invalid. No Production defect was found.
+- Reworked the test to navigate explicitly to the `stt` sidebar specialty and assert its heading inside the active results list, then navigate to `tts` and assert its heading and Speech Model row. The obsolete cross-specialty `scrollUntilVisible` calls were removed. No Production code changed.
+- Test-only commit: `8946628c860642168548b69ac9fc950ae9ec93d0`.
+- **Status: developer-reported run FAIL; corrected test has not yet been formatted or rerun.** No PASS is claimed. Next: pull `main`, format the test, rerun the four-target Flutter suite, then run scoped analyzer.
