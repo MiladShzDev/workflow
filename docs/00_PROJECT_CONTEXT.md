@@ -5949,3 +5949,8 @@ The developer-reported four-target Flutter run failed to compile because the Cha
 ### Selected Chat model chip assertion follow-up — 2026-11-18
 
 Developer-reported focused Flutter run found two `Text('Text & conversation')` widgets in one selected Text model chip: the specialty label and task-role summary. Updated the Widget test to assert the keyed `ChatModelChip` semantic fields instead of an ambiguous rendered-text count. Test-only commit: `517076149cde6d86277557e06ccc3b9909014d1e`; local rerun pending. See `docs/history/VALIDATION_LOG.md`.
+
+
+### Chat picker Speech specialty test correction — 2026-11-18
+
+Developer-reported Flutter rerun failed because the test attempted to scroll the active Text results ListView to Speech specialty content. The picker mounts only the selected specialty page. Updated the test to navigate to `stt` and `tts` explicitly and assert each page's content. Test-only commit: `8946628c860642168548b69ac9fc950ae9ec93d0`; local rerun pending. See `docs/history/VALIDATION_LOG.md`.
