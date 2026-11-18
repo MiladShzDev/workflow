@@ -363,6 +363,14 @@ void main() {
       expect(
         find.byKey(
           ValueKey<String>(
+            'local-provider-choice-${ProviderDefinitionService.localGgufProviderId(modelId: secondModelId)}-text',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          ValueKey<String>(
             'local-gguf-projector-${looseProjector.path}',
           ),
         ),
@@ -403,7 +411,7 @@ void main() {
     },
   );
 
-    testWidgets('adds a provider through the bundled Web catalog', (tester) async {
+  testWidgets('adds a provider through the bundled Web catalog', (tester) async {
     var getCount = 0;
     Map<String, dynamic>? createdPayload;
 
