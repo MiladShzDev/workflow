@@ -721,8 +721,6 @@ Fresh local AX evidence:
             headers: const {'content-type': 'application/json'},
             body: jsonEncode({
               'model_path': modelPath.trim(),
-              if (mmprojPath?.trim().isNotEmpty == true)
-                'mmproj_path': mmprojPath!.trim(),
               'prompt': prompt,
               'max_tokens': maxTokens,
               'threads': threads,
