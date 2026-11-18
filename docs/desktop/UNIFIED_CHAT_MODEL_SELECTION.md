@@ -1,3 +1,7 @@
+### Add Model image-selection Widget test follow-up — 2026-11-18
+
+Developer-reported test output exposed an ambiguous `Text & conversation` finder (sidebar label plus active heading) and a `pumpAndSettle()` timeout during Add Model dialog entry. The test now scopes the label to the sidebar and uses bounded transition pumps. These are test-only changes; rerun and formatter/analyzer validation remain pending. Commits: `11c4d42c3bc6e14db917d7c36ffb6ff86d52701b`, `ee64cf639b52eca6135b28566cb84f65318f77df`.
+
 ## 2026-11-18 — Image-generation selection consolidated in Add Model
 
 The Image generation & editing specialty now lists downloaded local image-generation models from the managed inventory. Selecting one stores its exact model ID for the active conversation. The Composer image-model dropdown and its empty No image model hint are removed. The unused legacy image-controls widget no longer exposes a model dropdown either; it directs users back to Add Model while retaining the independent image-task selector. Generate/Edit remains gated on an explicit selection. Image understanding remains a separate Provider role.
