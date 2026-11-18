@@ -108,7 +108,7 @@ void main() {
         ..createSync();
       final projector = File('${visionDirectory.path}/visionmmprojf16.gguf')
         ..writeAsBytesSync([4, 5, 6]);
-  
+
       ProviderDefinitionService.setHttpClient(
         MockClient((request) async {
           final body = jsonDecode(request.body) as Map<String, dynamic>;
@@ -121,7 +121,7 @@ void main() {
           return http.Response(jsonEncode(body), 201);
         }),
       );
-  
+
       await ProviderDefinitionService.createLocalGguf(
         modelId: 'Gemma Nested Vision',
         modelPath: model.path,
@@ -168,7 +168,7 @@ void main() {
         ..createSync();
       final projector = File('${visionDirectory.path}/mmproj-model.gguf')
         ..writeAsBytesSync([2]);
-  
+
       ProviderDefinitionService.setHttpClient(
         MockClient((request) async => http.Response(jsonEncode({
           'providers': [{
@@ -181,7 +181,7 @@ void main() {
           }],
         }), 200)),
       );
-  
+
       final provider = (await ProviderDefinitionService.list()).single;
       expect(provider['capabilities'], containsAll(['vision', 'image-input']));
       expect(provider['configuration']['mmproj_path'], projector.path);
