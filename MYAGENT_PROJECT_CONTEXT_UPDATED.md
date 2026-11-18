@@ -1,3 +1,9 @@
+## 2026-11-18 — Selected Chat model chips use concise model names (LOCAL VALIDATION PENDING)
+
+- Composer model chips now present only a friendly model name and its assigned specialty. GGUF labels prefer the configured main-model filename and omit repository namespace, artifact extension, quantization/instruction tags and projector metadata; accessibility labels use the same concise wording.
+- Added regression coverage for the supplied long Gemma GGUF display-name pattern and the two-line `Gemma 3 4B` / `Image understanding` presentation. Provider IDs, task-role selection and dispatch are unchanged.
+- Source commits: `9ef8e06e39104cd6345408643183b54e53fe3a63`, `fa4b7d18ca71ae870d77fac8f9e225bc82f7b518`, `6363010405825c14b4e9d92f144001c0bedf9079`, `4858d2d780e1143f1da731e8fcb56094898de551`; regression commit: `77b7f12273b3c6a013a6b572f91e9c35492b3356`. Local formatter, focused test, analyzer and macOS visual QA remain pending.
+
 ## 2026-11-18 — Chat Composer glass-frame guidance removal (LOCAL VALIDATION PENDING)
 
 - Removed the sentence “Text, image understanding and image creation use their assigned models.” from the glass Composer frame. Selected model chips, role labels and routing behavior are unchanged; the no-selection guidance remains available when no model is assigned.
