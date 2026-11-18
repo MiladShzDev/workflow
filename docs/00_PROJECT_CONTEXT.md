@@ -1,3 +1,8 @@
+## 2026-11-18 — Projector inventory test portability follow-up
+
+- Developer's first local run of `ManagedGGUFModelInventoryTests`: **2 passed, 1 failed** because the test compared a macOS-resolved artifact path with an unresolved temporary root. The test now resolves both paths before calling `relative_to`; production behavior is unchanged.
+- Test-only correction: `f18f1c43bbe0d8ed3b141cd1c631423afbd17f0b`. Focused local revalidation is pending; the batch remains unvalidated.
+
 ## 2026-11-17 — Local AI Setup downloaded projector visibility (SOURCE COMMITTED; VALIDATION PENDING)
 
 
