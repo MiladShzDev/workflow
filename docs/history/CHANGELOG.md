@@ -1,5 +1,11 @@
 ## 2026-11-18 — Repair Provider service parse failure and Chat tab overflow
 
+## 2026-11-18 — Remove remaining duplicate ProviderDefinitionService tail
+
+- The developer-reported macOS test run after `5674b57d5` exposed a second, much larger duplicate method block after the service class terminator. Removed that entire orphaned tail while preserving the valid in-class implementation. The resulting source ends at the single class-closing brace.
+- Fix commit: b8cdb70d6d0aff9ba754c7cd6fd398adff8e17d3. Local focused Flutter revalidation, formatter and analyzer remain pending; no PASS is claimed.
+
+
 - Removed a duplicated orphaned code fragment after the closing brace of ProviderDefinitionService that caused Dart parse failures and cascading unresolved-member errors.
 - Changed Chat specialty-tab content to a scrollable ListView to prevent vertical overflow in the constrained dialog viewport.
 - Fix commits: `3bab4e5a565e298fbb9bc571907eb93a935816b9` and `dee768a7cb198bd872ee3d1539729cc81cc45676`. Local Flutter revalidation, formatting, analyzer and macOS visual QA remain pending.
