@@ -943,3 +943,8 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 ### Selected Chat model chip semantics correction — 2026-11-18
 
 The regex finder still found no semantics node on the developer's rerun, so the issue was not merely label matching. Updated `ChatModelChip` to create an explicit semantics container and explicit child nodes, keeping the chip label/selected state distinct from the nested remove button. Restored exact accessible-label matching in the Widget test. Production commit: `ff1b98ec0f6f6e769a69c287be10c0c08cf29027`; local formatter/test/analyzer rerun pending, no PASS claimed.
+
+
+### Chat chip semantics test follow-up — 2026-11-18
+
+The `find.bySemanticsLabel` finder continued to return zero matches on `987f621c5`. The Widget regression now verifies the keyed chip's own `Semantics` widget configuration directly: exact label, explicit container and explicit child nodes. Also fixed the informational scoped analyzer lint in `main.dart` using interpolation. Local formatter/test/analyzer rerun pending; no PASS claimed.
