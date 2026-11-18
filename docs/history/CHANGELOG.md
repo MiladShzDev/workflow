@@ -1,3 +1,8 @@
+## 2026-11-18 — Remove task-routing sentence from Chat glass frame
+
+- Removed the redundant task-routing sentence from the glass Composer frame while retaining selected-model chips, task-role labels and all model assignment/routing behavior.
+- Updated the focused Provider-selector Widget assertion. Local validation remains pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Restore stable Chat picker scroll target
 
 - Added the `chat-model-picker-list` key to the active Provider specialty results `ListView`, restoring the Widget test's stable scroll target for reaching off-screen Vision candidates. No selection, capability filtering or routing behavior changed.
