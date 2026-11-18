@@ -71,11 +71,14 @@ class GGUFVisionInferenceService:
                     if not (current / name).is_symlink()
                 )
                 for filename in sorted(filenames, key=str.lower):
+                    candidate = current / filename
                     if (
-                        Path(filename).suffix.lower() == ".gguf"
-                        and is_auxiliary_gguf_artifact(filename)
+                        candidate.is_symlink()
+                        or Path(filename).suffix.lower() != ".gguf"
+                        or not is_auxiliary_gguf_artifact(filename)
                     ):
-                        candidates.append(current / filename)
+                        continue
+                    candidates.append(candidate)
         except OSError as exc:
             raise GGUFVisionInferenceError("mmproj_inventory_unavailable") from exc
         if not candidates:
