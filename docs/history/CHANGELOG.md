@@ -799,3 +799,12 @@
 - Replaced the damaged method with a complete fail-closed filename-family matcher and added direct regression coverage: `dolphin3-ollama.gguf` must not pair with `mmproj-Qwen3.8-27B-F16.gguf`; matching Qwen3.8 names must pair.
 - Repair commit: `a6e5ddcfe0d292ad16023cbab707bd04237f437f`; regression test commit: `8d57cecc1459a88e5dbe687f87840e871c4fe3cf`.
 - **Local verification remains pending.** Please pull `main`, run focused Flutter tests and `flutter run -d macos`; no build/test PASS is claimed from this environment.
+
+
+## 2026-11-18 — Provider specialty TabBar focused validation
+
+- Developer-reported focused Provider-panel Widget test passed **9/9** on pulled revision `9b6cfdb4d`.
+- The targeted Dart formatter check passed after formatting the test file; the final run reported **0 changed**.
+- Scoped Flutter analyzer for `provider_panel.dart` and `provider_panel_dynamic_test.dart` passed with **no issues found**.
+- This closes the focused Provider specialty Widget, formatter and scoped analyzer gates only. Full Desktop, visual QA and real local inference acceptance remain separate.
+- Exact commands and evidence provenance: `docs/history/VALIDATION_LOG.md`.
