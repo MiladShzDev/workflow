@@ -3474,8 +3474,12 @@ class AgentHome extends StatelessWidget {
               color: MyAgentTokens.surfaceInset,
               borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
             ),
-            child: TextField(
-              controller: controller,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisSize: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: controller,
               minLines: 2,
               maxLines: 6,
               textCapitalization: TextCapitalization.sentences,
@@ -3494,153 +3498,10 @@ class AgentHome extends StatelessWidget {
                 if (!taskRunning) onSend();
               },
             ),
-          ),
-          if (selectedProviderIds.isNotEmpty)
-            Padding(
-              key: const ValueKey<String>('chat-selected-model-rail'),
-              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-              child: Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: providers
-                    .where((provider) =>
-                        selectedProviderIds.contains(
-                          provider['id']?.toString(),
-                        ))
-                    .map((provider) {
-                      final providerId = provider['id']?.toString() ?? '';
-                      final assignedRoles = selectedProviderByTask.entries
-                          .where((entry) => entry.value == providerId)
-                          .map((entry) => entry.key)
-                          .toList(growable: false);
-                      final specialty = ChatModelSpecialty.all.firstWhere(
-                        (item) => item.id == (assignedRoles.contains('vision')
-                            ? 'vision'
-                            : 'text'),
-                      );
-                      final taskRoleSummary = assignedRoles
-                          .map((role) => role == 'vision'
-                              ? 'Image understanding'
-                              : 'Text & conversation')
-                          .join(' · ');
-                      return ChatModelChip(
-                        key: ValueKey<String>('chat-model-chip-$providerId'),
-                        label: _providerModelLabel(provider),
-                        specialty: specialty,
-                        taskRoleSummary: taskRoleSummary,
-                        active: true,
-                        enabled: !taskRunning,
-                        onTap: null,
-                        onRemove: () {
-                          final next = Map<String, String>.from(selectedProviderByTask)
-                            ..removeWhere((task, id) => id == providerId);
-                          onSelectedProviderByTaskChanged?.call(next);
-                        },
-                      );
-                    })
-                    .toList(growable: false),
-              ),
-            ),
-          if (selectedProviderIds.isNotEmpty)
-            const Padding(
-              padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
-              child: Text(
-                'Text, image understanding and image creation use their assigned models.',
-                key: ValueKey<String>('chat-task-routing-guidance'),
-                style: TextStyle(
-                  color: MyAgentTokens.textMuted,
-                  fontSize: 10,
-                ),
-              ),
-            )
-          else if (!providersLoading && providers.isNotEmpty)
-            const Padding(
-              padding: EdgeInsets.fromLTRB(10, 0, 10, 8),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Select one model per task type to keep routing unambiguous.',
-                  key: ValueKey<String>('chat-model-selection-guidance'),
-                  style: TextStyle(
-                    color: MyAgentTokens.textMuted,
-                    fontSize: 11,
-                  ),
-                ),
-              ),
-            ),
-          if (selectedImageSourceLabel != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
-              child: Row(
-                children: [
-                  const Icon(Icons.photo_library_outlined, size: 15),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      selectedImageSourceLabel!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  IconButton(
-                    key: const ValueKey<String>('chat-saved-image-clear'),
-                    tooltip: 'Clear saved image source',
-                    onPressed: taskRunning ? null : onClearSavedImage,
-                    icon: const Icon(Icons.close_rounded, size: 15),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                ],
-              ),
-            ),
-          if (imageProgressLabel != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 2, 10, 6),
-              child: Text(
-                imageProgressLabel!,
-                key: const ValueKey<String>('chat-image-progress'),
-                style: const TextStyle(
-                  color: MyAgentTokens.textSecondary,
-                  fontSize: 11,
-                ),
-              ),
-            ),
-          if (pendingAttachmentImageBytes != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: _PendingImageAttachmentPreview(
-                  bytes: pendingAttachmentImageBytes!,
-                  onRemove: onClearAttachment,
-                ),
-              ),
-            )
-          else if (pendingAttachmentName != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
-              child: Row(
-                children: [
-                  const Icon(Icons.attach_file_rounded, size: 16),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      pendingAttachmentName!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  IconButton(
-                    key: const ValueKey<String>('chat-attachment-clear'),
-                    tooltip: 'Remove selected attachment',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: onClearAttachment,
-                    icon: const Icon(Icons.close_rounded, size: 16),
-                  ),
-                ],
-              ),
-            ),
-          const SizedBox(height: 4),
-          LayoutBuilder(
+            const SizedBox(height: 4),
+            Container(
+              key: const ValueKey<String>('chat-composer-actions'),
+              child: LayoutBuilder(
             builder: (context, constraints) {
               final compact = constraints.maxWidth < 420;
               const circle = Size(42, 42);
@@ -3861,7 +3722,156 @@ class AgentHome extends StatelessWidget {
                 ],
               );
             },
+              ),
+                ),
+              ],
+            ),
           ),
+          if (selectedProviderIds.isNotEmpty)
+            Padding(
+              key: const ValueKey<String>('chat-selected-model-rail'),
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: providers
+                    .where((provider) =>
+                        selectedProviderIds.contains(
+                          provider['id']?.toString(),
+                        ))
+                    .map((provider) {
+                      final providerId = provider['id']?.toString() ?? '';
+                      final assignedRoles = selectedProviderByTask.entries
+                          .where((entry) => entry.value == providerId)
+                          .map((entry) => entry.key)
+                          .toList(growable: false);
+                      final specialty = ChatModelSpecialty.all.firstWhere(
+                        (item) => item.id == (assignedRoles.contains('vision')
+                            ? 'vision'
+                            : 'text'),
+                      );
+                      final taskRoleSummary = assignedRoles
+                          .map((role) => role == 'vision'
+                              ? 'Image understanding'
+                              : 'Text & conversation')
+                          .join(' · ');
+                      return ChatModelChip(
+                        key: ValueKey<String>('chat-model-chip-$providerId'),
+                        label: _providerModelLabel(provider),
+                        specialty: specialty,
+                        taskRoleSummary: taskRoleSummary,
+                        active: true,
+                        enabled: !taskRunning,
+                        onTap: null,
+                        onRemove: () {
+                          final next = Map<String, String>.from(selectedProviderByTask)
+                            ..removeWhere((task, id) => id == providerId);
+                          onSelectedProviderByTaskChanged?.call(next);
+                        },
+                      );
+                    })
+                    .toList(growable: false),
+              ),
+            ),
+          if (selectedProviderIds.isNotEmpty)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(12, 0, 12, 8),
+              child: Text(
+                'Text, image understanding and image creation use their assigned models.',
+                key: ValueKey<String>('chat-task-routing-guidance'),
+                style: TextStyle(
+                  color: MyAgentTokens.textMuted,
+                  fontSize: 10,
+                ),
+              ),
+            )
+          else if (!providersLoading && providers.isNotEmpty)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(10, 0, 10, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Select one model per task type to keep routing unambiguous.',
+                  key: ValueKey<String>('chat-model-selection-guidance'),
+                  style: TextStyle(
+                    color: MyAgentTokens.textMuted,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+            ),
+          if (selectedImageSourceLabel != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+              child: Row(
+                children: [
+                  const Icon(Icons.photo_library_outlined, size: 15),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      selectedImageSourceLabel!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey<String>('chat-saved-image-clear'),
+                    tooltip: 'Clear saved image source',
+                    onPressed: taskRunning ? null : onClearSavedImage,
+                    icon: const Icon(Icons.close_rounded, size: 15),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ],
+              ),
+            ),
+          if (imageProgressLabel != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 2, 10, 6),
+              child: Text(
+                imageProgressLabel!,
+                key: const ValueKey<String>('chat-image-progress'),
+                style: const TextStyle(
+                  color: MyAgentTokens.textSecondary,
+                  fontSize: 11,
+                ),
+              ),
+            ),
+          if (pendingAttachmentImageBytes != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: _PendingImageAttachmentPreview(
+                  bytes: pendingAttachmentImageBytes!,
+                  onRemove: onClearAttachment,
+                ),
+              ),
+            )
+          else if (pendingAttachmentName != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+              child: Row(
+                children: [
+                  const Icon(Icons.attach_file_rounded, size: 16),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      pendingAttachmentName!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey<String>('chat-attachment-clear'),
+                    tooltip: 'Remove selected attachment',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onClearAttachment,
+                    icon: const Icon(Icons.close_rounded, size: 16),
+                  ),
+                ],
+              ),
+            ),
+
         ],
       ),
     );
