@@ -322,7 +322,15 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byKey(const ValueKey<String>('chat-model-selection-dialog')), findsOneWidget);
-    expect(find.text('Text & conversation'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(
+          const ValueKey<String>('chat-model-specialty-sidebar'),
+        ),
+        matching: find.text('Text & conversation'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Coding'), findsOneWidget);
     expect(find.text('Web Alpha'), findsOneWidget);
     // The same Provider appears once in Text and once in Coding because it declares both capabilities.
