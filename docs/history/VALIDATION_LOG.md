@@ -1,3 +1,12 @@
+## 2026-11-18 — Vision selected-model chip assertion follow-up (FAIL; test-only correction committed; local revalidation pending)
+
+- Developer ran `flutter test test/screens/agent_home_provider_selector_test.dart` from `desktop/` after fast-forwarding `main` to `560eccc3e`. The run reached the selected-model rail and failed at line 391: `find.text('Image understanding')` expected one match but found three Text widgets.
+- Repository inspection confirmed the assertion was too broad: the selected Vision chip exposes its specialty and task-role summary as separate presentation fields, and the phrase also occurs elsewhere in the rendered chat surface. The test should validate the keyed `ChatModelChip` contract rather than count a repeated display string.
+- Replaced the global text-count assertion with direct inspection of `chat-model-chip-local-vision`, asserting `specialty.id == 'vision'` and `taskRoleSummary == 'Image understanding'`. Kept the accessible-label assertion for `Gemma 3 4B, Image understanding`. Production UI, Provider identity and routing are unchanged.
+- Test-only commit: `54eb52a183d9a93c4826fad81326af583ae65b3d`.
+- **Status: developer-reported focused test FAIL on the prior revision; correction is committed but has not been rerun locally.** Formatter, focused test and scoped analyzer evidence for the correction are pending. No PASS is claimed.
+- Next local commands from `desktop/`: `dart format test/screens/agent_home_provider_selector_test.dart`; `flutter test test/screens/agent_home_provider_selector_test.dart`; `flutter analyze lib/main.dart lib/widgets/chat_model_selection.dart test/screens/agent_home_provider_selector_test.dart`.
+
 ## 2026-11-18 — Repair malformed Desktop Chat source (SOURCE REPAIRED; LOCAL VALIDATION PENDING)
 
 - Developer-provided `flutter test` output showed `desktop/lib/main.dart` contained repeated UI class declarations and truncated/multiline `RegExp` expressions. Repository inspection confirmed the malformed expansion entered in commit `9ef8e06e39104cd6345408643183b54e53fe3a63` (+5,081/-66 lines in `main.dart`).
