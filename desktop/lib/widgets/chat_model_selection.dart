@@ -957,12 +957,10 @@ class ChatModelChip extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       selected: active,
-      label: '$label, ${specialty.label}, selected and available for matching tasks',
-      child: Tooltip(
-        message: 'Selected for matching Chat tasks',
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
+      label: '$label, ${taskRoleSummary ?? specialty.label}',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
             borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
             onTap: enabled ? onTap : null,
             child: AnimatedContainer(
@@ -1018,7 +1016,6 @@ class ChatModelChip extends StatelessWidget {
             ],
           ),
             ),
-          ),
         ),
       ),
     );
