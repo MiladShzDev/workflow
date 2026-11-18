@@ -5961,3 +5961,10 @@ Developer-reported Flutter rerun failed because the test attempted to scroll the
 - Developer-reported focused Flutter regression command passed **21/21 tests** on revision `e6fe8495362110cadf723f3c1a83765131813291`: Chat model router, Chat image-generation controls, Agent Home Provider selector and unified image-chat controls.
 - Scoped analyzer over six related production/test paths: **No issues found**. The Speech specialty test file was formatted; `dart format` reported one file changed. No separate formatter check-only result was supplied.
 - Evidence is recorded in `docs/history/VALIDATION_LOG.md`; this closes only the focused test and scoped analyzer gates, not full Desktop, visual QA or real local inference acceptance.
+
+
+## 2026-11-18 — Sent Chat image presentation update (LOCAL VALIDATION PENDING)
+
+- User-attached images render outside the user message bubble in the active Chat timeline; optional user prompt text is shown separately. The Composer preview is unchanged.
+- Image submission requires a non-empty user-authored prompt; no default image-analysis instruction is injected.
+- Focused Widget regression coverage was added. Local formatter, test, analyzer and macOS visual QA are pending in `docs/history/VALIDATION_LOG.md`.
