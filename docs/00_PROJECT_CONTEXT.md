@@ -1,5 +1,11 @@
 ## 2026-11-18 — Provider service parse and Chat specialty viewport fixes
 
+## 2026-11-18 — ProviderDefinitionService parse correction follow-up
+
+- Removed the remaining duplicate method block that was still located after the class closing brace. The earlier cleanup was incomplete; the developer-reported test output demonstrated that static methods were still parsed at top level.
+- Source fix: b8cdb70d6d0aff9ba754c7cd6fd398adff8e17d3. Local focused revalidation, formatting and analyzer remain pending. See `docs/history/VALIDATION_LOG.md`.
+
+
 - Corrected a malformed duplicate fragment after the ProviderDefinitionService class terminator, which caused Dart compilation to fail.
 - Made Chat specialty-tab pages vertically scrollable after the focused Widget test reported a 7 px RenderFlex overflow.
 - Fixes are committed on `main`; local Flutter revalidation, formatting, analyzer and macOS visual QA are pending. See `docs/history/VALIDATION_LOG.md`.
