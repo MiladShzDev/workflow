@@ -1,3 +1,9 @@
+## 2026-11-18 — Correct Add Model image-selection Widget test failures
+
+- Scoped the duplicate `Text & conversation` test finder to the specialty sidebar; both sidebar label and active results heading remain intentionally visible.
+- Replaced `pumpAndSettle()` in the image-selection Widget test with bounded 500 ms pumps to avoid waiting indefinitely on ongoing UI animations.
+- Test-only commits: `11c4d42c3bc6e14db917d7c36ffb6ff86d52701b`, `ee64cf639b52eca6135b28566cb84f65318f77df`. Developer rerun, formatter and analyzer remain pending; see Validation Log.
+
 ## 2026-11-18 — Move image-generation model selection into Add Model
 
 - The Image generation & editing specialty in Chat → Add Model now lists downloaded local image-generation models and selects one exact model revision for the active conversation.
