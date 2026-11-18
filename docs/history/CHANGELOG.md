@@ -1,3 +1,9 @@
+## 2026-11-17 — Show downloaded mmproj artifacts in Local AI Setup
+
+- Extended the managed GGUF inventory with a separate verified projector list, preserving the runnable-model list and package-to-model association.
+- Added dedicated Vision projector cards to Settings → Local AI Setup → Downloaded Models. Cards show the actual projector filename and related package model(s), and explicitly cannot be added to Chat.
+- Added Backend inventory and Desktop service regression coverage. Local validation is pending; no PASS is claimed.
+
 ## 2026-11-17 — Picker test finder scope correction
 
 ## 2026-11-17 — Picker test finder scope correction
