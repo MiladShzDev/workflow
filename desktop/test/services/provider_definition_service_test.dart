@@ -129,6 +129,75 @@ void main() {
       );
     });
 
+  test(
+    'createLocalGguf accepts an explicitly selected projector among multiple package sidecars',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'gguf-explicit-multi-projector-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final model = File('${directory.path}/qwen-main.gguf')
+        ..writeAsBytesSync([1, 2, 3]);
+      final selected = File('${directory.path}/mmproj-qwen.gguf')
+        ..writeAsBytesSync([4, 5, 6]);
+      File('${directory.path}/mmproj-other.gguf')
+        ..writeAsBytesSync([7, 8, 9]);
+
+      ProviderDefinitionService.setHttpClient(
+        MockClient((request) async {
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          expect(body['configuration']['model_path'], model.path);
+          expect(body['configuration']['mmproj_path'], selected.path);
+          expect(body['capabilities'], containsAll(['vision', 'image-input']));
+          return http.Response(jsonEncode(body), 201);
+        }),
+      );
+
+      await ProviderDefinitionService.createLocalGguf(
+        modelId: 'Qwen Vision · mmproj-qwen.gguf',
+        modelPath: model.path,
+        projectorPath: selected.path,
+      );
+    },
+  );
+
+  test(
+    'list preserves a valid explicitly configured projector when package has multiple sidecars',
+    () async {
+      final directory = await Directory.systemTemp.createTemp(
+        'gguf-explicit-list-',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      final model = File('${directory.path}/qwen-main.gguf')
+        ..writeAsBytesSync([1]);
+      final selected = File('${directory.path}/mmproj-qwen.gguf')
+        ..writeAsBytesSync([2]);
+      File('${directory.path}/mmproj-other.gguf')
+        ..writeAsBytesSync([3]);
+
+      ProviderDefinitionService.setHttpClient(
+        MockClient((request) async => http.Response(jsonEncode({
+          'providers': [{
+            'id': 'qwen-vision',
+            'display_name': 'Qwen Vision',
+            'provider_type': 'local',
+            'enabled': true,
+            'capabilities': ['chat', 'text-generation', 'vision', 'image-input'],
+            'configuration': {
+              'model_kind': 'gguf',
+              'model_path': model.path,
+              'mmproj_path': selected.path,
+            },
+          }],
+        }), 200)),
+      );
+
+      final provider = (await ProviderDefinitionService.list()).single;
+      expect(provider['capabilities'], containsAll(['vision', 'image-input']));
+      expect(provider['configuration']['mmproj_path'], selected.path);
+    },
+  );
+
   test('list enriches legacy GGUF providers when one adjacent projector exists', () async {
     final directory = await Directory.systemTemp.createTemp('gguf-vision-list-');
     addTearDown(() => directory.delete(recursive: true));
@@ -206,7 +275,6 @@ void main() {
           'configuration': {
             'model_kind': 'gguf',
             'model_path': model.path,
-            'mmproj_path': '${directory.path}/mmproj-a.gguf',
             'capability_profile': {
               'source': 'manual',
               'capabilities': ['chat', 'text-generation', 'vision', 'image-input'],
