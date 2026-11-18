@@ -1,3 +1,9 @@
+## 2026-11-18 — GGUF focused Desktop and Backend validation PASS
+
+- Developer-reported focused Flutter validation passed **103 tests** on `main` revision `0b8b48dc2`; the five Provider, artifact-policy, inference-service and Chat-router targets all loaded and passed.
+- Developer-reported focused Backend validation passed **15 tests** on pulled `main` revision `aff3945b3`: `tests/test_gguf_vision_inference.py` plus `NativeInferenceGGUFVisionApiTests`. One non-failing AnyIO `PytestRemovedIn10Warning` was emitted.
+- These results close the reported focused Desktop/Backend regression suites only. Full suites, analyzer/formatter, real GGUF image inference, packaged runtime verification and macOS visual QA remain open. Evidence: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — GGUF request-scope focused Flutter validation PASS
 
 - Developer-reported local macOS run after pulling `main` revision `0b8b48dc2`: the focused Provider panel, Provider definition, GGUF artifact policy, native inference service and Chat model router test targets all passed (**103 tests**).
