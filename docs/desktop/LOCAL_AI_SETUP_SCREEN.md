@@ -576,3 +576,14 @@ Result: **10 tests passed** (`00:02 +10: All tests passed!`). This is focused Wi
 - Replaced the damaged method with a complete fail-closed filename-family matcher and added direct regression coverage: `dolphin3-ollama.gguf` must not pair with `mmproj-Qwen3.8-27B-F16.gguf`; matching Qwen3.8 names must pair.
 - Repair commit: `a6e5ddcfe0d292ad16023cbab707bd04237f437f`; regression test commit: `8d57cecc1459a88e5dbe687f87840e871c4fe3cf`.
 - **Local verification remains pending.** Please pull `main`, run focused Flutter tests and `flutter run -d macos`; no build/test PASS is claimed from this environment.
+
+
+### Specialty tab navigation — focused validation (2026-11-18)
+
+Developer-reported local validation on pulled revision `9b6cfdb4d`:
+
+- `flutter test test/screens/provider_panel_dynamic_test.dart`: **9/9 passed**.
+- `dart format --output=none --set-exit-if-changed test/screens/provider_panel_dynamic_test.dart`: PASS after running `dart format test/screens/provider_panel_dynamic_test.dart`; final formatter output was 0 changed.
+- `flutter analyze lib/screens/provider_panel.dart test/screens/provider_panel_dynamic_test.dart`: PASS — no issues found.
+
+This validates the focused Provider-panel specialty-tab Widget test and the scoped formatting/analyzer checks only. It is not a full Desktop suite or visual/device acceptance result. See `docs/history/VALIDATION_LOG.md`.
