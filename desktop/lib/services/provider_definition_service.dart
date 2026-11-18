@@ -445,19 +445,6 @@ class ProviderDefinitionService {
     }
   }
 }
-), '');
-      final match = RegExp(r'^([a-z]+[0-9]*)').firstMatch(name);
-      final key = match?.group(1);
-      return key == null || key.length < 4 ? null : key;
-    }
-
-    final modelFamily = familyKey(modelPath);
-    final projectorFamily = familyKey(projectorFilename, projector: true);
-    return modelFamily != null &&
-        projectorFamily != null &&
-        modelFamily == projectorFamily;
-  }
-
   /// Validates one explicitly selected projector within the main model package.
   /// Unlike automatic discovery, this permits multiple sidecars when the user
   /// has selected the exact projector for this Provider.
