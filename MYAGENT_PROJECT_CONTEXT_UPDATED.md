@@ -740,3 +740,10 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - Final review also preserves the inventory-selected projector path spelling while validating its resolved in-package target, and adds Desktop regressions for nested-projector Provider creation and list-time Vision capability enrichment. Latest related commits: `b7b496406841cb297be0b540681db1e214f48ed1`, `9b7a164f72cc11e754dc275fca3ac1f50afd3f85`, `4fa1e1518d52b9328e911b031beb7b303424064`.
 - Final protocol wording sync: loose-projector fallback is documented as the same strict recursive package-scoped lookup (`b134e9b5801efe37e554648f961211c4d99ab7e6`).
 - Desktop regression test trailing-whitespace cleanup: `a69263bf3b98c3ae32aa11b48d89710fda6fcccf`.
+
+
+## 2026-11-18 — Chat Text/Vision role-independence focused validation
+
+- Developer reported a successful local focused Flutter run: **105/105 tests passed** on pulled main revision prefix `d74bf0bc3`.
+- The selected five targets cover chat model routing, provider-panel widgets, provider definitions, GGUF artifact policy and native inference service. This is not a full-suite/analyzer/formatter/visual-QA or real-inference claim.
+- Evidence is recorded in `docs/history/VALIDATION_LOG.md`.
