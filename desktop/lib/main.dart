@@ -3587,17 +3587,26 @@ class AgentHome extends StatelessWidget {
                                 validSelections[entry.key] = entry.value;
                               }
                             }
-                            final selected = await showDialog<Map<String, String>>(
-                              context: context,
-                              barrierDismissible: true,
-                              builder: (dialogContext) =>
-                                  ChatModelSelectionDialog(
-                                    providers: availableProviders,
-                                    selectedProviderByTask: validSelections,
-                                  ),
-                            );
+                            final selected =
+                                await showDialog<ChatModelSelectionResult>(
+                                  context: context,
+                                  barrierDismissible: true,
+                                  builder: (dialogContext) =>
+                                      ChatModelSelectionDialog(
+                                        providers: availableProviders,
+                                        selectedProviderByTask: validSelections,
+                                        imageModels: imageModels,
+                                        selectedImageModelId:
+                                            selectedImageModelId,
+                                      ),
+                                );
                             if (selected != null) {
-                              onSelectedProviderByTaskChanged?.call(selected);
+                              onSelectedProviderByTaskChanged?.call(
+                                selected.selectedProviderByTask,
+                              );
+                              onImageModelChanged?.call(
+                                selected.selectedImageModelId,
+                              );
                             }
                           },
                     icon: const Icon(Icons.add_rounded, size: 17),
@@ -3623,34 +3632,7 @@ class AgentHome extends StatelessWidget {
                   final hasSelectedImageModel = imageModels.any(
                     (model) => model['model_id'] == selectedImageModelId,
                   );
-                  final imageModelSelector = SizedBox(
-                    width: 168,
-                    child: DropdownButton<String>(
-                      key: const ValueKey<String>('chat-image-model-selector'),
-                      isExpanded: true,
-                      value: imageModels.any(
-                        (model) => model['model_id'] == selectedImageModelId,
-                      )
-                          ? selectedImageModelId
-                          : null,
-                      hint: Text(
-                        imageModels.isEmpty ? 'No image model' : 'Image model',
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      items: imageModels.map((model) {
-                        final id = model['model_id'] as String;
-                        return DropdownMenuItem<String>(
-                          value: id,
-                          child: Text(id, maxLines: 1, overflow: TextOverflow.ellipsis),
-                        );
-                      }).toList(growable: false),
-                      onChanged: taskRunning || imageModels.isEmpty
-                          ? null
-                          : onImageModelChanged,
-                    ),
-                  );
                   final imageActions = [
-                    imageModelSelector,
                     IconButton(
                       key: const ValueKey<String>('chat-image-generate'),
                       tooltip: 'Generate or edit image with the selected image model',
