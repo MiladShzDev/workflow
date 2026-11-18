@@ -1,3 +1,9 @@
+## 2026-11-18 — Add Model image-selection Widget test follow-up (LOCAL REVALIDATION PENDING)
+
+- Developer-reported focused Flutter run found two test-only issues: an ambiguous specialty-label finder and an unbounded `pumpAndSettle()` timeout.
+- Corrected the finder to target the sidebar subtree and changed the image-selection test to bounded transition pumps. No production behavior changed.
+- Test commits: `11c4d42c3bc6e14db917d7c36ffb6ff86d52701b`, `ee64cf639b52eca6135b28566cb84f65318f77df`. Rerun pending; details in `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Chat image-generation model selection moved into Add Model (LOCAL VALIDATION PENDING)
 
 - Chat → Add Model → Image generation & editing now lists downloaded local image-generation models and selects the exact model revision for the active conversation.
