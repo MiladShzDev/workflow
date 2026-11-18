@@ -183,9 +183,7 @@ class ProviderDefinitionService {
           FileSystemEntity.typeSync(detectedProjector, followLinks: false) !=
               FileSystemEntityType.file ||
           !projector.existsSync() ||
-          projector.lengthSync() <= 0 ||
-          projector.parent.absolute.path !=
-              File(normalizedPath).parent.absolute.path) {
+          projector.lengthSync() <= 0) {
         throw ArgumentError(
           'The mmproj sidecar must be the unique readable, non-empty GGUF projector inside the main model package.',
         );
