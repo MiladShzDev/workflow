@@ -359,7 +359,12 @@ void main() {
       expect(find.text('Image understanding'), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('local-provider-specialty-text')), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('local-provider-specialty-vision')), findsNothing);
-      await tester.tap(find.text('Image understanding').last);
+      final visionTab = find.text('Image understanding').last;
+      // The specialty TabBar is horizontally scrollable; a text finder can
+      // locate an off-screen tab whose center is behind the modal barrier.
+      await tester.ensureVisible(visionTab);
+      await tester.pumpAndSettle();
+      await tester.tap(visionTab);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey<String>('local-provider-specialty-vision')), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('local-provider-specialty-text')), findsNothing);
