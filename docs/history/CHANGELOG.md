@@ -939,3 +939,8 @@
 - Changed the selected Chat chip accessibility regression to assert the exact label and explicit semantics-container configuration directly on the keyed widget, avoiding a test finder that repeatedly returned no node.
 - Replaced string concatenation with interpolation in the local model label helper to address the informational scoped analyzer lint without changing output.
 - Local formatter, focused Widget test and scoped analyzer revalidation pending.
+
+
+## 2026-11-18 — Correct Chat chip semantics test property access
+
+- Updated the regression to read the accessible label through `Semantics.properties.label`, matching Flutter's widget API. Local focused test and analyzer revalidation pending.
