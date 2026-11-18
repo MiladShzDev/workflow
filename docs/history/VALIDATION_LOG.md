@@ -1565,3 +1565,16 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Scoped analyzer from `desktop/`: `flutter analyze lib/main.dart lib/widgets/chat_model_selection.dart lib/widgets/unified_image_chat_controls.dart test/screens/agent_home_provider_selector_test.dart test/widgets/chat_image_generation_controls_test.dart test/unified_image_chat_controls_test.dart` — exact result: `No issues found! (ran in 2.1s)` (**6 items analyzed**).
 - Evidence provenance: command output supplied by the developer; no Flutter test/analyzer command was executed by the assistant. Dependency resolution noted 22 newer package versions outside current constraints; no dependency upgrades were performed.
 - **Status: focused four-target Flutter tests PASS (21/21); scoped six-item analyzer PASS.** This does not establish full Desktop-suite coverage, a full-project analyzer pass, a clean formatter check, macOS visual QA, or real local image-generation/inference acceptance. The test suite is focused regression coverage for Chat model routing, Add Model image-generation controls, Agent Home Provider selection and unified image-chat controls.
+
+
+## 2026-11-18 — Sent Chat image presentation and explicit prompt ownership (LOCAL VALIDATION PENDING)
+
+- Scope: ordinary Chat user-image presentation only. The sent image is now rendered outside the user message bubble/card; any user-authored prompt remains in a separate text bubble. The pending Composer preview is unchanged.
+- Sending an image with an empty prompt is blocked with guidance to enter the intended question. Removed the automatic Persian image-analysis prompt; no default instruction is sent on the user's behalf.
+- Added ConversationTimeline Widget regression coverage for image-outside-bubble and image-only layout.
+- Local validation required from `desktop/`:
+  - `dart format --output=none --set-exit-if-changed lib/main.dart lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`
+  - `flutter test test/widgets/conversation_timeline_test.dart`
+  - `flutter analyze lib/main.dart lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`
+  - Rebuild/run macOS and visually verify sent-image layout, prompt separation and unchanged Composer preview.
+- **Status: NOT RUN locally; no PASS is claimed.**
