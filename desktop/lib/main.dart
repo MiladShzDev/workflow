@@ -3333,77 +3333,5092 @@ class AgentHome extends StatelessWidget {
   });
 
   String _providerModelLabel(Map<String, dynamic> provider) {
-    var label =
-        (provider['display_name']?.toString() ??
+    final configuration = provider['configuration'];
+    final modelKind = configuration is Map
+        ? configuration['model_kind']?.toString()
+        : null;
+    final configuredPath = configuration is Map
+        ? configuration['model_path']?.toString().trim()
+        : null;
+    var label = modelKind == 'gguf' &&
+            configuredPath != null &&
+            configuredPath.isNotEmpty
+        ? configuredPath.split('/').last
+        : (provider['display_name']?.toString() ??
                 provider['id']?.toString() ??
                 '')
             .trim();
-    const prefixes = <String>[
-      'Hugging Face · ',
-      'Ollama Library · ',
-      'Ollama · ',
-      'GGUF · ',
-      'Model Library · ',
-    ];
-    const suffixes = <String>[
-      ' (Ollama Library)',
-      ' · Ollama Library',
-      '-ollama-library',
-      ' (Hugging Face)',
-      ' · Hugging Face',
-      '-hugging-face',
-      '-huggingface',
-      ' (Model Library)',
-      ' · Model Library',
-      '-model-library',
-      ' (GGUF)',
-      ' · GGUF',
-      ' (GGML)',
-      ' · GGML',
-      ' (Ollama)',
-      ' · Ollama',
-      '-ollama',
-    ];
-    const extensions = <String>[
-      '.safetensors',
-      '.gguf',
-      '.ggml',
-      '.onnx',
-      '.bin',
-      '.pth',
-      '.pt',
-    ];
 
-    var changed = true;
-    while (changed && label.isNotEmpty) {
-      changed = false;
-      for (final prefix in prefixes) {
-        if (label.toLowerCase().startsWith(prefix.toLowerCase())) {
-          label = label.substring(prefix.length).trim();
-          changed = true;
-          break;
-        }
-      }
-      if (changed) continue;
+    // Provider display names can contain repository namespaces, package
+    // filenames and projector metadata. None of those belong in the Chat chip.
+    if (label.contains(':')) label = label.split(':').first.trim();
+    if (label.contains(' · ')) label = label.split(' · ').first.trim();
+    if (label.contains('/')) label = label.split('/').last.trim();
 
-      for (final suffix in suffixes) {
-        if (label.toLowerCase().endsWith(suffix.toLowerCase())) {
-          label = label.substring(0, label.length - suffix.length).trim();
-          changed = true;
-          break;
-        }
-      }
-      if (changed) continue;
+    label = label.replaceFirst(
+      RegExp(r'\\.(?:safetensors|gguf|ggml|onnx|bin|pth|pt)
 
-      for (final extension in extensions) {
-        if (label.toLowerCase().endsWith(extension)) {
-          label = label.substring(0, label.length - extension.length).trim();
-          changed = true;
-          break;
+  bool get _showConversation =>
+      conversationStarted ||
+      conversationMessages.isNotEmpty ||
+      conversationLoading ||
+      conversationError != null;
+
+  Widget _buildComposer(BuildContext context) {
+    return Container(
+      key: const ValueKey<String>('chat-composer-frame'),
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: MyAgentTokens.glassFrame,
+        borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge + 4),
+        border: Border.all(color: MyAgentTokens.glassBorder),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.22),
+            blurRadius: 34,
+            offset: const Offset(0, 14),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.bolt_rounded,
+                  size: 15,
+                  color: MyAgentTokens.textPrimary,
+                ),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'Add specialist models; Chat routes each task to its matching model',
+                    style: TextStyle(
+                      color: MyAgentTokens.textSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (!providersLoading && providers.isEmpty)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'No active providers. Add or enable one in Settings → Providers.',
+                  key: ValueKey<String>('chat-provider-empty-guidance'),
+                  style: TextStyle(
+                    color: MyAgentTokens.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ),
+          Container(
+            key: const ValueKey<String>('chat-composer-input-surface'),
+            margin: EdgeInsets.zero,
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: MyAgentTokens.surfaceInset,
+              borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: controller,
+                  minLines: 2,
+                  maxLines: 6,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    hintText: 'Ask me anything…',
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                  ),
+                  onSubmitted: (_) {
+                    if (!taskRunning) onSend();
+                  },
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  key: const ValueKey<String>('chat-composer-actions'),
+                  child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final compact = constraints.maxWidth < 420;
+                  const circle = Size(42, 42);
+                  final action = taskRunning
+                      ? Tooltip(
+                          message: 'Cancel',
+                          child: OutlinedButton(
+                            onPressed: cancellationInProgress || !canCancel
+                                ? null
+                                : onCancel,
+                            style: OutlinedButton.styleFrom(
+                              shape: const CircleBorder(),
+                              side: BorderSide.none,
+                              padding: EdgeInsets.zero,
+                              minimumSize: circle,
+                              fixedSize: circle,
+                            ),
+                            child: cancellationInProgress
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.stop_rounded, size: 19),
+                          ),
+                        )
+                      : Tooltip(
+                          message: 'Send',
+                          child: FilledButton(
+                            onPressed: onSend,
+                            style: FilledButton.styleFrom(
+                              shape: const CircleBorder(),
+                              padding: EdgeInsets.zero,
+                              minimumSize: circle,
+                              fixedSize: circle,
+                            ),
+                            child: const Icon(
+                              Icons.arrow_upward_rounded,
+                              size: 20,
+                            ),
+                          ),
+                        );
+                  final voice = Tooltip(
+                    message: 'Voice',
+                    child: OutlinedButton(
+                      key: const ValueKey<String>('voice-button'),
+                      onPressed: null,
+                      style: OutlinedButton.styleFrom(
+                        shape: const CircleBorder(),
+                        side: BorderSide.none,
+                        padding: EdgeInsets.zero,
+                        minimumSize: circle,
+                        fixedSize: circle,
+                      ),
+                      child: const Icon(Icons.mic_none_rounded, size: 19),
+                    ),
+                  );
+                  final modelSelector = OutlinedButton.icon(
+                    key: const ValueKey<String>('chat-add-model'),
+                    onPressed: providersLoading || taskRunning
+                        ? null
+                        : () async {
+                            final refreshedProviders =
+                                await onRefreshProviders?.call();
+                            if (!context.mounted) return;
+                            final availableProviders = refreshedProviders ?? providers;
+                            final validSelections = <String, String>{};
+                            for (final entry in selectedProviderByTask.entries) {
+                              final task = entry.key == 'vision'
+                                  ? ChatModelTask.vision
+                                  : entry.key == 'text'
+                                      ? ChatModelTask.text
+                                      : null;
+                              if (task == null) continue;
+                              final valid = ChatModelRouter.candidates(
+                                providers: availableProviders,
+                                selectedProviderByTask: {entry.key: entry.value},
+                                task: task,
+                              );
+                              if (valid.isNotEmpty) {
+                                validSelections[entry.key] = entry.value;
+                              }
+                            }
+                            final selected =
+                                await showDialog<ChatModelSelectionResult>(
+                                  context: context,
+                                  barrierDismissible: true,
+                                  builder: (dialogContext) =>
+                                      ChatModelSelectionDialog(
+                                        providers: availableProviders,
+                                        selectedProviderByTask: validSelections,
+                                        imageModels: imageModels,
+                                        selectedImageModelId:
+                                            selectedImageModelId,
+                                      ),
+                                );
+                            if (selected != null) {
+                              onSelectedProviderByTaskChanged?.call(
+                                selected.selectedProviderByTask,
+                              );
+                              onImageModelChanged?.call(
+                                selected.selectedImageModelId,
+                              );
+                            }
+                          },
+                    icon: const Icon(Icons.add_rounded, size: 17),
+                    label: const Text('Add Model'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: MyAgentTokens.primaryBright,
+                      side: BorderSide(
+                        color: MyAgentTokens.primaryBright.withValues(
+                          alpha: 0.72,
+                        ),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          MyAgentTokens.radiusPill,
+                        ),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 9,
+                      ),
+                    ),
+                  );
+                  final hasSelectedImageModel = imageModels.any(
+                    (model) => model['model_id'] == selectedImageModelId,
+                  );
+                  final imageActions = [
+                    IconButton(
+                      key: const ValueKey<String>('chat-image-generate'),
+                      tooltip: 'Generate or edit image with the selected image model',
+                      onPressed: taskRunning || !hasSelectedImageModel
+                          ? null
+                          : onGenerateImage,
+                      icon: const Icon(Icons.auto_awesome_rounded, size: 19),
+                    ),
+                    IconButton(
+                      key: const ValueKey<String>('chat-image-reuse-saved'),
+                      tooltip: 'Reuse a saved generated image',
+                      onPressed: taskRunning ? null : onChooseSavedImage,
+                      icon: const Icon(Icons.photo_library_outlined, size: 19),
+                    ),
+                  ];
+                  final toggles = Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      IconButton(
+                        key: const ValueKey<String>('chat-attachment-picker'),
+                        tooltip: 'Attach a file',
+                        onPressed: taskRunning ? null : onPickAttachment,
+                        icon: const Icon(Icons.attach_file_rounded, size: 19),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      const _ComposerToggle(
+                        key: ValueKey<String>('web-search-toggle'),
+                        tooltip: 'Search the web',
+                        icon: Icons.language_rounded,
+                      ),
+                      _ComposerToggle(
+                        key: const ValueKey<String>('computer-use-toggle'),
+                        tooltip: 'Computer use',
+                        icon: Icons.desktop_windows_outlined,
+                        label: 'Computer use',
+                        value: computerUseEnabled,
+                        onChanged: onComputerUseChanged,
+                      ),
+                      modelSelector,
+                      ...imageActions,
+                    ],
+                  );
+    
+                  if (compact) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        toggles,
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            const Spacer(),
+                            voice,
+                            const SizedBox(width: 8),
+                            action,
+                          ],
+                        ),
+                      ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: toggles),
+                      voice,
+                      const SizedBox(width: 8),
+                      action,
+                    ],
+                  );
+                },
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (selectedProviderIds.isNotEmpty)
+            Padding(
+              key: const ValueKey<String>('chat-selected-model-rail'),
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: providers
+                    .where((provider) =>
+                        selectedProviderIds.contains(
+                          provider['id']?.toString(),
+                        ))
+                    .map((provider) {
+                      final providerId = provider['id']?.toString() ?? '';
+                      final assignedRoles = selectedProviderByTask.entries
+                          .where((entry) => entry.value == providerId)
+                          .map((entry) => entry.key)
+                          .toList(growable: false);
+                      final specialty = ChatModelSpecialty.all.firstWhere(
+                        (item) => item.id == (assignedRoles.contains('vision')
+                            ? 'vision'
+                            : 'text'),
+                      );
+                      final taskRoleSummary = assignedRoles
+                          .map((role) => role == 'vision'
+                              ? 'Image understanding'
+                              : 'Text & conversation')
+                          .join(' · ');
+                      return ChatModelChip(
+                        key: ValueKey<String>('chat-model-chip-$providerId'),
+                        label: _providerModelLabel(provider),
+                        specialty: specialty,
+                        taskRoleSummary: taskRoleSummary,
+                        active: true,
+                        enabled: !taskRunning,
+                        onTap: null,
+                        onRemove: () {
+                          final next = Map<String, String>.from(selectedProviderByTask)
+                            ..removeWhere((task, id) => id == providerId);
+                          onSelectedProviderByTaskChanged?.call(next);
+                        },
+                      );
+                    })
+                    .toList(growable: false),
+              ),
+            ),
+          if (selectedProviderIds.isEmpty &&
+              !providersLoading &&
+              providers.isNotEmpty)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(10, 0, 10, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Select one model per task type to keep routing unambiguous.',
+                  key: ValueKey<String>('chat-model-selection-guidance'),
+                  style: TextStyle(
+                    color: MyAgentTokens.textMuted,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+            ),
+          if (selectedImageSourceLabel != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+              child: Row(
+                children: [
+                  const Icon(Icons.photo_library_outlined, size: 15),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      selectedImageSourceLabel!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey<String>('chat-saved-image-clear'),
+                    tooltip: 'Clear saved image source',
+                    onPressed: taskRunning ? null : onClearSavedImage,
+                    icon: const Icon(Icons.close_rounded, size: 15),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ],
+              ),
+            ),
+          if (imageProgressLabel != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 2, 10, 6),
+              child: Text(
+                imageProgressLabel!,
+                key: const ValueKey<String>('chat-image-progress'),
+                style: const TextStyle(
+                  color: MyAgentTokens.textSecondary,
+                  fontSize: 11,
+                ),
+              ),
+            ),
+          if (pendingAttachmentImageBytes != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: _PendingImageAttachmentPreview(
+                  bytes: pendingAttachmentImageBytes!,
+                  onRemove: onClearAttachment,
+                ),
+              ),
+            )
+          else if (pendingAttachmentName != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+              child: Row(
+                children: [
+                  const Icon(Icons.attach_file_rounded, size: 16),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      pendingAttachmentName!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey<String>('chat-attachment-clear'),
+                    tooltip: 'Remove selected attachment',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onClearAttachment,
+                    icon: const Icon(Icons.close_rounded, size: 16),
+                  ),
+                ],
+              ),
+            ),
+
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWelcome(BuildContext context, Widget composer) {
+    return LayoutBuilder(
+      builder: (context, paneConstraints) => SingleChildScrollView(
+        physics: const ClampingScrollPhysics(),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: paneConstraints.maxHeight),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 780),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Center(child: MyAgentOrb(size: 112)),
+                  const SizedBox(height: 24),
+                  Text(
+                    'Hi there',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: MyAgentTokens.textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'How can I help today?',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 10),
+                  ConversationTimeline(
+                    messages: conversationMessages
+                        .where(
+                          (message) =>
+                              message['role'] != 'computer_use_context',
+                        )
+                        .toList(growable: false),
+                    isLoading: conversationLoading,
+                    error: conversationError,
+                    onRetry: onRetryConversation,
+                    isAssistantLoading: taskRunning,
+                    conversationId: conversationId,
+                    onSaveImage: onSaveGeneratedImage,
+                  ),
+                  const SizedBox(height: 28),
+                  composer,
+                  const SizedBox(height: 18),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActiveConversation(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, paneConstraints) => SizedBox(
+        width: double.infinity,
+        height: paneConstraints.maxHeight,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 900),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: ConversationTimeline(
+                    messages: conversationMessages
+                        .where(
+                          (message) =>
+                              message['role'] != 'computer_use_context',
+                        )
+                        .toList(growable: false),
+                    proposals: computerUseProposals,
+                    operations: computerUseOperations,
+                    onOperationDecision: onComputerUseOperationDecision,
+                    localOllamaProviderIds: localOllamaProviderIds,
+                    apiVisionProviderModels: apiVisionProviderModels,
+                    decidingOperationIds: computerUseOperationDecidingIds,
+                    onOperationContinue: onComputerUseOperationContinue,
+                    executingOperationIds: computerUseOperationExecutingIds,
+                    onProposalDecision: onComputerUseDecision,
+                    onProposalExecute: onComputerUseExecute,
+                    onProposalRefresh: onComputerUseRefresh,
+                    onProposalCancel: onComputerUseCancel,
+                    executionStates: computerUseExecutionStates,
+                    executingProposalIds: computerUseExecutingProposalIds,
+                    cancellingProposalIds: computerUseCancellingProposalIds,
+                    isLoading: conversationLoading,
+                    error: conversationError,
+                    onRetry: onRetryConversation,
+                    expand: true,
+                    showEmptyState: false,
+                    isAssistantLoading: taskRunning,
+                    conversationId: conversationId,
+                    onSaveImage: onSaveGeneratedImage,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final composer = _buildComposer(context);
+    final active = _showConversation;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final horizontalPadding = constraints.maxWidth < 600 ? 20.0 : 36.0;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            horizontalPadding,
+            0,
+            horizontalPadding,
+            18,
+          ),
+          child: Column(
+            children: [
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 560),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) {
+                    final beginOffset =
+                        child.key == const ValueKey<String>('active-chat')
+                        ? const Offset(0, 0.12)
+                        : const Offset(0, -0.18);
+                    final position = Tween<Offset>(
+                      begin: beginOffset,
+                      end: Offset.zero,
+                    ).animate(animation);
+                    return FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(position: position, child: child),
+                    );
+                  },
+                  child: active
+                      ? KeyedSubtree(
+                          key: const ValueKey<String>('active-chat'),
+                          child: _buildActiveConversation(context),
+                        )
+                      : KeyedSubtree(
+                          key: const ValueKey<String>('chat-welcome'),
+                          child: _buildWelcome(context, composer),
+                        ),
+                ),
+              ),
+              if (active) ...[
+                const SizedBox(height: 12),
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 900),
+                    child: composer,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _PendingImageAttachmentPreview extends StatefulWidget {
+  const _PendingImageAttachmentPreview({
+    required this.bytes,
+    required this.onRemove,
+  });
+
+  final List<int> bytes;
+  final VoidCallback? onRemove;
+
+  @override
+  State<_PendingImageAttachmentPreview> createState() =>
+      _PendingImageAttachmentPreviewState();
+}
+
+class _PendingImageAttachmentPreviewState
+    extends State<_PendingImageAttachmentPreview> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      key: const ValueKey<String>('chat-image-attachment-preview'),
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: SizedBox(
+        width: 104,
+        height: 104,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: 104,
+              height: 104,
+              decoration: BoxDecoration(
+                color: Colors.black,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: MyAgentTokens.glassBorder),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(13),
+                child: Image.memory(
+                  Uint8List.fromList(widget.bytes),
+                  width: 104,
+                  height: 104,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const Center(
+                    child: Icon(
+                      Icons.broken_image_outlined,
+                      color: Colors.white70,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (_hovered)
+              Positioned(
+                top: 4,
+                right: 4,
+                child: Material(
+                  color: Colors.black.withValues(alpha: 0.78),
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    key: const ValueKey<String>('chat-image-attachment-remove'),
+                    tooltip: 'Remove image',
+                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 30,
+                      height: 30,
+                    ),
+                    padding: EdgeInsets.zero,
+                    onPressed: widget.onRemove,
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      size: 17,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Reusable composer chip. It remains locally managed unless a controlled
+/// value/callback pair is supplied by the owning chat state.
+class _ComposerToggle extends StatefulWidget {
+  const _ComposerToggle({
+    super.key,
+    required this.tooltip,
+    required this.icon,
+    this.label,
+    this.value,
+    this.onChanged,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final String? label;
+  final bool? value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  State<_ComposerToggle> createState() => _ComposerToggleState();
+}
+
+class _ComposerToggleState extends State<_ComposerToggle> {
+  bool active = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final isActive = widget.value ?? active;
+    final color = isActive
+        ? MyAgentTokens.primaryBright
+        : MyAgentTokens.textSecondary;
+    return Tooltip(
+      message: widget.tooltip,
+      child: Semantics(
+        button: true,
+        toggled: isActive,
+        label: widget.tooltip,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+          onTap: () {
+            final next = !isActive;
+            if (widget.onChanged != null) {
+              widget.onChanged!(next);
+            } else {
+              setState(() => active = next);
+            }
+          },
+          child: AnimatedContainer(
+            duration: MyAgentTokens.animationFast,
+            height: 36,
+            padding: EdgeInsets.symmetric(
+              horizontal: widget.label == null ? 10 : 14,
+            ),
+            decoration: BoxDecoration(
+              color: isActive
+                  ? MyAgentTokens.primary.withValues(alpha: 0.16)
+                  : MyAgentTokens.glass,
+              borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+              border: isActive
+                  ? Border.all(
+                      color: MyAgentTokens.primaryBright.withValues(alpha: 0.8),
+                    )
+                  : Border.all(color: Colors.transparent),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(widget.icon, size: 17, color: color),
+                if (widget.label != null) ...[
+                  const SizedBox(width: 7),
+                  Text(
+                    widget.label!,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: color,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class StatusCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String description;
+  final String? action;
+  final VoidCallback onPressed;
+
+  const StatusCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.action,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: surface,
+      borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+      border: Border.all(color: border),
+    ),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 320;
+        final content = Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: MyAgentTokens.textMuted),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    description,
+                    style: const TextStyle(
+                      color: MyAgentTokens.textMuted,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+
+        if (action == null) return content;
+
+        if (compact) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              content,
+              const SizedBox(height: 12),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: ElevatedButton(
+                  onPressed: onPressed,
+                  child: Text(action!),
+                ),
+              ),
+            ],
+          );
         }
-      }
-    }
-    return label;
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: content),
+            const SizedBox(width: 12),
+            ElevatedButton(onPressed: onPressed, child: Text(action!)),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+class AgentSidebar extends StatelessWidget {
+  final VoidCallback onNewChat;
+  final VoidCallback onOpenConversations;
+  final VoidCallback onOpenProjects;
+  final VoidCallback onOpenSettings;
+
+  const AgentSidebar({
+    super.key,
+    required this.onNewChat,
+    required this.onOpenConversations,
+    required this.onOpenProjects,
+    required this.onOpenSettings,
+  });
+
+  Widget _button({
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback onPressed,
+    bool selected = false,
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: selected
+            ? [
+                BoxShadow(
+                  color: MyAgentTokens.primary.withValues(alpha: 0.38),
+                  blurRadius: 16,
+                ),
+              ]
+            : null,
+      ),
+      child: Tooltip(
+        message: tooltip,
+        child: IconButton(
+          onPressed: onPressed,
+          icon: Icon(icon, size: 19),
+          style: IconButton.styleFrom(
+            fixedSize: const Size(42, 42),
+            backgroundColor: selected
+                ? MyAgentTokens.primary.withValues(alpha: 0.22)
+                : Colors.transparent,
+            foregroundColor: selected
+                ? MyAgentTokens.primaryBright
+                : MyAgentTokens.textSecondary,
+            shape: const CircleBorder(),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 76,
+    // Transparent: the icons float over the backdrop like the reference.
+    color: Colors.transparent,
+    child: Column(
+      children: [
+        const SizedBox(height: 18),
+        const Text(
+          'M',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(width: 30, height: 1, color: MyAgentTokens.border),
+        const SizedBox(height: 14),
+        _button(
+          tooltip: 'New chat',
+          icon: Icons.add_comment_outlined,
+          onPressed: onNewChat,
+          selected: true,
+        ),
+        _button(
+          tooltip: 'Chat history',
+          icon: Icons.history_rounded,
+          onPressed: onOpenConversations,
+        ),
+        _button(
+          tooltip: 'Projects',
+          icon: Icons.folder_open_outlined,
+          onPressed: onOpenProjects,
+        ),
+        const Spacer(),
+        _button(
+          tooltip: 'Settings',
+          icon: Icons.settings_outlined,
+          onPressed: onOpenSettings,
+        ),
+        const SizedBox(height: 18),
+      ],
+    ),
+  );
+}
+
+class TopBar extends StatelessWidget {
+  const TopBar({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 58,
+    padding: const EdgeInsets.symmetric(horizontal: 22),
+    // Transparent so the backdrop glow shows through, as in the reference.
+    color: Colors.transparent,
+    child: Row(
+      children: [
+        const Text(
+          'MYAGENT',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.4,
+            color: MyAgentTokens.textSecondary,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+, caseSensitive: false),
+      '',
+    );
+    label = label.replaceFirst(
+      RegExp(r'-(?:(?:qat|iq|awq|gptq)-)?q[0-9]+(?:_[0-9]+)?(?:_[a-z]+)?
+
+  bool get _showConversation =>
+      conversationStarted ||
+      conversationMessages.isNotEmpty ||
+      conversationLoading ||
+      conversationError != null;
+
+  Widget _buildComposer(BuildContext context) {
+    return Container(
+      key: const ValueKey<String>('chat-composer-frame'),
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: MyAgentTokens.glassFrame,
+        borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge + 4),
+        border: Border.all(color: MyAgentTokens.glassBorder),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.22),
+            blurRadius: 34,
+            offset: const Offset(0, 14),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.bolt_rounded,
+                  size: 15,
+                  color: MyAgentTokens.textPrimary,
+                ),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'Add specialist models; Chat routes each task to its matching model',
+                    style: TextStyle(
+                      color: MyAgentTokens.textSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (!providersLoading && providers.isEmpty)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'No active providers. Add or enable one in Settings → Providers.',
+                  key: ValueKey<String>('chat-provider-empty-guidance'),
+                  style: TextStyle(
+                    color: MyAgentTokens.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ),
+          Container(
+            key: const ValueKey<String>('chat-composer-input-surface'),
+            margin: EdgeInsets.zero,
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: MyAgentTokens.surfaceInset,
+              borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: controller,
+                  minLines: 2,
+                  maxLines: 6,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    hintText: 'Ask me anything…',
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                  ),
+                  onSubmitted: (_) {
+                    if (!taskRunning) onSend();
+                  },
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  key: const ValueKey<String>('chat-composer-actions'),
+                  child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final compact = constraints.maxWidth < 420;
+                  const circle = Size(42, 42);
+                  final action = taskRunning
+                      ? Tooltip(
+                          message: 'Cancel',
+                          child: OutlinedButton(
+                            onPressed: cancellationInProgress || !canCancel
+                                ? null
+                                : onCancel,
+                            style: OutlinedButton.styleFrom(
+                              shape: const CircleBorder(),
+                              side: BorderSide.none,
+                              padding: EdgeInsets.zero,
+                              minimumSize: circle,
+                              fixedSize: circle,
+                            ),
+                            child: cancellationInProgress
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.stop_rounded, size: 19),
+                          ),
+                        )
+                      : Tooltip(
+                          message: 'Send',
+                          child: FilledButton(
+                            onPressed: onSend,
+                            style: FilledButton.styleFrom(
+                              shape: const CircleBorder(),
+                              padding: EdgeInsets.zero,
+                              minimumSize: circle,
+                              fixedSize: circle,
+                            ),
+                            child: const Icon(
+                              Icons.arrow_upward_rounded,
+                              size: 20,
+                            ),
+                          ),
+                        );
+                  final voice = Tooltip(
+                    message: 'Voice',
+                    child: OutlinedButton(
+                      key: const ValueKey<String>('voice-button'),
+                      onPressed: null,
+                      style: OutlinedButton.styleFrom(
+                        shape: const CircleBorder(),
+                        side: BorderSide.none,
+                        padding: EdgeInsets.zero,
+                        minimumSize: circle,
+                        fixedSize: circle,
+                      ),
+                      child: const Icon(Icons.mic_none_rounded, size: 19),
+                    ),
+                  );
+                  final modelSelector = OutlinedButton.icon(
+                    key: const ValueKey<String>('chat-add-model'),
+                    onPressed: providersLoading || taskRunning
+                        ? null
+                        : () async {
+                            final refreshedProviders =
+                                await onRefreshProviders?.call();
+                            if (!context.mounted) return;
+                            final availableProviders = refreshedProviders ?? providers;
+                            final validSelections = <String, String>{};
+                            for (final entry in selectedProviderByTask.entries) {
+                              final task = entry.key == 'vision'
+                                  ? ChatModelTask.vision
+                                  : entry.key == 'text'
+                                      ? ChatModelTask.text
+                                      : null;
+                              if (task == null) continue;
+                              final valid = ChatModelRouter.candidates(
+                                providers: availableProviders,
+                                selectedProviderByTask: {entry.key: entry.value},
+                                task: task,
+                              );
+                              if (valid.isNotEmpty) {
+                                validSelections[entry.key] = entry.value;
+                              }
+                            }
+                            final selected =
+                                await showDialog<ChatModelSelectionResult>(
+                                  context: context,
+                                  barrierDismissible: true,
+                                  builder: (dialogContext) =>
+                                      ChatModelSelectionDialog(
+                                        providers: availableProviders,
+                                        selectedProviderByTask: validSelections,
+                                        imageModels: imageModels,
+                                        selectedImageModelId:
+                                            selectedImageModelId,
+                                      ),
+                                );
+                            if (selected != null) {
+                              onSelectedProviderByTaskChanged?.call(
+                                selected.selectedProviderByTask,
+                              );
+                              onImageModelChanged?.call(
+                                selected.selectedImageModelId,
+                              );
+                            }
+                          },
+                    icon: const Icon(Icons.add_rounded, size: 17),
+                    label: const Text('Add Model'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: MyAgentTokens.primaryBright,
+                      side: BorderSide(
+                        color: MyAgentTokens.primaryBright.withValues(
+                          alpha: 0.72,
+                        ),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          MyAgentTokens.radiusPill,
+                        ),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 9,
+                      ),
+                    ),
+                  );
+                  final hasSelectedImageModel = imageModels.any(
+                    (model) => model['model_id'] == selectedImageModelId,
+                  );
+                  final imageActions = [
+                    IconButton(
+                      key: const ValueKey<String>('chat-image-generate'),
+                      tooltip: 'Generate or edit image with the selected image model',
+                      onPressed: taskRunning || !hasSelectedImageModel
+                          ? null
+                          : onGenerateImage,
+                      icon: const Icon(Icons.auto_awesome_rounded, size: 19),
+                    ),
+                    IconButton(
+                      key: const ValueKey<String>('chat-image-reuse-saved'),
+                      tooltip: 'Reuse a saved generated image',
+                      onPressed: taskRunning ? null : onChooseSavedImage,
+                      icon: const Icon(Icons.photo_library_outlined, size: 19),
+                    ),
+                  ];
+                  final toggles = Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      IconButton(
+                        key: const ValueKey<String>('chat-attachment-picker'),
+                        tooltip: 'Attach a file',
+                        onPressed: taskRunning ? null : onPickAttachment,
+                        icon: const Icon(Icons.attach_file_rounded, size: 19),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      const _ComposerToggle(
+                        key: ValueKey<String>('web-search-toggle'),
+                        tooltip: 'Search the web',
+                        icon: Icons.language_rounded,
+                      ),
+                      _ComposerToggle(
+                        key: const ValueKey<String>('computer-use-toggle'),
+                        tooltip: 'Computer use',
+                        icon: Icons.desktop_windows_outlined,
+                        label: 'Computer use',
+                        value: computerUseEnabled,
+                        onChanged: onComputerUseChanged,
+                      ),
+                      modelSelector,
+                      ...imageActions,
+                    ],
+                  );
+    
+                  if (compact) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        toggles,
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            const Spacer(),
+                            voice,
+                            const SizedBox(width: 8),
+                            action,
+                          ],
+                        ),
+                      ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: toggles),
+                      voice,
+                      const SizedBox(width: 8),
+                      action,
+                    ],
+                  );
+                },
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (selectedProviderIds.isNotEmpty)
+            Padding(
+              key: const ValueKey<String>('chat-selected-model-rail'),
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: providers
+                    .where((provider) =>
+                        selectedProviderIds.contains(
+                          provider['id']?.toString(),
+                        ))
+                    .map((provider) {
+                      final providerId = provider['id']?.toString() ?? '';
+                      final assignedRoles = selectedProviderByTask.entries
+                          .where((entry) => entry.value == providerId)
+                          .map((entry) => entry.key)
+                          .toList(growable: false);
+                      final specialty = ChatModelSpecialty.all.firstWhere(
+                        (item) => item.id == (assignedRoles.contains('vision')
+                            ? 'vision'
+                            : 'text'),
+                      );
+                      final taskRoleSummary = assignedRoles
+                          .map((role) => role == 'vision'
+                              ? 'Image understanding'
+                              : 'Text & conversation')
+                          .join(' · ');
+                      return ChatModelChip(
+                        key: ValueKey<String>('chat-model-chip-$providerId'),
+                        label: _providerModelLabel(provider),
+                        specialty: specialty,
+                        taskRoleSummary: taskRoleSummary,
+                        active: true,
+                        enabled: !taskRunning,
+                        onTap: null,
+                        onRemove: () {
+                          final next = Map<String, String>.from(selectedProviderByTask)
+                            ..removeWhere((task, id) => id == providerId);
+                          onSelectedProviderByTaskChanged?.call(next);
+                        },
+                      );
+                    })
+                    .toList(growable: false),
+              ),
+            ),
+          if (selectedProviderIds.isEmpty &&
+              !providersLoading &&
+              providers.isNotEmpty)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(10, 0, 10, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Select one model per task type to keep routing unambiguous.',
+                  key: ValueKey<String>('chat-model-selection-guidance'),
+                  style: TextStyle(
+                    color: MyAgentTokens.textMuted,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+            ),
+          if (selectedImageSourceLabel != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+              child: Row(
+                children: [
+                  const Icon(Icons.photo_library_outlined, size: 15),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      selectedImageSourceLabel!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey<String>('chat-saved-image-clear'),
+                    tooltip: 'Clear saved image source',
+                    onPressed: taskRunning ? null : onClearSavedImage,
+                    icon: const Icon(Icons.close_rounded, size: 15),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ],
+              ),
+            ),
+          if (imageProgressLabel != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 2, 10, 6),
+              child: Text(
+                imageProgressLabel!,
+                key: const ValueKey<String>('chat-image-progress'),
+                style: const TextStyle(
+                  color: MyAgentTokens.textSecondary,
+                  fontSize: 11,
+                ),
+              ),
+            ),
+          if (pendingAttachmentImageBytes != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: _PendingImageAttachmentPreview(
+                  bytes: pendingAttachmentImageBytes!,
+                  onRemove: onClearAttachment,
+                ),
+              ),
+            )
+          else if (pendingAttachmentName != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+              child: Row(
+                children: [
+                  const Icon(Icons.attach_file_rounded, size: 16),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      pendingAttachmentName!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey<String>('chat-attachment-clear'),
+                    tooltip: 'Remove selected attachment',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onClearAttachment,
+                    icon: const Icon(Icons.close_rounded, size: 16),
+                  ),
+                ],
+              ),
+            ),
+
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWelcome(BuildContext context, Widget composer) {
+    return LayoutBuilder(
+      builder: (context, paneConstraints) => SingleChildScrollView(
+        physics: const ClampingScrollPhysics(),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: paneConstraints.maxHeight),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 780),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Center(child: MyAgentOrb(size: 112)),
+                  const SizedBox(height: 24),
+                  Text(
+                    'Hi there',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: MyAgentTokens.textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'How can I help today?',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 10),
+                  ConversationTimeline(
+                    messages: conversationMessages
+                        .where(
+                          (message) =>
+                              message['role'] != 'computer_use_context',
+                        )
+                        .toList(growable: false),
+                    isLoading: conversationLoading,
+                    error: conversationError,
+                    onRetry: onRetryConversation,
+                    isAssistantLoading: taskRunning,
+                    conversationId: conversationId,
+                    onSaveImage: onSaveGeneratedImage,
+                  ),
+                  const SizedBox(height: 28),
+                  composer,
+                  const SizedBox(height: 18),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActiveConversation(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, paneConstraints) => SizedBox(
+        width: double.infinity,
+        height: paneConstraints.maxHeight,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 900),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: ConversationTimeline(
+                    messages: conversationMessages
+                        .where(
+                          (message) =>
+                              message['role'] != 'computer_use_context',
+                        )
+                        .toList(growable: false),
+                    proposals: computerUseProposals,
+                    operations: computerUseOperations,
+                    onOperationDecision: onComputerUseOperationDecision,
+                    localOllamaProviderIds: localOllamaProviderIds,
+                    apiVisionProviderModels: apiVisionProviderModels,
+                    decidingOperationIds: computerUseOperationDecidingIds,
+                    onOperationContinue: onComputerUseOperationContinue,
+                    executingOperationIds: computerUseOperationExecutingIds,
+                    onProposalDecision: onComputerUseDecision,
+                    onProposalExecute: onComputerUseExecute,
+                    onProposalRefresh: onComputerUseRefresh,
+                    onProposalCancel: onComputerUseCancel,
+                    executionStates: computerUseExecutionStates,
+                    executingProposalIds: computerUseExecutingProposalIds,
+                    cancellingProposalIds: computerUseCancellingProposalIds,
+                    isLoading: conversationLoading,
+                    error: conversationError,
+                    onRetry: onRetryConversation,
+                    expand: true,
+                    showEmptyState: false,
+                    isAssistantLoading: taskRunning,
+                    conversationId: conversationId,
+                    onSaveImage: onSaveGeneratedImage,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final composer = _buildComposer(context);
+    final active = _showConversation;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final horizontalPadding = constraints.maxWidth < 600 ? 20.0 : 36.0;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            horizontalPadding,
+            0,
+            horizontalPadding,
+            18,
+          ),
+          child: Column(
+            children: [
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 560),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) {
+                    final beginOffset =
+                        child.key == const ValueKey<String>('active-chat')
+                        ? const Offset(0, 0.12)
+                        : const Offset(0, -0.18);
+                    final position = Tween<Offset>(
+                      begin: beginOffset,
+                      end: Offset.zero,
+                    ).animate(animation);
+                    return FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(position: position, child: child),
+                    );
+                  },
+                  child: active
+                      ? KeyedSubtree(
+                          key: const ValueKey<String>('active-chat'),
+                          child: _buildActiveConversation(context),
+                        )
+                      : KeyedSubtree(
+                          key: const ValueKey<String>('chat-welcome'),
+                          child: _buildWelcome(context, composer),
+                        ),
+                ),
+              ),
+              if (active) ...[
+                const SizedBox(height: 12),
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 900),
+                    child: composer,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _PendingImageAttachmentPreview extends StatefulWidget {
+  const _PendingImageAttachmentPreview({
+    required this.bytes,
+    required this.onRemove,
+  });
+
+  final List<int> bytes;
+  final VoidCallback? onRemove;
+
+  @override
+  State<_PendingImageAttachmentPreview> createState() =>
+      _PendingImageAttachmentPreviewState();
+}
+
+class _PendingImageAttachmentPreviewState
+    extends State<_PendingImageAttachmentPreview> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      key: const ValueKey<String>('chat-image-attachment-preview'),
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: SizedBox(
+        width: 104,
+        height: 104,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: 104,
+              height: 104,
+              decoration: BoxDecoration(
+                color: Colors.black,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: MyAgentTokens.glassBorder),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(13),
+                child: Image.memory(
+                  Uint8List.fromList(widget.bytes),
+                  width: 104,
+                  height: 104,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const Center(
+                    child: Icon(
+                      Icons.broken_image_outlined,
+                      color: Colors.white70,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (_hovered)
+              Positioned(
+                top: 4,
+                right: 4,
+                child: Material(
+                  color: Colors.black.withValues(alpha: 0.78),
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    key: const ValueKey<String>('chat-image-attachment-remove'),
+                    tooltip: 'Remove image',
+                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 30,
+                      height: 30,
+                    ),
+                    padding: EdgeInsets.zero,
+                    onPressed: widget.onRemove,
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      size: 17,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Reusable composer chip. It remains locally managed unless a controlled
+/// value/callback pair is supplied by the owning chat state.
+class _ComposerToggle extends StatefulWidget {
+  const _ComposerToggle({
+    super.key,
+    required this.tooltip,
+    required this.icon,
+    this.label,
+    this.value,
+    this.onChanged,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final String? label;
+  final bool? value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  State<_ComposerToggle> createState() => _ComposerToggleState();
+}
+
+class _ComposerToggleState extends State<_ComposerToggle> {
+  bool active = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final isActive = widget.value ?? active;
+    final color = isActive
+        ? MyAgentTokens.primaryBright
+        : MyAgentTokens.textSecondary;
+    return Tooltip(
+      message: widget.tooltip,
+      child: Semantics(
+        button: true,
+        toggled: isActive,
+        label: widget.tooltip,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+          onTap: () {
+            final next = !isActive;
+            if (widget.onChanged != null) {
+              widget.onChanged!(next);
+            } else {
+              setState(() => active = next);
+            }
+          },
+          child: AnimatedContainer(
+            duration: MyAgentTokens.animationFast,
+            height: 36,
+            padding: EdgeInsets.symmetric(
+              horizontal: widget.label == null ? 10 : 14,
+            ),
+            decoration: BoxDecoration(
+              color: isActive
+                  ? MyAgentTokens.primary.withValues(alpha: 0.16)
+                  : MyAgentTokens.glass,
+              borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+              border: isActive
+                  ? Border.all(
+                      color: MyAgentTokens.primaryBright.withValues(alpha: 0.8),
+                    )
+                  : Border.all(color: Colors.transparent),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(widget.icon, size: 17, color: color),
+                if (widget.label != null) ...[
+                  const SizedBox(width: 7),
+                  Text(
+                    widget.label!,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: color,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class StatusCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String description;
+  final String? action;
+  final VoidCallback onPressed;
+
+  const StatusCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.action,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: surface,
+      borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+      border: Border.all(color: border),
+    ),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 320;
+        final content = Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: MyAgentTokens.textMuted),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    description,
+                    style: const TextStyle(
+                      color: MyAgentTokens.textMuted,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+
+        if (action == null) return content;
+
+        if (compact) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              content,
+              const SizedBox(height: 12),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: ElevatedButton(
+                  onPressed: onPressed,
+                  child: Text(action!),
+                ),
+              ),
+            ],
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: content),
+            const SizedBox(width: 12),
+            ElevatedButton(onPressed: onPressed, child: Text(action!)),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+class AgentSidebar extends StatelessWidget {
+  final VoidCallback onNewChat;
+  final VoidCallback onOpenConversations;
+  final VoidCallback onOpenProjects;
+  final VoidCallback onOpenSettings;
+
+  const AgentSidebar({
+    super.key,
+    required this.onNewChat,
+    required this.onOpenConversations,
+    required this.onOpenProjects,
+    required this.onOpenSettings,
+  });
+
+  Widget _button({
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback onPressed,
+    bool selected = false,
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: selected
+            ? [
+                BoxShadow(
+                  color: MyAgentTokens.primary.withValues(alpha: 0.38),
+                  blurRadius: 16,
+                ),
+              ]
+            : null,
+      ),
+      child: Tooltip(
+        message: tooltip,
+        child: IconButton(
+          onPressed: onPressed,
+          icon: Icon(icon, size: 19),
+          style: IconButton.styleFrom(
+            fixedSize: const Size(42, 42),
+            backgroundColor: selected
+                ? MyAgentTokens.primary.withValues(alpha: 0.22)
+                : Colors.transparent,
+            foregroundColor: selected
+                ? MyAgentTokens.primaryBright
+                : MyAgentTokens.textSecondary,
+            shape: const CircleBorder(),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 76,
+    // Transparent: the icons float over the backdrop like the reference.
+    color: Colors.transparent,
+    child: Column(
+      children: [
+        const SizedBox(height: 18),
+        const Text(
+          'M',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(width: 30, height: 1, color: MyAgentTokens.border),
+        const SizedBox(height: 14),
+        _button(
+          tooltip: 'New chat',
+          icon: Icons.add_comment_outlined,
+          onPressed: onNewChat,
+          selected: true,
+        ),
+        _button(
+          tooltip: 'Chat history',
+          icon: Icons.history_rounded,
+          onPressed: onOpenConversations,
+        ),
+        _button(
+          tooltip: 'Projects',
+          icon: Icons.folder_open_outlined,
+          onPressed: onOpenProjects,
+        ),
+        const Spacer(),
+        _button(
+          tooltip: 'Settings',
+          icon: Icons.settings_outlined,
+          onPressed: onOpenSettings,
+        ),
+        const SizedBox(height: 18),
+      ],
+    ),
+  );
+}
+
+class TopBar extends StatelessWidget {
+  const TopBar({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 58,
+    padding: const EdgeInsets.symmetric(horizontal: 22),
+    // Transparent so the backdrop glow shows through, as in the reference.
+    color: Colors.transparent,
+    child: Row(
+      children: [
+        const Text(
+          'MYAGENT',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.4,
+            color: MyAgentTokens.textSecondary,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+, caseSensitive: false),
+      '',
+    );
+    label = label.replaceFirst(
+      RegExp(r'-(?:it|instruct|chat|gguf|ggml)
+
+  bool get _showConversation =>
+      conversationStarted ||
+      conversationMessages.isNotEmpty ||
+      conversationLoading ||
+      conversationError != null;
+
+  Widget _buildComposer(BuildContext context) {
+    return Container(
+      key: const ValueKey<String>('chat-composer-frame'),
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: MyAgentTokens.glassFrame,
+        borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge + 4),
+        border: Border.all(color: MyAgentTokens.glassBorder),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.22),
+            blurRadius: 34,
+            offset: const Offset(0, 14),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.bolt_rounded,
+                  size: 15,
+                  color: MyAgentTokens.textPrimary,
+                ),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'Add specialist models; Chat routes each task to its matching model',
+                    style: TextStyle(
+                      color: MyAgentTokens.textSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (!providersLoading && providers.isEmpty)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'No active providers. Add or enable one in Settings → Providers.',
+                  key: ValueKey<String>('chat-provider-empty-guidance'),
+                  style: TextStyle(
+                    color: MyAgentTokens.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ),
+          Container(
+            key: const ValueKey<String>('chat-composer-input-surface'),
+            margin: EdgeInsets.zero,
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: MyAgentTokens.surfaceInset,
+              borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: controller,
+                  minLines: 2,
+                  maxLines: 6,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    hintText: 'Ask me anything…',
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                  ),
+                  onSubmitted: (_) {
+                    if (!taskRunning) onSend();
+                  },
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  key: const ValueKey<String>('chat-composer-actions'),
+                  child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final compact = constraints.maxWidth < 420;
+                  const circle = Size(42, 42);
+                  final action = taskRunning
+                      ? Tooltip(
+                          message: 'Cancel',
+                          child: OutlinedButton(
+                            onPressed: cancellationInProgress || !canCancel
+                                ? null
+                                : onCancel,
+                            style: OutlinedButton.styleFrom(
+                              shape: const CircleBorder(),
+                              side: BorderSide.none,
+                              padding: EdgeInsets.zero,
+                              minimumSize: circle,
+                              fixedSize: circle,
+                            ),
+                            child: cancellationInProgress
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.stop_rounded, size: 19),
+                          ),
+                        )
+                      : Tooltip(
+                          message: 'Send',
+                          child: FilledButton(
+                            onPressed: onSend,
+                            style: FilledButton.styleFrom(
+                              shape: const CircleBorder(),
+                              padding: EdgeInsets.zero,
+                              minimumSize: circle,
+                              fixedSize: circle,
+                            ),
+                            child: const Icon(
+                              Icons.arrow_upward_rounded,
+                              size: 20,
+                            ),
+                          ),
+                        );
+                  final voice = Tooltip(
+                    message: 'Voice',
+                    child: OutlinedButton(
+                      key: const ValueKey<String>('voice-button'),
+                      onPressed: null,
+                      style: OutlinedButton.styleFrom(
+                        shape: const CircleBorder(),
+                        side: BorderSide.none,
+                        padding: EdgeInsets.zero,
+                        minimumSize: circle,
+                        fixedSize: circle,
+                      ),
+                      child: const Icon(Icons.mic_none_rounded, size: 19),
+                    ),
+                  );
+                  final modelSelector = OutlinedButton.icon(
+                    key: const ValueKey<String>('chat-add-model'),
+                    onPressed: providersLoading || taskRunning
+                        ? null
+                        : () async {
+                            final refreshedProviders =
+                                await onRefreshProviders?.call();
+                            if (!context.mounted) return;
+                            final availableProviders = refreshedProviders ?? providers;
+                            final validSelections = <String, String>{};
+                            for (final entry in selectedProviderByTask.entries) {
+                              final task = entry.key == 'vision'
+                                  ? ChatModelTask.vision
+                                  : entry.key == 'text'
+                                      ? ChatModelTask.text
+                                      : null;
+                              if (task == null) continue;
+                              final valid = ChatModelRouter.candidates(
+                                providers: availableProviders,
+                                selectedProviderByTask: {entry.key: entry.value},
+                                task: task,
+                              );
+                              if (valid.isNotEmpty) {
+                                validSelections[entry.key] = entry.value;
+                              }
+                            }
+                            final selected =
+                                await showDialog<ChatModelSelectionResult>(
+                                  context: context,
+                                  barrierDismissible: true,
+                                  builder: (dialogContext) =>
+                                      ChatModelSelectionDialog(
+                                        providers: availableProviders,
+                                        selectedProviderByTask: validSelections,
+                                        imageModels: imageModels,
+                                        selectedImageModelId:
+                                            selectedImageModelId,
+                                      ),
+                                );
+                            if (selected != null) {
+                              onSelectedProviderByTaskChanged?.call(
+                                selected.selectedProviderByTask,
+                              );
+                              onImageModelChanged?.call(
+                                selected.selectedImageModelId,
+                              );
+                            }
+                          },
+                    icon: const Icon(Icons.add_rounded, size: 17),
+                    label: const Text('Add Model'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: MyAgentTokens.primaryBright,
+                      side: BorderSide(
+                        color: MyAgentTokens.primaryBright.withValues(
+                          alpha: 0.72,
+                        ),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          MyAgentTokens.radiusPill,
+                        ),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 9,
+                      ),
+                    ),
+                  );
+                  final hasSelectedImageModel = imageModels.any(
+                    (model) => model['model_id'] == selectedImageModelId,
+                  );
+                  final imageActions = [
+                    IconButton(
+                      key: const ValueKey<String>('chat-image-generate'),
+                      tooltip: 'Generate or edit image with the selected image model',
+                      onPressed: taskRunning || !hasSelectedImageModel
+                          ? null
+                          : onGenerateImage,
+                      icon: const Icon(Icons.auto_awesome_rounded, size: 19),
+                    ),
+                    IconButton(
+                      key: const ValueKey<String>('chat-image-reuse-saved'),
+                      tooltip: 'Reuse a saved generated image',
+                      onPressed: taskRunning ? null : onChooseSavedImage,
+                      icon: const Icon(Icons.photo_library_outlined, size: 19),
+                    ),
+                  ];
+                  final toggles = Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      IconButton(
+                        key: const ValueKey<String>('chat-attachment-picker'),
+                        tooltip: 'Attach a file',
+                        onPressed: taskRunning ? null : onPickAttachment,
+                        icon: const Icon(Icons.attach_file_rounded, size: 19),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      const _ComposerToggle(
+                        key: ValueKey<String>('web-search-toggle'),
+                        tooltip: 'Search the web',
+                        icon: Icons.language_rounded,
+                      ),
+                      _ComposerToggle(
+                        key: const ValueKey<String>('computer-use-toggle'),
+                        tooltip: 'Computer use',
+                        icon: Icons.desktop_windows_outlined,
+                        label: 'Computer use',
+                        value: computerUseEnabled,
+                        onChanged: onComputerUseChanged,
+                      ),
+                      modelSelector,
+                      ...imageActions,
+                    ],
+                  );
+    
+                  if (compact) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        toggles,
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            const Spacer(),
+                            voice,
+                            const SizedBox(width: 8),
+                            action,
+                          ],
+                        ),
+                      ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: toggles),
+                      voice,
+                      const SizedBox(width: 8),
+                      action,
+                    ],
+                  );
+                },
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (selectedProviderIds.isNotEmpty)
+            Padding(
+              key: const ValueKey<String>('chat-selected-model-rail'),
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: providers
+                    .where((provider) =>
+                        selectedProviderIds.contains(
+                          provider['id']?.toString(),
+                        ))
+                    .map((provider) {
+                      final providerId = provider['id']?.toString() ?? '';
+                      final assignedRoles = selectedProviderByTask.entries
+                          .where((entry) => entry.value == providerId)
+                          .map((entry) => entry.key)
+                          .toList(growable: false);
+                      final specialty = ChatModelSpecialty.all.firstWhere(
+                        (item) => item.id == (assignedRoles.contains('vision')
+                            ? 'vision'
+                            : 'text'),
+                      );
+                      final taskRoleSummary = assignedRoles
+                          .map((role) => role == 'vision'
+                              ? 'Image understanding'
+                              : 'Text & conversation')
+                          .join(' · ');
+                      return ChatModelChip(
+                        key: ValueKey<String>('chat-model-chip-$providerId'),
+                        label: _providerModelLabel(provider),
+                        specialty: specialty,
+                        taskRoleSummary: taskRoleSummary,
+                        active: true,
+                        enabled: !taskRunning,
+                        onTap: null,
+                        onRemove: () {
+                          final next = Map<String, String>.from(selectedProviderByTask)
+                            ..removeWhere((task, id) => id == providerId);
+                          onSelectedProviderByTaskChanged?.call(next);
+                        },
+                      );
+                    })
+                    .toList(growable: false),
+              ),
+            ),
+          if (selectedProviderIds.isEmpty &&
+              !providersLoading &&
+              providers.isNotEmpty)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(10, 0, 10, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Select one model per task type to keep routing unambiguous.',
+                  key: ValueKey<String>('chat-model-selection-guidance'),
+                  style: TextStyle(
+                    color: MyAgentTokens.textMuted,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+            ),
+          if (selectedImageSourceLabel != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+              child: Row(
+                children: [
+                  const Icon(Icons.photo_library_outlined, size: 15),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      selectedImageSourceLabel!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey<String>('chat-saved-image-clear'),
+                    tooltip: 'Clear saved image source',
+                    onPressed: taskRunning ? null : onClearSavedImage,
+                    icon: const Icon(Icons.close_rounded, size: 15),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ],
+              ),
+            ),
+          if (imageProgressLabel != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 2, 10, 6),
+              child: Text(
+                imageProgressLabel!,
+                key: const ValueKey<String>('chat-image-progress'),
+                style: const TextStyle(
+                  color: MyAgentTokens.textSecondary,
+                  fontSize: 11,
+                ),
+              ),
+            ),
+          if (pendingAttachmentImageBytes != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: _PendingImageAttachmentPreview(
+                  bytes: pendingAttachmentImageBytes!,
+                  onRemove: onClearAttachment,
+                ),
+              ),
+            )
+          else if (pendingAttachmentName != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+              child: Row(
+                children: [
+                  const Icon(Icons.attach_file_rounded, size: 16),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      pendingAttachmentName!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey<String>('chat-attachment-clear'),
+                    tooltip: 'Remove selected attachment',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onClearAttachment,
+                    icon: const Icon(Icons.close_rounded, size: 16),
+                  ),
+                ],
+              ),
+            ),
+
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWelcome(BuildContext context, Widget composer) {
+    return LayoutBuilder(
+      builder: (context, paneConstraints) => SingleChildScrollView(
+        physics: const ClampingScrollPhysics(),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: paneConstraints.maxHeight),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 780),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Center(child: MyAgentOrb(size: 112)),
+                  const SizedBox(height: 24),
+                  Text(
+                    'Hi there',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: MyAgentTokens.textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'How can I help today?',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 10),
+                  ConversationTimeline(
+                    messages: conversationMessages
+                        .where(
+                          (message) =>
+                              message['role'] != 'computer_use_context',
+                        )
+                        .toList(growable: false),
+                    isLoading: conversationLoading,
+                    error: conversationError,
+                    onRetry: onRetryConversation,
+                    isAssistantLoading: taskRunning,
+                    conversationId: conversationId,
+                    onSaveImage: onSaveGeneratedImage,
+                  ),
+                  const SizedBox(height: 28),
+                  composer,
+                  const SizedBox(height: 18),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActiveConversation(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, paneConstraints) => SizedBox(
+        width: double.infinity,
+        height: paneConstraints.maxHeight,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 900),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: ConversationTimeline(
+                    messages: conversationMessages
+                        .where(
+                          (message) =>
+                              message['role'] != 'computer_use_context',
+                        )
+                        .toList(growable: false),
+                    proposals: computerUseProposals,
+                    operations: computerUseOperations,
+                    onOperationDecision: onComputerUseOperationDecision,
+                    localOllamaProviderIds: localOllamaProviderIds,
+                    apiVisionProviderModels: apiVisionProviderModels,
+                    decidingOperationIds: computerUseOperationDecidingIds,
+                    onOperationContinue: onComputerUseOperationContinue,
+                    executingOperationIds: computerUseOperationExecutingIds,
+                    onProposalDecision: onComputerUseDecision,
+                    onProposalExecute: onComputerUseExecute,
+                    onProposalRefresh: onComputerUseRefresh,
+                    onProposalCancel: onComputerUseCancel,
+                    executionStates: computerUseExecutionStates,
+                    executingProposalIds: computerUseExecutingProposalIds,
+                    cancellingProposalIds: computerUseCancellingProposalIds,
+                    isLoading: conversationLoading,
+                    error: conversationError,
+                    onRetry: onRetryConversation,
+                    expand: true,
+                    showEmptyState: false,
+                    isAssistantLoading: taskRunning,
+                    conversationId: conversationId,
+                    onSaveImage: onSaveGeneratedImage,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final composer = _buildComposer(context);
+    final active = _showConversation;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final horizontalPadding = constraints.maxWidth < 600 ? 20.0 : 36.0;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            horizontalPadding,
+            0,
+            horizontalPadding,
+            18,
+          ),
+          child: Column(
+            children: [
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 560),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) {
+                    final beginOffset =
+                        child.key == const ValueKey<String>('active-chat')
+                        ? const Offset(0, 0.12)
+                        : const Offset(0, -0.18);
+                    final position = Tween<Offset>(
+                      begin: beginOffset,
+                      end: Offset.zero,
+                    ).animate(animation);
+                    return FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(position: position, child: child),
+                    );
+                  },
+                  child: active
+                      ? KeyedSubtree(
+                          key: const ValueKey<String>('active-chat'),
+                          child: _buildActiveConversation(context),
+                        )
+                      : KeyedSubtree(
+                          key: const ValueKey<String>('chat-welcome'),
+                          child: _buildWelcome(context, composer),
+                        ),
+                ),
+              ),
+              if (active) ...[
+                const SizedBox(height: 12),
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 900),
+                    child: composer,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _PendingImageAttachmentPreview extends StatefulWidget {
+  const _PendingImageAttachmentPreview({
+    required this.bytes,
+    required this.onRemove,
+  });
+
+  final List<int> bytes;
+  final VoidCallback? onRemove;
+
+  @override
+  State<_PendingImageAttachmentPreview> createState() =>
+      _PendingImageAttachmentPreviewState();
+}
+
+class _PendingImageAttachmentPreviewState
+    extends State<_PendingImageAttachmentPreview> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      key: const ValueKey<String>('chat-image-attachment-preview'),
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: SizedBox(
+        width: 104,
+        height: 104,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: 104,
+              height: 104,
+              decoration: BoxDecoration(
+                color: Colors.black,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: MyAgentTokens.glassBorder),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(13),
+                child: Image.memory(
+                  Uint8List.fromList(widget.bytes),
+                  width: 104,
+                  height: 104,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const Center(
+                    child: Icon(
+                      Icons.broken_image_outlined,
+                      color: Colors.white70,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (_hovered)
+              Positioned(
+                top: 4,
+                right: 4,
+                child: Material(
+                  color: Colors.black.withValues(alpha: 0.78),
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    key: const ValueKey<String>('chat-image-attachment-remove'),
+                    tooltip: 'Remove image',
+                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 30,
+                      height: 30,
+                    ),
+                    padding: EdgeInsets.zero,
+                    onPressed: widget.onRemove,
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      size: 17,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Reusable composer chip. It remains locally managed unless a controlled
+/// value/callback pair is supplied by the owning chat state.
+class _ComposerToggle extends StatefulWidget {
+  const _ComposerToggle({
+    super.key,
+    required this.tooltip,
+    required this.icon,
+    this.label,
+    this.value,
+    this.onChanged,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final String? label;
+  final bool? value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  State<_ComposerToggle> createState() => _ComposerToggleState();
+}
+
+class _ComposerToggleState extends State<_ComposerToggle> {
+  bool active = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final isActive = widget.value ?? active;
+    final color = isActive
+        ? MyAgentTokens.primaryBright
+        : MyAgentTokens.textSecondary;
+    return Tooltip(
+      message: widget.tooltip,
+      child: Semantics(
+        button: true,
+        toggled: isActive,
+        label: widget.tooltip,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+          onTap: () {
+            final next = !isActive;
+            if (widget.onChanged != null) {
+              widget.onChanged!(next);
+            } else {
+              setState(() => active = next);
+            }
+          },
+          child: AnimatedContainer(
+            duration: MyAgentTokens.animationFast,
+            height: 36,
+            padding: EdgeInsets.symmetric(
+              horizontal: widget.label == null ? 10 : 14,
+            ),
+            decoration: BoxDecoration(
+              color: isActive
+                  ? MyAgentTokens.primary.withValues(alpha: 0.16)
+                  : MyAgentTokens.glass,
+              borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+              border: isActive
+                  ? Border.all(
+                      color: MyAgentTokens.primaryBright.withValues(alpha: 0.8),
+                    )
+                  : Border.all(color: Colors.transparent),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(widget.icon, size: 17, color: color),
+                if (widget.label != null) ...[
+                  const SizedBox(width: 7),
+                  Text(
+                    widget.label!,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: color,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class StatusCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String description;
+  final String? action;
+  final VoidCallback onPressed;
+
+  const StatusCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.action,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: surface,
+      borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+      border: Border.all(color: border),
+    ),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 320;
+        final content = Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: MyAgentTokens.textMuted),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    description,
+                    style: const TextStyle(
+                      color: MyAgentTokens.textMuted,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+
+        if (action == null) return content;
+
+        if (compact) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              content,
+              const SizedBox(height: 12),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: ElevatedButton(
+                  onPressed: onPressed,
+                  child: Text(action!),
+                ),
+              ),
+            ],
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: content),
+            const SizedBox(width: 12),
+            ElevatedButton(onPressed: onPressed, child: Text(action!)),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+class AgentSidebar extends StatelessWidget {
+  final VoidCallback onNewChat;
+  final VoidCallback onOpenConversations;
+  final VoidCallback onOpenProjects;
+  final VoidCallback onOpenSettings;
+
+  const AgentSidebar({
+    super.key,
+    required this.onNewChat,
+    required this.onOpenConversations,
+    required this.onOpenProjects,
+    required this.onOpenSettings,
+  });
+
+  Widget _button({
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback onPressed,
+    bool selected = false,
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: selected
+            ? [
+                BoxShadow(
+                  color: MyAgentTokens.primary.withValues(alpha: 0.38),
+                  blurRadius: 16,
+                ),
+              ]
+            : null,
+      ),
+      child: Tooltip(
+        message: tooltip,
+        child: IconButton(
+          onPressed: onPressed,
+          icon: Icon(icon, size: 19),
+          style: IconButton.styleFrom(
+            fixedSize: const Size(42, 42),
+            backgroundColor: selected
+                ? MyAgentTokens.primary.withValues(alpha: 0.22)
+                : Colors.transparent,
+            foregroundColor: selected
+                ? MyAgentTokens.primaryBright
+                : MyAgentTokens.textSecondary,
+            shape: const CircleBorder(),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 76,
+    // Transparent: the icons float over the backdrop like the reference.
+    color: Colors.transparent,
+    child: Column(
+      children: [
+        const SizedBox(height: 18),
+        const Text(
+          'M',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(width: 30, height: 1, color: MyAgentTokens.border),
+        const SizedBox(height: 14),
+        _button(
+          tooltip: 'New chat',
+          icon: Icons.add_comment_outlined,
+          onPressed: onNewChat,
+          selected: true,
+        ),
+        _button(
+          tooltip: 'Chat history',
+          icon: Icons.history_rounded,
+          onPressed: onOpenConversations,
+        ),
+        _button(
+          tooltip: 'Projects',
+          icon: Icons.folder_open_outlined,
+          onPressed: onOpenProjects,
+        ),
+        const Spacer(),
+        _button(
+          tooltip: 'Settings',
+          icon: Icons.settings_outlined,
+          onPressed: onOpenSettings,
+        ),
+        const SizedBox(height: 18),
+      ],
+    ),
+  );
+}
+
+class TopBar extends StatelessWidget {
+  const TopBar({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 58,
+    padding: const EdgeInsets.symmetric(horizontal: 22),
+    // Transparent so the backdrop glow shows through, as in the reference.
+    color: Colors.transparent,
+    child: Row(
+      children: [
+        const Text(
+          'MYAGENT',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.4,
+            color: MyAgentTokens.textSecondary,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+, caseSensitive: false),
+      '',
+    );
+
+    final words = label
+        .split(RegExp(r'[-_\\s]+'))
+        .where((word) => word.isNotEmpty)
+        .map((word) {
+          final lower = word.toLowerCase();
+          if (RegExp(r'^[0-9]+b
+
+  bool get _showConversation =>
+      conversationStarted ||
+      conversationMessages.isNotEmpty ||
+      conversationLoading ||
+      conversationError != null;
+
+  Widget _buildComposer(BuildContext context) {
+    return Container(
+      key: const ValueKey<String>('chat-composer-frame'),
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: MyAgentTokens.glassFrame,
+        borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge + 4),
+        border: Border.all(color: MyAgentTokens.glassBorder),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.22),
+            blurRadius: 34,
+            offset: const Offset(0, 14),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.bolt_rounded,
+                  size: 15,
+                  color: MyAgentTokens.textPrimary,
+                ),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'Add specialist models; Chat routes each task to its matching model',
+                    style: TextStyle(
+                      color: MyAgentTokens.textSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (!providersLoading && providers.isEmpty)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'No active providers. Add or enable one in Settings → Providers.',
+                  key: ValueKey<String>('chat-provider-empty-guidance'),
+                  style: TextStyle(
+                    color: MyAgentTokens.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ),
+          Container(
+            key: const ValueKey<String>('chat-composer-input-surface'),
+            margin: EdgeInsets.zero,
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: MyAgentTokens.surfaceInset,
+              borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: controller,
+                  minLines: 2,
+                  maxLines: 6,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    hintText: 'Ask me anything…',
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                  ),
+                  onSubmitted: (_) {
+                    if (!taskRunning) onSend();
+                  },
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  key: const ValueKey<String>('chat-composer-actions'),
+                  child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final compact = constraints.maxWidth < 420;
+                  const circle = Size(42, 42);
+                  final action = taskRunning
+                      ? Tooltip(
+                          message: 'Cancel',
+                          child: OutlinedButton(
+                            onPressed: cancellationInProgress || !canCancel
+                                ? null
+                                : onCancel,
+                            style: OutlinedButton.styleFrom(
+                              shape: const CircleBorder(),
+                              side: BorderSide.none,
+                              padding: EdgeInsets.zero,
+                              minimumSize: circle,
+                              fixedSize: circle,
+                            ),
+                            child: cancellationInProgress
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.stop_rounded, size: 19),
+                          ),
+                        )
+                      : Tooltip(
+                          message: 'Send',
+                          child: FilledButton(
+                            onPressed: onSend,
+                            style: FilledButton.styleFrom(
+                              shape: const CircleBorder(),
+                              padding: EdgeInsets.zero,
+                              minimumSize: circle,
+                              fixedSize: circle,
+                            ),
+                            child: const Icon(
+                              Icons.arrow_upward_rounded,
+                              size: 20,
+                            ),
+                          ),
+                        );
+                  final voice = Tooltip(
+                    message: 'Voice',
+                    child: OutlinedButton(
+                      key: const ValueKey<String>('voice-button'),
+                      onPressed: null,
+                      style: OutlinedButton.styleFrom(
+                        shape: const CircleBorder(),
+                        side: BorderSide.none,
+                        padding: EdgeInsets.zero,
+                        minimumSize: circle,
+                        fixedSize: circle,
+                      ),
+                      child: const Icon(Icons.mic_none_rounded, size: 19),
+                    ),
+                  );
+                  final modelSelector = OutlinedButton.icon(
+                    key: const ValueKey<String>('chat-add-model'),
+                    onPressed: providersLoading || taskRunning
+                        ? null
+                        : () async {
+                            final refreshedProviders =
+                                await onRefreshProviders?.call();
+                            if (!context.mounted) return;
+                            final availableProviders = refreshedProviders ?? providers;
+                            final validSelections = <String, String>{};
+                            for (final entry in selectedProviderByTask.entries) {
+                              final task = entry.key == 'vision'
+                                  ? ChatModelTask.vision
+                                  : entry.key == 'text'
+                                      ? ChatModelTask.text
+                                      : null;
+                              if (task == null) continue;
+                              final valid = ChatModelRouter.candidates(
+                                providers: availableProviders,
+                                selectedProviderByTask: {entry.key: entry.value},
+                                task: task,
+                              );
+                              if (valid.isNotEmpty) {
+                                validSelections[entry.key] = entry.value;
+                              }
+                            }
+                            final selected =
+                                await showDialog<ChatModelSelectionResult>(
+                                  context: context,
+                                  barrierDismissible: true,
+                                  builder: (dialogContext) =>
+                                      ChatModelSelectionDialog(
+                                        providers: availableProviders,
+                                        selectedProviderByTask: validSelections,
+                                        imageModels: imageModels,
+                                        selectedImageModelId:
+                                            selectedImageModelId,
+                                      ),
+                                );
+                            if (selected != null) {
+                              onSelectedProviderByTaskChanged?.call(
+                                selected.selectedProviderByTask,
+                              );
+                              onImageModelChanged?.call(
+                                selected.selectedImageModelId,
+                              );
+                            }
+                          },
+                    icon: const Icon(Icons.add_rounded, size: 17),
+                    label: const Text('Add Model'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: MyAgentTokens.primaryBright,
+                      side: BorderSide(
+                        color: MyAgentTokens.primaryBright.withValues(
+                          alpha: 0.72,
+                        ),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          MyAgentTokens.radiusPill,
+                        ),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 9,
+                      ),
+                    ),
+                  );
+                  final hasSelectedImageModel = imageModels.any(
+                    (model) => model['model_id'] == selectedImageModelId,
+                  );
+                  final imageActions = [
+                    IconButton(
+                      key: const ValueKey<String>('chat-image-generate'),
+                      tooltip: 'Generate or edit image with the selected image model',
+                      onPressed: taskRunning || !hasSelectedImageModel
+                          ? null
+                          : onGenerateImage,
+                      icon: const Icon(Icons.auto_awesome_rounded, size: 19),
+                    ),
+                    IconButton(
+                      key: const ValueKey<String>('chat-image-reuse-saved'),
+                      tooltip: 'Reuse a saved generated image',
+                      onPressed: taskRunning ? null : onChooseSavedImage,
+                      icon: const Icon(Icons.photo_library_outlined, size: 19),
+                    ),
+                  ];
+                  final toggles = Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      IconButton(
+                        key: const ValueKey<String>('chat-attachment-picker'),
+                        tooltip: 'Attach a file',
+                        onPressed: taskRunning ? null : onPickAttachment,
+                        icon: const Icon(Icons.attach_file_rounded, size: 19),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      const _ComposerToggle(
+                        key: ValueKey<String>('web-search-toggle'),
+                        tooltip: 'Search the web',
+                        icon: Icons.language_rounded,
+                      ),
+                      _ComposerToggle(
+                        key: const ValueKey<String>('computer-use-toggle'),
+                        tooltip: 'Computer use',
+                        icon: Icons.desktop_windows_outlined,
+                        label: 'Computer use',
+                        value: computerUseEnabled,
+                        onChanged: onComputerUseChanged,
+                      ),
+                      modelSelector,
+                      ...imageActions,
+                    ],
+                  );
+    
+                  if (compact) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        toggles,
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            const Spacer(),
+                            voice,
+                            const SizedBox(width: 8),
+                            action,
+                          ],
+                        ),
+                      ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: toggles),
+                      voice,
+                      const SizedBox(width: 8),
+                      action,
+                    ],
+                  );
+                },
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (selectedProviderIds.isNotEmpty)
+            Padding(
+              key: const ValueKey<String>('chat-selected-model-rail'),
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: providers
+                    .where((provider) =>
+                        selectedProviderIds.contains(
+                          provider['id']?.toString(),
+                        ))
+                    .map((provider) {
+                      final providerId = provider['id']?.toString() ?? '';
+                      final assignedRoles = selectedProviderByTask.entries
+                          .where((entry) => entry.value == providerId)
+                          .map((entry) => entry.key)
+                          .toList(growable: false);
+                      final specialty = ChatModelSpecialty.all.firstWhere(
+                        (item) => item.id == (assignedRoles.contains('vision')
+                            ? 'vision'
+                            : 'text'),
+                      );
+                      final taskRoleSummary = assignedRoles
+                          .map((role) => role == 'vision'
+                              ? 'Image understanding'
+                              : 'Text & conversation')
+                          .join(' · ');
+                      return ChatModelChip(
+                        key: ValueKey<String>('chat-model-chip-$providerId'),
+                        label: _providerModelLabel(provider),
+                        specialty: specialty,
+                        taskRoleSummary: taskRoleSummary,
+                        active: true,
+                        enabled: !taskRunning,
+                        onTap: null,
+                        onRemove: () {
+                          final next = Map<String, String>.from(selectedProviderByTask)
+                            ..removeWhere((task, id) => id == providerId);
+                          onSelectedProviderByTaskChanged?.call(next);
+                        },
+                      );
+                    })
+                    .toList(growable: false),
+              ),
+            ),
+          if (selectedProviderIds.isEmpty &&
+              !providersLoading &&
+              providers.isNotEmpty)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(10, 0, 10, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Select one model per task type to keep routing unambiguous.',
+                  key: ValueKey<String>('chat-model-selection-guidance'),
+                  style: TextStyle(
+                    color: MyAgentTokens.textMuted,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+            ),
+          if (selectedImageSourceLabel != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+              child: Row(
+                children: [
+                  const Icon(Icons.photo_library_outlined, size: 15),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      selectedImageSourceLabel!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey<String>('chat-saved-image-clear'),
+                    tooltip: 'Clear saved image source',
+                    onPressed: taskRunning ? null : onClearSavedImage,
+                    icon: const Icon(Icons.close_rounded, size: 15),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ],
+              ),
+            ),
+          if (imageProgressLabel != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 2, 10, 6),
+              child: Text(
+                imageProgressLabel!,
+                key: const ValueKey<String>('chat-image-progress'),
+                style: const TextStyle(
+                  color: MyAgentTokens.textSecondary,
+                  fontSize: 11,
+                ),
+              ),
+            ),
+          if (pendingAttachmentImageBytes != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: _PendingImageAttachmentPreview(
+                  bytes: pendingAttachmentImageBytes!,
+                  onRemove: onClearAttachment,
+                ),
+              ),
+            )
+          else if (pendingAttachmentName != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+              child: Row(
+                children: [
+                  const Icon(Icons.attach_file_rounded, size: 16),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      pendingAttachmentName!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey<String>('chat-attachment-clear'),
+                    tooltip: 'Remove selected attachment',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onClearAttachment,
+                    icon: const Icon(Icons.close_rounded, size: 16),
+                  ),
+                ],
+              ),
+            ),
+
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWelcome(BuildContext context, Widget composer) {
+    return LayoutBuilder(
+      builder: (context, paneConstraints) => SingleChildScrollView(
+        physics: const ClampingScrollPhysics(),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: paneConstraints.maxHeight),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 780),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Center(child: MyAgentOrb(size: 112)),
+                  const SizedBox(height: 24),
+                  Text(
+                    'Hi there',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: MyAgentTokens.textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'How can I help today?',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 10),
+                  ConversationTimeline(
+                    messages: conversationMessages
+                        .where(
+                          (message) =>
+                              message['role'] != 'computer_use_context',
+                        )
+                        .toList(growable: false),
+                    isLoading: conversationLoading,
+                    error: conversationError,
+                    onRetry: onRetryConversation,
+                    isAssistantLoading: taskRunning,
+                    conversationId: conversationId,
+                    onSaveImage: onSaveGeneratedImage,
+                  ),
+                  const SizedBox(height: 28),
+                  composer,
+                  const SizedBox(height: 18),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActiveConversation(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, paneConstraints) => SizedBox(
+        width: double.infinity,
+        height: paneConstraints.maxHeight,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 900),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: ConversationTimeline(
+                    messages: conversationMessages
+                        .where(
+                          (message) =>
+                              message['role'] != 'computer_use_context',
+                        )
+                        .toList(growable: false),
+                    proposals: computerUseProposals,
+                    operations: computerUseOperations,
+                    onOperationDecision: onComputerUseOperationDecision,
+                    localOllamaProviderIds: localOllamaProviderIds,
+                    apiVisionProviderModels: apiVisionProviderModels,
+                    decidingOperationIds: computerUseOperationDecidingIds,
+                    onOperationContinue: onComputerUseOperationContinue,
+                    executingOperationIds: computerUseOperationExecutingIds,
+                    onProposalDecision: onComputerUseDecision,
+                    onProposalExecute: onComputerUseExecute,
+                    onProposalRefresh: onComputerUseRefresh,
+                    onProposalCancel: onComputerUseCancel,
+                    executionStates: computerUseExecutionStates,
+                    executingProposalIds: computerUseExecutingProposalIds,
+                    cancellingProposalIds: computerUseCancellingProposalIds,
+                    isLoading: conversationLoading,
+                    error: conversationError,
+                    onRetry: onRetryConversation,
+                    expand: true,
+                    showEmptyState: false,
+                    isAssistantLoading: taskRunning,
+                    conversationId: conversationId,
+                    onSaveImage: onSaveGeneratedImage,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final composer = _buildComposer(context);
+    final active = _showConversation;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final horizontalPadding = constraints.maxWidth < 600 ? 20.0 : 36.0;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            horizontalPadding,
+            0,
+            horizontalPadding,
+            18,
+          ),
+          child: Column(
+            children: [
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 560),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) {
+                    final beginOffset =
+                        child.key == const ValueKey<String>('active-chat')
+                        ? const Offset(0, 0.12)
+                        : const Offset(0, -0.18);
+                    final position = Tween<Offset>(
+                      begin: beginOffset,
+                      end: Offset.zero,
+                    ).animate(animation);
+                    return FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(position: position, child: child),
+                    );
+                  },
+                  child: active
+                      ? KeyedSubtree(
+                          key: const ValueKey<String>('active-chat'),
+                          child: _buildActiveConversation(context),
+                        )
+                      : KeyedSubtree(
+                          key: const ValueKey<String>('chat-welcome'),
+                          child: _buildWelcome(context, composer),
+                        ),
+                ),
+              ),
+              if (active) ...[
+                const SizedBox(height: 12),
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 900),
+                    child: composer,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _PendingImageAttachmentPreview extends StatefulWidget {
+  const _PendingImageAttachmentPreview({
+    required this.bytes,
+    required this.onRemove,
+  });
+
+  final List<int> bytes;
+  final VoidCallback? onRemove;
+
+  @override
+  State<_PendingImageAttachmentPreview> createState() =>
+      _PendingImageAttachmentPreviewState();
+}
+
+class _PendingImageAttachmentPreviewState
+    extends State<_PendingImageAttachmentPreview> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      key: const ValueKey<String>('chat-image-attachment-preview'),
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: SizedBox(
+        width: 104,
+        height: 104,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: 104,
+              height: 104,
+              decoration: BoxDecoration(
+                color: Colors.black,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: MyAgentTokens.glassBorder),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(13),
+                child: Image.memory(
+                  Uint8List.fromList(widget.bytes),
+                  width: 104,
+                  height: 104,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const Center(
+                    child: Icon(
+                      Icons.broken_image_outlined,
+                      color: Colors.white70,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (_hovered)
+              Positioned(
+                top: 4,
+                right: 4,
+                child: Material(
+                  color: Colors.black.withValues(alpha: 0.78),
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    key: const ValueKey<String>('chat-image-attachment-remove'),
+                    tooltip: 'Remove image',
+                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 30,
+                      height: 30,
+                    ),
+                    padding: EdgeInsets.zero,
+                    onPressed: widget.onRemove,
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      size: 17,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Reusable composer chip. It remains locally managed unless a controlled
+/// value/callback pair is supplied by the owning chat state.
+class _ComposerToggle extends StatefulWidget {
+  const _ComposerToggle({
+    super.key,
+    required this.tooltip,
+    required this.icon,
+    this.label,
+    this.value,
+    this.onChanged,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final String? label;
+  final bool? value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  State<_ComposerToggle> createState() => _ComposerToggleState();
+}
+
+class _ComposerToggleState extends State<_ComposerToggle> {
+  bool active = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final isActive = widget.value ?? active;
+    final color = isActive
+        ? MyAgentTokens.primaryBright
+        : MyAgentTokens.textSecondary;
+    return Tooltip(
+      message: widget.tooltip,
+      child: Semantics(
+        button: true,
+        toggled: isActive,
+        label: widget.tooltip,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+          onTap: () {
+            final next = !isActive;
+            if (widget.onChanged != null) {
+              widget.onChanged!(next);
+            } else {
+              setState(() => active = next);
+            }
+          },
+          child: AnimatedContainer(
+            duration: MyAgentTokens.animationFast,
+            height: 36,
+            padding: EdgeInsets.symmetric(
+              horizontal: widget.label == null ? 10 : 14,
+            ),
+            decoration: BoxDecoration(
+              color: isActive
+                  ? MyAgentTokens.primary.withValues(alpha: 0.16)
+                  : MyAgentTokens.glass,
+              borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+              border: isActive
+                  ? Border.all(
+                      color: MyAgentTokens.primaryBright.withValues(alpha: 0.8),
+                    )
+                  : Border.all(color: Colors.transparent),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(widget.icon, size: 17, color: color),
+                if (widget.label != null) ...[
+                  const SizedBox(width: 7),
+                  Text(
+                    widget.label!,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: color,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class StatusCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String description;
+  final String? action;
+  final VoidCallback onPressed;
+
+  const StatusCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.action,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: surface,
+      borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+      border: Border.all(color: border),
+    ),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 320;
+        final content = Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: MyAgentTokens.textMuted),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    description,
+                    style: const TextStyle(
+                      color: MyAgentTokens.textMuted,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+
+        if (action == null) return content;
+
+        if (compact) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              content,
+              const SizedBox(height: 12),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: ElevatedButton(
+                  onPressed: onPressed,
+                  child: Text(action!),
+                ),
+              ),
+            ],
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: content),
+            const SizedBox(width: 12),
+            ElevatedButton(onPressed: onPressed, child: Text(action!)),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+class AgentSidebar extends StatelessWidget {
+  final VoidCallback onNewChat;
+  final VoidCallback onOpenConversations;
+  final VoidCallback onOpenProjects;
+  final VoidCallback onOpenSettings;
+
+  const AgentSidebar({
+    super.key,
+    required this.onNewChat,
+    required this.onOpenConversations,
+    required this.onOpenProjects,
+    required this.onOpenSettings,
+  });
+
+  Widget _button({
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback onPressed,
+    bool selected = false,
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: selected
+            ? [
+                BoxShadow(
+                  color: MyAgentTokens.primary.withValues(alpha: 0.38),
+                  blurRadius: 16,
+                ),
+              ]
+            : null,
+      ),
+      child: Tooltip(
+        message: tooltip,
+        child: IconButton(
+          onPressed: onPressed,
+          icon: Icon(icon, size: 19),
+          style: IconButton.styleFrom(
+            fixedSize: const Size(42, 42),
+            backgroundColor: selected
+                ? MyAgentTokens.primary.withValues(alpha: 0.22)
+                : Colors.transparent,
+            foregroundColor: selected
+                ? MyAgentTokens.primaryBright
+                : MyAgentTokens.textSecondary,
+            shape: const CircleBorder(),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 76,
+    // Transparent: the icons float over the backdrop like the reference.
+    color: Colors.transparent,
+    child: Column(
+      children: [
+        const SizedBox(height: 18),
+        const Text(
+          'M',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(width: 30, height: 1, color: MyAgentTokens.border),
+        const SizedBox(height: 14),
+        _button(
+          tooltip: 'New chat',
+          icon: Icons.add_comment_outlined,
+          onPressed: onNewChat,
+          selected: true,
+        ),
+        _button(
+          tooltip: 'Chat history',
+          icon: Icons.history_rounded,
+          onPressed: onOpenConversations,
+        ),
+        _button(
+          tooltip: 'Projects',
+          icon: Icons.folder_open_outlined,
+          onPressed: onOpenProjects,
+        ),
+        const Spacer(),
+        _button(
+          tooltip: 'Settings',
+          icon: Icons.settings_outlined,
+          onPressed: onOpenSettings,
+        ),
+        const SizedBox(height: 18),
+      ],
+    ),
+  );
+}
+
+class TopBar extends StatelessWidget {
+  const TopBar({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 58,
+    padding: const EdgeInsets.symmetric(horizontal: 22),
+    // Transparent so the backdrop glow shows through, as in the reference.
+    color: Colors.transparent,
+    child: Row(
+      children: [
+        const Text(
+          'MYAGENT',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.4,
+            color: MyAgentTokens.textSecondary,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+).hasMatch(lower)) {
+            return '${lower.substring(0, lower.length - 1)}B';
+          }
+          if (RegExp(r'^[0-9]+[bm]
+
+  bool get _showConversation =>
+      conversationStarted ||
+      conversationMessages.isNotEmpty ||
+      conversationLoading ||
+      conversationError != null;
+
+  Widget _buildComposer(BuildContext context) {
+    return Container(
+      key: const ValueKey<String>('chat-composer-frame'),
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: MyAgentTokens.glassFrame,
+        borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge + 4),
+        border: Border.all(color: MyAgentTokens.glassBorder),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.22),
+            blurRadius: 34,
+            offset: const Offset(0, 14),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.bolt_rounded,
+                  size: 15,
+                  color: MyAgentTokens.textPrimary,
+                ),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'Add specialist models; Chat routes each task to its matching model',
+                    style: TextStyle(
+                      color: MyAgentTokens.textSecondary,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (!providersLoading && providers.isEmpty)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'No active providers. Add or enable one in Settings → Providers.',
+                  key: ValueKey<String>('chat-provider-empty-guidance'),
+                  style: TextStyle(
+                    color: MyAgentTokens.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ),
+          Container(
+            key: const ValueKey<String>('chat-composer-input-surface'),
+            margin: EdgeInsets.zero,
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: MyAgentTokens.surfaceInset,
+              borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: controller,
+                  minLines: 2,
+                  maxLines: 6,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    hintText: 'Ask me anything…',
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                  ),
+                  onSubmitted: (_) {
+                    if (!taskRunning) onSend();
+                  },
+                ),
+                const SizedBox(height: 4),
+                Container(
+                  key: const ValueKey<String>('chat-composer-actions'),
+                  child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final compact = constraints.maxWidth < 420;
+                  const circle = Size(42, 42);
+                  final action = taskRunning
+                      ? Tooltip(
+                          message: 'Cancel',
+                          child: OutlinedButton(
+                            onPressed: cancellationInProgress || !canCancel
+                                ? null
+                                : onCancel,
+                            style: OutlinedButton.styleFrom(
+                              shape: const CircleBorder(),
+                              side: BorderSide.none,
+                              padding: EdgeInsets.zero,
+                              minimumSize: circle,
+                              fixedSize: circle,
+                            ),
+                            child: cancellationInProgress
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.stop_rounded, size: 19),
+                          ),
+                        )
+                      : Tooltip(
+                          message: 'Send',
+                          child: FilledButton(
+                            onPressed: onSend,
+                            style: FilledButton.styleFrom(
+                              shape: const CircleBorder(),
+                              padding: EdgeInsets.zero,
+                              minimumSize: circle,
+                              fixedSize: circle,
+                            ),
+                            child: const Icon(
+                              Icons.arrow_upward_rounded,
+                              size: 20,
+                            ),
+                          ),
+                        );
+                  final voice = Tooltip(
+                    message: 'Voice',
+                    child: OutlinedButton(
+                      key: const ValueKey<String>('voice-button'),
+                      onPressed: null,
+                      style: OutlinedButton.styleFrom(
+                        shape: const CircleBorder(),
+                        side: BorderSide.none,
+                        padding: EdgeInsets.zero,
+                        minimumSize: circle,
+                        fixedSize: circle,
+                      ),
+                      child: const Icon(Icons.mic_none_rounded, size: 19),
+                    ),
+                  );
+                  final modelSelector = OutlinedButton.icon(
+                    key: const ValueKey<String>('chat-add-model'),
+                    onPressed: providersLoading || taskRunning
+                        ? null
+                        : () async {
+                            final refreshedProviders =
+                                await onRefreshProviders?.call();
+                            if (!context.mounted) return;
+                            final availableProviders = refreshedProviders ?? providers;
+                            final validSelections = <String, String>{};
+                            for (final entry in selectedProviderByTask.entries) {
+                              final task = entry.key == 'vision'
+                                  ? ChatModelTask.vision
+                                  : entry.key == 'text'
+                                      ? ChatModelTask.text
+                                      : null;
+                              if (task == null) continue;
+                              final valid = ChatModelRouter.candidates(
+                                providers: availableProviders,
+                                selectedProviderByTask: {entry.key: entry.value},
+                                task: task,
+                              );
+                              if (valid.isNotEmpty) {
+                                validSelections[entry.key] = entry.value;
+                              }
+                            }
+                            final selected =
+                                await showDialog<ChatModelSelectionResult>(
+                                  context: context,
+                                  barrierDismissible: true,
+                                  builder: (dialogContext) =>
+                                      ChatModelSelectionDialog(
+                                        providers: availableProviders,
+                                        selectedProviderByTask: validSelections,
+                                        imageModels: imageModels,
+                                        selectedImageModelId:
+                                            selectedImageModelId,
+                                      ),
+                                );
+                            if (selected != null) {
+                              onSelectedProviderByTaskChanged?.call(
+                                selected.selectedProviderByTask,
+                              );
+                              onImageModelChanged?.call(
+                                selected.selectedImageModelId,
+                              );
+                            }
+                          },
+                    icon: const Icon(Icons.add_rounded, size: 17),
+                    label: const Text('Add Model'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: MyAgentTokens.primaryBright,
+                      side: BorderSide(
+                        color: MyAgentTokens.primaryBright.withValues(
+                          alpha: 0.72,
+                        ),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          MyAgentTokens.radiusPill,
+                        ),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 9,
+                      ),
+                    ),
+                  );
+                  final hasSelectedImageModel = imageModels.any(
+                    (model) => model['model_id'] == selectedImageModelId,
+                  );
+                  final imageActions = [
+                    IconButton(
+                      key: const ValueKey<String>('chat-image-generate'),
+                      tooltip: 'Generate or edit image with the selected image model',
+                      onPressed: taskRunning || !hasSelectedImageModel
+                          ? null
+                          : onGenerateImage,
+                      icon: const Icon(Icons.auto_awesome_rounded, size: 19),
+                    ),
+                    IconButton(
+                      key: const ValueKey<String>('chat-image-reuse-saved'),
+                      tooltip: 'Reuse a saved generated image',
+                      onPressed: taskRunning ? null : onChooseSavedImage,
+                      icon: const Icon(Icons.photo_library_outlined, size: 19),
+                    ),
+                  ];
+                  final toggles = Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      IconButton(
+                        key: const ValueKey<String>('chat-attachment-picker'),
+                        tooltip: 'Attach a file',
+                        onPressed: taskRunning ? null : onPickAttachment,
+                        icon: const Icon(Icons.attach_file_rounded, size: 19),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      const _ComposerToggle(
+                        key: ValueKey<String>('web-search-toggle'),
+                        tooltip: 'Search the web',
+                        icon: Icons.language_rounded,
+                      ),
+                      _ComposerToggle(
+                        key: const ValueKey<String>('computer-use-toggle'),
+                        tooltip: 'Computer use',
+                        icon: Icons.desktop_windows_outlined,
+                        label: 'Computer use',
+                        value: computerUseEnabled,
+                        onChanged: onComputerUseChanged,
+                      ),
+                      modelSelector,
+                      ...imageActions,
+                    ],
+                  );
+    
+                  if (compact) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        toggles,
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            const Spacer(),
+                            voice,
+                            const SizedBox(width: 8),
+                            action,
+                          ],
+                        ),
+                      ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: toggles),
+                      voice,
+                      const SizedBox(width: 8),
+                      action,
+                    ],
+                  );
+                },
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (selectedProviderIds.isNotEmpty)
+            Padding(
+              key: const ValueKey<String>('chat-selected-model-rail'),
+              padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: providers
+                    .where((provider) =>
+                        selectedProviderIds.contains(
+                          provider['id']?.toString(),
+                        ))
+                    .map((provider) {
+                      final providerId = provider['id']?.toString() ?? '';
+                      final assignedRoles = selectedProviderByTask.entries
+                          .where((entry) => entry.value == providerId)
+                          .map((entry) => entry.key)
+                          .toList(growable: false);
+                      final specialty = ChatModelSpecialty.all.firstWhere(
+                        (item) => item.id == (assignedRoles.contains('vision')
+                            ? 'vision'
+                            : 'text'),
+                      );
+                      final taskRoleSummary = assignedRoles
+                          .map((role) => role == 'vision'
+                              ? 'Image understanding'
+                              : 'Text & conversation')
+                          .join(' · ');
+                      return ChatModelChip(
+                        key: ValueKey<String>('chat-model-chip-$providerId'),
+                        label: _providerModelLabel(provider),
+                        specialty: specialty,
+                        taskRoleSummary: taskRoleSummary,
+                        active: true,
+                        enabled: !taskRunning,
+                        onTap: null,
+                        onRemove: () {
+                          final next = Map<String, String>.from(selectedProviderByTask)
+                            ..removeWhere((task, id) => id == providerId);
+                          onSelectedProviderByTaskChanged?.call(next);
+                        },
+                      );
+                    })
+                    .toList(growable: false),
+              ),
+            ),
+          if (selectedProviderIds.isEmpty &&
+              !providersLoading &&
+              providers.isNotEmpty)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(10, 0, 10, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'Select one model per task type to keep routing unambiguous.',
+                  key: ValueKey<String>('chat-model-selection-guidance'),
+                  style: TextStyle(
+                    color: MyAgentTokens.textMuted,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+            ),
+          if (selectedImageSourceLabel != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+              child: Row(
+                children: [
+                  const Icon(Icons.photo_library_outlined, size: 15),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      selectedImageSourceLabel!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey<String>('chat-saved-image-clear'),
+                    tooltip: 'Clear saved image source',
+                    onPressed: taskRunning ? null : onClearSavedImage,
+                    icon: const Icon(Icons.close_rounded, size: 15),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ],
+              ),
+            ),
+          if (imageProgressLabel != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 2, 10, 6),
+              child: Text(
+                imageProgressLabel!,
+                key: const ValueKey<String>('chat-image-progress'),
+                style: const TextStyle(
+                  color: MyAgentTokens.textSecondary,
+                  fontSize: 11,
+                ),
+              ),
+            ),
+          if (pendingAttachmentImageBytes != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: _PendingImageAttachmentPreview(
+                  bytes: pendingAttachmentImageBytes!,
+                  onRemove: onClearAttachment,
+                ),
+              ),
+            )
+          else if (pendingAttachmentName != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+              child: Row(
+                children: [
+                  const Icon(Icons.attach_file_rounded, size: 16),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      pendingAttachmentName!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey<String>('chat-attachment-clear'),
+                    tooltip: 'Remove selected attachment',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onClearAttachment,
+                    icon: const Icon(Icons.close_rounded, size: 16),
+                  ),
+                ],
+              ),
+            ),
+
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWelcome(BuildContext context, Widget composer) {
+    return LayoutBuilder(
+      builder: (context, paneConstraints) => SingleChildScrollView(
+        physics: const ClampingScrollPhysics(),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: paneConstraints.maxHeight),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 780),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const Center(child: MyAgentOrb(size: 112)),
+                  const SizedBox(height: 24),
+                  Text(
+                    'Hi there',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: MyAgentTokens.textMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'How can I help today?',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  const SizedBox(height: 10),
+                  ConversationTimeline(
+                    messages: conversationMessages
+                        .where(
+                          (message) =>
+                              message['role'] != 'computer_use_context',
+                        )
+                        .toList(growable: false),
+                    isLoading: conversationLoading,
+                    error: conversationError,
+                    onRetry: onRetryConversation,
+                    isAssistantLoading: taskRunning,
+                    conversationId: conversationId,
+                    onSaveImage: onSaveGeneratedImage,
+                  ),
+                  const SizedBox(height: 28),
+                  composer,
+                  const SizedBox(height: 18),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActiveConversation(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, paneConstraints) => SizedBox(
+        width: double.infinity,
+        height: paneConstraints.maxHeight,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 900),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: ConversationTimeline(
+                    messages: conversationMessages
+                        .where(
+                          (message) =>
+                              message['role'] != 'computer_use_context',
+                        )
+                        .toList(growable: false),
+                    proposals: computerUseProposals,
+                    operations: computerUseOperations,
+                    onOperationDecision: onComputerUseOperationDecision,
+                    localOllamaProviderIds: localOllamaProviderIds,
+                    apiVisionProviderModels: apiVisionProviderModels,
+                    decidingOperationIds: computerUseOperationDecidingIds,
+                    onOperationContinue: onComputerUseOperationContinue,
+                    executingOperationIds: computerUseOperationExecutingIds,
+                    onProposalDecision: onComputerUseDecision,
+                    onProposalExecute: onComputerUseExecute,
+                    onProposalRefresh: onComputerUseRefresh,
+                    onProposalCancel: onComputerUseCancel,
+                    executionStates: computerUseExecutionStates,
+                    executingProposalIds: computerUseExecutingProposalIds,
+                    cancellingProposalIds: computerUseCancellingProposalIds,
+                    isLoading: conversationLoading,
+                    error: conversationError,
+                    onRetry: onRetryConversation,
+                    expand: true,
+                    showEmptyState: false,
+                    isAssistantLoading: taskRunning,
+                    conversationId: conversationId,
+                    onSaveImage: onSaveGeneratedImage,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final composer = _buildComposer(context);
+    final active = _showConversation;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final horizontalPadding = constraints.maxWidth < 600 ? 20.0 : 36.0;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            horizontalPadding,
+            0,
+            horizontalPadding,
+            18,
+          ),
+          child: Column(
+            children: [
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 560),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) {
+                    final beginOffset =
+                        child.key == const ValueKey<String>('active-chat')
+                        ? const Offset(0, 0.12)
+                        : const Offset(0, -0.18);
+                    final position = Tween<Offset>(
+                      begin: beginOffset,
+                      end: Offset.zero,
+                    ).animate(animation);
+                    return FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(position: position, child: child),
+                    );
+                  },
+                  child: active
+                      ? KeyedSubtree(
+                          key: const ValueKey<String>('active-chat'),
+                          child: _buildActiveConversation(context),
+                        )
+                      : KeyedSubtree(
+                          key: const ValueKey<String>('chat-welcome'),
+                          child: _buildWelcome(context, composer),
+                        ),
+                ),
+              ),
+              if (active) ...[
+                const SizedBox(height: 12),
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 900),
+                    child: composer,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _PendingImageAttachmentPreview extends StatefulWidget {
+  const _PendingImageAttachmentPreview({
+    required this.bytes,
+    required this.onRemove,
+  });
+
+  final List<int> bytes;
+  final VoidCallback? onRemove;
+
+  @override
+  State<_PendingImageAttachmentPreview> createState() =>
+      _PendingImageAttachmentPreviewState();
+}
+
+class _PendingImageAttachmentPreviewState
+    extends State<_PendingImageAttachmentPreview> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      key: const ValueKey<String>('chat-image-attachment-preview'),
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: SizedBox(
+        width: 104,
+        height: 104,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              width: 104,
+              height: 104,
+              decoration: BoxDecoration(
+                color: Colors.black,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: MyAgentTokens.glassBorder),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(13),
+                child: Image.memory(
+                  Uint8List.fromList(widget.bytes),
+                  width: 104,
+                  height: 104,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const Center(
+                    child: Icon(
+                      Icons.broken_image_outlined,
+                      color: Colors.white70,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (_hovered)
+              Positioned(
+                top: 4,
+                right: 4,
+                child: Material(
+                  color: Colors.black.withValues(alpha: 0.78),
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    key: const ValueKey<String>('chat-image-attachment-remove'),
+                    tooltip: 'Remove image',
+                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 30,
+                      height: 30,
+                    ),
+                    padding: EdgeInsets.zero,
+                    onPressed: widget.onRemove,
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      size: 17,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Reusable composer chip. It remains locally managed unless a controlled
+/// value/callback pair is supplied by the owning chat state.
+class _ComposerToggle extends StatefulWidget {
+  const _ComposerToggle({
+    super.key,
+    required this.tooltip,
+    required this.icon,
+    this.label,
+    this.value,
+    this.onChanged,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final String? label;
+  final bool? value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  State<_ComposerToggle> createState() => _ComposerToggleState();
+}
+
+class _ComposerToggleState extends State<_ComposerToggle> {
+  bool active = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final isActive = widget.value ?? active;
+    final color = isActive
+        ? MyAgentTokens.primaryBright
+        : MyAgentTokens.textSecondary;
+    return Tooltip(
+      message: widget.tooltip,
+      child: Semantics(
+        button: true,
+        toggled: isActive,
+        label: widget.tooltip,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+          onTap: () {
+            final next = !isActive;
+            if (widget.onChanged != null) {
+              widget.onChanged!(next);
+            } else {
+              setState(() => active = next);
+            }
+          },
+          child: AnimatedContainer(
+            duration: MyAgentTokens.animationFast,
+            height: 36,
+            padding: EdgeInsets.symmetric(
+              horizontal: widget.label == null ? 10 : 14,
+            ),
+            decoration: BoxDecoration(
+              color: isActive
+                  ? MyAgentTokens.primary.withValues(alpha: 0.16)
+                  : MyAgentTokens.glass,
+              borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+              border: isActive
+                  ? Border.all(
+                      color: MyAgentTokens.primaryBright.withValues(alpha: 0.8),
+                    )
+                  : Border.all(color: Colors.transparent),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(widget.icon, size: 17, color: color),
+                if (widget.label != null) ...[
+                  const SizedBox(width: 7),
+                  Text(
+                    widget.label!,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: color,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class StatusCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String description;
+  final String? action;
+  final VoidCallback onPressed;
+
+  const StatusCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.action,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: surface,
+      borderRadius: BorderRadius.circular(MyAgentTokens.radiusXLarge),
+      border: Border.all(color: border),
+    ),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 320;
+        final content = Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: MyAgentTokens.textMuted),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    description,
+                    style: const TextStyle(
+                      color: MyAgentTokens.textMuted,
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+
+        if (action == null) return content;
+
+        if (compact) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              content,
+              const SizedBox(height: 12),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: ElevatedButton(
+                  onPressed: onPressed,
+                  child: Text(action!),
+                ),
+              ),
+            ],
+          );
+        }
+
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: content),
+            const SizedBox(width: 12),
+            ElevatedButton(onPressed: onPressed, child: Text(action!)),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+class AgentSidebar extends StatelessWidget {
+  final VoidCallback onNewChat;
+  final VoidCallback onOpenConversations;
+  final VoidCallback onOpenProjects;
+  final VoidCallback onOpenSettings;
+
+  const AgentSidebar({
+    super.key,
+    required this.onNewChat,
+    required this.onOpenConversations,
+    required this.onOpenProjects,
+    required this.onOpenSettings,
+  });
+
+  Widget _button({
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback onPressed,
+    bool selected = false,
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: selected
+            ? [
+                BoxShadow(
+                  color: MyAgentTokens.primary.withValues(alpha: 0.38),
+                  blurRadius: 16,
+                ),
+              ]
+            : null,
+      ),
+      child: Tooltip(
+        message: tooltip,
+        child: IconButton(
+          onPressed: onPressed,
+          icon: Icon(icon, size: 19),
+          style: IconButton.styleFrom(
+            fixedSize: const Size(42, 42),
+            backgroundColor: selected
+                ? MyAgentTokens.primary.withValues(alpha: 0.22)
+                : Colors.transparent,
+            foregroundColor: selected
+                ? MyAgentTokens.primaryBright
+                : MyAgentTokens.textSecondary,
+            shape: const CircleBorder(),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 76,
+    // Transparent: the icons float over the backdrop like the reference.
+    color: Colors.transparent,
+    child: Column(
+      children: [
+        const SizedBox(height: 18),
+        const Text(
+          'M',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(width: 30, height: 1, color: MyAgentTokens.border),
+        const SizedBox(height: 14),
+        _button(
+          tooltip: 'New chat',
+          icon: Icons.add_comment_outlined,
+          onPressed: onNewChat,
+          selected: true,
+        ),
+        _button(
+          tooltip: 'Chat history',
+          icon: Icons.history_rounded,
+          onPressed: onOpenConversations,
+        ),
+        _button(
+          tooltip: 'Projects',
+          icon: Icons.folder_open_outlined,
+          onPressed: onOpenProjects,
+        ),
+        const Spacer(),
+        _button(
+          tooltip: 'Settings',
+          icon: Icons.settings_outlined,
+          onPressed: onOpenSettings,
+        ),
+        const SizedBox(height: 18),
+      ],
+    ),
+  );
+}
+
+class TopBar extends StatelessWidget {
+  const TopBar({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 58,
+    padding: const EdgeInsets.symmetric(horizontal: 22),
+    // Transparent so the backdrop glow shows through, as in the reference.
+    color: Colors.transparent,
+    child: Row(
+      children: [
+        const Text(
+          'MYAGENT',
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.4,
+            color: MyAgentTokens.textSecondary,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+).hasMatch(lower)) {
+            return lower.substring(0, lower.length - 1) +
+                lower.substring(lower.length - 1).toUpperCase();
+          }
+          return '${lower[0].toUpperCase()}${lower.substring(1)}';
+        })
+        .toList(growable: false);
+    return words.isEmpty ? 'Local model' : words.join(' ');
   }
 
   bool get _showConversation =>
