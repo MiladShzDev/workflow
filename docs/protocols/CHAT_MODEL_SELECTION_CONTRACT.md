@@ -47,7 +47,7 @@
 | `research` | Web & research | `web-browsing`, `deep-research` | Indigo `#818CF8` |
 | `embeddings` | Embeddings & semantic search | `embeddings` | Lime `#A3E635` |
 
-A Provider may advertise multiple specialties and may appear in each matching section. Only executable roles can be assigned; the selected rail stores each Provider once and shows its assigned task role(s). Canonical IDs not present in the existing taxonomy are reserved extensions; until a Provider contract and execution adapter implement them, those sections are informational and cannot claim executable support.
+A Provider may advertise multiple Provider-backed specialties and may appear in each matching section. Only executable Provider roles can be assigned; the selected rail stores each Provider once and shows its assigned task role(s). Image generation is the exception: its rows come from the downloaded local image inventory and its exact selected model ID is held separately from the Provider rail. Canonical IDs not present in the existing taxonomy are reserved extensions; until a Provider contract and execution adapter implement them, those sections are informational and cannot claim executable support.
 
 ## 3. Capability and execution eligibility
 
