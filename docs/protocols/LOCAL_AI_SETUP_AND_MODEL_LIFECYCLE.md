@@ -1,3 +1,10 @@
+## 2026-11-17 — Managed inventory separates runnable GGUF models from package projectors
+
+- `GET /api/v1/native-inference/models` continues to expose runnable GGUF artifacts in `models`; it additionally exposes verified auxiliary projector files in a separate `projectors` array.
+- A projector entry is emitted only from a completed package manifest, after safe relative-path, regular-file, package-containment and recorded-size checks. Each entry includes `artifact_type=mmproj` and the package's runnable model identifiers in `package_model_ids`.
+- Desktop shows these projector files in Downloaded Models as informational Vision projector cards. They are not independent inference models and cannot be registered as Chat Providers. The existing main GGUF + separate `mmproj_path` Provider contract is unchanged.
+- Loose root-level projectors and incomplete/unverified package files are not surfaced.
+
 ## 2026-11-16 — Distinguish GGUF model weights from auxiliary projector artifacts
 
 A package can contain a runnable language-model GGUF plus auxiliary files such as `mmproj-model-f16-4B.gguf`. Only the main model artifact is a standalone Local chat Provider. The Backend inventory filters projector sidecars by their delimited `mmproj`/`projector` filename marker, and Desktop applies the same classification when listing downloaded models, choosing a local GGUF file, and building the chat Provider list. Existing projector Provider definitions are preserved but are not selectable in chat. The Backend GGUF generation boundary rejects a projector path explicitly. The downloaded sidecar itself is retained; this change does not implement multimodal `--mmproj` inference or delete package content.
