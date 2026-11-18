@@ -2,7 +2,7 @@
 
 - `desktop/lib/screens/provider_panel.dart` now reads the complete managed GGUF inventory and displays all discovered projector artifacts in a dedicated **Vision projectors** section. A row is enabled only if `ProviderDefinitionService.findAdjacentProjectorPath` resolves that exact projector for exactly one runnable main GGUF. Selecting it creates the main GGUF Provider with separate `configuration.mmproj_path`; unpaired and ambiguous projectors remain visible but disabled. No projector becomes a standalone runnable Provider.
 - Added `desktop/test/screens/provider_panel_dynamic_test.dart` coverage for a uniquely paired projector, an unpaired projector, and the resulting Provider payload/capabilities. The inventory loader is injectable for deterministic Widget tests.
-- Source/test commits: `50d650844653a233e9db8b1e554b28c1bf1e09a6`, `8557fe5e0f0f2b872fd381a3d845fa22e1438afc`, `bed6889bdab28471869501af1b3aa9507a4c425d`, `75d8e386cb9bec4f837cb2a05112349f55a47baa`, `3f90d6b85f5cd60776fa2645f3958d7fc87f410a`, `842ecef1db032d4ccf9cde889b98926b1a634da0`.
+- Source/test commits: `50d650844653a233e9db8b1e554b28c1bf1e09a6`, `8557fe5e0f0f2b872fd381a3d845fa22e1438afc`, `bed6889bdab28471869501af1b3aa9507a4c425d`, `75d8e386cb9bec4f837cb2a05112349f55a47baa`, `3f90d6b85f5cd60776fa2645f3958d7fc87f410a`, `842ecef1db032d4ccf9cde889b98926b1a634da0`, `38f10b92592fb16eb5d129b0eb5410e056a7ef5e`, `56b557e0bf2e2d8b7e0667b52d1a89718704426c`, `b877e29baacf7257ffc00af184d9ae6fbba2d325`.
 - **Validation status: NOT RUN locally after this implementation.** Run the focused Provider panel Widget test, then scoped analyzer/formatter and visual QA. No PASS is claimed.
 
 ## 2026-11-18 — Managed GGUF projector inventory focused validation PASS
