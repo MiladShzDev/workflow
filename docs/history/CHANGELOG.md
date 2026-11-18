@@ -1,3 +1,8 @@
+## 2026-11-18 — Finalize Provider specialty test assertion placement
+
+- Source re-review caught and corrected an incomplete intermediate edit: Text candidate assertions are now actually before the specialty-tab switch, not merely described as such in a comment.
+- Latest test commit: `fb92614cf10ab8d33cd81bd1acb111eb25e9c3ad`. Local test/formatter/analyzer revalidation is pending.
+
 ## 2026-11-18 — Provider specialty Widget-test assertion placement correction
 
 - Fixed an incomplete test-only follow-up: Text candidate assertions are now physically located before switching the `TabBarView` to Vision. The previous edit changed only the comment and left those assertions in the inactive-page phase.
