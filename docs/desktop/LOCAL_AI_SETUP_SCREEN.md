@@ -522,3 +522,10 @@ Result: **10 tests passed** (`00:02 +10: All tests passed!`). This is focused Wi
 - The adjacent-file lookup remains the fallback for loose projectors without package association metadata. This supports package layouts where a projector is nested below the package root and is not a sibling of the main model file.
 - The selected Provider stores the exact main-model path and projector path separately (`model_path` and `mmproj_path`); the projector is never registered as a runnable model.
 
+
+
+### Specialty tab navigation — 2026-11-18
+
+- Add Local AI Providers displays the canonical specialties in a horizontal, scrollable TabBar at the top of the candidate list.
+- Only candidates advertising the selected specialty are shown in its tab. Search filters candidates within each specialty; manual GGUF file selection remains available below the tab view.
+- This is presentation/navigation only. Provider capability metadata, family-safe main GGUF/mmproj association and Provider creation semantics are unchanged.
