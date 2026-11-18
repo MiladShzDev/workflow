@@ -881,3 +881,8 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 
 - Restored the `pickerList` finder used by subsequent speech-specialty scrolling assertions; the preceding test refactor had removed its declaration, causing a Dart compile error. Production code is unchanged.
 - Test-only commit: `24ee8e83ac29cef7bd064b4782ec92ae088dad7b`. Rerun evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-18 — Selected Chat chip assertion disambiguation (LOCAL REVALIDATION PENDING)
+
+- The selected Text chip intentionally renders the same phrase as both specialty label and task-role summary; the prior `findsOneWidget` text assertion was invalid. The test now inspects the keyed chip's specialty/task-role fields. Test-only commit: `517076149cde6d86277557e06ccc3b9909014d1e`; see `docs/history/VALIDATION_LOG.md`.
