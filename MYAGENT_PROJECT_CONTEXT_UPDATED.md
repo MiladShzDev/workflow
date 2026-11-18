@@ -690,3 +690,11 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 ## Latest validation pointer — 2026-11-17
 
 - `provider_panel.dart` now uses null-aware map value syntax for optional GGUF `mmproj_path` after the analyzer's `use_null_aware_elements` info diagnostic (commit `9874cbc7ccb7fffc40676107441b6237a6dddf5`). Post-change analyzer, focused tests, and formatting remain pending; see `docs/00_PROJECT_CONTEXT.md` and `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-18 — Managed Vision-projector package association correction (LOCAL VALIDATION PENDING)
+
+- Fixed Add Local AI Providers pairing to consume the managed inventory's `package_model_ids` for completed-package projectors, including projectors nested below the package root. Desktop enables selection only for exactly one matching runnable main GGUF; ambiguous/empty associations remain fail-closed, with strict adjacent-file fallback for loose projectors.
+- Added a Widget regression whose projector is nested separately from the main GGUF and is paired through package metadata.
+- Commits: implementation `dab34e6a93390996c2ad17d72b05456d43381be3`; regression `fe316be9e755b2f0fbfcbc915a69cf0c1b08b363`; Desktop docs `436203f9ad89a87c75c9c72f23b4a7dc8799db96`; protocol `fbb6b0f8af829e316df58eb09c2baf1f82ef260e`; validation log `7dc9628d90914243261d985dc2b509786aa8dbac`; changelog `9f3cbc5d5ec15a9e311866ced2170fba9e59b161`.
+- The developer's 10/10 focused Flutter result predates this correction. Re-run the focused suite on the new main revision; no post-change PASS is claimed.
+
