@@ -5808,3 +5808,10 @@ Developer-reported local run of the focused eight-file Chat/provider Flutter reg
 - Final review also preserves the inventory-selected projector path spelling while validating its resolved in-package target, and adds Desktop regressions for nested-projector Provider creation and list-time Vision capability enrichment. Latest related commits: `b7b496406841cb297be0b540681db1e214f48ed1`, `9b7a164f72cc11e754dc275fca3ac1f50afd3f85`, `4fa1e1518d52b9328e911b031beb7b303424064`.
 - Final protocol wording sync: loose-projector fallback is documented as the same strict recursive package-scoped lookup (`b134e9b5801efe37e554648f961211c4d99ab7e6`).
 - Desktop regression test trailing-whitespace cleanup: `a69263bf3b98c3ae32aa11b48d89710fda6fcccf`.
+
+
+## 2026-11-18 — Chat Text/Vision role-independence validation update
+
+- Developer-reported local focused Flutter regression suite: **105/105 tests passed** across the chat model router, dynamic provider panel, provider definition service, GGUF artifact policy and native inference service.
+- Tested pull fast-forwarded from `761c74a3a` to revision prefix `d74bf0bc3`. This closes only the five selected test targets; full Desktop suite, analyzer/formatter, macOS visual QA and real local inference remain pending.
+- See `docs/history/VALIDATION_LOG.md` for the exact command and evidence.
