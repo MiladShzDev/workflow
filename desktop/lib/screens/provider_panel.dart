@@ -464,20 +464,19 @@ class _ProviderPanelState extends State<ProviderPanel> {
                 specialtyMatch;
           }).toList(growable: false);
 
-          return AlertDialog(
-            title: const Text('Add Local AI Providers'),
-            content: SizedBox(
-              width: 520,
-              height: 540,
-              child: Column(
-                children: [
+          return DefaultTabController(
+            length: ChatModelSpecialty.all.length,
+            child: AlertDialog(
+              title: const Text('Add Local AI Providers'),
+              content: SizedBox(
+                width: 520,
+                height: 540,
+                child: Column(children: [
                   const Padding(
                     padding: EdgeInsets.fromLTRB(4, 0, 4, 10),
                     child: Text(
                       'Choose a model by its capabilities. A GGUF main model and its compatible mmproj are shown together as one Vision-capable Provider.',
-                      key: ValueKey<String>(
-                        'provider-projector-role-independence-guidance',
-                      ),
+                      key: ValueKey<String>('provider-projector-role-independence-guidance'),
                       style: TextStyle(fontSize: 12, height: 1.4),
                     ),
                   ),
@@ -492,177 +491,74 @@ class _ProviderPanelState extends State<ProviderPanel> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Expanded(
-                    child: ListView(
-                      key: const ValueKey<String>('local-provider-picker-list'),
-                      children: [
-                        for (final specialty in ChatModelSpecialty.all) ...[
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(8, 14, 8, 6),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  specialty.icon,
-                                  size: 18,
-                                  color: specialty.color,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  specialty.label,
-                                  style: TextStyle(
-                                    color: specialty.color,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          ...filteredChoices.where((candidate) {
-                            final capabilities =
-                                (candidate['capabilities'] as List)
-                                    .whereType<String>()
-                                    .toSet();
-                            final searchable = [
-                              candidate['display_name']?.toString() ?? '',
-                              candidate['subtitle']?.toString() ?? '',
-                            ].join(' ').toLowerCase();
-                            return specialty.capabilityIds
-                                    .any(capabilities.contains) &&
-                                (query.isEmpty ||
-                                    specialty.label.toLowerCase().contains(query) ||
-                                    searchable.contains(query));
-                          }).map((candidate) {
-                            final candidateId = candidate['id']?.toString() ??
-                                candidate['display_name'].toString();
-                            return ListTile(
-                              key: ValueKey<String>(
-                                'local-provider-choice-$candidateId-${specialty.id}',
-                              ),
-                              leading: Icon(
-                                specialty.icon,
-                                color: specialty.color,
-                              ),
-                              title: Text(
-                                candidate['display_name']?.toString() ??
-                                    'Local model',
-                              ),
-                              subtitle: Text(
-                                candidate['subtitle']?.toString() ?? '',
-                              ),
-                              trailing: const Icon(Icons.add_circle_outline),
-                              onTap: () async {
-                                final resolved = await resolveLocalChoice(
-                                  candidate,
-                                  dialogContext,
-                                );
-                                if (resolved != null && dialogContext.mounted) {
-                                  Navigator.pop(dialogContext, resolved);
-                                }
-                              },
-                            );
-                          }),
-                          if ((query.isEmpty ||
-                                  specialty.label.toLowerCase().contains(query)) &&
-                              !filteredChoices.any((candidate) {
-                                final capabilities =
-                                    (candidate['capabilities'] as List)
-                                        .whereType<String>()
-                                        .toSet();
-                                return specialty.capabilityIds
-                                    .any(capabilities.contains);
-                              }))
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(34, 4, 8, 10),
-                              child: Text(
-                                'No local models available for this specialty.',
-                                style: TextStyle(
-                                  color: Theme.of(dialogContext)
-                                      .colorScheme
-                                      .onSurfaceVariant,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ),
-                          const Divider(height: 12),
-                        ],
-                      ],
-                    ),
+                  TabBar(
+                    key: const ValueKey<String>('local-provider-picker-tabs'),
+                    isScrollable: true,
+                    tabAlignment: TabAlignment.start,
+                    tabs: [
+                      for (final specialty in ChatModelSpecialty.all)
+                        Tab(icon: Icon(specialty.icon, color: specialty.color, size: 17), text: specialty.label),
+                    ],
                   ),
+                  Expanded(child: TabBarView(children: [
+                    for (final specialty in ChatModelSpecialty.all)
+                      Builder(builder: (tabContext) {
+                        final matches = filteredChoices.where((candidate) {
+                          final caps = (candidate['capabilities'] as List).whereType<String>().toSet();
+                          final searchable = '${candidate['display_name'] ?? ''} ${candidate['subtitle'] ?? ''}'.toLowerCase();
+                          return specialty.capabilityIds.any(caps.contains) &&
+                              (query.isEmpty || specialty.label.toLowerCase().contains(query) || searchable.contains(query));
+                        }).toList(growable: false);
+                        return ListView(
+                          key: ValueKey<String>('local-provider-specialty-${specialty.id}'),
+                          children: [
+                            if (matches.isEmpty)
+                              const Padding(padding: EdgeInsets.all(20), child: Text('No local models available for this specialty.', textAlign: TextAlign.center))
+                            else
+                              for (final candidate in matches)
+                                ListTile(
+                                  key: ValueKey<String>('local-provider-choice-${candidate['id']}-${specialty.id}'),
+                                  leading: Icon(specialty.icon, color: specialty.color),
+                                  title: Text(candidate['display_name']?.toString() ?? 'Local model'),
+                                  subtitle: Text(candidate['subtitle']?.toString() ?? ''),
+                                  trailing: const Icon(Icons.add_circle_outline),
+                                  onTap: () async {
+                                    final resolved = await resolveLocalChoice(candidate, dialogContext);
+                                    if (resolved != null && dialogContext.mounted) Navigator.pop(dialogContext, resolved);
+                                  },
+                                ),
+                          ],
+                        );
+                      }),
+                  ])),
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
-                    key: const ValueKey<String>(
-                      'add-local-provider-choose-gguf',
-                    ),
+                    key: const ValueKey<String>('add-local-provider-choose-gguf'),
                     icon: const Icon(Icons.folder_open_outlined),
                     label: const Text('Choose GGUF model file'),
                     onPressed: () async {
                       try {
-                        final file = await FilePicker.pickFile(
-                          type: FileType.custom,
-                          allowedExtensions: const ['gguf'],
-                        );
-                        if (file == null ||
-                            file.path == null ||
-                            file.path!.trim().isEmpty) {
-                          return;
-                        }
+                        final file = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: const ['gguf']);
+                        if (file == null || file.path == null || file.path!.trim().isEmpty) return;
                         final path = file.path!;
-                        final filename =
-                            path.split(Platform.pathSeparator).last;
-                        if (GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(
-                          filename,
-                        )) {
-                          if (dialogContext.mounted) {
-                            ScaffoldMessenger.of(dialogContext).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'This is a multimodal projector sidecar, not a standalone chat model. Choose the main model GGUF file.',
-                                ),
-                              ),
-                            );
-                          }
+                        final filename = path.split(Platform.pathSeparator).last;
+                        if (GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(filename)) {
+                          if (dialogContext.mounted) ScaffoldMessenger.of(dialogContext).showSnackBar(const SnackBar(content: Text('This is a multimodal projector sidecar, not a standalone chat model. Choose the main model GGUF file.')));
                           return;
                         }
-                        final stem = filename.toLowerCase().endsWith('.gguf')
-                            ? filename.substring(0, filename.length - 5)
-                            : filename;
-                        final slug = stem
-                            .toLowerCase()
-                            .replaceAll(RegExp('[^a-z0-9]+'), '-');
-                        final providerSlug = slug.length > 70
-                            ? slug.substring(0, 70)
-                            : slug;
-                        if (dialogContext.mounted) {
-                          Navigator.pop(dialogContext, {
-                            'id':
-                                'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}',
-                            'display_name': stem.isEmpty ? filename : stem,
-                            'configuration': {
-                              'model_kind': 'gguf',
-                              'model_path': path,
-                            },
-                          });
-                        }
+                        final stem = filename.toLowerCase().endsWith('.gguf') ? filename.substring(0, filename.length - 5) : filename;
+                        final slug = stem.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
+                        final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
+                        if (dialogContext.mounted) Navigator.pop(dialogContext, {'id': 'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}', 'display_name': stem.isEmpty ? filename : stem, 'configuration': {'model_kind': 'gguf', 'model_path': path}});
                       } catch (error) {
-                        if (dialogContext.mounted) {
-                          ScaffoldMessenger.of(dialogContext).showSnackBar(
-                            SnackBar(
-                              content: Text('Could not choose model file: $error'),
-                            ),
-                          );
-                        }
+                        if (dialogContext.mounted) ScaffoldMessenger.of(dialogContext).showSnackBar(SnackBar(content: Text('Could not choose model file: $error')));
                       }
                     },
                   ),
-                ],
+                ]),
               ),
+              actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel'))],
             ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('Cancel'),
-              ),
-            ],
           );
         },
       ),
