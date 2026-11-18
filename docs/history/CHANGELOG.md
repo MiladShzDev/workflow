@@ -747,3 +747,10 @@
 - Command: `flutter test test/models/chat_model_router_test.dart test/screens/provider_panel_dynamic_test.dart test/services/provider_definition_service_test.dart test/models/gguf_artifact_policy_test.dart test/native_inference_service_test.dart`.
 - Dependency resolution succeeded; 22 newer package versions were noted as incompatible with current constraints and were not upgraded. Full Desktop suite, analyzer/formatter, visual QA and real local inference remain separate validation gates.
 - Evidence and scope are documented in `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-18 — Specialty tab navigation in model pickers
+
+- Replaced vertically stacked specialty sections with a horizontal, scrollable TabBar in Chat `+ Add Model` and Settings → Providers → Add Local AI Providers.
+- Selecting a tab displays only models matching that specialty. Search remains available, and manual GGUF selection is retained.
+- Added widget regression coverage for tab switching and specialty isolation. Local Flutter validation and formatting/analyzer checks remain pending.
