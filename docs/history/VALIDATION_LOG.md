@@ -1,3 +1,12 @@
+## 2026-11-18 — Image-generation selection moved into Add Model (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- Chat → Add Model → Image generation & editing now lists the downloaded local image-generation inventory. Each row represents an exact model_id/repository/revision; selecting a row stores that exact model ID in the active conversation. Image-generation models are not conflated with the separate vision Provider role.
+- Removed the Composer chat-image-model-selector Dropdown and the No image model hint. Generate/Edit remains disabled until the selected ID is present in the downloaded inventory; saved-image reuse remains available.
+- The dialog result now carries both the existing Text/Vision Provider assignments and the selected image-model ID. Added a Widget regression that selects a model through the Add Model specialty and then invokes Generate, plus a Composer regression asserting the dropdown is absent.
+- Source commits: f6a8a689f5c2ba81e60de73d988661a2af0d2713, 8366fc3ebb10f64ba78c62b7c513665096fe3fe3. Test commits: 701e6c2e16d8615f300a618e70959b477430c9e7, 0b884306a5d511ef0b03de121b262fb3c10eae68.
+- Validation commands (run from desktop/): `dart format lib/main.dart lib/widgets/chat_model_selection.dart test/widgets/chat_image_generation_controls_test.dart test/screens/agent_home_provider_selector_test.dart`; `flutter test test/models/chat_model_router_test.dart test/widgets/chat_image_generation_controls_test.dart test/screens/agent_home_provider_selector_test.dart`; `flutter analyze lib/main.dart lib/widgets/chat_model_selection.dart test/widgets/chat_image_generation_controls_test.dart test/screens/agent_home_provider_selector_test.dart`.
+- These commands have NOT been run in the developer's local Flutter environment. No test, formatter, analyzer, macOS build or visual-QA PASS is claimed. Manual QA must verify Add Model image selection, disabled Generate before selection, enabled Generate after selection, conversation-switch reset, and no dropdown/empty hint at wide and compact widths.
+
 ## 2026-11-18 — Chat operational controls moved into black composer surface (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 - Moved the complete action row below the prompt field into the same black inset surface. This includes attachment, web-search, Computer Use, Add Model, image-model/actions, Voice and Send/Cancel controls.
