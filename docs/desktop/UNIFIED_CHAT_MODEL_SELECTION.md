@@ -64,4 +64,6 @@ No Backend routing, Provider schema migration, model runtime installation, STT/T
 The developer's five-target Flutter regression suite passed **105/105 tests** on main revision prefix `d74bf0bc3`. This validates the selected Chat model-routing and Provider-related regression scope only; full Desktop tests and other acceptance gates remain distinct. See Validation Log.
 
 
-Both Chat and Settings model pickers present specialties in a horizontal, scrollable TabBar. Selecting a specialty shows only that specialty's model candidates; search filters the active specialty's candidates. Chat role assignment and GGUF projector pairing semantics are unchanged.
+Both Chat and Settings model pickers use a vertical specialty sidebar beside the model-results pane; the horizontal TabBar has been removed. The shared sidebar uses the Desktop design-system surface, border, typography and primary-accent tokens, with specialty-specific icons/colors, a persistent selected state and live candidate counts. Selecting a specialty shows only that specialty's candidates. Search filters candidates within the active specialty, and the model-results pane scrolls independently.
+
+The Chat picker dialog is responsive and uses up to 1040 logical pixels of width on desktop, with a bounded height and a fixed-width 224 px specialty rail. The dialog retains the independent Text/Vision role assignments, selected-model summary and existing GGUF projector pairing behavior.
