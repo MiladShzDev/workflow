@@ -938,3 +938,8 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 
 - Developer-reported rerun on `2746fa38c` failed only at the exact-string semantics label finder. Updated the test to use a regex finder for the composed Flutter semantics label, retaining direct keyed-chip specialty/task-role assertions.
 - Test-only commit: `46f5fd3b224c78baa6531a6869e323e8b6ef36e3`. Formatter, focused test and scoped analyzer revalidation remain pending; no PASS is claimed and production behavior is unchanged.
+
+
+### Selected Chat model chip semantics correction — 2026-11-18
+
+The regex finder still found no semantics node on the developer's rerun, so the issue was not merely label matching. Updated `ChatModelChip` to create an explicit semantics container and explicit child nodes, keeping the chip label/selected state distinct from the nested remove button. Restored exact accessible-label matching in the Widget test. Production commit: `ff1b98ec0f6f6e769a69c287be10c0c08cf29027`; local formatter/test/analyzer rerun pending, no PASS claimed.
