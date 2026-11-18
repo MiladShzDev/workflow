@@ -598,6 +598,13 @@ Return only the text actually captured by the trusted local observation mechanis
       inventory['projectors']!.single['package_model_ids'],
       ['org/model:downloaded.gguf'],
     );
+
+    // Existing Provider-management callers still receive runnable models only.
+    final runnableModels = await NativeInferenceService.listManagedGgufModels(
+      client: client,
+    );
+    expect(runnableModels, hasLength(1));
+    expect(runnableModels.single['model_id'], 'downloaded.gguf');
   });
 
   test(
