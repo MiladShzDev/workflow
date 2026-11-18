@@ -139,6 +139,52 @@ class ProviderDefinitionService {
     }
   }
 
+  /// Returns a stable package-relative identity for one selected projector.
+  static String? projectorIdentityInPackage(
+    String modelPath,
+    String projectorPath,
+  ) {
+    if (!isProjectorPathInPackage(modelPath, projectorPath)) return null;
+    try {
+      final packageRoot =
+          File(modelPath).parent.resolveSymbolicLinksSync();
+      final resolved = File(projectorPath).resolveSymbolicLinksSync();
+      return resolved
+          .substring(packageRoot.length + 1)
+          .replaceAll(String.fromCharCode(92), '/');
+    } on FileSystemException {
+      return null;
+    }
+  }
+
+  /// Builds the same Provider ID for the model row and its explicit projector row.
+  static String localGgufProviderId({
+    required String modelId,
+    String? projectorIdentity,
+  }) {
+    final modelSlug = modelId.toLowerCase().replaceAll(
+      RegExp('[^a-z0-9]+'),
+      '-',
+    );
+    if (projectorIdentity == null || projectorIdentity.trim().isEmpty) {
+      final slug = modelSlug.length > 70
+          ? modelSlug.substring(0, 70)
+          : modelSlug;
+      return 'local-gguf-${slug.isEmpty ? 'model' : slug}';
+    }
+    final projectorSlug = projectorIdentity.toLowerCase().replaceAll(
+      RegExp('[^a-z0-9]+'),
+      '-',
+    );
+    final modelPrefix = modelSlug.length > 35
+        ? modelSlug.substring(0, 35)
+        : modelSlug;
+    final projectorSuffix = projectorSlug.length > 30
+        ? projectorSlug.substring(projectorSlug.length - 30)
+        : projectorSlug;
+    return 'local-gguf-$modelPrefix-$projectorSuffix';
+  }
+
   static void _enrichLocalGgufVisionMetadata(Map<String, dynamic> provider) {
     if (provider['provider_type'] != 'local') return;
     final rawConfiguration = provider['configuration'];
@@ -226,14 +272,9 @@ class ProviderDefinitionService {
         );
       }
     }
-    final slug = normalizedId.toLowerCase().replaceAll(
-      RegExp('[^a-z0-9]+'),
-      '-',
-    );
-    final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
     final id = providerId?.trim().isNotEmpty == true
         ? providerId!.trim()
-        : 'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}';
+        : localGgufProviderId(modelId: normalizedId);
     return create(
       id: id,
       displayName: normalizedId,
