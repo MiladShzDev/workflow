@@ -1,3 +1,9 @@
+## 2026-11-18 — Clarify independent Chat Text/Vision Provider roles
+
+- Added visible guidance in the Chat model picker that Text and Image understanding roles are independently assigned and may use different model families.
+- Clarified that GGUF main-model/`mmproj` compatibility is scoped to the Vision Provider itself, not a requirement that Text and Vision Providers share a family.
+- Added a Widget regression asserting the guidance is present. Local Flutter validation remains pending.
+
 ## 2026-11-18 — GGUF Vision focused Backend validation PASS
 
 - Developer-reported local Backend run after pulling `main` revision `aff3945b3`: `tests/test_gguf_vision_inference.py` and `NativeInferenceGGUFVisionApiTests` passed (**15 passed, 1 AnyIO/pytest deprecation warning**).
