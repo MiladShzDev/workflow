@@ -1,3 +1,8 @@
+## 2026-11-18 — Provider specialty Widget active-page assertion follow-up
+
+- Developer-reported rerun confirmed the Vision tab can now be opened, but the test incorrectly expected Text candidate rows to remain mounted in the inactive `TabBarView` page. Moved Text assertions before the tab switch; Vision assertions remain after the switch.
+- Test-only commit: `aadf08077d8f66c63a43f3b83cf9d543c8797abf`. Provider-panel rerun, formatter and analyzer pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Provider specialty-tab test follow-up
 
 - Developer-reported focused local results on pulled `main` revision `53a9d504f`: ProviderDefinitionService **19 tests PASS**, Chat model router **6 tests PASS**; Provider-panel specialty grouping test **FAIL** because the test tapped the horizontally off-screen Vision tab.
