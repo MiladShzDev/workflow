@@ -1,3 +1,8 @@
+## 2026-11-18 — GGUF text inference invocation fix (LOCAL VALIDATION PENDING)
+
+- Root cause of the reported `LLAMA_CPP_EXIT_1`: the Backend passed `--no-conversation`, which the bundled llama.cpp build `b11669-620d2225c` rejects. Direct execution of the same Gemma GGUF with `--single-turn` succeeded and exited 0.
+- Backend source now uses `--single-turn`; a focused regression assertion was updated. Local Backend tests and Chat E2E rerun remain pending. Details: `docs/protocols/LOCAL_GGUF_INFERENCE.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Specialty sidebar first local validation (FAIL; fixes committed, rerun pending)
 
 - Developer-reported focused Flutter run on `72ea61451` failed in the Provider specialty Widget test due to ListTile ink-effect assertions and a duplicate text finder matching both the sidebar label and results heading.
