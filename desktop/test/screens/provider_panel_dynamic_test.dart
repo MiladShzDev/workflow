@@ -313,7 +313,7 @@ void main() {
       expect(find.text('mmproj-unpaired.gguf'), findsOneWidget);
       final unpairedTile = tester.widget<ListTile>(
         find.byKey(
-          const ValueKey<String>(
+          ValueKey<String>(
             'local-gguf-projector-${looseProjector.path}',
           ),
         ),
@@ -322,7 +322,7 @@ void main() {
 
       await tester.tap(
         find.byKey(
-          const ValueKey<String>('local-gguf-projector-${projector.path}'),
+          ValueKey<String>('local-gguf-projector-${projector.path}'),
         ),
       );
       await tester.pump();
