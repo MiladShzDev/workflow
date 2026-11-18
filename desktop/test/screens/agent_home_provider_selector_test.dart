@@ -391,6 +391,9 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
     await tester.pump(const Duration(milliseconds: 500));
+    final pickerList = find.byKey(
+      const ValueKey<String>('chat-model-picker-list'),
+    );
     final pickerScrollable = find.descendant(
       of: pickerList,
       matching: find.byType(Scrollable),
