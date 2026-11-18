@@ -252,7 +252,8 @@ class _ProviderPanelState extends State<ProviderPanel> {
       downloadedModels = const [];
       downloadedProjectors = const [];
     }
-    final projectorParentModels = <String, Map<String, dynamic>>{};
+    final projectorParentModels =
+        <String, List<Map<String, dynamic>>>{};
     for (final projector in downloadedProjectors) {
       final projectorPath = projector['path'] as String;
       final rawPackageModelIds = projector['package_model_ids'];
@@ -271,8 +272,8 @@ class _ProviderPanelState extends State<ProviderPanel> {
               projectorPath,
             );
       }).toList(growable: false);
-      if (matchingModels.length == 1) {
-        projectorParentModels[projectorPath] = matchingModels.single;
+      if (matchingModels.isNotEmpty) {
+        projectorParentModels[projectorPath] = matchingModels;
       }
     }
     if (!mounted) return;
@@ -327,24 +328,12 @@ class _ProviderPanelState extends State<ProviderPanel> {
                 ...downloadedProjectors.map((projector) {
                   final projectorPath = projector['path'] as String;
                   final projectorFilename = projector['filename'] as String;
-                  final parentModel = projectorParentModels[projectorPath];
-                  final canSelect = parentModel != null;
-                  final modelId = parentModel?['model_id']?.toString();
+                  final parentModels =
+                      projectorParentModels[projectorPath] ??
+                      const <Map<String, dynamic>>[];
+                  final canSelect = parentModels.isNotEmpty;
                   final projectorIdentity =
                       projector['model_id']?.toString() ?? projectorFilename;
-                  final projectorSlug = projectorIdentity
-                      .toLowerCase()
-                      .replaceAll(RegExp('[^a-z0-9]+'), '-');
-                  final modelSlug = (modelId ?? 'model')
-                      .toLowerCase()
-                      .replaceAll(RegExp('[^a-z0-9]+'), '-');
-                  final modelPrefix = modelSlug.length > 35
-                      ? modelSlug.substring(0, 35)
-                      : modelSlug;
-                  final projectorSuffix = projectorSlug.length > 30
-                      ? projectorSlug.substring(projectorSlug.length - 30)
-                      : projectorSlug;
-                  final providerSlug = '$modelPrefix-$projectorSuffix';
                   return ListTile(
                     key: ValueKey<String>(
                       'local-gguf-projector-$projectorPath',
@@ -353,22 +342,88 @@ class _ProviderPanelState extends State<ProviderPanel> {
                     leading: const Icon(Icons.image_search_outlined),
                     title: Text(projectorFilename),
                     subtitle: Text(
-                      canSelect
-                          ? 'Vision projector · paired with $modelId'
-                          : 'Vision projector · no unique compatible main GGUF in this package',
+                      !canSelect
+                          ? 'Vision projector · no associated main GGUF in this package'
+                          : parentModels.length == 1
+                              ? 'Vision projector · paired with ${parentModels.single['model_id']}'
+                              : 'Vision projector · choose its compatible main GGUF',
                     ),
-                    onTap: canSelect
-                        ? () => Navigator.pop(dialogContext, {
-                            'id':
-                                'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}',
-                            'display_name': '$modelId · $projectorFilename',
-                            'configuration': {
-                              'model_kind': 'gguf',
-                              'model_path': parentModel!['path'],
-                              'mmproj_path': projectorPath,
-                            },
-                          })
-                        : null,
+                    onTap: !canSelect
+                        ? null
+                        : () async {
+                            final parentModel = parentModels.length == 1
+                                ? parentModels.single
+                                : await showDialog<Map<String, dynamic>>(
+                                    context: dialogContext,
+                                    builder: (selectionContext) =>
+                                        AlertDialog(
+                                      title: Text(
+                                        'Choose main model for $projectorFilename',
+                                      ),
+                                      content: SizedBox(
+                                        width: 400,
+                                        child: ListView(
+                                          shrinkWrap: true,
+                                          children: [
+                                            for (final candidate in parentModels)
+                                              ListTile(
+                                                title: Text(
+                                                  candidate['model_id']
+                                                          ?.toString() ??
+                                                      'GGUF model',
+                                                ),
+                                                subtitle: const Text(
+                                                  'Main GGUF · same package',
+                                                ),
+                                                onTap: () =>
+                                                    Navigator.pop(
+                                                  selectionContext,
+                                                  candidate,
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () =>
+                                              Navigator.pop(selectionContext),
+                                          child: const Text('Cancel'),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                            if (parentModel == null || !dialogContext.mounted) {
+                              return;
+                            }
+                            final modelId =
+                                parentModel['model_id']?.toString() ?? 'model';
+                            final projectorSlug = projectorIdentity
+                                .toLowerCase()
+                                .replaceAll(RegExp('[^a-z0-9]+'), '-');
+                            final modelSlug = modelId
+                                .toLowerCase()
+                                .replaceAll(RegExp('[^a-z0-9]+'), '-');
+                            final modelPrefix = modelSlug.length > 35
+                                ? modelSlug.substring(0, 35)
+                                : modelSlug;
+                            final projectorSuffix = projectorSlug.length > 30
+                                ? projectorSlug.substring(
+                                    projectorSlug.length - 30,
+                                  )
+                                : projectorSlug;
+                            final providerSlug =
+                                '$modelPrefix-$projectorSuffix';
+                            Navigator.pop(dialogContext, {
+                              'id': 'local-gguf-$providerSlug',
+                              'display_name': '$modelId · $projectorFilename',
+                              'configuration': {
+                                'model_kind': 'gguf',
+                                'model_path': parentModel['path'],
+                                'mmproj_path': projectorPath,
+                              },
+                            });
+                          },
                   );
                 }),
               ],
