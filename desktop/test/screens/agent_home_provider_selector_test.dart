@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/main.dart' show AgentHome, TopBar;
 import 'package:desktop/widgets/conversation_timeline.dart';
+import 'package:desktop/widgets/chat_model_selection.dart' show ChatModelChip;
 
 void main() {
   testWidgets(
@@ -386,7 +387,13 @@ void main() {
     expect(selected, containsAll(['local-model', 'local-vision']));
     expect(find.byKey(const ValueKey<String>('chat-selected-model-rail')), findsOneWidget);
     expect(find.text('Qwen2.5-7B-Instruct'), findsOneWidget);
-    expect(find.text('Text & conversation'), findsOneWidget);
+    final textModelChip = tester.widget<ChatModelChip>(
+      find.byKey(
+        const ValueKey<String>('chat-model-chip-local-model'),
+      ),
+    );
+    expect(textModelChip.specialty.id, 'text');
+    expect(textModelChip.taskRoleSummary, 'Text & conversation');
     expect(find.byKey(const ValueKey<String>('chat-task-routing-guidance')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
