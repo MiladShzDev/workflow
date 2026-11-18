@@ -143,3 +143,8 @@ Flutter's composed semantics tree may expose the chip label as part of a merged 
 ### Selected Chat chip accessibility semantics — 2026-11-18
 
 The selected-model chip now exposes its label and selected state as an explicit semantics container, with explicit child nodes so its nested remove button retains a distinct accessible action. This prevents the nested interactive semantics from obscuring the chip's own accessible label. Production fix: `ff1b98ec0f6f6e769a69c287be10c0c08cf29027`; local Widget test, formatter and analyzer revalidation pending.
+
+
+### Chat chip semantics regression assertion — 2026-11-18
+
+The Widget regression now inspects the keyed chip's own `Semantics` widget and verifies its exact accessible label, explicit container and explicit child-node configuration. It no longer relies on `find.bySemanticsLabel` discovering a node through Flutter's merged test semantics tree. The nested remove action remains a separate child semantics node. Local revalidation pending.
