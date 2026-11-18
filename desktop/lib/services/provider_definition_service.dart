@@ -105,7 +105,10 @@ class ProviderDefinitionService {
   /// Validates one explicitly selected projector within the main model package.
   /// Unlike automatic discovery, this permits multiple sidecars when the user
   /// has selected the exact projector for this Provider.
-  static bool isProjectorPathInPackage(String modelPath, String projectorPath) {
+  static bool isProjectorPathInPackage(
+    String modelPath,
+    String projectorPath,
+  ) {
     final normalizedModel = modelPath.trim();
     final normalizedProjector = projectorPath.trim();
     if (normalizedModel.isEmpty ||
