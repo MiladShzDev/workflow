@@ -314,7 +314,7 @@ void main() {
       final unpairedTile = tester.widget<ListTile>(
         find.byKey(
           const ValueKey<String>(
-            'local-gguf-projector-mmproj-unpaired.gguf',
+            'local-gguf-projector-${looseProjector.path}',
           ),
         ),
       );
@@ -322,7 +322,7 @@ void main() {
 
       await tester.tap(
         find.byKey(
-          const ValueKey<String>('local-gguf-projector-mmproj-gemma.gguf'),
+          const ValueKey<String>('local-gguf-projector-${projector.path}'),
         ),
       );
       await tester.pump();
