@@ -1,3 +1,10 @@
+## 2026-11-18 — Specialty sidebar first local validation follow-up
+
+- Recorded the developer-reported failure: Flutter ListTile ink-effect assertions and an ambiguous specialty-label test finder.
+- Fixed Provider candidate Material layering and scoped the Provider Widget test finder to the sidebar. Simplified the shared sidebar separator callback.
+- Commits: `0ba48d633a41e10ec0790dce5006a3746b56865c`, `959d6373ee88a81d05ed20947e7743da678ab038`, `2519e7c9d4977ea5ba9133d05e8cee7c1582ad51`.
+- Post-fix focused tests, analyzer and macOS visual QA remain pending; no PASS is claimed.
+
 ## 2026-11-18 — Provider specialty test handles lazy ListView children
 
 - Fixed the Dolphin3 Text-row regression assertion by scrolling its specialty `ListView` until the lazy child is built. Scoped scrolling to the active Text/Vision list rather than the first scrollable in the dialog.
