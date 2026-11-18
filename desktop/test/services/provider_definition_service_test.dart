@@ -8,6 +8,30 @@ import 'package:http/testing.dart';
 import 'package:desktop/services/provider_definition_service.dart';
 
 void main() {
+  test('matches projector only when filename family keys agree', () {
+    expect(
+      ProviderDefinitionService.isProjectorForModelFamily(
+        modelPath: '/models/dolphin3-ollama.gguf',
+        projectorFilename: 'mmproj-Qwen3.8-27B-F16.gguf',
+      ),
+      isFalse,
+    );
+    expect(
+      ProviderDefinitionService.isProjectorForModelFamily(
+        modelPath: '/models/Qwen3.8-27B.gguf',
+        projectorFilename: 'mmproj-Qwen3.8-27B-F16.gguf',
+      ),
+      isTrue,
+    );
+    expect(
+      ProviderDefinitionService.isProjectorForModelFamily(
+        modelPath: '/models/unknown.gguf',
+        projectorFilename: 'mmproj.gguf',
+      ),
+      isFalse,
+    );
+  });
+
   tearDown(ProviderDefinitionService.resetHttpClient);
 
   test('createLocalGguf creates an enabled local chat provider with exact model path', () async {
