@@ -1,3 +1,8 @@
+## 2026-11-18 — Move Text assertions before specialty-tab switch
+
+- Corrected the Provider picker Widget regression: Text candidate rows are asserted while the Text `TabBarView` page is active; after switching, only Vision-page assertions are performed. The previous edit had updated the explanatory comment but accidentally left the Text assertions after the switch.
+- This is a test-only correction. Provider production code is unchanged. Local rerun, formatter and analyzer are pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Specialty Widget assertions follow active TabBarView page
 
 - The Provider specialty Widget test now checks Text candidate rows while the Text tab is active, then checks Vision candidate rows after switching to Vision. Inactive `TabBarView` pages are not expected to keep their children mounted in the widget tree.
