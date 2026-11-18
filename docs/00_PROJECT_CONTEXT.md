@@ -5710,3 +5710,8 @@ Developer-reported local run of the focused eight-file Chat/provider Flutter reg
 
 - Developer-reported scoped analyzer after the previous correction: **1 info, 0 warnings, 0 errors**. The remaining `use_null_aware_elements` finding was corrected on `main`; rerun is pending.
 - Focused tests and Dart formatting remain pending after this latest source edit. See `docs/history/VALIDATION_LOG.md`.
+
+## Latest GGUF sidecar lint correction — 2026-11-17
+
+- Replaced the conditional map entry for `mmproj_path` with null-aware value syntax in `provider_panel.dart` (commit `9874cbc7ccb7fffc40676107441b6237a6dddf5`) following the local analyzer's `use_null_aware_elements` info diagnostic.
+- Post-change analyzer, focused tests, and formatting remain pending; see `docs/history/VALIDATION_LOG.md`.
