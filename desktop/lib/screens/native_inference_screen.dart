@@ -988,6 +988,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   final model = visibleModels[index];
                   final modelId = (model['model_id'] ?? model['name'] ?? 'Unknown model').toString();
                   final displayName = (model['display_name'] ?? modelId).toString();
+                  final isProjector = model['artifact_type'] == 'mmproj';
                   final compatibility = _modelCompatibility(model);
                   final compatibilityColor = switch (compatibility) {
                     'Compatible' => const Color(0xFF39FF14),
@@ -1008,7 +1009,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                           ? recommendedArtifact['size_bytes']
                           : null);
                   const sizeLabel = 'Total size';
-                  final isProjector = model['artifact_type'] == 'mmproj';
                   final taskLabel = isProjector
                       ? 'Vision projector'
                       : ModelCatalogPresentation.taskLabel(model);
