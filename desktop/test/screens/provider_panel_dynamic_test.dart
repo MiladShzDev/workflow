@@ -183,7 +183,7 @@ void main() {
     );
     addTearDown(() => directory.deleteSync(recursive: true));
     final model = File('${directory.path}/gemma-main.gguf');
-    final projector = File('${directory.path}/mmproj-gemma.gguf');
+    final projector = File('${directory.path}/visionmmprojf16.gguf');
     model.writeAsBytesSync([1, 2, 3]);
     projector.writeAsBytesSync([4, 5, 6]);
 
@@ -238,7 +238,7 @@ void main() {
         ..createSync();
       final model = File('${package.path}/gemma-main.gguf')
         ..writeAsBytesSync([1, 2, 3]);
-      final projector = File('${package.path}/mmproj-gemma.gguf')
+      final projector = File('${package.path}/visionmmprojf16.gguf')
         ..writeAsBytesSync([4, 5, 6]);
       final looseProjector = File('${directory.path}/mmproj-unpaired.gguf')
         ..writeAsBytesSync([7, 8, 9]);
@@ -284,8 +284,8 @@ void main() {
           ],
           'projectors': [
             {
-              'model_id': 'mmproj-gemma.gguf',
-              'filename': 'mmproj-gemma.gguf',
+              'model_id': 'visionmmprojf16.gguf',
+              'filename': 'visionmmprojf16.gguf',
               'path': projector.path,
               'artifact_type': 'mmproj',
               'package_model_ids': [modelId],
@@ -309,7 +309,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('Vision projectors'), findsOneWidget);
-      expect(find.text('mmproj-gemma.gguf'), findsOneWidget);
+      expect(find.text('visionmmprojf16.gguf'), findsOneWidget);
       expect(find.text('mmproj-unpaired.gguf'), findsOneWidget);
       final unpairedTile = tester.widget<ListTile>(
         find.byKey(
