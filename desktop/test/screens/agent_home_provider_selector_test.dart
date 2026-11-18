@@ -397,10 +397,17 @@ void main() {
     );
     expect(visionModelChip.specialty.id, 'vision');
     expect(visionModelChip.taskRoleSummary, 'Image understanding');
-    expect(
-      find.bySemanticsLabel('Gemma 3 4B, Image understanding'),
-      findsOneWidget,
+    final chipSemantics = tester.widget<Semantics>(
+      find.descendant(
+        of: find.byKey(
+          const ValueKey<String>('chat-model-chip-local-vision'),
+        ),
+        matching: find.byType(Semantics),
+      ).first,
     );
+    expect(chipSemantics.label, 'Gemma 3 4B, Image understanding');
+    expect(chipSemantics.container, isTrue);
+    expect(chipSemantics.explicitChildNodes, isTrue);
     expect(
       find.textContaining('google/gemma-3-4b-it-qat-q4_0-gguf'),
       findsNothing,
