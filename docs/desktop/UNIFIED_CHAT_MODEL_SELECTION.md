@@ -17,7 +17,7 @@ The Composer owns three model-selection surfaces:
 
 ## Classification
 
-Use canonical Provider capability IDs. One Provider can be displayed in multiple specialty sections; its stable Provider ID prevents duplicate selection. Unknown capabilities do not imply support. Local GGUF projector files remain excluded as standalone models. When exactly one regular adjacent `mmproj` sidecar exists, Desktop attaches its path as separate Provider metadata and shows its filename in Provider management and the Add Model picker.
+Use canonical Provider capability IDs. One Provider can be displayed in multiple specialty sections; its stable Provider ID prevents duplicate selection. Unknown capabilities do not imply support. Local GGUF projector files remain excluded as standalone models. When exactly one regular adjacent `mmproj` sidecar exists, Desktop attaches its path as separate Provider metadata and shows its filename in Provider management and the Add Model picker. Settings → Providers also lists discovered projectors as selectable pairing choices only when exactly one main GGUF is associated through that unique-adjacent-sidecar check; choosing the projector creates the main-model Provider, never a projector Provider.
 
 ## Execution compatibility
 
