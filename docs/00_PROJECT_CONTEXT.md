@@ -5748,3 +5748,12 @@ Developer-reported local run of the focused eight-file Chat/provider Flutter reg
 
 - Replaced the conditional map entry for `mmproj_path` with null-aware value syntax in `provider_panel.dart` (commit `9874cbc7ccb7fffc40676107441b6237a6dddf5`) following the local analyzer's `use_null_aware_elements` info diagnostic.
 - Post-change analyzer, focused tests, and formatting remain pending; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-18 — Add Local AI Providers mmproj picker validation
+
+- Developer-reported focused Flutter command from `desktop/`: `flutter test test/screens/provider_panel_dynamic_test.dart test/models/gguf_artifact_policy_test.dart`.
+- Result: **10/10 tests passed** (`00:02 +10: All tests passed!`). This validates the two-file Provider/mmproj regression gate, including the unified scrollable picker and projector-row scrolling assertions.
+- Dependency resolution completed; 22 package updates are outside current dependency constraints and were not applied.
+- Evidence is developer-supplied terminal output; no Flutter command was run by the assistant and the terminal output did not expose the tested Git SHA.
+- This does not establish a full Desktop suite, analyzer/formatter pass, macOS visual QA, or real local inference acceptance. See `docs/history/VALIDATION_LOG.md`.
