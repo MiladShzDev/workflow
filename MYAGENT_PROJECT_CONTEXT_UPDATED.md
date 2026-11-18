@@ -2,7 +2,7 @@
 
 - Settings → Providers → Add Local AI Providers now uses the same canonical specialty taxonomy and grouped model presentation as Chat's `+ Add Model` picker, including search.
 - A GGUF main model and its compatible `mmproj` are shown as one model-family Provider candidate; the projector is not an independent Provider row. Text/Vision grouping follows the candidate's capability metadata.
-- Source and Widget regression are committed on `feature/provider-specialty-grouped-local-picker`. Local Flutter validation, formatter/analyzer and macOS visual QA remain pending; no PASS is claimed.
+- Source and Widget regression are committed directly on `main`. Local Flutter validation, formatter/analyzer and macOS visual QA remain pending; no PASS is claimed.
 - Details: `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`; validation: `docs/history/VALIDATION_LOG.md`.
 
 - The Add Local AI Providers dialog also clarifies that projector compatibility is scoped to its own GGUF main model and does not couple Chat Text/Vision roles. A focused Widget regression was added; local validation remains pending.
