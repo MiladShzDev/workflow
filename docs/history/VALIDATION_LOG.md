@@ -1,3 +1,12 @@
+## 2026-11-18 — Enable semantics for selected Chat model chip accessibility regression (FAIL; test correction committed; local revalidation pending)
+
+- Developer reran `flutter test test/screens/agent_home_provider_selector_test.dart` after pulling `881924494`. The previous ambiguous global text assertion was resolved; the next assertion failed because `find.bySemanticsLabel('Gemma 3 4B, Image understanding')` found no semantics nodes.
+- Repository inspection confirmed `ChatModelChip` explicitly supplies that label through a `Semantics` widget. The Widget test had not enabled the semantics tree, so the finder had no semantics data to inspect. This is a test harness setup gap, not evidence that the production chip label is missing.
+- Enabled semantics for the focused Widget test using `tester.ensureSemantics()` and registered `SemanticsHandle.dispose` with `addTearDown`. Retained the exact accessibility-label assertion so it continues to verify the production accessibility contract.
+- Test-only commit: `a5cabfba572d2b56d35e7a00c965a78b8a6e4af0`.
+- **Status: developer-reported test FAIL on `881924494`; semantics test-harness correction committed but not rerun locally.** Formatter, focused test and scoped analyzer remain pending. No PASS is claimed.
+- Next local commands from `desktop/`: `dart format --output=none --set-exit-if-changed test/screens/agent_home_provider_selector_test.dart`; `flutter test test/screens/agent_home_provider_selector_test.dart`; `flutter analyze lib/main.dart lib/widgets/chat_model_selection.dart test/screens/agent_home_provider_selector_test.dart`.
+
 ## 2026-11-18 — Vision selected-model chip assertion follow-up (FAIL; test-only correction committed; local revalidation pending)
 
 - Developer ran `flutter test test/screens/agent_home_provider_selector_test.dart` from `desktop/` after fast-forwarding `main` to `560eccc3e`. The run reached the selected-model rail and failed at line 391: `find.text('Image understanding')` expected one match but found three Text widgets.
