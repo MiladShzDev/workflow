@@ -1262,3 +1262,14 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Replaced the conditional map-entry null check with the Dart 3.8+ null-aware map value element (`'mmproj_path': ?projectorPath`) in `desktop/lib/screens/provider_panel.dart` following the developer-reported `use_null_aware_elements` info diagnostic.
 - Commit: `9874cbc7ccb7fffc40676107441b6237a6dddf5`.
 - Post-change local analyzer, focused regression tests, and formatting are pending; no PASS is claimed.
+
+
+## 2026-11-18 — Add Local AI Providers mmproj picker focused Flutter validation PASS (DEVELOPER-REPORTED)
+
+- Command, run from `desktop/`: `flutter test test/screens/provider_panel_dynamic_test.dart test/models/gguf_artifact_policy_test.dart`.
+- Exact terminal result: `00:02 +10: All tests passed!` — **10 tests passed, no failures**.
+- The run includes the Provider-panel dynamic Widget regressions and GGUF artifact-policy tests. This closes the focused two-file regression gate for the unified Add Local AI Providers scroll surface and managed Vision-projector classification/selection behavior.
+- Dependency resolution completed. Flutter reported 22 packages with newer versions incompatible with the current dependency constraints; this is informational, and no dependency upgrades were performed.
+- Evidence provenance: terminal output supplied by the developer. The assistant did not execute Flutter locally. The terminal output did not include a Git SHA, so the exact checked-out revision is not independently established by this evidence.
+- Scope limitation: this is not a full Desktop test-suite, analyzer, formatter, macOS visual-QA, or end-to-end local inference acceptance result.
+- **Status: focused Provider/mmproj Flutter regression gate PASS (10).**
