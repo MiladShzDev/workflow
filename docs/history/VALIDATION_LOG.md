@@ -1,3 +1,11 @@
+## 2026-11-18 — Provider specialty test assertion placement (FAIL; correction committed, rerun pending)
+
+- Developer-reported local command from `desktop/`: `flutter test test/screens/provider_panel_dynamic_test.dart`.
+- Result on pulled `main` revision `041fb508c`: **FAIL** in `groups local GGUF model families by Text and Vision specialties`, at line 385. The Vision tab had been activated, but the test still expected Text candidate keys to be mounted. `TabBarView` keeps the active specialty page's children in the widget tree; inactive Text rows are not valid post-switch assertions.
+- Root cause: the preceding test-only edit moved the explanatory comment but did not move the two Text candidate assertions. This was an incomplete correction; the previous claim that those assertions had been moved was inaccurate.
+- Corrected on `main` in `6d47c7d630b88aee15bf4a39d3b70b6d399189f5`: Text candidate assertions now execute before the Vision-tab tap; Vision candidate assertions remain after the switch. No production code changed.
+- **Validation after this correction: PENDING.** Re-run the focused test, then formatter and scoped analyzer. Do not treat this test as passed until fresh local output confirms it.
+
 ## 2026-11-18 — Provider specialty Widget assertions aligned with active TabBarView page (TEST FIX COMMITTED; REVALIDATION PENDING)
 
 - Developer-reported rerun after commit `ef1a51e`: the test successfully scrolled to and selected the Vision tab, but then failed because it expected the Text-specialty candidate rows to remain mounted while Vision was active.
