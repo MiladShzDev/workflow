@@ -711,10 +711,14 @@ class _ProviderPanelState extends State<ProviderPanel> {
                                                     color: MyAgentTokens.border,
                                                   ),
                                                 ),
-                                                child: ListTile(
-                                                  key: ValueKey<String>(
-                                                    'local-provider-choice-${candidate['id']}-${activeSpecialty.id}',
-                                                  ),
+                                                child: Material(
+                                                  color: Colors.transparent,
+                                                  borderRadius: BorderRadius.circular(13),
+                                                  clipBehavior: Clip.antiAlias,
+                                                  child: ListTile(
+                                                    key: ValueKey<String>(
+                                                      'local-provider-choice-${candidate['id']}-${activeSpecialty.id}',
+                                                    ),
                                                   contentPadding:
                                                       const EdgeInsets.symmetric(
                                                     horizontal: 14,
@@ -757,20 +761,21 @@ class _ProviderPanelState extends State<ProviderPanel> {
                                                     Icons.add_circle_outline_rounded,
                                                     color: MyAgentTokens.primaryBright,
                                                   ),
-                                                  onTap: () async {
-                                                    final resolved =
-                                                        await resolveLocalChoice(
-                                                      candidate,
-                                                      dialogContext,
-                                                    );
-                                                    if (resolved != null &&
-                                                        dialogContext.mounted) {
-                                                      Navigator.pop(
+                                                    onTap: () async {
+                                                      final resolved =
+                                                          await resolveLocalChoice(
+                                                        candidate,
                                                         dialogContext,
-                                                        resolved,
                                                       );
-                                                    }
-                                                  },
+                                                      if (resolved != null &&
+                                                          dialogContext.mounted) {
+                                                        Navigator.pop(
+                                                          dialogContext,
+                                                          resolved,
+                                                        );
+                                                      }
+                                                    },
+                                                  ),
                                                 ),
                                               ),
                                           ],
