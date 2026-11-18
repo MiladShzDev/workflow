@@ -255,7 +255,15 @@ class _ProviderPanelState extends State<ProviderPanel> {
     final projectorParentModels = <String, Map<String, dynamic>>{};
     for (final projector in downloadedProjectors) {
       final projectorPath = projector['path'] as String;
+      final rawPackageModelIds = projector['package_model_ids'];
+      final packageModelIds = rawPackageModelIds is List
+          ? rawPackageModelIds.whereType<String>().toSet()
+          : <String>{};
       final matchingModels = downloadedModels.where((model) {
+        final modelId = model['model_id'];
+        if (packageModelIds.isNotEmpty) {
+          return modelId is String && packageModelIds.contains(modelId);
+        }
         final modelPath = model['path'];
         return modelPath is String &&
             ProviderDefinitionService.findAdjacentProjectorPath(modelPath) ==
