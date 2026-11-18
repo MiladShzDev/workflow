@@ -1,3 +1,9 @@
+## 2026-11-18 — Vision selected-model chip assertion follow-up (LOCAL REVALIDATION PENDING)
+
+- Developer-reported `flutter test test/screens/agent_home_provider_selector_test.dart` failed at line 391 because the global `Image understanding` finder matched three Text widgets. Repository review identified an ambiguous presentation-text assertion, not a production routing failure.
+- Updated the test to inspect the keyed `chat-model-chip-local-vision` `ChatModelChip` fields (`specialty.id` and `taskRoleSummary`) while retaining the accessibility-label assertion. Production UI, Provider identity and dispatch are unchanged.
+- Test-only commit: `54eb52a183d9a93c4826fad81326af583ae65b3d`. Local formatter, focused test and scoped analyzer rerun remain pending. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Desktop Chat model-label source repair (LOCAL VALIDATION PENDING)
 
 - Developer-reported Flutter compiler output identified duplicated UI class declarations and malformed regular expressions in `desktop/lib/main.dart`. The source was restored from the last known-good parent snapshot and the model-label normalization was reapplied in one existing helper.
