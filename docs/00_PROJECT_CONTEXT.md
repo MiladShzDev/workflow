@@ -5934,3 +5934,8 @@ Developer-reported local run of the focused eight-file Chat/provider Flutter reg
 - Replaced the damaged method with a complete fail-closed filename-family matcher and added direct regression coverage: `dolphin3-ollama.gguf` must not pair with `mmproj-Qwen3.8-27B-F16.gguf`; matching Qwen3.8 names must pair.
 - Repair commit: `a6e5ddcfe0d292ad16023cbab707bd04237f437f`; regression test commit: `8d57cecc1459a88e5dbe687f87840e871c4fe3cf`.
 - **Local verification remains pending.** Please pull `main`, run focused Flutter tests and `flutter run -d macos`; no build/test PASS is claimed from this environment.
+
+
+### Chat model picker Vision specialty test follow-up — 2026-11-18
+
+Developer-reported focused Flutter run failed because the Widget test searched for the Vision-specific row while the Text specialty page was active. Corrected the test to navigate to Image understanding before asserting/selecting the Vision row. Test-only commit: `f66bd44356096109fb314c34020afba7979c10df`. Local rerun and scoped analyzer remain pending; see `docs/history/VALIDATION_LOG.md`.
