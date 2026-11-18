@@ -375,7 +375,8 @@ Fresh local AX evidence:
     }
   }
 
-  static Future<List<Map<String, dynamic>>> listManagedGgufModels({
+  static Future<Map<String, List<Map<String, dynamic>>>>
+      listManagedGgufInventory({
     http.Client? client,
   }) async {
     final ownsClient = client == null;
@@ -387,10 +388,11 @@ Fresh local AX evidence:
           )
           .timeout(const Duration(seconds: 5));
       final decoded = jsonDecode(response.body);
-      if (decoded is! Map<String, dynamic>)
+      if (decoded is! Map<String, dynamic>) {
         throw const FormatException(
           'Managed model response must be a JSON object.',
         );
+      }
       if (response.statusCode != 200) {
         final detail = decoded['detail'];
         final code = detail is Map ? detail['code'] : null;
@@ -398,25 +400,58 @@ Fresh local AX evidence:
           'Managed model discovery failed: ${code?.toString() ?? 'HTTP_${response.statusCode}'}',
         );
       }
-      final rawModels = decoded['models'];
-      if (rawModels is! List)
-        throw const FormatException('Managed model response omitted models.');
-      return rawModels
-          .map((raw) {
-            if (raw is! Map)
-              throw const FormatException('Managed model entry is malformed.');
-            final model = Map<String, dynamic>.from(raw);
-            if (model['model_id'] is! String ||
-                (model['model_id'] as String).trim().isEmpty ||
-                model['path'] is! String ||
-                (model['path'] as String).trim().isEmpty)
-              throw const FormatException('Managed model identity is missing.');
-            return model;
-          })
-          .toList(growable: false);
+
+      List<Map<String, dynamic>> parseEntries(
+        String key, {
+        required bool requirePackageAssociation,
+      }) {
+        final rawEntries = decoded[key];
+        if (rawEntries == null && key == 'projectors') {
+          return const [];
+        }
+        if (rawEntries is! List) {
+          throw FormatException('Managed model response omitted $key.');
+        }
+        return rawEntries.map((raw) {
+          if (raw is! Map) {
+            throw FormatException('Managed $key entry is malformed.');
+          }
+          final entry = Map<String, dynamic>.from(raw);
+          if (entry['model_id'] is! String ||
+              (entry['model_id'] as String).trim().isEmpty ||
+              entry['path'] is! String ||
+              (entry['path'] as String).trim().isEmpty) {
+            throw FormatException('Managed $key identity is missing.');
+          }
+          if (requirePackageAssociation &&
+              (entry['artifact_type'] != 'mmproj' ||
+                  entry['filename'] is! String ||
+                  entry['package_model_ids'] is! List)) {
+            throw const FormatException(
+              'Managed projector package association is malformed.',
+            );
+          }
+          return entry;
+        }).toList(growable: false);
+      }
+
+      return {
+        'models': parseEntries('models', requirePackageAssociation: false),
+        'projectors': parseEntries(
+          'projectors',
+          requirePackageAssociation: true,
+        ),
+      };
     } finally {
       if (ownsClient) requestClient.close();
     }
+  }
+
+  static Future<List<Map<String, dynamic>>> listManagedGgufModels({
+    http.Client? client,
+  }) async {
+    final inventory = await listManagedGgufInventory(client: client);
+    return inventory['models']!;
   }
 
   static Future<Map<String, dynamic>> pullOllamaModel({
