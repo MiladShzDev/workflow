@@ -875,3 +875,8 @@
 ## 2026-11-18 — Make selected Chat model role Widget assertion semantic
 
 - Replaced an ambiguous text-count assertion with direct inspection of the keyed `ChatModelChip`'s specialty and task-role fields. The duplicate rendered label was intentional within one chip. Test-only commit: `517076149cde6d86277557e06ccc3b9909014d1e`; local revalidation pending.
+
+
+## 2026-11-18 — Align Chat picker Speech regression with specialty navigation
+
+- Updated the Chat model picker Widget test to switch explicitly between the Speech-to-text (`stt`) and Text-to-speech (`tts`) specialty pages. Removed scrolling assumptions that treated separately mounted specialties as one stacked list. Test-only commit: `8946628c860642168548b69ac9fc950ae9ec93d0`; local revalidation pending.
