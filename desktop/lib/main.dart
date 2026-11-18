@@ -2182,11 +2182,17 @@ class _AgentShellState extends State<AgentShell> {
       );
       return;
     }
+    if (selectedImage != null && text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Write a prompt describing what you want to know about the image.'),
+        ),
+      );
+      return;
+    }
     final prompt = text.isNotEmpty
         ? text
-        : selectedImage != null
-            ? 'این تصویر پیوست‌شده را تحلیل کن.'
-            : 'فایل پیوست‌شده ${attachment?['name']} را بررسی کن.';
+        : 'فایل پیوست‌شده ${attachment?['name']} را بررسی کن.';
     if (computerUseEnabled &&
         selectedProvider['provider_type'] != 'local' &&
         selectedProvider['provider_type'] != 'api') {
