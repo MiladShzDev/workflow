@@ -398,7 +398,7 @@ void main() {
     expect(visionModelChip.specialty.id, 'vision');
     expect(visionModelChip.taskRoleSummary, 'Image understanding');
     expect(
-      find.bySemanticsLabel(RegExp(r'Gemma 3 4B, Image understanding')),
+      find.bySemanticsLabel('Gemma 3 4B, Image understanding'),
       findsOneWidget,
     );
     expect(
