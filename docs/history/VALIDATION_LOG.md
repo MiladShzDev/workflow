@@ -1,3 +1,9 @@
+## 2026-11-18 — Provider specialty Widget assertions aligned with active TabBarView page (TEST FIX COMMITTED; REVALIDATION PENDING)
+
+- Developer-reported rerun after commit `ef1a51e`: the test successfully scrolled to and selected the Vision tab, but then failed because it expected the Text-specialty candidate rows to remain mounted while Vision was active.
+- `TabBarView` exposes the active specialty page to the widget tree; the inactive Text page's rows are not simultaneously findable. Updated the test to assert Text candidates while Text is active, then switch to Vision and assert Vision-specific candidates there. Production code is unchanged.
+- Test fix commit: `aadf08077d8f66c63a43f3b83cf9d543c8797abf`. Re-run `flutter test test/screens/provider_panel_dynamic_test.dart` locally; formatter and analyzer are also still pending. No PASS is claimed for this target yet.
+
 ## 2026-11-18 — Provider specialty-tab Widget test follow-up (TEST FIX COMMITTED; REVALIDATION PENDING)
 
 - Developer-reported local run after pulling `main` revision `53a9d504f`: `provider_definition_service_test.dart` passed **19 tests** and `chat_model_router_test.dart` passed **6 tests**.
