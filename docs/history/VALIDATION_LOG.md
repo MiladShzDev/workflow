@@ -1342,3 +1342,11 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Final review follow-ups: preserved the selected projector's original path spelling while using resolved paths only for containment/equality checks (`b7b496406841cb297be0b540681db1e214f48ed1`); expanded the Desktop service test to cover both Provider creation and list-time capability enrichment (`2ed5fc741783b97a661fa363d228386300439490`, `9b7a164f72cc11e754dc275fca3ac1f50afd3f85`, `4fa1e1518d52b9328e911b031beb7b303424064`). These remain source-level changes pending developer execution.
 - Final protocol wording sync: loose-projector fallback is documented as the same strict recursive package-scoped lookup (`b134e9b5801efe37e554648f961211c4d99ab7e6`).
 - Desktop regression test trailing-whitespace cleanup: `a69263bf3b98c3ae32aa11b48d89710fda6fcccf`.
+
+
+## 2026-11-18 — Chat Text/Vision role-independence focused Flutter validation
+
+- Developer-reported local command from `desktop/`: `flutter test test/models/chat_model_router_test.dart test/screens/provider_panel_dynamic_test.dart test/services/provider_definition_service_test.dart test/models/gguf_artifact_policy_test.dart test/native_inference_service_test.dart`.
+- Pulled source revision prefix: `d74bf0bc3` (fast-forward from `761c74a3a`).
+- Exact terminal result: **105 tests passed; 0 failures** (`00:02 +105: All tests passed!`). Dependency resolution succeeded. Flutter reported 22 packages with newer versions outside current dependency constraints; no upgrades were applied.
+- This is developer-supplied local evidence and closes the selected five test targets at the pulled revision only. It does not imply full Desktop test-suite, analyzer, formatter, macOS visual QA, or real local inference acceptance.
