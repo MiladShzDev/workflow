@@ -1,3 +1,13 @@
+## 2026-11-18 — Add Model image-selection local test run (FAIL; test-only corrections committed, rerun pending)
+
+- Developer ran from `desktop/`: `flutter test test/models/chat_model_router_test.dart test/widgets/chat_image_generation_controls_test.dart test/screens/agent_home_provider_selector_test.dart test/unified_image_chat_controls_test.dart` after fast-forwarding to `58886ef37`.
+- The run resolved dependencies and started the tests, then reported two Widget test failures:
+  - `agent_home_provider_selector_test.dart:325`: `find.text('Text & conversation')` matched both the specialty label in the sidebar and the active specialty heading. The production UI intentionally renders both. Corrected the assertion to scope the finder to `chat-model-specialty-sidebar`.
+  - `chat_image_generation_controls_test.dart:72`: `pumpAndSettle()` timed out while opening Add Model. Replaced unbounded settle calls in this test with bounded 500 ms pumps; the existing picker Widget tests already use bounded transition pumps.
+- Test-only correction commits: `11c4d42c3bc6e14db917d7c36ffb6ff86d52701b` and `ee64cf639b52eca6135b28566cb84f65318f77df`.
+- **Status: FAIL on the developer-reported revision; corrected test source is committed but has not yet been rerun.** No test PASS is claimed. Dart formatting and scoped analyzer have not yet been reported for these corrections.
+- Next local commands from `desktop/`: `dart format test/screens/agent_home_provider_selector_test.dart test/widgets/chat_image_generation_controls_test.dart`; rerun the same four-file `flutter test` command above; then run `flutter analyze lib/main.dart lib/widgets/chat_model_selection.dart test/screens/agent_home_provider_selector_test.dart test/widgets/chat_image_generation_controls_test.dart`.
+
 ## 2026-11-18 — Image-generation selection moved into Add Model (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 - Chat → Add Model → Image generation & editing now lists the downloaded local image-generation inventory. Each row represents an exact model_id/repository/revision; selecting a row stores that exact model ID in the active conversation. Image-generation models are not conflated with the separate vision Provider role.
