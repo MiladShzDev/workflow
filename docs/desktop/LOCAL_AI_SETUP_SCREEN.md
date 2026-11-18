@@ -563,10 +563,12 @@ Result: **10 tests passed** (`00:02 +10: All tests passed!`). This is focused Wi
 
 
 
-### Specialty tab navigation — 2026-11-18
+### Specialty sidebar navigation — 2026-11-18
 
-- Add Local AI Providers displays the canonical specialties in a horizontal, scrollable TabBar at the top of the candidate list.
-- Only candidates advertising the selected specialty are shown in its tab. Search filters candidates within each specialty; manual GGUF file selection remains available below the tab view.
+- Add Local AI Providers uses a vertical specialty sidebar beside the model-results pane; the horizontal TabBar has been removed.
+- The shared 224 px sidebar follows the MYAGENT Desktop design tokens for dark surfaces, subtle borders, typography and primary-accent selection. Specialty icons retain their semantic accent colors and each item displays a live candidate count.
+- Selecting a specialty shows only candidates advertising that capability. Search filters the active specialty, while the results pane scrolls independently.
+- The picker dialog now uses up to 1040 logical pixels of desktop width and a bounded height. The manual GGUF file action remains in the dialog footer.
 - This is presentation/navigation only. Provider capability metadata, family-safe main GGUF/mmproj association and Provider creation semantics are unchanged.
 
 
