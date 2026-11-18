@@ -93,3 +93,7 @@ The Chat picker dialog is responsive and uses up to 1040 logical pixels of width
 ### Sidebar redesign validation — 2026-11-18
 
 The shared specialty sidebar and widened Chat dialog are source/test committed on `main`. Focused Flutter tests, Dart formatting, analyzer and macOS visual QA for this layout are **pending**. The earlier 105/105 test result validates a prior picker revision and is not evidence for this redesign. See `docs/history/VALIDATION_LOG.md`.
+
+### Vision specialty Widget test navigation — 2026-11-18
+
+The Chat model picker mounts only the active specialty's Provider list. A multi-capability Provider therefore has a Text row while Text is active and a separate Vision row after switching to Image understanding. The Widget regression now follows this UI state transition before selecting the Vision role. Test-only commit: `f66bd44356096109fb314c34020afba7979c10df`; local revalidation pending.
