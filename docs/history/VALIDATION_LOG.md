@@ -1,3 +1,9 @@
+## 2026-11-18 — Remove task-routing guidance from the glass Composer frame
+
+- Removed the sentence “Text, image understanding and image creation use their assigned models.” from the Chat Composer glass frame. Selected-model chips, task-role labels, model assignment and routing behavior are unchanged; the no-selection guidance remains conditional on having no assigned model.
+- Updated the Provider-selector Widget regression to assert that the removed guidance is not rendered while selected model chips remain visible.
+- Local Flutter test, formatter, analyzer and macOS visual validation have not been run for this change; no PASS is claimed.
+
 ## 2026-11-18 — Chat specialty picker scroll target key regression (FAIL; source fix committed, rerun pending)
 
 - Developer reran the four focused Flutter test files after pulling `81ab81d4e`. The previous multi-specialty assertion no longer failed; the test progressed to the subsequent Vision-selection step and failed at `agent_home_provider_selector_test.dart:362` because `find.byKey('chat-model-picker-list')` matched zero widgets when `tester.drag` attempted to scroll.
