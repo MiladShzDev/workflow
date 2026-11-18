@@ -67,3 +67,7 @@ The developer's five-target Flutter regression suite passed **105/105 tests** on
 Both Chat and Settings model pickers use a vertical specialty sidebar beside the model-results pane; the horizontal TabBar has been removed. The shared sidebar uses the Desktop design-system surface, border, typography and primary-accent tokens, with specialty-specific icons/colors, a persistent selected state and live candidate counts. Selecting a specialty shows only that specialty's candidates. Search filters candidates within the active specialty, and the model-results pane scrolls independently.
 
 The Chat picker dialog is responsive and uses up to 1040 logical pixels of width on desktop, with a bounded height and a fixed-width 224 px specialty rail. The dialog retains the independent Text/Vision role assignments, selected-model summary and existing GGUF projector pairing behavior.
+
+### Sidebar redesign validation — 2026-11-18
+
+The shared specialty sidebar and widened Chat dialog are source/test committed on `main`. Focused Flutter tests, Dart formatting, analyzer and macOS visual QA for this layout are **pending**. The earlier 105/105 test result validates a prior picker revision and is not evidence for this redesign. See `docs/history/VALIDATION_LOG.md`.
