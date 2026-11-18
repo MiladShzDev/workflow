@@ -1,3 +1,8 @@
+## 2026-11-18 — GGUF Vision focused Backend validation PASS
+
+- Developer-reported local Backend run after pulling `main` revision `aff3945b3`: `tests/test_gguf_vision_inference.py` and `NativeInferenceGGUFVisionApiTests` passed (**15 passed, 1 AnyIO/pytest deprecation warning**).
+- Together with the focused Flutter suite's 103 passing tests, the focused Desktop and Backend regression gates are green. Real model/image inference, full suites, analyzer/formatter and macOS visual QA remain separate.
+
 ## 2026-11-18 — GGUF text/Vision request compile regression validated
 
 - The developer reran the five focused Flutter test targets after pulling the text-only `mmproj_path` compile correction. All **103 tests passed**; the previous Dart compile error is resolved on the tested `main` revision.
