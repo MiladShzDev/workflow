@@ -305,12 +305,12 @@ class ModelSpecialtySidebar extends StatelessWidget {
                 return Semantics(
                   button: true,
                   selected: selected,
-                  label: '\${specialty.label}, $count models',
+                  label: '${specialty.label}, $count models',
                   child: Material(
                     color: Colors.transparent,
                     child: InkWell(
                       key: ValueKey<String>(
-                        'model-specialty-sidebar-\${specialty.id}',
+                        'model-specialty-sidebar-${specialty.id}',
                       ),
                       borderRadius: BorderRadius.circular(12),
                       onTap: () => onSelected(specialty),
@@ -461,7 +461,7 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
         return false;
       }
       final haystack =
-          '\${_label(provider)} \${provider['id']} \${specialty.label}'.toLowerCase();
+          '${_label(provider)} ${provider['id']} ${specialty.label}'.toLowerCase();
       return query.isEmpty || haystack.contains(query);
     }).toList(growable: false);
   }
@@ -622,7 +622,7 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
                 children: [
                   Expanded(
                     child: Text(
-                      '$selectedModelCount model\${selectedModelCount == 1 ? '' : 's'} · $selectedRoleCount task role\${selectedRoleCount == 1 ? '' : 's'} selected',
+                      '$selectedModelCount model${selectedModelCount == 1 ? '' : 's'} · $selectedRoleCount task role${selectedRoleCount == 1 ? '' : 's'} selected',
                       style: const TextStyle(
                         color: MyAgentTokens.textSecondary,
                         fontSize: 12,
