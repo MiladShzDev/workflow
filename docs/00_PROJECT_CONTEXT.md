@@ -1,3 +1,9 @@
+## 2026-11-18 — Chat Provider role independence clarified in UI
+
+- The Add models to Chat dialog now explicitly explains that Text and Image understanding are independent Provider assignments and may use different model families.
+- GGUF compatibility pairing remains local to a Vision Provider's own main model plus its compatible `mmproj`; it does not couple the Text and Vision roles.
+- Added a focused Widget regression for the guidance. Local Flutter test/analyzer/formatter and macOS visual QA are pending; no PASS is claimed.
+
 ## 2026-11-18 — GGUF focused Desktop and Backend validation PASS
 
 - Developer-reported focused Flutter validation passed **103 tests** on `main` revision `0b8b48dc2`; the five Provider, artifact-policy, inference-service and Chat-router targets all loaded and passed.
