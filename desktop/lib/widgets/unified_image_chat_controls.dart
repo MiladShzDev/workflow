@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../design_system/myagent_tokens.dart';
 
 /// Composer controls for the local-only image capability inside ordinary Chat.
-/// Model selection remains explicit; only the task may be inferred from whether
-/// a source image is attached or selected from the saved-image library.
+/// The exact image model is selected through Chat's Add Model specialty; only
+/// the task may be inferred from whether a source image is attached or reused.
 class UnifiedImageChatControls extends StatelessWidget {
   const UnifiedImageChatControls({
     super.key,
