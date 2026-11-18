@@ -1,3 +1,8 @@
+## 2026-11-18 — Provider specialty Widget-test assertion placement correction
+
+- Fixed an incomplete test-only follow-up: Text candidate assertions are now physically located before switching the `TabBarView` to Vision. The previous edit changed only the comment and left those assertions in the inactive-page phase.
+- Commit: `6d47c7d630b88aee15bf4a39d3b70b6d399189f5`. Local focused test, formatter and analyzer revalidation are pending.
+
 ## 2026-11-18 — Align Provider specialty Widget assertions with active tab
 
 - Corrected the specialty-grouping Widget test to assert Text rows before switching tabs and Vision rows after switching. This matches `TabBarView` active-page mounting behavior; no production code changed.
