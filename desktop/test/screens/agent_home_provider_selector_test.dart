@@ -487,6 +487,81 @@ void main() {
     expect(composerRect.bottom, greaterThan(740));
   });
 
+  testWidgets('all operational Chat controls are inside the black composer surface', (tester) async {
+    final view = tester.view;
+    final oldSize = view.physicalSize;
+    final oldRatio = view.devicePixelRatio;
+    addTearDown(() {
+      view.physicalSize = oldSize;
+      view.devicePixelRatio = oldRatio;
+    });
+    view.physicalSize = const Size(420, 900);
+    view.devicePixelRatio = 1;
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: AgentHome(
+          conversationMessages: const [],
+          conversationLoading: false,
+          conversationError: null,
+          onRetryConversation: null,
+          controller: controller,
+          onSend: () {},
+          onCancel: () {},
+          taskRunning: false,
+          providers: const [],
+          providersLoading: false,
+          computerUseEnabled: false,
+          onComputerUseChanged: (_) {},
+          onPickAttachment: () {},
+        ),
+      ),
+    ));
+
+    final blackSurface = find.byKey(
+      const ValueKey<String>('chat-composer-input-surface'),
+    );
+    expect(blackSurface, findsOneWidget);
+    expect(
+      find.descendant(
+        of: blackSurface,
+        matching: find.byKey(
+          const ValueKey<String>('chat-composer-actions'),
+        ),
+      ),
+      findsOneWidget,
+    );
+
+    for (final key in const [
+      'chat-attachment-picker',
+      'web-search-toggle',
+      'computer-use-toggle',
+      'chat-add-model',
+      'chat-image-generate',
+      'chat-image-reuse-saved',
+      'voice-button',
+    ]) {
+      expect(
+        find.descendant(
+          of: blackSurface,
+          matching: find.byKey(ValueKey<String>(key)),
+        ),
+        findsOneWidget,
+        reason: '$key must remain inside the black composer surface',
+      );
+    }
+    expect(
+      find.descendant(
+        of: blackSurface,
+        matching: find.byTooltip('Send'),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('home top bar keeps the MYAGENT brand without connection status or refresh', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: Scaffold(body: TopBar())));
 
