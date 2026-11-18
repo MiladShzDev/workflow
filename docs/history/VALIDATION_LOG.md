@@ -1,3 +1,12 @@
+## 2026-11-18 — GGUF text inference CLI flag correction (SOURCE + REGRESSION COMMITTED; LOCAL BACKEND VALIDATION PENDING)
+
+- Developer reproduced the original Chat failure as `LLAMA_CPP_EXIT_1`. Runtime integrity/status checks passed, and the managed Gemma 3 4B Q4_0 model plus bundled `llama-cli` were present.
+- Direct execution against the exact bundled executable and managed GGUF first exposed that the diagnostic `--no-conversation` option is unsupported by build `0.7.0-dev (b11669-620d2225c)`. The diagnostic command was corrected and the model then generated a real response. A second non-interactive run using `--single-turn`, closed stdin, `--no-display-prompt`, and `--simple-io` exited successfully with `LLAMA_EXIT=0`.
+- Root cause in `backend/agent/inference/gguf_inference.py`: Backend still passed the unsupported `--no-conversation` flag, so the child process exited before loading/generating and the API surfaced `LLAMA_CPP_EXIT_1`.
+- Replaced the unsupported flag with the build-verified `--single-turn` option and updated `backend/tests/test_gguf_inference.py` to assert the supported invocation contract.
+- Evidence provenance: direct model execution and CLI help output supplied by the developer. Backend test suite, formatter/type checks and end-to-end Chat rerun are pending; no Backend test PASS is claimed.
+- Scope: text-only GGUF `llama-cli` invocation. The separate `llama-server` Vision route, projector pairing, model files and Runtime trust checks are unchanged.
+
 ## 2026-11-18 — Specialty sidebar first local validation (FAIL; follow-up fixes committed, rerun pending)
 
 - Developer-reported run after fast-forwarding to sidebar redesign revision `72ea61451`:
