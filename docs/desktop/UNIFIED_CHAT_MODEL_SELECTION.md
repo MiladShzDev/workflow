@@ -102,3 +102,8 @@ The Chat model picker mounts only the active specialty's Provider list. A multi-
 ### Picker test scroll-finder scope correction — 2026-11-18
 
 The Chat model-picker Widget test reuses the stable `chat-model-picker-list` key to locate the scrollable for subsequent Speech specialty assertions. Restored the local finder declaration after the test's Vision specialty navigation section; no runtime behavior changed. Test-only commit: `24ee8e83ac29cef7bd064b4782ec92ae088dad7b`; local revalidation pending.
+
+
+### Selected-model chip role assertion — 2026-11-18
+
+A selected Text `ChatModelChip` renders both its specialty label and task-role summary, which can intentionally be identical. Widget tests should assert the chip's semantic `specialty.id` and `taskRoleSummary` fields rather than assume that the visible phrase occurs exactly once. Test-only commit: `517076149cde6d86277557e06ccc3b9909014d1e`; local revalidation pending.
