@@ -1,3 +1,8 @@
+## 2026-11-18 — Correct off-screen Vision-tab interaction in Provider Widget test
+
+- The developer-reported Provider-panel test failure was caused by tapping a horizontally off-screen TabBar item. The test now scrolls the Vision tab into view before tapping it.
+- Test-only change; no Provider runtime or UI behavior was changed. Local revalidation is pending.
+
 ## 2026-11-18 — Repair Provider service parse failure and Chat tab overflow
 
 ## 2026-11-18 — Remove remaining duplicate ProviderDefinitionService tail
