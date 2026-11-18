@@ -875,3 +875,9 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 
 - Developer-reported run failed because the test searched for a Vision-specialty row while Text was active. The test now switches to Image understanding before locating/selecting the Vision row; Production code is unchanged.
 - Test-only commit: `f66bd44356096109fb314c34020afba7979c10df`. Rerun evidence and next commands: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-18 — Chat picker test compile correction (LOCAL REVALIDATION PENDING)
+
+- Restored the `pickerList` finder used by subsequent speech-specialty scrolling assertions; the preceding test refactor had removed its declaration, causing a Dart compile error. Production code is unchanged.
+- Test-only commit: `24ee8e83ac29cef7bd064b4782ec92ae088dad7b`. Rerun evidence: `docs/history/VALIDATION_LOG.md`.
