@@ -45,7 +45,7 @@ Ollama first checks the selected model's live `/api/show` capability response. I
 
 ## 4. GGUF image request
 
-GGUF image dispatch remains the ADR-081 flow. Desktop sends the selected image to the local Backend vision endpoint. Backend requires the verified optional vision executable, main model and unique valid package-scoped `mmproj`; text-only inference remains on `llama-cli`. Missing, ambiguous, unsafe or invalid projector/runtime conditions are displayed as `Not supported`. Image bytes are not persisted in conversation history.
+GGUF image dispatch remains the ADR-081 flow. Desktop sends the selected image to the local Backend vision endpoint. Backend requires the verified optional vision executable, main model and exact valid package-scoped `mmproj` selected by the Vision Provider; text-only inference remains on `llama-cli`. Missing, ambiguous legacy auto-discovery, unsafe or invalid projector/runtime conditions are displayed as `Not supported`. Image bytes are not persisted in conversation history.
 
 ## 5. Computer Use isolation
 
