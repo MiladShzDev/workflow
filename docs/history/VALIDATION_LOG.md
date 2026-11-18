@@ -1,3 +1,10 @@
+## 2026-11-18 — Repair malformed Desktop Chat source (SOURCE REPAIRED; LOCAL VALIDATION PENDING)
+
+- Developer-provided `flutter test` output showed `desktop/lib/main.dart` contained repeated UI class declarations and truncated/multiline `RegExp` expressions. Repository inspection confirmed the malformed expansion entered in commit `9ef8e06e39104cd6345408643183b54e53fe3a63` (+5,081/-66 lines in `main.dart`).
+- Reconstructed `main.dart` from the last known-good parent snapshot `16ea79ffde0ab71b1952b4b8d0e5f49a92b1f5db`, then reapplied the intended model-label behavior as a bounded helper change. The restored file has 4,397 lines and exactly one declaration each for `_PendingImageAttachmentPreview`, `_ComposerToggle`, `StatusCard`, `AgentSidebar` and `TopBar`.
+- GGUF model labels now prefer the configured `model_path` basename, strip file/quantization/instruction metadata and normalize tokens (e.g. `Gemma 3 4B`). Provider routing and model identity are unchanged.
+- Local formatter, focused Widget test, analyzer and macOS visual QA have NOT been rerun after repair. No PASS is claimed. Run the documented local commands from `desktop/`.
+
 ## 2026-11-18 — Simplify selected Chat model chip labels (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 - `desktop/lib/main.dart` now derives a friendly chip name from the configured GGUF main-model path when available, removes file/repository/package/projector/quantization details, and formats model families such as `gemma-3-4b` as `Gemma 3 4B`.
