@@ -370,7 +370,13 @@ void main() {
         find.text('Choose main model for mmproj-qwen.gguf'),
         findsOneWidget,
       );
-      await tester.tap(find.text(secondModelId));
+      await tester.tap(
+        find.byKey(
+          ValueKey<String>(
+            'projector-main-model-${secondProjector.path}-$secondModelId',
+          ),
+        ),
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
