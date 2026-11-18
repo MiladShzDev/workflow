@@ -138,3 +138,8 @@ The developer-reported four-target Flutter regression suite passed **21/21 tests
 ### Selected Chat chip semantics matcher follow-up — 2026-11-18
 
 Flutter's composed semantics tree may expose the chip label as part of a merged label rather than an exact standalone string. The Widget test now uses a regular-expression semantics finder for the intended `Gemma 3 4B, Image understanding` label, while retaining direct assertions on the keyed chip's specialty and task-role fields. Test-only commit: `46f5fd3b224c78baa6531a6869e323e8b6ef36e3`; local revalidation pending.
+
+
+### Selected Chat chip accessibility semantics — 2026-11-18
+
+The selected-model chip now exposes its label and selected state as an explicit semantics container, with explicit child nodes so its nested remove button retains a distinct accessible action. This prevents the nested interactive semantics from obscuring the chip's own accessible label. Production fix: `ff1b98ec0f6f6e769a69c287be10c0c08cf29027`; local Widget test, formatter and analyzer revalidation pending.
