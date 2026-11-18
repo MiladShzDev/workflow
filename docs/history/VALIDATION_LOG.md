@@ -1616,3 +1616,10 @@ The developer's `compileall` command produced no reported errors. The assistant 
   - `flutter analyze lib/main.dart lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`
   - Rebuild/run macOS and visually verify sent-image layout, prompt separation and unchanged Composer preview.
 - **Status: NOT RUN locally; no PASS is claimed.**
+
+## 2026-11-18 — Selected Chat chip semantics finder follow-up (DEVELOPER-REPORTED FAIL; TEST FIX COMMITTED; REVALIDATION PENDING)
+
+- Developer pulled `main` through `2746fa38c` and reran `flutter test test/screens/agent_home_provider_selector_test.dart` from `desktop/`. The test progressed through the picker interactions but failed at the exact-string semantics finder for `Gemma 3 4B, Image understanding` (0 matching semantics labels).
+- Source inspection confirms `ChatModelChip` supplies the intended label through a `Semantics` widget. The exact-string finder was too strict for the composed semantics label exposed by Flutter's merged semantics tree. The test now uses a `RegExp` pattern for the intended label while keeping semantics enabled and retaining direct assertions on the keyed chip's `specialty.id` and `taskRoleSummary`.
+- Test-only commit: `46f5fd3b224c78baa6531a6869e323e8b6ef36e3`. Production UI, Provider selection and task routing are unchanged.
+- **Status: developer-reported focused test FAIL on `2746fa38c`; the revised assertion has not yet been run.** No PASS is claimed. Formatter, focused test and scoped analyzer remain pending.
