@@ -1,3 +1,9 @@
+## 2026-11-18 — Chat Composer action-row placement (LOCAL VALIDATION PENDING)
+
+- The complete Chat operational control row now sits inside the black prompt inset beneath the text field; selected-model chips and attachment/source metadata remain outside it in the glass frame.
+- Existing callbacks, model routing and task lifecycle are unchanged. A compact-width Widget regression was added; Flutter test, formatter, analyzer and macOS visual QA are pending.
+- Exact scope and validation status: `docs/desktop/UNIFIED_CHAT_MODEL_SELECTION.md`, `docs/desktop/CONVERSATION_VISUAL_ACCEPTANCE.md`, `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — GGUF text inference invocation fix (LOCAL VALIDATION PENDING)
 
 - Root cause of the reported `LLAMA_CPP_EXIT_1`: the Backend passed `--no-conversation`, which the bundled llama.cpp build `b11669-620d2225c` rejects. Direct execution of the same Gemma GGUF with `--single-turn` succeeded and exited 0.
