@@ -12,7 +12,7 @@
 
 **Decision amendment (2026-11-18):**
 7. The `text` and `vision` task roles are independently assigned exact Provider IDs. Selecting or changing the text Provider must never select, disable, replace or constrain the vision Provider. A conversation may use different local GGUF main-model weights for the two roles.
-8. A GGUF vision Provider binds one compatible main GGUF and one exact, explicitly selected package-scoped `mmproj_path`. Multiple projector artifacts in a package are allowed when the inventory associates the package with exactly one runnable main GGUF; each projector choice creates a distinct Provider identity. Automatic discovery remains conservative and may enrich a legacy Provider only when exactly one projector exists.
+8. A GGUF vision Provider binds one compatible main GGUF and one exact, explicitly selected package-scoped `mmproj_path`. Multiple projector artifacts in a package are allowed. If the inventory identifies one main GGUF, it is paired directly; if it identifies multiple main GGUFs, the user explicitly chooses the compatible main model for that projector. Each projector/model pair creates a distinct Provider identity. Automatic discovery remains conservative and may enrich a legacy Provider only when exactly one projector exists.
 9. The selected `mmproj_path` is carried from the assigned vision Provider through Desktop Chat dispatch to Backend. Backend validates that exact regular, readable, non-empty projector is inside the main model package and does not silently substitute another sidecar. If no exact path is supplied by a legacy caller, the previous unique-projector discovery rule remains fail-closed.
 
 
