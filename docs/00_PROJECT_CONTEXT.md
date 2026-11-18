@@ -5944,3 +5944,8 @@ Developer-reported focused Flutter run failed because the Widget test searched f
 ### Chat picker test compile follow-up — 2026-11-18
 
 The developer-reported four-target Flutter run failed to compile because the Chat model-picker Widget test still referenced `pickerList` after its declaration was removed during a prior test refactor. Restored the local finder using the stable `chat-model-picker-list` key. Test-only commit: `24ee8e83ac29cef7bd064b4782ec92ae088dad7b`; local rerun pending. See `docs/history/VALIDATION_LOG.md`.
+
+
+### Selected Chat model chip assertion follow-up — 2026-11-18
+
+Developer-reported focused Flutter run found two `Text('Text & conversation')` widgets in one selected Text model chip: the specialty label and task-role summary. Updated the Widget test to assert the keyed `ChatModelChip` semantic fields instead of an ambiguous rendered-text count. Test-only commit: `517076149cde6d86277557e06ccc3b9909014d1e`; local rerun pending. See `docs/history/VALIDATION_LOG.md`.
