@@ -1,3 +1,8 @@
+## 2026-11-18 — Provider specialty test assertion placement correction
+
+- Developer-reported rerun on `041fb508c` failed because Text candidate keys were still asserted after switching to Vision. The previous follow-up changed the comment but not the assertion placement.
+- Corrected test-only commit: `6d47c7d630b88aee15bf4a39d3b70b6d399189f5`; Text rows are now checked before the tab switch. Focused rerun, formatter and analyzer are pending. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Provider specialty Widget active-page assertion follow-up
 
 - Developer-reported rerun confirmed the Vision tab can now be opened, but the test incorrectly expected Text candidate rows to remain mounted in the inactive `TabBarView` page. Moved Text assertions before the tab switch; Vision assertions remain after the switch.
