@@ -887,3 +887,10 @@
 - Developer-reported local Flutter regression suite passed **21/21 tests** across Chat model routing, image-generation controls, Agent Home Provider selection and unified image-chat controls on revision `e6fe8495362110cadf723f3c1a83765131813291`.
 - Scoped analyzer over six production/test paths reported **No issues found**. The targeted test file was formatted; the formatter reported one file changed. A separate formatter check-only pass, full Desktop suite, macOS visual QA and real local inference acceptance are not claimed.
 - Exact commands, output and evidence provenance: `docs/history/VALIDATION_LOG.md` (validation-record commit `2162fcc4ab9d909149f4dc0777519882a39f484e`).
+
+
+## 2026-11-18 — Sent Chat image displayed outside message bubble
+
+- User-attached images in the active Chat timeline now render directly without the surrounding glass/message card; optional user-authored prompt text remains in a separate bubble.
+- Image sends now require an explicit non-empty user prompt. Removed the automatically injected image-analysis sentence. Composer pending-preview styling is unchanged.
+- Added ConversationTimeline Widget regressions. Local formatter, focused Flutter test, scoped analyzer and macOS visual validation are pending; see `docs/history/VALIDATION_LOG.md`.
