@@ -147,6 +147,35 @@ void main() {
   });
 
   testWidgets(
+    'explains projector pairing is separate from Chat role assignment',
+    (tester) async {
+      ProviderDefinitionService.setHttpClient(MockClient((request) async {
+        return http.Response(jsonEncode({'providers': []}), 200);
+      }));
+
+      await tester.pumpWidget(_buildPanel());
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('add-local-ai-provider')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(
+          const ValueKey<String>(
+            'provider-projector-role-independence-guidance',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('different Providers and model families'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
     'renders configured dynamic provider without hard-coded entries',
     (tester) async {
       ProviderDefinitionService.setHttpClient(MockClient((request) async {
