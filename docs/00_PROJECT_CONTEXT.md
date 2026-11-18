@@ -5939,3 +5939,8 @@ Developer-reported local run of the focused eight-file Chat/provider Flutter reg
 ### Chat model picker Vision specialty test follow-up — 2026-11-18
 
 Developer-reported focused Flutter run failed because the Widget test searched for the Vision-specific row while the Text specialty page was active. Corrected the test to navigate to Image understanding before asserting/selecting the Vision row. Test-only commit: `f66bd44356096109fb314c34020afba7979c10df`. Local rerun and scoped analyzer remain pending; see `docs/history/VALIDATION_LOG.md`.
+
+
+### Chat picker test compile follow-up — 2026-11-18
+
+The developer-reported four-target Flutter run failed to compile because the Chat model-picker Widget test still referenced `pickerList` after its declaration was removed during a prior test refactor. Restored the local finder using the stable `chat-model-picker-list` key. Test-only commit: `24ee8e83ac29cef7bd064b4782ec92ae088dad7b`; local rerun pending. See `docs/history/VALIDATION_LOG.md`.
