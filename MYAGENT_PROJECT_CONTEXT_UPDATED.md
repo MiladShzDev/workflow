@@ -1,3 +1,8 @@
+## 2026-11-18 — Projector inventory test portability follow-up
+
+- Developer-reported `ManagedGGUFModelInventoryTests` run: **2 passed, 1 failed** due to macOS temporary-directory path aliasing in the new test assertion, not the inventory implementation. Corrected the assertion to resolve both paths before computing the relative path.
+- Test-only fix commit: `f18f1c43bbe0d8ed3b141cd1c631423afbd17f0b`. Revalidation is pending; no PASS is claimed.
+
 ## 2026-11-17 — Local AI Setup downloaded mmproj visibility (SOURCE COMMITTED; VALIDATION PENDING)
 
 
