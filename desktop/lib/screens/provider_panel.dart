@@ -443,121 +443,428 @@ class _ProviderPanelState extends State<ProviderPanel> {
 
     if (!mounted) return;
     final searchController = TextEditingController();
+    var selectedSpecialtyId = 'text';
     final choice = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) {
           final query = searchController.text.trim().toLowerCase();
-          final filteredChoices = localChoices.where((candidate) {
-            final searchable = [
-              candidate['display_name']?.toString() ?? '',
-              candidate['subtitle']?.toString() ?? '',
-            ].join(' ').toLowerCase();
-            final capabilities = (candidate['capabilities'] as List)
-                .whereType<String>()
-                .toSet();
-            final specialtyMatch = ChatModelSpecialty.all.any((specialty) =>
-                specialty.label.toLowerCase().contains(query) &&
-                specialty.capabilityIds.any(capabilities.contains));
-            return query.isEmpty ||
-                searchable.contains(query) ||
-                specialtyMatch;
-          }).toList(growable: false);
+          List<Map<String, dynamic>> matchesForSpecialty(
+            ChatModelSpecialty specialty,
+          ) {
+            return localChoices.where((candidate) {
+              final capabilities = (candidate['capabilities'] as List)
+                  .whereType<String>()
+                  .toSet();
+              final searchable =
+                  '${candidate['display_name'] ?? ''} ${candidate['subtitle'] ?? ''}'
+                      .toLowerCase();
+              return specialty.capabilityIds.any(capabilities.contains) &&
+                  (query.isEmpty ||
+                      specialty.label.toLowerCase().contains(query) ||
+                      searchable.contains(query));
+            }).toList(growable: false);
+          }
 
-          return DefaultTabController(
-            length: ChatModelSpecialty.all.length,
-            child: AlertDialog(
-              title: const Text('Add Local AI Providers'),
-              content: SizedBox(
-                width: 520,
-                height: 540,
-                child: Column(children: [
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(4, 0, 4, 10),
-                    child: Text(
-                      'Choose a model by its capabilities. A GGUF main model and its compatible mmproj are shown together as one Vision-capable Provider.',
-                      key: ValueKey<String>('provider-projector-role-independence-guidance'),
-                      style: TextStyle(fontSize: 12, height: 1.4),
-                    ),
-                  ),
-                  TextField(
-                    key: const ValueKey<String>('local-provider-picker-search'),
-                    controller: searchController,
-                    onChanged: (_) => setDialogState(() {}),
-                    decoration: const InputDecoration(
-                      hintText: 'Search local models or specialties',
-                      prefixIcon: Icon(Icons.search_rounded),
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  TabBar(
-                    key: const ValueKey<String>('local-provider-picker-tabs'),
-                    isScrollable: true,
-                    tabAlignment: TabAlignment.start,
-                    tabs: [
-                      for (final specialty in ChatModelSpecialty.all)
-                        Tab(icon: Icon(specialty.icon, color: specialty.color, size: 17), text: specialty.label),
-                    ],
-                  ),
-                  Expanded(child: TabBarView(children: [
-                    for (final specialty in ChatModelSpecialty.all)
-                      Builder(builder: (tabContext) {
-                        final matches = filteredChoices.where((candidate) {
-                          final caps = (candidate['capabilities'] as List).whereType<String>().toSet();
-                          final searchable = '${candidate['display_name'] ?? ''} ${candidate['subtitle'] ?? ''}'.toLowerCase();
-                          return specialty.capabilityIds.any(caps.contains) &&
-                              (query.isEmpty || specialty.label.toLowerCase().contains(query) || searchable.contains(query));
-                        }).toList(growable: false);
-                        return ListView(
-                          key: ValueKey<String>('local-provider-specialty-${specialty.id}'),
-                          children: [
-                            if (matches.isEmpty)
-                              const Padding(padding: EdgeInsets.all(20), child: Text('No local models available for this specialty.', textAlign: TextAlign.center))
-                            else
-                              for (final candidate in matches)
-                                ListTile(
-                                  key: ValueKey<String>('local-provider-choice-${candidate['id']}-${specialty.id}'),
-                                  leading: Icon(specialty.icon, color: specialty.color),
-                                  title: Text(candidate['display_name']?.toString() ?? 'Local model'),
-                                  subtitle: Text(candidate['subtitle']?.toString() ?? ''),
-                                  trailing: const Icon(Icons.add_circle_outline),
-                                  onTap: () async {
-                                    final resolved = await resolveLocalChoice(candidate, dialogContext);
-                                    if (resolved != null && dialogContext.mounted) Navigator.pop(dialogContext, resolved);
-                                  },
-                                ),
-                          ],
-                        );
-                      }),
-                  ])),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    key: const ValueKey<String>('add-local-provider-choose-gguf'),
-                    icon: const Icon(Icons.folder_open_outlined),
-                    label: const Text('Choose GGUF model file'),
-                    onPressed: () async {
-                      try {
-                        final file = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: const ['gguf']);
-                        if (file == null || file.path == null || file.path!.trim().isEmpty) return;
-                        final path = file.path!;
-                        final filename = path.split(Platform.pathSeparator).last;
-                        if (GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(filename)) {
-                          if (dialogContext.mounted) ScaffoldMessenger.of(dialogContext).showSnackBar(const SnackBar(content: Text('This is a multimodal projector sidecar, not a standalone chat model. Choose the main model GGUF file.')));
-                          return;
-                        }
-                        final stem = filename.toLowerCase().endsWith('.gguf') ? filename.substring(0, filename.length - 5) : filename;
-                        final slug = stem.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-');
-                        final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
-                        if (dialogContext.mounted) Navigator.pop(dialogContext, {'id': 'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}', 'display_name': stem.isEmpty ? filename : stem, 'configuration': {'model_kind': 'gguf', 'model_path': path}});
-                      } catch (error) {
-                        if (dialogContext.mounted) ScaffoldMessenger.of(dialogContext).showSnackBar(SnackBar(content: Text('Could not choose model file: $error')));
-                      }
-                    },
-                  ),
-                ]),
+          final activeSpecialty = ChatModelSpecialty.all.firstWhere(
+            (specialty) => specialty.id == selectedSpecialtyId,
+          );
+          final specialtyCounts = {
+            for (final specialty in ChatModelSpecialty.all)
+              specialty.id: matchesForSpecialty(specialty).length,
+          };
+          final visibleChoices = matchesForSpecialty(activeSpecialty);
+          final viewport = MediaQuery.sizeOf(dialogContext);
+
+          return Dialog(
+            key: const ValueKey<String>('local-provider-picker-dialog'),
+            backgroundColor: MyAgentTokens.surfaceRaised,
+            surfaceTintColor: Colors.transparent,
+            insetPadding: const EdgeInsets.symmetric(
+              horizontal: 24,
+              vertical: 24,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+              side: BorderSide(
+                color: MyAgentTokens.primaryBright.withValues(alpha: 0.22),
               ),
-              actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel'))],
+            ),
+            child: SizedBox(
+              width: (viewport.width - 48).clamp(560.0, 1040.0).toDouble(),
+              height: (viewport.height - 48).clamp(440.0, 720.0).toDouble(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 16, 14, 12),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: MyAgentTokens.primary.withValues(alpha: 0.16),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(
+                            Icons.memory_rounded,
+                            color: MyAgentTokens.primaryBright,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Add Local AI Providers',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              SizedBox(height: 2),
+                              Text(
+                                'Choose a model available on this device',
+                                style: TextStyle(
+                                  color: MyAgentTokens.textMuted,
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          key: const ValueKey<String>(
+                            'local-provider-picker-close',
+                          ),
+                          tooltip: 'Close',
+                          onPressed: () => Navigator.pop(dialogContext),
+                          icon: const Icon(Icons.close_rounded),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Divider(height: 1, color: MyAgentTokens.border),
+                  Container(
+                    margin: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
+                    decoration: BoxDecoration(
+                      color: MyAgentTokens.primary.withValues(alpha: 0.07),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: MyAgentTokens.primaryBright.withValues(
+                          alpha: 0.16,
+                        ),
+                      ),
+                    ),
+                    child: const Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.info_outline_rounded,
+                          size: 17,
+                          color: MyAgentTokens.primaryBright,
+                        ),
+                        SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Choose a model by its capabilities. A GGUF main model and its compatible mmproj are shown together as one Vision-capable Provider.',
+                            key: ValueKey<String>(
+                              'provider-projector-role-independence-guidance',
+                            ),
+                            style: TextStyle(
+                              fontSize: 11,
+                              height: 1.4,
+                              color: MyAgentTokens.textSecondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          ModelSpecialtySidebar(
+                            sidebarKey: const ValueKey<String>(
+                              'local-provider-specialty-sidebar',
+                            ),
+                            selectedSpecialtyId: selectedSpecialtyId,
+                            counts: specialtyCounts,
+                            onSelected: (specialty) {
+                              setDialogState(
+                                () => selectedSpecialtyId = specialty.id,
+                              );
+                            },
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                TextField(
+                                  key: const ValueKey<String>(
+                                    'local-provider-picker-search',
+                                  ),
+                                  controller: searchController,
+                                  onChanged: (_) => setDialogState(() {}),
+                                  decoration: const InputDecoration(
+                                    hintText: 'Search local models',
+                                    prefixIcon: Icon(Icons.search_rounded),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                Expanded(
+                                  child: visibleChoices.isEmpty
+                                      ? Center(
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(24),
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  activeSpecialty.icon,
+                                                  size: 30,
+                                                  color: activeSpecialty.color
+                                                      .withValues(alpha: 0.7),
+                                                ),
+                                                const SizedBox(height: 10),
+                                                const Text(
+                                                  'No local models found',
+                                                  style: TextStyle(
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 4),
+                                                const Text(
+                                                  'Try another specialty or adjust your search.',
+                                                  textAlign: TextAlign.center,
+                                                  style: TextStyle(
+                                                    color: MyAgentTokens.textMuted,
+                                                    fontSize: 11,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        )
+                                      : ListView(
+                                          key: ValueKey<String>(
+                                            'local-provider-specialty-${activeSpecialty.id}',
+                                          ),
+                                          padding: const EdgeInsets.only(
+                                            bottom: 8,
+                                          ),
+                                          children: [
+                                            Padding(
+                                              padding: const EdgeInsets.fromLTRB(
+                                                4,
+                                                2,
+                                                4,
+                                                10,
+                                              ),
+                                              child: Row(
+                                                children: [
+                                                  Icon(
+                                                    activeSpecialty.icon,
+                                                    size: 17,
+                                                    color: activeSpecialty.color,
+                                                  ),
+                                                  const SizedBox(width: 8),
+                                                  Expanded(
+                                                    child: Text(
+                                                      activeSpecialty.label,
+                                                      style: TextStyle(
+                                                        color: activeSpecialty.color,
+                                                        fontWeight: FontWeight.w700,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  Text(
+                                                    '${visibleChoices.length} models',
+                                                    style: const TextStyle(
+                                                      color: MyAgentTokens.textMuted,
+                                                      fontSize: 11,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            for (final candidate in visibleChoices)
+                                              Container(
+                                                margin: const EdgeInsets.only(
+                                                  bottom: 7,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  color: MyAgentTokens.surface,
+                                                  borderRadius:
+                                                      BorderRadius.circular(13),
+                                                  border: Border.all(
+                                                    color: MyAgentTokens.border,
+                                                  ),
+                                                ),
+                                                child: ListTile(
+                                                  key: ValueKey<String>(
+                                                    'local-provider-choice-${candidate['id']}-${activeSpecialty.id}',
+                                                  ),
+                                                  contentPadding:
+                                                      const EdgeInsets.symmetric(
+                                                    horizontal: 14,
+                                                    vertical: 5,
+                                                  ),
+                                                  leading: Container(
+                                                    width: 38,
+                                                    height: 38,
+                                                    decoration: BoxDecoration(
+                                                      color: activeSpecialty.color
+                                                          .withValues(alpha: 0.12),
+                                                      borderRadius:
+                                                          BorderRadius.circular(11),
+                                                    ),
+                                                    child: Icon(
+                                                      activeSpecialty.icon,
+                                                      color: activeSpecialty.color,
+                                                      size: 19,
+                                                    ),
+                                                  ),
+                                                  title: Text(
+                                                    candidate['display_name']
+                                                            ?.toString() ??
+                                                        'Local model',
+                                                    maxLines: 1,
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
+                                                  subtitle: Text(
+                                                    candidate['subtitle']
+                                                            ?.toString() ??
+                                                        '',
+                                                    maxLines: 2,
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: const TextStyle(
+                                                      color: MyAgentTokens.textMuted,
+                                                      fontSize: 11,
+                                                    ),
+                                                  ),
+                                                  trailing: const Icon(
+                                                    Icons.add_circle_outline_rounded,
+                                                    color: MyAgentTokens.primaryBright,
+                                                  ),
+                                                  onTap: () async {
+                                                    final resolved =
+                                                        await resolveLocalChoice(
+                                                      candidate,
+                                                      dialogContext,
+                                                    );
+                                                    if (resolved != null &&
+                                                        dialogContext.mounted) {
+                                                      Navigator.pop(
+                                                        dialogContext,
+                                                        resolved,
+                                                      );
+                                                    }
+                                                  },
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const Divider(height: 1, color: MyAgentTokens.border),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 12),
+                    child: Row(
+                      children: [
+                        OutlinedButton.icon(
+                          key: const ValueKey<String>(
+                            'add-local-provider-choose-gguf',
+                          ),
+                          icon: const Icon(Icons.folder_open_outlined),
+                          label: const Text('Choose GGUF file'),
+                          onPressed: () async {
+                            try {
+                              final file = await FilePicker.pickFile(
+                                type: FileType.custom,
+                                allowedExtensions: const ['gguf'],
+                              );
+                              if (file == null ||
+                                  file.path == null ||
+                                  file.path!.trim().isEmpty) {
+                                return;
+                              }
+                              final path = file.path!;
+                              final filename =
+                                  path.split(Platform.pathSeparator).last;
+                              if (GgufArtifactPolicy
+                                  .isAuxiliaryGgufArtifactPath(filename)) {
+                                if (dialogContext.mounted) {
+                                  ScaffoldMessenger.of(dialogContext)
+                                      .showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'This is a multimodal projector sidecar, not a standalone chat model. Choose the main model GGUF file.',
+                                      ),
+                                    ),
+                                  );
+                                }
+                                return;
+                              }
+                              final stem = filename.toLowerCase().endsWith('.gguf')
+                                  ? filename.substring(0, filename.length - 5)
+                                  : filename;
+                              final slug = stem
+                                  .toLowerCase()
+                                  .replaceAll(RegExp('[^a-z0-9]+'), '-');
+                              final providerSlug = slug.length > 70
+                                  ? slug.substring(0, 70)
+                                  : slug;
+                              if (dialogContext.mounted) {
+                                Navigator.pop(dialogContext, {
+                                  'id':
+                                      'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}',
+                                  'display_name': stem.isEmpty ? filename : stem,
+                                  'configuration': {
+                                    'model_kind': 'gguf',
+                                    'model_path': path,
+                                  },
+                                });
+                              }
+                            } catch (error) {
+                              if (dialogContext.mounted) {
+                                ScaffoldMessenger.of(dialogContext).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Could not choose model file: $error',
+                                    ),
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                        ),
+                        const Spacer(),
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialogContext),
+                          child: const Text('Cancel'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         },
