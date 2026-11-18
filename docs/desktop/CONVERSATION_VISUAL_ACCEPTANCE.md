@@ -96,3 +96,12 @@ Record the OS, window sizes, pass/fail for each item, and any screenshot or repr
 - The home screen no longer performs the header-triggered health check; backend availability continues to be surfaced by actual request outcomes and existing retry/error flows.
 - A focused widget test asserts the brand remains visible and both status labels and the refresh control are absent.
 - Dart formatting, focused/full Flutter tests, analyzer, macOS build, and visual QA remain pending.
+
+
+## Sent image attachment presentation (2026-11-18; LOCAL VALIDATION PENDING)
+
+- In the active Chat timeline, a user-attached image is rendered directly on the timeline, outside any message bubble/card. Keep the existing rounded image crop and 176×176 display size.
+- If the user supplied text, render that text in its own user message bubble below the image; do not wrap the image in the bubble.
+- The Composer's pending image preview remains unchanged and may retain its existing frame styling.
+- Sending an image requires a non-empty user-authored prompt. Never synthesize or append a default image-analysis sentence.
+- Verify image-only rendering is not wrapped in a message card, prompt text remains separate, and the Composer preview is unchanged.
