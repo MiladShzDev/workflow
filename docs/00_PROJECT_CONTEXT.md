@@ -1,3 +1,8 @@
+## 2026-11-18 — Provider specialty-tab test follow-up
+
+- Developer-reported focused local results on pulled `main` revision `53a9d504f`: ProviderDefinitionService **19 tests PASS**, Chat model router **6 tests PASS**; Provider-panel specialty grouping test **FAIL** because the test tapped the horizontally off-screen Vision tab.
+- Updated the Widget test to scroll the Vision tab into view before tapping. Provider-panel rerun, formatter and analyzer remain pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Provider service parse and Chat specialty viewport fixes
 
 ## 2026-11-18 — ProviderDefinitionService parse correction follow-up
