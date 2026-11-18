@@ -1,3 +1,13 @@
+## 2026-11-18 — Managed GGUF projector inventory focused validation PASS
+
+- Developer pulled `main` from `004480152` to `38dd17893` using `git pull --ff-only origin main`.
+- Command, run from `backend/`: `python -m pytest tests/test_native_inference_api.py::ManagedGGUFModelInventoryTests -q`.
+- Exact result: **3 passed, 1 warning in 0.21s**. All tests in `ManagedGGUFModelInventoryTests` passed, including recursive projector discovery, separation from runnable models, package association and symlink exclusion coverage.
+- The sole warning is the installed AnyIO pytest plugin's `PytestRemovedIn10Warning` for the deprecated `CallSpec2` alias; it did not fail the run.
+- Evidence provenance: developer-supplied local terminal output. The assistant did not execute the test command.
+- **Status: PASS for this focused Backend inventory test class only.** This does not establish a full Backend suite pass, Desktop/Flutter validation, analyzer/formatter cleanliness, or macOS UI visual QA.
+- Test portability correction: `f18f1c43bbe0d8ed3b141cd1c631423afbd17f0b`. Documentation/evidence update: `docs/history/VALIDATION_LOG.md` and related project context commits on `main`.
+
 ## 2026-11-18 — Projector inventory test path portability correction
 
 - Developer-reported local command: `python -m pytest tests/test_native_inference_api.py::ManagedGGUFModelInventoryTests -q`.
