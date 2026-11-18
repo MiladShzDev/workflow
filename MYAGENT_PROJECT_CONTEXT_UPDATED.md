@@ -1,3 +1,9 @@
+## 2026-11-18 — Prevent cross-family GGUF projector pairing
+
+- Add Local AI Providers now requires both package association and matching model-family identity before pairing a main GGUF with an mmproj. Package co-location alone is insufficient; adjacent fallback is also family-gated.
+- Regression coverage prevents a Qwen3.8 projector from being attached to a Dolphin3 main model even when both are listed in the same package association.
+- Source and Widget regression are committed directly on main; local Flutter validation, formatter/analyzer and macOS visual QA remain pending. See docs/history/VALIDATION_LOG.md.
+
 ## 2026-11-18 — Settings local Provider picker grouped by specialty
 
 - Settings → Providers → Add Local AI Providers now uses the same canonical specialty taxonomy and grouped model presentation as Chat's `+ Add Model` picker, including search.
