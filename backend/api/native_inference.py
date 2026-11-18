@@ -990,7 +990,7 @@ async def generate_with_local_gguf_vision(
 ):
     """Analyze one explicitly attached image with a verified local GGUF + mmproj."""
     allowed = {
-        "model_path", "prompt", "image_base64", "image_media_type",
+        "model_path", "mmproj_path", "prompt", "image_base64", "image_media_type",
         "max_tokens", "threads", "gpu_layers", "context_size", "request_id",
     }
     if (
@@ -1029,6 +1029,7 @@ async def generate_with_local_gguf_vision(
         try:
             result = await GGUFVisionInferenceService(vision_executable).generate(
                 model_path=payload["model_path"],
+                mmproj_path=payload.get("mmproj_path"),
                 prompt=payload["prompt"],
                 image=image,
                 image_media_type=payload["image_media_type"],
