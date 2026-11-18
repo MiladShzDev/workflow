@@ -612,10 +612,22 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
                 response = TestClient(app).get("/api/v1/native-inference/models")
 
         self.assertEqual(response.status_code, 200)
+        payload = response.json()
         self.assertEqual(
-            [item["model_id"] for item in response.json()["models"]],
+            [item["model_id"] for item in payload["models"]],
             ["google/gemma-3-4b-it-qat-q4_0-gguf:gemma-3-4b-it-q4_0.gguf"],
         )
+        self.assertEqual(
+            [item["filename"] for item in payload["projectors"]],
+            ["mmproj-model-f16-4B.gguf"],
+        )
+        self.assertEqual(payload["projectors"][0]["artifact_type"], "mmproj")
+        self.assertEqual(
+            payload["projectors"][0]["package_model_ids"],
+            ["google/gemma-3-4b-it-qat-q4_0-gguf:gemma-3-4b-it-q4_0.gguf"],
+        )
+        self.assertEqual(payload["projectors"][0]["size_bytes"], len(b"projector"))
+        self.assertFalse(payload["generation_enabled"])
 
 
     def test_lists_only_regular_gguf_files_from_managed_store(self):
