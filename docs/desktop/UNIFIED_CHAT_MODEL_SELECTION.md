@@ -1,3 +1,7 @@
+### Selected model chip naming — 2026-11-18
+
+Selected-model chips use a short, human-readable model name on line one and the assigned task specialty on line two. For GGUF Providers, Desktop prefers the configured main-model filename and removes repository namespace, file extension, instruction/quantization tags and package/projector metadata. The accessible label follows the same concise `model name, specialty` format. Provider IDs and exact paths remain unchanged for selection and dispatch. Local Flutter validation and visual QA pending.
+
 ### Stable specialty results scroll target — 2026-11-18
 
 The active Provider-backed specialty results `ListView` exposes the stable key `chat-model-picker-list`. This identifies the results scrollable independently from the specialty-navigation sidebar and lets Widget tests reliably scroll to off-screen candidate rows before interacting with them. The separate downloaded image-generation inventory uses its own list. Source fix: `8b254b28ad372e622e870238b5349b846c5143c3`; local validation pending.
