@@ -1203,3 +1203,8 @@ The developer's `compileall` command produced no reported errors. The assistant 
 
 - Developer-reported analyzer after the previous correction: **1 info, 0 warnings, 0 errors** (`use_null_aware_elements` at `desktop/lib/screens/provider_panel.dart:276`).
 - Replaced the remaining conditional map entry with Dart's null-aware map element syntax in commit `d698f9d7ff81444ab0477e4ac0dc777019a0e9a6`. This is intended as a syntax-only change; post-change analyzer, focused tests, and formatting remain pending.
+## 2026-11-17 — Correct invalid null-aware map entry
+
+- Corrected `desktop/lib/screens/provider_panel.dart` to use a valid conditional map entry (`if (projectorPath != null) 'mmproj_path': projectorPath,`) after developer-reported analyzer diagnostic `invalid_null_aware_operator`.
+- Commit: `0a2e8e34a4b78ee9e14941e37266eddf238d80af`.
+- Post-change local analyzer, focused regression tests, and formatting are pending; no PASS is claimed.
