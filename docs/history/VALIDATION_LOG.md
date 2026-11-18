@@ -2,7 +2,8 @@
 
 - Moved the complete action row below the prompt field into the same black inset surface. This includes attachment, web-search, Computer Use, Add Model, image-model/actions, Voice and Send/Cancel controls.
 - Kept selected-model chips, role guidance and attachment/source previews outside the black inset in the surrounding glass frame. Existing callbacks and routing are unchanged.
-- Added a compact-width Widget regression asserting every operational control is a descendant of the black composer surface and that the layout produces no Flutter exception.
+- Added a compact-width Widget regression asserting every operational control is a descendant of the black composer surface and that the layout produces no Flutter exception. The assertion includes the image-model selector.
+- Source commit: `e5440ed778f1e2eac9266548cdcd196ed72f1c02`; Widget regression commit: `b0831da1db2830b5ca806296e91996cc02a1747b`.
 - Local Flutter test, Dart formatting, analyzer, macOS build and manual wide/narrow visual QA have not yet been run. No validation PASS is claimed.
 
 ## 2026-11-18 — GGUF text inference CLI flag correction (SOURCE + REGRESSION COMMITTED; LOCAL BACKEND VALIDATION PENDING)
