@@ -388,7 +388,13 @@ void main() {
     expect(find.byKey(const ValueKey<String>('chat-selected-model-rail')), findsOneWidget);
     expect(find.text('Qwen2.5 7B'), findsOneWidget);
     expect(find.text('Gemma 3 4B'), findsOneWidget);
-    expect(find.text('Image understanding'), findsOneWidget);
+    final visionModelChip = tester.widget<ChatModelChip>(
+      find.byKey(
+        const ValueKey<String>('chat-model-chip-local-vision'),
+      ),
+    );
+    expect(visionModelChip.specialty.id, 'vision');
+    expect(visionModelChip.taskRoleSummary, 'Image understanding');
     expect(
       find.bySemanticsLabel('Gemma 3 4B, Image understanding'),
       findsOneWidget,
