@@ -1,3 +1,10 @@
+## 2026-11-18 — Move image-generation model selection into Add Model
+
+- The Image generation & editing specialty in Chat → Add Model now lists downloaded local image-generation models and selects one exact model revision for the active conversation.
+- Removed the Composer image-model dropdown and No image model hint. Generate/Edit and reuse-image actions remain in the Composer; generation remains disabled until a model is explicitly selected.
+- Image understanding remains a separate Vision Provider role. No Backend inference/runtime contract changed.
+- Source commits: f6a8a689f5c2ba81e60de73d988661a2af0d2713, 8366fc3ebb10f64ba78c62b7c513665096fe3fe3. Widget test commits: 701e6c2e16d8615f300a618e70959b477430c9e7, 0b884306a5d511ef0b03de121b262fb3c10eae68. Local Flutter validation, formatter, analyzer and macOS visual QA remain pending.
+
 ## 2026-11-18 — Move Chat operational controls into black composer surface
 
 - Moved the complete operational control row into the black prompt inset below the text field, including attachment, web search, Computer Use, Add Model, image actions, Voice and Send/Cancel.
