@@ -228,7 +228,7 @@ void main() {
   });
 
   testWidgets(
-    'shows managed mmproj files and adds the uniquely paired main GGUF provider',
+    'shows managed mmproj files and pairs a projector with the explicitly chosen main GGUF',
     (tester) async {
       final directory = Directory.systemTemp.createTempSync(
         'provider-mmproj-choice-',
