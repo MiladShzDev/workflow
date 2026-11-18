@@ -1,3 +1,8 @@
+## 2026-11-18 — GGUF request-scope Flutter regression validation PASS
+
+- Developer-reported local run on pulled `main` revision `0b8b48dc2`: all five focused Flutter test targets passed (**103 tests**), including `native_inference_service_test.dart`; the previous text-only `mmprojPath` compile error is resolved.
+- This is focused Flutter test evidence only. Backend rerun, analyzer/formatter, full Desktop suite, real GGUF image inference and macOS visual QA remain separate gates. Details: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — GGUF request scope compile correction (SOURCE FIX COMMITTED; LOCAL VALIDATION PENDING)
 
 - Removed an out-of-scope `mmprojPath` reference from text-only GGUF request construction; Vision requests retain the selected `mmproj_path`.
