@@ -760,3 +760,10 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - Developer reported a successful local focused Flutter run: **105/105 tests passed** on pulled main revision prefix `d74bf0bc3`.
 - The selected five targets cover chat model routing, provider-panel widgets, provider definitions, GGUF artifact policy and native inference service. This is not a full-suite/analyzer/formatter/visual-QA or real-inference claim.
 - Evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-18 — Specialty tabs in Chat and local Provider model pickers
+
+- Both model pickers now place specialty navigation in a horizontal, scrollable TabBar. Only candidates for the active specialty are rendered; search remains available.
+- Added focused Widget regressions for tab switching and specialty isolation. Local Flutter tests, Dart formatting, analyzer and macOS visual QA remain pending; no PASS is claimed.
+- Details: `docs/desktop/UNIFIED_CHAT_MODEL_SELECTION.md`, `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`; validation: `docs/history/VALIDATION_LOG.md`.
