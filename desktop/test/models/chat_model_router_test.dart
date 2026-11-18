@@ -1,8 +1,39 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:desktop/widgets/chat_model_selection.dart';
 
+import 'package:desktop/widgets/chat_model_selection.dart';
+
 void main() {
+  testWidgets('explains that text and vision Provider roles are independent', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: ChatModelSelectionDialog(
+            providers: [],
+            selectedProviderByTask: {},
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      find.byKey(
+        const ValueKey<String>('chat-model-role-independence-guidance'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(
+        'may use different model families',
+      ),
+      findsOneWidget,
+    );
+  });
+
   const providers = <Map<String, dynamic>>[
     {
       'id': 'text-model',
