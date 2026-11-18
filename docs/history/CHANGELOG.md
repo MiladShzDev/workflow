@@ -670,3 +670,11 @@
 
 - Replaced the conditional map entry for `mmproj_path` with the null-aware value syntax (`'mmproj_path': ?projectorPath`) to address the `use_null_aware_elements` analyzer info.
 - Commit: `9874cbc7ccb7fffc40676107441b6237a6dddf5`. Local analyzer, tests, and formatting are pending.
+
+
+## 2026-11-18 — Add Local AI Providers mmproj picker focused validation
+
+- Developer-reported local command from `desktop/`: `flutter test test/screens/provider_panel_dynamic_test.dart test/models/gguf_artifact_policy_test.dart`.
+- Result: **10/10 tests passed** (`00:02 +10: All tests passed!`), covering the Provider-panel dynamic Widget tests and GGUF artifact-policy tests.
+- The previously corrected unified scrollable provider-picker layout and projector-row scrolling regression are now validated by this focused suite.
+- The 22-package newer-version notice is informational; no dependency upgrades were made. Full Desktop, analyzer/formatter, and macOS visual acceptance remain separate gates. See `docs/history/VALIDATION_LOG.md`.
