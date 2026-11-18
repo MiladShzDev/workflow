@@ -626,3 +626,7 @@
 ## 2026-11-17 — Final scoped analyzer lint correction
 
 - Applied the remaining `use_null_aware_elements` cleanup in `provider_panel.dart` using a null-aware map element. Post-change analyzer and regression validation are pending.
+## 2026-11-17 — GGUF conditional map-entry fix
+
+- Fixed the invalid null-aware map-key syntax in `desktop/lib/screens/provider_panel.dart` by using a standard conditional map entry for optional `mmproj_path`.
+- Commit: `0a2e8e34a4b78ee9e14941e37266eddf238d80af`. Local analyzer, tests, and formatting are still pending.
