@@ -955,6 +955,8 @@ class ChatModelChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = specialty.color;
     return Semantics(
+      container: true,
+      explicitChildNodes: true,
       button: onTap != null,
       selected: active,
       label: '$label, ${taskRoleSummary ?? specialty.label}',
