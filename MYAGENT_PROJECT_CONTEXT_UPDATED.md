@@ -1,3 +1,9 @@
+## 2026-11-18 — GGUF request scope compile correction (SOURCE FIX COMMITTED; LOCAL VALIDATION PENDING)
+
+- Removed an out-of-scope `mmprojPath` reference from text-only GGUF request construction; Vision requests retain the selected `mmproj_path`.
+- User-reported Flutter run on the preceding revision failed at Dart compilation. Revalidation after the correction is pending; see `docs/history/VALIDATION_LOG.md`.
+
+
 ## 2026-11-18 — Independent Chat Vision Provider and explicit projector selection (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Chat `text` and `vision` roles remain independent: the text Provider can be Gemma while the vision Provider uses a different main GGUF and its own selected `mmproj_path`.
