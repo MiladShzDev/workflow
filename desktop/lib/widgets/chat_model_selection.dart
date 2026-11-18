@@ -353,13 +353,29 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
             ),
             const SizedBox(height: 12),
             Expanded(
-              child: ListView(
-                key: const ValueKey<String>('chat-model-picker-list'),
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
-                children: [
-                  for (final specialty in ChatModelSpecialty.all)
-                    _buildSpecialty(specialty, query),
-                ],
+              child: DefaultTabController(
+                length: ChatModelSpecialty.all.length,
+                child: Column(
+                  children: [
+                    TabBar(
+                      key: const ValueKey<String>('chat-model-picker-tabs'),
+                      isScrollable: true,
+                      tabAlignment: TabAlignment.start,
+                      tabs: [
+                        for (final specialty in ChatModelSpecialty.all)
+                          Tab(icon: Icon(specialty.icon, size: 17), text: specialty.label),
+                      ],
+                    ),
+                    Expanded(
+                      child: TabBarView(
+                        children: [
+                          for (final specialty in ChatModelSpecialty.all)
+                            _buildSpecialty(specialty, query),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             const Divider(height: 1, color: MyAgentTokens.borderStrong),
