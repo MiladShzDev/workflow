@@ -1,3 +1,11 @@
+## 2026-11-18 — Specialty-grouped local Provider picker (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+- Updated `desktop/lib/screens/provider_panel.dart` to reuse the Chat `ChatModelSpecialty` taxonomy for Settings → Providers → Add Local AI Providers. The dialog now has specialty sections, search, and model rows grouped by declared local capabilities.
+- A GGUF main model and its associated projector are represented as one model-family candidate. The exact projector remains stored in `configuration.mmproj_path`; orphan projectors are not shown as standalone Provider choices. Multiple associated projectors are selected from the main model's row.
+- Added/updated `desktop/test/screens/provider_panel_dynamic_test.dart` to cover the guidance, one-family Provider detail and capability-grouped Text/Vision registration.
+- Source commit: `361091bfecd2c7e0505835cbe73e11c37ea00fdf`; test commit: `f78134dc8975d79f1ea419e6943e72c1f1fd570f`.
+- **Validation status: NOT RUN locally.** Run `flutter test test/screens/provider_panel_dynamic_test.dart` from `desktop/`, then targeted `dart format --output=none --set-exit-if-changed lib/screens/provider_panel.dart test/screens/provider_panel_dynamic_test.dart` and scoped `flutter analyze`. No PASS is claimed.
+
 - Also updated `desktop/lib/screens/provider_panel.dart` to explain the projector/main-model pairing boundary in Add Local AI Providers, with a Widget regression in `desktop/test/screens/provider_panel_dynamic_test.dart`.
 - Additional source commit: `604894fc4abf31607147844f09cce45f7fb6beb9`.
 - Additional test commit: `f07314a26f8fe604c92735beb00fc02293721daa`.
