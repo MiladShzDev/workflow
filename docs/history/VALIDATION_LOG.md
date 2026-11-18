@@ -1,3 +1,11 @@
+## 2026-11-18 — Projector inventory test path portability correction
+
+- Developer-reported local command: `python -m pytest tests/test_native_inference_api.py::ManagedGGUFModelInventoryTests -q`.
+- Result: **2 passed, 1 failed**. The failing assertion constructed a path relative to the unresolved temporary model-root path. On macOS, the temporary directory resolves through `/private/var/...`, while the unresolved root remained under `/var/...`, causing `Path.relative_to()` to raise `ValueError`.
+- Corrected the test to resolve both the returned artifact path and model root before computing the relative path. Test-only commit: `f18f1c43bbe0d8ed3b141cd1c631423afbd17f0b`.
+- The AnyIO `PytestRemovedIn10Warning` is a dependency deprecation warning and was not the failure cause.
+- **Revalidation pending:** the developer must rerun the same focused class after pulling the correction. No PASS is claimed for the corrected test or inventory batch.
+
 ## 2026-11-17 — Downloaded mmproj visibility batch (LOCAL VALIDATION PENDING)
 
 
