@@ -293,6 +293,13 @@ void main() {
               'package_model_ids': [modelId],
             },
             {
+              'model_id': 'mmproj-qwen.gguf',
+              'filename': 'mmproj-qwen.gguf',
+              'path': secondProjector.path,
+              'artifact_type': 'mmproj',
+              'package_model_ids': [modelId],
+            },
+            {
               'model_id': 'mmproj-unpaired.gguf',
               'filename': 'mmproj-unpaired.gguf',
               'path': looseProjector.path,
@@ -337,7 +344,16 @@ void main() {
         scrollable: dialogScrollable,
       );
       expect(tester.widget<ListTile>(pairedProjectorFinder).enabled, isTrue);
-      await tester.tap(pairedProjectorFinder);
+      final secondProjectorFinder = find.byKey(
+        ValueKey<String>('local-gguf-projector-${secondProjector.path}'),
+      );
+      await tester.scrollUntilVisible(
+        secondProjectorFinder,
+        160,
+        scrollable: dialogScrollable,
+      );
+      expect(tester.widget<ListTile>(secondProjectorFinder).enabled, isTrue);
+      await tester.tap(secondProjectorFinder);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
@@ -346,8 +362,9 @@ void main() {
       expect(createdPayload!['configuration']['model_path'], model.path);
       expect(
         createdPayload!['configuration']['mmproj_path'],
-        projector.path,
+        secondProjector.path,
       );
+      expect(createdPayload!['display_name'], contains('mmproj-qwen.gguf'));
       expect(createdPayload!['capabilities'], contains('vision'));
       expect(createdPayload!['capabilities'], contains('image-input'));
       expect(tester.takeException(), isNull);
