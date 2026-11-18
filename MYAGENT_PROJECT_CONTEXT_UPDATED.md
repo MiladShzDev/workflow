@@ -1,3 +1,8 @@
+## 2026-11-18 — Chat Provider role independence clarified in UI
+
+- The Add models to Chat dialog now explains that Text and Image understanding are independently assigned Provider roles and may use different model families. GGUF main-model/projector compatibility applies only within the Vision Provider pair.
+- Added a focused Widget regression for the guidance. Local Flutter validation and macOS visual QA are pending; no PASS is claimed. See `docs/protocols/CHAT_MODEL_SELECTION_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — GGUF focused Backend regression validation PASS
 
 - Developer-reported local Backend command after pulling `main` revision `aff3945b3`: `python -m pytest tests/test_gguf_vision_inference.py tests/test_native_inference_api.py::NativeInferenceGGUFVisionApiTests -q` — **15 passed, 1 AnyIO `PytestRemovedIn10Warning` in 0.29s**.
