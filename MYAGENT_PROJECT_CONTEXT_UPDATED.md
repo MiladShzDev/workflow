@@ -1,3 +1,8 @@
+## 2026-11-18 — Desktop Chat model-label source repair (LOCAL VALIDATION PENDING)
+
+- Developer-reported Flutter compiler output identified duplicated UI class declarations and malformed regular expressions in `desktop/lib/main.dart`. The source was restored from the last known-good parent snapshot and the model-label normalization was reapplied in one existing helper.
+- Current source commit: `6fffa661d51dec41aee6bf9d68c09b8995ec633a`. Repository-side structural checks confirm one declaration for each duplicated widget class; local format, test, analyze and visual QA are still pending. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Selected Chat model chips use concise model names (LOCAL VALIDATION PENDING)
 
 - Composer model chips now present only a friendly model name and its assigned specialty. GGUF labels prefer the configured main-model filename and omit repository namespace, artifact extension, quantization/instruction tags and projector metadata; accessibility labels use the same concise wording.
