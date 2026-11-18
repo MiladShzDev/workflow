@@ -1,3 +1,8 @@
+## 2026-11-18 — Enable semantics tree for Chat chip accessibility test (LOCAL REVALIDATION PENDING)
+
+- Developer-reported rerun failed at the accessible-label finder after the previous text assertion was corrected. The production `ChatModelChip` already declares an explicit `Semantics` label; the test had not enabled Flutter's semantics tree.
+- Enabled semantics in the focused Widget test and registered handle disposal, retaining the accessibility assertion. Test-only commit: `a5cabfba572d2b56d35e7a00c965a78b8a6e4af0`. Local formatter, focused test and analyzer rerun pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Vision selected-model chip Widget assertion correction (LOCAL REVALIDATION PENDING)
 
 - Developer-reported focused Flutter test failed because a global `Image understanding` text finder matched three widgets. Replaced the ambiguous count assertion with keyed `ChatModelChip` field assertions for the selected Vision Provider; production UI and routing are unchanged.
