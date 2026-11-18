@@ -1,3 +1,9 @@
+## 2026-11-18 — Provider service parse and Chat specialty viewport fixes
+
+- Corrected a malformed duplicate fragment after the ProviderDefinitionService class terminator, which caused Dart compilation to fail.
+- Made Chat specialty-tab pages vertically scrollable after the focused Widget test reported a 7 px RenderFlex overflow.
+- Fixes are committed on `main`; local Flutter revalidation, formatting, analyzer and macOS visual QA are pending. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — GGUF projector pairing requires same model family
 
 - Fixed a cross-family pairing defect in Add Local AI Providers: package membership alone no longer attaches an mmproj to a main GGUF. The main model and projector filenames must identify the same family; adjacent fallback follows the same rule.
