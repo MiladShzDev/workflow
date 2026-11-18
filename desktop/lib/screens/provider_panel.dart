@@ -252,6 +252,19 @@ class _ProviderPanelState extends State<ProviderPanel> {
       downloadedModels = const [];
       downloadedProjectors = const [];
     }
+    final projectorParentModels = <String, Map<String, dynamic>>{};
+    for (final projector in downloadedProjectors) {
+      final projectorPath = projector['path'] as String;
+      final matchingModels = downloadedModels.where((model) {
+        final modelPath = model['path'];
+        return modelPath is String &&
+            ProviderDefinitionService.findAdjacentProjectorPath(modelPath) ==
+                projectorPath;
+      }).toList(growable: false);
+      if (matchingModels.length == 1) {
+        projectorParentModels[projectorPath] = matchingModels.single;
+      }
+    }
     if (!mounted) return;
     final choice = await showDialog<Map<String, dynamic>>(
       context: context,
@@ -278,16 +291,8 @@ class _ProviderPanelState extends State<ProviderPanel> {
                 children: downloadedProjectors.map((projector) {
                   final projectorPath = projector['path'] as String;
                   final projectorFilename = projector['filename'] as String;
-                  final matchingModels = downloadedModels.where((model) {
-                    final modelPath = model['path'];
-                    return modelPath is String &&
-                        ProviderDefinitionService.findAdjacentProjectorPath(
-                              modelPath,
-                            ) ==
-                            projectorPath;
-                  }).toList(growable: false);
-                  final canSelect = matchingModels.length == 1;
-                  final parentModel = canSelect ? matchingModels.single : null;
+                  final parentModel = projectorParentModels[projectorPath];
+                  final canSelect = parentModel != null;
                   final modelId = parentModel?['model_id']?.toString();
                   final slug = (modelId ?? '')
                       .toLowerCase()
