@@ -571,17 +571,33 @@ Return only the text actually captured by the trusted local observation mechanis
               'size_bytes': 4096,
             },
           ],
+          'projectors': [
+            {
+              'model_id': 'org/model:mmproj-model-f16.gguf',
+              'filename': 'mmproj-model-f16.gguf',
+              'path': '/app/models/org-model/mmproj-model-f16.gguf',
+              'size_bytes': 1024,
+              'artifact_type': 'mmproj',
+              'package_model_ids': ['org/model:downloaded.gguf'],
+            },
+          ],
         }),
         200,
         headers: {'content-type': 'application/json'},
       );
     });
-    final models = await NativeInferenceService.listManagedGgufModels(
+    final inventory = await NativeInferenceService.listManagedGgufInventory(
       client: client,
     );
-    expect(models, hasLength(1));
-    expect(models.single['model_id'], 'downloaded.gguf');
-    expect(models.single['path'], '/app/models/downloaded.gguf');
+    expect(inventory['models'], hasLength(1));
+    expect(inventory['models']!.single['model_id'], 'downloaded.gguf');
+    expect(inventory['models']!.single['path'], '/app/models/downloaded.gguf');
+    expect(inventory['projectors'], hasLength(1));
+    expect(inventory['projectors']!.single['artifact_type'], 'mmproj');
+    expect(
+      inventory['projectors']!.single['package_model_ids'],
+      ['org/model:downloaded.gguf'],
+    );
   });
 
   test(
