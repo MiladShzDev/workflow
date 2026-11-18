@@ -24,8 +24,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(
-          body: AgentHome(
+        home: StatefulBuilder(
+          builder: (context, rebuild) => Scaffold(
+            body: AgentHome(
             conversationMessages: const [],
             conversationLoading: false,
             conversationError: null,
@@ -46,10 +47,13 @@ void main() {
               },
             ],
             selectedImageModelId: selectedModel,
-            onImageModelChanged: (value) => selectedModel = value,
+            onImageModelChanged: (value) => rebuild(
+              () => selectedModel = value,
+            ),
             onGenerateImage: () => generateCalls++,
             onChooseSavedImage: () => reuseCalls++,
           ),
+        ),
         ),
       ),
     );
@@ -57,6 +61,12 @@ void main() {
     expect(
       find.byKey(const ValueKey<String>('chat-image-model-selector')),
       findsNothing,
+    );
+    expect(
+      tester.widget<IconButton>(
+        find.byKey(const ValueKey<String>('chat-image-generate')),
+      ).onPressed,
+      isNull,
     );
     await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
     await tester.pumpAndSettle();
@@ -87,6 +97,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(selectedModel, 'local-image-model');
+    expect(
+      tester.widget<IconButton>(
+        find.byKey(const ValueKey<String>('chat-image-generate')),
+      ).onPressed,
+      isNotNull,
+    );
     await tester.tap(
       find.byKey(const ValueKey<String>('chat-image-generate')),
     );
