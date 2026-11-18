@@ -1,3 +1,7 @@
+## 2026-11-18 — Provider setup explains projector scope
+
+- The Add Local AI Providers dialog now also explains that a GGUF Vision projector is paired only with its compatible main model and does not couple the Chat `text` and `vision` assignments. A Widget regression covers this guidance.
+
 ## 2026-11-18 — Explicit independent Text/Vision role guidance
 
 - The Chat model picker now states that `text` and `vision` are independently assigned roles and may use different model families. The only family/architecture compatibility pairing in this flow is between a GGUF Vision main model and its own compatible `mmproj` sidecar.
