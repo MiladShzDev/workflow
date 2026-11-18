@@ -1,3 +1,9 @@
+## 2026-11-18 — GGUF Chat exit-code-1 root cause and source correction (LOCAL VALIDATION PENDING)
+
+- Developer's exact bundled llama.cpp build rejected Backend's `--no-conversation` argument. The same Gemma GGUF generated successfully with `--single-turn` and closed stdin (`LLAMA_EXIT=0`).
+- Backend text inference now passes `--single-turn`; regression test asserts the supported flag and rejects the obsolete one. Backend local tests and Chat end-to-end verification remain pending.
+- Details and exact evidence: `docs/protocols/LOCAL_GGUF_INFERENCE.md`, `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Specialty sidebar validation follow-up (LOCAL REVALIDATION PENDING)
 
 - Developer's first local run on `72ea61451` found Provider candidate ListTile ink-effect framework assertions and a Widget test finder that matched both the sidebar specialty label and the active results heading.
