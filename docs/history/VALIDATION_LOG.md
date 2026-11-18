@@ -1529,3 +1529,11 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Updated the test to assert the Provider's Text row, switch to the Vision sidebar entry, and then assert/select its Vision row. Production code and routing are unchanged.
 - Test-only commit: `f66bd44356096109fb314c34020afba7979c10df`.
 - **Status: FAIL on developer-reported revision; corrected test has not yet been rerun.** No PASS is claimed. Next: pull `main`, format the test file, rerun the same four-target Flutter command, then run the scoped analyzer.
+
+
+## 2026-11-18 — Chat specialty picker test compilation correction (DEVELOPER-REPORTED COMPILE FAIL; TEST FIX COMMITTED; REVALIDATION PENDING)
+
+- Developer pulled `8cf8a1971` and ran the four focused Flutter test targets. Compilation failed in `agent_home_provider_selector_test.dart:443` with `Undefined name 'pickerList'`.
+- Source review found the previous Vision-navigation test edit had removed the local `pickerList` finder declaration, while a later speech-specialty scrolling section in the same Widget test still referenced it. Restored the finder immediately before the later scroll operation, using the existing stable `chat-model-picker-list` key. This is a test-scope/compile correction; Production code is unchanged.
+- Test-only commit: `24ee8e83ac29cef7bd064b4782ec92ae088dad7b`.
+- **Status: compile FAIL on developer-reported revision; corrected source has not been formatted or rerun.** No PASS is claimed. Next: pull `main`, format the test file, rerun the same four-target Flutter command, then run the scoped analyzer.
