@@ -1,3 +1,8 @@
+## 2026-11-18 — Provider specialty Widget active-page assertion follow-up
+
+- Developer-reported rerun after `ef1a51e` passed the Vision-tab visibility/navigation step, then failed because the test expected Text candidate rows to remain mounted while Vision was active. `TabBarView` only exposes the active specialty page's children; Text rows are now asserted before switching to Vision.
+- Test-only fix committed on `main`: `aadf08077d8f66c63a43f3b83cf9d543c8797abf`. Provider-panel rerun, formatter and analyzer remain pending. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Provider specialty-tab Widget test follow-up
 
 - Developer-reported local validation after pulling `main` revision `53a9d504f`: ProviderDefinitionService **19 tests passed**, Chat model router **6 tests passed**. Provider-panel specialty grouping failed because the test tapped the horizontally off-screen Vision tab; the modal barrier received the pointer.
