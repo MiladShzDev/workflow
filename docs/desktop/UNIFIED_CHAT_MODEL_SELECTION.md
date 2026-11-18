@@ -57,3 +57,8 @@ The dark inset surface contains only the prompt field. Selected-model chips, tas
 ## Out of scope
 
 No Backend routing, Provider schema migration, model runtime installation, STT/TTS/audio/video/embedding inference, automatic model selection, multi-provider fan-out, or Computer Use changes.
+
+
+### Focused validation — 2026-11-18
+
+The developer's five-target Flutter regression suite passed **105/105 tests** on main revision prefix `d74bf0bc3`. This validates the selected Chat model-routing and Provider-related regression scope only; full Desktop tests and other acceptance gates remain distinct. See Validation Log.
