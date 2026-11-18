@@ -497,7 +497,7 @@ Result: **10 tests passed** (`00:02 +10: All tests passed!`). This is focused Wi
 
 ### Managed Vision-projector pairing
 
-- The Add Local AI Providers picker uses the managed inventory's `package_model_ids` association when a projector belongs to a completed package. It pairs the projector with a main GGUF only when exactly one inventory model ID in that package matches; a package containing multiple candidate main models remains disabled rather than guessing.
+- The Add Local AI Providers picker uses the managed inventory's `package_model_ids` association when a projector belongs to a completed package. It pairs directly when one main GGUF matches; when multiple main candidates match, it opens an explicit chooser so the user selects the compatible main model instead of guessing.
 - The adjacent-file lookup remains the fallback for loose projectors without package association metadata. This supports package layouts where a projector is nested below the package root and is not a sibling of the main model file.
 - The selected Provider stores the exact main-model path and projector path separately (`model_path` and `mmproj_path`); the projector is never registered as a runnable model.
 
