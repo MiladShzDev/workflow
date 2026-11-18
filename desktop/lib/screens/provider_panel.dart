@@ -13,6 +13,7 @@ import '../services/provider_service.dart';
 import '../services/web_provider_catalog.dart';
 import 'capability_profile_screen.dart';
 import '../webviews/ai_webview_manager.dart';
+import '../widgets/chat_model_selection.dart';
 import '../design_system/myagent_tokens.dart';
 
 class ProviderPanel extends StatefulWidget {
@@ -252,8 +253,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
       downloadedModels = const [];
       downloadedProjectors = const [];
     }
-    final projectorParentModels =
-        <String, List<Map<String, dynamic>>>{};
+    final projectorParentModels = <String, List<Map<String, dynamic>>>{};
     for (final projector in downloadedProjectors) {
       final projectorPath = projector['path'] as String;
       final rawPackageModelIds = projector['package_model_ids'];
@@ -276,290 +276,369 @@ class _ProviderPanelState extends State<ProviderPanel> {
         projectorParentModels[projectorPath] = matchingModels;
       }
     }
-    if (!mounted) return;
-    final choice = await showDialog<Map<String, dynamic>>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Add Local AI Providers'),
-        content: SizedBox(
-          width: 440,
-          height: 420,
-          child: ListView(
-            children: [
-              const Padding(
-                padding: EdgeInsets.fromLTRB(12, 8, 12, 12),
-                child: Text(
-                  'A Vision projector is paired only with its compatible GGUF main model. This does not link the Chat Text and Image understanding roles; those roles can use different Providers and model families.',
-                  key: ValueKey<String>('provider-projector-role-independence-guidance'),
-                  style: TextStyle(fontSize: 12, height: 1.4),
-                ),
-              ),
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Text('Installed Ollama models'),
-              ),
-              if (models.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 12),
-                  child: Text(
-                    'No Ollama models detected. You can still choose a GGUF file.',
-                  ),
-                ),
-              ...models.map((model) {
-                final modelId = model['model_id'] as String;
-                final slug = modelId
-                    .toLowerCase()
-                    .replaceAll(RegExp('[^a-z0-9]+'), '-');
-                final providerSlug =
-                    slug.length > 70 ? slug.substring(0, 70) : slug;
-                return ListTile(
-                  leading: const Icon(Icons.memory_outlined),
-                  title: Text(modelId),
-                  subtitle: const Text('Ollama · installed on this device'),
-                  onTap: () => Navigator.pop(dialogContext, {
-                    'id':
-                        'local-ollama-${providerSlug.isEmpty ? 'model' : providerSlug}',
-                    'display_name': modelId,
-                    'configuration': {
-                      'model_kind': 'ollama',
-                      'model_id': modelId,
-                    },
-                  }),
-                );
-              }),
-              if (downloadedProjectors.isNotEmpty) ...[
-                const Divider(),
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text('Vision projectors'),
-                ),
-                ...downloadedProjectors.map((projector) {
-                  final projectorPath = projector['path'] as String;
-                  final projectorFilename = projector['filename'] as String;
-                  final parentModels =
-                      projectorParentModels[projectorPath] ??
-                      const <Map<String, dynamic>>[];
-                  final canSelect = parentModels.isNotEmpty;
-                  final projectorIdentity =
-                      projector['model_id']?.toString() ?? projectorFilename;
-                  return ListTile(
-                    key: ValueKey<String>(
-                      'local-gguf-projector-$projectorPath',
+
+    final localChoices = <Map<String, dynamic>>[];
+    for (final model in models) {
+      final modelId = model['model_id'] as String;
+      final slug = modelId
+          .toLowerCase()
+          .replaceAll(RegExp('[^a-z0-9]+'), '-');
+      final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
+      localChoices.add({
+        'id': 'local-ollama-${providerSlug.isEmpty ? 'model' : providerSlug}',
+        'display_name': modelId,
+        'subtitle': 'Ollama · installed on this device',
+        'configuration': {
+          'model_kind': 'ollama',
+          'model_id': modelId,
+        },
+        'capabilities': const ['chat', 'text-generation'],
+        'projectors': const <Map<String, dynamic>>[],
+      });
+    }
+
+    for (final model in downloadedModels) {
+      final modelPath = model['path'] as String;
+      final modelId = model['model_id'] as String;
+      final associatedProjectors = downloadedProjectors.where((projector) {
+        final projectorPath = projector['path'] as String;
+        final parents = projectorParentModels[projectorPath] ??
+            const <Map<String, dynamic>>[];
+        return parents.any((parent) =>
+            parent['model_id'] == modelId && parent['path'] == modelPath);
+      }).toList(growable: false);
+      final projectors = List<Map<String, dynamic>>.from(
+        associatedProjectors,
+      );
+      if (projectors.isEmpty) {
+        final adjacentPath =
+            ProviderDefinitionService.findAdjacentProjectorPath(modelPath);
+        if (adjacentPath != null) {
+          final filename = adjacentPath
+              .replaceAll(String.fromCharCode(92), '/')
+              .split('/')
+              .last;
+          projectors.add({
+            'path': adjacentPath,
+            'filename': filename,
+            'model_id': filename,
+          });
+        }
+      }
+
+      localChoices.add({
+        'id': ProviderDefinitionService.localGgufProviderId(
+          modelId: modelId,
+        ),
+        'display_name': modelId,
+        'subtitle': [
+          'GGUF · downloaded · ${model['size_bytes']?.toString() ?? 'size unknown'} bytes',
+          if (projectors.length == 1)
+            'Vision · ${projectors.single['filename']}'
+          else if (projectors.length > 1)
+            'Vision · ${projectors.length} compatible projector choices',
+        ].join(' · '),
+        'configuration': {
+          'model_kind': 'gguf',
+          'model_path': modelPath,
+        },
+        'capabilities': [
+          'chat',
+          'text-generation',
+          if (projectors.isNotEmpty) ...['vision', 'image-input'],
+        ],
+        'projectors': projectors,
+      });
+    }
+
+    Future<Map<String, dynamic>?> resolveLocalChoice(
+      Map<String, dynamic> candidate,
+      BuildContext dialogContext,
+    ) async {
+      final configuration = Map<String, dynamic>.from(
+        candidate['configuration'] as Map,
+      );
+      if (configuration['model_kind'] != 'gguf') return candidate;
+
+      final modelId = candidate['display_name'] as String;
+      final modelPath = configuration['model_path'] as String;
+      final projectors = List<Map<String, dynamic>>.from(
+        candidate['projectors'] as List,
+      );
+      Map<String, dynamic>? projector;
+      if (projectors.length == 1) {
+        projector = projectors.single;
+      } else if (projectors.length > 1) {
+        projector = await showDialog<Map<String, dynamic>>(
+          context: dialogContext,
+          builder: (selectionContext) => AlertDialog(
+            title: Text('Choose Vision projector for $modelId'),
+            content: SizedBox(
+              width: 400,
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final item in projectors)
+                    ListTile(
+                      key: ValueKey<String>(
+                        'local-gguf-projector-choice-${item['path']}',
+                      ),
+                      leading: const Icon(Icons.image_search_outlined),
+                      title: Text(item['filename']?.toString() ?? 'mmproj'),
+                      subtitle: const Text('Paired with this main GGUF model'),
+                      onTap: () => Navigator.pop(selectionContext, item),
                     ),
-                    enabled: canSelect,
-                    leading: const Icon(Icons.image_search_outlined),
-                    title: Text(projectorFilename),
-                    subtitle: Text(
-                      !canSelect
-                          ? 'Vision projector · no associated main GGUF in this package'
-                          : parentModels.length == 1
-                              ? 'Vision projector · paired with ${parentModels.single['model_id']}'
-                              : 'Vision projector · choose its compatible main GGUF',
-                    ),
-                    onTap: !canSelect
-                        ? null
-                        : () async {
-                            final parentModel = parentModels.length == 1
-                                ? parentModels.single
-                                : await showDialog<Map<String, dynamic>>(
-                                    context: dialogContext,
-                                    builder: (selectionContext) =>
-                                        AlertDialog(
-                                      title: Text(
-                                        'Choose main model for $projectorFilename',
-                                      ),
-                                      content: SizedBox(
-                                        width: 400,
-                                        child: ListView(
-                                          shrinkWrap: true,
-                                          children: [
-                                            for (final candidate in parentModels)
-                                              ListTile(
-                                                key: ValueKey<String>(
-                                                  'projector-main-model-$projectorPath-${candidate['model_id']}',
-                                                ),
-                                                title: Text(
-                                                  candidate['model_id']
-                                                          ?.toString() ??
-                                                      'GGUF model',
-                                                ),
-                                                subtitle: const Text(
-                                                  'Main GGUF · same package',
-                                                ),
-                                                onTap: () =>
-                                                    Navigator.pop(
-                                                  selectionContext,
-                                                  candidate,
-                                                ),
-                                              ),
-                                          ],
-                                        ),
-                                      ),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () =>
-                                              Navigator.pop(selectionContext),
-                                          child: const Text('Cancel'),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                            if (parentModel == null || !dialogContext.mounted) {
-                              return;
-                            }
-                            final modelId =
-                                parentModel['model_id']?.toString() ?? 'model';
-                            final projectorIdentityInPackage =
-                                ProviderDefinitionService
-                                    .projectorIdentityInPackage(
-                                      parentModel['path'] as String,
-                                      projectorPath,
-                                    ) ??
-                                projectorIdentity;
-                            final providerId =
-                                ProviderDefinitionService.localGgufProviderId(
-                              modelId: modelId,
-                              projectorIdentity: projectorIdentityInPackage,
-                            );
-                            Navigator.pop(dialogContext, {
-                              'id': providerId,
-                              'display_name': '$modelId · $projectorFilename',
-                              'configuration': {
-                                'model_kind': 'gguf',
-                                'model_path': parentModel['path'],
-                                'mmproj_path': projectorPath,
-                              },
-                            });
-                          },
-                  );
-                }),
-              ],
-              if (downloadedModels.isNotEmpty) ...[
-                const Divider(),
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text('Downloaded GGUF models'),
-                ),
-                ...downloadedModels.map((model) {
-                  final modelPath = model['path'] as String;
-                  final modelId = model['model_id'] as String;
-                  final projectorPath =
-                      ProviderDefinitionService.findAdjacentProjectorPath(
-                    modelPath,
-                  );
-                  final projectorName = projectorPath
-                      ?.replaceAll(String.fromCharCode(92), '/')
-                      .split('/')
-                      .last;
-                  final projectorIdentity =
-                      projectorPath == null
-                          ? null
-                          : ProviderDefinitionService.projectorIdentityInPackage(
-                              modelPath,
-                              projectorPath,
-                            );
-                  final providerId =
-                      ProviderDefinitionService.localGgufProviderId(
-                    modelId: modelId,
-                    projectorIdentity: projectorIdentity,
-                  );
-                  return ListTile(
-                    leading: const Icon(Icons.download_done_outlined),
-                    title: Text(modelId),
-                    subtitle: Text([
-                      'Downloaded · ${model['size_bytes']?.toString() ?? 'size unknown'} bytes',
-                      if (projectorName case final name?)
-                        'Vision sidecar · $name',
-                    ].join(' · ')),
-                    onTap: () => Navigator.pop(dialogContext, {
-                      'id': providerId,
-                      'display_name': projectorName == null
-                          ? modelId
-                          : '$modelId · $projectorName',
-                      'configuration': {
-                        'model_kind': 'gguf',
-                        'model_path': modelPath,
-                        'mmproj_path': ?projectorPath,
-                      },
-                    }),
-                  );
-                }),
-              ],
-              const Divider(),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton.icon(
-                  key: const ValueKey<String>(
-                    'add-local-provider-choose-gguf',
-                  ),
-                  icon: const Icon(Icons.folder_open_outlined),
-                  label: const Text('Choose GGUF model file'),
-                  onPressed: () async {
-                    try {
-                      final file = await FilePicker.pickFile(
-                        type: FileType.custom,
-                        allowedExtensions: const ['gguf'],
-                      );
-                      if (file == null ||
-                          file.path == null ||
-                          file.path!.trim().isEmpty) {
-                        return;
-                      }
-                      final path = file.path!;
-                      final filename =
-                          path.split(Platform.pathSeparator).last;
-                      if (GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(
-                        filename,
-                      )) {
-                        if (dialogContext.mounted) {
-                          ScaffoldMessenger.of(dialogContext).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'This is a multimodal projector sidecar, not a standalone chat model. Choose the main model GGUF file.',
-                              ),
-                            ),
-                          );
-                        }
-                        return;
-                      }
-                      final stem = filename.toLowerCase().endsWith('.gguf')
-                          ? filename.substring(0, filename.length - 5)
-                          : filename;
-                      final slug = stem
-                          .toLowerCase()
-                          .replaceAll(RegExp('[^a-z0-9]+'), '-');
-                      final providerSlug = slug.length > 70
-                          ? slug.substring(0, 70)
-                          : slug;
-                      if (dialogContext.mounted) {
-                        Navigator.pop(dialogContext, {
-                          'id':
-                              'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}',
-                          'display_name': stem.isEmpty ? filename : stem,
-                          'configuration': {
-                            'model_kind': 'gguf',
-                            'model_path': path,
-                          },
-                        });
-                      }
-                    } catch (error) {
-                      if (dialogContext.mounted) {
-                        ScaffoldMessenger.of(dialogContext).showSnackBar(
-                          SnackBar(
-                            content: Text('Could not choose model file: $error'),
-                          ),
-                        );
-                      }
-                    }
-                  },
-                ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(selectionContext),
+                child: const Text('Cancel'),
               ),
             ],
           ),
+        );
+        if (projector == null || !dialogContext.mounted) return null;
+      }
+
+      String? projectorFilename;
+      String? projectorIdentity;
+      if (projector != null) {
+        final projectorPath = projector['path'] as String;
+        projectorFilename = projector['filename']?.toString() ?? 'mmproj.gguf';
+        projectorIdentity =
+            ProviderDefinitionService.projectorIdentityInPackage(
+              modelPath,
+              projectorPath,
+            ) ??
+            projector['model_id']?.toString() ??
+            projectorFilename;
+        configuration['mmproj_path'] = projectorPath;
+      }
+
+      return {
+        'id': ProviderDefinitionService.localGgufProviderId(
+          modelId: modelId,
+          projectorIdentity: projectorIdentity,
         ),
-        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel'))],
+        'display_name': projectorFilename == null
+            ? modelId
+            : '$modelId · $projectorFilename',
+        'configuration': configuration,
+      };
+    }
+
+    if (!mounted) return;
+    final searchController = TextEditingController();
+    final choice = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) {
+          final query = searchController.text.trim().toLowerCase();
+          final filteredChoices = localChoices.where((candidate) {
+            final searchable = [
+              candidate['display_name']?.toString() ?? '',
+              candidate['subtitle']?.toString() ?? '',
+            ].join(' ').toLowerCase();
+            return query.isEmpty || searchable.contains(query);
+          }).toList(growable: false);
+
+          return AlertDialog(
+            title: const Text('Add Local AI Providers'),
+            content: SizedBox(
+              width: 520,
+              height: 540,
+              child: Column(
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(4, 0, 4, 10),
+                    child: Text(
+                      'Choose a model by its capabilities. A GGUF main model and its compatible mmproj are shown together as one Vision-capable Provider.',
+                      key: ValueKey<String>(
+                        'provider-projector-role-independence-guidance',
+                      ),
+                      style: TextStyle(fontSize: 12, height: 1.4),
+                    ),
+                  ),
+                  TextField(
+                    key: const ValueKey<String>('local-provider-picker-search'),
+                    controller: searchController,
+                    onChanged: (_) => setDialogState(() {}),
+                    decoration: const InputDecoration(
+                      hintText: 'Search local models or specialties',
+                      prefixIcon: Icon(Icons.search_rounded),
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Expanded(
+                    child: ListView(
+                      key: const ValueKey<String>('local-provider-picker-list'),
+                      children: [
+                        for (final specialty in ChatModelSpecialty.all) ...[
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(8, 14, 8, 6),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  specialty.icon,
+                                  size: 18,
+                                  color: specialty.color,
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  specialty.label,
+                                  style: TextStyle(
+                                    color: specialty.color,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          ...filteredChoices.where((candidate) {
+                            final capabilities =
+                                (candidate['capabilities'] as List)
+                                    .whereType<String>()
+                                    .toSet();
+                            return specialty.capabilityIds
+                                .any(capabilities.contains);
+                          }).map((candidate) {
+                            final candidateId = candidate['id']?.toString() ??
+                                candidate['display_name'].toString();
+                            return ListTile(
+                              key: ValueKey<String>(
+                                'local-provider-choice-$candidateId-${specialty.id}',
+                              ),
+                              leading: Icon(
+                                specialty.icon,
+                                color: specialty.color,
+                              ),
+                              title: Text(
+                                candidate['display_name']?.toString() ??
+                                    'Local model',
+                              ),
+                              subtitle: Text(
+                                candidate['subtitle']?.toString() ?? '',
+                              ),
+                              trailing: const Icon(Icons.add_circle_outline),
+                              onTap: () async {
+                                final resolved = await resolveLocalChoice(
+                                  candidate,
+                                  dialogContext,
+                                );
+                                if (resolved != null && dialogContext.mounted) {
+                                  Navigator.pop(dialogContext, resolved);
+                                }
+                              },
+                            );
+                          }),
+                          if (!filteredChoices.any((candidate) {
+                            final capabilities =
+                                (candidate['capabilities'] as List)
+                                    .whereType<String>()
+                                    .toSet();
+                            return specialty.capabilityIds
+                                .any(capabilities.contains);
+                          }))
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(34, 4, 8, 10),
+                              child: Text(
+                                'No local models available for this specialty.',
+                                style: TextStyle(
+                                  color: Theme.of(dialogContext)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          const Divider(height: 12),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    key: const ValueKey<String>(
+                      'add-local-provider-choose-gguf',
+                    ),
+                    icon: const Icon(Icons.folder_open_outlined),
+                    label: const Text('Choose GGUF model file'),
+                    onPressed: () async {
+                      try {
+                        final file = await FilePicker.pickFile(
+                          type: FileType.custom,
+                          allowedExtensions: const ['gguf'],
+                        );
+                        if (file == null ||
+                            file.path == null ||
+                            file.path!.trim().isEmpty) {
+                          return;
+                        }
+                        final path = file.path!;
+                        final filename =
+                            path.split(Platform.pathSeparator).last;
+                        if (GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(
+                          filename,
+                        )) {
+                          if (dialogContext.mounted) {
+                            ScaffoldMessenger.of(dialogContext).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'This is a multimodal projector sidecar, not a standalone chat model. Choose the main model GGUF file.',
+                                ),
+                              ),
+                            );
+                          }
+                          return;
+                        }
+                        final stem = filename.toLowerCase().endsWith('.gguf')
+                            ? filename.substring(0, filename.length - 5)
+                            : filename;
+                        final slug = stem
+                            .toLowerCase()
+                            .replaceAll(RegExp('[^a-z0-9]+'), '-');
+                        final providerSlug = slug.length > 70
+                            ? slug.substring(0, 70)
+                            : slug;
+                        if (dialogContext.mounted) {
+                          Navigator.pop(dialogContext, {
+                            'id':
+                                'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}',
+                            'display_name': stem.isEmpty ? filename : stem,
+                            'configuration': {
+                              'model_kind': 'gguf',
+                              'model_path': path,
+                            },
+                          });
+                        }
+                      } catch (error) {
+                        if (dialogContext.mounted) {
+                          ScaffoldMessenger.of(dialogContext).showSnackBar(
+                            SnackBar(
+                              content: Text('Could not choose model file: $error'),
+                            ),
+                          );
+                        }
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Cancel'),
+              ),
+            ],
+          );
+        },
       ),
     );
+    searchController.dispose();
     if (!mounted || choice == null) return;
     final id = choice['id'] as String;
     if (_definition(id) != null) { _showError('This local model is already configured. Remove the existing provider or choose a different model.'); return; }
