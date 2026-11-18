@@ -1,3 +1,6 @@
+- Also updated `desktop/lib/screens/provider_panel.dart` to explain the projector/main-model pairing boundary in Add Local AI Providers, with a Widget regression in `desktop/test/screens/provider_panel_dynamic_test.dart`.
+- Additional source commit: `604894fc4abf31607147844f09cce45f7fb6beb9`.
+- Additional test commit: `f07314a26f8fe604c92735beb00fc02293721daa`.
 ## 2026-11-18 — Independent Chat Provider role guidance (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 - Updated `desktop/lib/widgets/chat_model_selection.dart` to explain directly in the Add models to Chat dialog that Text and Image understanding use independent Provider assignments and may use different model families. The note distinguishes this from the required compatibility between a GGUF Vision main model and its own `mmproj` sidecar.
