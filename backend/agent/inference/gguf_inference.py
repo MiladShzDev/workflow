@@ -129,7 +129,7 @@ class GGUFInferenceService:
                 "--n-gpu-layers", str(gpu_layers),
                 "--ctx-size", str(context_size),
                 "--no-display-prompt",
-                "--no-conversation",
+                "--single-turn",
                 "--simple-io",
                 stdin=asyncio.subprocess.DEVNULL,
                 stdout=asyncio.subprocess.PIPE,
