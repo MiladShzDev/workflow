@@ -2,6 +2,11 @@
 
 **Context:** The initial ADR-085 rule of one active Provider per message prevented a conversation from keeping its text, image-understanding and image-generation models simultaneously ready. The existing image-generation pipeline was present in AgentShell but its Composer controls and callbacks were not connected. A single active Provider also made a vision-capable model compete with a text model even when each served a different task.
 
+**Decision amendment (2026-11-18):**
+7. The `text` and `vision` task roles are independently assigned exact Provider IDs. Selecting or changing the text Provider must never select, disable, replace or constrain the vision Provider. A conversation may use different local GGUF main-model weights for the two roles.
+8. A GGUF vision Provider binds one compatible main GGUF and one exact, explicitly selected package-scoped `mmproj_path`. Multiple projector artifacts in a package are allowed when the inventory associates the package with exactly one runnable main GGUF; each projector choice creates a distinct Provider identity. Automatic discovery remains conservative and may enrich a legacy Provider only when exactly one projector exists.
+9. The selected `mmproj_path` is carried from the assigned vision Provider through Desktop Chat dispatch to Backend. Backend validates that exact regular, readable, non-empty projector is inside the main model package and does not silently substitute another sidecar. If no exact path is supplied by a legacy caller, the previous unique-projector discovery rule remains fail-closed.
+
 **Decision:**
 1. Replace one global active Provider ID with an explicit in-memory mapping of task role to Provider ID. The initial executable roles are `text` and `vision`; one exact Provider is assigned per role. The same Provider may occupy both roles.
 2. Route ordinary text and supported text-file messages only to the exact `text` role. Route image attachments only to the exact local `vision` role; GGUF vision remains gated by separate `mmproj_path` metadata. Missing assignments fail closed.
@@ -16,7 +21,7 @@
 
 **Protocol:** `docs/protocols/CHAT_MODEL_SELECTION_CONTRACT.md`.
 
-**Status:** Source and regression tests committed on `main`; local validation pending.
+**Status:** Task-role independence and explicit per-Provider projector binding are source/test committed on `main`; local validation of the 2026-11-18 follow-up is pending.
 
 ---
 ## ADR-085 status update — Desktop source committed
