@@ -354,11 +354,31 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byKey(const ValueKey<String>('local-provider-picker-tabs')), findsOneWidget);
+      expect(
+        find.byKey(
+          const ValueKey<String>('local-provider-specialty-sidebar'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(TabBar), findsNothing);
       expect(find.text('Text & conversation'), findsOneWidget);
       expect(find.text('Image understanding'), findsOneWidget);
-      expect(find.byKey(const ValueKey<String>('local-provider-specialty-text')), findsOneWidget);
-      expect(find.byKey(const ValueKey<String>('local-provider-specialty-vision')), findsNothing);
+      expect(
+        tester.getSize(
+          find.byKey(
+            const ValueKey<String>('local-provider-picker-dialog'),
+          ),
+        ).width,
+        greaterThan(700),
+      );
+      expect(
+        find.byKey(const ValueKey<String>('local-provider-specialty-text')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('local-provider-specialty-vision')),
+        findsNothing,
+      );
 
       final qwenTextChoice = find.byKey(
         ValueKey<String>(
@@ -386,14 +406,11 @@ void main() {
       );
       expect(dolphinTextChoice, findsOneWidget);
 
-      // TabBarView keeps only the active specialty page in the widget tree.
-      // Switch only after asserting the Text candidates on the active page.
-      final visionTab = find.text('Image understanding').last;
-      // The specialty TabBar is horizontally scrollable; a text finder can
-      // locate an off-screen tab whose center is behind the modal barrier.
-      await tester.ensureVisible(visionTab);
-      await tester.pumpAndSettle();
-      await tester.tap(visionTab);
+      await tester.tap(
+        find.byKey(
+          const ValueKey<String>('model-specialty-sidebar-vision'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey<String>('local-provider-specialty-vision')), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('local-provider-specialty-text')), findsNothing);
