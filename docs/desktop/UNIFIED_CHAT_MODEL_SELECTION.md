@@ -1,3 +1,5 @@
+The Settings → Providers setup dialog repeats this distinction beside Vision-projector choices, so users do not mistake the required main-model/projector pair for a restriction on the independent Chat roles.
+
 ## 2026-11-18 — Clarify independent Text and Vision assignments
 
 The Add models to Chat dialog explicitly explains that Text & conversation and Image understanding are independent Provider assignments and may use different model families. The GGUF main model and its `mmproj` remain a compatibility pair belonging only to the selected Vision Provider. This is presentation guidance; routing remains exact and role-specific.
