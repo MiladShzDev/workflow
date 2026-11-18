@@ -367,6 +367,9 @@ class _ProviderPanelState extends State<ProviderPanel> {
                                           children: [
                                             for (final candidate in parentModels)
                                               ListTile(
+                                                key: ValueKey<String>(
+                                                  'projector-main-model-$projectorPath-${candidate['model_id']}',
+                                                ),
                                                 title: Text(
                                                   candidate['model_id']
                                                           ?.toString() ??
