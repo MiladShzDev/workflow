@@ -1,3 +1,11 @@
+## 2026-11-18 — Chat specialty multi-capability assertion follow-up (FAIL; test correction committed, rerun pending)
+
+- Developer reran the four focused test files after pulling `1cd58edc6`. The earlier two failures no longer appeared in the supplied output; the run then failed at `agent_home_provider_selector_test.dart:337` because the test expected two visible copies of the same Provider name while the redesigned picker renders only the currently active specialty page.
+- The production behavior is correct: one Provider declaring both `text-generation` and `code-generation` is eligible in both specialties, but only one specialty's candidate ListView is mounted at a time. Updated the regression to assert the model once in Text, navigate to Coding and assert it once there, verify the code-execution-only row remains non-selectable, then navigate back to Text before assigning its Text role.
+- Test-only commit: `7c43932a7e50781dce7b1f8f6f7ad2e45860ae85`. No production code changed.
+- **Status: developer-reported run FAIL; this test correction is committed but has not been rerun.** The prior reported image-generation test timeout did not recur in the latest supplied run, but this is not a complete PASS for that test file or the full command.
+- Next commands from `desktop/`: `dart format test/screens/agent_home_provider_selector_test.dart`; rerun `flutter test test/models/chat_model_router_test.dart test/widgets/chat_image_generation_controls_test.dart test/screens/agent_home_provider_selector_test.dart test/unified_image_chat_controls_test.dart`; then run the scoped analyzer command in this log's prior Add Model follow-up entry.
+
 ## 2026-11-18 — Add Model image-selection local test run (FAIL; test-only corrections committed, rerun pending)
 
 - Developer ran from `desktop/`: `flutter test test/models/chat_model_router_test.dart test/widgets/chat_image_generation_controls_test.dart test/screens/agent_home_provider_selector_test.dart test/unified_image_chat_controls_test.dart` after fast-forwarding to `58886ef37`.
