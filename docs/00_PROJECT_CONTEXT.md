@@ -6009,3 +6009,8 @@ A second developer-reported run showed that changing the finder to a regex did n
 ### Chat chip semantics test follow-up — 2026-11-18
 
 The developer's rerun on `987f621c5` still could not locate the chip through `find.bySemanticsLabel`. The regression now inspects the keyed `ChatModelChip`'s own `Semantics` widget and asserts the exact label, `container` and `explicitChildNodes` configuration directly. The scoped analyzer's informational string-concatenation lint in the local model label helper was also corrected using interpolation. Local revalidation pending; no PASS claimed.
+
+
+### Chat chip semantics property access correction — 2026-11-18
+
+The developer's latest run on `d89b6266f` found a test compilation error because the label is exposed through `Semantics.properties.label`, not `Semantics.label`. Corrected the regression assertion accordingly; local focused test and scoped analyzer revalidation pending. No PASS claimed.
