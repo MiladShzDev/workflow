@@ -1,3 +1,8 @@
+## 2026-11-18 — Align Provider specialty Widget assertions with active tab
+
+- Corrected the specialty-grouping Widget test to assert Text rows before switching tabs and Vision rows after switching. This matches `TabBarView` active-page mounting behavior; no production code changed.
+- Test commit: `aadf08077d8f66c63a43f3b83cf9d543c8797abf`. Local revalidation pending.
+
 ## 2026-11-18 — Correct off-screen Vision-tab interaction in Provider Widget test
 
 - The developer-reported Provider-panel test failure was caused by tapping a horizontally off-screen TabBar item. The test now scrolls the Vision tab into view before tapping it.
