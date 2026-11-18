@@ -1,3 +1,7 @@
+### Sidebar validation follow-up — 2026-11-18
+
+The first developer-reported local run of the shared sidebar redesign exposed an ambiguous Provider-panel test finder: the specialty label appears both in the navigation rail and as the active results heading. The Provider Widget test now scopes navigation-label assertions to the sidebar subtree. The shared sidebar separator callback was also simplified to use Dart's wildcard parameter. Commits: `959d6373ee88a81d05ed20947e7743da678ab038` and `2519e7c9d4977ea5ba9133d05e8cee7c1582ad51`. Focused rerun and analyzer validation remain pending.
+
 The Settings → Providers setup dialog repeats this distinction beside Vision-projector choices, so users do not mistake the required main-model/projector pair for a restriction on the independent Chat roles.
 
 ## 2026-11-18 — Clarify independent Text and Vision assignments
