@@ -377,7 +377,7 @@ void main() {
       expect(createdPayload, isNotNull);
       expect(createdPayload!['provider_type'], 'local');
       expect(createdPayload!['id'], contains('mmproj-qwen'));
-      expect(createdPayload!['configuration']['model_path'], model.path);
+      expect(createdPayload!['configuration']['model_path'], secondModel.path);
       expect(
         createdPayload!['configuration']['mmproj_path'],
         secondProjector.path,
