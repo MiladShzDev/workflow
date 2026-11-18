@@ -97,3 +97,8 @@ The shared specialty sidebar and widened Chat dialog are source/test committed o
 ### Vision specialty Widget test navigation — 2026-11-18
 
 The Chat model picker mounts only the active specialty's Provider list. A multi-capability Provider therefore has a Text row while Text is active and a separate Vision row after switching to Image understanding. The Widget regression now follows this UI state transition before selecting the Vision role. Test-only commit: `f66bd44356096109fb314c34020afba7979c10df`; local revalidation pending.
+
+
+### Picker test scroll-finder scope correction — 2026-11-18
+
+The Chat model-picker Widget test reuses the stable `chat-model-picker-list` key to locate the scrollable for subsequent Speech specialty assertions. Restored the local finder declaration after the test's Vision specialty navigation section; no runtime behavior changed. Test-only commit: `24ee8e83ac29cef7bd064b4782ec92ae088dad7b`; local revalidation pending.
