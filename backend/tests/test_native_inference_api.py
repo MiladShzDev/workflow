@@ -588,6 +588,12 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
             models = root / "models"
             models.mkdir()
             (models / "mmproj-model-f16-4B.gguf").write_bytes(b"root projector")
+            nested = models / "nested"
+            nested.mkdir()
+            (nested / "visionmmprojf16.gguf").write_bytes(b"nested projector")
+            incomplete = models / "incomplete-package"
+            incomplete.mkdir()
+            (incomplete / "mmproj-incomplete.gguf").write_bytes(b"incomplete projector")
             package = models / "gemma-package"
             package.mkdir()
             main_name = "gemma-3-4b-it-q4_0.gguf"
@@ -617,16 +623,29 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
             [item["model_id"] for item in payload["models"]],
             ["google/gemma-3-4b-it-qat-q4_0-gguf:gemma-3-4b-it-q4_0.gguf"],
         )
+        projectors_by_path = {
+            Path(item["path"]).relative_to(models).as_posix(): item
+            for item in payload["projectors"]
+        }
         self.assertEqual(
-            [item["filename"] for item in payload["projectors"]],
-            ["mmproj-model-f16-4B.gguf"],
+            set(projectors_by_path),
+            {
+                "mmproj-model-f16-4B.gguf",
+                "gemma-package/mmproj-model-f16-4B.gguf",
+                "incomplete-package/mmproj-incomplete.gguf",
+                "nested/visionmmprojf16.gguf",
+            },
         )
-        self.assertEqual(payload["projectors"][0]["artifact_type"], "mmproj")
+        packaged_projector = projectors_by_path["gemma-package/mmproj-model-f16-4B.gguf"]
+        self.assertEqual(packaged_projector["artifact_type"], "mmproj")
         self.assertEqual(
-            payload["projectors"][0]["package_model_ids"],
+            packaged_projector["package_model_ids"],
             ["google/gemma-3-4b-it-qat-q4_0-gguf:gemma-3-4b-it-q4_0.gguf"],
         )
-        self.assertEqual(payload["projectors"][0]["size_bytes"], len(b"projector"))
+        self.assertEqual(packaged_projector["size_bytes"], len(b"projector"))
+        self.assertEqual(projectors_by_path["mmproj-model-f16-4B.gguf"]["package_model_ids"], [])
+        self.assertEqual(projectors_by_path["incomplete-package/mmproj-incomplete.gguf"]["package_model_ids"], [])
+        self.assertEqual(projectors_by_path["nested/visionmmprojf16.gguf"]["package_model_ids"], [])
         self.assertFalse(payload["generation_enabled"])
 
 

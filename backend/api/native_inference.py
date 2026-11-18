@@ -206,7 +206,7 @@ async def list_managed_gguf_models():
         if root.is_symlink() or not root.is_dir():
             return {"source_kind": "managed_model_store", "models": [], "projectors": [], "generation_enabled": False}
         models = []
-        projectors = []
+        package_projector_associations = {}
         for path in sorted(root.iterdir(), key=lambda item: item.name.lower()):
             try:
                 if path.suffix.lower() != ".gguf" or is_auxiliary_gguf_artifact(path.name) or path.is_symlink() or not path.is_file():
@@ -242,7 +242,6 @@ async def list_managed_gguf_models():
                     if isinstance(item, dict) and isinstance(item.get("filename"), str)
                 }
                 package_model_ids = []
-                package_projectors = []
                 for entry in manifest["files"]:
                     if not isinstance(entry, dict) or not isinstance(entry.get("filename"), str):
                         continue
@@ -256,15 +255,6 @@ async def list_managed_gguf_models():
                     if package_root not in resolved.parents or resolved.stat().st_size != entry.get("size_bytes"):
                         continue
                     if is_auxiliary_gguf_artifact(relative.name):
-                        package_projectors.append({
-                            "model_id": f"{manifest.get('repo_id')}:{relative.name}",
-                            "filename": relative.name,
-                            "path": str(resolved),
-                            "size_bytes": resolved.stat().st_size,
-                            "source_kind": "managed_model_store",
-                            "artifact_type": "mmproj",
-                            "package_status": manifest.get("status"),
-                        })
                         continue
                     model_id = f"{manifest.get('repo_id')}:{relative.name}"
                     package_model_ids.append(model_id)
@@ -277,13 +267,46 @@ async def list_managed_gguf_models():
                         "ready": False, "model_loaded": False, "generation_enabled": False,
                     })
                 if package_model_ids:
-                    for projector in package_projectors:
-                        projectors.append({
-                            **projector,
-                            "package_model_ids": package_model_ids,
-                        })
+                    package_projector_associations[package_root] = package_model_ids
             except (OSError, RuntimeError, ValueError, TypeError, json.JSONDecodeError):
                 continue
+
+        # Discover projectors from the managed filesystem, not only manifests.
+        # Loose files and incomplete packages are inventory entries, never models.
+        projectors = []
+        for current_dir, directory_names, filenames in os.walk(root, topdown=True, followlinks=False):
+            current_path = Path(current_dir)
+            directory_names[:] = sorted(
+                name for name in directory_names
+                if not (current_path / name).is_symlink()
+            )
+            for filename in sorted(filenames, key=str.lower):
+                candidate = current_path / filename
+                if candidate.suffix.lower() != ".gguf" or not is_auxiliary_gguf_artifact(filename):
+                    continue
+                try:
+                    if candidate.is_symlink() or not candidate.is_file():
+                        continue
+                    resolved = candidate.resolve(strict=True)
+                    if root not in resolved.parents or not resolved.is_file():
+                        continue
+                    relative_path = resolved.relative_to(root).as_posix()
+                    package_model_ids = []
+                    for package_root, model_ids in package_projector_associations.items():
+                        if package_root in resolved.parents:
+                            package_model_ids = model_ids
+                            break
+                    projectors.append({
+                        "model_id": relative_path,
+                        "filename": filename,
+                        "path": str(resolved),
+                        "size_bytes": resolved.stat().st_size,
+                        "source_kind": "managed_model_store",
+                        "artifact_type": "mmproj",
+                        "package_model_ids": package_model_ids,
+                    })
+                except (OSError, RuntimeError, ValueError):
+                    continue
         return {"source_kind": "managed_model_store", "models": models, "projectors": projectors, "generation_enabled": False}
     except ManagedInferenceStorageError as exc:
         raise HTTPException(status_code=503, detail={"code": str(exc).upper()}) from exc

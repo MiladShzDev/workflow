@@ -1,5 +1,12 @@
 ## 2026-11-17 — Show downloaded mmproj artifacts in Local AI Setup
 
+
+## 2026-11-17 — Discover all managed mmproj sidecars
+
+- Backend projector inventory now scans the managed model directory recursively instead of relying on completed package manifests. Loose root-level files, nested files, and projectors in incomplete/unmanifested package folders are included when their regular `.gguf` filename identifies `mmproj`/`projector`.
+- Completed manifests provide optional parent-model associations only. Projectors remain separate, non-runnable inventory items; symlinks and paths outside the managed root remain excluded.
+- Added regression coverage for root-level, nested, unmanifested/incomplete and non-delimited `mmproj` filenames. Local backend test execution is pending; no PASS is claimed.
+
 - Extended the managed GGUF inventory with a separate verified projector list, preserving the runnable-model list and package-to-model association.
 - Added dedicated Vision projector cards to Settings → Local AI Setup → Downloaded Models. Cards show the actual projector filename and related package model(s), and explicitly cannot be added to Chat.
 - Added Backend inventory and Desktop service regression coverage. Local validation is pending; no PASS is claimed.

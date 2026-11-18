@@ -1,9 +1,9 @@
 ## 2026-11-17 — Managed inventory separates runnable GGUF models from package projectors
 
 - `GET /api/v1/native-inference/models` continues to expose runnable GGUF artifacts in `models`; it additionally exposes verified auxiliary projector files in a separate `projectors` array.
-- A projector entry is emitted only from a completed package manifest, after safe relative-path, regular-file, package-containment and recorded-size checks. Each entry includes `artifact_type=mmproj` and the package's runnable model identifiers in `package_model_ids`.
-- Desktop shows these projector files in Downloaded Models as informational Vision projector cards. They are not independent inference models and cannot be registered as Chat Providers. The existing main GGUF + separate `mmproj_path` Provider contract is unchanged.
-- Loose root-level projectors and incomplete/unverified package files are not surfaced.
+- Projectors are discovered recursively from the managed model directory itself, independent of package manifests, completion markers and manifest size metadata. Every regular `.gguf` file whose filename contains `mmproj` (case-insensitive) or carries the auxiliary `projector` marker is listed, including loose root-level files and files in incomplete/unmanifested subdirectories.
+- Symlinks, non-regular files and paths resolving outside the managed root are excluded. A completed package manifest contributes only optional `package_model_ids` association metadata; it is not a prerequisite for discovery.
+- Desktop shows each discovered projector in Downloaded Models as an informational Vision projector card. Projectors are never independent runnable models or Chat Provider candidates; the existing main GGUF + separate `mmproj_path` Provider contract is unchanged.
 
 ## 2026-11-16 — Distinguish GGUF model weights from auxiliary projector artifacts
 

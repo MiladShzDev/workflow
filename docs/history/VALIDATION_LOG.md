@@ -1,5 +1,12 @@
 ## 2026-11-17 — Downloaded mmproj visibility batch (LOCAL VALIDATION PENDING)
 
+
+## 2026-11-17 — Discover all managed mmproj sidecars
+
+- Backend projector inventory now scans the managed model directory recursively instead of relying on completed package manifests. Loose root-level files, nested files, and projectors in incomplete/unmanifested package folders are included when their regular `.gguf` filename identifies `mmproj`/`projector`.
+- Completed manifests provide optional parent-model associations only. Projectors remain separate, non-runnable inventory items; symlinks and paths outside the managed root remain excluded.
+- Added regression coverage for root-level, nested, unmanifested/incomplete and non-delimited `mmproj` filenames. Local backend test execution is pending; no PASS is claimed.
+
 - Scope: managed GGUF package inventory, NativeInferenceService inventory parsing, and Local AI Setup → Downloaded Models presentation.
 - Backend now returns verified package projector artifacts separately from runnable models, with package model associations. Desktop renders projector-only cards and blocks the Add to chat action for them.
 - Regression source updated: `backend/tests/test_native_inference_api.py` verifies a completed package exposes its main GGUF in `models` and its `mmproj` in `projectors`; `desktop/test/native_inference_service_test.dart` verifies the separate inventory contract.

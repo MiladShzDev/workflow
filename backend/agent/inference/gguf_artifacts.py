@@ -15,4 +15,4 @@ def is_auxiliary_gguf_artifact(filename: object) -> bool:
         return False
     name = Path(filename.replace("\\", "/")).name.lower()
     normalized = re.sub(r"[^a-z0-9]+", "_", name)
-    return _AUXILIARY_NAME.search(normalized) is not None
+    return "mmproj" in name or _AUXILIARY_NAME.search(normalized) is not None

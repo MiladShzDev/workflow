@@ -1,5 +1,12 @@
 ## 2026-11-17 — Local AI Setup downloaded projector visibility (SOURCE COMMITTED; VALIDATION PENDING)
 
+
+## 2026-11-17 — Discover all managed mmproj sidecars
+
+- Backend projector inventory now scans the managed model directory recursively instead of relying on completed package manifests. Loose root-level files, nested files, and projectors in incomplete/unmanifested package folders are included when their regular `.gguf` filename identifies `mmproj`/`projector`.
+- Completed manifests provide optional parent-model associations only. Projectors remain separate, non-runnable inventory items; symlinks and paths outside the managed root remain excluded.
+- Added regression coverage for root-level, nested, unmanifested/incomplete and non-delimited `mmproj` filenames. Local backend test execution is pending; no PASS is claimed.
+
 - Completed GGUF package inventory now exposes verified `mmproj` sidecars separately from runnable main models. Downloaded Models displays each sidecar as an informational Vision projector card associated with the model(s) in its package.
 - Projector cards are explicitly non-runnable and have no Add to chat action. Main GGUF inventory and Provider/Vision sidecar contracts remain unchanged.
 - Backend and Desktop regression source is committed; local tests/analyzer/formatter and macOS visual QA remain pending. See `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md`, `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.

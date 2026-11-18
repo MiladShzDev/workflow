@@ -1,5 +1,12 @@
 ## 2026-11-17 — Local AI Setup downloaded mmproj visibility (SOURCE COMMITTED; VALIDATION PENDING)
 
+
+## 2026-11-17 — Discover all managed mmproj sidecars
+
+- Backend projector inventory now scans the managed model directory recursively instead of relying on completed package manifests. Loose root-level files, nested files, and projectors in incomplete/unmanifested package folders are included when their regular `.gguf` filename identifies `mmproj`/`projector`.
+- Completed manifests provide optional parent-model associations only. Projectors remain separate, non-runnable inventory items; symlinks and paths outside the managed root remain excluded.
+- Added regression coverage for root-level, nested, unmanifested/incomplete and non-delimited `mmproj` filenames. Local backend test execution is pending; no PASS is claimed.
+
 - Settings → Local AI Setup → Downloaded Models now has a separate informational card for each verified `mmproj` artifact found inside a completed GGUF package, with its package model association. Projectors remain non-runnable and cannot be added to Chat.
 - Backend inventory exposes `projectors` separately from runnable `models`; Desktop parses and displays both without changing Provider registration semantics.
 - Implementation/test commits are recorded in Git history. Local Backend/Flutter validation, formatter/analyzer and macOS visual QA remain pending; no PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
