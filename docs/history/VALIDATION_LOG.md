@@ -1,3 +1,11 @@
+## 2026-11-18 — GGUF text/Vision request compile regression revalidation PASS
+
+- Developer-reported local command, run from `desktop/` after `git pull --ff-only origin main` updated the checkout from `9e99cf81f` to `0b8b48dc2`:
+  `flutter test test/screens/provider_panel_dynamic_test.dart test/services/provider_definition_service_test.dart test/models/gguf_artifact_policy_test.dart test/native_inference_service_test.dart test/models/chat_model_router_test.dart`.
+- Exact terminal result: **`00:02 +103: All tests passed!`**. The prior `Undefined name 'mmprojPath'` compilation failure did not recur; the complete requested focused suite loaded and passed.
+- Evidence provenance: developer-supplied local macOS terminal output. The assistant did not execute Flutter tests.
+- **Status: PASS for these five focused Flutter test targets on the pulled `main` revision `0b8b48dc2`.** This does not establish `flutter analyze`, formatting, the full Desktop suite, Backend revalidation, real GGUF image inference, or macOS visual QA.
+
 ## 2026-11-18 — GGUF projector payload compile-scope correction (SOURCE FIX COMMITTED; LOCAL REVALIDATION PENDING)
 
 - User-reported local command from `desktop/`: `flutter test test/screens/provider_panel_dynamic_test.dart test/services/provider_definition_service_test.dart test/models/gguf_artifact_policy_test.dart test/native_inference_service_test.dart test/models/chat_model_router_test.dart`.
