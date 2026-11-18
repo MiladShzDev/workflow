@@ -721,6 +721,8 @@ Fresh local AX evidence:
             headers: const {'content-type': 'application/json'},
             body: jsonEncode({
               'model_path': modelPath.trim(),
+              if (mmprojPath?.trim().isNotEmpty == true)
+                'mmproj_path': mmprojPath!.trim(),
               'prompt': prompt,
               'max_tokens': maxTokens,
               'threads': threads,
@@ -771,6 +773,7 @@ Fresh local AX evidence:
 
   static Future<Map<String, dynamic>> generateWithLocalGGUFVision({
     required String modelPath,
+    String? mmprojPath,
     required String prompt,
     required List<int> imageBytes,
     required String imageMediaType,
@@ -1023,6 +1026,7 @@ Fresh local AX evidence:
     required String modelKind,
     required String model,
     required String modelPath,
+    String? mmprojPath,
     required String prompt,
     List<int>? imageBytes,
     String? imageMediaType,
@@ -1066,6 +1070,7 @@ Fresh local AX evidence:
         }
         return generateWithLocalGGUFVision(
           modelPath: modelPath,
+          mmprojPath: mmprojPath,
           prompt: prompt,
           imageBytes: imageBytes,
           imageMediaType: imageMediaType,
