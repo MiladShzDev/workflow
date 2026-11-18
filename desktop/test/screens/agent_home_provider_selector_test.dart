@@ -394,7 +394,7 @@ void main() {
     );
     expect(textModelChip.specialty.id, 'text');
     expect(textModelChip.taskRoleSummary, 'Text & conversation');
-    expect(find.byKey(const ValueKey<String>('chat-task-routing-guidance')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('chat-task-routing-guidance')), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
     await tester.pump(const Duration(milliseconds: 500));
