@@ -1,3 +1,10 @@
+## 2026-11-18 — Enforce GGUF model-family matching for mmproj pairing
+
+- Package membership and package_model_ids are necessary inventory context, not proof that every GGUF in the package belongs to one model family.
+- Add Local AI Providers now additionally compares the main GGUF filename family key with the projector filename family key before advertising Vision capability or allowing the sidecar to be selected. Adjacent-file fallback applies the same check.
+- A Dolphin3 main model therefore cannot inherit a Qwen3.8 projector merely because both artifacts are in one package directory. Ambiguous or unidentifiable family names fail closed; no cross-family sidecar is attached.
+- Added a Widget regression with Dolphin3 and Qwen3.8 main models in the same package association and asserts only the Qwen model receives the Vision choice. Local Flutter tests/formatter/analyzer remain pending; no PASS is claimed.
+
 ## 2026-11-18 — Capability-grouped Add Local AI Providers picker
 
 - Settings → Providers → Add Local AI Providers now uses the same canonical `ChatModelSpecialty` taxonomy and specialty labels/icons as Chat's `+ Add Model` picker. It includes model search and keeps specialty sections visible when no local model currently advertises that capability.
