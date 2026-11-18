@@ -1,3 +1,9 @@
+## 2026-11-17 — Local AI Setup downloaded projector visibility (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Completed GGUF package inventory now exposes verified `mmproj` sidecars separately from runnable main models. Downloaded Models displays each sidecar as an informational Vision projector card associated with the model(s) in its package.
+- Projector cards are explicitly non-runnable and have no Add to chat action. Main GGUF inventory and Provider/Vision sidecar contracts remain unchanged.
+- Backend and Desktop regression source is committed; local tests/analyzer/formatter and macOS visual QA remain pending. See `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md`, `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — Picker test compilation follow-up (REVALIDATION PENDING)
 
 ## 2026-11-17 — Picker test compilation follow-up (REVALIDATION PENDING)
