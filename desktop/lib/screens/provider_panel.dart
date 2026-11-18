@@ -441,7 +441,15 @@ class _ProviderPanelState extends State<ProviderPanel> {
               candidate['display_name']?.toString() ?? '',
               candidate['subtitle']?.toString() ?? '',
             ].join(' ').toLowerCase();
-            return query.isEmpty || searchable.contains(query);
+            final capabilities = (candidate['capabilities'] as List)
+                .whereType<String>()
+                .toSet();
+            final specialtyMatch = ChatModelSpecialty.all.any((specialty) =>
+                specialty.label.toLowerCase().contains(query) &&
+                specialty.capabilityIds.any(capabilities.contains));
+            return query.isEmpty ||
+                searchable.contains(query) ||
+                specialtyMatch;
           }).toList(growable: false);
 
           return AlertDialog(
@@ -502,8 +510,15 @@ class _ProviderPanelState extends State<ProviderPanel> {
                                 (candidate['capabilities'] as List)
                                     .whereType<String>()
                                     .toSet();
+                            final searchable = [
+                              candidate['display_name']?.toString() ?? '',
+                              candidate['subtitle']?.toString() ?? '',
+                            ].join(' ').toLowerCase();
                             return specialty.capabilityIds
-                                .any(capabilities.contains);
+                                    .any(capabilities.contains) &&
+                                (query.isEmpty ||
+                                    specialty.label.toLowerCase().contains(query) ||
+                                    searchable.contains(query));
                           }).map((candidate) {
                             final candidateId = candidate['id']?.toString() ??
                                 candidate['display_name'].toString();
@@ -534,14 +549,16 @@ class _ProviderPanelState extends State<ProviderPanel> {
                               },
                             );
                           }),
-                          if (!filteredChoices.any((candidate) {
-                            final capabilities =
-                                (candidate['capabilities'] as List)
-                                    .whereType<String>()
-                                    .toSet();
-                            return specialty.capabilityIds
-                                .any(capabilities.contains);
-                          }))
+                          if ((query.isEmpty ||
+                                  specialty.label.toLowerCase().contains(query)) &&
+                              !filteredChoices.any((candidate) {
+                                final capabilities =
+                                    (candidate['capabilities'] as List)
+                                        .whereType<String>()
+                                        .toSet();
+                                return specialty.capabilityIds
+                                    .any(capabilities.contains);
+                              }))
                             Padding(
                               padding: const EdgeInsets.fromLTRB(34, 4, 8, 10),
                               child: Text(
