@@ -2,7 +2,7 @@
 
 - The Add Local AI Providers dialog now lists the recursively discovered managed Vision projectors separately from runnable GGUF models. A projector can be selected only when it is the unique adjacent sidecar for exactly one main model; selecting it registers the main GGUF Provider and preserves the projector in `configuration.mmproj_path`. Unpaired or ambiguous projectors remain visible but disabled, and no projector is registered as a standalone Provider.
 - Added injectable inventory loaders and a focused Widget regression for paired selection, capability registration and disabled unpaired projectors.
-- Source commits: `50d650844653a233e9db8b1e554b28c1bf1e09a6`, `8557fe5e0f0f2b872fd381a3d845fa22e1438afc`, `bed6889bdab28471869501af1b3aa9507a4c425d`, `75d8e386cb9bec4f837cb2a05112349f55a47baa`, `3f90d6b85f5cd60776fa2645f3958d7fc87f410a`, `842ecef1db032d4ccf9cde889b98926b1a634da0`. Local Flutter tests, analyzer, formatter and visual QA are pending; no PASS is claimed.
+- Source commits: `50d650844653a233e9db8b1e554b28c1bf1e09a6`, `8557fe5e0f0f2b872fd381a3d845fa22e1438afc`, `bed6889bdab28471869501af1b3aa9507a4c425d`, `75d8e386cb9bec4f837cb2a05112349f55a47baa`, `3f90d6b85f5cd60776fa2645f3958d7fc87f410a`, `842ecef1db032d4ccf9cde889b98926b1a634da0`, `38f10b92592fb16eb5d129b0eb5410e056a7ef5e`, `56b557e0bf2e2d8b7e0667b52d1a89718704426c`, `b877e29baacf7257ffc00af184d9ae6fbba2d325`. Local Flutter tests, analyzer, formatter and visual QA are pending; no PASS is claimed.
 
 ## 2026-11-18 — Managed GGUF projector inventory focused validation
 
