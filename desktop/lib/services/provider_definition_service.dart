@@ -93,7 +93,7 @@ class ProviderDefinitionService {
         if (file.lengthSync() <= 0) continue;
         final resolved = file.resolveSymbolicLinksSync();
         if (resolved.startsWith(packageRoot + Platform.pathSeparator)) {
-          validCandidates.add(File(resolved));
+          validCandidates.add(File(candidate.path));
         }
       }
       return validCandidates.length == 1 ? validCandidates.single.path : null;
@@ -176,7 +176,9 @@ class ProviderDefinitionService {
         : findAdjacentProjectorPath(normalizedPath);
     if (projectorPath?.trim().isNotEmpty == true) {
       final projector = File(detectedProjector!);
-      if (findAdjacentProjectorPath(normalizedPath) !=
+      final uniqueProjectorPath = findAdjacentProjectorPath(normalizedPath);
+      if (uniqueProjectorPath == null ||
+          File(uniqueProjectorPath).resolveSymbolicLinksSync() !=
               projector.resolveSymbolicLinksSync() ||
           !projector.isAbsolute ||
           !detectedProjector.toLowerCase().endsWith('.gguf') ||
