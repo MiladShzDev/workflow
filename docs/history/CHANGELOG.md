@@ -3,7 +3,7 @@
 - The Image generation & editing specialty in Chat → Add Model now lists downloaded local image-generation models and selects one exact model revision for the active conversation.
 - Removed the Composer image-model dropdown and No image model hint. Generate/Edit and reuse-image actions remain in the Composer; generation remains disabled until a model is explicitly selected.
 - Image understanding remains a separate Vision Provider role. No Backend inference/runtime contract changed.
-- Source commits: f6a8a689f5c2ba81e60de73d988661a2af0d2713, 8366fc3ebb10f64ba78c62b7c513665096fe3fe3. Widget test commits: 701e6c2e16d8615f300a618e70959b477430c9e7, 0b884306a5d511ef0b03de121b262fb3c10eae68. Local Flutter validation, formatter, analyzer and macOS visual QA remain pending.
+- Source commits: f6a8a689f5c2ba81e60de73d988661a2af0d2713, 8366fc3ebb10f64ba78c62b7c513665096fe3fe3, 2ed518a5b094f4d27bfa42541c2f1cf03c5d0831, 371a966781fd9b09bfec580960f0e3f75bee8164, 3dce345056aa8982a16e5990f9750200e24d2264. Widget test commits: 701e6c2e16d8615f300a618e70959b477430c9e7, 0b884306a5d511ef0b03de121b262fb3c10eae68, 0a87bdf7f8377bb12ca2b7a44bf69fbc111e6587, 1eb17c34df9b13f97a5b8faf5e4bc1fcb93e011f, 069f7a3fbd9ebcd08a3db020503a0a1f2bc00406. Local Flutter validation, formatter, analyzer and macOS visual QA remain pending.
 
 ## 2026-11-18 — Move Chat operational controls into black composer surface
 
