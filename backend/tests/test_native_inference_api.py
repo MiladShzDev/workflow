@@ -577,7 +577,7 @@ class LocalGGUFInferenceApiTests(unittest.TestCase):
 
 
 class ManagedGGUFModelInventoryTests(unittest.TestCase):
-    def test_package_inventory_excludes_mmproj_sidecars_but_keeps_main_model(self):
+    def test_package_inventory_separates_mmproj_sidecars_from_runnable_models(self):
         import json
         import os
         import tempfile
