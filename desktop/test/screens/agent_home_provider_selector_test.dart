@@ -398,31 +398,45 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
     await tester.pump(const Duration(milliseconds: 500));
+
+    // Specialty results are isolated pages, not one vertically stacked list.
+    // Verify STT in its own page, then navigate to TTS for its Provider row.
+    final sttSidebarItem = find.byKey(
+      const ValueKey<String>('model-specialty-sidebar-stt'),
+    );
+    await tester.ensureVisible(sttSidebarItem);
+    await tester.tap(sttSidebarItem);
+    await tester.pump(const Duration(milliseconds: 250));
+
     final pickerList = find.byKey(
       const ValueKey<String>('chat-model-picker-list'),
     );
-    final pickerScrollable = find.descendant(
-      of: pickerList,
-      matching: find.byType(Scrollable),
+    expect(
+      find.descendant(
+        of: pickerList,
+        matching: find.text('Speech to text'),
+      ),
+      findsOneWidget,
     );
-    await tester.scrollUntilVisible(
-      find.text('Speech to text'),
-      180,
-      scrollable: pickerScrollable,
+
+    final ttsSidebarItem = find.byKey(
+      const ValueKey<String>('model-specialty-sidebar-tts'),
     );
-    expect(find.text('Speech to text'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Text to speech & audio output'),
-      180,
-      scrollable: pickerScrollable,
+    await tester.ensureVisible(ttsSidebarItem);
+    await tester.tap(ttsSidebarItem);
+    await tester.pump(const Duration(milliseconds: 250));
+
+    expect(
+      find.descendant(
+        of: pickerList,
+        matching: find.text('Text to speech & audio output'),
+      ),
+      findsOneWidget,
     );
-    expect(find.text('Text to speech & audio output'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Speech Model'),
-      180,
-      scrollable: pickerScrollable,
+    expect(
+      find.descendant(of: pickerList, matching: find.text('Speech Model')),
+      findsOneWidget,
     );
-    expect(find.text('Speech Model'), findsOneWidget);
     final speechOption = tester.widget<CheckboxListTile>(
       find.byKey(const ValueKey<String>('chat-model-option-voice-model-tts')),
     );
