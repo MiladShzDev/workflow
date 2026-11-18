@@ -1,3 +1,7 @@
+### Stable specialty results scroll target — 2026-11-18
+
+The active Provider-backed specialty results `ListView` exposes the stable key `chat-model-picker-list`. This identifies the results scrollable independently from the specialty-navigation sidebar and lets Widget tests reliably scroll to off-screen candidate rows before interacting with them. The separate downloaded image-generation inventory uses its own list. Source fix: `8b254b28ad372e622e870238b5349b846c5143c3`; local validation pending.
+
 ### Multi-specialty picker test follow-up — 2026-11-18
 
 The vertical specialty picker renders only the active specialty's candidate list. A Provider with multiple declared capabilities is therefore verified by switching between its specialty pages, not by expecting duplicate simultaneously visible rows. The Widget regression now checks the same model in Text and Coding independently and returns to Text before assignment. Test-only commit: `7c43932a7e50781dce7b1f8f6f7ad2e45860ae85`; local rerun pending.
