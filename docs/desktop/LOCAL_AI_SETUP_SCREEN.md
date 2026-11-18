@@ -529,3 +529,11 @@ Result: **10 tests passed** (`00:02 +10: All tests passed!`). This is focused Wi
 - Add Local AI Providers displays the canonical specialties in a horizontal, scrollable TabBar at the top of the candidate list.
 - Only candidates advertising the selected specialty are shown in its tab. Search filters candidates within each specialty; manual GGUF file selection remains available below the tab view.
 - This is presentation/navigation only. Provider capability metadata, family-safe main GGUF/mmproj association and Provider creation semantics are unchanged.
+
+
+## 2026-11-18 — Repair malformed GGUF family matcher
+
+- Developer macOS build exposed a syntax error in `ProviderDefinitionService.isProjectorForModelFamily`: a replacement had truncated a RegExp expression and merged the following method documentation into the string literal.
+- Replaced the damaged method with a complete fail-closed filename-family matcher and added direct regression coverage: `dolphin3-ollama.gguf` must not pair with `mmproj-Qwen3.8-27B-F16.gguf`; matching Qwen3.8 names must pair.
+- Repair commit: `a6e5ddcfe0d292ad16023cbab707bd04237f437f`; regression test commit: `8d57cecc1459a88e5dbe687f87840e871c4fe3cf`.
+- **Local verification remains pending.** Please pull `main`, run focused Flutter tests and `flutter run -d macos`; no build/test PASS is claimed from this environment.
