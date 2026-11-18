@@ -1,3 +1,9 @@
+## 2026-11-18 — Fix GGUF Chat generation exit code 1
+
+- Replaced unsupported `llama-cli --no-conversation` with the build-verified `--single-turn` option in the Backend text inference adapter.
+- Added a regression assertion that the one-shot flag is passed and the unsupported flag is not.
+- The developer's direct Gemma 3 4B Q4_0 one-shot smoke test completed with `LLAMA_EXIT=0`; local Backend regression validation remains pending.
+
 ## 2026-11-18 — Specialty sidebar first local validation follow-up
 
 - Recorded the developer-reported failure: Flutter ListTile ink-effect assertions and an ambiguous specialty-label test finder.
