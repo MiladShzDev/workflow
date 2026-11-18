@@ -104,18 +104,42 @@ class ProviderDefinitionService {
 
   /// Returns true only when the main GGUF and projector filename identify
   /// the same model family. Package co-location alone is not compatibility.
+  ///
+  /// Unknown naming patterns fail closed to avoid cross-family pairing.
   static bool isProjectorForModelFamily({
     required String modelPath,
     required String projectorFilename,
   }) {
     String? familyKey(String value, {bool projector = false}) {
-      var name = value.trim().split(Platform.pathSeparator).last.toLowerCase();
-      if (name.contains(':')) name = name.split(':').last;
-      if (name.endsWith('.gguf')) name = name.substring(0, name.length - 5);
-      if (projector) {
-        name = name.replaceFirst(RegExp(r'^(mmproj|projector)[-_ ]*'), '');
+      var name = value
+          .trim()
+          .replaceAll(String.fromCharCode(92), '/')
+          .split('/')
+          .last
+          .toLowerCase();
+      if (name.endsWith('.gguf')) {
+        name = name.substring(0, name.length - 5);
       }
-      name = name.replaceFirst(RegExp(r'[-_](ollama|gguf)  /// Unlike automatic discovery, this permits multiple sidecars when the user
+      if (projector) {
+        name = name.replaceFirst(
+          RegExp(r'^(mmproj|projector)[-_ ]*'),
+          '',
+        );
+      }
+      name = name.replaceFirst(RegExp(r'[-_](ollama|gguf)$'), '');
+      final match = RegExp(r'^([a-z]+[0-9]*)').firstMatch(name);
+      final key = match?.group(1);
+      return key == null || key.isEmpty ? null : key;
+    }
+
+    final modelFamily = familyKey(modelPath);
+    final projectorFamily = familyKey(projectorFilename, projector: true);
+    return modelFamily != null &&
+        projectorFamily != null &&
+        modelFamily == projectorFamily;
+  }
+
+  /// Unlike automatic discovery, this permits multiple sidecars when the user
   /// has selected the exact projector for this Provider.
   static bool isProjectorPathInPackage(
     String modelPath,
