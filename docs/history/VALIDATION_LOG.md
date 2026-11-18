@@ -1,3 +1,18 @@
+## 2026-11-18 — Specialty sidebar first local validation (FAIL; follow-up fixes committed, rerun pending)
+
+- Developer-reported run after fast-forwarding to sidebar redesign revision `72ea61451`:
+  - `flutter test test/models/chat_model_router_test.dart test/screens/provider_panel_dynamic_test.dart`: **FAIL** in `groups local GGUF model families by Text and Vision specialties`; the remaining tests in the combined invocation progressed, but the suite ended with one failure.
+  - Flutter framework reported three `ListTile background color or ink splashes may be invisible` exceptions for local-provider candidate rows. The rows were placed inside a colored `DecoratedBox` without their own `Material` surface.
+  - The same Widget test expected one `Text & conversation` label but found two: the specialty label in the sidebar and the active specialty heading in the results pane. This was an ambiguous finder, not evidence of duplicate specialty entries.
+  - `dart format` formatted four targeted files; the subsequent `dart format --output=none --set-exit-if-changed` reported **0 changed**.
+  - Scoped `flutter analyze` reported **3 info diagnostics, 0 warnings/errors shown**: two `curly_braces_in_flow_control_structures` in `provider_panel.dart` and one `unnecessary_underscores` in `chat_model_selection.dart`.
+  - `flutter run -d macos` was started but interrupted with Ctrl+C; no visual QA evidence was produced.
+- Follow-up fixes committed directly on `main`:
+  - `0ba48d633a41e10ec0790dce5006a3746b56865c`: give each local Provider candidate ListTile its own transparent, clipped Material surface so ink effects paint above the card decoration.
+  - `959d6373ee88a81d05ed20947e7743da678ab038`: scope specialty-label assertions to the sidebar subtree, distinguishing navigation labels from the active results heading.
+  - `2519e7c9d4977ea5ba9133d05e8cee7c1582ad51`: replace the redundant `__` separator callback parameter with the Dart wildcard `_`.
+- **Post-fix local validation is PENDING.** The reported two curly-brace infos are not marked resolved without a fresh analyzer run and matching source context. Re-run the focused tests, formatter check and scoped analyzer from the updated `main`; then capture macOS screenshots for visual QA. No PASS is claimed.
+
 ## 2026-11-18 — Provider specialty lazy-list test failure (FAIL; test correction committed, rerun pending)
 
 - Developer-reported local command from `desktop/`: `flutter test test/screens/provider_panel_dynamic_test.dart` on pulled revision `d903b3d68`.
