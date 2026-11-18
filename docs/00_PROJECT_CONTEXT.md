@@ -5993,3 +5993,9 @@ Developer-reported Flutter rerun failed because the test attempted to scroll the
 - User-attached images render outside the user message bubble in the active Chat timeline; optional user prompt text is shown separately. The Composer preview is unchanged.
 - Image submission requires a non-empty user-authored prompt; no default image-analysis instruction is injected.
 - Focused Widget regression coverage was added. Local formatter, test, analyzer and macOS visual QA are pending in `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-18 — Selected Chat chip semantics test matcher follow-up
+
+- Developer-reported focused test on `2746fa38c` still failed because the exact-string semantics finder found no standalone matching label. The test now uses a regex finder to accommodate the composed/merged Flutter semantics label; direct keyed `ChatModelChip` specialty/task-role assertions remain.
+- Test-only commit: `46f5fd3b224c78baa6531a6869e323e8b6ef36e3`. Validation Log records the failure and pending local rerun. No production behavior changed; no PASS is claimed.
