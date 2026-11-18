@@ -17,10 +17,16 @@ import '../design_system/myagent_tokens.dart';
 
 class ProviderPanel extends StatefulWidget {
   final Future<List<WebProviderCatalogEntry>> Function() catalogLoader;
+  final Future<List<Map<String, dynamic>>> Function() ollamaModelsLoader;
+  final Future<Map<String, List<Map<String, dynamic>>>> Function()
+      managedGgufInventoryLoader;
 
   const ProviderPanel({
     super.key,
     this.catalogLoader = WebProviderCatalog.load,
+    this.ollamaModelsLoader = NativeInferenceService.listLocalOllamaModels,
+    this.managedGgufInventoryLoader =
+        NativeInferenceService.listManagedGgufInventory,
   });
 
   @override
@@ -219,9 +225,15 @@ class _ProviderPanelState extends State<ProviderPanel> {
   Future<void> addLocalProvider() async {
     List<Map<String, dynamic>> models;
     List<Map<String, dynamic>> downloadedModels;
-    try { models = await NativeInferenceService.listLocalOllamaModels(); } catch (_) { models = const []; }
+    List<Map<String, dynamic>> downloadedProjectors;
     try {
-      downloadedModels = (await NativeInferenceService.listManagedGgufModels())
+      models = await widget.ollamaModelsLoader();
+    } catch (_) {
+      models = const [];
+    }
+    try {
+      final inventory = await widget.managedGgufInventoryLoader();
+      downloadedModels = (inventory['models'] ?? const [])
           .where((model) =>
               !GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(
                 model['model_id']?.toString(),
@@ -230,8 +242,15 @@ class _ProviderPanelState extends State<ProviderPanel> {
                 model['path']?.toString(),
               ))
           .toList(growable: false);
+      downloadedProjectors = (inventory['projectors'] ?? const [])
+          .where((projector) =>
+              projector['artifact_type'] == 'mmproj' &&
+              projector['path'] is String &&
+              projector['filename'] is String)
+          .toList(growable: false);
     } catch (_) {
       downloadedModels = const [];
+      downloadedProjectors = const [];
     }
     if (!mounted) return;
     final choice = await showDialog<Map<String, dynamic>>(
@@ -247,6 +266,63 @@ class _ProviderPanelState extends State<ProviderPanel> {
             final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
             return ListTile(leading: const Icon(Icons.memory_outlined), title: Text(modelId), subtitle: const Text('Ollama · installed on this device'), onTap: () => Navigator.pop(dialogContext, {'id': 'local-ollama-${providerSlug.isEmpty ? 'model' : providerSlug}', 'display_name': modelId, 'configuration': {'model_kind': 'ollama', 'model_id': modelId}}));
           }).toList(growable: false))),
+          if (downloadedProjectors.isNotEmpty) ...[
+            const Divider(),
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: Text('Vision projectors'),
+            ),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: downloadedProjectors.map((projector) {
+                  final projectorPath = projector['path'] as String;
+                  final projectorFilename = projector['filename'] as String;
+                  final matchingModels = downloadedModels.where((model) {
+                    final modelPath = model['path'];
+                    return modelPath is String &&
+                        ProviderDefinitionService.findAdjacentProjectorPath(
+                              modelPath,
+                            ) ==
+                            projectorPath;
+                  }).toList(growable: false);
+                  final canSelect = matchingModels.length == 1;
+                  final parentModel = canSelect ? matchingModels.single : null;
+                  final modelId = parentModel?['model_id']?.toString();
+                  final slug = (modelId ?? '')
+                      .toLowerCase()
+                      .replaceAll(RegExp('[^a-z0-9]+'), '-');
+                  final providerSlug =
+                      slug.length > 70 ? slug.substring(0, 70) : slug;
+                  return ListTile(
+                    key: ValueKey<String>(
+                      'local-gguf-projector-$projectorFilename',
+                    ),
+                    enabled: canSelect,
+                    leading: const Icon(Icons.image_search_outlined),
+                    title: Text(projectorFilename),
+                    subtitle: Text(
+                      canSelect
+                          ? 'Vision projector · paired with $modelId'
+                          : 'Vision projector · no unique adjacent main model',
+                    ),
+                    onTap: canSelect
+                        ? () => Navigator.pop(dialogContext, {
+                            'id':
+                                'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}',
+                            'display_name': modelId,
+                            'configuration': {
+                              'model_kind': 'gguf',
+                              'model_path': parentModel!['path'],
+                              'mmproj_path': projectorPath,
+                            },
+                          })
+                        : null,
+                  );
+                }).toList(growable: false),
+              ),
+            ),
+          ],
           if (downloadedModels.isNotEmpty) ...[
             const Divider(),
             const Align(alignment: Alignment.centerLeft, child: Text('Downloaded GGUF models')),
