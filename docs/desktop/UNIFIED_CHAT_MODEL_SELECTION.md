@@ -1,3 +1,7 @@
+### Vision selected-model chip Widget assertion — 2026-11-18
+
+The selected Vision model chip is validated through its stable Provider-keyed `ChatModelChip` contract: `specialty.id == 'vision'` and `taskRoleSummary == 'Image understanding'`. Widget tests must not assert that the rendered phrase occurs exactly once globally, because the specialty/task-role presentation can expose repeated Text widgets. The accessible chip label remains `model name, Image understanding`. Test-only correction: `54eb52a183d9a93c4826fad81326af583ae65b3d`; local revalidation pending.
+
 ### Desktop Chat source repair — 2026-11-18
 
 The model-label update previously expanded `desktop/lib/main.dart` with duplicated widget/class sections and malformed multiline regular expressions. The file was restored from the last known-good parent snapshot and the intended label normalization was reapplied in the existing `_providerModelLabel` method only. GGUF labels prefer the configured main-model path basename and omit quantization/instruction/file metadata. Local formatter, focused test, analyzer and visual QA remain pending.
