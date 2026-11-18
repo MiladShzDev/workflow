@@ -1,3 +1,11 @@
+## 2026-11-18 — Cross-family GGUF projector association fix (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+- Root cause: Desktop treated Backend package_model_ids as proof of projector compatibility. Backend metadata currently represents package membership, so a package containing multiple GGUF model families could incorrectly attach one family's projector to every model in that package.
+- Added ProviderDefinitionService.isProjectorForModelFamily and require a matching family key in addition to package association and package-path validation. Adjacent-file fallback is also family-gated. Unknown/non-matching family identifiers fail closed.
+- Added Widget regression with Dolphin3 and Qwen3.8 main models in one package association; it asserts Qwen gets the Vision row and Dolphin3 does not.
+- Commits: service fbfb55a3a0a83b562d4b33b1254192ee23447085; picker 97c0b4dedc18f7bb1b1bcfea33d7c7cb7ba0f016; regression 129285c6115c686b46e27542461005af636e8425.
+- Validation has NOT been run locally. Run the focused Widget test, dart format --output=none --set-exit-if-changed on the changed Dart files, and scoped flutter analyze. No PASS is claimed.
+
 ## 2026-11-18 — Specialty-grouped local Provider picker (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 - Updated `desktop/lib/screens/provider_panel.dart` to reuse the Chat `ChatModelSpecialty` taxonomy for Settings → Providers → Add Local AI Providers. The dialog now has specialty sections, search, and model rows grouped by declared local capabilities.
