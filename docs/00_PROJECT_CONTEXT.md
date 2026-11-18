@@ -1,3 +1,10 @@
+## 2026-11-18 — Specialty picker redesign (LOCAL VALIDATION PENDING)
+
+- Replaced the horizontal specialty TabBars in Chat model selection and Settings → Providers → Add Local AI Providers with a shared vertical sidebar styled from the MYAGENT design-system tokens.
+- Both dialogs now use a wider responsive layout (up to 1040 logical pixels) with a fixed specialty rail and an independently scrollable model-results pane. Candidate counts, specialty filtering, search, task-role assignment and manual GGUF selection are retained.
+- Widget tests now cover sidebar switching, specialty isolation, removal of TabBar and the widened dialogs. Source/test commit SHAs and validation scope: `docs/history/VALIDATION_LOG.md`.
+- **Local Flutter tests, formatter, analyzer and macOS visual acceptance are pending.** The earlier TabBar test PASS does not validate this redesign.
+
 ## 2026-11-18 — Provider specialty TabBar focused validation PASS
 
 - Developer-reported local test on pulled revision `9b6cfdb4d`: `flutter test test/screens/provider_panel_dynamic_test.dart` passed **9/9**.
