@@ -1555,3 +1555,13 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Reworked the test to navigate explicitly to the `stt` sidebar specialty and assert its heading inside the active results list, then navigate to `tts` and assert its heading and Speech Model row. The obsolete cross-specialty `scrollUntilVisible` calls were removed. No Production code changed.
 - Test-only commit: `8946628c860642168548b69ac9fc950ae9ec93d0`.
 - **Status: developer-reported run FAIL; corrected test has not yet been formatted or rerun.** No PASS is claimed. Next: pull `main`, format the test, rerun the four-target Flutter suite, then run scoped analyzer.
+
+
+## 2026-11-18 — Unified Chat model picker focused validation PASS (DEVELOPER-REPORTED)
+
+- Tested revision: `e6fe8495362110cadf723f3c1a83765131813291` (developer fast-forwarded `main` from `c4c1f9c3c` with `git pull --ff-only origin main`).
+- From `desktop/`, command: `flutter test test/models/chat_model_router_test.dart test/widgets/chat_image_generation_controls_test.dart test/screens/agent_home_provider_selector_test.dart test/unified_image_chat_controls_test.dart` — exact terminal result: `00:02 +21: All tests passed!` (**21 tests passed**).
+- Formatting command: `dart format test/screens/agent_home_provider_selector_test.dart` — developer terminal reported `Formatted 1 file (1 changed)`; formatting was applied. A separate check-only formatter run was not supplied.
+- Scoped analyzer from `desktop/`: `flutter analyze lib/main.dart lib/widgets/chat_model_selection.dart lib/widgets/unified_image_chat_controls.dart test/screens/agent_home_provider_selector_test.dart test/widgets/chat_image_generation_controls_test.dart test/unified_image_chat_controls_test.dart` — exact result: `No issues found! (ran in 2.1s)` (**6 items analyzed**).
+- Evidence provenance: command output supplied by the developer; no Flutter test/analyzer command was executed by the assistant. Dependency resolution noted 22 newer package versions outside current constraints; no dependency upgrades were performed.
+- **Status: focused four-target Flutter tests PASS (21/21); scoped six-item analyzer PASS.** This does not establish full Desktop-suite coverage, a full-project analyzer pass, a clean formatter check, macOS visual QA, or real local image-generation/inference acceptance. The test suite is focused regression coverage for Chat model routing, Add Model image-generation controls, Agent Home Provider selection and unified image-chat controls.
