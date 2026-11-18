@@ -1,3 +1,10 @@
+## 2026-11-18 — Specialty sidebar validation follow-up (LOCAL REVALIDATION PENDING)
+
+- Developer's first local run on `72ea61451` found Provider candidate ListTile ink-effect framework assertions and a Widget test finder that matched both the sidebar specialty label and the active results heading.
+- Follow-up main commits add a local Material surface to candidate rows, scope the test finder to the sidebar, and simplify the sidebar separator callback: `0ba48d633a41e10ec0790dce5006a3746b56865c`, `959d6373ee88a81d05ed20947e7743da678ab038`, `2519e7c9d4977ea5ba9133d05e8cee7c1582ad51`.
+- The first formatter dry-run after formatting reported 0 changed. The first scoped analyzer run reported three infos; two Provider-panel curly-brace findings require fresh verification.
+- **Post-fix focused tests, analyzer and macOS visual QA are pending.** Exact evidence and next commands: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Specialty picker redesign (LOCAL VALIDATION PENDING)
 
 - User requested replacing the visually unsatisfactory horizontal specialty TabBars with a professional vertical sidebar and widening both picker dialogs.
