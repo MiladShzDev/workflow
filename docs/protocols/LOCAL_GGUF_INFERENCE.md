@@ -1,3 +1,8 @@
+## 2026-11-18 — Focused GGUF Vision Backend contract regression validation
+
+- Developer-reported Backend tests passed: `python -m pytest tests/test_gguf_vision_inference.py tests/test_native_inference_api.py::NativeInferenceGGUFVisionApiTests -q` — **15 passed, 1 AnyIO pytest deprecation warning**.
+- This validates the focused Vision inference and API regression tests, not a real model/image smoke test or packaged `llama-server` runtime. Real local inference and macOS visual verification remain pending; evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-17 — Desktop Provider metadata for separate GGUF vision sidecars
 
 - Desktop keeps the main model in `configuration.model_path` and the auxiliary projector in the separate `configuration.mmproj_path` field. It never combines the files or exposes the projector as a runnable model.
