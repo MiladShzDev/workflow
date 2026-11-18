@@ -56,7 +56,10 @@ class ProviderDefinitionService {
     }).toList();
   }
 
-  /// Returns the one unambiguous, regular adjacent mmproj sidecar, if present.
+  /// Returns the one unambiguous regular projector inside the model package
+  /// directory, including nested package subdirectories.
+  ///
+  /// Symlinks and paths resolving outside the package directory are rejected.
   /// The projector remains separate and is never treated as model weights.
   static String? findAdjacentProjectorPath(String modelPath) {
     final normalizedPath = modelPath.trim();
@@ -66,7 +69,10 @@ class ProviderDefinitionService {
     final directory = File(normalizedPath).parent;
     try {
       if (!directory.existsSync()) return null;
-      final candidates = directory.listSync(followLinks: false).where((entity) {
+      final packageRoot = directory.resolveSymbolicLinksSync();
+      final candidates = directory
+          .listSync(recursive: true, followLinks: false)
+          .where((entity) {
         final name = entity.path
             .replaceAll(String.fromCharCode(92), '/')
             .split('/')
@@ -74,16 +80,23 @@ class ProviderDefinitionService {
         return name.toLowerCase().endsWith('.gguf') &&
             GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(name);
       }).toList(growable: false);
-      if (candidates.length != 1 ||
-          FileSystemEntity.typeSync(
-                candidates.single.path,
-                followLinks: false,
-              ) !=
-              FileSystemEntityType.file) {
-        return null;
+      final validCandidates = <File>[];
+      for (final candidate in candidates) {
+        if (FileSystemEntity.typeSync(
+              candidate.path,
+              followLinks: false,
+            ) !=
+            FileSystemEntityType.file) {
+          continue;
+        }
+        final file = File(candidate.path);
+        if (file.lengthSync() <= 0) continue;
+        final resolved = file.resolveSymbolicLinksSync();
+        if (resolved.startsWith(packageRoot + Platform.pathSeparator)) {
+          validCandidates.add(File(resolved));
+        }
       }
-      final projector = File(candidates.single.path);
-      return projector.lengthSync() > 0 ? projector.path : null;
+      return validCandidates.length == 1 ? validCandidates.single.path : null;
     } on FileSystemException {
       return null;
     }
@@ -163,7 +176,7 @@ class ProviderDefinitionService {
         : findAdjacentProjectorPath(normalizedPath);
     if (projectorPath?.trim().isNotEmpty == true) {
       final projector = File(detectedProjector!);
-      if (findAdjacentProjectorPath(normalizedPath) != detectedProjector ||
+      if (findAdjacentProjectorPath(normalizedPath) != projector.resolveSymbolicLinksSync() ||
           !projector.isAbsolute ||
           !detectedProjector.toLowerCase().endsWith('.gguf') ||
           !GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(detectedProjector) ||
@@ -174,7 +187,7 @@ class ProviderDefinitionService {
           projector.parent.absolute.path !=
               File(normalizedPath).parent.absolute.path) {
         throw ArgumentError(
-          'The mmproj sidecar must be a readable, non-empty GGUF file beside the main model.',
+          'The mmproj sidecar must be the unique readable, non-empty GGUF projector inside the main model package.',
         );
       }
     }
