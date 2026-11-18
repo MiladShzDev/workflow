@@ -1,3 +1,8 @@
+## 2026-11-18 — Provider specialty test placement re-reviewed
+
+- Re-fetched the committed Widget test after the first correction and found the Text assertion block was still absent before the tab switch. Corrected the source; both Text assertions now execute while Text is the active `TabBarView` page.
+- Latest test commit: `fb92614cf10ab8d33cd81bd1acb111eb25e9c3ad`. Focused local rerun, formatter and analyzer remain pending. See Validation Log.
+
 ## 2026-11-18 — Provider specialty test assertion placement correction
 
 - Developer-reported rerun on `041fb508c` failed because Text candidate keys were still asserted after switching to Vision. The previous follow-up changed the comment but not the assertion placement.
