@@ -926,3 +926,9 @@
 
 - Updated the Widget test to match the intended accessible chip label with a regular expression, accommodating Flutter's composed/merged semantics label while preserving the direct keyed-chip role assertions.
 - Test-only commit: `46f5fd3b224c78baa6531a6869e323e8b6ef36e3`. Local formatter, focused test and scoped analyzer rerun pending; no production behavior changed.
+
+
+## 2026-11-18 — Preserve accessible labels on selected Chat model chips
+
+- Made each selected Chat model chip an explicit semantics container with explicit child nodes. The chip's accessible label and selected state now have their own semantics node, while the nested remove button retains a separate accessible action.
+- Corrected the Widget test back to an exact accessible-label assertion. Production commit: `ff1b98ec0f6f6e769a69c287be10c0c08cf29027`. Local validation pending.
