@@ -35,7 +35,7 @@ void main() {
   });
 
   testWidgets(
-    'renders a sent image as a larger rounded square in the user bubble',
+    'renders a sent image outside the user text bubble',
     (tester) async {
       final imageBytes = base64Decode(
         'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jXioAAAAASUVORK5CYII=',
@@ -64,9 +64,63 @@ void main() {
       );
       expect(image, findsOneWidget);
       expect(tester.getSize(image), const Size(176, 176));
+      expect(
+        find.ancestor(
+          of: image,
+          matching: find.byKey(
+            const ValueKey<String>('conversation-message-bubble-0'),
+          ),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.byKey(
+          const ValueKey<String>('conversation-message-bubble-0'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Describe this image'), findsOneWidget);
       expect(
         find.textContaining('internal image attachment marker'),
+        findsNothing,
+      );
+      expect(find.byType(Image), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'renders an image-only user turn without creating a message card',
+    (tester) async {
+      final imageBytes = base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jXioAAAAASUVORK5CYII=',
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ConversationTimeline(
+              messages: [
+                {
+                  'role': 'user',
+                  'content': '',
+                  'image_bytes': imageBytes,
+                  'image_media_type': 'image/png',
+                },
+              ],
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        find.byKey(
+          const ValueKey<String>('conversation-image-attachment-0'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          const ValueKey<String>('conversation-message-bubble-0'),
+        ),
         findsNothing,
       );
       expect(find.byType(Image), findsOneWidget);
