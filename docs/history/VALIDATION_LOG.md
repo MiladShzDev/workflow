@@ -1,3 +1,10 @@
+## 2026-11-18 — Managed mmproj selection in Add Local AI Providers (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- `desktop/lib/screens/provider_panel.dart` now reads the complete managed GGUF inventory and displays all discovered projector artifacts in a dedicated **Vision projectors** section. A row is enabled only if `ProviderDefinitionService.findAdjacentProjectorPath` resolves that exact projector for exactly one runnable main GGUF. Selecting it creates the main GGUF Provider with separate `configuration.mmproj_path`; unpaired and ambiguous projectors remain visible but disabled. No projector becomes a standalone runnable Provider.
+- Added `desktop/test/screens/provider_panel_dynamic_test.dart` coverage for a uniquely paired projector, an unpaired projector, and the resulting Provider payload/capabilities. The inventory loader is injectable for deterministic Widget tests.
+- Source/test commits: `50d650844653a233e9db8b1e554b28c1bf1e09a6`, `8557fe5e0f0f2b872fd381a3d845fa22e1438afc`, `bed6889bdab28471869501af1b3aa9507a4c425d`.
+- **Validation status: NOT RUN locally after this implementation.** Run the focused Provider panel Widget test, then scoped analyzer/formatter and visual QA. No PASS is claimed.
+
 ## 2026-11-18 — Managed GGUF projector inventory focused validation PASS
 
 - Developer pulled `main` from `004480152` to `38dd17893` using `git pull --ff-only origin main`.
