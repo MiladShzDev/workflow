@@ -4,21 +4,75 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/widgets/chat_model_selection.dart';
 
 void main() {
-  testWidgets('shows one specialty at a time through the tab bar', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: ChatModelSelectionDialog(
-      providers: [
-        {'id': 'text-only', 'enabled': true, 'provider_type': 'local', 'capabilities': ['chat', 'text-generation'], 'configuration': {'model_kind': 'ollama'}},
-        {'id': 'vision-only', 'enabled': true, 'provider_type': 'local', 'capabilities': ['chat', 'text-generation', 'vision', 'image-input'], 'configuration': {'model_kind': 'gguf', 'model_path': '/models/v.gguf', 'mmproj_path': '/models/mmproj.gguf'}},
-      ],
-      selectedProviderByTask: {},
-    ))));
-    expect(find.byKey(const ValueKey<String>('chat-model-picker-tabs')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('chat-model-option-text-only-text')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('chat-model-option-vision-only-vision')), findsNothing);
-    await tester.tap(find.text('Image understanding').last);
+  testWidgets('filters Chat models through the specialty sidebar', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: ChatModelSelectionDialog(
+            providers: [
+              {
+                'id': 'text-only',
+                'enabled': true,
+                'provider_type': 'local',
+                'capabilities': ['chat', 'text-generation'],
+                'configuration': {'model_kind': 'ollama'},
+              },
+              {
+                'id': 'vision-only',
+                'enabled': true,
+                'provider_type': 'local',
+                'capabilities': [
+                  'chat',
+                  'text-generation',
+                  'vision',
+                  'image-input',
+                ],
+                'configuration': {
+                  'model_kind': 'gguf',
+                  'model_path': '/models/v.gguf',
+                  'mmproj_path': '/models/mmproj.gguf',
+                },
+              },
+            ],
+            selectedProviderByTask: {},
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      find.byKey(const ValueKey<String>('chat-model-specialty-sidebar')),
+      findsOneWidget,
+    );
+    expect(find.byType(TabBar), findsNothing);
+    expect(
+      tester.getSize(
+        find.byKey(const ValueKey<String>('chat-model-selection-dialog')),
+      ).width,
+      greaterThan(700),
+    );
+    expect(
+      find.byKey(const ValueKey<String>('chat-model-option-text-only-text')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('chat-model-option-vision-only-vision')),
+      findsNothing,
+    );
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('model-specialty-sidebar-vision')),
+    );
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey<String>('chat-model-option-vision-only-vision')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('chat-model-option-text-only-text')), findsNothing);
+
+    expect(
+      find.byKey(const ValueKey<String>('chat-model-option-vision-only-vision')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('chat-model-option-text-only-text')),
+      findsNothing,
+    );
   });
 
   testWidgets('explains that text and vision Provider roles are independent', (
