@@ -1,3 +1,5 @@
+- The Add Local AI Providers dialog also clarifies that projector compatibility is scoped to its own GGUF main model and does not couple Chat Text/Vision roles. A focused Widget regression was added; local validation remains pending.
+
 ## 2026-11-18 — Chat Provider role independence clarified in UI
 
 - The Add models to Chat dialog now explains that Text and Image understanding are independently assigned Provider roles and may use different model families. GGUF main-model/projector compatibility applies only within the Vision Provider pair.
