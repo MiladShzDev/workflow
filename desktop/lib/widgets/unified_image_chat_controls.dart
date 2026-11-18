@@ -10,9 +10,6 @@ class UnifiedImageChatControls extends StatelessWidget {
     super.key,
     required this.enabled,
     required this.onEnabledChanged,
-    required this.models,
-    required this.selectedModelId,
-    required this.onModelChanged,
     required this.taskMode,
     required this.onTaskModeChanged,
     required this.selectedSourceLabel,
@@ -23,24 +20,12 @@ class UnifiedImageChatControls extends StatelessWidget {
 
   final bool enabled;
   final ValueChanged<bool> onEnabledChanged;
-  final List<Map<String, dynamic>> models;
-  final String? selectedModelId;
-  final ValueChanged<String?> onModelChanged;
   final String taskMode;
   final ValueChanged<String> onTaskModeChanged;
   final String? selectedSourceLabel;
   final VoidCallback onChooseSource;
   final VoidCallback onClearSource;
   final String? progressLabel;
-
-  String _modelLabel(Map<String, dynamic> model) {
-    final repo = model['repo_id']?.toString() ?? 'Local image model';
-    final revision = model['revision']?.toString() ?? '';
-    final shortRevision = revision.length > 8
-        ? revision.substring(0, 8)
-        : revision;
-    return shortRevision.isEmpty ? repo : '$repo · $shortRevision';
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,54 +60,14 @@ class UnifiedImageChatControls extends StatelessWidget {
           ),
           if (enabled) ...[
             const SizedBox(height: 6),
-            if (models.isEmpty)
-              const Text(
-                'No downloaded image model is available. Download and activate a model in Local AI Setup first.',
-                key: ValueKey<String>('unified-image-models-empty'),
-                style: TextStyle(
-                  color: MyAgentTokens.textSecondary,
-                  fontSize: 12,
-                ),
-              )
-            else
-              DropdownButtonFormField<String>(
-                key: ValueKey<String>(
-                  'unified-image-model-selector:${selectedModelId ?? 'none'}',
-                ),
-                initialValue:
-                    models.any((model) => model['model_id'] == selectedModelId)
-                    ? selectedModelId
-                    : null,
-                isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Exact local image model',
-                  isDense: true,
-                  border: OutlineInputBorder(),
-                ),
-                items: models
-                    .where(
-                      (model) =>
-                          model['model_id'] is String &&
-                          model['repo_id'] is String &&
-                          model['revision'] is String,
-                    )
-                    .map(
-                      (model) => DropdownMenuItem<String>(
-                        value: model['model_id'] as String,
-                        child: Tooltip(
-                          message:
-                              'Repository: ${model['repo_id']}\nRevision: ${model['revision']}\nModel ID: ${model['model_id']}',
-                          child: Text(
-                            _modelLabel(model),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ),
-                    )
-                    .toList(growable: false),
-                onChanged: onModelChanged,
+            const Text(
+              'Choose the image-generation model in Add Model → Image generation & editing.',
+              key: ValueKey<String>('unified-image-model-selection-guidance'),
+              style: TextStyle(
+                color: MyAgentTokens.textSecondary,
+                fontSize: 12,
               ),
+            ),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
               key: ValueKey<String>('unified-image-task-selector:$taskMode'),
