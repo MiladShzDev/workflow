@@ -1,6 +1,6 @@
 ## 2026-11-18 — Image-generation selection consolidated in Add Model
 
-The Image generation & editing specialty now lists downloaded local image-generation models from the managed inventory. Selecting one stores its exact model ID for the active conversation. The Composer image-model dropdown and its empty No image model hint are removed; Generate/Edit remains gated on an explicit selection. Image understanding remains a separate Provider role.
+The Image generation & editing specialty now lists downloaded local image-generation models from the managed inventory. Selecting one stores its exact model ID for the active conversation. The Composer image-model dropdown and its empty No image model hint are removed. The unused legacy image-controls widget no longer exposes a model dropdown either; it directs users back to Add Model while retaining the independent image-task selector. Generate/Edit remains gated on an explicit selection. Image understanding remains a separate Provider role.
 
 Add Model now returns both Provider task-role assignments and the selected image-generation model. Focused Widget coverage exercises selecting an image model through the specialty picker and verifies that the Composer dropdown is absent. Local Flutter validation, formatting, analyzer and macOS visual QA remain pending.
 
