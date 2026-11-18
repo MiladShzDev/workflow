@@ -309,22 +309,32 @@ void main() {
       await tester.pump();
 
       expect(find.text('Vision projectors'), findsOneWidget);
-      expect(find.text('visionmmprojf16.gguf'), findsOneWidget);
-      expect(find.text('mmproj-unpaired.gguf'), findsOneWidget);
-      final unpairedTile = tester.widget<ListTile>(
-        find.byKey(
-          ValueKey<String>(
-            'local-gguf-projector-${looseProjector.path}',
-          ),
+      final dialogScrollable = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(Scrollable),
+      ).first;
+      final unpairedProjectorFinder = find.byKey(
+        ValueKey<String>(
+          'local-gguf-projector-${looseProjector.path}',
         ),
       );
+      await tester.scrollUntilVisible(
+        unpairedProjectorFinder,
+        160,
+        scrollable: dialogScrollable,
+      );
+      final unpairedTile = tester.widget<ListTile>(unpairedProjectorFinder);
       expect(unpairedTile.enabled, isFalse);
 
-      await tester.tap(
-        find.byKey(
-          ValueKey<String>('local-gguf-projector-${projector.path}'),
-        ),
+      final pairedProjectorFinder = find.byKey(
+        ValueKey<String>('local-gguf-projector-${projector.path}'),
       );
+      await tester.scrollUntilVisible(
+        pairedProjectorFinder,
+        160,
+        scrollable: dialogScrollable,
+      );
+      await tester.tap(pairedProjectorFinder);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
