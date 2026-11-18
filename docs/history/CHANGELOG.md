@@ -1,3 +1,8 @@
+## 2026-11-18 — Correct multi-specialty Provider picker regression
+
+- Updated the Chat model picker Widget test to reflect the vertical specialty navigation: a Provider with multiple capabilities appears once in each specialty page when that page is active, not twice in one simultaneously mounted list. The test now switches Text → Coding → Text and checks each eligibility path; the code-execution-only candidate remains non-selectable.
+- Test-only commit: `7c43932a7e50781dce7b1f8f6f7ad2e45860ae85`. Developer rerun and formatter/analyzer remain pending; see Validation Log.
+
 ## 2026-11-18 — Correct Add Model image-selection Widget test failures
 
 - Scoped the duplicate `Text & conversation` test finder to the specialty sidebar; both sidebar label and active results heading remain intentionally visible.
