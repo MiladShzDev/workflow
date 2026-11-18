@@ -698,3 +698,11 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - Commits: implementation `dab34e6a93390996c2ad17d72b05456d43381be3`; regression `fe316be9e755b2f0fbfcbc915a69cf0c1b08b363`; Desktop docs `436203f9ad89a87c75c9c72f23b4a7dc8799db96`; protocol `fbb6b0f8af829e316df58eb09c2baf1f82ef260e`; validation log `7dc9628d90914243261d985dc2b509786aa8dbac`; changelog `9f3cbc5d5ec15a9e311866ced2170fba9e59b161`.
 - The developer's 10/10 focused Flutter result predates this correction. Re-run the focused suite on the new main revision; no post-change PASS is claimed.
 
+## 2026-11-18 — Nested managed GGUF Vision projector support (LOCAL VALIDATION PENDING)
+
+- Developer's latest local focused Flutter result on `b2b4a5e63ca4ab3bb606a6f58bd56f4ecf458587`: **9 passed, 1 failed**. The failing assertion found no created Provider payload after selecting a nested package projector.
+- Root cause was a cross-layer contract mismatch: picker pairing used package association metadata, while Desktop Provider creation and Backend Vision inference still required a projector adjacent to the main model file.
+- Desktop now resolves the unique non-empty regular projector recursively within the main model package, rejects symlinks and paths outside the package directory, and validates explicitly selected projectors against that same resolver. Backend Vision inference now performs equivalent recursive package-scoped discovery with symlink pruning, containment and file-size/readability checks.
+- Added regressions for nested projector Provider creation and Backend Vision runtime discovery; updated Desktop, Backend and Chat protocol documentation.
+- Source/test commits: `342b6b47a0e27452db4d27d4f8e4685efa0503f7`, `44426e80af698abf4ed5d6440d732b7d0d2feb5a`, `06323d3ac95a94edcfff3a93e2d226ad27664f85`, `a394db0174ac3640f502e99470d5dc0af8b84ab2`, `1faa1a6d1b1509d23e0bb731f86a765057516857`, `c4d0443e2859ca87c9ecb9b5225097f53a4446f4`, `fd042a2a5ef214f6d062db5ec2bd4e24080a22e8`, `13c636065850828928b8c0157c1af6a2b74bb149`. Contract documentation commits are listed in the changelog and Validation Log.
+- No post-correction Flutter/Backend PASS, analyzer/formatter PASS, full-suite acceptance, visual QA or real-model inference is claimed.
