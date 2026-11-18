@@ -92,6 +92,32 @@ void main() {
     );
   });
 
+  test('createLocalGguf accepts the unique projector in a nested package folder', () async {
+    final directory = await Directory.systemTemp.createTemp('gguf-nested-vision-');
+    addTearDown(() => directory.delete(recursive: true));
+    final model = File('${directory.path}/gemma-main.gguf')
+      ..writeAsBytesSync([1, 2, 3]);
+    final visionDirectory = Directory('${directory.path}/vision')..createSync();
+    final projector = File('${visionDirectory.path}/visionmmprojf16.gguf')
+      ..writeAsBytesSync([4, 5, 6]);
+
+    ProviderDefinitionService.setHttpClient(
+      MockClient((request) async {
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['capabilities'], ['chat', 'text-generation', 'vision', 'image-input']);
+        expect(body['configuration']['model_path'], model.path);
+        expect(body['configuration']['mmproj_path'], projector.path);
+        return http.Response(jsonEncode(body), 201);
+      }),
+    );
+
+    await ProviderDefinitionService.createLocalGguf(
+      modelId: 'Gemma Nested Vision',
+      modelPath: model.path,
+      projectorPath: projector.path,
+    );
+  });
+
   test('list enriches legacy GGUF providers when one adjacent projector exists', () async {
     final directory = await Directory.systemTemp.createTemp('gguf-vision-list-');
     addTearDown(() => directory.delete(recursive: true));
