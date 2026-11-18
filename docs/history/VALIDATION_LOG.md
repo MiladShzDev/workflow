@@ -1,3 +1,12 @@
+## 2026-11-18 — Provider service syntax and Chat specialty overflow follow-up (SOURCE FIX COMMITTED; LOCAL REVALIDATION PENDING)
+
+- Developer-reported local Flutter output exposed a malformed duplicate fragment immediately after the closing brace of ProviderDefinitionService. The stray `), '');` plus duplicated family-key statements appeared after the class terminator, causing the parser to treat subsequent methods as top-level declarations and producing cascading `static`, undefined-member and duplicate-declaration errors.
+- Removed only the orphaned trailing fragment; retained the valid in-class `isProjectorForModelFamily` implementation and the remainder of ProviderDefinitionService.
+- The Chat specialty-tab Widget test independently reported a 7 px vertical RenderFlex overflow. Replaced the specialty page's non-scrollable Column with a ListView so rows and guidance can scroll within the bounded TabBarView viewport.
+- Source commits on `main`: service `3bab4e5a565e298fbb9bc571907eb93a935816b9`; Chat specialty layout `dee768a7cb198bd872ee3d1539729cc81cc45676`.
+- Evidence provenance: developer-supplied macOS Flutter output. The reported focused test run failed; the Dart compiler errors prevented the Provider service and Provider panel test targets from loading. The Chat router suite also failed on the 7 px overflow. These results are recorded as FAIL, not PASS.
+- **Revalidation required locally** after pulling `main`: run the focused Provider service, Chat router and Provider panel tests; then targeted `dart format --output=none --set-exit-if-changed` and scoped `flutter analyze`. No post-fix validation has been run by the assistant; no PASS is claimed.
+
 ## 2026-11-18 — Cross-family GGUF projector association fix (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 - Root cause: Desktop treated Backend package_model_ids as proof of projector compatibility. Backend metadata currently represents package membership, so a package containing multiple GGUF model families could incorrectly attach one family's projector to every model in that package.
