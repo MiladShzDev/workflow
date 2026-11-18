@@ -1434,3 +1434,13 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Replaced the damaged method with a complete fail-closed filename-family matcher and added direct regression coverage: `dolphin3-ollama.gguf` must not pair with `mmproj-Qwen3.8-27B-F16.gguf`; matching Qwen3.8 names must pair.
 - Repair commit: `a6e5ddcfe0d292ad16023cbab707bd04237f437f`; regression test commit: `8d57cecc1459a88e5dbe687f87840e871c4fe3cf`.
 - **Local verification remains pending.** Please pull `main`, run focused Flutter tests and `flutter run -d macos`; no build/test PASS is claimed from this environment.
+
+
+## 2026-11-18 — Provider specialty TabBar focused validation PASS (DEVELOPER-REPORTED)
+
+- Tested revision: `9b6cfdb4d` (developer pulled `main` with `git pull --ff-only origin main` from `d903b3d68`).
+- Command from `desktop/`: `flutter test test/screens/provider_panel_dynamic_test.dart` — exact result: `00:01 +9: All tests passed!` (**9/9 passed**).
+- Scoped formatting: initial check-only invocation reported the file as needing formatting; developer then ran `dart format test/screens/provider_panel_dynamic_test.dart` and reran `dart format --output=none --set-exit-if-changed test/screens/provider_panel_dynamic_test.dart`. Both final commands reported `Formatted 1 file (0 changed)`; formatter gate is PASS.
+- Scoped analyzer from `desktop/`: `flutter analyze lib/screens/provider_panel.dart test/screens/provider_panel_dynamic_test.dart` — `No issues found! (ran in 2.0s)`; analyzer gate is PASS.
+- Evidence provenance: terminal output supplied by the developer; commands were not executed by the assistant. Flutter dependency resolution noted 22 newer packages outside current constraints; no package upgrades were performed.
+- **Status: focused Provider specialty Widget test, scoped formatter and scoped analyzer PASS.** This does not establish a full Desktop test-suite pass, full-project analyzer cleanliness, macOS visual QA, or real local-model inference acceptance.
