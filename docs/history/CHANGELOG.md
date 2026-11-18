@@ -808,3 +808,11 @@
 - Scoped Flutter analyzer for `provider_panel.dart` and `provider_panel_dynamic_test.dart` passed with **no issues found**.
 - This closes the focused Provider specialty Widget, formatter and scoped analyzer gates only. Full Desktop, visual QA and real local inference acceptance remain separate.
 - Exact commands and evidence provenance: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-18 — Replace specialty TabBars with a themed sidebar picker
+
+- Replaced horizontal specialty tabs in Chat model selection and Add Local AI Providers with a shared vertical capability sidebar.
+- The sidebar uses the MYAGENT dark design-system tokens, semantic specialty accents, selected-state styling and live model counts. Model results and search occupy a separate pane.
+- Expanded both picker dialogs to a responsive desktop width of up to 1040 logical pixels. Preserved Chat task-role assignment, local GGUF pairing and manual GGUF selection.
+- Added/updated Widget regressions for sidebar navigation, specialty isolation, no TabBar, and dialog width. Local Flutter validation, formatting, analyzer and macOS visual QA are pending; no PASS is claimed.
