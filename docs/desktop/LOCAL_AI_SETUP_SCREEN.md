@@ -1,3 +1,5 @@
+The Add Local AI Providers dialog now states this boundary beside the projector list: projector pairing is local to its compatible GGUF main model and does not link the Chat Text and Image-understanding assignments. A focused Widget regression covers the explanation.
+
 ## 2026-11-18 — Clarify Provider role versus projector pairing
 
 Settings → Providers uses a Vision projector only as a sidecar paired with its compatible main GGUF model. This pairing does not constrain the separate Chat `text` and `vision` role assignments: those roles may select different Providers and different model families. The Chat model picker surfaces this distinction explicitly. The projector must remain compatible with the Vision Provider's own main model; it is never paired with the Text Provider merely because both roles are used in one conversation.
