@@ -1,3 +1,11 @@
+## 2026-11-18 — GGUF projector payload compile-scope correction (SOURCE FIX COMMITTED; LOCAL REVALIDATION PENDING)
+
+- User-reported local command from `desktop/`: `flutter test test/screens/provider_panel_dynamic_test.dart test/services/provider_definition_service_test.dart test/models/gguf_artifact_policy_test.dart test/native_inference_service_test.dart test/models/chat_model_router_test.dart`.
+- Result on `main` revision `9e99cf81ff7b5240f34ce15391f6b7722d398124`: **FAIL during Dart compilation**. `generateWithLocalGGUF` (text-only method) referenced `mmprojPath`, which is not a parameter or local variable in that method. No test PASS can be inferred from this run.
+- Corrected the request construction by removing `mmproj_path` from text-only GGUF generation. The field remains in `generateWithLocalGGUFVision`, where `mmprojPath` is an explicit optional parameter. Existing focused test `routes an attached image to the local GGUF vision endpoint` asserts that the exact selected projector path is present in the Vision request body.
+- Fix commit: `20c6b88149e432bffb20d0908f2c574a9ee729e1`.
+- **Validation after correction: PENDING.** Re-run the same focused Flutter command from `desktop/`; run the Backend command recorded in the preceding independent Vision Provider entry from `backend/`. Real model/image inference and macOS visual QA remain separate acceptance gates.
+
 ## 2026-11-18 — Independent Vision Provider and explicit multi-projector selection (SOURCE + REGRESSION TESTS COMMITTED; LOCAL REVALIDATION PENDING)
 
 - User-reported validation on the preceding `main` revision `8dde5992e65063e256f426f17dbe6e4bffbb16c9`: the focused Desktop command `flutter test test/screens/provider_panel_dynamic_test.dart test/services/provider_definition_service_test.dart test/models/gguf_artifact_policy_test.dart` completed with `All tests passed!` (`+26`), and `python -m pytest tests/test_gguf_vision_inference.py -q` reported **9 passed, 1 AnyIO pytest deprecation warning**. These results predate this follow-up and are not evidence for the changes below.
