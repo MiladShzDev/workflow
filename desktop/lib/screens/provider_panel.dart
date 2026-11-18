@@ -262,15 +262,22 @@ class _ProviderPanelState extends State<ProviderPanel> {
           : <String>{};
       final matchingModels = downloadedModels.where((model) {
         final modelId = model['model_id'];
-        if (packageModelIds.isNotEmpty) {
-          return modelId is String && packageModelIds.contains(modelId);
-        }
         final modelPath = model['path'];
-        return modelPath is String &&
-            ProviderDefinitionService.isProjectorPathInPackage(
+        if (modelId is! String ||
+            modelPath is! String ||
+            !ProviderDefinitionService.isProjectorPathInPackage(
               modelPath,
               projectorPath,
-            );
+            ) ||
+            !ProviderDefinitionService.isProjectorForModelFamily(
+              modelPath: modelPath,
+              projectorFilename: projector['filename'] as String,
+            )) {
+          return false;
+        }
+        // Inventory package membership is necessary but not sufficient:
+        // the projector must also identify the same model family.
+        return packageModelIds.isEmpty || packageModelIds.contains(modelId);
       }).toList(growable: false);
       if (matchingModels.isNotEmpty) {
         projectorParentModels[projectorPath] = matchingModels;
@@ -313,7 +320,12 @@ class _ProviderPanelState extends State<ProviderPanel> {
       if (projectors.isEmpty) {
         final adjacentPath =
             ProviderDefinitionService.findAdjacentProjectorPath(modelPath);
-        if (adjacentPath != null) {
+        if (adjacentPath != null &&
+            ProviderDefinitionService.isProjectorForModelFamily(
+              modelPath: modelPath,
+              projectorFilename:
+                  adjacentPath.replaceAll(String.fromCharCode(92), '/').split('/').last,
+            )) {
           final filename = adjacentPath
               .replaceAll(String.fromCharCode(92), '/')
               .split('/')
