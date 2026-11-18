@@ -286,6 +286,14 @@ class _ProviderPanelState extends State<ProviderPanel> {
           height: 420,
           child: ListView(
             children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(12, 8, 12, 12),
+                child: Text(
+                  'A Vision projector is paired only with its compatible GGUF main model. This does not link the Chat Text and Image understanding roles; those roles can use different Providers and model families.',
+                  key: ValueKey<String>('provider-projector-role-independence-guidance'),
+                  style: TextStyle(fontSize: 12, height: 1.4),
+                ),
+              ),
               const Align(
                 alignment: Alignment.centerLeft,
                 child: Text('Installed Ollama models'),
