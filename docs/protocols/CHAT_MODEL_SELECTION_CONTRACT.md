@@ -1,3 +1,8 @@
+## 2026-11-18 — Explicit independent Text/Vision role guidance
+
+- The Chat model picker now states that `text` and `vision` are independently assigned roles and may use different model families. The only family/architecture compatibility pairing in this flow is between a GGUF Vision main model and its own compatible `mmproj` sidecar.
+- This is a UI clarification; it does not alter capability eligibility, exact-provider routing, projector validation, or fallback behavior. Regression coverage asserts the guidance is rendered.
+
 # Chat Model Selection Contract
 
 **Status:** Task-role selection and dispatch contract implemented in Desktop source; local validation pending.
