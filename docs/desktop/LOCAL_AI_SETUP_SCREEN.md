@@ -1,3 +1,7 @@
+## 2026-11-18 — Clarify Provider role versus projector pairing
+
+Settings → Providers uses a Vision projector only as a sidecar paired with its compatible main GGUF model. This pairing does not constrain the separate Chat `text` and `vision` role assignments: those roles may select different Providers and different model families. The Chat model picker surfaces this distinction explicitly. The projector must remain compatible with the Vision Provider's own main model; it is never paired with the Text Provider merely because both roles are used in one conversation.
+
 ## 2026-11-17 — Downloaded GGUF packages display their mmproj artifacts
 
 - The managed inventory now returns verified auxiliary projector artifacts separately from runnable GGUF models. Downloaded Models renders each projector as its own clearly labelled **Vision projector** card and identifies the text-generation model(s) in the same completed package.
