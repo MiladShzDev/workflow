@@ -815,4 +815,4 @@
 - Replaced horizontal specialty tabs in Chat model selection and Add Local AI Providers with a shared vertical capability sidebar.
 - The sidebar uses the MYAGENT dark design-system tokens, semantic specialty accents, selected-state styling and live model counts. Model results and search occupy a separate pane.
 - Expanded both picker dialogs to a responsive desktop width of up to 1040 logical pixels. Preserved Chat task-role assignment, local GGUF pairing and manual GGUF selection.
-- Added/updated Widget regressions for sidebar navigation, specialty isolation, no TabBar, and dialog width. Local Flutter validation, formatting, analyzer and macOS visual QA are pending; no PASS is claimed.
+- Added/updated Widget regressions for sidebar navigation, specialty isolation, no TabBar, and dialog width. Chat search now keeps an explicit empty state when the active specialty has no matching model. Local Flutter validation, formatting, analyzer and macOS visual QA are pending; no PASS is claimed.
