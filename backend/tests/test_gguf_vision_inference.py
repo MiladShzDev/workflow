@@ -113,6 +113,7 @@ class GGUFVisionInferenceTests(unittest.TestCase):
         process.terminate.assert_called_once()
 
     def test_discovers_unique_projector_in_nested_package_directory(self):
+        self.projector.unlink()
         nested = Path(self.temp.name) / "vision"
         nested.mkdir()
         projector = nested / "visionmmprojf16.gguf"
