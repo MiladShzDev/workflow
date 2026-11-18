@@ -169,7 +169,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.textContaining('different Providers and model families'),
+        find.textContaining('shown together as one Vision-capable Provider'),
         findsOneWidget,
       );
     },
@@ -204,7 +204,7 @@ void main() {
     },
   );
 
-  testWidgets('shows the main GGUF and mmproj as separate Provider artifacts', (tester) async {
+  testWidgets('shows GGUF main and mmproj details within one Provider', (tester) async {
     // testWidgets runs in a FakeAsync zone. Keep fixture filesystem work
     // synchronous so real async file I/O cannot stall the widget test.
     final directory = Directory.systemTemp.createTempSync(
@@ -257,13 +257,13 @@ void main() {
   });
 
   testWidgets(
-    'shows managed mmproj files and pairs a projector with the explicitly chosen main GGUF',
+    'groups local GGUF model families by Text and Vision specialties',
     (tester) async {
       final directory = Directory.systemTemp.createTempSync(
         'provider-mmproj-choice-',
       );
       addTearDown(() => directory.deleteSync(recursive: true));
-      final package = Directory('${directory.path}/gemma-package')
+      final package = Directory('${directory.path}/model-package')
         ..createSync();
       final model = File('${package.path}/gemma-main.gguf')
         ..writeAsBytesSync([1, 2, 3]);
@@ -271,16 +271,12 @@ void main() {
         ..writeAsBytesSync([11, 12, 13]);
       final projectorDirectory = Directory('${package.path}/vision')
         ..createSync();
-      final projector = File('${projectorDirectory.path}/visionmmprojf16.gguf')
-        ..writeAsBytesSync([4, 5, 6]);
-      final secondProjector = File('${projectorDirectory.path}/mmproj-qwen.gguf')
+      final projector = File('${projectorDirectory.path}/mmproj-qwen.gguf')
         ..writeAsBytesSync([8, 9, 10]);
       final looseProjector = File('${directory.path}/mmproj-unpaired.gguf')
         ..writeAsBytesSync([7, 8, 9]);
-      const modelId =
-          'google/gemma-3-4b-it-qat-q4_0-gguf:gemma-main.gguf';
-      const secondModelId =
-          'Qwen/Qwen3.8-VL-GGUF:qwen-main.gguf';
+      const modelId = 'google/gemma-main.gguf';
+      const secondModelId = 'Qwen/Qwen3.8-VL-GGUF:qwen-main.gguf';
       var getCount = 0;
       Map<String, dynamic>? createdPayload;
       Map<String, dynamic> providerFromPayload() => {
@@ -326,18 +322,11 @@ void main() {
           ],
           'projectors': [
             {
-              'model_id': 'visionmmprojf16.gguf',
-              'filename': 'visionmmprojf16.gguf',
-              'path': projector.path,
-              'artifact_type': 'mmproj',
-              'package_model_ids': [modelId],
-            },
-            {
               'model_id': 'mmproj-qwen.gguf',
               'filename': 'mmproj-qwen.gguf',
-              'path': secondProjector.path,
+              'path': projector.path,
               'artifact_type': 'mmproj',
-              'package_model_ids': [modelId, secondModelId],
+              'package_model_ids': [secondModelId],
             },
             {
               'model_id': 'mmproj-unpaired.gguf',
@@ -357,67 +346,66 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Vision projectors'), findsOneWidget);
-      final dialogScrollable = find.descendant(
-        of: find.byType(AlertDialog),
-        matching: find.byType(Scrollable),
-      ).first;
-      final unpairedProjectorFinder = find.byKey(
-        ValueKey<String>(
-          'local-gguf-projector-${looseProjector.path}',
-        ),
-      );
-      await tester.scrollUntilVisible(
-        unpairedProjectorFinder,
-        160,
-        scrollable: dialogScrollable,
-      );
-      final unpairedTile = tester.widget<ListTile>(unpairedProjectorFinder);
-      expect(unpairedTile.enabled, isFalse);
-
-      final pairedProjectorFinder = find.byKey(
-        ValueKey<String>('local-gguf-projector-${projector.path}'),
-      );
-      await tester.scrollUntilVisible(
-        pairedProjectorFinder,
-        160,
-        scrollable: dialogScrollable,
-      );
-      expect(tester.widget<ListTile>(pairedProjectorFinder).enabled, isTrue);
-      final secondProjectorFinder = find.byKey(
-        ValueKey<String>('local-gguf-projector-${secondProjector.path}'),
-      );
-      await tester.scrollUntilVisible(
-        secondProjectorFinder,
-        160,
-        scrollable: dialogScrollable,
-      );
-      expect(tester.widget<ListTile>(secondProjectorFinder).enabled, isTrue);
-      await tester.tap(secondProjectorFinder);
-      await tester.pump();
+      expect(find.text('Text & conversation'), findsOneWidget);
+      expect(find.text('Image understanding'), findsOneWidget);
       expect(
-        find.text('Choose main model for mmproj-qwen.gguf'),
+        find.byKey(const ValueKey<String>('local-provider-picker-search')),
         findsOneWidget,
       );
-      await tester.tap(
+      expect(
         find.byKey(
           ValueKey<String>(
-            'projector-main-model-${secondProjector.path}-$secondModelId',
+            'local-provider-choice-${ProviderDefinitionService.localGgufProviderId(modelId: secondModelId)}-vision',
           ),
         ),
+        findsOneWidget,
       );
+      expect(
+        find.byKey(
+          ValueKey<String>(
+            'local-provider-choice-${ProviderDefinitionService.localGgufProviderId(modelId: secondModelId)}-text',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          ValueKey<String>(
+            'local-gguf-projector-${looseProjector.path}',
+          ),
+        ),
+        findsNothing,
+      );
+      expect(find.text('mmproj-unpaired.gguf'), findsNothing);
+
+      final visionChoice = find.byKey(
+        ValueKey<String>(
+          'local-provider-choice-${ProviderDefinitionService.localGgufProviderId(modelId: secondModelId)}-vision',
+        ),
+      );
+      final dialogScrollable = find.descendant(
+        of: find.byType(AlertDialog).first,
+        matching: find.byType(Scrollable),
+      ).first;
+      await tester.scrollUntilVisible(
+        visionChoice,
+        120,
+        scrollable: dialogScrollable,
+      );
+      await tester.tap(visionChoice);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
       expect(createdPayload, isNotNull);
       expect(createdPayload!['provider_type'], 'local');
-      expect(createdPayload!['id'], contains('mmproj-qwen'));
       expect(createdPayload!['configuration']['model_path'], secondModel.path);
       expect(
         createdPayload!['configuration']['mmproj_path'],
-        secondProjector.path,
+        projector.path,
       );
       expect(createdPayload!['display_name'], contains(secondModelId));
+      expect(createdPayload!['capabilities'], contains('chat'));
+      expect(createdPayload!['capabilities'], contains('text-generation'));
       expect(createdPayload!['capabilities'], contains('vision'));
       expect(createdPayload!['capabilities'], contains('image-input'));
       expect(tester.takeException(), isNull);
