@@ -1,3 +1,7 @@
+### Selected Chat chip accessibility regression setup — 2026-11-18
+
+The selected-model chip exposes an explicit semantics label in production. Widget regressions that query it with `find.bySemanticsLabel` must enable the semantics tree with `tester.ensureSemantics()` and dispose the returned handle during teardown. This preserves the accessibility assertion rather than weakening it. Test-only commit: `a5cabfba572d2b56d35e7a00c965a78b8a6e4af0`; local revalidation pending.
+
 ### Vision selected-model chip Widget assertion — 2026-11-18
 
 The selected Vision model chip is validated through its stable Provider-keyed `ChatModelChip` contract: `specialty.id == 'vision'` and `taskRoleSummary == 'Image understanding'`. Widget tests must not assert that the rendered phrase occurs exactly once globally, because the specialty/task-role presentation can expose repeated Text widgets. The accessible chip label remains `model name, Image understanding`. Test-only correction: `54eb52a183d9a93c4826fad81326af583ae65b3d`; local revalidation pending.
