@@ -1,3 +1,7 @@
+### Desktop Chat source repair — 2026-11-18
+
+The model-label update previously expanded `desktop/lib/main.dart` with duplicated widget/class sections and malformed multiline regular expressions. The file was restored from the last known-good parent snapshot and the intended label normalization was reapplied in the existing `_providerModelLabel` method only. GGUF labels prefer the configured main-model path basename and omit quantization/instruction/file metadata. Local formatter, focused test, analyzer and visual QA remain pending.
+
 ### Selected model chip naming — 2026-11-18
 
 Selected-model chips use a short, human-readable model name on line one and the assigned task specialty on line two. For GGUF Providers, Desktop prefers the configured main-model filename and removes repository namespace, file extension, instruction/quantization tags and package/projector metadata. The accessible label follows the same concise `model name, specialty` format. Provider IDs and exact paths remain unchanged for selection and dispatch. Local Flutter validation and visual QA pending.
