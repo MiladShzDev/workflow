@@ -296,7 +296,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
                       slug.length > 70 ? slug.substring(0, 70) : slug;
                   return ListTile(
                     key: ValueKey<String>(
-                      'local-gguf-projector-$projectorFilename',
+                      'local-gguf-projector-$projectorPath',
                     ),
                     enabled: canSelect,
                     leading: const Icon(Icons.image_search_outlined),
