@@ -98,3 +98,8 @@ Capability metadata has three separate meanings: declared, verified and executab
 ## 8. Implementation boundary
 
 This Desktop batch changes task-role selection, deterministic text/vision routing, and exposes the already implemented local image-generation workflow in the Composer. It does not add Backend inference adapters or claim new runtime modalities. Speech/audio/video/embeddings and other unsupported adapters remain separate protocol/implementation batches.
+
+
+## Developer-reported focused validation — 2026-11-18
+
+The five selected Flutter test targets passed **105/105** on pulled main revision prefix `d74bf0bc3`. This is evidence for the selected test scope only; broader validation is tracked in the Validation Log.
