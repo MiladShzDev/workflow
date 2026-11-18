@@ -1,3 +1,9 @@
+## 2026-11-18 — Repair Provider service parse failure and Chat tab overflow
+
+- Removed a duplicated orphaned code fragment after the closing brace of ProviderDefinitionService that caused Dart parse failures and cascading unresolved-member errors.
+- Changed Chat specialty-tab content to a scrollable ListView to prevent vertical overflow in the constrained dialog viewport.
+- Fix commits: `3bab4e5a565e298fbb9bc571907eb93a935816b9` and `dee768a7cb198bd872ee3d1539729cc81cc45676`. Local Flutter revalidation, formatting, analyzer and macOS visual QA remain pending.
+
 ## 2026-11-18 — Prevent cross-family GGUF projector pairing
 
 - Corrected Add Local AI Providers so package co-location alone cannot pair an mmproj with a main model. The main GGUF and projector filename must identify the same family; adjacent-file fallback uses the same guard.
