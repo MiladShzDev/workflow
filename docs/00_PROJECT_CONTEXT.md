@@ -5765,3 +5765,10 @@ Developer-reported local run of the focused eight-file Chat/provider Flutter reg
 - Commits: implementation `dab34e6a93390996c2ad17d72b05456d43381be3`; regression `fe316be9e755b2f0fbfcbc915a69cf0c1b08b363`; Desktop docs `436203f9ad89a87c75c9c72f23b4a7dc8799db96`; protocol `fbb6b0f8af829e316df58eb09c2baf1f82ef260e`; validation log `7dc9628d90914243261d985dc2b509786aa8dbac`; changelog `9f3cbc5d5ec15a9e311866ced2170fba9e59b161`.
 - The developer's 10/10 focused Flutter result predates this correction. Re-run the focused suite on the new main revision; no post-change PASS is claimed.
 
+## 2026-11-18 — Nested managed GGUF Vision projector support (LOCAL VALIDATION PENDING)
+
+- Corrected the package-association follow-up after the developer's local focused Flutter run reported 9 passed / 1 failed: Provider creation still rejected a nested projector as non-adjacent, and Backend Vision inference had the same immediate-directory-only assumption.
+- Desktop now resolves exactly one non-empty regular projector recursively within the main model package, rejects symlinks/out-of-package paths, and allows explicit selection only when it matches that unique package-scoped result. Backend uses matching recursive package-scoped discovery and preserves ambiguity/missing/projector-size checks.
+- Added Desktop service and Backend inference regressions for nested projectors. Updated local setup, GGUF inference, chat attachment and model-selection contracts.
+- Source/test commits: `342b6b47a0e27452db4d27d4f8e4685efa0503f7`, `44426e80af698abf4ed5d6440d732b7d0d2feb5a`, `06323d3ac95a94edcfff3a93e2d226ad27664f85`, `a394db0174ac3640f502e99470d5dc0af8b84ab2`, `1faa1a6d1b1509d23e0bb731f86a765057516857`, `c4d0443e2859ca87c9ecb9b5225097f53a4446f4`, `fd042a2a5ef214f6d062db5ec2bd4e24080a22e8`, `13c636065850828928b8c0157c1af6a2b74bb149`; contract/docs commits recorded in `docs/history/CHANGELOG.md`.
+- The 9/1 failure predates this correction. Flutter, Backend, analyzer/formatter, full suites, visual QA and real-model Vision inference remain unvalidated after these changes.
