@@ -1,3 +1,8 @@
+## 2026-11-18 — Managed GGUF projector inventory focused validation
+
+- Developer-reported macOS Backend regression run passed: `python -m pytest tests/test_native_inference_api.py::ManagedGGUFModelInventoryTests -q` — **3 passed, 1 AnyIO deprecation warning**.
+- This validates the focused inventory test class only; broader Backend validation, Desktop checks and UI visual QA remain separate.
+
 ## 2026-11-18 — Projector inventory test portability correction
 
 - Fixed the projector inventory regression test's relative-path assertion to resolve both filesystem paths before comparison. This handles macOS temporary-directory aliases such as `/var` and `/private/var` without changing production inventory behavior.
