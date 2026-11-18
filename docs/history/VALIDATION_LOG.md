@@ -1,3 +1,9 @@
+## 2026-11-18 — Provider specialty test assertion placement final source review
+
+- A source review immediately after the first correction commit found that the Text assertion block had not actually landed before the tab switch. The attempted edit removed the inserted block while deleting the stale copy. This was caught by re-fetching the committed source before asking for another local run.
+- Corrected the edit: both Text candidate assertions are now visibly before the Vision-tab tap, and the duplicate post-switch assertions are removed. Latest test commit: `fb92614cf10ab8d33cd81bd1acb111eb25e9c3ad`.
+- No production code changed. **Validation remains PENDING** until the developer reruns `flutter test test/screens/provider_panel_dynamic_test.dart` from `desktop/`; formatter and scoped analyzer are also pending.
+
 ## 2026-11-18 — Provider specialty test assertion placement (FAIL; correction committed, rerun pending)
 
 - Developer-reported local command from `desktop/`: `flutter test test/screens/provider_panel_dynamic_test.dart`.
