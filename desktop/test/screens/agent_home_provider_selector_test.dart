@@ -262,13 +262,13 @@ void main() {
       },
       {
         'id': 'local-vision',
-        'display_name': 'Gemma Vision',
+        'display_name': 'google/gemma-3-4b-it-qat-q4_0-gguf:gemma-3-4b-it-q4_0.gguf · mmproj-model-f16-4B',
         'provider_type': 'local',
         'enabled': true,
         'capabilities': ['chat', 'text-generation', 'vision', 'image-input'],
         'configuration': {
           'model_kind': 'gguf',
-          'model_path': '/models/gemma.gguf',
+          'model_path': '/models/gemma-3-4b-it-q4_0.gguf',
           'mmproj_path': '/models/mmproj-gemma.gguf',
         },
       },
@@ -386,7 +386,18 @@ void main() {
     });
     expect(selected, containsAll(['local-model', 'local-vision']));
     expect(find.byKey(const ValueKey<String>('chat-selected-model-rail')), findsOneWidget);
-    expect(find.text('Qwen2.5-7B-Instruct'), findsOneWidget);
+    expect(find.text('Qwen2.5 7B'), findsOneWidget);
+    expect(find.text('Gemma 3 4B'), findsOneWidget);
+    expect(find.text('Image understanding'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel('Gemma 3 4B, Image understanding'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('google/gemma-3-4b-it-qat-q4_0-gguf'),
+      findsNothing,
+    );
+    expect(find.textContaining('mmproj-model-f16-4B'), findsNothing);
     final textModelChip = tester.widget<ChatModelChip>(
       find.byKey(
         const ValueKey<String>('chat-model-chip-local-model'),
