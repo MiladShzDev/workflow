@@ -58,7 +58,9 @@ class GGUFVisionInferenceService:
             raise GGUFVisionInferenceError(str(exc)) from exc
 
     @staticmethod
-    def _resolve_projector(model: Path, projector_path: Any = None) -> tuple[Path, int]:
+    def _resolve_projector(
+        model: Path, projector_path: Any = None
+    ) -> tuple[Path, int]:
         package_root = model.parent.resolve(strict=True)
         if projector_path is not None:
             if not isinstance(projector_path, str) or not projector_path.strip():
@@ -66,7 +68,10 @@ class GGUFVisionInferenceService:
             requested = Path(projector_path)
             if not requested.is_absolute() or requested.is_symlink():
                 raise GGUFVisionInferenceError("mmproj_path_unsafe")
-            if requested.suffix.lower() != ".gguf" or not is_auxiliary_gguf_artifact(requested.name):
+            if (
+                requested.suffix.lower() != ".gguf"
+                or not is_auxiliary_gguf_artifact(requested.name)
+            ):
                 raise GGUFVisionInferenceError("mmproj_path_unsafe")
             try:
                 resolved = requested.resolve(strict=True)
@@ -74,8 +79,12 @@ class GGUFVisionInferenceService:
                 stat = resolved.stat()
             except (OSError, RuntimeError, ValueError) as exc:
                 raise GGUFVisionInferenceError("mmproj_path_unsafe") from exc
-            if (not resolved.is_file() or not os.access(resolved, os.R_OK)
-                    or stat.st_size <= 0 or stat.st_size > _MAX_PROJECTOR_BYTES):
+            if (
+                not resolved.is_file()
+                or not os.access(resolved, os.R_OK)
+                or stat.st_size <= 0
+                or stat.st_size > _MAX_PROJECTOR_BYTES
+            ):
                 raise GGUFVisionInferenceError("mmproj_invalid")
             return resolved, stat.st_size
         candidates: list[Path] = []
