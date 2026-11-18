@@ -18,7 +18,7 @@
 | File class | Formats | Eligible model/runtime | Dispatch |
 |---|---|---|---|
 | UTF-8 text/reference | TXT, Markdown, JSON, CSV, XML, YAML, HTML, CSS, common source files, TOML, INI, LOG, SQL, common build files and text dotfiles | Local GGUF and Local Ollama | Decode strict UTF-8, reject NUL, append JSON-escaped untrusted reference content to the current prompt |
-| Image | JPEG, PNG, WebP | Local GGUF with separately registered adjacent `mmproj` | Existing verified one-shot `llama-server` + main GGUF + unique valid adjacent `mmproj` path (ADR-081); Desktop enables this only for the selected vision-capable Provider |
+| Image | JPEG, PNG, WebP | Local GGUF with separately registered package-scoped `mmproj` | Existing verified one-shot `llama-server` + main GGUF + unique valid package-scoped `mmproj` path (ADR-081); Desktop enables this only for the selected vision-capable Provider |
 | Image | JPEG, PNG, WebP | Local Ollama | Only when the selected model's live `/api/show` response includes `vision`; Backend checks active Request immediately before image-bearing `/api/generate` |
 | Other / unimplemented | PDF, Office, archives, audio, video, GIF, unknown extensions and other binary formats | None currently | Selectable, but sending returns `Not supported` |
 
@@ -27,9 +27,9 @@ Remote/API Providers currently have no ordinary Chat attachment transport contra
 ### GGUF model/projector registration and Composer capability
 
 - The main GGUF and its auxiliary `mmproj` are distinct files. Desktop stores the main file in `configuration.model_path` and the associated sidecar in `configuration.mmproj_path`; the projector is never registered as a second runnable Provider or concatenated into the main model path.
-- A local GGUF Provider is listed under Image understanding only when exactly one regular `.gguf` projector with an `mmproj`/`projector` filename marker exists within its model package directory, including nested subdirectories. Provider management and the `+ Add Model` picker show the sidecar filename separately from the main model. Settings → Providers → Add Local AI Providers also lists discovered projectors as pairing choices; selecting one selects its unique adjacent main model and stores the sidecar path separately. A projector is never registered as a standalone Provider.
+- A local GGUF Provider is listed under Image understanding only when exactly one regular `.gguf` projector with an `mmproj`/`projector` filename marker exists within its model package directory, including nested subdirectories. Provider management and the `+ Add Model` picker show the sidecar filename separately from the main model. Settings → Providers → Add Local AI Providers also lists discovered projectors as pairing choices; selecting one selects its unique associated main model and stores the sidecar path separately. A projector is never registered as a standalone Provider.
 - With that vision-capable Provider explicitly active, attaching a supported image uses the existing GGUF vision endpoint automatically. There is no separate Local Image Mode switch. A GGUF without an associated sidecar rejects image attachments before dispatch.
-- Backend remains authoritative: it revalidates the main model, unique adjacent projector, packaged vision executable and image payload before starting inference. UI metadata does not replace runtime verification.
+- Backend remains authoritative: it revalidates the main model, unique package-scoped projector, packaged vision executable and image payload before starting inference. UI metadata does not replace runtime verification.
 
 ## 3. Local Ollama image request
 
@@ -45,7 +45,7 @@ Ollama first checks the selected model's live `/api/show` capability response. I
 
 ## 4. GGUF image request
 
-GGUF image dispatch remains the ADR-081 flow. Desktop sends the selected image to the local Backend vision endpoint. Backend requires the verified optional vision executable, main model and unique valid adjacent `mmproj`; text-only inference remains on `llama-cli`. Missing, ambiguous, unsafe or invalid projector/runtime conditions are displayed as `Not supported`. Image bytes are not persisted in conversation history.
+GGUF image dispatch remains the ADR-081 flow. Desktop sends the selected image to the local Backend vision endpoint. Backend requires the verified optional vision executable, main model and unique valid package-scoped `mmproj`; text-only inference remains on `llama-cli`. Missing, ambiguous, unsafe or invalid projector/runtime conditions are displayed as `Not supported`. Image bytes are not persisted in conversation history.
 
 ## 5. Computer Use isolation
 
