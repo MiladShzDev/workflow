@@ -69,13 +69,13 @@ void main() {
       isNull,
     );
     await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(
       find.byKey(
         const ValueKey<String>('model-specialty-sidebar-image'),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(
       find.byKey(
         const ValueKey<String>(
@@ -91,11 +91,11 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.tap(
       find.byKey(const ValueKey<String>('chat-model-picker-done')),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(selectedModel, 'local-image-model');
     expect(
       tester.widget<IconButton>(
