@@ -317,6 +317,18 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
                 ],
               ),
             ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(24, 0, 24, 12),
+              child: Text(
+                'Text and image understanding use independent Provider assignments and may use different model families. Only a GGUF main model and its own compatible Vision projector must match.',
+                key: ValueKey<String>('chat-model-role-independence-guidance'),
+                style: TextStyle(
+                  color: MyAgentTokens.textSecondary,
+                  fontSize: 12,
+                  height: 1.4,
+                ),
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: TextField(
