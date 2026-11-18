@@ -1,3 +1,8 @@
+## 2026-11-18 — Finalize active-tab assertion placement
+
+- Follow-up review caught that the first automated edit had removed the newly inserted Text assertions instead of the stale post-switch copy. The test was corrected again and the current source now visibly places both Text candidate assertions before the Vision-tab tap; only Vision assertions remain after the switch.
+- Latest test commit: `fb92614cf10ab8d33cd81bd1acb111eb25e9c3ad`. Test-only; production code is unchanged. Local test, formatter and analyzer remain pending.
+
 ## 2026-11-18 — Move Text assertions before specialty-tab switch
 
 - Corrected the Provider picker Widget regression: Text candidate rows are asserted while the Text `TabBarView` page is active; after switching, only Vision-page assertions are performed. The previous edit had updated the explanatory comment but accidentally left the Text assertions after the switch.
