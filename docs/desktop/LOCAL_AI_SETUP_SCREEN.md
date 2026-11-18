@@ -589,3 +589,8 @@ Developer-reported local validation on pulled revision `9b6cfdb4d`:
 - `flutter analyze lib/screens/provider_panel.dart test/screens/provider_panel_dynamic_test.dart`: PASS — no issues found.
 
 This validates the focused Provider-panel specialty-tab Widget test and the scoped formatting/analyzer checks only. It is not a full Desktop suite or visual/device acceptance result. See `docs/history/VALIDATION_LOG.md`.
+
+
+### Sidebar redesign validation — 2026-11-18
+
+The vertical specialty sidebar, wider Add Local AI Providers dialog and corresponding Widget assertions are committed on `main`. Local Flutter tests, Dart formatting, analyzer and macOS visual QA for this redesigned layout remain **pending**. The earlier 9/9 Provider-panel test and scoped analyzer/formatter evidence apply to the previous TabBar implementation only. See `docs/history/VALIDATION_LOG.md`.
