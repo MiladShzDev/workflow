@@ -197,6 +197,7 @@ class ProviderDefinitionService {
     required String modelId,
     required String modelPath,
     String? projectorPath,
+    String? providerId,
   }) async {
     final normalizedId = modelId.trim();
     final normalizedPath = modelPath.trim();
@@ -227,7 +228,9 @@ class ProviderDefinitionService {
       '-',
     );
     final providerSlug = slug.length > 70 ? slug.substring(0, 70) : slug;
-    final id = 'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}';
+    final id = providerId?.trim().isNotEmpty == true
+        ? providerId!.trim()
+        : 'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}';
     return create(
       id: id,
       displayName: normalizedId,
