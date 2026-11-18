@@ -144,6 +144,32 @@ void main() {
     expect(provider['configuration']['mmproj_path'], projector.path);
   });
 
+  test('list enriches GGUF providers from a nested package projector', () async {
+    final directory = await Directory.systemTemp.createTemp('gguf-nested-vision-list-');
+    addTearDown(() => directory.delete(recursive: true));
+    final model = File('${directory.path}/model.gguf')..writeAsBytesSync([1]);
+    final visionDirectory = Directory('${directory.path}/vision')..createSync();
+    final projector = File('${visionDirectory.path}/mmproj-model.gguf')
+      ..writeAsBytesSync([2]);
+
+    ProviderDefinitionService.setHttpClient(
+      MockClient((request) async => http.Response(jsonEncode({
+        'providers': [{
+          'id': 'nested-gguf',
+          'display_name': 'Nested GGUF',
+          'provider_type': 'local',
+          'enabled': true,
+          'capabilities': ['chat', 'text-generation'],
+          'configuration': {'model_kind': 'gguf', 'model_path': model.path},
+        }],
+      }), 200)),
+    );
+
+    final provider = (await ProviderDefinitionService.list()).single;
+    expect(provider['capabilities'], containsAll(['vision', 'image-input']));
+    expect(provider['configuration']['mmproj_path'], projector.path);
+  });
+
   test('list does not advertise vision when adjacent projector files are ambiguous', () async {
     final directory = await Directory.systemTemp.createTemp('gguf-vision-ambiguous-');
     addTearDown(() => directory.delete(recursive: true));
