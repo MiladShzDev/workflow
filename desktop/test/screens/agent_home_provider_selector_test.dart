@@ -405,7 +405,7 @@ void main() {
         matching: find.byType(Semantics),
       ).first,
     );
-    expect(chipSemantics.label, 'Gemma 3 4B, Image understanding');
+    expect(chipSemantics.properties.label, 'Gemma 3 4B, Image understanding');
     expect(chipSemantics.container, isTrue);
     expect(chipSemantics.explicitChildNodes, isTrue);
     expect(
