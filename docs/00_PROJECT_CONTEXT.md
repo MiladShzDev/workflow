@@ -5827,3 +5827,10 @@ Developer-reported local run of the focused eight-file Chat/provider Flutter reg
 - Developer-reported local focused Flutter regression suite: **105/105 tests passed** across the chat model router, dynamic provider panel, provider definition service, GGUF artifact policy and native inference service.
 - Tested pull fast-forwarded from `761c74a3a` to revision prefix `d74bf0bc3`. This closes only the five selected test targets; full Desktop suite, analyzer/formatter, macOS visual QA and real local inference remain pending.
 - See `docs/history/VALIDATION_LOG.md` for the exact command and evidence.
+
+
+## 2026-11-18 — Specialty tabs in Chat and local Provider model pickers
+
+- Both model pickers now place specialty navigation in a horizontal, scrollable TabBar. Only candidates for the active specialty are rendered; search remains available.
+- Added focused Widget regressions for tab switching and specialty isolation. Local Flutter tests, Dart formatting, analyzer and macOS visual QA remain pending; no PASS is claimed.
+- Details: `docs/desktop/UNIFIED_CHAT_MODEL_SELECTION.md`, `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`; validation: `docs/history/VALIDATION_LOG.md`.
