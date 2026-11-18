@@ -112,6 +112,33 @@ class GGUFVisionInferenceTests(unittest.TestCase):
         self.assertTrue(result["generation_enabled"])
         process.terminate.assert_called_once()
 
+    def test_discovers_unique_projector_in_nested_package_directory(self):
+        nested = Path(self.temp.name) / "vision"
+        nested.mkdir()
+        projector = nested / "visionmmprojf16.gguf"
+        projector.write_bytes(b"nested projector")
+
+        process = _FakeProcess()
+        client = _FakeHttpClient()
+        with patch(
+            "agent.inference.gguf_vision_inference.asyncio.create_subprocess_exec",
+            new=AsyncMock(return_value=process),
+        ) as spawn, patch(
+            "agent.inference.gguf_vision_inference.httpx.AsyncClient",
+            return_value=client,
+        ):
+            asyncio.run(
+                GGUFVisionInferenceService(self.executable).generate(
+                    model_path=str(self.model),
+                    prompt="Describe this",
+                    image=self.image,
+                    image_media_type="image/jpeg",
+                )
+            )
+        args = spawn.await_args.args
+        projector_arg = Path(args[args.index("--mmproj") + 1])
+        self.assertEqual(projector_arg, projector.resolve())
+
     def test_rejects_images_above_pixel_budget(self):
         png = (
             b"\x89PNG\r\n\x1a\n"
