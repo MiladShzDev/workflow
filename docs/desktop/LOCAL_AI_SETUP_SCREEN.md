@@ -1,5 +1,11 @@
 ## 2026-11-18 — Provider definition service syntax correction
 
+## 2026-11-18 — ProviderDefinitionService duplicate-tail correction
+
+- Follow-up macOS test output showed that the earlier cleanup removed only a short duplicate fragment; a second copy of ProviderDefinitionService methods still followed the class terminator. The full orphaned tail is now removed. The canonical methods remain defined once inside the class; no Provider API or projector policy change is intended.
+- Fix commit: b8cdb70d6d0aff9ba754c7cd6fd398adff8e17d3. Re-run the focused Provider service and Provider panel tests plus formatter/analyzer locally before treating this correction as validated.
+
+
 - Removed an orphaned duplicate code fragment left after the service class terminator in `ProviderDefinitionService`. The fragment caused the Dart parser to reject the file and generated cascading errors in otherwise valid static service methods.
 - The valid family-matching implementation remains inside the class. The correction does not change projector matching policy or Provider API behavior.
 - Fix commit: `3bab4e5a565e298fbb9bc571907eb93a935816b9`. Focused local Flutter tests, formatter and analyzer revalidation are pending.
