@@ -1,3 +1,5 @@
+- Added matching guidance to Settings → Providers explaining that a GGUF projector is paired only with its compatible main model, independently of Chat Text/Vision role assignments; added Widget coverage.
+
 ## 2026-11-18 — Clarify independent Chat Text/Vision Provider roles
 
 - Added visible guidance in the Chat model picker that Text and Image understanding roles are independently assigned and may use different model families.
