@@ -1,3 +1,8 @@
+## 2026-11-18 — Chat model chip accessibility test harness correction (LOCAL REVALIDATION PENDING)
+
+- The developer's rerun after commit `881924494` passed the prior ambiguous-text assertion but failed to find the chip's explicit accessibility label. The production `ChatModelChip` already provides a `Semantics(label: ...)`; the focused Widget test simply had not enabled semantics collection.
+- Added `tester.ensureSemantics()` and teardown disposal to the test, preserving the exact accessible-label regression. Test-only commit: `a5cabfba572d2b56d35e7a00c965a78b8a6e4af0`. Local formatter, focused test and analyzer rerun pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Vision selected-model chip assertion follow-up (LOCAL REVALIDATION PENDING)
 
 - Developer-reported `flutter test test/screens/agent_home_provider_selector_test.dart` failed at line 391 because the global `Image understanding` finder matched three Text widgets. Repository review identified an ambiguous presentation-text assertion, not a production routing failure.
