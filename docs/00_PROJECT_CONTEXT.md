@@ -1,7 +1,7 @@
 ## 2026-11-18 — Independent Chat Vision Provider and explicit projector selection (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 - Chat `text` and `vision` roles remain independent: the text Provider can be Gemma while the vision Provider uses a different main GGUF and its own selected `mmproj_path`.
-- Multiple projectors in a package associated with exactly one main GGUF are independently selectable. Each choice creates a distinct Provider; Desktop preserves the exact projector path and passes it through Chat dispatch. Backend validates that exact package-scoped file and does not silently substitute another projector.
+- Multiple projectors in a package are independently selectable when one or more main GGUF candidates are inventoried; if multiple main models exist, Desktop asks the user to select the compatible one. Each projector/model pair creates a distinct Provider; Desktop preserves the exact projector path and passes it through Chat dispatch. Backend validates that exact package-scoped file and does not silently substitute another projector.
 - Legacy Providers without an explicit projector retain conservative unique-projector discovery. Projectors remain auxiliary files, never standalone Providers.
 - Added regression coverage across Provider creation/listing, picker selection, Chat request payload and Backend projector resolution. Local revalidation is pending; see `docs/history/VALIDATION_LOG.md`.
 
