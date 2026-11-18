@@ -254,3 +254,10 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Local executi
 - Nested model snapshot paths are accepted only as safe relative paths. Hugging Face metadata review now returns both LFS SHA-256 and Git `blobId` where available. Non-LFS files are verified using the Git object header `blob <size>\\0`; the downloader also records the computed SHA-256. Resume, cancellation, bounded package size and atomic completion markers remain shared.
 - The MLX-Gen adapter uses only the managed runtime path `runtimes/mlx-gen/bin/mlxgen`, requires release `0.38.0`, and never auto-installs or searches arbitrary PATH. See `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`.
 - Local validation and live Apple Silicon generation remain pending; no runtime/model readiness or end-to-end acceptance is claimed.
+
+### Managed GGUF projector-to-model association
+
+- A projector entry may carry `package_model_ids` from the verified managed-package inventory. Desktop resolves those IDs against the runnable `models` inventory and admits selection only when exactly one main model matches.
+- Package association takes precedence over same-directory adjacency because valid package layouts may place the projector in a nested directory. If package association metadata is absent or empty, Desktop may use the existing strict adjacent-sidecar lookup for loose files.
+- Zero or multiple matching main models remain non-selectable. The projector remains auxiliary inventory and is persisted only as the separate `mmproj_path` of the selected main-model Provider.
+
