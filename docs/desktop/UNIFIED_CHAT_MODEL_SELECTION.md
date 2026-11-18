@@ -35,7 +35,7 @@ Plain text and supported text-file messages dispatch to the exact Provider assig
 
 ## Composer layout
 
-The dark inset surface contains only the prompt field. Selected-model chips, task-role labels, image-model selection, activation guidance, attachment preview and Composer actions sit below that dark surface as siblings inside the glass frame. This keeps model chips visually outside the black prompt field while preserving one glass Composer surface.
+The dark inset surface contains the prompt field and the complete operational control row: attachment, web-search and Computer Use toggles, Add Model, image-model actions, Voice and Send/Cancel. The row stays inside the black surface on both wide and compact layouts. Selected-model chips, task-role labels, activation guidance and attachment/source previews remain separate siblings in the surrounding glass frame; model chips remain outside the black inset.
 
 ## Visual language
 
