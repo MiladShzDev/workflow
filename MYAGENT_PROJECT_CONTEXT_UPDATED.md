@@ -1,3 +1,10 @@
+## 2026-11-18 — Add Local AI Providers mmproj picker (FOCUSED VALIDATION PASS)
+
+- Developer-reported local macOS command from `desktop/`: `flutter test test/screens/provider_panel_dynamic_test.dart test/models/gguf_artifact_policy_test.dart`.
+- Exact result: **10/10 tests passed** (`00:02 +10: All tests passed!`). This closes the focused Provider/mmproj picker regression gate after consolidating the Add Local AI Providers dialog into one scrollable list and updating the Widget test to scroll to off-screen projector rows.
+- The 22-package newer-version notice is informational; no dependency upgrades were made. The terminal output did not include a Git SHA.
+- Full Desktop suite, analyzer/formatter, macOS visual QA and real local inference acceptance remain separate. Evidence: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Provider picker unified scroll surface (SOURCE COMMITTED; VALIDATION PENDING)
 
 - The Add Local AI Providers dialog now places Ollama models, managed Vision projectors, downloaded GGUF models and manual GGUF selection in one scrollable list. Its Widget regression scrolls to off-screen projector rows before asserting and selecting them. Focused Flutter revalidation remains pending; see `docs/history/VALIDATION_LOG.md`.
