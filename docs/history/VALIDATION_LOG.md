@@ -1,3 +1,12 @@
+## 2026-11-18 — GGUF Vision Backend focused regression validation PASS
+
+- Developer-reported local command, run from `backend/` after `git pull --ff-only origin main` advanced the checkout from `0b8b48dc2` to `aff3945b3`:
+  `python -m pytest tests/test_gguf_vision_inference.py tests/test_native_inference_api.py::NativeInferenceGGUFVisionApiTests -q`.
+- Exact terminal result: **15 passed, 1 warning in 0.29s**. Both the GGUF Vision inference tests and the `NativeInferenceGGUFVisionApiTests` class passed.
+- The sole warning is AnyIO's `PytestRemovedIn10Warning`: its plugin imports the deprecated pytest `CallSpec2` alias. It did not fail the run.
+- Evidence provenance: developer-supplied local macOS terminal output. The assistant did not execute pytest.
+- **Status: PASS for these two focused Backend test targets on the pulled `main` revision `aff3945b3`.** Together with the separately recorded 103-test focused Flutter PASS, this closes the reported focused Desktop/Backend regression suites. It does not establish the full Backend/Desktop suites, analyzer/formatter cleanliness, real local GGUF model/image inference, packaged runtime verification, or macOS visual QA.
+
 ## 2026-11-18 — GGUF text/Vision request compile regression revalidation PASS
 
 - Developer-reported local command, run from `desktop/` after `git pull --ff-only origin main` updated the checkout from `9e99cf81f` to `0b8b48dc2`:
