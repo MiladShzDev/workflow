@@ -767,3 +767,11 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 - Both model pickers now place specialty navigation in a horizontal, scrollable TabBar. Only candidates for the active specialty are rendered; search remains available.
 - Added focused Widget regressions for tab switching and specialty isolation. Local Flutter tests, Dart formatting, analyzer and macOS visual QA remain pending; no PASS is claimed.
 - Details: `docs/desktop/UNIFIED_CHAT_MODEL_SELECTION.md`, `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`; validation: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-18 — Repair malformed GGUF family matcher
+
+- Developer macOS build exposed a syntax error in `ProviderDefinitionService.isProjectorForModelFamily`: a replacement had truncated a RegExp expression and merged the following method documentation into the string literal.
+- Replaced the damaged method with a complete fail-closed filename-family matcher and added direct regression coverage: `dolphin3-ollama.gguf` must not pair with `mmproj-Qwen3.8-27B-F16.gguf`; matching Qwen3.8 names must pair.
+- Repair commit: `a6e5ddcfe0d292ad16023cbab707bd04237f437f`; regression test commit: `8d57cecc1459a88e5dbe687f87840e871c4fe3cf`.
+- **Local verification remains pending.** Please pull `main`, run focused Flutter tests and `flutter run -d macos`; no build/test PASS is claimed from this environment.
