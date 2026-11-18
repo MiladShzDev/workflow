@@ -343,7 +343,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
                     subtitle: Text(
                       canSelect
                           ? 'Vision projector · paired with $modelId'
-                          : 'Vision projector · no unique adjacent main model',
+                          : 'Vision projector · no unique main model in this package',
                     ),
                     onTap: canSelect
                         ? () => Navigator.pop(dialogContext, {
