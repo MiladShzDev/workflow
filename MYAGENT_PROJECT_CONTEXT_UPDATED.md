@@ -1,3 +1,7 @@
+## 2026-11-18 — Provider picker unified scroll surface (SOURCE COMMITTED; VALIDATION PENDING)
+
+- The Add Local AI Providers dialog now places Ollama models, managed Vision projectors, downloaded GGUF models and manual GGUF selection in one scrollable list. Its Widget regression scrolls to off-screen projector rows before asserting and selecting them. Focused Flutter revalidation remains pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Managed mmproj selection in Provider settings (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Settings → Providers → Add Local AI Providers now presents discovered `mmproj` files in a dedicated Vision projectors section. Only a projector that is the unique adjacent sidecar for exactly one main GGUF is selectable; selection creates the main model Provider and stores the projector separately in `configuration.mmproj_path`. Unpaired/ambiguous projectors are visible but disabled, and projectors are never standalone Providers.
