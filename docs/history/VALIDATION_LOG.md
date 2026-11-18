@@ -1537,3 +1537,12 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Source review found the previous Vision-navigation test edit had removed the local `pickerList` finder declaration, while a later speech-specialty scrolling section in the same Widget test still referenced it. Restored the finder immediately before the later scroll operation, using the existing stable `chat-model-picker-list` key. This is a test-scope/compile correction; Production code is unchanged.
 - Test-only commit: `24ee8e83ac29cef7bd064b4782ec92ae088dad7b`.
 - **Status: compile FAIL on developer-reported revision; corrected source has not been formatted or rerun.** No PASS is claimed. Next: pull `main`, format the test file, rerun the same four-target Flutter command, then run the scoped analyzer.
+
+
+## 2026-11-18 — Selected Chat model chip assertion disambiguation (DEVELOPER-REPORTED TEST FAIL; TEST FIX COMMITTED; REVALIDATION PENDING)
+
+- Developer reran the four focused Flutter targets after pulling `d23344c62`. The Widget test failed at the selected-model role assertion: `find.text('Text & conversation')` matched two Text widgets.
+- Source review of `ChatModelChip` confirmed the duplicate is intentional: the selected Text chip renders the specialty label and the task-role summary, both with the same text. The prior `findsOneWidget` assertion was therefore ambiguous and did not indicate duplicate Provider chips or a routing defect.
+- Replaced the text finder with a semantic assertion against the keyed `ChatModelChip` for `local-model`, checking `specialty.id == 'text'` and `taskRoleSummary == 'Text & conversation'`. No Production code changed.
+- Test-only commit: `517076149cde6d86277557e06ccc3b9909014d1e`.
+- **Status: focused test FAIL on developer-reported revision; corrected test has not yet been formatted or rerun.** No PASS is claimed. Next: pull `main`, format the test, rerun the four-target Flutter suite, then run scoped analyzer.
