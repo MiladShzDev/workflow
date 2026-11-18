@@ -1,3 +1,8 @@
+## 2026-11-18 — Simplify selected Chat model chip labels
+
+- Selected model chips now show a readable model name and its assigned specialty only; GGUF repository IDs, artifact/projector filenames, quantization tags and generic availability wording are omitted.
+- Added a focused Provider-selector Widget regression using the long Gemma GGUF display-name shape. Model identity, exact Provider assignment and routing remain unchanged. Local validation pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Remove task-routing sentence from Chat glass frame
 
 - Removed the redundant task-routing sentence from the glass Composer frame while retaining selected-model chips, task-role labels and all model assignment/routing behavior.
