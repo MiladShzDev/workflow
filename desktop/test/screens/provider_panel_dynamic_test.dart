@@ -242,6 +242,8 @@ void main() {
         ..createSync();
       final projector = File('${projectorDirectory.path}/visionmmprojf16.gguf')
         ..writeAsBytesSync([4, 5, 6]);
+      final secondProjector = File('${projectorDirectory.path}/mmproj-qwen.gguf')
+        ..writeAsBytesSync([8, 9, 10]);
       final looseProjector = File('${directory.path}/mmproj-unpaired.gguf')
         ..writeAsBytesSync([7, 8, 9]);
       const modelId =
