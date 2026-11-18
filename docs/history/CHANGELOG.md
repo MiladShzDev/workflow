@@ -870,3 +870,8 @@
 
 - Restored the local `pickerList` finder used by the later speech-specialty scrolling assertions after the Vision navigation test refactor. Test-only correction; Production code unchanged.
 - Commit: `24ee8e83ac29cef7bd064b4782ec92ae088dad7b`. Local format/test/analyzer rerun pending.
+
+
+## 2026-11-18 — Make selected Chat model role Widget assertion semantic
+
+- Replaced an ambiguous text-count assertion with direct inspection of the keyed `ChatModelChip`'s specialty and task-role fields. The duplicate rendered label was intentional within one chip. Test-only commit: `517076149cde6d86277557e06ccc3b9909014d1e`; local revalidation pending.
