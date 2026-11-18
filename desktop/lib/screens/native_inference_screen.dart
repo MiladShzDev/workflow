@@ -89,6 +89,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? _storageError;
   String? _storageMessage;
   List<Map<String, dynamic>> _managedModels = const [];
+  List<Map<String, dynamic>> _managedProjectors = const [];
   List<Map<String, dynamic>> _imageGenerationModels = const [];
   bool _loadingImageGenerationModels = false;
   String? _imageGenerationError;
@@ -1235,6 +1236,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   List<Map<String, dynamic>> get _downloadedModelCards => [
         ..._managedModels,
+        ..._managedProjectors.map((projector) => {
+              ...projector,
+              'artifact_type': 'mmproj',
+              'source_kind': 'Managed GGUF package · auxiliary projector',
+            }),
         ..._localOllamaModels.map((model) => {
               ...model,
               'source_kind': 'Ollama installed',
@@ -1316,6 +1322,22 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           onPageChanged: (page) => setState(() => _downloadedModelsPage = page),
           emptyMessage: 'No managed GGUF models yet. Use Load model from this computer or choose a verified artifact in Discovery Models.',
           actionBuilder: (model) {
+            if (model['artifact_type'] == 'mmproj') {
+              final parentModels = model['package_model_ids'];
+              final parentLabel = parentModels is List && parentModels.isNotEmpty
+                  ? parentModels.join(', ')
+                  : 'the downloaded package';
+              return Tooltip(
+                message: 'Auxiliary Vision projector. Used with: $parentLabel. Not a standalone chat model.',
+                child: const Text(
+                  'Vision projector · not runnable',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: MyAgentTokens.textSecondary,
+                  ),
+                ),
+              );
+            }
             final path = model['path'];
             if (path is! String) {
               return const Text('Installed in Ollama', style: TextStyle(fontSize: 11, color: MyAgentTokens.textSecondary));
@@ -2016,9 +2038,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     if (_loadingModels) return;
     setState(() => _loadingModels = true);
     try {
-      final models = await NativeInferenceService.listManagedGgufModels();
+      final inventory = await NativeInferenceService.listManagedGgufInventory();
       if (!mounted) return;
-      setState(() => _managedModels = models);
+      setState(() {
+        _managedModels = inventory['models'] ?? const [];
+        _managedProjectors = inventory['projectors'] ?? const [];
+      });
     } catch (_) {
       // Keep the current downloaded-model inventory when refresh fails.
     } finally {
