@@ -630,3 +630,8 @@
 
 - Fixed the invalid null-aware map-key syntax in `desktop/lib/screens/provider_panel.dart` by using a standard conditional map entry for optional `mmproj_path`.
 - Commit: `0a2e8e34a4b78ee9e14941e37266eddf238d80af`. Local analyzer, tests, and formatting are still pending.
+
+## 2026-11-17 — GGUF sidecar null-aware map cleanup
+
+- Replaced the conditional map entry for `mmproj_path` with the null-aware value syntax (`'mmproj_path': ?projectorPath`) to address the `use_null_aware_elements` analyzer info.
+- Commit: `9874cbc7ccb7fffc40676107441b6237a6dddf5`. Local analyzer, tests, and formatting are pending.
