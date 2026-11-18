@@ -1,3 +1,5 @@
+- The Add Local AI Providers dialog now reinforces that projector pairing is scoped to its compatible GGUF main model and does not couple the Chat roles; a Widget regression covers this copy. Local validation remains pending.
+
 ## 2026-11-18 — Chat Provider role independence clarified in UI
 
 - The Add models to Chat dialog now explicitly explains that Text and Image understanding are independent Provider assignments and may use different model families.
