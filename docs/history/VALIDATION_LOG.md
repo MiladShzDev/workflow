@@ -1273,3 +1273,13 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Evidence provenance: terminal output supplied by the developer. The assistant did not execute Flutter locally. The terminal output did not include a Git SHA, so the exact checked-out revision is not independently established by this evidence.
 - Scope limitation: this is not a full Desktop test-suite, analyzer, formatter, macOS visual-QA, or end-to-end local inference acceptance result.
 - **Status: focused Provider/mmproj Flutter regression gate PASS (10).**
+
+## 2026-11-18 — Managed projector package-association correction (LOCAL REVALIDATION PENDING)
+
+- Developer-reported focused Flutter command immediately before this correction: `flutter test test/screens/provider_panel_dynamic_test.dart test/models/gguf_artifact_policy_test.dart` — **10 tests passed** (`00:02 +10: All tests passed!`). This validates the preceding picker/list implementation only, not the package-association correction below.
+- Repository review identified why the projector can remain disabled despite appearing in the list: Backend inventory returns package projectors with `package_model_ids`, including nested projectors, while Desktop previously attempted to pair every projector only by same-directory adjacency. The Backend's package inventory can place the main GGUF at package root and the projector in a nested directory.
+- Desktop now resolves non-empty `package_model_ids` against the runnable model inventory and enables the projector only when exactly one main model matches. Strict adjacent-file lookup remains the fallback when package association metadata is absent/empty; zero or multiple matches remain disabled.
+- Regression fixture now puts the projector in a nested package subdirectory and supplies its package model ID, so it specifically exercises package-based association rather than adjacency.
+- Commits: implementation `dab34e6a93390996c2ad17d72b05456d43381be3`; regression `fe316be9e755b2f0fbfcbc915a69cf0c1b08b363`; Desktop documentation `436203f9ad89a87c75c9c72f23b4a7dc8799db96`; protocol documentation `fbb6b0f8af829e316df58eb09c2baf1f82ef260e`.
+- **Status: SOURCE + REGRESSION COMMITTED; POST-CORRECTION LOCAL VALIDATION PENDING.** The earlier 10-test PASS is not attributed to these new commits. No analyzer, formatter, full Desktop suite, visual QA, or real inference PASS is claimed.
+
