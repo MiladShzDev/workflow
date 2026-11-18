@@ -873,6 +873,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
 
   String _modelCompatibility(Map<String, dynamic> model) {
+    if (model['artifact_type'] == 'mmproj') {
+      return 'Auxiliary · not runnable';
+    }
     // Device-match metadata is authoritative when it confirms a fit. A RAM
     // miss is evaluated below so oversized-but-potentially-runnable models can
     // be identified as difficult rather than being collapsed into a hard fail.
@@ -984,16 +987,20 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 itemBuilder: (context, index) {
                   final model = visibleModels[index];
                   final modelId = (model['model_id'] ?? model['name'] ?? 'Unknown model').toString();
+                  final displayName = (model['display_name'] ?? modelId).toString();
                   final compatibility = _modelCompatibility(model);
                   final compatibilityColor = switch (compatibility) {
                     'Compatible' => const Color(0xFF39FF14),
                     'Difficult to run' => const Color(0xFFFFC400),
+                    'Auxiliary · not runnable' => MyAgentTokens.textSecondary,
                     _ => const Color(0xFFFF1744),
                   };
                   final description = model['description'] is String &&
                           (model['description'] as String).trim().isNotEmpty
                       ? model['description'] as String
-                      : 'Description unavailable';
+                      : isProjector
+                          ? 'Auxiliary multimodal projector bundled with the related text-generation package. It is not a standalone model.'
+                          : 'Description unavailable';
                   final recommendedArtifact = model['recommended_artifact'];
                   final size = model['size_bytes'] ??
                       model['size'] ??
@@ -1001,7 +1008,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                           ? recommendedArtifact['size_bytes']
                           : null);
                   const sizeLabel = 'Total size';
-                  final taskLabel = ModelCatalogPresentation.taskLabel(model);
+                  final isProjector = model['artifact_type'] == 'mmproj';
+                  final taskLabel = isProjector
+                      ? 'Vision projector'
+                      : ModelCatalogPresentation.taskLabel(model);
                   final taskTextColor = ModelCatalogPresentation.taskTextColor(taskLabel);
                   final trustedPublisher = model['trust_tier'] == 'verified_publisher';
                   final publisherLabel = model['publisher_label'] is String &&
@@ -1060,7 +1070,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            modelId,
+                            displayName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
@@ -1239,6 +1249,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ..._managedProjectors.map((projector) => {
               ...projector,
               'artifact_type': 'mmproj',
+              'display_name': projector['filename'] ?? projector['model_id'],
+              'description': 'Auxiliary multimodal projector bundled with: ${(projector['package_model_ids'] as List?)?.join(', ') ?? 'the downloaded package'}. Not a standalone runnable model.',
               'source_kind': 'Managed GGUF package · auxiliary projector',
             }),
         ..._localOllamaModels.map((model) => {
