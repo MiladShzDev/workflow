@@ -5999,3 +5999,8 @@ Developer-reported Flutter rerun failed because the test attempted to scroll the
 
 - Developer-reported focused test on `2746fa38c` still failed because the exact-string semantics finder found no standalone matching label. The test now uses a regex finder to accommodate the composed/merged Flutter semantics label; direct keyed `ChatModelChip` specialty/task-role assertions remain.
 - Test-only commit: `46f5fd3b224c78baa6531a6869e323e8b6ef36e3`. Validation Log records the failure and pending local rerun. No production behavior changed; no PASS is claimed.
+
+
+### Selected Chat model chip semantics correction — 2026-11-18
+
+A second developer-reported run showed that changing the finder to a regex did not resolve the missing semantics node. The root cause was the outer `Semantics` wrapper not creating an explicit node in the presence of nested InkWell/IconButton semantics. `ChatModelChip` now uses `container: true` and `explicitChildNodes: true` to expose its label/selected state separately and preserve the remove button as a child action. Production commit: `ff1b98ec0f6f6e769a69c287be10c0c08cf29027`; exact-label test revalidation pending.
