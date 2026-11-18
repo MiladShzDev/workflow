@@ -1,3 +1,8 @@
+## 2026-11-18 — Restore stable Chat picker scroll target
+
+- Added the `chat-model-picker-list` key to the active Provider specialty results `ListView`, restoring the Widget test's stable scroll target for reaching off-screen Vision candidates. No selection, capability filtering or routing behavior changed.
+- Source commit: `8b254b28ad372e622e870238b5349b846c5143c3`. Local test, formatter and analyzer rerun remain pending; see Validation Log.
+
 ## 2026-11-18 — Correct multi-specialty Provider picker regression
 
 - Updated the Chat model picker Widget test to reflect the vertical specialty navigation: a Provider with multiple capabilities appears once in each specialty page when that page is active, not twice in one simultaneously mounted list. The test now switches Text → Coding → Text and checks each eligibility path; the code-execution-only candidate remains non-selectable.
