@@ -686,3 +686,9 @@
 - Added a Widget regression with a nested projector path and package association metadata.
 - Implementation: `dab34e6a93390996c2ad17d72b05456d43381be3`; test: `fe316be9e755b2f0fbfcbc915a69cf0c1b08b363`. Post-change local Flutter validation is pending.
 
+## 2026-11-18 — Support nested GGUF Vision projectors throughout selection and inference
+
+- Fixed the mismatch where the managed picker accepted a package-associated nested projector but Desktop Provider creation still required an adjacent file. Desktop now resolves the unique regular projector recursively within the main model package.
+- Backend GGUF Vision inference now applies the same package-scoped recursive discovery, rejecting symlinks, outside-root resolutions, missing/ambiguous files and invalid sizes.
+- Added focused Desktop Provider-creation and Backend inference regressions for nested projectors. Local validation is pending.
+- Implementation/test commits: `342b6b47a0e27452db4d27d4f8e4685efa0503f7`, `44426e80af698abf4ed5d6440d732b7d0d2feb5a`, `06323d3ac95a94edcfff3a93e2d226ad27664f85`, `a394db0174ac3640f502e99470d5dc0af8b84ab2`, `1faa1a6d1b1509d23e0bb731f86a765057516857`, `c4d0443e2859ca87c9ecb9b5225097f53a4446f4`. See Validation Log for exact failure evidence and pending gates.
