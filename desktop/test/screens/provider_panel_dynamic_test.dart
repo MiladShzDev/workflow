@@ -360,6 +360,23 @@ void main() {
       expect(find.byKey(const ValueKey<String>('local-provider-specialty-text')), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('local-provider-specialty-vision')), findsNothing);
 
+      expect(
+        find.byKey(
+          ValueKey<String>(
+            'local-provider-choice-${ProviderDefinitionService.localGgufProviderId(modelId: secondModelId)}-text',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          ValueKey<String>(
+            'local-provider-choice-${ProviderDefinitionService.localGgufProviderId(modelId: dolphinModelId)}-text',
+          ),
+        ),
+        findsOneWidget,
+      );
+
       // TabBarView keeps only the active specialty page in the widget tree.
       // Switch only after asserting the Text candidates on the active page.
       final visionTab = find.text('Image understanding').last;
@@ -379,22 +396,6 @@ void main() {
         find.byKey(
           ValueKey<String>(
             'local-provider-choice-${ProviderDefinitionService.localGgufProviderId(modelId: secondModelId)}-vision',
-          ),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(
-          ValueKey<String>(
-            'local-provider-choice-${ProviderDefinitionService.localGgufProviderId(modelId: secondModelId)}-text',
-          ),
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(
-          ValueKey<String>(
-            'local-provider-choice-${ProviderDefinitionService.localGgufProviderId(modelId: dolphinModelId)}-text',
           ),
         ),
         findsOneWidget,
