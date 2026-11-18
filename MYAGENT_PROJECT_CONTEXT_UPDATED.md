@@ -1,3 +1,8 @@
+## 2026-11-18 — Provider specialty test placement re-reviewed
+
+- Post-commit source inspection caught an error in the first corrective edit: it had removed the inserted Text assertions while deleting the old post-switch assertions. This was fixed before requesting another developer run.
+- Current test source has both Text candidate assertions before the Vision-tab tap and Vision assertions after it. Latest test commit: `fb92614cf10ab8d33cd81bd1acb111eb25e9c3ad`. Local rerun, formatter and analyzer remain pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Provider specialty test assertion placement correction
 
 - Developer-reported rerun on `041fb508c` confirmed the prior test edit was incomplete: the comment said Text assertions were before the Vision switch, but the actual assertions remained after it. `TabBarView` had correctly removed inactive Text-page children, causing the failure.
