@@ -1,3 +1,9 @@
+## 2026-11-18 — Chat image-generation model selection moved into Add Model (LOCAL VALIDATION PENDING)
+
+- Chat → Add Model → Image generation & editing now lists downloaded local image-generation models and selects the exact model revision for the active conversation.
+- Removed the image-model dropdown and No image model hint from the Composer. Generate/Edit remains gated on explicit selection; Image understanding remains a separate Vision Provider assignment.
+- Added focused Widget regression coverage. Source/test commit SHAs, commands and pending local validation: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Chat Composer operational controls placement (LOCAL VALIDATION PENDING)
 
 - Moved the full operational control row into the black prompt inset beneath the input: attachment, web search, Computer Use, Add Model, image controls, Voice and Send/Cancel.
