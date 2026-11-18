@@ -1,3 +1,9 @@
+## 2026-11-18 — Provider service parser and Chat specialty overflow follow-up
+
+- Removed the orphaned duplicate code fragment after ProviderDefinitionService's closing brace that caused Dart compilation failures.
+- Replaced the Chat specialty tab's non-scrollable content Column with a ListView to avoid a 7 px vertical overflow in the constrained dialog viewport.
+- Fixes committed directly on `main`: service `3bab4e5a565e298fbb9bc571907eb93a935816b9`; Chat UI `dee768a7cb198bd872ee3d1539729cc81cc45676`. Local focused tests, formatter/analyzer and macOS visual QA remain pending. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Prevent cross-family GGUF projector pairing
 
 - Add Local AI Providers now requires both package association and matching model-family identity before pairing a main GGUF with an mmproj. Package co-location alone is insufficient; adjacent fallback is also family-gated.
