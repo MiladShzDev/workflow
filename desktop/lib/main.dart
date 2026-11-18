@@ -3356,7 +3356,35 @@ class AgentHome extends StatelessWidget {
     if (label.contains('/')) label = label.split('/').last.trim();
 
     label = label.replaceFirst(
-      RegExp(r'\\.(?:safetensors|gguf|ggml|onnx|bin|pth|pt)
+      RegExp(r'\.(?:safetensors|gguf|ggml|onnx|bin|pth|pt)$', caseSensitive: false),
+      '',
+    );
+    label = label.replaceFirst(
+      RegExp(r'-(?:(?:qat|iq|awq|gptq)-)?q[0-9]+(?:_[0-9]+)?(?:_[a-z]+)?$', caseSensitive: false),
+      '',
+    );
+    label = label.replaceFirst(
+      RegExp(r'-(?:it|instruct|chat|gguf|ggml)$', caseSensitive: false),
+      '',
+    );
+
+    final words = label
+        .split(RegExp(r'[-_\s]+'))
+        .where((word) => word.isNotEmpty)
+        .map((word) {
+          final lower = word.toLowerCase();
+          if (RegExp(r'^[0-9]+b$').hasMatch(lower)) {
+            return '\${lower.substring(0, lower.length - 1)}B';
+          }
+          if (RegExp(r'^[0-9]+[bm]$').hasMatch(lower)) {
+            return lower.substring(0, lower.length - 1) +
+                lower.substring(lower.length - 1).toUpperCase();
+          }
+          return '\${lower[0].toUpperCase()}\${lower.substring(1)}';
+        })
+        .toList(growable: false);
+    return words.isEmpty ? 'Local model' : words.join(' ');
+  }
 
   bool get _showConversation =>
       conversationStarted ||
