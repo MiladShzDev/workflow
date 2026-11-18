@@ -383,6 +383,7 @@ class NativeInferenceGGUFVisionApiTests(unittest.TestCase):
         import base64
         return {
             "model_path": "/tmp/gemma-3-4b-it-q4_0.gguf",
+            "mmproj_path": "/tmp/package/mmproj-qwen.gguf",
             "prompt": "Describe this image",
             "image_base64": base64.b64encode(b"\xff\xd8\xffimage").decode("ascii"),
             "image_media_type": "image/jpeg",
@@ -433,6 +434,7 @@ class NativeInferenceGGUFVisionApiTests(unittest.TestCase):
         self.assertEqual(response.json()["response"], "A mountain landscape.")
         kwargs = generate.await_args.kwargs
         self.assertEqual(kwargs["model_path"], "/tmp/gemma-3-4b-it-q4_0.gguf")
+        self.assertEqual(kwargs["mmproj_path"], "/tmp/package/mmproj-qwen.gguf")
         self.assertEqual(kwargs["image"], b"\xff\xd8\xffimage")
         self.assertEqual(kwargs["image_media_type"], "image/jpeg")
 
