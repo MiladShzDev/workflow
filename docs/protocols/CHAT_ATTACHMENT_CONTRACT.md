@@ -18,7 +18,7 @@
 | File class | Formats | Eligible model/runtime | Dispatch |
 |---|---|---|---|
 | UTF-8 text/reference | TXT, Markdown, JSON, CSV, XML, YAML, HTML, CSS, common source files, TOML, INI, LOG, SQL, common build files and text dotfiles | Local GGUF and Local Ollama | Decode strict UTF-8, reject NUL, append JSON-escaped untrusted reference content to the current prompt |
-| Image | JPEG, PNG, WebP | Local GGUF with separately registered package-scoped `mmproj` | Existing verified one-shot `llama-server` + main GGUF + unique valid package-scoped `mmproj` path (ADR-081); Desktop enables this only for the selected vision-capable Provider |
+| Image | JPEG, PNG, WebP | Local GGUF with separately registered package-scoped `mmproj` | Existing verified one-shot `llama-server` + vision-role main GGUF + exact valid package-scoped `mmproj` path (ADR-081); Desktop enables this only for the independently selected vision Provider |
 | Image | JPEG, PNG, WebP | Local Ollama | Only when the selected model's live `/api/show` response includes `vision`; Backend checks active Request immediately before image-bearing `/api/generate` |
 | Other / unimplemented | PDF, Office, archives, audio, video, GIF, unknown extensions and other binary formats | None currently | Selectable, but sending returns `Not supported` |
 
@@ -27,9 +27,9 @@ Remote/API Providers currently have no ordinary Chat attachment transport contra
 ### GGUF model/projector registration and Composer capability
 
 - The main GGUF and its auxiliary `mmproj` are distinct files. Desktop stores the main file in `configuration.model_path` and the associated sidecar in `configuration.mmproj_path`; the projector is never registered as a second runnable Provider or concatenated into the main model path.
-- A local GGUF Provider is listed under Image understanding only when exactly one regular `.gguf` projector with an `mmproj`/`projector` filename marker exists within its model package directory, including nested subdirectories. Provider management and the `+ Add Model` picker show the sidecar filename separately from the main model. Settings → Providers → Add Local AI Providers also lists discovered projectors as pairing choices; selecting one selects its unique associated main model and stores the sidecar path separately. A projector is never registered as a standalone Provider.
+- Text and Vision are independent conversation task roles. The selected Text Provider is not used to infer, constrain or replace the selected Vision Provider. A local GGUF Vision Provider binds its own main model and exact `mmproj_path`; the projector remains an auxiliary artifact, not a standalone Provider. Settings → Providers → Add Local AI Providers lists discovered projectors as pairing choices when the package inventory identifies exactly one main GGUF. Multiple projectors in that package are individually selectable and each selection is retained as its own Provider configuration.
 - With that vision-capable Provider explicitly active, attaching a supported image uses the existing GGUF vision endpoint automatically. There is no separate Local Image Mode switch. A GGUF without an associated sidecar rejects image attachments before dispatch.
-- Backend remains authoritative: it revalidates the main model, unique package-scoped projector, packaged vision executable and image payload before starting inference. UI metadata does not replace runtime verification.
+- Backend remains authoritative: it revalidates the main model, the exact selected regular/readable package-scoped projector, packaged vision executable and image payload before starting inference. An invalid explicit projector fails closed; Backend does not substitute another sidecar. UI metadata does not replace runtime verification.
 
 ## 3. Local Ollama image request
 
