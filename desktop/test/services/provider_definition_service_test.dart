@@ -74,7 +74,10 @@ void main() {
     ProviderDefinitionService.setHttpClient(
       MockClient((request) async {
         final body = jsonDecode(request.body) as Map<String, dynamic>;
-        expect(body['capabilities'], ['chat', 'text-generation', 'vision', 'image-input']);
+        expect(
+          body['capabilities'],
+          ['chat', 'text-generation', 'vision', 'image-input'],
+        );
         expect(body['configuration']['model_path'], model.path);
         expect(body['configuration']['mmproj_path'], projector.path);
         expect(body['configuration']['body']['model_path'], model.path);
@@ -92,12 +95,17 @@ void main() {
     );
   });
 
-  test('createLocalGguf accepts the unique projector in a nested package folder', () async {
-    final directory = await Directory.systemTemp.createTemp('gguf-nested-vision-');
+  test(
+    'createLocalGguf accepts the unique projector in a nested package folder',
+    () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'gguf-nested-vision-',
+    );
     addTearDown(() => directory.delete(recursive: true));
     final model = File('${directory.path}/gemma-main.gguf')
       ..writeAsBytesSync([1, 2, 3]);
-    final visionDirectory = Directory('${directory.path}/vision')..createSync();
+    final visionDirectory = Directory('${directory.path}/vision')
+      ..createSync();
     final projector = File('${visionDirectory.path}/visionmmprojf16.gguf')
       ..writeAsBytesSync([4, 5, 6]);
 
@@ -144,11 +152,17 @@ void main() {
     expect(provider['configuration']['mmproj_path'], projector.path);
   });
 
-  test('list enriches GGUF providers from a nested package projector', () async {
-    final directory = await Directory.systemTemp.createTemp('gguf-nested-vision-list-');
+  test(
+    'list enriches GGUF providers from a nested package projector',
+    () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'gguf-nested-vision-list-',
+    );
     addTearDown(() => directory.delete(recursive: true));
-    final model = File('${directory.path}/model.gguf')..writeAsBytesSync([1]);
-    final visionDirectory = Directory('${directory.path}/vision')..createSync();
+    final model = File('${directory.path}/model.gguf')
+      ..writeAsBytesSync([1]);
+    final visionDirectory = Directory('${directory.path}/vision')
+      ..createSync();
     final projector = File('${visionDirectory.path}/mmproj-model.gguf')
       ..writeAsBytesSync([2]);
 
