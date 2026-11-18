@@ -1,3 +1,11 @@
+## 2026-11-18 — Specialty picker redesign (LOCAL VALIDATION PENDING)
+
+- User requested replacing the visually unsatisfactory horizontal specialty TabBars with a professional vertical sidebar and widening both picker dialogs.
+- Chat → Add Model and Settings → Providers → Add Local AI Providers now share a themed 224 px specialty sidebar with semantic specialty icons/colors, selected-state styling and live candidate counts. The model-results pane and search are separate from the navigation rail.
+- Both dialogs are responsive and target up to 1040 logical pixels on desktop. Existing Chat role assignment, capability filtering, GGUF projector pairing and manual GGUF file selection remain in place.
+- Source and Widget test commits, plus validation instructions: `docs/history/VALIDATION_LOG.md`.
+- **Local validation is pending.** The previous TabBar test PASS applies only to the earlier UI and does not validate this redesign.
+
 ## 2026-11-18 — Provider specialty TabBar focused validation PASS
 
 - Developer pulled `main` from `d903b3d68` to revision `9b6cfdb4d`.
