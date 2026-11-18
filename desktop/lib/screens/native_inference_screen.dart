@@ -1246,12 +1246,21 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   List<Map<String, dynamic>> get _downloadedModelCards => [
         ..._managedModels,
-        ..._managedProjectors.map((projector) => {
-              ...projector,
-              'artifact_type': 'mmproj',
-              'display_name': projector['filename'] ?? projector['model_id'],
-              'description': 'Auxiliary multimodal projector bundled with: ${(projector['package_model_ids'] as List?)?.join(', ') ?? 'the downloaded package'}. Not a standalone runnable model.',
-              'source_kind': 'Managed GGUF package · auxiliary projector',
+        ..._managedProjectors.map((projector) {
+              final packageModelIds =
+                  (projector['package_model_ids'] as List?)?.whereType<String>().toList() ??
+                      const <String>[];
+              final associationLabel = packageModelIds.isEmpty
+                  ? 'no verified parent model association'
+                  : packageModelIds.join(', ');
+              return {
+                ...projector,
+                'artifact_type': 'mmproj',
+                'display_name': projector['filename'] ?? projector['model_id'],
+                'description':
+                    'Auxiliary multimodal projector; associated model: $associationLabel. Not a standalone runnable model.',
+                'source_kind': 'Managed GGUF package · auxiliary projector',
+              };
             }),
         ..._localOllamaModels.map((model) => {
               ...model,
