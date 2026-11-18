@@ -658,11 +658,6 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
           '${_label(provider)} ${provider['id']} ${specialty.label}'.toLowerCase();
       return query.isEmpty || haystack.contains(query);
     }).toList(growable: false);
-    if (query.isNotEmpty &&
-        !specialty.label.toLowerCase().contains(query) &&
-        matches.isEmpty) {
-      return const SizedBox.shrink();
-    }
     return ListView(
       padding: const EdgeInsets.only(bottom: 14),
       children: [
