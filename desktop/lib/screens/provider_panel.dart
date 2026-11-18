@@ -266,8 +266,10 @@ class _ProviderPanelState extends State<ProviderPanel> {
         }
         final modelPath = model['path'];
         return modelPath is String &&
-            ProviderDefinitionService.findAdjacentProjectorPath(modelPath) ==
-                projectorPath;
+            ProviderDefinitionService.isProjectorPathInPackage(
+              modelPath,
+              projectorPath,
+            );
       }).toList(growable: false);
       if (matchingModels.length == 1) {
         projectorParentModels[projectorPath] = matchingModels.single;
@@ -328,7 +330,10 @@ class _ProviderPanelState extends State<ProviderPanel> {
                   final parentModel = projectorParentModels[projectorPath];
                   final canSelect = parentModel != null;
                   final modelId = parentModel?['model_id']?.toString();
-                  final slug = (modelId ?? '')
+                  final projectorSlug = projectorFilename
+                      .toLowerCase()
+                      .replaceAll(RegExp('[^a-z0-9]+'), '-');
+                  final slug = '${modelId ?? 'model'}-$projectorSlug'
                       .toLowerCase()
                       .replaceAll(RegExp('[^a-z0-9]+'), '-');
                   final providerSlug =
@@ -343,13 +348,13 @@ class _ProviderPanelState extends State<ProviderPanel> {
                     subtitle: Text(
                       canSelect
                           ? 'Vision projector · paired with $modelId'
-                          : 'Vision projector · no unique main model in this package',
+                          : 'Vision projector · no unique compatible main GGUF in this package',
                     ),
                     onTap: canSelect
                         ? () => Navigator.pop(dialogContext, {
                             'id':
                                 'local-gguf-${providerSlug.isEmpty ? 'model' : providerSlug}',
-                            'display_name': modelId,
+                            'display_name': '$modelId · $projectorFilename',
                             'configuration': {
                               'model_kind': 'gguf',
                               'model_path': parentModel!['path'],
