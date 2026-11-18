@@ -148,3 +148,8 @@ The selected-model chip now exposes its label and selected state as an explicit 
 ### Chat chip semantics regression assertion — 2026-11-18
 
 The Widget regression now inspects the keyed chip's own `Semantics` widget and verifies its exact accessible label, explicit container and explicit child-node configuration. It no longer relies on `find.bySemanticsLabel` discovering a node through Flutter's merged test semantics tree. The nested remove action remains a separate child semantics node. Local revalidation pending.
+
+
+### Semantics widget property access correction — 2026-11-18
+
+The keyed chip semantics regression reads the configured accessible label from `Semantics.properties.label` (the Flutter widget's public properties object), while continuing to assert the explicit container and child-node flags. Local revalidation pending.
