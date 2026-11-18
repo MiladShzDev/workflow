@@ -1,3 +1,8 @@
+## 2026-11-18 — Chat Composer glass-frame guidance removal (LOCAL VALIDATION PENDING)
+
+- Removed the sentence “Text, image understanding and image creation use their assigned models.” from the glass Composer frame. Selected model chips, role labels and routing behavior are unchanged; the no-selection guidance remains available when no model is assigned.
+- Updated the focused Provider-selector Widget regression to assert the sentence is absent. Local Flutter validation, formatter/analyzer and macOS visual QA remain pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Chat specialty picker scroll target correction (LOCAL REVALIDATION PENDING)
 
 - Developer-reported rerun exposed that the active Provider-results `ListView` lacked the `chat-model-picker-list` key used by the Widget test to scroll to Vision candidates. Added the stable key to the Provider specialty list; no runtime selection/routing behavior changed.
