@@ -269,6 +269,8 @@ void main() {
         ..writeAsBytesSync([1, 2, 3]);
       final secondModel = File('${package.path}/qwen-main.gguf')
         ..writeAsBytesSync([11, 12, 13]);
+      final dolphinModel = File('${package.path}/dolphin3-ollama.gguf')
+        ..writeAsBytesSync([14, 15, 16]);
       final projectorDirectory = Directory('${package.path}/vision')
         ..createSync();
       final projector = File('${projectorDirectory.path}/mmproj-qwen.gguf')
@@ -277,6 +279,7 @@ void main() {
         ..writeAsBytesSync([7, 8, 9]);
       const modelId = 'google/gemma-main.gguf';
       const secondModelId = 'Qwen/Qwen3.8-VL-GGUF:qwen-main.gguf';
+      const dolphinModelId = 'dolphin3-ollama.gguf';
       var getCount = 0;
       Map<String, dynamic>? createdPayload;
       Map<String, dynamic> providerFromPayload() => {
@@ -319,6 +322,11 @@ void main() {
               'path': secondModel.path,
               'size_bytes': 3,
             },
+            {
+              'model_id': dolphinModelId,
+              'path': dolphinModel.path,
+              'size_bytes': 3,
+            },
           ],
           'projectors': [
             {
@@ -326,7 +334,7 @@ void main() {
               'filename': 'mmproj-qwen.gguf',
               'path': projector.path,
               'artifact_type': 'mmproj',
-              'package_model_ids': [secondModelId],
+              'package_model_ids': [secondModelId, dolphinModelId],
             },
             {
               'model_id': 'mmproj-unpaired.gguf',
@@ -367,6 +375,22 @@ void main() {
           ),
         ),
         findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          ValueKey<String>(
+            'local-provider-choice-${ProviderDefinitionService.localGgufProviderId(modelId: dolphinModelId)}-text',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          ValueKey<String>(
+            'local-provider-choice-${ProviderDefinitionService.localGgufProviderId(modelId: dolphinModelId)}-vision',
+          ),
+        ),
+        findsNothing,
       );
       expect(
         find.byKey(
