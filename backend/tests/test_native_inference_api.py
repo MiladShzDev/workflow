@@ -624,7 +624,7 @@ class ManagedGGUFModelInventoryTests(unittest.TestCase):
             ["google/gemma-3-4b-it-qat-q4_0-gguf:gemma-3-4b-it-q4_0.gguf"],
         )
         projectors_by_path = {
-            Path(item["path"]).relative_to(models).as_posix(): item
+            Path(item["path"]).resolve().relative_to(models.resolve()).as_posix(): item
             for item in payload["projectors"]
         }
         self.assertEqual(
