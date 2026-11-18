@@ -1,3 +1,11 @@
+## 2026-11-17 — Downloaded mmproj visibility batch (LOCAL VALIDATION PENDING)
+
+- Scope: managed GGUF package inventory, NativeInferenceService inventory parsing, and Local AI Setup → Downloaded Models presentation.
+- Backend now returns verified package projector artifacts separately from runnable models, with package model associations. Desktop renders projector-only cards and blocks the Add to chat action for them.
+- Regression source updated: `backend/tests/test_native_inference_api.py` verifies a completed package exposes its main GGUF in `models` and its `mmproj` in `projectors`; `desktop/test/native_inference_service_test.dart` verifies the separate inventory contract.
+- **Validation status: NOT RUN locally after these changes.** Run the focused Backend API test class, the focused Desktop service test, targeted Dart formatting and analyzer. macOS visual QA is also required to confirm the Downloaded Models card layout.
+- No PASS is claimed. Projectors remain auxiliary artifacts and are not standalone runnable models or Chat Providers.
+
 ## 2026-11-17 — Picker test compile correction
 
 ## 2026-11-17 — Picker test compile correction
