@@ -361,8 +361,24 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(TabBar), findsNothing);
-      expect(find.text('Text & conversation'), findsOneWidget);
-      expect(find.text('Image understanding'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(
+            const ValueKey<String>('local-provider-specialty-sidebar'),
+          ),
+          matching: find.text('Text & conversation'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(
+            const ValueKey<String>('local-provider-specialty-sidebar'),
+          ),
+          matching: find.text('Image understanding'),
+        ),
+        findsOneWidget,
+      );
       expect(
         tester.getSize(
           find.byKey(
