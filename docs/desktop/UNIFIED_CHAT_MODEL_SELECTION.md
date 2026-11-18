@@ -107,3 +107,8 @@ The Chat model-picker Widget test reuses the stable `chat-model-picker-list` key
 ### Selected-model chip role assertion — 2026-11-18
 
 A selected Text `ChatModelChip` renders both its specialty label and task-role summary, which can intentionally be identical. Widget tests should assert the chip's semantic `specialty.id` and `taskRoleSummary` fields rather than assume that the visible phrase occurs exactly once. Test-only commit: `517076149cde6d86277557e06ccc3b9909014d1e`; local revalidation pending.
+
+
+### Speech specialty Widget-test navigation — 2026-11-18
+
+The picker renders one active specialty results list at a time. Tests for Speech-to-text and Text-to-speech must select the `stt` and `tts` sidebar entries respectively, then scope assertions to the active results list. They must not scroll a Text specialty list expecting Speech sections from the former stacked layout. Test-only correction: `8946628c860642168548b69ac9fc950ae9ec93d0`; local revalidation pending.
