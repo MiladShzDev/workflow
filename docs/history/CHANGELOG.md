@@ -1,3 +1,8 @@
+## 2026-11-18 — Repair malformed Desktop Chat source
+
+- Repaired `desktop/lib/main.dart` after the developer's compiler output exposed duplicated UI class declarations and broken regular expressions introduced during model-label work. Restored the last known-good source snapshot and reapplied the model-name normalization as a single helper change.
+- GGUF labels now derive from the configured main-model path and display a concise friendly name; local validation remains pending. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Simplify selected Chat model chip labels
 
 - Selected model chips now show a readable model name and its assigned specialty only; GGUF repository IDs, artifact/projector filenames, quantization tags and generic availability wording are omitted.
