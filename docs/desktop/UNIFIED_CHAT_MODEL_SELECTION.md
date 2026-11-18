@@ -1,3 +1,9 @@
+## 2026-11-18 — Image-generation selection consolidated in Add Model
+
+The Image generation & editing specialty now lists downloaded local image-generation models from the managed inventory. Selecting one stores its exact model ID for the active conversation. The Composer image-model dropdown and its empty No image model hint are removed; Generate/Edit remains gated on an explicit selection. Image understanding remains a separate Provider role.
+
+Add Model now returns both Provider task-role assignments and the selected image-generation model. Focused Widget coverage exercises selecting an image model through the specialty picker and verifies that the Composer dropdown is absent. Local Flutter validation, formatting, analyzer and macOS visual QA remain pending.
+
 ### Sidebar validation follow-up — 2026-11-18
 
 The first developer-reported local run of the shared sidebar redesign exposed an ambiguous Provider-panel test finder: the specialty label appears both in the navigation rail and as the active results heading. The Provider Widget test now scopes navigation-label assertions to the sidebar subtree. The shared sidebar separator callback was also simplified to use Dart's wildcard parameter. Commits: `959d6373ee88a81d05ed20947e7743da678ab038` and `2519e7c9d4977ea5ba9133d05e8cee7c1582ad51`. Focused rerun and analyzer validation remain pending.
@@ -18,7 +24,7 @@ The Add models to Chat dialog explicitly explains that Text & conversation and I
 
 The Composer owns three model-selection surfaces:
 1. **Add Model action** — a compact outlined action in the existing Composer toolbar.
-2. **Specialty picker dialog** — searchable, scrollable groups. Sections are stable even when empty. Each model row shows its display name, provider/local marker, capability summary and whether this Chat build can execute it. The Coding section remains informational until a dedicated coding task control exists.
+2. **Specialty picker dialog** — searchable, scrollable groups. Sections are stable even when empty. Text/Vision rows represent enabled Providers; the Image generation & editing section is populated from the downloaded local image-generation inventory and selects one exact model revision. Image-generation inventory entries are not treated as Text/Vision Providers. The Coding section remains informational until a dedicated coding task control exists.
 3. **Selected model rail** — wrapping specialty-coloured chips immediately below (outside) the dark prompt input, while remaining inside the surrounding glass Composer frame. Each selected Provider is assigned to one or more task roles. All assigned models remain available; the next operation uses the exact model assigned to its task role.
 
 ## State ownership
@@ -31,11 +37,11 @@ Use canonical Provider capability IDs. One Provider can be displayed in multiple
 
 ## Execution compatibility
 
-Plain text and supported text-file messages dispatch to the exact Provider assigned to `text`. Image attachments dispatch to the exact local Provider assigned to `vision`; a GGUF target is eligible only with its separate adjacent `mmproj` sidecar. Image generation/editing is available in the same Composer through a separate exact local image-model selector and the existing native inference/asset lifecycle. It never uses the text Provider endpoint. Speech, audio, video and embeddings groups remain unavailable until their request/response and adapter contracts exist. Computer Use remains separate.
+Plain text and supported text-file messages dispatch to the exact Provider assigned to `text`. Image attachments dispatch to the exact local Provider assigned to `vision`; a GGUF target is eligible only with its separate adjacent `mmproj` sidecar. Image generation/editing uses the exact local model revision selected in Add Model → Image generation & editing and the existing native inference/asset lifecycle. There is no separate image-model dropdown in the Composer, and image generation never uses the text Provider endpoint. Speech, audio, video and embeddings groups remain unavailable until their request/response and adapter contracts exist. Computer Use remains separate.
 
 ## Composer layout
 
-The dark inset surface contains the prompt field and the complete operational control row: attachment, web-search and Computer Use toggles, Add Model, image-model actions, Voice and Send/Cancel. The row stays inside the black surface on both wide and compact layouts. Selected-model chips, task-role labels, activation guidance and attachment/source previews remain separate siblings in the surrounding glass frame; model chips remain outside the black inset.
+The dark inset surface contains the prompt field and the complete operational control row: attachment, web-search and Computer Use toggles, Add Model, Generate/Edit and reuse-image actions, Voice and Send/Cancel. Image model selection is performed only inside Add Model → Image generation & editing; no image-model dropdown is rendered in the Composer. The row stays inside the black surface on both wide and compact layouts. Selected-model chips, task-role labels, activation guidance and attachment/source previews remain separate siblings in the surrounding glass frame; model chips remain outside the black inset.
 
 ## Visual language
 
