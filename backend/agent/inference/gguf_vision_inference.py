@@ -66,15 +66,6 @@ class GGUFVisionInferenceService:
             requested = Path(projector_path)
             if not requested.is_absolute() or requested.is_symlink():
                 raise GGUFVisionInferenceError("mmproj_path_unsafe")
-            try:
-                requested_relative = requested.relative_to(package_root)
-            except ValueError as exc:
-                raise GGUFVisionInferenceError("mmproj_path_unsafe") from exc
-            current = package_root
-            for part in requested_relative.parts[:-1]:
-                current = current / part
-                if current.is_symlink():
-                    raise GGUFVisionInferenceError("mmproj_path_unsafe")
             if requested.suffix.lower() != ".gguf" or not is_auxiliary_gguf_artifact(requested.name):
                 raise GGUFVisionInferenceError("mmproj_path_unsafe")
             try:
