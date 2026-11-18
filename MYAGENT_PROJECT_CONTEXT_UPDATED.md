@@ -948,3 +948,8 @@ The regex finder still found no semantics node on the developer's rerun, so the 
 ### Chat chip semantics test follow-up — 2026-11-18
 
 The `find.bySemanticsLabel` finder continued to return zero matches on `987f621c5`. The Widget regression now verifies the keyed chip's own `Semantics` widget configuration directly: exact label, explicit container and explicit child nodes. Also fixed the informational scoped analyzer lint in `main.dart` using interpolation. Local formatter/test/analyzer rerun pending; no PASS claimed.
+
+
+### Chat chip semantics property access correction — 2026-11-18
+
+The latest developer run found that Flutter's `Semantics` widget does not expose a direct `label` getter. The test now reads `Semantics.properties.label`; container and explicit child-node assertions remain. Local test/analyzer rerun pending; no PASS claimed.
