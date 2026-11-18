@@ -1,3 +1,10 @@
+## 2026-11-18 — Chat operational controls moved into black composer surface (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- Moved the complete action row below the prompt field into the same black inset surface. This includes attachment, web-search, Computer Use, Add Model, image-model/actions, Voice and Send/Cancel controls.
+- Kept selected-model chips, role guidance and attachment/source previews outside the black inset in the surrounding glass frame. Existing callbacks and routing are unchanged.
+- Added a compact-width Widget regression asserting every operational control is a descendant of the black composer surface and that the layout produces no Flutter exception.
+- Local Flutter test, Dart formatting, analyzer, macOS build and manual wide/narrow visual QA have not yet been run. No validation PASS is claimed.
+
 ## 2026-11-18 — GGUF text inference CLI flag correction (SOURCE + REGRESSION COMMITTED; LOCAL BACKEND VALIDATION PENDING)
 
 - Developer reproduced the original Chat failure as `LLAMA_CPP_EXIT_1`. Runtime integrity/status checks passed, and the managed Gemma 3 4B Q4_0 model plus bundled `llama-cli` were present.
