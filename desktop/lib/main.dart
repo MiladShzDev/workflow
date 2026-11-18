@@ -3374,13 +3374,13 @@ class AgentHome extends StatelessWidget {
         .map((word) {
           final lower = word.toLowerCase();
           if (RegExp(r'^[0-9]+b$').hasMatch(lower)) {
-            return '\${lower.substring(0, lower.length - 1)}B';
+            return lower.substring(0, lower.length - 1) + 'B';
           }
           if (RegExp(r'^[0-9]+[bm]$').hasMatch(lower)) {
             return lower.substring(0, lower.length - 1) +
                 lower.substring(lower.length - 1).toUpperCase();
           }
-          return '\${lower[0].toUpperCase()}\${lower.substring(1)}';
+          return lower[0].toUpperCase() + lower.substring(1);
         })
         .toList(growable: false);
     return words.isEmpty ? 'Local model' : words.join(' ');
