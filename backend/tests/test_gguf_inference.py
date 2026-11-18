@@ -36,7 +36,8 @@ class GGUFInferenceTests(unittest.IsolatedAsyncioTestCase):
         args = spawn.await_args.args
         self.assertEqual(args[0], str(self.executable.resolve()))
         self.assertIn(str(self.model.resolve()), args)
-        self.assertIn("--no-conversation", args)
+        self.assertIn("--single-turn", args)
+        self.assertNotIn("--no-conversation", args)
         self.assertEqual(spawn.await_args.kwargs["stdin"], asyncio.subprocess.DEVNULL)
         self.assertNotIn("shell", spawn.await_args.kwargs)
 
