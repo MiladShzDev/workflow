@@ -170,7 +170,8 @@ class GGUFVisionInferenceTests(unittest.TestCase):
         )
 
     def test_rejects_explicit_projector_outside_model_package(self):
-        outside = Path(self.temp.name).parent / "outside-mmproj.gguf"
+        outside_temp = tempfile.TemporaryDirectory()
+        outside = Path(outside_temp.name) / "outside-mmproj.gguf"
         outside.write_bytes(b"outside")
         try:
             with self.assertRaisesRegex(GGUFVisionInferenceError, "mmproj_path_unsafe"):
@@ -184,7 +185,7 @@ class GGUFVisionInferenceTests(unittest.TestCase):
                     )
                 )
         finally:
-            outside.unlink(missing_ok=True)
+            outside_temp.cleanup()
 
     def test_rejects_images_above_pixel_budget(self):
         png = (
