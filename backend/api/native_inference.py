@@ -204,8 +204,9 @@ async def list_managed_gguf_models():
         storage = ManagedInferenceStorage.from_environment()
         root = storage.model_root
         if root.is_symlink() or not root.is_dir():
-            return {"source_kind": "managed_model_store", "models": [], "generation_enabled": False}
+            return {"source_kind": "managed_model_store", "models": [], "projectors": [], "generation_enabled": False}
         models = []
+        projectors = []
         for path in sorted(root.iterdir(), key=lambda item: item.name.lower()):
             try:
                 if path.suffix.lower() != ".gguf" or is_auxiliary_gguf_artifact(path.name) or path.is_symlink() or not path.is_file():
@@ -240,11 +241,13 @@ async def list_managed_gguf_models():
                     for item in manifest.get("gguf_metadata", [])
                     if isinstance(item, dict) and isinstance(item.get("filename"), str)
                 }
+                package_model_ids = []
+                package_projectors = []
                 for entry in manifest["files"]:
                     if not isinstance(entry, dict) or not isinstance(entry.get("filename"), str):
                         continue
                     relative = Path(entry["filename"])
-                    if relative.is_absolute() or ".." in relative.parts or relative.suffix.lower() != ".gguf" or is_auxiliary_gguf_artifact(relative.name):
+                    if relative.is_absolute() or ".." in relative.parts or relative.suffix.lower() != ".gguf":
                         continue
                     artifact = package_root.joinpath(*relative.parts)
                     if artifact.is_symlink() or not artifact.is_file():
@@ -252,17 +255,36 @@ async def list_managed_gguf_models():
                     resolved = artifact.resolve(strict=True)
                     if package_root not in resolved.parents or resolved.stat().st_size != entry.get("size_bytes"):
                         continue
+                    if is_auxiliary_gguf_artifact(relative.name):
+                        package_projectors.append({
+                            "model_id": f"{manifest.get('repo_id')}:{relative.name}",
+                            "filename": relative.name,
+                            "path": str(resolved),
+                            "size_bytes": resolved.stat().st_size,
+                            "source_kind": "managed_model_store",
+                            "artifact_type": "mmproj",
+                            "package_status": manifest.get("status"),
+                        })
+                        continue
+                    model_id = f"{manifest.get('repo_id')}:{relative.name}"
+                    package_model_ids.append(model_id)
                     models.append({
-                        "model_id": f"{manifest.get('repo_id')}:{relative.name}",
+                        "model_id": model_id,
                         "path": str(resolved), "size_bytes": resolved.stat().st_size,
                         "source_kind": "managed_model_store",
                         "package_status": manifest.get("status"),
                         "metadata": metadata_by_name.get(entry["filename"]),
                         "ready": False, "model_loaded": False, "generation_enabled": False,
                     })
+                if package_model_ids:
+                    for projector in package_projectors:
+                        projectors.append({
+                            **projector,
+                            "package_model_ids": package_model_ids,
+                        })
             except (OSError, RuntimeError, ValueError, TypeError, json.JSONDecodeError):
                 continue
-        return {"source_kind": "managed_model_store", "models": models, "generation_enabled": False}
+        return {"source_kind": "managed_model_store", "models": models, "projectors": projectors, "generation_enabled": False}
     except ManagedInferenceStorageError as exc:
         raise HTTPException(status_code=503, detail={"code": str(exc).upper()}) from exc
 
