@@ -932,3 +932,10 @@
 
 - Made each selected Chat model chip an explicit semantics container with explicit child nodes. The chip's accessible label and selected state now have their own semantics node, while the nested remove button retains a separate accessible action.
 - Corrected the Widget test back to an exact accessible-label assertion. Production commit: `ff1b98ec0f6f6e769a69c287be10c0c08cf29027`. Local validation pending.
+
+
+## 2026-11-18 — Stabilize Chat chip semantics regression and clear scoped lint
+
+- Changed the selected Chat chip accessibility regression to assert the exact label and explicit semantics-container configuration directly on the keyed widget, avoiding a test finder that repeatedly returned no node.
+- Replaced string concatenation with interpolation in the local model label helper to address the informational scoped analyzer lint without changing output.
+- Local formatter, focused Widget test and scoped analyzer revalidation pending.
