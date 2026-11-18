@@ -1055,6 +1055,7 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(request.url.path, '/api/v1/native-inference/gguf/vision-generate');
       final body = jsonDecode(request.body) as Map<String, dynamic>;
       expect(body['model_path'], '/app/models/gemma-3-4b-it-q4_0.gguf');
+      expect(body['mmproj_path'], '/app/models/qwen-mmproj.gguf');
       expect(body['prompt'], 'What is in this picture?');
       expect(body['image_media_type'], 'image/jpeg');
       expect(base64Decode(body['image_base64'] as String), image);
@@ -1077,6 +1078,7 @@ Return only the text actually captured by the trusted local observation mechanis
       modelKind: 'gguf',
       model: '',
       modelPath: '/app/models/gemma-3-4b-it-q4_0.gguf',
+      mmprojPath: '/app/models/qwen-mmproj.gguf',
       prompt: 'What is in this picture?',
       imageBytes: image,
       imageMediaType: 'image/jpeg',
