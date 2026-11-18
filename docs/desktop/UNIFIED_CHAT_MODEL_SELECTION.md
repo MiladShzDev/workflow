@@ -133,3 +133,8 @@ The picker renders one active specialty results list at a time. Tests for Speech
 ### Focused Chat picker validation — 2026-11-18
 
 The developer-reported four-target Flutter regression suite passed **21/21 tests** on main revision `e6fe8495362110cadf723f3c1a83765131813291`, covering Chat model routing, image-generation controls, Agent Home Provider selection and unified image-chat controls. The scoped analyzer over six production/test paths reported **No issues found**. The Speech specialty test file was formatted during the handoff (`dart format` reported one file changed); no separate formatter check-only result was supplied. This closes the focused test and scoped analyzer gates only. Full Desktop tests, macOS visual QA and real local image-generation/inference acceptance remain separate. Exact evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+### Selected Chat chip semantics matcher follow-up — 2026-11-18
+
+Flutter's composed semantics tree may expose the chip label as part of a merged label rather than an exact standalone string. The Widget test now uses a regular-expression semantics finder for the intended `Gemma 3 4B, Image understanding` label, while retaining direct assertions on the keyed chip's specialty and task-role fields. Test-only commit: `46f5fd3b224c78baa6531a6869e323e8b6ef36e3`; local revalidation pending.
