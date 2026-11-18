@@ -1,3 +1,9 @@
+## 2026-11-18 — Handle lazy specialty-list rows in Provider Widget test
+
+- Developer-reported rerun on `d903b3d68` failed at the Dolphin3 Text-row assertion. The model row was below the visible viewport in a `ListView`; Flutter lazily builds off-screen children, so an immediate `findsOneWidget` was not a valid existence check. This is distinct from the prior inactive-`TabBarView` assertion issue.
+- Updated the test to assert the initially visible Qwen Text row, scroll the Text specialty's own `Scrollable` until the Dolphin3 row is built, and then assert it. The Vision selection now also scrolls the Vision specialty's own list rather than the first arbitrary `Scrollable` in the dialog. Production code is unchanged.
+- Test commit: `de1f5efa40dab29bc30e1d7cc316a917cf3473f5`. Local focused test, formatter and analyzer are pending.
+
 ## 2026-11-18 — Finalize active-tab assertion placement
 
 - Follow-up review caught that the first automated edit had removed the newly inserted Text assertions instead of the stale post-switch copy. The test was corrected again and the current source now visibly places both Text candidate assertions before the Vision-tab tap; only Vision assertions remain after the switch.
