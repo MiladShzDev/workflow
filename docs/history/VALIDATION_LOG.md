@@ -1,5 +1,12 @@
 ## 2026-11-18 — Provider service syntax and Chat specialty overflow follow-up (SOURCE FIX COMMITTED; LOCAL REVALIDATION PENDING)
 
+## 2026-11-18 — ProviderDefinitionService duplicate-tail parse regression (DEVELOPER-REPORTED FAIL; SOURCE FIX COMMITTED; REVALIDATION PENDING)
+
+- Developer pulled `main` through `5674b57d5` and ran the three focused Flutter targets. `chat_model_router_test.dart` passed **6 tests**. `provider_definition_service_test.dart` and `provider_panel_dynamic_test.dart` both failed to compile because a second copy of ProviderDefinitionService methods remained after the class closing brace at line 449; Dart then reported invalid top-level `static` declarations and unresolved class members. These are one shared source parse failure, not independent UI failures.
+- Removed the entire orphaned duplicate tail, preserving the complete first in-class implementation. Fix commit: b8cdb70d6d0aff9ba754c7cd6fd398adff8e17d3.
+- **Revalidation pending.** The developer must rerun the two previously failing tests and the Chat router test, then run the scoped formatter/analyzer. The reported Chat PASS predates this source correction. No post-fix PASS is claimed.
+
+
 - Developer-reported local Flutter output exposed a malformed duplicate fragment immediately after the closing brace of ProviderDefinitionService. The stray `), '');` plus duplicated family-key statements appeared after the class terminator, causing the parser to treat subsequent methods as top-level declarations and producing cascading `static`, undefined-member and duplicate-declaration errors.
 - Removed only the orphaned trailing fragment; retained the valid in-class `isProjectorForModelFamily` implementation and the remainder of ProviderDefinitionService.
 - The Chat specialty-tab Widget test independently reported a 7 px vertical RenderFlex overflow. Replaced the specialty page's non-scrollable Column with a ListView so rows and guidance can scroll within the bounded TabBarView viewport.
