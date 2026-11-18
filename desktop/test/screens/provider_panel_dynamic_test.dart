@@ -359,8 +359,9 @@ void main() {
       expect(find.text('Image understanding'), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('local-provider-specialty-text')), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('local-provider-specialty-vision')), findsNothing);
+
       // TabBarView keeps only the active specialty page in the widget tree.
-      // Assert Text candidates before switching to Vision.
+      // Switch only after asserting the Text candidates on the active page.
       final visionTab = find.text('Image understanding').last;
       // The specialty TabBar is horizontally scrollable; a text finder can
       // locate an off-screen tab whose center is behind the modal barrier.
