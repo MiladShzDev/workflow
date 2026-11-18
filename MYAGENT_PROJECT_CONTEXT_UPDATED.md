@@ -1,3 +1,8 @@
+## 2026-11-18 — Chat specialty picker scroll target correction (LOCAL REVALIDATION PENDING)
+
+- Developer-reported rerun exposed that the active Provider-results `ListView` lacked the `chat-model-picker-list` key used by the Widget test to scroll to Vision candidates. Added the stable key to the Provider specialty list; no runtime selection/routing behavior changed.
+- Source commit: `8b254b28ad372e622e870238b5349b846c5143c3`. Focused local rerun pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Chat specialty multi-capability test follow-up (LOCAL REVALIDATION PENDING)
 
 - Latest developer test run exposed a stale assertion expecting a multi-capability Provider to appear twice in one specialty page. The redesigned picker mounts only the active specialty; test now navigates Text → Coding → Text and asserts the Provider in each page.
