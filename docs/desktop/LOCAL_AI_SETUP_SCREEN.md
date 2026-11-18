@@ -1,3 +1,9 @@
+## 2026-11-18 — Provider definition service syntax correction
+
+- Removed an orphaned duplicate code fragment left after the service class terminator in `ProviderDefinitionService`. The fragment caused the Dart parser to reject the file and generated cascading errors in otherwise valid static service methods.
+- The valid family-matching implementation remains inside the class. The correction does not change projector matching policy or Provider API behavior.
+- Fix commit: `3bab4e5a565e298fbb9bc571907eb93a935816b9`. Focused local Flutter tests, formatter and analyzer revalidation are pending.
+
 ## 2026-11-18 — Enforce GGUF model-family matching for mmproj pairing
 
 - Package membership and package_model_ids are necessary inventory context, not proof that every GGUF in the package belongs to one model family.
