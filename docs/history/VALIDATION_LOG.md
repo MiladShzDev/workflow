@@ -1,3 +1,10 @@
+## 2026-11-18 — Simplify selected Chat model chip labels (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- `desktop/lib/main.dart` now derives a friendly chip name from the configured GGUF main-model path when available, removes file/repository/package/projector/quantization details, and formats model families such as `gemma-3-4b` as `Gemma 3 4B`.
+- `desktop/lib/widgets/chat_model_selection.dart` now exposes only the model name and assigned specialty in the chip's accessibility label; removed the redundant selected/available phrase and hover tooltip.
+- Updated `agent_home_provider_selector_test.dart` with the supplied long Gemma Provider display-name shape and assertions for the concise model name, specialty and absence of technical metadata. Provider IDs, role assignments and routing are unchanged.
+- Local validation has NOT been run. From `desktop/`, run `dart format lib/main.dart lib/widgets/chat_model_selection.dart test/screens/agent_home_provider_selector_test.dart`, then `flutter test test/screens/agent_home_provider_selector_test.dart`, then `flutter analyze lib/main.dart lib/widgets/chat_model_selection.dart test/screens/agent_home_provider_selector_test.dart`. No PASS is claimed.
+
 ## 2026-11-18 — Remove task-routing guidance from the glass Composer frame
 
 - Removed the sentence “Text, image understanding and image creation use their assigned models.” from the Chat Composer glass frame. Selected-model chips, task-role labels, model assignment and routing behavior are unchanged; the no-selection guidance remains conditional on having no assigned model.
