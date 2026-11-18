@@ -108,8 +108,8 @@ class ChatModelSpecialty {
       capabilityIds: {'image-generation'},
       color: Color(0xFFF472B6),
       icon: Icons.image_outlined,
-      executableInChat: false,
-      unavailableReason: 'Select downloaded local image-generation models using the dedicated Composer image-model control.',
+      executableInChat: true,
+      unavailableReason: '',
     ),
     ChatModelSpecialty(
       id: 'stt',
@@ -407,15 +407,29 @@ class ModelSpecialtySidebar extends StatelessWidget {
   }
 }
 
+class ChatModelSelectionResult {
+  const ChatModelSelectionResult({
+    required this.selectedProviderByTask,
+    required this.selectedImageModelId,
+  });
+
+  final Map<String, String> selectedProviderByTask;
+  final String? selectedImageModelId;
+}
+
 class ChatModelSelectionDialog extends StatefulWidget {
   const ChatModelSelectionDialog({
     super.key,
     required this.providers,
     required this.selectedProviderByTask,
+    this.imageModels = const [],
+    this.selectedImageModelId,
   });
 
   final List<Map<String, dynamic>> providers;
   final Map<String, String> selectedProviderByTask;
+  final List<Map<String, dynamic>> imageModels;
+  final String? selectedImageModelId;
 
   @override
   State<ChatModelSelectionDialog> createState() =>
@@ -426,16 +440,24 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
   final TextEditingController _searchController = TextEditingController();
   late final Map<String, String> _selectedByTask =
       Map<String, String>.from(widget.selectedProviderByTask);
+  String? _selectedImageModelId;
   late String _selectedSpecialtyId;
 
   @override
   void initState() {
     super.initState();
-    _selectedSpecialtyId = widget.selectedProviderByTask.containsKey('text')
-        ? 'text'
-        : widget.selectedProviderByTask.containsKey('vision')
-            ? 'vision'
-            : 'text';
+    _selectedImageModelId = widget.imageModels.any(
+      (model) => model['model_id'] == widget.selectedImageModelId,
+    )
+        ? widget.selectedImageModelId
+        : null;
+    _selectedSpecialtyId = _selectedImageModelId != null
+        ? 'image'
+        : widget.selectedProviderByTask.containsKey('text')
+            ? 'text'
+            : widget.selectedProviderByTask.containsKey('vision')
+                ? 'vision'
+                : 'text';
   }
 
   @override
@@ -466,18 +488,48 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
     }).toList(growable: false);
   }
 
+  List<Map<String, dynamic>> _matchingImageModels(String query) {
+    return widget.imageModels.where((model) {
+      final id = model['model_id'];
+      if (id is! String || id.trim().isEmpty) return false;
+      final haystack = [
+        id,
+        model['repo_id']?.toString() ?? '',
+        model['revision']?.toString() ?? '',
+        'Image generation & editing',
+      ].join(' ').toLowerCase();
+      return query.isEmpty || haystack.contains(query);
+    }).toList(growable: false);
+  }
+
+  String _imageModelLabel(Map<String, dynamic> model) {
+    final repo = model['repo_id']?.toString().trim();
+    final id = model['model_id']?.toString() ?? 'Local image model';
+    final revision = model['revision']?.toString() ?? '';
+    final shortRevision = revision.length > 8
+        ? revision.substring(0, 8)
+        : revision;
+    final name = repo == null || repo.isEmpty ? id : repo;
+    return shortRevision.isEmpty ? name : '$name · $shortRevision';
+  }
+
   @override
   Widget build(BuildContext context) {
     final query = _searchController.text.trim().toLowerCase();
     final viewport = MediaQuery.sizeOf(context);
-    final selectedModelCount = _selectedByTask.values.toSet().length;
-    final selectedRoleCount = _selectedByTask.length;
+    final selectedModelCount =
+        _selectedByTask.values.toSet().length +
+        (_selectedImageModelId == null ? 0 : 1);
+    final selectedRoleCount =
+        _selectedByTask.length + (_selectedImageModelId == null ? 0 : 1);
     final activeSpecialty = ChatModelSpecialty.all.firstWhere(
       (specialty) => specialty.id == _selectedSpecialtyId,
     );
     final specialtyCounts = {
       for (final specialty in ChatModelSpecialty.all)
-        specialty.id: _matchingProviders(specialty, query).length,
+        specialty.id: specialty.id == 'image'
+            ? _matchingImageModels(query).length
+            : _matchingProviders(specialty, query).length,
     };
 
     return Dialog(
@@ -636,7 +688,13 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
                   const SizedBox(width: 8),
                   FilledButton(
                     key: const ValueKey<String>('chat-model-picker-done'),
-                    onPressed: () => Navigator.of(context).pop(_selectedByTask),
+                    onPressed: () => Navigator.of(context).pop(
+                      ChatModelSelectionResult(
+                        selectedProviderByTask:
+                            Map<String, String>.unmodifiable(_selectedByTask),
+                        selectedImageModelId: _selectedImageModelId,
+                      ),
+                    ),
                     child: const Text('Done'),
                   ),
                 ],
@@ -649,6 +707,9 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
   }
 
   Widget _buildSpecialty(ChatModelSpecialty specialty, String query) {
+    if (specialty.id == 'image') {
+      return _buildImageGenerationSpecialty(specialty, query);
+    }
     final matches = widget.providers.where((provider) {
       final providerSpecialties = ChatModelSpecialty.forProvider(provider);
       if (!providerSpecialties.any((item) => item.id == specialty.id)) {
@@ -700,6 +761,97 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildImageGenerationSpecialty(
+    ChatModelSpecialty specialty,
+    String query,
+  ) {
+    final models = _matchingImageModels(query);
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 14),
+      children: [
+        Row(
+          children: [
+            Icon(specialty.icon, size: 17, color: specialty.color),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                specialty.label,
+                style: TextStyle(
+                  color: specialty.color,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            Text(
+              '${models.length}',
+              style: const TextStyle(
+                color: MyAgentTokens.textMuted,
+                fontSize: 11,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        if (models.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(left: 25, bottom: 4),
+            child: Text(
+              query.isEmpty
+                  ? 'No downloaded local image-generation models. Download a model in Local AI Setup first.'
+                  : 'No image-generation models match this search.',
+              key: const ValueKey<String>('chat-image-models-empty'),
+              style: TextStyle(
+                color: MyAgentTokens.textMuted.withValues(alpha: 0.8),
+                fontSize: 11,
+              ),
+            ),
+          )
+        else
+          for (final model in models)
+            _buildImageModelRow(model, specialty),
+      ],
+    );
+  }
+
+  Widget _buildImageModelRow(
+    Map<String, dynamic> model,
+    ChatModelSpecialty specialty,
+  ) {
+    final id = model['model_id'] as String;
+    final selected = _selectedImageModelId == id;
+    final repo = model['repo_id']?.toString() ?? '';
+    final revision = model['revision']?.toString() ?? '';
+    return CheckboxListTile(
+      key: ValueKey<String>('chat-image-model-option-$id'),
+      value: selected,
+      onChanged: (checked) => setState(() {
+        _selectedImageModelId = checked == true ? id : null;
+      }),
+      dense: true,
+      controlAffinity: ListTileControlAffinity.leading,
+      activeColor: specialty.color,
+      contentPadding: const EdgeInsets.only(left: 20, right: 8),
+      title: Text(
+        _imageModelLabel(model),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      subtitle: Text(
+        [
+          'Downloaded local image-generation model',
+          if (revision.isNotEmpty) 'Revision · $revision',
+          if (repo.isNotEmpty) 'Repository · $repo',
+        ].join(' · '),
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          fontSize: 11,
+          color: MyAgentTokens.textMuted,
+        ),
+      ),
     );
   }
 
