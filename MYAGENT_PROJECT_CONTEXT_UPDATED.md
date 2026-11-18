@@ -1,3 +1,8 @@
+## 2026-11-18 — Managed GGUF projector inventory validation
+
+- Developer-reported local macOS command `python -m pytest tests/test_native_inference_api.py::ManagedGGUFModelInventoryTests -q`: **3 passed, 1 AnyIO pytest deprecation warning**.
+- This is a PASS for the focused Backend inventory test class only. Full Backend/Desktop validation and UI visual QA remain separate. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Projector inventory test portability follow-up
 
 - Developer-reported `ManagedGGUFModelInventoryTests` run: **2 passed, 1 failed** due to macOS temporary-directory path aliasing in the new test assertion, not the inventory implementation. Corrected the assertion to resolve both paths before computing the relative path.
