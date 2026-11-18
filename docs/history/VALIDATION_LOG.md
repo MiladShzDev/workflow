@@ -1,3 +1,11 @@
+## 2026-11-18 — Chat specialty picker scroll target key regression (FAIL; source fix committed, rerun pending)
+
+- Developer reran the four focused Flutter test files after pulling `81ab81d4e`. The previous multi-specialty assertion no longer failed; the test progressed to the subsequent Vision-selection step and failed at `agent_home_provider_selector_test.dart:362` because `find.byKey('chat-model-picker-list')` matched zero widgets when `tester.drag` attempted to scroll.
+- Source inspection confirmed `_buildSpecialty` returned the active Provider-results `ListView` without the stable key that the existing Widget test uses as its scroll target. This is a missing testability/accessibility identifier on the intended scrollable, not a missing list or a production interaction regression. Added `ValueKey<String>('chat-model-picker-list')` to that Provider-results `ListView`; the image-inventory list remains separately rendered.
+- Source fix commit: `8b254b28ad372e622e870238b5349b846c5143c3`. No selection/routing behavior changed.
+- **Status: developer-reported run FAIL; source correction committed but not rerun.** No PASS is claimed. The preceding run no longer reported the earlier duplicate-model assertion; that does not establish a full pass.
+- Next commands from `desktop/`: `dart format lib/widgets/chat_model_selection.dart test/screens/agent_home_provider_selector_test.dart`; rerun `flutter test test/models/chat_model_router_test.dart test/widgets/chat_image_generation_controls_test.dart test/screens/agent_home_provider_selector_test.dart test/unified_image_chat_controls_test.dart`; then run the scoped analyzer command recorded in the Add Model validation entry below.
+
 ## 2026-11-18 — Chat specialty multi-capability assertion follow-up (FAIL; test correction committed, rerun pending)
 
 - Developer reran the four focused test files after pulling `1cd58edc6`. The earlier two failures no longer appeared in the supplied output; the run then failed at `agent_home_provider_selector_test.dart:337` because the test expected two visible copies of the same Provider name while the redesigned picker renders only the currently active specialty page.
