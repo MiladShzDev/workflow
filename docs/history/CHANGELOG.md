@@ -1,3 +1,8 @@
+## 2026-11-18 — Projector inventory test portability correction
+
+- Fixed the projector inventory regression test's relative-path assertion to resolve both filesystem paths before comparison. This handles macOS temporary-directory aliases such as `/var` and `/private/var` without changing production inventory behavior.
+- Test-only commit: `f18f1c43bbe0d8ed3b141cd1c631423afbd17f0b`. Local focused revalidation remains pending.
+
 ## 2026-11-17 — Show downloaded mmproj artifacts in Local AI Setup
 
 
