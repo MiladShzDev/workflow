@@ -1520,3 +1520,12 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Updated Widget regressions to verify sidebar navigation, specialty isolation, absence of TabBar widgets and the wider dialog layout.
 - Source commits: Chat picker `ed35568b0a95d5dc5687b138e37f5da5ce170b4c`, interpolation correction `309bbefd23bcb57ca66a427560fcae561a88c92a`, Chat empty-state correction `836f5f4b6d9a2fbc8804de9f98cb67343a586c42`, local Provider picker `2093e7f9d55d4ea1040fbc5f5f7fa8e4c0e598eb`; Widget test commits: Chat `2d1aecd6ffce8d82cf28d3fa62f4dbf14f3a20d4`, Provider `8dd62e6047eaf8b16f818be314c748bc95442b45`.
 - **Validation status: PENDING.** No Flutter test, formatter, analyzer, macOS build or visual acceptance PASS is claimed for this redesign. Developer must pull `main` and run the commands supplied in the handoff.
+
+
+## 2026-11-18 — Chat Vision specialty Widget navigation correction (DEVELOPER-REPORTED FAIL; TEST FIX COMMITTED; REVALIDATION PENDING)
+
+- Developer reran the four focused Flutter targets after pulling `c1610cd81`. The run failed in `agent_home_provider_selector_test.dart:367`: finder `chat-model-option-local-vision-vision` returned zero widgets.
+- Source review confirmed that the Provider results list is scoped to the active specialty. The test had remained on Text and searched for the Vision-specific row key; the same multi-capability Provider is represented there by `chat-model-option-local-vision-text`. This was a test navigation error, not evidence that Vision capability filtering or Provider configuration was absent.
+- Updated the test to assert the Provider's Text row, switch to the Vision sidebar entry, and then assert/select its Vision row. Production code and routing are unchanged.
+- Test-only commit: `f66bd44356096109fb314c34020afba7979c10df`.
+- **Status: FAIL on developer-reported revision; corrected test has not yet been rerun.** No PASS is claimed. Next: pull `main`, format the test file, rerun the same four-target Flutter command, then run the scoped analyzer.
