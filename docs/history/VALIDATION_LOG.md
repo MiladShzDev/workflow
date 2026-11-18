@@ -1374,3 +1374,11 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Added Widget regressions for tab switching and for hiding candidates belonging to non-selected specialties in both pickers.
 - Source commits: `53a8ce54e5ed56f11b22d8b7b0ec1dd1a5ff6b28`, `7e9cf40b045036fcaa6017d06bc148d65466474a`; test commits: `82cc9eb5e6166770ca7c8b29a6b080dd15d0606e`, `5067185a037349449907f9bd0fdc2e3d4a569dc2`.
 - **Validation: NOT RUN locally.** Run `flutter test test/models/chat_model_router_test.dart test/screens/provider_panel_dynamic_test.dart` from `desktop/`, then scoped `dart format --output=none --set-exit-if-changed` for the four changed Dart files and `flutter analyze` on the relevant scope. No PASS is claimed.
+
+
+## 2026-11-18 — Repair malformed GGUF family matcher
+
+- Developer macOS build exposed a syntax error in `ProviderDefinitionService.isProjectorForModelFamily`: a replacement had truncated a RegExp expression and merged the following method documentation into the string literal.
+- Replaced the damaged method with a complete fail-closed filename-family matcher and added direct regression coverage: `dolphin3-ollama.gguf` must not pair with `mmproj-Qwen3.8-27B-F16.gguf`; matching Qwen3.8 names must pair.
+- Repair commit: `a6e5ddcfe0d292ad16023cbab707bd04237f437f`; regression test commit: `8d57cecc1459a88e5dbe687f87840e871c4fe3cf`.
+- **Local verification remains pending.** Please pull `main`, run focused Flutter tests and `flutter run -d macos`; no build/test PASS is claimed from this environment.
