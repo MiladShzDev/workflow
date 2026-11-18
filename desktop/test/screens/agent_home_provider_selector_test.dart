@@ -539,7 +539,6 @@ void main() {
       'web-search-toggle',
       'computer-use-toggle',
       'chat-add-model',
-      'chat-image-model-selector',
       'chat-image-generate',
       'chat-image-reuse-saved',
       'voice-button',
@@ -559,6 +558,10 @@ void main() {
         matching: find.byTooltip('Send'),
       ),
       findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('chat-image-model-selector')),
+      findsNothing,
     );
     expect(tester.takeException(), isNull);
   });
