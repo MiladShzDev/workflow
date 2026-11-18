@@ -646,3 +646,7 @@ A malformed diagnostic edit caused a Dart compilation failure. The Desktop servi
 ## Latest validation pointer — 2026-11-17
 
 - The sole remaining scoped analyzer info (`use_null_aware_elements` in `provider_panel.dart`) was corrected on `main`. Post-change analyzer, focused tests, and formatting are pending; see `docs/00_PROJECT_CONTEXT.md` and `docs/history/VALIDATION_LOG.md`.
+
+## Latest validation pointer — 2026-11-17
+
+- `provider_panel.dart` now uses null-aware map value syntax for optional GGUF `mmproj_path` after the analyzer's `use_null_aware_elements` info diagnostic (commit `9874cbc7ccb7fffc40676107441b6237a6dddf5`). Post-change analyzer, focused tests, and formatting remain pending; see `docs/00_PROJECT_CONTEXT.md` and `docs/history/VALIDATION_LOG.md`.
