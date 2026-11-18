@@ -1,3 +1,9 @@
+## 2026-11-18 — Unify Add Local AI Providers picker scrolling
+
+- Replaced multiple constrained nested lists in the Add Local AI Providers dialog with one scrollable list containing Ollama models, managed Vision projectors, downloaded GGUF models and manual GGUF selection. This keeps later projector rows reachable and avoids independently clipped/scroll-constrained sections.
+- Updated the Widget regression to scroll to off-screen paired and unpaired projector rows before checking disabled state or selecting the paired projector.
+- Fix commits: `37faa877ef110d894ffe9afe6efc9b724e2e0ea6`, `35aefe048bc58703f674f42146e6661f8e67c276`. Local Flutter revalidation is pending; no PASS is claimed.
+
 ## 2026-11-18 — Selectable managed mmproj pairing in Provider settings
 
 - The Add Local AI Providers dialog now lists the recursively discovered managed Vision projectors separately from runnable GGUF models. A projector can be selected only when it is the unique adjacent sidecar for exactly one main model; selecting it registers the main GGUF Provider and preserves the projector in `configuration.mmproj_path`. Unpaired or ambiguous projectors remain visible but disabled, and no projector is registered as a standalone Provider.
