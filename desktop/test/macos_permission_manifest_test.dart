@@ -69,7 +69,15 @@ void main() {
     expect(appDelegate, contains('endManagedModelStorageAccess'));
     expect(appDelegate, contains('startAccessingSecurityScopedResource()'));
     expect(appDelegate, contains('stopAccessingSecurityScopedResource()'));
-    expect(appDelegate, contains('canonicalSelectedPath == canonicalExpectedURL.path'));
+    expect(appDelegate, contains('selectedPath == expectedURL.path'));
     expect(appDelegate, contains('managedModelStorageAccesses.removeAll()'));
+    final scopeStart = appDelegate.indexOf(
+      'selectedURL.startAccessingSecurityScopedResource()',
+    );
+    final storageProbe = appDelegate.indexOf(
+      'FileManager.default.fileExists(\n            atPath: selectedURL.path',
+    );
+    expect(scopeStart, greaterThanOrEqualTo(0));
+    expect(storageProbe, greaterThan(scopeStart));
   });
 }
