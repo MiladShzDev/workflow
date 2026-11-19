@@ -1,3 +1,11 @@
+## 2026-11-19 — Unified local-model inventory validation follow-up (FAIL; narrow corrections committed, rerun pending)
+
+- Developer-reported focused Backend suite ran **86 tests: 85 passed, 1 failed**. The sole failure compared a macOS temporary-folder path lexically (/var/... vs /private/var/...). The API intentionally resolves the model path for stable provider identity; the regression now compares Path(...).resolve() values instead. Test correction: 693b63766d3d3a7e8acebb2b728a5c06bf9d8fa7.
+- Developer-reported targeted Ruff check found **26 findings** across the requested Backend files, including import-layout findings and B008 dependency-default findings in api/native_inference.py. Added the missing module-docstring/import separator in the new reconciliation module: 7cd655c0ae3b5ce08b85f444b59ba8c8482a29e6. The complete Ruff gate is **not PASS** and must be rerun; existing findings are not silently treated as resolved.
+- Developer-reported Flutter focused Widget test passed **10/10**. Scoped analyzer reported **0 errors, 0 warnings and 5 info/warning-level findings** in the output: four informational style findings and one unused obsolete image-section declaration. Removed that obsolete section: a2319d07f9a8eb68f5ce8c7cfd087d45d39b5a53. The formatter check still reported **3 Dart files requiring formatting**; formatting is not PASS.
+- The supplied log showed the focused Flutter test passing, but no post-correction Backend/Flutter rerun is available yet. Compileall emitted no diagnostic output in the supplied excerpt; its exit status was not independently shown.
+- **Current status: focused Flutter test PASS on the pre-cleanup source; Backend suite FAIL on the pre-correction test; Ruff FAIL; formatter FAIL; analyzer has no errors/warnings but reports style findings.** Rerun all focused gates after pulling the correction commits. No real FLUX runtime activation, generation/editing or end-to-end PASS is claimed.
+
 ## 2026-11-19 — Add Model refreshes downloaded image-model inventory (FOCUSED FLUTTER PASS)
 
 - Developer pulled `main` through test-harness correction commit `4b4ff5f06c3c3859cb7912c338894ac87d2784c7` and ran from `desktop/`:
