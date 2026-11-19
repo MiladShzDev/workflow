@@ -4058,3 +4058,23 @@ Desktop retains the original User prompt in memory so later approved Operations 
 - No model files are moved, rewritten, deleted or downloaded.
 
 **Status:** Source committed; local Backend tests, compile checks and real Apple Silicon FLUX activation/generation/edit acceptance remain pending.
+
+
+## ADR-090 — Unified local model inventory and automatic Local Provider registration (2026-11-19; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** ADR-086 deliberately kept generic imports storage-only, while ADR-088 exposed copied folders without registering Providers. MLX image models also had a separate inventory and section in Downloaded Models. This fragmented model identity and required users to perform a second manual Add-to-Chat operation for some formats.
+
+**Decision:**
+1. Downloaded Models is one inventory across managed GGUF artifacts, imported local packages, manually copied model folders, and downloaded MLX image models. Specialty is metadata on the model card, not a separate inventory section.
+2. Every safely discovered managed model artifact is idempotently reconciled into ProviderRegistry as a provider_type=local definition with a stable identity derived from its canonical managed path. Imported packages and direct folders use the same reconciliation path; image-model discovery also reconciles its completed package/folder candidates.
+3. Reconciled definitions are marked managed_model=true and retain model identity, canonical path, source kind, artifact kind, detected capabilities, capability-evidence state and runtime state. Model architecture metadata may declare specialties; a filename or extension alone must not.
+4. Automatic registration is metadata-only and fail-closed. New definitions remain disabled with runtime_state=unverified; no generic HTTP endpoint is fabricated and no unsupported model is admitted to inference. A verified task-specific adapter is required before a definition can be enabled.
+5. The Local Providers panel displays managed entries and their detected specialties/runtime state. Managed entries cannot be edited or enabled through the generic HTTP Provider controls; users may remove the registry entry. Chat continues to load only enabled executable Providers.
+6. Existing MLX-Gen activation remains the preparation path for eligible image-generation models and is exposed as an action on the unified Downloaded Models card. The separate image-generation inventory is retained as a backend API contract but is no longer a separate Desktop inventory section.
+7. Discovery remains read-only with respect to model payloads. It must not move, rewrite, delete or hash model weights as part of Provider registration. Canonical path checks and existing importer/inventory integrity rules remain mandatory.
+
+**Rationale:** One stable inventory and Provider identity removes the manual registration gap while separating model discovery, specialty classification, runtime compatibility and executable readiness. Unsupported formats remain visible without being falsely advertised as runnable.
+
+**Consequences:** Provider registration occurs when the corresponding managed inventory endpoint is refreshed. GGUF, Ollama and MLX inference continue to use their existing task-specific adapters; this ADR does not claim universal runtime support. Local Backend/Flutter tests, formatter/analyzer and live macOS FLUX acceptance are pending.
+
+**Status:** Backend reconciliation, unified Desktop cards and Local Providers metadata presentation are source-committed on main; local validation is pending.
