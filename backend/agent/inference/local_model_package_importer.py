@@ -55,7 +55,12 @@ class LocalModelPackageImporter:
             raise LocalModelPackageImportError("unsafe_package_entry")
         path = PurePosixPath(name)
         mode = (info.external_attr >> 16) & 0xFFFF
-        if stat.S_ISLNK(mode) or (mode and not (stat.S_ISREG(mode) or stat.S_ISDIR(mode))):
+        entry_type = stat.S_IFMT(mode)
+        if (
+            entry_type not in {0, stat.S_IFREG, stat.S_IFDIR}
+            or (entry_type == stat.S_IFDIR and not info.is_dir())
+            or (entry_type == stat.S_IFREG and info.is_dir())
+        ):
             raise LocalModelPackageImportError("unsupported_package_entry_type")
         if info.flag_bits & 0x1:
             raise LocalModelPackageImportError("encrypted_package_not_supported")
