@@ -202,7 +202,10 @@ async def setup_managed_inference_storage():
 @router.get("/models")
 async def list_managed_gguf_models():
     """List regular GGUF files already in the managed model store without loading them."""
-    from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+    from agent.inference.managed_storage import (
+        ManagedInferenceStorage,
+        ManagedInferenceStorageError,
+    )
 
     try:
         storage = ManagedInferenceStorage.from_environment()
@@ -593,8 +596,8 @@ async def list_managed_local_model_packages():
 async def import_local_model_package(request: Request, filename: str = Query(..., min_length=5, max_length=200)):
     """Import a ZIP model file/folder package without loading or enabling inference."""
     from agent.inference.local_model_package_importer import (
-        LocalModelPackageImportError,
         LocalModelPackageImporter,
+        LocalModelPackageImportError,
     )
     from agent.inference.managed_storage import (
         ManagedInferenceStorage,
@@ -1493,7 +1496,9 @@ async def start_hugging_face_download_task(request: dict, http_request: Request)
 
 @router.get("/hugging-face/download-tasks")
 async def list_hugging_face_download_tasks(http_request: Request):
-    from agent.inference.hugging_face_download_tasks import HuggingFaceDownloadTaskManager
+    from agent.inference.hugging_face_download_tasks import (
+        HuggingFaceDownloadTaskManager,
+    )
 
     manager = getattr(http_request.app.state, "hugging_face_download_tasks", None)
     if manager is None:
@@ -1504,7 +1509,9 @@ async def list_hugging_face_download_tasks(http_request: Request):
 
 @router.get("/hugging-face/download-tasks/{task_id}")
 async def get_hugging_face_download_task(task_id: str, http_request: Request):
-    from agent.inference.hugging_face_download_tasks import HuggingFaceDownloadTaskManager
+    from agent.inference.hugging_face_download_tasks import (
+        HuggingFaceDownloadTaskManager,
+    )
 
     manager = getattr(http_request.app.state, "hugging_face_download_tasks", None)
     if manager is None:
@@ -1543,7 +1550,10 @@ def _get_hf_model_package_tasks():
 
 
 async def _recover_hf_model_package_tasks():
-    from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+    from agent.inference.managed_storage import (
+        ManagedInferenceStorage,
+        ManagedInferenceStorageError,
+    )
 
     try:
         storage = ManagedInferenceStorage.from_environment()
