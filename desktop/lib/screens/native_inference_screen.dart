@@ -516,6 +516,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (managedModelRoot is! String || managedModelRoot.trim().isEmpty) {
         throw StateError('Managed model storage is not ready.');
       }
+      if (entityType == FileSystemEntityType.directory) {
+        final sourceCanonical = await Directory(sourcePath).resolveSymbolicLinks();
+        final managedCanonical = await Directory(managedModelRoot).resolveSymbolicLinks();
+        if (managedCanonical == sourceCanonical ||
+            managedCanonical.startsWith('$sourceCanonical${Platform.pathSeparator}')) {
+          throw StateError('Choose a model folder that does not contain MYAGENT managed model storage.');
+        }
+      }
       temporaryDirectory = await Directory(managedModelRoot).createTemp('.myagent-local-model-import-');
       final sourceName = sourcePath.split(Platform.pathSeparator).where((part) => part.isNotEmpty).last;
       final safeName = sourceName.replaceAll(RegExp(r'[^A-Za-z0-9._ -]'), '_');
