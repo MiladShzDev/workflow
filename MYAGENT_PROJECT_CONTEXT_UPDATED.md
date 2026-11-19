@@ -1,9 +1,3 @@
-## 2026-11-19 — Ordinary Chat image-command dispatch (LOCAL VALIDATION PENDING)
-
-- The selected image-generation model is now visible in the shared Chat selected-model rail.
-- Explicit image creation/editing commands submitted through normal Send dispatch to the exact selected image model. Image analysis remains on Vision and explanatory questions remain on Text/Vision.
-- The star control remains a shortcut; unsupported editing fails closed without model substitution. Focused regression tests are committed; local validation is pending in `docs/history/VALIDATION_LOG.md`.
-
 ## 2026-11-19 — Increase spacing above selected Chat model chips
 
 - Increased the selected-model rail top inset from 8 to 14 logical pixels (+6 px) so the chips sit slightly farther below the glass Composer frame. Other insets, chip styling, hover removal and Provider behavior are unchanged.
