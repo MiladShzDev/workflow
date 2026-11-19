@@ -409,6 +409,18 @@ void main() {
     );
     expect(find.text('Qwen2.5 7B'), findsOneWidget);
     expect(find.text('Gemma 3 4B'), findsOneWidget);
+    final visionChipFinder = find.byKey(
+      const ValueKey<String>('chat-model-chip-local-vision'),
+    );
+    expect(find.byTooltip('Remove model from Chat'), findsNothing);
+    final visionChipRect = tester.getRect(visionChipFinder);
+    await tester.sendMouseMove(visionChipRect.center);
+    await tester.pump();
+    final visionRemoveButton = find.byTooltip('Remove model from Chat').first;
+    expect(visionRemoveButton, findsOneWidget);
+    final removeRect = tester.getRect(visionRemoveButton);
+    expect(removeRect.top, lessThan(visionChipRect.top + 8));
+    expect(removeRect.right, greaterThan(visionChipRect.right - 8));
     final visionModelChip = tester.widget<ChatModelChip>(
       find.byKey(
         const ValueKey<String>('chat-model-chip-local-vision'),
@@ -488,10 +500,20 @@ void main() {
     expect(speechOption.onChanged, isNull);
     await tester.tap(find.byKey(const ValueKey<String>('chat-model-picker-close')));
     await tester.pump(const Duration(milliseconds: 500));
+    var removableChip = find.byKey(
+      const ValueKey<String>('chat-model-chip-local-model'),
+    );
+    await tester.sendMouseMove(tester.getRect(removableChip).center);
+    await tester.pump();
     await tester.tap(find.byTooltip('Remove model from Chat').first);
     await tester.pump();
     expect(selected.length, 1);
     expect(selectedByTask.length, 1);
+    removableChip = find.byKey(
+      const ValueKey<String>('chat-model-chip-local-vision'),
+    );
+    await tester.sendMouseMove(tester.getRect(removableChip).center);
+    await tester.pump();
     await tester.tap(find.byTooltip('Remove model from Chat').first);
     await tester.pump();
     expect(selected, isEmpty);
