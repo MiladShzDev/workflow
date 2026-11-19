@@ -1,3 +1,8 @@
+## 2026-11-19 — Chat model chip hover regression compile correction
+
+- Replaced unavailable `WidgetTester.sendMouseMove` calls with a mouse `TestGesture`; changed the hover close icon to `MyAgentTokens.textSecondary` after specialty neon styling was removed.
+- Source: `7cdb6678ace52e1d42476bc74ceda104c45cba57`; test: `9b0846fdc08f1cd0ab383499366b287536407420`. Local validation pending.
+
 ## 2026-11-19 — Selected Chat model chip visual refinement
 
 - Selected-model chips now use a 12 px corner radius, the same `MyAgentTokens.glassFrame` fill as the Composer, a neutral glass border and secondary text for the task-role label. Specialty neon and chip shadows are removed; the hover-only remove overlay is unchanged.
