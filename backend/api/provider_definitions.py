@@ -116,6 +116,11 @@ async def update_provider_definition(provider_id: str, request: ProviderUpdateRe
     current = registry.get(provider_id)
     if current is None:
         raise HTTPException(status_code=404, detail="Provider not found")
+    if current.configuration.get("managed_model") is True:
+        raise HTTPException(
+            status_code=409,
+            detail="Managed local model metadata cannot be edited through the generic Provider API",
+        )
     values = request.model_dump(exclude_unset=True)
     updated = ProviderDefinition(
         id=current.id,
@@ -151,6 +156,11 @@ async def _set_enabled(provider_id: str, enabled: bool):
     current = registry.get(provider_id)
     if current is None:
         raise HTTPException(status_code=404, detail="Provider not found")
+    if enabled and current.configuration.get("managed_model") is True:
+        raise HTTPException(
+            status_code=409,
+            detail="A managed local model requires a verified task-specific runtime before it can be enabled",
+        )
     updated = ProviderDefinition(
         id=current.id,
         display_name=current.display_name,
