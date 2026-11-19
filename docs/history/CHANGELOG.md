@@ -996,3 +996,9 @@
 ## 2026-11-18 — Correct Chat chip semantics test property access
 
 - Updated the regression to read the accessible label through `Semantics.properties.label`, matching Flutter's widget API. Local focused test and analyzer revalidation pending.
+
+
+## 2026-11-19 — Align selected Chat model chip remove overlay
+
+- Shifted the hover-only remove control 8 logical pixels outward so its hit bounds align with the selected chip's upper-right corner. This addresses the developer-reported geometry assertion without changing model selection behavior.
+- Production commit: `35c6948af8df237a913ed7134a628c1183bfbfc2`. Local focused test, formatter and analyzer revalidation remain pending; see `docs/history/VALIDATION_LOG.md`.
