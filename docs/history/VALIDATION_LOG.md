@@ -1,3 +1,11 @@
+## 2026-11-19 — Manually managed MLX image-folder activation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added read-only discovery for direct-child managed model folders containing a JSON-object `config.json` and at least one non-empty `.safetensors` file. Hidden/reserved folders, completed Hugging Face package folders, symlinks, special files, path escapes and incomplete layouts fail closed; recursive scans are capped at 20,000 files.
+- The image inventory exposes a stable synthetic folder identity through the existing Chat image-model selection and activation contract. Backend activation requires the pinned MLX-Gen runtime's explicit text-to-image capability report. Generate and Edit both re-resolve and compare file inventory fingerprints.
+- Regression source: `backend/tests/test_local_image_folder.py` covers discovery, identity, traversal/revision mismatch, exclusions, incomplete folders and symlink rejection.
+- Source commits: resolver `37570f1da8ac18cdfaf001ceabc759bae342a61d`, API `b82178a8e59f2eb578b22459fcabbdb015ee5ee8`, regression `e9ded692ab247a94e27fa5582413766b46b8b16f`, config validation `6b108ff6cfdb915c031302015e5dd24cd78be168`, API error mapping `b22b5d56450fe84e703d53ac1bb27c444d0eab77`, fingerprint strengthening `e89850b4c00eba1b352c3a465bc56dd3864ca763`.
+- **Validation status: PENDING.** No local Python unit test, compileall, Ruff, Flutter test, formatter, analyzer, runtime capability probe or real FLUX generation/edit was executed for this batch. Static repository inspection is not a test PASS.
+
 ## 2026-11-19 — Manually copied model-folder discovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Root cause from repository inspection: Downloaded Models previously merged only top-level managed GGUF inventory and marker-verified `models/local-packages/<id>/` packages. A model directory copied directly into `models/<folder>/` had no inventory path and was therefore invisible.
