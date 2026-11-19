@@ -1,9 +1,3 @@
-## 2026-11-19 — Use image models directly from ordinary Chat
-
-- Explicit image-creation/editing commands submitted with the normal Send action now route to the exact selected local image model; the star control remains a shortcut.
-- The selected image model is visible/removable in the shared Chat model rail. Image analysis and explanatory prompts remain on Text/Vision routes; no fallback or model substitution is introduced.
-- Source and regression commits are recorded in `docs/history/VALIDATION_LOG.md`. Local validation is pending.
-
 ## 2026-11-19 — Increase spacing above selected Chat model chips
 
 - Added 6 logical pixels to the top gap between the glass Composer frame and the selected-model rail (top inset 8 → 14 px).
