@@ -1,3 +1,9 @@
+## 2026-11-19 — Ordinary Chat image-command dispatch
+
+- Selected image-generation model is visible in the selected-model rail alongside Text/Vision models.
+- Explicit image creation/editing commands sent through the normal Composer Send action dispatch to the exact selected local image model; the star remains a shortcut.
+- Image analysis stays on Vision, explanatory questions stay on Text, and unsupported edits fail closed without fallback. Local validation pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-19 — Selected Chat model-chip spacing refinement
 
 - Increased the gap above the selected-model rail by 6 logical pixels (top padding 8 → 14 px); the rail remains below/outside the glass Composer frame.
