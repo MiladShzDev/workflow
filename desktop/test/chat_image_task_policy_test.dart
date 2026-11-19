@@ -26,6 +26,12 @@ void main() {
       );
       expect(
         ChatImageTaskPolicy.classifyPrompt(
+          'Make this photo black and white',
+        ),
+        'edit',
+      );
+      expect(
+        ChatImageTaskPolicy.classifyPrompt(
           'این عکس را به سبک انیمه تبدیل کن',
           hasSourceImage: true,
         ),
