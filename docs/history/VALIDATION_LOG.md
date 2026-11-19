@@ -1,3 +1,12 @@
+## 2026-11-19 — Add Model refreshes downloaded image-model inventory (FOCUSED FLUTTER PASS)
+
+- Developer pulled `main` through test-harness correction commit `4b4ff5f06c3c3859cb7912c338894ac87d2784c7` and ran from `desktop/`:
+  `flutter test test/screens/agent_home_provider_selector_test.dart`.
+- Exact terminal result: `00:01 +12: All tests passed!` — **12 tests passed, no failures**.
+- The new regression `Add Model refreshes the downloaded image-model inventory` confirms that opening Add Model invokes the image-inventory refresh callback and that the refreshed FLUX-like local image model appears under Image generation & editing.
+- The production refresh wiring is in `desktop/lib/main.dart` (source commit `65ead926220af8958b57e4bf95298d0e478191e4`). Regression test and subsequent harness corrections: `00faf76ae6c0b6af2fda7b6d041adc3039c4580e`, `71e504615d3a1e15ad92cca974ba43a6f7b8b974`, `9c9f76a616228a52f90b920b55d15fad438e3c3e`, `c266c3d51ba283062e4307897d7d5fa9e5fb538f` and final viewport/test correction `4b4ff5f06c3c3859cb7912c338894ac87d2784c7`.
+- **Focused Add Model inventory-refresh Widget gate: PASS.** This does not prove that the user's actual FLUX folder is returned by the running Backend, that MLX-Gen runtime capability probing succeeds, or that real FLUX generation/editing and asset lifecycle work. Full Desktop suite, formatter, scoped analyzer, macOS visual QA and real-runtime acceptance remain separate gates.
+
 ## 2026-11-19 — Focused Chat model/provider Flutter regression PASS (formatter/analyzer and runtime gates separate)
 
 - Developer pulled `main` through test-only commit `7e1791e6787eae9843f3aa75110c55ba76a46b29` and ran from `desktop/`:
