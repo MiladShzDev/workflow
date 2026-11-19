@@ -403,7 +403,9 @@ void main() {
     );
     expect(
       tester.getRect(selectedModelRail).top,
-      greaterThanOrEqualTo(tester.getRect(glassComposerFrame).bottom),
+      greaterThanOrEqualTo(
+        tester.getRect(glassComposerFrame).bottom + 14,
+      ),
       reason: 'Selected model chips must appear below the glass Composer frame',
     );
     expect(find.text('Qwen2.5 7B'), findsOneWidget);
