@@ -4041,3 +4041,20 @@ Desktop retains the original User prompt in memory so later approved Operations 
 - Unified Chat UI remains in Batch 5; Computer Use remains text-only and unchanged.
 
 **Status:** Source and focused regression tests are committed on main. Local validation and real-device visual acceptance are pending. See docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md and docs/history/VALIDATION_LOG.md.
+
+## ADR-089 — Activate manually managed MLX image model folders (2026-11-19)
+
+**Decision:** Direct child model folders copied into the configured managed model root may be offered in Chat's Image generation & editing selector when they contain a valid root `config.json` and at least one non-empty `.safetensors` file. They use a folder-derived opaque model identity and the existing MLX-Gen activation/generation/edit lifecycle.
+
+**Context:** Generic folder discovery made manually copied models visible in Downloaded Models, but the image-generation inventory and activation path accepted only completed Hugging Face package manifests. A manually copied FLUX.2 Klein folder therefore could not be selected or activated.
+
+**Rationale:** Reuse the pinned MLX-Gen adapter, runtime probe, capability declaration, serial process lifecycle, request-bound assets and existing Desktop activation contract. A synthetic repository/revision identity keeps the current API and Desktop service payload backward-compatible without trusting a client-supplied absolute path.
+
+**Consequences:**
+- Discovery is metadata-only and read-only. It excludes hidden/reserved folders, completed Hugging Face packages, symlinks and non-regular files; it bounds recursive inventory to 20,000 files.
+- Activation resolves only a validated direct-child folder under the canonical managed model root and requires a valid JSON config plus non-empty safetensors weights. The pinned runtime must explicitly report text-to-image support; folder presence never enables generation.
+- Activation and every generate/edit request compare a deterministic inventory fingerprint containing file path, size, modification/change timestamps and inode. Changed inventory invalidates the activation.
+- Existing Hugging Face package resolution remains unchanged. This adapter supports only folders compatible with the pinned MLX-Gen CLI; it does not imply generic runtime support for arbitrary model formats.
+- No model files are moved, rewritten, deleted or downloaded.
+
+**Status:** Source committed; local Backend tests, compile checks and real Apple Silicon FLUX activation/generation/edit acceptance remain pending.
