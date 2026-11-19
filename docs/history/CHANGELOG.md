@@ -1164,3 +1164,12 @@
 
 
 - Generic local package inventory now labels package artifacts explicitly for the Local Provider metadata contract. Source commit: 0e35641663f6b544e09a9ce4f5ff410b9f9de6a8. Local validation remains pending.
+
+
+## 2026-11-19 — Unified local model inventory validation update
+
+- Developer-reported Backend focused suite passed **86/86 tests** across local model Provider reconciliation, package inventory, local image folders, image-generation API, native inference API and Provider-definition API.
+- Developer-reported `compileall` completed without errors. Ruff initially reported import-order/formatting findings; after sequential source-only corrections, the developer pulled commit `6b31f0f1a2a996b10bc1dd32d1f77f4cd82a25c3` and confirmed the complete scoped Ruff command returned **All checks passed!**.
+- Developer-reported focused Flutter Provider-panel Widget test passed **10/10 tests**. Scoped Flutter analyze reported **0 errors, 2 warnings and 4 informational lints**.
+- The Dart formatter check-only command reported three files as needing formatting; because it was run with `--output=none`, it did not rewrite those files. Formatter compliance is therefore **not PASS**.
+- Backend focused tests, compileall, scoped Ruff and focused Provider-panel Widget tests are validated. Flutter formatter cleanup, analyzer warnings/infos, broader Desktop tests, macOS visual QA and real FLUX runtime acceptance remain outstanding. Evidence is developer-reported terminal output.
