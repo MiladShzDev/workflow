@@ -556,6 +556,15 @@ async def list_managed_local_model_packages():
                 "runtime_verified": False,
                 "generation_enabled": False,
             })
+        # Reconcile every imported package and manually copied model folder
+        # into the Local Provider registry. These entries remain disabled until
+        # a task-specific runtime adapter verifies executable support.
+        from agent.inference.local_model_provider_sync import reconcile_managed_models
+
+        reconcile_managed_models([
+            *packages,
+            *folders,
+        ])
         return {
             "source_kind": "managed_local_packages",
             "packages": packages,
