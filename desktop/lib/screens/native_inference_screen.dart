@@ -1558,6 +1558,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 await Future.wait([
                   _refreshManagedModels(),
                   _refreshManagedLocalPackages(),
+                  _refreshImageGenerationModels(),
                 ]);
               },
               icon: const Icon(Icons.refresh_rounded),
