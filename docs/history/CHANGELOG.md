@@ -1,3 +1,9 @@
+## 2026-11-19 — Canonical managed model-root path correction
+
+- Fixed local image-folder discovery and activation to operate on the resolved canonical managed model root while preserving the configured path's safe parent-directory aliases (notably macOS `/var` to `/private/var`).
+- Added regression coverage for discovery and activation through a parent-path alias. The model-root directory itself and model folders/files remain protected against symlink traversal.
+- This corrects the developer-reported initial focused test failure; local rerun and Ruff confirmation are pending.
+
 ## 2026-11-19 — Activate manually managed MLX image model folders
 
 - Chat → Add Model → Image generation & editing now lists eligible direct-child model folders copied into the configured managed model root, as well as completed Hugging Face image packages.
