@@ -628,3 +628,8 @@ The vertical specialty sidebar, wider Add Local AI Providers dialog and correspo
 **Implementation follow-up (2026-11-19):** The import action is disabled outside macOS until a platform-specific archive adapter exists. Temporary archives are staged on the managed model volume, and selecting the managed model root or one of its ancestors is rejected to prevent recursive self-packaging. Latest source tip: `5e5320a12028c3e112db2d42569bdccd6aa48745`. Local Flutter validation and macOS visual QA remain pending.
 
 - Downloaded Models keeps local import success/error feedback beside the imported package inventory. The imported package card remains storage-only until its runtime adapter is verified. Latest source tip: `d37057a0ea6bc417cc39ae6ae6c72907d0081b64`; local validation remains pending.
+
+## 2026-11-19 — Correct Desktop service parser regression
+
+- A developer-local focused Flutter test exposed a compile-time parser failure caused by duplicated orphan source appended after `NativeInferenceService`. Removed the duplicate tail while preserving the complete in-class model-storage access bridge.
+- Correction commit: `57667c486aebf93d509174a760f985b3120c0797`. Post-correction local tests, analyzer, formatter, macOS build and external-volume import remain pending.
