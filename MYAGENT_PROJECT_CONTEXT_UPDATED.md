@@ -1,3 +1,8 @@
+## 2026-11-19 — Focused Chat model/provider Flutter regression PASS
+
+- Developer-local focused Flutter suite: **93/93 tests passed** across Agent Home Provider selection, ChatModelRouter, Vision Provider picker and NativeInferenceService on test commit `7e1791e6787eae9843f3aa75110c55ba76a46b29`.
+- Scoped analyzer reported 27 info-level lints and no errors/warnings; formatter check reported six files needing formatting. These gates are not marked PASS. Full Desktop suite and actual MLX-Gen/FLUX runtime activation, generation/editing and asset lifecycle remain pending. Evidence: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-19 — Local image-folder Backend validation PASS
 
 - Developer-local focused Backend suite passed: **22/22 tests** (`test_local_image_folder`, `test_image_generation_mlx`, `test_image_generation_api`). Targeted `compileall` completed without reported errors and targeted Ruff returned **`All checks passed!`** after source commit `9db50ea6231425221a3e2855a4d968c2040e4d16`.
