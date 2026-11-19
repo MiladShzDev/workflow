@@ -133,12 +133,13 @@ void main() {
         ),
         findsNothing,
       );
+      final composerFrame = find.byKey(
+        const ValueKey<String>('chat-composer-frame'),
+      );
+      expect(composerFrame, findsOneWidget);
       expect(
-        find.ancestor(
-          of: find.byKey(const ValueKey<String>('chat-selected-model-rail')),
-          matching: find.byKey(const ValueKey<String>('chat-composer-frame')),
-        ),
-        findsOneWidget,
+        tester.getTopLeft(selectedModelRail).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(composerFrame).dy),
       );
     },
   );
