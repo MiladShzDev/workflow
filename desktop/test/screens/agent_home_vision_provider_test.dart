@@ -77,19 +77,20 @@ void main() {
         find.byKey(const ValueKey<String>('chat-model-selection-dialog')),
         findsOneWidget,
       );
-      await tester.drag(
-        find.byKey(const ValueKey<String>('chat-model-picker-list')),
-        const Offset(0, -180),
+      await tester.tap(
+        find.byKey(
+          const ValueKey<String>('model-specialty-sidebar-vision'),
+        ),
       );
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 250));
 
       expect(find.text('Image understanding'), findsOneWidget);
       expect(find.textContaining('mmproj-gemma.gguf'), findsWidgets);
-      final visionOption = tester.widget<CheckboxListTile>(
-        find.byKey(
-          const ValueKey<String>('chat-model-option-local-vision-vision'),
-        ),
+      final visionOptionFinder = find.byKey(
+        const ValueKey<String>('chat-model-option-local-vision-vision'),
       );
+      await tester.ensureVisible(visionOptionFinder);
+      final visionOption = tester.widget<CheckboxListTile>(visionOptionFinder);
       expect(visionOption.onChanged, isNotNull);
 
       await tester.tap(

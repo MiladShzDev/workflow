@@ -716,7 +716,6 @@ void main() {
       'web-search-toggle',
       'computer-use-toggle',
       'chat-add-model',
-      'chat-image-generate',
       'chat-image-reuse-saved',
       'voice-button',
     ]) {
