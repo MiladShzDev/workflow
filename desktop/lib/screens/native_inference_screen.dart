@@ -468,11 +468,16 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         context: context,
         builder: (dialogContext) => AlertDialog(
           title: const Text('Import a local model'),
-          content: const Text('Choose a model file or a complete model folder. The original source will remain untouched.'),
+          content: const Text(
+            'Choose a model file or a complete model folder. The original source will remain untouched.',
+          ),
           actions: [
             TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Cancel')),
             TextButton(onPressed: () => Navigator.of(dialogContext).pop('file'), child: const Text('Choose file')),
-            FilledButton(onPressed: () => Navigator.of(dialogContext).pop('folder'), child: const Text('Choose folder')),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop('folder'),
+              child: const Text('Choose folder'),
+            ),
           ],
         ),
       );
@@ -497,7 +502,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       final entityType = await FileSystemEntity.type(sourcePath, followLinks: false);
       if (entityType == FileSystemEntityType.link ||
           (entityType != FileSystemEntityType.file && entityType != FileSystemEntityType.directory)) {
-        throw StateError('The selected source must be a regular file or directory, not a symbolic link or special file.');
+        throw StateError(
+          'The selected source must be a regular file or directory, not a symbolic link or special file.',
+        );
       }
       if (entityType == FileSystemEntityType.directory) {
         await for (final entry in Directory(sourcePath).list(recursive: true, followLinks: false)) {
@@ -549,7 +556,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           ? Map<String, dynamic>.from(result['package'] as Map)
           : const <String, dynamic>{};
       setState(() {
-        _storageMessage = 'Imported ${package['package_id'] ?? archiveBaseName}. The original source was not moved or deleted. Runtime compatibility and generation are not yet verified.';
+        _storageMessage =
+            'Imported ${package['package_id'] ?? archiveBaseName}. The original source was not moved or deleted. Runtime compatibility and generation are not yet verified.';
       });
       await _refreshManagedModels();
       await _refreshManagedLocalPackages();
@@ -1477,7 +1485,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           models: _downloadedModelCards,
           page: _downloadedModelsPage,
           onPageChanged: (page) => setState(() => _downloadedModelsPage = page),
-          emptyMessage: 'No local or downloaded models yet. Load a model from this computer or choose a verified artifact in Discovery Models.',
+          emptyMessage:
+              'No local or downloaded models yet. Load a model from this computer or choose a verified artifact in Discovery Models.',
           actionBuilder: (model) {
             if (model['artifact_type'] == 'local_package') {
               return const Tooltip(
