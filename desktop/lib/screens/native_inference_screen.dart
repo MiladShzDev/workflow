@@ -1437,41 +1437,58 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     );
   }
 
-  List<Map<String, dynamic>> get _downloadedModelCards => [
-        ..._managedModels,
-        ..._managedLocalPackages,
-        ..._imageGenerationModels.map((model) => {
-              ...model,
-              'artifact_type': 'mlx_image',
-              'format': 'MLX image model',
-              'display_name': model['display_name'] ??
-                  model['repo_id']?.toString().split('/').last ??
-                  'Image model',
-              'description':
-                  'Specialty: Image generation & editing · Runtime activation is required before use.',
-              'source_kind': 'Downloaded image model',
-            }),
-        ..._managedProjectors.map((projector) {
-              final packageModelIds =
-                  (projector['package_model_ids'] as List?)?.whereType<String>().toList() ??
-                      const <String>[];
-              final associationLabel = packageModelIds.isEmpty
-                  ? 'no verified parent model association'
-                  : packageModelIds.join(', ');
-              return {
-                ...projector,
-                'artifact_type': 'mmproj',
-                'display_name': projector['filename'] ?? projector['model_id'],
-                'description':
-                    'Auxiliary multimodal projector; associated model: $associationLabel. Not a standalone runnable model.',
-                'source_kind': 'Managed GGUF package · auxiliary projector',
-              };
-            }),
-        ..._localOllamaModels.map((model) => {
-              ...model,
-              'source_kind': 'Ollama installed',
-            }),
-      ];
+  List<Map<String, dynamic>> get _downloadedModelCards {
+    final imagePaths = _imageGenerationModels
+        .map((model) => model['path']?.toString())
+        .whereType<String>()
+        .where((path) => path.isNotEmpty)
+        .toSet();
+    final cards = <Map<String, dynamic>>[
+      ..._managedModels,
+      ..._imageGenerationModels.map((model) => {
+            ...model,
+            'artifact_type': 'mlx_image',
+            'format': 'MLX image model',
+            'display_name': model['display_name'] ??
+                model['repo_id']?.toString().split('/').last ??
+                'Image model',
+            'description':
+                'Specialty: Image generation & editing · Runtime activation is required before use.',
+            'source_kind': 'Downloaded image model',
+          }),
+      ..._managedLocalPackages.where(
+        (model) => !imagePaths.contains(model['path']?.toString()),
+      ),
+      ..._managedProjectors.map((projector) {
+        final packageModelIds =
+            (projector['package_model_ids'] as List?)?.whereType<String>().toList() ??
+                const <String>[];
+        final associationLabel = packageModelIds.isEmpty
+            ? 'no verified parent model association'
+            : packageModelIds.join(', ');
+        return {
+          ...projector,
+          'artifact_type': 'mmproj',
+          'display_name': projector['filename'] ?? projector['model_id'],
+          'description':
+              'Auxiliary multimodal projector; associated model: $associationLabel. Not a standalone runnable model.',
+          'source_kind': 'Managed GGUF package · auxiliary projector',
+        };
+      }),
+      ..._localOllamaModels.map((model) => {
+            ...model,
+            'source_kind': 'Ollama installed',
+          }),
+    ];
+    final seen = <String>{};
+    return cards.where((model) {
+      final path = model['path']?.toString();
+      final identity = path != null && path.isNotEmpty
+          ? path
+          : model['model_id']?.toString() ?? '';
+      return identity.isNotEmpty && seen.add(identity);
+    }).toList(growable: false);
+  }
 
   Future<void> _addDownloadedModelToChat(Map<String, dynamic> model) async {
     final path = model['path'];
