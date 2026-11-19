@@ -11,7 +11,6 @@ from agent.providers.capability_profile_service import (
 from agent.providers.models import ProviderDefinition, ProviderType
 from core.agent_container import container
 
-
 router = APIRouter(prefix="/api/v1/provider-definitions", tags=["provider-definitions"])
 registry = container.provider_registry
 capability_profiles = default_capability_profile_service()
