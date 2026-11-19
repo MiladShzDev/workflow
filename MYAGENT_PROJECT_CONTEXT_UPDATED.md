@@ -1156,3 +1156,5 @@ The latest developer run found that Flutter's `Semantics` widget does not expose
 - Backend automatically reconciles discovered managed model artifacts into metadata-only Local Provider definitions using canonical path identity. Specialty metadata is shown in cards and Local Providers; entries remain disabled/runtime-unverified until a task-specific runtime adapter is verified.
 - Eligible MLX image models retain the existing explicit Prepare/Activate path. No unsupported model is claimed runnable, and discovery does not modify model files.
 - Source is committed on main under ADR-090. Local Backend/Flutter validation, formatter/analyzer, macOS visual QA and real FLUX generation/editing remain pending. See docs/history/VALIDATION_LOG.md.
+
+- The generic Provider API also blocks enabling or editing managed entries while their runtime remains unverified; metadata discovery cannot be used to bypass runtime admission.
