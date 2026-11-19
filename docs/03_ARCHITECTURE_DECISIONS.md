@@ -1,3 +1,23 @@
+## ADR-087 — Temporary sandbox access to managed model storage during local import (2026-11-19; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** ADR-086 stages the selected local model as a temporary ZIP under the configured managed model root so large archives do not consume the internal system disk. The macOS Desktop target is App-Sandboxed. Terminal write access to an external volume does not grant the sandboxed Runner process access to that volume, and probing the configured path before obtaining a user-selected security scope can itself fail.
+
+**Decision:**
+1. Keep App Sandbox enabled. Do not broaden access to arbitrary volumes or disable sandboxing.
+2. Before staging an import archive, ask the user through the native macOS open panel to select the exact configured managed model root. Compare the selected standardized path with the configured path and fail closed on mismatch or cancellation.
+3. Enable the user-selected read/write file entitlement in both Debug and Release. Debug already declared this entitlement; Release is brought into parity.
+4. Start security-scoped access only after the native panel returns the selected folder. Hold that scope while Desktop creates the temporary directory, packages the source with `ditto`, streams the archive to the local Backend, and removes the temporary data.
+5. Release the scope in the import cleanup path and release any outstanding scopes again during application termination. Use an in-memory opaque token; do not persist a bookmark or grant permanent storage access.
+6. Keep Backend package publication and its existing integrity validation unchanged.
+
+**Rationale:** The user explicitly authorizes the one managed folder that the import operation needs. The access lifetime is bounded to one import, the source model remains untouched, and large archive staging remains on the managed model volume.
+
+**Consequences:** Each import may ask the user to confirm the managed folder through a native macOS panel. Cancellation aborts before archive creation. A mismatched folder is rejected. No global Full Disk Access or broad filesystem entitlement is introduced.
+
+**Status:** Native bridge, Flutter lifecycle integration, Debug/Release entitlement contract and regression assertions are source-committed on `main`; developer-local Flutter/macOS validation and real import verification remain pending.
+
+---
+
 ## ADR-086 — Generic local model package import and runtime-neutral inventory (2026-11-19; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Context:** The previous local import action lived in Model Storage and accepted only one GGUF file. That was too narrow for model families distributed as directories (for example, safetensors-based image models) and conflated storage import with executable runtime support.
