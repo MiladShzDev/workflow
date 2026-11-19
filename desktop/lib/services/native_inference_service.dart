@@ -83,7 +83,28 @@ class NativeInferenceService {
     );
     if (token != null &&
         !RegExp(
-          r'^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}  /// Canonical, versioned-by-source Computer Use output contract supplied to supported models.
+          r'^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$',
+        ).hasMatch(token)) {
+      throw const FormatException(
+        'The native model-storage access token is invalid.',
+      );
+    }
+    return token;
+  }
+
+  /// Releases the security-scoped access acquired for one import operation.
+  static Future<void> endManagedModelStorageAccess(String accessToken) async {
+    if (!RegExp(
+      r'^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$',
+    ).hasMatch(accessToken)) {
+      throw ArgumentError.value(accessToken, 'accessToken', 'must be a UUID');
+    }
+    await _managedModelStorageChannel.invokeMethod<bool>(
+      'endManagedModelStorageAccess',
+      {'accessToken': accessToken},
+    );
+  }
+  /// Canonical, versioned-by-source Computer Use output contract supplied to supported models.
   /// Provider output remains untrusted; Backend ActionProtocol/intent validation is authoritative.
   static const String computerUseOutputContract = r'''
 COMPUTER USE OUTPUT CONTRACT (MANDATORY):
