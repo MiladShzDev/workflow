@@ -98,6 +98,9 @@ def reconcile_managed_models(artifacts: list[dict[str, Any]]) -> int:
         except (OSError, RuntimeError, ValueError):
             continue
         capabilities = _capability_metadata(resolved) if resolved.is_dir() else ()
+        artifact["detected_capabilities"] = list(capabilities)
+        artifact["capability_state"] = "architecture_declared" if capabilities else "unknown"
+        artifact["runtime_state"] = "unverified"
         provider_id = _provider_id(model_id)
         current = registry.get(provider_id)
         configuration = {
