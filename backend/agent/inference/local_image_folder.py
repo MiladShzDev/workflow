@@ -58,7 +58,7 @@ def _inventory_folder(
             raise MlxGenError("IMAGE_MODEL_FOLDER_UNSAFE")
 
         entries: list[dict[str, Any]] = []
-        stat_entries: list[tuple[str, int, int, int]] = []
+        stat_entries: list[tuple[str, int, int, int, int]] = []
         has_config = False
         has_weights = False
         total_bytes = 0
@@ -92,10 +92,11 @@ def _inventory_folder(
                     "filename": relative,
                     "size_bytes": info.st_size,
                     "mtime_ns": info.st_mtime_ns,
+                    "ctime_ns": info.st_ctime_ns,
                     "inode": info.st_ino,
                 }
                 entries.append(entry)
-                stat_entries.append((relative, info.st_size, info.st_mtime_ns, info.st_ino))
+                stat_entries.append((relative, info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_ino))
                 total_bytes += info.st_size
                 has_config = has_config or relative == "config.json"
                 has_weights = has_weights or relative.lower().endswith(".safetensors")
