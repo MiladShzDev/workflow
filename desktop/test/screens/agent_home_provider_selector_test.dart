@@ -802,7 +802,17 @@ void main() {
     final imageSidebarItem = find.byKey(
       const ValueKey<String>('model-specialty-sidebar-image'),
     );
-    await tester.ensureVisible(imageSidebarItem);
+    final sidebarScrollable = find.descendant(
+      of: find.byKey(
+        const ValueKey<String>('chat-model-specialty-sidebar'),
+      ),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      imageSidebarItem,
+      80,
+      scrollable: sidebarScrollable,
+    );
     await tester.tap(imageSidebarItem);
     await tester.pump(const Duration(milliseconds: 250));
 
