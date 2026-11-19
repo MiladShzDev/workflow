@@ -1,3 +1,10 @@
+## 2026-11-19 — Bound macOS sandbox access for local model import
+
+- The sandboxed macOS Desktop now requests temporary, exact-folder security-scoped access to the configured managed model root before staging a local model ZIP. The scope covers archive creation, `ditto`, Backend upload and temporary archive cleanup; it is released in the Flutter cleanup path and on application termination.
+- Kept App Sandbox enabled and aligned Release with Debug for `com.apple.security.files.user-selected.read-write`. No Full Disk Access or persistent bookmark is requested.
+- Added Flutter MethodChannel lifecycle tests and native permission-manifest regression assertions. Source/test commits are recorded in `docs/history/VALIDATION_LOG.md`.
+- Developer-local Flutter/macOS validation and actual external-volume import remain pending; no runtime or end-to-end import PASS is claimed.
+
 ## 2026-11-19 — Generic local model import validation and picker API correction
 
 - Corrected Desktop file/folder picker calls for `file_picker 12.1.2`; commit: `4f15ee09f7737eee9eec3550e88341654a0b9afa`.
