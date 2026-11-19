@@ -1780,3 +1780,12 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Repository inspection identified two duplicated orphan tails appended after the valid `NativeInferenceService` class closing brace. The valid class already contained the storage access bridge; the duplicate tails were the source of the parser cascade.
 - Corrected source by retaining the complete class and removing only the duplicated trailing content. Commit: `57667c486aebf93d509174a760f985b3120c0797`.
 - **Post-correction local validation: NOT RUN.** The developer must pull the correction and rerun focused Flutter tests, analyzer, formatter and macOS debug build. Actual external-volume import remains pending. No PASS is claimed.
+
+
+## 2026-11-19 — Managed model storage sandbox bridge focused Flutter validation PASS
+
+- Developer pulled `main` through test-fix commit `0e9df9b41f65d01bd0b60fffead05889e449950a` and ran from `desktop/`:
+  `flutter test test/native_inference_service_test.dart test/macos_permission_manifest_test.dart`.
+- Exact terminal result: `00:00 +78: All tests passed!` — **78 tests passed, no failures**.
+- The initial run on the preceding source revision exposed two test setup errors: `TestDefaultBinaryMessengerBinding.instance` was accessed before Flutter test binding initialization. Test-only fix initializes `TestWidgetsFlutterBinding.ensureInitialized()` at the start of `main()`; commit `0e9df9b41f65d01bd0b60fffead05889e449950a`.
+- Evidence is developer-reported terminal output. This closes only the two-file focused Flutter test gate. Analyzer, formatter, macOS debug build, visual QA and an actual import from the external managed model volume remain pending; no end-to-end import PASS is claimed.
