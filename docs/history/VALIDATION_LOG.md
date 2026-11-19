@@ -1,3 +1,12 @@
+## 2026-11-19 — Canonical-path regression fixture and Ruff follow-up (FAIL; correction committed)
+
+- Developer reran the focused Backend commands after commit `777725823c0a2c49108ee14afe391fda5a3a5154`: the suite ran **22 tests, 21 passed and 1 errored**. The error was `FileExistsError` while creating the test's fixed `/parent-alias` symlink under the shared temporary-directory parent; this is a test-fixture collision, not a model-folder resolver assertion failure.
+- Targeted `compileall` emitted no error output. Ruff still reported `I001` in `agent/inference/local_image_folder.py`; the previous whitespace-only adjustment did not resolve import formatting.
+- Corrected the test to create its alias symlink inside a separately allocated `TemporaryDirectory`, guaranteeing an isolated path and automatic cleanup. Reworked import-section spacing to match Ruff's import grouping.
+- Source commit: `6039e02637be3baa965fa991dd6b806b64007960`; regression fixture commit: `c693a6c113862dca584ccfb40268e1817f03eb5b`.
+- **Post-correction focused tests, compileall and Ruff are pending developer-local rerun. No PASS is claimed for this correction.**
+
+
 ## 2026-11-19 — Local image-folder canonical-path regression validation and Ruff follow-up
 
 - Developer-reported command sequence from `backend/`: `python -m unittest tests.test_local_image_folder tests.test_image_generation_mlx tests.test_image_generation_api -v`; `python -m compileall -q agent/inference/local_image_folder.py api/image_generation.py tests/test_local_image_folder.py`; `ruff check agent/inference/local_image_folder.py api/image_generation.py tests/test_local_image_folder.py`.
