@@ -526,8 +526,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       }
       temporaryDirectory = await Directory(managedModelRoot).createTemp('.myagent-local-model-import-');
       final sourceName = sourcePath.split(Platform.pathSeparator).where((part) => part.isNotEmpty).last;
-      final safeName = sourceName.replaceAll(RegExp(r'[^A-Za-z0-9._ -]'), '_');
-      final archiveName = '${safeName.isEmpty ? 'model' : safeName}.zip';
+      final normalizedName = sourceName.replaceAll(RegExp(r'[^A-Za-z0-9._ -]'), '_').trim();
+      final safeName = normalizedName.isEmpty ? 'model' : normalizedName;
+      final archiveBaseName = safeName.length > 180 ? safeName.substring(0, 180) : safeName;
+      final archiveName = '$archiveBaseName.zip';
       final archivePath = '${temporaryDirectory.path}/$archiveName';
       final archiveArguments = <String>['-c', '-k', '--norsrc'];
       if (entityType == FileSystemEntityType.directory) {
@@ -547,7 +549,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           ? Map<String, dynamic>.from(result['package'] as Map)
           : const <String, dynamic>{};
       setState(() {
-        _storageMessage = 'Imported ${package['package_id'] ?? safeName}. The original source was not moved or deleted. Runtime compatibility and generation are not yet verified.';
+        _storageMessage = 'Imported ${package['package_id'] ?? archiveBaseName}. The original source was not moved or deleted. Runtime compatibility and generation are not yet verified.';
       });
       await _refreshManagedModels();
       await _refreshManagedLocalPackages();
