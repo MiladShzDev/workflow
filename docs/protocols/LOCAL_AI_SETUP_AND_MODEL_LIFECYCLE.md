@@ -336,3 +336,15 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Local executi
 - Discovery/activation are read-only. Hidden/reserved folders, Hugging Face package folders, symlinks, special files, path escapes and incomplete folders are rejected; recursive inventory is capped at 20,000 files.
 - This supports only local folder layouts accepted by MLX-Gen 0.38.0. It does not imply that arbitrary copied formats or all model families are runnable. Local Backend validation and real Apple Silicon FLUX generation/editing remain pending; see ADR-089 and `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`.
 
+
+
+## 2026-11-19 — Unified local inventory and automatic Local Provider registration
+
+- Downloaded Models is a single inventory. Managed GGUF artifacts, imported generic packages, manually copied model folders and completed MLX image packages/folders are combined into the same Desktop card list. Image generation is a model specialty shown on the card, not a separate inventory category.
+- On refresh, Backend idempotently reconciles safe discovered artifacts into ProviderRegistry. The stable Local Provider identity is derived from the canonical resolved model path, so the same physical model discovered by the generic and MLX image inventories does not create duplicate Providers.
+- Managed Provider definitions carry managed_model, model_id, inventory_identity, source_kind, artifact_type, detected_capabilities, capability_state and runtime_state. The initial registry entry is disabled and runtime_state=unverified; architecture metadata can declare a specialty but does not prove runtime compatibility.
+- Provider registration never fabricates a generic inference endpoint. The Local Providers panel displays the discovered entry and specialty metadata, but generic enable/edit controls are withheld until a task-specific runtime adapter is verified. Chat continues to receive enabled Providers only.
+- Eligible MLX image cards retain the existing explicit Prepare/Activate action. A successful inventory refresh alone does not activate a model or enable generation.
+- Both local ZIP import and manual copy into the managed model root converge on the same inventory reconciliation. Payload files remain read-only during discovery and registration.
+- Security remains fail-closed: symlinked model roots are rejected, paths must resolve to existing managed artifacts, config metadata is bounded and JSON-object-only, and imported-package traversal/size/integrity checks remain in force.
+- Local validation is pending. Required focused checks: tests.test_local_model_provider_sync, tests.test_local_model_package_api, tests.test_local_image_folder, tests.test_image_generation_api, tests.test_native_inference_api; then targeted compileall/Ruff and Desktop formatter/analyzer/widget tests. Real FLUX runtime activation, generation/editing and asset lifecycle remain separate acceptance gates.
