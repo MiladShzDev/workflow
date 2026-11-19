@@ -1,3 +1,15 @@
+## 2026-11-19 — Generic local model file/folder import (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- The **Load model from this computer** action belongs to **Downloaded Models**, not Model Storage. Model Storage remains responsible for configuring and preparing the private storage root.
+- The import flow accepts one arbitrary local model file or a complete model directory. Desktop packages the selected source into a ZIP archive on the managed model volume and streams it to the local Backend. The source file/directory is never moved, renamed or deleted.
+- Backend accepts only a bounded ZIP package, rejects traversal, absolute/drive paths, duplicate entries, symbolic links, special files, encrypted entries, excessive file counts, expanded-size overflow and suspicious compression ratios. Files are copied into a staging area, individually SHA-256 hashed, and published under `models/local-packages/<content-derived-id>/`. The completion marker is published last; incomplete packages are not listed.
+- `GET /api/v1/native-inference/models/local-packages` lists generic imported packages. `PUT /api/v1/native-inference/models/packages/import?filename=<archive>.zip` streams a package into managed storage. Import status is `imported_digest_verified`; it does not load weights, attest a runtime, or enable generation.
+- Generic package entries are retained regardless of model format. A nested GGUF file is added to the runnable GGUF inventory only after the canonical GGUF parser inspects it. Other formats remain visible as imported / runtime not verified until a compatible runtime adapter and task-specific validation exist.
+- Local package inventory and model-card status are separate from Hugging Face provenance/completion markers. No Hugging Face repository identity or revision is fabricated for local sources.
+- Implementation commits: `e9487ab39dd17a27dd71e0b891b7186cfe85618a`, `33cc57ac0c29a0d1bb4e49de76182b67b7786be5`, `1cdb26c146176e0d589cf78a4188f393daad1e31`, `eee18978ae7aec40c3fe2707d3325092e984caab`, `66a7faf6ed4b8dfd4b9066ae93f60e3aa92418fc`, `ae5f6169de22b0a4900a2c27ef3ff53d5b35fe12`, `71b5cb7b56f33e58ff990303ddeb928586a4e16e`, `75ac2dc8ba8962224d8cb2593cb527a51299c6dc`, `c2f6ec771c4afff8ae1c079ab7ee6b9d22049684`, `ad39626499f8111021887f6f37fdf5f8b75b5dd9`, `839748ee71abe483ce55c57bcd375b416a61a7df`, `67d86338727ab4f6d055347bf19554c59fc4e321`, `8bcf32342c8f8f669293a58db1339e3e64c67fd9`.
+- Backend tests and Desktop formatter/analyzer/Widget tests have been added or are pending execution on the developer's Mac. This source change is not locally validated; do not mark model runtime readiness or end-to-end import as PASS.
+
+---
 ## 2026-11-17 — Managed inventory separates runnable GGUF models from package projectors
 
 - `GET /api/v1/native-inference/models` continues to expose runnable GGUF artifacts in `models`; it additionally exposes verified auxiliary projector files in a separate `projectors` array.
