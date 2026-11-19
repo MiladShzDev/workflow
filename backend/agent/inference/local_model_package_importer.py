@@ -38,7 +38,11 @@ class LocalModelPackageImporter:
     """Stream a ZIP package, validate its entries, hash every file and publish atomically."""
 
     def __init__(self, *, max_archive_bytes: int = _MAX_ARCHIVE_BYTES):
-        if isinstance(max_archive_bytes, bool) or not isinstance(max_archive_bytes, int) or not 1 <= max_archive_bytes <= _MAX_ARCHIVE_BYTES:
+        if (
+            isinstance(max_archive_bytes, bool)
+            or not isinstance(max_archive_bytes, int)
+            or not 1 <= max_archive_bytes <= _MAX_ARCHIVE_BYTES
+        ):
             raise ValueError("invalid_max_archive_bytes")
         self.max_archive_bytes = max_archive_bytes
 
@@ -111,7 +115,11 @@ class LocalModelPackageImporter:
             or Path(archive_name).name != archive_name
         ):
             raise LocalModelPackageImportError("invalid_package_filename")
-        if content_length is not None and (isinstance(content_length, bool) or not isinstance(content_length, int) or content_length < 1):
+        if content_length is not None and (
+            isinstance(content_length, bool)
+            or not isinstance(content_length, int)
+            or content_length < 1
+        ):
             raise LocalModelPackageImportError("invalid_content_length")
         if content_length is not None and content_length > self.max_archive_bytes:
             raise LocalModelPackageImportError("package_archive_too_large", 413)
