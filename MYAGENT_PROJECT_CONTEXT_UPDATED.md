@@ -1,3 +1,8 @@
+## 2026-11-19 — Local image-folder validation follow-up
+
+- Developer-reported focused Backend validation after the macOS canonical-path correction: **22/22 tests passed** across `test_local_image_folder`, `test_image_generation_mlx` and `test_image_generation_api`; targeted `compileall` completed without reported errors.
+- Ruff reported one remaining `I001` import-order finding. The import-section spacing correction is committed; rerun of Ruff and focused tests after that correction remains pending. Real MLX-Gen capability activation and FLUX generation/editing remain unverified.
+
 ## 2026-11-19 — Manually managed MLX image-folder activation (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Chat → Add Model → Image generation & editing now includes eligible model folders copied directly into the managed model root. The existing Hugging Face package path remains supported.
