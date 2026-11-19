@@ -1,3 +1,10 @@
+## 2026-11-19 — Increase spacing above selected Chat model chips
+
+- Increased the selected-model rail top inset from 8 to 14 logical pixels (+6 px) so the chips sit slightly farther below the glass Composer frame. Other insets, chip styling, hover removal and Provider behavior are unchanged.
+- Strengthened the focused Widget regression to require at least 14 px of separation.
+- Production commit: `62d944f63847174df75b7c2a916c3370f5fe7acd`; test commit: `19beaa47473446671ed5108e535399be8e087976`.
+- Local formatter, focused Widget test, scoped analyzer and macOS visual QA are pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## Chat model chip hover regression compile correction — 2026-11-19
 
 - Replaced unsupported WidgetTester mouse movement calls with a persistent mouse `TestGesture`; neutralized the hover close glyph using `MyAgentTokens.textSecondary`.
