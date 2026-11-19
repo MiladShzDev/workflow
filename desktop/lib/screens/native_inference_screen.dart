@@ -383,7 +383,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             'size_bytes': size,
             'format': 'local folder',
             'artifact_type': 'local_folder',
-            'description': 'Folder detected in managed model storage · \${fileCount} files\${complete ? '' : ' (inventory capped)'}. Runtime compatibility has not been verified.',
+            'description': 'Folder detected in managed model storage · $fileCount files' +
+                (complete ? '' : ' (inventory capped)') +
+                '. Runtime compatibility has not been verified.',
             'source_kind': 'Copied into MYAGENT model storage',
           };
         });
