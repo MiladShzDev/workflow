@@ -1,10 +1,3 @@
-### 2026-11-19 — Route image commands through ordinary Chat Send
-
-- The selected image-generation model now appears in the same selected-model rail as the active Text/Vision Providers, with its own removable chip.
-- The ordinary Send action recognizes explicit image-creation and image-editing commands through `ChatImageTaskPolicy.classifyPrompt` and dispatches them to the exact selected local image model. The star button remains a shortcut to the same execution path.
-- Image analysis and explanatory questions remain on the Text/Vision routes. Editing requires a source image and verified edit capability on the exact selected model; no fallback or substitution occurs.
-- Focused policy and Widget regressions were added. Local formatting, Flutter tests, analyzer and macOS visual QA are pending.
-
 ### Selected Chat model-chip spacing refinement — 2026-11-19
 
 Increased the selected-model rail's top inset from 8 px to 14 px, adding 6 logical pixels between the glass Composer frame and the selected model chips. The rail remains a sibling below and outside the glass frame; horizontal/bottom insets, chip styling, wrapping, hover removal, semantics and Provider routing are unchanged. The focused Widget regression now requires at least 14 px of separation. Local formatter, focused test, scoped analyzer and macOS visual QA are pending.
