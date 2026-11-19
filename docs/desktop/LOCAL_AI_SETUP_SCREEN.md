@@ -1,3 +1,10 @@
+## 2026-11-19 — Scoped macOS access for local model import (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Before creating the temporary ZIP under the configured managed model root, Desktop asks the native macOS host to present an `NSOpenPanel` for that exact folder. The user must select the configured root; cancellation or a different folder aborts the import.
+- The native host starts a security-scoped resource access only after selection, and checks the selected folder while that scope is active. Flutter holds the returned in-memory token across temporary archive creation, `ditto` packaging, Backend upload and temporary-directory cleanup, then releases it in `finally`. Outstanding scopes are also released when the app terminates.
+- App Sandbox remains enabled. Debug already has `com.apple.security.files.user-selected.read-write`; Release now declares the same entitlement. No Full Disk Access or permanent bookmark is requested.
+- The original model source and existing managed model files are not moved, overwritten or deleted by this permission flow. Native UI behavior and external-volume import still require developer-local macOS verification.
+
 ## 2026-11-19 — Generic local model import validation update
 
 - Desktop picker API correction is committed as `4f15ee09f7737eee9eec3550e88341654a0b9afa`.
