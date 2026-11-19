@@ -1,3 +1,13 @@
+## 2026-11-19 — Manually copied model-folder discovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Root cause from repository inspection: Downloaded Models previously merged only top-level managed GGUF inventory and marker-verified `models/local-packages/<id>/` packages. A model directory copied directly into `models/<folder>/` had no inventory path and was therefore invisible.
+- Added a separate `folders` inventory for direct child directories of the configured managed model root. Discovery does not follow symlinks, does not mutate files or enable generation, and caps regular-file scanning at 20,000 entries. Desktop now renders these as **Folder detected · runtime not verified** and exposes an inventory refresh control.
+- Added Backend API regression coverage for a manually copied FLUX-like folder and Desktop service contract coverage for the new response field.
+- Source commits: Backend/API `11ffc6ee21d20eb1158695a4271aeeec20334b4d`; Backend test `76a5a8f239347f5a20ad4d641106a7f6e09b490e`; Desktop screen `f99fc8406e37608080001906e9387dfe45f9a9b7`, `1992138d45f76047ac79373f18ae71a001f392bc`, `572f9d7ac1ece9526f652d734d65757eae782fbb`; Desktop service `cd8969bb7e3e1c269a6da0ee1506bb75ea9d376b`; Desktop test `1802b6bd9f950056154885eff90cf99e12ac4ca5`.
+- **Validation: PENDING.** No local Python tests, compileall, Dart formatter, Flutter tests or analyzer have been run for this batch. Actual visibility of the user's FLUX folder and runtime activation remain unverified.
+
+---
+
 ## 2026-11-19 — Expanded local ZIP preflight diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Developer-reported FLUX folder import stopped before Backend upload with: `Bad state: The generated model ZIP failed local integrity validation (unzip exit 2)`.
