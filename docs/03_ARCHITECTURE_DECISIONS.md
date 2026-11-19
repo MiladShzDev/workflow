@@ -1,3 +1,23 @@
+## ADR-086 — Generic local model package import and runtime-neutral inventory (2026-11-19; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** The previous local import action lived in Model Storage and accepted only one GGUF file. That was too narrow for model families distributed as directories (for example, safetensors-based image models) and conflated storage import with executable runtime support.
+
+**Decision:**
+1. Place **Load model from this computer** in Downloaded Models. Model Storage remains responsible for managed-root configuration and provisioning.
+2. Accept one user-selected regular file or directory. Desktop packages it locally and streams it to Backend; source content is never moved or deleted.
+3. Store the package under a content-derived identity in `models/local-packages/`, with a manifest containing the per-file SHA-256 inventory. Validate ZIP entries, reject traversal/symlinks/special entries/duplicates/encryption and enforce bounded archive, expanded size, file count and compression ratio.
+4. Publish the completion marker last and list only completed packages. The generic local package source kind is distinct from Hugging Face repository/revision provenance.
+5. Import is storage-only. It does not load weights, claim runtime compatibility, create a Provider, or enable generation. A nested GGUF enters the runnable Chat inventory only after canonical GGUF metadata parsing. Other formats require a matching verified runtime adapter and task-specific activation.
+6. Preserve existing GGUF and Hugging Face package lifecycles; do not fabricate Hugging Face IDs/revisions or weaken their completion-marker verification.
+
+**Rationale:** A runtime-neutral package layer gives users one consistent way to bring local model files and directory-based models into managed storage while keeping inference admission explicit and fail-closed.
+
+**Consequences:** Downloaded Models can display generic local packages separately from executable models. The current importer is macOS Desktop packaging-based (`ditto`); other desktop platforms require a platform-specific packaging adapter before the same folder-import UX is enabled. Local model package integrity is recorded per file at import; runtime activation must independently validate the exact model format and managed path. Local Backend/Flutter validation and macOS visual QA remain pending.
+
+**Status:** Backend package importer/API/inventory, Desktop file/folder selection and UI relocation, and focused Backend tests are source-committed on `main`; local validation pending.
+
+---
+
 ## ADR-085 amendment — Task-role model activation and deterministic Chat routing (2026-11-17; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Context:** The initial ADR-085 rule of one active Provider per message prevented a conversation from keeping its text, image-understanding and image-generation models simultaneously ready. The existing image-generation pipeline was present in AgentShell but its Composer controls and callbacks were not connected. A single active Provider also made a vision-capable model compete with a text model even when each served a different task.
