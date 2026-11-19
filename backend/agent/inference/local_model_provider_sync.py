@@ -16,7 +16,6 @@ from typing import Any
 from agent.providers.models import ProviderDefinition, ProviderType
 from core.agent_container import container
 
-
 _TEXT_ARCHITECTURES = {
     "llamaforcausallm", "mistralforcausallm", "qwen2forcausallm",
     "qwen3forcausallm", "gemmaforcausallm", "phi3forcausallm",
