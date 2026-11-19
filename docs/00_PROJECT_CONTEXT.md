@@ -1,3 +1,10 @@
+## 2026-11-18 — Remove task-selection guidance beneath the Chat prompt
+
+- Removed the redundant sentence `Select one model per task type to keep routing unambiguous.` from the Chat Composer, including its conditional empty-selection presentation. The black prompt inset, selected-model chips, Add Model action, explicit task-role assignment and routing behavior are unchanged.
+- Updated the focused Agent Home Provider-selector Widget regression to require that the sentence is absent.
+- Source commit: `3be3bdbfb6a770934bc2e801324c56e7ad54075c`; test commit: `b1c6ffaca66da7c1f23acf8bd6cbe5aaa553d363`.
+- Local formatter, focused Flutter test, scoped analyzer and macOS visual QA are pending. No validation PASS is claimed; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Enable semantics tree for Chat chip accessibility test (LOCAL REVALIDATION PENDING)
 
 - Developer-reported rerun failed at the accessible-label finder after the previous text assertion was corrected. The production `ChatModelChip` already declares an explicit `Semantics` label; the test had not enabled Flutter's semantics tree.
