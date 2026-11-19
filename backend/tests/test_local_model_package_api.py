@@ -66,9 +66,15 @@ class LocalModelPackageApiTests(unittest.TestCase):
             (model / "config.json").write_text('{"model_type":"flux"}', encoding="utf-8")
             (model / "diffusion_pytorch_model.safetensors").write_bytes(b"weights")
             storage = SimpleNamespace(model_root=root)
+            from agent.providers.registry import ProviderRegistry
+
+            registry = ProviderRegistry()
             with patch(
                 "agent.inference.managed_storage.ManagedInferenceStorage.from_environment",
                 return_value=storage,
+            ), patch(
+                "agent.inference.local_model_provider_sync.container.provider_registry",
+                registry,
             ):
                 response = self._client().get(
                     "/api/v1/native-inference/models/local-packages"
@@ -76,6 +82,15 @@ class LocalModelPackageApiTests(unittest.TestCase):
             self.assertEqual(response.status_code, 200, response.text)
             body = response.json()
             self.assertEqual(body["folders"][0]["display_name"], "FLUX.2-klein-4B")
+            self.assertEqual(body["folders"][0]["detected_capabilities"], ["image-generation"])
+            self.assertEqual(body["folders"][0]["runtime_state"], "unverified")
+            self.assertTrue(body["folders"][0]["provider_id"])
+            providers = registry.list()
+            self.assertEqual(len(providers), 1)
+            self.assertEqual(providers[0].display_name, "FLUX.2-klein-4B")
+            self.assertEqual(providers[0].capabilities, ("image-generation",))
+            self.assertFalse(providers[0].enabled)
+            self.assertTrue(providers[0].configuration["managed_model"])
             self.assertEqual(body["folders"][0]["path"], str(model))
             self.assertEqual(body["folders"][0]["file_count"], 2)
             self.assertEqual(body["folders"][0]["total_size_bytes"], len(b'{"model_type":"flux"}') + len(b"weights"))
