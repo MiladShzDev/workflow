@@ -1,3 +1,8 @@
+## 2026-11-19 — Correct local image-folder Python import grouping
+
+- Added the required blank-line separation between the `__future__` import section and standard-library imports in `backend/agent/inference/local_image_folder.py` to address Ruff `I001`.
+- Developer-reported focused Backend validation immediately before this correction passed 22/22 tests and targeted `compileall`; Ruff still reported `I001`. Post-correction Ruff and regression rerun remain pending.
+
 ## 2026-11-19 — Canonical managed model-root path correction
 
 - Fixed local image-folder discovery and activation to operate on the resolved canonical managed model root while preserving the configured path's safe parent-directory aliases (notably macOS `/var` to `/private/var`).
