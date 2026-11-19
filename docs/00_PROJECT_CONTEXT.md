@@ -6084,3 +6084,5 @@ The developer's latest run on `d89b6266f` found a test compilation error because
 - Test-only commit: `4ed920d5a797f484e22acdf6dd03907cc0a9cec1`. Local formatter, focused test and scoped analyzer revalidation are pending; no PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
 
 - Generic local model import implementation latest source tip: `5e5320a12028c3e112db2d42569bdccd6aa48745`; local Backend/Flutter validation and macOS visual QA are pending.
+
+- Generic local model import and nested GGUF/projector inventory source tip: `d37057a0ea6bc417cc39ae6ae6c72907d0081b64`; local validation pending.
