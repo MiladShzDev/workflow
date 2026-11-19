@@ -1916,3 +1916,21 @@ The developer's `compileall` command produced no reported errors. The assistant 
 
 
 - Added focused Desktop regression in test/screens/provider_panel_dynamic_test.dart for metadata-only managed Provider presentation and guarded menu actions. Include it in the local Desktop test command: flutter test test/screens/provider_panel_dynamic_test.dart.
+
+
+### Exact focused validation commands for the unified-inventory batch
+
+From the repository root:
+
+```zsh
+cd backend
+.venv/bin/python -m unittest tests.test_local_model_provider_sync tests.test_local_model_package_api tests.test_local_image_folder tests.test_image_generation_api tests.test_native_inference_api tests.test_provider_definition_api -v
+.venv/bin/python -m compileall -q agent/inference/local_model_provider_sync.py agent/inference/local_image_folder.py api/native_inference.py api/image_generation.py api/provider_definitions.py tests/test_local_model_provider_sync.py tests/test_local_model_package_api.py tests/test_local_image_folder.py tests/test_provider_definition_api.py
+.venv/bin/ruff check agent/inference/local_model_provider_sync.py agent/inference/local_image_folder.py api/native_inference.py api/image_generation.py api/provider_definitions.py tests/test_local_model_provider_sync.py tests/test_local_model_package_api.py tests/test_local_image_folder.py tests/test_provider_definition_api.py
+cd ../desktop
+dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart lib/screens/provider_panel.dart test/screens/provider_panel_dynamic_test.dart
+flutter analyze lib/screens/native_inference_screen.dart lib/screens/provider_panel.dart test/screens/provider_panel_dynamic_test.dart
+flutter test test/screens/provider_panel_dynamic_test.dart
+```
+
+These commands are acceptance requests only; they have not been run in the developer's local macOS environment. No validation PASS is recorded.
