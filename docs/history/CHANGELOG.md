@@ -1,3 +1,9 @@
+## 2026-11-19 — Local image-folder Backend validation passes
+
+- Developer-local focused Backend suite: **22/22 tests passed** across local image-folder discovery, MLX-Gen adapter and image-generation API tests.
+- Targeted Python `compileall` completed without reported errors; targeted Ruff returned **`All checks passed!`** after the final import-spacing correction (`9db50ea6231425221a3e2855a4d968c2040e4d16`).
+- Flutter validation and real Apple Silicon FLUX runtime activation/generation/editing remain separate pending gates.
+
 ## 2026-11-19 — Correct remaining Ruff I001 separator
 
 - Removed the extra empty line between the local image-folder module's final import and `_FOLDER_ID`, matching Ruff's reported expected diff. The developer's latest run had 22/22 focused tests pass and compileall complete without reported errors, while Ruff still failed `I001`; post-correction Ruff confirmation is pending.
