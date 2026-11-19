@@ -962,6 +962,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
 
   String _modelCompatibility(Map<String, dynamic> model) {
+    if (model['artifact_type'] == 'local_package') return 'Not verified';
     if (model['artifact_type'] == 'mmproj') {
       return 'Auxiliary · not runnable';
     }
@@ -1083,6 +1084,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     'Compatible' => const Color(0xFF39FF14),
                     'Difficult to run' => const Color(0xFFFFC400),
                     'Auxiliary · not runnable' => MyAgentTokens.textSecondary,
+                    'Not verified' => MyAgentTokens.textSecondary,
                     _ => const Color(0xFFFF1744),
                   };
                   final description = model['description'] is String &&
