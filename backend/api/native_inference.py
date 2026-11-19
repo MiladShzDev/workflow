@@ -217,6 +217,55 @@ async def list_managed_gguf_models():
                 models.append({"model_id": path.name, "path": str(resolved), "size_bytes": resolved.stat().st_size, "source_kind": "managed_model_store"})
             except (OSError, RuntimeError, ValueError):
                 continue
+        # Generic local packages remain non-runnable by default. A nested GGUF
+        # becomes a Chat candidate only after the canonical GGUF parser inspects it.
+        local_packages_root = root / "local-packages"
+        if local_packages_root.is_dir() and not local_packages_root.is_symlink():
+            from agent.inference.gguf_parser import GGUFMetadataParser, GGUFParseError
+            for package_dir in sorted(local_packages_root.iterdir(), key=lambda item: item.name.casefold()):
+                payload_root = package_dir / "contents"
+                if package_dir.is_symlink() or not package_dir.is_dir() or payload_root.is_symlink() or not payload_root.is_dir():
+                    continue
+                for current_dir, directory_names, filenames in os.walk(payload_root, topdown=True, followlinks=False):
+                    current_path = Path(current_dir)
+                    directory_names[:] = sorted(
+                        name for name in directory_names if not (current_path / name).is_symlink()
+                    )
+                    for filename in sorted(filenames, key=str.casefold):
+                        candidate = current_path / filename
+                        if candidate.suffix.casefold() != ".gguf" or is_auxiliary_gguf_artifact(filename):
+                            continue
+                        try:
+                            if candidate.is_symlink() or not candidate.is_file():
+                                continue
+                            resolved = candidate.resolve(strict=True)
+                            if payload_root.resolve(strict=True) not in resolved.parents:
+                                continue
+                            metadata = GGUFMetadataParser().parse(resolved)
+                            relative = resolved.relative_to(payload_root.resolve(strict=True)).as_posix()
+                            models.append({
+                                "model_id": f"{package_dir.name}:{relative}",
+                                "path": str(resolved),
+                                "size_bytes": resolved.stat().st_size,
+                                "source_kind": "local_package",
+                                "package_id": package_dir.name,
+                                "metadata": {
+                                    "version": metadata.version,
+                                    "tensor_count": metadata.tensor_count,
+                                    "metadata_kv_count": metadata.metadata_kv_count,
+                                    "architecture": metadata.architecture,
+                                    "model_name": metadata.model_name,
+                                    "context_length": metadata.context_length,
+                                    "block_count": metadata.block_count,
+                                    "embedding_length": metadata.embedding_length,
+                                },
+                                "ready": False,
+                                "model_loaded": False,
+                                "generation_enabled": False,
+                            })
+                        except (GGUFParseError, OSError, RuntimeError, ValueError):
+                            continue
+
         # Package directories are visible only after the downloader atomically writes
         # its completion marker; partial files and manifests are never inventory entries.
         import json
