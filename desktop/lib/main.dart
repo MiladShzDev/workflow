@@ -3716,7 +3716,7 @@ class AgentHome extends StatelessWidget {
                           ...imageActions,
                         ],
                       );
-        
+
                       if (compact) {
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -3819,10 +3819,10 @@ class AgentHome extends StatelessWidget {
                     ],
                   ),
                 ),
-    
+
             ],
           ),
-            ),
+        ),
       ],
     );
   }
