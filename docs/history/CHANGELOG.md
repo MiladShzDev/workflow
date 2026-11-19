@@ -1,3 +1,12 @@
+## 2026-11-19 — Generic local model import in Downloaded Models
+
+- Moved **Load model from this computer** from Model Storage to Downloaded Models. The action now offers a local file or complete folder selection.
+- Desktop packages the selected source on the managed model volume and streams it to Backend. The original source remains untouched.
+- Backend validates ZIP entry paths and types, rejects symlinks/traversal/duplicates/encrypted and oversized archives, records per-file SHA-256 digests, and publishes packages under `models/local-packages/<content-derived-id>/` with the completion marker last.
+- Downloaded Models displays generic packages as **Imported · runtime not verified**. Nested GGUF files enter the Chat inventory only after GGUF parser inspection; other formats remain storage-only until a compatible runtime adapter exists.
+- Added focused Backend importer and API tests. Local Backend tests, Flutter format/analyzer/tests and macOS visual QA have not been run. Status: SOURCE COMMITTED / LOCAL VALIDATION PENDING.
+
+---
 ## 2026-11-19 — Increase spacing above selected Chat model chips
 
 - Added 6 logical pixels to the top gap between the glass Composer frame and the selected-model rail (top inset 8 → 14 px).
