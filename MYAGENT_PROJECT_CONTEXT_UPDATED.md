@@ -1,3 +1,10 @@
+## 2026-11-19 — Chat Add Model image-inventory refresh regression PASS
+
+- Add Model now refreshes the downloaded local image-generation inventory before opening the picker, avoiding a stale image-model list.
+- Developer-local focused Widget suite passed **12/12 tests** on `4b4ff5f06c3c3859cb7912c338894ac87d2784c7`; the regression verifies that a refreshed FLUX-like folder model is visible under Image generation & editing.
+- This is a focused UI/inventory handoff PASS only. Actual FLUX folder discovery by the running Backend, MLX-Gen capability activation, generation/editing and asset lifecycle remain unverified. See `docs/history/VALIDATION_LOG.md`.
+
+
 ## 2026-11-19 — Focused Chat model/provider Flutter regression PASS
 
 - Developer-local focused Flutter suite: **93/93 tests passed** across Agent Home Provider selection, ChatModelRouter, Vision Provider picker and NativeInferenceService on test commit `7e1791e6787eae9843f3aa75110c55ba76a46b29`.
