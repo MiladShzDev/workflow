@@ -1,3 +1,11 @@
+## 2026-11-19 — Expand local model ZIP preflight diagnostics
+
+- Replaced quiet ZIP testing with diagnostic `unzip -t` and expose captured stdout/stderr, exit code and archive byte size on failure (diagnostic tail capped at 4,000 characters).
+- Invalid archives are still rejected before Backend upload. No source model files are modified.
+- Desktop source commit: `00eb51aa9d0bbe704fa06e21d277a601469ddc03`. Local validation and actual FLUX import are pending.
+
+---
+
 ## 2026-11-19 — Local model ZIP diagnostics validated locally (FOCUSED PASS; FLUX import pending)
 
 - Developer-local Backend package suite: **8 passed**; targeted Python `compileall` completed without errors.
