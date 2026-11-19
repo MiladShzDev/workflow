@@ -1008,3 +1008,8 @@
 
 - Corrected the Widget regression to check for raw repository identifiers and projector filenames only within the selected-model rail. Provider picker rows may legitimately retain their configured display name elsewhere in the screen.
 - Test-only commit: `abd540ee471901d43f76ea984a699d376d09b296`. Local validation remains pending; see `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-19 — Remove unnecessary semantics handle from Chat model picker test
+
+- Removed `tester.ensureSemantics()` and its teardown callback from the focused Agent Home Provider-selector Widget test. The regression inspects the `Semantics` widget configuration directly and does not require a generated semantics tree; this prevents the test from leaking an active `SemanticsHandle` at teardown.
+- Test-only commit: `4ed920d5a797f484e22acdf6dd03907cc0a9cec1`. Local formatter, focused test and scoped analyzer revalidation pending; see `docs/history/VALIDATION_LOG.md`.
