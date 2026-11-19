@@ -1,3 +1,7 @@
+## 2026-11-19 — Normalize final local image-folder import spacing
+
+- Normalized the final blank-line layout around the `__future__`, standard-library and project imports, and module constants following Ruff `I001` feedback. Local Ruff confirmation remains pending.
+
 ## 2026-11-19 — Isolate canonical-path alias test fixture and refine Ruff import layout
 
 - Fixed the macOS canonical-path alias regression fixture to allocate its symlink parent with a dedicated temporary directory, preventing collisions with stale or concurrent `/parent-alias` entries and ensuring cleanup.
