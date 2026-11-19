@@ -1,3 +1,11 @@
+## 2026-11-19 — Local model ZIP diagnostic validation
+
+- Developer-local validation: Backend focused package tests **8 passed**; targeted Python `compileall` completed cleanly; Desktop focused native-inference and macOS permission tests **78 passed**.
+- Scoped Flutter analyzer: **0 errors, 0 warnings, 2 info-level lints** in `native_inference_screen.dart`. These are informational, not analyzer errors.
+- ZIP diagnostics implementation and regression are locally validated at focused-test level. Actual import of the user's external-volume FLUX folder, source-preservation check, inventory verification and runtime activation remain unverified. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-19 — Local model ZIP diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - The macOS folder-import path now integrity-tests each generated ZIP with `/usr/bin/unzip -tqq` before upload, preventing locally corrupt archives from consuming the Backend upload/extraction path.
