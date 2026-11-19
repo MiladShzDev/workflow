@@ -1,3 +1,8 @@
+## 2026-11-19 — Isolate canonical-path alias test fixture and refine Ruff import layout
+
+- Fixed the macOS canonical-path alias regression fixture to allocate its symlink parent with a dedicated temporary directory, preventing collisions with stale or concurrent `/parent-alias` entries and ensuring cleanup.
+- Adjusted import-section spacing in the local image-folder resolver after Ruff continued to report `I001`. The developer's preceding run had 21/22 tests pass with the canonical-alias fixture error; Ruff remained failing. Post-correction local rerun is pending.
+
 ## 2026-11-19 — Correct local image-folder Python import grouping
 
 - Added the required blank-line separation between the `__future__` import section and standard-library imports in `backend/agent/inference/local_image_folder.py` to address Ruff `I001`.
