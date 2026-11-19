@@ -1,3 +1,4 @@
+import hashlib
 import json
 import tempfile
 import unittest
@@ -73,7 +74,7 @@ class LocalImageFolderTests(unittest.TestCase):
         with self.assertRaisesRegex(MlxGenError, "IMAGE_MODEL_FOLDER_INCOMPLETE"):
             self.adapter._resolve_model(
                 "local-folder:" + self.folder.name,
-                __import__("hashlib").sha1(self.folder.name.encode()).hexdigest(),
+                hashlib.sha1(self.folder.name.encode()).hexdigest(),
             )
 
     def test_rejects_symlinked_model_files_and_directories(self):
@@ -96,6 +97,32 @@ class LocalImageFolderTests(unittest.TestCase):
         self.assertNotIn("linked-model", {
             item["folder_id"] for item in discover_local_image_folders(self.root)
         })
+
+
+    def test_invalid_config_json_is_rejected(self):
+        (self.folder / "config.json").write_text("{not-json", encoding="utf-8")
+        with self.assertRaisesRegex(MlxGenError, "IMAGE_MODEL_FOLDER_INVALID"):
+            self.adapter._resolve_model(
+                "local-folder:" + self.folder.name,
+                hashlib.sha1(self.folder.name.encode()).hexdigest(),
+            )
+
+    def test_changed_file_inventory_produces_a_stale_activation_fingerprint(self):
+        repo_id = "local-folder:" + self.folder.name
+        revision = hashlib.sha1(self.folder.name.encode()).hexdigest()
+        _path, _manifest, _model_id, before = self.adapter._resolve_model(
+            repo_id, revision, verify_hashes=True,
+        )
+        weights = self.folder / "model.safetensors"
+        weights.write_bytes(b"changed-model-weights-with-a-different-length")
+        _path, _manifest, _model_id, after = self.adapter._resolve_model(
+            repo_id, revision, verify_hashes=False,
+        )
+        self.assertNotEqual(before, after)
+
+    def test_folder_without_weights_is_not_discovered(self):
+        (self.folder / "model.safetensors").unlink()
+        self.assertEqual(discover_local_image_folders(self.root), [])
 
 
 if __name__ == "__main__":
