@@ -49,8 +49,9 @@ class LocalImageFolderTests(unittest.TestCase):
         self.assertEqual(len(stat_fingerprint), 64)
 
     def test_discovers_and_resolves_through_macos_canonical_path_alias(self):
-        alias = self.root.parent / f"{self.root.name}-alias"
-        alias.symlink_to(self.root, target_is_directory=True)
+        parent_alias = self.root.parent.parent / "parent-alias"
+        parent_alias.symlink_to(self.root.parent, target_is_directory=True)
+        alias = parent_alias / self.root.name
         candidates = discover_local_image_folders(alias)
         self.assertEqual([item["folder_id"] for item in candidates], [self.folder.name])
         candidate = candidates[0]
