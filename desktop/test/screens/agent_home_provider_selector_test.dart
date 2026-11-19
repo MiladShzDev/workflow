@@ -755,7 +755,13 @@ void main() {
   testWidgets('Add Model refreshes the downloaded image-model inventory', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final controller = TextEditingController();
+    addTearDown(controller.dispose);
     var imageInventoryRefreshes = 0;
     const fluxModel = <String, dynamic>{
       'model_id': 'local-image-flux-klein',
@@ -802,17 +808,7 @@ void main() {
     final imageSidebarItem = find.byKey(
       const ValueKey<String>('model-specialty-sidebar-image'),
     );
-    final sidebarScrollable = find.descendant(
-      of: find.byKey(
-        const ValueKey<String>('chat-model-specialty-sidebar'),
-      ),
-      matching: find.byType(Scrollable),
-    );
-    await tester.scrollUntilVisible(
-      imageSidebarItem,
-      80,
-      scrollable: sidebarScrollable,
-    );
+    expect(imageSidebarItem, findsOneWidget);
     await tester.tap(imageSidebarItem);
     await tester.pump(const Duration(milliseconds: 250));
 
@@ -824,6 +820,5 @@ void main() {
     );
     expect(find.text('FLUX.2-klein-4B'), findsOneWidget);
 
-    controller.dispose();
   });
 }
