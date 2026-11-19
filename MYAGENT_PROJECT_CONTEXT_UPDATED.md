@@ -1060,3 +1060,10 @@ The latest developer run found that Flutter's `Semantics` widget does not expose
 - Removed only the duplicated content after the complete class closing brace. The service now contains one class, one Computer Use output contract and the in-class model-storage channel/bridge methods.
 - Source correction commit: `57667c486aebf93d509174a760f985b3120c0797`.
 - The developer must pull this commit and rerun focused tests, analyzer, formatter and macOS build. The sandboxed external-volume import remains unverified; no PASS is claimed.
+
+
+## 2026-11-19 — Managed model storage sandbox focused Flutter tests PASS
+
+- Developer pulled `main` through `0e9df9b41f65d01bd0b60fffead05889e449950a` and ran `flutter test test/native_inference_service_test.dart test/macos_permission_manifest_test.dart` from `desktop/`.
+- Exact terminal result: **78 tests passed** (`00:00 +78: All tests passed!`). The test-only fix initializes `TestWidgetsFlutterBinding` before MethodChannel messenger access.
+- This closes the focused two-file test gate only. Analyzer, formatter, macOS debug build, visual QA and real import from the external managed model volume remain pending. Evidence: `docs/history/VALIDATION_LOG.md`.
