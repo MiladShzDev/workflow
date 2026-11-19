@@ -1718,3 +1718,11 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Added Widget assertions for the 6 px radius and the exact shadow blur/opacity.
 - Production commit: `56d58388fb069acf5f84527e5feea49c856d40ec`; test commit: `3d38d542ebe5b7e0cbee89dec80e0da43adb1f1d`.
 - Local Dart formatting, focused Flutter test, scoped analyzer and macOS visual QA are pending. No validation PASS is claimed.
+
+
+## 2026-11-19 — Selected Chat chip remove-overlay alignment (DEVELOPER-REPORTED FAIL; LOCAL REVALIDATION PENDING)
+
+- Developer-reported focused test run reached the hover-overlay geometry assertion and failed: expected the remove control's right edge to be greater than `visionChipRect.right - 8`, but measured `735.5` against threshold `739.5`. The remaining focused test run therefore did not pass.
+- Adjusted the hover-only remove overlay's `Positioned.right` from `0` to `-8` so its interactive bounds sit farther over the chip's upper-right corner and satisfy the existing corner-alignment contract. No selection/routing behavior changed.
+- Production commit: `35c6948af8df237a913ed7134a628c1183bfbfc2`.
+- **Status: developer-reported focused test FAIL before this fix; formatter, focused Flutter test and scoped analyzer have not yet been rerun on the fix. No PASS is claimed.**
