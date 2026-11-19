@@ -1,3 +1,11 @@
+## 2026-11-19 — Local model ZIP diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- The macOS folder-import path now integrity-tests each generated ZIP with `/usr/bin/unzip -tqq` before upload, preventing locally corrupt archives from consuming the Backend upload/extraction path.
+- Backend error mapping distinguishes invalid ZIP input from corruption discovered after ZIP recognition. Regression coverage was added for a corrupted compressed payload.
+- Commits: Desktop `611613e6f9cba8464e6495f8768704b63d6370ee`; Backend `db652ff4dc2004b95abf5b51cd4398031b3d6710`; test `111cbec174e93ee0ed87611cfde842bbb71e6b1e`. Local tests/formatting/analyzer and actual FLUX import remain pending; no PASS is claimed.
+
+---
+
 ## 2026-11-19 — Bound macOS sandbox access for local model import (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Corrected the generic local-model staging boundary: Desktop now obtains a short-lived security-scoped grant from a native macOS folder panel for the exact configured managed model root before creating the temporary ZIP. The scope remains active through `ditto`, Backend upload and temporary archive cleanup, then is released; outstanding grants are released on app termination.
