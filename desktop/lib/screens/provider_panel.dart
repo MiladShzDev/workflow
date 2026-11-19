@@ -1353,6 +1353,14 @@ class _ProviderPanelState extends State<ProviderPanel> {
                         final id = provider['id'] as String;
                         final active = selected == id;
                         final configuration = provider['configuration'];
+                        final managedModel = configuration is Map &&
+                            configuration['managed_model'] == true;
+                        final managedSpecialties = configuration is Map &&
+                                configuration['detected_capabilities'] is List
+                            ? (configuration['detected_capabilities'] as List)
+                                .whereType<String>()
+                                .join(', ')
+                            : '';
                         final auxiliaryGguf = provider['provider_type'] == 'local' &&
                             configuration is Map &&
                             configuration['model_kind'] == 'gguf' &&
@@ -1375,11 +1383,19 @@ class _ProviderPanelState extends State<ProviderPanel> {
                             subtitle: Text(
                               auxiliaryGguf
                                   ? 'Auxiliary GGUF projector · not a chat model'
-                                  : [
-                                      '${provider['provider_type']} • ${provider['provider_type'] == 'local' ? (provider['enabled'] == true ? 'Local model' : 'Disabled') : _runtimeLabel(id)}',
-                                      if (configuration is Map && configuration['mmproj_path'] is String)
-                                        'Vision sidecar · ${(configuration['mmproj_path'] as String).replaceAll(String.fromCharCode(92), '/').split('/').last}',
-                                    ].join(' · '),
+                                  : managedModel
+                                      ? [
+                                          'Local model · discovered',
+                                          managedSpecialties.isEmpty
+                                              ? 'Specialty unknown'
+                                              : 'Specialty: $managedSpecialties',
+                                          'Runtime not verified',
+                                        ].join(' · ')
+                                      : [
+                                          '${provider['provider_type']} • ${provider['provider_type'] == 'local' ? (provider['enabled'] == true ? 'Local model' : 'Disabled') : _runtimeLabel(id)}',
+                                          if (configuration is Map && configuration['mmproj_path'] is String)
+                                            'Vision sidecar · ${(configuration['mmproj_path'] as String).replaceAll(String.fromCharCode(92), '/').split('/').last}',
+                                        ].join(' · '),
                               style: TextStyle(
                                 color: provider['provider_type'] == 'local'
                                     ? (provider['enabled'] == true ? Colors.greenAccent : Colors.white24)
@@ -1397,18 +1413,20 @@ class _ProviderPanelState extends State<ProviderPanel> {
                                 if (value == 'delete') deleteProvider(provider);
                               },
                               itemBuilder: (_) => [
-                                const PopupMenuItem(
-                                  value: 'edit',
-                                  child: Text('Edit'),
-                                ),
-                                PopupMenuItem(
-                                  value: 'toggle',
-                                  child: Text(
-                                    provider['enabled'] == true
-                                        ? 'Disable'
-                                        : 'Enable',
+                                if (!managedModel)
+                                  const PopupMenuItem(
+                                    value: 'edit',
+                                    child: Text('Edit'),
                                   ),
-                                ),
+                                if (!managedModel)
+                                  PopupMenuItem(
+                                    value: 'toggle',
+                                    child: Text(
+                                      provider['enabled'] == true
+                                          ? 'Disable'
+                                          : 'Enable',
+                                    ),
+                                  ),
                                 const PopupMenuItem(
                                   value: 'delete',
                                   child: Text('Remove'),
