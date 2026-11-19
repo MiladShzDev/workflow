@@ -1,3 +1,21 @@
+## ADR-088 — Discover manually copied model folders in managed storage (2026-11-19; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Context:** ADR-086 defines a generic import package under `models/local-packages/<id>/` with a completion marker. The existing Downloaded Models inventory also lists loose root-level GGUF files, but it does not discover a model directory copied directly into the configured `models/` root. Such folders are otherwise invisible even though they occupy managed storage.
+
+**Decision:**
+1. Extend the read-only local inventory response with direct child model folders under the configured managed model root, excluding hidden folders, the reserved `local-packages/` directory, symlinks and completed Hugging Face packages already governed by their own manifest lifecycle.
+2. Count regular files and aggregate bytes without following symlinks; cap the scan at 20,000 files and report whether the inventory is complete.
+3. Surface discovered folders in Downloaded Models as **Folder detected · runtime not verified**. Do not create an import marker, hash/modify/move files, enable generation, or expose the folder as a Chat Provider.
+4. Preserve the existing digest-verified package inventory and GGUF parser admission rules unchanged.
+
+**Rationale:** Users can see model directories they manually copied into the app-managed model root without falsely claiming that they passed the generic importer, a format parser, or runtime verification.
+
+**Consequences:** Folder discovery is metadata-only and does not activate FLUX/MLX or any other runtime. A folder outside the configured managed model root is not discovered. Downloaded Models gains an explicit inventory refresh action.
+
+**Status:** Backend discovery, Desktop rendering and focused regression source are committed on `main`; developer-local validation and manual external-volume verification remain pending.
+
+---
+
 ## ADR-087 — Temporary sandbox access to managed model storage during local import (2026-11-19; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Context:** ADR-086 stages the selected local model as a temporary ZIP under the configured managed model root so large archives do not consume the internal system disk. The macOS Desktop target is App-Sandboxed. Terminal write access to an external volume does not grant the sandboxed Runner process access to that volume, and probing the configured path before obtaining a user-selected security scope can itself fail.
