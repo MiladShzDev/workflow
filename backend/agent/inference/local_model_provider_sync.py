@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -27,7 +28,11 @@ _IMAGE_MODEL_TYPES = {"flux", "stable-diffusion", "sd3", "stable_diffusion"}
 def _safe_config(path: Path) -> dict[str, Any] | None:
     candidate = path / "config.json"
     try:
-        if candidate.is_symlink() or not candidate.is_file() or candidate.stat().st_size > 2 * 1024 * 1024:
+        if (
+            candidate.is_symlink()
+            or not candidate.is_file()
+            or candidate.stat().st_size > 2 * 1024 * 1024
+        ):
             return None
         resolved = candidate.resolve(strict=True)
         if path.resolve(strict=True) not in resolved.parents:
@@ -40,12 +45,17 @@ def _safe_config(path: Path) -> dict[str, Any] | None:
 
 def _capability_metadata(path: Path) -> tuple[str, ...]:
     config = _safe_config(path)
-    if config is None and (path / "contents").is_dir() and not (path / "contents").is_symlink():
-        contents = path / "contents"
+    contents = path / "contents"
+    if config is None and contents.is_dir() and not contents.is_symlink():
         candidates = []
-        for current, directories, filenames in __import__("os").walk(contents, topdown=True, followlinks=False):
+        for current, directories, filenames in os.walk(
+            contents, topdown=True, followlinks=False,
+        ):
             current_path = Path(current)
-            directories[:] = [name for name in directories if not (current_path / name).is_symlink()]
+            directories[:] = [
+                name for name in directories
+                if not (current_path / name).is_symlink()
+            ]
             if "config.json" in filenames:
                 candidates.append(current_path)
                 if len(candidates) >= 64:
