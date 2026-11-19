@@ -6100,3 +6100,9 @@ The developer's latest run on `d89b6266f` found a test compilation error because
 - Generic local model import implementation latest source tip: `5e5320a12028c3e112db2d42569bdccd6aa48745`; local Backend/Flutter validation and macOS visual QA are pending.
 
 - Generic local model import and nested GGUF/projector inventory source tip: `d37057a0ea6bc417cc39ae6ae6c72907d0081b64`; local validation pending.
+
+
+## 2026-11-19 — Local model import sandbox bridge validation update
+
+- Developer-reported focused Desktop regression: `flutter test test/native_inference_service_test.dart test/macos_permission_manifest_test.dart` passed **78/78 tests** on `main` after test-binding initialization fix `0e9df9b41f65d01bd0b60fffead05889e449950a`.
+- This validates the focused service/manifest tests only. Scoped analyzer, formatter, macOS debug build, visual QA and actual external-volume import remain pending. See `docs/history/VALIDATION_LOG.md`.
