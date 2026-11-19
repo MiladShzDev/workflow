@@ -47,9 +47,7 @@ def _inventory_folder(
         raise MlxGenError("MODEL_STORE_NOT_READY")
     try:
         root = model_root.resolve(strict=True)
-        if root != model_root:
-            raise MlxGenError("IMAGE_MODEL_FOLDER_UNSAFE")
-        folder = model_root / folder_id
+        folder = root / folder_id
         if folder.is_symlink() or not folder.is_dir():
             raise MlxGenError("IMAGE_MODEL_NOT_DOWNLOADED")
         resolved_folder = folder.resolve(strict=True)
@@ -122,7 +120,7 @@ def _inventory_folder(
             json.dumps(stat_entries, separators=(",", ":")).encode("utf-8"),
         ).hexdigest()
         repo_id, revision = _folder_identity(folder_id)
-        model_id = hashlib.sha256(f"{repo_id}@{revision}".encode("utf-8")).hexdigest()[:32]
+        model_id = hashlib.sha256(f"{repo_id}@{revision}".encode()).hexdigest()[:32]
         manifest = {
             "repo_id": repo_id,
             "revision": revision,
@@ -143,8 +141,6 @@ def discover_local_image_folders(model_root: Path) -> list[dict[str, Any]]:
         return []
     try:
         root = model_root.resolve(strict=True)
-        if root != model_root:
-            return []
         candidates: list[dict[str, Any]] = []
         for folder in sorted(root.iterdir(), key=lambda item: item.name.casefold()):
             if (
