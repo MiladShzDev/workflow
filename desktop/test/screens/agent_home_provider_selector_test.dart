@@ -418,6 +418,17 @@ void main() {
       findsNothing,
       reason: 'Selected model chips must not display specialty icons',
     );
+    final chipSurface = tester.widget<AnimatedContainer>(
+      find.descendant(
+        of: visionChipFinder,
+        matching: find.byType(AnimatedContainer),
+      ),
+    );
+    final chipDecoration = chipSurface.decoration! as BoxDecoration;
+    expect(chipDecoration.borderRadius, BorderRadius.circular(6));
+    expect(chipDecoration.boxShadow, hasLength(1));
+    expect(chipDecoration.boxShadow!.single.blurRadius, 4);
+    expect(chipDecoration.boxShadow!.single.color.a, closeTo(0.07, 0.005));
     final visionChipRect = tester.getRect(visionChipFinder);
     await tester.sendMouseMove(visionChipRect.center);
     await tester.pump();
