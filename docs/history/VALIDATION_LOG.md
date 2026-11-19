@@ -1,3 +1,10 @@
+## 2026-11-19 — Local image-folder canonical-path regression validation and Ruff follow-up
+
+- Developer-reported command sequence from `backend/`: `python -m unittest tests.test_local_image_folder tests.test_image_generation_mlx tests.test_image_generation_api -v`; `python -m compileall -q agent/inference/local_image_folder.py api/image_generation.py tests/test_local_image_folder.py`; `ruff check agent/inference/local_image_folder.py api/image_generation.py tests/test_local_image_folder.py`.
+- Exact reported result: **22 tests passed** (`Ran 22 tests ... OK`); targeted `compileall` completed without reported errors. Ruff reported one `I001` import-order finding in `agent/inference/local_image_folder.py`; no Ruff PASS is claimed.
+- Corrected the missing section separation after `from __future__ import annotations` in source commit recorded below. **Rerun of Ruff and the focused suite after this correction is pending.**
+- Source correction commit: `777725823c0a2c49108ee14afe391fda5a3a5154`.
+
 ## 2026-11-19 — Manually managed MLX image-folder activation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added read-only discovery for direct-child managed model folders containing a JSON-object `config.json` and at least one non-empty `.safetensors` file. Hidden/reserved folders, completed Hugging Face package folders, symlinks, special files, path escapes and incomplete layouts fail closed; recursive scans are capped at 20,000 files.
