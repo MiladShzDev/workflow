@@ -1041,3 +1041,9 @@
 
 - Removed `tester.ensureSemantics()` and its teardown callback from the focused Agent Home Provider-selector Widget test. The regression inspects the `Semantics` widget configuration directly and does not require a generated semantics tree; this prevents the test from leaking an active `SemanticsHandle` at teardown.
 - Test-only commit: `4ed920d5a797f484e22acdf6dd03907cc0a9cec1`. Local formatter, focused test and scoped analyzer revalidation pending; see `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-19 — Repair duplicated NativeInferenceService source tail
+
+- Removed two duplicated orphan code tails after the complete `NativeInferenceService` class. The repeated malformed UUID validation fragment caused Dart parsing to fail and generated cascading static-member errors.
+- The existing model-storage MethodChannel and scoped-access methods remain in the class. Source correction commit: `57667c486aebf93d509174a760f985b3120c0797`.
+- Developer-local Flutter revalidation and macOS external-volume import are pending; no validation PASS is claimed.
