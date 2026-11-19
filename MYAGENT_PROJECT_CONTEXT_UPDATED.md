@@ -1,3 +1,8 @@
+## 2026-11-19 — Canonical-path test fixture and Ruff correction follow-up
+
+- Developer rerun after the prior import-spacing change: 21/22 focused Backend tests passed; the canonical-path alias regression errored with `FileExistsError` because its fixed symlink path collided under the shared temporary parent. Ruff continued to report `I001`; targeted `compileall` emitted no error output.
+- Committed a unique `TemporaryDirectory`-scoped symlink fixture and another Ruff import-layout correction (`6039e02637be3baa965fa991dd6b806b64007960`, `c693a6c113862dca584ccfb40268e1817f03eb5b`). Local rerun remains pending; real MLX-Gen capability activation and FLUX generation/editing remain unverified.
+
 ## 2026-11-19 — Local image-folder validation follow-up
 
 - Developer-reported focused Backend validation after the macOS canonical-path correction: **22/22 tests passed** across `test_local_image_folder`, `test_image_generation_mlx` and `test_image_generation_api`; targeted `compileall` completed without reported errors.
