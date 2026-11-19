@@ -1,3 +1,7 @@
+## 2026-11-19 — Selected-model rail placement
+
+- The selected Chat model rail is rendered outside and immediately below the glass Composer frame. This is presentation-only; Provider identity, task-role assignment and dispatch are unchanged.
+
 ## 2026-11-18 — Concise selected-model chip labels
 
 - Selected Chat Provider chips now use a friendly model name derived from the configured GGUF main-model filename when available, rather than exposing repository/package identifiers, quantization suffixes or `mmproj` filenames. The second line contains only the assigned specialty (for example, `Image understanding`).
