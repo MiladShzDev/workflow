@@ -1,3 +1,7 @@
+### Selected Chat chip visual refinement — 2026-11-19
+
+Selected-model Composer chips use a compact 6 px corner radius instead of a pill radius. The active chip's specialty-colored glow is intentionally restrained to 7% opacity with a 4 px blur; the specialty border, text and hover-only remove overlay remain unchanged. Focused Widget assertions cover the radius and shadow parameters; local validation is pending.
+
 ## 2026-11-19 — Show Chat model-chip close action only on hover
 
 - Removed the inline close icon from the selected-model chip layout. The remove control now appears as a compact elevated close button over the chip's upper-right corner only while the pointer hovers over that chip; it disappears on pointer exit.
