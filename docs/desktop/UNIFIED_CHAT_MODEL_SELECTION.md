@@ -1,6 +1,6 @@
 ### Selected Chat chip visual refinement — 2026-11-19
 
-Selected-model Composer chips use a compact 6 px corner radius instead of a pill radius. The active chip's specialty-colored glow is intentionally restrained to 7% opacity with a 4 px blur; the specialty border, text and hover-only remove overlay remain unchanged. Focused Widget assertions cover the radius and shadow parameters; local validation is pending.
+Selected-model Composer chips use a 12 px corner radius and the exact `MyAgentTokens.glassFrame` fill used by the Composer glass frame. Specialty neon accents are removed from the chip fill, border and task-role text; the border uses `MyAgentTokens.glassBorder`, task-role text uses `MyAgentTokens.textSecondary`, and no chip shadow is rendered. The hover-only remove overlay remains unchanged. Focused Widget assertions cover these visual tokens; local validation is pending.
 
 ## 2026-11-19 — Show Chat model-chip close action only on hover
 
