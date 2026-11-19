@@ -49,16 +49,17 @@ class LocalImageFolderTests(unittest.TestCase):
         self.assertEqual(len(stat_fingerprint), 64)
 
     def test_discovers_and_resolves_through_macos_canonical_path_alias(self):
-        parent_alias = self.root.parent.parent / "parent-alias"
-        parent_alias.symlink_to(self.root.parent, target_is_directory=True)
-        alias = parent_alias / self.root.name
-        candidates = discover_local_image_folders(alias)
-        self.assertEqual([item["folder_id"] for item in candidates], [self.folder.name])
-        candidate = candidates[0]
-        resolved, _manifest, _model_id, _fingerprint = self.adapter._resolve_model(
-            candidate["repo_id"], candidate["revision"],
-        )
-        self.assertEqual(resolved, self.folder.resolve())
+        with tempfile.TemporaryDirectory() as alias_temporary:
+            parent_alias = Path(alias_temporary) / "parent-alias"
+            parent_alias.symlink_to(self.root.parent, target_is_directory=True)
+            alias = parent_alias / self.root.name
+            candidates = discover_local_image_folders(alias)
+            self.assertEqual([item["folder_id"] for item in candidates], [self.folder.name])
+            candidate = candidates[0]
+            resolved, _manifest, _model_id, _fingerprint = self.adapter._resolve_model(
+                candidate["repo_id"], candidate["revision"],
+            )
+            self.assertEqual(resolved, self.folder.resolve())
 
     def test_rejects_traversal_and_mismatched_folder_revision(self):
         for repo_id, revision in (
