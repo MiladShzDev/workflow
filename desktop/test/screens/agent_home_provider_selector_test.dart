@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:desktop/main.dart' show AgentHome, TopBar;
-import 'package:desktop/widgets/conversation_timeline.dart';
-import 'package:desktop/widgets/chat_model_selection.dart' show ChatModelChip;
 import 'package:desktop/design_system/myagent_tokens.dart';
+import 'package:desktop/main.dart' show AgentHome, TopBar;
+import 'package:desktop/widgets/chat_model_selection.dart' show ChatModelChip;
+import 'package:desktop/widgets/conversation_timeline.dart';
 
 void main() {
   testWidgets(
@@ -428,6 +428,13 @@ void main() {
     final chipDecoration = chipSurface.decoration! as BoxDecoration;
     expect(
       chipDecoration.borderRadius,
+      BorderRadius.circular(MyAgentTokens.radiusMedium),
+    );
+    final chipInkWell = tester.widget<InkWell>(
+      find.descendant(of: visionChipFinder, matching: find.byType(InkWell)),
+    );
+    expect(
+      chipInkWell.borderRadius,
       BorderRadius.circular(MyAgentTokens.radiusMedium),
     );
     expect(chipDecoration.color, MyAgentTokens.glassFrame);
