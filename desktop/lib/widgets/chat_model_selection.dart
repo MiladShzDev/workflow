@@ -960,7 +960,6 @@ class _ChatModelChipState extends State<ChatModelChip> {
 
   @override
   Widget build(BuildContext context) {
-    final color = widget.specialty.color;
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -982,22 +981,11 @@ class _ChatModelChipState extends State<ChatModelChip> {
                   duration: MyAgentTokens.animationStandard,
                   padding: const EdgeInsets.fromLTRB(11, 6, 11, 6),
                   decoration: BoxDecoration(
-                    color: widget.active
-                        ? color.withValues(alpha: 0.12)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: color.withValues(alpha: widget.active ? 0.95 : 0.58),
-                      width: widget.active ? 1.4 : 1,
+                    color: MyAgentTokens.glassFrame,
+                    borderRadius: BorderRadius.circular(
+                      MyAgentTokens.radiusMedium,
                     ),
-                    boxShadow: widget.active
-                        ? [
-                            BoxShadow(
-                              color: color.withValues(alpha: 0.07),
-                              blurRadius: 4,
-                            ),
-                          ]
-                        : const [],
+                    border: Border.all(color: MyAgentTokens.glassBorder),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -1022,7 +1010,10 @@ class _ChatModelChipState extends State<ChatModelChip> {
                               widget.taskRoleSummary ?? widget.specialty.label,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: color, fontSize: 9),
+                              style: const TextStyle(
+                                color: MyAgentTokens.textSecondary,
+                                fontSize: 9,
+                              ),
                             ),
                           ],
                         ),
