@@ -556,10 +556,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     } catch (exception) {
       if (mounted) setState(() => _storageError = exception.toString());
     } finally {
-      if (temporaryDirectory != null && await temporaryDirectory.exists()) {
-        await temporaryDirectory.delete(recursive: true);
+      try {
+        if (temporaryDirectory != null && await temporaryDirectory.exists()) {
+          await temporaryDirectory.delete(recursive: true);
+        }
+      } catch (_) {
+        // A failed temporary-archive cleanup must not leave the import control locked.
+      } finally {
+        if (mounted) setState(() => _importingLocalModel = false);
       }
-      if (mounted) setState(() => _importingLocalModel = false);
     }
   }
 
