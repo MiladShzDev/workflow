@@ -1,3 +1,9 @@
+## 2026-11-19 — Selected Chat model chip visual refinement
+
+- Selected-model chips now use a 6 px corner radius and a restrained active glow (7% specialty-accent opacity, 4 px blur). The specialty border, text and hover-only remove overlay are unchanged.
+- Implementation: `56d58388fb069acf5f84527e5feea49c856d40ec`; Widget regression: `3d38d542ebe5b7e0cbee89dec80e0da43adb1f1d`.
+- Local formatter, focused test, scoped analyzer and macOS visual QA pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-19 — Selected Chat model chip presentation
 
 - Selected-model Composer chips show no specialty icon; model name and task-role/specialty text remain. The remove action is still a hover-only upper-right overlay.
