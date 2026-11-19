@@ -492,6 +492,8 @@ async def list_managed_local_model_packages():
                     **{key: value for key, value in marker.items() if key != "files"},
                     "path": str(package_dir),
                     "display_name": marker.get("display_name", package_dir.name),
+                    "format": marker.get("format", "local package"),
+                    "artifact_type": "local_package",
                     "runtime_verified": False,
                     "generation_enabled": False,
                 })
