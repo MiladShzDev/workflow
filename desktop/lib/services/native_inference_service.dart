@@ -2369,7 +2369,8 @@ Fresh local AX evidence:
           response.statusCode != 200 ||
           decoded['source_kind'] != 'managed_local_packages' ||
           decoded['generation_enabled'] != false ||
-          decoded['packages'] is! List) {
+          decoded['packages'] is! List ||
+          decoded['folders'] is! List) {
         throw const FormatException('Managed local package inventory response is invalid.');
       }
       return decoded;
