@@ -1721,68 +1721,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     );
   }
 
-  Widget _imageGenerationModelsSection() {
-    return _section('Image generation models', [
-      const Text(
-        'MLX image packages share the existing private model storage and resumable Hugging Face download lifecycle. Activation verifies the pinned model and managed MLX-Gen runtime; it does not claim that image generation has succeeded.',
-        style: TextStyle(color: MyAgentTokens.textSecondary),
-      ),
-      const SizedBox(height: 10),
-      Row(
-        children: [
-          const Spacer(),
-          IconButton(
-            key: const ValueKey<String>('refresh-image-generation-models'),
-            tooltip: 'Refresh image models',
-            onPressed: _loadingImageGenerationModels ? null : _refreshImageGenerationModels,
-            icon: const Icon(Icons.refresh_rounded),
-          ),
-        ],
-      ),
-      if (_imageGenerationError != null)
-        Text(_imageGenerationError!, style: const TextStyle(color: MyAgentTokens.danger)),
-      if (_imageGenerationMessage != null)
-        Text(_imageGenerationMessage!, style: const TextStyle(color: MyAgentTokens.success)),
-      if (_loadingImageGenerationModels) const LinearProgressIndicator(),
-      if (!_loadingImageGenerationModels && _imageGenerationModels.isEmpty)
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 12),
-          child: Text(
-            'No digest-verified image model packages are downloaded yet. Open Discovery Models and choose the Image generation task to find one.',
-            style: TextStyle(color: MyAgentTokens.textSecondary),
-          ),
-        ),
-      ..._imageGenerationModels.map((model) {
-        final repoId = model['repo_id']?.toString() ?? '';
-        final revision = model['revision']?.toString() ?? '';
-        final key = '$repoId@$revision';
-        final activation = _imageGenerationActivations[key];
-        final activating = _imageGenerationActivating.contains(key);
-        return Card(
-          key: ValueKey<String>('image-generation-model-$key'),
-          color: MyAgentTokens.surfaceRaised,
-          child: ListTile(
-            title: Text(repoId.isEmpty ? 'Unknown image model' : repoId),
-            subtitle: Text(
-              'Revision ${revision.isEmpty ? 'unavailable' : revision} · ${_humanBytes(model['size_bytes'])}'
-              '${activation == null ? '' : '\nActivated for this Backend session · generation not yet proven'}',
-            ),
-            isThreeLine: activation != null,
-            trailing: OutlinedButton(
-              key: ValueKey<String>('image-model-activate-$key'),
-              onPressed: activating || repoId.isEmpty || revision.isEmpty
-                  ? null
-                  : () => _activateImageGenerationModel(repoId, revision),
-              child: activating
-                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(activation == null ? 'Activate' : 'Re-activate'),
-            ),
-          ),
-        );
-      }),
-    ]);
-  }
-
   Widget _onlineModelCatalogSection() {
     final detail = _onlineModelDetail;
     final sourceModels = _showDeviceMatchOnly
