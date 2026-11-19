@@ -1023,3 +1023,10 @@ The latest developer run found that Flutter's `Semantics` widget does not expose
 - Developer-reported focused Flutter test on `1896901dd` passed its preceding assertions and reached `00:02 +10 -1`, then failed at teardown because a `SemanticsHandle` remained active.
 - The test directly inspects the selected chip's `Semantics` widget properties and does not query the generated semantics tree. Removed the unnecessary `tester.ensureSemantics()` handle and its teardown callback; no production UI behavior changed.
 - Test-only commit: `4ed920d5a797f484e22acdf6dd03907cc0a9cec1`. Formatter, focused test and scoped analyzer rerun remain pending; no PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-19 — Local model package import hardening follow-up
+
+- Generic local file/folder import now publishes the completed package with one directory rename, keeps the package marker separate from user files, moves extraction I/O off the async request loop, checks free disk space before expansion, and rejects incomplete/tampered inventory entries. Folder import is currently enabled only on macOS; the action is disabled on other desktop platforms.
+- Latest source commit: `5e5320a12028c3e112db2d42569bdccd6aa48745`. Local Backend/Flutter tests, formatter/analyzer and macOS visual QA remain pending; no PASS is claimed.
+
+---
