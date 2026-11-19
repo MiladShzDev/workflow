@@ -1,3 +1,8 @@
+## 2026-11-19 — Local image-folder Backend validation PASS
+
+- Developer-local focused Backend suite passed: **22/22 tests** (`test_local_image_folder`, `test_image_generation_mlx`, `test_image_generation_api`). Targeted `compileall` completed without reported errors and targeted Ruff returned **`All checks passed!`** after source commit `9db50ea6231425221a3e2855a4d968c2040e4d16`.
+- Flutter validation and actual Apple Silicon MLX-Gen/FLUX activation, generation, editing and asset lifecycle acceptance remain pending. Evidence: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-19 — Ruff I001 exact separator correction
 
 - Latest developer-local run: **22/22 focused Backend tests passed** and targeted `compileall` emitted no errors; Ruff continued to report `I001`. Source inspection identified the remaining discrepancy precisely: two blank lines after the final import where Ruff expected one. Removed the extra blank line in commit `9db50ea6231425221a3e2855a4d968c2040e4d16`. Post-correction local rerun remains pending.
