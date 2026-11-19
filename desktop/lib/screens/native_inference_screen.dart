@@ -1426,6 +1426,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   List<Map<String, dynamic>> get _downloadedModelCards => [
         ..._managedModels,
         ..._managedLocalPackages,
+        ..._imageGenerationModels.map((model) => {
+              ...model,
+              'artifact_type': 'mlx_image',
+              'format': 'MLX image model',
+              'display_name': model['display_name'] ??
+                  model['repo_id']?.toString().split('/').last ??
+                  'Image model',
+              'description':
+                  'Specialty: Image generation & editing · Runtime activation is required before use.',
+              'source_kind': 'Downloaded image model',
+            }),
         ..._managedProjectors.map((projector) {
               final packageModelIds =
                   (projector['package_model_ids'] as List?)?.whereType<String>().toList() ??
@@ -1578,6 +1589,32 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           emptyMessage:
               'No local or downloaded models yet. Load a model from this computer or choose a verified artifact in Discovery Models.',
           actionBuilder: (model) {
+            if (model['artifact_type'] == 'mlx_image') {
+              final repoId = model['repo_id']?.toString() ?? '';
+              final revision = model['revision']?.toString() ?? '';
+              final key = '$repoId@$revision';
+              final activation = _imageGenerationActivations[key];
+              final activating = _imageGenerationActivating.contains(key);
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Image generation & editing',
+                    style: TextStyle(fontSize: 11, color: MyAgentTokens.textSecondary),
+                  ),
+                  const SizedBox(width: 8),
+                  OutlinedButton(
+                    key: ValueKey<String>('image-model-activate-$key'),
+                    onPressed: activating || repoId.isEmpty || revision.isEmpty
+                        ? null
+                        : () => _activateImageGenerationModel(repoId, revision),
+                    child: activating
+                        ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                        : Text(activation == null ? 'Prepare' : 'Re-prepare'),
+                  ),
+                ],
+              );
+            }
             if (model['artifact_type'] == 'local_folder') {
               final inventoryComplete = model['inventory_complete'] == true;
               return Tooltip(
@@ -1632,8 +1669,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             );
           },
         ),
-        const SizedBox(height: 28),
-        _imageGenerationModelsSection(),
       ],
     );
   }
