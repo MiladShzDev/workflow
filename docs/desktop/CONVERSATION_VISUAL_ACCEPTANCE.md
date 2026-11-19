@@ -1,3 +1,11 @@
+## 2026-11-19 — Move selected Chat model chips outside the glass Composer frame
+
+- Moved the selected-model rail out of `chat-composer-frame` and placed it immediately above the glass frame as a separate sibling in the Composer layout. The chips remain wrapped, specialty-coloured, accessible and removable.
+- Prompt input, operational controls, attachment/source previews, Provider assignment state and exact task-role dispatch remain unchanged.
+- Added a Widget regression asserting the selected-model rail is not a descendant of the glass frame and is laid out above it.
+- Source commit: `36c27e1df636ff72c402ec50e38f2cbaba295f8d`; test commit: `daada2552ee60017624eb692f5bf2c70617e02f5`.
+- Local Dart formatting, focused Flutter test, scoped analyzer and macOS visual QA are pending. No validation PASS is claimed; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-10-31 — Animated welcome-to-conversation layout (SOURCE UPDATED; VALIDATION PENDING)
 
 - The centered welcome state (orb, greeting, helper text and initial composer) now transitions into an expanded conversation pane when the first message is submitted or a saved conversation is opened.
@@ -55,6 +63,8 @@ From `desktop/`:
 - [ ] **Settings ownership:** provider configuration is reachable from Settings and its page title says Settings.
 - [ ] **Regression smoke:** opening history and starting New Chat do not break project navigation or the settings/provider surface.
 
+- [ ] **Selected model rail:** after adding Text and Vision models, the specialty chips appear above and fully outside the glass Composer frame, wrap at narrow widths, and retain their remove actions.
+
 ## Record the result
 
 Record the OS, window sizes, pass/fail for each item, and any screenshot or reproduction notes in `docs/history/VALIDATION_LOG.md`. Keep this status pending until a real local visual check has been completed. Automated widget tests alone do not establish visual acceptance.
@@ -79,7 +89,7 @@ Record the OS, window sizes, pass/fail for each item, and any screenshot or repr
 - The model/provider selector is inside the black prompt composer beside Computer Use; there is no provider refresh button. Selection still routes through the provider ID.
 - The visible model label strips provider/library suffixes and prefixes (including Ollama in forms such as `dolphin3-ollama`) and common model-file extensions for every provider item; provider IDs remain unchanged for routing.
 - The black prompt inset keeps a uniform 6 px glass-frame gap on all four sides; its horizontal inset margin is zero so left/right spacing matches the bottom spacing.
-- The full operational control row (attachment, web search, Computer Use, Add Model, image actions, Voice and Send/Cancel) is nested inside the black inset below the prompt field. Selected-model chips and attachment/source previews remain outside the inset in the glass frame.
+- The full operational control row (attachment, web search, Computer Use, Add Model, image actions, Voice and Send/Cancel) is nested inside the black inset below the prompt field. Selected-model chips appear in a separate rail above and outside the glass frame; attachment/source previews remain inside the glass frame but outside the black inset.
 - Check both wide and narrow layouts for clipping/overflow, including the compact stacked control arrangement.
 - Automated widget regression coverage was updated. Formatting, focused/full Flutter tests, analyzer, macOS build, and visual acceptance remain pending.
 
