@@ -549,7 +549,22 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       archiveArguments.addAll([sourcePath, archivePath]);
       final process = await Process.run('/usr/bin/ditto', archiveArguments);
       if (process.exitCode != 0) {
-        throw StateError('Could not package the selected model: ${process.stderr}');
+        throw StateError(
+          'Could not package the selected model (ditto exit ${process.exitCode}): '
+          '${process.stderr.toString().trim()}',
+        );
+      }
+      final archiveValidation = await Process.run(
+        '/usr/bin/unzip',
+        ['-tqq', archivePath],
+      );
+      if (archiveValidation.exitCode != 0) {
+        final diagnostic = archiveValidation.stderr.toString().trim();
+        throw StateError(
+          'The generated model ZIP failed local integrity validation '
+          '(unzip exit ${archiveValidation.exitCode})'
+          '${diagnostic.isEmpty ? '.' : ': $diagnostic'}',
+        );
       }
       final result = await NativeInferenceService.importLocalModelPackage(
         archivePath: archivePath,
