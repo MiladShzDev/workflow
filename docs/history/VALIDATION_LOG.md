@@ -1,3 +1,11 @@
+## 2026-11-19 — Manual local image-folder Backend regression validation (PASS; Flutter/runtime gates pending)
+
+- Developer pulled `main` through `1559cfab5` (including source correction `9db50ea6231425221a3e2855a4d968c2040e4d16`) using `git pull --ff-only origin main`.
+- From `backend/`, ran `.venv/bin/python -m unittest tests.test_local_image_folder tests.test_image_generation_mlx tests.test_image_generation_api -v` — **22 tests passed** (`Ran 22 tests ... OK`).
+- Ran `.venv/bin/python -m compileall -q agent/inference/local_image_folder.py api/image_generation.py tests/test_local_image_folder.py` — completed with no reported errors.
+- Ran `.venv/bin/ruff check agent/inference/local_image_folder.py api/image_generation.py tests/test_local_image_folder.py` — **`All checks passed!`**
+- **Focused Backend validation: PASS.** Flutter formatter/tests/analyzer, managed runtime capability probe, actual FLUX activation, generation/editing, asset save/reload and network/cancellation acceptance remain pending. No real-runtime or end-to-end PASS is claimed.
+
 ## 2026-11-19 — Ruff I001 root-cause correction (LOCAL RERUN PENDING)
 
 - Developer-reported rerun after commit `f50d1e5a1`: all **22 focused Backend tests passed**; targeted `compileall` emitted no error output. Ruff still reported `I001` in `backend/agent/inference/local_image_folder.py`.
