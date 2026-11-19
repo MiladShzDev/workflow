@@ -101,6 +101,18 @@ def _inventory_folder(
                 has_weights = has_weights or relative.lower().endswith(".safetensors")
         if not has_config or not has_weights or not entries:
             raise MlxGenError("IMAGE_MODEL_FOLDER_INCOMPLETE")
+        config_path = resolved_folder / "config.json"
+        if config_path.is_symlink() or config_path.stat().st_size > 4 * 1024 * 1024:
+            raise MlxGenError("IMAGE_MODEL_FOLDER_INVALID")
+        try:
+            config = json.loads(config_path.read_text("utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise MlxGenError("IMAGE_MODEL_FOLDER_INVALID") from exc
+        if not isinstance(config, dict) or not any(
+            entry["filename"].lower().endswith(".safetensors") and entry["size_bytes"] > 0
+            for entry in entries
+        ):
+            raise MlxGenError("IMAGE_MODEL_FOLDER_INCOMPLETE")
         entries.sort(key=lambda item: item["filename"])
         stat_entries.sort(key=lambda item: item[0])
         stat_fingerprint = hashlib.sha256(
