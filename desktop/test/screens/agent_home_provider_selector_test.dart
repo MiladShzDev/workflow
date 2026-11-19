@@ -751,4 +751,69 @@ void main() {
     expect(find.byTooltip('Refresh connection'), findsNothing);
     expect(find.byIcon(Icons.refresh_rounded), findsNothing);
   });
+
+  testWidgets('Add Model refreshes the downloaded image-model inventory', (
+    tester,
+  ) async {
+    final controller = TextEditingController();
+    var imageInventoryRefreshes = 0;
+    const fluxModel = <String, dynamic>{
+      'model_id': 'local-image-flux-klein',
+      'repo_id': 'local-folder:FLUX.2-klein-4B',
+      'revision': '0123456789abcdef0123456789abcdef01234567',
+      'folder_id': 'FLUX.2-klein-4B',
+      'display_name': 'FLUX.2-klein-4B',
+      'runtime_id': 'mlxgen_mlx',
+      'downloaded': true,
+      'generation_enabled': false,
+    };
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AgentHome(
+            conversationMessages: const [],
+            conversationLoading: false,
+            conversationError: null,
+            onRetryConversation: null,
+            controller: controller,
+            onSend: () {},
+            onCancel: () {},
+            taskRunning: false,
+            providers: const [],
+            selectedProviderIds: const {},
+            selectedProviderByTask: const {},
+            providersLoading: false,
+            computerUseEnabled: false,
+            onComputerUseChanged: (_) {},
+            onRefreshImageModels: () async {
+              imageInventoryRefreshes++;
+              return [fluxModel];
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
+    await tester.pumpAndSettle();
+
+    expect(imageInventoryRefreshes, 1);
+    await tester.tap(
+      find.byKey(
+        const ValueKey<String>('model-specialty-sidebar-image'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(
+        const ValueKey<String>('chat-image-model-option-local-image-flux-klein'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('FLUX.2-klein-4B'), findsOneWidget);
+
+    controller.dispose();
+  });
 }
