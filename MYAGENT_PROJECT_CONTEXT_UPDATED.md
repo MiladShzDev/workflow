@@ -1,3 +1,8 @@
+## Chat model chip hover regression compile correction — 2026-11-19
+
+- Replaced unsupported WidgetTester mouse movement calls with a persistent mouse `TestGesture`; neutralized the hover close glyph using `MyAgentTokens.textSecondary`.
+- Source: `7cdb6678ace52e1d42476bc74ceda104c45cba57`; test: `9b0846fdc08f1cd0ab383499366b287536407420`. Local validation pending.
+
 ## 2026-11-19 — Compact selected Chat model chips
 - Increased chip corner radius to 12 logical pixels, matched the fill to `MyAgentTokens.glassFrame`, neutralized the border/task-role text, and removed chip shadows and specialty neon styling. The hover-only remove action remains unchanged.
 - Source commit: `8e47220f2f0e8291d18e54f4780c67102ef9bf34`; regression test commit: `59d614d59787b8a5d9707cf6816f8a0015af8423`.
