@@ -379,8 +379,10 @@ async def import_local_gguf_model(request: Request, filename: str = Query(..., m
 
     try:
         storage = ManagedInferenceStorage.from_environment()
+        if storage.model_root.is_symlink():
+            raise ManagedInferenceStorageError("unsafe_model_store_root")
         root = storage.model_root.resolve(strict=True)
-        if storage.model_root.is_symlink() or not root.is_dir() or root != storage.model_root:
+        if not root.is_dir():
             raise ManagedInferenceStorageError("unsafe_model_store_root")
     except (OSError, RuntimeError, ValueError, ManagedInferenceStorageError) as exc:
         raise HTTPException(status_code=503, detail={"code": "MODEL_STORE_NOT_READY"}) from exc
@@ -412,7 +414,7 @@ async def list_managed_local_model_packages():
         if not storage.model_root.exists() or not storage.model_root.is_dir():
             return {"source_kind": "managed_local_packages", "packages": [], "generation_enabled": False}
         root = storage.model_root.resolve(strict=True)
-        if root != storage.model_root:
+        if not root.is_dir():
             raise ManagedInferenceStorageError("unsafe_model_store_root")
         packages_root = root / "local-packages"
         if (
