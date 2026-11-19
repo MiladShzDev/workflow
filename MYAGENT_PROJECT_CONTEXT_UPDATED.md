@@ -1002,3 +1002,9 @@ The latest developer run found that Flutter's `Semantics` widget does not expose
 
 - The developer's rerun passed the remove-overlay alignment assertion, then exposed an over-broad screen-global negative text assertion: the Provider's configured display name was still present outside the selected Composer rail. The regression now scopes both raw repository identifier and projector filename checks to the selected rail.
 - Test-only commit: `abd540ee471901d43f76ea984a699d376d09b296`. Local revalidation remains pending. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-19 — Chat model picker SemanticsHandle teardown correction (LOCAL REVALIDATION PENDING)
+
+- Developer-reported focused Flutter test on `1896901dd` passed its preceding assertions and reached `00:02 +10 -1`, then failed at teardown because a `SemanticsHandle` remained active.
+- The test directly inspects the selected chip's `Semantics` widget properties and does not query the generated semantics tree. Removed the unnecessary `tester.ensureSemantics()` handle and its teardown callback; no production UI behavior changed.
+- Test-only commit: `4ed920d5a797f484e22acdf6dd03907cc0a9cec1`. Formatter, focused test and scoped analyzer rerun remain pending; no PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
