@@ -1,3 +1,11 @@
+## 2026-11-19 — Generic local model import in Downloaded Models (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- **Load model from this computer** moved from Model Storage to Downloaded Models and now accepts a local model file or directory, packaged and streamed to managed storage without moving/deleting the source.
+- Backend stores generic packages under `models/local-packages/<content-derived-id>/`, validates ZIP paths/types/size bounds, hashes every file and publishes a completion marker last. Generic packages remain non-runnable by default.
+- Nested GGUF artifacts are exposed as Chat candidates only after GGUF parser inspection. Other formats require a compatible runtime adapter before execution.
+- Source implementation and focused Backend tests are committed on `main`; developer-local Backend/Flutter validation, formatter/analyzer and macOS visual QA are pending. See `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md` and `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`.
+
+---
 ## 2026-11-19 — Selected Chat model-chip spacing refinement
 
 - Increased the gap above the selected-model rail by 6 logical pixels (top padding 8 → 14 px); the rail remains below/outside the glass Composer frame.
