@@ -1,3 +1,12 @@
+## 2026-11-19 — Focused Chat model/provider Flutter regression PASS (formatter/analyzer and runtime gates separate)
+
+- Developer pulled `main` through test-only commit `7e1791e6787eae9843f3aa75110c55ba76a46b29` and ran from `desktop/`:
+  `flutter test test/screens/agent_home_provider_selector_test.dart test/models/chat_model_router_test.dart test/screens/agent_home_vision_provider_test.dart test/native_inference_service_test.dart`.
+- Exact terminal result: **93 tests passed** (`00:02 +93: All tests passed!`). This includes the corrected Vision specialty navigation/label and selected-model-rail geometry regression, the Composer control regression, Chat routing and native inference service tests.
+- The preceding scoped `flutter analyze` over seven related files reported **0 errors, 0 warnings and 27 info-level lints**. The analyzer did not report a clean/no-issues result.
+- The preceding `dart format --output=none --set-exit-if-changed` run reported **6 files changed by formatting**. Formatting is therefore **not PASS**; the command used check-only mode and did not rewrite those files. The final Vision test-only adjustment landed after that formatter run and has not yet been format-checked.
+- **Focused Flutter test gate: PASS.** Full Desktop suite, formatter, analyzer cleanup, macOS build/visual QA, managed MLX-Gen capability activation, real FLUX generation/editing, asset save/reload and network/cancellation acceptance remain separate pending gates. No end-to-end runtime PASS is claimed.
+
 ## 2026-11-19 — Manual local image-folder Backend regression validation (PASS; Flutter/runtime gates pending)
 
 - Developer pulled `main` through `1559cfab5` (including source correction `9db50ea6231425221a3e2855a4d968c2040e4d16`) using `git pull --ff-only origin main`.
