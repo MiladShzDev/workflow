@@ -1,3 +1,11 @@
+## 2026-11-19 — Local model ZIP diagnostics expanded (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Desktop no longer suppresses `unzip` output during generated model ZIP preflight. Failure feedback now includes stdout/stderr, exit code and archive byte size; diagnostic text is bounded to 4,000 trailing characters.
+- Invalid archives are still rejected before upload. Real FLUX folder import remains pending.
+- Source commit: `00eb51aa9d0bbe704fa06e21d277a601469ddc03`. Local formatter, analyzer, focused tests and macOS import validation have not yet been run for this change.
+
+---
+
 ## 2026-11-19 — Local model ZIP diagnostic focused validation (PASS; actual FLUX import pending)
 
 - Developer-local Backend package tests: **8 passed**; targeted Python `compileall` completed without errors.
