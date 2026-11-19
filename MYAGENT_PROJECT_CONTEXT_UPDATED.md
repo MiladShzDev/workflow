@@ -990,3 +990,9 @@ The `find.bySemanticsLabel` finder continued to return zero matches on `987f621c
 ### Chat chip semantics property access correction — 2026-11-18
 
 The latest developer run found that Flutter's `Semantics` widget does not expose a direct `label` getter. The test now reads `Semantics.properties.label`; container and explicit child-node assertions remain. Local test/analyzer rerun pending; no PASS claimed.
+
+
+## 2026-11-19 — Selected Chat chip remove-overlay alignment
+
+- The developer-reported focused Widget test exposed a 4 logical-pixel miss in the hover remove-control's upper-right alignment assertion. The overlay is now shifted outward by 8 logical pixels; model selection and removal behavior are unchanged.
+- Production commit: `35c6948af8df237a913ed7134a628c1183bfbfc2`. Validation remains pending until the developer reruns the formatter, focused Flutter test and scoped analyzer. Details: `docs/history/VALIDATION_LOG.md`.
