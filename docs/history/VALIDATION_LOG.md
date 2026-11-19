@@ -1913,3 +1913,6 @@ The developer's `compileall` command produced no reported errors. The assistant 
 
 
 - Follow-up source changes refresh all three managed inventories from the Downloaded Models refresh action and reject generic Provider API enable/edit attempts for metadata-only managed models. Additional focused regression: tests.test_provider_definition_api. Validation remains pending; include this module in the focused Backend command.
+
+
+- Added focused Desktop regression in test/screens/provider_panel_dynamic_test.dart for metadata-only managed Provider presentation and guarded menu actions. Include it in the local Desktop test command: flutter test test/screens/provider_panel_dynamic_test.dart.
