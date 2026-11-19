@@ -1173,3 +1173,10 @@
 - Developer-reported focused Flutter Provider-panel Widget test passed **10/10 tests**. Scoped Flutter analyze reported **0 errors, 2 warnings and 4 informational lints**.
 - The Dart formatter check-only command reported three files as needing formatting; because it was run with `--output=none`, it did not rewrite those files. Formatter compliance is therefore **not PASS**.
 - Backend focused tests, compileall, scoped Ruff and focused Provider-panel Widget tests are validated. Flutter formatter cleanup, analyzer warnings/infos, broader Desktop tests, macOS visual QA and real FLUX runtime acceptance remain outstanding. Evidence is developer-reported terminal output.
+
+
+## 2026-11-19 — Desktop formatter compliance and analyzer follow-up
+
+- Developer formatted the three unified-inventory Desktop files; the subsequent formatter check-only run reported **3 files, 0 changed**.
+- Scoped analyzer completed with 0 errors, 2 warnings and 15 infos. Two unused image-generation state fields and 15 style/maintainability infos remain; details are in `docs/history/VALIDATION_LOG.md`.
+- Formatter result applies to the developer's local working tree; local formatting changes have not yet been reconciled to `main`. Post-format focused Widget test rerun is pending.
