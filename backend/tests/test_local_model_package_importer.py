@@ -106,6 +106,26 @@ class LocalModelPackageImporterTests(unittest.TestCase):
             self.assertEqual(bad_archive.exception.code, "invalid_model_package_archive")
             self.assertEqual(list(root.iterdir()), [])
 
+    def test_distinguishes_corrupt_zip_payload_from_non_zip_input(self):
+        import io
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "models"
+            root.mkdir()
+            payload = bytearray(_archive({"model.bin": b"A" * 10000}))
+            with zipfile.ZipFile(io.BytesIO(payload), "r") as archive:
+                info = archive.getinfo("model.bin")
+                offset = info.header_offset
+                name_length = int.from_bytes(payload[offset + 26:offset + 28], "little")
+                extra_length = int.from_bytes(payload[offset + 28:offset + 30], "little")
+                data_offset = offset + 30 + name_length + extra_length
+                payload[data_offset + info.compress_size // 2] ^= 0xFF
+            with self.assertRaises(LocalModelPackageImportError) as raised:
+                asyncio.run(LocalModelPackageImporter().import_stream(
+                    _chunks(bytes(payload)), archive_name="corrupt.zip", model_store_root=root,
+                ))
+            self.assertEqual(raised.exception.code, "corrupt_model_package_archive")
+            self.assertEqual(list(root.iterdir()), [])
+
     def test_rejects_duplicate_package_content_without_overwrite(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / "models"
