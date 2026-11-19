@@ -192,7 +192,7 @@ class LocalModelPackageImporter:
                 "runtime_verified": False,
                 "generation_enabled": False,
             }
-            marker_path = payload_root / ".myagent-local-package.json"
+            marker_path = staging / ".myagent-local-package.json"
             marker_path.write_text(json.dumps(marker, sort_keys=True, separators=(",", ":")), encoding="utf-8")
             os.chmod(marker_path, 0o600)
             try:
@@ -200,8 +200,8 @@ class LocalModelPackageImporter:
             except FileExistsError as exc:
                 raise LocalModelPackageImportError("model_package_already_exists", 409) from exc
             created_destination = destination
-            for child in sorted(payload_root.iterdir(), key=lambda item: item.name == ".myagent-local-package.json"):
-                os.replace(child, destination / child.name)
+            os.replace(payload_root, destination / "contents")
+            os.replace(marker_path, destination / ".myagent-local-package.json")
             created_destination = None
             return {
                 "status": "imported_digest_verified",
