@@ -1,3 +1,11 @@
+## 2026-11-19 — Improve local model ZIP failure diagnostics
+
+- Desktop validates the generated ZIP with `unzip -tqq` before upload and surfaces local integrity diagnostics without sending a bad archive to Backend.
+- Backend distinguishes an unrecognized/non-ZIP input (`INVALID_MODEL_PACKAGE_ARCHIVE`) from damaged ZIP data found during parsing or extraction (`CORRUPT_MODEL_PACKAGE_ARCHIVE`). Added a compressed-payload corruption regression.
+- Source commits: `611613e6f9cba8464e6495f8768704b63d6370ee`, `db652ff4dc2004b95abf5b51cd4398031b3d6710`; test commit: `111cbec174e93ee0ed87611cfde842bbb71e6b1e`. Local validation and real FLUX folder import are pending.
+
+---
+
 ## 2026-11-19 — Bound macOS sandbox access for local model import
 
 - The sandboxed macOS Desktop now requests temporary, exact-folder security-scoped access to the configured managed model root before staging a local model ZIP. The scope covers archive creation, `ditto`, Backend upload and temporary archive cleanup; it is released in the Flutter cleanup path and on application termination.
