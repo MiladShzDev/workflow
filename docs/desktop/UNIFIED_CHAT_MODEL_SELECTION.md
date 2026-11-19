@@ -1,3 +1,11 @@
+## 2026-11-19 — Move selected Chat model chips outside the glass Composer frame
+
+- Moved the selected-model rail out of `chat-composer-frame` and placed it immediately above the glass frame as a separate sibling in the Composer layout. The chips remain wrapped, specialty-coloured, accessible and removable.
+- Prompt input, operational controls, attachment/source previews, Provider assignment state and exact task-role dispatch remain unchanged.
+- Added a Widget regression asserting the selected-model rail is not a descendant of the glass frame and is laid out above it.
+- Source commit: `36c27e1df636ff72c402ec50e38f2cbaba295f8d`; test commit: `daada2552ee60017624eb692f5bf2c70617e02f5`.
+- Local Dart formatting, focused Flutter test, scoped analyzer and macOS visual QA are pending. No validation PASS is claimed; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-18 — Remove task-selection guidance beneath the Chat prompt
 
 - Removed the redundant sentence `Select one model per task type to keep routing unambiguous.` from the Chat Composer, including its conditional empty-selection presentation. The black prompt inset, selected-model chips, Add Model action, explicit task-role assignment and routing behavior are unchanged.
@@ -64,7 +72,7 @@ The Add models to Chat dialog explicitly explains that Text & conversation and I
 The Composer owns three model-selection surfaces:
 1. **Add Model action** — a compact outlined action in the existing Composer toolbar.
 2. **Specialty picker dialog** — searchable, scrollable groups. Sections are stable even when empty. Text/Vision rows represent enabled Providers; the Image generation & editing section is populated from the downloaded local image-generation inventory and selects one exact model revision. Image-generation inventory entries are not treated as Text/Vision Providers. The Coding section remains informational until a dedicated coding task control exists.
-3. **Selected model rail** — wrapping specialty-coloured chips immediately below (outside) the dark prompt input, while remaining inside the surrounding glass Composer frame. Each selected Provider is assigned to one or more task roles. All assigned models remain available; the next operation uses the exact model assigned to its task role.
+3. **Selected model rail** — wrapping specialty-coloured chips immediately above and outside the glass Composer frame. The rail is a sibling of the frame, not part of its decorated surface. Each selected Provider is assigned to one or more task roles. All assigned models remain available; the next operation uses the exact model assigned to its task role.
 
 ## State ownership
 
@@ -80,7 +88,7 @@ Plain text and supported text-file messages dispatch to the exact Provider assig
 
 ## Composer layout
 
-The dark inset surface contains the prompt field and the complete operational control row: attachment, web-search and Computer Use toggles, Add Model, Generate/Edit and reuse-image actions, Voice and Send/Cancel. Image model selection is performed only inside Add Model → Image generation & editing; no image-model dropdown is rendered in the Composer. The row stays inside the black surface on both wide and compact layouts. Selected-model chips, task-role labels, activation guidance and attachment/source previews remain separate siblings in the surrounding glass frame; model chips remain outside the black inset.
+The dark inset surface contains the prompt field and the complete operational control row: attachment, web-search and Computer Use toggles, Add Model, Generate/Edit and reuse-image actions, Voice and Send/Cancel. Image model selection is performed only inside Add Model → Image generation & editing; no image-model dropdown is rendered in the Composer. The row stays inside the black surface on both wide and compact layouts. The selected-model rail is a separate sibling immediately above and outside the glass frame. Task-role labels and activation guidance are not rendered as extra Composer copy; attachment/source previews remain within the glass frame but outside the black inset.
 
 ## Visual language
 
