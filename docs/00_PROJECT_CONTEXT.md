@@ -1,3 +1,9 @@
+## 2026-11-19 — Local image-folder Backend regression validation PASS
+
+- Developer-local focused Backend validation passed on `main`: 22/22 tests across `test_local_image_folder`, `test_image_generation_mlx` and `test_image_generation_api`; targeted `compileall` completed without errors and targeted Ruff returned `All checks passed!`.
+- This closes the focused Backend regression gate only. Flutter tests/format/analyzer, managed MLX-Gen capability probe, real FLUX activation/generation/editing and asset lifecycle acceptance remain pending. See `docs/history/VALIDATION_LOG.md`.
+
+
 ## 2026-11-19 — Manually managed MLX image-folder activation (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Chat → Add Model → Image generation & editing now lists eligible direct-child model folders copied into managed model storage, alongside completed Hugging Face image packages.
