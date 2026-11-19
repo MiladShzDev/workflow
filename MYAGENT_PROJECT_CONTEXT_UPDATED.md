@@ -1053,3 +1053,10 @@ The latest developer run found that Flutter's `Semantics` widget does not expose
 - Latest source commit: `d37057a0ea6bc417cc39ae6ae6c72907d0081b64`. Developer-local validation remains pending; no PASS is claimed.
 
 ---
+
+## 2026-11-19 — Repair duplicated NativeInferenceService tail (SOURCE CORRECTED; LOCAL REVALIDATION PENDING)
+
+- Developer-local focused Flutter test exposed a Dart parser failure in `desktop/lib/services/native_inference_service.dart`. Inspection found the valid `NativeInferenceService` class ending at line 2867 followed by two accidentally duplicated orphan tails; the malformed repeated UUID-regex fragment caused the parser cascade and made `_managedModelStorageChannel` appear undefined.
+- Removed only the duplicated content after the complete class closing brace. The service now contains one class, one Computer Use output contract and the in-class model-storage channel/bridge methods.
+- Source correction commit: `57667c486aebf93d509174a760f985b3120c0797`.
+- The developer must pull this commit and rerun focused tests, analyzer, formatter and macOS build. The sandboxed external-volume import remains unverified; no PASS is claimed.
