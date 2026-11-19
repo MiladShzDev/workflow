@@ -91,7 +91,7 @@ class LocalModelPackageApiTests(unittest.TestCase):
             self.assertEqual(providers[0].capabilities, ("image-generation",))
             self.assertFalse(providers[0].enabled)
             self.assertTrue(providers[0].configuration["managed_model"])
-            self.assertEqual(body["folders"][0]["path"], str(model))
+            self.assertEqual(Path(body["folders"][0]["path"]).resolve(), model.resolve())
             self.assertEqual(body["folders"][0]["file_count"], 2)
             self.assertEqual(body["folders"][0]["total_size_bytes"], len(b'{"model_type":"flux"}') + len(b"weights"))
             self.assertEqual(body["folders"][0]["artifact_type"], "local_folder")
