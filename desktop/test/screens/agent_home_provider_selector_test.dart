@@ -421,6 +421,9 @@ void main() {
     final removeRect = tester.getRect(visionRemoveButton);
     expect(removeRect.top, lessThan(visionChipRect.top + 8));
     expect(removeRect.right, greaterThan(visionChipRect.right - 8));
+    await tester.sendMouseMove(const Offset(-100, -100));
+    await tester.pump();
+    expect(find.byTooltip('Remove model from Chat'), findsNothing);
     final visionModelChip = tester.widget<ChatModelChip>(
       find.byKey(
         const ValueKey<String>('chat-model-chip-local-vision'),
