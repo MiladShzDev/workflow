@@ -126,6 +126,58 @@ void main() {
   setUp(_installFakeWebViewPlatform);
   tearDown(ProviderDefinitionService.resetHttpClient);
 
+  testWidgets(
+    'shows managed local model specialties without generic enable or edit actions',
+    (tester) async {
+      ProviderDefinitionService.setHttpClient(MockClient((request) async {
+        return http.Response(
+          jsonEncode({
+            'providers': [
+              {
+                'id': 'local-model-flux',
+                'display_name': 'FLUX.2-klein-4B',
+                'provider_type': 'local',
+                'endpoint': null,
+                'enabled': false,
+                'capabilities': ['image-generation'],
+                'configuration': {
+                  'managed_model': true,
+                  'runtime_state': 'unverified',
+                  'detected_capabilities': ['image-generation'],
+                },
+              },
+            ],
+          }),
+          200,
+        );
+      }));
+
+      await tester.pumpWidget(_buildPanel(catalogLoader: () async => const []));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      final row = find.ancestor(
+        of: find.text('FLUX.2-klein-4B'),
+        matching: find.byType(ListTile),
+      );
+      expect(row, findsOneWidget);
+      expect(find.textContaining('Specialty: image-generation'), findsOneWidget);
+      expect(find.textContaining('Runtime not verified'), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: row,
+          matching: find.byType(PopupMenuButton<String>),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Edit'), findsNothing);
+      expect(find.text('Enable'), findsNothing);
+      expect(find.text('Remove'), findsOneWidget);
+    },
+  );
+
   testWidgets('shows empty provider state for a fresh installation', (
     tester,
   ) async {
