@@ -1041,7 +1041,11 @@ class _ChatModelChipState extends State<ChatModelChip> {
                     ),
                     padding: EdgeInsets.zero,
                     onPressed: widget.enabled ? widget.onRemove : null,
-                    icon: Icon(Icons.close_rounded, size: 13, color: color),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      size: 13,
+                      color: MyAgentTokens.textSecondary,
+                    ),
                   ),
                 ),
               ),
