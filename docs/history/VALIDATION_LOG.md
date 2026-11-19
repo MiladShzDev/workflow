@@ -1,3 +1,14 @@
+## 2026-11-19 — Local model ZIP diagnostics focused validation (PASS; real FLUX import pending)
+
+- Developer-local Backend command: `.venv/bin/python -m unittest discover -s tests -p 'test_local_model_package*.py' -v` — **8 tests passed**, including `test_distinguishes_corrupt_zip_payload_from_non_zip_input`.
+- Developer-local Backend command: `.venv/bin/python -m compileall -q agent/inference/local_model_package_importer.py api/native_inference.py tests/test_local_model_package_importer.py tests/test_local_model_package_api.py` — completed without reported errors.
+- Developer-local Desktop command: `flutter test test/native_inference_service_test.dart test/macos_permission_manifest_test.dart` — **78 tests passed**.
+- Developer-local Desktop command: `flutter analyze lib/screens/native_inference_screen.dart` — **0 errors, 0 warnings, 2 info-level lints** (`prefer_final_fields` at line 111 and `curly_braces_in_flow_control_structures` at line 254). Analyzer exited successfully; informational lints remain.
+- `git pull --ff-only origin main` reported `Already up to date`. The developer ran these commands after receiving commits `611613e6f9cba8464e6495f8768704b63d6370ee`, `db652ff4dc2004b95abf5b51cd4398031b3d6710` and `111cbec174e93ee0ed87611cfde842bbb71e6b1e`.
+- **Focused Backend and Flutter test gates: PASS.** Python compile gate: PASS. Scoped analyzer: PASS with two informational lints. Dart formatter and Backend Ruff were not run in this validation cycle. Real macOS FLUX folder import, managed-storage inventory verification, source preservation check and runtime activation remain pending; no end-to-end import PASS is claimed.
+
+---
+
 ## 2026-11-19 — Bound macOS sandbox access for local model import (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Changed the Desktop/native boundary so the sandboxed Runner requests a user-selected security scope for the exact configured managed model root before probing or creating the temporary import directory.
