@@ -8,7 +8,7 @@ import api.provider_definitions as provider_api
 from agent.provider_manager import ProviderManager
 from agent.providers.dynamic import DynamicWebProvider
 from agent.providers.http import DynamicHTTPProvider
-from agent.providers.models import ProviderType
+from agent.providers.models import ProviderDefinition, ProviderType
 from agent.providers.persistence import ProviderStore
 from agent.providers.registry import ProviderRegistry
 
@@ -112,6 +112,33 @@ class ProviderDefinitionApiTests(unittest.TestCase):
             {"providers": []},
         )
         self.assertIsNone(self.manager.get("custom-provider"))
+
+    def test_managed_model_provider_cannot_be_enabled_or_genericly_edited(self) -> None:
+        self.registry.add(ProviderDefinition(
+            id="managed-local-model",
+            display_name="Managed local model",
+            provider_type=ProviderType.LOCAL,
+            endpoint=None,
+            capabilities=("image-generation",),
+            enabled=False,
+            configuration={
+                "managed_model": True,
+                "runtime_state": "unverified",
+                "model_path": "/managed/models/flux",
+            },
+        ))
+        base = "/api/v1/provider-definitions/managed-local-model"
+        enabled = self.client.post(f"{base}/enable")
+        self.assertEqual(enabled.status_code, 409)
+        self.assertIn("verified task-specific runtime", enabled.json()["detail"])
+
+        updated = self.client.patch(base, json={"display_name": "Changed"})
+        self.assertEqual(updated.status_code, 409)
+        self.assertEqual(
+            self.registry.get("managed-local-model").display_name,
+            "Managed local model",
+        )
+        self.assertFalse(self.registry.get("managed-local-model").enabled)
 
     def test_secret_like_configuration_is_rejected(self) -> None:
         response = self.client.post("/api/v1/provider-definitions", json={
