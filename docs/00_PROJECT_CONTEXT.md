@@ -6171,3 +6171,11 @@ The developer's latest run on `d89b6266f` found a test compilation error because
 - The resolver now operates on the canonical root rather than requiring lexical-path equality; the model-root directory itself and model content symlinks remain rejected. Added a parent-alias regression test.
 - Initial validation remains recorded as FAIL pending rerun; do not treat this correction as validated until local tests and Ruff pass.
 
+
+
+## 2026-11-19 — Unified local model inventory implementation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Downloaded Models is now a unified card inventory across managed GGUF, imported generic packages, manually copied model folders and MLX image models. Specialty is represented on each card rather than as a separate image-model inventory section.
+- Backend reconciles discovered managed artifacts into metadata-only Local Provider definitions using canonical path identity. Detected specialties are retained with runtime state unverified; definitions remain disabled until a task-specific adapter proves executable support.
+- Local Providers displays these managed definitions and their specialties. Generic edit/enable actions are withheld; Chat continues to use enabled executable Providers only.
+- Implementation is source-committed under ADR-090. Local validation and real FLUX runtime acceptance are pending. See docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md, docs/desktop/LOCAL_AI_SETUP_SCREEN.md, docs/history/CHANGELOG.md and docs/history/VALIDATION_LOG.md.
