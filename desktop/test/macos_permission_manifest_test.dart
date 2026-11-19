@@ -49,8 +49,27 @@ void main() {
       );
       expect(
         entitlements,
+        matches(
+          RegExp(
+            r'<key>com.apple.security.files.user-selected.read-write</key>\s*<true/>',
+          ),
+        ),
+      );
+      expect(
+        entitlements,
         isNot(contains('com.apple.security.temporary-exception.apple-events')),
       );
     }
+  });
+
+  test('native model-storage access validates the selected root and releases scope', () {
+    final appDelegate = File('macos/Runner/AppDelegate.swift').readAsStringSync();
+
+    expect(appDelegate, contains('beginManagedModelStorageAccess'));
+    expect(appDelegate, contains('endManagedModelStorageAccess'));
+    expect(appDelegate, contains('startAccessingSecurityScopedResource()'));
+    expect(appDelegate, contains('stopAccessingSecurityScopedResource()'));
+    expect(appDelegate, contains('canonicalSelectedPath == canonicalExpectedURL.path'));
+    expect(appDelegate, contains('managedModelStorageAccesses.removeAll()'));
   });
 }
