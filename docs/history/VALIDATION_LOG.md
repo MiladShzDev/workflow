@@ -1726,3 +1726,11 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Adjusted the hover-only remove overlay's `Positioned.right` from `0` to `-8` so its interactive bounds sit farther over the chip's upper-right corner and satisfy the existing corner-alignment contract. No selection/routing behavior changed.
 - Production commit: `35c6948af8df237a913ed7134a628c1183bfbfc2`.
 - **Status: developer-reported focused test FAIL before this fix; formatter, focused Flutter test and scoped analyzer have not yet been rerun on the fix. No PASS is claimed.**
+
+
+## 2026-11-19 — Selected Chat chip privacy assertion scope (DEVELOPER-REPORTED FAIL; TEST FIX COMMITTED; REVALIDATION PENDING)
+
+- After pulling production overlay fix `35c6948`, the developer reran `flutter test test/screens/agent_home_provider_selector_test.dart`. The previous upper-right geometry assertion passed; the test then failed because a global finder found the original Provider display name (`google/gemma-3-4b-it-qat-q4_0-gguf:... · mmproj-model-f16-4B`) elsewhere in the widget tree.
+- The intended contract is that the selected Composer chip does not expose repository identifiers or projector filenames; it does not require those strings to be absent from the entire screen, where a Provider picker row may legitimately display its configured name. Scoped both negative assertions to `chat-selected-model-rail`.
+- Test-only commit: `abd540ee471901d43f76ea984a699d376d09b296`. Production code unchanged in this follow-up.
+- **Status: developer-reported focused test FAIL on `182b0de8f`; revised test has not yet been run. Formatter, focused test and scoped analyzer remain pending. No PASS is claimed.**
