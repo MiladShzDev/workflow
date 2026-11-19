@@ -1,3 +1,11 @@
+## 2026-11-19 — Activate manually managed MLX image model folders
+
+- Chat → Add Model → Image generation & editing now lists eligible direct-child model folders copied into the configured managed model root, as well as completed Hugging Face image packages.
+- Backend resolves a deterministic folder identity inside the canonical model root, validates a JSON-object `config.json` and non-empty safetensors weights, and requires an explicit MLX-Gen text-to-image capability probe.
+- Generate and Edit revalidate the same inventory fingerprint. Existing Hugging Face model activation remains backward-compatible. GGUF Text/Vision Provider discovery is unchanged.
+- Discovery and activation do not move, rewrite or delete model files. Arbitrary formats are not implied to be supported.
+- Backend/Flutter local validation and real Apple Silicon FLUX activation, generation and editing remain pending. See ADR-089 and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-19 — Discover manually copied model folders
 
 - Added read-only discovery of direct model directories under the configured managed model root and display them in Downloaded Models with a runtime-unverified status.
