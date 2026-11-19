@@ -1,3 +1,10 @@
+## 2026-11-19 — Unified local-model inventory validation corrections
+
+- Corrected the manually copied model-folder regression to compare canonical resolved paths on macOS.
+- Fixed the new Local Provider reconciliation module's module-docstring/import separation and removed the obsolete standalone image-model inventory section after the UI was unified.
+- Source/test commits: 693b63766d3d3a7e8acebb2b728a5c06bf9d8fa7, 7cd655c0ae3b5ce08b85f444b59ba8c8482a29e6, a2319d07f9a8eb68f5ce8c7cfd087d45d39b5a53.
+- Developer-reported initial focused Flutter test passed 10/10. Backend suite had 85/86 passing; the path assertion was corrected. Ruff reported 26 findings and Dart formatter reported three files needing formatting. Post-correction validation remains pending; no clean lint/format or complete Backend PASS is claimed.
+
 ## 2026-11-19 — Refresh downloaded image-model inventory when opening Chat Add Model
 
 - Fixed stale image-model inventory in the Chat picker: Add Model now refreshes Providers and the downloaded local image-generation inventory before constructing the selection dialog, then passes the newly returned image-model list into the dialog.
