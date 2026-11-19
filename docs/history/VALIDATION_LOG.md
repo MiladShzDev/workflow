@@ -1,3 +1,9 @@
+## 2026-11-19 — Final Ruff import-spacing adjustment (LOCAL RERUN PENDING)
+
+- A follow-up source review found the first Ruff spacing correction left one extra blank line before module constants. Normalized the import block to one blank line after the `__future__` import, one separator between standard-library and project imports, and two blank lines before module-level constants.
+- Final spacing commit: `57d42641e8e36754305cb80b32ec339b0e68e3cc`.
+- Ruff and focused regression rerun remain pending; this commit is not marked as a lint or test PASS.
+
 ## 2026-11-19 — Canonical-path regression fixture and Ruff follow-up (FAIL; correction committed)
 
 - Developer reran the focused Backend commands after commit `777725823c0a2c49108ee14afe391fda5a3a5154`: the suite ran **22 tests, 21 passed and 1 errored**. The error was `FileExistsError` while creating the test's fixed `/parent-alias` symlink under the shared temporary-directory parent; this is a test-fixture collision, not a model-folder resolver assertion failure.
