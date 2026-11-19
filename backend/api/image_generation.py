@@ -12,6 +12,10 @@ from agent.inference.image_generation_mlx import (
     MlxGenError,
     MlxGenImageGenerationAdapter,
 )
+from agent.inference.local_image_folder import (
+    ManagedFolderMlxGenImageGenerationAdapter,
+    discover_local_image_folders,
+)
 from agent.inference.managed_storage import (
     ManagedInferenceStorage,
     ManagedInferenceStorageError,
@@ -47,7 +51,7 @@ def _adapter(request: Request) -> MlxGenImageGenerationAdapter:
     if isinstance(current, MlxGenImageGenerationAdapter):
         return current
     storage = _storage()
-    current = MlxGenImageGenerationAdapter(storage)
+    current = ManagedFolderMlxGenImageGenerationAdapter(storage)
     request.app.state.image_generation_adapter = current
     return current
 
@@ -175,6 +179,7 @@ async def list_downloaded_image_models():
             })
         except (OSError, RuntimeError, ValueError, TypeError, json.JSONDecodeError):
             continue
+    models.extend(discover_local_image_folders(root))
     return {"models": models, "runtime_id": MlxGenImageGenerationAdapter.RUNTIME_ID}
 
 
