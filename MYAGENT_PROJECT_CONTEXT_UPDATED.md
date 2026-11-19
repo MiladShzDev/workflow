@@ -1148,3 +1148,11 @@ The latest developer run found that Flutter's `Semantics` widget does not expose
 - Fixed macOS canonical path handling for managed local image-folder discovery/activation and added a parent-directory alias regression test.
 - Initial developer-local focused validation exposed this issue and Ruff findings. Corrective commits are on `main`; the focused Backend suite and Ruff must be rerun before acceptance. See `docs/history/VALIDATION_LOG.md`.
 
+
+
+## 2026-11-19 — Unified local model inventory and automatic Local Provider registration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Downloaded Models now uses one card list for managed GGUF, imported local packages, manually copied folders and MLX image models. Image generation is a card specialty, not a separate inventory category.
+- Backend automatically reconciles discovered managed model artifacts into metadata-only Local Provider definitions using canonical path identity. Specialty metadata is shown in cards and Local Providers; entries remain disabled/runtime-unverified until a task-specific runtime adapter is verified.
+- Eligible MLX image models retain the existing explicit Prepare/Activate path. No unsupported model is claimed runnable, and discovery does not modify model files.
+- Source is committed on main under ADR-090. Local Backend/Flutter validation, formatter/analyzer, macOS visual QA and real FLUX generation/editing remain pending. See docs/history/VALIDATION_LOG.md.
