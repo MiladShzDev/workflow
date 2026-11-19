@@ -1734,3 +1734,11 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - The intended contract is that the selected Composer chip does not expose repository identifiers or projector filenames; it does not require those strings to be absent from the entire screen, where a Provider picker row may legitimately display its configured name. Scoped both negative assertions to `chat-selected-model-rail`.
 - Test-only commit: `abd540ee471901d43f76ea984a699d376d09b296`. Production code unchanged in this follow-up.
 - **Status: developer-reported focused test FAIL on `182b0de8f`; revised test has not yet been run. Formatter, focused test and scoped analyzer remain pending. No PASS is claimed.**
+
+## 2026-11-19 — Chat model picker SemanticsHandle teardown failure (DEVELOPER-REPORTED FAIL; TEST FIX COMMITTED; REVALIDATION PENDING)
+
+- Developer pulled `main` through `1896901dd` and ran `flutter test test/screens/agent_home_provider_selector_test.dart` from `desktop/`.
+- The revised test passed its preceding assertions and reached the end of the suite with `00:02 +10 -1`, then failed teardown with `A SemanticsHandle was active at the end of the test` in `chat model picker groups capabilities and adds removable specialty chips`.
+- Repository review confirmed the test no longer uses a semantics-tree finder: it inspects the keyed `Semantics` widget directly and reads `Semantics.properties.label`, `container` and `explicitChildNodes`. The `tester.ensureSemantics()` handle was therefore unnecessary. Removed the handle creation and `addTearDown(semantics.dispose)` registration; production UI and semantics configuration are unchanged.
+- Test-only commit: `4ed920d5a797f484e22acdf6dd03907cc0a9cec1`.
+- **Status: developer-reported focused test FAIL before this test-only correction. Formatter, focused Flutter test and scoped analyzer have not yet been rerun on the correction. No PASS is claimed.**
