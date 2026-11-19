@@ -2311,6 +2311,78 @@ Fresh local AX evidence:
     }
   }
 
+  static Future<Map<String, dynamic>> listManagedLocalModelPackages({
+    http.Client? client,
+  }) async {
+    final response = await (client ?? http.Client()).get(
+      Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/models/local-packages'),
+    ).timeout(const Duration(seconds: 30));
+    final decoded = jsonDecode(response.body);
+    if (decoded is! Map<String, dynamic> ||
+        response.statusCode != 200 ||
+        decoded['source_kind'] != 'managed_local_packages' ||
+        decoded['generation_enabled'] != false ||
+        decoded['packages'] is! List) {
+      throw const FormatException('Managed local package inventory response is invalid.');
+    }
+    return decoded;
+  }
+
+  static Future<Map<String, dynamic>> importLocalModelPackage({
+    required String archivePath,
+    required String archiveName,
+    http.Client? client,
+  }) async {
+    if (archiveName.trim().isEmpty || !archiveName.toLowerCase().endsWith('.zip')) {
+      throw ArgumentError('A ZIP model package archive is required.');
+    }
+    final file = File(archivePath);
+    if (!await file.exists()) {
+      throw ArgumentError('The selected model package archive is no longer available.');
+    }
+    final length = await file.length();
+    if (length < 1 || length > 64 * 1024 * 1024 * 1024) {
+      throw ArgumentError('The model package archive must be between 1 byte and 64 GiB.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse(
+        'http://127.0.0.1:8765/api/v1/native-inference/models/packages/import',
+      ).replace(queryParameters: {'filename': archiveName});
+      final request = http.StreamedRequest('PUT', uri);
+      request.headers.addAll({
+        'content-type': 'application/zip',
+        'content-length': '$length',
+      });
+      final responseFuture = requestClient.send(request).timeout(const Duration(hours: 2));
+      await request.sink.addStream(file.openRead());
+      await request.sink.close();
+      final response = await responseFuture;
+      final decoded = jsonDecode(await response.stream.bytesToString());
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException('Local model package import response must be a JSON object.');
+      }
+      final package = decoded['package'];
+      if (response.statusCode != 201 ||
+          decoded['status'] != 'imported_digest_verified' ||
+          package is! Map ||
+          package['source_kind'] != 'local_package' ||
+          package['status'] != 'imported_digest_verified' ||
+          package['generation_enabled'] != false ||
+          decoded['generation_enabled'] != false ||
+          decoded['model_loaded'] != false ||
+          decoded['source_file_deleted'] != false) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw Exception('Local model package import failed: ${code?.toString() ?? 'HTTP_${response.statusCode}'}');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> importLocalGguf({
     required String filePath,
     required String filename,
