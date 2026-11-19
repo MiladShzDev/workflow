@@ -425,7 +425,7 @@ async def list_managed_local_model_packages():
             ):
                 continue
             packages.append({
-                **marker,
+                **{key: value for key, value in marker.items() if key != "files"},
                 "path": str(package_dir),
                 "display_name": marker.get("display_name", package_dir.name),
                 "runtime_verified": False,
