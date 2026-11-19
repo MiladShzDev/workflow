@@ -401,8 +401,12 @@ void main() {
       findsNothing,
       reason: 'Selected model chips must remain outside the glass Composer frame',
     );
+    final firstSelectedModelChip = find.byKey(
+      const ValueKey<String>('chat-model-chip-local-model'),
+    );
+    expect(firstSelectedModelChip, findsOneWidget);
     expect(
-      tester.getRect(selectedModelRail).top,
+      tester.getRect(firstSelectedModelChip).top,
       greaterThanOrEqualTo(
         tester.getRect(glassComposerFrame).bottom + 14,
       ),
