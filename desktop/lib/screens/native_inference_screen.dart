@@ -1452,13 +1452,23 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           alignment: Alignment.centerLeft,
           child: FilledButton.icon(
             key: const ValueKey<String>('native-inference-import-local-model'),
-            onPressed: _importingLocalModel || !modelReady ? null : _importLocalModel,
+            onPressed: _importingLocalModel || !modelReady || !Platform.isMacOS
+                ? null
+                : _importLocalModel,
             icon: _importingLocalModel
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.file_open_outlined, size: 18),
             label: Text(_importingLocalModel ? 'Importing model…' : 'Load model from this computer'),
           ),
         ),
+        if (!Platform.isMacOS)
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text(
+              'Local file and folder import is currently supported on macOS only.',
+              style: TextStyle(color: MyAgentTokens.textSecondary),
+            ),
+          ),
         const SizedBox(height: 12),
         if (_storageError != null)
           Padding(
