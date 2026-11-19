@@ -1,3 +1,7 @@
+## 2026-11-19 — Correct remaining Ruff I001 separator
+
+- Removed the extra empty line between the local image-folder module's final import and `_FOLDER_ID`, matching Ruff's reported expected diff. The developer's latest run had 22/22 focused tests pass and compileall complete without reported errors, while Ruff still failed `I001`; post-correction Ruff confirmation is pending.
+
 ## 2026-11-19 — Normalize final local image-folder import spacing
 
 - Normalized the final blank-line layout around the `__future__`, standard-library and project imports, and module constants following Ruff `I001` feedback. Local Ruff confirmation remains pending.
