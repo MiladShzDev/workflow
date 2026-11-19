@@ -3983,19 +3983,3 @@ Desktop retains the original User prompt in memory so later approved Operations 
 - Unified Chat UI remains in Batch 5; Computer Use remains text-only and unchanged.
 
 **Status:** Source and focused regression tests are committed on main. Local validation and real-device visual acceptance are pending. See docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md and docs/history/VALIDATION_LOG.md.
-
-
-### ADR-085 Amendment B — Ordinary Chat image-command dispatch (2026-11-19; SOURCE + REGRESSION COMMITTED, LOCAL VALIDATION PENDING)
-
-**Context:** Chat previously exposed image generation/editing only through a separate Composer star action. The ordinary Send path always selected the Text or Vision Provider, so an already-selected image model was not a first-class participant in the conversation.
-
-**Decision:**
-- The exact downloaded image model selected in Add Model remains a per-conversation selection and is displayed in the same selected-model rail as Text/Vision Providers.
-- Ordinary Send uses a deterministic, bounded `ChatImageTaskPolicy.classifyPrompt` to recognize explicit English/Persian image-creation and image-editing commands. Clear image commands dispatch once to the exact selected image model using the existing activation, generation/editing and asset lifecycle.
-- Image-understanding prompts and explanatory/how-to questions remain on the existing Text/Vision routes. Unrecognized or ambiguous prompts are not automatically rerouted.
-- Editing requires an attached or selected source image and verified edit capability/modes from the exact activated model. Missing selection or capability fails closed; no substitution, remote fallback, fan-out or implicit ensemble is allowed.
-- The star control remains a direct shortcut to the same image execution path. Computer Use remains a separate mode and is excluded from image-intent routing.
-
-**Consequences:** Image generation/editing is now available as an ordinary conversational action without changing Backend inference contracts or the Text/Vision Provider roles. Intent classification is deterministic and deliberately conservative; natural-language requests outside its explicit patterns continue through the ordinary Chat path.
-
-**Validation:** Focused policy and Widget regressions are committed. Local Dart formatting, Flutter tests, scoped analyzer and macOS visual QA remain pending; no PASS is claimed. See `docs/protocols/CHAT_MODEL_SELECTION_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
