@@ -1,3 +1,8 @@
+## 2026-11-19 — Remove icons from selected Chat model chips
+- Selected-model Composer chips now show the model name and task-role/specialty text without an icon. The hover-only upper-right remove overlay is preserved.
+- Source commit: `1d3371e1b63b1c7b6e195e78d319b4b1cfe53433`; regression test commit: `1793e928eb3cca5e41e7b3edb2de2f5c6a9e2f51`.
+- Local formatter, focused Flutter test, scoped analyzer and macOS visual QA are pending; no validation PASS is claimed.
+
 ## 2026-11-19 — Show Chat model-chip close action only on hover
 - Source commit: `8b2e9b54459e0e38df4133f52c6ad834cd8d3cd6`; regression test commit: `650f200f077175dea94baf8a7280a4be8454f76c`.
 
