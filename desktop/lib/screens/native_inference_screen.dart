@@ -349,11 +349,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Future<void> _refreshManagedLocalPackages() async {
     try {
       final result = await NativeInferenceService.listManagedLocalModelPackages();
-      final raw = result['packages'];
-      if (!mounted || raw is! List) return;
+      final rawPackages = result['packages'];
+      final rawFolders = result['folders'];
+      if (!mounted || rawPackages is! List || rawFolders is! List) return;
       setState(() {
         _localModelImportError = null;
-        _managedLocalPackages = raw.whereType<Map>().map((item) {
+        final importedPackages = rawPackages.whereType<Map>().map((item) {
           final package = Map<String, dynamic>.from(item);
           final packageId = package['package_id']?.toString() ?? 'local-package';
           final fileCount = package['file_count'] ?? 0;
@@ -368,7 +369,28 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             'description': 'Imported local package · $fileCount files. Runtime compatibility has not been verified.',
             'source_kind': 'Imported from this computer',
           };
-        }).toList(growable: false);
+        });
+        final discoveredFolders = rawFolders.whereType<Map>().map((item) {
+          final folder = Map<String, dynamic>.from(item);
+          final folderId = folder['model_id']?.toString() ?? 'local-folder';
+          final fileCount = folder['file_count'] ?? 0;
+          final size = folder['total_size_bytes'] ?? 0;
+          final complete = folder['inventory_complete'] == true;
+          return {
+            ...folder,
+            'model_id': folderId,
+            'display_name': folder['display_name'] ?? folderId,
+            'size_bytes': size,
+            'format': 'local folder',
+            'artifact_type': 'local_folder',
+            'description': 'Folder detected in managed model storage · \${fileCount} files\${complete ? '' : ' (inventory capped)'}. Runtime compatibility has not been verified.',
+            'source_kind': 'Copied into MYAGENT model storage',
+          };
+        });
+        _managedLocalPackages = [
+          ...importedPackages,
+          ...discoveredFolders,
+        ];
       });
     } catch (exception) {
       if (mounted) setState(() => _localModelImportError = exception.toString());
@@ -1483,9 +1505,21 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: FilledButton.icon(
+        Row(
+          children: [
+            IconButton(
+              key: const ValueKey<String>('refresh-downloaded-model-inventory'),
+              tooltip: 'Refresh downloaded models',
+              onPressed: () async {
+                await Future.wait([
+                  _refreshManagedModels(),
+                  _refreshManagedLocalPackages(),
+                ]);
+              },
+              icon: const Icon(Icons.refresh_rounded),
+            ),
+            const Spacer(),
+            FilledButton.icon(
             key: const ValueKey<String>('native-inference-import-local-model'),
             onPressed: _importingLocalModel || !modelReady || !Platform.isMacOS
                 ? null
@@ -1493,8 +1527,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             icon: _importingLocalModel
                 ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                 : const Icon(Icons.file_open_outlined, size: 18),
-            label: Text(_importingLocalModel ? 'Importing model…' : 'Load model from this computer'),
-          ),
+              label: Text(_importingLocalModel ? 'Importing model…' : 'Load model from this computer'),
+            ),
+          ],
         ),
         if (!Platform.isMacOS)
           const Padding(
@@ -1533,6 +1568,19 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           emptyMessage:
               'No local or downloaded models yet. Load a model from this computer or choose a verified artifact in Discovery Models.',
           actionBuilder: (model) {
+            if (model['artifact_type'] == 'local_folder') {
+              final inventoryComplete = model['inventory_complete'] == true;
+              return Tooltip(
+                message: 'Copied folder detected in managed model storage. ' +
+                    (inventoryComplete
+                        ? 'Its files were counted, but model format and runtime compatibility have not been verified.'
+                        : 'The file inventory was capped; model format and runtime compatibility have not been verified.'),
+                child: const Text(
+                  'Folder detected · runtime not verified',
+                  style: TextStyle(fontSize: 11, color: MyAgentTokens.textSecondary),
+                ),
+              );
+            }
             if (model['artifact_type'] == 'local_package') {
               return const Tooltip(
                 message: 'Stored safely in MYAGENT model storage. Runtime compatibility and inference have not been verified.',
