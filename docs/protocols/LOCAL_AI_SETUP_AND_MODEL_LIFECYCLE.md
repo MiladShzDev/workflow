@@ -1,3 +1,11 @@
+## 2026-11-19 — ZIP diagnostics focused validation
+
+- Developer-local Backend package tests: **8 passed**; targeted Python `compileall` completed without errors.
+- Developer-local Desktop focused tests: **78 passed**. Scoped analyzer: 0 errors, 0 warnings and 2 info-level lints.
+- This confirms the focused ZIP validation/error-classification paths only. Actual FLUX folder import and runtime compatibility remain pending.
+
+---
+
 ## 2026-11-19 — Local model ZIP integrity diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Desktop now runs macOS `/usr/bin/unzip -tqq` against the generated temporary ZIP before uploading it. A local integrity failure stops the upload and surfaces the unzip exit code and diagnostic text; the source model remains untouched.
