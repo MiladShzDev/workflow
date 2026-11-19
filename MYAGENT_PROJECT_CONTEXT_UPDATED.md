@@ -1,3 +1,12 @@
+## 2026-11-19 — Manually copied model-folder discovery (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Downloaded Models now has source support to discover direct child folders inside the configured managed model root and display them as **Folder detected · runtime not verified**. A refresh control re-queries the folder and GGUF inventories.
+- Discovery is read-only and does not import, hash, modify, move, activate or enable generation. It excludes hidden folders, reserved `local-packages/`, completed Hugging Face package directories and symlinks; file counting is capped at 20,000.
+- ADR-088 and the local model lifecycle contract define the boundary. Backend/API, Desktop and regression source commits: `11ffc6ee21d20eb1158695a4271aeeec20334b4d`, `76a5a8f239347f5a20ad4d641106a7f6e09b490e`, `f99fc8406e37608080001906e9387dfe45f9a9b7`, `cd8969bb7e3e1c269a6da0ee1506bb75ea9d376b`, `1802b6bd9f950056154885eff90cf99e12ac4ca5`, `1992138d45f76047ac79373f18ae71a001f392bc`, `572f9d7ac1ece9526f652d734d65757eae782fbb`.
+- Local Backend/Flutter validation and manual FLUX visibility verification remain pending; this does not claim runtime support.
+
+---
+
 ## 2026-11-19 — Local model ZIP diagnostics expanded (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Desktop no longer suppresses `unzip` output during generated model ZIP preflight. Failure feedback now includes stdout/stderr, exit code and archive byte size; diagnostic text is bounded to 4,000 trailing characters.
