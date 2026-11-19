@@ -1894,3 +1894,19 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Correction commits: canonical path handling `b56178502bfe5f3f0d6f116a373fe2c3063672db`; canonical-path alias regression `586c7d0622bdaf8ca49eb31f42e56c6036988fb2`, refined test fixture `301e438863fb98d565488f8ed6dfe631714ec38b`.
 - **Status: FAIL — initial local validation.** Corrective source is committed; rerun the focused suite and Ruff before considering this batch accepted. Real MLX-Gen capability activation and FLUX generation/edit acceptance remain unverified.
 
+
+
+## 2026-11-19 — Unified local model inventory / Local Provider registration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added Backend metadata-only Local Provider reconciliation for imported local packages, manually copied model folders, managed GGUF inventory and completed MLX image packages/folders. Registration is idempotent and uses the canonical resolved model path as its stable identity.
+- Added regression coverage for FLUX folder specialty detection, metadata-only disabled Provider registration, idempotent reconciliation, unknown-specialty behavior and symlink rejection; extended local package API and image-folder inventory tests.
+- Desktop Downloaded Models now combines image models with the general model card list, shows detected specialties/provider-registration state, and removes the separate image-generation section. Local Providers shows managed model specialties without offering generic enable/edit controls.
+- Source commits are recorded in docs/history/CHANGELOG.md and ADR-090.
+- No local validation has been executed for this batch. Required commands after git pull --ff-only origin main:
+  - Backend: .venv/bin/python -m unittest tests.test_local_model_provider_sync tests.test_local_model_package_api tests.test_local_image_folder tests.test_image_generation_api tests.test_native_inference_api -v
+  - Backend: .venv/bin/python -m compileall -q agent/inference/local_model_provider_sync.py agent/inference/local_image_folder.py api/native_inference.py api/image_generation.py tests/test_local_model_provider_sync.py tests/test_local_model_package_api.py tests/test_local_image_folder.py
+  - Backend: .venv/bin/ruff check agent/inference/local_model_provider_sync.py agent/inference/local_image_folder.py api/native_inference.py api/image_generation.py tests/test_local_model_provider_sync.py tests/test_local_model_package_api.py tests/test_local_image_folder.py
+  - Desktop: dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart lib/screens/provider_panel.dart
+  - Desktop: flutter analyze lib/screens/native_inference_screen.dart lib/screens/provider_panel.dart
+  - Desktop focused Widget tests should cover unified inventory cards and metadata-only managed Provider rows; no such local execution evidence is recorded yet.
+- Real FLUX MLX-Gen preparation, generation/editing, transient asset save/reload, and full Backend/Desktop suites remain pending.
