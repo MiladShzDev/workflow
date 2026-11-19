@@ -6146,3 +6146,10 @@ The developer's latest run on `d89b6266f` found a test compilation error because
 
 - Developer-reported focused Desktop regression: `flutter test test/native_inference_service_test.dart test/macos_permission_manifest_test.dart` passed **78/78 tests** on `main` after test-binding initialization fix `0e9df9b41f65d01bd0b60fffead05889e449950a`.
 - This validates the focused service/manifest tests only. Scoped analyzer, formatter, macOS debug build, visual QA and actual external-volume import remain pending. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-19 — Canonical managed model-root path correction
+
+- Developer-local tests exposed a macOS canonical-path alias issue in the new image-folder discovery: a lexical model-root path was rejected when `Path.resolve()` returned its canonical parent path.
+- The resolver now operates on the canonical root rather than requiring lexical-path equality; the model-root directory itself and model content symlinks remain rejected. Added a parent-alias regression test.
+- Initial validation remains recorded as FAIL pending rerun; do not treat this correction as validated until local tests and Ruff pass.
+
