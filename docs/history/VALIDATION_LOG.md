@@ -1,3 +1,13 @@
+## 2026-11-19 — Place selected Chat model chips below the glass Composer frame (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- Moved `chat-selected-model-rail` to a sibling immediately below `chat-composer-frame`. It remains outside the glass surface; chip content, wrapping, accessibility labels and remove callbacks are unchanged.
+- Updated the focused Widget assertions to verify the rail is not inside the glass frame and its top edge is at or below the frame's bottom edge.
+- **Status: source and regression committed; local validation pending.** No PASS is claimed. Run from `desktop/`:
+  - `dart format --output=none --set-exit-if-changed lib/main.dart test/screens/agent_home_provider_selector_test.dart`
+  - `flutter test test/screens/agent_home_provider_selector_test.dart`
+  - `flutter analyze lib/main.dart test/screens/agent_home_provider_selector_test.dart`
+  - Launch `flutter run -d macos` and visually verify the chips sit below/outside the glass frame at wide and narrow window sizes, while remaining removable.
+
 ## 2026-11-19 — Move selected Chat model chips outside the glass Composer frame (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 - Moved `chat-selected-model-rail` from the glass frame's child Column to a sibling above `chat-composer-frame`. Selected models now render outside the glass surface; model chip content, wrapping, accessibility labels and remove callbacks are unchanged.
