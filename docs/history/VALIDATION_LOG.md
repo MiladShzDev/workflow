@@ -3,7 +3,7 @@
 - Increased selected chip corner radius from 6 px to 12 px (`MyAgentTokens.radiusMedium`).
 - Replaced specialty-colored fills with the exact `MyAgentTokens.glassFrame` fill used by the Composer; neutralized the outline to `MyAgentTokens.glassBorder` and task-role text to `MyAgentTokens.textSecondary`.
 - Removed chip shadows entirely. Model name contrast, no-icon presentation, chip placement, accessibility and hover-only remove behavior remain unchanged.
-- Implementation commit: `02600c8b02e538437e9fd1a5a9d7dd4ef0e38fb5`; regression commit: `e841d589f4c2006f367a9f837e8f4aaaa9029d67`.
+- Implementation commit: `8e47220f2f0e8291d18e54f4780c67102ef9bf34`; regression commit: `59d614d59787b8a5d9707cf6816f8a0015af8423`.
 - **Status: source and regression committed; local formatter, focused Flutter test, scoped analyzer and macOS visual QA pending. No PASS is claimed.**
 
 ## 2026-11-19 — Show Chat model-chip close action only on hover
