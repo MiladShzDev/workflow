@@ -1,3 +1,11 @@
+## 2026-11-19 — Generic local model import (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- **Load model from this computer** moved to Downloaded Models and now accepts local files or complete model folders.
+- Backend stores generic packages under `models/local-packages/` after bounded ZIP validation and per-file SHA-256 inventory; source files/folders are not moved or deleted.
+- Generic packages remain runtime-unverified. Nested GGUF files become Chat candidates only after GGUF parser inspection; other formats require compatible runtime adapters.
+- Backend importer/API tests added. Developer-local Python/Flutter validation, formatter/analyzer and macOS visual QA remain pending. See `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md`, `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and ADR-086.
+
+---
 ## 2026-11-19 — Increase spacing above selected Chat model chips
 
 - Increased the selected-model rail top inset from 8 to 14 logical pixels (+6 px) so the chips sit slightly farther below the glass Composer frame. Other insets, chip styling, hover removal and Provider behavior are unchanged.
