@@ -1180,3 +1180,10 @@
 - Developer formatted the three unified-inventory Desktop files; the subsequent formatter check-only run reported **3 files, 0 changed**.
 - Scoped analyzer completed with 0 errors, 2 warnings and 15 infos. Two unused image-generation state fields and 15 style/maintainability infos remain; details are in `docs/history/VALIDATION_LOG.md`.
 - Formatter result applies to the developer's local working tree; local formatting changes have not yet been reconciled to `main`. Post-format focused Widget test rerun is pending.
+
+
+## 2026-11-19 — Post-format Provider-panel regression PASS
+
+- Focused `provider_panel_dynamic_test.dart` rerun after formatting passed **10/10 tests**. The formatter check-only pass had already confirmed 3 files, 0 changes.
+- The developer's targeted Git status/diff output showed no pending changes in the three formatted Desktop source/test files. Numerous unrelated generated Backend data/request files, a modified Xcode scheme and untracked data directories remain local and were deliberately left untouched.
+- Analyzer still reports 2 warnings and 15 infos; full Desktop suite, macOS visual QA and real FLUX runtime acceptance remain pending. See `docs/history/VALIDATION_LOG.md`.
