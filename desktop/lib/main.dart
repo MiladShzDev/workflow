@@ -3780,7 +3780,7 @@ class AgentHome extends StatelessWidget {
         if (selectedProviderIds.isNotEmpty)
           Padding(
             key: const ValueKey<String>('chat-selected-model-rail'),
-            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+            padding: const EdgeInsets.fromLTRB(10, 14, 10, 8),
             child: Wrap(
               spacing: 8,
               runSpacing: 8,
