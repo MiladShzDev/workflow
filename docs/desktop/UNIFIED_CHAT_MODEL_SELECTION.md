@@ -1,6 +1,6 @@
 ### Selected Chat chip visual refinement — 2026-11-19
 
-Selected-model Composer chips use a 12 px corner radius and the exact `MyAgentTokens.glassFrame` fill used by the Composer glass frame. Specialty neon accents are removed from the chip fill, border and task-role text; the border uses `MyAgentTokens.glassBorder`, task-role text uses `MyAgentTokens.textSecondary`, and no chip shadow is rendered. The hover-only remove overlay remains unchanged. Focused Widget assertions cover these visual tokens; local validation is pending.
+Selected-model Composer chips use a 12 px corner radius and the exact `MyAgentTokens.glassFrame` fill used by the Composer glass frame. Specialty neon accents are removed from the chip fill, border and task-role text; the border uses `MyAgentTokens.glassBorder`, task-role text uses `MyAgentTokens.textSecondary`, and no chip shadow is rendered. The hover-only remove overlay remains unchanged; its close glyph uses the neutral secondary text token. Focused Widget assertions cover these visual tokens; local validation is pending.
 
 ## 2026-11-19 — Show Chat model-chip close action only on hover
 
