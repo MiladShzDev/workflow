@@ -84,7 +84,7 @@ class LocalImageFolderTests(unittest.TestCase):
         with self.assertRaisesRegex(MlxGenError, "IMAGE_MODEL_FOLDER_UNSAFE"):
             self.adapter._resolve_model(
                 "local-folder:" + self.folder.name,
-                __import__("hashlib").sha1(self.folder.name.encode()).hexdigest(),
+                hashlib.sha1(self.folder.name.encode()).hexdigest(),
             )
 
     def test_does_not_follow_symlinked_model_folder(self):
