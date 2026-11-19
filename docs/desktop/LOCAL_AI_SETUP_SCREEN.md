@@ -1,3 +1,11 @@
+## 2026-11-19 — Expand local ZIP preflight diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Replaced quiet `unzip -tqq` with diagnostic `unzip -t` for generated model packages. On failure, the UI now includes captured stdout and stderr (bounded to the final 4,000 characters), the exit code and archive byte size.
+- This is diagnostic instrumentation only; it does not bypass integrity validation or upload a failed archive. A real FLUX folder import remains pending.
+- Source commit: `00eb51aa9d0bbe704fa06e21d277a601469ddc03`. Local formatter, analyzer, focused tests and macOS import validation are pending.
+
+---
+
 ## 2026-11-19 — ZIP preflight focused validation
 
 - Developer-local `flutter test test/native_inference_service_test.dart test/macos_permission_manifest_test.dart`: **78 tests passed**.
