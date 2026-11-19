@@ -1138,3 +1138,13 @@
 
 - Corrected the focused test harness to initialize Flutter's test binding before accessing the MethodChannel binary messenger. Test-only commit: `0e9df9b41f65d01bd0b60fffead05889e449950a`.
 - Developer-reported local command `flutter test test/native_inference_service_test.dart test/macos_permission_manifest_test.dart` passed **78/78 tests**. This is focused test evidence only; analyzer, formatter, macOS build and actual external-volume import remain pending. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-19 — Unified local model inventory and automatic Local Provider registration
+
+- Added idempotent Backend reconciliation from managed model inventories into metadata-only Local Provider definitions. Provider identity is derived from canonical model paths; detected architecture specialties and runtime-unverified state are stored with each managed definition.
+- Imported packages and manually copied model folders now register automatically when the local package inventory refreshes. Managed GGUF artifacts and MLX image packages/folders also reconcile through their existing inventory endpoints.
+- Unified Downloaded Models cards across GGUF, generic packages, copied folders and MLX image models. Image generation is displayed as card specialty with its existing explicit Prepare action, not as a separate inventory section.
+- Local Providers displays managed model specialties and withholds generic enable/edit controls until a task-specific runtime adapter is verified. Model files are not modified during discovery/registration.
+- Source commits: 5e1dd720e9e8c889227912e8331ace4f07be6854, 1be5ea377f10df0b1431acf6319697a431e9e574, 9187a8ef45c7b026e2a7b457f87fb81e67a9ec23, 28dfb5c8227d3f7bb8d32817c827af5ff60f81de, b46e5c917821e0e8f05e10f8864f31818ce5fa03, d8fb33e83111dcd95cf65b3d52f1f2b2a6dc1320, e1c09484eb45a4a66d20368a243bb6052ed6f508, 0d96ba0922d1417f61c460dcaa9771a393b4c763, fc660c720d957e40b4a3ada498b39e7cd94a041a, b7c26a69748e3687b9e4433c28ecd4ce110e01f4, b8c6ddcd137fa69f3b4033f68b20ad856702c699, bf9d32ef3cb060cf1c2b6a98f814b91e0f82a4c8, 7b1756da9a410870eabfd2a4606dcd049bc481fa, 276a51cb2d387d80523b3a724e9dc37ba43f79fa, b90d4c676dbccfecc979bc5a413914425b3dd4df, 95d7236e6f9f0a05fe88b43049e32a8dc04053a4.
+- Validation: source-only; local Backend/Flutter tests, compile/Ruff, formatter/analyzer, macOS visual QA and real FLUX runtime acceptance are pending. No PASS is claimed.
