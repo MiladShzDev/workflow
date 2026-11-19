@@ -13,6 +13,7 @@ import re
 import shutil
 import stat
 import tempfile
+import uuid
 import zipfile
 from pathlib import Path, PurePosixPath
 from typing import AsyncIterable
@@ -84,7 +85,8 @@ class LocalModelPackageImporter:
 
         fd, archive_name_on_disk = tempfile.mkstemp(prefix=".myagent-package-", suffix=".partial.zip", dir=str(root))
         archive_path = Path(archive_name_on_disk)
-        staging = root / (".myagent-package-staging-" + next(tempfile._get_candidate_names()))
+        staging = root / (".myagent-package-staging-" + uuid.uuid4().hex)
+        created_destination: Path | None = None
         try:
             digest = hashlib.sha256()
             received = 0
@@ -192,8 +194,14 @@ class LocalModelPackageImporter:
             marker_path = payload_root / ".myagent-local-package.json"
             marker_path.write_text(json.dumps(marker, sort_keys=True, separators=(",", ":")), encoding="utf-8")
             os.chmod(marker_path, 0o600)
-            os.replace(payload_root, staging / package_id)
-            os.replace(staging / package_id, destination)
+            try:
+                destination.mkdir(mode=0o700)
+            except FileExistsError as exc:
+                raise LocalModelPackageImportError("model_package_already_exists", 409) from exc
+            created_destination = destination
+            for child in sorted(payload_root.iterdir(), key=lambda item: item.name == ".myagent-local-package.json"):
+                os.replace(child, destination / child.name)
+            created_destination = None
             return {
                 "status": "imported_digest_verified",
                 "package": {
@@ -207,9 +215,13 @@ class LocalModelPackageImporter:
             }
         except LocalModelPackageImportError:
             raise
-        except (OSError, RuntimeError, ValueError, zipfile.BadZipFile, shutil.Error) as exc:
+        except zipfile.BadZipFile as exc:
+            raise LocalModelPackageImportError("invalid_model_package_archive") from exc
+        except (OSError, RuntimeError, ValueError, shutil.Error) as exc:
             raise LocalModelPackageImportError("model_package_import_failed", 500) from exc
         finally:
             archive_path.unlink(missing_ok=True)
+            if created_destination is not None and created_destination.exists():
+                shutil.rmtree(created_destination, ignore_errors=True)
             if staging.exists():
                 shutil.rmtree(staging, ignore_errors=True)
