@@ -1,3 +1,10 @@
+## 2026-11-19 — Generic local model import validation and picker API correction
+
+- Corrected Desktop file/folder picker calls for `file_picker 12.1.2`; commit: `4f15ee09f7737eee9eec3550e88341654a0b9afa`.
+- Developer-reported focused validation: Backend importer/API **7 tests passed**, targeted Python compileall succeeded; Desktop native-inference service **72 tests passed**, scoped analyzer reported no errors/warnings and 29 info-level lints.
+- Formatter dry-run still flags three Dart files and Backend Ruff reports 24 findings; these gates remain unresolved.
+- Actual macOS file/folder import and visual QA remain pending. Imported generic packages remain runtime-unverified unless a compatible adapter validates them.
+
 ## 2026-11-19 — Generic local model import in Downloaded Models
 
 - Moved **Load model from this computer** from Model Storage to Downloaded Models. The action now offers a local file or complete folder selection.
