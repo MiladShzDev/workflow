@@ -17,8 +17,8 @@ import tempfile
 import uuid
 import zipfile
 import zlib
+from collections.abc import AsyncIterable
 from pathlib import Path, PurePosixPath
-from typing import AsyncIterable
 
 _MAX_ARCHIVE_BYTES = 64 * 1024**3
 _MAX_EXPANDED_BYTES = 64 * 1024**3
@@ -127,9 +127,15 @@ class LocalModelPackageImporter:
         root = Path(model_store_root)
         if root.is_symlink() or not root.is_dir():
             raise LocalModelPackageImportError("model_store_not_ready", 503)
-        resolved_root = root.resolve(strict=True)
-        if resolved_root != root:
-            raise LocalModelPackageImportError("unsafe_model_store_root", 503)
+        try:
+            resolved_root = root.resolve(strict=True)
+        except (OSError, RuntimeError, ValueError) as exc:
+            raise LocalModelPackageImportError("model_store_not_ready", 503) from exc
+        if not resolved_root.is_dir():
+            raise LocalModelPackageImportError("model_store_not_ready", 503)
+        # macOS may expose safe temporary/home paths through aliases such as /var.
+        # Reject a symlink at the managed root itself, but operate on its canonical path.
+        root = resolved_root
 
         fd, archive_name_on_disk = tempfile.mkstemp(prefix=".myagent-package-", suffix=".partial.zip", dir=str(root))
         archive_path = Path(archive_name_on_disk)
@@ -207,7 +213,10 @@ class LocalModelPackageImporter:
             package_id = "local-" + package_digest[:24]
             packages_root = root / "local-packages"
             packages_root.mkdir(mode=0o700, exist_ok=True)
-            if packages_root.is_symlink() or packages_root.resolve(strict=True) != packages_root:
+            if packages_root.is_symlink():
+                raise LocalModelPackageImportError("unsafe_model_store_root", 503)
+            packages_root = packages_root.resolve(strict=True)
+            if not packages_root.is_dir():
                 raise LocalModelPackageImportError("unsafe_model_store_root", 503)
             destination = packages_root / package_id
             if destination.exists() or destination.is_symlink():
