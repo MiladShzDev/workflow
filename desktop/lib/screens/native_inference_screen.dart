@@ -1522,14 +1522,22 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             ),
             const Spacer(),
             FilledButton.icon(
-            key: const ValueKey<String>('native-inference-import-local-model'),
-            onPressed: _importingLocalModel || !modelReady || !Platform.isMacOS
-                ? null
-                : _importLocalModel,
-            icon: _importingLocalModel
-                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.file_open_outlined, size: 18),
-              label: Text(_importingLocalModel ? 'Importing model…' : 'Load model from this computer'),
+              key: const ValueKey<String>('native-inference-import-local-model'),
+              onPressed: _importingLocalModel || !modelReady || !Platform.isMacOS
+                  ? null
+                  : _importLocalModel,
+              icon: _importingLocalModel
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.file_open_outlined, size: 18),
+              label: Text(
+                _importingLocalModel
+                    ? 'Importing model…'
+                    : 'Load model from this computer',
+              ),
             ),
           ],
         ),
