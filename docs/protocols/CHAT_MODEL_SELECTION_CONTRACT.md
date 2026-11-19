@@ -1,3 +1,10 @@
+## 2026-11-19 — Show Chat model-chip close action only on hover
+
+- Removed the inline close icon from the selected-model chip layout. The remove control now appears as a compact elevated close button over the chip's upper-right corner only while the pointer hovers over that chip; it disappears on pointer exit.
+- Converted `ChatModelChip` to a stateful hover-aware widget. The chip label, specialty styling, explicit semantics container, enabled-state behavior and remove callback are preserved. The overlay retains the existing remove tooltip and stable key.
+- Added Widget regression coverage for hidden-by-default, hover reveal, upper-right overlay placement and hover-before-remove interaction.
+- Local Dart formatting, focused Flutter test, scoped analyzer and macOS visual QA are pending. No validation PASS is claimed.
+
 ## 2026-11-19 — Selected-model rail placement
 
 - The selected Chat model rail is rendered outside and immediately below the glass Composer frame. This is presentation-only; Provider identity, task-role assignment and dispatch are unchanged.
