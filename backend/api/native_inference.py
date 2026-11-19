@@ -509,8 +509,10 @@ async def import_local_model_package(request: Request, filename: str = Query(...
 
     try:
         storage = ManagedInferenceStorage.from_environment()
+        if storage.model_root.is_symlink():
+            raise ManagedInferenceStorageError("unsafe_model_store_root")
         root = storage.model_root.resolve(strict=True)
-        if storage.model_root.is_symlink() or not root.is_dir() or root != storage.model_root:
+        if not root.is_dir():
             raise ManagedInferenceStorageError("unsafe_model_store_root")
     except (OSError, RuntimeError, ValueError, ManagedInferenceStorageError) as exc:
         raise HTTPException(status_code=503, detail={"code": "MODEL_STORE_NOT_READY"}) from exc
