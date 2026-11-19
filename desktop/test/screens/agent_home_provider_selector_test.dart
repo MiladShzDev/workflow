@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/main.dart' show AgentHome, TopBar;
 import 'package:desktop/widgets/conversation_timeline.dart';
 import 'package:desktop/widgets/chat_model_selection.dart' show ChatModelChip;
+import 'package:desktop/design_system/myagent_tokens.dart';
 
 void main() {
   testWidgets(
@@ -425,10 +426,23 @@ void main() {
       ),
     );
     final chipDecoration = chipSurface.decoration! as BoxDecoration;
-    expect(chipDecoration.borderRadius, BorderRadius.circular(6));
-    expect(chipDecoration.boxShadow, hasLength(1));
-    expect(chipDecoration.boxShadow!.single.blurRadius, 4);
-    expect(chipDecoration.boxShadow!.single.color.a, closeTo(0.07, 0.005));
+    expect(
+      chipDecoration.borderRadius,
+      BorderRadius.circular(MyAgentTokens.radiusMedium),
+    );
+    expect(chipDecoration.color, MyAgentTokens.glassFrame);
+    expect(chipDecoration.border?.top.color, MyAgentTokens.glassBorder);
+    expect(chipDecoration.boxShadow, isNull);
+    final taskRoleText = tester.widget<Text>(
+      find.descendant(
+        of: visionChipFinder,
+        matching: find.text('Image understanding'),
+      ),
+    );
+    expect(
+      taskRoleText.style?.color,
+      MyAgentTokens.textSecondary,
+    );
     final visionChipRect = tester.getRect(visionChipFinder);
     await tester.sendMouseMove(visionChipRect.center);
     await tester.pump();
