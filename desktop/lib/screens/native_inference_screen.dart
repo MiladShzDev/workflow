@@ -88,6 +88,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   bool _importingLocalModel = false;
   String? _storageError;
   String? _storageMessage;
+  String? _localModelImportError;
+  String? _localModelImportMessage;
   List<Map<String, dynamic>> _managedModels = const [];
   List<Map<String, dynamic>> _managedLocalPackages = const [];
   List<Map<String, dynamic>> _managedProjectors = const [];
@@ -368,7 +370,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         }).toList(growable: false);
       });
     } catch (exception) {
-      if (mounted) setState(() => _storageError = exception.toString());
+      if (mounted) setState(() => _localModelImportError = exception.toString());
     }
   }
 
@@ -459,8 +461,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     if (_importingLocalModel) return;
     setState(() {
       _importingLocalModel = true;
-      _storageError = null;
-      _storageMessage = null;
+      _localModelImportError = null;
+      _localModelImportMessage = null;
     });
     Directory? temporaryDirectory;
     try {
@@ -556,13 +558,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           ? Map<String, dynamic>.from(result['package'] as Map)
           : const <String, dynamic>{};
       setState(() {
-        _storageMessage =
-            'Imported ${package['package_id'] ?? archiveBaseName}. The original source was not moved or deleted. Runtime compatibility and generation are not yet verified.';
+        _localModelImportMessage =
+            'Imported ${package['display_name'] ?? archiveBaseName}. The original source was not moved or deleted. Runtime compatibility and generation are not yet verified.';
       });
       await _refreshManagedModels();
       await _refreshManagedLocalPackages();
     } catch (exception) {
-      if (mounted) setState(() => _storageError = exception.toString());
+      if (mounted) setState(() => _localModelImportError = exception.toString());
     } finally {
       try {
         if (temporaryDirectory != null && await temporaryDirectory.exists()) {
@@ -1470,15 +1472,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             ),
           ),
         const SizedBox(height: 12),
-        if (_storageError != null)
+        if (_localModelImportError != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text(_storageError!, style: const TextStyle(color: MyAgentTokens.danger)),
+            child: Text(_localModelImportError!, style: const TextStyle(color: MyAgentTokens.danger)),
           ),
-        if (_storageMessage != null)
+        if (_localModelImportMessage != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text(_storageMessage!, style: const TextStyle(color: MyAgentTokens.success)),
+            child: Text(_localModelImportMessage!, style: const TextStyle(color: MyAgentTokens.success)),
           ),
         if (_ollamaPullMessage != null)
           Padding(
