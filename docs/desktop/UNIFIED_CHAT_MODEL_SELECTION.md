@@ -193,3 +193,7 @@ A developer-reported Widget run reached the hover remove-control geometry assert
 ### Selected Chat chip raw-identifier assertion scope — 2026-11-19
 
 The developer-reported focused test passed the remove-overlay geometry check after production commit `35c6948`, then failed because a global text finder found the Provider's original display name elsewhere in the widget tree. The privacy/display contract applies to selected Composer chips, not every Provider row in the screen. Scoped the raw repository identifier and projector filename assertions to the selected-model rail. Test-only commit: `abd540ee471901d43f76ea984a699d376d09b296`. Local formatter, focused test and scoped analyzer revalidation pending; no PASS is claimed.
+
+### Chat model picker semantics-handle teardown correction — 2026-11-19
+
+The focused Widget test reads the selected chip's `Semantics` widget configuration directly (`Semantics.properties.label`, `container` and `explicitChildNodes`); it does not query the generated semantics tree. Removed the unnecessary `tester.ensureSemantics()` handle and its teardown registration so the test does not leave a semantics handle active at completion. Test-only commit: `4ed920d5a797f484e22acdf6dd03907cc0a9cec1`. Local formatter, focused test and scoped analyzer revalidation pending.
