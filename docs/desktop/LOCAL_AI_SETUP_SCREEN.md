@@ -1,3 +1,11 @@
+## 2026-11-19 — Validate generated ZIP before local model upload (LOCAL VALIDATION PENDING)
+
+- After `ditto` creates the temporary package, Desktop runs `/usr/bin/unzip -tqq` before opening the Backend upload stream. Invalid local archives are rejected before the potentially large upload, with the unzip exit code and stderr included in the UI error.
+- This is an integrity preflight, not runtime compatibility validation. It reads the generated archive before Backend reads and extracts it; source files are not modified.
+- Local Flutter validation and a real external-volume FLUX folder import remain pending.
+
+---
+
 ## 2026-11-19 — Scoped macOS access for local model import (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Before creating the temporary ZIP under the configured managed model root, Desktop asks the native macOS host to present an `NSOpenPanel` for that exact folder. The user must select the configured root; cancellation or a different folder aborts the import.
