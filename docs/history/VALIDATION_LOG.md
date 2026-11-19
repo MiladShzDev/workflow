@@ -1,3 +1,10 @@
+## 2026-11-19 — Fix focused Chat chip regression compilation (LOCAL VALIDATION PENDING)
+
+- Developer-reported `flutter test test/screens/agent_home_provider_selector_test.dart` failed at compile time: the hover test used unavailable `WidgetTester.sendMouseMove` calls, and the neutral chip refactor left the hover close glyph referencing the removed local `color` variable.
+- Replaced the invalid test calls with a persistent `TestGesture` configured as `PointerDeviceKind.mouse`, and changed the close glyph to `MyAgentTokens.textSecondary`.
+- Source fix: `7cdb6678ace52e1d42476bc74ceda104c45cba57`; test fix: `9b0846fdc08f1cd0ab383499366b287536407420`.
+- The reported test run is **FAIL**; rerun formatter, focused test and scoped analyzer after pulling these fixes. No PASS is claimed.
+
 ## 2026-11-19 — Match selected Chat model chips to Composer glass styling (LOCAL VALIDATION PENDING)
 
 - Increased selected chip corner radius from 6 px to 12 px (`MyAgentTokens.radiusMedium`).
