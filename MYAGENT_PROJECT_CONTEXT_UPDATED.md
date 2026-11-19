@@ -1,6 +1,6 @@
 ## 2026-11-19 — Compact selected Chat model chips
 - Increased chip corner radius to 12 logical pixels, matched the fill to `MyAgentTokens.glassFrame`, neutralized the border/task-role text, and removed chip shadows and specialty neon styling. The hover-only remove action remains unchanged.
-- Source commit: `02600c8b02e538437e9fd1a5a9d7dd4ef0e38fb5`; regression test commit: `e841d589f4c2006f367a9f837e8f4aaaa9029d67`.
+- Source commit: `8e47220f2f0e8291d18e54f4780c67102ef9bf34`; regression test commit: `59d614d59787b8a5d9707cf6816f8a0015af8423`.
 - Local formatter, focused Widget test, scoped analyzer and macOS visual QA are pending; no validation PASS is claimed.
 
 ## 2026-11-19 — Remove icons from selected Chat model chips
