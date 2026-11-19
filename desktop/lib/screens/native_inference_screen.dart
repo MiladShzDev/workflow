@@ -556,14 +556,22 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       }
       final archiveValidation = await Process.run(
         '/usr/bin/unzip',
-        ['-tqq', archivePath],
+        ['-t', archivePath],
       );
       if (archiveValidation.exitCode != 0) {
-        final diagnostic = archiveValidation.stderr.toString().trim();
+        final diagnostic = [
+          archiveValidation.stdout.toString().trim(),
+          archiveValidation.stderr.toString().trim(),
+        ].where((value) => value.isNotEmpty).join('\n');
+        final boundedDiagnostic = diagnostic.length > 4000
+            ? diagnostic.substring(diagnostic.length - 4000)
+            : diagnostic;
+        final archiveSize = await File(archivePath).length();
         throw StateError(
           'The generated model ZIP failed local integrity validation '
-          '(unzip exit ${archiveValidation.exitCode})'
-          '${diagnostic.isEmpty ? '.' : ': $diagnostic'}',
+          '(unzip exit ${archiveValidation.exitCode}, '
+          'archive size $archiveSize bytes). '
+          '${boundedDiagnostic.isEmpty ? 'No diagnostic output was reported.' : boundedDiagnostic}',
         );
       }
       final result = await NativeInferenceService.importLocalModelPackage(
