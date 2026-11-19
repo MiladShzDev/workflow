@@ -6057,3 +6057,9 @@ The developer's latest run on `d89b6266f` found a test compilation error because
 
 - Developer-reported focused Flutter test reached the hover remove-control geometry assertion but measured its right edge at 735.5, below the required threshold of >739.5. Shifted the hover-only overlay 8 logical pixels outward to align it with the chip's upper-right corner.
 - Production commit: `35c6948af8df237a913ed7134a628c1183bfbfc2`. Local formatter, focused test and scoped analyzer revalidation are pending; no PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-19 — Selected Chat chip test assertion scope follow-up
+
+- Developer-reported test run passed the remove-overlay geometry assertion but failed because a screen-global text finder found the Provider's configured display name outside the selected Composer chips. Scoped the raw repository/projector filename assertions to `chat-selected-model-rail`, matching the actual chip-display requirement without forbidding Provider picker content.
+- Test-only commit: `abd540ee471901d43f76ea984a699d376d09b296`. Focused test, formatter and analyzer rerun are pending; no PASS is claimed.
