@@ -996,3 +996,9 @@ The latest developer run found that Flutter's `Semantics` widget does not expose
 
 - The developer-reported focused Widget test exposed a 4 logical-pixel miss in the hover remove-control's upper-right alignment assertion. The overlay is now shifted outward by 8 logical pixels; model selection and removal behavior are unchanged.
 - Production commit: `35c6948af8df237a913ed7134a628c1183bfbfc2`. Validation remains pending until the developer reruns the formatter, focused Flutter test and scoped analyzer. Details: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-19 — Selected Chat chip identifier assertion scope
+
+- The developer's rerun passed the remove-overlay alignment assertion, then exposed an over-broad screen-global negative text assertion: the Provider's configured display name was still present outside the selected Composer rail. The regression now scopes both raw repository identifier and projector filename checks to the selected rail.
+- Test-only commit: `abd540ee471901d43f76ea984a699d376d09b296`. Local revalidation remains pending. See `docs/history/VALIDATION_LOG.md`.
