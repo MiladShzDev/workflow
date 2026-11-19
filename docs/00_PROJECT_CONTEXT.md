@@ -1,3 +1,12 @@
+## 2026-11-19 — Manually copied model-folder discovery (SOURCE COMMITTED; VALIDATION PENDING)
+
+- The managed local-model inventory now returns direct child folders under the configured model root separately from digest-verified imported packages. Downloaded Models displays them as **Folder detected · runtime not verified**, with a refresh control.
+- Discovery is read-only: it does not import, hash, move, modify, activate or enable generation. Symlinks are not followed; scans are capped at 20,000 regular files. See ADR-088 and `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md`.
+- Source commits: Backend/API `11ffc6ee21d20eb1158695a4271aeeec20334b4d`; Desktop `f99fc8406e37608080001906e9387dfe45f9a9b7` and `572f9d7ac1ece9526f652d734d65757eae782fbb`; focused regressions `76a5a8f239347f5a20ad4d641106a7f6e09b490e` and `1802b6bd9f950056154885eff90cf99e12ac4ca5`.
+- Developer-local validation and actual FLUX folder visibility are pending; no PASS is claimed.
+
+---
+
 ## 2026-11-19 — Local model ZIP diagnostics expanded (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Desktop ZIP preflight now uses non-quiet `unzip -t` and surfaces stdout/stderr, exit code and archive size on failure. Failed archives remain blocked before Backend upload.
