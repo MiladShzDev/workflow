@@ -976,7 +976,7 @@ class _ChatModelChipState extends State<ChatModelChip> {
             Material(
               color: Colors.transparent,
               child: InkWell(
-                borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+                borderRadius: BorderRadius.circular(6),
                 onTap: widget.enabled ? widget.onTap : null,
                 child: AnimatedContainer(
                   duration: MyAgentTokens.animationStandard,
@@ -985,7 +985,7 @@ class _ChatModelChipState extends State<ChatModelChip> {
                     color: widget.active
                         ? color.withValues(alpha: 0.12)
                         : Colors.transparent,
-                    borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+                    borderRadius: BorderRadius.circular(6),
                     border: Border.all(
                       color: color.withValues(alpha: widget.active ? 0.95 : 0.58),
                       width: widget.active ? 1.4 : 1,
@@ -993,8 +993,8 @@ class _ChatModelChipState extends State<ChatModelChip> {
                     boxShadow: widget.active
                         ? [
                             BoxShadow(
-                              color: color.withValues(alpha: 0.22),
-                              blurRadius: 12,
+                              color: color.withValues(alpha: 0.07),
+                              blurRadius: 4,
                             ),
                           ]
                         : const [],
