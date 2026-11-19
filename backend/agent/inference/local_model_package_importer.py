@@ -180,6 +180,7 @@ class LocalModelPackageImporter:
             marker = {
                 "schema_version": 1,
                 "package_id": package_id,
+                "display_name": archive_name[:-4],
                 "source_kind": "local_package",
                 "status": "imported_digest_verified",
                 "format": "unclassified",
