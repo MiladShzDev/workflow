@@ -413,6 +413,11 @@ void main() {
       const ValueKey<String>('chat-model-chip-local-vision'),
     );
     expect(find.byTooltip('Remove model from Chat'), findsNothing);
+    expect(
+      find.descendant(of: visionChipFinder, matching: find.byType(Icon)),
+      findsNothing,
+      reason: 'Selected model chips must not display specialty icons',
+    );
     final visionChipRect = tester.getRect(visionChipFinder);
     await tester.sendMouseMove(visionChipRect.center);
     await tester.pump();
