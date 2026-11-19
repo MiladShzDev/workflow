@@ -492,6 +492,9 @@ async def import_local_model_package(request: Request, filename: str = Query(...
     except (OSError, RuntimeError, ValueError, ManagedInferenceStorageError) as exc:
         raise HTTPException(status_code=503, detail={"code": "MODEL_STORE_NOT_READY"}) from exc
 
+    media_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    if media_type != "application/zip":
+        raise HTTPException(status_code=415, detail={"code": "MODEL_PACKAGE_ARCHIVE_REQUIRED"})
     raw_length = request.headers.get("content-length")
     try:
         content_length = int(raw_length) if raw_length is not None else None
