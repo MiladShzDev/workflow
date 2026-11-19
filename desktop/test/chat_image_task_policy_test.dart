@@ -44,6 +44,12 @@ void main() {
         ChatImageTaskPolicy.classifyPrompt('How do I create an image?'),
         isNull,
       );
+      expect(
+        ChatImageTaskPolicy.classifyPrompt(
+          'Please explain how to create an image?',
+        ),
+        isNull,
+      );
     });
 
     test('Auto selects generation only when there is no source image', () {
