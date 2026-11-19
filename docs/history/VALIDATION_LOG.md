@@ -1694,3 +1694,12 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Added a focused Widget regression asserting that the chip contains no `Icon` before hover, while retaining the existing hover reveal/exit and overlay-position assertions.
 - Production commit: `1d3371e1b63b1c7b6e195e78d319b4b1cfe53433`; test commit: `1793e928eb3cca5e41e7b3edb2de2f5c6a9e2f51`.
 - Local Dart formatting, focused Flutter test, scoped analyzer and macOS visual QA are pending. No validation PASS is claimed.
+
+
+## 2026-11-19 — Compact selected Chat chip radius and glow (LOCAL VALIDATION PENDING)
+
+- Reduced selected-model chip corner radius to 6 logical pixels in both the InkWell hit surface and chip decoration.
+- Reduced the active specialty-colored shadow from 22% opacity / 12 px blur to 7% opacity / 4 px blur. Border, text and hover-only remove overlay are unchanged.
+- Added Widget assertions for the 6 px radius and the exact shadow blur/opacity.
+- Production commit: `56d58388fb069acf5f84527e5feea49c856d40ec`; test commit: `3d38d542ebe5b7e0cbee89dec80e0da43adb1f1d`.
+- Local Dart formatting, focused Flutter test, scoped analyzer and macOS visual QA are pending. No validation PASS is claimed.
