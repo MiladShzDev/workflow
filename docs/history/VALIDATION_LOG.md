@@ -1,3 +1,12 @@
+## 2026-11-19 — Bound macOS sandbox access for local model import (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Changed the Desktop/native boundary so the sandboxed Runner requests a user-selected security scope for the exact configured managed model root before probing or creating the temporary import directory.
+- The scope is held during temporary ZIP creation, `ditto` packaging, Backend upload and archive cleanup. Flutter releases the token in `finally`; AppDelegate releases any outstanding scope at application termination. Wrong-folder selection is rejected and releases the scope; cancellation returns without staging an archive.
+- Added the Release `com.apple.security.files.user-selected.read-write` entitlement (Debug already declared it), Flutter MethodChannel lifecycle tests, and macOS permission-manifest assertions for entitlement parity and scope ordering.
+- Source commits: `029b58e45f78aa83078c23d944e671bbd8847c0c`, `74986939dceefb2a2fcd7a427eba19946bcda345`, `ed36a4391599ba3d8f441be25391ddabdad551e7`, `8d7b0d6eb6443322e52cd9ccf7112ad7322ac8d3`, `551780692c35a4728bfe171a61030a681af09447`; test commits: `d76f69a3199140bfc15c230ebc269916a6e1af3c`, `789c68e8c5ab80219fcb37caa570d3daaffe1784`, `3b3527a851812889de8e92c2bbcb8445d79f2515`.
+- **Validation status: NOT RUN LOCALLY.** No Flutter test, Dart formatter/analyzer, Xcode/macOS build or real external-volume import was executed in the developer environment for this change. Static repository inspection is not treated as a test PASS. Run the local commands supplied in the handoff and then verify actual file/folder import, source preservation, inventory persistence and Backend logs.
+- No claim is made that the original `PathAccessException` is resolved until the developer-local macOS import succeeds.
+
 ## 2026-11-19 — Generic local model import focused validation (PARTIAL PASS; manual QA pending)
 
 - Repository revision pulled by developer: picker correction `4f15ee09f7737eee9eec3550e88341654a0b9afa`; Backend path canonicalization `3cd73baee8fc93a42776594cd043b1ae8740d1f1`.
