@@ -1,3 +1,10 @@
+## 2026-11-19 — Place selected Chat model chips below the glass Composer frame
+
+- Moved `chat-selected-model-rail` from above the glass frame to a sibling immediately below `chat-composer-frame`. The chips remain wrapped, specialty-coloured, accessible and removable.
+- Prompt input, operational controls, attachment/source previews, Provider assignment state and exact task-role dispatch remain unchanged.
+- Updated the Widget regression to assert the rail is outside and vertically below the glass frame.
+- Local Dart formatting, focused Flutter test, scoped analyzer and macOS visual QA are pending. No validation PASS is claimed.
+
 ## 2026-11-19 — Move selected Chat model chips outside the glass Composer frame
 
 - Moved the selected-model rail out of `chat-composer-frame` and placed it immediately above the glass frame as a separate sibling in the Composer layout. The chips remain wrapped, specialty-coloured, accessible and removable.
