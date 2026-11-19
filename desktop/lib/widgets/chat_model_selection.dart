@@ -1037,7 +1037,7 @@ class _ChatModelChipState extends State<ChatModelChip> {
             if (_hovered)
               Positioned(
                 top: -7,
-                right: -6,
+                right: 0,
                 child: Material(
                   color: Colors.black.withValues(alpha: 0.92),
                   shape: const CircleBorder(),
