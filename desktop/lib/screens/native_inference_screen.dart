@@ -512,15 +512,21 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (!Platform.isMacOS) {
         throw UnsupportedError('Folder/file packaging currently requires macOS Finder tooling.');
       }
-      temporaryDirectory = await Directory.systemTemp.createTemp('myagent-local-model-import-');
+      final managedModelRoot = _managedStorage?['model_root'];
+      if (managedModelRoot is! String || managedModelRoot.trim().isEmpty) {
+        throw StateError('Managed model storage is not ready.');
+      }
+      temporaryDirectory = await Directory(managedModelRoot).createTemp('.myagent-local-model-import-');
       final sourceName = sourcePath.split(Platform.pathSeparator).where((part) => part.isNotEmpty).last;
       final safeName = sourceName.replaceAll(RegExp(r'[^A-Za-z0-9._ -]'), '_');
       final archiveName = '${safeName.isEmpty ? 'model' : safeName}.zip';
       final archivePath = '${temporaryDirectory.path}/$archiveName';
-      final process = await Process.run(
-        '/usr/bin/ditto',
-        ['-c', '-k', '--norsrc', '--keepParent', sourcePath, archivePath],
-      );
+      final archiveArguments = <String>['-c', '-k', '--norsrc'];
+      if (entityType == FileSystemEntityType.directory) {
+        archiveArguments.add('--keepParent');
+      }
+      archiveArguments.addAll([sourcePath, archivePath]);
+      final process = await Process.run('/usr/bin/ditto', archiveArguments);
       if (process.exitCode != 0) {
         throw StateError('Could not package the selected model: ${process.stderr}');
       }
