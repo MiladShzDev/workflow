@@ -1,3 +1,8 @@
+## 2026-11-19 — Increase spacing above selected Chat model chips
+
+- Added 6 logical pixels to the top gap between the glass Composer frame and the selected-model rail (top inset 8 → 14 px).
+- Strengthened the focused Widget regression to assert the 14 px minimum separation. Local validation pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-19 — Repair Chat chip hover regression compilation
 
 - Replaced unsupported `WidgetTester.sendMouseMove` calls with a persistent mouse `TestGesture` and switched the hover close glyph to the neutral secondary text token.
