@@ -6,6 +6,7 @@ compatibility, load weights, or enable inference.
 from __future__ import annotations
 
 import asyncio
+import errno
 import hashlib
 import json
 import os
@@ -125,7 +126,6 @@ class LocalModelPackageImporter:
         fd, archive_name_on_disk = tempfile.mkstemp(prefix=".myagent-package-", suffix=".partial.zip", dir=str(root))
         archive_path = Path(archive_name_on_disk)
         staging = root / (".myagent-package-staging-" + uuid.uuid4().hex)
-        created_destination: Path | None = None
         try:
             digest = hashlib.sha256()
             received = 0
@@ -179,7 +179,8 @@ class LocalModelPackageImporter:
                     safe_entries.append((info, relative))
 
                 available_space = shutil.disk_usage(root).free
-                required_space = expanded + 256 * 1024**2
+                reserve_space = min(256 * 1024**2, max(1024 * 1024, expanded // 100))
+                required_space = expanded + reserve_space
                 if available_space < required_space:
                     raise LocalModelPackageImportError("insufficient_model_store_space", 507)
 
@@ -222,13 +223,11 @@ class LocalModelPackageImporter:
             marker_path.write_text(json.dumps(marker, sort_keys=True, separators=(",", ":")), encoding="utf-8")
             os.chmod(marker_path, 0o600)
             try:
-                destination.mkdir(mode=0o700)
-            except FileExistsError as exc:
-                raise LocalModelPackageImportError("model_package_already_exists", 409) from exc
-            created_destination = destination
-            os.replace(payload_root, destination / "contents")
-            os.replace(marker_path, destination / ".myagent-local-package.json")
-            created_destination = None
+                os.rename(staging, destination)
+            except OSError as exc:
+                if exc.errno in {errno.EEXIST, errno.ENOTEMPTY}:
+                    raise LocalModelPackageImportError("model_package_already_exists", 409) from exc
+                raise
             return {
                 "status": "imported_digest_verified",
                 "package": {
@@ -248,7 +247,5 @@ class LocalModelPackageImporter:
             raise LocalModelPackageImportError("model_package_import_failed", 500) from exc
         finally:
             archive_path.unlink(missing_ok=True)
-            if created_destination is not None and created_destination.exists():
-                shutil.rmtree(created_destination, ignore_errors=True)
             if staging.exists():
                 shutil.rmtree(staging, ignore_errors=True)
