@@ -1470,7 +1470,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           models: _downloadedModelCards,
           page: _downloadedModelsPage,
           onPageChanged: (page) => setState(() => _downloadedModelsPage = page),
-          emptyMessage: 'No managed GGUF models yet. Use Load model from this computer or choose a verified artifact in Discovery Models.',
+          emptyMessage: 'No local or downloaded models yet. Load a model from this computer or choose a verified artifact in Discovery Models.',
           actionBuilder: (model) {
             if (model['artifact_type'] == 'local_package') {
               return const Tooltip(
