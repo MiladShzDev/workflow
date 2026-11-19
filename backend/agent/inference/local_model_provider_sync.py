@@ -40,6 +40,20 @@ def _safe_config(path: Path) -> dict[str, Any] | None:
 
 def _capability_metadata(path: Path) -> tuple[str, ...]:
     config = _safe_config(path)
+    if config is None and (path / "contents").is_dir() and not (path / "contents").is_symlink():
+        contents = path / "contents"
+        candidates = []
+        for current, directories, filenames in __import__("os").walk(contents, topdown=True, followlinks=False):
+            current_path = Path(current)
+            directories[:] = [name for name in directories if not (current_path / name).is_symlink()]
+            if "config.json" in filenames:
+                candidates.append(current_path)
+                if len(candidates) >= 64:
+                    break
+        for candidate in sorted(candidates, key=lambda item: str(item).casefold()):
+            config = _safe_config(candidate)
+            if config is not None:
+                break
     if config is None:
         return ()
     model_type = str(config.get("model_type", "")).strip().lower()
