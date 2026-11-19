@@ -89,6 +89,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   String? _storageError;
   String? _storageMessage;
   List<Map<String, dynamic>> _managedModels = const [];
+  List<Map<String, dynamic>> _managedLocalPackages = const [];
   List<Map<String, dynamic>> _managedProjectors = const [];
   List<Map<String, dynamic>> _imageGenerationModels = const [];
   bool _loadingImageGenerationModels = false;
@@ -127,6 +128,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     _refresh();
     _refreshManagedStorage();
     _refreshManagedModels();
+    _refreshManagedLocalPackages();
     _refreshImageGenerationModels();
     _refreshHuggingFaceCredentialStatus();
   }
@@ -342,6 +344,34 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
+  Future<void> _refreshManagedLocalPackages() async {
+    try {
+      final result = await NativeInferenceService.listManagedLocalModelPackages();
+      final raw = result['packages'];
+      if (!mounted || raw is! List) return;
+      setState(() {
+        _managedLocalPackages = raw.whereType<Map>().map((item) {
+          final package = Map<String, dynamic>.from(item);
+          final packageId = package['package_id']?.toString() ?? 'local-package';
+          final fileCount = package['file_count'] ?? 0;
+          final size = package['total_size_bytes'] ?? 0;
+          return {
+            ...package,
+            'model_id': packageId,
+            'display_name': package['display_name'] ?? packageId,
+            'size_bytes': size,
+            'format': 'local package',
+            'artifact_type': 'local_package',
+            'description': 'Imported local package · $fileCount files. Runtime compatibility has not been verified.',
+            'source_kind': 'Imported from this computer',
+          };
+        }).toList(growable: false);
+      });
+    } catch (exception) {
+      if (mounted) setState(() => _storageError = exception.toString());
+    }
+  }
+
   Future<void> _setupManagedStorage() async {
     if (_settingUpStorage) return;
     setState(() {
@@ -427,25 +457,92 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Future<void> _importLocalModel() async {
     if (_importingLocalModel) return;
-    setState(() { _importingLocalModel = true; _storageError = null; _storageMessage = null; });
+    setState(() {
+      _importingLocalModel = true;
+      _storageError = null;
+      _storageMessage = null;
+    });
+    Directory? temporaryDirectory;
     try {
-      final selected = await FilePicker.pickFile(
-        type: FileType.custom,
-        allowedExtensions: const ['gguf'],
+      final choice = await showDialog<String>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Import a local model'),
+          content: const Text('Choose a model file or a complete model folder. The original source will remain untouched.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.of(dialogContext).pop('file'), child: const Text('Choose file')),
+            FilledButton(onPressed: () => Navigator.of(dialogContext).pop('folder'), child: const Text('Choose folder')),
+          ],
+        ),
       );
-      if (selected == null) return;
-      final path = selected.path;
-      if (path == null || path.isEmpty) throw Exception('The selected file has no accessible local path.');
-      final result = await NativeInferenceService.importLocalGguf(filePath: path, filename: selected.name);
+      if (choice == null || !mounted) return;
+
+      String? sourcePath;
+      if (choice == 'folder') {
+        sourcePath = await FilePicker.platform.getDirectoryPath(
+          dialogTitle: 'Choose model folder',
+        );
+      } else {
+        final selection = await FilePicker.platform.pickFiles(
+          type: FileType.any,
+          allowMultiple: false,
+          withData: false,
+        );
+        if (selection == null || selection.files.isEmpty) return;
+        sourcePath = selection.files.single.path;
+      }
+      if (sourcePath == null || sourcePath.trim().isEmpty) return;
+
+      final entityType = await FileSystemEntity.type(sourcePath, followLinks: false);
+      if (entityType == FileSystemEntityType.link ||
+          (entityType != FileSystemEntityType.file && entityType != FileSystemEntityType.directory)) {
+        throw StateError('The selected source must be a regular file or directory, not a symbolic link or special file.');
+      }
+      if (entityType == FileSystemEntityType.directory) {
+        await for (final entry in Directory(sourcePath).list(recursive: true, followLinks: false)) {
+          final type = await FileSystemEntity.type(entry.path, followLinks: false);
+          if (type == FileSystemEntityType.link ||
+              (type != FileSystemEntityType.file && type != FileSystemEntityType.directory)) {
+            throw StateError('The selected model folder contains a symbolic link or unsupported filesystem entry.');
+          }
+        }
+      }
+
+      if (!Platform.isMacOS) {
+        throw UnsupportedError('Folder/file packaging currently requires macOS Finder tooling.');
+      }
+      temporaryDirectory = await Directory.systemTemp.createTemp('myagent-local-model-import-');
+      final sourceName = sourcePath.split(Platform.pathSeparator).where((part) => part.isNotEmpty).last;
+      final safeName = sourceName.replaceAll(RegExp(r'[^A-Za-z0-9._ -]'), '_');
+      final archiveName = '${safeName.isEmpty ? 'model' : safeName}.zip';
+      final archivePath = '${temporaryDirectory.path}/$archiveName';
+      final process = await Process.run(
+        '/usr/bin/ditto',
+        ['-c', '-k', '--norsrc', '--keepParent', sourcePath, archivePath],
+      );
+      if (process.exitCode != 0) {
+        throw StateError('Could not package the selected model: ${process.stderr}');
+      }
+      final result = await NativeInferenceService.importLocalModelPackage(
+        archivePath: archivePath,
+        archiveName: archiveName,
+      );
       if (!mounted) return;
-      final model = result['model'] is Map ? Map<String, dynamic>.from(result['model'] as Map) : const <String, dynamic>{};
+      final package = result['package'] is Map
+          ? Map<String, dynamic>.from(result['package'] as Map)
+          : const <String, dynamic>{};
       setState(() {
-        _storageMessage = 'Imported ${model['model_id'] ?? selected.name}. The source file was not moved or deleted; generation remains disabled until runtime verification.';
+        _storageMessage = 'Imported ${package['package_id'] ?? safeName}. The original source was not moved or deleted. Runtime compatibility and generation are not yet verified.';
       });
       await _refreshManagedModels();
+      await _refreshManagedLocalPackages();
     } catch (exception) {
       if (mounted) setState(() => _storageError = exception.toString());
     } finally {
+      if (temporaryDirectory != null && await temporaryDirectory.exists()) {
+        await temporaryDirectory.delete(recursive: true);
+      }
       if (mounted) setState(() => _importingLocalModel = false);
     }
   }
@@ -505,14 +602,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             label: Text(_settingUpStorage
                 ? 'Preparing private storage…'
                 : setupRequired ? 'Set up storage' : 'Storage ready'),
-          ),
-          TextButton.icon(
-            key: const ValueKey<String>('native-inference-import-local-model'),
-            onPressed: _importingLocalModel || !modelReady ? null : _importLocalModel,
-            icon: _importingLocalModel
-                ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.file_open_outlined, size: 18),
-            label: Text(_importingLocalModel ? 'Importing model…' : 'Load model from this computer'),
           ),
         ],
       ),
@@ -1246,6 +1335,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   List<Map<String, dynamic>> get _downloadedModelCards => [
         ..._managedModels,
+        ..._managedLocalPackages,
         ..._managedProjectors.map((projector) {
               final packageModelIds =
                   (projector['package_model_ids'] as List?)?.whereType<String>().toList() ??
@@ -1323,9 +1413,32 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
 
   Widget _downloadedModelsSection() {
+    final modelReady = _managedStorage?['model_root_ready'] == true;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: FilledButton.icon(
+            key: const ValueKey<String>('native-inference-import-local-model'),
+            onPressed: _importingLocalModel || !modelReady ? null : _importLocalModel,
+            icon: _importingLocalModel
+                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.file_open_outlined, size: 18),
+            label: Text(_importingLocalModel ? 'Importing model…' : 'Load model from this computer'),
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (_storageError != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(_storageError!, style: const TextStyle(color: MyAgentTokens.danger)),
+          ),
+        if (_storageMessage != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(_storageMessage!, style: const TextStyle(color: MyAgentTokens.success)),
+          ),
         if (_ollamaPullMessage != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -1343,6 +1456,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           onPageChanged: (page) => setState(() => _downloadedModelsPage = page),
           emptyMessage: 'No managed GGUF models yet. Use Load model from this computer or choose a verified artifact in Discovery Models.',
           actionBuilder: (model) {
+            if (model['artifact_type'] == 'local_package') {
+              return const Tooltip(
+                message: 'Stored safely in MYAGENT model storage. Runtime compatibility and inference have not been verified.',
+                child: Text(
+                  'Imported · runtime not verified',
+                  style: TextStyle(fontSize: 11, color: MyAgentTokens.textSecondary),
+                ),
+              );
+            }
             if (model['artifact_type'] == 'mmproj') {
               final parentModels = model['package_model_ids'];
               final parentLabel = parentModels is List && parentModels.isNotEmpty
