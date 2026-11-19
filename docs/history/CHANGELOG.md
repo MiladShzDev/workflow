@@ -1151,3 +1151,6 @@
 
 
 - Follow-up hardening: the unified inventory refresh now refreshes the MLX image source as well; Local Providers metadata-only entries are protected by Backend API guards against generic enable/edit attempts. Follow-up commits: 34bb05f7b0eeb7afe85094d9315a753d794b8352, 7db5f577fc55bb6d4e7fdc94bac99292af60bba8, 56095555ac0fecac552f0edce8b3948be5acc054, 418a036621efaf3704e244a74ba9d2229d60f6a1. Local validation remains pending.
+
+
+- Added Desktop Widget regression coverage that a managed FLUX Local Provider displays its detected specialty/runtime-unverified state and does not expose generic Edit/Enable actions. Test source commit: a127b2cd273133aff8675a506d46b80717846c4a. Local execution remains pending.
