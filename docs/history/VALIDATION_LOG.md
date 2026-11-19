@@ -3,7 +3,7 @@
 - Updated the ordinary Chat Send path to classify explicit image-creation/editing commands and dispatch them to the exact selected image model. Image-understanding and explanatory prompts remain on Text/Vision routing; Computer Use bypasses image-intent routing.
 - Selected image model now appears as a removable chip in the shared selected-model rail.
 - Added English/Persian intent-policy tests and a Widget assertion for the selected image-model chip.
-- Source commits: policy `708a67124cecb84de2121660807fbf60c67893ca`, policy correction `c1d758586b2803561ec0cf37326ff0d87a14c4c4`, final question-guard correction `6db6e76c28a91b401b77270e420aec0a84c406e5`, Chat dispatch `cbc2650d62bad611440ba8eb7c5c57e678a691a5`. Test commits: policy tests `eeb05a4b80b1c12927a53ddb16983e7006c26480`, selected-model rail Widget test `def81b8e70970108c87b65283512167490d21765`.
+- Source commits: Chat dispatch `cbc2650d62bad611440ba8eb7c5c57e678a691a5`; final image-intent policy `13f4f25fea8323181f5ac07501ff346d7ff6159a`. Test commits: policy regression suite `3e9d6b833cf8c85fcac7440b00c2fc950e3c1b77`; selected-model rail Widget test `def81b8e70970108c87b65283512167490d21765`.
 - **Local validation pending:** Dart formatter, focused policy/Widget tests, scoped analyzer and macOS visual QA. No PASS is claimed.
 
 ## 2026-11-19 — Increase spacing above selected Chat model chips (LOCAL VALIDATION PENDING)
