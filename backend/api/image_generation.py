@@ -173,6 +173,10 @@ async def list_downloaded_image_models():
                 "model_id": model_id,
                 "repo_id": manifest.get("repo_id"),
                 "revision": manifest.get("revision"),
+                "path": str(resolved),
+                "display_name": str(manifest.get("repo_id") or folder.name).split("/")[-1],
+                "artifact_type": "mlx_image",
+                "source_kind": "managed_model_store",
                 "size_bytes": size,
                 "downloaded": True,
                 "activated": False,
@@ -182,6 +186,9 @@ async def list_downloaded_image_models():
         except (OSError, RuntimeError, ValueError, TypeError, json.JSONDecodeError):
             continue
     models.extend(discover_local_image_folders(root))
+    from agent.inference.local_model_provider_sync import reconcile_managed_models
+
+    reconcile_managed_models(models)
     return {"models": models, "runtime_id": MlxGenImageGenerationAdapter.RUNTIME_ID}
 
 
