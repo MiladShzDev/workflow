@@ -359,6 +359,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           final packageId = package['package_id']?.toString() ?? 'local-package';
           final fileCount = package['file_count'] ?? 0;
           final size = package['total_size_bytes'] ?? 0;
+          final capabilities = (package['detected_capabilities'] as List?)
+                  ?.whereType<String>()
+                  .toList(growable: false) ??
+              const <String>[];
+          final specialty = capabilities.isEmpty
+              ? 'Specialty not identified'
+              : 'Specialty: ${capabilities.join(', ')}';
           return {
             ...package,
             'model_id': packageId,
@@ -366,7 +373,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             'size_bytes': size,
             'format': 'local package',
             'artifact_type': 'local_package',
-            'description': 'Imported local package · $fileCount files. Runtime compatibility has not been verified.',
+            'description': 'Imported local package · $fileCount files · $specialty. Runtime compatibility has not been verified.',
             'source_kind': 'Imported from this computer',
           };
         });
@@ -376,6 +383,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           final fileCount = folder['file_count'] ?? 0;
           final size = folder['total_size_bytes'] ?? 0;
           final complete = folder['inventory_complete'] == true;
+          final capabilities = (folder['detected_capabilities'] as List?)
+                  ?.whereType<String>()
+                  .toList(growable: false) ??
+              const <String>[];
+          final specialty = capabilities.isEmpty
+              ? 'Specialty not identified'
+              : 'Specialty: ${capabilities.join(', ')}';
           return {
             ...folder,
             'model_id': folderId,
@@ -383,7 +397,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             'size_bytes': size,
             'format': 'local folder',
             'artifact_type': 'local_folder',
-            'description': 'Folder detected in managed model storage · $fileCount files' +
+            'description': 'Folder detected in managed model storage · $fileCount files · $specialty' +
                 (complete ? '' : ' (inventory capped)') +
                 '. Runtime compatibility has not been verified.',
             'source_kind': 'Copied into MYAGENT model storage',
