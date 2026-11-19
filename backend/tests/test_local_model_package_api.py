@@ -55,6 +55,7 @@ class LocalModelPackageApiTests(unittest.TestCase):
             packages = inventory.json()["packages"]
             self.assertEqual(len(packages), 1)
             self.assertEqual(packages[0]["package_id"], body["package"]["package_id"])
+            self.assertNotIn("files", packages[0])
             self.assertFalse(packages[0]["generation_enabled"])
 
     def test_rejects_invalid_archive_without_creating_package(self):
