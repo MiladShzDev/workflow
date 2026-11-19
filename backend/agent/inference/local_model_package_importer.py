@@ -243,7 +243,11 @@ class LocalModelPackageImporter:
             raise
         except (zipfile.BadZipFile, zlib.error) as exc:
             raise LocalModelPackageImportError("invalid_model_package_archive") from exc
-        except (OSError, RuntimeError, ValueError, shutil.Error) as exc:
+        except OSError as exc:
+            if exc.errno in {errno.ENOSPC, getattr(errno, "EDQUOT", -1)}:
+                raise LocalModelPackageImportError("insufficient_model_store_space", 507) from exc
+            raise LocalModelPackageImportError("model_package_import_failed", 500) from exc
+        except (RuntimeError, ValueError, shutil.Error) as exc:
             raise LocalModelPackageImportError("model_package_import_failed", 500) from exc
         finally:
             archive_path.unlink(missing_ok=True)
