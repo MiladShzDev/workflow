@@ -15,6 +15,7 @@ import stat
 import tempfile
 import uuid
 import zipfile
+import zlib
 from pathlib import Path, PurePosixPath
 from typing import AsyncIterable
 
@@ -216,7 +217,7 @@ class LocalModelPackageImporter:
             }
         except LocalModelPackageImportError:
             raise
-        except zipfile.BadZipFile as exc:
+        except (zipfile.BadZipFile, zlib.error) as exc:
             raise LocalModelPackageImportError("invalid_model_package_archive") from exc
         except (OSError, RuntimeError, ValueError, shutil.Error) as exc:
             raise LocalModelPackageImportError("model_package_import_failed", 500) from exc
