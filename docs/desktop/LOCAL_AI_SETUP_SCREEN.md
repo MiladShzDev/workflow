@@ -1,3 +1,12 @@
+## 2026-11-19 — Discover manually copied model folders (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Downloaded Models now refreshes and displays direct child directories found under the configured managed `models/` root, including folders copied there manually. The inventory reports folder name, regular-file count and aggregate size; scans are capped at 20,000 files and do not follow symlinks.
+- These entries are labeled **Folder detected · runtime not verified**. Discovery does not import, hash, move, modify, activate or enable generation for the folder. Completed Hugging Face packages and the reserved `local-packages/` directory are excluded from loose-folder discovery.
+- A refresh control was added beside **Load model from this computer**. Folders outside the configured managed model root are not discovered.
+- Backend/API, Desktop and regression source commits: `11ffc6ee21d20eb1158695a4271aeeec20334b4d`, `76a5a8f239347f5a20ad4d641106a7f6e09b490e`, `f99fc8406e37608080001906e9387dfe45f9a9b7`, `cd8969bb7e3e1c269a6da0ee1506bb75ea9d376b`, `1802b6bd9f950056154885eff90cf99e12ac4ca5`, `1992138d45f76047ac79373f18ae71a001f392bc`, `572f9d7ac1ece9526f652d734d65757eae782fbb`. Local validation remains pending.
+
+---
+
 ## 2026-11-19 — Expand local ZIP preflight diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Replaced quiet `unzip -tqq` with diagnostic `unzip -t` for generated model packages. On failure, the UI now includes captured stdout and stderr (bounded to the final 4,000 characters), the exit code and archive byte size.
