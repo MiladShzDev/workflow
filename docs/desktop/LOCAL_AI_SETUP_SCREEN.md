@@ -666,3 +666,13 @@ The vertical specialty sidebar, wider Add Local AI Providers dialog and correspo
 
 - A developer-local focused Flutter test exposed a compile-time parser failure caused by duplicated orphan source appended after `NativeInferenceService`. Removed the duplicate tail while preserving the complete in-class model-storage access bridge.
 - Correction commit: `57667c486aebf93d509174a760f985b3120c0797`. Post-correction local tests, analyzer, formatter, macOS build and external-volume import remain pending.
+
+
+## 2026-11-19 — Manually managed MLX image folders in Chat (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Chat → Add Model → Image generation & editing now receives eligible direct-child model folders from the image-generation inventory, in addition to completed Hugging Face image packages. The existing model selection and activation service contract is reused.
+- The backend candidate label is derived from the folder identity. It remains unverified until MLX-Gen activation probes the exact local folder and explicitly confirms text-to-image capability.
+- The folder must contain a valid JSON-object `config.json` and at least one non-empty `.safetensors` file. Incomplete folders and symlink/path escapes are rejected. No model file is imported, moved or rewritten.
+- Existing GGUF Chat Providers remain a separate capability surface; FLUX image models are not presented as text/Vision Providers.
+- Local Flutter formatting/tests/analyzer, Backend tests/compile checks and real Apple Silicon activation/generation/editing remain pending. See ADR-089 and `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`.
+
