@@ -691,7 +691,7 @@ Return only the text actually captured by the trusted local observation mechanis
           'packages': [
             {
               'package_id': 'local-0123456789abcdef01234567',
-              'display_name': 'FLUX.2 Klein 4B',
+              'display_name': 'Imported package',
               'source_kind': 'local_package',
               'status': 'imported_digest_verified',
               'file_count': 5,
@@ -699,6 +699,21 @@ Return only the text actually captured by the trusted local observation mechanis
               'generation_enabled': false,
               'runtime_verified': false,
               'path': '/app/models/local-packages/local-0123456789abcdef01234567',
+            },
+          ],
+          'folders': [
+            {
+              'model_id': 'local-folder:FLUX.2-klein-4B',
+              'display_name': 'FLUX.2-klein-4B',
+              'source_kind': 'managed_model_folder',
+              'artifact_type': 'local_folder',
+              'status': 'discovered_unverified',
+              'file_count': 5,
+              'total_size_bytes': 4096,
+              'inventory_complete': true,
+              'generation_enabled': false,
+              'runtime_verified': false,
+              'path': '/app/models/FLUX.2-klein-4B',
             },
           ],
         }),
@@ -715,6 +730,11 @@ Return only the text actually captured by the trusted local observation mechanis
     expect(packages, hasLength(1));
     expect((packages.single as Map)['source_kind'], 'local_package');
     expect((packages.single as Map)['runtime_verified'], isFalse);
+    final folders = result['folders'] as List;
+    expect(folders, hasLength(1));
+    expect((folders.single as Map)['display_name'], 'FLUX.2-klein-4B');
+    expect((folders.single as Map)['artifact_type'], 'local_folder');
+    expect((folders.single as Map)['generation_enabled'], isFalse);
   });
 
   test(
