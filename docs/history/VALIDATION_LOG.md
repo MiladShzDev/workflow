@@ -1,3 +1,14 @@
+## 2026-11-19 — Move selected Chat model chips outside the glass Composer frame (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- Moved `chat-selected-model-rail` from the glass frame's child Column to a sibling above `chat-composer-frame`. Selected models now render outside the glass surface; model chip content, wrapping, accessibility labels and remove callbacks are unchanged.
+- Added Widget assertions that the rail is not a descendant of the glass frame and its bottom edge is no lower than the frame's top edge.
+- Source commit: `36c27e1df636ff72c402ec50e38f2cbaba295f8d`; test commit: `daada2552ee60017624eb692f5bf2c70617e02f5`.
+- **Status: source and regression committed; local validation pending.** No PASS is claimed. Run from `desktop/`:
+  - `dart format --output=none --set-exit-if-changed lib/main.dart test/screens/agent_home_provider_selector_test.dart`
+  - `flutter test test/screens/agent_home_provider_selector_test.dart`
+  - `flutter analyze lib/main.dart test/screens/agent_home_provider_selector_test.dart`
+  - Launch `flutter run -d macos` and visually verify the chips sit above/outside the glass frame at wide and narrow window sizes, while remaining removable.
+
 ## 2026-11-18 — Remove Chat Composer task-selection guidance (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 - Removed the conditional guidance sentence `Select one model per task type to keep routing unambiguous.` from `desktop/lib/main.dart` beneath the black Chat prompt inset.
