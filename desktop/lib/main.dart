@@ -3228,7 +3228,6 @@ class _AgentShellState extends State<AgentShell> {
                           setState(() => _selectedImageModelId = id);
                         }
                       },
-                      onGenerateImage: _sendImageGenerationPrompt,
                       onChooseSavedImage: _chooseSavedChatImage,
                       onClearSavedImage: _clearSelectedChatImage,
                       selectedImageSourceLabel: _selectedImageSourceLabel,
@@ -3292,7 +3291,6 @@ class AgentHome extends StatelessWidget {
   final List<Map<String, dynamic>> imageModels;
   final String? selectedImageModelId;
   final ValueChanged<String?>? onImageModelChanged;
-  final VoidCallback? onGenerateImage;
   final VoidCallback? onChooseSavedImage;
   final VoidCallback? onClearSavedImage;
   final String? selectedImageSourceLabel;
@@ -3342,7 +3340,6 @@ class AgentHome extends StatelessWidget {
     this.imageModels = const [],
     this.selectedImageModelId,
     this.onImageModelChanged,
-    this.onGenerateImage,
     this.onChooseSavedImage,
     this.onClearSavedImage,
     this.selectedImageSourceLabel,
@@ -3640,18 +3637,7 @@ class AgentHome extends StatelessWidget {
                           ),
                         ),
                       );
-                      final hasSelectedImageModel = imageModels.any(
-                        (model) => model['model_id'] == selectedImageModelId,
-                      );
                       final imageActions = [
-                        IconButton(
-                          key: const ValueKey<String>('chat-image-generate'),
-                          tooltip: 'Generate or edit image with the selected image model',
-                          onPressed: taskRunning || !hasSelectedImageModel
-                              ? null
-                              : onGenerateImage,
-                          icon: const Icon(Icons.auto_awesome_rounded, size: 19),
-                        ),
                         IconButton(
                           key: const ValueKey<String>('chat-image-reuse-saved'),
                           tooltip: 'Reuse a saved generated image',
