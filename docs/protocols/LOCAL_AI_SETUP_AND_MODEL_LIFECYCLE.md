@@ -325,3 +325,14 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Local executi
 **Implementation follow-up (2026-11-19):** Additional hardening added atomic directory publication, per-file extraction off the async event loop, free-space admission, typed insufficient-storage errors, reserved-marker isolation and package-inventory file/size checks. Latest source tip: `5e5320a12028c3e112db2d42569bdccd6aa48745`. Local validation remains pending.
 
 - Local-package GGUF inventory now associates nested projector sidecars with the inspected main GGUF candidates in the same imported package. This preserves explicit projector pairing for local imports. Latest source tip: `d37057a0ea6bc417cc39ae6ae6c72907d0081b64`; local validation remains pending.
+
+
+## 2026-11-19 — Manually managed MLX image-folder activation
+
+- The image-generation inventory now includes direct child folders of the configured managed model root when they contain a valid JSON-object `config.json` and at least one non-empty `.safetensors` file.
+- The candidate is exposed with `source_kind=managed_model_folder`, `status=discovered_unverified`, `runtime_verified=false` and `generation_enabled=false`. It appears in Chat → Add Model → Image generation & editing through the existing image-model inventory.
+- Desktop submits only a deterministic folder-derived synthetic repository/revision identity. Backend resolves that identity to one direct child of the canonical managed model root; absolute paths are never accepted from Desktop.
+- Activation requires the pinned MLX-Gen runtime and explicit `text-to-image` capability output. Generate and Edit both re-resolve the same folder and reject a changed inventory fingerprint. Existing Hugging Face package activation remains supported.
+- Discovery/activation are read-only. Hidden/reserved folders, Hugging Face package folders, symlinks, special files, path escapes and incomplete folders are rejected; recursive inventory is capped at 20,000 files.
+- This supports only local folder layouts accepted by MLX-Gen 0.38.0. It does not imply that arbitrary copied formats or all model families are runnable. Local Backend validation and real Apple Silicon FLUX generation/editing remain pending; see ADR-089 and `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`.
+
