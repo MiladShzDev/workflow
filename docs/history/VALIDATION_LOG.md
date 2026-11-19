@@ -1,3 +1,14 @@
+## 2026-11-18 — Remove Chat Composer task-selection guidance (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- Removed the conditional guidance sentence `Select one model per task type to keep routing unambiguous.` from `desktop/lib/main.dart` beneath the black Chat prompt inset.
+- Updated `desktop/test/screens/agent_home_provider_selector_test.dart` to assert `findsNothing` for that sentence. Selected-model chips, Add Model, explicit task-role state and dispatch are unchanged.
+- Source commit: `3be3bdbfb6a770934bc2e801324c56e7ad54075c`; test commit: `b1c6ffaca66da7c1f23acf8bd6cbe5aaa553d363`.
+- **Status: implementation committed; local validation pending.** No PASS is claimed. Run from `desktop/`:
+  - `dart format --output=none --set-exit-if-changed lib/main.dart test/screens/agent_home_provider_selector_test.dart`
+  - `flutter test test/screens/agent_home_provider_selector_test.dart`
+  - `flutter analyze lib/main.dart test/screens/agent_home_provider_selector_test.dart`
+  - Launch with `flutter run -d macos` for visual confirmation that the sentence is absent and Composer controls remain intact.
+
 ## 2026-11-18 — Enable semantics for selected Chat model chip accessibility regression (FAIL; test correction committed; local revalidation pending)
 
 - Developer reran `flutter test test/screens/agent_home_provider_selector_test.dart` after pulling `881924494`. The previous ambiguous global text assertion was resolved; the next assertion failed because `find.bySemanticsLabel('Gemma 3 4B, Image understanding')` found no semantics nodes.
