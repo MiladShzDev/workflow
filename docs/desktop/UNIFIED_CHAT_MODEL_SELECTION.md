@@ -1,3 +1,10 @@
+### Add Model image-inventory refresh regression — 2026-11-19
+
+Opening Chat → Add Model refreshes both the Provider inventory and the downloaded local image-generation inventory before constructing `ChatModelSelectionDialog`. The returned image-model list, rather than the potentially stale `AgentHome.imageModels` snapshot, is supplied to the dialog. This closes the stale-inventory UI path when a local model folder is copied into managed storage while Chat remains open.
+
+The Widget regression `Add Model refreshes the downloaded image-model inventory` verifies the refresh callback and the appearance of a FLUX-like local model under Image generation & editing. Developer-local focused result: **12/12 tests passed** on `4b4ff5f06c3c3859cb7912c338894ac87d2784c7`. This does not establish actual Backend discovery or runtime activation; see `docs/history/VALIDATION_LOG.md` for the exact scope and remaining gates.
+
+
 ### Selected Chat model-chip spacing refinement — 2026-11-19
 
 Increased the selected-model rail's top inset from 8 px to 14 px, adding 6 logical pixels between the glass Composer frame and the selected model chips. The rail remains a sibling below and outside the glass frame; horizontal/bottom insets, chip styling, wrapping, hover removal, semantics and Provider routing are unchanged. The focused Widget regression now requires at least 14 px of separation. Local formatter, focused test, scoped analyzer and macOS visual QA are pending.
