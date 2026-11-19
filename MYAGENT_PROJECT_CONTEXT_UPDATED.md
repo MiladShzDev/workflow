@@ -1030,3 +1030,10 @@ The latest developer run found that Flutter's `Semantics` widget does not expose
 - Latest source commit: `5e5320a12028c3e112db2d42569bdccd6aa48745`. Local Backend/Flutter tests, formatter/analyzer and macOS visual QA remain pending; no PASS is claimed.
 
 ---
+
+## 2026-11-19 — Local package GGUF/projector inventory follow-up
+
+- Imported local packages now associate inspected nested GGUF main models with their package-scoped projector sidecars. The inventory API returns bounded package summaries rather than full per-file manifests.
+- Latest source commit: `d37057a0ea6bc417cc39ae6ae6c72907d0081b64`. Developer-local validation remains pending; no PASS is claimed.
+
+---
