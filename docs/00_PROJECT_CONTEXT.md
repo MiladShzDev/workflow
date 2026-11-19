@@ -1,3 +1,8 @@
+## 2026-11-19 — Selected Chat model-chip spacing refinement
+
+- Increased the gap above the selected-model rail by 6 logical pixels (top padding 8 → 14 px); the rail remains below/outside the glass Composer frame.
+- Added a focused geometry assertion for the 14 px minimum gap. Local formatter, focused test, scoped analyzer and macOS visual QA are pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-19 — Chat model chip hover regression compile correction
 
 - Replaced unavailable `WidgetTester.sendMouseMove` calls with a mouse `TestGesture`; changed the hover close icon to `MyAgentTokens.textSecondary` after specialty neon styling was removed.
