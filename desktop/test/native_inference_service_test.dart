@@ -56,8 +56,10 @@ void main() {
   group('Managed model storage sandbox access', () {
     const channel = MethodChannel('com.myagent/backend-supervisor');
 
-    test('requests the exact configured root and releases the scoped token', () async {
-      final calls = <MethodCall>[];
+    test(
+      'requests the exact configured root and releases the scoped token',
+      () async {
+        final calls = <MethodCall>[];
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, (call) async {
         calls.add(call);
@@ -85,12 +87,15 @@ void main() {
       expect(calls.first.arguments, {
         'expectedPath': '/Volumes/SSD/myagent/models',
       });
-      expect(calls.last.arguments, {
-        'accessToken': '12345678-1234-1234-1234-123456789ABC',
-      });
-    });
+        expect(calls.last.arguments, {
+          'accessToken': '12345678-1234-1234-1234-123456789ABC',
+        });
+      },
+    );
 
-    test('returns null when the user cancels the native folder panel', () async {
+    test(
+      'returns null when the user cancels the native folder panel',
+      () async {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, (_) async => null);
       addTearDown(
