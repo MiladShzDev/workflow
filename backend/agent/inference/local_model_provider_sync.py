@@ -3,6 +3,7 @@
 This registry entry is metadata-only until a task-specific runtime adapter is
 verified. Discovery never enables a Provider or claims inference readiness.
 """
+
 from __future__ import annotations
 
 import hashlib
