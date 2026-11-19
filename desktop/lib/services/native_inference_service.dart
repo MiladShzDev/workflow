@@ -2314,18 +2314,24 @@ Fresh local AX evidence:
   static Future<Map<String, dynamic>> listManagedLocalModelPackages({
     http.Client? client,
   }) async {
-    final response = await (client ?? http.Client()).get(
-      Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/models/local-packages'),
-    ).timeout(const Duration(seconds: 30));
-    final decoded = jsonDecode(response.body);
-    if (decoded is! Map<String, dynamic> ||
-        response.statusCode != 200 ||
-        decoded['source_kind'] != 'managed_local_packages' ||
-        decoded['generation_enabled'] != false ||
-        decoded['packages'] is! List) {
-      throw const FormatException('Managed local package inventory response is invalid.');
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.get(
+        Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/models/local-packages'),
+      ).timeout(const Duration(seconds: 30));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic> ||
+          response.statusCode != 200 ||
+          decoded['source_kind'] != 'managed_local_packages' ||
+          decoded['generation_enabled'] != false ||
+          decoded['packages'] is! List) {
+        throw const FormatException('Managed local package inventory response is invalid.');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
     }
-    return decoded;
   }
 
   static Future<Map<String, dynamic>> importLocalModelPackage({
