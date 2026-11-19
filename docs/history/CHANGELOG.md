@@ -1154,3 +1154,6 @@
 
 
 - Added Desktop Widget regression coverage that a managed FLUX Local Provider displays its detected specialty/runtime-unverified state and does not expose generic Edit/Enable actions. Test source commit: a127b2cd273133aff8675a506d46b80717846c4a. Local execution remains pending.
+
+
+- Generic local package inventory now labels package artifacts explicitly for the Local Provider metadata contract. Source commit: 0e35641663f6b544e09a9ce4f5ff410b9f9de6a8. Local validation remains pending.
