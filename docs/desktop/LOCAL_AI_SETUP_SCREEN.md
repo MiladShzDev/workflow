@@ -612,3 +612,4 @@ This validates the focused Provider-panel specialty-tab Widget test and the scop
 ### Sidebar redesign validation — 2026-11-18
 
 The vertical specialty sidebar, wider Add Local AI Providers dialog and corresponding Widget assertions are committed on `main`. Local Flutter tests, Dart formatting, analyzer and macOS visual QA for this redesigned layout remain **pending**. The earlier 9/9 Provider-panel test and scoped analyzer/formatter evidence apply to the previous TabBar implementation only. See `docs/history/VALIDATION_LOG.md`.
+**Implementation follow-up (2026-11-19):** The import action is disabled outside macOS until a platform-specific archive adapter exists. Temporary archives are staged on the managed model volume, and selecting the managed model root or one of its ancestors is rejected to prevent recursive self-packaging. Latest source tip: `5e5320a12028c3e112db2d42569bdccd6aa48745`. Local Flutter validation and macOS visual QA remain pending.
