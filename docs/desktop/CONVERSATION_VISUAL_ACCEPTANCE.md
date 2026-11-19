@@ -1,3 +1,10 @@
+## 2026-11-19 — Show Chat model-chip close action only on hover
+
+- Removed the inline close icon from the selected-model chip layout. The remove control now appears as a compact elevated close button over the chip's upper-right corner only while the pointer hovers over that chip; it disappears on pointer exit.
+- Converted `ChatModelChip` to a stateful hover-aware widget. The chip label, specialty styling, explicit semantics container, enabled-state behavior and remove callback are preserved. The overlay retains the existing remove tooltip and stable key.
+- Added Widget regression coverage for hidden-by-default, hover reveal, upper-right overlay placement and hover-before-remove interaction.
+- Local Dart formatting, focused Flutter test, scoped analyzer and macOS visual QA are pending. No validation PASS is claimed.
+
 ## 2026-11-19 — Place selected Chat model chips below the glass Composer frame
 
 - Selected Chat model chips render in a separate rail immediately below the glass Composer frame, outside its surface.
@@ -60,7 +67,8 @@ From `desktop/`:
 - [ ] **Settings ownership:** provider configuration is reachable from Settings and its page title says Settings.
 - [ ] **Regression smoke:** opening history and starting New Chat do not break project navigation or the settings/provider surface.
 
-- [ ] **Selected model rail:** after adding Text and Vision models, the specialty chips appear above and fully outside the glass Composer frame, wrap at narrow widths, and retain their remove actions.
+- [ ] **Selected model rail:** after adding Text and Vision models, the specialty chips appear below and fully outside the glass Composer frame, wrap at narrow widths, and retain their remove actions.
+- [ ] **Selected model-chip removal:** close icon is absent at rest, appears as an overlay at the chip's upper-right corner on hover, and disappears on pointer exit; selecting it removes only that model.
 
 ## Record the result
 
@@ -86,7 +94,7 @@ Record the OS, window sizes, pass/fail for each item, and any screenshot or repr
 - The model/provider selector is inside the black prompt composer beside Computer Use; there is no provider refresh button. Selection still routes through the provider ID.
 - The visible model label strips provider/library suffixes and prefixes (including Ollama in forms such as `dolphin3-ollama`) and common model-file extensions for every provider item; provider IDs remain unchanged for routing.
 - The black prompt inset keeps a uniform 6 px glass-frame gap on all four sides; its horizontal inset margin is zero so left/right spacing matches the bottom spacing.
-- The full operational control row (attachment, web search, Computer Use, Add Model, image actions, Voice and Send/Cancel) is nested inside the black inset below the prompt field. Selected-model chips appear in a separate rail above and outside the glass frame; attachment/source previews remain inside the glass frame but outside the black inset.
+- The full operational control row (attachment, web search, Computer Use, Add Model, image actions, Voice and Send/Cancel) is nested inside the black inset below the prompt field. Selected-model chips appear in a separate rail below and outside the glass frame; attachment/source previews remain inside the glass frame but outside the black inset.
 - Check both wide and narrow layouts for clipping/overflow, including the compact stacked control arrangement.
 - Automated widget regression coverage was updated. Formatting, focused/full Flutter tests, analyzer, macOS build, and visual acceptance remain pending.
 
