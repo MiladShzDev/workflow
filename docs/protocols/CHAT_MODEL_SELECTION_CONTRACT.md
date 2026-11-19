@@ -98,7 +98,7 @@ Capability metadata has three separate meanings: declared, verified and executab
 - Provider model row: display name, Provider type/local indicator, specialty/capability summary, and clear unavailable reason when not executable.
 - Image-generation model row: repository/model identifier and exact revision from the downloaded local inventory; do not expose filesystem paths. The image specialty empty state points to Local AI Setup for downloading models.
 - The Composer exposes no image-model dropdown; its Generate/Edit action is enabled only for the exact model selected in Add Model.
-- Composer chips: outlined border and restrained outer glow using the specialty accent; active chip uses stronger border/glow and selected semantics. Keep text contrast accessible and avoid colour as the only signal; show the specialty label as text; do not render an icon inside the chip.
+- Composer chips: compact 6 px corner radius, outlined specialty-accent border, and a restrained active-state glow (7% accent opacity, 4 px blur). Keep text contrast accessible and avoid colour as the only signal; show the specialty label as text; do not render an icon inside the chip.
 - Empty states distinguish no enabled Providers from enabled Providers that do not declare a supported capability.
 - Responsive layout must wrap chips and retain usable Composer controls at narrow desktop widths.
 - Dialog and chip controls must expose stable ValueKeys for widget tests.
