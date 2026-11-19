@@ -496,6 +496,8 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
         id,
         model['repo_id']?.toString() ?? '',
         model['revision']?.toString() ?? '',
+        model['display_name']?.toString() ?? '',
+        model['folder_id']?.toString() ?? '',
         'Image generation & editing',
       ].join(' ').toLowerCase();
       return query.isEmpty || haystack.contains(query);
@@ -503,6 +505,8 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
   }
 
   String _imageModelLabel(Map<String, dynamic> model) {
+    final displayName = model['display_name']?.toString().trim();
+    if (displayName != null && displayName.isNotEmpty) return displayName;
     final repo = model['repo_id']?.toString().trim();
     final id = model['model_id']?.toString() ?? 'Local image model';
     final revision = model['revision']?.toString() ?? '';
