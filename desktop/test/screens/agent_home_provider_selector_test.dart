@@ -796,7 +796,7 @@ void main() {
     );
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(imageInventoryRefreshes, 1);
     await tester.tap(
@@ -804,7 +804,7 @@ void main() {
         const ValueKey<String>('model-specialty-sidebar-image'),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 250));
 
     expect(
       find.byKey(
