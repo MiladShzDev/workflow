@@ -5,7 +5,6 @@ text-to-image support. No model files are moved, rewritten, or downloaded here.
 """
 from __future__ import annotations
 
-
 import hashlib
 import json
 import os
@@ -18,6 +17,7 @@ from agent.inference.image_generation_mlx import (
     MlxGenError,
     MlxGenImageGenerationAdapter,
 )
+
 
 
 _FOLDER_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]{0,127}$")
