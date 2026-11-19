@@ -368,6 +368,9 @@ async def list_managed_gguf_models():
                     })
                 except (OSError, RuntimeError, ValueError):
                     continue
+        from agent.inference.local_model_provider_sync import reconcile_managed_models
+
+        reconcile_managed_models(models)
         return {"source_kind": "managed_model_store", "models": models, "projectors": projectors, "generation_enabled": False}
     except ManagedInferenceStorageError as exc:
         raise HTTPException(status_code=503, detail={"code": str(exc).upper()}) from exc
