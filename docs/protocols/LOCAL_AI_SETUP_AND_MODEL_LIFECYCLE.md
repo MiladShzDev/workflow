@@ -273,3 +273,5 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Local executi
 - Package association takes precedence over same-directory adjacency because valid package layouts may place the projector in a nested directory. If package association metadata is absent or empty, Desktop may use the existing strict adjacent-sidecar lookup for loose files.
 - Zero or multiple matching main models remain non-selectable. The projector remains auxiliary inventory and is persisted only as the separate `mmproj_path` of the selected main-model Provider.
 
+
+**Implementation follow-up (2026-11-19):** Additional hardening added atomic directory publication, per-file extraction off the async event loop, free-space admission, typed insufficient-storage errors, reserved-marker isolation and package-inventory file/size checks. Latest source tip: `5e5320a12028c3e112db2d42569bdccd6aa48745`. Local validation remains pending.
