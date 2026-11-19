@@ -1,7 +1,7 @@
 ## 2026-11-19 — Selected Chat model chip visual refinement
 
 - Selected-model chips now use a 12 px corner radius, the same `MyAgentTokens.glassFrame` fill as the Composer, a neutral glass border and secondary text for the task-role label. Specialty neon and chip shadows are removed; the hover-only remove overlay is unchanged.
-- Implementation: `02600c8b02e538437e9fd1a5a9d7dd4ef0e38fb5`; Widget regression: `e841d589f4c2006f367a9f837e8f4aaaa9029d67`.
+- Implementation: `8e47220f2f0e8291d18e54f4780c67102ef9bf34`; Widget regression: `59d614d59787b8a5d9707cf6816f8a0015af8423`.
 - Local formatter, focused test, scoped analyzer and macOS visual QA pending; see `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-19 — Selected Chat model chip presentation
