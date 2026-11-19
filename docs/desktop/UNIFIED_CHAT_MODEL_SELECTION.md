@@ -77,7 +77,7 @@ The Add models to Chat dialog explicitly explains that Text & conversation and I
 The Composer owns three model-selection surfaces:
 1. **Add Model action** — a compact outlined action in the existing Composer toolbar.
 2. **Specialty picker dialog** — searchable, scrollable groups. Sections are stable even when empty. Text/Vision rows represent enabled Providers; the Image generation & editing section is populated from the downloaded local image-generation inventory and selects one exact model revision. Image-generation inventory entries are not treated as Text/Vision Providers. The Coding section remains informational until a dedicated coding task control exists.
-3. **Selected model rail** — wrapping specialty-coloured chips immediately above and outside the glass Composer frame. The rail is a sibling of the frame, not part of its decorated surface. Each selected Provider is assigned to one or more task roles. All assigned models remain available; the next operation uses the exact model assigned to its task role.
+3. **Selected model rail** — wrapping specialty-coloured chips immediately below and outside the glass Composer frame. The rail is a sibling of the frame, not part of its decorated surface. Each selected Provider is assigned to one or more task roles. All assigned models remain available; the next operation uses the exact model assigned to its task role.
 
 ## State ownership
 
@@ -93,7 +93,7 @@ Plain text and supported text-file messages dispatch to the exact Provider assig
 
 ## Composer layout
 
-The dark inset surface contains the prompt field and the complete operational control row: attachment, web-search and Computer Use toggles, Add Model, Generate/Edit and reuse-image actions, Voice and Send/Cancel. Image model selection is performed only inside Add Model → Image generation & editing; no image-model dropdown is rendered in the Composer. The row stays inside the black surface on both wide and compact layouts. The selected-model rail is a separate sibling immediately above and outside the glass frame. Task-role labels and activation guidance are not rendered as extra Composer copy; attachment/source previews remain within the glass frame but outside the black inset.
+The dark inset surface contains the prompt field and the complete operational control row: attachment, web-search and Computer Use toggles, Add Model, Generate/Edit and reuse-image actions, Voice and Send/Cancel. Image model selection is performed only inside Add Model → Image generation & editing; no image-model dropdown is rendered in the Composer. The row stays inside the black surface on both wide and compact layouts. The selected-model rail is a separate sibling immediately below and outside the glass frame. Task-role labels and activation guidance are not rendered as extra Composer copy; attachment/source previews remain within the glass frame but outside the black inset.
 
 ## Visual language
 
