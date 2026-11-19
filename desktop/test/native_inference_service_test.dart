@@ -53,6 +53,8 @@ Future<void> _initializeLocalBackendAuthForTest() async {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('Managed model storage sandbox access', () {
     const channel = MethodChannel('com.myagent/backend-supervisor');
 
