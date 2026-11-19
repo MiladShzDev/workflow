@@ -1,3 +1,14 @@
+## 2026-11-19 — Increase spacing above selected Chat model chips (LOCAL VALIDATION PENDING)
+
+- Increased `chat-selected-model-rail` top padding from 8 to 14 logical pixels (+6 px); left/right/bottom padding and Composer/chip behavior are unchanged.
+- Updated the Agent Home Provider-selector Widget regression to require the rail's top edge to be at least 14 px below the glass Composer frame's bottom edge.
+- Production commit: `62d944f63847174df75b7c2a916c3370f5fe7acd`; regression commit: `19beaa47473446671ed5108e535399be8e087976`.
+- The prior revision's focused Widget test passed 11/11, but this spacing change and strengthened assertion have not yet been locally revalidated. **No new PASS is claimed.** From `desktop/`, run:
+  - `dart format --output=none --set-exit-if-changed lib/main.dart test/screens/agent_home_provider_selector_test.dart`
+  - `flutter test test/screens/agent_home_provider_selector_test.dart`
+  - `flutter analyze lib/main.dart test/screens/agent_home_provider_selector_test.dart`
+  - Visually verify the modest 6 px increase at wide and narrow macOS window sizes.
+
 ## 2026-11-19 — Fix focused Chat chip regression compilation (LOCAL VALIDATION PENDING)
 
 - Developer-reported `flutter test test/screens/agent_home_provider_selector_test.dart` failed at compile time: the hover test used unavailable `WidgetTester.sendMouseMove` calls, and the neutral chip refactor left the hover close glyph referencing the removed local `color` variable.
