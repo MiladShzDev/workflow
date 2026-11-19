@@ -1,3 +1,13 @@
+## 2026-11-19 — Expanded local ZIP preflight diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Developer-reported FLUX folder import stopped before Backend upload with: `Bad state: The generated model ZIP failed local integrity validation (unzip exit 2)`.
+- Source inspection found that Desktop invoked `unzip -tqq` and only surfaced stderr, suppressing the useful per-entry output that may be emitted on stdout. The failure did not identify the offending archive entry.
+- Desktop now invokes `unzip -t` and includes stdout, stderr, exit code and archive size in the error; diagnostic output is bounded to its final 4,000 characters. Failed ZIPs remain blocked before upload.
+- Source commit: `00eb51aa9d0bbe704fa06e21d277a601469ddc03`. Documentation sync commits: Desktop `42044ba96218f2e2fddf363626d77c28d3e591db`, protocol `dc524378bc362eea8f38539f6600c3f7fa1d2192`, changelog `f067ffcc4d104e31ceb55c085f8023b353ee84e6`, project context `b18609604e30466fef8e0275d053a8fd9f8f1ec6`, root context `abbfa7d10acbd8c7d87445c123752b98a99598c4`.
+- **Local validation: PENDING.** No formatter, analyzer, Flutter test or real FLUX import has been run after this diagnostic change. This is not an import PASS.
+
+---
+
 ## 2026-11-19 — Local model ZIP diagnostics focused validation (PASS; real FLUX import pending)
 
 - Developer-local Backend command: `.venv/bin/python -m unittest discover -s tests -p 'test_local_model_package*.py' -v` — **8 tests passed**, including `test_distinguishes_corrupt_zip_payload_from_non_zip_input`.
