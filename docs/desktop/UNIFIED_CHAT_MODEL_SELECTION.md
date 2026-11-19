@@ -183,3 +183,8 @@ The Widget regression now inspects the keyed chip's own `Semantics` widget and v
 ### Semantics widget property access correction — 2026-11-18
 
 The keyed chip semantics regression reads the configured accessible label from `Semantics.properties.label` (the Flutter widget's public properties object), while continuing to assert the explicit container and child-node flags. Local revalidation pending.
+
+
+### Selected Chat chip remove-overlay alignment — 2026-11-19
+
+A developer-reported Widget run reached the hover remove-control geometry assertion and found its right edge 4 logical pixels short of the test's upper-right alignment threshold (735.5 measured versus >739.5 required). Shifted the hover-only overlay 8 logical pixels outward using `Positioned.right: -8`. Production commit: `35c6948af8df237a913ed7134a628c1183bfbfc2`. Local formatter, focused Widget test and scoped analyzer revalidation are pending; this is not a validation PASS.
