@@ -488,17 +488,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
       String? sourcePath;
       if (choice == 'folder') {
-        sourcePath = await FilePicker.platform.getDirectoryPath(
+        sourcePath = await FilePicker.getDirectoryPath(
           dialogTitle: 'Choose model folder',
         );
       } else {
-        final selection = await FilePicker.platform.pickFiles(
-          type: FileType.any,
-          allowMultiple: false,
-          withData: false,
-        );
-        if (selection == null || selection.files.isEmpty) return;
-        sourcePath = selection.files.single.path;
+        final selection = await FilePicker.pickFile(type: FileType.any);
+        sourcePath = selection?.path;
       }
       if (sourcePath == null || sourcePath.trim().isEmpty) return;
 
