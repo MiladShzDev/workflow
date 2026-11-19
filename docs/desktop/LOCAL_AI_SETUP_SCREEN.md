@@ -1,3 +1,9 @@
+## 2026-11-19 — Generic local model import validation update
+
+- Desktop picker API correction is committed as `4f15ee09f7737eee9eec3550e88341654a0b9afa`.
+- Developer-reported focused service tests: **72 passed**. Scoped analyzer: **0 errors, 0 warnings, 29 info-level lints**.
+- Formatter dry-run reports three targeted Dart files as needing formatting; this is not a formatter PASS.
+- Manual macOS UI verification of file and folder selection, import completion, source preservation and Downloaded Models inventory remains pending. Do not treat generic imported packages as runtime-ready.
 ## 2026-11-19 — Move local model import to Downloaded Models (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Moved **Load model from this computer** out of **Model Storage** and into **Downloaded Models**. Model Storage continues to configure the model root and create the managed storage directories.
