@@ -427,7 +427,39 @@ async def list_managed_local_model_packages():
                 or marker.get("status") != "imported_digest_verified"
                 or marker.get("package_id") != package_dir.name
                 or marker.get("generation_enabled") is not False
+                or not isinstance(marker.get("files"), list)
+                or len(marker["files"]) > 20_000
+                or marker.get("file_count") != len(marker["files"])
             ):
+                continue
+            payload_root = package_dir / "contents"
+            if payload_root.is_symlink() or not payload_root.is_dir():
+                continue
+            inventory_valid = True
+            for entry in marker["files"]:
+                if not isinstance(entry, dict) or not isinstance(entry.get("path"), str):
+                    inventory_valid = False
+                    break
+                relative = Path(entry["path"])
+                if relative.is_absolute() or not relative.parts or ".." in relative.parts:
+                    inventory_valid = False
+                    break
+                artifact = payload_root.joinpath(*relative.parts)
+                try:
+                    if artifact.is_symlink() or not artifact.is_file():
+                        inventory_valid = False
+                        break
+                    resolved_artifact = artifact.resolve(strict=True)
+                    if payload_root.resolve(strict=True) not in resolved_artifact.parents:
+                        inventory_valid = False
+                        break
+                    if resolved_artifact.stat().st_size != entry.get("size_bytes"):
+                        inventory_valid = False
+                        break
+                except (OSError, RuntimeError, ValueError):
+                    inventory_valid = False
+                    break
+            if not inventory_valid:
                 continue
             packages.append({
                 **{key: value for key, value in marker.items() if key != "files"},
