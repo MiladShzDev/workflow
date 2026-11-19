@@ -400,7 +400,12 @@ async def list_managed_local_model_packages():
     from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
 
     try:
-        root = ManagedInferenceStorage.from_environment().model_root.resolve(strict=True)
+        storage = ManagedInferenceStorage.from_environment()
+        if storage.model_root.is_symlink():
+            raise ManagedInferenceStorageError("unsafe_model_store_root")
+        root = storage.model_root.resolve(strict=True)
+        if root != storage.model_root:
+            raise ManagedInferenceStorageError("unsafe_model_store_root")
         packages_root = root / "local-packages"
         if packages_root.is_symlink() or not packages_root.is_dir() or packages_root.resolve(strict=True) != packages_root:
             return {"source_kind": "managed_local_packages", "packages": [], "generation_enabled": False}
