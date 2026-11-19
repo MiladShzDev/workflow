@@ -1,3 +1,12 @@
+## 2026-11-19 — Managed model-folder discovery contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- `GET /api/v1/native-inference/models/local-packages` now returns separate `packages` and `folders` arrays. `packages` retains the digest-verified `.myagent-local-package.json` lifecycle; `folders` describes direct child directories copied into the configured model root without an importer marker.
+- Folder entries use `source_kind=managed_model_folder`, `status=discovered_unverified`, `runtime_verified=false`, and `generation_enabled=false`. They include direct path, file count, aggregate regular-file bytes and an `inventory_complete` flag. Symlinks are not followed; scans are capped at 20,000 regular files.
+- Desktop displays discovered folders separately from imported packages and does not offer Chat Provider admission or runtime activation for them. The inventory refresh action re-queries both GGUF and generic-folder inventories.
+- ADR-088 records this metadata-only discovery boundary. Local Backend/Flutter validation and manual macOS verification remain pending.
+
+---
+
 ## 2026-11-19 — Expanded local ZIP failure diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Desktop now runs non-quiet `unzip -t` before upload and reports both stdout and stderr, exit code, and archive size when integrity validation fails. Captured diagnostic text is bounded to its final 4,000 characters.
