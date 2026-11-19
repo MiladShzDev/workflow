@@ -1,3 +1,10 @@
+## 2026-11-19 — Local model ZIP diagnostics expanded (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Desktop ZIP preflight now uses non-quiet `unzip -t` and surfaces stdout/stderr, exit code and archive size on failure. Failed archives remain blocked before Backend upload.
+- Source commit: `00eb51aa9d0bbe704fa06e21d277a601469ddc03`. Local validation and real FLUX folder import remain pending.
+
+---
+
 ## 2026-11-19 — Local model ZIP diagnostic validation
 
 - Developer-local validation: Backend focused package tests **8 passed**; targeted Python `compileall` completed cleanly; Desktop focused native-inference and macOS permission tests **78 passed**.
