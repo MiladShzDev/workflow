@@ -1,11 +1,3 @@
-## 2026-11-19 — Ordinary Chat image-command dispatch (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
-
-- Updated the ordinary Chat Send path to classify explicit image-creation/editing commands and dispatch them to the exact selected image model. Image-understanding and explanatory prompts remain on Text/Vision routing; Computer Use bypasses image-intent routing.
-- Selected image model now appears as a removable chip in the shared selected-model rail.
-- Added English/Persian intent-policy tests and a Widget assertion for the selected image-model chip.
-- Source commits: Chat dispatch `cbc2650d62bad611440ba8eb7c5c57e678a691a5`; final image-intent policy `52d46e89afd44ad5889be2db3aedc6254f56c350`. Test commits: policy regression suite `77e5934112aa4077d0621090de0b7fd15a7cf606`; selected-model rail Widget test `def81b8e70970108c87b65283512167490d21765`.
-- **Local validation pending:** Dart formatter, focused policy/Widget tests, scoped analyzer and macOS visual QA. No PASS is claimed.
-
 ## 2026-11-19 — Increase spacing above selected Chat model chips (LOCAL VALIDATION PENDING)
 
 - Increased `chat-selected-model-rail` top padding from 8 to 14 logical pixels (+6 px); left/right/bottom padding and Composer/chip behavior are unchanged.
