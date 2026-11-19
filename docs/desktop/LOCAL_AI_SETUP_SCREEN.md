@@ -676,3 +676,13 @@ The vertical specialty sidebar, wider Add Local AI Providers dialog and correspo
 - Existing GGUF Chat Providers remain a separate capability surface; FLUX image models are not presented as text/Vision Providers.
 - Local Flutter formatting/tests/analyzer, Backend tests/compile checks and real Apple Silicon activation/generation/editing remain pending. See ADR-089 and `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`.
 
+
+
+## 2026-11-19 — Unified Downloaded Models and managed Local Provider cards (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Downloaded Models now combines managed GGUF artifacts, imported generic local packages, manually copied folders, Ollama inventory entries and downloaded MLX image models in one card grid. The separate Image generation models section is removed from this screen.
+- Each card can show its detected specialty. A downloaded MLX image model remains identifiable as Image generation & editing and retains its explicit Prepare/Re-prepare action in the unified list.
+- Managed models are automatically registered in Backend Local Providers when their corresponding inventory is refreshed. The card reports Local Provider registration and runtime-unverified state instead of asking the user to perform a second Add to Chat operation.
+- The Local Providers panel displays managed-model entries and their architecture-declared specialties. It does not offer generic Edit/Enable actions for metadata-only managed entries; a task-specific runtime adapter must establish readiness first. Such entries remain excluded from enabled Chat Provider loading.
+- A model with unknown architecture is still visible and registered, with Specialty unknown; no specialty is inferred from its name or extension.
+- Local Flutter formatting, analyzer, focused Widget tests, macOS visual QA and actual FLUX preparation/generation remain pending.
