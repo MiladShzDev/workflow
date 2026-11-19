@@ -48,15 +48,48 @@ class LocalModelPackageImporter:
             raise LocalModelPackageImportError("unsafe_package_entry")
         if name.startswith("/") or re.match(r"^[A-Za-z]:", name):
             raise LocalModelPackageImportError("unsafe_package_entry")
-        path = PurePosixPath(name)
-        if any(part in {"", ".", ".."} for part in path.parts):
+        raw_parts = name.split("/")
+        if info.is_dir() and raw_parts[-1] == "":
+            raw_parts.pop()
+        if any(part in {"", ".", ".."} for part in raw_parts):
             raise LocalModelPackageImportError("unsafe_package_entry")
+        path = PurePosixPath(name)
         mode = (info.external_attr >> 16) & 0xFFFF
         if stat.S_ISLNK(mode) or (mode and not (stat.S_ISREG(mode) or stat.S_ISDIR(mode))):
             raise LocalModelPackageImportError("unsupported_package_entry_type")
         if info.flag_bits & 0x1:
             raise LocalModelPackageImportError("encrypted_package_not_supported")
         return None if info.is_dir() else path.as_posix()
+
+    @staticmethod
+    def _extract_entry(
+        archive: zipfile.ZipFile,
+        info: zipfile.ZipInfo,
+        destination: Path,
+        relative: str,
+    ) -> dict[str, object]:
+        file_digest = hashlib.sha256()
+        written = 0
+        with archive.open(info, "r") as source, destination.open("xb") as target:
+            os.chmod(destination, 0o600)
+            while True:
+                block = source.read(1024 * 1024)
+                if not block:
+                    break
+                written += len(block)
+                if written > info.file_size or written > _MAX_EXPANDED_BYTES:
+                    raise LocalModelPackageImportError("package_entry_size_mismatch")
+                file_digest.update(block)
+                target.write(block)
+            target.flush()
+            os.fsync(target.fileno())
+        if written != info.file_size:
+            raise LocalModelPackageImportError("package_entry_size_mismatch")
+        return {
+            "path": relative,
+            "size_bytes": written,
+            "sha256": file_digest.hexdigest(),
+        }
 
     async def import_stream(
         self,
@@ -125,9 +158,10 @@ class LocalModelPackageImporter:
                     relative = self._safe_entry(info)
                     if relative is None:
                         continue
-                    if relative in seen:
+                    normalized_relative = relative.casefold()
+                    if normalized_relative in seen:
                         raise LocalModelPackageImportError("duplicate_package_entry")
-                    seen.add(relative)
+                    seen.add(normalized_relative)
                     expanded += info.file_size
                     if expanded > _MAX_EXPANDED_BYTES:
                         raise LocalModelPackageImportError("package_expanded_size_too_large", 413)
@@ -139,31 +173,17 @@ class LocalModelPackageImporter:
                         raise LocalModelPackageImportError("package_compression_ratio_too_high")
                     safe_entries.append((info, relative))
 
+                available_space = shutil.disk_usage(root).free
+                required_space = expanded + 256 * 1024**2
+                if available_space < required_space:
+                    raise LocalModelPackageImportError("insufficient_model_store_space", 507)
+
                 for info, relative in safe_entries:
                     destination = payload_root.joinpath(*PurePosixPath(relative).parts)
                     destination.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-                    file_digest = hashlib.sha256()
-                    written = 0
-                    with archive.open(info, "r") as source, destination.open("xb") as target:
-                        os.chmod(destination, 0o600)
-                        while True:
-                            block = source.read(1024 * 1024)
-                            if not block:
-                                break
-                            written += len(block)
-                            if written > info.file_size or written > _MAX_EXPANDED_BYTES:
-                                raise LocalModelPackageImportError("package_entry_size_mismatch")
-                            file_digest.update(block)
-                            target.write(block)
-                        target.flush()
-                        os.fsync(target.fileno())
-                    if written != info.file_size:
-                        raise LocalModelPackageImportError("package_entry_size_mismatch")
-                    inventory.append({
-                        "path": relative,
-                        "size_bytes": written,
-                        "sha256": file_digest.hexdigest(),
-                    })
+                    inventory.append(await asyncio.to_thread(
+                        self._extract_entry, archive, info, destination, relative,
+                    ))
 
             if not inventory or not any(int(item["size_bytes"]) > 0 for item in inventory):
                 raise LocalModelPackageImportError("empty_model_package")
