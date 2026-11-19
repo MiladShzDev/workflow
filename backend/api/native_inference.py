@@ -4,6 +4,7 @@ import base64
 import binascii
 import os
 import platform
+import stat
 from pathlib import Path
 from typing import Any
 
@@ -403,7 +404,7 @@ async def import_local_gguf_model(request: Request, filename: str = Query(..., m
 
 @router.get("/models/local-packages")
 async def list_managed_local_model_packages():
-    """List imported generic local packages without treating them as runnable models."""
+    """List imported packages and loose model folders without enabling inference."""
     import json
 
     from agent.inference.managed_storage import (
@@ -416,81 +417,151 @@ async def list_managed_local_model_packages():
         if storage.model_root.is_symlink():
             raise ManagedInferenceStorageError("unsafe_model_store_root")
         if not storage.model_root.exists() or not storage.model_root.is_dir():
-            return {"source_kind": "managed_local_packages", "packages": [], "generation_enabled": False}
-        root = storage.model_root.resolve(strict=True)
-        if not root.is_dir():
-            raise ManagedInferenceStorageError("unsafe_model_store_root")
-        packages_root = root / "local-packages"
-        if (
-            packages_root.is_symlink()
-            or not packages_root.is_dir()
-            or packages_root.resolve(strict=True) != packages_root
-        ):
             return {
                 "source_kind": "managed_local_packages",
                 "packages": [],
+                "folders": [],
                 "generation_enabled": False,
             }
+        root = storage.model_root.resolve(strict=True)
+        if not root.is_dir():
+            raise ManagedInferenceStorageError("unsafe_model_store_root")
+
         packages = []
-        for package_dir in sorted(packages_root.iterdir(), key=lambda item: item.name.casefold()):
-            if package_dir.is_symlink() or not package_dir.is_dir():
-                continue
-            marker_path = package_dir / ".myagent-local-package.json"
-            if marker_path.is_symlink() or not marker_path.is_file():
-                continue
-            try:
-                marker = json.loads(marker_path.read_text(encoding="utf-8"))
-            except (OSError, ValueError):
-                continue
+        packages_root = root / "local-packages"
+        if (
+            not packages_root.is_symlink()
+            and packages_root.is_dir()
+            and packages_root.resolve(strict=True) == packages_root
+        ):
+            for package_dir in sorted(packages_root.iterdir(), key=lambda item: item.name.casefold()):
+                if package_dir.is_symlink() or not package_dir.is_dir():
+                    continue
+                marker_path = package_dir / ".myagent-local-package.json"
+                if marker_path.is_symlink() or not marker_path.is_file():
+                    continue
+                try:
+                    marker = json.loads(marker_path.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    continue
+                if (
+                    not isinstance(marker, dict)
+                    or marker.get("schema_version") != 1
+                    or marker.get("source_kind") != "local_package"
+                    or marker.get("status") != "imported_digest_verified"
+                    or marker.get("package_id") != package_dir.name
+                    or marker.get("generation_enabled") is not False
+                    or not isinstance(marker.get("files"), list)
+                    or len(marker["files"]) > 20_000
+                    or marker.get("file_count") != len(marker["files"])
+                ):
+                    continue
+                payload_root = package_dir / "contents"
+                if payload_root.is_symlink() or not payload_root.is_dir():
+                    continue
+                inventory_valid = True
+                for entry in marker["files"]:
+                    if not isinstance(entry, dict) or not isinstance(entry.get("path"), str):
+                        inventory_valid = False
+                        break
+                    relative = Path(entry["path"])
+                    if relative.is_absolute() or not relative.parts or ".." in relative.parts:
+                        inventory_valid = False
+                        break
+                    artifact = payload_root.joinpath(*relative.parts)
+                    try:
+                        if artifact.is_symlink() or not artifact.is_file():
+                            inventory_valid = False
+                            break
+                        resolved_artifact = artifact.resolve(strict=True)
+                        if payload_root.resolve(strict=True) not in resolved_artifact.parents:
+                            inventory_valid = False
+                            break
+                        if resolved_artifact.stat().st_size != entry.get("size_bytes"):
+                            inventory_valid = False
+                            break
+                    except (OSError, RuntimeError, ValueError):
+                        inventory_valid = False
+                        break
+                if not inventory_valid:
+                    continue
+                packages.append({
+                    **{key: value for key, value in marker.items() if key != "files"},
+                    "path": str(package_dir),
+                    "display_name": marker.get("display_name", package_dir.name),
+                    "runtime_verified": False,
+                    "generation_enabled": False,
+                })
+
+        # A user may copy a complete model directory directly into models/.
+        # Surface it as a discovered folder, distinct from a verified import.
+        folders = []
+        for folder in sorted(root.iterdir(), key=lambda item: item.name.casefold()):
             if (
-                not isinstance(marker, dict)
-                or marker.get("schema_version") != 1
-                or marker.get("source_kind") != "local_package"
-                or marker.get("status") != "imported_digest_verified"
-                or marker.get("package_id") != package_dir.name
-                or marker.get("generation_enabled") is not False
-                or not isinstance(marker.get("files"), list)
-                or len(marker["files"]) > 20_000
-                or marker.get("file_count") != len(marker["files"])
+                folder.name.startswith(".")
+                or folder.name == "local-packages"
+                or folder.is_symlink()
+                or not folder.is_dir()
             ):
                 continue
-            payload_root = package_dir / "contents"
-            if payload_root.is_symlink() or not payload_root.is_dir():
+            if (folder / ".myagent-package-complete.json").is_file():
                 continue
-            inventory_valid = True
-            for entry in marker["files"]:
-                if not isinstance(entry, dict) or not isinstance(entry.get("path"), str):
-                    inventory_valid = False
-                    break
-                relative = Path(entry["path"])
-                if relative.is_absolute() or not relative.parts or ".." in relative.parts:
-                    inventory_valid = False
-                    break
-                artifact = payload_root.joinpath(*relative.parts)
-                try:
-                    if artifact.is_symlink() or not artifact.is_file():
-                        inventory_valid = False
+            file_count = 0
+            total_size_bytes = 0
+            inventory_complete = True
+            for current_dir, directory_names, filenames in os.walk(
+                folder, topdown=True, followlinks=False
+            ):
+                current_path = Path(current_dir)
+                directory_names[:] = sorted(
+                    name for name in directory_names
+                    if not (current_path / name).is_symlink()
+                )
+                for filename in sorted(filenames, key=str.casefold):
+                    candidate = current_path / filename
+                    try:
+                        info = candidate.lstat()
+                    except OSError:
+                        inventory_complete = False
+                        continue
+                    if not stat.S_ISREG(info.st_mode):
+                        continue
+                    file_count += 1
+                    total_size_bytes += info.st_size
+                    if file_count >= 20_000:
+                        inventory_complete = False
                         break
-                    resolved_artifact = artifact.resolve(strict=True)
-                    if payload_root.resolve(strict=True) not in resolved_artifact.parents:
-                        inventory_valid = False
-                        break
-                    if resolved_artifact.stat().st_size != entry.get("size_bytes"):
-                        inventory_valid = False
-                        break
-                except (OSError, RuntimeError, ValueError):
-                    inventory_valid = False
+                if not inventory_complete:
                     break
-            if not inventory_valid:
+            if file_count == 0:
                 continue
-            packages.append({
-                **{key: value for key, value in marker.items() if key != "files"},
-                "path": str(package_dir),
-                "display_name": marker.get("display_name", package_dir.name),
+            try:
+                resolved_folder = folder.resolve(strict=True)
+                if resolved_folder.parent != root or not resolved_folder.is_dir():
+                    continue
+            except (OSError, RuntimeError, ValueError):
+                continue
+            folders.append({
+                "model_id": f"local-folder:{folder.name}",
+                "folder_id": folder.name,
+                "display_name": folder.name,
+                "path": str(resolved_folder),
+                "format": "local folder",
+                "artifact_type": "local_folder",
+                "source_kind": "managed_model_folder",
+                "status": "discovered_unverified",
+                "file_count": file_count,
+                "total_size_bytes": total_size_bytes,
+                "inventory_complete": inventory_complete,
                 "runtime_verified": False,
                 "generation_enabled": False,
             })
-        return {"source_kind": "managed_local_packages", "packages": packages, "generation_enabled": False}
+        return {
+            "source_kind": "managed_local_packages",
+            "packages": packages,
+            "folders": folders,
+            "generation_enabled": False,
+        }
     except (OSError, RuntimeError, ValueError, ManagedInferenceStorageError) as exc:
         raise HTTPException(status_code=503, detail={"code": "MODEL_STORE_NOT_READY"}) from exc
 
