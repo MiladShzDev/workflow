@@ -1002,8 +1002,6 @@ class _ChatModelChipState extends State<ChatModelChip> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(widget.specialty.icon, size: 14, color: color),
-                      const SizedBox(width: 6),
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 190),
                         child: Column(
