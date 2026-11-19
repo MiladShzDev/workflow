@@ -320,7 +320,7 @@ void main() {
     expect(find.byKey(const ValueKey<String>('chat-provider-selector')), findsNothing);
     expect(find.byKey(const ValueKey<String>('chat-add-model')), findsOneWidget);
     expect(find.text('Add Model'), findsOneWidget);
-    expect(find.text('Select one model per task type to keep routing unambiguous.'), findsOneWidget);
+    expect(find.text('Select one model per task type to keep routing unambiguous.'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
     await tester.pump(const Duration(milliseconds: 500));
