@@ -1773,3 +1773,10 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Repository review confirmed the test no longer uses a semantics-tree finder: it inspects the keyed `Semantics` widget directly and reads `Semantics.properties.label`, `container` and `explicitChildNodes`. The `tester.ensureSemantics()` handle was therefore unnecessary. Removed the handle creation and `addTearDown(semantics.dispose)` registration; production UI and semantics configuration are unchanged.
 - Test-only commit: `4ed920d5a797f484e22acdf6dd03907cc0a9cec1`.
 - **Status: developer-reported focused test FAIL before this test-only correction. Formatter, focused Flutter test and scoped analyzer have not yet been rerun on the correction. No PASS is claimed.**
+
+## 2026-11-19 — NativeInferenceService parser regression and source correction
+
+- Developer-local command: `flutter test test/native_inference_service_test.dart test/macos_permission_manifest_test.dart` — **FAIL** during Dart compilation. The compiler reported an unterminated raw UUID RegExp, unexpected declarations and `_managedModelStorageChannel` undefined.
+- Repository inspection identified two duplicated orphan tails appended after the valid `NativeInferenceService` class closing brace. The valid class already contained the storage access bridge; the duplicate tails were the source of the parser cascade.
+- Corrected source by retaining the complete class and removing only the duplicated trailing content. Commit: `57667c486aebf93d509174a760f985b3120c0797`.
+- **Post-correction local validation: NOT RUN.** The developer must pull the correction and rerun focused Flutter tests, analyzer, formatter and macOS debug build. Actual external-volume import remains pending. No PASS is claimed.
