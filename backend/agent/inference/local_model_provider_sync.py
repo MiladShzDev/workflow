@@ -101,12 +101,13 @@ def reconcile_managed_models(artifacts: list[dict[str, Any]]) -> int:
         artifact["detected_capabilities"] = list(capabilities)
         artifact["capability_state"] = "architecture_declared" if capabilities else "unknown"
         artifact["runtime_state"] = "unverified"
-        provider_id = _provider_id(model_id)
+        provider_id = _provider_id(str(resolved))
         artifact["provider_id"] = provider_id
         current = registry.get(provider_id)
         configuration = {
             "managed_model": True,
             "model_id": model_id,
+            "inventory_identity": str(resolved),
             "model_path": str(resolved),
             "source_kind": str(artifact.get("source_kind", "managed_model_store")),
             "artifact_type": str(artifact.get("artifact_type", "local_model")),
