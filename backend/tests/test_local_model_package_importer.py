@@ -8,8 +8,8 @@ import zipfile
 from pathlib import Path
 
 from agent.inference.local_model_package_importer import (
-    LocalModelPackageImportError,
     LocalModelPackageImporter,
+    LocalModelPackageImportError,
 )
 
 
