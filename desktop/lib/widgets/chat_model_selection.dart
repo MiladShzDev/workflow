@@ -975,7 +975,7 @@ class _ChatModelChipState extends State<ChatModelChip> {
             Material(
               color: Colors.transparent,
               child: InkWell(
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(MyAgentTokens.radiusMedium),
                 onTap: widget.enabled ? widget.onTap : null,
                 child: AnimatedContainer(
                   duration: MyAgentTokens.animationStandard,
