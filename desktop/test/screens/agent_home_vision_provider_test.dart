@@ -84,7 +84,15 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 250));
 
-      expect(find.text('Image understanding'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(
+            const ValueKey<String>('model-specialty-sidebar-vision'),
+          ),
+          matching: find.text('Image understanding'),
+        ),
+        findsOneWidget,
+      );
       expect(find.textContaining('mmproj-gemma.gguf'), findsWidgets);
       final visionOptionFinder = find.byKey(
         const ValueKey<String>('chat-model-option-local-vision-vision'),
