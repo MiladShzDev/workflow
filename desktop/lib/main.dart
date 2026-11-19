@@ -251,7 +251,7 @@ class _AgentShellState extends State<AgentShell> {
     }).toList(growable: false);
   }
 
-  Future<void> _loadImageModels() async {
+  Future<List<Map<String, dynamic>>> _loadImageModels() async {
     try {
       final result = await NativeInferenceService.listDownloadedImageGenerationModels();
       final models = (result['models'] as List)
@@ -262,17 +262,19 @@ class _AgentShellState extends State<AgentShell> {
               model['repo_id'] is String &&
               model['revision'] is String)
           .toList(growable: false);
-      if (!mounted) return;
+      if (!mounted) return models;
       setState(() {
         _imageModels = models;
         if (!_imageModels.any((model) => model['model_id'] == _selectedImageModelId)) {
           _selectedImageModelId = null;
         }
       });
+      return models;
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted) return const <Map<String, dynamic>>[];
       setState(() => _imageModels = const []);
       debugPrint('CHAT IMAGE MODEL INVENTORY ERROR: $error');
+      return const <Map<String, dynamic>>[];
     }
   }
 
@@ -3187,6 +3189,7 @@ class _AgentShellState extends State<AgentShell> {
                       providers: chatProviders,
                       selectedProviderIds: selectedChatProviderIds,
                       onRefreshProviders: loadChatProviders,
+                      onRefreshImageModels: _loadImageModels,
                       selectedProviderByTask: selectedChatProviderByTask,
                       onSelectedProviderByTaskChanged: (selections) {
                         if (!taskRunning) {
@@ -3277,6 +3280,7 @@ class AgentHome extends StatelessWidget {
   final Set<String> selectedProviderIds;
   final Map<String, String> selectedProviderByTask;
   final Future<List<Map<String, dynamic>>> Function()? onRefreshProviders;
+  final Future<List<Map<String, dynamic>>> Function()? onRefreshImageModels;
   final ValueChanged<Map<String, String>>? onSelectedProviderByTaskChanged;
   final bool providersLoading;
   final bool conversationStarted;
@@ -3327,6 +3331,7 @@ class AgentHome extends StatelessWidget {
     this.selectedProviderIds = const <String>{},
     this.selectedProviderByTask = const <String, String>{},
     this.onRefreshProviders,
+    this.onRefreshImageModels,
     this.onSelectedProviderByTaskChanged,
     required this.providersLoading,
     required this.computerUseEnabled,
@@ -3577,7 +3582,12 @@ class AgentHome extends StatelessWidget {
                                 final refreshedProviders =
                                     await onRefreshProviders?.call();
                                 if (!context.mounted) return;
+                                final refreshedImageModels =
+                                    await onRefreshImageModels?.call();
+                                if (!context.mounted) return;
                                 final availableProviders = refreshedProviders ?? providers;
+                                final availableImageModels =
+                                    refreshedImageModels ?? imageModels;
                                 final validSelections = <String, String>{};
                                 for (final entry in selectedProviderByTask.entries) {
                                   final task = entry.key == 'vision'
@@ -3603,7 +3613,7 @@ class AgentHome extends StatelessWidget {
                                           ChatModelSelectionDialog(
                                             providers: availableProviders,
                                             selectedProviderByTask: validSelections,
-                                            imageModels: imageModels,
+                                            imageModels: availableImageModels,
                                             selectedImageModelId:
                                                 selectedImageModelId,
                                           ),
