@@ -13,7 +13,8 @@ class ChatImageTaskPolicy {
         .trim();
     if (normalized.isEmpty ||
         RegExp(r'^(?:how|why|what|when|where)\b').hasMatch(normalized) ||
-        RegExp(r'^(?:چطور|چگونه|روش|راهنمایی)').hasMatch(normalized)) {
+        RegExp(r'\b(?:how do i|how can i|how to|explain how|teach me how|steps to|what is|why does)\b').hasMatch(normalized) ||
+        RegExp(r'^(?:چطور|چگونه|روش|راهنمایی|آموزش)').hasMatch(normalized)) {
       return null;
     }
 
@@ -24,7 +25,7 @@ class ChatImageTaskPolicy {
     ).hasMatch(normalized);
     final explicitPersianEdit = RegExp(
       r'(?:عکس|تصویر|پس‌زمینه|زمینه|سوژه|شخص).{0,40}(?:ویرایش|ادیت|اصلاح|تغییر|تبدیل|بهبود|روشن‌تر|تیره‌تر|برش|حذف|جایگزین|محو|عوض)'
-      r'|(?:ویرایش|اصلاح|تغییر|تبدیل|بهبود|روشن‌تر|تیره‌تر|برش|حذف|جایگزین|محو).{0,40}(?:عکس|تصویر|پس‌زمینه|زمینه|سوژه|شخص)',
+      r'|(?:ویرایش|ادیت|اصلاح|تغییر|تبدیل|بهبود|روشن‌تر|تیره‌تر|برش|حذف|جایگزین|محو|عوض).{0,40}(?:عکس|تصویر|پس‌زمینه|زمینه|سوژه|شخص)',
     ).hasMatch(normalized);
     final contextualEdit = hasSourceImage &&
         (RegExp(
