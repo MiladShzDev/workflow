@@ -6179,3 +6179,5 @@ The developer's latest run on `d89b6266f` found a test compilation error because
 - Backend reconciles discovered managed artifacts into metadata-only Local Provider definitions using canonical path identity. Detected specialties are retained with runtime state unverified; definitions remain disabled until a task-specific adapter proves executable support.
 - Local Providers displays these managed definitions and their specialties. Generic edit/enable actions are withheld; Chat continues to use enabled executable Providers only.
 - Implementation is source-committed under ADR-090. Local validation and real FLUX runtime acceptance are pending. See docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md, docs/desktop/LOCAL_AI_SETUP_SCREEN.md, docs/history/CHANGELOG.md and docs/history/VALIDATION_LOG.md.
+
+- Backend guards prevent metadata-only managed Providers from being enabled or edited through generic Provider-definition endpoints. A task-specific runtime adapter must own the transition to executable readiness.
