@@ -405,7 +405,11 @@ async def import_local_gguf_model(request: Request, filename: str = Query(..., m
 async def list_managed_local_model_packages():
     """List imported generic local packages without treating them as runnable models."""
     import json
-    from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+
+    from agent.inference.managed_storage import (
+        ManagedInferenceStorage,
+        ManagedInferenceStorageError,
+    )
 
     try:
         storage = ManagedInferenceStorage.from_environment()
@@ -494,10 +498,13 @@ async def list_managed_local_model_packages():
 @router.put("/models/packages/import", status_code=201)
 async def import_local_model_package(request: Request, filename: str = Query(..., min_length=5, max_length=200)):
     """Import a ZIP model file/folder package without loading or enabling inference."""
-    from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
     from agent.inference.local_model_package_importer import (
         LocalModelPackageImportError,
         LocalModelPackageImporter,
+    )
+    from agent.inference.managed_storage import (
+        ManagedInferenceStorage,
+        ManagedInferenceStorageError,
     )
 
     try:
