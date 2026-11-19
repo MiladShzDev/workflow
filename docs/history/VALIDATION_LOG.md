@@ -1,3 +1,10 @@
+## 2026-11-19 — Ruff I001 root-cause correction (LOCAL RERUN PENDING)
+
+- Developer-reported rerun after commit `f50d1e5a1`: all **22 focused Backend tests passed**; targeted `compileall` emitted no error output. Ruff still reported `I001` in `backend/agent/inference/local_image_folder.py`.
+- Inspection of the committed source showed two empty lines between the final project import and `_FOLDER_ID`; Ruff's diff expected one. Earlier changes had corrected the other import-section spacing but left this extra blank line.
+- Removed exactly the extra blank line. Source commit: `9db50ea6231425221a3e2855a4d968c2040e4d16`.
+- The 22-test and compileall results are from before this final one-line formatting correction. Ruff and focused regression rerun after this commit are **pending**; no final lint PASS is claimed.
+
 ## 2026-11-19 — Final Ruff import-spacing adjustment (LOCAL RERUN PENDING)
 
 - A follow-up source review found the first Ruff spacing correction left one extra blank line before module constants. Normalized the import block to one blank line after the `__future__` import, one separator between standard-library and project imports, and two blank lines before module-level constants.
