@@ -1,10 +1,9 @@
-## 2026-11-19 — Move selected Chat model chips outside the glass Composer frame
+## 2026-11-19 — Place selected Chat model chips below the glass Composer frame
 
-- Moved the selected-model rail out of `chat-composer-frame` and placed it immediately above the glass frame as a separate sibling in the Composer layout. The chips remain wrapped, specialty-coloured, accessible and removable.
-- Prompt input, operational controls, attachment/source previews, Provider assignment state and exact task-role dispatch remain unchanged.
-- Added a Widget regression asserting the selected-model rail is not a descendant of the glass frame and is laid out above it.
-- Implementation commit: `36c27e1df636ff72c402ec50e38f2cbaba295f8d`; final source-formatting commits: `faf0c00a97f2cff1c7a4f3479186e7a3da825ba1`, `6721395086fa83c1d8097c4c5c0d5f9d96f969ea`; test commit: `daada2552ee60017624eb692f5bf2c70617e02f5`.
-- Local Dart formatting, focused Flutter test, scoped analyzer and macOS visual QA are pending. No validation PASS is claimed; see `docs/history/VALIDATION_LOG.md`.
+- Moved the selected-model rail to a sibling immediately below the glass Composer frame. Chips remain wrapped, specialty-coloured, accessible and removable.
+- Prompt input, operational controls, attachment/source previews, Provider assignment and exact task-role dispatch remain unchanged.
+- Widget regression updated to assert the rail is outside and below the glass frame.
+- Local formatter, focused Flutter test, scoped analyzer and macOS visual QA are pending. No PASS is claimed; see `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-18 — Remove task-selection guidance beneath the Chat prompt
 
