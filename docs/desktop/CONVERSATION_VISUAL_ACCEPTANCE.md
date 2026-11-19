@@ -1,11 +1,8 @@
-## 2026-11-19 — Move selected Chat model chips outside the glass Composer frame
+## 2026-11-19 — Place selected Chat model chips below the glass Composer frame
 
-- Moved the selected-model rail out of `chat-composer-frame` and placed it immediately above the glass frame as a separate sibling in the Composer layout. The chips remain wrapped, specialty-coloured, accessible and removable.
-- Prompt input, operational controls, attachment/source previews, Provider assignment state and exact task-role dispatch remain unchanged.
-- Added a Widget regression asserting the selected-model rail is not a descendant of the glass frame and is laid out above it.
-- Source commit: `36c27e1df636ff72c402ec50e38f2cbaba295f8d`; test commit: `daada2552ee60017624eb692f5bf2c70617e02f5`.
-- Local Dart formatting, focused Flutter test, scoped analyzer and macOS visual QA are pending. No validation PASS is claimed; see `docs/history/VALIDATION_LOG.md`.
-
+- Selected Chat model chips render in a separate rail immediately below the glass Composer frame, outside its surface.
+- Chip wrapping, specialty styling, accessibility and remove actions are preserved.
+- Local formatter, focused Widget test, scoped analyzer and macOS visual QA remain pending; no PASS is claimed.
 ## 2026-10-31 — Animated welcome-to-conversation layout (SOURCE UPDATED; VALIDATION PENDING)
 
 - The centered welcome state (orb, greeting, helper text and initial composer) now transitions into an expanded conversation pane when the first message is submitted or a saved conversation is opened.
