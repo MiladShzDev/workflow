@@ -6,14 +6,14 @@ void main() {
     test(
       'classifies explicit English and Persian image-generation commands',
       () {
-      expect(
-        ChatImageTaskPolicy.classifyPrompt('Create an image of a red fox'),
-        'generate',
-      );
-      expect(
-        ChatImageTaskPolicy.classifyPrompt('یک تصویر از روباه قرمز بساز'),
-        'generate',
-      );
+        expect(
+          ChatImageTaskPolicy.classifyPrompt('Create an image of a red fox'),
+          'generate',
+        );
+        expect(
+          ChatImageTaskPolicy.classifyPrompt('یک تصویر از روباه قرمز بساز'),
+          'generate',
+        );
       },
     );
 
@@ -43,20 +43,20 @@ void main() {
     test(
       'does not route image analysis or explanatory questions to image generation',
       () {
-      expect(
-        ChatImageTaskPolicy.classifyPrompt('Describe this image'),
-        isNull,
-      );
-      expect(
-        ChatImageTaskPolicy.classifyPrompt('How do I create an image?'),
-        isNull,
-      );
-      expect(
-        ChatImageTaskPolicy.classifyPrompt(
-          'Please explain how to create an image?',
-        ),
-        isNull,
-      );
+        expect(
+          ChatImageTaskPolicy.classifyPrompt('Describe this image'),
+          isNull,
+        );
+        expect(
+          ChatImageTaskPolicy.classifyPrompt('How do I create an image?'),
+          isNull,
+        );
+        expect(
+          ChatImageTaskPolicy.classifyPrompt(
+            'Please explain how to create an image?',
+          ),
+          isNull,
+        );
       },
     );
 
@@ -104,16 +104,19 @@ void main() {
       );
     });
 
-    test('prefers edit and uses variation only when edit is unavailable', () {
-      expect(
-        ChatImageTaskPolicy.resolveSourceEditMode(['edit', 'variation']),
-        'edit',
-      );
-      expect(
-        ChatImageTaskPolicy.resolveSourceEditMode(['variation']),
-        'variation',
-      );
-    });
+    test(
+      'prefers edit and uses variation only when edit is unavailable',
+      () {
+        expect(
+          ChatImageTaskPolicy.resolveSourceEditMode(['edit', 'variation']),
+          'edit',
+        );
+        expect(
+          ChatImageTaskPolicy.resolveSourceEditMode(['variation']),
+          'variation',
+        );
+      },
+    );
 
     test(
       'fails closed when the exact model has no source-image capability',
