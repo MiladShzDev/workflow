@@ -9,19 +9,19 @@ class ChatImageTaskPolicy {
         .toLowerCase()
         .replaceAll('ي', 'ی')
         .replaceAll('ك', 'ک')
-        .replaceAll(RegExp(r'\\s+'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
     if (normalized.isEmpty || _isExplanatoryQuestion(normalized)) {
       return null;
     }
 
     final explicitEdit = RegExp(
-      r'\\b(?:edit|modify|retouch|restyle|upscale|enhance)\\b'
-      r'.{0,60}\\b(?:image|photo|picture|it|this)\\b|'
-      r'\\b(?:change|transform|make|crop|brighten|darken|'
-      r'remove|replace|blur)\\b.{0,60}\\b(?:image|photo|picture|'
-      r'background|it|this|person|object)\\b|'
-      r'\\bturn\\s+(?:it|this|the image|the photo)\\s+into\\b',
+      r'\b(?:edit|modify|retouch|restyle|upscale|enhance)\b'
+      r'.{0,60}\b(?:image|photo|picture|it|this)\b|'
+      r'\b(?:change|transform|make|crop|brighten|darken|'
+      r'remove|replace|blur)\b.{0,60}\b(?:image|photo|picture|'
+      r'background|it|this|person|object)\b|'
+      r'\bturn\s+(?:it|this|the image|the photo)\s+into\b',
     ).hasMatch(normalized);
     final explicitPersianEdit = RegExp(
       r'(?:عکس|تصویر|پس‌زمینه|زمینه|سوژه|شخص).{0,40}'
@@ -33,11 +33,11 @@ class ChatImageTaskPolicy {
     ).hasMatch(normalized);
     final contextualEdit = hasSourceImage &&
         (RegExp(
-              r'\\b(?:make|turn)\\s+(?:it|this)\\s+'
+              r'\b(?:make|turn)\s+(?:it|this)\s+'
               r'(?:look|into|brighter|darker)|'
-              r'\\b(?:remove|replace|blur|brighten|darken|crop)\\s+'
-              r'(?:the\\s+)?(?:background|person|object)|'
-              r'\\b(?:make\\s+it|change\\s+it|turn\\s+it)\\b',
+              r'\b(?:remove|replace|blur|brighten|darken|crop)\s+'
+              r'(?:the\s+)?(?:background|person|object)|'
+              r'\b(?:make\s+it|change\s+it|turn\s+it)\b',
             ).hasMatch(normalized) ||
             RegExp(
               r'(?:روشن‌تر|تیره‌تر|واضح‌تر|شفاف‌تر|برش|حذف|جایگزین|'
@@ -50,24 +50,24 @@ class ChatImageTaskPolicy {
     }
 
     final englishGeneration = RegExp(
-      r'\\b(?:generate|create|make|draw|paint|render|illustrate|design)'
-      r'\\s+(?:(?:me|a|an|the|new)\\s+)*'
-      r'(?:image|picture|illustration|wallpaper|logo|poster|artwork|icon)\\b',
+      r'\b(?:generate|create|make|draw|paint|render|illustrate|design)'
+      r'\s+(?:(?:me|a|an|the|new)\s+)*'
+      r'(?:image|picture|illustration|wallpaper|logo|poster|artwork|icon)\b',
     ).hasMatch(normalized);
     final persianGeneration = RegExp(
       r'(?:تصویر|عکس|پوستر|لوگو|والپیپر|نقاشی|طرح).{0,40}'
-      r'(?:بساز|ایجاد\\s*کن|تولید\\s*کن|طراحی\\s*کن|بکش|رندر\\s*کن)|'
-      r'(?:بساز|ایجاد\\s*کن|تولید\\s*کن|طراحی\\s*کن|بکش|رندر\\s*کن)'
+      r'(?:بساز|ایجاد\s*کن|تولید\s*کن|طراحی\s*کن|بکش|رندر\s*کن)|'
+      r'(?:بساز|ایجاد\s*کن|تولید\s*کن|طراحی\s*کن|بکش|رندر\s*کن)'
       r'.{0,40}(?:تصویر|عکس|پوستر|لوگو|والپیپر|نقاشی|طرح)',
     ).hasMatch(normalized);
     return englishGeneration || persianGeneration ? 'generate' : null;
   }
 
   static bool _isExplanatoryQuestion(String prompt) {
-    return RegExp(r'^(?:how|why|what|when|where)\\b').hasMatch(prompt) ||
+    return RegExp(r'^(?:how|why|what|when|where)\b').hasMatch(prompt) ||
         RegExp(
-          r'\\b(?:how do i|how can i|how to|explain how|'
-          r'teach me how|steps to|what is|why does)\\b',
+          r'\b(?:how do i|how can i|how to|explain how|'
+          r'teach me how|steps to|what is|why does)\b',
         ).hasMatch(prompt) ||
         RegExp(r'^(?:چطور|چگونه|روش|راهنمایی|آموزش)').hasMatch(prompt);
   }
