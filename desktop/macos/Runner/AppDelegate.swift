@@ -88,21 +88,6 @@ class AppDelegate: FlutterAppDelegate {
           }
           let expectedURL = URL(fileURLWithPath: expectedPath, isDirectory: true)
             .standardizedFileURL
-          let canonicalExpectedURL = expectedURL.resolvingSymlinksInPath()
-            .standardizedFileURL
-          var isDirectory: ObjCBool = false
-          guard FileManager.default.fileExists(
-            atPath: canonicalExpectedURL.path,
-            isDirectory: &isDirectory
-          ), isDirectory.boolValue else {
-            result(FlutterError(
-              code: "managed_model_storage_unavailable",
-              message: "The configured model storage folder is unavailable.",
-              details: nil
-            ))
-            return
-          }
-
           let panel = NSOpenPanel()
           panel.title = "Grant MyAgent Access to Model Storage"
           panel.message = "Select the exact model storage folder configured in MyAgent. Access is temporary and used only for this import."
@@ -111,16 +96,24 @@ class AppDelegate: FlutterAppDelegate {
           panel.canChooseDirectories = true
           panel.allowsMultipleSelection = false
           panel.canCreateDirectories = false
-          panel.directoryURL = canonicalExpectedURL.deletingLastPathComponent()
-          panel.nameFieldStringValue = canonicalExpectedURL.lastPathComponent
+          panel.directoryURL = expectedURL.deletingLastPathComponent()
+          panel.nameFieldStringValue = expectedURL.lastPathComponent
           guard panel.runModal() == .OK, let selectedURL = panel.url else {
             result(nil)
             return
           }
+          guard selectedURL.startAccessingSecurityScopedResource() else {
+            result(FlutterError(
+              code: "managed_model_storage_access_denied",
+              message: "macOS did not grant MyAgent temporary access to the selected model storage folder.",
+              details: nil
+            ))
+            return
+          }
 
-          let canonicalSelectedPath = selectedURL.resolvingSymlinksInPath()
-            .standardizedFileURL.path
-          guard canonicalSelectedPath == canonicalExpectedURL.path else {
+          let selectedPath = selectedURL.standardizedFileURL.path
+          guard selectedPath == expectedURL.path else {
+            selectedURL.stopAccessingSecurityScopedResource()
             result(FlutterError(
               code: "managed_model_storage_selection_mismatch",
               message: "Select the exact model storage folder configured in MyAgent.",
@@ -128,10 +121,15 @@ class AppDelegate: FlutterAppDelegate {
             ))
             return
           }
-          guard selectedURL.startAccessingSecurityScopedResource() else {
+          var isDirectory: ObjCBool = false
+          guard FileManager.default.fileExists(
+            atPath: selectedURL.path,
+            isDirectory: &isDirectory
+          ), isDirectory.boolValue else {
+            selectedURL.stopAccessingSecurityScopedResource()
             result(FlutterError(
-              code: "managed_model_storage_access_denied",
-              message: "macOS did not grant MyAgent temporary access to the selected model storage folder.",
+              code: "managed_model_storage_unavailable",
+              message: "The selected model storage folder is unavailable.",
               details: nil
             ))
             return
