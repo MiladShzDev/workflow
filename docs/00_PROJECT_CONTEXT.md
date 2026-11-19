@@ -1,3 +1,10 @@
+## 2026-11-19 — Generic local model import focused validation (PARTIAL PASS)
+
+- Backend focused importer/API suite: **7 passed**; targeted Python compileall completed without errors (developer-reported).
+- Desktop focused native-inference service suite: **72 passed**. Scoped analyzer has **0 errors and 0 warnings**, with 29 info-level lints (developer-reported).
+- Formatter dry-run still flags three Dart files; Backend Ruff reports 24 findings. Neither check is marked PASS.
+- Picker API correction: `4f15ee09f7737eee9eec3550e88341654a0b9afa`. Backend path canonicalization correction: `3cd73baee8fc93a42776594cd043b1ae8740d1f1`.
+- macOS visual QA and actual local file/folder import remain pending. Generic packages are storage-imported, not universally runtime-enabled. See the local model lifecycle protocol, Desktop setup contract and Validation Log.
 ## 2026-11-19 — Generic local model import in Downloaded Models (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - **Load model from this computer** moved from Model Storage to Downloaded Models and now accepts a local model file or directory, packaged and streamed to managed storage without moving/deleting the source.
