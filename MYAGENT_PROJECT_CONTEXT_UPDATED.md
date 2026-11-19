@@ -1,3 +1,12 @@
+## 2026-11-19 — Generic local model import focused validation (PARTIAL PASS)
+
+- Developer-reported Backend: **7 focused tests passed** and targeted `compileall` succeeded.
+- Developer-reported Desktop: **72 focused tests passed**; scoped analyzer has no errors or warnings (29 info-level lints).
+- Formatter dry-run still flags three Dart files; Backend Ruff reports 24 findings. Neither check is marked PASS.
+- Picker correction commit: `4f15ee09f7737eee9eec3550e88341654a0b9afa`; Backend canonical-path correction: `3cd73baee8fc93a42776594cd043b1ae8740d1f1`.
+- macOS visual QA and real file/folder import remain pending. Imported generic packages remain runtime-unverified; no all-format inference support is implied. Details: `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md`, `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`, `docs/history/VALIDATION_LOG.md`.
+
+---
 ## 2026-11-19 — Generic local model import (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - **Load model from this computer** moved to Downloaded Models and now accepts local files or complete model folders.
