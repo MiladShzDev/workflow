@@ -11,13 +11,13 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 
-from agent.inference.models import ModelFormat, ModelInspection
 from agent.inference.gguf_artifacts import is_auxiliary_gguf_artifact
-from agent.inference.ollama_discovery import OllamaDiscoveryError, OllamaDiscoveryService
+from agent.inference.models import ModelFormat, ModelInspection
+from agent.inference.ollama_discovery import OllamaDiscoveryService
 from agent.inference.runtime import RuntimeRegistry
 from agent.inference.system_profiler import SystemProfiler
-from api.native_inference_dependencies import get_native_runtime_registry
 from api.local_client_auth import require_local_desktop_client
+from api.native_inference_dependencies import get_native_runtime_registry
 
 router = APIRouter(prefix="/api/v1/native-inference", tags=["native-inference"])
 _HF_DOWNLOAD_TOKEN_REFERENCE = "hugging_face:model_package_download:token"
@@ -44,7 +44,7 @@ def _get_hugging_face_download_token(*, required: bool = True) -> str | None:
 @router.get("/status")
 async def native_inference_status(
     request: Request,
-    registry: RuntimeRegistry = Depends(get_native_runtime_registry),
+    registry: RuntimeRegistry = Depends(get_native_runtime_registry),  # noqa: B008
 ):
     # Probe free space on the volume that will host app-managed models and runtimes.
     # The probe remains read-only and tolerates an unavailable/unsafe storage config.
@@ -158,7 +158,10 @@ async def managed_inference_storage_status():
 @router.post("/storage/path")
 async def update_managed_inference_storage_path(request: dict):
     """Persist a validated storage root without moving or deleting existing files."""
-    from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+    from agent.inference.managed_storage import (
+        ManagedInferenceStorage,
+        ManagedInferenceStorageError,
+    )
 
     if not isinstance(request, dict) or set(request) != {"app_state_root"}:
         raise HTTPException(status_code=422, detail={"code": "INVALID_STORAGE_PATH_REQUEST"})
@@ -378,8 +381,14 @@ async def list_managed_gguf_models():
 @router.put("/models/import", status_code=201)
 async def import_local_gguf_model(request: Request, filename: str = Query(..., min_length=5, max_length=200)):
     """Import a user-selected local GGUF stream without loading or enabling generation."""
-    from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
-    from agent.inference.local_model_importer import LocalGGUFImportError, LocalGGUFModelImporter
+    from agent.inference.local_model_importer import (
+        LocalGGUFImportError,
+        LocalGGUFModelImporter,
+    )
+    from agent.inference.managed_storage import (
+        ManagedInferenceStorage,
+        ManagedInferenceStorageError,
+    )
 
     try:
         storage = ManagedInferenceStorage.from_environment()
@@ -730,7 +739,10 @@ async def search_ollama_public_catalog(q: str = Query(..., min_length=2, max_len
 @router.post("/ollama/pull")
 async def pull_ollama_model(request: dict):
     """Explicitly pull a model through the local Ollama daemon, not into MYAGENT/models."""
-    from agent.inference.ollama_model_pull import OllamaModelPullError, OllamaModelPullService
+    from agent.inference.ollama_model_pull import (
+        OllamaModelPullError,
+        OllamaModelPullService,
+    )
 
     if not isinstance(request, dict) or set(request) != {"model", "consent_granted"}:
         raise HTTPException(status_code=422, detail={"code": "INVALID_OLLAMA_PULL_REQUEST"})
@@ -816,8 +828,8 @@ async def _run_registered_local_inference(request_id: str | None, operation):
     if request_id is None:
         return await operation()
 
-    from core.agent_container import container
     from agent.inference.request_cancellation import local_inference_cancellations
+    from core.agent_container import container
 
     task = asyncio.current_task()
     if task is None or not local_inference_cancellations.register(request_id, task):
@@ -1043,7 +1055,10 @@ def _read_local_operation_visual_evidence(
 @router.post("/ollama/generate")
 async def generate_with_local_ollama(request: dict):
     """Run local Ollama text, explicit ordinary-chat image, or Operation-bound vision inference."""
-    from agent.inference.ollama_inference import OllamaInferenceError, OllamaInferenceService
+    from agent.inference.ollama_inference import (
+        OllamaInferenceError,
+        OllamaInferenceService,
+    )
 
     if (
         not isinstance(request, dict)
@@ -1118,7 +1133,9 @@ async def generate_with_local_ollama(request: dict):
             )
             inference_prompt = request["prompt"]
             if disclosure_id is not None:
-                from agent.computer_use.data_envelope import MAX_COMPUTER_USE_TEXT_FILE_BYTES
+                from agent.computer_use.data_envelope import (
+                    MAX_COMPUTER_USE_TEXT_FILE_BYTES,
+                )
                 from core.agent_container import container
                 # Reject an oversized disclosure before its one-time claim. The
                 # release operation is at-most-once, so consuming an invalid
@@ -1210,7 +1227,7 @@ def _verify_bundled_runtime(registry: RuntimeRegistry):
 async def generate_with_local_gguf(
     payload: dict,
     request: Request,
-    registry: RuntimeRegistry = Depends(get_native_runtime_registry),
+    registry: RuntimeRegistry = Depends(get_native_runtime_registry),  # noqa: B008
 ):
     """Generate only through the verified llama.cpp executable inside this .app."""
     if (not isinstance(payload, dict) or set(payload) - {"model_path", "prompt", "max_tokens", "threads", "gpu_layers", "context_size", "computer_use_enabled", "provider_id", "conversation_id", "request_id"}
@@ -1265,7 +1282,7 @@ async def generate_with_local_gguf(
 async def generate_with_local_gguf_vision(
     payload: dict,
     request: Request,
-    registry: RuntimeRegistry = Depends(get_native_runtime_registry),
+    registry: RuntimeRegistry = Depends(get_native_runtime_registry),  # noqa: B008
 ):
     """Analyze one explicitly attached image with a verified local GGUF + mmproj."""
     allowed = {
@@ -1301,7 +1318,8 @@ async def generate_with_local_gguf_vision(
         provider_model_id=Path(payload["model_path"]).name if isinstance(payload["model_path"], str) else None,
     )
     from agent.inference.gguf_vision_inference import (
-        GGUFVisionInferenceError, GGUFVisionInferenceService,
+        GGUFVisionInferenceError,
+        GGUFVisionInferenceService,
     )
 
     async def run_inference():
@@ -1383,8 +1401,14 @@ async def review_hugging_face_model(
 
 async def _prepare_hugging_face_download(request: dict) -> tuple[Path, dict[str, str]]:
     """Validate explicit consent and source-pinned metadata before any transfer starts."""
-    from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
-    from agent.inference.hugging_face_review import HuggingFaceMetadataReviewService, HuggingFaceReviewError
+    from agent.inference.hugging_face_review import (
+        HuggingFaceMetadataReviewService,
+        HuggingFaceReviewError,
+    )
+    from agent.inference.managed_storage import (
+        ManagedInferenceStorage,
+        ManagedInferenceStorageError,
+    )
 
     required = {"repo_id", "revision", "filename", "expected_sha256", "consent_granted"}
     if not isinstance(request, dict) or set(request) != required:
@@ -1416,7 +1440,10 @@ async def _prepare_hugging_face_download(request: dict) -> tuple[Path, dict[str,
 @router.post("/hugging-face/download")
 async def download_hugging_face_model_artifact(request: dict):
     """Explicitly download one pinned HF artifact after consent and SHA-256 confirmation."""
-    from agent.inference.model_artifact_downloader import HuggingFaceModelArtifactDownloader, ModelArtifactDownloadError
+    from agent.inference.model_artifact_downloader import (
+        HuggingFaceModelArtifactDownloader,
+        ModelArtifactDownloadError,
+    )
     root, artifact = await _prepare_hugging_face_download(request)
     try:
         return await HuggingFaceModelArtifactDownloader().download(
@@ -1440,7 +1467,9 @@ async def download_hugging_face_model_artifact(request: dict):
 @router.post("/hugging-face/download-tasks", status_code=202)
 async def start_hugging_face_download_task(request: dict, http_request: Request):
     """Queue a consented, pinned download and return a task id for progress/cancellation."""
-    from agent.inference.hugging_face_download_tasks import HuggingFaceDownloadTaskManager
+    from agent.inference.hugging_face_download_tasks import (
+        HuggingFaceDownloadTaskManager,
+    )
 
     root, artifact = await _prepare_hugging_face_download(request)
     manager = getattr(http_request.app.state, "hugging_face_download_tasks", None)
@@ -1489,8 +1518,6 @@ async def get_hugging_face_download_task(task_id: str, http_request: Request):
 
 @router.delete("/hugging-face/download-tasks/{task_id}")
 async def cancel_hugging_face_download_task(task_id: str, http_request: Request):
-    from agent.inference.hugging_face_download_tasks import HuggingFaceDownloadTaskManager
-
     manager = getattr(http_request.app.state, "hugging_face_download_tasks", None)
     if manager is None:
         raise HTTPException(status_code=404, detail={"code": "MODEL_DOWNLOAD_TASK_NOT_FOUND"})
@@ -1508,7 +1535,9 @@ _hf_model_package_tasks = None
 def _get_hf_model_package_tasks():
     global _hf_model_package_tasks
     if _hf_model_package_tasks is None:
-        from agent.inference.hugging_face_model_package_tasks import HuggingFaceModelPackageTaskManager
+        from agent.inference.hugging_face_model_package_tasks import (
+            HuggingFaceModelPackageTaskManager,
+        )
         _hf_model_package_tasks = HuggingFaceModelPackageTaskManager()
     return _hf_model_package_tasks
 
@@ -1533,8 +1562,14 @@ async def _recover_hf_model_package_tasks():
 @router.post("/hugging-face/model-download-tasks", status_code=202)
 async def start_hugging_face_model_package_download(payload: dict):
     """Start/resume a complete reviewed package; one click is explicit package consent."""
-    from agent.inference.hugging_face_review import HuggingFaceMetadataReviewService, HuggingFaceReviewError
-    from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+    from agent.inference.hugging_face_review import (
+        HuggingFaceMetadataReviewService,
+        HuggingFaceReviewError,
+    )
+    from agent.inference.managed_storage import (
+        ManagedInferenceStorage,
+        ManagedInferenceStorageError,
+    )
 
     if not isinstance(payload, dict) or set(payload) - {"repo_id", "revision", "files", "consent_granted", "package_type"} or not {"repo_id", "revision", "files", "consent_granted"}.issubset(payload):
         raise HTTPException(status_code=422, detail={"code": "INVALID_MODEL_PACKAGE_REQUEST"})
