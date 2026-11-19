@@ -206,7 +206,7 @@ class LocalModelPackageImporter:
             return {
                 "status": "imported_digest_verified",
                 "package": {
-                    **marker,
+                    **{key: value for key, value in marker.items() if key != "files"},
                     "path": str(destination),
                     "display_name": archive_name[:-4],
                 },
