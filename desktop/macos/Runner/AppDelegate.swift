@@ -46,6 +46,7 @@ class AppDelegate: FlutterAppDelegate {
   private var backendChannel: FlutterMethodChannel?
   private var backendProcess: Process?
   private var localClientToken: String?
+  private var managedModelStorageAccesses: [String: URL] = [:]
   private let visualCaptureTasks = OperationVisualCaptureTaskRegistry()
 
   // Register against the actual Flutter engine created by MainFlutterWindow.
@@ -62,6 +63,105 @@ class AppDelegate: FlutterAppDelegate {
           result(try self?.resolveLocalClientToken())
         } catch {
           result(FlutterError(code: "local_client_auth_unavailable", message: "The local Desktop authentication token is unavailable.", details: nil))
+        }
+        return
+      }
+      if call.method == "beginManagedModelStorageAccess" {
+        guard let arguments = call.arguments as? [String: Any],
+              let expectedPath = arguments["expectedPath"] as? String,
+              expectedPath.hasPrefix("/") else {
+          result(FlutterError(
+            code: "managed_model_storage_path_invalid",
+            message: "The configured model storage path is invalid.",
+            details: nil
+          ))
+          return
+        }
+        Task { @MainActor [weak self] in
+          guard let self = self else {
+            result(FlutterError(
+              code: "managed_model_storage_unavailable",
+              message: "MyAgent is no longer available to grant model storage access.",
+              details: nil
+            ))
+            return
+          }
+          let expectedURL = URL(fileURLWithPath: expectedPath, isDirectory: true)
+            .standardizedFileURL
+          let canonicalExpectedURL = expectedURL.resolvingSymlinksInPath()
+            .standardizedFileURL
+          var isDirectory: ObjCBool = false
+          guard FileManager.default.fileExists(
+            atPath: canonicalExpectedURL.path,
+            isDirectory: &isDirectory
+          ), isDirectory.boolValue else {
+            result(FlutterError(
+              code: "managed_model_storage_unavailable",
+              message: "The configured model storage folder is unavailable.",
+              details: nil
+            ))
+            return
+          }
+
+          let panel = NSOpenPanel()
+          panel.title = "Grant MyAgent Access to Model Storage"
+          panel.message = "Select the exact model storage folder configured in MyAgent. Access is temporary and used only for this import."
+          panel.prompt = "Grant Access"
+          panel.canChooseFiles = false
+          panel.canChooseDirectories = true
+          panel.allowsMultipleSelection = false
+          panel.canCreateDirectories = false
+          panel.directoryURL = canonicalExpectedURL.deletingLastPathComponent()
+          panel.nameFieldStringValue = canonicalExpectedURL.lastPathComponent
+          guard panel.runModal() == .OK, let selectedURL = panel.url else {
+            result(nil)
+            return
+          }
+
+          let canonicalSelectedPath = selectedURL.resolvingSymlinksInPath()
+            .standardizedFileURL.path
+          guard canonicalSelectedPath == canonicalExpectedURL.path else {
+            result(FlutterError(
+              code: "managed_model_storage_selection_mismatch",
+              message: "Select the exact model storage folder configured in MyAgent.",
+              details: nil
+            ))
+            return
+          }
+          guard selectedURL.startAccessingSecurityScopedResource() else {
+            result(FlutterError(
+              code: "managed_model_storage_access_denied",
+              message: "macOS did not grant MyAgent temporary access to the selected model storage folder.",
+              details: nil
+            ))
+            return
+          }
+
+          let accessToken = UUID().uuidString
+          self.managedModelStorageAccesses[accessToken] = selectedURL
+          result(accessToken)
+        }
+        return
+      }
+      if call.method == "endManagedModelStorageAccess" {
+        guard let arguments = call.arguments as? [String: Any],
+              let accessToken = arguments["accessToken"] as? String,
+              accessToken.range(
+                of: "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$",
+                options: .regularExpression
+              ) != nil else {
+          result(false)
+          return
+        }
+        Task { @MainActor [weak self] in
+          guard let selectedURL = self?.managedModelStorageAccesses.removeValue(
+            forKey: accessToken
+          ) else {
+            result(false)
+            return
+          }
+          selectedURL.stopAccessingSecurityScopedResource()
+          result(true)
         }
         return
       }
@@ -461,6 +561,10 @@ class AppDelegate: FlutterAppDelegate {
 
   override func applicationWillTerminate(_ notification: Notification) {
     visualCaptureTasks.cancelAll()
+    for selectedURL in managedModelStorageAccesses.values {
+      selectedURL.stopAccessingSecurityScopedResource()
+    }
+    managedModelStorageAccesses.removeAll()
     if let process = backendProcess, process.isRunning {
       process.terminate()
       process.waitUntilExit()
