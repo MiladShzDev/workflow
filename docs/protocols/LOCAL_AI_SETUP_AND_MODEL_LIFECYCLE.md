@@ -1,3 +1,11 @@
+## 2026-11-19 — Local model ZIP integrity diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Desktop now runs macOS `/usr/bin/unzip -tqq` against the generated temporary ZIP before uploading it. A local integrity failure stops the upload and surfaces the unzip exit code and diagnostic text; the source model remains untouched.
+- Backend keeps `INVALID_MODEL_PACKAGE_ARCHIVE` for data that is not recognized as ZIP, and reports `CORRUPT_MODEL_PACKAGE_ARCHIVE` when ZIP parsing/extraction detects damaged archive data after the initial ZIP check.
+- Added an importer regression that corrupts a compressed ZIP payload while retaining its archive structure. Local Backend/Flutter tests, formatting/analyzer and real FLUX folder import remain pending; no end-to-end PASS is claimed.
+
+---
+
 ## 2026-11-19 — macOS sandbox boundary for local package staging (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - The Desktop importer stages its ZIP in the configured managed model root to avoid internal-disk pressure. Because Runner is App-Sandboxed, Terminal access to an external volume is not evidence that Runner can write there.
