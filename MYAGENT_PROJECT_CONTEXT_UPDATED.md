@@ -1107,3 +1107,9 @@ The latest developer run found that Flutter's `Semantics` widget does not expose
 - Developer pulled `main` through `0e9df9b41f65d01bd0b60fffead05889e449950a` and ran `flutter test test/native_inference_service_test.dart test/macos_permission_manifest_test.dart` from `desktop/`.
 - Exact terminal result: **78 tests passed** (`00:00 +78: All tests passed!`). The test-only fix initializes `TestWidgetsFlutterBinding` before MethodChannel messenger access.
 - This closes the focused two-file test gate only. Analyzer, formatter, macOS debug build, visual QA and real import from the external managed model volume remain pending. Evidence: `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-19 — Canonical managed model-root path correction
+
+- Fixed macOS canonical path handling for managed local image-folder discovery/activation and added a parent-directory alias regression test.
+- Initial developer-local focused validation exposed this issue and Ruff findings. Corrective commits are on `main`; the focused Backend suite and Ruff must be rerun before acceptance. See `docs/history/VALIDATION_LOG.md`.
+
