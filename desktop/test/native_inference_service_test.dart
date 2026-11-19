@@ -607,6 +607,43 @@ Return only the text actually captured by the trusted local observation mechanis
     expect(runnableModels.single['model_id'], 'downloaded.gguf');
   });
 
+  test('lists generic imported local model packages separately from runnable models', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/v1/native-inference/models/local-packages');
+      return http.Response(
+        jsonEncode({
+          'source_kind': 'managed_local_packages',
+          'generation_enabled': false,
+          'packages': [
+            {
+              'package_id': 'local-0123456789abcdef01234567',
+              'display_name': 'FLUX.2 Klein 4B',
+              'source_kind': 'local_package',
+              'status': 'imported_digest_verified',
+              'file_count': 5,
+              'total_size_bytes': 4096,
+              'generation_enabled': false,
+              'runtime_verified': false,
+              'path': '/app/models/local-packages/local-0123456789abcdef01234567',
+            },
+          ],
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+    final result = await NativeInferenceService.listManagedLocalModelPackages(
+      client: client,
+    );
+    expect(result['source_kind'], 'managed_local_packages');
+    expect(result['generation_enabled'], isFalse);
+    final packages = result['packages'] as List;
+    expect(packages, hasLength(1));
+    expect((packages.single as Map)['source_kind'], 'local_package');
+    expect((packages.single as Map)['runtime_verified'], isFalse);
+  });
+
   test(
     'sends only an explicitly approved text disclosure with its digest and request identity',
     () async {
