@@ -18,7 +18,6 @@ from agent.inference.image_generation_mlx import (
     MlxGenImageGenerationAdapter,
 )
 
-
 _FOLDER_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]{0,127}$")
 _MAX_FILES = 20_000
 _RESERVED_FOLDERS = {"local-packages"}
