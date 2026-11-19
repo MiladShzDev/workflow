@@ -1910,3 +1910,6 @@ The developer's `compileall` command produced no reported errors. The assistant 
   - Desktop: flutter analyze lib/screens/native_inference_screen.dart lib/screens/provider_panel.dart
   - Desktop focused Widget tests should cover unified inventory cards and metadata-only managed Provider rows; no such local execution evidence is recorded yet.
 - Real FLUX MLX-Gen preparation, generation/editing, transient asset save/reload, and full Backend/Desktop suites remain pending.
+
+
+- Follow-up source changes refresh all three managed inventories from the Downloaded Models refresh action and reject generic Provider API enable/edit attempts for metadata-only managed models. Additional focused regression: tests.test_provider_definition_api. Validation remains pending; include this module in the focused Backend command.
