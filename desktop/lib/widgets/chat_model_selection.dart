@@ -931,7 +931,7 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
   }
 }
 
-class ChatModelChip extends StatelessWidget {
+class ChatModelChip extends StatefulWidget {
   const ChatModelChip({
     super.key,
     required this.label,
@@ -952,72 +952,111 @@ class ChatModelChip extends StatelessWidget {
   final VoidCallback onRemove;
 
   @override
+  State<ChatModelChip> createState() => _ChatModelChipState();
+}
+
+class _ChatModelChipState extends State<ChatModelChip> {
+  bool _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
-    final color = specialty.color;
+    final color = widget.specialty.color;
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      button: onTap != null,
-      selected: active,
-      label: '$label, ${taskRoleSummary ?? specialty.label}',
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-            borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
-            onTap: enabled ? onTap : null,
-            child: AnimatedContainer(
-          duration: MyAgentTokens.animationStandard,
-          padding: const EdgeInsets.fromLTRB(11, 6, 5, 6),
-          decoration: BoxDecoration(
-            color: active ? color.withValues(alpha: 0.12) : Colors.transparent,
-            borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
-            border: Border.all(
-              color: color.withValues(alpha: active ? 0.95 : 0.58),
-              width: active ? 1.4 : 1,
-            ),
-            boxShadow: active
-                ? [BoxShadow(color: color.withValues(alpha: 0.22), blurRadius: 12)]
-                : const [],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(specialty.icon, size: 14, color: color),
-              const SizedBox(width: 6),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 190),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.94),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                        )),
-                    Text(taskRoleSummary ?? specialty.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: color, fontSize: 9)),
-                  ],
+      button: widget.onTap != null,
+      selected: widget.active,
+      label: '${widget.label}, ${widget.taskRoleSummary ?? widget.specialty.label}',
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+                onTap: widget.enabled ? widget.onTap : null,
+                child: AnimatedContainer(
+                  duration: MyAgentTokens.animationStandard,
+                  padding: const EdgeInsets.fromLTRB(11, 6, 11, 6),
+                  decoration: BoxDecoration(
+                    color: widget.active
+                        ? color.withValues(alpha: 0.12)
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(MyAgentTokens.radiusPill),
+                    border: Border.all(
+                      color: color.withValues(alpha: widget.active ? 0.95 : 0.58),
+                      width: widget.active ? 1.4 : 1,
+                    ),
+                    boxShadow: widget.active
+                        ? [
+                            BoxShadow(
+                              color: color.withValues(alpha: 0.22),
+                              blurRadius: 12,
+                            ),
+                          ]
+                        : const [],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(widget.specialty.icon, size: 14, color: color),
+                      const SizedBox(width: 6),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 190),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              widget.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.94),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              widget.taskRoleSummary ?? widget.specialty.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: color, fontSize: 9),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(width: 4),
-              IconButton(
-                key: ValueKey<String>('chat-model-chip-remove-$label'),
-                tooltip: 'Remove model from Chat',
-                visualDensity: VisualDensity.compact,
-                constraints: const BoxConstraints.tightFor(width: 24, height: 24),
-                padding: EdgeInsets.zero,
-                onPressed: enabled ? onRemove : null,
-                icon: Icon(Icons.close_rounded, size: 13, color: color),
-              ),
-            ],
-          ),
             ),
+            if (_hovered)
+              Positioned(
+                top: -7,
+                right: -6,
+                child: Material(
+                  color: Colors.black.withValues(alpha: 0.92),
+                  shape: const CircleBorder(),
+                  elevation: 3,
+                  child: IconButton(
+                    key: ValueKey<String>('chat-model-chip-remove-${widget.label}'),
+                    tooltip: 'Remove model from Chat',
+                    visualDensity: VisualDensity.compact,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 24,
+                      height: 24,
+                    ),
+                    padding: EdgeInsets.zero,
+                    onPressed: widget.enabled ? widget.onRemove : null,
+                    icon: Icon(Icons.close_rounded, size: 13, color: color),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
