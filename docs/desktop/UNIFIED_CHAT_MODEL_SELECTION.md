@@ -1,3 +1,7 @@
+### Selected Chat model-chip spacing refinement — 2026-11-19
+
+Increased the selected-model rail's top inset from 8 px to 14 px, adding 6 logical pixels between the glass Composer frame and the selected model chips. The rail remains a sibling below and outside the glass frame; horizontal/bottom insets, chip styling, wrapping, hover removal, semantics and Provider routing are unchanged. The focused Widget regression now requires at least 14 px of separation. Local formatter, focused test, scoped analyzer and macOS visual QA are pending.
+
 ### Selected Chat chip visual refinement — 2026-11-19
 
 Selected-model Composer chips use a 12 px corner radius and the exact `MyAgentTokens.glassFrame` fill used by the Composer glass frame. Specialty neon accents are removed from the chip fill, border and task-role text; the border uses `MyAgentTokens.glassBorder`, task-role text uses `MyAgentTokens.textSecondary`, and no chip shadow is rendered. The hover-only remove overlay remains unchanged; its close glyph uses the neutral secondary text token. Focused Widget assertions cover these visual tokens; local validation is pending.
