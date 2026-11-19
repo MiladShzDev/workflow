@@ -1686,3 +1686,11 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Developer pulled `d89b6266f`, formatting completed and the formatter check-only pass reported no changes. The focused Widget test failed to compile because Flutter's `Semantics` widget exposes its label through `properties.label`, not a direct `label` getter. Scoped analyzer reported the same single compile-time issue at test line 454.
 - Corrected the assertion to read `chipSemantics.properties.label`. The semantics container and explicit-child-node assertions remain unchanged.
 - **Status: developer-reported compile FAIL on `d89b6266f`; this property-access correction has not been run locally.** No PASS is claimed. Focused test and scoped analyzer revalidation pending.
+
+
+## 2026-11-19 — Remove icons from selected Chat model chips (LOCAL VALIDATION PENDING)
+
+- Removed the specialty icon from each selected-model Composer chip; the model name and task-role/specialty text remain. The hover-only upper-right remove overlay is unchanged.
+- Added a focused Widget regression asserting that the chip contains no `Icon` before hover, while retaining the existing hover reveal/exit and overlay-position assertions.
+- Production commit: `1d3371e1b63b1c7b6e195e78d319b4b1cfe53433`; test commit: `1793e928eb3cca5e41e7b3edb2de2f5c6a9e2f51`.
+- Local Dart formatting, focused Flutter test, scoped analyzer and macOS visual QA are pending. No validation PASS is claimed.
