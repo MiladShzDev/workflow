@@ -1,3 +1,8 @@
+## 2026-11-19 — Match selected Chat model chips to Composer glass styling
+
+- Increased chip radius to 12 px, matched the chip fill to `MyAgentTokens.glassFrame`, neutralized the outline/task-role text, and removed chip shadows.
+- Implementation: `02600c8b02e538437e9fd1a5a9d7dd4ef0e38fb5`; regression: `e841d589f4c2006f367a9f837e8f4aaaa9029d67`. Local validation pending.
+
 ## 2026-11-19 — Reduce selected Chat model chip rounding and glow
 
 - Changed chip corner radius to 6 logical pixels and reduced active neon shadow to 7% opacity with 4 px blur.
