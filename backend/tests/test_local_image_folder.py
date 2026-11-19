@@ -35,6 +35,7 @@ class LocalImageFolderTests(unittest.TestCase):
         self.assertEqual(len(candidates), 1)
         candidate = candidates[0]
         self.assertEqual(candidate["folder_id"], self.folder.name)
+        self.assertEqual(candidate["path"], str(self.folder.resolve()))
         self.assertEqual(candidate["source_kind"], "managed_model_folder")
         self.assertEqual(candidate["status"], "discovered_unverified")
         self.assertFalse(candidate["runtime_verified"])
