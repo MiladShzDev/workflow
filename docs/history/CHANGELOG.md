@@ -1,3 +1,11 @@
+## 2026-11-19 — Refresh downloaded image-model inventory when opening Chat Add Model
+
+- Fixed stale image-model inventory in the Chat picker: Add Model now refreshes Providers and the downloaded local image-generation inventory before constructing the selection dialog, then passes the newly returned image-model list into the dialog.
+- Added a Widget regression for the refresh callback and visibility of a refreshed FLUX-like folder model in Image generation & editing. The test harness uses a desktop-sized viewport so the specialty sidebar item is in the dialog's visible hit-test area.
+- Developer-local command `flutter test test/screens/agent_home_provider_selector_test.dart` passed **12/12 tests** on commit `4b4ff5f06c3c3859cb7912c338894ac87d2784c7`.
+- Production source commit: `65ead926220af8958b57e4bf95298d0e478191e4`; regression/harness commits: `00faf76ae6c0b6af2fda7b6d041adc3039c4580e`, `71e504615d3a1e15ad92cca974ba43a6f7b8b974`, `9c9f76a616228a52f90b920b55d15fad438e3c3e`, `c266c3d51ba283062e4307897d7d5fa9e5fb538f` and `4b4ff5f06c3c3859cb7912c338894ac87d2784c7`.
+- This PASS validates the focused Widget flow with a controlled fake inventory only. Actual Backend discovery of the user's FLUX folder, MLX-Gen capability activation, real generation/editing, asset save/reload and broader Desktop validation remain pending.
+
 ## 2026-11-19 — Focused Chat model/provider Flutter regression validation
 
 - Corrected the Vision Widget regression to scope specialty-label matching to the Vision sidebar and to verify the selected-model rail's vertical position below the Composer frame, matching the actual sibling layout. The stale Composer expectation for a non-existent `chat-image-generate` control was removed in the preceding test correction.
