@@ -1945,3 +1945,14 @@ These commands are acceptance requests only; they have not been run in the devel
 
 
 - The package inventory response now emits artifact_type=local_package explicitly; this is covered by the same focused local package API and provider reconciliation validation commands above. No local execution evidence is available yet.
+
+
+## 2026-11-19 — Unified local model inventory focused validation results
+
+- Developer-reported command: `.venv/bin/python -m unittest tests.test_local_model_provider_sync tests.test_local_model_package_api tests.test_local_image_folder tests.test_image_generation_api tests.test_native_inference_api tests.test_provider_definition_api -v` — **86 tests passed** (`Ran 86 tests ... OK`).
+- Developer-reported compile command completed with no output/errors: `.venv/bin/python -m compileall -q agent/inference/local_model_provider_sync.py agent/inference/local_image_folder.py api/native_inference.py api/image_generation.py api/provider_definitions.py tests/test_local_model_provider_sync.py tests/test_local_model_package_api.py tests/test_local_image_folder.py tests/test_provider_definition_api.py`.
+- Scoped Ruff initially reported import-formatting issues. After source corrections, the developer pulled `6b31f0f1a2a996b10bc1dd32d1f77f4cd82a25c3` and reran the full scoped command over all nine implementation/test paths. Exact terminal result: **All checks passed!**.
+- Developer-reported `flutter test test/screens/provider_panel_dynamic_test.dart` passed **10/10 tests** (`00:01 +10: All tests passed!`).
+- Scoped `flutter analyze lib/screens/native_inference_screen.dart lib/screens/provider_panel.dart test/screens/provider_panel_dynamic_test.dart` reported **2 warnings and 4 infos**, with no errors: two unused image-generation state fields, one local variable eligible for `final`, curly-brace style, and two interpolation style suggestions. These diagnostics remain to be cleaned up.
+- `dart format --output=none --set-exit-if-changed ...` reported that `native_inference_screen.dart`, `provider_panel.dart` and `provider_panel_dynamic_test.dart` would change. Since `--output=none` was used, no formatting changes were written. Formatter gate remains **not passed**.
+- **Status:** Backend focused tests, compileall, scoped Ruff and focused Provider-panel Widget tests PASS based on developer-reported output. Desktop formatter gate remains failing; analyzer has warnings/infos. Full Desktop suite, macOS visual QA and actual FLUX task-runtime/generation acceptance remain pending. This record does not claim end-to-end completion.
