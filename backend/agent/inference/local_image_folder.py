@@ -17,7 +17,6 @@ from agent.inference.image_generation_mlx import (
     MlxGenError,
     MlxGenImageGenerationAdapter,
 )
-from agent.inference.managed_storage import ManagedInferenceStorage
 
 
 _FOLDER_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]{0,127}$")
