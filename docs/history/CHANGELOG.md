@@ -1,3 +1,11 @@
+## 2026-11-19 — Local model ZIP diagnostics validated locally (FOCUSED PASS; FLUX import pending)
+
+- Developer-local Backend package suite: **8 passed**; targeted Python `compileall` completed without errors.
+- Developer-local Desktop focused suites: **78 passed**. Scoped analyzer reports **0 errors, 0 warnings and 2 info-level lints** in `native_inference_screen.dart`.
+- The new corrupt-payload regression passes. Real import of the external-volume FLUX folder and end-to-end storage/runtime verification remain pending. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-19 — Improve local model ZIP failure diagnostics
 
 - Desktop validates the generated ZIP with `unzip -tqq` before upload and surfaces local integrity diagnostics without sending a bad archive to Backend.
