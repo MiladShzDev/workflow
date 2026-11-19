@@ -387,7 +387,26 @@ void main() {
       'vision': 'local-vision',
     });
     expect(selected, containsAll(['local-model', 'local-vision']));
-    expect(find.byKey(const ValueKey<String>('chat-selected-model-rail')), findsOneWidget);
+    final selectedModelRail = find.byKey(
+      const ValueKey<String>('chat-selected-model-rail'),
+    );
+    final glassComposerFrame = find.byKey(
+      const ValueKey<String>('chat-composer-frame'),
+    );
+    expect(selectedModelRail, findsOneWidget);
+    expect(
+      find.descendant(
+        of: glassComposerFrame,
+        matching: selectedModelRail,
+      ),
+      findsNothing,
+      reason: 'Selected model chips must remain outside the glass Composer frame',
+    );
+    expect(
+      tester.getRect(selectedModelRail).bottom,
+      lessThanOrEqualTo(tester.getRect(glassComposerFrame).top),
+      reason: 'Selected model chips must appear above the glass Composer frame',
+    );
     expect(find.text('Qwen2.5 7B'), findsOneWidget);
     expect(find.text('Gemma 3 4B'), findsOneWidget);
     final visionModelChip = tester.widget<ChatModelChip>(
