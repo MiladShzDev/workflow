@@ -6063,3 +6063,9 @@ The developer's latest run on `d89b6266f` found a test compilation error because
 
 - Developer-reported test run passed the remove-overlay geometry assertion but failed because a screen-global text finder found the Provider's configured display name outside the selected Composer chips. Scoped the raw repository/projector filename assertions to `chat-selected-model-rail`, matching the actual chip-display requirement without forbidding Provider picker content.
 - Test-only commit: `abd540ee471901d43f76ea984a699d376d09b296`. Focused test, formatter and analyzer rerun are pending; no PASS is claimed.
+
+## 2026-11-19 — Chat model picker semantics-handle teardown follow-up
+
+- Developer-reported focused test on `1896901dd` reached teardown after 10 passing tests but failed because the Agent Home Provider-selector Widget retained an active `SemanticsHandle`.
+- The test inspects `Semantics` widget properties directly and no longer uses a semantics-tree finder. Removed the unnecessary `tester.ensureSemantics()` handle and teardown registration; production UI is unchanged.
+- Test-only commit: `4ed920d5a797f484e22acdf6dd03907cc0a9cec1`. Local formatter, focused test and scoped analyzer revalidation are pending; no PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
