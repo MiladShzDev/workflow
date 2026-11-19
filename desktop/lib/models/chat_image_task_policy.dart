@@ -12,7 +12,7 @@ class ChatImageTaskPolicy {
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
     if (normalized.isEmpty ||
-        RegExp(r'^(?:how|why|what|when|where)\\b').hasMatch(normalized) ||
+        RegExp(r'^(?:how|why|what|when|where)\b').hasMatch(normalized) ||
         RegExp(r'^(?:چطور|چگونه|روش|راهنمایی)').hasMatch(normalized)) {
       return null;
     }
