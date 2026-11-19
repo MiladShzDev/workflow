@@ -1,3 +1,7 @@
+## 2026-11-19 — Final import-spacing adjustment
+
+- Applied a final Ruff-oriented import-spacing normalization in `backend/agent/inference/local_image_folder.py` (`57d42641e8e36754305cb80b32ec339b0e68e3cc`). The isolated canonical-path symlink fixture is committed. Developer-local tests, compileall and Ruff rerun remain pending.
+
 ## 2026-11-19 — Canonical-path test fixture and Ruff correction follow-up
 
 - Developer rerun after the prior import-spacing change: 21/22 focused Backend tests passed; the canonical-path alias regression errored with `FileExistsError` because its fixed symlink path collided under the shared temporary parent. Ruff continued to report `I001`; targeted `compileall` emitted no error output.
