@@ -1165,3 +1165,11 @@ The latest developer run found that Flutter's `Semantics` widget does not expose
 - Source is committed on main under ADR-090. Local Backend/Flutter validation, formatter/analyzer, macOS visual QA and real FLUX generation/editing remain pending. See docs/history/VALIDATION_LOG.md.
 
 - The generic Provider API also blocks enabling or editing managed entries while their runtime remains unverified; metadata discovery cannot be used to bypass runtime admission.
+
+
+## 2026-11-19 — Unified local model inventory validation status
+
+- Developer-reported Backend focused suite: **86/86 tests passed**; compileall completed cleanly; scoped Ruff returned **All checks passed!** after final import-spacing correction `6b31f0f1a2a996b10bc1dd32d1f77f4cd82a25c3`.
+- Focused Provider-panel Flutter Widget test: **10/10 passed**.
+- Scoped Flutter analyzer has no errors, but 2 warnings and 4 infos remain. Dart formatter check-only reported three files needing formatting and did not write changes. These Desktop quality gates are not yet clean.
+- Full Desktop suite, macOS visual QA and real FLUX runtime acceptance remain pending. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
