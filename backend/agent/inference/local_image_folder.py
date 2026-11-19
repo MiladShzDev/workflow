@@ -161,6 +161,7 @@ def discover_local_image_folders(model_root: Path) -> list[dict[str, Any]]:
                 "revision": revision,
                 "folder_id": folder.name,
                 "display_name": folder.name,
+                "path": str(_path),
                 "format": "MLX local folder",
                 "artifact_type": "local_image_folder",
                 "source_kind": "managed_model_folder",
