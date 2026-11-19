@@ -466,6 +466,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _localModelImportMessage = null;
     });
     Directory? temporaryDirectory;
+    String? managedStorageAccessToken;
     try {
       final choice = await showDialog<String>(
         context: context,
@@ -529,6 +530,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           throw StateError('Choose a model folder that does not contain MYAGENT managed model storage.');
         }
       }
+      managedStorageAccessToken =
+          await NativeInferenceService.beginManagedModelStorageAccess(
+        expectedPath: managedModelRoot,
+      );
+      if (managedStorageAccessToken == null) return;
       temporaryDirectory = await Directory(managedModelRoot).createTemp('.myagent-local-model-import-');
       final sourceName = sourcePath.split(Platform.pathSeparator).where((part) => part.isNotEmpty).last;
       final normalizedName = sourceName.replaceAll(RegExp(r'[^A-Za-z0-9._ -]'), '_').trim();
@@ -568,9 +574,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         }
       } catch (_) {
         // A failed temporary-archive cleanup must not leave the import control locked.
-      } finally {
-        if (mounted) setState(() => _importingLocalModel = false);
       }
+      try {
+        if (managedStorageAccessToken != null) {
+          await NativeInferenceService.endManagedModelStorageAccess(
+            managedStorageAccessToken,
+          );
+        }
+      } catch (_) {
+        // The native host also releases outstanding scopes on application exit.
+      }
+      if (mounted) setState(() => _importingLocalModel = false);
     }
   }
 
