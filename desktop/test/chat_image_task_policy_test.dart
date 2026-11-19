@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('ChatImageTaskPolicy', () {
-    test('classifies explicit English and Persian image-generation commands', () {
+    test(
+      'classifies explicit English and Persian image-generation commands',
+      () {
       expect(
         ChatImageTaskPolicy.classifyPrompt('Create an image of a red fox'),
         'generate',
@@ -12,11 +14,14 @@ void main() {
         ChatImageTaskPolicy.classifyPrompt('یک تصویر از روباه قرمز بساز'),
         'generate',
       );
-    });
+      },
+    );
 
     test('classifies image edits only when the prompt requests an edit', () {
       expect(
-        ChatImageTaskPolicy.classifyPrompt('Edit this photo to remove the background'),
+        ChatImageTaskPolicy.classifyPrompt(
+          'Edit this photo to remove the background',
+        ),
         'edit',
       );
       expect(
@@ -35,7 +40,9 @@ void main() {
       );
     });
 
-    test('does not route image analysis or explanatory questions to image generation', () {
+    test(
+      'does not route image analysis or explanatory questions to image generation',
+      () {
       expect(
         ChatImageTaskPolicy.classifyPrompt('Describe this image'),
         isNull,
@@ -50,7 +57,8 @@ void main() {
         ),
         isNull,
       );
-    });
+      },
+    );
 
     test('Auto selects generation only when there is no source image', () {
       expect(
