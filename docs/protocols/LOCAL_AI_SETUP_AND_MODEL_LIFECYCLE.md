@@ -1,3 +1,10 @@
+## 2026-11-19 — Generic local model import focused validation (PARTIAL PASS; macOS manual QA pending)
+
+- Developer-reported local Backend validation after commit `3cd73baee8fc93a42776594cd043b1ae8740d1f1`: `python -m unittest discover -s tests -p 'test_local_model_package*.py' -v` — **7 tests passed**; targeted `compileall` completed without errors.
+- Developer-reported Desktop validation after picker API correction commit `4f15ee09f7737eee9eec3550e88341654a0b9afa`: `flutter test test/native_inference_service_test.dart` — **72 tests passed**; scoped `flutter analyze` reported **0 errors and 0 warnings**, with 29 informational lints.
+- The formatter dry-run still reports three files as needing formatting. Backend Ruff reports 24 findings across the requested files. These checks are not recorded as passing.
+- macOS visual QA and an actual file/folder import through Downloaded Models remain pending. Generic non-GGUF packages remain runtime-unverified and this validation does not establish inference readiness.
+- Picker uses the `file_picker 12.1.2` top-level `FilePicker.getDirectoryPath()` and `FilePicker.pickFile()` APIs; the previous `FilePicker.platform` calls were incompatible.
 ## 2026-11-19 — Generic local model file/folder import (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - The **Load model from this computer** action belongs to **Downloaded Models**, not Model Storage. Model Storage remains responsible for configuring and preparing the private storage root.
