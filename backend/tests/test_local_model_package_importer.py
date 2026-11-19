@@ -50,6 +50,8 @@ class LocalModelPackageImporterTests(unittest.TestCase):
             self.assertEqual(marker["source_kind"], "local_package")
             self.assertEqual(marker["status"], "imported_digest_verified")
             self.assertEqual(marker["file_count"], 3)
+            self.assertEqual(len(marker["manifest_sha256"]), 64)
+            self.assertTrue(all(len(entry["sha256"]) == 64 for entry in marker["files"]))
             self.assertFalse(result["generation_enabled"])
             self.assertFalse(result["model_loaded"])
             self.assertFalse(result["source_file_deleted"])
