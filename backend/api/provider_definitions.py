@@ -5,9 +5,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from agent.providers.capability_profile_service import (
-    default_capability_profile_service,
-)
+from agent.providers.capability_profile_service import default_capability_profile_service
 from agent.providers.models import ProviderDefinition, ProviderType
 from core.agent_container import container
 
