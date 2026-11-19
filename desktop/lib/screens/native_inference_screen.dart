@@ -1646,6 +1646,22 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 ],
               );
             }
+            if (model['provider_id'] is String) {
+              final capabilities = (model['detected_capabilities'] as List?)
+                      ?.whereType<String>()
+                      .toList(growable: false) ??
+                  const <String>[];
+              final specialty = capabilities.isEmpty
+                  ? 'Specialty unknown'
+                  : capabilities.join(', ');
+              return Tooltip(
+                message: 'Automatically registered in Local Providers. Runtime compatibility remains unverified.',
+                child: Text(
+                  'Local Provider registered · $specialty · runtime unverified',
+                  style: const TextStyle(fontSize: 11, color: MyAgentTokens.textSecondary),
+                ),
+              );
+            }
             if (model['artifact_type'] == 'local_folder') {
               final inventoryComplete = model['inventory_complete'] == true;
               return Tooltip(
