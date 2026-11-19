@@ -98,6 +98,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(selectedModel, 'local-image-model');
     expect(
+      find.byKey(
+        const ValueKey<String>('chat-model-chip-image-local-image-model'),
+      ),
+      findsOneWidget,
+    );
+    expect(
       tester.widget<IconButton>(
         find.byKey(const ValueKey<String>('chat-image-generate')),
       ).onPressed,
