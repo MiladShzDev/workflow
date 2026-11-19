@@ -1,3 +1,9 @@
+## 2026-11-19 — Selected Chat model chip presentation
+
+- Selected-model Composer chips show no specialty icon; model name and task-role/specialty text remain. The remove action is still a hover-only upper-right overlay.
+- Implementation: `1d3371e1b63b1c7b6e195e78d319b4b1cfe53433`; regression test: `1793e928eb3cca5e41e7b3edb2de2f5c6a9e2f51`.
+- Local focused test, formatter, analyzer and macOS visual QA are pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-19 — Show Chat model-chip close action only on hover
 - Source commit: `8b2e9b54459e0e38df4133f52c6ad834cd8d3cd6`; regression test commit: `650f200f077175dea94baf8a7280a4be8454f76c`.
 
