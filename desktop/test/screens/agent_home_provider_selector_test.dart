@@ -233,8 +233,6 @@ void main() {
   });
 
   testWidgets('chat model picker groups capabilities and adds removable specialty chips', (tester) async {
-    final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
     final view = tester.view;
     final oldSize = view.physicalSize;
     final oldRatio = view.devicePixelRatio;
