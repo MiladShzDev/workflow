@@ -339,6 +339,79 @@ async def import_local_gguf_model(request: Request, filename: str = Query(..., m
         raise HTTPException(status_code=exc.status_code, detail={"code": exc.code.upper()}) from exc
 
 
+@router.get("/models/local-packages")
+async def list_managed_local_model_packages():
+    """List imported generic local packages without treating them as runnable models."""
+    import json
+    from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+
+    try:
+        root = ManagedInferenceStorage.from_environment().model_root.resolve(strict=True)
+        packages_root = root / "local-packages"
+        if packages_root.is_symlink() or not packages_root.is_dir() or packages_root.resolve(strict=True) != packages_root:
+            return {"source_kind": "managed_local_packages", "packages": [], "generation_enabled": False}
+        packages = []
+        for package_dir in sorted(packages_root.iterdir(), key=lambda item: item.name.casefold()):
+            if package_dir.is_symlink() or not package_dir.is_dir():
+                continue
+            marker_path = package_dir / ".myagent-local-package.json"
+            if marker_path.is_symlink() or not marker_path.is_file():
+                continue
+            try:
+                marker = json.loads(marker_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if (
+                not isinstance(marker, dict)
+                or marker.get("schema_version") != 1
+                or marker.get("source_kind") != "local_package"
+                or marker.get("status") != "imported_digest_verified"
+                or marker.get("package_id") != package_dir.name
+                or marker.get("generation_enabled") is not False
+            ):
+                continue
+            packages.append({
+                **marker,
+                "path": str(package_dir),
+                "display_name": package_dir.name,
+                "runtime_verified": False,
+                "generation_enabled": False,
+            })
+        return {"source_kind": "managed_local_packages", "packages": packages, "generation_enabled": False}
+    except (OSError, RuntimeError, ValueError, ManagedInferenceStorageError) as exc:
+        raise HTTPException(status_code=503, detail={"code": "MODEL_STORE_NOT_READY"}) from exc
+
+
+@router.put("/models/packages/import", status_code=201)
+async def import_local_model_package(request: Request, filename: str = Query(..., min_length=5, max_length=200)):
+    """Import a ZIP model file/folder package without loading or enabling inference."""
+    from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+    from agent.inference.local_model_package_importer import (
+        LocalModelPackageImportError,
+        LocalModelPackageImporter,
+    )
+
+    try:
+        storage = ManagedInferenceStorage.from_environment()
+        root = storage.model_root.resolve(strict=True)
+        if storage.model_root.is_symlink() or not root.is_dir() or root != storage.model_root:
+            raise ManagedInferenceStorageError("unsafe_model_store_root")
+    except (OSError, RuntimeError, ValueError, ManagedInferenceStorageError) as exc:
+        raise HTTPException(status_code=503, detail={"code": "MODEL_STORE_NOT_READY"}) from exc
+
+    raw_length = request.headers.get("content-length")
+    try:
+        content_length = int(raw_length) if raw_length is not None else None
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"code": "INVALID_CONTENT_LENGTH"}) from exc
+    try:
+        return await LocalModelPackageImporter().import_stream(
+            request.stream(), archive_name=filename, model_store_root=root, content_length=content_length,
+        )
+    except LocalModelPackageImportError as exc:
+        raise HTTPException(status_code=exc.status_code, detail={"code": exc.code.upper()}) from exc
+
+
 @router.get("/ollama/models")
 async def list_local_ollama_models():
     """List models already present in a loopback Ollama service; never pull or generate."""
