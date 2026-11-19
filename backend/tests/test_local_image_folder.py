@@ -1,0 +1,102 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+from agent.inference.image_generation_mlx import MlxGenError
+from agent.inference.local_image_folder import (
+    ManagedFolderMlxGenImageGenerationAdapter,
+    discover_local_image_folders,
+)
+
+
+class LocalImageFolderTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name) / "models"
+        self.root.mkdir()
+        self.folder = self.root / "FLUX.2-klein-4B"
+        self.folder.mkdir()
+        (self.folder / "config.json").write_text(
+            json.dumps({"model_type": "flux", "architectures": ["FluxTransformer2DModel"]}),
+            encoding="utf-8",
+        )
+        (self.folder / "model.safetensors").write_bytes(b"safe-tensors-placeholder")
+        self.storage = SimpleNamespace(model_root=self.root)
+        self.adapter = ManagedFolderMlxGenImageGenerationAdapter(self.storage)
+
+    def tearDown(self):
+        self.temporary.cleanup()
+
+    def test_discovers_direct_local_image_folder_without_enabling_generation(self):
+        candidates = discover_local_image_folders(self.root)
+        self.assertEqual(len(candidates), 1)
+        candidate = candidates[0]
+        self.assertEqual(candidate["folder_id"], self.folder.name)
+        self.assertEqual(candidate["source_kind"], "managed_model_folder")
+        self.assertEqual(candidate["status"], "discovered_unverified")
+        self.assertFalse(candidate["runtime_verified"])
+        self.assertFalse(candidate["generation_enabled"])
+        self.assertTrue(candidate["revision"].isalnum())
+        resolved, manifest, model_id, stat_fingerprint = self.adapter._resolve_model(
+            candidate["repo_id"], candidate["revision"], verify_hashes=True,
+        )
+        self.assertEqual(resolved, self.folder)
+        self.assertEqual(model_id, candidate["model_id"])
+        self.assertEqual(len(manifest["files"]), 2)
+        self.assertEqual(len(stat_fingerprint), 64)
+
+    def test_rejects_traversal_and_mismatched_folder_revision(self):
+        for repo_id, revision in (
+            ("local-folder:../outside", "0" * 40),
+            ("local-folder:" + self.folder.name, "0" * 40),
+        ):
+            with self.subTest(repo_id=repo_id), self.assertRaises(MlxGenError):
+                self.adapter._resolve_model(repo_id, revision)
+
+    def test_ignores_hidden_reserved_and_hugging_face_package_directories(self):
+        hidden = self.root / ".hidden-model"
+        hidden.mkdir()
+        reserved = self.root / "local-packages"
+        reserved.mkdir()
+        completed = self.root / "hf-package"
+        completed.mkdir()
+        (completed / ".myagent-package-complete.json").write_text("{}", encoding="utf-8")
+        self.assertEqual(
+            [item["folder_id"] for item in discover_local_image_folders(self.root)],
+            [self.folder.name],
+        )
+
+    def test_rejects_missing_config_or_safetensors(self):
+        (self.folder / "config.json").unlink()
+        with self.assertRaisesRegex(MlxGenError, "IMAGE_MODEL_FOLDER_INCOMPLETE"):
+            self.adapter._resolve_model(
+                "local-folder:" + self.folder.name,
+                __import__("hashlib").sha1(self.folder.name.encode()).hexdigest(),
+            )
+
+    def test_rejects_symlinked_model_files_and_directories(self):
+        outside = Path(self.temporary.name) / "outside.safetensors"
+        outside.write_bytes(b"not-in-model-root")
+        (self.folder / "weights-link.safetensors").symlink_to(outside)
+        with self.assertRaisesRegex(MlxGenError, "IMAGE_MODEL_FOLDER_UNSAFE"):
+            self.adapter._resolve_model(
+                "local-folder:" + self.folder.name,
+                __import__("hashlib").sha1(self.folder.name.encode()).hexdigest(),
+            )
+
+    def test_does_not_follow_symlinked_model_folder(self):
+        outside = Path(self.temporary.name) / "outside-model"
+        outside.mkdir()
+        (outside / "config.json").write_text("{}", encoding="utf-8")
+        (outside / "weights.safetensors").write_bytes(b"weights")
+        link = self.root / "linked-model"
+        link.symlink_to(outside, target_is_directory=True)
+        self.assertNotIn("linked-model", {
+            item["folder_id"] for item in discover_local_image_folders(self.root)
+        })
+
+
+if __name__ == "__main__":
+    unittest.main()
