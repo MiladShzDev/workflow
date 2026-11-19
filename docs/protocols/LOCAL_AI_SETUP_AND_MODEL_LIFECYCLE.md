@@ -275,3 +275,5 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Local executi
 
 
 **Implementation follow-up (2026-11-19):** Additional hardening added atomic directory publication, per-file extraction off the async event loop, free-space admission, typed insufficient-storage errors, reserved-marker isolation and package-inventory file/size checks. Latest source tip: `5e5320a12028c3e112db2d42569bdccd6aa48745`. Local validation remains pending.
+
+- Local-package GGUF inventory now associates nested projector sidecars with the inspected main GGUF candidates in the same imported package. This preserves explicit projector pairing for local imports. Latest source tip: `d37057a0ea6bc417cc39ae6ae6c72907d0081b64`; local validation remains pending.
