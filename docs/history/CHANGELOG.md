@@ -1,3 +1,12 @@
+## 2026-11-19 — Discover manually copied model folders
+
+- Added read-only discovery of direct model directories under the configured managed model root and display them in Downloaded Models with a runtime-unverified status.
+- Added a Downloaded Models refresh control. Discovery does not import, modify, hash, activate or enable generation for copied folders; symlinks are not followed and file scanning is capped at 20,000 entries.
+- Backend/API, Desktop and regression source commits: `11ffc6ee21d20eb1158695a4271aeeec20334b4d`, `76a5a8f239347f5a20ad4d641106a7f6e09b490e`, `f99fc8406e37608080001906e9387dfe45f9a9b7`, `cd8969bb7e3e1c269a6da0ee1506bb75ea9d376b`, `1802b6bd9f950056154885eff90cf99e12ac4ca5`, `1992138d45f76047ac79373f18ae71a001f392bc`, `572f9d7ac1ece9526f652d734d65757eae782fbb`.
+- Local validation and manual FLUX folder visibility verification remain pending.
+
+---
+
 ## 2026-11-19 — Expand local model ZIP preflight diagnostics
 
 - Replaced quiet ZIP testing with diagnostic `unzip -t` and expose captured stdout/stderr, exit code and archive byte size on failure (diagnostic tail capped at 4,000 characters).
