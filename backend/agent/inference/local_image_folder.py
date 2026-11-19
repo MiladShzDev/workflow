@@ -62,8 +62,11 @@ def _inventory_folder(
         has_config = False
         has_weights = False
         total_bytes = 0
+        def fail_walk(error: OSError) -> None:
+            raise error
+
         for current, directories, filenames in os.walk(
-            resolved_folder, topdown=True, followlinks=False,
+            resolved_folder, topdown=True, onerror=fail_walk, followlinks=False,
         ):
             current_path = Path(current)
             safe_directories: list[str] = []
