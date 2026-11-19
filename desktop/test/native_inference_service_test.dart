@@ -53,6 +53,69 @@ Future<void> _initializeLocalBackendAuthForTest() async {
 }
 
 void main() {
+  group('Managed model storage sandbox access', () {
+    const channel = MethodChannel('com.myagent/backend-supervisor');
+
+    test('requests the exact configured root and releases the scoped token', () async {
+      final calls = <MethodCall>[];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+        calls.add(call);
+        if (call.method == 'beginManagedModelStorageAccess') {
+          return '12345678-1234-1234-1234-123456789ABC';
+        }
+        if (call.method == 'endManagedModelStorageAccess') return true;
+        return null;
+      });
+      addTearDown(
+        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(channel, null),
+      );
+
+      final token = await NativeInferenceService.beginManagedModelStorageAccess(
+        expectedPath: '/Volumes/SSD/myagent/models',
+      );
+      expect(token, '12345678-1234-1234-1234-123456789ABC');
+      await NativeInferenceService.endManagedModelStorageAccess(token!);
+
+      expect(calls.map((call) => call.method), [
+        'beginManagedModelStorageAccess',
+        'endManagedModelStorageAccess',
+      ]);
+      expect(calls.first.arguments, {
+        'expectedPath': '/Volumes/SSD/myagent/models',
+      });
+      expect(calls.last.arguments, {
+        'accessToken': '12345678-1234-1234-1234-123456789ABC',
+      });
+    });
+
+    test('returns null when the user cancels the native folder panel', () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (_) async => null);
+      addTearDown(
+        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(channel, null),
+      );
+
+      expect(
+        await NativeInferenceService.beginManagedModelStorageAccess(
+          expectedPath: '/Volumes/SSD/myagent/models',
+        ),
+        isNull,
+      );
+    });
+
+    test('rejects relative storage paths before invoking the native channel', () {
+      expect(
+        () => NativeInferenceService.beginManagedModelStorageAccess(
+          expectedPath: 'relative/models',
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
+
   group('ComputerUseRequestPromptRegistry', () {
     test(
       'rejects new sessions at capacity without evicting active context',
