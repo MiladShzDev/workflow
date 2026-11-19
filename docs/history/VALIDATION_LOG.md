@@ -1934,3 +1934,6 @@ flutter test test/screens/provider_panel_dynamic_test.dart
 ```
 
 These commands are acceptance requests only; they have not been run in the developer's local macOS environment. No validation PASS is recorded.
+
+
+- The package inventory response now emits artifact_type=local_package explicitly; this is covered by the same focused local package API and provider reconciliation validation commands above. No local execution evidence is available yet.
