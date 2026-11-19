@@ -1,3 +1,11 @@
+## 2026-11-19 — ZIP preflight focused validation
+
+- Developer-local `flutter test test/native_inference_service_test.dart test/macos_permission_manifest_test.dart`: **78 tests passed**.
+- Developer-local `flutter analyze lib/screens/native_inference_screen.dart`: 0 errors, 0 warnings and 2 informational lints.
+- Real external-volume FLUX folder import remains pending; the focused test result is not an end-to-end import PASS.
+
+---
+
 ## 2026-11-19 — Validate generated ZIP before local model upload (LOCAL VALIDATION PENDING)
 
 - After `ditto` creates the temporary package, Desktop runs `/usr/bin/unzip -tqq` before opening the Backend upload stream. Invalid local archives are rejected before the potentially large upload, with the unzip exit code and stderr included in the UI error.
