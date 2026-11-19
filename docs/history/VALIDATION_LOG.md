@@ -1,3 +1,14 @@
+## 2026-11-19 — Generic local model import focused validation (PARTIAL PASS; manual QA pending)
+
+- Repository revision pulled by developer: picker correction `4f15ee09f7737eee9eec3550e88341654a0b9afa`; Backend path canonicalization `3cd73baee8fc93a42776594cd043b1ae8740d1f1`.
+- Backend command: `.venv/bin/python -m unittest discover -s tests -p 'test_local_model_package*.py' -v` — **7 tests passed**.
+- Backend command: `.venv/bin/python -m compileall -q agent/inference/local_model_package_importer.py api/native_inference.py tests/test_local_model_package_importer.py tests/test_local_model_package_api.py` — completed without reported errors.
+- Backend command: `.venv/bin/ruff check agent/inference/local_model_package_importer.py api/native_inference.py tests/test_local_model_package_importer.py tests/test_local_model_package_api.py` — **FAIL: 24 findings** (21 marked auto-fixable). This is not recorded as a lint PASS; findings include import ordering/unused imports and B008 dependency defaults in the scoped API module.
+- Desktop command: `flutter test test/native_inference_service_test.dart` — **72 tests passed**.
+- Desktop command: `flutter analyze lib/screens/native_inference_screen.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart` — **0 errors, 0 warnings, 29 info-level lints**.
+- Desktop command: `dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart` — reports all three files as needing formatting; formatter gate is not PASS.
+- **Overall status: PARTIAL PASS.** Focused functional tests and Python compilation passed. Formatting and Ruff did not pass. macOS UI visual QA and actual local file/folder import (including source preservation and resulting Downloaded Models inventory) remain pending. No runtime support is claimed for arbitrary model formats.
+
 ## 2026-11-19 — Increase spacing above selected Chat model chips (LOCAL VALIDATION PENDING)
 
 - Increased `chat-selected-model-rail` top padding from 8 to 14 logical pixels (+6 px); left/right/bottom padding and Composer/chip behavior are unchanged.
