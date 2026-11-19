@@ -23,7 +23,7 @@ class ChatImageTaskPolicy {
       r'\bturn\s+(?:it|this|the image|the photo)\s+into\b',
     ).hasMatch(normalized);
     final explicitPersianEdit = RegExp(
-      r'(?:عکس|تصویر|پس‌زمینه|زمینه|سوژه|شخص).{0,40}(?:ویرایش|اصلاح|تغییر|تبدیل|بهبود|روشن‌تر|تیره‌تر|برش|حذف|جایگزین|محو)'
+      r'(?:عکس|تصویر|پس‌زمینه|زمینه|سوژه|شخص).{0,40}(?:ویرایش|ادیت|اصلاح|تغییر|تبدیل|بهبود|روشن‌تر|تیره‌تر|برش|حذف|جایگزین|محو|عوض)'
       r'|(?:ویرایش|اصلاح|تغییر|تبدیل|بهبود|روشن‌تر|تیره‌تر|برش|حذف|جایگزین|محو).{0,40}(?:عکس|تصویر|پس‌زمینه|زمینه|سوژه|شخص)',
     ).hasMatch(normalized);
     final contextualEdit = hasSourceImage &&
@@ -33,7 +33,7 @@ class ChatImageTaskPolicy {
               r'\b(?:make\s+it|change\s+it|turn\s+it)\b',
             ).hasMatch(normalized) ||
             RegExp(
-              r'(?:روشن‌تر|تیره‌تر|واضح‌تر|شفاف‌تر|برش|حذف|جایگزین|تغییرش|تبدیلش|بهبودش).{0,30}(?:کن|بده|کنید)|'
+              r'(?:روشن‌تر|تیره‌تر|واضح‌تر|شفاف‌تر|برش|حذف|جایگزین|تغییرش|تبدیلش|بهبودش|عوضش|عوض).{0,30}(?:کن|بده|کنید)|'
               r'(?:کن|بده|کنید).{0,30}(?:روشن‌تر|تیره‌تر|واضح‌تر|شفاف‌تر)',
             ).hasMatch(normalized));
     if (explicitEdit || explicitPersianEdit || contextualEdit) return 'edit';
