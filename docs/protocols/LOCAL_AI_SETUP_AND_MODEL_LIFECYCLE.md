@@ -348,3 +348,5 @@ Implementation commit: `2fe375dec54bde272ba9f12934512b6ca45f1a49`. Local executi
 - Both local ZIP import and manual copy into the managed model root converge on the same inventory reconciliation. Payload files remain read-only during discovery and registration.
 - Security remains fail-closed: symlinked model roots are rejected, paths must resolve to existing managed artifacts, config metadata is bounded and JSON-object-only, and imported-package traversal/size/integrity checks remain in force.
 - Local validation is pending. Required focused checks: tests.test_local_model_provider_sync, tests.test_local_model_package_api, tests.test_local_image_folder, tests.test_image_generation_api, tests.test_native_inference_api; then targeted compileall/Ruff and Desktop formatter/analyzer/widget tests. Real FLUX runtime activation, generation/editing and asset lifecycle remain separate acceptance gates.
+
+- Backend also rejects generic Provider API edit/enable requests for managed definitions whose runtime_state is unverified. This prevents an API caller from bypassing the Desktop guard and attempting to activate a metadata-only entry.
