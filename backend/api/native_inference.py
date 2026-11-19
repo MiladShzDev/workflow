@@ -427,7 +427,7 @@ async def list_managed_local_model_packages():
             packages.append({
                 **marker,
                 "path": str(package_dir),
-                "display_name": package_dir.name,
+                "display_name": marker.get("display_name", package_dir.name),
                 "runtime_verified": False,
                 "generation_enabled": False,
             })
