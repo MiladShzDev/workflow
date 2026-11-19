@@ -3400,52 +3400,6 @@ class AgentHome extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (selectedProviderIds.isNotEmpty)
-          Padding(
-            key: const ValueKey<String>('chat-selected-model-rail'),
-            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: providers
-                  .where((provider) =>
-                      selectedProviderIds.contains(
-                        provider['id']?.toString(),
-                      ))
-                  .map((provider) {
-                    final providerId = provider['id']?.toString() ?? '';
-                    final assignedRoles = selectedProviderByTask.entries
-                        .where((entry) => entry.value == providerId)
-                        .map((entry) => entry.key)
-                        .toList(growable: false);
-                    final specialty = ChatModelSpecialty.all.firstWhere(
-                      (item) => item.id == (assignedRoles.contains('vision')
-                          ? 'vision'
-                          : 'text'),
-                    );
-                    final taskRoleSummary = assignedRoles
-                        .map((role) => role == 'vision'
-                            ? 'Image understanding'
-                            : 'Text & conversation')
-                        .join(' · ');
-                    return ChatModelChip(
-                      key: ValueKey<String>('chat-model-chip-$providerId'),
-                      label: _providerModelLabel(provider),
-                      specialty: specialty,
-                      taskRoleSummary: taskRoleSummary,
-                      active: true,
-                      enabled: !taskRunning,
-                      onTap: null,
-                      onRemove: () {
-                        final next = Map<String, String>.from(selectedProviderByTask)
-                          ..removeWhere((task, id) => id == providerId);
-                        onSelectedProviderByTaskChanged?.call(next);
-                      },
-                    );
-                  })
-                  .toList(growable: false),
-            ),
-          ),
         Container(
           key: const ValueKey<String>('chat-composer-frame'),
           padding: const EdgeInsets.all(6),
@@ -3823,6 +3777,52 @@ class AgentHome extends StatelessWidget {
             ],
           ),
         ),
+        if (selectedProviderIds.isNotEmpty)
+          Padding(
+            key: const ValueKey<String>('chat-selected-model-rail'),
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: providers
+                  .where((provider) =>
+                      selectedProviderIds.contains(
+                        provider['id']?.toString(),
+                      ))
+                  .map((provider) {
+                    final providerId = provider['id']?.toString() ?? '';
+                    final assignedRoles = selectedProviderByTask.entries
+                        .where((entry) => entry.value == providerId)
+                        .map((entry) => entry.key)
+                        .toList(growable: false);
+                    final specialty = ChatModelSpecialty.all.firstWhere(
+                      (item) => item.id == (assignedRoles.contains('vision')
+                          ? 'vision'
+                          : 'text'),
+                    );
+                    final taskRoleSummary = assignedRoles
+                        .map((role) => role == 'vision'
+                            ? 'Image understanding'
+                            : 'Text & conversation')
+                        .join(' · ');
+                    return ChatModelChip(
+                      key: ValueKey<String>('chat-model-chip-$providerId'),
+                      label: _providerModelLabel(provider),
+                      specialty: specialty,
+                      taskRoleSummary: taskRoleSummary,
+                      active: true,
+                      enabled: !taskRunning,
+                      onTap: null,
+                      onRemove: () {
+                        final next = Map<String, String>.from(selectedProviderByTask)
+                          ..removeWhere((task, id) => id == providerId);
+                        onSelectedProviderByTaskChanged?.call(next);
+                      },
+                    );
+                  })
+                  .toList(growable: false),
+            ),
+          ),
       ],
     );
   }
