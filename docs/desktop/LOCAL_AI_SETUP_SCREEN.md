@@ -1,3 +1,12 @@
+## 2026-11-19 — Move local model import to Downloaded Models (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Moved **Load model from this computer** out of **Model Storage** and into **Downloaded Models**. Model Storage continues to configure the model root and create the managed storage directories.
+- The action offers file or folder selection. Desktop rejects symlinks and special filesystem entries, packages the selected source using macOS `ditto`, writes the temporary archive under the managed model volume to avoid consuming the internal system disk, and streams the archive to Backend.
+- Downloaded Models lists the imported package as **Imported · runtime not verified**. A package is not automatically added as a Chat Provider or selected for image generation. Nested GGUF files can enter the Chat inventory only after Backend GGUF metadata inspection.
+- The source file/folder is never moved or deleted. Temporary archive data is removed after the request completes or fails.
+- Backend importer, API, inventory, Flutter service and screen changes are committed on `main`; local Python/Flutter validation and macOS visual QA remain pending. No PASS is claimed.
+
+---
 ## 2026-11-18 — Provider sidebar validation failure and follow-up
 
 - First developer-reported local run on sidebar revision `72ea61451` exposed Flutter ink-splash assertions for candidate ListTiles: their colored card `DecoratedBox` was between the nearest Material and the ListTile.
