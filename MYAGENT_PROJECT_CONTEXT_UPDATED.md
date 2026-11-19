@@ -1,3 +1,11 @@
+## 2026-11-19 — Local model ZIP diagnostic focused validation (PASS; actual FLUX import pending)
+
+- Developer-local Backend package tests: **8 passed**; targeted Python `compileall` completed without errors.
+- Developer-local Desktop focused native-inference and macOS permission tests: **78 passed**. Scoped analyzer reports **0 errors, 0 warnings, 2 info-level lints** in `native_inference_screen.dart`.
+- The ZIP-corruption regression passes locally. Real external-volume FLUX folder import, managed-storage inventory and source-preservation verification, and runtime activation are still pending. Details: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-19 — Local model ZIP integrity diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Desktop validates the generated macOS model ZIP with `/usr/bin/unzip -tqq` before uploading. Local archive failures now stop before transfer and expose the unzip exit code/diagnostic.
