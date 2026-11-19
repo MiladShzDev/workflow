@@ -6051,3 +6051,9 @@ The developer's rerun on `987f621c5` still could not locate the chip through `fi
 ### Chat chip semantics property access correction — 2026-11-18
 
 The developer's latest run on `d89b6266f` found a test compilation error because the label is exposed through `Semantics.properties.label`, not `Semantics.label`. Corrected the regression assertion accordingly; local focused test and scoped analyzer revalidation pending. No PASS claimed.
+
+
+## 2026-11-19 — Selected Chat chip remove-overlay alignment follow-up
+
+- Developer-reported focused Flutter test reached the hover remove-control geometry assertion but measured its right edge at 735.5, below the required threshold of >739.5. Shifted the hover-only overlay 8 logical pixels outward to align it with the chip's upper-right corner.
+- Production commit: `35c6948af8df237a913ed7134a628c1183bfbfc2`. Local formatter, focused test and scoped analyzer revalidation are pending; no PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
