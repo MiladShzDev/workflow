@@ -403,9 +403,9 @@ void main() {
       reason: 'Selected model chips must remain outside the glass Composer frame',
     );
     expect(
-      tester.getRect(selectedModelRail).bottom,
-      lessThanOrEqualTo(tester.getRect(glassComposerFrame).top),
-      reason: 'Selected model chips must appear above the glass Composer frame',
+      tester.getRect(selectedModelRail).top,
+      greaterThanOrEqualTo(tester.getRect(glassComposerFrame).bottom),
+      reason: 'Selected model chips must appear below the glass Composer frame',
     );
     expect(find.text('Qwen2.5 7B'), findsOneWidget);
     expect(find.text('Gemma 3 4B'), findsOneWidget);
