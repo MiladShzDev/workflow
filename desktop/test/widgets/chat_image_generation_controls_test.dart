@@ -18,7 +18,6 @@ void main() {
     view.devicePixelRatio = 1;
     final controller = TextEditingController();
     addTearDown(controller.dispose);
-    var generateCalls = 0;
     var reuseCalls = 0;
     String? selectedModel;
 
@@ -50,7 +49,6 @@ void main() {
             onImageModelChanged: (value) => rebuild(
               () => selectedModel = value,
             ),
-            onGenerateImage: () => generateCalls++,
             onChooseSavedImage: () => reuseCalls++,
           ),
         ),
@@ -63,10 +61,8 @@ void main() {
       findsNothing,
     );
     expect(
-      tester.widget<IconButton>(
-        find.byKey(const ValueKey<String>('chat-image-generate')),
-      ).onPressed,
-      isNull,
+      find.byKey(const ValueKey<String>('chat-image-generate')),
+      findsNothing,
     );
     await tester.tap(find.byKey(const ValueKey<String>('chat-add-model')));
     await tester.pump(const Duration(milliseconds: 500));
@@ -104,15 +100,13 @@ void main() {
       findsOneWidget,
     );
     expect(
-      tester.widget<IconButton>(
-        find.byKey(const ValueKey<String>('chat-image-generate')),
-      ).onPressed,
-      isNotNull,
-    );
-    await tester.tap(
       find.byKey(const ValueKey<String>('chat-image-generate')),
+      findsNothing,
     );
-    expect(generateCalls, 1);
+    expect(
+      find.byKey(const ValueKey<String>('chat-image-reuse-saved')),
+      findsOneWidget,
+    );
     await tester.tap(
       find.byKey(const ValueKey<String>('chat-image-reuse-saved')),
     );
