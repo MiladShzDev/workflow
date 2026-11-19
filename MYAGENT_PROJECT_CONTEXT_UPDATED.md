@@ -1,3 +1,8 @@
+## 2026-11-19 — Compact selected Chat model chips
+- Reduced chip corner radius to 6 logical pixels and subdued the active neon shadow to 7% opacity / 4 px blur. Border, text and hover-only remove action remain unchanged.
+- Source commit: `56d58388fb069acf5f84527e5feea49c856d40ec`; regression test commit: `3d38d542ebe5b7e0cbee89dec80e0da43adb1f1d`.
+- Local formatter, focused Widget test, scoped analyzer and macOS visual QA are pending; no validation PASS is claimed.
+
 ## 2026-11-19 — Remove icons from selected Chat model chips
 - Selected-model Composer chips now show the model name and task-role/specialty text without an icon. The hover-only upper-right remove overlay is preserved.
 - Source commit: `1d3371e1b63b1c7b6e195e78d319b4b1cfe53433`; regression test commit: `1793e928eb3cca5e41e7b3edb2de2f5c6a9e2f51`.
