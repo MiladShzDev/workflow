@@ -352,6 +352,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       final raw = result['packages'];
       if (!mounted || raw is! List) return;
       setState(() {
+        _localModelImportError = null;
         _managedLocalPackages = raw.whereType<Map>().map((item) {
           final package = Map<String, dynamic>.from(item);
           final packageId = package['package_id']?.toString() ?? 'local-package';
