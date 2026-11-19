@@ -1,3 +1,10 @@
+## 2026-11-19 — Manually managed MLX image-folder activation (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Chat → Add Model → Image generation & editing now includes eligible model folders copied directly into the managed model root. The existing Hugging Face package path remains supported.
+- Backend uses a folder-derived identity, validates the local MLX model layout and requires explicit MLX-Gen text-to-image capability probing before activation. Generate/Edit revalidate the folder inventory. No absolute path is accepted from Desktop and no source model file is moved or rewritten.
+- ADR-089 and contracts: `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`, `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md`, `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`.
+- Implementation commits and required local validation commands are recorded in `docs/history/VALIDATION_LOG.md`. **Local validation and real FLUX runtime acceptance remain pending.**
+
 ## 2026-11-19 — Manually copied model-folder discovery (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Downloaded Models now has source support to discover direct child folders inside the configured managed model root and display them as **Folder detected · runtime not verified**. A refresh control re-queries the folder and GGUF inventories.
