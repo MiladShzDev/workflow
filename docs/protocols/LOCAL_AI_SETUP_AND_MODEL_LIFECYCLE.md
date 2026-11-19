@@ -1,3 +1,11 @@
+## 2026-11-19 — macOS sandbox boundary for local package staging (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- The Desktop importer stages its ZIP in the configured managed model root to avoid internal-disk pressure. Because Runner is App-Sandboxed, Terminal access to an external volume is not evidence that Runner can write there.
+- Immediately before staging, the native host presents an `NSOpenPanel` for the configured model root. Only the exact standardized configured folder is accepted. The selected URL is security-scoped before any filesystem probe or write; a wrong selection is released and rejected, and cancellation aborts without creating an archive.
+- The temporary security scope spans archive creation, `ditto`, Backend upload and archive cleanup. Flutter releases it in `finally`; the native host also releases outstanding scopes on app termination. Tokens are in-memory only.
+- Debug and Release both declare `com.apple.security.files.user-selected.read-write`; App Sandbox remains enabled. No persistent bookmark, Full Disk Access request or broad volume entitlement is introduced.
+- This change does not alter Backend package validation, atomic publication, package identity, runtime verification or source-preservation semantics. Developer-local tests and manual macOS import QA remain pending.
+
 ## 2026-11-19 — Generic local model import focused validation (PARTIAL PASS; macOS manual QA pending)
 
 - Developer-reported local Backend validation after commit `3cd73baee8fc93a42776594cd043b1ae8740d1f1`: `python -m unittest discover -s tests -p 'test_local_model_package*.py' -v` — **7 tests passed**; targeted `compileall` completed without errors.
