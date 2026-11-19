@@ -1828,3 +1828,14 @@ The developer's `compileall` command produced no reported errors. The assistant 
 - Exact terminal result: `00:00 +78: All tests passed!` — **78 tests passed, no failures**.
 - The initial run on the preceding source revision exposed two test setup errors: `TestDefaultBinaryMessengerBinding.instance` was accessed before Flutter test binding initialization. Test-only fix initializes `TestWidgetsFlutterBinding.ensureInitialized()` at the start of `main()`; commit `0e9df9b41f65d01bd0b60fffead05889e449950a`.
 - Evidence is developer-reported terminal output. This closes only the two-file focused Flutter test gate. Analyzer, formatter, macOS debug build, visual QA and an actual import from the external managed model volume remain pending; no end-to-end import PASS is claimed.
+
+
+## 2026-11-19 — Local image-folder validation failure and canonical-path correction
+
+- User-executed Backend command: `.venv/bin/python -m unittest tests.test_local_image_folder tests.test_image_generation_mlx tests.test_image_generation_api -v`.
+- Evidence: 21 tests ran; 4 failures and 1 error in the new local-folder suite. Existing MLX adapter and image API tests passed. Failures shared one root cause: the implementation rejected a model-root path when `Path.resolve()` returned a canonical macOS path different from its lexical `/var` alias. This prevented discovery and caused subsequent validation assertions to report the wrong error.
+- User-executed compileall completed without reported errors.
+- User-executed Ruff reported two issues: import sorting (`I001`) and unnecessary UTF-8 argument to `str.encode` (`UP012`). The `UP012` issue was corrected in source. Import sorting still requires confirmation from the next local Ruff run.
+- Correction commits: canonical path handling `b56178502bfe5f3f0d6f116a373fe2c3063672db`; canonical-path alias regression `586c7d0622bdaf8ca49eb31f42e56c6036988fb2`, refined test fixture `301e438863fb98d565488f8ed6dfe631714ec38b`.
+- **Status: FAIL — initial local validation.** Corrective source is committed; rerun the focused suite and Ruff before considering this batch accepted. Real MLX-Gen capability activation and FLUX generation/edit acceptance remain unverified.
+
