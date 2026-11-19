@@ -106,14 +106,17 @@ void main() {
       );
     });
 
-    test('rejects relative storage paths before invoking the native channel', () {
-      expect(
-        () => NativeInferenceService.beginManagedModelStorageAccess(
-          expectedPath: 'relative/models',
-        ),
-        throwsArgumentError,
-      );
-    });
+    test(
+      'rejects relative storage paths before invoking the native channel',
+      () async {
+        await expectLater(
+          NativeInferenceService.beginManagedModelStorageAccess(
+            expectedPath: 'relative/models',
+          ),
+          throwsArgumentError,
+        );
+      },
+    );
   });
 
   group('ComputerUseRequestPromptRegistry', () {
