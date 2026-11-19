@@ -1047,3 +1047,9 @@
 - Removed two duplicated orphan code tails after the complete `NativeInferenceService` class. The repeated malformed UUID validation fragment caused Dart parsing to fail and generated cascading static-member errors.
 - The existing model-storage MethodChannel and scoped-access methods remain in the class. Source correction commit: `57667c486aebf93d509174a760f985b3120c0797`.
 - Developer-local Flutter revalidation and macOS external-volume import are pending; no validation PASS is claimed.
+
+
+## 2026-11-19 — Managed model storage sandbox bridge focused tests pass
+
+- Corrected the focused test harness to initialize Flutter's test binding before accessing the MethodChannel binary messenger. Test-only commit: `0e9df9b41f65d01bd0b60fffead05889e449950a`.
+- Developer-reported local command `flutter test test/native_inference_service_test.dart test/macos_permission_manifest_test.dart` passed **78/78 tests**. This is focused test evidence only; analyzer, formatter, macOS build and actual external-volume import remain pending. See `docs/history/VALIDATION_LOG.md`.
