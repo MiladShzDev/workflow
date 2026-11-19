@@ -231,6 +231,7 @@ async def list_managed_gguf_models():
                     or completion_marker.is_symlink() or not completion_marker.is_file()
                 ):
                     continue
+                package_model_ids = []
                 for current_dir, directory_names, filenames in os.walk(payload_root, topdown=True, followlinks=False):
                     current_path = Path(current_dir)
                     directory_names[:] = sorted(
@@ -248,8 +249,10 @@ async def list_managed_gguf_models():
                                 continue
                             metadata = GGUFMetadataParser().parse(resolved)
                             relative = resolved.relative_to(payload_root.resolve(strict=True)).as_posix()
+                            model_id = f"{package_dir.name}:{relative}"
+                            package_model_ids.append(model_id)
                             models.append({
-                                "model_id": f"{package_dir.name}:{relative}",
+                                "model_id": model_id,
                                 "path": str(resolved),
                                 "size_bytes": resolved.stat().st_size,
                                 "source_kind": "local_package",
@@ -270,6 +273,9 @@ async def list_managed_gguf_models():
                             })
                         except (GGUFParseError, OSError, RuntimeError, ValueError):
                             continue
+                if package_model_ids:
+                    package_root = package_dir.resolve(strict=True)
+                    package_projector_associations[package_root] = package_model_ids
 
         # Package directories are visible only after the downloader atomically writes
         # its completion marker; partial files and manifests are never inventory entries.
