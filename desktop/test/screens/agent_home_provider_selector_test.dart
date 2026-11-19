@@ -799,11 +799,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(imageInventoryRefreshes, 1);
-    await tester.tap(
-      find.byKey(
-        const ValueKey<String>('model-specialty-sidebar-image'),
-      ),
+    final imageSidebarItem = find.byKey(
+      const ValueKey<String>('model-specialty-sidebar-image'),
     );
+    await tester.ensureVisible(imageSidebarItem);
+    await tester.tap(imageSidebarItem);
     await tester.pump(const Duration(milliseconds: 250));
 
     expect(
