@@ -1,3 +1,10 @@
+## 2026-11-19 — Unified local-model validation follow-up (corrections committed; rerun pending)
+
+- Developer-reported initial focused Backend suite: 85/86 tests passed; the single failure was a macOS lexical path comparison (/var vs /private/var). The regression now compares canonical resolved paths.
+- Fixed the new reconciliation module's import separator and removed the obsolete standalone image-model section from Downloaded Models.
+- Correction commits: 693b63766d3d3a7e8acebb2b728a5c06bf9d8fa7, 7cd655c0ae3b5ce08b85f444b59ba8c8482a29e6, a2319d07f9a8eb68f5ce8c7cfd087d45d39b5a53.
+- The focused Flutter test passed 10/10 before the final cleanup. Ruff and formatter remain failing from the supplied run; post-correction validation is pending. Real FLUX runtime activation/generation/editing remains unverified. See docs/history/VALIDATION_LOG.md.
+
 ## 2026-11-19 — Chat Add Model image-inventory refresh regression PASS
 
 - Add Model now refreshes the downloaded local image-generation inventory before opening the picker, avoiding a stale image-model list.
