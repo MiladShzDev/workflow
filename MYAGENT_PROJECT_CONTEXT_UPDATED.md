@@ -1,3 +1,7 @@
+## 2026-11-19 — Ruff I001 exact separator correction
+
+- Latest developer-local run: **22/22 focused Backend tests passed** and targeted `compileall` emitted no errors; Ruff continued to report `I001`. Source inspection identified the remaining discrepancy precisely: two blank lines after the final import where Ruff expected one. Removed the extra blank line in commit `9db50ea6231425221a3e2855a4d968c2040e4d16`. Post-correction local rerun remains pending.
+
 ## 2026-11-19 — Final import-spacing adjustment
 
 - Applied a final Ruff-oriented import-spacing normalization in `backend/agent/inference/local_image_folder.py` (`57d42641e8e36754305cb80b32ec339b0e68e3cc`). The isolated canonical-path symlink fixture is committed. Developer-local tests, compileall and Ruff rerun remain pending.
