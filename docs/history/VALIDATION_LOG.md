@@ -2,7 +2,7 @@
 
 - Moved `chat-selected-model-rail` from the glass frame's child Column to a sibling above `chat-composer-frame`. Selected models now render outside the glass surface; model chip content, wrapping, accessibility labels and remove callbacks are unchanged.
 - Added Widget assertions that the rail is not a descendant of the glass frame and its bottom edge is no lower than the frame's top edge.
-- Source commit: `36c27e1df636ff72c402ec50e38f2cbaba295f8d`; test commit: `daada2552ee60017624eb692f5bf2c70617e02f5`.
+- Implementation commit: `36c27e1df636ff72c402ec50e38f2cbaba295f8d`; final source-formatting commits: `faf0c00a97f2cff1c7a4f3479186e7a3da825ba1`, `6721395086fa83c1d8097c4c5c0d5f9d96f969ea`; test commit: `daada2552ee60017624eb692f5bf2c70617e02f5`.
 - **Status: source and regression committed; local validation pending.** No PASS is claimed. Run from `desktop/`:
   - `dart format --output=none --set-exit-if-changed lib/main.dart test/screens/agent_home_provider_selector_test.dart`
   - `flutter test test/screens/agent_home_provider_selector_test.dart`
