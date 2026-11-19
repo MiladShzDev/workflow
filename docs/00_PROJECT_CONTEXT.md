@@ -6196,3 +6196,9 @@ The developer's latest run on `d89b6266f` found a test compilation error because
 - Focused Provider-panel Flutter Widget test: **10/10 passed**.
 - Scoped Flutter analyzer: no errors, but 2 warnings and 4 infos remain. Dart formatter check-only reported three files needing formatting and did not write changes. These Desktop quality gates are not yet clean.
 - Full Desktop suite, macOS visual QA and real FLUX runtime acceptance remain pending. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-19 — Desktop formatter/analyzer status
+
+- Developer formatted the three unified local inventory Desktop files; check-only formatter rerun reported **3 files, 0 changed**.
+- Scoped analyzer: **0 errors, 2 warnings, 15 infos**. Unused image-generation fields and style/maintainability infos remain. Formatted local changes have not yet been synchronized to `main`; rerun focused Provider-panel Widget test after formatting. Full Desktop suite, macOS visual QA and real FLUX runtime acceptance remain pending. Evidence: `docs/history/VALIDATION_LOG.md`.
