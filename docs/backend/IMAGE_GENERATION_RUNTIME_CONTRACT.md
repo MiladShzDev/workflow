@@ -72,6 +72,20 @@ The 8 GiB floor is a conservative admission floor, not a promise that every mode
 - Output is written only to a private temporary directory below app state, decoded/validated by the existing `ChatAssetManager`, and registered as a transient `purpose=generated` asset with request/conversation ownership. If the PNG exceeds the ChatAssetManager byte limit, it is normalized to WebP before registration.
 - Generation does not persist the image. Existing authenticated Chat Asset save flow remains the only path to durable storage.
 
+
+## Manually managed local model folders
+
+The image inventory also discovers direct child folders copied into the configured managed model root. This path is intended for local MLX model layouts that are compatible with the pinned MLX-Gen 0.38.0 CLI; it is not a universal model-format adapter.
+
+- Discovery requires a root `config.json` containing a JSON object and at least one non-empty `.safetensors` file. It is read-only and does not hash, move, rewrite or delete model content.
+- Hidden/reserved directories, completed Hugging Face package folders, symlinks, special files and paths outside the canonical model root are rejected. Recursive inventory is capped at 20,000 regular files.
+- The API returns a stable folder-derived `repo_id=local-folder:<folder-name>` and deterministic 40-character synthetic revision. Desktop uses the existing exact repo/revision activation payload; it never submits an absolute model path.
+- Activation resolves the folder again under the managed root, validates its inventory and asks the pinned runtime for explicit `text-to-image` support. Only that runtime probe can admit the candidate; listing alone remains `generation_enabled=false`.
+- The activation fingerprint binds sorted relative file names, sizes, mtime/ctime and inode. Generation and editing re-inventory the same folder and reject a changed fingerprint. Both paths share the existing adapter and process lock.
+- Hugging Face manifest-backed model activation remains unchanged. Unsupported or incomplete folder layouts fail closed.
+
+**Validation:** Regression source covers direct-folder discovery, stable identity, traversal/revision mismatch, hidden/reserved/package exclusions, incomplete layouts and symlink rejection. Local Backend test execution, compile checks and real FLUX activation/generation/editing remain pending. This is not an end-to-end acceptance claim.
+
 ## API surface
 
 | Method | Route | Purpose |
