@@ -451,14 +451,18 @@ void main() {
       MyAgentTokens.textSecondary,
     );
     final visionChipRect = tester.getRect(visionChipFinder);
-    await tester.sendMouseMove(visionChipRect.center);
+    final mouse = await tester.createGesture(
+      kind: PointerDeviceKind.mouse,
+    );
+    await mouse.addPointer(location: visionChipRect.center);
+    await mouse.moveTo(visionChipRect.center);
     await tester.pump();
     final visionRemoveButton = find.byTooltip('Remove model from Chat').first;
     expect(visionRemoveButton, findsOneWidget);
     final removeRect = tester.getRect(visionRemoveButton);
     expect(removeRect.top, lessThan(visionChipRect.top + 8));
     expect(removeRect.right, greaterThan(visionChipRect.right - 8));
-    await tester.sendMouseMove(const Offset(-100, -100));
+    await mouse.moveTo(const Offset(-100, -100));
     await tester.pump();
     expect(find.byTooltip('Remove model from Chat'), findsNothing);
     final visionModelChip = tester.widget<ChatModelChip>(
@@ -543,7 +547,7 @@ void main() {
     var removableChip = find.byKey(
       const ValueKey<String>('chat-model-chip-local-model'),
     );
-    await tester.sendMouseMove(tester.getRect(removableChip).center);
+    await mouse.moveTo(tester.getRect(removableChip).center);
     await tester.pump();
     await tester.tap(find.byTooltip('Remove model from Chat').first);
     await tester.pump();
@@ -552,7 +556,7 @@ void main() {
     removableChip = find.byKey(
       const ValueKey<String>('chat-model-chip-local-vision'),
     );
-    await tester.sendMouseMove(tester.getRect(removableChip).center);
+    await mouse.moveTo(tester.getRect(removableChip).center);
     await tester.pump();
     await tester.tap(find.byTooltip('Remove model from Chat').first);
     await tester.pump();
