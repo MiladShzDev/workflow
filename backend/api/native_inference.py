@@ -409,8 +409,16 @@ async def list_managed_local_model_packages():
         if root != storage.model_root:
             raise ManagedInferenceStorageError("unsafe_model_store_root")
         packages_root = root / "local-packages"
-        if packages_root.is_symlink() or not packages_root.is_dir() or packages_root.resolve(strict=True) != packages_root:
-            return {"source_kind": "managed_local_packages", "packages": [], "generation_enabled": False}
+        if (
+            packages_root.is_symlink()
+            or not packages_root.is_dir()
+            or packages_root.resolve(strict=True) != packages_root
+        ):
+            return {
+                "source_kind": "managed_local_packages",
+                "packages": [],
+                "generation_enabled": False,
+            }
         packages = []
         for package_dir in sorted(packages_root.iterdir(), key=lambda item: item.name.casefold()):
             if package_dir.is_symlink() or not package_dir.is_dir():
