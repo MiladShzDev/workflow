@@ -1,3 +1,9 @@
+## 2026-11-19 — Reduce selected Chat model chip rounding and glow
+
+- Changed chip corner radius to 6 logical pixels and reduced active neon shadow to 7% opacity with 4 px blur.
+- Added focused Widget assertions for both visual parameters. Local validation pending.
+- Source: `56d58388fb069acf5f84527e5feea49c856d40ec`; test: `3d38d542ebe5b7e0cbee89dec80e0da43adb1f1d`.
+
 ## 2026-11-19 — Selected Chat model chips no longer display icons
 
 - Removed the specialty icon from selected-model chips. Model name and task-role/specialty text remain; the hover-only remove overlay is unchanged.
