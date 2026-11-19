@@ -224,7 +224,12 @@ async def list_managed_gguf_models():
             from agent.inference.gguf_parser import GGUFMetadataParser, GGUFParseError
             for package_dir in sorted(local_packages_root.iterdir(), key=lambda item: item.name.casefold()):
                 payload_root = package_dir / "contents"
-                if package_dir.is_symlink() or not package_dir.is_dir() or payload_root.is_symlink() or not payload_root.is_dir():
+                completion_marker = package_dir / ".myagent-local-package.json"
+                if (
+                    package_dir.is_symlink() or not package_dir.is_dir()
+                    or payload_root.is_symlink() or not payload_root.is_dir()
+                    or completion_marker.is_symlink() or not completion_marker.is_file()
+                ):
                     continue
                 for current_dir, directory_names, filenames in os.walk(payload_root, topdown=True, followlinks=False):
                     current_path = Path(current_dir)
