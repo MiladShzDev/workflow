@@ -1,3 +1,9 @@
+## 2026-11-19 — Focused Chat model/provider Flutter regression validation
+
+- Corrected the Vision Widget regression to scope specialty-label matching to the Vision sidebar and to verify the selected-model rail's vertical position below the Composer frame, matching the actual sibling layout. The stale Composer expectation for a non-existent `chat-image-generate` control was removed in the preceding test correction.
+- Developer-local four-target Flutter suite passed **93/93 tests** on `7e1791e6787eae9843f3aa75110c55ba76a46b29`.
+- Scoped analyzer has 27 info-level lints (no errors/warnings); the formatter check still reports six files needing formatting. Full Desktop and real FLUX runtime acceptance remain pending.
+
 ## 2026-11-19 — Local image-folder Backend validation passes
 
 - Developer-local focused Backend suite: **22/22 tests passed** across local image-folder discovery, MLX-Gen adapter and image-generation API tests.
