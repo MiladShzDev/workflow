@@ -1,7 +1,7 @@
 ## 2026-11-19 — Selected Chat model chip visual refinement
 
-- Selected-model chips now use a 6 px corner radius and a restrained active glow (7% specialty-accent opacity, 4 px blur). The specialty border, text and hover-only remove overlay are unchanged.
-- Implementation: `56d58388fb069acf5f84527e5feea49c856d40ec`; Widget regression: `3d38d542ebe5b7e0cbee89dec80e0da43adb1f1d`.
+- Selected-model chips now use a 12 px corner radius, the same `MyAgentTokens.glassFrame` fill as the Composer, a neutral glass border and secondary text for the task-role label. Specialty neon and chip shadows are removed; the hover-only remove overlay is unchanged.
+- Implementation: `02600c8b02e538437e9fd1a5a9d7dd4ef0e38fb5`; Widget regression: `e841d589f4c2006f367a9f837e8f4aaaa9029d67`.
 - Local formatter, focused test, scoped analyzer and macOS visual QA pending; see `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-19 — Selected Chat model chip presentation
