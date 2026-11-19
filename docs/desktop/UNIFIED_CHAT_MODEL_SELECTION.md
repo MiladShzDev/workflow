@@ -188,3 +188,8 @@ The keyed chip semantics regression reads the configured accessible label from `
 ### Selected Chat chip remove-overlay alignment — 2026-11-19
 
 A developer-reported Widget run reached the hover remove-control geometry assertion and found its right edge 4 logical pixels short of the test's upper-right alignment threshold (735.5 measured versus >739.5 required). Shifted the hover-only overlay 8 logical pixels outward using `Positioned.right: -8`. Production commit: `35c6948af8df237a913ed7134a628c1183bfbfc2`. Local formatter, focused Widget test and scoped analyzer revalidation are pending; this is not a validation PASS.
+
+
+### Selected Chat chip raw-identifier assertion scope — 2026-11-19
+
+The developer-reported focused test passed the remove-overlay geometry check after production commit `35c6948`, then failed because a global text finder found the Provider's original display name elsewhere in the widget tree. The privacy/display contract applies to selected Composer chips, not every Provider row in the screen. Scoped the raw repository identifier and projector filename assertions to the selected-model rail. Test-only commit: `abd540ee471901d43f76ea984a699d376d09b296`. Local formatter, focused test and scoped analyzer revalidation pending; no PASS is claimed.
