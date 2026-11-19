@@ -20,7 +20,7 @@ class ChatImageTaskPolicy {
 
     final explicitEdit = RegExp(
       r'\b(?:edit|modify|retouch|restyle|upscale|enhance)\b.{0,60}\b(?:image|photo|picture|it|this)\b|'
-      r'\b(?:change|transform|crop|brighten|darken|remove|replace|blur)\b.{0,60}\b(?:image|photo|picture|background|it|this|person|object)\b|'
+      r'\b(?:change|transform|make|crop|brighten|darken|remove|replace|blur)\b.{0,60}\b(?:image|photo|picture|background|it|this|person|object)\b|'
       r'\bturn\s+(?:it|this|the image|the photo)\s+into\b',
     ).hasMatch(normalized);
     final explicitPersianEdit = RegExp(
