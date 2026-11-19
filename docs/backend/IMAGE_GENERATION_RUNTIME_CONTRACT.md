@@ -173,3 +173,12 @@ flutter test test/native_inference_service_test.dart
 ```
 
 Manual Apple Silicon acceptance must use one exact activated model whose capability output includes image-to-image and, for inpainting, supports_mask=true. Verify original-source bytes/digest are unchanged, output has a distinct asset ID and source_asset_id lineage, transient output remains unsaved, explicit save/reload succeeds, and cancellation/timeout leaves no child process or temporary directory. No acceptance is inferred from mocked tests or capability metadata alone.
+
+
+## 2026-11-19 — Unified Local Provider inventory integration
+
+- Completed MLX image packages and eligible direct model folders are reconciled into the same managed Local Provider registry used by other discovered local model artifacts.
+- The image inventory includes the canonical managed path for safe Local Provider identity reconciliation. Direct local image folders also expose their resolved path; the existing synthetic repository/revision identity remains the activation contract and is unchanged.
+- image-generation is an architecture-declared specialty only. It does not mark the Provider enabled, does not prove MLX-Gen compatibility and does not enable generation. The exact model still requires the existing explicit MLX-Gen Prepare/Activate probe and successful generation evidence.
+- Desktop presents image models in the unified Downloaded Models card list rather than a separate image-model section.
+- Local Backend tests, Flutter tests/format/analyzer and real Apple Silicon FLUX acceptance remain pending.
