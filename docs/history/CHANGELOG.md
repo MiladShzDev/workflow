@@ -1002,3 +1002,9 @@
 
 - Shifted the hover-only remove control 8 logical pixels outward so its hit bounds align with the selected chip's upper-right corner. This addresses the developer-reported geometry assertion without changing model selection behavior.
 - Production commit: `35c6948af8df237a913ed7134a628c1183bfbfc2`. Local focused test, formatter and analyzer revalidation remain pending; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-19 — Scope selected Chat chip identifier assertions
+
+- Corrected the Widget regression to check for raw repository identifiers and projector filenames only within the selected-model rail. Provider picker rows may legitimately retain their configured display name elsewhere in the screen.
+- Test-only commit: `abd540ee471901d43f76ea984a699d376d09b296`. Local validation remains pending; see `docs/history/VALIDATION_LOG.md`.
