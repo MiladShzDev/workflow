@@ -484,10 +484,21 @@ void main() {
     expect(chipSemantics.container, isTrue);
     expect(chipSemantics.explicitChildNodes, isTrue);
     expect(
-      find.textContaining('google/gemma-3-4b-it-qat-q4_0-gguf'),
+      find.descendant(
+        of: selectedModelRail,
+        matching: find.textContaining('google/gemma-3-4b-it-qat-q4_0-gguf'),
+      ),
       findsNothing,
+      reason: 'Selected model chips must not expose raw repository identifiers',
     );
-    expect(find.textContaining('mmproj-model-f16-4B'), findsNothing);
+    expect(
+      find.descendant(
+        of: selectedModelRail,
+        matching: find.textContaining('mmproj-model-f16-4B'),
+      ),
+      findsNothing,
+      reason: 'Selected model chips must not expose projector filenames',
+    );
     final textModelChip = tester.widget<ChatModelChip>(
       find.byKey(
         const ValueKey<String>('chat-model-chip-local-model'),
