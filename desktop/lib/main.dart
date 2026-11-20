@@ -282,70 +282,6 @@ class _AgentShellState extends State<AgentShell> {
     }
   }
 
-  Future<void> _chooseSavedChatImage() async {
-    if (taskRunning) return;
-    try {
-      final assets = await ChatImageAssetService.listSavedImages();
-      if (!mounted) return;
-      if (assets.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No saved generated images are available yet.')),
-        );
-        return;
-      }
-      final selected = await showDialog<Map<String, dynamic>>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: const Text('Reuse a saved image'),
-          content: SizedBox(
-            width: 480,
-            height: 360,
-            child: ListView.separated(
-              itemCount: assets.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
-              itemBuilder: (context, index) {
-                final asset = assets[index];
-                final assetId = asset['asset_id']?.toString() ?? '';
-                final width = asset['width']?.toString() ?? '?';
-                final height = asset['height']?.toString() ?? '?';
-                final savedAt = asset['saved_at']?.toString() ?? '';
-                return ListTile(
-                  key: ValueKey<String>('saved-chat-image-$assetId'),
-                  leading: const Icon(Icons.image_outlined),
-                  title: Text('$width × $height image'),
-                  subtitle: Text(savedAt),
-                  onTap: () => Navigator.of(dialogContext).pop(asset),
-                );
-              },
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Close'),
-            ),
-          ],
-        ),
-      );
-      if (selected == null || !mounted) return;
-      final assetId = selected['asset_id']?.toString();
-      if (assetId == null || assetId.isEmpty) return;
-      final bytes = await ChatImageAssetService.getBytes(assetId: assetId);
-      if (!mounted) return;
-      setState(() {
-        _selectedImageSourceAssetId = assetId;
-        _selectedImageSourceLabel =
-            'Saved image · ${selected['width'] ?? '?'} × ${selected['height'] ?? '?'}';
-        _selectedImageSourceBytes = bytes;
-      });
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not load saved images: $error')),
-      );
-    }
-  }
-
   void _clearSelectedChatImage() {
     if (taskRunning) return;
     setState(() {
@@ -3219,8 +3155,7 @@ class _AgentShellState extends State<AgentShell> {
                           setState(() => _selectedImageModelId = id);
                         }
                       },
-                      onChooseSavedImage: _chooseSavedChatImage,
-                      onClearSavedImage: _clearSelectedChatImage,
+                                      onClearSavedImage: _clearSelectedChatImage,
                       selectedImageSourceLabel: _selectedImageSourceLabel,
                       imageProgressLabel: _imageProgressLabel,
                     ),
@@ -3282,7 +3217,6 @@ class AgentHome extends StatelessWidget {
   final List<Map<String, dynamic>> imageModels;
   final String? selectedImageModelId;
   final ValueChanged<String?>? onImageModelChanged;
-  final VoidCallback? onChooseSavedImage;
   final VoidCallback? onClearSavedImage;
   final String? selectedImageSourceLabel;
   final String? imageProgressLabel;
@@ -3331,7 +3265,6 @@ class AgentHome extends StatelessWidget {
     this.imageModels = const [],
     this.selectedImageModelId,
     this.onImageModelChanged,
-    this.onChooseSavedImage,
     this.onClearSavedImage,
     this.selectedImageSourceLabel,
     this.imageProgressLabel,
@@ -3633,14 +3566,6 @@ class AgentHome extends StatelessWidget {
                           ),
                         ),
                       );
-                      final imageActions = [
-                        IconButton(
-                          key: const ValueKey<String>('chat-image-reuse-saved'),
-                          tooltip: 'Reuse a saved generated image',
-                          onPressed: taskRunning ? null : onChooseSavedImage,
-                          icon: const Icon(Icons.photo_library_outlined, size: 19),
-                        ),
-                      ];
                       final toggles = Wrap(
                         spacing: 8,
                         runSpacing: 4,
@@ -3667,7 +3592,6 @@ class AgentHome extends StatelessWidget {
                             onChanged: onComputerUseChanged,
                           ),
                           modelSelector,
-                          ...imageActions,
                         ],
                       );
 
