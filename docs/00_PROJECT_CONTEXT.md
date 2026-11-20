@@ -6282,3 +6282,7 @@ The developer's latest run on `d89b6266f` found a test compilation error because
 
 - Focused Backend suite: 35/35 tests PASS; targeted compileall emitted no errors; targeted Ruff returned All checks passed! after source commit 53e971f84ac9f060ebfa80e209f6764ddbc302a.
 - Live runtime verification remains pending: the attempted Backend launch lacked MYAGENT_LOCAL_CLIENT_TOKEN in its shell and exited with local_client_auth_unavailable. See docs/history/VALIDATION_LOG.md.
+
+## Generated Chat image presentation — validation status (2026-11-20)
+
+The generated-image Timeline change is committed on `main). Focused Desktop Widget tests pass 19/19; the three-file formatter check passes after formatting; scoped analyzer has zero errors/warnings and three non-blocking style infos. Validation was performed in an isolated worktree. macOS hover reveal and writing image bytes through the native Save As dialog to a chosen path remain pending. See `docs/history/VALIDATION_LOG.md`.
