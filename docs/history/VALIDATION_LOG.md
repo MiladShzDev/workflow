@@ -1,4 +1,6 @@
 ## 2026-11-20 — Lazy Chat conversation persistence (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+- Follow-up type-safety correction: explicitly reject a null create response before reading/binding its conversation map. Desktop commit: `b4f0b927892ce08e74a50f691737fb450c176208`.
+
 
 - Removed Backend conversation creation from app startup and New Chat. Both now use an ephemeral in-memory draft with `activeConversationId == null`.
 - The first valid submission resolves/creates the conversation ID after model/mode/attachment validation, then reuses the existing message, task, image and Computer Use paths. A late create response for a draft invalidated by navigation is deleted.
