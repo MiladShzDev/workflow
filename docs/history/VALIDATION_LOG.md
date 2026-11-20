@@ -1,3 +1,10 @@
+## 2026-11-20 — Conversation-wide RTL/LTR alignment validation attempt
+
+- User ran `flutter pub get`, formatter, focused Widget tests and analyzer in `/tmp/myagent-chat-direction-validation`.
+- Validation **FAILED**: `conversation_timeline.dart:176` contained literal escaped newline sequences (`\\n`) in Dart source, causing formatter, test compilation and analyzer errors. The local remote-tracking ref update also reported a lock conflict, but the worktree was created at commit `f724f6f3a`.
+- Repaired the malformed source on `main`: commit `292808883c168438f541fd8bd25feefd3a704750`. This restores actual line breaks; no validation PASS is claimed.
+- Revalidation pending in a fresh worktree based on latest `origin/main`.
+
 ## 2026-11-20 — Conversation-wide RTL/LTR alignment (VALIDATION PENDING)
 
 - Desktop timeline now infers one direction from user-authored conversation text, using Arabic-script versus Latin-script letter counts; assistant text is fallback when no user text exists. Ties default to LTR.
