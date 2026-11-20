@@ -14,6 +14,18 @@ void main() {
           ChatImageTaskPolicy.classifyPrompt('یک تصویر از روباه قرمز بساز'),
           'generate',
         );
+        expect(
+          ChatImageTaskPolicy.classifyPrompt(
+            'یک تصویر از یک آرمان شهر در هزار سال دیگر به من بده',
+          ),
+          'generate',
+        );
+        expect(
+          ChatImageTaskPolicy.classifyPrompt(
+            'لطفاً یک تصویر از شهر آینده برایم نمایش بده',
+          ),
+          'generate',
+        );
       },
     );
 
