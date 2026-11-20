@@ -637,21 +637,23 @@ class _ConversationMessageActionsState
       child: Wrap(
         spacing: 4,
         children: [
-          TextButton.icon(
+          IconButton(
             key: const ValueKey<String>('conversation-message-copy'),
+            tooltip: 'کپی',
+            visualDensity: VisualDensity.compact,
             onPressed: _copy,
-            icon: const Icon(Icons.copy_rounded, size: 14),
-            label: const Text('کپی'),
+            icon: const Icon(Icons.copy_rounded, size: 17),
           ),
           if (widget.canEdit)
-            TextButton.icon(
+            IconButton(
               key: const ValueKey<String>('conversation-message-edit'),
+              tooltip: 'ویرایش',
+              visualDensity: VisualDensity.compact,
               onPressed: () => setState(() {
                 _controller.text = widget.text;
                 _editing = true;
               }),
-              icon: const Icon(Icons.edit_outlined, size: 14),
-              label: const Text('ویرایش'),
+              icon: const Icon(Icons.edit_outlined, size: 17),
             ),
         ],
       ),
