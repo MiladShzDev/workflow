@@ -248,3 +248,9 @@
 
 - Generate/Edit subprocess failures now log the nonzero exit code and bounded stderr tail locally, while preserving stable API error codes. Source commit: `c4a5984d531de81a63ee2696e711a79d91e398da`.
 - Local Backend validation and reproduction of the reported second-generation failure are pending.
+
+## Image-generation loading presentation
+
+- Added a branded animated square frame for active local image-generation requests in the conversation timeline.
+- The placeholder and completed image share the same timeline slot and 1:1 bordered frame; completion fades the image into place. Existing Save-on-hover remains intact, and generic text-task loading is unchanged.
+- Automated and manual visual validation pending.
