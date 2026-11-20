@@ -77,7 +77,7 @@ The 8 GiB floor is a conservative admission floor, not a promise that every mode
 
 The image inventory also discovers direct child folders copied into the configured managed model root. This path is intended for local MLX model layouts that are compatible with the pinned MLX-Gen 0.38.0 CLI; it is not a universal model-format adapter.
 
-- Discovery requires a root `config.json` containing a JSON object and at least one non-empty `.safetensors` file. It is read-only and does not hash, move, rewrite or delete model content.
+- Discovery accepts either a root `config.json` JSON object or the explicitly recognized FLUX.2 Klein Diffusers layout: `model_index.json` with `_class_name=Flux2KleinPipeline` plus `transformer/config.json` with `_class_name=Flux2Transformer2DModel`. Both layouts also require at least one non-empty `.safetensors` file. This structural admission is inventory-only; it does not assert MLX-Gen compatibility. Discovery is read-only and does not hash, move, rewrite or delete model content.
 - Hidden/reserved directories, completed Hugging Face package folders, symlinks, special files and paths outside the canonical model root are rejected. Recursive inventory is capped at 20,000 regular files.
 - The API returns a stable folder-derived `repo_id=local-folder:<folder-name>` and deterministic 40-character synthetic revision. Desktop uses the existing exact repo/revision activation payload; it never submits an absolute model path.
 - Activation resolves the folder again under the managed root, validates its inventory and asks the pinned runtime for explicit `text-to-image` support. Only that runtime probe can admit the candidate; listing alone remains `generation_enabled=false`.
