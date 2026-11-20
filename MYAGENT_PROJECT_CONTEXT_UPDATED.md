@@ -1,3 +1,10 @@
+## 2026-11-20 — Image-generation particle morph animation and alignment
+
+- The image-generation loading state now follows the supplied HTML reference using a 2,000-particle Flutter painter. Particles morph through sphere, torus, wave sheet and trefoil forms with 3D rotation, perspective and blue/violet/cyan hues.
+- Loading frame: horizontally centered. Completed image: standard left-aligned Chat transcript position. Both use a 1:1 frame capped at 380 logical pixels; Save-on-hover remains on the completed image.
+- Source commits: `766fb705ae439980244738b070e8ddaf07385a8a`, `f036fd1793d01140260c1f696cb483e0e6c4ebb7`, `978685765bd4a769cebf3c48d96a5c7ea14cf553`, `d951cc61098c486d712cd14daf651ccbee92bd27`; test commit: `d11845b5f281424deac844c6a580790a8d64db7b`.
+- Flutter formatting, focused tests, analyzer, macOS rendering/performance and manual visual acceptance remain pending.
+
 ## 2026-11-20 — Lazy Chat conversation persistence (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 - Follow-up type-safety correction: explicitly reject a null create response before reading/binding its conversation map. Desktop commit: `b4f0b927892ce08e74a50f691737fb450c176208`.
 
