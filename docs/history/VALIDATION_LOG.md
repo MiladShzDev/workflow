@@ -1,3 +1,10 @@
+## 2026-11-20 — MLX image-generation RAM admission threshold removal (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Removed the fixed 8 GiB available-RAM gate from MLX-Gen activation, generation and editing. The profiler's available-RAM measurement remains diagnostic telemetry; it is no longer an admission criterion.
+- Retained platform/Metal checks, exact runtime and model verification, capability probing, single-generation concurrency, dimension bounds, timeout, cancellation and temporary cleanup.
+- Source commit: d5430797e8fff15d0519b0be16d491326a1ef9dc; runtime contract commit: 52141da4b9a2502536a7b60ff30e46ee5efc7e08.
+- **Validation: PENDING.** Developer-local focused Backend unit tests, compileall and Ruff have not yet been run after this change. Real activation and generation on the 16 GiB Apple Silicon device remain unverified; with no hard RAM floor, MLX/Metal may still fail from runtime memory allocation pressure or OOM.
+
 ## 2026-11-20 — Image-generation prompt intent precedence validation PASS (FOCUSED)
 
 **Developer-local commands (run from `desktop/`):**
