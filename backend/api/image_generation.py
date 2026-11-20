@@ -278,7 +278,7 @@ async def add_image_generation_provider(payload: dict, request: Request):
     fingerprints = (activation.get("runtime_fingerprint"), activation.get("model_fingerprint"))
     if (
         activation.get("runtime_id") != MlxGenImageGenerationAdapter.RUNTIME_ID
-        or any(not isinstance(value, str) or not __import__("re").fullmatch(r"[0-9a-f]{64}", value)
+        or any(not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value)
                for value in fingerprints)
         or activation.get("capability_state") not in {"declared", "verified"}
     ):
@@ -295,7 +295,7 @@ async def add_image_generation_provider(payload: dict, request: Request):
         "enabled": False,
     }
     try:
-        return {"provider": _provider_store(request).add(record)}
+        return {"provider": _provider_store().add(record)}
     except ImageGenerationProviderStoreError as exc:
         status = 409 if str(exc) == "image_provider_already_exists" else 503
         raise HTTPException(status_code=status, detail={"code": str(exc)}) from exc
@@ -307,7 +307,7 @@ async def set_image_generation_provider_enabled(
 ):
     if not isinstance(payload, dict) or set(payload) != {"enabled"} or type(payload["enabled"]) is not bool:
         raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_PROVIDER_UPDATE"})
-    store = _provider_store(request)
+    store = _provider_store()
     try:
         current = next((item for item in store.list() if item["provider_id"] == provider_id), None)
         if current is None:
@@ -342,7 +342,7 @@ async def set_image_generation_provider_enabled(
 @router.delete("/providers/{provider_id}", status_code=204)
 async def remove_image_generation_provider(provider_id: str, request: Request):
     try:
-        if not _provider_store(request).remove(provider_id):
+        if not _provider_store().remove(provider_id):
             raise HTTPException(status_code=404, detail={"code": "IMAGE_PROVIDER_NOT_FOUND"})
     except ImageGenerationProviderStoreError as exc:
         raise HTTPException(status_code=503, detail={"code": str(exc)}) from exc
