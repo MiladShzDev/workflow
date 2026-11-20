@@ -702,7 +702,8 @@ class _AgentShellState extends State<AgentShell> {
     late final Future<String?> creation;
     creation = () async {
       final conversation = await TaskService.createConversation();
-      final id = conversation?['conversation_id'];
+      if (conversation == null) return null;
+      final id = conversation['conversation_id'];
       if (id is! String || id.trim().isEmpty) return null;
       if (!mounted || generation != _conversationLoadGeneration) {
         await TaskService.deleteConversation(id);
