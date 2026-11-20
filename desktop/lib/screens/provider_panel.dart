@@ -551,11 +551,11 @@ class _ProviderPanelState extends State<ProviderPanel> {
             }).toList(growable: false);
           }
 
-          final activeSpecialty = ChatModelSpecialty.all.firstWhere(
+          final activeSpecialty = ChatModelSpecialty.localProviderAll.firstWhere(
             (specialty) => specialty.id == selectedSpecialtyId,
           );
           final specialtyCounts = {
-            for (final specialty in ChatModelSpecialty.all)
+            for (final specialty in ChatModelSpecialty.localProviderAll)
               specialty.id: matchesForSpecialty(specialty).length,
           };
           final visibleChoices = matchesForSpecialty(activeSpecialty);
@@ -682,6 +682,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
                             sidebarKey: const ValueKey<String>(
                               'local-provider-specialty-sidebar',
                             ),
+                            specialties: ChatModelSpecialty.localProviderAll,
                             selectedSpecialtyId: selectedSpecialtyId,
                             counts: specialtyCounts,
                             onSelected: (specialty) {
