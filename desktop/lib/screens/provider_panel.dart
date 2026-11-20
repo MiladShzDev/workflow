@@ -1018,7 +1018,12 @@ class _ProviderPanelState extends State<ProviderPanel> {
       loadError = null;
     });
     try {
-      final loaded = await ProviderDefinitionService.list();
+      final responseProviders = await ProviderDefinitionService.list();
+      final loaded = responseProviders.where((provider) {
+        final configuration = provider['configuration'];
+        return !(configuration is Map &&
+            configuration['managed_model'] == true);
+      }).toList(growable: false);
       if (!mounted) return;
       setState(() {
         providers = loaded;
