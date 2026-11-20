@@ -702,7 +702,7 @@ void main() {
   });
 
   test('persists a local inference message to the active conversation', () async {
-    final client = _FakeHttpClient([_jsonResponse({'success': true, 'conversation': {'conversation_id': 'conversation-local-1'}})]);
+    final client = _FakeHttpClient([_jsonResponse({'success': true, 'conversation': {'conversation_id': 'conversation-local-1', 'appended_message': {'message_id': 'message-1'}}})]);
     TaskService.setHttpClient(client);
     final saved = await TaskService.appendConversationMessage('conversation-local-1', role: 'assistant', content: 'Local response');
     expect(saved, true);
@@ -713,6 +713,52 @@ void main() {
     final payload = jsonDecode(request.body) as Map<String, dynamic>;
     expect(payload['role'], 'assistant');
     expect(payload['content'], 'Local response');
+  });
+
+  test('returns the persisted message id when appending a conversation message', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'conversation': {
+          'conversation_id': 'conversation-local-1',
+          'appended_message': {
+            'message_id': 'message-1',
+            'role': 'user',
+            'content': 'Question',
+          },
+        },
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final saved = await TaskService.appendConversationMessageWithResult(
+      'conversation-local-1',
+      role: 'user',
+      content: 'Question',
+      requestId: 'request-1',
+    );
+
+    expect(saved?['message_id'], 'message-1');
+    expect(client.requests.single.method, 'POST');
+  });
+
+  test('truncates a conversation from the selected message before regeneration', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({'success': true, 'conversation': {'conversation_id': 'conversation-local-1'}}),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final truncated = await TaskService.truncateConversationFromMessage(
+      'conversation-local-1',
+      'message-1',
+    );
+
+    expect(truncated, true);
+    expect(client.requests.single.method, 'POST');
+    expect(
+      client.requests.single.url.path,
+      '/api/v1/conversations/conversation-local-1/messages/message-1/truncate',
+    );
   });
 
   test('rejects empty local conversation messages before network access', () async {
