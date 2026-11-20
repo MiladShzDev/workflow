@@ -686,3 +686,13 @@ The vertical specialty sidebar, wider Add Local AI Providers dialog and correspo
 - The Local Providers panel displays managed-model entries and their architecture-declared specialties. It does not offer generic Edit/Enable actions for metadata-only managed entries; a task-specific runtime adapter must establish readiness first. Such entries remain excluded from enabled Chat Provider loading.
 - A model with unknown architecture is still visible and registered, with Specialty unknown; no specialty is inferred from its name or extension.
 - Local Flutter formatting, analyzer, focused Widget tests, macOS visual QA and actual FLUX preparation/generation remain pending.
+
+
+## 2026-11-20 — Add Local AI Providers inventory boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Downloaded Models remains a discovery inventory and must not create Provider definitions on refresh/import/copy.
+- The Add Local AI Providers dialog merges Ollama models, runnable GGUF candidates, imported local packages, copied model folders and downloaded MLX image models. It uses backend-detected capabilities to group candidates into specialties and exposes an Unclassified local models group when architecture metadata is insufficient.
+- Models without a verified task-specific Provider adapter remain visible as inventory-only candidates and cannot be added as executable Providers. This is intentional: visibility does not imply runtime support.
+- GGUF and Ollama candidates retain their explicit add flow. MLX image models retain Prepare/Activate in Downloaded Models and are not fabricated as generic Chat Providers.
+- Legacy automatically generated managed-model metadata is filtered from the Providers list. A user-added Provider appears there only after an explicit add action.
+- Focused Widget tests, formatter, analyzer and macOS visual acceptance for this correction remain pending. See ADR-091 and docs/history/VALIDATION_LOG.md.
