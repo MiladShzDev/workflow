@@ -254,3 +254,7 @@
 - Added a branded animated square frame for active local image-generation requests in the conversation timeline.
 - The placeholder and completed image share the same timeline slot and 1:1 bordered frame; completion fades the image into place. Existing Save-on-hover remains intact, and generic text-task loading is unchanged.
 - Automated and manual visual validation pending.
+
+### Image-generation loading frame follow-up
+
+- Fixed the Dart interpolation syntax in the placeholder key and explicitly threaded the active image-generation request ID into `AgentHome`, removing out-of-scope state references. Focused Flutter validation is pending rerun.
