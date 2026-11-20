@@ -1,3 +1,8 @@
+## 2026-11-20 — Lazy Chat conversation persistence (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Startup and New Chat now create only an ephemeral in-memory draft; the Backend conversation is created after the first valid submitted operation. Selecting an attachment alone does not persist a History item.
+- Backend History listing excludes empty records while retaining existing files. Local Desktop/Backend validation and macOS lifecycle verification are pending. See `docs/protocols/CHAT_CONVERSATION_LIFECYCLE_CONTRACT.md`, ADR-091 and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-20 — Attachment/prompt adjacency test correction (RERUN PENDING)
 
 - Flutter widget validation exposed an overly strict test geometry condition: adjacent attachment and prompt bounds can touch at the same coordinate. Updated the regression checks from strict `<` to `<=`; attachment containment inside the black prompt input surface is still checked.
