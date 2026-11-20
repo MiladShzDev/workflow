@@ -129,3 +129,13 @@ Record the OS, window sizes, pass/fail for each item, and any screenshot or repr
 - The Composer's pending image preview remains unchanged and may retain its existing frame styling.
 - Sending an image requires a non-empty user-authored prompt. Never synthesize or append a default image-analysis sentence.
 - Verify image-only rendering is not wrapped in a message card, prompt text remains separate, and the Composer preview is unchanged.
+
+## Image-generation loading frame
+
+- While a local image-generation or image-edit request is active, the timeline shows a square 1:1 placeholder frame sized to the generated-image display frame (maximum 420 logical pixels wide).
+- The frame uses the dark inset surface, rounded 18 px corners, a subtle teal/blue border and restrained glow consistent with `MyAgentTokens`.
+- The placeholder contains a continuous, non-numeric animation: rotating orbital rings, a subtle radial glow, a low-contrast technical grid, a sweeping arc and a small shimmer indicator. The current image-generation stage may be shown beneath the title.
+- The user prompt remains visible. No generic assistant spinner is shown alongside the image-generation frame.
+- When the assistant image for the active request arrives, it occupies the same timeline item and same square bordered frame; an `AnimatedSwitcher` fades the animated placeholder into the image. The image is clipped to the frame's rounded corners and the existing Save-on-hover control remains available.
+- Text-only requests and other task loading states retain the existing generic loading indicator.
+- Automated widget coverage verifies the placeholder frame dimensions, theme labels, status text and replacement by the generated image. Manual macOS visual acceptance remains required.
