@@ -1,3 +1,8 @@
+## 2026-11-20 — MLX image-generation RAM-gate removal validation PASS
+
+- Developer-local focused Backend validation after the Ruff correction: 12/12 unit tests passed; targeted `compileall` completed without errors; targeted Ruff returned `All checks passed!`.
+- Validation log: `docs/history/VALIDATION_LOG.md`. Actual MLX-Gen/FLUX activation and generation/editing on the target Mac remain pending.
+
 ## 2026-11-20 — Remove fixed MLX image-generation RAM admission threshold
 
 - Removed the hard 8 GiB available-RAM rejection from MLX-Gen activation, generation and editing. Available RAM remains reported for diagnostics but no longer blocks the request.
