@@ -3852,7 +3852,7 @@ class AgentHome extends StatelessWidget {
                     isImageGenerationLoading: taskRunning &&
                         (activeImageGenerationRequestId?.startsWith('local-image-') ?? false),
                     imageGenerationRequestId: activeImageGenerationRequestId,
-                    imageGenerationProgress: _imageProgressLabel,
+                    imageGenerationProgress: imageProgressLabel,
                     conversationId: conversationId,
                   ),
                   const SizedBox(height: 28),
@@ -3908,9 +3908,9 @@ class AgentHome extends StatelessWidget {
                     showEmptyState: false,
                     isAssistantLoading: taskRunning,
                     isImageGenerationLoading: taskRunning &&
-                        (activeRequestId?.startsWith('local-image-') ?? false),
-                    imageGenerationRequestId: activeRequestId,
-                    imageGenerationProgress: _imageProgressLabel,
+                        (activeImageGenerationRequestId?.startsWith('local-image-') ?? false),
+                    imageGenerationRequestId: activeImageGenerationRequestId,
+                    imageGenerationProgress: imageProgressLabel,
                     conversationId: conversationId,
                   ),
                 ),
