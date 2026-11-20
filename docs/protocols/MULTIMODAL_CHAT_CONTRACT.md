@@ -158,3 +158,5 @@ Image Generation is a first-class, independent Chat specialty backed only by the
 - Generate/Edit continue through the existing MLX-Gen endpoints and ChatAssetManager. Generated results remain transient until explicit save; source/output asset lineage is retained.
 
 Local Backend and Flutter validation for this lifecycle is pending. This section does not claim real Apple Silicon runtime acceptance.
+
+**Execution-time enforcement:** Generate/Edit re-check the typed Provider registry. If a Provider record exists, execution must match its exact runtime/model fingerprints. A disabled Provider may pass only the declared first-generation verification probe; subsequent generation and all edits are rejected until the Provider is enabled. An enabled Provider with stale fingerprints is rejected rather than silently rebound. The model inventory marks a Provider executable only when its persisted enabled state, current activation fingerprints and VERIFIED capability evidence all match.
