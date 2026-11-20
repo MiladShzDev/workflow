@@ -1,3 +1,9 @@
+## 2026-11-20 — Particle animation focused validation (PARTIAL PASS)
+
+- Fresh isolated worktree: focused Widget suite passed **20/20**; analyzer found no errors/warnings and three info-level style lints.
+- Formatter check still reports two Dart files require formatting. Formatting and post-format revalidation remain pending.
+- Manual macOS visual/performance acceptance remains pending.
+
 ## 2026-11-20 — Image particle alignment test correction (REVALIDATION PENDING)
 
 - User validation exposed a one-logical-pixel mismatch in the test expectation for the final image's left alignment (actual offset 13, expected 12). Corrected the regression assertion; production layout was not changed.
