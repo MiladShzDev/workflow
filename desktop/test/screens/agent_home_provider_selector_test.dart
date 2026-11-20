@@ -716,7 +716,6 @@ void main() {
       'web-search-toggle',
       'computer-use-toggle',
       'chat-add-model',
-      'chat-image-reuse-saved',
       'voice-button',
     ]) {
       expect(
@@ -734,6 +733,15 @@ void main() {
         matching: find.byTooltip('Send'),
       ),
       findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: blackSurface,
+        matching: find.byKey(
+          const ValueKey<String>('chat-image-reuse-saved'),
+        ),
+      ),
+      findsNothing,
     );
     expect(
       find.byKey(const ValueKey<String>('chat-image-model-selector')),
