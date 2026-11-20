@@ -419,7 +419,7 @@ class ConversationTimeline extends StatelessWidget {
                           ),
                         if (isUser && imageBytes != null && text.isNotEmpty)
                           const SizedBox(height: 8),
-                        if (text.isNotEmpty)
+                        if (text.isNotEmpty) ...[
                           Container(
                             key: ValueKey<String>(
                               'conversation-message-bubble-$index',
@@ -475,6 +475,7 @@ class ConversationTimeline extends StatelessWidget {
                                   )
                                 : null,
                           ),
+                        ],
                       ],
                     ),
               ),
