@@ -1,3 +1,9 @@
+## 2026-11-20 — Inline Chat message copy and edit/regenerate
+
+- Added Copy under user and assistant text and inline Edit with Send/Cancel under eligible user turns.
+- Editing truncates the persisted transcript at the selected user message, removes every later turn, and regenerates through the existing model-selection path using the retained prefix.
+- Attachment-backed and Computer Use-linked ranges are guarded to avoid losing source inputs or repeating operations. See `docs/protocols/CHAT_CONVERSATION_LIFECYCLE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-20 — Guard source-less image-edit handoff
 
 - A structured edit handoff without a valid source image now returns localized guidance instead of displaying internal routing metadata. Commit: 2e3a265dc1af89e5b8c0f0e4a73c676b99a4287d. Validation pending.
