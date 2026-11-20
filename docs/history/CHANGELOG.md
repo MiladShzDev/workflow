@@ -2,7 +2,7 @@
 
 - Replaced the frosted-glass drifting light with a Flutter CustomPainter implementation modeled on the supplied HTML reference: 2,000 particles transition among a sphere, torus, wave sheet and trefoil knot, with continuous 3D rotation, perspective projection and shifting blue/violet/cyan hues.
 - The loading placeholder is horizontally centered in the conversation pane. The completed generated image retains the existing left-aligned transcript layout. Both states use the same 1:1 frame geometry, now capped at 380 logical pixels to match the HTML reference; Save-on-hover remains unchanged.
-- Desktop source commits: `766fb705ae439980244738b070e8ddaf07385a8a`, `f036fd1793d01140260c1f696cb483e0e6c4ebb7`, `978685765bd4a769cebf3c48d96a5c7ea14cf553`, `d951cc61098c486d712cd14daf651ccbee92bd27`; Widget test commit: `d11845b5f281424deac844c6a580790a8d64db7b`.
+- Desktop source commits: `766fb705ae439980244738b070e8ddaf07385a8a`, `f036fd1793d01140260c1f696cb483e0e6c4ebb7`, `978685765bd4a769cebf3c48d96a5c7ea14cf553`, `d951cc61098c486d712cd14daf651ccbee92bd27`, `89a76391240d6636344feb4b11452a63e211c888`, `83079de7bcb8d406635fd28ab1384963aa54b00c`, `32886cf4238f791a69516b2165ce2631b526880c`; Widget test commit: `d11845b5f281424deac844c6a580790a8d64db7b`.
 - Formatter, focused Widget tests, scoped analyzer, macOS rendering/performance and manual visual acceptance are pending. No validation PASS is claimed.
 
 ## 2026-11-20 — Lazy Chat conversation persistence
