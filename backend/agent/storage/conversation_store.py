@@ -16,7 +16,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-
 _CONVERSATION_ID = re.compile(r"^[0-9a-f]{32}$")
 _ROLES = {"user", "assistant", "system"}
 _MAX_TITLE_CHARS = 200
