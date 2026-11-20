@@ -142,7 +142,7 @@ void main() {
               messages: [
                 {
                   'role': 'assistant',
-                  'content': '[MYAGENT_IMAGE_ASSET:$assetId]',
+                  'content': 'Image generated. Save it to keep it in your local image library.\\n\\n[MYAGENT_IMAGE_ASSET:$assetId]',
                   'image_asset_id': assetId,
                   'image_bytes': imageBytes,
                   'request_id': 'request-1',
