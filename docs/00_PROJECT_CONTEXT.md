@@ -6310,3 +6310,8 @@ The saved generated-image library button and its Composer picker dialog callback
 ## Chat Composer saved-image picker removal — validation (2026-11-20)
 
 The saved generated-image picker was removed from the Composer and the focused regression test passes (12/12). The targeted formatter check passes after formatting, and `flutter analyze lib/main.dart` reports no issues. Validation ran in an isolated worktree; formatter-produced local changes remain uncommitted there. See `docs/history/VALIDATION_LOG.md`.
+
+
+### 2026-11-20 — MLX-Gen failure diagnostics (SOURCE COMMITTED; VALIDATION PENDING)
+
+Generate/Edit now log the subprocess exit code and bounded stderr tail when MLX-Gen exits unsuccessfully. The public API continues returning stable error codes. This is diagnostic instrumentation, not a fix for the underlying runtime failure. Source commit: `c4a5984d531de81a63ee2696e711a79d91e398da`. See `docs/history/VALIDATION_LOG.md`.
