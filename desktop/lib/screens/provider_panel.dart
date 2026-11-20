@@ -1597,13 +1597,17 @@ class _ProviderPanelState extends State<ProviderPanel> {
                                               : 'Specialty: $managedSpecialties',
                                           'Runtime not verified',
                                         ].join(' · ')
-                                      : [
-                                          '${provider['provider_type']} • ${provider['provider_type'] == 'local' ? (provider['enabled'] == true ? 'Local model' : 'Disabled') : _runtimeLabel(id)}',
-                                          if (configuration is Map && configuration['mmproj_path'] is String)
-                                            'Vision sidecar · ${(configuration['mmproj_path'] as String).replaceAll(String.fromCharCode(92), '/').split('/').last}',
-                                        ].join(' · '),
+                                      : provider['provider_type'] == 'image_generation'
+                                          ? 'Image Generation · MLX-Gen · ${provider['enabled'] == true ? 'Enabled' : 'Disabled'}'
+                                          : [
+                                              '${provider['provider_type']} • ${provider['provider_type'] == 'local' ? (provider['enabled'] == true ? 'Local model' : 'Disabled') : _runtimeLabel(id)}',
+                                              if (configuration is Map && configuration['mmproj_path'] is String)
+                                                'Vision sidecar · ${(configuration['mmproj_path'] as String).replaceAll(String.fromCharCode(92), '/').split('/').last}',
+                                            ].join(' · '),
                               style: TextStyle(
                                 color: provider['provider_type'] == 'local'
+                                    ? (provider['enabled'] == true ? Colors.greenAccent : Colors.white24)
+                                    : provider['provider_type'] == 'image_generation'
                                     ? (provider['enabled'] == true ? Colors.greenAccent : Colors.white24)
                                     : _runtimeColor(id),
                                 fontSize: 11,
@@ -1624,7 +1628,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
                                     value: 'edit',
                                     child: Text('Edit'),
                                   ),
-                                if (!managedModel)
+                                if (!managedModel || provider['provider_type'] == 'image_generation')
                                   PopupMenuItem(
                                     value: 'toggle',
                                     child: Text(
