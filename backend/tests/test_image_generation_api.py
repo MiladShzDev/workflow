@@ -57,10 +57,15 @@ class ImageEditingApiTests(unittest.TestCase):
         self.headers = {"Authorization": "Bearer " + "a" * 64}
         self.adapter_patch = patch("api.image_generation._adapter", return_value=_FakeImageAdapter())
         self.assets_patch = patch("api.image_generation._asset_manager", return_value=object())
+        self.provider_guard_patch = patch(
+            "api.image_generation._assert_image_provider_execution_allowed",
+        )
         self.adapter_patch.start()
         self.assets_patch.start()
+        self.provider_guard_patch.start()
 
     def tearDown(self):
+        self.provider_guard_patch.stop()
         self.assets_patch.stop()
         self.adapter_patch.stop()
         self.auth_patch.stop()
