@@ -11,7 +11,6 @@ import re
 from pathlib import Path
 from typing import Any
 
-
 _TEXT_ARCHITECTURES = {
     "llamaforcausallm", "mistralforcausallm", "qwen2forcausallm",
     "qwen3forcausallm", "gemmaforcausallm", "phi3forcausallm",
@@ -81,9 +80,10 @@ def annotate_managed_models(artifacts: list[dict[str, Any]]) -> int:
     """Attach detected specialty metadata to inventory rows without registering Providers."""
     annotated = 0
     for artifact in artifacts:
-        model_id = artifact.get("model_id")
+        # Imported package rows use package_id; discovered loose folders use model_id.
+        model_identity = artifact.get("model_id") or artifact.get("package_id") or artifact.get("folder_id")
         model_path = artifact.get("path")
-        if not isinstance(model_id, str) or not model_id.strip():
+        if not isinstance(model_identity, str) or not model_identity.strip():
             continue
         if not isinstance(model_path, str) or not Path(model_path).is_absolute():
             continue
