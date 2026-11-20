@@ -417,3 +417,7 @@ The latest user validation ran 20 focused timeline tests successfully, but Flutt
 ### Image generation loading frame — validation status
 
 User validation on the fetched main worktree: `flutter test test/widgets/conversation_timeline_test.dart` passed 20/20; Dart formatting check passed with 0 changed files after formatting; Flutter analyzer reported no errors or warnings and three non-blocking info-level interpolation lints. Manual macOS visual acceptance of the animated placeholder and image replacement remains pending.
+
+## 2026-11-20 — Image-generation loading visual refinement
+
+- Desktop image-generation placeholder now uses a single softly blurred light moving randomly beneath a semi-transparent themed glass layer; the prior orbital/scanning/shimmer elements are removed. The 1:1 rounded frame and same-frame image replacement remain. Source/test commits: `91d4fec2ec2a94bc92ddf967c7b697687a818c32`, `2492930a8377191e325e46b2c5cb2a1c50dd17b9`. Local validation and manual visual acceptance pending.
