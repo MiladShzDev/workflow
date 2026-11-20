@@ -304,3 +304,10 @@ flutter analyze lib/screens/provider_panel.dart lib/services/native_inference_se
 - `git status --short` showed only the two targeted Flutter files modified by the formatter in the isolated worktree. The original working tree and its unrelated local changes were not touched. These formatter-produced changes have not been synced as source commits; the committed implementation and regression test remain the changes identified below.
 - Source commits: `1df9d1faa71f4307ba1a24d0309c0a09677e86b5`; regression test: `002e4dab54beb9ec7e075c84c499ab09373265e7`.
 - **Focused test, formatter check and scoped analyzer: PASS.** Manual macOS UI verification is optional and not part of this Composer-button removal validation.
+
+
+## 2026-11-20 — MLX-Gen subprocess failure diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- A reported second image-generation request returned `IMAGE_GENERATION_FAILED` after a prior successful generation. Source inspection confirmed the adapter discarded bounded subprocess stderr, preventing diagnosis of the MLX-Gen exit cause.
+- Backend now records the subprocess exit code and bounded stderr tail in the local Backend log for Generate and Edit failures; the API response remains the stable generic error code and does not expose raw runtime diagnostics to Desktop.
+- Source commit: `c4a5984d531de81a63ee2696e711a79d91e398da`. Focused Backend tests, Ruff and compile checks are pending. The actual runtime cause remains undetermined until the failure is reproduced and the local Backend log is inspected.
