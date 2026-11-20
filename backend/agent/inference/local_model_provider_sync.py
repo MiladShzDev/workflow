@@ -13,8 +13,6 @@ import re
 from pathlib import Path
 from typing import Any
 
-from agent.providers.models import ProviderDefinition, ProviderType
-from core.agent_container import container
 
 _TEXT_ARCHITECTURES = {
     "llamaforcausallm", "mistralforcausallm", "qwen2forcausallm",
@@ -81,19 +79,12 @@ def _capability_metadata(path: Path) -> tuple[str, ...]:
     return tuple(sorted(capabilities))
 
 
-def _provider_id(model_id: str) -> str:
-    digest = hashlib.sha256(model_id.encode("utf-8")).hexdigest()[:24]
-    return f"local-model-{digest}"
-
-
-def reconcile_managed_models(artifacts: list[dict[str, Any]]) -> int:
-    """Idempotently upsert metadata-only Local Providers for discovered models."""
-    registry = container.provider_registry
-    changed = 0
+def annotate_managed_models(artifacts: list[dict[str, Any]]) -> int:
+    """Attach detected specialty metadata to inventory rows without registering Providers."""
+    annotated = 0
     for artifact in artifacts:
         model_id = artifact.get("model_id")
         model_path = artifact.get("path")
-        display_name = artifact.get("display_name") or artifact.get("folder_id") or model_id
         if not isinstance(model_id, str) or not model_id.strip():
             continue
         if not isinstance(model_path, str) or not Path(model_path).is_absolute():
@@ -111,34 +102,5 @@ def reconcile_managed_models(artifacts: list[dict[str, Any]]) -> int:
         artifact["detected_capabilities"] = list(capabilities)
         artifact["capability_state"] = "architecture_declared" if capabilities else "unknown"
         artifact["runtime_state"] = "unverified"
-        provider_id = _provider_id(str(resolved))
-        artifact["provider_id"] = provider_id
-        current = registry.get(provider_id)
-        configuration = {
-            "managed_model": True,
-            "model_id": model_id,
-            "inventory_identity": str(resolved),
-            "model_path": str(resolved),
-            "source_kind": str(artifact.get("source_kind", "managed_model_store")),
-            "artifact_type": str(artifact.get("artifact_type", "local_model")),
-            "runtime_state": "unverified",
-            "capability_state": "architecture_declared" if capabilities else "unknown",
-            "detected_capabilities": list(capabilities),
-        }
-        definition = ProviderDefinition(
-            id=provider_id,
-            display_name=str(display_name)[:200],
-            provider_type=ProviderType.LOCAL,
-            endpoint=None,
-            capabilities=capabilities,
-            enabled=False,
-            configuration=configuration,
-        )
-        if current == definition:
-            continue
-        # Do not overwrite a user-managed Provider that happens to share this ID.
-        if current is not None and current.configuration.get("managed_model") is not True:
-            continue
-        registry.upsert(definition)
-        changed += 1
-    return changed
+        annotated += 1
+    return annotated
