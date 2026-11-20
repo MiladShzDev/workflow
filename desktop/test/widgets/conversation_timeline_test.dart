@@ -184,7 +184,11 @@ void main() {
         matching: find.byType(AnimatedOpacity),
       );
       expect(tester.widget<AnimatedOpacity>(opacityFinder).opacity, 0);
-      await tester.sendMouseMove(tester.getCenter(image));
+      final mouse = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+      );
+      await mouse.addPointer(location: tester.getCenter(image));
+      await mouse.moveTo(tester.getCenter(image));
       await tester.pumpAndSettle();
       expect(tester.widget<AnimatedOpacity>(opacityFinder).opacity, 1);
     },
