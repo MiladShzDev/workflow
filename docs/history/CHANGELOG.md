@@ -1,3 +1,7 @@
+## 2026-11-20 — Local Provider specialty inventory validation
+
+- Resolved the lazy-sidebar viewport test issue. The focused Provider panel Widget suite now passes 11/11 after the test scrolls back to the Image specialty before selecting it. Three touched Desktop files were formatted; the formatter verification reports zero changes. Scoped analyzer completed with two non-blocking info-level curly-brace style findings.
+
 ## 2026-11-20 — Specialty inventory Widget viewport regression follow-up
 
 - The first test correction scrolled down to the Unclassified item but left the ListView at the bottom; the test then attempted to tap the Image specialty while it was off-screen. Updated the test to scroll back to the top before selecting the Image specialty and its inventory item.
