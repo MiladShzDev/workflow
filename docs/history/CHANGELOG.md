@@ -1,3 +1,13 @@
+## 2026-11-20 — Image-generation prompt intent precedence correction (FOCUSED VALIDATION PASS)
+
+- Corrected the edit-intent matcher that misclassified `make a car picture` as image editing because the generic verb `make` was matched before the noun `picture`.
+- Generation prompts such as `make a car picture`, `Create an image of a car` and `Draw a red sports car picture` now resolve to generation even when an earlier source image exists in the conversation.
+- Explicit edit instructions and contextual follow-up edits with a source image remain supported.
+- Source commits: classifier `a42a3b7bc0559be463ef69027c9fe2d203fda125`; regression tests `dcc80397b6697b4ce191055f22e6bb4878c9b396`.
+- Developer-local validation: dedicated policy tests **12/12 PASS**; combined four-target Flutter suite **110/110 PASS**; scoped analyzer **No issues found!**. Actual MLX-Gen/FLUX runtime generation, editing, asset lifecycle and macOS visual QA remain pending. Evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-20 — Chat image-edit intent and source-image continuity correction (FOCUSED VALIDATION PASS)
 
 - Chat now recognizes named-object color-change instructions (for example, `change color M to gold`) as image-edit intent instead of falling through to ordinary text/vision response handling.
