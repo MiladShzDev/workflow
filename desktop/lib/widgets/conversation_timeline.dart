@@ -650,7 +650,7 @@ class _ImageGenerationParticlePainter extends CustomPainter {
       final q = (rotationProgress - seed * 0.6).clamp(0.0, 1.0).toDouble();
       final eased = q * q * (3 - 2 * q);
       final burst =
-          1 + 0.35 * math.sin(math.pi * q) * (0.5 + seed);
+          (1 + 0.35 * math.sin(math.pi * q) * (0.5 + seed)).toDouble();
       final offset = i * 3;
       final x = (shapeA[offset] +
               (shapeB[offset] - shapeA[offset]) * eased) *
@@ -670,7 +670,8 @@ class _ImageGenerationParticlePainter extends CustomPainter {
       final px = center.dx + x1 * perspective * projectionRadius;
       final py = center.dy + y1 * perspective * projectionRadius;
       final depth = ((z2 + 1.2) / 2.4).clamp(0.0, 1.0).toDouble();
-      final hue = (200 + 160 * ((y1 + 1) / 2) + t * 14) % 360;
+      final hue = ((200 + 160 * ((y1 + 1) / 2) + t * 14) % 360)
+          .toDouble();
       final hueIndex = (hue / 360 * _hueBuckets).floor() % _hueBuckets;
       final depthIndex = (depth * _depthBuckets)
           .floor()
@@ -688,7 +689,7 @@ class _ImageGenerationParticlePainter extends CustomPainter {
         final points = buckets[hueIndex * _depthBuckets + depthIndex];
         if (points.isEmpty) continue;
         final depth = (depthIndex + 0.5) / _depthBuckets;
-        final hue = hueIndex * (360 / _hueBuckets);
+        final hue = (hueIndex * (360 / _hueBuckets)).toDouble();
         final paint = Paint()
           ..color = HSLColor.fromAHSL(
             0.25 + 0.6 * depth,
