@@ -2091,13 +2091,22 @@ class _AgentShellState extends State<AgentShell> {
     if (messageIndex < 0) return false;
 
     final priorMessages = conversationMessages.take(messageIndex).toList();
-    final requestId = message['request_id']?.toString();
-    if (requestId != null &&
-        (computerUseOperations.any((item) => item['request_id'] == requestId) ||
-            computerUseProposals.any((item) => item['request_id'] == requestId))) {
+    final removedRequestIds = conversationMessages
+        .skip(messageIndex)
+        .map((item) => item['request_id']?.toString())
+        .whereType<String>()
+        .toSet();
+    final hasLinkedComputerUseState =
+        computerUseOperations.any(
+          (item) => removedRequestIds.contains(item['request_id']?.toString()),
+        ) ||
+        computerUseProposals.any(
+          (item) => removedRequestIds.contains(item['request_id']?.toString()),
+        );
+    if (hasLinkedComputerUseState) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('پیام‌های مرتبط با عملیات Computer Use قابل ویرایش و اجرای مجدد نیستند.'),
+          content: Text('این بخش گفتگو شامل عملیات Computer Use است و برای جلوگیری از اجرای تکراری قابل ویرایش نیست.'),
         ),
       );
       return false;
@@ -2158,12 +2167,6 @@ class _AgentShellState extends State<AgentShell> {
 
     setState(() {
       conversationMessages = priorMessages;
-      computerUseProposals = computerUseProposals
-          .where((item) => item['request_id'] != requestId)
-          .toList();
-      computerUseOperations = computerUseOperations
-          .where((item) => item['request_id'] != requestId)
-          .toList();
     });
     await loadConversations();
     unawaited(sendMessage(promptOverride: updatedText.trim()));
