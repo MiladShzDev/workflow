@@ -917,73 +917,96 @@ class _ConversationImageAssetCardState
           );
         }
         final bytes = snapshot.data!;
-        return MouseRegion(
-          onEnter: (_) {
-            if (!_isHovering) setState(() => _isHovering = true);
-          },
-          onExit: (_) {
-            if (_isHovering) setState(() => _isHovering = false);
-          },
-          child: Stack(
-            alignment: Alignment.topRight,
-            children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minWidth: 176,
-                  minHeight: 176,
-                  maxWidth: 420,
-                  maxHeight: 420,
-                ),
-                child: Image.memory(
-                  bytes,
-                  key: ValueKey<String>(
-                    'conversation-generated-image-' + widget.assetId,
-                  ),
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, _, _) => const SizedBox(
-                    width: 320,
-                    height: 120,
-                    child: Center(child: Icon(Icons.broken_image_outlined)),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 8,
-                right: 8,
-                child: AnimatedOpacity(
-                  opacity: _isHovering ? 1 : 0,
-                  duration: const Duration(milliseconds: 140),
-                  child: IgnorePointer(
-                    ignoring: !_isHovering || _isSaving,
-                    child: Material(
-                      color: Colors.black.withValues(alpha: 0.68),
-                      shape: const CircleBorder(),
-                      child: IconButton(
-                        key: ValueKey<String>(
-                          'save-generated-image-' + widget.assetId,
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            final frameWidth = math.min(420.0, constraints.maxWidth);
+            final radius = BorderRadius.circular(18);
+            return MouseRegion(
+              onEnter: (_) {
+                if (!_isHovering) setState(() => _isHovering = true);
+              },
+              onExit: (_) {
+                if (_isHovering) setState(() => _isHovering = false);
+              },
+              child: SizedBox(
+                width: frameWidth,
+                child: AspectRatio(
+                  aspectRatio: 1,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: MyAgentTokens.surfaceInset,
+                      border: Border.all(
+                        color: MyAgentTokens.glassFrame,
+                        width: 1.2,
+                      ),
+                      borderRadius: radius,
+                      boxShadow: [
+                        BoxShadow(
+                          color: MyAgentTokens.primary.withValues(alpha: 0.08),
+                          blurRadius: 28,
+                          spreadRadius: 1,
                         ),
-                        tooltip: 'Save image as…',
-                        onPressed: () => _saveToChosenPath(bytes),
-                        icon: _isSaving
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: radius,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        alignment: Alignment.topRight,
+                        children: [
+                          Image.memory(
+                            bytes,
+                            key: ValueKey<String>(
+                              'conversation-generated-image-' + widget.assetId,
+                            ),
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, _, _) => const Center(
+                              child: Icon(Icons.broken_image_outlined),
+                            ),
+                          ),
+                          Positioned(
+                            top: 8,
+                            right: 8,
+                            child: AnimatedOpacity(
+                              opacity: _isHovering ? 1 : 0,
+                              duration: const Duration(milliseconds: 140),
+                              child: IgnorePointer(
+                                ignoring: !_isHovering || _isSaving,
+                                child: Material(
+                                  color: Colors.black.withValues(alpha: 0.68),
+                                  shape: const CircleBorder(),
+                                  child: IconButton(
+                                    key: ValueKey<String>(
+                                      'save-generated-image-' + widget.assetId,
+                                    ),
+                                    tooltip: 'Save image as…',
+                                    onPressed: () => _saveToChosenPath(bytes),
+                                    icon: _isSaving
+                                        ? const SizedBox(
+                                            width: 18,
+                                            height: 18,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Colors.white,
+                                            ),
+                                          )
+                                        : const Icon(
+                                            Icons.save_alt_rounded,
+                                            color: Colors.white,
+                                          ),
+                                  ),
                                 ),
-                              )
-                            : const Icon(
-                                Icons.save_alt_rounded,
-                                color: Colors.white,
                               ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
               ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
