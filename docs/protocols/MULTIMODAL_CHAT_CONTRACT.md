@@ -58,6 +58,13 @@ The registry is a deterministic admission boundary, not a model router. The user
 
 The current text and vision adapters remain independent: Local GGUF text uses its existing CLI path; GGUF image understanding uses the verified one-shot vision server and adjacent projector; Local Ollama image understanding requires the selected model's live `/api/show` vision capability. This Batch does not replace those routes.
 
+### 3.1 Follow-up image-edit source continuity
+
+- For a follow-up user prompt that resolves to `image_editing`, an explicitly attached image or explicitly selected saved source asset takes precedence.
+- If neither is supplied on the current turn, Desktop may resolve the source from the latest preceding **user-authored** Chat message that contains non-empty image bytes with an `image/*` media type. Assistant-authored images and malformed/non-image payloads are not source candidates.
+- The resolved bytes must enter the existing authenticated ChatAssetManager/native image-edit path as a transient input asset. Conversation history is not a substitute for model selection, runtime capability verification, asset ownership checks or execution-time Provider/fingerprint guards.
+- A color-change instruction naming an object (for example, `change color M to gold`) is an image-edit request when a valid source image is available; it must not be reported as a completed edit through a text-only response. If source bytes or an eligible local image model are unavailable, the request fails explicitly rather than claiming an image was generated.
+
 ## 4. Capability evidence
 
 Evidence states are distinct:
