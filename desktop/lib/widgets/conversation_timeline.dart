@@ -245,9 +245,12 @@ class ConversationTimeline extends StatelessWidget {
                 key: ValueKey<String>(
                   'image-generation-placeholder-center-${imageGenerationRequestId ?? 'active'}',
                 ),
-                child: _ImageGenerationPlaceholder(
-                  key: ValueKey<String>(
-                    'image-generation-placeholder-${imageGenerationRequestId ?? 'active'}',
+                child: Transform.translate(
+                  offset: const Offset(7, 0),
+                  child: _ImageGenerationPlaceholder(
+                    key: ValueKey<String>(
+                      'image-generation-placeholder-${imageGenerationRequestId ?? 'active'}',
+                    ),
                   ),
                 ),
               ),
