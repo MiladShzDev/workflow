@@ -16,7 +16,7 @@ dart format --output=none --set-exit-if-changed lib/screens/provider_panel.dart 
 flutter analyze lib/screens/provider_panel.dart lib/services/native_inference_service.dart lib/main.dart lib/widgets/chat_model_selection.dart test/screens/provider_panel_dynamic_test.dart test/native_inference_service_test.dart test/models/chat_model_router_test.dart
 ```
 
-**Expected coverage:** typed registry persistence and symlink rejection; exact activation and fingerprint checks; enable blocked until VERIFIED evidence; metadata-only removal; existing Generate/Edit and asset regressions; Chat Image specialty Provider-state display.
+**Expected coverage:** typed registry persistence, symlink rejection and Provider/model identifier grammar; exact activation and fingerprint checks; enable blocked until VERIFIED capability-registry evidence; Generate/Edit blocked for disabled Providers and stale fingerprints; metadata-only removal; existing Generate/Edit and asset regressions; Desktop Provider list/add/enable/remove; Chat Image specialty Provider-state display.
 
 **Result:** Not run by the assistant. Awaiting developer-local terminal output. Status: **PENDING**. Real Apple Silicon activation, generation/editing and asset lifecycle acceptance remain separate gates.
 
