@@ -35,6 +35,89 @@ void main() {
     expect(find.byType(SelectableText), findsNWidgets(2));
   });
 
+  testWidgets('shows copy actions and inline edit only for user messages', (
+    tester,
+  ) async {
+    String? editedText;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: const [
+              {
+                'role': 'user',
+                'content': 'Original request',
+                'message_id': 'user-message-1',
+              },
+              {'role': 'assistant', 'content': 'Model response'},
+            ],
+            onEditUserMessage: (message, text) async {
+              editedText = text;
+              return true;
+            },
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('کپی'), findsNWidgets(2));
+    expect(find.text('ویرایش'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('conversation-message-edit')));
+    await tester.pumpAndSettle();
+
+    final editor = find.byKey(
+      const ValueKey<String>('conversation-inline-edit-field'),
+    );
+    expect(editor, findsOneWidget);
+    expect(tester.widget<TextField>(editor).controller!.text, 'Original request');
+
+    await tester.enterText(editor, 'Updated request');
+    await tester.tap(
+      find.byKey(const ValueKey<String>('conversation-inline-edit-send')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(editedText, 'Updated request');
+    expect(find.byKey(const ValueKey<String>('conversation-inline-edit-editor')), findsNothing);
+  });
+
+  testWidgets('cancels inline editing without changing the message', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: const [
+              {
+                'role': 'user',
+                'content': 'Original request',
+                'message_id': 'user-message-2',
+              },
+            ],
+            onEditUserMessage: (_, _) async => true,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byKey(const ValueKey<String>('conversation-message-edit')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('conversation-inline-edit-field')),
+      'Unsaved change',
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('conversation-inline-edit-cancel')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Original request'), findsOneWidget);
+    expect(find.text('Unsaved change'), findsNothing);
+    expect(find.text('ویرایش'), findsOneWidget);
+  });
+
   testWidgets('aligns every turn right for a Persian conversation', (
     tester,
   ) async {
