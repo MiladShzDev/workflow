@@ -186,9 +186,8 @@ async def list_downloaded_image_models():
         except (OSError, RuntimeError, ValueError, TypeError, json.JSONDecodeError):
             continue
     models.extend(discover_local_image_folders(root))
-    from agent.inference.local_model_provider_sync import reconcile_managed_models
-
-    reconcile_managed_models(models)
+    # Inventory discovery is read-only. Adding an image model as a Provider
+    # requires an explicit user action in Desktop.
     return {"models": models, "runtime_id": MlxGenImageGenerationAdapter.RUNTIME_ID}
 
 
