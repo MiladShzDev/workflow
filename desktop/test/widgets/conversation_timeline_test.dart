@@ -35,6 +35,70 @@ void main() {
     expect(find.byType(SelectableText), findsNWidgets(2));
   });
 
+  testWidgets('aligns every turn right for a Persian conversation', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: const [
+              {'role': 'user', 'content': 'سلام، حالت چطور است؟'},
+              {'role': 'assistant', 'content': 'سلام! خوب هستم، ممنونم.'},
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final timeline = tester.getRect(
+      find.byKey(const ValueKey<String>('conversation-timeline')),
+    );
+    for (var index = 0; index < 2; index++) {
+      final bubble = find.byKey(
+        ValueKey<String>('conversation-message-bubble-$index'),
+      );
+      expect(tester.getRect(bubble).center.dx, greaterThan(timeline.center.dx));
+      final message = tester.widget<SelectableText>(
+        find.byKey(ValueKey<String>('conversation-message-$index')),
+      );
+      expect(message.textDirection, TextDirection.rtl);
+      expect(message.textAlign, TextAlign.start);
+    }
+  });
+
+  testWidgets('aligns every turn left for an English conversation', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: const [
+              {'role': 'user', 'content': 'Hello, how are you today?'},
+              {'role': 'assistant', 'content': 'I am doing well, thank you.'},
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final timeline = tester.getRect(
+      find.byKey(const ValueKey<String>('conversation-timeline')),
+    );
+    for (var index = 0; index < 2; index++) {
+      final bubble = find.byKey(
+        ValueKey<String>('conversation-message-bubble-$index'),
+      );
+      expect(tester.getRect(bubble).center.dx, lessThan(timeline.center.dx));
+      final message = tester.widget<SelectableText>(
+        find.byKey(ValueKey<String>('conversation-message-$index')),
+      );
+      expect(message.textDirection, TextDirection.ltr);
+      expect(message.textAlign, TextAlign.start);
+    }
+  });
+
   testWidgets(
     'renders a sent image outside the user text bubble',
     (tester) async {
