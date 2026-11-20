@@ -1,3 +1,10 @@
+## 2026-11-20 — Local Provider specialty inventory focused Desktop validation (PASS with info lints)
+
+- Developer pulled `main` through `061bf5df56f9f1f93c63dc392cb95d8f3a545e95`, then ran `dart format` on the three touched Desktop files: 3 files formatted. The subsequent formatter check reported `Formatted 3 files (0 changed)` (PASS).
+- Focused Widget suite `flutter test test/screens/provider_panel_dynamic_test.dart`: **11 tests passed** (PASS).
+- Scoped analyzer `flutter analyze lib/screens/provider_panel.dart lib/widgets/chat_model_selection.dart test/screens/provider_panel_dynamic_test.dart`: completed with **2 info-level** `curly_braces_in_flow_control_structures` findings in `provider_panel.dart` (reported at local lines 1584 and 1586); no errors or warnings were reported. Record as analyzer completed with non-blocking info lints, not a clean zero-issue PASS.
+- Backend focused validation remains 86/86 tests, compileall, and Ruff PASS from the previously supplied developer run. This does not constitute full application or runtime acceptance.
+
 ## 2026-11-20 — Specialty inventory Widget viewport follow-up (RERUN PENDING)
 
 - Developer rerun confirmed the first scroll correction allowed the Unclassified specialty selection, but the test then failed when it tried to tap the Image specialty after scrolling the sidebar to the bottom. The Image item was also outside the lazy ListView viewport.
