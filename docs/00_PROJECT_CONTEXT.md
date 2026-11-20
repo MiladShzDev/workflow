@@ -6315,3 +6315,7 @@ The saved generated-image picker was removed from the Composer and the focused r
 ### 2026-11-20 — MLX-Gen failure diagnostics (SOURCE COMMITTED; VALIDATION PENDING)
 
 Generate/Edit now log the subprocess exit code and bounded stderr tail when MLX-Gen exits unsuccessfully. The public API continues returning stable error codes. This is diagnostic instrumentation, not a fix for the underlying runtime failure. Source commit: `c4a5984d531de81a63ee2696e711a79d91e398da`. See `docs/history/VALIDATION_LOG.md`.
+
+## Image-generation loading presentation
+
+The Desktop conversation timeline renders a dedicated 1:1 animated placeholder for active local image-generation requests. The loading frame uses the same 420-logical-pixel maximum display size, rounded corners, inset dark surface and subtle teal border as the completed image frame. It shows the active generation stage and a restrained orbital/glow/grid/shimmer animation. The completed image replaces the placeholder in the same list slot through an `AnimatedSwitcher`; the image remains clipped inside the frame and retains Save-on-hover. Generic text-task loading is unchanged. Validation is pending until focused Flutter tests, formatter, analyzer and manual macOS visual acceptance pass.
