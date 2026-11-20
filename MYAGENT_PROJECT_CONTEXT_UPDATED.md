@@ -1,3 +1,11 @@
+## 2026-11-20 — Local Provider specialty Widget test correction (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Backend correction validated locally: 86/86 focused tests passed, targeted compileall emitted no errors, and targeted Ruff returned `All checks passed!`. Scoped Desktop analyzer returned `No issues found!`.
+- The focused Provider Widget test then failed because the unclassified specialty was below the visible viewport in a lazily built ListView. The test now scrolls the specialty list before selecting that item (commit `72477562ecb9232bb399a1edbf85f03f115d4111`). Rerun is pending.
+- Developer's `dart format` command formatted three files locally; preserve those local modifications when pulling subsequent commits. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-20 — Local package specialty annotation correction (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Imported package inventory rows are now annotated using their `package_id` identity, while copied folders continue using `model_id`. This restores `detected_capabilities` for package entries without creating Providers or enabling inference.
