@@ -1,3 +1,8 @@
+## 2026-11-20 — Scroll specialty inventory in unclassified-model Widget regression
+
+- Corrected the local Provider specialty Widget test to scroll its specialty ListView before tapping the final Unclassified local models item. The UI correctly virtualizes off-screen ListView children; the prior test attempted to find an item before it had been built.
+- Test correction commit: `72477562ecb9232bb399a1edbf85f03f115d4111`. Developer-local rerun is pending.
+
 ## 2026-11-20 — Preserve specialty metadata for imported local packages
 
 - Corrected read-only specialty annotation so imported package inventory rows, which are identified by `package_id`, receive the same `detected_capabilities` metadata as manually copied folders identified by `model_id`.
