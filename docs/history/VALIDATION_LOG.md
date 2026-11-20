@@ -246,3 +246,13 @@ flutter analyze lib/screens/provider_panel.dart lib/services/native_inference_se
 - Targeted compileall completed without reported errors; targeted Ruff returned All checks passed! for image_generation_mlx.py and test_image_generation_mlx.py.
 - The subsequent live Backend launch exited with code 3 because MYAGENT_LOCAL_CLIENT_TOKEN was not configured in that terminal (local_client_auth_unavailable). This is an environment/configuration startup failure, not evidence of an MLX generation failure.
 - Real MLX-Gen generation, generated-asset retrieval/save and Edit remain pending. Retry only after exporting one shared 64-character lowercase hex token for both Backend and Flutter in the same shell session.
+
+## 2026-11-20 — Generated Chat image Save As focused Desktop validation PASS
+
+- Developer ran validation in an isolated worktree at `033186158`, preserving the original working tree and its uncommitted Backend/data files.
+- `flutter test test/widgets/conversation_timeline_test.dart`: **19/19 PASS** (`All tests passed!`).
+- `dart format --output=none --set-exit-if-changed lib/main.dart lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`: **PASS** after applying `dart format`; subsequent check reported `Formatted 3 files (0 changed)`.
+- `flutter analyze lib/main.dart lib/widgets/conversation_timeline.dart`: completed with **0 errors and 0 warnings**, plus 3 non-blocking `prefer_interpolation_to_compose_strings` info lints.
+- Hover test compile issue was corrected by using `WidgetTester.createGesture(kind: PointerDeviceKind.mouse)`; timeline syntax was corrected. Source commits: `9a53d07e5c107d08327054488b72f8ea02fc7ec0`, `bdffaa0b05b36275bf2dbf28f8eb2496a33df286`, `03318615863bece30444d068b7fc86b98e1ddec5`.
+- Formatter output changed the three targeted files in the temporary worktree; those formatting-only local changes were not included in the source commits. The original worktree was not modified by this validation.
+- **Focused Desktop tests and formatter check: PASS. Scoped analyzer: PASS with 3 info lints.** macOS visual hover behavior and actual Save As file-write verification remain **PENDING**.
