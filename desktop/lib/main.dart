@@ -3410,6 +3410,43 @@ class AgentHome extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (pendingAttachmentImageBytes != null)
+                      Padding(
+                        key: const ValueKey<String>('chat-pending-attachment'),
+                        padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: _PendingImageAttachmentPreview(
+                            bytes: pendingAttachmentImageBytes!,
+                            onRemove: onClearAttachment,
+                          ),
+                        ),
+                      )
+                    else if (pendingAttachmentName != null)
+                      Padding(
+                        key: const ValueKey<String>('chat-pending-attachment'),
+                        padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.attach_file_rounded, size: 16),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                pendingAttachmentName!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            IconButton(
+                              key: const ValueKey<String>('chat-attachment-clear'),
+                              tooltip: 'Remove selected attachment',
+                              visualDensity: VisualDensity.compact,
+                              onPressed: onClearAttachment,
+                              icon: const Icon(Icons.close_rounded, size: 16),
+                            ),
+                          ],
+                        ),
+                      ),
                     TextField(
                       controller: controller,
                       minLines: 2,
@@ -3662,42 +3699,6 @@ class AgentHome extends StatelessWidget {
                     ),
                   ),
                 ),
-              if (pendingAttachmentImageBytes != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: _PendingImageAttachmentPreview(
-                      bytes: pendingAttachmentImageBytes!,
-                      onRemove: onClearAttachment,
-                    ),
-                  ),
-                )
-              else if (pendingAttachmentName != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.attach_file_rounded, size: 16),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          pendingAttachmentName!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      IconButton(
-                        key: const ValueKey<String>('chat-attachment-clear'),
-                        tooltip: 'Remove selected attachment',
-                        visualDensity: VisualDensity.compact,
-                        onPressed: onClearAttachment,
-                        icon: const Icon(Icons.close_rounded, size: 16),
-                      ),
-                    ],
-                  ),
-                ),
-
             ],
           ),
         ),
