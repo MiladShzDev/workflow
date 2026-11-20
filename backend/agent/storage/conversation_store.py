@@ -172,13 +172,15 @@ class ConversationStore:
                 raise ValueError("message_id must identify a user message in this conversation")
             record["messages"] = record["messages"][:target_index]
             record["updated_at"] = _now()
-            if record["messages"]:
-                first_user = next(
-                    (message for message in record["messages"] if message.get("role") == "user"),
-                    None,
-                )
-                if first_user is not None and record["title"] == "New Chat":
-                    record["title"] = first_user["content"][:_MAX_TITLE_CHARS]
+            first_user = next(
+                (message for message in record["messages"] if message.get("role") == "user"),
+                None,
+            )
+            record["title"] = (
+                first_user["content"][:_MAX_TITLE_CHARS]
+                if first_user is not None
+                else "New Chat"
+            )
             self._write(record)
             return self._public(record) | {"messages": record["messages"]}
 
