@@ -1,3 +1,8 @@
+## 2026-11-20 — Particle painter source repair
+
+- User validation exposed a truncated orphaned glass-light painter fragment and missing explicit `PointMode` import. Removed the legacy fragment and added `import 'dart:ui' show PointMode;`.
+- Repair commit: `91337a9ba74818b6eeb1e2074b7fc3a23fea4a03`. Revalidation is pending; the preceding focused Flutter test run failed to compile and is not a PASS.
+
 ## 2026-11-20 — Image-generation particle morph animation and centered loading frame
 
 - Replaced the frosted-glass drifting light with a Flutter CustomPainter implementation modeled on the supplied HTML reference: 2,000 particles transition among a sphere, torus, wave sheet and trefoil knot, with continuous 3D rotation, perspective projection and shifting blue/violet/cyan hues.
