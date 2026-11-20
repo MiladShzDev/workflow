@@ -7,12 +7,13 @@
 - The strict image-task handoff instruction is now attached to the ordinary local Chat inference request; Computer Use prompt/session handling is unchanged.
 - Corrected the test envelope fixtures to use actual newline separators. Commits: 2a6069f884edc8c8745b12a5eef4832df3dbb649 and 4262d83abf60b83a465407668cee569c0f7680ab. Focused Flutter validation remains pending.
 
-## 2026-11-20 — Image-generation intent routing and bounded text-model handoff (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-11-20 — Image-generation intent routing and bounded text-model handoff (FOCUSED AUTOMATED VALIDATION PASS)
 
 - Direct Persian generation prompts using natural delivery wording (for example «یک تصویر ... به من بده») are now recognized before text dispatch.
 - If first-pass intent classification misses, an eligible local text model can signal an image task through a strict internal envelope. Desktop validates task, schema and exact original prompt, then dispatches unchanged user text to the exact locally selected image model. The intermediate text answer is suppressed and the user turn is not duplicated.
 - No automatic model selection/substitution, cloud fallback, fan-out or retry. Computer Use/text-file flows are excluded; editing requires a valid source image.
-- Code and protocol commits are recorded in docs/history/CHANGELOG.md. Flutter formatting, focused tests, analyzer and real model E2E remain pending.
+- Fresh isolated-worktree validation: formatter check **PASS** (0 changed files); policy tests **14/14 PASS**; related Chat model-router, Composer and Native Inference tests **98/98 PASS**; scoped analyzer **PASS** (`No issues found!`).
+- Code and protocol commits are recorded in docs/history/CHANGELOG.md. Real local-model marker compliance and end-to-end image generation/edit handoff remain pending.
 
 ## 2026-11-20 — Conversation-wide RTL/LTR alignment (FOCUSED AUTOMATED VALIDATION PASS)
 
