@@ -140,7 +140,7 @@ void main() {
   tearDown(ProviderDefinitionService.resetHttpClient);
 
   testWidgets(
-    'shows managed local model specialties without generic enable or edit actions',
+    'hides legacy auto-discovered model metadata from Providers',
     (tester) async {
       ProviderDefinitionService.setHttpClient(MockClient((request) async {
         return http.Response(
@@ -169,25 +169,8 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
-      final row = find.ancestor(
-        of: find.text('FLUX.2-klein-4B'),
-        matching: find.byType(ListTile),
-      );
-      expect(row, findsOneWidget);
-      expect(find.textContaining('Specialty: image-generation'), findsOneWidget);
-      expect(find.textContaining('Runtime not verified'), findsOneWidget);
-
-      await tester.tap(
-        find.descendant(
-          of: row,
-          matching: find.byType(PopupMenuButton<String>),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('Edit'), findsNothing);
-      expect(find.text('Enable'), findsNothing);
-      expect(find.text('Remove'), findsOneWidget);
+      expect(find.text('FLUX.2-klein-4B'), findsNothing);
+      expect(find.textContaining('Specialty: image-generation'), findsNothing);
     },
   );
 
