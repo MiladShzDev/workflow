@@ -17,7 +17,11 @@ from agent.inference.multimodal_capabilities import (
     MultimodalCapabilityRegistry,
     MultimodalTask,
 )
-from api.image_generation import (\n    _activation_key,\n    _assert_image_provider_execution_allowed,\n    router,\n)
+from api.image_generation import (
+    _activation_key,
+    _assert_image_provider_execution_allowed,
+    router,
+)
 
 
 class ImageGenerationProviderApiTests(unittest.TestCase):
