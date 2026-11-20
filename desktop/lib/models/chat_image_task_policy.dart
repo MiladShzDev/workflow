@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 class ChatImageTaskPolicy {
   const ChatImageTaskPolicy._();
 
@@ -78,6 +80,46 @@ class ChatImageTaskPolicy {
     if (contextualEdit) return 'edit';
 
     return null;
+  }
+
+  static String imageTaskHandoffInstruction({
+    required String originalPrompt,
+  }) {
+    final encodedPrompt = jsonEncode(originalPrompt);
+    return '''
+Image-task handoff protocol:
+If and only if the CURRENT user request explicitly asks you to create a new image or edit an existing image, do not answer with prose or claim that image generation is unavailable. Return exactly this three-line control envelope and nothing else:
+MYAGENT_IMAGE_TASK_BEGIN
+{"schema_version":"1","task":"generate or edit","original_prompt":$encodedPrompt}
+MYAGENT_IMAGE_TASK_END
+Set task to "generate" for a new image and "edit" only when the user asks to modify an existing image/source. Copy original_prompt exactly; do not paraphrase, translate, expand, summarize, or otherwise change it.
+Do not emit this envelope for requests asking how image generation works, asking for an image description, discussing a hypothetical image, or requesting ordinary text that merely mentions an image. Conversation history and attachments may clarify whether an explicit edit has a valid source, but never change the current request's meaning.
+The envelope is internal routing metadata, not a user-facing answer. Do not emit any other text when handing off.
+'''.trim();
+  }
+
+  static String? extractImageTaskHandoff(
+    String response, {
+    required String originalPrompt,
+  }) {
+    final lines = response.trim().split(RegExp(r'\\r?\\n'));
+    if (lines.length != 3 ||
+        lines.first != 'MYAGENT_IMAGE_TASK_BEGIN' ||
+        lines.last != 'MYAGENT_IMAGE_TASK_END') {
+      return null;
+    }
+    try {
+      final decoded = jsonDecode(lines[1]);
+      if (decoded is! Map ||
+          decoded['schema_version'] != '1' ||
+          decoded['original_prompt'] != originalPrompt) {
+        return null;
+      }
+      final task = decoded['task'];
+      return task == 'generate' || task == 'edit' ? task as String : null;
+    } on FormatException {
+      return null;
+    }
   }
 
   static Map<String, dynamic>? latestUserImageMessage(
