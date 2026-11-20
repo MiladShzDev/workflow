@@ -1,3 +1,15 @@
+## 2026-11-20 — Typed MLX-Gen Image Generation Provider lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a persistent, typed image Provider registry separate from generic ProviderRegistry/ProviderFactory. It stores model/runtime identity, pinned revision and exact fingerprints without storing arbitrary model paths.
+- Added authenticated add/list/enable/disable/remove endpoints. Provider creation requires a downloaded pinned artifact and matching live activation; new records start disabled. Enabling requires VERIFIED capability evidence for the same runtime/model fingerprint pair.
+- Active Providers now exposes a dedicated MLX-Gen add flow and enable/disable/remove actions. These actions never route through generic HTTP/Ollama and removal never deletes model artifacts.
+- Chat Add Model displays Image Generation Provider state and keeps its assignment independent from Text and Vision. Removing the Chat model chip does not disable the Active Provider. Disabled verified image Providers are excluded from executable Chat selection; declared first-generation verification remains available.
+- Generate/Edit continue to use the existing MLX-Gen adapter, fingerprint checks and ChatAssetManager asset lifecycle.
+- Source commits: Backend store `0735b98fdc311dde64b36e2df72c30d6a4ad9035`; Backend API final correction `044bdbb71445f37e791b0385c07adffe70fcb76c`; Backend tests `c005f5a946354c68af7b79a77410e0fdff26c132`, `ce3aa6b0c94c4be95333614ffe562b2dd987cdb1`; Desktop Provider service `23827bc58aa580857856ae10e7ccb34249e81de6`; Active Providers panel `ef61452895955159e79a6f9d5f5b5c5b4f841657`; Chat inventory `4688510c5ca51812dae9b245d0eba6bfd97dd982`; Chat picker `7c0a9cda6c16194b4fd98eb11276d9acdc26e168`; Widget regression `15bb557d2fec8da13ff1251debb203061cfbd278`.
+- Local Backend/Flutter validation, formatter/analyzer and real Apple Silicon runtime acceptance remain pending. No PASS is claimed.
+
+---
+
 ## 2026-11-20 — Recognize FLUX.2 Klein Diffusers folder structure (FOCUSED BACKEND VALIDATION PASS)
 
 - Local image-folder discovery accepts the exact FLUX.2 Klein Diffusers layout (`model_index.json` + `transformer/config.json`) alongside the existing root-`config.json` layout. It validates the declared pipeline/transformer classes and requires non-empty safetensors weights.
