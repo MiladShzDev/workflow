@@ -264,3 +264,12 @@ flutter analyze lib/screens/provider_panel.dart lib/services/native_inference_se
 - Source commit: `1df9d1faa71f4307ba1a24d0309c0a09677e86b5`; regression test commit: `002e4dab54beb9ec7e075c84c499ab09373265e7`.
 - Updated `CHAT_MODEL_SELECTION_CONTRACT.md` and `MULTIMODAL_CHAT_CONTRACT.md` to reflect that the Composer no longer exposes the saved-image picker.
 - **Validation: PENDING.** Run the focused Agent Home Provider-selector Widget test, targeted formatter check and scoped Flutter analyzer locally. No local PASS is claimed.
+
+## 2026-11-20 — Remove saved-image picker from Chat Composer validation PASS
+
+- In isolated worktree `/tmp/myagent-saved-image-picker-validation`, `flutter test test/screens/agent_home_provider_selector_test.dart`: **12/12 PASS** (`All tests passed!`).
+- `dart format --output=none --set-exit-if-changed lib/main.dart test/screens/agent_home_provider_selector_test.dart`: **PASS** after formatting both files; subsequent check reported `Formatted 2 files (0 changed)`.
+- `flutter analyze lib/main.dart`: **PASS**, `No issues found!`.
+- `git status --short` showed only the two targeted Flutter files modified by the formatter in the isolated worktree. The original working tree and its unrelated local changes were not touched. These formatter-produced changes have not been synced as source commits; the committed implementation and regression test remain the changes identified below.
+- Source commits: `1df9d1faa71f4307ba1a24d0309c0a09677e86b5`; regression test: `002e4dab54beb9ec7e075c84c499ab09373265e7`.
+- **Focused test, formatter check and scoped analyzer: PASS.** Manual macOS UI verification is optional and not part of this Composer-button removal validation.
