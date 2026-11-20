@@ -1725,7 +1725,9 @@ class _ProviderPanelState extends State<ProviderPanel> {
                                 fontSize: 11,
                               ),
                             ),
-                            onTap: provider['enabled'] == true && !auxiliaryGguf
+                            onTap: (provider['enabled'] == true ||
+                                    provider['provider_type'] == 'image_generation') &&
+                                    !auxiliaryGguf
                                 ? () => selectProvider(provider)
                                 : null,
                             trailing: PopupMenuButton<String>(
