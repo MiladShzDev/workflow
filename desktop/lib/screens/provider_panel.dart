@@ -21,6 +21,8 @@ class ProviderPanel extends StatefulWidget {
   final Future<List<Map<String, dynamic>>> Function() ollamaModelsLoader;
   final Future<Map<String, List<Map<String, dynamic>>>> Function()
       managedGgufInventoryLoader;
+  final Future<Map<String, dynamic>> Function() managedLocalPackagesLoader;
+  final Future<Map<String, dynamic>> Function() downloadedImageModelsLoader;
 
   const ProviderPanel({
     super.key,
@@ -28,6 +30,10 @@ class ProviderPanel extends StatefulWidget {
     this.ollamaModelsLoader = NativeInferenceService.listLocalOllamaModels,
     this.managedGgufInventoryLoader =
         NativeInferenceService.listManagedGgufInventory,
+    this.managedLocalPackagesLoader =
+        NativeInferenceService.listManagedLocalModelPackages,
+    this.downloadedImageModelsLoader =
+        NativeInferenceService.listDownloadedImageGenerationModels,
   });
 
   @override
@@ -365,7 +371,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
 
     List<Map<String, dynamic>> inventoryOnlyModels = [];
     try {
-      final inventory = await NativeInferenceService.listManagedLocalModelPackages();
+      final inventory = await widget.managedLocalPackagesLoader();
       inventoryOnlyModels.addAll(
         (inventory['packages'] as List? ?? const [])
             .whereType<Map>()
@@ -381,7 +387,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
     }
     try {
       final imageInventory =
-          await NativeInferenceService.listDownloadedImageGenerationModels();
+          await widget.downloadedImageModelsLoader();
       inventoryOnlyModels.addAll(
         (imageInventory['models'] as List? ?? const [])
             .whereType<Map>()
