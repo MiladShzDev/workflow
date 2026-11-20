@@ -1,4 +1,10 @@
-## 2026-11-20 — Inline conversation message copy/edit (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-11-20 — Inline conversation message copy/edit (FOCUSED AUTOMATED VALIDATION PASS; MANUAL ACCEPTANCE PENDING)
+
+- User and assistant text turns expose Copy; eligible user turns expose an inline Edit editor with Send/Cancel.
+- Send atomically truncates the backend transcript from the selected user message onward, then submits the revised text through the existing route. Earlier context is retained; all later transcript turns are removed and the answer is regenerated.
+- Message IDs are returned by append APIs and retained in Desktop state. Attachment-backed turns and suffixes linked to Computer Use operations/proposals are guarded. Independent assets/operation records are not deleted.
+- Validation: Backend store tests 8/8, compileall and Ruff PASS; Desktop focused tests 74/74, formatter check PASS; analyzer has seven info-level lints only and no errors/warnings. Manual macOS interaction/reopen acceptance remains pending. See `docs/protocols/CHAT_CONVERSATION_LIFECYCLE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
 
 - User and assistant text turns expose Copy; eligible user turns expose an inline Edit editor with Send/Cancel.
 - Send atomically truncates the backend transcript from the selected user message onward, then submits the revised text through the existing route. Earlier context is retained; all later transcript turns are removed and the answer is regenerated.
