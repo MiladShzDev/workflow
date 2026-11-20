@@ -1,3 +1,10 @@
+## 2026-11-20 — Developer-local Backend validation PASS
+
+- Focused MLX-Gen image Provider Backend validation passed locally: 15/15 unit tests, compileall, and Ruff. Evidence is in `docs/history/VALIDATION_LOG.md`.
+- Desktop Flutter tests, Dart format check and Flutter analyze remain pending; real MLX-Gen runtime acceptance remains separate.
+
+---
+
 ## 2026-11-20 — Active Image Provider UI polish (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Add Image Provider omits already-registered models; toggling a selected Provider refreshes its runtime-verification details.
