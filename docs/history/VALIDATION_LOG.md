@@ -327,3 +327,11 @@ flutter analyze lib/screens/provider_panel.dart lib/services/native_inference_se
 - Corrected the key interpolation and added the explicit `activeImageGenerationRequestId` input from `_AgentShellState` through `AgentHome` to both timeline instances. The existing `imageProgressLabel` is reused.
 - Correction commits: `545b46718ef16fe7596d4fbc5e2ceb6f9f727853`, `12968d4ba848f6082038108d314174c79ce484ad`.
 - Validation remains PENDING. The earlier Flutter test/analyzer failure is not a pass; rerun formatter, focused timeline tests and analyzer from the `desktop` directory against the corrected `main`.
+
+### Image loading frame — latest validation feedback and correction
+
+- User ran the focused timeline widget test from the existing `desktop` checkout: **20 tests passed**. The requested isolated worktree path did not exist, so the attempted merge and initial root-level commands did not execute; the test/analyzer that followed ran after changing into the existing `desktop` directory.
+- Flutter analyzer then reported four compile-time scope errors in `AgentHome`: one `_imageProgressLabel` reference and three `activeRequestId`/progress references across its two timeline instances. The source had been partially corrected but both call sites still referenced state owned by the parent State object.
+- Corrected both timeline call sites to use the explicit `AgentHome` inputs `activeImageGenerationRequestId` and `imageProgressLabel`. Verified from the latest fetched source that there are zero remaining `imageGenerationProgress: _imageProgressLabel` or `imageGenerationRequestId: activeRequestId` references within `AgentHome`.
+- Fix commit: `d0df4a063f6c070a94ba17cc7debdd76c3e1da8a`.
+- Validation status remains PENDING. Re-run formatter, focused widget tests and analyzer after updating the actual checkout to latest `origin/main`.
