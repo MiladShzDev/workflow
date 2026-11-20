@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../design_system/myagent_tokens.dart';
 import '../services/computer_use_operation_runner.dart';
@@ -437,11 +438,10 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
   static const double _tau = math.pi * 2;
   static const double _phi = 0.6180339887;
   static const double _phi2 = 0.7548776662;
-  static const double _cycleSeconds = 4.2;
-
   late final List<Float32List> _shapes;
   late final Float32List _seeds;
-  late final AnimationController _controller;
+  late final Ticker _ticker;
+  late final ValueNotifier<double> _elapsedSeconds;
 
   static double _fraction(double value) => value - value.floorToDouble();
 
@@ -512,15 +512,17 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
     for (var i = 0; i < _particleCount; i++) {
       _seeds[i] = _fraction(i * _phi2 + 0.31);
     }
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 16800),
-    )..repeat();
+    _elapsedSeconds = ValueNotifier<double>(0);
+    _ticker = createTicker((elapsed) {
+      _elapsedSeconds.value =
+          elapsed.inMicroseconds / Duration.microsecondsPerSecond;
+    })..start();
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _ticker.dispose();
+    _elapsedSeconds.dispose();
     super.dispose();
   }
 
@@ -556,9 +558,9 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
                 ),
                 child: ClipRRect(
                   borderRadius: radius,
-                  child: AnimatedBuilder(
-                    animation: _controller,
-                    builder: (context, child) {
+                  child: ValueListenableBuilder<double>(
+                    valueListenable: _elapsedSeconds,
+                    builder: (context, elapsedSeconds, child) {
                       return CustomPaint(
                         key: const ValueKey<String>(
                           'image-generation-particle-field',
@@ -566,8 +568,7 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
                         painter: _ImageGenerationParticlePainter(
                           shapes: _shapes,
                           seeds: _seeds,
-                          elapsedSeconds:
-                              _controller.value * _cycleSeconds * 4,
+                          elapsedSeconds: elapsedSeconds,
                         ),
                       );
                     },
