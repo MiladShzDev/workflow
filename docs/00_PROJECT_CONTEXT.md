@@ -1,3 +1,15 @@
+## 2026-11-20 — Typed MLX-Gen Image Generation Provider lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Active Providers now has a dedicated typed lifecycle for MLX-Gen image models, separate from generic ProviderFactory and generic HTTP/Ollama Providers.
+- Backend persists only exact model/runtime identity, pinned repository revision and runtime/model fingerprints. Add requires a matching downloaded artifact and activation; new Providers start disabled. Enable requires VERIFIED capability evidence for the same fingerprint pair. Disable/remove never mutate model artifacts.
+- Chat Add Model exposes Provider status in the independent Image Generation specialty. Text, Vision and Image Generation assignments remain independent; removing the Chat chip does not disable the Active Provider.
+- Existing MLX-Gen Generate/Edit and ChatAssetManager paths remain the execution and asset-ownership boundary.
+- Architecture: ADR-090; contracts: `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`, `docs/backend/IMAGE_GENERATION_RUNTIME_CONTRACT.md`, `docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md`.
+- Implementation is committed on `main`; focused Backend/Flutter validation is pending. Real Apple Silicon runtime and asset lifecycle acceptance remain pending. No PASS is claimed.
+- Validation commands and expected coverage: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-20 — FLUX.2 Klein Diffusers folder discovery correction (FOCUSED BACKEND VALIDATION PASS; RUNTIME PENDING)
 
 - The managed image-folder inventory recognizes the FLUX.2 Klein Diffusers structure: `model_index.json` declaring `Flux2KleinPipeline`, `transformer/config.json` declaring `Flux2Transformer2DModel`, and non-empty safetensors weights. The existing root-`config.json` layout remains supported; unknown Diffusers class pairs are rejected.
