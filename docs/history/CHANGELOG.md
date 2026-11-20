@@ -1,3 +1,7 @@
+## 2026-11-20 — Image handoff prompt wiring correction
+
+- Attached the internal image-task handoff instruction to the ordinary local text-model inference prompt. Computer Use session registration remains unchanged. Corrected test envelope fixtures to use real line breaks. Commits: 2a6069f884edc8c8745b12a5eef4832df3dbb649 and 4262d83abf60b83a465407668cee569c0f7680ab. Local validation remains pending.
+
 ## 2026-11-20 — Recover image-generation intent after text-model routing (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Expanded Persian generation intent to recognize delivery requests such as «یک تصویر ... به من بده», without treating generic «توضیح بده» requests as generation.
