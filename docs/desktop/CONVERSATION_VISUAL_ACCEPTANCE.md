@@ -1,9 +1,10 @@
-## 2026-11-20 — Conversation-wide language direction (VALIDATION PENDING)
+## 2026-11-20 — Conversation-wide language direction (AUTOMATED VALIDATION PASS; VISUAL ACCEPTANCE PENDING)
 
-- Conversation direction is inferred from the alphabetic script in non-empty user-authored message text. Arabic-script characters (including Persian) are compared with Latin-script characters; the majority determines RTL/LTR for the entire transcript. If there are no user text messages, assistant text is used as fallback; ties/default are LTR.
+- Conversation direction is inferred from non-empty user-authored message text. Arabic-script characters (including Persian) are compared with Latin-script characters; the majority determines RTL/LTR for the entire transcript. If there are no user text messages, assistant text is the fallback; ties/default are LTR.
 - Every user and assistant text bubble uses the same conversation-wide alignment and explicit text direction. User image attachments and generated assistant images follow that same side. Image-generation loading placeholder remains centered.
-- Regression tests cover Persian RTL and English LTR conversations. Flutter formatter, focused tests and analyzer are pending.
-
+- Regression tests cover Persian RTL and English LTR.
+- Fresh isolated-worktree validation: formatter check **PASS** (0 changed files); focused timeline Widget tests **22/22 PASS**; scoped analyzer reports no errors or warnings, with three info-level interpolation lints.
+- Manual macOS visual acceptance remains **PENDING**. Verify both languages, user/assistant turns, image placement, and wide/narrow window behavior.
 ## 2026-11-20 — Image-generation particle morph reference and alignment
 
 - The loading placeholder follows the supplied HTML particle concept: approximately 2,000 luminous particles continuously morph through a sphere, torus, undulating sheet and trefoil knot while rotating in 3D with perspective and blue/violet/cyan spectral color shifts.
