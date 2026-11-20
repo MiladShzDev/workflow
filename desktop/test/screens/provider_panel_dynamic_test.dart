@@ -923,6 +923,8 @@ void main() {
         findsOneWidget,
       );
 
+      await tester.drag(specialtyList.first, const Offset(0, 900));
+      await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(const ValueKey<String>('model-specialty-sidebar-image')),
       );
