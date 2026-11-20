@@ -842,9 +842,13 @@ class _ProviderPanelState extends State<ProviderPanel> {
                                                       fontSize: 11,
                                                     ),
                                                   ),
-                                                  trailing: const Icon(
-                                                    Icons.add_circle_outline_rounded,
-                                                    color: MyAgentTokens.primaryBright,
+                                                  trailing: Icon(
+                                                    candidate['selectable'] == false
+                                                        ? Icons.info_outline_rounded
+                                                        : Icons.add_circle_outline_rounded,
+                                                    color: candidate['selectable'] == false
+                                                        ? MyAgentTokens.textMuted
+                                                        : MyAgentTokens.primaryBright,
                                                   ),
                                                     onTap: () async {
                                                       if (candidate['selectable'] == false) {
