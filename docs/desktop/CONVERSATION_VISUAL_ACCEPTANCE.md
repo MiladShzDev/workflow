@@ -1,9 +1,15 @@
+## 2026-11-20 — Conversation-wide language direction (VALIDATION PENDING)
+
+- Conversation direction is inferred from the alphabetic script in non-empty user-authored message text. Arabic-script characters (including Persian) are compared with Latin-script characters; the majority determines RTL/LTR for the entire transcript. If there are no user text messages, assistant text is used as fallback; ties/default are LTR.
+- Every user and assistant text bubble uses the same conversation-wide alignment and explicit text direction. User image attachments and generated assistant images follow that same side. Image-generation loading placeholder remains centered.
+- Regression tests cover Persian RTL and English LTR conversations. Flutter formatter, focused tests and analyzer are pending.
+
 ## 2026-11-20 — Image-generation particle morph reference and alignment
 
 - The loading placeholder follows the supplied HTML particle concept: approximately 2,000 luminous particles continuously morph through a sphere, torus, undulating sheet and trefoil knot while rotating in 3D with perspective and blue/violet/cyan spectral color shifts.
-- The loading frame is centered horizontally in the conversation pane. The generated result returns to the standard left-aligned transcript position after completion.
+- The loading frame is centered horizontally in the conversation pane. The generated result follows the detected conversation direction after completion: right-aligned for RTL conversations and left-aligned for LTR conversations.
 - Loading and completed-image frames share a square 1:1 geometry with a 380 logical-pixel maximum width, rounded corners and the existing Save-on-hover affordance.
-- Manual macOS visual acceptance remains **PENDING**. Confirm the four forms are recognizable, morph transitions and rotation are smooth, particle brightness/color resembles the reference, the loading frame is centered, and the final image is left-aligned at the same size. Check both wide and narrow windows and watch for frame drops.
+- Manual macOS visual acceptance remains **PENDING**. Confirm the four forms are recognizable, morph transitions and rotation are smooth, particle brightness/color resembles the reference, the loading frame is centered, and the final image follows the conversation direction at the same size. Check both wide and narrow windows and watch for frame drops.
 
 ## 2026-11-20 — Ephemeral New Chat until first submitted operation (SOURCE COMMITTED; VALIDATION PENDING)
 - Follow-up type-safety correction: explicitly reject a null create response before reading/binding its conversation map. Desktop commit: `b4f0b927892ce08e74a50f691737fb450c176208`.
