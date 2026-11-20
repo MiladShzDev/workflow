@@ -902,6 +902,14 @@ void main() {
       );
       expect(imageChoice, findsOneWidget);
 
+      final specialtyList = find.descendant(
+        of: find.byKey(
+          const ValueKey<String>('local-provider-specialty-sidebar'),
+        ),
+        matching: find.byType(Scrollable),
+      );
+      await tester.drag(specialtyList.first, const Offset(0, -900));
+      await tester.pumpAndSettle();
       await tester.tap(
         find.byKey(const ValueKey<String>('model-specialty-sidebar-unclassified')),
       );
