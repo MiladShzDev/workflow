@@ -1,3 +1,11 @@
+## 2026-11-20 — Image-task routing recovery (VALIDATION PENDING)
+
+- Fixed the Persian direct-intent gap for image delivery requests such as «یک تصویر از یک آرمان شهر در هزار سال دیگر به من بده»; the phrase now classifies as image generation. Regression coverage also includes «نمایش بده».
+- Added a constrained model-assisted recovery path: when deterministic classification misses, an eligible local text model may return a strict internal image-task envelope. Desktop validates task/schema and exact original-prompt equality, then hands the unchanged request to the exact user-selected local image model. No model substitution, cloud fallback, fan-out, or automatic retry is introduced.
+- Computer Use and text-file disclosure are excluded; edit handoff requires a valid source image. The text model's intermediate response is suppressed and the existing user turn is retained without duplication.
+- Source commits: classifier 4e2c2900224b8d91f5310a5d73e58b6f1788be2c; handoff parser c8efa714de993af2de3db9673b3ef23ab88a439e, parser correction 3fcfe448ff5d9f5853134d8b5928bca00d851ce0; Desktop dispatch 3479aad27370a2fdb464142178205e887797ee4f; tests 6704bf05d62e71d3cfa3e9980c13f774681560fb, c615bba94b5d926a76881791dbb5bfb4118ea7df; protocol b492a178398a347369663f7bd64b088d75aec261.
+- Formatter, focused policy tests, Chat send/handoff regression tests and scoped analyzer are PENDING. Real local text-model marker compliance and end-to-end image generation/edit handoff are also PENDING.
+
 ## 2026-11-20 — Conversation-wide RTL/LTR alignment focused validation PASS
 
 - Developer-local validation ran from fresh isolated worktree at `9c731ab33`:
