@@ -1,3 +1,11 @@
+## 2026-11-20 — Active Image Provider interaction polish (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- The Add Image Provider dialog now excludes already-registered models, preventing duplicate-add conflicts. Toggling a selected image Provider refreshes its runtime verification detail.
+- Source commits: `136ed072b428ab516db435ee3742aa3455257dcb`, `8d7708d1a50d00d8fd02d71c323cceba53844329`, `6381be37057f087d86b8e690821f1d9ceb4696a8`.
+- Local Backend/Flutter validation remains pending.
+
+---
+
 ## 2026-11-20 — Typed Provider identity validation hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - The persisted image Provider store now validates the deterministic Provider ID and LocalModelRef-compatible model ID grammar before loading or saving records. Invalid registry identities fail closed.
