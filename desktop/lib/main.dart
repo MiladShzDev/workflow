@@ -2686,7 +2686,7 @@ class _AgentShellState extends State<AgentShell> {
           conversationId: conversationId,
           providerId: providerId,
           modelId: modelId,
-          prompt: promptWithContext + computerUsePrompt + imageTaskHandoffPrompt,
+          prompt: promptWithContext + computerUsePrompt,
         );
       } catch (error) {
         await _cancelTaskAndReleaseComputerUsePrompt(requestId);
@@ -2861,7 +2861,7 @@ class _AgentShellState extends State<AgentShell> {
         model: configuration['model_id']?.toString() ?? '',
         modelPath: configuration['model_path']?.toString() ?? '',
         mmprojPath: configuration['mmproj_path']?.toString(),
-        prompt: promptWithContext + computerUsePrompt,
+        prompt: promptWithContext + computerUsePrompt + imageTaskHandoffPrompt,
         computerUseEnabled: computerUseEnabled,
         providerId: providerId,
         conversationId: conversationId,
