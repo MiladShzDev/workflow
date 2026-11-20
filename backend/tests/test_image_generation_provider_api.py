@@ -103,6 +103,30 @@ class ImageGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(enabled.status_code, 200)
         self.assertTrue(enabled.json()["provider"]["enabled"])
 
+    def test_enable_fails_closed_until_generation_capability_is_verified(self):
+        self.activation["capability_state"] = "declared"
+        created = self.client.post(
+            "/api/v1/image-generation/providers",
+            headers=self.headers,
+            json={
+                "model_id": self.activation["model_id"],
+                "repo_id": self.activation["repo_id"],
+                "revision": self.activation["revision"],
+            },
+        )
+        self.assertEqual(created.status_code, 201)
+        provider_id = created.json()["provider"]["provider_id"]
+        enabled = self.client.patch(
+            f"/api/v1/image-generation/providers/{provider_id}",
+            headers=self.headers,
+            json={"enabled": True},
+        )
+        self.assertEqual(enabled.status_code, 409)
+        self.assertEqual(
+            enabled.json()["detail"]["code"],
+            "IMAGE_CAPABILITY_NOT_VERIFIED",
+        )
+
     def test_add_rejects_model_without_activation(self):
         app = self.client.app
         app.state.image_generation_activations = {}
