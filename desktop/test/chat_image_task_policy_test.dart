@@ -46,6 +46,77 @@ void main() {
       );
     });
 
+    test('classifies named-object color changes as image edits', () {
+      expect(
+        ChatImageTaskPolicy.classifyPrompt(
+          'change color M to gold',
+          hasSourceImage: true,
+        ),
+        'edit',
+      );
+      expect(
+        ChatImageTaskPolicy.classifyPrompt(
+          'change the color of the M to gold',
+        ),
+        'edit',
+      );
+      expect(
+        ChatImageTaskPolicy.classifyPrompt(
+          'How do I change color M to gold?',
+        ),
+        isNull,
+      );
+    });
+
+    test('finds the latest reusable image from a prior user turn', () {
+      final source = ChatImageTaskPolicy.latestUserImageMessage([
+        {
+          'role': 'user',
+          'content': 'Describe this image',
+          'image_bytes': <int>[1, 2],
+          'image_media_type': 'image/png',
+        },
+        {
+          'role': 'assistant',
+          'content': 'Generated image',
+          'image_bytes': <int>[3, 4],
+          'image_media_type': 'image/png',
+        },
+        {
+          'role': 'user',
+          'content': 'A later text-only turn',
+        },
+        {
+          'role': 'user',
+          'content': 'Latest image',
+          'image_bytes': <int>[5, 6],
+          'image_media_type': 'image/jpeg',
+        },
+      ]);
+
+      expect(source?['content'], 'Latest image');
+      expect(source?['image_media_type'], 'image/jpeg');
+    });
+
+    test('ignores prior image messages without usable bytes or media type', () {
+      expect(
+        ChatImageTaskPolicy.latestUserImageMessage([
+          {
+            'role': 'user',
+            'content': 'No media type',
+            'image_bytes': <int>[1, 2],
+          },
+          {
+            'role': 'user',
+            'content': 'Empty bytes',
+            'image_bytes': <int>[],
+            'image_media_type': 'image/png',
+          },
+        ]),
+        isNull,
+      );
+    });
+
     test(
       'does not route image analysis or explanatory questions to image generation',
       () {
