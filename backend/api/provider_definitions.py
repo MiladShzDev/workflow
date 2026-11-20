@@ -96,7 +96,14 @@ def serialize(provider: ProviderDefinition) -> dict[str, Any]:
 
 @router.get("")
 async def list_provider_definitions(include_disabled: bool = True):
-    return {"providers": [serialize(p) for p in registry.list(include_disabled=include_disabled)]}
+    # Legacy auto-discovered model metadata may still exist in the persisted
+    # registry. It is inventory metadata, not a user-added Provider.
+    providers = [
+        provider
+        for provider in registry.list(include_disabled=include_disabled)
+        if provider.configuration.get("managed_model") is not True
+    ]
+    return {"providers": [serialize(provider) for provider in providers]}
 
 
 @router.post("", status_code=201)
