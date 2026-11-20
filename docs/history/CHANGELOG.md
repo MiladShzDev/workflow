@@ -1,3 +1,7 @@
+## 2026-11-20 — Place selected attachments inside the prompt input surface (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Moved pending image previews and other-file filename chips into the black prompt-input surface, directly above the prompt TextField. The prompt editor remains available below the attachment; the surrounding glass frame no longer hosts the selected-file preview.
+- Added Widget regression coverage for image and non-image placement and prompt-field continuity. Source: `bdfa0d60603027bbd3e6cc410f62bcd114f33a2c`; test: `7e8694657d92e41495b4f5b5d8f13b5339aa707c`. Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
 ## 2026-11-20 — Generated Chat image presentation and Save As (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Generated/edit result images render directly in the Chat timeline without the assistant message bubble or the “Image generated. Save it to keep it in your local image library” instruction.
