@@ -142,3 +142,19 @@ Batch 5 adds a user-visible ordinary Chat image mode. Its exact model selection 
 6. **Batch 6 — End-to-end acceptance:** local-only/network isolation, cancellation, memory pressure, persistence/privacy, packaged Desktop and model-quality acceptance.
 
 Native Inference / Phase 25.7 remains OPEN / NOT ACCEPTED until its existing release, lifecycle, provider-integration and packaged acceptance gates are satisfied. This multimodal contract does not waive them.
+
+## 11. Typed Image Generation Provider lifecycle (ADR-090)
+
+Image Generation is a first-class, independent Chat specialty backed only by the dedicated `mlxgen_mlx` runtime. Its Active Provider lifecycle is separate from the generic ProviderFactory and generic ProviderDefinition endpoints.
+
+- `GET /api/v1/image-generation/providers` lists typed image Provider records.
+- `POST /api/v1/image-generation/providers` adds one exact downloaded model/repository/pinned-revision identity after a matching live MLX-Gen activation exists. The record starts disabled.
+- `PATCH /api/v1/image-generation/providers/{provider_id}` enables or disables only the Provider record. Enabling requires VERIFIED capability evidence for the exact runtime and model fingerprints.
+- `DELETE /api/v1/image-generation/providers/{provider_id}` removes only Provider metadata. It never deletes model artifacts or Chat assets.
+- Provider records store no arbitrary model path. Model files remain owned by managed inference storage.
+- The Desktop Active Providers panel exposes the typed MLX-Gen lifecycle; generic HTTP/Ollama execution is not used.
+- Chat Add Model displays the Image Generation specialty alongside Text and Vision. Its assignment remains independent of Text/Vision assignments. Removing its selected-model chip affects only the conversation assignment, not the Active Provider.
+- A newly added Provider starts disabled. A declared candidate may be used for its explicit first local capability-verification generation; after successful generation, the exact fingerprint pair becomes VERIFIED and the Provider may be enabled. A disabled, already-verified Provider is not offered as an executable Chat selection.
+- Generate/Edit continue through the existing MLX-Gen endpoints and ChatAssetManager. Generated results remain transient until explicit save; source/output asset lineage is retained.
+
+Local Backend and Flutter validation for this lifecycle is pending. This section does not claim real Apple Silicon runtime acceptance.
