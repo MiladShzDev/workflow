@@ -1,3 +1,8 @@
+## 2026-11-20 — Guard image-edit handoff when no source image exists (VALIDATION PENDING)
+
+- A text-model edit handoff without an attached, selected or preceding user-owned image now produces a clear source-image request instead of exposing the internal control envelope. Commit: 2e3a265dc1af89e5b8c0f0e4a73c676b99a4287d.
+- Focused Flutter validation remains pending.
+
 ## 2026-11-20 — Image handoff wiring and fixture corrections (VALIDATION PENDING)
 
 - Corrected the Desktop inference call so the handoff instruction is attached to the ordinary local Chat model request, not the Computer Use session registration prompt. Commit: 2a6069f884edc8c8745b12a5eef4832df3dbb649.
