@@ -220,3 +220,8 @@
 
 - Removed the saved generated-image library button from the Composer action row and its unused picker dialog callback. Attachment input, image generation, generated-image Save As and Backend asset persistence remain unchanged.
 - Added a regression assertion that the saved-image picker key is absent from the Composer. Local Flutter validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-20 — Saved-image Composer picker removal validated
+
+- Focused Agent Home Provider-selector Widget test passed 12/12; targeted Dart formatting check passed after formatting; scoped Flutter analyzer reported no issues.
+- Validation ran in a separate worktree. Formatter-produced modifications remain local to that worktree and have not been committed. See `docs/history/VALIDATION_LOG.md`.
