@@ -11,7 +11,7 @@ The accepted MYAGENT policy is fixed for this delivery:
 | Dimension | Decision | Enforcement |
 |---|---|---|
 | Execution | Local only | A selected model/runtime must be local. No cloud/API execution, remote fallback or remote asset transfer. |
-| Routing | Manual | The user selects the exact model for the requested capability. No automatic ranking, model substitution, fan-out or fallback. |
+| Routing | Manual with bounded intent handoff | The user selects the exact local model for each capability. No automatic ranking, model substitution, fan-out, cloud fallback or retry. A validated image-task handoff may transfer one unchanged user request from the selected local text model to the exact image model already selected by the user. |
 | Quality | Highest quality | Use the highest-quality supported execution profile for the exact selected model/runtime. Do not silently trade quality for speed. |
 
 The quality target is not a benchmark ranking. MYAGENT does not yet have comparable, validated quality scores across local models and engines. The user remains responsible for choosing the model; an adapter may expose only documented, supported quality settings.
@@ -54,7 +54,7 @@ Typed result / generated local asset reference
 Same Chat conversation
 ```
 
-The registry is a deterministic admission boundary, not a model router. The user always selects the exact local model/runtime. The user may choose an explicit task or opt into Auto capability mode: no source asset resolves to image generation; an attached or prior user-authored conversation image resolves to image editing, using `edit` when the selected model supports it or `variation` otherwise. The Composer does not expose a saved-image library picker. This inference is deterministic and remains bounded to the selected model; an unsupported operation fails closed. No model ranking, substitution, fallback, provider fan-out or hidden retry is allowed.
+The registry is a deterministic admission boundary, not a model router. The user always selects the exact local model/runtime. The user may choose an explicit task or opt into Auto capability mode: no source asset resolves to image generation; an attached or prior user-authored conversation image resolves to image editing, using `edit` when the selected model supports it or `variation` otherwise. The Composer does not expose a saved-image library picker. This inference is deterministic and remains bounded to the selected model; an unsupported operation fails closed. No model ranking, model substitution, cloud fallback, provider fan-out or hidden retry is allowed. The narrowly defined text-to-image intent handoff in Section 3.3 is the only exception to single-stage modality dispatch; it never changes the user's selected models.
 
 The current text and vision adapters remain independent: Local GGUF text uses its existing CLI path; GGUF image understanding uses the verified one-shot vision server and adjacent projector; Local Ollama image understanding requires the selected model's live `/api/show` vision capability. This Batch does not replace those routes.
 
@@ -71,6 +71,20 @@ The current text and vision adapters remain independent: Local GGUF text uses it
 - If neither is supplied on the current turn, Desktop may resolve the source from the latest preceding **user-authored** Chat message that contains non-empty image bytes with an `image/*` media type. Assistant-authored images and malformed/non-image payloads are not source candidates.
 - The resolved bytes must enter the existing authenticated ChatAssetManager/native image-edit path as a transient input asset. Conversation history is not a substitute for model selection, runtime capability verification, asset ownership checks or execution-time Provider/fingerprint guards.
 - A color-change instruction naming an object (for example, `change color M to gold`) is an image-edit request when a valid source image is available; it must not be reported as a completed edit through a text-only response. If source bytes or an eligible local image model are unavailable, the request fails explicitly rather than claiming an image was generated.
+
+### 3.3 Model-assisted image-task intent recovery
+
+A first-pass Desktop intent classifier routes clear image-generation/editing prompts directly to the image path. If that deterministic classifier returns no image intent, the selected local text model may signal a modality handoff in its response, but only under all of these constraints:
+
+- The Composer must already hold an exact user-selected local image-generation model from Add Model → Image generation & editing. The text model cannot select, rank, activate or substitute another image model.
+- For eligible ordinary Chat requests, Desktop appends an internal handoff instruction to the local text-model prompt. Computer Use and text-file disclosure flows are excluded.
+- The text model may return only the strict MYAGENT_IMAGE_TASK_BEGIN / JSON / MYAGENT_IMAGE_TASK_END envelope for generate or edit. Desktop validates the exact envelope, schema version, allowed task and byte-for-byte original_prompt equality with the current user turn. Missing, malformed, extra-text, altered-prompt or unsupported-task envelopes are ordinary model responses and never authorize dispatch.
+- The original user prompt—not model-authored prose, a paraphrase, translation, expansion or inferred prompt—is sent unchanged to the selected image model. The internal envelope is never shown as the user-facing answer.
+- edit handoff additionally requires a valid user-owned source image already attached, explicitly selected or available from the latest preceding user-authored image turn. The existing asset ownership, verified capability, source-lineage and execution-time Provider checks remain mandatory.
+- On a valid handoff, Desktop suppresses the text model's intermediate answer, retains the single original user turn, and dispatches exactly once to the selected image model in the same conversation. The text interaction is not retried. A cancelled/failed image operation is not automatically retried.
+- No handoff is permitted for image explanations, image descriptions, hypothetical scenarios, instructions about how to create images, Computer Use, or requests that merely mention an image.
+
+This is a constrained task-modality handoff, not automatic model fallback or model substitution. If the exact local image model is not selected, no handoff instruction is issued; normal model selection guidance remains authoritative.
 
 ## 4. Capability evidence
 
@@ -122,7 +136,7 @@ Stable failure categories include:
 - `REQUEST_CANCELLED`
 - `REQUEST_TIMED_OUT`
 
-No failure category permits cloud fallback, automatic model substitution or a second execution. Request cancellation, timeout, process cleanup and resource release must be bound to the same request identity. A partial successful stage remains reportable if a later stage fails; completed stages must not be silently repeated.
+No failure category permits cloud fallback, automatic model substitution, provider fan-out or automatic retry. The only permitted two-stage modality handoff is the exact-prompt, strict-envelope image-task handoff defined in Section 3.3; it is one intentional text-to-image dispatch, not a retry of a failed image execution. Request cancellation, timeout, process cleanup and resource release must be bound to the same request identity. A partial successful stage remains reportable if a later stage fails; completed stages must not be silently repeated.
 
 ## 8. Security and ownership
 
