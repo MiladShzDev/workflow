@@ -1069,20 +1069,25 @@ class _ProviderPanelState extends State<ProviderPanel> {
         ),
       );
       if (!mounted || selectedModel == null) return;
-      final activation = await NativeInferenceService.activateImageGenerationModel(
-        repoId: selectedModel['repo_id'] as String,
-        revision: selectedModel['revision'] as String,
-      );
-      if (!mounted) return;
-      final activationData = activation['activation'];
-      if (activationData is! Map ||
-          activationData['runtime_id'] != 'mlxgen_mlx' ||
-          activationData['capability_state'] != 'declared' ||
-          activation['generation_enabled'] != false ||
-          activation['model_loaded'] != false) {
-        throw StateError(
-          'MLX-Gen activation did not satisfy the declared-only lifecycle contract.',
+      final existingCapabilityState =
+          selectedModel['capability_state']?.toString() ?? 'unverified';
+      if (existingCapabilityState != 'declared' &&
+          existingCapabilityState != 'verified') {
+        final activation = await NativeInferenceService.activateImageGenerationModel(
+          repoId: selectedModel['repo_id'] as String,
+          revision: selectedModel['revision'] as String,
         );
+        if (!mounted) return;
+        final activationData = activation['activation'];
+        if (activationData is! Map ||
+            activationData['runtime_id'] != 'mlxgen_mlx' ||
+            activationData['capability_state'] != 'declared' ||
+            activation['generation_enabled'] != false ||
+            activation['model_loaded'] != false) {
+          throw StateError(
+            'MLX-Gen activation did not satisfy the declared-only lifecycle contract.',
+          );
+        }
       }
       await NativeInferenceService.addImageGenerationProvider(
         modelId: selectedModel['model_id'] as String,
