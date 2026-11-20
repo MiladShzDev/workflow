@@ -945,6 +945,7 @@ void main() {
   testWidgets('shows typed MLX-Gen Providers with enable and remove actions', (
     tester,
   ) async {
+    addTearDown(ProviderDefinitionService.resetHttpClient);
     ProviderDefinitionService.setHttpClient(MockClient((request) async {
       return http.Response(jsonEncode({'providers': []}), 200);
     }));
