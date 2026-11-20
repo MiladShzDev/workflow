@@ -183,16 +183,19 @@ class ChatModelSpecialty {
       executableInChat: false,
       unavailableReason: 'No embeddings adapter is available in ordinary Chat yet.',
     ),
-    ChatModelSpecialty(
-      id: 'unclassified',
-      label: 'Unclassified local models',
-      capabilityIds: {'unclassified-model'},
-      color: Color(0xFF94A3B8),
-      icon: Icons.help_outline_rounded,
-      executableInChat: false,
-      unavailableReason: 'The model architecture or task specialty could not be identified safely.',
-    ),
   ];
+
+  static const unclassifiedLocal = ChatModelSpecialty(
+    id: 'unclassified',
+    label: 'Unclassified local models',
+    capabilityIds: {'unclassified-model'},
+    color: Color(0xFF94A3B8),
+    icon: Icons.help_outline_rounded,
+    executableInChat: false,
+    unavailableReason: 'The model architecture or task specialty could not be identified safely.',
+  );
+
+  static const localProviderAll = <ChatModelSpecialty>[...all, unclassifiedLocal];
 
   static Set<String> capabilitiesOf(Map<String, dynamic> provider) {
     final result = <String>{};
@@ -259,9 +262,11 @@ class ModelSpecialtySidebar extends StatelessWidget {
     required this.counts,
     required this.onSelected,
     required this.sidebarKey,
+    this.specialties = ChatModelSpecialty.all,
   });
 
   final String selectedSpecialtyId;
+  final List<ChatModelSpecialty> specialties;
   final Map<String, int> counts;
   final ValueChanged<ChatModelSpecialty> onSelected;
   final Key sidebarKey;
@@ -305,10 +310,10 @@ class ModelSpecialtySidebar extends StatelessWidget {
           Expanded(
             child: ListView.separated(
               padding: const EdgeInsets.all(10),
-              itemCount: ChatModelSpecialty.all.length,
+              itemCount: specialties.length,
               separatorBuilder: (_, _) => const SizedBox(height: 4),
               itemBuilder: (context, index) {
-                final specialty = ChatModelSpecialty.all[index];
+                final specialty = specialties[index];
                 final selected = specialty.id == selectedSpecialtyId;
                 final count = counts[specialty.id] ?? 0;
                 return Semantics(
