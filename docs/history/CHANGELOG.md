@@ -1,3 +1,9 @@
+## 2026-11-20 — Preserve specialty metadata for imported local packages
+
+- Corrected read-only specialty annotation so imported package inventory rows, which are identified by `package_id`, receive the same `detected_capabilities` metadata as manually copied folders identified by `model_id`.
+- No Provider registration or runtime activation behavior changed. Ruff import-section spacing was normalized in the same source correction.
+- Source commit: `9110ea80424ae6c750c056a355b69dd343086838`. Developer-local rerun is pending.
+
 ## 2026-11-19 — Unified local-model inventory validation corrections
 
 - Corrected the manually copied model-folder regression to compare canonical resolved paths on macOS.
