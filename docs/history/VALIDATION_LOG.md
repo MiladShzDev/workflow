@@ -1,3 +1,16 @@
+## 2026-11-20 — Image-generation particle morph animation (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Replaced the simple glass-light placeholder with a 2,000-particle renderer based on the supplied HTML: four target geometries (sphere, torus, wave sheet, trefoil knot), eased morphing, 3D rotation, perspective and spectral particle colors. Particles are batched into hue/depth groups for Canvas rendering.
+- During image generation, the 380×380 maximum 1:1 frame is centered horizontally in the conversation pane. Once the result arrives, the generated image remains left-aligned; loading and result frames share the same maximum dimensions and Save-on-hover behavior.
+- Source commits: `766fb705ae439980244738b070e8ddaf07385a8a`, `f036fd1793d01140260c1f696cb483e0e6c4ebb7`, `978685765bd4a769cebf3c48d96a5c7ea14cf553`, `d951cc61098c486d712cd14daf651ccbee92bd27`; regression test commit: `d11845b5f281424deac844c6a580790a8d64db7b`.
+- Widget test now checks the particle painter, loading-frame centering, 380×380 frame size, and left alignment of the completed image.
+- **Validation: PENDING.** From `desktop/`, run:
+  - `dart format lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`
+  - `dart format --output=none --set-exit-if-changed lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`
+  - `flutter test test/widgets/conversation_timeline_test.dart`
+  - `flutter analyze lib/widgets/conversation_timeline.dart lib/main.dart`
+- Manual macOS acceptance is pending: verify the particle forms/morphing visually resemble the supplied HTML, the animation remains smooth at the target window size, the loading frame is centered, the final image returns to the left, and Save-on-hover still works. Do not claim visual or performance acceptance from Widget tests alone.
+
 ## 2026-11-20 — Lazy Chat conversation persistence (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 - Follow-up type-safety correction: explicitly reject a null create response before reading/binding its conversation map. Desktop commit: `b4f0b927892ce08e74a50f691737fb450c176208`.
 
