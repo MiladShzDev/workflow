@@ -242,3 +242,9 @@
 
 - Focused Agent Home Provider-selector Widget test passed 12/12; targeted Dart formatting check passed after formatting; scoped Flutter analyzer reported no issues.
 - Validation ran in a separate worktree. Formatter-produced modifications remain local to that worktree and have not been committed. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-11-20 — Add local diagnostics for MLX-Gen subprocess failures
+
+- Generate/Edit subprocess failures now log the nonzero exit code and bounded stderr tail locally, while preserving stable API error codes. Source commit: `c4a5984d531de81a63ee2696e711a79d91e398da`.
+- Local Backend validation and reproduction of the reported second-generation failure are pending.
