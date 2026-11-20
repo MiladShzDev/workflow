@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../design_system/myagent_tokens.dart';
@@ -37,7 +38,6 @@ class ConversationTimeline extends StatelessWidget {
     this.executingProposalIds = const {},
     this.cancellingProposalIds = const {},
     this.conversationId,
-    this.onSaveImage,
   });
 
   final List<Map<String, dynamic>> messages;
@@ -64,7 +64,6 @@ class ConversationTimeline extends StatelessWidget {
   final Set<String> executingProposalIds;
   final Set<String> cancellingProposalIds;
   final String? conversationId;
-  final Future<void> Function(String, String, String)? onSaveImage;
 
   @override
   Widget build(BuildContext context) {
@@ -237,74 +236,68 @@ class ConversationTimeline extends StatelessWidget {
             alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 620),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: isUser
-                    ? CrossAxisAlignment.end
-                    : CrossAxisAlignment.start,
-                children: [
-                  if (isUser && imageBytes != null)
-                    ClipRRect(
+              child: imageAssetId != null && !isUser
+                  ? _ConversationImageAssetCard(
                       key: ValueKey<String>(
-                        'conversation-image-attachment-$index',
+                        'conversation-generated-image-card-$imageAssetId',
                       ),
-                      borderRadius: BorderRadius.circular(14),
-                      child: SizedBox(
-                        width: 176,
-                        height: 176,
-                        child: Image.memory(
-                          imageBytes,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const Center(
-                            child: Icon(
-                              Icons.broken_image_outlined,
-                              color: Colors.white70,
+                      assetId: imageAssetId,
+                      requestId: message['request_id']?.toString(),
+                      conversationId: conversationId,
+                      initialBytes: imageBytes,
+                    )
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: isUser
+                          ? CrossAxisAlignment.end
+                          : CrossAxisAlignment.start,
+                      children: [
+                        if (isUser && imageBytes != null)
+                          ClipRRect(
+                            key: ValueKey<String>(
+                              'conversation-image-attachment-$index',
+                            ),
+                            borderRadius: BorderRadius.circular(14),
+                            child: SizedBox(
+                              width: 176,
+                              height: 176,
+                              child: Image.memory(
+                                imageBytes,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, _, _) => const Center(
+                                  child: Icon(
+                                    Icons.broken_image_outlined,
+                                    color: Colors.white70,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                    ),
-                  if (isUser && imageBytes != null && text.isNotEmpty)
-                    const SizedBox(height: 8),
-                  if (text.isNotEmpty || (!isUser && imageAssetId != null))
-                    Container(
-                      key: ValueKey<String>(
-                        'conversation-message-bubble-$index',
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 11,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isUser
-                            ? MyAgentTokens.primary.withValues(alpha: 0.12)
-                            : MyAgentTokens.surfaceRaised,
-                        border: Border.all(
-                          color: isUser
-                              ? MyAgentTokens.primary.withValues(alpha: 0.25)
-                              : MyAgentTokens.border,
-                        ),
-                        borderRadius: BorderRadius.circular(
-                          MyAgentTokens.radiusLarge,
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (imageAssetId != null && !isUser)
-                            _ConversationImageAssetCard(
-                              key: ValueKey<String>(
-                                'conversation-generated-image-card-$imageAssetId',
-                              ),
-                              assetId: imageAssetId,
-                              requestId: message['request_id']?.toString(),
-                              conversationId: conversationId,
-                              initialBytes: imageBytes,
-                              alreadySaved: message['image_saved'] == true,
-                              onSave: onSaveImage,
+                        if (isUser && imageBytes != null && text.isNotEmpty)
+                          const SizedBox(height: 8),
+                        if (text.isNotEmpty)
+                          Container(
+                            key: ValueKey<String>(
+                              'conversation-message-bubble-$index',
                             ),
-                          if (text.isNotEmpty)
-                            SelectableText(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 11,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isUser
+                                  ? MyAgentTokens.primary.withValues(alpha: 0.12)
+                                  : MyAgentTokens.surfaceRaised,
+                              border: Border.all(
+                                color: isUser
+                                    ? MyAgentTokens.primary.withValues(alpha: 0.25)
+                                    : MyAgentTokens.border,
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                MyAgentTokens.radiusLarge,
+                              ),
+                            ),
+                            child: SelectableText(
                               text,
                               key: ValueKey<String>(
                                 'conversation-message-$index',
@@ -313,10 +306,9 @@ class ConversationTimeline extends StatelessWidget {
                                 context,
                               ).textTheme.bodyMedium?.copyWith(height: 1.45),
                             ),
-                        ],
-                      ),
+                          ),
+                      ],
                     ),
-                ],
               ),
             ),
           );
@@ -333,16 +325,12 @@ class _ConversationImageAssetCard extends StatefulWidget {
     required this.requestId,
     required this.conversationId,
     required this.initialBytes,
-    required this.alreadySaved,
-    required this.onSave,
   });
 
   final String assetId;
   final String? requestId;
   final String? conversationId;
   final Uint8List? initialBytes;
-  final bool alreadySaved;
-  final Future<void> Function(String, String, String)? onSave;
 
   @override
   State<_ConversationImageAssetCard> createState() =>
@@ -352,7 +340,8 @@ class _ConversationImageAssetCard extends StatefulWidget {
 class _ConversationImageAssetCardState
     extends State<_ConversationImageAssetCard> {
   late Future<Uint8List> _bytesFuture;
-  late Future<Map<String, dynamic>> _metadataFuture;
+  bool _isHovering = false;
+  bool _isSaving = false;
 
   @override
   void initState() {
@@ -381,104 +370,172 @@ class _ConversationImageAssetCardState
             requestId: requestId,
             conversationId: conversationId,
           );
-    _metadataFuture = initialBytes != null
-        ? Future<Map<String, dynamic>>.value({'saved': widget.alreadySaved})
-        : ChatImageAssetService.getMetadata(
-            assetId: widget.assetId,
-            requestId: requestId,
-            conversationId: conversationId,
-          );
+  }
+
+  String? _imageExtension(Uint8List bytes) {
+    if (bytes.length >= 8 &&
+        bytes[0] == 0x89 &&
+        bytes[1] == 0x50 &&
+        bytes[2] == 0x4e &&
+        bytes[3] == 0x47 &&
+        bytes[4] == 0x0d &&
+        bytes[5] == 0x0a &&
+        bytes[6] == 0x1a &&
+        bytes[7] == 0x0a) {
+      return 'png';
+    }
+    if (bytes.length >= 3 &&
+        bytes[0] == 0xff &&
+        bytes[1] == 0xd8 &&
+        bytes[2] == 0xff) {
+      return 'jpg';
+    }
+    if (bytes.length >= 12 &&
+        bytes[0] == 0x52 &&
+        bytes[1] == 0x49 &&
+        bytes[2] == 0x46 &&
+        bytes[3] == 0x46 &&
+        bytes[8] == 0x57 &&
+        bytes[9] == 0x45 &&
+        bytes[10] == 0x42 &&
+        bytes[11] == 0x50) {
+      return 'webp';
+    }
+    return null;
+  }
+
+  Future<void> _saveToChosenPath(Uint8List bytes) async {
+    if (_isSaving) return;
+    final extension = _imageExtension(bytes);
+    if (extension == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('The generated image format is unsupported.'),
+        ),
+      );
+      return;
+    }
+    setState(() => _isSaving = true);
+    try {
+      final path = await FilePicker.platform.saveFile(
+        dialogTitle: 'Save generated image',
+        fileName: 'myagent-generated-image.$extension',
+        type: FileType.custom,
+        allowedExtensions: [extension],
+        bytes: bytes,
+      );
+      if (!mounted || path == null) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Image saved successfully.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not save image: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          FutureBuilder<Uint8List>(
-            future: _bytesFuture,
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return Container(
-                  key: const ValueKey<String>(
-                    'conversation-generated-image-unavailable',
-                  ),
-                  width: 320,
-                  height: 120,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: MyAgentTokens.surfaceInset,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Text(
-                    'Image is unavailable. It may have expired before being saved.',
-                    textAlign: TextAlign.center,
-                  ),
-                );
-              }
-              if (!snapshot.hasData) {
-                return const SizedBox(
-                  width: 320,
-                  height: 180,
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-              return ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: 420,
-                    maxHeight: 420,
-                  ),
-                  child: Image.memory(
-                    snapshot.data!,
-                    key: ValueKey<String>(
-                      'conversation-generated-image-${widget.assetId}',
-                    ),
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => const SizedBox(
-                      width: 320,
-                      height: 120,
-                      child: Center(child: Icon(Icons.broken_image_outlined)),
-                    ),
-                  ),
+    return FutureBuilder<Uint8List>(
+      future: _bytesFuture,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Container(
+            key: const ValueKey<String>(
+              'conversation-generated-image-unavailable',
+            ),
+            width: 320,
+            height: 120,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: MyAgentTokens.surfaceInset,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Text(
+              'Image is unavailable. It may have expired before being saved.',
+              textAlign: TextAlign.center,
+            ),
+          );
+        }
+        if (!snapshot.hasData) {
+          return const SizedBox(
+            width: 320,
+            height: 180,
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final bytes = snapshot.data!;
+        return MouseRegion(
+          onEnter: (_) {
+            if (!_isHovering) setState(() => _isHovering = true);
+          },
+          onExit: (_) {
+            if (_isHovering) setState(() => _isHovering = false);
+          },
+          child: Stack(
+            alignment: Alignment.topRight,
+            children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: 420,
+                  maxHeight: 420,
                 ),
-              );
-            },
-          ),
-          FutureBuilder<Map<String, dynamic>>(
-            future: _metadataFuture,
-            builder: (context, snapshot) {
-              final metadata = snapshot.data;
-              final canSave =
-                  !widget.alreadySaved &&
-                  (widget.initialBytes != null ||
-                      metadata?['saved'] == false) &&
-                  widget.requestId != null &&
-                  widget.conversationId != null &&
-                  widget.onSave != null;
-              if (!canSave) return const SizedBox.shrink();
-              return Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
+                child: Image.memory(
+                  bytes,
                   key: ValueKey<String>(
-                    'save-generated-image-${widget.assetId}',
+                    'conversation-generated-image-\${widget.assetId}',
                   ),
-                  onPressed: () => widget.onSave!(
-                    widget.assetId,
-                    widget.requestId!,
-                    widget.conversationId!,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, _, _) => const SizedBox(
+                    width: 320,
+                    height: 120,
+                    child: Center(child: Icon(Icons.broken_image_outlined)),
                   ),
-                  icon: const Icon(Icons.save_alt_rounded, size: 17),
-                  label: const Text('Save image'),
                 ),
-              );
-            },
+              ),
+              Positioned(
+                top: 8,
+                right: 8,
+                child: AnimatedOpacity(
+                  opacity: _isHovering ? 1 : 0,
+                  duration: const Duration(milliseconds: 140),
+                  child: IgnorePointer(
+                    ignoring: !_isHovering || _isSaving,
+                    child: Material(
+                      color: Colors.black.withValues(alpha: 0.68),
+                      shape: const CircleBorder(),
+                      child: IconButton(
+                        key: ValueKey<String>(
+                          'save-generated-image-\${widget.assetId}',
+                        ),
+                        tooltip: 'Save image as…',
+                        onPressed: () => _saveToChosenPath(bytes),
+                        icon: _isSaving
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.save_alt_rounded,
+                                color: Colors.white,
+                              ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
