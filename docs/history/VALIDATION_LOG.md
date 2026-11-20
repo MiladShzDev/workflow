@@ -1,3 +1,18 @@
+## 2026-11-20 — Lazy Chat conversation persistence (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Removed Backend conversation creation from app startup and New Chat. Both now use an ephemeral in-memory draft with `activeConversationId == null`.
+- The first valid submission resolves/creates the conversation ID after model/mode/attachment validation, then reuses the existing message, task, image and Computer Use paths. A late create response for a draft invalidated by navigation is deleted.
+- Backend History listing now excludes records with an empty `messages` array but retains those files; a regression test verifies empty records are hidden and message-bearing records remain listed.
+- Commits: Desktop `d1aaef53c33759bf029d2ed0a1e065ea5842889d`, lifecycle cleanup `640b866119aaae5e77fe445750087b7c9d466493`; Backend `29b7a7aacda33922d618a6fc8fba049ba9eede54`; test `5e0f8237457b119ee78c8b5ea1f7253eb83f9857`.
+- **Validation: PENDING.** Run locally:
+  - From `backend/`: `.venv/bin/python -m unittest tests.test_conversation_store -v`
+  - From `backend/`: `.venv/bin/ruff check agent/storage/conversation_store.py tests/test_conversation_store.py`
+  - From `desktop/`: `dart format lib/main.dart`
+  - From `desktop/`: `dart format --output=none --set-exit-if-changed lib/main.dart`
+  - From `desktop/`: `flutter analyze lib/main.dart`
+  - From `desktop/`: `flutter test test/screens/agent_home_provider_selector_test.dart`
+- Manual macOS acceptance is also pending: startup/New Chat/attachment-only must not create History entries; first valid submit must create exactly one entry; subsequent turns must reuse it.
+
 ## 2026-11-20 — Move pending Chat attachments into the black prompt input surface (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Moved both image previews and non-image filename chips from the surrounding glass Composer frame into the black prompt-input surface, above the prompt TextField. The prompt TextField remains mounted and editable below the pending attachment.
