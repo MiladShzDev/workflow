@@ -154,12 +154,24 @@ void main() {
         ),
       ),
     );
-    await tester.ensureVisible(
-      find.byKey(const ValueKey<String>('model-specialty-sidebar-image')),
+    final imageSpecialty = find.byKey(
+      const ValueKey<String>('model-specialty-sidebar-image'),
     );
-    await tester.tap(
-      find.byKey(const ValueKey<String>('model-specialty-sidebar-image')),
+    final sidebarScrollable = find
+        .descendant(
+          of: find.byKey(
+            const ValueKey<String>('chat-model-specialty-sidebar'),
+          ),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      imageSpecialty,
+      80,
+      scrollable: sidebarScrollable,
     );
+    await tester.pumpAndSettle();
+    await tester.tap(imageSpecialty);
     await tester.pumpAndSettle();
 
     expect(find.text('FLUX.2 Klein'), findsOneWidget);
