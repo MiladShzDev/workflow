@@ -188,3 +188,9 @@
 - Local validation and manual FLUX folder visibility verification remain pending.
 
 ---
+
+## 2026-11-20 — Correct MLX image output byte-limit lookup
+
+- Fixed Generate and Edit to use the canonical MAX_IMAGE_BYTES constant from agent.inference.image_input instead of a nonexistent ChatAssetManager class attribute.
+- Existing byte-limit enforcement, WebP fallback and ChatAssetManager quotas are unchanged.
+- Source commit: 53e971f84ac9f060ebfa80e209f6764ddbc302a. Focused local validation and real generation retry are pending.
