@@ -405,3 +405,7 @@ The saved generated-image picker was removed from the Composer and the focused r
 ## Image-generation loading presentation
 
 The Desktop conversation timeline now has a dedicated design target for active local image-generation requests: a square 1:1 placeholder (maximum 420 logical pixels wide) with an inset dark surface, rounded 18 px corners, subtle teal border/glow, rotating orbital rings, radial glow, technical grid, sweeping arc and shimmer. It displays the current generation stage. The completed assistant image must replace the placeholder in the same timeline item and same frame via a 420 ms fade transition. The final image is clipped inside the rounded frame and retains Save-on-hover. Text-only and non-image task loading retain the generic indicator. Implementation is committed; focused automated validation and manual macOS visual acceptance are pending.
+
+### Image-generation loading frame correction
+
+The initial Flutter test/analyzer run exposed a malformed interpolation string and missing active-request state plumbing in `AgentHome`. These are corrected in commits `545b46718ef16fe7596d4fbc5e2ceb6f9f727853` and `12968d4ba848f6082038108d314174c79ce484ad`. Re-run formatter, focused widget test and analyzer; do not mark validation PASS until real output is available.
