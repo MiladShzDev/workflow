@@ -1093,14 +1093,21 @@ class _ProviderPanelState extends State<ProviderPanel> {
           );
         }
       }
-      await NativeInferenceService.addImageGenerationProvider(
+      final added = await NativeInferenceService.addImageGenerationProvider(
         modelId: selectedModel['model_id'] as String,
         repoId: selectedModel['repo_id'] as String,
         revision: selectedModel['revision'] as String,
       );
       await loadProviders();
-      _showError(
-        'Image Generation Provider added. Enable it after its first successful local generation verifies the runtime capability.',
+      final created = _definition(added['provider_id']?.toString() ?? '');
+      if (created != null) await selectProvider(created);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Image Generation Provider added. Enable it after its first successful local generation verifies the runtime capability.',
+          ),
+        ),
       );
     } catch (error) {
       if (mounted) _showError(error.toString());
