@@ -1,3 +1,10 @@
+## 2026-11-20 — Image-generation intent routing and bounded text-model handoff (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Direct Persian generation prompts using natural delivery wording (for example «یک تصویر ... به من بده») are now recognized before text dispatch.
+- If first-pass intent classification misses, an eligible local text model can signal an image task through a strict internal envelope. Desktop validates task, schema and exact original prompt, then dispatches unchanged user text to the exact locally selected image model. The intermediate text answer is suppressed and the user turn is not duplicated.
+- No automatic model selection/substitution, cloud fallback, fan-out or retry. Computer Use/text-file flows are excluded; editing requires a valid source image.
+- Code and protocol commits are recorded in docs/history/CHANGELOG.md. Flutter formatting, focused tests, analyzer and real model E2E remain pending.
+
 ## 2026-11-20 — Conversation-wide RTL/LTR alignment (FOCUSED AUTOMATED VALIDATION PASS)
 
 - Fresh isolated-worktree formatter verification passed with **0 changed files**; conversation timeline Widget tests passed **22/22**.
