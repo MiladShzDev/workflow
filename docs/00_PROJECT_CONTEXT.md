@@ -1,10 +1,9 @@
-## 2026-11-20 — FLUX.2 Klein Diffusers folder discovery correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-20 — FLUX.2 Klein Diffusers folder discovery correction (FOCUSED BACKEND VALIDATION PASS; RUNTIME PENDING)
 
-- The managed image-folder inventory now recognizes the user's FLUX.2 Klein Diffusers structure: `model_index.json` declaring `Flux2KleinPipeline`, `transformer/config.json` declaring `Flux2Transformer2DModel`, and non-empty safetensors weights.
-- The existing root-`config.json` layout remains supported. Unknown Diffusers pipeline/transformer class pairs remain rejected.
-- Discovery remains read-only and does not enable generation. The exact MLX-Gen 0.38.0 capability probe remains the runtime admission gate; actual activation/generation/editing are not yet verified.
-- Backend source: `541a0248b295fb8491fad74ea95ef45ebc9553da`; regression tests: `911f7970a79d0a87df00359807aa9587d12b8d31`; runtime contract: `f788eb18ba8c28829777a2afca50839f3cbca168`; changelog: `7e8bd5f137c884d6c50ec653dff7239c1cff5442`.
-- Local focused Backend tests, compileall and Ruff are pending. See `docs/history/CHANGELOG.md`.
+- The managed image-folder inventory recognizes the FLUX.2 Klein Diffusers structure: `model_index.json` declaring `Flux2KleinPipeline`, `transformer/config.json` declaring `Flux2Transformer2DModel`, and non-empty safetensors weights. The existing root-`config.json` layout remains supported; unknown Diffusers class pairs are rejected.
+- A follow-up correction removed the premature root-`config.json` precondition. Source commit: `720b07e656ab848091826c7c7c6b7bc61b3a2116`.
+- Developer-local focused Backend tests passed **24/24**; targeted compileall completed without reported errors; targeted Ruff returned **All checks passed!** Evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+- Discovery remains read-only and does not enable generation. The MLX-Gen 0.38.0 capability probe remains the runtime admission gate; actual inventory response from the running Backend, activation, generation/editing and asset lifecycle remain unverified.
 
 ---
 
