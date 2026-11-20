@@ -183,6 +183,15 @@ class ChatModelSpecialty {
       executableInChat: false,
       unavailableReason: 'No embeddings adapter is available in ordinary Chat yet.',
     ),
+    ChatModelSpecialty(
+      id: 'unclassified',
+      label: 'Unclassified local models',
+      capabilityIds: {'unclassified-model'},
+      color: Color(0xFF94A3B8),
+      icon: Icons.help_outline_rounded,
+      executableInChat: false,
+      unavailableReason: 'The model architecture or task specialty could not be identified safely.',
+    ),
   ];
 
   static Set<String> capabilitiesOf(Map<String, dynamic> provider) {
