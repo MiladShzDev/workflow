@@ -37,7 +37,6 @@ class MlxGenImageGenerationAdapter:
     RUNTIME_ID = "mlxgen_mlx"
     PACKAGE_TYPE = "mlx_image"
     EXPECTED_VERSION = "0.38.0"
-    MIN_AVAILABLE_RAM_BYTES = 8 * 1024**3
     MAX_PROMPT_CHARS = 8000
     MAX_DIMENSION = 1024
     MAX_PIXELS = 1024 * 1024
@@ -328,8 +327,6 @@ class MlxGenImageGenerationAdapter:
             profile = self._profiler.profile_system()
         except RuntimeError as exc:
             raise MlxGenError("IMAGE_SYSTEM_PROFILE_UNAVAILABLE") from exc
-        if profile.available_ram_bytes < self.MIN_AVAILABLE_RAM_BYTES:
-            raise MlxGenError("IMAGE_MODEL_RESOURCE_LIMIT_EXCEEDED")
         if SystemProfiler._metal_support() is not True:
             raise MlxGenError("METAL_NOT_VERIFIED")
         executable = self._executable()
@@ -374,7 +371,6 @@ class MlxGenImageGenerationAdapter:
             "image_editing": editing,
             "capability_state": "declared",
             "available_ram_bytes": profile.available_ram_bytes,
-            "minimum_ram_bytes": self.MIN_AVAILABLE_RAM_BYTES,
             "quality_profile": "model_native_default",
         }
 
@@ -428,8 +424,6 @@ class MlxGenImageGenerationAdapter:
                 profile = self._profiler.profile_system()
             except RuntimeError as exc:
                 raise MlxGenError("IMAGE_SYSTEM_PROFILE_UNAVAILABLE") from exc
-            if profile.available_ram_bytes < self.MIN_AVAILABLE_RAM_BYTES:
-                raise MlxGenError("IMAGE_MODEL_RESOURCE_LIMIT_EXCEEDED")
 
             try:
                 with tempfile.TemporaryDirectory(prefix="myagent-image-generation-",
@@ -588,8 +582,6 @@ class MlxGenImageGenerationAdapter:
                 profile = self._profiler.profile_system()
             except RuntimeError as exc:
                 raise MlxGenError("IMAGE_SYSTEM_PROFILE_UNAVAILABLE") from exc
-            if profile.available_ram_bytes < self.MIN_AVAILABLE_RAM_BYTES:
-                raise MlxGenError("IMAGE_MODEL_RESOURCE_LIMIT_EXCEEDED")
             try:
                 with tempfile.TemporaryDirectory(
                     prefix="myagent-image-edit-", dir=self._storage.app_state_root,
