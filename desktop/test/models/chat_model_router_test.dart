@@ -130,6 +130,46 @@ void main() {
     },
   ];
 
+  testWidgets('shows MLX-Gen Provider status independently in Image specialty', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ChatModelSelectionDialog(
+            providers: const [],
+            selectedProviderByTask: const {},
+            imageModels: [
+              {
+                'model_id': 'flux-model-id',
+                'repo_id': 'black-forest-labs/FLUX.2-klein',
+                'revision': 'a' * 40,
+                'display_name': 'FLUX.2 Klein',
+                'provider_id': 'mlxgen-image-provider',
+                'provider_enabled': false,
+                'capability_state': 'declared',
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey<String>('model-specialty-sidebar-image')),
+    );
+    await tester.tap(
+      find.byKey(const ValueKey<String>('model-specialty-sidebar-image')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('FLUX.2 Klein'), findsOneWidget);
+    expect(find.textContaining('Image Provider · Disabled'), findsOneWidget);
+    expect(
+      find.textContaining('Runtime capability · declared'),
+      findsOneWidget,
+    );
+  });
+
   test('routes text and vision to their separately assigned selected models', () {
     const selected = {
       'text': 'text-model',
