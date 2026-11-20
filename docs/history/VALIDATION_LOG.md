@@ -1,6 +1,6 @@
-## 2026-11-20 — Typed MLX-Gen Image Generation Provider lifecycle (PENDING LOCAL VALIDATION)
+## 2026-11-20 — Typed MLX-Gen Image Generation Provider lifecycle (BACKEND VALIDATION PASS; DESKTOP PENDING)
 
-**Source:** committed on `main`; developer-local validation has not yet been reported.
+**Source:** committed on `main`; Backend validation output was supplied by the developer on 2026-11-20.
 
 **Backend commands (run from `backend/`):**
 ```zsh
@@ -18,7 +18,12 @@ flutter analyze lib/screens/provider_panel.dart lib/services/native_inference_se
 
 **Expected coverage:** typed registry persistence, symlink rejection and Provider/model identifier grammar; exact activation and fingerprint checks; enable blocked until VERIFIED capability-registry evidence; Generate/Edit blocked for disabled Providers and stale fingerprints; metadata-only removal; existing Generate/Edit and asset regressions; Desktop Provider list/add/enable/remove; Chat Image specialty Provider-state display.
 
-**Result:** Not run by the assistant. Awaiting developer-local terminal output. Status: **PENDING**. Real Apple Silicon activation, generation/editing and asset lifecycle acceptance remain separate gates.
+**Developer-local Backend result (2026-11-20):**
+- `.venv/bin/python -m unittest tests.test_image_generation_provider_store tests.test_image_generation_provider_api tests.test_image_generation_api -v` — **PASS**, 15 tests.
+- `.venv/bin/python -m compileall -q agent/inference/image_generation_provider_store.py api/image_generation.py tests/test_image_generation_provider_store.py tests/test_image_generation_provider_api.py tests/test_image_generation_api.py` — **PASS**, no compilation errors reported.
+- `.venv/bin/ruff check agent/inference/image_generation_provider_store.py api/image_generation.py tests/test_image_generation_provider_store.py tests/test_image_generation_provider_api.py tests/test_image_generation_api.py` — **PASS**, “All checks passed!”.
+
+**Result:** Backend focused validation **PASS**. Desktop Flutter tests, Dart format check and Flutter analyze remain **PENDING**. Real Apple Silicon activation, generation/editing and asset lifecycle acceptance remain separate gates.
 
 ---
 
