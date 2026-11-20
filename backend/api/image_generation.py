@@ -138,8 +138,8 @@ def _raise_error(exc: MlxGenError) -> None:
 
 
 @router.get("/models")
-async def list_downloaded_image_models():
-    """List only completed MLX image packages from the shared Local AI model store."""
+async def list_downloaded_image_models(request: Request):
+    """List completed MLX image packages with typed Provider lifecycle metadata."""
     storage = _storage()
     root = storage.model_root
     if root.is_symlink() or not root.is_dir():
@@ -192,6 +192,32 @@ async def list_downloaded_image_models():
     from agent.inference.local_model_provider_sync import annotate_managed_models
 
     annotate_managed_models(models)
+    try:
+        image_providers = ImageGenerationProviderStore(storage.app_state_root).list()
+    except ImageGenerationProviderStoreError:
+        image_providers = []
+    activations = getattr(request.app.state, "image_generation_activations", None)
+    activation_values = activations.values() if isinstance(activations, dict) else ()
+    for model in models:
+        provider = next((
+            item for item in image_providers
+            if item["model_id"] == model.get("model_id")
+            and item["repo_id"] == model.get("repo_id")
+            and item["revision"] == model.get("revision")
+        ), None)
+        activation = next((
+            item for item in activation_values
+            if isinstance(item, dict)
+            and item.get("model_id") == model.get("model_id")
+            and item.get("repo_id") == model.get("repo_id")
+            and item.get("revision") == model.get("revision")
+        ), None)
+        model["provider_id"] = provider["provider_id"] if provider else None
+        model["provider_enabled"] = provider["enabled"] if provider else False
+        model["capability_state"] = (
+            activation.get("capability_state", "stale")
+            if isinstance(activation, dict) else "unverified"
+        )
     return {"models": models, "runtime_id": MlxGenImageGenerationAdapter.RUNTIME_ID}
 
 
@@ -226,7 +252,7 @@ async def add_image_generation_provider(payload: dict, request: Request):
         or not re.fullmatch(r"[0-9a-f]{40}", payload["revision"])
     ):
         raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_PROVIDER_REQUEST"})
-    inventory = await list_downloaded_image_models()
+    inventory = await list_downloaded_image_models(request)
     model = next((
         item for item in inventory["models"]
         if item.get("model_id") == payload["model_id"]
