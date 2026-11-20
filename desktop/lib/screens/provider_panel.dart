@@ -23,6 +23,8 @@ class ProviderPanel extends StatefulWidget {
       managedGgufInventoryLoader;
   final Future<Map<String, dynamic>> Function() managedLocalPackagesLoader;
   final Future<Map<String, dynamic>> Function() downloadedImageModelsLoader;
+  final Future<List<Map<String, dynamic>>> Function()
+      imageGenerationProvidersLoader;
 
   const ProviderPanel({
     super.key,
@@ -34,6 +36,8 @@ class ProviderPanel extends StatefulWidget {
         NativeInferenceService.listManagedLocalModelPackages,
     this.downloadedImageModelsLoader =
         NativeInferenceService.listDownloadedImageGenerationModels,
+    this.imageGenerationProvidersLoader =
+        NativeInferenceService.listImageGenerationProviders,
   });
 
   @override
@@ -1128,7 +1132,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
       }).toList(growable: true);
       List<Map<String, dynamic>> imageProviders = const [];
       try {
-        imageProviders = await NativeInferenceService.listImageGenerationProviders();
+        imageProviders = await widget.imageGenerationProvidersLoader();
       } catch (_) {
         // Generic Providers remain manageable before Local AI storage is configured.
       }
