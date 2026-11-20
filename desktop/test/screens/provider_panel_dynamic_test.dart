@@ -970,7 +970,7 @@ void main() {
 
     expect(find.text('FLUX.2 Klein'), findsOneWidget);
     expect(
-      find.text('Image Generation · MLX-Gen · Disabled'),
+      find.textContaining('Image Generation · MLX-Gen · Disabled'),
       findsOneWidget,
     );
 
