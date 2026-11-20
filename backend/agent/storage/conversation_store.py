@@ -152,6 +152,36 @@ class ConversationStore:
             self._write(record)
             return {**self._public(record), "appended_message": message}
 
+    def truncate_from_user_message(self, conversation_id: str, message_id: str) -> dict[str, Any] | None:
+        """Remove a user message and every later transcript entry atomically."""
+        message_id = _clean_text(message_id, "message_id", 256)
+        with self._lock:
+            record = self._read(conversation_id)
+            if record is None:
+                return None
+            target_index = next(
+                (
+                    index
+                    for index, message in enumerate(record["messages"])
+                    if message.get("message_id") == message_id
+                    and message.get("role") == "user"
+                ),
+                None,
+            )
+            if target_index is None:
+                raise ValueError("message_id must identify a user message in this conversation")
+            record["messages"] = record["messages"][:target_index]
+            record["updated_at"] = _now()
+            if record["messages"]:
+                first_user = next(
+                    (message for message in record["messages"] if message.get("role") == "user"),
+                    None,
+                )
+                if first_user is not None and record["title"] == "New Chat":
+                    record["title"] = first_user["content"][:_MAX_TITLE_CHARS]
+            self._write(record)
+            return self._public(record) | {"messages": record["messages"]}
+
     def find_request_conversation(self, request_id: str) -> str | None:
         """Find the conversation owning a correlated user turn."""
         request_id = _clean_text(request_id, "request_id", 256)
