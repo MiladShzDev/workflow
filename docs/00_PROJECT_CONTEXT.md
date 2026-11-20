@@ -6262,3 +6262,8 @@ The developer's latest run on `d89b6266f` found a test compilation error because
 - ADR-091 supersedes ADR-090's automatic ProviderRegistry reconciliation. Local model discovery now annotates inventory specialties without creating Providers; legacy managed metadata is filtered from the Providers API list.
 - Add Local AI Providers merges local package/direct-folder and MLX image inventories with existing GGUF/Ollama candidates. Unknown architecture is presented as Unclassified; models without a verified task-specific adapter remain inventory-only and non-selectable.
 - Backend/Flutter focused validation and macOS UI acceptance are pending. See docs/protocols/LOCAL_AI_SETUP_AND_MODEL_LIFECYCLE.md, docs/desktop/LOCAL_AI_SETUP_SCREEN.md and docs/history/VALIDATION_LOG.md.
+
+## 2026-11-20 — MLX image output-size lookup correction (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Generate/Edit now read the shared MAX_IMAGE_BYTES limit from agent.inference.image_input rather than a nonexistent ChatAssetManager class attribute. Existing size limit and WebP fallback are unchanged.
+- Source commit: 53e971f84ac9f060ebfa80e209f6764ddbc302a. Focused local validation and real generation retry are pending; see docs/history/VALIDATION_LOG.md.
