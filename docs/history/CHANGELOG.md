@@ -1,3 +1,8 @@
+## 2026-11-20 — Specialty inventory Widget viewport regression follow-up
+
+- The first test correction scrolled down to the Unclassified item but left the ListView at the bottom; the test then attempted to tap the Image specialty while it was off-screen. Updated the test to scroll back to the top before selecting the Image specialty and its inventory item.
+- Follow-up test correction commit: `81b29ca56b85b6a8ea05fadbde1310840a3b9072`. Developer-local rerun is pending.
+
 ## 2026-11-20 — Scroll specialty inventory in unclassified-model Widget regression
 
 - Corrected the local Provider specialty Widget test to scroll its specialty ListView before tapping the final Unclassified local models item. The UI correctly virtualizes off-screen ListView children; the prior test attempted to find an item before it had been built.
