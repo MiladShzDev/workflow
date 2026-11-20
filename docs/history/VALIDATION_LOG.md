@@ -1,3 +1,10 @@
+## 2026-11-20 — Local Provider specialty Widget validation (FAIL; test correction committed, rerun pending)
+
+- Developer-reported Backend validation after source correction: **86/86 tests passed**; targeted `compileall` completed without reported errors; targeted Ruff returned **`All checks passed!`**.
+- Developer-reported Desktop scoped analyzer: **No issues found!** The formatter command formatted three files (`provider_panel.dart`, `chat_model_selection.dart`, `provider_panel_dynamic_test.dart`), so the formatter dry-run is not recorded as a clean check.
+- Focused Widget test ran 10 tests successfully before failing the unclassified inventory test. The test attempted to tap the final specialty in a lazily built `ListView` without first scrolling it into view; the finder therefore found zero widgets. Added a scroll of the specialty ListView before tapping. Test correction commit: `72477562ecb9232bb399a1edbf85f03f115d4111`.
+- **Backend tests, compileall, Ruff and scoped analyzer: PASS. Focused Widget suite: FAIL pending rerun. Formatter: files formatted; dry-run not yet repeated.** No full Desktop or runtime acceptance PASS is claimed.
+
 ## 2026-11-20 — Local model inventory correction validation (FAIL; source fix committed, rerun pending)
 
 - Developer pulled `main` through `62c414671` and ran the focused Backend command covering `test_local_model_provider_sync`, `test_local_model_package_api`, `test_local_image_folder`, `test_image_generation_api`, `test_native_inference_api` and `test_provider_definition_api`.
