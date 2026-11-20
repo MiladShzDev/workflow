@@ -1,3 +1,8 @@
+## 2026-11-20 — Particle animation compile repair (REVALIDATION PENDING)
+
+- User validation caught an orphaned fragment from the previous glass-light painter and a missing `PointMode` import in the particle painter.
+- Repaired source in commit `91337a9ba74818b6eeb1e2074b7fc3a23fea4a03`. Formatting, widget tests, analyzer and macOS visual acceptance must be rerun before claiming success.
+
 ## 2026-11-20 — Image-generation particle morph animation and centered loading frame
 
 - Replaced the prior drifting-light placeholder with a 2,000-particle morph animation modeled on the supplied HTML reference (sphere, torus, wave sheet, trefoil; 3D rotation, perspective and spectral color shift).
