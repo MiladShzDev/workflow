@@ -49,6 +49,58 @@ class LocalImageFolderTests(unittest.TestCase):
         self.assertEqual(len(manifest["files"]), 2)
         self.assertEqual(len(stat_fingerprint), 64)
 
+    def test_discovers_and_resolves_flux2_klein_diffusers_layout(self):
+        (self.folder / "config.json").unlink()
+        transformer = self.folder / "transformer"
+        transformer.mkdir()
+        (self.folder / "model_index.json").write_text(
+            json.dumps({
+                "_class_name": "Flux2KleinPipeline",
+                "transformer": ["diffusers", "Flux2Transformer2DModel"],
+            }),
+            encoding="utf-8",
+        )
+        (transformer / "config.json").write_text(
+            json.dumps({"_class_name": "Flux2Transformer2DModel"}),
+            encoding="utf-8",
+        )
+
+        candidates = discover_local_image_folders(self.root)
+        self.assertEqual(len(candidates), 1)
+        candidate = candidates[0]
+        self.assertEqual(candidate["folder_id"], self.folder.name)
+        self.assertEqual(candidate["status"], "discovered_unverified")
+        self.assertFalse(candidate["runtime_verified"])
+        self.assertFalse(candidate["generation_enabled"])
+
+        resolved, manifest, model_id, _fingerprint = self.adapter._resolve_model(
+            candidate["repo_id"], candidate["revision"], verify_hashes=True,
+        )
+        self.assertEqual(resolved, self.folder.resolve())
+        self.assertEqual(model_id, candidate["model_id"])
+        self.assertEqual(
+            {entry["filename"] for entry in manifest["files"]},
+            {"model_index.json", "model.safetensors", "transformer/config.json"},
+        )
+
+    def test_rejects_unknown_diffusers_pipeline_layout(self):
+        (self.folder / "config.json").unlink()
+        transformer = self.folder / "transformer"
+        transformer.mkdir()
+        (self.folder / "model_index.json").write_text(
+            json.dumps({"_class_name": "SomeOtherPipeline"}),
+            encoding="utf-8",
+        )
+        (transformer / "config.json").write_text(
+            json.dumps({"_class_name": "SomeOtherTransformer"}),
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(MlxGenError, "IMAGE_MODEL_FOLDER_INCOMPLETE"):
+            self.adapter._resolve_model(
+                "local-folder:" + self.folder.name,
+                hashlib.sha1(self.folder.name.encode()).hexdigest(),
+            )
+
     def test_discovers_and_resolves_through_macos_canonical_path_alias(self):
         with tempfile.TemporaryDirectory() as alias_temporary:
             parent_alias = Path(alias_temporary) / "parent-alias"
