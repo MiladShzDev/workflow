@@ -256,3 +256,11 @@ flutter analyze lib/screens/provider_panel.dart lib/services/native_inference_se
 - Hover test compile issue was corrected by using `WidgetTester.createGesture(kind: PointerDeviceKind.mouse)`; timeline syntax was corrected. Source commits: `9a53d07e5c107d08327054488b72f8ea02fc7ec0`, `bdffaa0b05b36275bf2dbf28f8eb2496a33df286`, `03318615863bece30444d068b7fc86b98e1ddec5`.
 - Formatter output changed the three targeted files in the temporary worktree; those formatting-only local changes were not included in the source commits. The original worktree was not modified by this validation.
 - **Focused Desktop tests and formatter check: PASS. Scoped analyzer: PASS with 3 info lints.** macOS visual hover behavior and actual Save As file-write verification remain **PENDING**.
+
+## 2026-11-20 — Remove saved-image picker from Chat Composer (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Removed the saved generated-image library action from the Chat Composer action row and removed its now-unreachable picker callback/dialog implementation. Attachment, image generation, transient asset handling, saved-asset storage and generated-image Save As behavior are unchanged.
+- Updated the Composer regression test to require that `chat-image-reuse-saved` is absent.
+- Source commit: `1df9d1faa71f4307ba1a24d0309c0a09677e86b5`; regression test commit: `002e4dab54beb9ec7e075c84c499ab09373265e7`.
+- Updated `CHAT_MODEL_SELECTION_CONTRACT.md` and `MULTIMODAL_CHAT_CONTRACT.md` to reflect that the Composer no longer exposes the saved-image picker.
+- **Validation: PENDING.** Run the focused Agent Home Provider-selector Widget test, targeted formatter check and scoped Flutter analyzer locally. No local PASS is claimed.
