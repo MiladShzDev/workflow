@@ -1020,7 +1020,8 @@ class _ProviderPanelState extends State<ProviderPanel> {
             final modelId = model['model_id'];
             final repoId = model['repo_id'];
             final revision = model['revision'];
-            return modelId is String &&
+            return model['provider_id'] == null &&
+                modelId is String &&
                 modelId.trim().isNotEmpty &&
                 repoId is String &&
                 repoId.trim().isNotEmpty &&
