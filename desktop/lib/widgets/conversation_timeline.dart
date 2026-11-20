@@ -521,6 +521,8 @@ class _ConversationImageAssetCardState
             children: [
               ConstrainedBox(
                 constraints: const BoxConstraints(
+                  minWidth: 176,
+                  minHeight: 176,
                   maxWidth: 420,
                   maxHeight: 420,
                 ),
