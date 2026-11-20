@@ -4055,7 +4055,9 @@ class AgentHome extends StatelessWidget {
                     imageGenerationRequestId: activeImageGenerationRequestId,
                     imageGenerationProgress: imageProgressLabel,
                     conversationId: conversationId,
-                    onEditUserMessage: taskRunning ? null : onEditUserMessage,
+                    onEditUserMessage: taskRunning || pendingAttachmentName != null
+                        ? null
+                        : onEditUserMessage,
                   ),
                   const SizedBox(height: 28),
                   composer,
