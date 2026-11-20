@@ -16,7 +16,7 @@ from agent.inference.local_image_folder import (
     ManagedFolderMlxGenImageGenerationAdapter,
     discover_local_image_folders,
 )
-from agent.inference.managed_storage import (
+from agent.inference.image_generation_provider_store import (\n    ImageGenerationProviderStore,\n    ImageGenerationProviderStoreError,\n)\nfrom agent.inference.managed_storage import (
     ManagedInferenceStorage,
     ManagedInferenceStorageError,
 )
@@ -192,6 +192,129 @@ async def list_downloaded_image_models():
 
     annotate_managed_models(models)
     return {"models": models, "runtime_id": MlxGenImageGenerationAdapter.RUNTIME_ID}
+
+
+def _provider_store(request: Request) -> ImageGenerationProviderStore:
+    storage = _storage()
+    try:
+        return ImageGenerationProviderStore(storage.app_state_root)
+    except ImageGenerationProviderStoreError as exc:
+        raise HTTPException(status_code=503, detail={"code": str(exc)}) from exc
+
+
+def _image_provider_id(model_id: str, revision: str) -> str:
+    digest = hashlib.sha256(f"mlxgen_mlx:{model_id}:{revision}".encode()).hexdigest()[:24]
+    return f"mlxgen-image-{digest}"
+
+
+@router.get("/providers")
+async def list_image_generation_providers(request: Request):
+    try:
+        return {"providers": _provider_store(request).list()}
+    except ImageGenerationProviderStoreError as exc:
+        raise HTTPException(status_code=503, detail={"code": str(exc)}) from exc
+
+
+@router.post("/providers", status_code=201)
+async def add_image_generation_provider(payload: dict, request: Request):
+    if (
+        not isinstance(payload, dict)
+        or set(payload) != {"model_id", "repo_id", "revision"}
+        or any(not isinstance(payload.get(key), str) or not payload[key].strip()
+               for key in ("model_id", "repo_id", "revision"))
+        or not __import__("re").fullmatch(r"[0-9a-f]{40}", payload["revision"])
+    ):
+        raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_PROVIDER_REQUEST"})
+    inventory = await list_downloaded_image_models()
+    model = next((
+        item for item in inventory["models"]
+        if item.get("model_id") == payload["model_id"]
+        and item.get("repo_id") == payload["repo_id"]
+        and item.get("revision") == payload["revision"]
+    ), None)
+    if model is None:
+        raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_NOT_DOWNLOADED"})
+    activations = getattr(request.app.state, "image_generation_activations", None)
+    activation = next((
+        item for item in (activations.values() if isinstance(activations, dict) else ())
+        if isinstance(item, dict)
+        and item.get("model_id") == model.get("model_id")
+        and item.get("repo_id") == model.get("repo_id")
+        and item.get("revision") == model.get("revision")
+    ), None)
+    if not isinstance(activation, dict):
+        raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_ACTIVATION_REQUIRED"})
+    fingerprints = (activation.get("runtime_fingerprint"), activation.get("model_fingerprint"))
+    if (
+        activation.get("runtime_id") != MlxGenImageGenerationAdapter.RUNTIME_ID
+        or any(not isinstance(value, str) or not __import__("re").fullmatch(r"[0-9a-f]{64}", value)
+               for value in fingerprints)
+        or activation.get("capability_state") not in {"declared", "verified"}
+    ):
+        raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_ACTIVATION_STALE"})
+    record = {
+        "provider_id": _image_provider_id(model["model_id"], model["revision"]),
+        "display_name": model.get("display_name") or model["repo_id"].split("/")[-1],
+        "runtime_id": MlxGenImageGenerationAdapter.RUNTIME_ID,
+        "model_id": model["model_id"],
+        "repo_id": model["repo_id"],
+        "revision": model["revision"],
+        "runtime_fingerprint": fingerprints[0],
+        "model_fingerprint": fingerprints[1],
+        "enabled": False,
+    }
+    try:
+        return {"provider": _provider_store(request).add(record)}
+    except ImageGenerationProviderStoreError as exc:
+        status = 409 if str(exc) == "image_provider_already_exists" else 503
+        raise HTTPException(status_code=status, detail={"code": str(exc)}) from exc
+
+
+@router.patch("/providers/{provider_id}")
+async def set_image_generation_provider_enabled(
+    provider_id: str, payload: dict, request: Request,
+):
+    if not isinstance(payload, dict) or set(payload) != {"enabled"} or type(payload["enabled"]) is not bool:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_PROVIDER_UPDATE"})
+    store = _provider_store(request)
+    try:
+        current = next((item for item in store.list() if item["provider_id"] == provider_id), None)
+        if current is None:
+            raise HTTPException(status_code=404, detail={"code": "IMAGE_PROVIDER_NOT_FOUND"})
+        if payload["enabled"]:
+            activations = getattr(request.app.state, "image_generation_activations", None)
+            activation = activations.get(_activation_key(
+                current["model_id"], current["runtime_fingerprint"], current["model_fingerprint"],
+            )) if isinstance(activations, dict) else None
+            registry = getattr(request.app.state, "multimodal_capability_registry", None)
+            if not isinstance(activation, dict) or activation.get("capability_state") != "verified":
+                raise HTTPException(status_code=409, detail={"code": "IMAGE_CAPABILITY_NOT_VERIFIED"})
+            if not isinstance(registry, MultimodalCapabilityRegistry):
+                raise HTTPException(status_code=409, detail={"code": "IMAGE_CAPABILITY_EVIDENCE_MISSING"})
+            model_ref = LocalModelRef(
+                runtime_id=current["runtime_id"],
+                model_id=current["model_id"],
+                runtime_fingerprint=current["runtime_fingerprint"],
+                model_fingerprint=current["model_fingerprint"],
+            )
+            try:
+                registry.resolve(ManualCapabilitySelection(model_ref, MultimodalTask.IMAGE_GENERATION))
+            except CapabilityResolutionError as exc:
+                raise HTTPException(status_code=409, detail={"code": "IMAGE_CAPABILITY_EVIDENCE_MISSING"}) from exc
+        return {"provider": store.set_enabled(provider_id, payload["enabled"])}
+    except ImageGenerationProviderStoreError as exc:
+        raise HTTPException(status_code=503, detail={"code": str(exc)}) from exc
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail={"code": "IMAGE_PROVIDER_NOT_FOUND"}) from exc
+
+
+@router.delete("/providers/{provider_id}", status_code=204)
+async def remove_image_generation_provider(provider_id: str, request: Request):
+    try:
+        if not _provider_store(request).remove(provider_id):
+            raise HTTPException(status_code=404, detail={"code": "IMAGE_PROVIDER_NOT_FOUND"})
+    except ImageGenerationProviderStoreError as exc:
+        raise HTTPException(status_code=503, detail={"code": str(exc)}) from exc
 
 
 @router.post("/activate")
