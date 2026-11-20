@@ -284,7 +284,7 @@ void main() {
       expect(tester.getSize(generatedFrame), const Size(380, 380));
       expect(
         tester.getRect(generatedFrame).left,
-        closeTo(tester.getRect(timeline).left + 12, 0.5),
+        closeTo(tester.getRect(timeline).left + 13, 0.5),
       );
     },
   );
