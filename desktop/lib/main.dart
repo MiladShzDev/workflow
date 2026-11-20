@@ -261,6 +261,10 @@ class _AgentShellState extends State<AgentShell> {
               model['model_id'] is String &&
               model['repo_id'] is String &&
               model['revision'] is String)
+          .where((model) =>
+              model['provider_id'] == null ||
+              model['provider_enabled'] == true ||
+              model['capability_state'] != 'verified')
           .toList(growable: false);
       if (!mounted) return models;
       setState(() {
