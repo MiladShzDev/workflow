@@ -195,6 +195,86 @@ void main() {
     },
   );
 
+  testWidgets(
+    'shows a themed square image frame while image generation is running and replaces it with the result',
+    (tester) async {
+      const requestId = 'local-image-request-1';
+      const assetId = 'ast_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+      final imageBytes = base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC',
+      );
+
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: ConversationTimeline(
+              messages: [
+                {'role': 'user', 'content': 'Create a cinematic image', 'request_id': requestId},
+              ],
+              isAssistantLoading: true,
+              isImageGenerationLoading: true,
+              imageGenerationRequestId: requestId,
+              imageGenerationProgress: 'Generating a new image locally…',
+            ),
+          ),
+        ),
+      );
+
+      final frame = find.byKey(
+        const ValueKey<String>('image-generation-loading-frame'),
+      );
+      expect(frame, findsOneWidget);
+      expect(tester.getSize(frame), const Size(420, 420));
+      expect(find.text('Crafting your image'), findsOneWidget);
+      expect(find.text('LOCAL GENERATION'), findsOneWidget);
+      expect(find.text('Generating a new image locally…'), findsOneWidget);
+      expect(find.byType(_ImageGenerationPlaceholder), findsNothing);
+      await tester.pump(const Duration(milliseconds: 250));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ConversationTimeline(
+              messages: [
+                {
+                  'role': 'user',
+                  'content': 'Create a cinematic image',
+                  'request_id': requestId,
+                },
+                {
+                  'role': 'assistant',
+                  'content': '',
+                  'image_asset_id': assetId,
+                  'image_bytes': imageBytes,
+                  'request_id': requestId,
+                },
+              ],
+              isAssistantLoading: true,
+              isImageGenerationLoading: true,
+              imageGenerationRequestId: requestId,
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+
+      expect(frame, findsNothing);
+      final generatedImage = find.byKey(
+        const ValueKey<String>('conversation-generated-image-$assetId'),
+      );
+      expect(generatedImage, findsOneWidget);
+      expect(
+        tester.getSize(
+          find.byKey(
+            const ValueKey<String>('conversation-generated-image-card-$assetId'),
+          ),
+        ),
+        const Size(420, 420),
+      );
+    },
+  );
+
   testWidgets('shows loading and retryable error states', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
