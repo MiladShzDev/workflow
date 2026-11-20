@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import re
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
@@ -222,7 +223,7 @@ async def add_image_generation_provider(payload: dict, request: Request):
         or set(payload) != {"model_id", "repo_id", "revision"}
         or any(not isinstance(payload.get(key), str) or not payload[key].strip()
                for key in ("model_id", "repo_id", "revision"))
-        or not __import__("re").fullmatch(r"[0-9a-f]{40}", payload["revision"])
+        or not re.fullmatch(r"[0-9a-f]{40}", payload["revision"])
     ):
         raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_PROVIDER_REQUEST"})
     inventory = await list_downloaded_image_models()
