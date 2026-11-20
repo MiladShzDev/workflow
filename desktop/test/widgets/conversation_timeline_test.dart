@@ -128,33 +128,23 @@ void main() {
   );
 
   testWidgets(
-    'renders a generated assistant image without exposing its asset marker',
+    'renders generated images without a message frame or save instruction and reveals Save on hover',
     (tester) async {
       const assetId = 'ast_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
       final imageBytes = base64Decode(
         'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC',
       );
-      String? savedAssetId;
-      String? savedRequestId;
-      String? savedConversationId;
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
             body: ConversationTimeline(
               conversationId: 'conversation-1',
-              onSaveImage: (assetId, requestId, conversationId) async {
-                savedAssetId = assetId;
-                savedRequestId = requestId;
-                savedConversationId = conversationId;
-              },
               messages: [
                 {
                   'role': 'assistant',
-                  'content':
-                      'Here is the generated result.\n[MYAGENT_IMAGE_ASSET:$assetId]',
+                  'content': '[MYAGENT_IMAGE_ASSET:$assetId]',
                   'image_asset_id': assetId,
                   'image_bytes': imageBytes,
-                  'image_saved': false,
                   'request_id': 'request-1',
                 },
               ],
@@ -170,24 +160,33 @@ void main() {
         ),
         findsOneWidget,
       );
+      final image = find.byKey(
+        const ValueKey<String>('conversation-generated-image-$assetId'),
+      );
+      expect(image, findsOneWidget);
       expect(
         find.byKey(
-          const ValueKey<String>('conversation-generated-image-$assetId'),
+          const ValueKey<String>('conversation-message-bubble-0'),
         ),
-        findsOneWidget,
+        findsNothing,
       );
-      expect(find.text('Here is the generated result.'), findsOneWidget);
+      expect(find.textContaining('Image generated.'), findsNothing);
+      expect(find.textContaining('Save it to keep it'), findsNothing);
       expect(find.textContaining('MYAGENT_IMAGE_ASSET'), findsNothing);
       expect(find.byType(Image), findsOneWidget);
+
       final saveButton = find.byKey(
         const ValueKey<String>('save-generated-image-$assetId'),
       );
       expect(saveButton, findsOneWidget);
-      await tester.tap(saveButton);
-      await tester.pump();
-      expect(savedAssetId, assetId);
-      expect(savedRequestId, 'request-1');
-      expect(savedConversationId, 'conversation-1');
+      final opacityFinder = find.ancestor(
+        of: saveButton,
+        matching: find.byType(AnimatedOpacity),
+      );
+      expect(tester.widget<AnimatedOpacity>(opacityFinder).opacity, 0);
+      await tester.sendMouseMove(tester.getCenter(image));
+      await tester.pumpAndSettle();
+      expect(tester.widget<AnimatedOpacity>(opacityFinder).opacity, 1);
     },
   );
 
