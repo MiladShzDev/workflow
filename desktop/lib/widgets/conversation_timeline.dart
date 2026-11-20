@@ -515,7 +515,7 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
     _elapsedSeconds = ValueNotifier<double>(0);
     _ticker = createTicker((elapsed) {
       _elapsedSeconds.value =
-          elapsed.inMicroseconds / Duration.microsecondsPerSecond;
+          elapsed.inMicroseconds / 1000000.0;
     })..start();
   }
 
