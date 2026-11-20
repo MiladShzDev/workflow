@@ -257,7 +257,42 @@ def _image_provider_id(model_id: str, revision: str) -> str:
 @router.get("/providers")
 async def list_image_generation_providers(request: Request):
     try:
-        return {"providers": _provider_store().list()}
+        providers = _provider_store().list()
+        activations = getattr(request.app.state, "image_generation_activations", None)
+        registry = getattr(request.app.state, "multimodal_capability_registry", None)
+        for provider in providers:
+            activation = activations.get(_activation_key(
+                provider["model_id"],
+                provider["runtime_fingerprint"],
+                provider["model_fingerprint"],
+            )) if isinstance(activations, dict) else None
+            verified = (
+                isinstance(activation, dict)
+                and activation.get("capability_state") == "verified"
+                and activation.get("runtime_fingerprint") == provider["runtime_fingerprint"]
+                and activation.get("model_fingerprint") == provider["model_fingerprint"]
+            )
+            if verified and isinstance(registry, MultimodalCapabilityRegistry):
+                model_ref = LocalModelRef(
+                    runtime_id=provider["runtime_id"],
+                    model_id=provider["model_id"],
+                    runtime_fingerprint=provider["runtime_fingerprint"],
+                    model_fingerprint=provider["model_fingerprint"],
+                )
+                try:
+                    registry.resolve(
+                        ManualCapabilitySelection(model_ref, MultimodalTask.IMAGE_GENERATION)
+                    )
+                except CapabilityResolutionError:
+                    verified = False
+            else:
+                verified = False
+            provider["runtime_verified"] = verified
+            provider["capability_state"] = (
+                activation.get("capability_state", "stale")
+                if isinstance(activation, dict) else "unverified"
+            )
+        return {"providers": providers}
     except ImageGenerationProviderStoreError as exc:
         raise HTTPException(status_code=503, detail={"code": str(exc)}) from exc
 
