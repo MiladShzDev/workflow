@@ -1,3 +1,11 @@
+## 2026-11-20 — Local Provider specialty Widget viewport follow-up
+
+- Developer rerun showed the test reached the Unclassified specialty after scrolling down, then failed when selecting Image because the specialty ListView remained at the bottom. Updated the test to scroll back to the top before selecting Image and its inventory item (commit `81b29ca56b85b6a8ea05fadbde1310840a3b9072`). Rerun pending.
+- Backend focused validation remains 86/86 PASS, compileall and Ruff PASS; scoped Flutter analyzer PASS. Focused Widget suite is still pending a successful rerun. Formatter check reported three files requiring formatting; it did not modify files because `--output=none` was used. Developer's git status/diff showed no changes in those three paths.
+- See `docs/history/VALIDATION_LOG.md` for evidence and status.
+
+---
+
 ## 2026-11-20 — Local Provider specialty Widget test correction (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Backend correction validated locally: 86/86 focused tests passed, targeted compileall emitted no errors, and targeted Ruff returned `All checks passed!`. Scoped Desktop analyzer returned `No issues found!`.
