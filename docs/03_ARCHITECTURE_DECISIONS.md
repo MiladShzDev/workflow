@@ -1,3 +1,25 @@
+## ADR-091 — Persist Chat conversations only after the first submitted operation (2026-11-20; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Status:** Proposed for local validation; implementation is committed on `main`.
+
+**Context:** Desktop previously created a Backend conversation during startup and every time the user selected New Chat. The Backend persisted that empty record immediately, so merely opening the app polluted Chat History with unused “New Chat” entries.
+
+**Decision:**
+1. Treat the initial Composer and each New Chat reset as an ephemeral in-memory draft with no Backend conversation ID.
+2. Load History on startup without creating a conversation.
+3. Create the Backend conversation lazily after the first valid user submission has passed the existing model, attachment and mode validation gates.
+4. Reuse the resulting ID for subsequent turns and the existing message/task/asset/session persistence paths.
+5. If asynchronous creation completes after navigation invalidates that draft, delete the newly created empty record instead of binding it to another draft.
+6. Exclude empty records from History results. Do not destructively remove pre-existing empty files as part of listing.
+
+**Rationale:** A persisted History item should represent a user-submitted Chat operation, not navigation or UI initialization. Lazy creation preserves the existing Backend transcript and request ownership model while removing the empty-record side effect.
+
+**Consequences:** A new unsent draft has a null conversation ID. Submission paths must resolve a conversation before dispatch; attachment selection alone remains transient. Existing empty records are hidden but retained. Local regression tests and macOS lifecycle verification are required before acceptance.
+
+**Contract:** `docs/protocols/CHAT_CONVERSATION_LIFECYCLE_CONTRACT.md`.
+
+---
+
 ## ADR-090 — Typed MLX-Gen Image Generation Provider lifecycle (2026-11-20; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Status:** Proposed for local validation; source is committed on `main`.
