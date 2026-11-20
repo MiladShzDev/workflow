@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
@@ -22,6 +23,9 @@ class ConversationTimeline extends StatelessWidget {
     this.expand = false,
     this.showEmptyState = true,
     this.isAssistantLoading = false,
+    this.isImageGenerationLoading = false,
+    this.imageGenerationRequestId,
+    this.imageGenerationProgress,
     this.proposals = const [],
     this.operations = const [],
     this.onOperationDecision,
@@ -47,6 +51,9 @@ class ConversationTimeline extends StatelessWidget {
   final bool expand;
   final bool showEmptyState;
   final bool isAssistantLoading;
+  final bool isImageGenerationLoading;
+  final String? imageGenerationRequestId;
+  final String? imageGenerationProgress;
   final List<Map<String, dynamic>> proposals;
   final List<Map<String, dynamic>> operations;
   final Future<void> Function(Map<String, dynamic>, String, bool, bool, bool)?
@@ -130,6 +137,23 @@ class ConversationTimeline extends StatelessWidget {
       );
     }
 
+    final hasCompletedImageForActiveRequest =
+        imageGenerationRequestId != null &&
+        messages.any(
+          (message) =>
+              message['role'] == 'assistant' &&
+              message['request_id'] == imageGenerationRequestId &&
+              (message['image_asset_id'] is String ||
+                  (message['content'] is String &&
+                      (message['content'] as String).contains(
+                        '[MYAGENT_IMAGE_ASSET:',
+                      ))),
+        );
+    final showImageGenerationPlaceholder =
+        isImageGenerationLoading && !hasCompletedImageForActiveRequest;
+    final showGenericLoading =
+        isAssistantLoading && !isImageGenerationLoading;
+
     return Container(
       key: const ValueKey<String>('conversation-timeline'),
       margin: const EdgeInsets.only(top: 16),
@@ -149,7 +173,8 @@ class ConversationTimeline extends StatelessWidget {
             messages.length +
             operations.length +
             proposals.length +
-            (isAssistantLoading ? 1 : 0),
+            (showImageGenerationPlaceholder ? 1 : 0) +
+            (showGenericLoading ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
           if (index >= messages.length &&
@@ -209,8 +234,25 @@ class ConversationTimeline extends StatelessWidget {
               ),
             );
           }
-          if (isAssistantLoading &&
-              index == messages.length + operations.length + proposals.length) {
+          final loadingSlotIndex =
+              messages.length + operations.length + proposals.length;
+          if (showImageGenerationPlaceholder && index == loadingSlotIndex) {
+            return AnimatedSwitcher(
+              duration: const Duration(milliseconds: 420),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              child: _ImageGenerationPlaceholder(
+                key: ValueKey<String>(
+                  'image-generation-placeholder-\${imageGenerationRequestId ?? 'active'}',
+                ),
+                status: imageGenerationProgress,
+              ),
+            );
+          }
+          if (showGenericLoading &&
+              index ==
+                  loadingSlotIndex +
+                      (showImageGenerationPlaceholder ? 1 : 0)) {
             return const _AssistantResponseLoadingIndicator();
           }
           final message = messages[index];
@@ -247,15 +289,32 @@ class ConversationTimeline extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        _ConversationImageAssetCard(
-                          key: ValueKey<String>(
-                            'conversation-generated-image-card-$imageAssetId',
+                        if (isImageGenerationLoading &&
+                            message['request_id'] == imageGenerationRequestId)
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 420),
+                            switchInCurve: Curves.easeOutCubic,
+                            switchOutCurve: Curves.easeInCubic,
+                            child: _ConversationImageAssetCard(
+                              key: ValueKey<String>(
+                                'conversation-generated-image-ready-$imageAssetId',
+                              ),
+                              assetId: imageAssetId,
+                              requestId: message['request_id']?.toString(),
+                              conversationId: conversationId,
+                              initialBytes: imageBytes,
+                            ),
+                          )
+                        else
+                          _ConversationImageAssetCard(
+                            key: ValueKey<String>(
+                              'conversation-generated-image-card-$imageAssetId',
+                            ),
+                            assetId: imageAssetId,
+                            requestId: message['request_id']?.toString(),
+                            conversationId: conversationId,
+                            initialBytes: imageBytes,
                           ),
-                          assetId: imageAssetId,
-                          requestId: message['request_id']?.toString(),
-                          conversationId: conversationId,
-                          initialBytes: imageBytes,
-                        ),
                         if (displayText.isNotEmpty) ...[
                           const SizedBox(height: 8),
                           Container(
