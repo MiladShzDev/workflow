@@ -1,21 +1,25 @@
-## 2026-11-20 — Guard image-edit handoff when no source image exists (VALIDATION PENDING)
+## 2026-11-20 — Image intent handoff focused validation PASS
 
-- A text-model edit handoff without an attached, selected or preceding user-owned image now produces a clear source-image request instead of exposing the internal control envelope. Commit: 2e3a265dc1af89e5b8c0f0e4a73c676b99a4287d.
-- Focused Flutter validation remains pending.
+- User ran validation in fresh isolated worktree `/tmp/myagent-image-intent-handoff-validation` at `origin/main` revision `30554c295`.
+- `flutter pub get` completed successfully. Dart formatter check: **PASS**, 0 changed files.
+- Image-task policy tests: **14/14 PASS**. Related Chat model-router, Composer and Native Inference tests: **98/98 PASS**.
+- Scoped analyzer: **PASS**, `No issues found!`.
+- **Focused automated validation: PASS (112/112 tests).** Real local text-model marker compliance, end-to-end image generation/edit handoff and macOS visual acceptance remain **PENDING**.
 
-## 2026-11-20 — Image handoff wiring and fixture corrections (VALIDATION PENDING)
+## 2026-11-20 — Image handoff wiring and fixture corrections
 
 - Corrected the Desktop inference call so the handoff instruction is attached to the ordinary local Chat model request, not the Computer Use session registration prompt. Commit: 2a6069f884edc8c8745b12a5eef4832df3dbb649.
 - Corrected the strict-envelope test fixtures to contain actual newline separators. Commit: 4262d83abf60b83a465407668cee569c0f7680ab.
-- These are source/fixture corrections only; focused Flutter tests, formatter and analyzer remain pending.
+- These corrections are covered by the focused validation recorded above.
 
-## 2026-11-20 — Image-task routing recovery (VALIDATION PENDING)
+## 2026-11-20 — Image-task routing recovery (FOCUSED AUTOMATED VALIDATION PASS)
 
 - Fixed the Persian direct-intent gap for image delivery requests such as «یک تصویر از یک آرمان شهر در هزار سال دیگر به من بده»; the phrase now classifies as image generation. Regression coverage also includes «نمایش بده».
 - Added a constrained model-assisted recovery path: when deterministic classification misses, an eligible local text model may return a strict internal image-task envelope. Desktop validates task/schema and exact original-prompt equality, then hands the unchanged request to the exact user-selected local image model. No model substitution, cloud fallback, fan-out, or automatic retry is introduced.
 - Computer Use and text-file disclosure are excluded; edit handoff requires a valid source image. The text model's intermediate response is suppressed and the existing user turn is retained without duplication.
 - Source commits: classifier 4e2c2900224b8d91f5310a5d73e58b6f1788be2c; handoff parser c8efa714de993af2de3db9673b3ef23ab88a439e, parser correction 3fcfe448ff5d9f5853134d8b5928bca00d851ce0; Desktop dispatch 3479aad27370a2fdb464142178205e887797ee4f; tests 6704bf05d62e71d3cfa3e9980c13f774681560fb, c615bba94b5d926a76881791dbb5bfb4118ea7df; protocol b492a178398a347369663f7bd64b088d75aec261.
-- Formatter, focused policy tests, Chat send/handoff regression tests and scoped analyzer are PENDING. Real local text-model marker compliance and end-to-end image generation/edit handoff are also PENDING.
+- Formatter verification: **PASS**, 0 changed files. Policy tests: **14/14 PASS**; related routing/Composer/inference regression tests: **98/98 PASS**; scoped analyzer: **PASS**, `No issues found!`.
+- Real local text-model marker compliance and end-to-end image generation/edit handoff remain **PENDING**.
 
 ## 2026-11-20 — Conversation-wide RTL/LTR alignment focused validation PASS
 
