@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' show PointMode;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -708,15 +709,6 @@ class _ImageGenerationParticlePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _ImageGenerationParticlePainter oldDelegate) =>
       oldDelegate.elapsedSeconds != elapsedSeconds;
-}
-
-yle.normal, 24);
-    canvas.drawCircle(center, radius, lightPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _ImageGenerationGlassLightPainter oldDelegate) =>
-      oldDelegate.alignment != alignment;
 }
 
 class _ConversationImageAssetCard extends StatefulWidget {
