@@ -227,6 +227,12 @@ class ConversationTimeline extends StatelessWidget {
                 '',
               )
               .trim();
+          final displayText = const {
+            'Image generated. Save it to keep it in your local image library.',
+            'Image edit completed. Save it to keep it in your local image library.',
+          }.contains(text)
+              ? ''
+              : text;
           final rawImageBytes = message['image_bytes'];
           final imageBytes = rawImageBytes is List && rawImageBytes.isNotEmpty
               ? Uint8List.fromList(rawImageBytes.cast<int>())
@@ -237,14 +243,48 @@ class ConversationTimeline extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 620),
               child: imageAssetId != null && !isUser
-                  ? _ConversationImageAssetCard(
-                      key: ValueKey<String>(
-                        'conversation-generated-image-card-$imageAssetId',
-                      ),
-                      assetId: imageAssetId,
-                      requestId: message['request_id']?.toString(),
-                      conversationId: conversationId,
-                      initialBytes: imageBytes,
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _ConversationImageAssetCard(
+                          key: ValueKey<String>(
+                            'conversation-generated-image-card-$imageAssetId',
+                          ),
+                          assetId: imageAssetId,
+                          requestId: message['request_id']?.toString(),
+                          conversationId: conversationId,
+                          initialBytes: imageBytes,
+                        ),
+                        if (displayText.isNotEmpty) ...[
+                          const SizedBox(height: 8),
+                          Container(
+                            key: ValueKey<String>(
+                              'conversation-message-bubble-$index',
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 11,
+                            ),
+                            decoration: BoxDecoration(
+                              color: MyAgentTokens.surfaceRaised,
+                              border: Border.all(color: MyAgentTokens.border),
+                              borderRadius: BorderRadius.circular(
+                                MyAgentTokens.radiusLarge,
+                              ),
+                            ),
+                            child: SelectableText(
+                              displayText,
+                              key: ValueKey<String>(
+                                'conversation-message-$index',
+                              ),
+                              style: Theme.of(
+                                context,
+                              ).textTheme.bodyMedium?.copyWith(height: 1.45),
+                            ),
+                          ),
+                        ],
+                      ],
                     )
                   : Column(
                       mainAxisSize: MainAxisSize.min,
