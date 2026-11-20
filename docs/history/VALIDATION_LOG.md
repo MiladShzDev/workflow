@@ -347,5 +347,5 @@ flutter analyze lib/screens/provider_panel.dart lib/services/native_inference_se
 ## 2026-11-20 — Image-generation frosted-glass light revision (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Replaced the previous animated rings, center icon, grid, sweep, status labels and shimmer with a single softly blurred theme-colored light that travels between randomized in-frame positions under a semi-transparent glass overlay. Segment durations vary from 4.6 to 6.8 seconds with smooth easing. Frame size, rounded border, image replacement and Save-on-hover behavior are unchanged.
-- Source commit: `91d4fec2ec2a94bc92ddf967c7b697687a818c32`; focused Widget regression commit: `2492930a8377191e325e46b2c5cb2a1c50dd17b9`.
+- Source commit: `cb034eb540405705961b76c3354c7fbc0b2550cc`; focused Widget regression commit: `2492930a8377191e325e46b2c5cb2a1c50dd17b9`.
 - Formatter, focused Widget tests, scoped analyzer and manual macOS visual acceptance are pending. No validation PASS is claimed.
