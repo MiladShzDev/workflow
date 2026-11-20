@@ -254,6 +254,33 @@ def _image_provider_id(model_id: str, revision: str) -> str:
     return f"mlxgen-image-{digest}"
 
 
+def _assert_image_provider_execution_allowed(
+    activation: dict, *, allow_initial_probe: bool,
+) -> None:
+    try:
+        providers = _provider_store().list()
+    except ImageGenerationProviderStoreError as exc:
+        raise HTTPException(status_code=503, detail={"code": str(exc)}) from exc
+    provider = next((
+        item for item in providers
+        if item["model_id"] == activation.get("model_id")
+        and item["repo_id"] == activation.get("repo_id")
+        and item["revision"] == activation.get("revision")
+    ), None)
+    if provider is None:
+        return
+    if (
+        provider["runtime_fingerprint"] != activation.get("runtime_fingerprint")
+        or provider["model_fingerprint"] != activation.get("model_fingerprint")
+    ):
+        raise HTTPException(status_code=409, detail={"code": "IMAGE_PROVIDER_FINGERPRINT_MISMATCH"})
+    if provider["enabled"]:
+        return
+    if allow_initial_probe and activation.get("capability_state") == "declared":
+        return
+    raise HTTPException(status_code=409, detail={"code": "IMAGE_PROVIDER_DISABLED"})
+
+
 @router.get("/providers")
 async def list_image_generation_providers(request: Request):
     try:
@@ -449,6 +476,7 @@ async def generate_image(payload: dict, request: Request):
     ))
     if not isinstance(activation, dict):
         raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_ACTIVATION_STALE"})
+    _assert_image_provider_execution_allowed(activation, allow_initial_probe=True)
     registry = getattr(request.app.state, "multimodal_capability_registry", None)
     if not isinstance(registry, MultimodalCapabilityRegistry):
         registry = MultimodalCapabilityRegistry()
@@ -533,6 +561,7 @@ async def edit_image(payload: dict, request: Request):
     ))
     if not isinstance(activation, dict):
         raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_ACTIVATION_STALE"})
+    _assert_image_provider_execution_allowed(activation, allow_initial_probe=False)
     model_ref = LocalModelRef(
         runtime_id=activation["runtime_id"],
         model_id=activation["model_id"],
