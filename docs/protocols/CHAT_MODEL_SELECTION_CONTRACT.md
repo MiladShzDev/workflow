@@ -1,10 +1,11 @@
-## 2026-11-20 — Constrained image-intent recovery through the selected text model (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-11-20 — Constrained image-intent recovery through the selected text model (FOCUSED AUTOMATED VALIDATION PASS)
 
 - Direct image intent is classified before ordinary text dispatch. Persian image-delivery phrases such as «یک تصویر ... به من بده» are now recognized as image-generation requests.
 - If first-pass classification misses, an eligible local text model may return a strict internal image-task handoff envelope. Desktop accepts only generate/edit, validates schema and exact original-prompt equality, and routes to the exact local image model already selected in Add Model.
 - The image model is never auto-selected or substituted. Computer Use and text-file disclosure flows are excluded. Edit handoff requires a valid source image. The intermediate text-model response is suppressed and the original user turn is not duplicated.
 - Source commits: policy `4e2c2900224b8d91f5310a5d73e58b6f1788be2c`, handoff parser `c8efa714de993af2de3db9673b3ef23ab88a439e` and parser correction `3fcfe448ff5d9f5853134d8b5928bca00d851ce0`; Desktop handoff `3479aad27370a2fdb464142178205e887797ee4f`; tests `6704bf05d62e71d3cfa3e9980c13f774681560fb` and `c615bba94b5d926a76881791dbb5bfb4118ea7df`.
-- Focused Flutter tests, formatter and analyzer must run locally before acceptance. See `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md` Section 3.3.
+- Fresh isolated-worktree validation: formatter check **PASS** (0 changed files); image-task policy tests **14/14 PASS**; related Chat model-router, Composer and Native Inference tests **98/98 PASS**; scoped analyzer **PASS** (`No issues found!`).
+- Real local text-model marker compliance and end-to-end image generation/edit handoff remain pending. See `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md` Section 3.3.
 
 ## 2026-11-20 — Remove saved-image picker from Chat Composer
 
