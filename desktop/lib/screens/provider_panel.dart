@@ -1198,6 +1198,64 @@ class _ProviderPanelState extends State<ProviderPanel> {
 
     final type = provider['provider_type'];
     final endpoint = provider['endpoint'];
+    if (type == 'image_generation') {
+      final config = provider['configuration'] is Map
+          ? Map<String, dynamic>.from(provider['configuration'] as Map)
+          : const <String, dynamic>{};
+      setState(() {
+        currentView = SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  provider['display_name']?.toString() ?? 'Image Generation',
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'Dedicated MLX-Gen runtime. This Provider never uses the generic HTTP/Ollama adapter.',
+                ),
+                const SizedBox(height: 16),
+                ListTile(
+                  leading: const Icon(Icons.image_outlined),
+                  title: const Text('Model identity'),
+                  subtitle: SelectableText(config['model_id']?.toString() ?? ''),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.memory_outlined),
+                  title: const Text('Runtime'),
+                  subtitle: const SelectableText('mlxgen_mlx'),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.verified_user_outlined),
+                  title: const Text('Pinned revision'),
+                  subtitle: SelectableText(config['revision']?.toString() ?? ''),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.fingerprint_outlined),
+                  title: const Text('Activation fingerprints'),
+                  subtitle: SelectableText(
+                    (config['runtime_fingerprint']?.toString() ?? '') +
+                        ' · ' +
+                        (config['model_fingerprint']?.toString() ?? ''),
+                  ),
+                ),
+                Text(
+                  provider['enabled'] == true
+                      ? (config['runtime_verified'] == true
+                          ? 'Active Provider · exact runtime/model fingerprints are verified.'
+                          : 'Enabled Provider · runtime evidence must be revalidated before Chat execution.')
+                      : 'Disabled Provider · model files and existing Chat selections are unchanged.',
+                ),
+              ],
+            ),
+          ),
+        );
+      });
+      return;
+    }
     if (type == 'local') {
       final config = provider['configuration'] is Map ? Map<String, dynamic>.from(provider['configuration'] as Map) : const <String, dynamic>{};
       final gguf = config['model_kind'] == 'gguf';
