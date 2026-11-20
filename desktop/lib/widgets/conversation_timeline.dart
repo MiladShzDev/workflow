@@ -109,7 +109,7 @@ class ConversationTimeline extends StatelessWidget {
   final Set<String> executingProposalIds;
   final Set<String> cancellingProposalIds;
   final String? conversationId;
-  final Future<bool> Function(Map<String, dynamic>, int, String)?
+  final Future<bool> Function(Map<String, dynamic>, String)?
   onEditUserMessage;
 
   @override
@@ -465,7 +465,6 @@ class ConversationTimeline extends StatelessWidget {
                                     onEditUserMessage != null
                                 ? (updatedText) => onEditUserMessage!(
                                     message,
-                                    index,
                                     updatedText,
                                   )
                                 : null,
