@@ -1,3 +1,14 @@
+## 2026-11-20 — Conversation-wide RTL/LTR alignment focused validation PASS
+
+- Developer-local validation ran from fresh isolated worktree at `9c731ab33`:
+  - `flutter pub get` — completed successfully.
+  - `dart format lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` — formatted both files.
+  - `dart format --output=none --set-exit-if-changed ...` — **PASS**, 0 files changed.
+  - `flutter test test/widgets/conversation_timeline_test.dart` — **22/22 PASS**.
+  - `flutter analyze lib/widgets/conversation_timeline.dart lib/main.dart` — no errors or warnings; three info-level `prefer_interpolation_to_compose_strings` lints at lines 949, 969 and 1568.
+- The prior malformed escaped-newline syntax was corrected in commit `292808883c168438f541fd8bd25feefd3a704750` and the fresh-worktree validation now passes.
+- **Focused automated validation: PASS.** Manual macOS visual acceptance of Persian RTL and English LTR layout, image placement, and narrow/wide window behavior remains **PENDING**. Analyzer info lints are recorded, not treated as errors.
+
 ## 2026-11-20 — Conversation-wide RTL/LTR alignment validation attempt
 
 - User ran `flutter pub get`, formatter, focused Widget tests and analyzer in `/tmp/myagent-chat-direction-validation`.
