@@ -1,3 +1,8 @@
+## 2026-11-20 — Conversation-wide RTL/LTR alignment (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Chat direction is inferred from user-authored message script and applied consistently to all turns, text, user image attachments and generated images; the image-generation placeholder stays centered.
+- Persian RTL and English LTR regression tests added. Formatter, focused tests and analyzer remain pending.
+
 ## 2026-11-20 — Particle animation formatting and focused tests (PASS)
 
 - Both Dart files formatted; formatter verification reports **0 changed files**.
