@@ -26,7 +26,7 @@ TextDirection _conversationTextDirection(
   var rightToLeftCharacters = 0;
   var leftToRightCharacters = 0;
   final rightToLeftPattern = RegExp(
-    r'[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]',
+    r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]',
   );
 
   for (final text in texts) {
@@ -324,12 +324,15 @@ class ConversationTimeline extends StatelessWidget {
               : null;
 
           final messageWidget = Align(
-            alignment: isRightToLeftConversation\n                ? Alignment.centerRight\n                : Alignment.centerLeft,
+            alignment: isRightToLeftConversation
+                ? Alignment.centerRight\n                : Alignment.centerLeft,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 620),
               child: imageAssetId != null && !isUser
                   ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: isRightToLeftConversation
+                          ? CrossAxisAlignment.end
+                          : CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         _ConversationImageAssetCard(
