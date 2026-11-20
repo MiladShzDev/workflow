@@ -1,3 +1,8 @@
+## 2026-11-20 — Place selected attachments inside the prompt input surface (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Pending image previews and non-image filename chips now render inside the black prompt-input surface, directly above the prompt TextField. The prompt remains available and editable below the attachment; no attachment preview remains in the surrounding glass Composer frame.
+- Regression assertions cover image and non-image placement and prompt continuity. Source commit: `bdfa0d60603027bbd3e6cc410f62bcd114f33a2c`; test commit: `7e8694657d92e41495b4f5b5d8f13b5339aa707c`.
+- Local Flutter validation is pending. See `docs/history/VALIDATION_LOG.md`.
 ## 2026-11-20 — Generated Chat image presentation and Save As (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Generated/edit result images render directly in the Chat timeline without the assistant message bubble or the “Image generated. Save it to keep it in your local image library” instruction.
