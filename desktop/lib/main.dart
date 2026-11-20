@@ -3189,6 +3189,7 @@ class _AgentShellState extends State<AgentShell> {
                                       onClearSavedImage: _clearSelectedChatImage,
                       selectedImageSourceLabel: _selectedImageSourceLabel,
                       imageProgressLabel: _imageProgressLabel,
+                      activeImageGenerationRequestId: activeRequestId,
                     ),
                   ),
                 ],
@@ -3251,6 +3252,7 @@ class AgentHome extends StatelessWidget {
   final VoidCallback? onClearSavedImage;
   final String? selectedImageSourceLabel;
   final String? imageProgressLabel;
+  final String? activeImageGenerationRequestId;
 
   const AgentHome({
     super.key,
@@ -3299,6 +3301,7 @@ class AgentHome extends StatelessWidget {
     this.onClearSavedImage,
     this.selectedImageSourceLabel,
     this.imageProgressLabel,
+    this.activeImageGenerationRequestId,
     this.conversationStarted = false,
   });
 
@@ -3847,8 +3850,8 @@ class AgentHome extends StatelessWidget {
                     onRetry: onRetryConversation,
                     isAssistantLoading: taskRunning,
                     isImageGenerationLoading: taskRunning &&
-                        (activeRequestId?.startsWith('local-image-') ?? false),
-                    imageGenerationRequestId: activeRequestId,
+                        (activeImageGenerationRequestId?.startsWith('local-image-') ?? false),
+                    imageGenerationRequestId: activeImageGenerationRequestId,
                     imageGenerationProgress: _imageProgressLabel,
                     conversationId: conversationId,
                   ),
