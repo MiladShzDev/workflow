@@ -17,7 +17,10 @@ from agent.inference.local_image_folder import (
     ManagedFolderMlxGenImageGenerationAdapter,
     discover_local_image_folders,
 )
-from agent.inference.image_generation_provider_store import (\n    ImageGenerationProviderStore,\n    ImageGenerationProviderStoreError,\n)\nfrom agent.inference.managed_storage import (
+from agent.inference.image_generation_provider_store import (
+    ImageGenerationProviderStore,
+    ImageGenerationProviderStoreError,
+)\nfrom agent.inference.managed_storage import (
     ManagedInferenceStorage,
     ManagedInferenceStorageError,
 )
