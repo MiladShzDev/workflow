@@ -377,6 +377,9 @@ async def list_managed_gguf_models():
         # Discovery is read-only: model artifacts belong to the local inventory,
         # not the Provider registry. A Provider is created only after explicit
         # selection in Desktop's Add Local AI Providers flow.
+        from agent.inference.local_model_provider_sync import annotate_managed_models
+
+        annotate_managed_models(models)
         return {"source_kind": "managed_model_store", "models": models, "projectors": projectors, "generation_enabled": False}
     except ManagedInferenceStorageError as exc:
         raise HTTPException(status_code=503, detail={"code": str(exc).upper()}) from exc
@@ -575,6 +578,9 @@ async def list_managed_local_model_packages():
             })
         # Keep discovery separate from Provider registration. Merely importing
         # or copying a model must never create a registered Provider.
+        from agent.inference.local_model_provider_sync import annotate_managed_models
+
+        annotate_managed_models([*packages, *folders])
         return {
             "source_kind": "managed_local_packages",
             "packages": packages,
