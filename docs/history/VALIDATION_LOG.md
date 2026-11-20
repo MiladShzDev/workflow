@@ -343,3 +343,9 @@ flutter analyze lib/screens/provider_panel.dart lib/services/native_inference_se
 - `dart format` applied formatting to the three targeted files; the subsequent `dart format --output=none --set-exit-if-changed ...` reported **0 changed**. Initial package-resolution warnings disappeared after Flutter resolved dependencies.
 - `flutter analyze lib/main.dart lib/widgets/conversation_timeline.dart`: no errors or warnings; **3 info-level `prefer_interpolation_to_compose_strings` lints** remain in `conversation_timeline.dart` at lines 971, 991 and 1587.
 - Automated validation: **PASS with 3 non-blocking info lints**. Manual macOS visual acceptance of animation timing, theme appearance, and same-frame image replacement remains pending.
+
+## 2026-11-20 — Image-generation frosted-glass light revision (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Replaced the previous animated rings, center icon, grid, sweep, status labels and shimmer with a single softly blurred theme-colored light that travels between randomized in-frame positions under a semi-transparent glass overlay. Segment durations vary from 4.6 to 6.8 seconds with smooth easing. Frame size, rounded border, image replacement and Save-on-hover behavior are unchanged.
+- Source commit: `91d4fec2ec2a94bc92ddf967c7b697687a818c32`; focused Widget regression commit: `2492930a8377191e325e46b2c5cb2a1c50dd17b9`.
+- Formatter, focused Widget tests, scoped analyzer and manual macOS visual acceptance are pending. No validation PASS is claimed.
