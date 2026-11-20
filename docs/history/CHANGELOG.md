@@ -215,3 +215,8 @@
 - Focused Timeline Widget tests passed 19/19; Dart formatter check passed after formatting the three targeted files.
 - Scoped Flutter analyzer completed with no errors or warnings and three non-blocking interpolation style infos.
 - Validation used a separate worktree; macOS hover/Save As visual and filesystem verification remain pending. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-20 — Remove saved-image picker from Chat Composer
+
+- Removed the saved generated-image library button from the Composer action row and its unused picker dialog callback. Attachment input, image generation, generated-image Save As and Backend asset persistence remain unchanged.
+- Added a regression assertion that the saved-image picker key is absent from the Composer. Local Flutter validation is pending; see `docs/history/VALIDATION_LOG.md`.
