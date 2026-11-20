@@ -1359,6 +1359,10 @@ class _ProviderPanelState extends State<ProviderPanel> {
           enabled: provider['enabled'] != true,
         );
         await loadProviders();
+        final updated = _definition(id);
+        if (updated != null && selected == id) {
+          await selectProvider(updated);
+        }
         return;
       }
       await ProviderDefinitionService.setEnabled(
