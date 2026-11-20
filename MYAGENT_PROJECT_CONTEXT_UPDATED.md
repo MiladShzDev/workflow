@@ -352,3 +352,8 @@
 
 - Corrected Generate/Edit output-size checks to use the shared MAX_IMAGE_BYTES constant from agent.inference.image_input; ChatAssetManager does not expose this constant as a class attribute.
 - Source commit: 53e971f84ac9f060ebfa80e209f6764ddbc302a. Focused Backend tests, compileall, Ruff and a real generation retry remain pending.
+
+## 2026-11-20 — MLX image output-size correction focused validation
+
+- Developer-reported focused Backend validation after source commit 53e971f84ac9f060ebfa80e209f6764ddbc302a: 35/35 tests passed; targeted compileall completed without reported errors; targeted Ruff returned All checks passed!.
+- Live Backend launch then exited because MYAGENT_LOCAL_CLIENT_TOKEN was not configured in that terminal. Real generation, generated-asset retrieval/save and Edit remain pending; see docs/history/VALIDATION_LOG.md.
