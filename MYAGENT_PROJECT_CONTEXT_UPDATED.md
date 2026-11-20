@@ -371,3 +371,7 @@
 ## Generated Chat image presentation — validation status (2026-11-20)
 
 The generated-image Timeline change is committed on `main). Focused Desktop Widget tests pass 19/19; the three-file formatter check passes after formatting; scoped analyzer has zero errors/warnings and three non-blocking style infos. Validation was performed in an isolated worktree. macOS hover reveal and writing image bytes through the native Save As dialog to a chosen path remain pending. See `docs/history/VALIDATION_LOG.md`.
+
+## Chat Composer saved-image picker removal (2026-11-20)
+
+The saved generated-image library button and its Composer picker dialog callback have been removed. Attachment input, image generation, generated-image Save As and Backend saved-asset storage remain unchanged. A focused regression assertion was added; local Flutter validation is pending. See `docs/history/VALIDATION_LOG.md`.
