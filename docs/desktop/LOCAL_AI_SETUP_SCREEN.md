@@ -1,3 +1,12 @@
+## 2026-11-20 — Typed MLX-Gen Image Generation Providers (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Providers exposes a dedicated **Add Image Generation Provider** action for exact downloaded MLX image artifacts with pinned 40-character revisions.
+- The action probes/activates the exact `mlxgen_mlx` runtime and stores the model/runtime fingerprints through the dedicated Image Generation Provider API. Newly added records remain disabled until a successful local generation verifies the exact capability.
+- Image Generation Providers appear in Active Providers with dedicated Enable/Disable/Remove actions. They never use the generic HTTP/Ollama adapter.
+- Remove deletes only Provider metadata; it does not remove the downloaded model. Chat model-chip removal changes only the conversation's Image Generation assignment.
+- Chat Add Model shows Provider state and capability evidence in the independent Image Generation specialty. Text and Vision assignments remain independent.
+- Local Flutter formatting, focused Widget tests and analyzer validation remain pending. Real Apple Silicon MLX-Gen activation/generation/editing and asset lifecycle remain separate acceptance gates.
+
 ## 2026-11-19 — Discover manually copied model folders (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Downloaded Models now refreshes and displays direct child directories found under the configured managed `models/` root, including folders copied there manually. The inventory reports folder name, regular-file count and aggregate size; scans are capped at 20,000 files and do not follow symlinks.
