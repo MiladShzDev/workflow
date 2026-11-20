@@ -1,3 +1,13 @@
+## 2026-11-20 — Image Provider execution-time enforcement and Desktop lifecycle coverage (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Generate/Edit now check an existing typed Provider record at execution time. Disabled Providers cannot continue running after first capability verification; only the declared first-generation probe is allowed while a new Provider is disabled.
+- Existing Provider execution requires exact runtime/model fingerprints. Stale fingerprint bindings are rejected; they are never silently rebound. Inventory exposes runtime verification only when enabled state, exact fingerprints and VERIFIED capability evidence agree.
+- Added Backend tests for disabled-provider execution and fingerprint mismatch, plus Desktop service tests for list/add/enable/remove and a Provider panel Widget test for Enable/Remove actions.
+- Follow-up source commits: Backend execution guard `a4a5ef925f4efdd624d4adbaa2291861fd8b53d5`; Backend execution tests `7da451c8103592ba2dc4c81face6df37fa0ccc1b`; Desktop Provider service repair `dcfd055b557559b2ea15da2ce3b1413f8e3b54a6`; Desktop Provider panel completion `f4dccf8603914f339c0202211e702f505b4e6862`; Desktop Provider UI/runtime status `b81993fe319b6c1fce78431073d9807416e6328c`; Desktop service tests `9d49f8b7d4f21778f8acc55d44bda80d4a8c05bf`; Provider panel tests `83b79816fad6fcc38216c9a43a84be8cba69e52c`.
+- Local validation remains pending; no PASS is claimed.
+
+---
+
 ## 2026-11-20 — Typed MLX-Gen Image Generation Provider lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added a persistent, typed image Provider registry separate from generic ProviderRegistry/ProviderFactory. It stores model/runtime identity, pinned revision and exact fingerprints without storing arbitrary model paths.
