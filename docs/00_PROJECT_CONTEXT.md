@@ -1,3 +1,7 @@
+## 2026-11-20 — Image handoff prompt wiring and fixture correction (VALIDATION PENDING)
+
+- Attached the handoff instruction to the ordinary local text-model inference request, not Computer Use. Fixed strict-envelope test fixtures to use actual line breaks. Commits: 2a6069f884edc8c8745b12a5eef4832df3dbb649 and 4262d83abf60b83a465407668cee569c0f7680ab. Flutter validation remains pending.
+
 ## 2026-11-20 — Image-generation intent routing and bounded text-model handoff (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Recognize Persian image delivery requests such as «یک تصویر ... به من بده» as direct image-generation intent.
