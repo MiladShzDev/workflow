@@ -462,3 +462,9 @@ flutter analyze lib/screens/provider_panel.dart lib/services/native_inference_se
 - Replaced the previous animated rings, center icon, grid, sweep, status labels and shimmer with a single softly blurred theme-colored light that travels between randomized in-frame positions under a semi-transparent glass overlay. Segment durations vary from 4.6 to 6.8 seconds with smooth easing. Frame size, rounded border, image replacement and Save-on-hover behavior are unchanged.
 - Source commit: `cb034eb540405705961b76c3354c7fbc0b2550cc`; focused Widget regression commit: `2492930a8377191e325e46b2c5cb2a1c50dd17b9`.
 - Formatter, focused Widget tests, scoped analyzer and manual macOS visual acceptance are pending. No validation PASS is claimed.
+
+## 2026-11-20 — Icon-only Chat message actions (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Replaced persistent Copy/Edit text buttons beneath Chat messages with compact icon-only controls. Their localized labels are supplied as hover tooltips; clipboard and inline-edit behavior are unchanged.
+- Source commit: `85c71ef8d4288339b889e68c60dcaf0b2c4c9677`; Widget regression commit: `d882c46b5b7d729708b3d1289822b538f76e0b3c`.
+- Updated the lifecycle contract. Focused Flutter Widget test, formatter, analyzer and macOS hover-tooltip visual acceptance are pending; no validation PASS is claimed.
