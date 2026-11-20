@@ -26,7 +26,6 @@ from agent.inference.model_sources import (
 )
 from agent.inference.system_profiler import SystemProfiler
 
-
 logger = logging.getLogger(__name__)
 
 
