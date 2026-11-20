@@ -6323,3 +6323,7 @@ The Desktop conversation timeline renders a dedicated 1:1 animated placeholder f
 ### Image-generation loading frame correction
 
 The first Flutter validation surfaced a malformed placeholder-key interpolation and missing request-ID plumbing into `AgentHome`. Both were corrected: `activeImageGenerationRequestId` now flows from `_AgentShellState` through `AgentHome` into both `ConversationTimeline` instances, and the placeholder key uses valid Dart interpolation. Focused Flutter validation remains pending.
+
+### Image loading frame — state wiring correction
+
+Both `ConversationTimeline` instances inside `AgentHome` now consume the explicitly passed `activeImageGenerationRequestId` and `imageProgressLabel`. This corrects invalid references to `_imageProgressLabel` and `activeRequestId` that Flutter analyzer reported. Focused widget tests were reported as 20/20 passing on the prior checkout; formatter and analyzer remain pending against the corrected source.
