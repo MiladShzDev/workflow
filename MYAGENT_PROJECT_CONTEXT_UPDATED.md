@@ -1,3 +1,13 @@
+## 2026-11-20 — Typed MLX-Gen Image Generation Provider lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a separate typed MLX-Gen Provider registry and authenticated lifecycle API; no generic ProviderFactory/HTTP/Ollama route is used.
+- Active Providers can add, enable, disable and remove exact pinned image models. New records start disabled; enabling requires VERIFIED capability evidence bound to exact runtime/model fingerprints. Remove affects only Provider metadata, never model files.
+- Chat Add Model exposes Image Generation Provider status as an independent role alongside Text and Vision. Chat chip removal is conversation-local and does not disable the Provider. Existing MLX-Gen Generate/Edit and ChatAssetManager asset lifecycle remain in place.
+- ADR-090 and the Backend/Desktop/multimodal contracts were updated. Source commits are recorded in `docs/history/CHANGELOG.md`.
+- Local Backend/Flutter tests, formatter and analyzer are pending; run the exact commands in `docs/history/VALIDATION_LOG.md`. No validation PASS or real-device runtime acceptance is claimed.
+
+---
+
 ## 2026-11-20 — FLUX.2 Klein Diffusers folder discovery correction (FOCUSED BACKEND VALIDATION PASS; RUNTIME PENDING)
 
 - Backend discovery recognizes the FLUX.2 Klein Diffusers structure (`model_index.json` + `transformer/config.json`) and retains the existing root-`config.json` layout. The premature root-config precondition was corrected in source commit `720b07e656ab848091826c7c7c6b7bc61b3a2116`.
