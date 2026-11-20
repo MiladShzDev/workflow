@@ -1,3 +1,10 @@
+## 2026-11-20 — Remove fixed MLX image-generation RAM admission threshold
+
+- Removed the hard 8 GiB available-RAM rejection from MLX-Gen activation, generation and editing. Available RAM remains reported for diagnostics but no longer blocks the request.
+- Existing safety/resource controls remain: Apple Silicon and Metal checks, pinned runtime/model integrity and capability verification, one generation at a time, bounded dimensions, process timeout/cancellation and temporary-output cleanup.
+- Low-memory generation may now fail inside MLX/Metal due to allocation pressure or OOM; this change does not guarantee that a selected model fits in physical memory.
+- Source commit: d5430797e8fff15d0519b0be16d491326a1ef9dc. Local Backend tests, compileall and Ruff are pending.
+
 ## 2026-11-20 — Image-generation prompt intent precedence correction (FOCUSED VALIDATION PASS)
 
 - Corrected the edit-intent matcher that misclassified `make a car picture` as image editing because the generic verb `make` was matched before the noun `picture`.
