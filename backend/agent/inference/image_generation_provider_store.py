@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import tempfile
 from pathlib import Path
 from threading import RLock
@@ -49,6 +50,10 @@ class ImageGenerationProviderStore:
                 raise ImageGenerationProviderStoreError("invalid_image_provider_record")
         if record["runtime_id"] != "mlxgen_mlx":
             raise ImageGenerationProviderStoreError("unsupported_image_provider_runtime")
+        if not re.fullmatch(r"mlxgen-image-[0-9a-f]{24}", record["provider_id"]):
+            raise ImageGenerationProviderStoreError("invalid_image_provider_id")
+        if not re.fullmatch(r"[a-z0-9][a-z0-9._:-]{0,127}", record["model_id"]):
+            raise ImageGenerationProviderStoreError("invalid_image_provider_model_id")
         if len(record["revision"]) != 40 or any(c not in "0123456789abcdef" for c in record["revision"]):
             raise ImageGenerationProviderStoreError("invalid_image_provider_revision")
         for key in ("runtime_fingerprint", "model_fingerprint"):
