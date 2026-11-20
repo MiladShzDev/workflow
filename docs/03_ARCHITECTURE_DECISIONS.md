@@ -1,3 +1,25 @@
+## ADR-090 — Typed MLX-Gen Image Generation Provider lifecycle (2026-11-20; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Status:** Proposed for local validation; source is committed on `main`.
+
+**Context:** Image generation already has a dedicated MLX-Gen adapter, pinned model/runtime fingerprints, explicit activation, capability verification, Generate/Edit APIs and ChatAssetManager integration. The generic ProviderFactory routes local/custom definitions through generic HTTP/Ollama adapters and must not receive an image-generation model as a generic local Provider. Inventory discovery must also remain read-only and must not auto-register Providers.
+
+**Decision:**
+1. Manage MLX-Gen image Providers through a dedicated typed registry persisted under the application-owned state root, separate from the generic ProviderRegistry and ProviderFactory.
+2. Persist only the stable Provider ID, display label, `mlxgen_mlx` runtime ID, model ID, repository ID, pinned 40-character revision, exact 64-character runtime/model fingerprints and enabled state. Never persist arbitrary executable paths or grant the Provider registry filesystem authority over model files.
+3. Create a Provider only from an exact completed managed image artifact and a live activation matching its model/repository/revision and fingerprints. Newly added Providers start disabled.
+4. Enabling requires the exact activation to be `verified` and the multimodal capability registry to resolve `image_generation` as VERIFIED for the same runtime/model fingerprint pair. Declared metadata alone cannot enable a Provider.
+5. Disable and remove operations mutate only Provider metadata. They do not delete, move, rewrite or deactivate model artifacts, and they do not alter a Chat model selection merely because the Provider entry is removed.
+6. Route all image Provider operations through the dedicated MLX-Gen API and adapter. Never route them through generic HTTP, Ollama, ProviderFactory or text-generation dispatch.
+7. Chat keeps Text, Vision and Image Generation assignments independent. Removing the Image Generation chip removes only that conversation's assignment; it does not disable or remove the Active Provider.
+8. Inventory exposes Provider enabled state and current capability evidence. A disabled Provider whose capability is already verified is excluded from Chat selection; an unregistered model or a declared first-verification candidate remains visible for the explicit local capability-verification flow.
+
+**Rationale:** This preserves a single typed runtime boundary, exact fingerprint binding, fail-closed activation and asset ownership while keeping Provider lifecycle independent from per-conversation model selection.
+
+**Consequences:** A first successful local generation may be required to establish VERIFIED evidence before a newly added Provider can be enabled. Provider removal never removes model assets. Backend and Desktop focused local validation is required before this ADR is accepted.
+ 
+---
+
 ## ADR-088 — Discover manually copied model folders in managed storage (2026-11-19; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Context:** ADR-086 defines a generic import package under `models/local-packages/<id>/` with a completion marker. The existing Downloaded Models inventory also lists loose root-level GGUF files, but it does not discover a model directory copied directly into the configured `models/` root. Such folders are otherwise invisible even though they occupy managed storage.
