@@ -1,8 +1,11 @@
-## 2026-11-20 — MLX RAM-gate removal Ruff correction (SOURCE COMMITTED; RERUN PENDING)
+## 2026-11-20 — MLX RAM-gate removal focused Backend validation PASS
 
-- Developer-local focused Backend suite after removing the fixed RAM threshold: **12/12 tests PASS**. Targeted `compileall` completed without reported errors.
-- Ruff found two F841 findings: the generation and edit paths assigned the profiler result to unused local variables after the RAM gate was removed. The profiler calls are retained to preserve system-profile availability checks; only the unused assignments were removed.
-- Correction commit: 29a29a135d4ef1e687498adff051481f8981334d. The focused unit tests, compileall and Ruff must be rerun after pulling this correction. Overall local validation remains **PENDING** until the rerun succeeds.
+- Developer pulled `main` through correction commit `29a29a135d4ef1e687498adff051481f8981334d` and reran from `backend/`:
+  - `.venv/bin/python -m unittest tests.test_image_generation_mlx tests.test_image_generation_api -v` — **12/12 tests PASS** (`Ran 12 tests ... OK`).
+  - `.venv/bin/python -m compileall -q agent/inference/image_generation_mlx.py tests/test_image_generation_mlx.py` — completed without reported errors.
+  - `.venv/bin/ruff check agent/inference/image_generation_mlx.py tests/test_image_generation_mlx.py` — **PASS**, `All checks passed!`.
+- The two unused profiler-result assignments found by the first Ruff run were removed while preserving the profiler calls and their system-profile availability checks.
+- **Focused Backend validation: PASS.** This verifies the tested source paths only; actual MLX-Gen runtime activation, FLUX image generation/editing, memory pressure/OOM behavior and asset lifecycle on the target Mac remain pending.
 
 ## 2026-11-20 — MLX image-generation RAM admission threshold removal (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
