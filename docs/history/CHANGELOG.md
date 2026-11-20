@@ -1,3 +1,10 @@
+## 2026-11-20 — Typed Provider identity validation hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- The persisted image Provider store now validates the deterministic Provider ID and LocalModelRef-compatible model ID grammar before loading or saving records. Invalid registry identities fail closed.
+- Source commit: `e98792452a67149f22a34198564d7c2f5463c6b1`. Local Backend and Desktop validation remain pending.
+
+---
+
 ## 2026-11-20 — Final fingerprint-state inventory hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Chat inventory now marks an image Provider executable only when the stored enabled state, exact current runtime/model fingerprints and VERIFIED capability-registry evidence all match.
