@@ -60,8 +60,10 @@ void main() {
       ),
     );
 
-    expect(find.text('کپی'), findsNWidgets(2));
-    expect(find.text('ویرایش'), findsOneWidget);
+    expect(find.byTooltip('کپی'), findsNWidgets(2));
+    expect(find.byTooltip('ویرایش'), findsOneWidget);
+    expect(find.text('کپی'), findsNothing);
+    expect(find.text('ویرایش'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey<String>('conversation-message-edit')));
     await tester.pumpAndSettle();
@@ -115,7 +117,8 @@ void main() {
 
     expect(find.text('Original request'), findsOneWidget);
     expect(find.text('Unsaved change'), findsNothing);
-    expect(find.text('ویرایش'), findsOneWidget);
+    expect(find.byTooltip('ویرایش'), findsOneWidget);
+    expect(find.text('ویرایش'), findsNothing);
   });
 
   testWidgets('aligns every turn right for a Persian conversation', (
