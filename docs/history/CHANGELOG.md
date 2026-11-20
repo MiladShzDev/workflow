@@ -351,3 +351,7 @@
 
 - Copy and Edit beneath message text now use icons without persistent labels; hovering each icon displays its localized tooltip. Existing clipboard and inline-edit behavior is unchanged.
 - Source: `85c71ef8d4288339b889e68c60dcaf0b2c4c9677`; regression test: `d882c46b5b7d729708b3d1289822b538f76e0b3c`. Local Flutter validation and macOS hover verification are pending.
+
+### Icon-only Chat actions — focused test result
+
+- User-reported timeline Widget tests passed **24/24**. Scoped analysis has no errors or warnings; three non-blocking interpolation info lints remain. Formatter verification must be rerun after the two reported formatting changes, and macOS hover behavior remains pending. See `docs/history/VALIDATION_LOG.md`.
