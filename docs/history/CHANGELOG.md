@@ -1,3 +1,9 @@
+## 2026-11-20 — RTL/LTR source syntax repair (REVALIDATION PENDING)
+
+- Corrected literal escaped newline sequences in the conversation direction declarations in `desktop/lib/widgets/conversation_timeline.dart`.
+- Repair commit: `292808883c168438f541fd8bd25feefd3a704750`.
+- Formatter, focused Widget tests and analyzer must be rerun from latest main before acceptance.
+
 ## 2026-11-20 — Conversation-wide RTL/LTR alignment (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Chat direction is inferred from user-authored message script and applied consistently to all turns, text, user image attachments and generated images; the image-generation placeholder stays centered.
