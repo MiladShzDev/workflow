@@ -1,3 +1,27 @@
+## 2026-11-20 — Typed MLX-Gen Image Generation Provider lifecycle (PENDING LOCAL VALIDATION)
+
+**Source:** committed on `main`; developer-local validation has not yet been reported.
+
+**Backend commands (run from `backend/`):**
+```zsh
+.venv/bin/python -m unittest tests.test_image_generation_provider_store tests.test_image_generation_provider_api tests.test_image_generation_api -v
+.venv/bin/python -m compileall -q agent/inference/image_generation_provider_store.py api/image_generation.py tests/test_image_generation_provider_store.py tests/test_image_generation_provider_api.py tests/test_image_generation_api.py
+.venv/bin/ruff check agent/inference/image_generation_provider_store.py api/image_generation.py tests/test_image_generation_provider_store.py tests/test_image_generation_provider_api.py
+```
+
+**Desktop commands (run from `desktop/`):**
+```zsh
+flutter test test/models/chat_model_router_test.dart test/screens/provider_panel_dynamic_test.dart test/native_inference_service_test.dart
+dart format --output=none --set-exit-if-changed lib/screens/provider_panel.dart lib/services/native_inference_service.dart lib/main.dart lib/widgets/chat_model_selection.dart test/models/chat_model_router_test.dart
+flutter analyze lib/screens/provider_panel.dart lib/services/native_inference_service.dart lib/main.dart lib/widgets/chat_model_selection.dart test/models/chat_model_router_test.dart
+```
+
+**Expected coverage:** typed registry persistence and symlink rejection; exact activation and fingerprint checks; enable blocked until VERIFIED evidence; metadata-only removal; existing Generate/Edit and asset regressions; Chat Image specialty Provider-state display.
+
+**Result:** Not run by the assistant. Awaiting developer-local terminal output. Status: **PENDING**. Real Apple Silicon activation, generation/editing and asset lifecycle acceptance remain separate gates.
+
+---
+
 ## 2026-11-20 — FLUX.2 Klein Diffusers folder discovery (FOCUSED BACKEND VALIDATION PASS; RUNTIME PENDING)
 
 - User-provided configuration output identifies `Flux2KleinPipeline` and `Flux2Transformer2DModel`. The prior folder validator required a root `config.json`, so this valid Diffusers folder layout was excluded from the image-generation inventory.
