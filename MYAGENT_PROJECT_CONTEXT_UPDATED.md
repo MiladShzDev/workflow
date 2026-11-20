@@ -409,3 +409,7 @@ The Desktop conversation timeline now has a dedicated design target for active l
 ### Image-generation loading frame correction
 
 The initial Flutter test/analyzer run exposed a malformed interpolation string and missing active-request state plumbing in `AgentHome`. These are corrected in commits `545b46718ef16fe7596d4fbc5e2ceb6f9f727853` and `12968d4ba848f6082038108d314174c79ce484ad`. Re-run formatter, focused widget test and analyzer; do not mark validation PASS until real output is available.
+
+### Image loading frame — state wiring correction
+
+The latest user validation ran 20 focused timeline tests successfully, but Flutter analyzer found four scope errors because the two `AgentHome` timeline call sites referenced parent-only `_imageProgressLabel` and `activeRequestId`. Both call sites now use the explicit `AgentHome` fields `imageProgressLabel` and `activeImageGenerationRequestId` (commit `d0df4a063f6c070a94ba17cc7debdd76c3e1da8a`). Re-run formatter, focused tests and analyzer against latest main before claiming validation complete.
