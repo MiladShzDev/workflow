@@ -1,3 +1,11 @@
+## 2026-11-20 — Chat image-edit routing and source-image continuity (FOCUSED VALIDATION PASS)
+
+- Named-object color-change prompts are classified as image-edit intent. When a follow-up prompt omits a new attachment/source selection, Chat can use the latest preceding user message with valid image bytes as the edit source.
+- Focused Desktop validation: image policy **11/11 PASS**; combined Chat policy/model routing/Provider panel/native inference suite **109/109 PASS**; scoped analyzer for the changed Chat files: **No issues found!**
+- This validates intent classification and dispatch regression only. Real MLX-Gen/FLUX activation, actual image editing and persistent asset lifecycle remain pending. Details: `docs/history/VALIDATION_LOG.md` and `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`.
+
+---
+
 ## 2026-11-20 — Final Image Provider inventory binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Image Provider execution and Chat inventory require exact runtime/model fingerprint agreement and VERIFIED capability-registry evidence. Disabled verified Providers are hidden from executable Chat selection and blocked at Generate/Edit execution time.
