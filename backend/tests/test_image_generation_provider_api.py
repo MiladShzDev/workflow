@@ -59,6 +59,7 @@ class ImageGenerationProviderApiTests(unittest.TestCase):
         ))
         app.state.multimodal_capability_registry = registry
         app.include_router(router)
+        self.app = app
         self.client = TestClient(app)
         self.auth_patch = patch("api.local_client_auth._LOCAL_CLIENT_TOKEN", "e" * 64)
         self.store_patch = patch("api.image_generation._provider_store", return_value=self.store)
@@ -128,8 +129,7 @@ class ImageGenerationProviderApiTests(unittest.TestCase):
         )
 
     def test_add_rejects_model_without_activation(self):
-        app = self.client.app
-        app.state.image_generation_activations = {}
+        self.app.state.image_generation_activations = {}
         response = self.client.post(
             "/api/v1/image-generation/providers",
             headers=self.headers,
