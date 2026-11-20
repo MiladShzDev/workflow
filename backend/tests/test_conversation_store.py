@@ -28,6 +28,19 @@ class ConversationStoreTests(unittest.TestCase):
             context = store.context(second["conversation_id"])
             self.assertEqual(context["messages"], [])
 
+    def test_empty_conversations_are_not_listed_until_a_message_is_saved(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = ConversationStore(directory)
+            empty = store.create()
+            active = store.create()
+            store.append_message(active["conversation_id"], "user", "first operation")
+
+            listed_ids = [item["conversation_id"] for item in store.list()]
+
+            self.assertNotIn(empty["conversation_id"], listed_ids)
+            self.assertIn(active["conversation_id"], listed_ids)
+            self.assertIsNotNone(store.get(empty["conversation_id"]))
+
     def test_context_budget_keeps_only_recent_messages(self):
         with tempfile.TemporaryDirectory() as directory:
             store = ConversationStore(directory)
