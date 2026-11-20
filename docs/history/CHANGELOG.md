@@ -1,3 +1,10 @@
+## 2026-11-20 — Recover image-generation intent after text-model routing (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Expanded Persian generation intent to recognize delivery requests such as «یک تصویر ... به من بده», without treating generic «توضیح بده» requests as generation.
+- Added strict text-model handoff: only an exact internal envelope with an allowed image task and byte-for-byte original prompt may transfer to the exact image model already selected by the user. Intermediate text response is not shown; the original Chat turn is not duplicated.
+- No automatic model selection/substitution, cloud fallback, provider fan-out or retry. Computer Use and text-file disclosure are excluded; edit requires a valid source image.
+- Local formatter, focused tests, analyzer and real local-model E2E remain pending. See docs/protocols/MULTIMODAL_CHAT_CONTRACT.md Section 3.3.
+
 ## 2026-11-20 — Conversation-wide RTL/LTR alignment focused validation PASS
 
 - Fresh isolated-worktree validation: Dart formatter check **PASS** (0 changed files), conversation timeline Widget tests **22/22 PASS**.
