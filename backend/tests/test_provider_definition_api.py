@@ -128,6 +128,9 @@ class ProviderDefinitionApiTests(unittest.TestCase):
             },
         ))
         base = "/api/v1/provider-definitions/managed-local-model"
+        listed = self.client.get("/api/v1/provider-definitions")
+        self.assertEqual(listed.status_code, 200)
+        self.assertEqual(listed.json(), {"providers": []})
         enabled = self.client.post(f"{base}/enable")
         self.assertEqual(enabled.status_code, 409)
         self.assertIn("verified task-specific runtime", enabled.json()["detail"])
