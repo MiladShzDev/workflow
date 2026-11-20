@@ -1,3 +1,14 @@
+## 2026-11-20 — Move pending Chat attachments into the black prompt input surface (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Moved both image previews and non-image filename chips from the surrounding glass Composer frame into the black prompt-input surface, above the prompt TextField. The prompt TextField remains mounted and editable below the pending attachment.
+- Added Widget regression assertions that both image and non-image attachments are descendants of `chat-composer-input-surface`, appear above the TextField, and preserve existing prompt text.
+- Source commit: `bdfa0d60603027bbd3e6cc410f62bcd114f33a2c`; test commit: `7e8694657d92e41495b4f5b5d8f13b5339aa707c`.
+- **Validation: PENDING.** From `desktop/`, run:
+  - `flutter test test/screens/agent_home_provider_selector_test.dart`
+  - `dart format lib/main.dart test/screens/agent_home_provider_selector_test.dart`
+  - `dart format --output=none --set-exit-if-changed lib/main.dart test/screens/agent_home_provider_selector_test.dart`
+  - `flutter analyze lib/main.dart`
+- Manual macOS visual confirmation remains useful to verify spacing and that the prompt can be focused/edited after selecting each file type.
 ## 2026-11-20 — Generated Chat image presentation and Save As (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Generated/edit result images render directly in the Chat timeline without the assistant message bubble or the “Image generated. Save it to keep it in your local image library” instruction.
