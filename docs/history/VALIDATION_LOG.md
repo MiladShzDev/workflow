@@ -1,3 +1,9 @@
+## 2026-11-20 — Image handoff wiring and fixture corrections (VALIDATION PENDING)
+
+- Corrected the Desktop inference call so the handoff instruction is attached to the ordinary local Chat model request, not the Computer Use session registration prompt. Commit: 2a6069f884edc8c8745b12a5eef4832df3dbb649.
+- Corrected the strict-envelope test fixtures to contain actual newline separators. Commit: 4262d83abf60b83a465407668cee569c0f7680ab.
+- These are source/fixture corrections only; focused Flutter tests, formatter and analyzer remain pending.
+
 ## 2026-11-20 — Image-task routing recovery (VALIDATION PENDING)
 
 - Fixed the Persian direct-intent gap for image delivery requests such as «یک تصویر از یک آرمان شهر در هزار سال دیگر به من بده»; the phrase now classifies as image generation. Regression coverage also includes «نمایش بده».
