@@ -1,3 +1,11 @@
+## 2026-11-20 — Developer-local Backend validation PASS
+
+- Developer ran the focused MLX-Gen image Provider Backend suite locally: 15/15 unittest cases passed; `compileall` completed without errors; Ruff reported “All checks passed!”.
+- Desktop Flutter tests, Dart formatting check and Flutter analyzer remain pending. Apple Silicon runtime generation/editing and asset lifecycle acceptance are still separate gates.
+- Validation evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-20 — Active Image Provider interaction polish (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - The Add Image Provider dialog now excludes already-registered models, preventing duplicate-add conflicts. Toggling a selected image Provider refreshes its runtime verification detail.
