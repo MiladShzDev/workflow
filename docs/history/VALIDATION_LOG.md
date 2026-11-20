@@ -1,3 +1,16 @@
+## 2026-11-20 — FLUX.2 Klein Diffusers folder discovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- User-provided configuration output identifies `Flux2KleinPipeline` and `Flux2Transformer2DModel`. The prior folder validator required a root `config.json`, so this valid Diffusers folder layout was excluded from the image-generation inventory.
+- Source now accepts the exact FLUX.2 Klein Diffusers config pair and retains the non-empty safetensors, bounded recursive inventory, symlink rejection and managed-root constraints. Unknown Diffusers pipeline/transformer classes are rejected.
+- Regression tests added for successful discovery/resolution with the Diffusers layout and rejection of an unknown pipeline class.
+- Source commit: `541a0248b295fb8491fad74ea95ef45ebc9553da`; test commit: `911f7970a79d0a87df00359807aa9587d12b8d31`.
+- **No local test result is available yet.** Required local commands from `backend/`:
+  `../.venv/bin/python -m unittest tests.test_local_image_folder tests.test_image_generation_mlx tests.test_image_generation_api -v`
+  `../.venv/bin/python -m compileall -q agent/inference/local_image_folder.py tests/test_local_image_folder.py`
+  `../.venv/bin/ruff check agent/inference/local_image_folder.py tests/test_local_image_folder.py`
+- Runtime acceptance is separate: the candidate must appear in `GET /api/v1/image-generation/models`, then the installed pinned MLX-Gen 0.38.0 executable must successfully probe its `text-to-image` capability. Real generation/editing and asset lifecycle remain unverified.
+- **Status: SOURCE COMMITTED; focused local validation PENDING; runtime acceptance PENDING.**
+
 ## 2026-11-20 — Local Provider specialty inventory focused Desktop validation (PASS with info lints)
 
 - Developer pulled `main` through `061bf5df56f9f1f93c63dc392cb95d8f3a545e95`, then ran `dart format` on the three touched Desktop files: 3 files formatted. The subsequent formatter check reported `Formatted 3 files (0 changed)` (PASS).
