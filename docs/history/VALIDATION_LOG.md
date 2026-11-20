@@ -2,7 +2,7 @@
 
 - Replaced the simple glass-light placeholder with a 2,000-particle renderer based on the supplied HTML: four target geometries (sphere, torus, wave sheet, trefoil knot), eased morphing, 3D rotation, perspective and spectral particle colors. Particles are batched into hue/depth groups for Canvas rendering.
 - During image generation, the 380×380 maximum 1:1 frame is centered horizontally in the conversation pane. Once the result arrives, the generated image remains left-aligned; loading and result frames share the same maximum dimensions and Save-on-hover behavior.
-- Source commits: `766fb705ae439980244738b070e8ddaf07385a8a`, `f036fd1793d01140260c1f696cb483e0e6c4ebb7`, `978685765bd4a769cebf3c48d96a5c7ea14cf553`, `d951cc61098c486d712cd14daf651ccbee92bd27`; regression test commit: `d11845b5f281424deac844c6a580790a8d64db7b`.
+- Source commits: `766fb705ae439980244738b070e8ddaf07385a8a`, `f036fd1793d01140260c1f696cb483e0e6c4ebb7`, `978685765bd4a769cebf3c48d96a5c7ea14cf553`, `d951cc61098c486d712cd14daf651ccbee92bd27`, `89a76391240d6636344feb4b11452a63e211c888`, `83079de7bcb8d406635fd28ab1384963aa54b00c`, `32886cf4238f791a69516b2165ce2631b526880c`; regression test commit: `d11845b5f281424deac844c6a580790a8d64db7b`.
 - Widget test now checks the particle painter, loading-frame centering, 380×380 frame size, and left alignment of the completed image.
 - **Validation: PENDING.** From `desktop/`, run:
   - `dart format lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`
