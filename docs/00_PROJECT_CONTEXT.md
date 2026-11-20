@@ -1,3 +1,12 @@
+## 2026-11-20 — Image-generation prompt intent precedence (FOCUSED VALIDATION PASS)
+
+- Fixed a Chat routing regression where `make a car picture` was classified as image editing due to an overly broad `make ... picture` edit pattern.
+- Noun-qualified generation prompts now take precedence over prior conversation images; explicit edit instructions and contextual edits remain supported.
+- Developer-local validation: policy suite **12/12 PASS**, combined Chat/model routing/Provider panel/native inference suite **110/110 PASS**, scoped analyzer **No issues found!**.
+- Source commits: `a42a3b7bc0559be463ef69027c9fe2d203fda125`, `dcc80397b6697b4ce191055f22e6bb4878c9b396`. Real MLX-Gen/FLUX runtime acceptance remains pending. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-20 — Chat image-edit routing and source-image continuity (FOCUSED VALIDATION PASS)
 
 - Named-object color-change prompts are classified as image-edit intent. When a follow-up prompt omits a new attachment/source selection, Chat can use the latest preceding user message with valid image bytes as the edit source.
