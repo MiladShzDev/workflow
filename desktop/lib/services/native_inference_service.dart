@@ -1823,6 +1823,12 @@ Fresh local AX evidence:
     }
   }
 
+  static bool _isPinnedImageRevision(String revision) =>
+      revision.length == 40 &&
+      revision.codeUnits.every((unit) =>
+          (unit >= 48 && unit <= 57) ||
+          (unit >= 97 && unit <= 102));
+
   static Future<List<Map<String, dynamic>>> listImageGenerationProviders({
     http.Client? client,
   }) async {
@@ -1858,13 +1864,114 @@ Fresh local AX evidence:
   }) async {
     if (modelId.trim().isEmpty ||
         repoId.trim().isEmpty ||
-        !RegExp(r'^[0-9a-f]{40}
+        !_isPinnedImageRevision(revision)) {
+      throw ArgumentError(
+        'An exact downloaded model and pinned revision are required.',
+      );
+    }
+    return _imageProviderRequest(
+      method: 'POST',
+      path: '/providers',
+      body: {
+        'model_id': modelId,
+        'repo_id': repoId,
+        'revision': revision,
+      },
+      client: client,
+    );
+  }
+
+  static Future<Map<String, dynamic>> setImageGenerationProviderEnabled({
+    required String providerId,
+    required bool enabled,
+    http.Client? client,
+  }) async {
+    if (providerId.trim().isEmpty) {
+      throw ArgumentError.value(providerId, 'providerId');
+    }
+    return _imageProviderRequest(
+      method: 'PATCH',
+      path: '/providers/' + Uri.encodeComponent(providerId),
+      body: {'enabled': enabled},
+      client: client,
+    );
+  }
+
+  static Future<void> removeImageGenerationProvider({
+    required String providerId,
+    http.Client? client,
+  }) async {
+    if (providerId.trim().isEmpty) {
+      throw ArgumentError.value(providerId, 'providerId');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .delete(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/image-generation/providers/' +
+                  Uri.encodeComponent(providerId),
+            ),
+            headers: LocalBackendAuth.headers(),
+          )
+          .timeout(const Duration(seconds: 15));
+      if (response.statusCode != 204) {
+        throw StateError(
+          'Could not remove image Provider: HTTP ' +
+              response.statusCode.toString(),
+        );
+      }
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> _imageProviderRequest({
+    required String method,
+    required String path,
+    required Map<String, dynamic> body,
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse(
+        'http://127.0.0.1:8765/api/v1/image-generation' + path,
+      );
+      final headers = {
+        ...LocalBackendAuth.headers(),
+        'content-type': 'application/json',
+      };
+      final response = method == 'POST'
+          ? await requestClient
+              .post(uri, headers: headers, body: jsonEncode(body))
+              .timeout(const Duration(seconds: 30))
+          : await requestClient
+              .patch(uri, headers: headers, body: jsonEncode(body))
+              .timeout(const Duration(seconds: 30));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode < 200 ||
+          response.statusCode >= 300 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['provider'] is! Map) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : detail;
+        final reason = code?.toString() ?? 'HTTP ' + response.statusCode.toString();
+        throw StateError('Image Provider operation failed: ' + reason);
+      }
+      return Map<String, dynamic>.from(decoded['provider'] as Map);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> activateImageGenerationModel({
     required String repoId,
     required String revision,
     http.Client? client,
   }) async {
-    if (repoId.trim().isEmpty ||
-        !RegExp(r'^[0-9a-f]{40}$').hasMatch(revision)) {
+    if (repoId.trim().isEmpty || !_isPinnedImageRevision(revision)) {
       throw ArgumentError(
         'An exact repository ID and pinned commit are required.',
       );
@@ -1891,9 +1998,8 @@ Fresh local AX evidence:
           decoded['model_loaded'] != false) {
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
-        throw StateError(
-          'Could not activate image model: ${code ?? 'HTTP_${response.statusCode}'}',
-        );
+        final reason = code?.toString() ?? 'HTTP ' + response.statusCode.toString();
+        throw StateError('Could not activate image model: ' + reason);
       }
       return decoded;
     } finally {
