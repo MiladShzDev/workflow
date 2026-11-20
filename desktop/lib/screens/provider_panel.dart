@@ -1694,16 +1694,16 @@ class _ProviderPanelState extends State<ProviderPanel> {
                             subtitle: Text(
                               auxiliaryGguf
                                   ? 'Auxiliary GGUF projector · not a chat model'
-                                  : managedModel
-                                      ? [
-                                          'Local model · discovered',
-                                          managedSpecialties.isEmpty
-                                              ? 'Specialty unknown'
-                                              : 'Specialty: $managedSpecialties',
-                                          'Runtime not verified',
-                                        ].join(' · ')
-                                      : provider['provider_type'] == 'image_generation'
-                                          ? 'Image Generation · MLX-Gen · ${provider['enabled'] == true ? 'Enabled' : 'Disabled'} · ${configuration is Map && configuration['runtime_verified'] == true ? 'Runtime verified' : 'Runtime revalidation required'}'
+                                  : provider['provider_type'] == 'image_generation'
+                                      ? 'Image Generation · MLX-Gen · ${provider['enabled'] == true ? 'Enabled' : 'Disabled'} · ${configuration is Map && configuration['runtime_verified'] == true ? 'Runtime verified' : 'Runtime revalidation required'}'
+                                      : managedModel
+                                          ? [
+                                              'Local model · discovered',
+                                              managedSpecialties.isEmpty
+                                                  ? 'Specialty unknown'
+                                                  : 'Specialty: $managedSpecialties',
+                                              'Runtime not verified',
+                                            ].join(' · ')
                                           : [
                                               '${provider['provider_type']} • ${provider['provider_type'] == 'local' ? (provider['enabled'] == true ? 'Local model' : 'Disabled') : _runtimeLabel(id)}',
                                               if (configuration is Map && configuration['mmproj_path'] is String)
