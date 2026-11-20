@@ -1,3 +1,26 @@
+## 2026-11-20 — Chat image-edit intent and prior-user-image continuity validation PASS (FOCUSED)
+
+**Developer-local commands (run from `desktop/`):**
+
+```zsh
+flutter test test/chat_image_task_policy_test.dart
+flutter test test/chat_image_task_policy_test.dart test/models/chat_model_router_test.dart test/screens/provider_panel_dynamic_test.dart test/native_inference_service_test.dart
+flutter analyze lib/main.dart lib/models/chat_image_task_policy.dart
+```
+
+**Results supplied by the developer:**
+- Dedicated image-task policy suite: **11/11 PASS** (`00:00 +11: All tests passed!`).
+- Combined Chat image policy, model routing, Provider panel and native inference regression suite: **109/109 PASS** (`00:02 +109: All tests passed!`).
+- Scoped analyzer for `lib/main.dart` and `lib/models/chat_image_task_policy.dart`: **PASS**, `No issues found!`.
+
+**Covered correction:** named-object color-change instructions such as `change color M to gold` are classified as image-edit requests; when the current prompt has no newly attached image, the latest preceding user message containing valid `image/*` bytes can supply the edit source. The source lookup excludes assistant messages and invalid/non-image payloads. The image-edit path still requires the exact selected local image model and the existing ChatAssetManager/native inference lifecycle.
+
+**Source commits:** classifier and prior-user-image lookup `cf5d3b8a6c67a7884af8fe0430c5f804bdae86df`; Chat dispatch/source-image reuse `79105a77ff35c37cb0093af687ea3b61427cf8d`; regression tests `c7af2491a2086f24993f41bb257061fcaf9a476a`; raw-regex whitespace correction `41506a5af6438347c878b82338673baba00b36fb`.
+
+**Status:** focused Desktop regression and scoped analyzer **PASS**. This does not prove actual FLUX/MLX-Gen runtime activation, a successful real image edit, output asset save/reload, or macOS visual QA; those remain **PENDING**.
+
+---
+
 ## 2026-11-20 — Typed MLX-Gen Image Generation Provider Desktop validation PASS (FOCUSED)
 
 **Developer-local result (2026-11-20; commands run from `desktop/`):**
