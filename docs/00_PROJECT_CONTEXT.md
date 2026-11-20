@@ -6319,3 +6319,7 @@ Generate/Edit now log the subprocess exit code and bounded stderr tail when MLX-
 ## Image-generation loading presentation
 
 The Desktop conversation timeline renders a dedicated 1:1 animated placeholder for active local image-generation requests. The loading frame uses the same 420-logical-pixel maximum display size, rounded corners, inset dark surface and subtle teal border as the completed image frame. It shows the active generation stage and a restrained orbital/glow/grid/shimmer animation. The completed image replaces the placeholder in the same list slot through an `AnimatedSwitcher`; the image remains clipped inside the frame and retains Save-on-hover. Generic text-task loading is unchanged. Validation is pending until focused Flutter tests, formatter, analyzer and manual macOS visual acceptance pass.
+
+### Image-generation loading frame correction
+
+The first Flutter validation surfaced a malformed placeholder-key interpolation and missing request-ID plumbing into `AgentHome`. Both were corrected: `activeImageGenerationRequestId` now flows from `_AgentShellState` through `AgentHome` into both `ConversationTimeline` instances, and the placeholder key uses valid Dart interpolation. Focused Flutter validation remains pending.
