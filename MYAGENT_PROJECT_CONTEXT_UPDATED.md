@@ -1,3 +1,8 @@
+## 2026-11-20 — Image particle alignment test correction (REVALIDATION PENDING)
+
+- User validation exposed a one-logical-pixel mismatch in the test expectation for the final image's left alignment (actual offset 13, expected 12). Corrected the regression assertion; production layout was not changed.
+- Test correction commit: `e5d7248ddbfe1a4790e5c2a4658d19b90dfbd45f`. Focused tests must be rerun; no PASS is claimed yet.
+
 ## 2026-11-20 — Particle animation compile repair (REVALIDATION PENDING)
 
 - User validation caught an orphaned fragment from the previous glass-light painter and a missing `PointMode` import in the particle painter.
