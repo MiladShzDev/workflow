@@ -1,3 +1,11 @@
+## 2026-11-20 — Focused Provider specialty inventory Desktop validation
+
+- Developer reran the corrected Widget test after pulling `061bf5df56f9f1f93c63dc392cb95d8f3a545e95`: `provider_panel_dynamic_test.dart` **11/11 PASS**.
+- Three touched Dart files were formatted and the no-change formatter check passed (`Formatted 3 files (0 changed)`). Scoped Flutter analyzer completed with two info-level curly-brace style findings in `provider_panel.dart`; no errors/warnings. See `docs/history/VALIDATION_LOG.md`.
+- Validation documentation commits: log `f95986038c1661122b6840c17a2f7c6b4a48cc31`; changelog `fe3308b5e790aa84c1be3599df0567025ae81fc8`.
+
+---
+
 ## 2026-11-20 — Local Provider specialty Widget viewport follow-up
 
 - Developer rerun showed the test reached the Unclassified specialty after scrolling down, then failed when selecting Image because the specialty ListView remained at the bottom. Updated the test to scroll back to the top before selecting Image and its inventory item (commit `81b29ca56b85b6a8ea05fadbde1310840a3b9072`). Rerun pending.
