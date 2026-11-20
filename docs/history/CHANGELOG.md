@@ -1,3 +1,13 @@
+## 2026-11-20 — Final fingerprint-state inventory hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Chat inventory now marks an image Provider executable only when the stored enabled state, exact current runtime/model fingerprints and VERIFIED capability-registry evidence all match.
+- Active Providers can inspect disabled image Providers; the panel displays whether runtime evidence is currently verified or requires revalidation.
+- Desktop service tests cover image Provider list/add/enable/remove; Provider panel and Chat specialty Widget tests cover status and selection presentation.
+- Latest source commits: inventory evidence check `0ea334c7fd00310415daa1526e45f47f59eb53dd`; Desktop service client `cf2f8bbe8a76349ded162b8a05219fdeb09538b2`; Active Providers detail/status `b81993fe319b6c1fce78431073d9807416e6328c`; provider panel interaction `a7906d2ad13a14c0e0c707e99389143ab3665411`; Native service lifecycle tests `9d49f8b7d4f21778f8acc55d44bda80d4a8c05bf`; Provider panel tests `83b79816fad6fcc38216c9a43a84be8cba69e52c`; Chat model test `15bb557d2fec8da13ff1251debb203061cfbd278`.
+- Local validation remains pending; no PASS is claimed.
+
+---
+
 ## 2026-11-20 — Image Provider execution-time enforcement and Desktop lifecycle coverage (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Generate/Edit now check an existing typed Provider record at execution time. Disabled Providers cannot continue running after first capability verification; only the declared first-generation probe is allowed while a new Provider is disabled.
