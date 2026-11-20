@@ -1277,6 +1277,14 @@ class _ProviderPanelState extends State<ProviderPanel> {
   Future<void> toggleProvider(Map<String, dynamic> provider) async {
     final id = provider['id'] as String;
     try {
+      if (provider['provider_type'] == 'image_generation') {
+        await NativeInferenceService.setImageGenerationProviderEnabled(
+          providerId: id,
+          enabled: provider['enabled'] != true,
+        );
+        await loadProviders();
+        return;
+      }
       await ProviderDefinitionService.setEnabled(
         id,
         provider['enabled'] != true,
@@ -1314,6 +1322,19 @@ class _ProviderPanelState extends State<ProviderPanel> {
     );
     if (confirmed != true) return;
     try {
+      if (provider['provider_type'] == 'image_generation') {
+        await NativeInferenceService.removeImageGenerationProvider(providerId: id);
+        if (!mounted) return;
+        setState(() {
+          if (selected == id) {
+            selected = null;
+            currentProvider = null;
+            currentView = null;
+          }
+        });
+        await loadProviders();
+        return;
+      }
       await manager.disconnect(id);
       await ProviderDefinitionService.delete(id);
       if (!mounted) return;
@@ -1612,15 +1633,19 @@ class _ProviderPanelState extends State<ProviderPanel> {
                                               : 'Specialty: $managedSpecialties',
                                           'Runtime not verified',
                                         ].join(' · ')
-                                      : [
-                                          '${provider['provider_type']} • ${provider['provider_type'] == 'local' ? (provider['enabled'] == true ? 'Local model' : 'Disabled') : _runtimeLabel(id)}',
-                                          if (configuration is Map && configuration['mmproj_path'] is String)
-                                            'Vision sidecar · ${(configuration['mmproj_path'] as String).replaceAll(String.fromCharCode(92), '/').split('/').last}',
-                                        ].join(' · '),
+                                      : provider['provider_type'] == 'image_generation'
+                                          ? 'Image Generation · MLX-Gen · ${provider['enabled'] == true ? 'Enabled' : 'Disabled'}'
+                                          : [
+                                              '${provider['provider_type']} • ${provider['provider_type'] == 'local' ? (provider['enabled'] == true ? 'Local model' : 'Disabled') : _runtimeLabel(id)}',
+                                              if (configuration is Map && configuration['mmproj_path'] is String)
+                                                'Vision sidecar · ${(configuration['mmproj_path'] as String).replaceAll(String.fromCharCode(92), '/').split('/').last}',
+                                            ].join(' · '),
                               style: TextStyle(
                                 color: provider['provider_type'] == 'local'
                                     ? (provider['enabled'] == true ? Colors.greenAccent : Colors.white24)
-                                    : _runtimeColor(id),
+                                    : provider['provider_type'] == 'image_generation'
+                                        ? (provider['enabled'] == true ? Colors.greenAccent : Colors.white24)
+                                        : _runtimeColor(id),
                                 fontSize: 11,
                               ),
                             ),
@@ -1639,7 +1664,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
                                     value: 'edit',
                                     child: Text('Edit'),
                                   ),
-                                if (!managedModel)
+                                if (!managedModel || provider['provider_type'] == 'image_generation')
                                   PopupMenuItem(
                                     value: 'toggle',
                                     child: Text(
@@ -1681,6 +1706,11 @@ class _ProviderPanelState extends State<ProviderPanel> {
     }
     final type = provider['provider_type'];
     final endpoint = provider['endpoint'];
+    if (type == 'image_generation') {
+      return currentView ?? const Center(
+        child: Text('Select an Image Generation Provider'),
+      );
+    }
     if (type != 'web' && type != 'local') {
       return Center(
         child: Text(
