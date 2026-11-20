@@ -1,4 +1,10 @@
-## 2026-11-20 — Inline Chat message copy and edit/regenerate
+## 2026-11-20 — Inline Chat message copy and edit/regenerate (FOCUSED AUTOMATED VALIDATION PASS)
+
+- Added Copy under user and assistant text and inline Edit with Send/Cancel under eligible user turns.
+- Editing truncates the persisted transcript at the selected user message, removes every later turn, and regenerates through the existing model-selection path using the retained prefix.
+- Backend tests 8/8; Desktop focused tests 74/74; formatter check PASS. Analyzer reports seven info-level lints only, with no errors or warnings. Manual macOS acceptance remains pending.
+- Attachment-backed and Computer Use-linked ranges are guarded to avoid losing source inputs or repeating operations. See `docs/protocols/CHAT_CONVERSATION_LIFECYCLE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
 
 - Added Copy under user and assistant text and inline Edit with Send/Cancel under eligible user turns.
 - Editing truncates the persisted transcript at the selected user message, removes every later turn, and regenerates through the existing model-selection path using the retained prefix.
