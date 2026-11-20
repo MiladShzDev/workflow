@@ -1,3 +1,9 @@
+## 2026-11-20 — Image-generation particle morph animation and centered loading frame
+
+- Replaced the prior drifting-light placeholder with a 2,000-particle morph animation modeled on the supplied HTML reference (sphere, torus, wave sheet, trefoil; 3D rotation, perspective and spectral color shift).
+- Loading state is centered horizontally in the conversation pane. The completed generated image returns to the left-aligned transcript position. Both frames use the same 1:1 geometry with a 380 logical-pixel maximum width.
+- Save-on-hover and Backend asset lifecycle are unchanged. Source/test commits are recorded in `docs/history/CHANGELOG.md`; formatting, focused Flutter tests, analyzer and macOS visual/performance acceptance are pending.
+
 ## 2026-11-20 — Lazy Chat conversation persistence (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 - Follow-up type-safety correction: explicitly reject a null create response before reading/binding its conversation map. Desktop commit: `b4f0b927892ce08e74a50f691737fb450c176208`.
 
