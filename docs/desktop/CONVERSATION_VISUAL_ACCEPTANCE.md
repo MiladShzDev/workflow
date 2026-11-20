@@ -1,4 +1,6 @@
 ## 2026-11-20 — Ephemeral New Chat until first submitted operation (SOURCE COMMITTED; VALIDATION PENDING)
+- Follow-up type-safety correction: explicitly reject a null create response before reading/binding its conversation map. Desktop commit: `b4f0b927892ce08e74a50f691737fb450c176208`.
+
 
 - App startup and New Chat now show an in-memory draft without creating a Backend conversation or adding a History row. The first valid submitted prompt creates the conversation lazily.
 - Attachment selection and model assignment alone do not create History entries. Existing empty Backend records are hidden, not deleted.
