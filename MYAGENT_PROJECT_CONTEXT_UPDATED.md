@@ -1,3 +1,11 @@
+## 2026-11-20 — Image Provider execution-time enforcement (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Image Generate/Edit re-check typed Provider enabled state and exact runtime/model fingerprints at execution time. Disabled verified Providers are blocked; the initial declared capability-verification generation remains a narrow exception. Stale fingerprints fail closed.
+- Desktop Active Providers displays runtime verification state; typed Provider service and Chat specialty tests have been added.
+- Focused local validation commands are in `docs/history/VALIDATION_LOG.md`; no local PASS is claimed.
+
+---
+
 ## 2026-11-20 — Typed MLX-Gen Image Generation Provider lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added a separate typed MLX-Gen Provider registry and authenticated lifecycle API; no generic ProviderFactory/HTTP/Ollama route is used.
