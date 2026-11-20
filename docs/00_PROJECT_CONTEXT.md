@@ -1,3 +1,11 @@
+## 2026-11-20 — Final Image Provider inventory binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Image Provider execution and Chat inventory require exact runtime/model fingerprint agreement and VERIFIED capability-registry evidence. Disabled verified Providers are hidden from executable Chat selection and blocked at Generate/Edit execution time.
+- Active Providers exposes typed MLX-Gen status and dedicated enable/disable/remove actions. Provider metadata removal does not delete model artifacts or Chat assets.
+- Desktop service, Provider panel and Chat Image specialty regression tests have been added. Local Backend/Flutter validation is pending; no PASS is claimed.
+
+---
+
 ## 2026-11-20 — Typed MLX-Gen Image Generation Provider lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Active Providers now has a dedicated typed lifecycle for MLX-Gen image models, separate from generic ProviderFactory and generic HTTP/Ollama Providers.
