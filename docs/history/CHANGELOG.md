@@ -1,4 +1,6 @@
 ## 2026-11-20 — Lazy Chat conversation persistence
+- Follow-up type-safety correction: explicitly reject a null create response before reading/binding its conversation map. Desktop commit: `b4f0b927892ce08e74a50f691737fb450c176208`.
+
 
 - App startup and New Chat no longer create empty Backend conversations. They reset to an ephemeral Composer draft; the first valid submitted operation creates and binds the conversation ID.
 - Backend History listing excludes empty conversation records without deleting legacy files. Added a store regression test for this visibility rule.
