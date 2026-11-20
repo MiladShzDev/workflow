@@ -498,3 +498,7 @@ User validation on the fetched main worktree: `flutter test test/widgets/convers
 ## 2026-11-20 — Image-generation loading visual refinement
 
 - Desktop image-generation placeholder now uses a single softly blurred light moving randomly beneath a semi-transparent themed glass layer; the prior orbital/scanning/shimmer elements are removed. The 1:1 rounded frame and same-frame image replacement remain. Source/test commits: `cb034eb540405705961b76c3354c7fbc0b2550cc`, `2492930a8377191e325e46b2c5cb2a1c50dd17b9`. Local validation and manual visual acceptance pending.
+
+## 2026-11-20 — Icon-only Chat message actions
+
+Copy and Edit controls beneath Chat text are now compact icon-only buttons. Their Persian labels appear as tooltips on pointer hover; no persistent action text is rendered. Clipboard and inline-edit/regeneration semantics are unchanged. Source commit: `85c71ef8d4288339b889e68c60dcaf0b2c4c9677`; regression test commit: `d882c46b5b7d729708b3d1289822b538f76e0b3c`. Focused validation and macOS hover acceptance are pending; see `docs/history/VALIDATION_LOG.md`.
