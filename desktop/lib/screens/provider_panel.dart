@@ -1125,7 +1125,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
         final configuration = provider['configuration'];
         return !(configuration is Map &&
             configuration['managed_model'] == true);
-      }).toList(growable: false);
+      }).toList(growable: true);
       List<Map<String, dynamic>> imageProviders = const [];
       try {
         imageProviders = await NativeInferenceService.listImageGenerationProviders();
