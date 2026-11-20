@@ -143,7 +143,7 @@ void main() {
               {
                 'model_id': 'flux-model-id',
                 'repo_id': 'black-forest-labs/FLUX.2-klein',
-                'revision': 'a' * 40,
+                'revision': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
                 'display_name': 'FLUX.2 Klein',
                 'provider_id': 'mlxgen-image-provider',
                 'provider_enabled': false,
