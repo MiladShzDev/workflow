@@ -245,7 +245,6 @@ class ConversationTimeline extends StatelessWidget {
                 key: ValueKey<String>(
                   'image-generation-placeholder-${imageGenerationRequestId ?? 'active'}',
                 ),
-                status: imageGenerationProgress,
               ),
             );
           }
@@ -417,9 +416,7 @@ class ConversationTimeline extends StatelessWidget {
 }
 
 class _ImageGenerationPlaceholder extends StatefulWidget {
-  const _ImageGenerationPlaceholder({super.key, this.status});
-
-  final String? status;
+  const _ImageGenerationPlaceholder({super.key});
 
   @override
   State<_ImageGenerationPlaceholder> createState() =>
