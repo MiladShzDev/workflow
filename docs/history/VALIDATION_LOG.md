@@ -1,3 +1,11 @@
+## 2026-11-20 — Particle animation focused validation (PARTIAL PASS)
+
+- Fresh worktree at `cb71106c7`; dependencies resolved successfully.
+- `flutter test test/widgets/conversation_timeline_test.dart`: **20/20 passed**.
+- `flutter analyze lib/widgets/conversation_timeline.dart lib/main.dart`: no errors or warnings; three info-level `prefer_interpolation_to_compose_strings` lints remain.
+- Formatter check reported both target Dart files would change (`Changed ...`); formatting is **not yet clean**. Run `dart format` on both files, rerun the formatter check, then rerun the focused Widget tests.
+- Manual macOS visual/performance acceptance remains pending. Do not claim full visual acceptance based on Widget tests alone.
+
 ## 2026-11-20 — Alignment assertion correction (REVALIDATION PENDING)
 
 - After the source repair, formatting completed and analyzer reported no errors or warnings (three existing info-level interpolation lints).
