@@ -54,7 +54,7 @@ Typed result / generated local asset reference
 Same Chat conversation
 ```
 
-The registry is a deterministic admission boundary, not a model router. The user always selects the exact local model/runtime. The user may choose an explicit task or opt into Auto capability mode: no source asset resolves to image generation; an attached or saved source asset resolves to image editing, using `edit` when the selected model supports it or `variation` otherwise. This inference is deterministic and remains bounded to the selected model; an unsupported operation fails closed. No model ranking, substitution, fallback, provider fan-out or hidden retry is allowed.
+The registry is a deterministic admission boundary, not a model router. The user always selects the exact local model/runtime. The user may choose an explicit task or opt into Auto capability mode: no source asset resolves to image generation; an attached or prior user-authored conversation image resolves to image editing, using `edit` when the selected model supports it or `variation` otherwise. The Composer does not expose a saved-image library picker. This inference is deterministic and remains bounded to the selected model; an unsupported operation fails closed. No model ranking, substitution, fallback, provider fan-out or hidden retry is allowed.
 
 The current text and vision adapters remain independent: Local GGUF text uses its existing CLI path; GGUF image understanding uses the verified one-shot vision server and adjacent projector; Local Ollama image understanding requires the selected model's live `/api/show` vision capability. This Batch does not replace those routes.
 
@@ -67,7 +67,7 @@ The current text and vision adapters remain independent: Local GGUF text uses it
 
 ### 3.1 Follow-up image-edit source continuity
 
-- For a follow-up user prompt that resolves to `image_editing`, an explicitly attached image or explicitly selected saved source asset takes precedence.
+- For a follow-up user prompt that resolves to `image_editing`, an explicitly attached image takes precedence; absent a new attachment, the latest preceding user-authored Chat image may supply the source.
 - If neither is supplied on the current turn, Desktop may resolve the source from the latest preceding **user-authored** Chat message that contains non-empty image bytes with an `image/*` media type. Assistant-authored images and malformed/non-image payloads are not source candidates.
 - The resolved bytes must enter the existing authenticated ChatAssetManager/native image-edit path as a transient input asset. Conversation history is not a substitute for model selection, runtime capability verification, asset ownership checks or execution-time Provider/fingerprint guards.
 - A color-change instruction naming an object (for example, `change color M to gold`) is an image-edit request when a valid source image is available; it must not be reported as a completed edit through a text-only response. If source bytes or an eligible local image model are unavailable, the request fails explicitly rather than claiming an image was generated.
@@ -140,7 +140,7 @@ No failure category permits cloud fallback, automatic model substitution or a se
 | Image understanding | GGUF vision and Ollama vision paths exist with capability checks | Existing behavior retained; registry contract added |
 | Image generation | MLX-Gen 0.38.0 adapter, managed model-package reuse, exact activation, transient output API and Batch 5 Chat composer/timeline integration are committed; new Desktop/Backend local validation and real Apple Silicon generation are pending | Source implementation exists; capability remains unaccepted until successful real generation registers exact model/runtime evidence |
 | Image editing | MLX-Gen 0.38.0 image-to-image/edit and latent-variation adapter, capability-gated API and source/output asset lineage are committed; focused Backend tests are reported passing; real Apple Silicon runtime/visual validation remains pending | Source implementation exists; capability remains unaccepted until the exact selected model completes a real local edit and registers verified evidence |
-| Chat asset lifecycle | Backend ChatAssetManager, authenticated local API, transient ownership/TTL, explicit generated-output save and Desktop asset client/reuse picker are committed | Source integration exists; Batch 5 local validation and Batch 6 persistence/restart acceptance remain pending |
+| Chat asset lifecycle | Backend ChatAssetManager, authenticated local API, transient ownership/TTL, explicit generated-output save and Desktop asset client are committed; the saved-image picker is not exposed in the Composer | Source integration exists; Batch 5 local validation and Batch 6 persistence/restart acceptance remain pending |
 
 Do not mark image generation/editing as supported because a model catalog or Web provider declares it. The relevant local engine, model lifecycle, security review and real-model validation must exist first. Auto capability mode never auto-selects a model; a model must be selected explicitly before dispatch.
 
