@@ -105,6 +105,17 @@ async def append_message(conversation_id: str, payload: AppendMessageRequest):
     return {"success": True, "conversation": result}
 
 
+@router.post("/{conversation_id}/messages/{message_id}/truncate")
+async def truncate_conversation_from_message(conversation_id: str, message_id: str):
+    try:
+        conversation = store.truncate_from_user_message(conversation_id, message_id)
+    except ValueError as exc:
+        return {"success": False, "status": "invalid_request", "message": str(exc)}
+    if conversation is None:
+        return {"success": False, "status": "not_found", "conversation_id": conversation_id}
+    return {"success": True, "conversation": conversation}
+
+
 @router.post("/{conversation_id}/context")
 async def get_context(conversation_id: str, payload: ContextRequest):
     try:
