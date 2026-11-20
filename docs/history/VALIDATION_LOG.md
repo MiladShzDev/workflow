@@ -1,3 +1,11 @@
+## 2026-11-20 — Particle animation formatting and focused tests (PASS)
+
+- In isolated worktree `/tmp/myagent-image-particle-validation-20261120c`, `dart format` formatted both target Dart files.
+- Formatter verification: `dart format --output=none --set-exit-if-changed ...` reported **0 changed files**.
+- Focused Widget suite: **20/20 passed** after formatting.
+- Analyzer previously reported no errors or warnings; three info-level interpolation style lints remain.
+- Manual macOS visual/performance acceptance is still pending; this validation does not establish visual fidelity or animation smoothness.
+
 ## 2026-11-20 — Particle animation focused validation (PARTIAL PASS)
 
 - Fresh worktree at `cb71106c7`; dependencies resolved successfully.
