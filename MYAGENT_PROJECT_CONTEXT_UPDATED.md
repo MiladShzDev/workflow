@@ -1,3 +1,8 @@
+## 2026-11-20 — Image handoff prompt and regression fixture correction (VALIDATION PENDING)
+
+- The strict image-task handoff instruction is now attached to the ordinary local Chat inference request; Computer Use prompt/session handling is unchanged.
+- Corrected the test envelope fixtures to use actual newline separators. Commits: 2a6069f884edc8c8745b12a5eef4832df3dbb649 and 4262d83abf60b83a465407668cee569c0f7680ab. Focused Flutter validation remains pending.
+
 ## 2026-11-20 — Image-generation intent routing and bounded text-model handoff (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Direct Persian generation prompts using natural delivery wording (for example «یک تصویر ... به من بده») are now recognized before text dispatch.
