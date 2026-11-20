@@ -11,6 +11,40 @@ import '../services/computer_use_operation_runner.dart';
 import '../services/chat_image_asset_service.dart';
 import '../services/computer_use_operation_service.dart';
 
+TextDirection _conversationTextDirection(
+  List<Map<String, dynamic>> messages,
+) {
+  final userTexts = messages
+      .where((message) => message['role'] == 'user')
+      .map((message) => message['content']?.toString() ?? '')
+      .where((text) => text.trim().isNotEmpty)
+      .toList();
+  final texts = userTexts.isNotEmpty
+      ? userTexts
+      : messages.map((message) => message['content']?.toString() ?? '');
+
+  var rightToLeftCharacters = 0;
+  var leftToRightCharacters = 0;
+  final rightToLeftPattern = RegExp(
+    r'[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]',
+  );
+
+  for (final text in texts) {
+    rightToLeftCharacters += rightToLeftPattern.allMatches(text).length;
+    for (final codeUnit in text.codeUnits) {
+      if ((codeUnit >= 0x0041 && codeUnit <= 0x005A) ||
+          (codeUnit >= 0x0061 && codeUnit <= 0x007A) ||
+          (codeUnit >= 0x00C0 && codeUnit <= 0x024F)) {
+        leftToRightCharacters++;
+      }
+    }
+  }
+
+  return rightToLeftCharacters > leftToRightCharacters
+      ? TextDirection.rtl
+      : TextDirection.ltr;
+}
+
 /// Renders the persisted turns for the currently selected conversation.
 ///
 /// This widget is presentation-only: it never creates messages or infers a
@@ -139,7 +173,7 @@ class ConversationTimeline extends StatelessWidget {
       );
     }
 
-    final hasCompletedImageForActiveRequest =
+    final conversationTextDirection = _conversationTextDirection(messages);\n    final isRightToLeftConversation =\n        conversationTextDirection == TextDirection.rtl;\n\n    final hasCompletedImageForActiveRequest =
         imageGenerationRequestId != null &&
         messages.any(
           (message) =>
@@ -290,7 +324,7 @@ class ConversationTimeline extends StatelessWidget {
               : null;
 
           final messageWidget = Align(
-            alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
+            alignment: isRightToLeftConversation\n                ? Alignment.centerRight\n                : Alignment.centerLeft,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 620),
               child: imageAssetId != null && !isUser
@@ -329,6 +363,8 @@ class ConversationTimeline extends StatelessWidget {
                               key: ValueKey<String>(
                                 'conversation-message-$index',
                               ),
+                              textDirection: conversationTextDirection,
+                              textAlign: TextAlign.start,
                               style: Theme.of(
                                 context,
                               ).textTheme.bodyMedium?.copyWith(height: 1.45),
@@ -339,7 +375,7 @@ class ConversationTimeline extends StatelessWidget {
                     )
                   : Column(
                       mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: isUser
+                      crossAxisAlignment: isRightToLeftConversation
                           ? CrossAxisAlignment.end
                           : CrossAxisAlignment.start,
                       children: [
