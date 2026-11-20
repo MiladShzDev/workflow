@@ -929,6 +929,9 @@ class _ConversationImageAssetCardState
                 if (_isHovering) setState(() => _isHovering = false);
               },
               child: SizedBox(
+                key: ValueKey<String>(
+                  'conversation-generated-image-frame-${widget.assetId}',
+                ),
                 width: frameWidth,
                 child: AspectRatio(
                   aspectRatio: 1,
