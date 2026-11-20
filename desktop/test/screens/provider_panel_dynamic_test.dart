@@ -18,6 +18,8 @@ Widget _buildPanel({
   Future<List<Map<String, dynamic>>> Function()? ollamaModelsLoader,
   Future<Map<String, List<Map<String, dynamic>>>> Function()?
       managedGgufInventoryLoader,
+  Future<Map<String, dynamic>> Function()? managedLocalPackagesLoader,
+  Future<Map<String, dynamic>> Function()? downloadedImageModelsLoader,
 }) => ChangeNotifierProvider(
       create: (_) => AIWebViewManager(),
       child: MaterialApp(
@@ -28,6 +30,16 @@ Widget _buildPanel({
               () async => {
                 'models': <Map<String, dynamic>>[],
                 'projectors': <Map<String, dynamic>>[],
+              },
+          managedLocalPackagesLoader: managedLocalPackagesLoader ??
+              () async => {
+                'packages': <Map<String, dynamic>>[],
+                'folders': <Map<String, dynamic>>[],
+              },
+          downloadedImageModelsLoader: downloadedImageModelsLoader ??
+              () async => {
+                'models': <Map<String, dynamic>>[],
+                'runtime_id': 'mlxgen_mlx',
               },
         ),
       ),
