@@ -350,7 +350,6 @@ class ConversationTimeline extends StatelessWidget {
                       ],
                     ),
               ),
-            ),
           );
         },
       ),
