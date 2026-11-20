@@ -459,9 +459,15 @@ class ConversationTimeline extends StatelessWidget {
                             textDirection: conversationTextDirection,
                             canEdit: isUser &&
                                 message['message_id'] is String &&
+                                message['image_bytes'] == null &&
+                                message['model_context_content'] == null &&
+                                !text.contains('[فایل ') &&
                                 onEditUserMessage != null,
                             onEdit: isUser &&
                                     message['message_id'] is String &&
+                                    message['image_bytes'] == null &&
+                                    message['model_context_content'] == null &&
+                                    !text.contains('[فایل ') &&
                                     onEditUserMessage != null
                                 ? (updatedText) => onEditUserMessage!(
                                     message,
@@ -580,6 +586,7 @@ class _ConversationMessageActionsState
               maxLines: 8,
               textDirection: widget.textDirection,
               enabled: !_sending,
+              onChanged: (_) => setState(() {}),
               decoration: const InputDecoration(
                 hintText: 'متن پیام را ویرایش کنید',
                 border: OutlineInputBorder(),
