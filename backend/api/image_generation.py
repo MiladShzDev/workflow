@@ -226,15 +226,32 @@ async def list_downloaded_image_models(request: Request):
             activation.get("capability_state", "stale")
             if isinstance(activation, dict) else "unverified"
         )
+        capability_verified = False
+        registry = getattr(request.app.state, "multimodal_capability_registry", None)
+        if (
+            fingerprints_match
+            and capability_state == "verified"
+            and isinstance(registry, MultimodalCapabilityRegistry)
+        ):
+            try:
+                registry.resolve(ManualCapabilitySelection(
+                    LocalModelRef(
+                        runtime_id=provider["runtime_id"],
+                        model_id=provider["model_id"],
+                        runtime_fingerprint=provider["runtime_fingerprint"],
+                        model_fingerprint=provider["model_fingerprint"],
+                    ),
+                    MultimodalTask.IMAGE_GENERATION,
+                ))
+                capability_verified = True
+            except (CapabilityResolutionError, ValueError):
+                capability_verified = False
         model["provider_id"] = provider["provider_id"] if provider else None
         model["provider_enabled"] = bool(
-            provider
-            and provider["enabled"]
-            and fingerprints_match
-            and capability_state == "verified"
+            provider and provider["enabled"] and capability_verified
         )
         model["provider_binding_state"] = (
-            "verified" if fingerprints_match and capability_state == "verified"
+            "verified" if capability_verified
             else "stale" if provider else "not_added"
         )
         model["capability_state"] = capability_state
