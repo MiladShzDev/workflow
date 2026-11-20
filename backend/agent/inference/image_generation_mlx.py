@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import logging
 import os
 import platform
 import stat
@@ -24,6 +25,9 @@ from agent.inference.model_sources import (
     validate_hugging_face_revision,
 )
 from agent.inference.system_profiler import SystemProfiler
+
+
+logger = logging.getLogger(__name__)
 
 
 class MlxGenError(RuntimeError):
@@ -438,10 +442,16 @@ class MlxGenImageGenerationAdapter:
                     ]
                     if seed is not None:
                         args.extend(["--seed", str(seed)])
-                    code, _stdout, _stderr = await self._run(
+                    code, _stdout, stderr = await self._run(
                         args, timeout=self.GENERATION_TIMEOUT_SECONDS,
                     )
                     if code != 0:
+                        diagnostic = stderr.decode("utf-8", errors="replace").strip()
+                        logger.error(
+                            "MLX-Gen image generation subprocess failed (exit_code=%s): %s",
+                            code,
+                            diagnostic or "<empty stderr>",
+                        )
                         raise MlxGenError("IMAGE_GENERATION_FAILED")
                     if output.is_symlink() or not output.is_file():
                         raise MlxGenError("IMAGE_GENERATION_OUTPUT_MISSING")
@@ -618,10 +628,16 @@ class MlxGenImageGenerationAdapter:
                         args.extend(["--image-strength", str(float(image_strength))])
                     if seed is not None:
                         args.extend(["--seed", str(seed)])
-                    code, _stdout, _stderr = await self._run(
+                    code, _stdout, stderr = await self._run(
                         args, timeout=self.GENERATION_TIMEOUT_SECONDS,
                     )
                     if code != 0:
+                        diagnostic = stderr.decode("utf-8", errors="replace").strip()
+                        logger.error(
+                            "MLX-Gen image edit subprocess failed (exit_code=%s): %s",
+                            code,
+                            diagnostic or "<empty stderr>",
+                        )
                         raise MlxGenError("IMAGE_EDIT_FAILED")
                     if output_path.is_symlink() or not output_path.is_file():
                         raise MlxGenError("IMAGE_EDIT_OUTPUT_MISSING")
