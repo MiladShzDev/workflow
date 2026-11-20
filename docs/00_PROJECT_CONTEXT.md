@@ -6290,3 +6290,7 @@ The generated-image Timeline change is committed on `main). Focused Desktop Widg
 ## Chat Composer saved-image picker removal (2026-11-20)
 
 The saved generated-image library button and its Composer picker dialog callback have been removed. Attachment input, image generation, generated-image Save As and Backend saved-asset storage remain unchanged. A focused regression assertion was added; local Flutter validation is pending. See `docs/history/VALIDATION_LOG.md`.
+
+## Chat Composer saved-image picker removal — validation (2026-11-20)
+
+The saved generated-image picker was removed from the Composer and the focused regression test passes (12/12). The targeted formatter check passes after formatting, and `flutter analyze lib/main.dart` reports no issues. Validation ran in an isolated worktree; formatter-produced local changes remain uncommitted there. See `docs/history/VALIDATION_LOG.md`.
