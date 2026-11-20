@@ -1,21 +1,24 @@
-## 2026-11-20 — Inline Chat message copy/edit and response regeneration (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-11-20 — Inline Chat message copy/edit and response regeneration (FOCUSED AUTOMATED VALIDATION PASS; MANUAL ACCEPTANCE PENDING)
 
 - Added visible Copy actions beneath user and assistant text. Added an inline editor beneath eligible user text with Send and Cancel; it does not use the Composer.
 - Added a Backend operation that atomically removes the selected user message and every later transcript message. Desktop truncates its in-memory context to the same prefix and submits the edited prompt through the existing selected model route, producing a new response without retaining later turns.
 - Editing is blocked during active requests, while a Composer attachment is pending, for attachment-backed messages that cannot be reconstructed, and for transcript ranges linked to Computer Use operations/proposals. Independently owned Chat assets and Computer Use records are not deleted.
 - Source commits: Backend store/API/tests `87ecc514`, `df5fdfe8`, `72608d1f`, title preservation `fc3e761c`; Desktop TaskService `f324cc14`, timeline `a95123b3`, callback correction `2cc1e3ff`, main integration `1c09f9f6`, message ID persistence `33cab9a0`, Composer preservation `dd355acf`, Computer Use range guard `0d35679d`, History refresh `a15ed784`, attachment guard `eb064b43`, timeline attachment guard `3d1e1fcd` and empty-text action guard `ff920120`; tests `7ce18fe9`, `f1d770a5`.
-- **Validation: PENDING.** Run from `backend/`:
+- **Backend validation: PASS.** User ran from `backend/`: `tests.test_conversation_store` **8/8 passed**; `compileall` completed silently; Ruff reported **All checks passed!**
+- **Desktop validation: PASS.** User ran the three focused Flutter suites: `conversation_timeline_test.dart` **24/24**, `task_service_test.dart` **38/38**, and `agent_home_provider_selector_test.dart` **12/12** — **74/74 total**. `dart format` formatted five scoped files; the subsequent formatter check passed with **0 files changed**.
+- **Analyzer: no errors or warnings.** `flutter analyze` reported **7 info-level lints** only: four `curly_braces_in_flow_control_structures` in `task_service.dart` and three `prefer_interpolation_to_compose_strings` in `conversation_timeline.dart`.
+- Validation commands run from `backend/`:
   - `.venv/bin/python -m unittest tests.test_conversation_store -v`
   - `.venv/bin/python -m compileall -q agent/storage/conversation_store.py api/conversations.py tests/test_conversation_store.py`
   - `.venv/bin/ruff check agent/storage/conversation_store.py api/conversations.py tests/test_conversation_store.py`
-- Run from `desktop/`:
+- Desktop commands run from `desktop/`:
   - `flutter test test/widgets/conversation_timeline_test.dart`
   - `flutter test test/services/task_service_test.dart`
   - `flutter test test/screens/agent_home_provider_selector_test.dart`
   - `dart format lib/main.dart lib/widgets/conversation_timeline.dart lib/services/task_service.dart test/widgets/conversation_timeline_test.dart test/services/task_service_test.dart`
   - `dart format --output=none --set-exit-if-changed lib/main.dart lib/widgets/conversation_timeline.dart lib/services/task_service.dart test/widgets/conversation_timeline_test.dart test/services/task_service_test.dart`
   - `flutter analyze lib/main.dart lib/widgets/conversation_timeline.dart lib/services/task_service.dart`
-- Manual macOS acceptance remains pending: verify Copy on both roles; inline editor placement and prefilled text; Cancel leaves transcript unchanged; Send replaces the selected user turn, removes every later turn from the visible chat and persisted History, and regenerates using only the preceding context plus the edited prompt. Verify behavior after reopening the conversation.
+- **Focused automated validation: PASS.** Manual macOS acceptance remains pending: verify Copy on both roles; inline editor placement and prefilled text; Cancel leaves transcript unchanged; Send replaces the selected user turn, removes every later turn from the visible chat and persisted History, and regenerates using only the preceding context plus the edited prompt. Verify behavior after reopening the conversation.
 
 ## 2026-11-20 — Image intent handoff focused validation PASS
 
