@@ -1,3 +1,7 @@
+## 2026-11-20 — Attachment/prompt adjacency test correction (RERUN PENDING)
+
+- Flutter widget validation exposed an overly strict test geometry condition: adjacent attachment and prompt bounds can touch at the same coordinate. Updated the regression checks from strict `<` to `<=`; attachment containment inside the black prompt input surface is still checked.
+- Developer-reported formatter and scoped analyzer passed; focused widget tests require rerun after commit `f9eeff66157ff67bec05741dd5d87be52a3bd0f8`. See `docs/history/VALIDATION_LOG.md`.
 ## 2026-11-20 — Place selected attachments inside the prompt input surface (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Pending image previews and non-image filename chips now render inside the black prompt-input surface, above the still-editable prompt TextField; they no longer appear in the surrounding glass Composer frame.
