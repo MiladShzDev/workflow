@@ -1,10 +1,8 @@
-## 2026-11-20 — FLUX.2 Klein Diffusers folder discovery correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-20 — FLUX.2 Klein Diffusers folder discovery correction (FOCUSED BACKEND VALIDATION PASS; RUNTIME PENDING)
 
-- User-provided model configs confirm `Flux2KleinPipeline` with `Flux2Transformer2DModel`; its config is nested under `transformer/config.json`, not at the model root.
-- Backend local image-folder discovery now recognizes this exact Diffusers structure while preserving the existing root-`config.json` layout and non-empty safetensors requirement. Unknown pipeline/transformer class pairs are rejected.
-- This changes inventory discovery only. Candidate remains `runtime_verified=false` and `generation_enabled=false` until the pinned MLX-Gen capability probe succeeds. No Provider auto-registration or model-file mutation is introduced.
-- Source commit: `541a0248b295fb8491fad74ea95ef45ebc9553da`; tests: `911f7970a79d0a87df00359807aa9587d12b8d31`; contract: `f788eb18ba8c28829777a2afca50839f3cbca168`; changelog: `7e8bd5f137c884d6c50ec653dff7239c1cff5442`; detailed project context: `f11772d2b2ea48d04c3607765a83861fa2651c19`.
-- Local Backend validation and real MLX-Gen activation/generation/editing remain pending. No runtime PASS is claimed.
+- Backend discovery recognizes the FLUX.2 Klein Diffusers structure (`model_index.json` + `transformer/config.json`) and retains the existing root-`config.json` layout. The premature root-config precondition was corrected in source commit `720b07e656ab848091826c7c7c6b7bc61b3a2116`.
+- Developer-local focused Backend suite: **24/24 PASS**; targeted compileall: **PASS**; targeted Ruff: **PASS**. See `docs/history/VALIDATION_LOG.md`.
+- Discovery is inventory-only: candidate remains `runtime_verified=false` and `generation_enabled=false` until the pinned MLX-Gen capability probe succeeds. Actual running-Backend inventory, activation, generation/editing and asset lifecycle remain unverified. No Provider auto-registration or model-file mutation is introduced.
 
 ---
 
