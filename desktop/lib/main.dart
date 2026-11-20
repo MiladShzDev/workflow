@@ -423,6 +423,11 @@ class _AgentShellState extends State<AgentShell> {
     final selectedSourceAssetId = _selectedImageSourceAssetId;
     final selectedSourceBytes = _selectedImageSourceBytes;
     final selectedSourceLabel = _selectedImageSourceLabel;
+    final priorSourceImageMessage =
+        ChatImageTaskPolicy.latestUserImageMessage(conversationMessages);
+    final priorSourceImageBytes = priorSourceImageMessage?['image_bytes'];
+    final priorSourceImageMediaType =
+        priorSourceImageMessage?['image_media_type']?.toString();
     final taskSelection = taskSelectionOverride ?? _imageTaskMode;
     final attachmentIsImage = attachment != null && attachment['kind'] == 'image';
     if (attachment != null && !attachmentIsImage) {
@@ -436,11 +441,18 @@ class _AgentShellState extends State<AgentShell> {
     final imageClient = http.Client();
     final imageBytes = attachmentIsImage
         ? Uint8List.fromList((attachment['bytes'] as List).cast<int>())
-        : selectedSourceBytes;
+        : selectedSourceBytes ??
+            (priorSourceImageBytes is List<int>
+                ? Uint8List.fromList(priorSourceImageBytes)
+                : null);
     final sourceLabel = attachmentIsImage
         ? attachment['name']?.toString() ?? 'Attached image'
-        : selectedSourceLabel;
-    final hasSourceImage = selectedSourceAssetId != null || attachmentIsImage;
+        : selectedSourceLabel ??
+            priorSourceImageMessage?['image_source_label']?.toString() ??
+            (priorSourceImageMessage == null ? null : 'Previously attached image');
+    final hasSourceImage = selectedSourceAssetId != null ||
+        attachmentIsImage ||
+        priorSourceImageMessage != null;
     late final String task;
     try {
       task = ChatImageTaskPolicy.resolveTask(
@@ -448,8 +460,11 @@ class _AgentShellState extends State<AgentShell> {
         hasSourceImage: hasSourceImage,
       );
     } catch (error) {
+      final message = taskSelection == 'edit' && !hasSourceImage
+          ? 'Image editing requires a source image. Attach it again or choose Reuse image.'
+          : 'Invalid image task: $error';
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Invalid image task: $error')),
+        SnackBar(content: Text(message)),
       );
       return;
     }
@@ -496,14 +511,20 @@ class _AgentShellState extends State<AgentShell> {
       String? sourceAssetId;
       String? sourceEditMode;
       if (task == 'edit') {
-        if (attachmentIsImage) {
+        if (attachmentIsImage ||
+            (selectedSourceAssetId == null && priorSourceImageMessage != null)) {
           setState(() => _imageProgressLabel = 'Registering the source image in this conversation…');
-          final mediaType = attachment['media_type']?.toString();
-          if (mediaType == null) {
-            throw const FormatException('The attached image media type is missing.');
+          final mediaType = attachmentIsImage
+              ? attachment['media_type']?.toString()
+              : priorSourceImageMediaType;
+          if (mediaType == null || !mediaType.startsWith('image/')) {
+            throw const FormatException('The source image media type is missing or unsupported.');
+          }
+          if (imageBytes == null || imageBytes.isEmpty) {
+            throw const FormatException('The source image bytes are no longer available. Attach it again or choose Reuse image.');
           }
           final uploaded = await ChatImageAssetService.createTransientInput(
-            bytes: imageBytes!,
+            bytes: imageBytes,
             mediaType: mediaType,
             requestId: requestId,
             conversationId: conversationId,
@@ -2112,8 +2133,11 @@ class _AgentShellState extends State<AgentShell> {
     if ((text.isEmpty && attachment == null) || taskRunning) return;
     final submittedConversationId = activeConversationId;
     final computerUseEnabled = _computerUseEnabled;
+    final priorSourceImageMessage =
+        ChatImageTaskPolicy.latestUserImageMessage(conversationMessages);
     final hasSourceImage = attachment?['kind'] == 'image' ||
-        _selectedImageSourceAssetId != null;
+        _selectedImageSourceAssetId != null ||
+        priorSourceImageMessage != null;
     final imageIntent = computerUseEnabled
         ? null
         : ChatImageTaskPolicy.classifyPrompt(
