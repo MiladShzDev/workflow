@@ -422,6 +422,7 @@ class _AgentShellState extends State<AgentShell> {
             }
           });
         }
+        if (savedMessage != null) unawaited(loadConversations());
       }
       if (!mounted || activeRequestId != requestId) return;
       setState(() => _imageProgressLabel = 'Validating the selected model and runtime…');
@@ -2168,7 +2169,6 @@ class _AgentShellState extends State<AgentShell> {
     setState(() {
       conversationMessages = priorMessages;
     });
-    await loadConversations();
     unawaited(sendMessage(promptOverride: updatedText.trim()));
     return true;
   }
@@ -2822,6 +2822,7 @@ class _AgentShellState extends State<AgentShell> {
           }
         });
       }
+      if (savedMessage != null) unawaited(loadConversations());
     }
     if (!mounted) return;
     setState(() => activeRequestId = requestId);
@@ -4116,7 +4117,9 @@ class AgentHome extends StatelessWidget {
                     imageGenerationRequestId: activeImageGenerationRequestId,
                     imageGenerationProgress: imageProgressLabel,
                     conversationId: conversationId,
-                    onEditUserMessage: taskRunning ? null : onEditUserMessage,
+                    onEditUserMessage: taskRunning || pendingAttachmentName != null
+                        ? null
+                        : onEditUserMessage,
                   ),
                 ),
               ],
