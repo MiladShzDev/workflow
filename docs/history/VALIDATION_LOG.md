@@ -229,3 +229,10 @@ flutter analyze lib/screens/provider_panel.dart lib/services/native_inference_se
 - Source commit: 53e971f84ac9f060ebfa80e209f6764ddbc302a9.
 - Local validation pending: python -m unittest tests.test_image_generation_mlx tests.test_image_generation_api tests.test_chat_asset_manager -v; python -m compileall -q agent/inference/image_generation_mlx.py; ruff check agent/inference/image_generation_mlx.py tests/test_image_generation_mlx.py.
 - After focused tests pass, retry a real generation request. Successful unit tests alone do not establish runtime generation, asset retrieval/save, or edit acceptance.
+
+## 2026-11-20 — MLX image output-size lookup focused validation (PASS; live generation pending)
+
+- Developer pulled source commit 53e971f84ac9f060ebfa80e209f6764ddbc302a and reported the focused Backend command passing: 35/35 tests across test_image_generation_mlx, test_image_generation_api and test_chat_asset_manager.
+- Targeted compileall completed without reported errors; targeted Ruff returned All checks passed! for image_generation_mlx.py and test_image_generation_mlx.py.
+- The subsequent live Backend launch exited with code 3 because MYAGENT_LOCAL_CLIENT_TOKEN was not configured in that terminal (local_client_auth_unavailable). This is an environment/configuration startup failure, not evidence of an MLX generation failure.
+- Real MLX-Gen generation, generated-asset retrieval/save and Edit remain pending. Retry only after exporting one shared 64-character lowercase hex token for both Backend and Flutter in the same shell session.
