@@ -367,3 +367,7 @@
 
 - Developer-reported focused Backend validation after source commit 53e971f84ac9f060ebfa80e209f6764ddbc302a: 35/35 tests passed; targeted compileall completed without reported errors; targeted Ruff returned All checks passed!.
 - Live Backend launch then exited because MYAGENT_LOCAL_CLIENT_TOKEN was not configured in that terminal. Real generation, generated-asset retrieval/save and Edit remain pending; see docs/history/VALIDATION_LOG.md.
+
+## Generated Chat image presentation — validation status (2026-11-20)
+
+The generated-image Timeline change is committed on `main). Focused Desktop Widget tests pass 19/19; the three-file formatter check passes after formatting; scoped analyzer has zero errors/warnings and three non-blocking style infos. Validation was performed in an isolated worktree. macOS hover reveal and writing image bytes through the native Save As dialog to a chosen path remain pending. See `docs/history/VALIDATION_LOG.md`.
