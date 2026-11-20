@@ -12,7 +12,7 @@ import re
 import tempfile
 import threading
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -26,12 +26,12 @@ _MAX_CONTEXT_CHARS = 100_000
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def _clean_text(value: str, name: str, max_chars: int) -> str:
     if not isinstance(value, str):
-        raise ValueError(f"{name} must be a string")
+        raise ValueError(f"{name} must be a string")  # noqa: TRY004 — preserves the store validation exception contract.
     value = value.strip()
     if not value:
         raise ValueError(f"{name} must not be empty")
@@ -103,7 +103,7 @@ class ConversationStore:
 
     def set_archived(self, conversation_id: str, archived: bool) -> dict[str, Any] | None:
         if not isinstance(archived, bool):
-            raise ValueError("archived must be a boolean")
+            raise ValueError("archived must be a boolean")  # noqa: TRY004 — preserves the store validation exception contract.
         with self._lock:
             record = self._read(conversation_id)
             if record is None:
@@ -251,7 +251,7 @@ class ConversationStore:
         if not isinstance(record, dict) or record.get("conversation_id") != expected_id:
             raise ValueError("conversation record identity mismatch")
         if not isinstance(record.get("messages"), list) or not isinstance(record.get("archived"), bool):
-            raise ValueError("invalid conversation record")
+            raise ValueError("invalid conversation record")  # noqa: TRY004 — consumed by the malformed-record skip path.
 
     @staticmethod
     def _public(record: dict[str, Any]) -> dict[str, Any]:
