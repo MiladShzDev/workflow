@@ -1,3 +1,26 @@
+## 2026-11-20 — Image-generation prompt intent precedence validation PASS (FOCUSED)
+
+**Developer-local commands (run from `desktop/`):**
+
+```zsh
+flutter test test/chat_image_task_policy_test.dart
+flutter test test/chat_image_task_policy_test.dart test/models/chat_model_router_test.dart test/screens/provider_panel_dynamic_test.dart test/native_inference_service_test.dart
+flutter analyze lib/main.dart lib/models/chat_image_task_policy.dart
+```
+
+**Results supplied by the developer:**
+- Dedicated image-task policy suite: **12/12 PASS** (`00:00 +12: All tests passed!`).
+- Combined four-target Flutter suite: **110/110 PASS** (`00:02 +110: All tests passed!`).
+- Scoped analyzer: **PASS**, `No issues found!`.
+
+**Regression corrected:** the edit-intent matcher previously treated the verb `make` followed by a generic image noun (for example, `make a car picture`) as an edit instruction. Generation intent now takes precedence for noun-qualified creation prompts, including when an earlier user image exists in conversation history. Explicit edit instructions and source-image contextual edits remain supported. Regression tests cover `make a car picture`, `Create an image of a car`, and `Draw a red sports car picture` with a prior source image present.
+
+**Source commits:** classifier correction `a42a3b7bc0559be463ef69027c9fe2d203fda125`; regression tests `dcc80397b6697b4ce191055f22e6bb4878c9b396`.
+
+**Status:** focused Desktop regression and scoped analyzer **PASS**. This does not establish real MLX-Gen/FLUX activation, successful image generation/editing, asset save/reload, or macOS visual QA; those remain **PENDING**.
+
+---
+
 ## 2026-11-20 — Chat image-edit intent and prior-user-image continuity validation PASS (FOCUSED)
 
 **Developer-local commands (run from `desktop/`):**
