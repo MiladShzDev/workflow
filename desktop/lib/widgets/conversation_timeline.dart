@@ -417,7 +417,7 @@ class _ConversationImageAssetCardState
     }
     setState(() => _isSaving = true);
     try {
-      final path = await FilePicker.platform.saveFile(
+      final path = await FilePicker.saveFile(
         dialogTitle: 'Save generated image',
         fileName: 'myagent-generated-image.$extension',
         type: FileType.custom,
