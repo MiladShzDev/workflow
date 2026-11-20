@@ -216,12 +216,28 @@ async def list_downloaded_image_models(request: Request):
             and item.get("repo_id") == model.get("repo_id")
             and item.get("revision") == model.get("revision")
         ), None)
-        model["provider_id"] = provider["provider_id"] if provider else None
-        model["provider_enabled"] = provider["enabled"] if provider else False
-        model["capability_state"] = (
+        fingerprints_match = (
+            isinstance(provider, dict)
+            and isinstance(activation, dict)
+            and provider["runtime_fingerprint"] == activation.get("runtime_fingerprint")
+            and provider["model_fingerprint"] == activation.get("model_fingerprint")
+        )
+        capability_state = (
             activation.get("capability_state", "stale")
             if isinstance(activation, dict) else "unverified"
         )
+        model["provider_id"] = provider["provider_id"] if provider else None
+        model["provider_enabled"] = bool(
+            provider
+            and provider["enabled"]
+            and fingerprints_match
+            and capability_state == "verified"
+        )
+        model["provider_binding_state"] = (
+            "verified" if fingerprints_match and capability_state == "verified"
+            else "stale" if provider else "not_added"
+        )
+        model["capability_state"] = capability_state
     return {"models": models, "runtime_id": MlxGenImageGenerationAdapter.RUNTIME_ID}
 
 
