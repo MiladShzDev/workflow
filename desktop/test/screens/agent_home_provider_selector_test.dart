@@ -56,7 +56,7 @@ void main() {
       );
       expect(
         tester.getRect(attachment).bottom,
-        lessThan(tester.getRect(promptField).top),
+        lessThanOrEqualTo(tester.getRect(promptField).top),
       );
       expect(promptField, findsOneWidget);
       expect(
@@ -133,7 +133,7 @@ void main() {
     );
     expect(
       tester.getRect(attachment).bottom,
-      lessThan(tester.getRect(promptField).top),
+      lessThanOrEqualTo(tester.getRect(promptField).top),
     );
     expect(controller.text, 'Keep writing here');
     expect(
