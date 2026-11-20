@@ -346,3 +346,8 @@
 
 - Replaced the busy orbital/scanning animation with one softly blurred, theme-colored light drifting in randomized directions beneath a semi-transparent frosted-glass surface. Movement uses smooth easing and randomized medium-duration travel segments (4.6–6.8 seconds). Existing frame geometry, result replacement and Save-on-hover remain unchanged.
 - Source commit: `cb034eb540405705961b76c3354c7fbc0b2550cc`; focused regression commit: `2492930a8377191e325e46b2c5cb2a1c50dd17b9`. Local validation and macOS visual acceptance pending.
+
+## 2026-11-20 — Icon-only Copy/Edit actions in Chat
+
+- Copy and Edit beneath message text now use icons without persistent labels; hovering each icon displays its localized tooltip. Existing clipboard and inline-edit behavior is unchanged.
+- Source: `85c71ef8d4288339b889e68c60dcaf0b2c4c9677`; regression test: `d882c46b5b7d729708b3d1289822b538f76e0b3c`. Local Flutter validation and macOS hover verification are pending.
